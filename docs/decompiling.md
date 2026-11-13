@@ -275,10 +275,12 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
     src/RenderWare/src/basync.c
 ```
 
-VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, and its
-own inliner's lines ([VC6's inliner](#vc6s-inliner), below). Its objects, logging, were the same as stock VC6's but for their
-timestamps for twelve RenderWare files, and again for fifteen with the inliner's hooks (section by section and symbol by
-symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the output folder's name). cl 13's
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, its
+own inliner's lines ([VC6's inliner](#vc6s-inliner), below) and the operand order's `commute` lines ([Operand
+order](#operand-order)), but no x87, scheduler, block layout or frame lines. Its objects, logging, were the same as stock
+VC6's but for their timestamps for twelve RenderWare files, again for fifteen with the inliner's hooks (section by
+section and symbol by symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the output
+folder's name), and for fourteen with the operand order's. cl 13's
 inliner lines look like this:
 
 ```
@@ -546,7 +548,7 @@ instructions everywhere else. Seen with it:
 
 ### Operand order
 
-(cl 13 only.) Which operand of a commutative operation comes first, `fld a; fmul b` or `fld b; fmul a`, is decided once,
+(cl 13 and VC6: [VC6's](#vc6s-operand-order) differs in its numbers, below.) Which operand of a commutative operation comes first, `fld a; fmul b` or `fld b; fmul a`, is decided once,
 in the optimiser, as it turns the IL into expression trees (`1070eea3`). It flattens a chain of one operation (`a + b +
 c`) into a single list of operands, gives each operand a rank, and sorts the list by rank, highest first, a tie keeping
 the order the operands came in. The first is the one computed or loaded first, and the last is the memory operand.
@@ -606,6 +608,43 @@ So when an operand order is off, find the line, and see which rule decides it: a
 pointer swap, or the numbers. With numbers, the operand the original loads first needs the higher one: referred to later
 in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
 another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
+
+#### VC6's operand order
+
+RenderWare's VC6 sorts the same way, with the same ranks, symbol numbers and pools, and its log has the same
+`commute` and `commute ... lower` lines. Its optimiser (`P2\optimize.c`) walks the tuples in `1071d3dd` (from `1071cd72`,
+the pass with the inliner, and `1073e0ee`) and rewrites each tree up to a hundred times (`1071d5cd`), so a line repeats
+many times, and as with cl 13 the last for a line and operation is the one that counts. The sorts are at `1071f712`,
+`1071f727` (in `1071f5e8`, for the trees the rewrites make) and `1071fedf` (in `1071fd83`), all calling the merge sort
+`10725527` with the comparison `10724175`; the rank is `1071f734`, the hash `1071f7f0`, and the float lowering's swap is at
+`1079fcfd` (in `107651a3`). What's different:
+
+- The opcodes: `add` 622, `sub` 623, `mul` 624, `and` 627, `or` 628, `xor` 629 (cl 13's less 8), `cvt` 608, `neg` 610 and
+  `paren` 611 (less 4). A tree's hash adds its opcode less 583, so an add's adds 39, a multiply's 41 and a `paren`'s
+  28, where cl 13's add 46, 48 and 31: the same operands rank alike in both, but not the
+  same numbers.
+- The layouts: a tuple's operands at `+1Ch`, a leaf's rank at `+0Ch`, its symbol at `+14h`, a reference's offset, base and
+  index at `+2Ch`, `+30h` and `+34h`; a tuple is kind 12 and up. Symbols are cl 13's (`+1Ch` the number).
+- VC6 often reads a member through one of its own temporaries that holds the member's address, so many products are of
+  `[tv<n>+0]` reads, whose hash is `(n mod 4) * 4000h + 7`: of two, the one whose temporary's number is higher mod 4 comes
+  first, and a tie keeps the source's order.
+
+Seen with it:
+
+- `RwFreeListForAllUsed` (801e90): the aligned entry's sum is flattened into `alignment, heapEntries, link, 7` and sorted
+  by number; the original adds `link` first, so its `link` had the higher number, and setting `heapEntries` before `link`
+  at the top (Android sets `link` first) matched it.
+- `MatrixInvertGeneric` (7f2160): with both operands bracketed, pos.y's middle product is `(paren [tv471])` against
+  `(paren [tv512])` (`dst->up.y`, `src->pos.y`), ranked `2.c023` against `2.0023`, so `up.y` was loaded first where the
+  original loads `pos.y`. Bracketing `src->pos.y` alone makes it the only tree (`2.0023` against the bare `up.y`'s `1.c007`),
+  so it comes first; and pos.z's terms, which the original sums y, x, z, came z, y, x as the only bracketed product was
+  z's, so bracketing x's and y's (y's operands both, x's only `pos.x`) and leaving z's bare gives y (`106.00ae`), x
+  (`105.4076`), z (`103.803e`), and the function matched (the numbers were all new: brackets renumber the temporaries).
+- `CameraBuildPerspClipPlanes` (7ee740): plane 0's x product ties (`2.c023` both), so it keeps the source's order, and
+  the y term's product hashes `40ca` against the x term's `00ca`, so y is summed first; the original sums x first.
+- `_rpD3D9VertexDeclarationInstV3dMorph` (753b60): in the normalized formats' y and z blends the `scaleK` product
+  (`104.0398`) outranks the `invScaleK` one (`104.0378`) by `scaleK`'s number, one above `invScaleK`'s. Assigning
+  `scaleK` first in the first case gives the order but moves 20h bytes elsewhere.
 
 ### The stack frame
 

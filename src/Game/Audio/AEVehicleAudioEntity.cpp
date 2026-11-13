@@ -5018,6 +5018,10 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) The cycle log: movsx edx, di (n9, priority 31744) only issues at cycle 6, after push 1.0f (n1,
+// 36864), so its store (n10) is ready at 11, after the fmul (n6, ready 7). For the original's order n9 has to go out by
+// cycle 1, a priority above 39936 (8 more height), which one scheduler node can't give. Unchanged: 0 to 3 extra
+// bracket pairs round each of the two ratio arguments (15 combinations), all 2 instructions.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler, inside one 25-node region (no
 // cap): n10 `mov tv235, edx` is ready 3 cycles after n9 movsx (issued cycle 6), n6 fmul at cycle 7, so the fmul goes
 // first. The original's movsx went out 3+ cycles earlier: a priority (height) difference, not a region break.

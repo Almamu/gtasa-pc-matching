@@ -1110,9 +1110,9 @@ struct _rpMatFXD3D9BumpVertex
    from it and the normal, and the bumped coordinates from the light along the two */
 #define CALCULATEBUMPEDVERTEX(_index0, _index1, _index2)                                                  \
     {                                                                                                     \
-        RwV3d pos1, pos2, edge1, edge2, lightVector, binormal;                                            \
+        RwV3d pos1, pos2, edge1, edge2, lightVector, normal, tangent, binormal;                           \
         RwTexCoords texCoords1, texCoords2;                                                               \
-        RwReal recip, du, dv, dv1, dv2;                                                                   \
+        RwReal scale, du, dv;                                                                             \
                                                                                                           \
         if (posType == D3DDECLTYPE_FLOAT3)                                                                \
         {                                                                                                 \
@@ -1163,20 +1163,20 @@ struct _rpMatFXD3D9BumpVertex
         }                                                                                                 \
                                                                                                           \
         RwV3dSub(&lightVector, &lightPos, &pos);                                                          \
-        recip = _rwInvSqrt(RwV3dDotProduct(&lightVector, &lightVector));                                  \
-        RwV3dScale(&lightVector, &lightVector, recip);                                                    \
+        scale = _rwInvSqrt(RwV3dDotProduct(&lightVector, &lightVector));                                  \
+        RwV3dScale(&lightVector, &lightVector, scale);                                                    \
                                                                                                           \
         RwV3dSub(&edge1, &pos1, &pos);                                                                    \
         RwV3dSub(&edge2, &pos2, &pos);                                                                    \
                                                                                                           \
-        dv2 = texCoords2.v - texCoords.v;                                                                 \
-        RwV3dScale(&edge1, &edge1, dv2);                                                                  \
-        dv1 = texCoords1.v - texCoords.v;                                                                 \
-        RwV3dScale(&edge2, &edge2, dv1);                                                                  \
+        scale = texCoords2.v - texCoords.v;                                                               \
+        RwV3dScale(&edge1, &edge1, scale);                                                                \
+        scale = texCoords1.v - texCoords.v;                                                               \
+        RwV3dScale(&edge2, &edge2, scale);                                                                \
         RwV3dSub(&tangent, &edge1, &edge2);                                                               \
                                                                                                           \
-        recip = _rwInvSqrt(RwV3dDotProduct(&tangent, &tangent));                                          \
-        RwV3dScale(&tangent, &tangent, recip);                                                            \
+        scale = _rwInvSqrt(RwV3dDotProduct(&tangent, &tangent));                                          \
+        RwV3dScale(&tangent, &tangent, scale);                                                            \
                                                                                                           \
         RwV3dCrossProduct(&binormal, &tangent, &normal);                                                  \
                                                                                                           \
@@ -1185,11 +1185,15 @@ struct _rpMatFXD3D9BumpVertex
                                                                                                           \
         vertex = (_rpMatFXD3D9BumpVertex *)vertexData + (_index0);                                        \
                                                                                                           \
-        vertex->pos = pos;                                                                                \
+        vertex->pos.x = pos.x;                                                                            \
+        vertex->pos.y = pos.y;                                                                            \
+        vertex->pos.z = pos.z;                                                                            \
                                                                                                           \
         if (normalData != NULL)                                                                           \
         {                                                                                                 \
-            vertex->normal = normal;                                                                      \
+            vertex->normal.x = normal.x;                                                                  \
+            vertex->normal.y = normal.y;                                                                  \
+            vertex->normal.z = normal.z;                                                                  \
         }                                                                                                 \
         else                                                                                              \
         {                                                                                                 \
@@ -1216,10 +1220,27 @@ struct _rpMatFXD3D9BumpVertex
    along the texture's tangent and binormal, scaled by the bump map's coefficient over its width, added to the base
    coordinates as the second set. The tangent comes from the vertex data where it has one, or else from each vertex's
    triangle. Written from the asm (static in the SDK's effectPipesD3D9.obj, which has the game's bytes).
-   Draft under VC6: 0x1234 bytes against 0x1240, the same flow and calls. The original's frame is 0x1f0 (VC6's
-   0x1e4); it pushes esi on entry and ebx, ebp and edi only after the frame's null test, where VC6 pushes them
-   together; it keeps the light search's object in ecx and its type in bl and tests the light after the loop; and
-   registers and slots differ through the three per-vertex blocks. One counter, i, its address passed to
+   Draft under VC6: 0x1252 bytes against 0x1240, with the original's frame (0x1f0), blocks and calls; 47 of its
+   1300 instructions differ with registers and slots masked (334 before), 325 unmasked (1099). Read off the original:
+   - the light search reads the object's type through the link (rwLLLinkGetData again), not through the pointer it
+     keeps, which is why the original still tests that pointer for NULL (VC6 drops the test for a pointer it has
+     read through);
+   - the LTM is a local in each arm (its call comes ahead of the inverse matrix's push), and the direction is
+     negated through a pointer to its at vector (the offset added once);
+   - the normals' and tangents' data is assigned ahead of their type; positions and normals are copied to the vertex
+     member by member;
+   - normal and tangent belong to each per-vertex block (the tangent's and the triangles' have them at different
+     offsets, and the triangles' tangent is never stored once scaled, which a variable whose address the other block
+     passes couldn't do): that is the 12 bytes of frame;
+   - in the triangles' block one variable holds both reciprocals and both v differences (the first difference is
+     stored and read from memory, the second stays on the stack until the tangent's x is done);
+   - the indexed block reads the vertex count from the instance each time, and reads index0 back through a pointer
+     to the current index: VC6 merges every direct second read of indices[i] with the processed test's;
+   - the unlock loop counts with i again.
+   Left: the vertex pointer's integer instructions sit one x87 instruction earlier in both triangle blocks (the
+   same statements in any order after the cross product give ours); the texture coordinates' stride and type take
+   each other's register in the declaration search; the last block's normal copy loads two members ahead of the
+   first store; and the scalars' stack slots differ throughout. One counter, i, its address passed to
    GetDeclaration, is what keeps the original's imul by the loop index at each read (a counter of its own per loop is
    strength-reduced, 0x1397 bytes) */
 RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
@@ -1238,7 +1259,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
     RwUInt8 *posData, *normalData, *colorData, *texCoordsData, *tangentData;
     RwUInt32 posType, normalType, texCoordsType, tangentType;
     RwUInt32 posStride, normalStride, colorStride, texCoordsStride, tangentStride;
-    RwV3d pos, normal, tangent;
+    RwV3d pos;
     RwTexCoords texCoords;
     _rpMatFXD3D9BumpVertex *vertex;
 
@@ -1265,7 +1286,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         {
             RwObject *object = (RwObject *)rwLLLinkGetData(cur, RwObjectHasFrame, lFrame);
 
-            if (RwObjectGetType(object) == rpLIGHT)
+            if (RwObjectGetType(rwLLLinkGetData(cur, RwObjectHasFrame, lFrame)) == rpLIGHT)
             {
                 light = (RpLight *)object;
                 break;
@@ -1278,17 +1299,18 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                               RpLightGetType(light) == rpLIGHTSPOTSOFT))
         {
             const RwMatrix *ltm = RwFrameGetLTM(frame);
+            const RwV3d *at = RwMatrixGetAt(ltm);
             RwV3d direction;
 
-            direction.x = -ltm->at.x;
-            direction.y = -ltm->at.y;
-            direction.z = -ltm->at.z;
+            RwV3dNegate(&direction, at);
 
             RwV3dTransformVector(&lightPos, &direction, &invWorldMatrix);
         }
         else
         {
-            RwV3dTransformPoint(&lightPos, &RwFrameGetLTM(frame)->pos, &invWorldMatrix);
+            const RwMatrix *ltm = RwFrameGetLTM(frame);
+
+            RwV3dTransformPoint(&lightPos, RwMatrixGetPos(ltm), &invWorldMatrix);
         }
     }
 
@@ -1326,8 +1348,8 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         ;
     if (declaration[n].Type != D3DDECLTYPE_UNUSED)
     {
-        normalType = declaration[n].Type;
         normalData = lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset;
+        normalType = declaration[n].Type;
         normalStride = resEntryHeader->vertexStream[declaration[n].Stream].stride;
     }
     else
@@ -1362,8 +1384,8 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         ;
     if (declaration[n].Type != D3DDECLTYPE_UNUSED)
     {
-        tangentType = declaration[n].Type;
         tangentData = lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset;
+        tangentType = declaration[n].Type;
         tangentStride = resEntryHeader->vertexStream[declaration[n].Stream].stride;
     }
     else
@@ -1377,7 +1399,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
 
         for (i = 0; i < numVertices; i++)
         {
-            RwV3d lightVector, binormal;
+            RwV3d normal, tangent, lightVector, binormal;
             RwReal recip, du, dv;
 
             if (posType == D3DDECLTYPE_FLOAT3)
@@ -1437,11 +1459,15 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
 
             vertex = (_rpMatFXD3D9BumpVertex *)vertexData + i;
 
-            vertex->pos = pos;
+            vertex->pos.x = pos.x;
+            vertex->pos.y = pos.y;
+            vertex->pos.z = pos.z;
 
             if (normalData != NULL)
             {
-                vertex->normal = normal;
+                vertex->normal.x = normal.x;
+                vertex->normal.y = normal.y;
+                vertex->normal.z = normal.z;
             }
             else
             {
@@ -1459,20 +1485,22 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                 vertex->color = 0xffffffff;
             }
 
+            du *= factor;
+            dv *= factor;
             vertex->texCoords0 = texCoords;
-            vertex->texCoords1.u = du * factor + texCoords.u;
-            vertex->texCoords1.v = dv * factor + texCoords.v;
+            vertex->texCoords1.u = du + texCoords.u;
+            vertex->texCoords1.v = dv + texCoords.v;
         }
     }
     else if (resEntryHeader->indexBuffer != NULL)
     {
-        const RwUInt32 numVertices = instancedData->numVertices;
         RwUInt8 *processed;
         RwUInt16 *indices;
         RwInt32 numIndex;
 
-        processed = (RwUInt8 *)RwMalloc(numVertices, rwID_MATERIALEFFECTSPLUGIN | rwMEMHINTDUR_EVENT);
-        memset(processed, 0, numVertices);
+        processed =
+            (RwUInt8 *)RwMalloc(instancedData->numVertices, rwID_MATERIALEFFECTSPLUGIN | rwMEMHINTDUR_EVENT);
+        memset(processed, 0, instancedData->numVertices);
 
         numIndex = instancedData->numIndex;
 
@@ -1483,17 +1511,20 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         for (i = 0; i < numIndex; i++)
         {
             RwUInt32 index0, index1, index2;
+            const RwUInt16 *index;
 
             if (processed[indices[i]])
             {
                 continue;
             }
 
+            index = &indices[i];
+
             if (resEntryHeader->primType == D3DPT_TRIANGLELIST)
             {
                 const RwInt32 base = (i / 3) * 3;
 
-                index0 = indices[i];
+                index0 = *index;
                 index1 = indices[base + (i + 1) % 3];
                 index2 = indices[base + (i + 2) % 3];
             }
@@ -1528,7 +1559,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                     }
                 }
 
-                index0 = indices[i];
+                index0 = *index;
                 index1 = indices[a];
                 index2 = indices[b];
             }
@@ -1595,11 +1626,11 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
     }
 
     /* Unlock the vertex data */
-    for (n = 0; n < RWD3D9_MAX_VERTEX_STREAMS; n++)
+    for (i = 0; i < RWD3D9_MAX_VERTEX_STREAMS; i++)
     {
-        if (lockedVertexBuffer[n] != NULL)
+        if (lockedVertexBuffer[i] != NULL)
         {
-            IDirect3DVertexBuffer9_Unlock((LPDIRECT3DVERTEXBUFFER9)resEntryHeader->vertexStream[n].vertexBuffer);
+            IDirect3DVertexBuffer9_Unlock((LPDIRECT3DVERTEXBUFFER9)resEntryHeader->vertexStream[i].vertexBuffer);
         }
     }
 

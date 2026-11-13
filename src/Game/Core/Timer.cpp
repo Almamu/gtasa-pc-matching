@@ -139,6 +139,16 @@ void CTimer::Update()
 // Update (#481). Android's `ms_fTimeStep = MAX(MIN(ms_fTimeStepNonClipped, 3.0f), 0.00001f);` (with or without
 // Android's ternary SetTimeStep in Timer.h), CMaths::Min/Max, MAX's arms swapped and brackets round MIN all split the
 // tail too (27 to 41 bytes).
+// (ch21, 2026-11-13) The original's tail reads: MIN's two arms join on the x87 stack, `fst` copies the result to the
+// argument's slot, one `fcomp` with 0.00001f, then `mov [ms_fTimeStep], imm` or an integer copy from the slot. The
+// integer copy is Android's MAX (or an if and else that each store), not SetTimeStep's single store; what's missing is
+// only that cl mustn't thread the 3.0f arm past the second test (`retarget known` in the block log). Measured: a local
+// set by MIN and an if/else storing ms_fTimeStep in each arm is 26 bytes (30 with the test as `>`); the same with the
+// parameter, CMaths::Min, an if for MIN, a (float) cast or brackets round MIN: 26; MAX of a local 30; MAX of
+// MIN(3.0f, x) 27; templates taking const references (returning a reference 43-67, a value 32); and with a double
+// `3.0` in MIN the threading stops (25 bytes, 22 with a double inline Min: one join and one compare, as the original
+// has) but the constant is then read as a qword and the result stays on the x87 stack. So a conversion between the
+// join and the test stops the threading, and no float-only form found has one.
 void CTimer::UpdateVariables(float timeElapsed)
 {
     float frameDelta = (float)(timeElapsed / timerDef.millisecondRatio);

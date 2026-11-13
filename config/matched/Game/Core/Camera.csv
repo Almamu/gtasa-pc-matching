@@ -198,7 +198,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 517ea0,src/Game/Core/Camera.cpp,?Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,matching,1632,90,,,,
 518500,src/Game/Core/Camera.cpp,?ProcessArrestCamOne@CCam@@QAE_NXZ,matching,3408,90,,,,
 519250,src/Game/Core/Camera.cpp,?ProcessPedsDeadBaby@CCam@@QAEXXZ,matching,1472,90,,,,
-519810,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_InCarAndShooting@CCam@@QAEXXZ,nonmatching,3136,90,83c790,32,cc,83c790
+519810,src/Game/Core/Camera.cpp,?Process_Cam_TwoPlayer_InCarAndShooting@CCam@@QAEXXZ,matching,3136,90,83c790,32,cc,83c790
 51a450,src/Game/Core/Camera.cpp,??0CCamera@@QAE@XZ,matching,272,90,83c7b0,192,cc,83c7b0
 51a560,src/Game/Core/Camera.cpp,?SetCameraUpForMirror@CCamera@@QAEXXZ,matching,64,90,,,,
 51a5a0,src/Game/Core/Camera.cpp,?RestoreCameraAfterMirror@CCamera@@QAEXXZ,matching,48,90,,,,
@@ -214,7 +214,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 51d3e0,src/Game/Core/Camera.cpp,?Run@CIdleCam@@QAEXXZ,matching,144,90,,,,
 51d470,src/Game/Core/Camera.cpp,?Process_Fixed@CCam@@QAEXABVCVector@@MMM@Z,matching,768,90,,,,
 51d770,src/Game/Core/Camera.cpp,?IsItTimeForNewcam@CCamera@@QAE_NHH@Z,matching,3568,90,,,,
-51e560,src/Game/Core/Camera.cpp,?TryToStartNewCamMode@CCamera@@QAE_NH@Z,nonmatching,7216,90,,,,
+51e560,src/Game/Core/Camera.cpp,?TryToStartNewCamMode@CCamera@@QAE_NH@Z,matching,7216,90,,,,
 520190,src/Game/Core/Camera.cpp,?CameraColDetAndReact@CCamera@@QAE_NPAVCVector@@0@Z,matching,1280,90,,,,
 520690,src/Game/Core/Camera.cpp,?LookBehind@CCam@@QAE_NXZ,matching,1968,90,,,,
 520e40,src/Game/Core/Camera.cpp,?LookRight@CCam@@QAE_N_N@Z,matching,1728,90,,,,

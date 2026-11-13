@@ -695,6 +695,9 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
+/* (rwl) The same unfolded test of a local's address is in RpClumpStreamRead's original (the &gl that the inlined
+   GeometryListStreamRead returns): in both VC6 folds it, as it does in scratch tests with plain static, __inline and
+   __forceinline helpers, one or two levels deep, and after a loop. What keeps it in the original is still unknown. */
 /* (rw8) SkinCreateSkinData with one result local (FALSE at its declaration, TRUE at the end of the success arm),
    SkinCreate with one (NULL, set to skin when the data is made), both, and RpSkinCreate returning SkinCreate's value
    directly: byte-identical (SkinCreate's form breaks its three matched callers) */
