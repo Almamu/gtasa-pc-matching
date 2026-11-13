@@ -333,14 +333,9 @@ bool8 InteriorGroup_c::ArePathsLoaded()
     return ThePaths.AreNodesLoadedForArea(bbMinWld.x, bbMaxWld.x, bbMinWld.y, bbMaxWld.y);
 }
 
-#ifdef NONMATCHING
-// Close, at 0x1046 bytes against 0x1050. The first loop's registers are right with a separate node for the second loop, and
-// the door's address has to be assigned, not initialised, to reach a register (ebp). What's left: the original has this in esi
-// and node - 1 in ebx, where this has this in ebx and node - 1 in ebp, and the stack slots follow from that. Declaration order
-// doesn't change it.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// Where PC's code differs from Android's source, read off the asm: the three side doors' links are tested `!= -1`
+// (`je`; the main door's are `> -1`, `jle`), and each door's node is noted (mainNode, leftNode, topNode, rightNode)
+// ahead of the door address being set, not after it (`test al, al / mov [esp+4Ch], edi / jne`).
 void InteriorGroup_c::SetupPaths()
 {
     if (!ArePathsLoaded())
@@ -416,11 +411,11 @@ void InteriorGroup_c::SetupPaths()
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link2);
                 }
 
+                mainNode = node;
                 pInterior->m_doorAddr = nodeAddr;
                 pInterior->m_doorPos = pInterior->m_exitPts[0].pos;
                 setupDoorNode = true;
 
-                mainNode = node;
                 node++;
 
                 ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[1].pos.x, pInterior->m_exitPts[1].pos.y,
@@ -462,15 +457,16 @@ void InteriorGroup_c::SetupPaths()
                 nodeAddr =
                     ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[2].pos.x, pInterior->m_exitPts[2].pos.y,
                                                   pInterior->m_exitPts[2].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[2].link1 > -1)
+                if (pInterior->m_exitPts[2].link1 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link1);
                 }
-                if (pInterior->m_exitPts[2].link2 > -1)
+                if (pInterior->m_exitPts[2].link2 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link2);
                 }
 
+                leftNode = node;
                 if (!setupDoorNode)
                 {
                     pInterior->m_doorAddr = nodeAddr;
@@ -478,7 +474,6 @@ void InteriorGroup_c::SetupPaths()
                     setupDoorNode = true;
                 }
 
-                leftNode = node;
                 node++;
 
                 ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[3].pos.x, pInterior->m_exitPts[3].pos.y,
@@ -520,15 +515,16 @@ void InteriorGroup_c::SetupPaths()
                 nodeAddr =
                     ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[4].pos.x, pInterior->m_exitPts[4].pos.y,
                                                   pInterior->m_exitPts[4].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[4].link1 > -1)
+                if (pInterior->m_exitPts[4].link1 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link1);
                 }
-                if (pInterior->m_exitPts[4].link2 > -1)
+                if (pInterior->m_exitPts[4].link2 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link2);
                 }
 
+                topNode = node;
                 if (!setupDoorNode)
                 {
                     pInterior->m_doorAddr = nodeAddr;
@@ -536,7 +532,6 @@ void InteriorGroup_c::SetupPaths()
                     setupDoorNode = true;
                 }
 
-                topNode = node;
                 node++;
 
                 ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[5].pos.x, pInterior->m_exitPts[5].pos.y,
@@ -578,15 +573,16 @@ void InteriorGroup_c::SetupPaths()
                 nodeAddr =
                     ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[6].pos.x, pInterior->m_exitPts[6].pos.y,
                                                   pInterior->m_exitPts[6].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[6].link1 > -1)
+                if (pInterior->m_exitPts[6].link1 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link1);
                 }
-                if (pInterior->m_exitPts[6].link2 > -1)
+                if (pInterior->m_exitPts[6].link2 != -1)
                 {
                     ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link2);
                 }
 
+                rightNode = node;
                 if (!setupDoorNode)
                 {
                     pInterior->m_doorAddr = nodeAddr;
@@ -594,7 +590,6 @@ void InteriorGroup_c::SetupPaths()
                     setupDoorNode = true;
                 }
 
-                rightNode = node;
                 node++;
 
                 ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[7].pos.x, pInterior->m_exitPts[7].pos.y,
@@ -671,7 +666,9 @@ void InteriorGroup_c::SetupPaths()
                     RwV3d vec;
                     RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
 
-                    float distSq = RwV3dDotProduct(&vec, &vec);
+                    // FAKEMATCH (#2159): Android has RwV3dDotProduct(&vec, &vec), whose brackets round the first
+                    // two terms make cl sum y, x, z; the original sums z, y, x, as the bare sum gives
+                    float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
 
                     if (distSq < closestDistSq)
                     {
@@ -698,7 +695,6 @@ void InteriorGroup_c::SetupPaths()
 
     m_pathsSetup = true;
 }
-#endif
 
 void InteriorGroup_c::SetupPeds()
 {
