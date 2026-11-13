@@ -83,6 +83,11 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) Here the three branches' `fld 1.0f` for fMult are cross-jumped into one at the join, where the
+// original keeps one per branch (two through [esp + 30h], one from the constant), so they can't have been one
+// statement after the chain. Still 490 to 505 bytes: fMult set in the first two branches (before or after fScale, with
+// or without the third), `fMult = 1.0f;` just ahead of the gear test (before or after fCheat's), and `float fMult =
+// 1.0f;` at the top of the function (701).
 // (na5, 2026-11-12) A memory home for fMult is what gives `mov [esp + 30h], 3f800000h`: initialising it in its
 // declaration (`float fMult = 1.0f, fScale;`, without the later assignment) stores 1.0f there, but once, ahead of the
 // gear test, and loads it after the join (490 bytes, same as the other declaration orders). Also no change: double

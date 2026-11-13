@@ -449,6 +449,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (mtx, 2026-11-13) Unchanged at 58 bytes: m_vecMoveSpeed for the weight's speed (its copy, SpeedChange or both),
+// and DotPr as DotProduct(Diff, WeightSpeed) or (WeightSpeed, Diff) (with the bracketed DotProduct now in Vector.h) or
+// written out in the other eleven term/operand orders (62 to 71 bytes).
 // (opx, 2026-11-13) The commute log: in DotPr * Diff the original needs Diff.x's number above DotPr's ($396) and
 // Diff.y's and Diff.z's below, but this numbers Diff y $400, x $402, z $406, so the original split Diff's members in
 // another order. In WeightSpeed += RopeBaseSpeed, RopeBaseSpeed.x is $1672 but its y and z are numbered in a later pass,
