@@ -8,7 +8,7 @@ headers. Everything still matches (full build, `try-func --all` 0 failed, `--non
 **Room bought with the reserve (#2109).** The six bodies put Camera.cpp's three count-fragile functions together only at
 N = 54-55 (9-10 symbols fewer). A test of every split of 0-12 dropped getters over WeaponInfo.h (4),
 CAnimBlendStaticAssociation (3) and CAnimBlendAssociation (5) showed that Camera.cpp depends only on how many are
-dropped, not on which: 0-2 fail, 3-7 all match (61 of 61 splits), 8-12 all fail. So every critical symbol of 518500,
+dropped, not on which: 0-2 fail, 3-7 all match (76 of 76 splits), 8-12 all fail. So every critical symbol of 518500,
 51b120 and 51a740 sits after both headers. Five getters (15 symbols) is the middle of the window: the three static
 `IsMovement` / `IsPartial` / `IsFacial` (only `CAnimManager::BlendAnimation` used them,
 now `IsFlagSet(ABA_FLAG_ISSYNCRONISED / ISPARTIAL / FACIAL)` as Android writes) and CAnimBlendAssociation's
