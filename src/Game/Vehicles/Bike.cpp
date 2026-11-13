@@ -727,6 +727,18 @@ static const float fTestSkidMult2 = 0.9f;
 // to end two instructions later, i.e. two fewer bracket pseudo-instructions before it. The only ones there are
 // CMaths::Sin/Cos's and DotProduct's (header-wide), so nothing natural is left at that site; the slot of its own (0x14)
 // isn't the scheduler's. The large difference from 6bc27f on is x87 code, not a capped region.
+// (ch8, 2026-11-13) By an aligned diff with stack offsets left in, 257 lines differ and all but 14 are slots: the
+// frame is the difference. Against `--frame`'s groups (esp offsets outside pushed arguments): the original has a scalar
+// slot at 0x14 and the vector group ($T40679..., engineOffset, vecRight) at 0x18, where this has the vectors at 0x14
+// and the scalar (fAdhesiveLimit, fBumpShakePad, fSideForce) at 0x20; fSteerLimitNotSkid's store at 6bab14 is in that
+// 0x14 slot too, where this has it with fDistanceLimit and fRearFriction at 0x68; and those two are at 0x78 in the
+// original, above pColData's group (0x74) and m_vecTurnSpeedTemp/vecWheelSpeed (0x68), where this has them below
+// both (0x68, vectors 0x6c, pColData 0x78). The rest (the three fBarSteerAngle products, the x terms) are operand
+// orders: the commute log has fBarSteerAngle's address in a C2 temporary (tv5268), whose rank is its number mod 4, so
+// they follow the count of temporaries made before them. Not moved by: 1 to 18 `extern int` declarations ahead of the
+// function, fSteerLimitNotSkid declared with fAdhesiveScalar or initialised to 1.0f with its `else` kept (Android's
+// form, initialised and no `else`, is 6453 bytes), fRearAdhesiveScalar and fBumpShakePad declared and then assigned;
+// `m_fSteerAngle < 0.0f` for the double compare is 9 bytes worse.
 void CBike::ProcessControl()
 {
     static float fThrust;
