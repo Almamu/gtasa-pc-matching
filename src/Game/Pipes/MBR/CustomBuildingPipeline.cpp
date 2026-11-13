@@ -420,7 +420,9 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
     RwBool noLighting;
     RwUInt32 lighting = FALSE;
 
-    // FAKEMATCH (#687): the copy is only there to free object's argument slot, which the original's frame reuses
+    // The SDK's own render callbacks start with this copy (nodeD3D9AtomicAllInOne.c), and the original's frame shows it
+    // (#687): passing object straight on gives C2 the same frame list and lifetimes (frame log) but leaves object's
+    // argument slot to itself, so the mesh loop's temporaries need a slot of their own (sub esp, 8 for push ecx)
     RpAtomic *atomic = (RpAtomic *)object;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 

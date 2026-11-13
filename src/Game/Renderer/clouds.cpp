@@ -1496,6 +1496,9 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. unchanged since blk2: `merge tail`
+// keeps the last (or with an else the first) of the four `return FALSE` copies, the original the second; plus the movzx
+// the made-up struct can't keep [7/23]
 // (blk2, 2026-11-13, block-layout log) The original keeps the SECOND of the four `return FALSE` copies (the texture-
 // count test's, laid out where it falls), and the blend test jumps forward to it, the last two tests back. The log shows
 // cl never keeps a middle copy: with separate `if (...) return FALSE;` the copies are cross-jumped by `merge tail` in

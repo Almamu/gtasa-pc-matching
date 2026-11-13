@@ -623,22 +623,10 @@ void CGlass::WindowRespondsToExplosion(CEntity *pEntity, CVector CoorsOfExplosio
     }
 }
 
-#ifdef NONMATCHING
-// (schd, 2026-11-13) Scheduler log: the transforms and dot products are one block cut into five 80-instruction regions,
-// the last (81 nodes) holding dot products 1-5 and the loop's set-up, which issues last in it. Each bracketed
-// DotProduct is one pseudo-instruction of those regions, so where the breaks fall depends on them; writing the first or
-// last 1-11 dot products out unbracketed changes the operand order (649-694 bytes), so that isn't the way.
-// Also tried (tiny5, 2026-11-12): gen.py's swap, move, isplit, hoist, sink, else, flip and lone generators (597
-// variants, none closer); the MAX clamps as ifs or with their operands swapped, the four initialisations split from
-// their declarations or the index first, i or nMinDotProdIndex as int, i declared before the loop (211 off), the dot
-// products all ups first, sides first, in a loop, with swapped operands, or written out (bracketed or not, at one site
-// or all: 15-22 off). Still 6 instructions (xor edi; mov edx, 1; xor ecx placement) and 268 bytes from the shift.
-// Scheduling only: the original sets nMinDotProdIndex and i (xor edi, edi; mov edx, 1) in the middle of the dot
-// products, and stores Coors[4].z before it loads m_pMat for the last transform; this sets them just before the loop.
-// Tried: the dot products as a loop, nMinDotProdIndex declared before them or at the top (both further off).
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping).
-// Also tried (p3b): nMinDotProdIndex's declaration at each of the 13 places among the dot products (6 instructions at best).
+// The transforms and dot products are one block, scheduled in regions of 82 nodes. Three bracket pseudo-instructions
+// in the first three dot products end the next-to-last region where the original's does, so the loop's set-up (xor edi,
+// edi; mov edx, 1) issues among the last dot products (1, 2 or 4 give 265, 271 or 279 bytes; the same three later on
+// don't match).
 void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
 {
     CVector Coors[6];
@@ -708,9 +696,10 @@ void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
     Coors[4] = pVehicle->GetMatrix() * Coors[4];
     Coors[5] = pVehicle->GetMatrix() * Coors[5];
 
-    fUpDotProd[0] = DotProduct(Coors[0], vecUp);
-    fSideDotProd[0] = DotProduct(Coors[0], vecSide);
-    fUpDotProd[1] = DotProduct(Coors[1], vecUp);
+    // FAKEMATCH (#2214): the brackets on the first three dot products only add scheduler nodes
+    fUpDotProd[0] = (DotProduct(Coors[0], vecUp));
+    fSideDotProd[0] = (DotProduct(Coors[0], vecSide));
+    fUpDotProd[1] = (DotProduct(Coors[1], vecUp));
     fSideDotProd[1] = DotProduct(Coors[1], vecSide);
     fUpDotProd[2] = DotProduct(Coors[2], vecUp);
     fSideDotProd[2] = DotProduct(Coors[2], vecSide);
@@ -749,7 +738,6 @@ void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
                                vecSide * (fMaxSideDotProd * 0.5f),
                            0.1f, false, false, 2, true);
 }
-#endif
 
 bool CGlass::HasGlassBeenShatteredAtCoors(float CoorsX, float CoorsY, float CoorsZ)
 {

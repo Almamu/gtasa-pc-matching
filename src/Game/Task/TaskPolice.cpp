@@ -969,6 +969,10 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (dead store). the original keeps a
+// dead `mov [esp+58h], edx` (model index into pPed's slot); per #2173 a callee that only stores through a pointer
+// parameter lets a caller drop such stores, so look at how the inlined/called helper uses its pointer parameter Lead:
+// missed-techniques #11 (`bool bDebug = false; if (bDebug) ...` keeps dead stores of an address-taken local). [33/1405]
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CLoadMonitor::IsAmbientCrimeEnabled's copy (68b610).
 // Differs only around one dead store: where the criminal isn't a mad driver, the original keeps

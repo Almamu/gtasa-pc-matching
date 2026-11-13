@@ -420,7 +420,8 @@ void CMemoryHeap::ParseHeap() const
     pBlock = (HeapBlockDesc *)m_pHeap;
     while (pBlock < m_pHeapEnd)
     {
-        // FAKEMATCH (#625): Android's is blockSize >> 4; the original adds one here and takes it back after the if/else
+        // Android's is blockSize >> 4. The original counts the header too and takes it back after the if/else: it
+        // runs both the `inc` and the `dec`, which cl never adds or keeps apart by itself (#2097's rule)
         size = (pBlock->blockSize >> 4) + 1;
         c = pBlock->refId;
         if (c == 0)

@@ -957,14 +957,14 @@ RxNodeDefinitionGetD3D9AtomicAllInOne(void)
     return &nodeD3D9AtomicAllInOneCSL;
 }
 
-#ifdef NONMATCHING
 /* The vertex shader all-in-one node: D3D9AtomicAllInOneNode's instancing with
-   _rxD3D9VertexShaderWorldSectorAllInOneNode's rendering, written from the asm. Draft: the lights' reduction loop
-   decrements numPointLights with the 9044 compiler's whole-byte and/not/dec/xor, where cl shifts the nibble (as in the
-   sector node and _rpD3D9SkinVertexShaderAtomicRender). Apart from that it's 0x4cc bytes of the original's 0x4e0 and
-   the same shape, but the original keeps the atomic in edi and the resource entry in ebp, which cl swaps, places the
-   reinstance callback's path after RwResourcesUseResEntry, and loads geometry->mesh for _rxD3D9Instance before testing
-   the number of morph targets */
+   _rxD3D9VertexShaderWorldSectorAllInOneNode's rendering, written from the asm. What its code shows (rw4, 2026-11-13):
+   the morphing arm keeps the geometry's lock flags in a 32-bit local (mov edi, eax; and edi, 0FFFFh, over the atomic's
+   register, which is loaded again after the callback); with a 16-bit one VC6 reads the flags into di from the start,
+   keeps the atomic elsewhere and lays the plain callback's path out in line. The descriptors are declared with the
+   function's locals, as the sector node's are (declared in the rendering block they share self's dead argument slot
+   with geomFlags, which the original keeps in the last material colour's slot), and the morphing coefficient's byte
+   ahead of the fog range's (their slots) */
 RwBool
 _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
 {
@@ -974,11 +974,13 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
     RpMeshHeader *meshHeader;
     RwResEntry *resEntry;
     RwUInt32 geomFlags;
+    _rpD3D9VertexShaderDescriptor desc;
+    _rpD3D9VertexShaderDispatchDescriptor dispatch;
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
     RwUInt8 lastOffsetMaterialColor = 0xff;
-    RwUInt8 lastOffsetFogRange = 0xff;
     RwUInt8 lastOffsetMorphingCoef = 0xff;
+    RwUInt8 lastOffsetFogRange = 0xff;
 
     privateData = (_rxD3D9VertexShaderInstanceNodeData *)self->privateData;
     atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
@@ -1049,13 +1051,13 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                             if ((atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE) ||
                                 geometry->lockedSinceLastInst)
                             {
-                                const RwUInt16 lockedSinceLastInst = geometry->lockedSinceLastInst;
+                                const RwUInt32 lockedSinceLastInst = geometry->lockedSinceLastInst;
 
                                 geometry->lockedSinceLastInst |= (rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKNORMALS);
 
                                 privateData->instanceCallback(atomic, resEntryHeader, TRUE);
 
-                                geometry->lockedSinceLastInst = lockedSinceLastInst;
+                                geometry->lockedSinceLastInst = (RwUInt16)lockedSinceLastInst;
                             }
                         }
                         else if (privateData->instanceCallback)
@@ -1115,8 +1117,6 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
             /* Native instancing only instances: there's nothing to render */
             if (!(geomFlags & rpGEOMETRYNATIVEINSTANCE))
             {
-                _rpD3D9VertexShaderDescriptor desc;
-                _rpD3D9VertexShaderDispatchDescriptor dispatch;
                 RxD3D9ResEntryHeader *resEntryHeader;
                 RxD3D9InstanceData *instancedData;
                 RwV4d *shaderConstantPtr;
@@ -1248,4 +1248,3 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
 
     return TRUE;
 }
-#endif

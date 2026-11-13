@@ -995,10 +995,7 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
 
 void CBoat::AddWakePoint(CVector pos)
 {
-    // FAKEMATCH (#1590): Android's assigns boatSpeed directly; the float local only moves the pairing of the distance's
-    // two x factors (inlined GetPosition() copies) to the original's
-    float fSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;
-    uint8 boatSpeed = fSpeed;
+    uint8 boatSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;
 
     if (m_fWakePtCounters[0] <= 0.0f)
     {

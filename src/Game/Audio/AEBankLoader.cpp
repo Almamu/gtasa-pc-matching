@@ -272,6 +272,8 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. dx/cx, edi/edx, bx/di swaps from
+// the second test on: two ranges taken off in the other order [50/193]
 // (gp3e, 2026-11-12) Statement generators found nothing (42 normalised).
 // The original works out base + slot + sound * 12 before the comparison with NumSounds - 1, without the 0x14 of Sounds, and
 // reads [+0x20], [+0x14] and [+0x1c] from it, so that it's in ecx on both sides. Everything past the first call matches. A

@@ -1667,29 +1667,21 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
     return dP.MagnitudeSqr();
 }
 
-#ifdef NONMATCHING
-// (schd, 2026-11-13) Scheduler log: the first block is cut at 80 instructions (82 nodes, 6 bracket pseudo-
-// instructions), but shifting the break didn't help: v2 as vel.MagnitudeSqr() (one pseudo-instruction fewer) is still
-// 29 bytes, pdtp bracketed whole 31, either DotProduct written out unbracketed 447-653.
-// 29 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
-// fmul and fsubp, and this before them (V[2].z's matches since DecompressTranslationVector's parentheses).
-// Decompressing V[0] before pdtp, declaring V first or last, a reference to the compressed vertex, a local for the
-// offset, either DotProduct order and parentheses round any one assignment didn't fix it
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping).
-// Also tried (pass 2, 2026-11-11): brackets round the DotProduct call or GetNormalOffset (alone and together), the
-// offset written out, DotProduct(n, a), `pdtp -= offset` and an offset local: no change.
+// The first scheduler region is capped at 82 nodes; four bracket pseudo-instructions ahead of V[0] end it before V[0].z's
+// short load, as the original's does (1, 2 or 3 give 31, 11 or 6 bytes). Brackets in GetNormal and GetNormalOffset
+// give the same count but break ProcessColModels.
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {
     CVector vel = pB->m_vecCentre - pA->m_vecCentre;
     CVector *v = &vel;
-    float v2 = DotProduct(vel, vel);
+    // FAKEMATCH (#2213): the brackets here and on pdtp only add scheduler nodes
+    float v2 = (DotProduct(vel, vel));
     CVector V[3], n, pip, a = pA->m_vecCentre;
     float r = pA->m_fRadius;
 
     pPlane->GetNormal(n);
-    float pdtp = DotProduct(a, n) - pPlane->GetNormalOffset();
+    float pdtp = ((DotProduct(a, n)) - (pPlane->GetNormalOffset()));
     DecompressTranslationVector(V[0], pVerts[pP->m_nIndex1]);
     if (CMaths::Abs(pdtp) > r)
     {
@@ -1720,7 +1712,6 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
         return true;
     return ClosestSquaredDistanceBetweenFiniteLines(&a, &V[0], &V[2], v, v2) < r;
 }
-#endif
 
 void CCollision::CalculateTrianglePlanes(CColModel *pModel)
 {
@@ -1795,6 +1786,9 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: commute. first difference is the first dot
+// product's term order (`fld [esp+44h]; fmul st(1)` against `fld st(1); fmul [esp+40h]`): the commute lines of its sums
+// [46/782]
 // Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
 // which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root

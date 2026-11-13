@@ -112,6 +112,9 @@ CTask *CTaskInteriorBeInHouse::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. `node tv230 (&m_pCurrInteriorInfo)
+// prio=118` is taken before `_this$ prio=111`, so tv230 gets esi and this edi; the original has them the other way:
+// this needs 8 more priority (more references in heavy blocks) or the address temporary fewer [40/178]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: `m_pCurrInteriorInfo = NULL;` moved to the end or past the bed block
 // scores 20-22 against 37 but changes meaning; at the top of the function it is 23 in the batch, but 274 bytes against
