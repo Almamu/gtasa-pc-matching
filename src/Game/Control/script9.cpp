@@ -2451,6 +2451,8 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 }
 
 
+// (tri5, 2026-11-13: slots) frame-model.py: 15 of the original's 24 slot groups as is, 17 at best from a single
+// reference-count change (SourceX +1): several changes are needed, so no lever yet.
 // A draft, compiled outside NONMATCHING as it is what emits this file's copies of CVehicleModelInfo::GetVehicleUpgrade,
 // CEntitySeekPosCalculatorRadiusAngleOffset(float, float), CAtomicModelInfo::GetIsReplacementUpgrade and GetUpgradeId
 // (492e10, 492f40, 492f70, 492f80). Its asm is still what's linked.

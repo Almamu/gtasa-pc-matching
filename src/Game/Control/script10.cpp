@@ -1968,6 +1968,12 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
     }
 }
 
+// (tri5, 2026-11-13: slots) frame-model.py original puts 1814's radius at -184 and 1854's and 1855's at -180, so the
+// original has a variable of 1814's own for it. The walk relisted with that split and with ONE MORE reference of
+// pSecondPed (4 when the frame is packed; both listings show 3) gives all five 4-byte slot groups; no other single or
+// paired reference change does. A block-local `float Radius` in 1814 gives four of the groups, but their order needs
+// the pSecondPed reference (51 bytes alone). Not found: where that reference comes from (the chain split into two
+// statements, Android's `pSecondPed = NULL;` first, pTargetEntity assigned after the join: no).
 // a draft, compiled outside NONMATCHING as it is what emits the CMatrix::Translate, CAnimNameDescriptor and
 // CPatrolRoute::Add copies (46ae00-46ae80). Android's, with PC's changes: 1805 restarts the replay buffer; 1808 turns
 // the engine on before it stores the height; 1814, 1818, 1839, 1845-1847 and 1857 set the compare flag false and then

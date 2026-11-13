@@ -130,6 +130,9 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 }
 
 #ifdef NONMATCHING
+// (tri5, 2026-11-13: colour/constants) The logging compiler has one temporary for 0 (refs=246), but the allocator gives
+// ebx only to three short tv0 ranges (weight 1). The original keeps 0 in ebx for the whole function, so its zero was
+// one function-long range. No source lever is known for that.
 // Instruction for instruction the original's, but the original keeps 0 in ebx for the whole function (`xor ebx, ebx`
 // in the prologue, then `push ebx` for each 0 argument, `cmp word ptr [esi + 124h], bx`, `mov [esi + 80h], bx`), and
 // ebx only takes 10h, 21h or 32h in cases that no longer need the zero. This zeroes eax in the prologue and pushes
