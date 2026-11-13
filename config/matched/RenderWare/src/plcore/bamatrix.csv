@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f18b0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixMultiply,matching,112,90,,,,
 7f1920,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixOrthoNormalize,matching,16,90,,,,
 7f1930,src/RenderWare/src/plcore/bamatrix.c,_MatrixOrthoNormalize,matching,976,90,,,,
-7f1d00,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixRotateOneMinusCosineSine,nonmatching,720,5e,,,,
+7f1d00,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixRotateOneMinusCosineSine,matching,720,90,,,,
 7f1fd0,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixRotate,matching,160,90,,,,
 7f2070,src/RenderWare/src/plcore/bamatrix.c,_RwMatrixInvert,matching,240,90,,,,
 7f2160,src/RenderWare/src/plcore/bamatrix.c,_MatrixInvertGeneric,matching,352,90,,,,

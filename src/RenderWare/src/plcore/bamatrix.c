@@ -569,20 +569,29 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
     return MatrixOrthoNormalize(dst, src);
 }
 
-#ifdef NONMATCHING
-/* Under VC6, 27 bytes off (7 instructions): each concatenation returns after its copy (the original gives each its own
- * epilogue), and vLeading's and vCrossed's products are written with each operand bracketed, as an SDK macro expands
- * them, which gives every float instruction of the original (rw3a). What's left is where VC6 puts six integer
- * instructions (combineOp's load and `sub eax, 0`, the zero position, the flags) among the x87 ones: the original has
- * four after right.z's fsub and two after up.x's, ours none and six.
- * (rw6) The brackets round the first row's right-hand sides are what moves them up one place (55 bytes without, 51 with
- * any two of the three); they'd be FAKEMATCH-style if it matched. Nothing found for the other place, with all in one
- * compile per search and the bytes compared: brackets round any of the other six right-hand sides or round their
- * operands (4096 forms), the position's and flags' statements at every place among the axes (10000), the leading and
- * crossed products bare, bracketed or by operand (8000), RwV3dScale written out four ways for each vector (375), and
- * 12000 random combinations of all of those.
- * (rw6b) Deleting later axis statements moves the integer block later: VC6 places it from the block's end, not by
- * source. */
+/* FAKEMATCH (#2287): this macro for RwV3dScale and the brackets round the nine axes' right-hand sides. Every x87
+ * instruction is the original's with the SDK header's RwV3dScale and bare right-hand sides too (27 bytes off with
+ * three of them bracketed); what those leave wrong is where six integer instructions (combineOp's load and
+ * `sub eax, 0`, the zero position, the flags) go among the x87 ones, four after right.z's fsub and two after up.x's
+ * in the original. VC6's scheduler works in regions of 81 nodes counted from the block's start, and a node is an
+ * instruction or a temporary that is folded away later (a bracket round float arithmetic or a read through a
+ * pointer, a float named for one use), so the place is a count: the original has four nodes more ahead of
+ * right.z than the header's macro and three bracketed rows give. The macro's two pointer temporaries and the nine
+ * brackets are one way to that count out of many (134 of 648 mixes of six macro bodies over the three scales match),
+ * so which the original had isn't shown.
+ * Each concatenation returns after its copy (the original gives each its own epilogue), and vLeading's and vCrossed's
+ * products have each operand bracketed, as an SDK macro expands them, which the x87 instructions' order needs (rw3a). */
+#define RwV3dScale_7f1d00(o, a, s) \
+    MACRO_START \
+    { \
+        const RwV3d *_a = (a); \
+        RwV3d *_o = (o); \
+        _o->x = ((_a->x) * ((s))); \
+        _o->y = ((_a->y) * ((s))); \
+        _o->z = ((_a->z) * ((s))); \
+    } \
+    MACRO_STOP
+
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -595,24 +604,24 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     vLeading.x = ((RwReal)1) - ((unitAxis->x) * (unitAxis->x));
     vLeading.y = ((RwReal)1) - ((unitAxis->y) * (unitAxis->y));
     vLeading.z = ((RwReal)1) - ((unitAxis->z) * (unitAxis->z));
-    RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
+    RwV3dScale_7f1d00(&vLeading, &vLeading, oneMinusCosine);
     vCrossed.x = ((unitAxis->y) * (unitAxis->z));
     vCrossed.y = ((unitAxis->z) * (unitAxis->x));
     vCrossed.z = ((unitAxis->x) * (unitAxis->y));
-    RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
-    RwV3dScale(&vScaled, unitAxis, sine);
+    RwV3dScale_7f1d00(&vCrossed, &vCrossed, oneMinusCosine);
+    RwV3dScale_7f1d00(&vScaled, unitAxis, sine);
 
     mRotate.right.x = (((RwReal)1) - vLeading.x);
     mRotate.right.y = (vCrossed.z + vScaled.z);
     mRotate.right.z = (vCrossed.y - vScaled.y);
 
-    mRotate.up.x = vCrossed.z - vScaled.z;
-    mRotate.up.y = ((RwReal)1) - vLeading.y;
-    mRotate.up.z = vScaled.x + vCrossed.x;
+    mRotate.up.x = (vCrossed.z - vScaled.z);
+    mRotate.up.y = (((RwReal)1) - vLeading.y);
+    mRotate.up.z = (vScaled.x + vCrossed.x);
 
-    mRotate.at.x = vScaled.y + vCrossed.y;
-    mRotate.at.y = vCrossed.x - vScaled.x;
-    mRotate.at.z = ((RwReal)1) - vLeading.z;
+    mRotate.at.x = (vScaled.y + vCrossed.y);
+    mRotate.at.y = (vCrossed.x - vScaled.x);
+    mRotate.at.z = (((RwReal)1) - vLeading.z);
 
     mRotate.pos.x = ((RwReal)0);
     mRotate.pos.y = ((RwReal)0);
@@ -639,7 +648,6 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 
     return matrix;
 }
-#endif
 
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwOpCombineType combineOp)
 {
