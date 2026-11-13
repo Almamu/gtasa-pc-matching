@@ -2429,19 +2429,13 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed *pPed)
     return false;
 }
 
-#ifdef NONMATCHING
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
 static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
-// inl2 (2026-11-12): Android's CWeaponInfo::GetAnimLoopEnd (in WeaponInfo.h under NONMATCHING) for fLoopEnd gives
-// the original's out-of-line call to its copy (608f20, as GetAnimLoopStart's 608f00), where the ternary written out
-// was inlined: 192 normalised instructions off to 92.
-// Only the block layout differs: the original lays the not-blocked path (StartAnim, then SetMoveAnim and the return)
-// straight after the blocked-position tests and moves the pistol-whip cancel and the blocked-position body past the
-// epilogue, so its tests jump the other way and many jumps are near (0x34 bytes longer); cl keeps source order. An
-// inverted first test, an int or explicitly cleared flag and `!= false` don't change it. Everything else matches.
+// CWeaponInfo::GetAnimLoopEnd for fLoopEnd is the original's out-of-line call to its copy (608f20, as
+// GetAnimLoopStart's 608f00)
 bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
 {
     if (m_lookIkInUse)
@@ -2511,14 +2505,18 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
         return false;
     }
 
-    bool bPositionBlocked = false;
+    // FAKEMATCH (#2145): Android has the flag start false and set it in the inner if (`m_nLastCommand !=
+    // GCOMMAND_PISTOLWHIP && (m_nNextCommand != GCOMMAND_PISTOLWHIP || m_pAnim)`). Only a flag that starts true on the
+    // blocked path and is cleared gives the original's layout: StartAnim's arm and the function's tail straight after
+    // these tests, the pistol-whip cancel and the blocked body past the epilogue
+    bool bPositionBlocked = (pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
+                            (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
+                             !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM));
 
-    if ((pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
-        (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
-         !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)))
+    if (bPositionBlocked)
     {
-        if (m_nLastCommand != GCOMMAND_PISTOLWHIP && (m_nNextCommand != GCOMMAND_PISTOLWHIP || m_pAnim))
-            bPositionBlocked = true;
+        if (m_nLastCommand == GCOMMAND_PISTOLWHIP || (m_nNextCommand == GCOMMAND_PISTOLWHIP && m_pAnim == NULL))
+            bPositionBlocked = false;
     }
     else if (m_nNextCommand == GCOMMAND_PISTOLWHIP && m_nLastCommand <= GCOMMAND_FIREBURST)
     {
@@ -2806,7 +2804,6 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
     m_bIsInControl = false;
     return false;
 }
-#endif
 
 uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
