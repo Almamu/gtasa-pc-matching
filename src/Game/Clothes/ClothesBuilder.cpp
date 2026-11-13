@@ -1290,7 +1290,10 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
         if (i < CLOTHES_TEX_TATTOOS9)
         {
             pTattoos = PutOnClothes(pTattoos, txd, pTextureKeys[i + 1], &txd14);
-            txd = txd14;  // FAKEMATCH (#795): in both arms for the reference count, which orders the frame
+            // in both arms, as the frame shows (#795): the frame is packed before cross-jumping merges the two copies,
+            // and txd14 needs both for 7 references against txd18's 6 and the slot below it (one copy after the if
+            // ties at 6, and txd18 takes the slot)
+            txd = txd14;
         }
         else
         {
