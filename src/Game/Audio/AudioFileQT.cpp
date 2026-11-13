@@ -296,6 +296,8 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (free2, 2026-11-13) Also no change: a `long` or initialised OSErr result set only on the missing-track path with
+// `return err;` kept inside the else (cl propagates the single constant def), and `(OSErr)(long)invalidTrack`.
 // (src9, 2026-11-13) A `long` (or `int`) result merged from both arms (`if (!track) result = invalidTrack; else
 // {...; result = err;} return result;`) gives the original's `mov eax, 0xfffff827`, but the other arm then returns
 // through `movsx eax, si` and NewMovieFromFile's early return no longer shares the final `mov ax, si` (0xf9 bytes). So

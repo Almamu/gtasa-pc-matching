@@ -3822,10 +3822,11 @@ CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
 // Android's AnimationId value: not added to AnimManager.h's enum, as TaskInterior.cpp's journal explains
 const AnimationId ANIM_STD_OPENDOOR = (AnimationId)153;
 
-// the door offsets, in .data rather than folded into literals
-float unk_8d2ee0 = 0.75f;
-float unk_8d2ee4 = -0.5f;
-float unk_8d2ee8 = 2.0f;
+// the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
+// lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
+static float unk_8d2ee0 = 0.75f;
+static float unk_8d2ee4 = -0.5f;
+static float unk_8d2ee8 = 2.0f;
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
     : m_pDoor(pDoor),
@@ -3872,21 +3873,6 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
         return new CTaskComplexGotoDoorAndOpen(m_target1, m_target2);
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source: the original loads target1.x into
-// eax before computing target2, an instruction this lacks.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: every combination of posn, target1 and target2 (both arms) declared then assigned, and
-// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
-// callee, accessor subsets, 1-7 valued-local probes): none closer.
-// 11 bytes long: the original stores the first target into m_target1 only after computing the second, from the same
-// stack temporary, and the two branches' stores merge; here each branch's targets get their own temporaries. Writing
-// the targets straight into the members, through locals declared before the if, or as conditionals all came out
-// further off. (nearmiss3) The tail as `else if (m_bDoor) return NULL;` then the !m_bDoor block takes it from 41 differing
-// instructions to 14 and merges the branches' stores; left: the original loads target1.x into eax before working out
-// target2, whose x then reuses target1's slot. Targets declared before the if, written straight into m_target2, or
-// Android's `vec` copy were further off; the parentheses search found nothing
 CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer())
@@ -3909,17 +3895,13 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         posn += right * unk_8d2ee0;
         if (bGoingIn)
         {
-            CVector target1 = posn + forward * unk_8d2ee4;
-            CVector target2 = posn + forward * unk_8d2ee8;
-            m_target1 = target1;
-            m_target2 = target2;
+            m_target1 = posn + forward * unk_8d2ee4;
+            m_target2 = posn + forward * unk_8d2ee8;
         }
         else
         {
-            CVector target1 = posn - forward * unk_8d2ee4;
-            CVector target2 = posn - forward * unk_8d2ee8;
-            m_target1 = target1;
-            m_target2 = target2;
+            m_target1 = posn - forward * unk_8d2ee4;
+            m_target2 = posn - forward * unk_8d2ee8;
         }
 
         if (m_pDoor->m_nPhysicalFlags.bInfiniteMassFixed)
@@ -3942,7 +3924,6 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
     CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target2, 0.5f, false, false);
     return p;
 }
-#endif
 
 CTask *CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed *pPed)
 {
