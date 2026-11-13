@@ -6734,34 +6734,26 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     }
 }
 
-#ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
 
-// (ch13, 2026-11-13) Read against the asm: all three colour stores are one place earlier in the original, each ahead
-// of the integer instruction it shares a cycle with (fst blue / mov edx, fst green / push edx, fstp red / push -1.0f),
-// so it is the stores' priority and not one tie. A store only outranks a memory read like that mov with more
-// successors or a longer path, which is what later loads that might alias it would give (the mov itself, and
-// g_fx.m_fxSysSmoke2's): the original's stores may not have been to a local C2 could tell apart from them (a guess
-// from the priority formula, not measured). Not found:
-// the lighting in a local between the stores (1060 bytes), green and red as two statements, the three as one
-// expression, a local for the blue reused for the product, the particle system in a local (260): the rest no change.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler priority (region r76, 53 nodes, no
-// cap): after GetRandomNumberInRange, n35 `fst fxMults+8` (prio 12289, height 9) loses to n41 `mov edx,[esi+300]`
-// (51200). The original's fst had a longer path after it in the region.
-// (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
-// tailout, else, flip, lone, loopinc) and #2019's bracketed Magnitude: no change.
-// 24 bytes off, all in one spot of the WS_SPINNING case: after the GetRandomNumberInRange call for m_blue the original
-// stores it (`fst`) before loading m_lightingFromCollision and stores m_green before pushing it, where this loads it
-// first. Splitting the colour assignments, a local for the blue, a local for the lighting, declaring vel or absGasPedal
-// elsewhere and a local for the particle system didn't move it. PC differs from Android in: the distance test is
-// `distSqr > 64.0f || !pPlayerVehicle`; the spark test is `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added
-// to the spark velocity's z in each arm and sparkDir is a plain copy of it; the slow spark velocity is
-// GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float twice); the type tests take BIKE before
-// QUADBIKE; vel.z's two factors stay apart and there's no + 0.0f; the particle count is MAX(1, ...).
-// Also tried (2026-11-11): a parentheses search (each call argument, assignment and initialiser wrapped, one at a
-// time): no change.
-// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
-// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each one or two of the 17 sites: no change.
+// PC only: the suspension ratio of a wheel off the ground, read from a constant of this file (871d94, between
+// HEADER_CONST_50 and PLANE_STALL_ANGLE) and not from the literal the function's other 1.0f come from. No name known.
+static const float unk_871d94 = 1.0f;
+
+// Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
+// - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
+//   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
+//   `fst m_blue` came a cycle later, behind `mov edx, m_lightingFromCollision`. One more pseudo-instruction ahead of
+//   the fstp fills that cycle, the call moves to the next and takes the fst with it: brackets round vel.z's whole
+//   right-hand side leave it (docs/symptoms/2026-11-13-0932-stores-after-a-call-*). Android's `+ 0.0f` is back in, as it
+//   adds nothing either way.
+// - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
+//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: unk_871d94 above.
+// SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
+// PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
+// `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
+// plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float
+// twice); the type tests take BIKE before QUADBIKE; the particle count is MAX(1, ...).
 uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
@@ -6788,7 +6780,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             doRubberParticles = false;
     }
 
-    if (fSusRatio >= 1.0f)
+    if (fSusRatio >= unk_871d94)
         return 0;
 
     bool8 wheelInWater = false;
@@ -6850,7 +6842,10 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             RwV3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.x * -30.0f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.y * -30.0f);
-            vel.z = ((rand() % 10000) * 0.0001f) * 0.8f;
+            // FAKEMATCH (#1766): Android's line with two pairs of brackets: the inner pair keeps the two factors
+            // apart, and the outer pair leaves the pseudo-instruction that puts the three colour stores below a cycle
+            // ahead of the integer instructions they share cycles with
+            vel.z = (((rand() % 10000) * 0.0001f) * 0.8f + 0.0f);
             fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
             fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
             g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
@@ -6991,7 +6986,6 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     }
     return 0;
 }
-#endif
 
 #include "../Core/TimeCycle.h"
 

@@ -223,21 +223,17 @@ void CPointLights::RemoveLightsAffectingObject()
 // in .data, between other files' data
 extern float FogSizes[8];
 
-#ifdef NONMATCHING
 // PC's is older than Android's: the coordinates are cut to 16 bits and rounded down with a %, the sprite's index comes
-// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. The code and the
-// frame's size are the original's; its locals' slots aren't. The original keeps the float Y in the slot of the integer
-// Y it's loaded from, and Size, MinX, MaxX and the inner loop's start one slot higher. The order of the declarations
-// doesn't change that. Without fX and fY, or with the second differences in DiffX and DiffY, the first dot product keeps DiffY on the
-// FPU stack, and the frame is 4 bytes smaller
-// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
+// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. X, Y and Index
+// are each loop nest's own (the original has them in other slots in the two), and the directional light's second
+// differences are stored in DiffX and DiffY again, where Android has DiffX2 and DiffY2: the original has one slot
+// for both
 void CPointLights::RenderFogEffect()
 {
-    Int32 Light, X, Y;
-    Int16 Index;
+    Int32 Light;
     RwV3d ScreenPos;
     float MinX, MaxX, MinY, MaxY;
-    float DiffX2, DiffY2, DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
+    float DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
     float Intensity, LengthRel;
     float Strength;
     CColPoint TestColPoint;
@@ -305,11 +301,11 @@ void CPointLights::RenderFogEffect()
                     MinY -= 5.0f;
                     MaxY += 5.0f;
 
-                    for (X = (Int16)MinX - (Int16)MinX % 4; X <= (Int16)MaxX + 4; X += 4)
+                    for (Int32 X = (Int16)MinX - (Int16)MinX % 4; X <= (Int16)MaxX + 4; X += 4)
                     {
-                        for (Y = (Int16)MinY - (Int16)MinY % 4; Y <= (Int16)MaxY + 4; Y += 4)
+                        for (Int32 Y = (Int16)MinY - (Int16)MinY % 4; Y <= (Int16)MaxY + 4; Y += 4)
                         {
-                            Index = ((X >> 2) ^ (Y >> 2)) & 15;
+                            Int16 Index = ((X >> 2) ^ (Y >> 2)) & 15;
                             if (Index & 1)
                             {
                                 Index >>= 1;
@@ -328,14 +324,14 @@ void CPointLights::RenderFogEffect()
                                     {
                                         FogPos.z = TestColPoint.GetPosition().z + 1.3f;
 
-                                        DiffX2 = X - aLights[Light].Coors.x;
-                                        DiffY2 = Y - aLights[Light].Coors.y;
+                                        DiffX = X - aLights[Light].Coors.x;
+                                        DiffY = Y - aLights[Light].Coors.y;
                                         DiffZ = FogPos.z - aLights[Light].Coors.z;
-                                        DotP = DiffX2 * aLights[Light].Dir.x + DiffY2 * aLights[Light].Dir.y +
+                                        DotP = DiffX * aLights[Light].Dir.x + DiffY * aLights[Light].Dir.y +
                                                DiffZ * aLights[Light].Dir.z;
                                         if (DotP > 0.0f && DotP < 12.0f)
                                         {
-                                            LenSq = DiffX2 * DiffX2 + DiffY2 * DiffY2 + DiffZ * DiffZ;
+                                            LenSq = DiffX * DiffX + DiffY * DiffY + DiffZ * DiffZ;
                                             PerpSq = LenSq - DotP * DotP;
 
                                             if (PerpSq < 25.0f)
@@ -376,11 +372,11 @@ void CPointLights::RenderFogEffect()
                         MinY = aLights[Light].Coors.y - Size;
                         MaxY = Size + aLights[Light].Coors.y;
 
-                        for (X = (Int16)MinX - (Int16)MinX % 2; X <= (Int16)MaxX + 2; X += 2)
+                        for (Int32 X = (Int16)MinX - (Int16)MinX % 2; X <= (Int16)MaxX + 2; X += 2)
                         {
-                            for (Y = (Int16)MinY - (Int16)MinY % 2; Y <= (Int16)MaxY + 2; Y += 2)
+                            for (Int32 Y = (Int16)MinY - (Int16)MinY % 2; Y <= (Int16)MaxY + 2; Y += 2)
                             {
-                                Index = ((X / 2) ^ (Y / 2)) & 15;
+                                Int16 Index = ((X / 2) ^ (Y / 2)) & 15;
                                 if (Index & 1)
                                 {
                                     Index >>= 1;
@@ -428,7 +424,6 @@ void CPointLights::RenderFogEffect()
 
     CSprite::FlushSpriteBuffer();
 }
-#endif
 
 bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
 {
