@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e6ca0,src/Game/Vehicles/WaterLevel.cpp,?BlockHit@CWaterLevel@@SAXHH@Z,matching,112,90,,,,
 6e6d10,src/Game/Vehicles/WaterLevel.cpp,?ScanThroughBlocks@CWaterLevel@@SAXXZ,matching,400,90,,,,
 6e6ea0,src/Game/Vehicles/WaterLevel.cpp,?FindWaveMultiplierFromDistToCam@@YAMM@Z,matching,80,90,,,,
-6e6ef0,src/Game/Vehicles/WaterLevel.cpp,?CalculateWavesForCoordinate@CWaterLevel@@SAXHHMMPAM00PAVCVector@@@Z,nonmatching,800,90,,,,
+6e6ef0,src/Game/Vehicles/WaterLevel.cpp,?CalculateWavesForCoordinate@CWaterLevel@@SAXHHMMPAM00PAVCVector@@@Z,matching,800,90,,,,
 6e7210,src/Game/Vehicles/WaterLevel.cpp,?CalculateWavesOnlyForCoordinate@CWaterLevel@@SAXHHMMPAM@Z,matching,400,90,,,,
 6e73a0,src/Game/Vehicles/WaterLevel.cpp,?SplitWaterRectangleAlongXLine@CWaterLevel@@SAXHHHHHVCRenPar@@000@Z,matching,720,90,,,,
 6e7670,src/Game/Vehicles/WaterLevel.cpp,?RenderTransparentWater@CWaterLevel@@SAXXZ,matching,16,90,,,,

@@ -857,18 +857,15 @@ extern float unk_8d3924;
 static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: caller frame, not a logged stage: the
-// inliner turns the call down (go=0, cost78=794, before scoring), yet with any body here 6e8780 packs its frame 4 bytes
-// smaller, so cl uses what it sees of the body for the caller's slots. The caller's source is the lead.
-// (tinyV, 2026-11-12) MATCHES on its own now with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since
-// Vector.h brackets DotProduct's sum, #1988; `(0.577f * pNormal->x) + ...` per term was 4 bytes off), but it can't be
-// compiled: with any body of this function in the file (this one, the per-term one, any highlight form), its caller
-// RenderHighDetailWaterTriangle_OneLayer (6e8780, and the build's other differences after it) packs its stack
-// differently (frame 4 bytes smaller; Shading and HighLight no longer share the slots of the earlier CVector2D
-// temporaries at [esp + 0x90] / [esp + 0xa0]). A 0-63 declaration pad ahead of the callers doesn't change that, so it
-// isn't the symbol count; the callers' source (where Shading and HighLight live, Shading = 0.577f after the call) is
-// the lead.
+// (src9, 2026-11-13) Matches, and so does its caller RenderHighDetailWaterTriangle_OneLayer (6e8780) with this body in
+// the file. cl 13 notes what a function does with each pointer parameter and uses it in its callers: one that's only
+// stored through (`*p = ...`) lets the caller treat its local as a plain one after the call, so 6e8780 dropped the
+// dead `Shading = 0.577f` store and packed its frame 4 bytes smaller (Shading sharing BigWaves's slot). Copying
+// pResultShading anywhere (a reference or a pointer local) marks it as more than stored through, and the caller keeps
+// Shading in memory as the original does; reading *pResultShading back instead changes this function's code.
+// pResultHighLight is read back already (the second line), so it needs nothing. Before (tinyV, 2026-11-12): it matched
+// on its own with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since Vector.h brackets
+// DotProduct's sum, #1988), but any body here moved the caller's frame.
 // (ntiny, 2026-11-12) The original reads 0.577 at 872004 in the file's own .rdata, which the shading's factored
 // multiply reads too.
 void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
@@ -906,13 +903,15 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
 
     pNormal->Normalise();
 
-    *pResultShading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
+    // FAKEMATCH (#2168): a reference to the shading (no such local in Android's DWARF, which has the unused floats
+    // Shad1 and Shad2 here), so that the caller sees pResultShading as more than stored through (see above)
+    float &Shading = *pResultShading;
+    Shading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
     *pResultHighLight = CWeather::SunGlare * MAX(0.0f, MIN(0.99f, *pResultHighLight * Val1 - Val2));
 }
-#endif
 
 void CWaterLevel::CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
                                                   float *pResultHeight)
