@@ -621,10 +621,11 @@ void CTrailer::PreRender()
         float fRotCarbAngle = MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())));
 
         PropRotate -= fRotCarbAngle * CTimer::GetTimeStep();
-        // FAKEMATCH (#703): only this copy stores the member before the stack slot the argument comes from
-        fRotCarbAngle = PropRotate;
+        // The original stores the angle in a frame slot and pushes it from there with mov/push, the shape of a named
+        // local (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes PropRotate itself
+        float fAngle = PropRotate;
 
-        SetComponentRotation(m_aCarNodes[21], 0, fRotCarbAngle, true);
+        SetComponentRotation(m_aCarNodes[21], 0, fAngle, true);
     }
 }
 

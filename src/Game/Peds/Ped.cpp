@@ -1472,7 +1472,9 @@ bool CPed::TurnBody()
             m_pEntLookEntity->GetPosition().x, m_pEntLookEntity->GetPosition().y, GetPosition().x, GetPosition().y);
     }
 
-    // FAKEMATCH (#994): Android passes m_fLookHeading straight in; only the copy first gives the original's frame slot
+    // The original stores the heading in a frame slot and pushes it from there with mov/push, the shape of a named
+    // local passed to the call (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes the
+    // member straight in, which has no slot
     fDesiredHeading = m_fLookHeading;
     fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
     fCurrentHeadingDegrees = m_fCurrentHeading;

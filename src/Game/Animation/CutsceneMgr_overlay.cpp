@@ -317,8 +317,9 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                         CTimeCycle::StartExtraColour(iExtraCol, false);
                         bFoundExtraCol = true;
                     }
-                    // FAKEMATCH (#887): not in Android's; without it this path doesn't jump back to bFoundExtraCol's
-                    // initialisation before the loop, as the original's does
+                    // not in Android's, but the original stores false here: this path jumps back to the
+                    // `mov byte ptr [esp+13h], 0` of bFoundExtraCol's initialisation before the loop (5b09c4), which
+                    // cl only cross-jumps to from a path that ends in the same store
                     else
                         bFoundExtraCol = false;
                 }

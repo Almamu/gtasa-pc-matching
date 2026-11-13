@@ -273,10 +273,11 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
     src/RenderWare/src/basync.c
 ```
 
-VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, but not the
-inliner. VC6 spells its limits in lower case, `/d2inls<n>` and `/d2inlt<n>` (`/d2inlS` is `C1007`), though neither changed
-basync.c. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve RenderWare files. The
-inliner's lines, cl 13 only, look like this:
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, and its
+own inliner's lines ([VC6's inliner](#vc6s-inliner), below). Its objects, logging, were the same as stock VC6's but for their
+timestamps for twelve RenderWare files, and again for fifteen with the inliner's hooks (section by section and symbol by
+symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the output folder's name). cl 13's
+inliner lines look like this:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -293,9 +294,48 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
 It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
-allocator's choices for the integer registers, which floating-point values stay on the x87 stack and the instruction
-scheduler's choices and the block layout's (below). It doesn't show which operand of a commutative x87 operation is the
-memory one: that's already settled in the IL that reaches code generation (see the x87 stack).
+allocator's choices for the integer registers, which floating-point values stay on the x87 stack, the instruction
+scheduler's choices, the block layout's and the order of a commutative operation's operands (below).
+
+### VC6's inliner
+
+VC6's C2 (RenderWare's, `/Ob2`) has another inliner than cl 13's: no scores and no `inlS`/`inlT` (it parses `/d2inls<n>` and
+`/d2inlt<n>`, lower case, and never reads them), only sizes and a budget per function. Its lines:
+
+```
+C2LOG: inline TextureDefaultFind size=141 budget=1000
+C2LOG: caller TextureDefaultFind callee RwTexDictionaryFindNamedTexture go=1 size=83 budget=1000 depth=1 maxdepth=8 left=2 total=141 flags68=6a
+C2LOG: caller RwTexDictionaryFindNamedTexture callee StringCompare go=1 size=129 budget=458 depth=2 maxdepth=8 left=1 total=224 flags68=48
+C2LOG: call StringCompare inlined=1 budget=329 total=353
+C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
+```
+
+- `size` is a function's size as the front end counted it while parsing, before any optimisation: it's in the IL, and C2
+  only reads it. Roughly one per operator, operand and statement: `int f(void) { return 0; }` is 14 and
+  `int f(int a) { return a; }` 16, `int l = a; return l;` in its place 21, `g = a; return 0;` 20, `if (a) g = 1; return 0;`
+  23 and with `if (a != 0)` 25, `return !a;` 17 and `return a == 0;` 18, `void f(int a) { g = a; }` 17 and with a closing
+  `return;` 18.
+- An `inline` line starts each function C2 looks for calls in. Its `budget` is twice its own size, at least 1000 and at
+  most 35000.
+- A `caller` line is the verdict on one call, in the order the calls come in the function: `go=1` if the callee is
+  `__forceinline` (`flags68` has 2000h), or its size is 40 or less, or its size is no more than the `budget` left. It's
+  `go=0` past `maxdepth` (`#pragma inline_depth`, 8 unless set), or once `total`, the function's size with everything
+  expanded into it so far, is over 35000.
+- A callee over 40 takes its size off the budget. One of 40 or less is free, however many times it's expanded, and so is a
+  `__forceinline` one, whatever its size.
+- The calls in the callee's copy are then looked at the same way, one level deeper (`depth`), with a budget of what the
+  caller has left divided by `left`, the calls the caller still has to look at, this one included. What they use comes off
+  the caller's budget too.
+- A `call` line ends each call, after the lines of the calls in its copy: `inlined` says whether it was expanded (a later
+  check can still refuse a `go=1`), and `budget` what that leaves the caller. A `call` line with no `caller` line before
+  it was turned down before the verdict, as when the arguments don't fit the callee's parameters.
+- No line at all means the call was never a candidate: no body in this file, neither `inline` nor `/Ob2`, or a callee
+  of 175 or more, which is never offered for expansion (174 has verdicts, 175 none).
+
+So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
+decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
+before it. To move it, look for the form that changes those counts: an `inline` function that's a macro in the SDK's
+headers or the other way round, a local, an explicit comparison.
 
 ### The register allocator
 
@@ -387,7 +427,7 @@ C2LOG:	x87 node id=83 _green$11274 prio=20 order=1084 weight=20 -> spill
 
 What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
 (`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory
-one, so that order (#2054's reference-order rule) is the optimiser's. Neither this allocator nor the scheduler changes it.
+one, so that order is the optimiser's (see operand order). Neither this allocator nor the scheduler changes it.
 
 ### The scheduler
 
@@ -500,6 +540,69 @@ instructions everywhere else. Seen with it:
   first test's `return FALSE` and sends it forward to the last one's, where the original keeps the first copy and the
   later tests jump back to it. `sunk` always keeps the label's copy, so the form wanted is one where the later tests
   jump to the first return's label (a `tail` merge keeping the first) or never get a copy of their own.
+
+### Operand order
+
+(cl 13 only.) Which operand of a commutative operation comes first, `fld a; fmul b` or `fld b; fmul a`, is decided once,
+in the optimiser, as it turns the IL into expression trees (`1070eea3`). It flattens a chain of one operation (`a + b +
+c`) into a single list of operands, gives each operand a rank, and sorts the list by rank, highest first, a tie keeping
+the order the operands came in. The first is the one computed or loaded first, and the last is the memory operand.
+Adds, multiplies, `&`, `|` and `^` are sorted, on floats and on integers alike; a `-`, a `/` and a compare aren't, and
+keep their source order. A `commute` line shows each sort: the function, the source line, the operation, the operands
+with their ranks in the order they came, and after `->` the order they were left in:
+
+```
+C2LOG:	commute f1 line 6 mul ?gB@@3MA$33 1.0420 ?gA@@3MA$32 1.0400 -> ?gB@@3MA$33 ?gA@@3MA$32
+C2LOG:	commute f7 line 12 add (mul [_p$$2+0] _a$$1) 103.4078 (mul ?gA@@3MA$32 #14666352) 102.0430 -> (mul [_p$$2+0] _a$$1) (mul ?gA@@3MA$32 #14666352)
+C2LOG:	commute f7 line 12 mul lower [_p$$2+0] _a$$1 -> _a$$1 [_p$$2+0]
+```
+
+- An operand is named as the listing names it (`_n$` a local or a parameter, `?gA@@3MA` a global, `$T<n>` a temporary of
+  the front end, `tv<n>` one of C2's own), with `+<offset>` for a member of a local that C2 has split into its members
+  (a `CVector`'s `x`, `y` and `z`) and `$<n>`, C2's number for the symbol. `[base+offset]` is a value read through a
+  pointer, `#<n>` a constant, and `(op operands)` a computed operand, three levels deep. `paren` is what the front end
+  puts round a bracketed sub-expression, a `(float)` cast of a float and a named float local's value (C2 replaces the
+  local by it): it stops the flattening, which is why brackets change code. `cvt` is a conversion, `neg` a negation.
+- The rank is printed as two hexadecimal words, `high.low`. The high word is 0 for a constant, 1 for any other single
+  operand, and for a computed one its register count (as Sethi and Ullman count it, 7 more for a call) times 256 plus its
+  size, so a computed operand always comes before a single one, a bigger one before a smaller, and a constant last.
+- The low word, which decides between operands of one kind, is a hash. For a variable it's its number times 32, 16 bits
+  of it (xored with the number shifted right 11), and for one of C2's temporaries its number times 64, so the one with
+  the higher number comes first (up to 2048, or 1024 for a temporary). For a value read through a pointer it's the
+  offset, plus 8 (for the usual kind of reference), plus 256 times the pointer's hash: of a pointer variable's number
+  only the last three bits survive. For a computed operand it's the sum of its operands' hashes, each shifted left by
+  its place in its sorted list (0 for the first, 1 for the next...), plus 46 for an add or 48 for a multiply, again only
+  16 bits. Equal ranks keep their order (`tv133` against `_p$` in #2054's `t46.cpp`).
+- Each function is sorted twice, and some later passes sort again: the last line for a source line and operation is the
+  one that counts.
+- `lower` (floats only): after all that, the float lowering (`107a24e3`) puts a first operand read through a pointer
+  after a second that's a variable, a temporary or an address. So against anything direct, a member through a pointer is
+  the memory operand. A bracketed one isn't moved, being a `paren` and no longer read through a pointer (`FightHitCar`,
+  61d0b0, #2055).
+
+The numbers come from C2's symbol tables, made again for each function in pools of 32, each numbered as it's made: the
+parameters (the last one first), locals and the front end's temporaries from 1 to 31, in the order the IL first refers to
+them (a split local's members when it's split), globals and statics from 32 to 63 in the same order, C2's own temporaries
+from 64 to 95, and the pools needed after those from 128 up, in the order they're needed. A symbol C2 lets go keeps its
+number, and the next one it makes takes it. That's #2054's rule seen from inside:
+
+- Of two locals, or two globals, the one first referred to later has the higher number and comes first. Unless one has
+  a number freed earlier: `IsApproachable` (5ea220)'s `w.z` is `$21` against `n.z`'s `$18`, so cl loads `w.z` first,
+  while `w.x` and `w.y` are `$24` and `$26`. The original loads `n.z` first, so its `w.z` had a number below 18.
+- A global comes before a local or a parameter only while the function's locals, parameters and front-end temporaries
+  fit in 31: with 40 float locals, the last is `$136` and comes before a global (`$32`). Parameters come after locals.
+- Of two values read through pointers, the pointer's number counts only modulo 8 (`$15` gives `e008`, `$16` `0008`), or
+  modulo 4 when the pointer is one of C2's temporaries (an address it computed once and kept), and a member at a non-zero
+  offset is often read through a computed address (`(add _p$ #4)`), which makes it a computed operand and puts it first.
+  That's where the parity and period-4 counts of #2054 come from.
+- A sum's terms are ordered by hashes that wrap at 16 bits: `PlayerControlFighter` (687530)'s squared components are
+  `$616`, `$709` and `$711`, whose squares hash to `e730`, `0a10` and `0ad0` (the last two having wrapped), so it sums
+  x, z, y where the original sums z, y, x.
+
+So when an operand order is off, find the line, and see which rule decides it: a kind (constant, single, computed), the
+pointer swap, or the numbers. With numbers, the operand the original loads first needs the higher one: referred to later
+in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
+another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.

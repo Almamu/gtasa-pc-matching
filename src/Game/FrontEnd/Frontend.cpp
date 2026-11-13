@@ -903,6 +903,14 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (ch1, 2026-11-13) Unchanged. What's left, read with the logging compiler: (1) the section loop's CRect: all four
+// inlined StretchX/StretchY results are x87 stack ranges ($T, prio=16, `-> stack`), and the first two products come out
+// stretch * index (`fmul [mem]`, the stretch consumed) like the original's four, the last two index * stretch
+// (`fld [mem]; fmul st(1)`, the stretch popped later); the products' source order, either side of the sums, changes
+// nothing, which points at the optimiser's reference order (the (i + 1) and (j + 1) conversions are shared with the tests).
+// (2) the legend block: the original puts y_position in max_e's slot and halfy in max_w's (y_position placed first);
+// here halfy takes max_e's and y_position yyy's. The three legend locals declared first in any order, or a loop variable of its own for either legend loop (Android's second
+// one has `Int32 i`) changes neither.
 // (scr, 2026-11-13) StretchX/StretchY now return Android's new_size local (their own copies and every matched caller
 // are unchanged): 16 -> 8 normalised instructions, and the count no longer matters (0 to 15 unused ints all give 8).
 // The section loop's x87 copies now match; left are one CRect's products (fld; fmul st(1) where the original has
@@ -2143,15 +2151,6 @@ void CMenuManager::DrawFrontEnd()
     DrawBackground();
 }
 
-#ifdef NONMATCHING
-// Same size and shape as the original, except one case: the original's three cases that draw the background at the top
-// right, (w - StretchX(256), 0, w, StretchY(256)), come out as three blocks with the screen width in ecx, eax and edx,
-// and BACKGROUND3's shares its tail with BACKGROUND8's, while cl merges BACKGROUND3's into BACKGROUND2's. Every order of
-// the five case groups (120) and several spellings of BACKGROUND3's rectangle kept the merge, and the scratch registers
-// of the rest of the function are rotated from there on. In the original BACKGROUND3's block and BACKGROUND8's share
-// everything from StretchY's push on (the push ahead of the fsubr in both); `default:` for BACKGROUND8, an if/else chain,
-// casts, int arguments or 0 for the top don't change it, and brackets round one of BACKGROUND3's arguments give it a
-// whole block of its own (0x5c bytes longer)
 void CMenuManager::DrawBackground()
 {
     if (!TexturesLoaded)
@@ -2200,21 +2199,28 @@ void CMenuManager::DrawBackground()
     CRect BackGroundBox;
     if (backgroundToDraw)
     {
+        // one case per background, in the enum's order: the five identical rectangles come out with the screen width in
+        // ecx, eax, edx, edx and ecx, as cl's scratch registers rotate from one block to the next, so only 2 and 7, 4
+        // and 6, and the ends of 3 and 8 are the same code (docs/symptoms/2026-11-13-0350-identical-case-bodies-*)
         switch (backgroundToDraw)
         {
         case SPRITEI_MENU_BACKGROUND2:
-        case SPRITEI_MENU_BACKGROUND7:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND3:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND4:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND5:
             BackGroundBox = CRect(RsGlobal.screenWidth / 2 - StretchX(128.0f), 0.0f,
                                   RsGlobal.screenWidth / 2 + StretchX(128.0f), StretchY(256.0f));
             break;
-        case SPRITEI_MENU_BACKGROUND4:
         case SPRITEI_MENU_BACKGROUND6:
+            BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+            break;
+        case SPRITEI_MENU_BACKGROUND7:
             BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
             break;
         case SPRITEI_MENU_BACKGROUND8:
@@ -2230,8 +2236,8 @@ void CMenuManager::DrawBackground()
     if (CurrentScreen == SCR_MAP)
     {
         // PrintMap moves the map: the menu keeps where it was
-        float OldMapOffsetX = MAP_OFFSET_X;
         float OldMapScale = NEW_MAP_SCALE;
+        float OldMapOffsetX = MAP_OFFSET_X;
         float OldMapOffsetY = MAP_OFFSET_Y;
         PrintMap();
         NEW_MAP_SCALE = OldMapScale;
@@ -2372,7 +2378,6 @@ void CMenuManager::DrawBackground()
         }
     }
 }
-#endif
 
 void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool8 EnterMenuOption)
 {
@@ -2541,23 +2546,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
     }
 }
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CPad::GetMsWheelBackward and
-// GetMsWheelForward (572e50, 572e60) for this function, so the matching build compiles it. Its asm is still what's
-// linked (2026-11-11-1551).
-// Four bytes differ: in the first CalculateMapLimits, inlined, the original adds map_limit_right as MAP_OFFSET_X +
-// NEW_MAP_SCALE (fld [0x68]; fadd [0x64]) and this as NEW_MAP_SCALE + MAP_OFFSET_X; the second one, the same inline at
-// the end, comes out like the original's. The sum's operand order, the four limits written out in any order, the
-// centre's lines before the limits and an explicit reciprocal made no difference. It follows the amount of code further
-// down: deleting both blip-text loops of the space-bar menu (and nothing less found) gives the original's order. Also
-// tried: parentheses on every assignment and argument, dummy locals (1-16), the inline levels of the time and mouse
-// getters, the loops' index types and scope, memcpy for the strcpys, and the other draft blocks left out one at a time
-// (na8, 2026-11-12) That's the mechanism of symptom 2026-11-12-1543-cl13-...: a commutative x87 add's load order follows
-// a count over the whole function (stores to distinct places, branches), period 4, wherever the statements are, so the
-// difference that gives the original's order can be anywhere in the function's code that compiles the same
-// (na12, 2026-11-12) But not a count of 4 here: 1-4 stores to globals or 1-6 to members at the end turn the second copy
-// round too (both 0x64-first) and never fix the first; single-use locals (amount_to_adjust folded, the axes initialised
-// where declared, an unused float, the limits declared first) change nothing. With the loops' deletion above it looks
-// like a size limit, so the original has less IL somewhere (symptom 2026-11-12-1612-cl13-additionaloptioninput-...)
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
@@ -2916,9 +2904,11 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                     m_field74 = -3000.0f;
             }
 
-            // space held shows the legend's groups (m_field45) as a menu of their own, to switch on and off
+            // space held shows the legend's groups (m_field45) as a menu of their own, to switch on and off. The five
+            // texts are set one by one, both times: as loops they compile to the same code, but the first
+            // CalculateMapLimits above then adds MAP_OFFSET_X and NEW_MAP_SCALE the other way round
+            // (docs/symptoms/2026-11-13-0356-*)
             char BlipText[5][10];
-            Int32 i;
             if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii[' '] &&
                 CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii[' '] && m_field30 == -99)
             {
@@ -2927,13 +2917,26 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                                                        StretchX(100.0f), 2, true, true, true);
                 CMenuSystem::InsertMenu(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5",
                                         NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-                for (i = 0; i < 5; i++)
-                {
-                    if (m_field45[i])
-                        strcpy(BlipText[i], "FEM_ON");
-                    else
-                        strcpy(BlipText[i], "FEM_OFF");
-                }
+                if (m_field45[0])
+                    strcpy(BlipText[0], "FEM_ON");
+                else
+                    strcpy(BlipText[0], "FEM_OFF");
+                if (m_field45[1])
+                    strcpy(BlipText[1], "FEM_ON");
+                else
+                    strcpy(BlipText[1], "FEM_OFF");
+                if (m_field45[2])
+                    strcpy(BlipText[2], "FEM_ON");
+                else
+                    strcpy(BlipText[2], "FEM_OFF");
+                if (m_field45[3])
+                    strcpy(BlipText[3], "FEM_ON");
+                else
+                    strcpy(BlipText[3], "FEM_OFF");
+                if (m_field45[4])
+                    strcpy(BlipText[4], "FEM_ON");
+                else
+                    strcpy(BlipText[4], "FEM_OFF");
                 CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3],
                                         BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
             }
@@ -2943,13 +2946,26 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 if (Accepted >= 0)
                 {
                     m_field45[Accepted] = !m_field45[Accepted];
-                    for (i = 0; i < 5; i++)
-                    {
-                        if (m_field45[i])
-                            strcpy(BlipText[i], "FEM_ON");
-                        else
-                            strcpy(BlipText[i], "FEM_OFF");
-                    }
+                    if (m_field45[0])
+                        strcpy(BlipText[0], "FEM_ON");
+                    else
+                        strcpy(BlipText[0], "FEM_OFF");
+                    if (m_field45[1])
+                        strcpy(BlipText[1], "FEM_ON");
+                    else
+                        strcpy(BlipText[1], "FEM_OFF");
+                    if (m_field45[2])
+                        strcpy(BlipText[2], "FEM_ON");
+                    else
+                        strcpy(BlipText[2], "FEM_OFF");
+                    if (m_field45[3])
+                        strcpy(BlipText[3], "FEM_ON");
+                    else
+                        strcpy(BlipText[3], "FEM_OFF");
+                    if (m_field45[4])
+                        strcpy(BlipText[4], "FEM_ON");
+                    else
+                        strcpy(BlipText[4], "FEM_OFF");
                     CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3],
                                             BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
                     if (CMenuSystem::CheckForSelected(m_field30) == 4)
@@ -3007,16 +3023,6 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
     }
 }
 
-#ifdef NONMATCHING
-// Register allocation: the original keeps found_pack in ebx (saved for the whole function, and used for the load
-// case's `true` too) and spills SaveSucessFull, where this keeps SaveSucessFull in bl and spills found_pack. Tried the
-// two declarations in either order, no initial value, bool and int32 types, and the cases in the asm's order. Also tried
-// (n3c2): Android's dead locals (action_done, DeleteSuccessFull), both locals at function scope, SaveSucessFull declared
-// uninitialised or tested with `!`, the fid test the other way round, 1 to 7 valued locals. The original also keeps the load
-// case's two `true`s in bl (ebx is saved for the whole function there)
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33). The batch compile scored `m_field32 = true;` before DoSettingsBeforeStartingAGame at 14, but its copies have their own function statics, so that score doesn't hold.
 void CMenuManager::ProcessFileActions()
 {
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
@@ -3053,7 +3059,13 @@ void CMenuManager::ProcessFileActions()
                 sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
                 int32 fid = CFileMgr::OpenFile(gString, "rb");
                 if (fid > 0)
+                {
                     CFileMgr::CloseFile(fid);
+                    // FAKEMATCH (#2113): found_pack is already true here. The second copy of the constant gives
+                    // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
+                    // (docs/symptoms/2026-11-13-0337-*)
+                    found_pack = true;
+                }
                 else
                     found_pack = false;
             }
@@ -3092,7 +3104,6 @@ void CMenuManager::ProcessFileActions()
         break;
     }
 }
-#endif
 
 void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align)
 {

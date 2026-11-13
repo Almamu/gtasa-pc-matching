@@ -2677,8 +2677,9 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     Bool8 bFlatTyre = FALSE;
     UInt8 i;
 
-    // FAKEMATCH (#1011): Volume is set to -100 here and again in the else below, as the original stores it twice;
-    // Android initialises all three here and has no else
+    // Volume is set to -100 here and again in the else below: the original stores -100 at the start (mov [esp+10h]
+    // before the switch) and -100, 1.0 and -1 again on the no-flat-tyre path, and cl never repeats a store to a
+    // local, so both are in the source. Android initialises all three here and has no else
     float Volume = -100.0f;
     float Frequency;
     Int16 RoadNoiseSoundID;
