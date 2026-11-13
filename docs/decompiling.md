@@ -273,10 +273,11 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
     src/RenderWare/src/basync.c
 ```
 
-VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, but not the
-inliner. VC6 spells its limits in lower case, `/d2inls<n>` and `/d2inlt<n>` (`/d2inlS` is `C1007`), though neither changed
-basync.c. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve RenderWare files. The
-inliner's lines, cl 13 only, look like this:
+VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, and its
+own inliner's lines ([VC6's inliner](#vc6s-inliner), below). Its objects, logging, were the same as stock VC6's but for their
+timestamps for twelve RenderWare files, and again for fifteen with the inliner's hooks (section by section and symbol by
+symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the output folder's name). cl 13's
+inliner lines look like this:
 
 ```
 C2LOG: caller test1 callee add1 go=1 cost78=2 size68=17 flags64=106a final=-1 early=-11 weighted=-1 inlS=9 inlT=74
@@ -296,6 +297,46 @@ It also logs the constant temporaries behind the symbol-number windows, as in th
 allocator's choices for the integer registers, which floating-point values stay on the x87 stack and the instruction
 scheduler's choices and the block layout's (below). It doesn't show which operand of a commutative x87 operation is the
 memory one: that's already settled in the IL that reaches code generation (see the x87 stack).
+
+### VC6's inliner
+
+VC6's C2 (RenderWare's, `/Ob2`) has another inliner than cl 13's: no scores and no `inlS`/`inlT` (it parses `/d2inls<n>` and
+`/d2inlt<n>`, lower case, and never reads them), only sizes and a budget per function. Its lines:
+
+```
+C2LOG: inline TextureDefaultFind size=141 budget=1000
+C2LOG: caller TextureDefaultFind callee RwTexDictionaryFindNamedTexture go=1 size=83 budget=1000 depth=1 maxdepth=8 left=2 total=141 flags68=6a
+C2LOG: caller RwTexDictionaryFindNamedTexture callee StringCompare go=1 size=129 budget=458 depth=2 maxdepth=8 left=1 total=224 flags68=48
+C2LOG: call StringCompare inlined=1 budget=329 total=353
+C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
+```
+
+- `size` is a function's size as the front end counted it while parsing, before any optimisation: it's in the IL, and C2
+  only reads it. Roughly one per operator, operand and statement: `int f(void) { return 0; }` is 14 and
+  `int f(int a) { return a; }` 16, `int l = a; return l;` in its place 21, `g = a; return 0;` 20, `if (a) g = 1; return 0;`
+  23 and with `if (a != 0)` 25, `return !a;` 17 and `return a == 0;` 18, `void f(int a) { g = a; }` 17 and with a closing
+  `return;` 18.
+- An `inline` line starts each function C2 looks for calls in. Its `budget` is twice its own size, at least 1000 and at
+  most 35000.
+- A `caller` line is the verdict on one call, in the order the calls come in the function: `go=1` if the callee is
+  `__forceinline` (`flags68` has 2000h), or its size is 40 or less, or its size is no more than the `budget` left. It's
+  `go=0` past `maxdepth` (`#pragma inline_depth`, 8 unless set), or once `total`, the function's size with everything
+  expanded into it so far, is over 35000.
+- A callee over 40 takes its size off the budget. One of 40 or less is free, however many times it's expanded, and so is a
+  `__forceinline` one, whatever its size.
+- The calls in the callee's copy are then looked at the same way, one level deeper (`depth`), with a budget of what the
+  caller has left divided by `left`, the calls the caller still has to look at, this one included. What they use comes off
+  the caller's budget too.
+- A `call` line ends each call, after the lines of the calls in its copy: `inlined` says whether it was expanded (a later
+  check can still refuse a `go=1`), and `budget` what that leaves the caller. A `call` line with no `caller` line before
+  it was turned down before the verdict, as when the arguments don't fit the callee's parameters.
+- No line at all means the call was never a candidate: no body in this file, neither `inline` nor `/Ob2`, or a callee
+  of 175 or more, which is never offered for expansion (174 has verdicts, 175 none).
+
+So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
+decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
+before it. To move it, look for the form that changes those counts: an `inline` function that's a macro in the SDK's
+headers or the other way round, a local, an explicit comparison.
 
 ### The register allocator
 

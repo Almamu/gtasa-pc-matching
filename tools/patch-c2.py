@@ -30,7 +30,10 @@ it, and the order of the labels before the optimiser, after register allocation 
 
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
-with a "uses" or "live" line for each priority it changes. It has no inliner, x87, scheduler or block layout lines.
+with a "uses" or "live" line for each priority it changes. And its own inliner's decisions, which is another than cl 13's
+(docs/decompiling.md#vc6s-inliner): an "inline" line for each function with its size and its budget, a "caller" line for
+the verdict on each call with the sizes it compares, and a "call" line for what became of it. It has no x87, scheduler or
+block layout lines.
 """
 import hashlib
 import struct
@@ -850,6 +853,18 @@ VC6_USES = 0x10708374           # eax = a live range referred to in the block, [
 VC6_USES_AGAIN = 0x10708393     # the same, in the loop over all of them
 VC6_LIVE = 0x107083bd           # eax = a live range live through the block, unreferred to
 VC6_LIVE_NEXT = 0x107083aa      # the loop it goes back to
+# the inliner (P2\inline.c). 10740f87 gives each function a budget, twice its size (the word at +62h of its symbol, which
+# the front end worked out and C2 reads from the IL), at least 1000 and at most 35000, and 107388f3 walks its calls in
+# order: 107389ac lists the ones that can be expanded at all, 1075cc65 takes each, 1075cdd1 is the verdict and 1075ceda
+# charges the budget and walks the callee's copy with what's left divided by the calls still to come
+VC6_INLINE_START = 0x10740fba   # mov ecx, esi; call VC6_INLINE_PREPARE: esi = the function, edi = its budget
+VC6_INLINE_PREPARE = 0x10741057
+VC6_INLINE_VERDICT = 0x1075ccb7 # eax = the verdict, edi = the call, esi = the function it's in, ebp = where the budget is
+VC6_INLINE_REFUSED = 0x1075cd30 # where a zero verdict goes
+VC6_INLINE_DONE = 0x1073899c    # eax = whether the call was expanded, ebx = the callee, [esp+1Ch] = the budget left
+VC6_INLINE_NOT = 0x1073895b     # where it goes if not
+VC6_INLINE_TOTAL = 0x107ae364   # the function's size with what's been expanded into it so far
+VC6_CALLEE = 0x107413c2         # ecx = a call: returns the symbol it calls
 
 
 def build_vc6(cave):
@@ -876,6 +891,10 @@ def build_vc6(cave):
     fmt_uses = c.string("C2LOG:\tuses id=%d")
     fmt_refs = c.string(" refs=%d\n")
     fmt_live = c.string("C2LOG:\tlive id=%d")
+    fmt_inline = c.string("C2LOG:\tinline %s size=%d budget=%d\n")
+    fmt_caller = c.string("C2LOG:\tcaller %s")
+    fmt_verdict = c.string(" callee %s go=%d size=%d budget=%d depth=%d maxdepth=%d left=%d total=%d flags68=%x\n")
+    fmt_inlined = c.string("C2LOG:\tcall %s inlined=%d budget=%d total=%d\n")
     empty = c.string("")
     newline = c.string("\n")
     while c.here() & 15:
@@ -1162,8 +1181,79 @@ def build_vc6(cave):
     c.raw(0x29, 0x70, 0x0c)                     # what was here: sub [eax+0Ch], esi
     c.jmp(VC6_LIVE_NEXT)                        # where the jmp after it went
 
+    inline_vc6(c, site, log, start, fmt_inline, fmt_caller, fmt_verdict, fmt_inlined)
     c.finish()
     return c, site
+
+
+def inline_vc6(c, site, log, start, fmt_inline, fmt_caller, fmt_verdict, fmt_inlined):
+    """VC6's inliner: an "inline" line for each function it looks for calls in, with its size and budget, a "caller"
+    line for each verdict, with the numbers it compares, and a "call" line once the call has or hasn't been expanded,
+    after the lines of the calls in its copy, with the budget that leaves."""
+    # the function, in place of the call that prepares it: esi = it, edi = its budget
+    site["inline"] = c.here()
+    start("no_inline")
+    c.raw(0x8b, 0x1e)                           # mov ebx, [esi]        ; its symbol
+    c.raw(0x57)                                 # push edi
+    c.raw(0x0f, 0xb7, 0x43, 0x62)               # movzx eax, word ptr [ebx+62h]
+    c.raw(0x50)                                 # push eax              ; its size
+    c.raw(0x8b, 0xcb)                           # mov ecx, ebx
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_inline, 3)
+    c.label("no_inline")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0xce)                           # what was here: mov ecx, esi
+    c.call(VC6_INLINE_PREPARE)
+    c.jmp(VC6_INLINE_START + 7)
+
+    # the verdict on a call: eax = it, edi = the call, esi = the function it's in, ebp = where the budget is, and
+    # 1075cc65's arguments: [esp+14h] the depth, [esp+18h] the call's limit on it, [esp+24h] the calls left
+    site["verdict"] = c.here()
+    start("no_verdict")
+    c.raw(0x8b, 0x4f, 0x04)                     # mov ecx, [edi+4]
+    c.call(VC6_CALLEE)
+    c.raw(0x8b, 0xd8)                           # mov ebx, eax          ; the callee
+    c.raw(0x8b, 0x0e)                           # mov ecx, [esi]        ; the caller's symbol
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_caller, 1)
+    c.raw(0xff, 0x73, 0x68)                     # push [ebx+68h]        ; the callee's flags
+    c.raw(0xff, 0x35); c.abs(VC6_INLINE_TOTAL)  # push [total]
+    c.raw(0xff, 0x74, 0x24, 0x4c)               # push [esp+4Ch]        ; left: its slot 24h, past pushad and two
+    c.raw(0xff, 0x74, 0x24, 0x44)               # push [esp+44h]        ; the limit: 18h, past pushad and three
+    c.raw(0xff, 0x74, 0x24, 0x44)               # push [esp+44h]        ; the depth: 14h, past pushad and four
+    c.raw(0xff, 0x75, 0x00)                     # push [ebp]            ; the budget
+    c.raw(0x0f, 0xb7, 0x43, 0x62)               # movzx eax, word ptr [ebx+62h]
+    c.raw(0x50)                                 # push eax              ; the callee's size
+    c.raw(0xff, 0x74, 0x24, 0x38)               # push [esp+38h]        ; the verdict: pushad's eax, past seven
+    c.raw(0x8b, 0xcb)                           # mov ecx, ebx
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_verdict, 9)
+    c.label("no_verdict")
+    c.raw(0x61)                                 # popad
+    c.raw(0x85, 0xc0)                           # what was here: test eax, eax
+    c.je(VC6_INLINE_REFUSED)
+    c.raw(0x8b, 0xd6)                           # mov edx, esi
+    c.jmp(VC6_INLINE_VERDICT + 6)
+
+    # what became of the call: eax = whether it was expanded, ebx = the callee, [esp+1Ch] = the budget left
+    site["inlined"] = c.here()
+    start("no_inlined")
+    c.raw(0xff, 0x35); c.abs(VC6_INLINE_TOTAL)  # push [total]
+    c.raw(0xff, 0x74, 0x24, 0x40)               # push [esp+40h]        ; the budget: its slot 1Ch, past pushad and one
+    c.raw(0xff, 0x74, 0x24, 0x24)               # push [esp+24h]        ; pushad's eax, past two
+    c.raw(0x8b, 0xcb)                           # mov ecx, ebx
+    c.call(VC6_SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_inlined, 4)
+    c.label("no_inlined")
+    c.raw(0x61)                                 # popad
+    c.raw(0x85, 0xc0)                           # what was here: test eax, eax
+    c.raw(0x8b, 0xcb)                           # mov ecx, ebx
+    c.je(VC6_INLINE_NOT)
+    c.jmp(VC6_INLINE_DONE + 6)
 
 
 # ---- block layout (cl 13): its own section and functions, apart from the cave's hooks above ----
@@ -1903,6 +1993,10 @@ def patch_vc6(data):
     jump(VC6_USES, 0xe9, site["uses"], b"\x8b\x48\x18\x8b\x58\x0c")
     jump(VC6_USES_AGAIN, 0xe9, site["uses_again"], b"\x8b\x78\x0c\x80\xe1\xef")
     jump(VC6_LIVE, 0xe9, site["live"], b"\x29\x70\x0c\xeb\xe8")
+    jump(VC6_INLINE_START, 0xe9, site["inline"],
+         b"\x8b\xce\xe8" + struct.pack("<i", VC6_INLINE_PREPARE - VC6_INLINE_START - 7))
+    jump(VC6_INLINE_VERDICT, 0xe9, site["verdict"], b"\x85\xc0\x74\x75\x8b\xd6")
+    jump(VC6_INLINE_DONE, 0xe9, site["inlined"], b"\x85\xc0\x8b\xcb\x74\xb9")
     image.add_relocations(cave.fix)
     return f"{len(cave.b):x} bytes of hooks at {VC6_SECTION:x}"
 
