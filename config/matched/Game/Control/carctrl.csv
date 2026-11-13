@@ -107,7 +107,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424200,src/Game/Control/carctrl.cpp,?GetColModel@CModelInfo@@SAAAVCColModel@@H@Z,matching,16,90,,,,
 424210,src/Game/Control/carctrl.cpp,?GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV2@PAVCNodeAddress@@3PAM11@Z,nonmatching,2768,90,,,,
 424ce0,src/Game/Control/carctrl.cpp,?ChooseModel@CCarCtrl@@SAHPAH@Z,matching,672,90,,,,
-424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,1216,90,,,,
+424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1216,90,,,,
 425440,src/Game/Control/carctrl.cpp,?SlowCarDownForPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,1776,90,837430,32,cc,837430
 425b30,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,nonmatching,1088,90,,,,
 425f70,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects_OnlyFrontBumper@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,matching,688,90,,,,

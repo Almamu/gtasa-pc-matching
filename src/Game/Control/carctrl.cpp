@@ -3330,12 +3330,10 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
     return -1;
 }
 
-#ifdef NONMATCHING
-// One tail merge differs: the not-on-screen removal after IsThisVehicleInteresting keeps its copy of
-// CWorld::Remove/delete/return, and the stuck plane/heli test jumps back to it, where the original keeps the stuck
-// test's copy and jumps forward to it (the not-on-screen test is `je` to 425220); the status is then in al rather than
-// cl. Writing the status tests as an else-if chain fixed the same merge for the fade-out removal. Tried: returns in each
-// arm, the on-screen test inverted or nested, the distance test and the stuck tests as one condition.
+// The last removal has its own `return`, as the five before it do (Android's has none): with it cl keeps the later copy
+// of each pair of identical removals (the upside-down test's for the fade-out's, the stuck aircraft's for the
+// off-screen one's) and the earlier one jumps forward, as in the original; without it both pairs keep the earlier copy
+// (docs/symptoms/2026-11-13-0452-a-return-at-the-functions-end-turns-round-which-copies-the-tail-merges-keep.md)
 void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 {
     CVector Player, TempVec;
@@ -3422,7 +3420,8 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
                 return;
             }
         }
-        else if (pVehicle->GetStatus() == STATUS_PHYSICS || pVehicle->GetStatus() == STATUS_WRECKED)
+
+        if (pVehicle->GetStatus() == STATUS_PHYSICS || pVehicle->GetStatus() == STATUS_WRECKED)
         {
             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
             {
@@ -3470,10 +3469,10 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         {
             CWorld::Remove(pVehicle);
             delete pVehicle;
+            return;
         }
     }
 }
-#endif
 
 // the player's horn makes peds this close (squared) think they might get run over
 static const float PED_HORN_DISTANCE_SQR = 49.0f;
