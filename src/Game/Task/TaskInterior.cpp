@@ -692,10 +692,11 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
             CVector pedForward = pPed->GetMatrix().GetForward();
             pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
             pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
-            // FAKEMATCH (#836): Android nests the angle's call in LimitRadianAngle's
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 
@@ -899,10 +900,11 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
             CVector pedForward = pPed->GetMatrix().GetForward();
             pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
             pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
-            // FAKEMATCH (#836): Android nests the angle's call in LimitRadianAngle's
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 
@@ -1078,10 +1080,11 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed *pPed)
             CVector pedForward = pPed->GetMatrix().GetForward();
             pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
             pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
-            // FAKEMATCH (#836): Android nests the angle's call in LimitRadianAngle's
+            // Android nests the angle's call in LimitRadianAngle's. The original stores the angle to a stack slot and
+            // pushes it from there with integer moves, as cl passes a named float local (a nested call's result goes
+            // straight to the argument slot)
             float angle = CGeneral::GetRadianAngleBetweenPoints(m_pInteriorInfo->dir.x, m_pInteriorInfo->dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
-            pPed->SetDesiredHeading(heading);
+            pPed->SetDesiredHeading(CGeneral::LimitRadianAngle(angle));
         }
     }
 

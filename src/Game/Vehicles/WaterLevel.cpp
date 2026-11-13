@@ -539,8 +539,9 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // FAKEMATCH (#941): only a local for 1 - AlongX in the height (not in the waves) puts the
-                    // AlongY term first, as the original does
+                    // Android writes (1.0f - AlongX) in place. The original computes it first and multiplies it in
+                    // deep on the x87 stack (`fmul st(2)`, after the AlongY term), which is a named float local
+                    // (PR #2084's rule); the waves below keep Android's text and reuse the same register
                     float OneMinusAlongX = 1.0f - AlongX;
                     *pWaterZ =
                         m_aVertices[pTriangle->Index2].m_P.m_Z +

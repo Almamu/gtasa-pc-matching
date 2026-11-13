@@ -2917,7 +2917,8 @@ void CGarages::PrintMessages()
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
-        // FAKEMATCH (#779): the locals get Get called ahead of reading the numbers
+        // Android nests TheText.Get as the first argument. cl evaluates arguments right to left, so that call would
+        // come after the numbers are read and pushed; the original calls Get first: an earlier statement, these locals
         if (MessageNumberInString2 >= 0)
         {
             char *pText = TheText.Get(MessageIDString);
