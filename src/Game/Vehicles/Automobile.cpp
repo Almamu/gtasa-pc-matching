@@ -6462,6 +6462,13 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (frm, 2026-11-13) Frame log (main's `frame var` lines): the original shares the GetSpeed result's slot ([esp+40h])
+// with the two damage-response calculators. Here the result ($T, one reference: the lea of the hidden return pointer)
+// has no store before it, so C2 takes it as live everywhere: every address-taken variable's `live:` list (both
+// calculators, the four events, both vecNorms) names it, and it gets a new 12-byte slot of its own. Named and
+// copy-initialised in the loop (`CVector vecWheelSpeed2 = GetSpeed(...)`, RVO into the local) it's the same; the dry
+// branch first (main test negated) is 2133 bytes off. So the original's result had a def before the call in C2's eyes,
+// or wasn't reached from the other arm: find a form where the hidden-pointer temporary isn't upward-exposed.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage (GetSpeed
 // result, heli suck-down temporary, event objects).
 // (tinyV, 2026-11-12) No change to the slots from: the suck-down force in a named CVector (copy-initialised: 6
