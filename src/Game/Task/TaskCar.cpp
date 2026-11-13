@@ -3364,6 +3364,9 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float dis
     }
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. `_iTargetDoor` gets ebp (ebx=600: a
+// range with only ebx free kept it); the original has it in ebx, so that ebx-only range came later or not at all
+// [50/230]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: reading m_bopStartTime before StartBopping (23 normalised instructions
 // against 48) and setting m_isArmBopActive before BlendAnimation (37) score closer, but the first changes meaning and

@@ -1480,6 +1480,9 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 #endif
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x7c against 0x6c: 16
+// bytes bigger from the start (an extra vector temporary plus a slot) Lead: a statement-by-statement read of the
+// original (missed-techniques #1) and frame-model `original` once the code lines up. [68/2410]
 // Calls everything in the original's order with the original's registers for the entities, but lays out the frame
 // differently: the original keeps bValidShot, damageEventAccepted, fDotP, DamageDone, dir, fDamage, fShootForce and the
 // tyre loop's counter in the dead slots of pEntity, pHitEntity, pShotOrigin and pShotTarget (a 0x6c frame), and cl 13

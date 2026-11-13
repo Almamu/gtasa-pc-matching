@@ -118,6 +118,9 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the loop pointer
+// points 4 bytes further into each skidmark ([esi+0Ah] against [ebp+0Eh]): the induction base is another member
+// [64/316]
 // Everything lines up but the registers: the original walks the marks with esi on RemoveTime, 0xc79bf4, and keeps NumPoints
 // in bp, where this walks them with ebp on FadeOutTime and rereads NumPoints. Reading each of Status, NumPoints, Type,
 // FadeOutTime and RemoveTime through pSkidmark or through aSkidmarks[C] moves the walking offset between 0x148 and 0x150, but none of 128

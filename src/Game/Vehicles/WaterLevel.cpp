@@ -1138,6 +1138,8 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
 #endif
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x24 against 0x2c:
+// ours 8 bytes smaller (two 4-byte slots the original has, Vtces and tv temporaries) [81/432]
 // the frame is 8 bytes smaller and the minimum-of-four is laid out differently. The original's frame has room for
 // Vtces[4] with only [2] and [3] stored there, and OfMin and OfMax stored as 0 and read back in the loop's first
 // iteration; a chained `OfMin = OfMax = 0`, an Of[2] array, Int16 counters and other declaration orders didn't do that
@@ -2462,6 +2464,9 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0xb4 against 0xc4:
+// ours is 16 bytes smaller (four fewer 4-byte slots or one vector temporary), and the first statements' operands differ
+// after Lead: frame-model `original` once the first statements line up; missed-techniques #9 float forms. [54/1361]
 // the original keeps P1's and P4's big and small waves (StartBigWaves_1 and the rest) in locals of their own, where
 // cl reads the parameters in the loop (and its frame is 0x10 bytes smaller); taking the getters out or the consts off
 // changes nothing
@@ -2988,6 +2993,8 @@ extern "C"
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots. TimeAngle/fTexUA/fMinU and three $T
+// vectors in other slots; the fTexV*/fTexU[B-D] slots agree [77/377]
 // the same instructions, with RenderAndEmptyRenderBuffer inlined as in the original, but the original keeps TimeAngle
 // in another stack slot and loads fAlphaA before aAlphaFade[nCurrentSlice + 1] for the second vertex; swapping the
 // product's operands or the declarations changes nothing
@@ -3105,6 +3112,10 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 #endif
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _vec2dDirA$ (ids 83/84)
+// prio=4 -> stack`: cl keeps vec2dDirA's floats on the x87 stack round the wake loop; the original copies them with
+// ecx/edx (`vec2dDirA = vec2dDirB` as integer moves), so its vec2dDirA wasn't an x87 candidate (memory, weight <= 0, or
+// its members not split) [28/483]
 // Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is converted once into a float; the wake
 // widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
 // product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first

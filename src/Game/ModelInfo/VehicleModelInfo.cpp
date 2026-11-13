@@ -624,6 +624,9 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots + source.
+// pParentCloneAtomic/pFrame/pMatrix in other slots, then a pointer stepping difference (`add eax, 40h` against `lea
+// edx, [eax+40h]`) [82/598]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: SetAtomicRenderCallback before the frame collapse is 70 against 71, but
 // it reorders calls.

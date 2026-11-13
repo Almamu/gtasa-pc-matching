@@ -1743,6 +1743,9 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched. `fmul [const]` issued before `movsx
+// eax, bp; mov [esp+28h], eax` here, after them in the original, and push/fld st(1) the other way round: one region's
+// priorities [65/15]
 // 15 bytes off, in one place: the runway lights convert offset_pos before multiplying the angle by PI / 180, and push
 // the two arguments before `fld st(1)`, where this has them the other way round: the same with the constant in
 // brackets, the offset first, a cast, `x = x +` or locals for the angle (du3 also: brackets round the direction, which

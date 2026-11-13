@@ -42,6 +42,11 @@
 static void MakeSaveNameSave(char *pName);
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. `merge tail n=8 lines 165-165 at@166
+// -> L75539@192 kept jmp@193`: the block loop's ms_bFailed exit (line 165) is deleted and jumps into the final
+// SaveWorkBuffer(true) failure's copy (192); the original keeps 165's whole and cross-jumps 192's into it at its
+// CloseFile call. The pair's order in the label's jump list must turn round (#2120: a separate if/return keeps the last
+// copy when the function ends in a top-level return, the first when the tail is in an else) [81/200]
 // 0x38c bytes against the original's 0x3d0, all from one tail merge: the original keeps a whole copy of the failure exit of
 // the block loop's `if (ms_bFailed)` (CloseFile inlined and its own epilogue, at 5d1660), where cl here makes it a
 // `mov eax, ms_WorkBuffer; jmp` into the final SaveWorkBuffer(true) failure's copy, which moves everything after it.

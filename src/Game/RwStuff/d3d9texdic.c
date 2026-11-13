@@ -35,6 +35,10 @@ struct _rwD3D9NativeRaster
 
 RwBool _rwD3D9NativeTextureGetSize(void *sizeOut, void *textureIn, RwInt32 unused3);
 
+/* (tri2, 2026-11-13) Triage, first difference by the stage that decides it: frame alignment, then the allocator. With
+   the aligned ebp frame the allocator has no ebp (`free: esi edi ebx`), so size and faceSize go to memory; the
+   original's 0x28 frame is exactly desc + lockedRect, both in registers. The frame log shows every variable with
+   align=4, so the 8-byte alignment comes from elsewhere in C2; what must change is whatever asks for it [67/357] */
 /* (gp3e, 2026-11-12) The aligned frame doesn't come from lockedRect or desc: both replaced by plain structs of the
    same fields (as a test) keep the 'and esp, -8', and lockedRect declared first, last, before desc or in each loop
    changes nothing (59 normalised). The format read into a local first is 55. The original reads the format with 'xor

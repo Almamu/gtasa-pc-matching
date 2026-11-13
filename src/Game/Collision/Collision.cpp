@@ -1786,6 +1786,9 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: commute. first difference is the first dot
+// product's term order (`fld [esp+44h]; fmul st(1)` against `fld st(1); fmul [esp+40h]`): the commute lines of its sums
+// [46/782]
 // Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
 // which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root

@@ -236,6 +236,9 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(5000);
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour (zero register). ours materialises
+// `xor ebx, ebx` before the first test and pushes ebx for 0; the original pushes 0 (no zero register yet) and lays the
+// jne elsewhere [61/442]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: `m_request = -1` before the timer's Set is 60 against 61, not kept.
 // (gp3c batch) m_talkingLastFrame before m_request2, `pAnim == NULL`, m_stopAll cleared first, the IsAlive test nested,

@@ -283,6 +283,10 @@ void CAEPedAudioEntity::Terminate()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: sched (tie). in the merged
+// CancelSoundsInBankSlot block `mov ecx` and `push 30` tie and block order puts the ecx load first; #1924: cl loads ecx
+// before the last push only at a call two arms share, so the original's two cases each had their own call that wasn't
+// merged before scheduling (a body the optimiser can't see as identical) [12/18]
 // (schd, 2026-11-13) Scheduler log: in the merged CancelSoundsInBankSlot block `mov ecx` and `push 30` tie (same
 // priority, ready together) and the tie goes to block order, which here has `mov ecx` before `push 30`; lone calls
 // (IsSoundBankLoaded, the switch's own AreSoundsPlayingInBankSlot) come with the pushes first. Calls that differ in the
@@ -1354,6 +1358,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _fForwardSpeed prio=2 ->
+// stack`: cl copy-propagates fForwardSpeed into the bike clamp (`fst fRatio; ... fcomp st(1)`); the original pops it at
+// the fRatio store (`fstp`) and compares from memory, so in the original nothing after the store read fForwardSpeed:
+// the clamp's operand must not be a copy cl can replace by the speed Lead: missed-techniques #8/#9 (a value the
+// original pops at the store is a store to the member/local in each arm). [5/35]
 // (x87a, 2026-11-12) Not a swapped operand pair (#2054): the difference is fRatio's store and compare from memory, and
 // a compare's operands are never turned round. Not tried.
 // Also tried (tiny3, 2026-11-12): `fRatio = fForwardSpeed;` in both arms of the BMX test (cl hoists the store and still
