@@ -895,6 +895,9 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 }
 
 #ifdef NONMATCHING
+// (free2, 2026-11-13) The Harrier's hydraulics test: the two loads tie in the scheduler (prio 40960) and the limit's
+// movsx is the first in the block, where ProcessControl's same compare (line 680, matched) emits the member's movzx
+// first. Not moved by braces round the call, int32 casts on both sides, `!(a < b)` or `/ 2.0f` in thrust.
 // (opx, 2026-11-13) The commute log: MAX(-L, MIN(L, M * DotProduct(...))) expands the DotProduct four times, each with
 // its own pair of argument temporaries ($T1537/$T1538, $T1548/$T1549, $T1551/$T1552, $T1554/$T1555 for the forward
 // line). The x term reads both through the bare pointers, whose rank keeps only the number mod 8, while y and z read
