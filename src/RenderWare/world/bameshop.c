@@ -2674,7 +2674,14 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't.
  * (rw26) The loop's test is the original's `!(coeff < minCoeff)` (test ah, 5 / jnp, which continues for a NaN), not
  * Android's `>=` (and eax, 100h): 0x3a3 bytes. Still inlined: one of Valid's arm _rpTriStripTunnelEdges calls; an edge
- * local in Edges, returns in each arm of Valid and coeff set before pow change nothing. */
+ * local in Edges, returns in each arm of Valid and coeff set before pow change nothing.
+ * (rwl, VC6 inliner log) The sizes VC6 sees: _rpTriStripTunnelFind F = 455, _rpTriStripTunnelValid V = 130,
+ * _rpTriStripMeshComplementTunnel C = 180, _rpTriStripTunnelEdges 66, _rpTriStripPolygonNumStripEdges 65, budget 1000.
+ * Find's calls get (1000 - F) / 2 (two calls left), Valid's what's left of that after V: 142 here, so both of Valid's
+ * first two Edges fit (66 + 66). The original's calls (Valid's first Edges inlined, the other two called, the
+ * complement's Edges inlined and NumStripEdges called) need (1000 - F) / 2 - V <= 131 and 66 <= 1000 - F - V - 66 - C
+ * <= 130, i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's helpers are bigger than this source's by about
+ * 40 between them (Find alone 39 bigger would do; Valid alone can't, as it moves both). No such form found yet. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
