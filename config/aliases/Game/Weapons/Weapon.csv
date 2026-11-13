@@ -47,6 +47,7 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSphereVisible@CCamera@@QAE_NABVCVector@@M@Z,CCamera__IsSphereVisible
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?MoonSize@CCoronas@@2IA,_ZN8CCoronas8MoonSizeE
 ?PELLET_COL_SCALE_RATIO_MULT@@3MA,unk_8d6128
 ?PictureTaken@CPickups@@SAXXZ,_ZN8CPickups12PictureTakenEv
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE

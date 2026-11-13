@@ -979,23 +979,9 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: loop optimiser, before any logged stage:
-// pNewTriangles is made the induction pointer (tv271) where the original walks pTriangles.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
-// (al1, 2026-11-12) Not the allocator: both loops walk one pointer in esi (C2's tv271, prio 84, coloured third) and
-// reach the other as walked + (other - walked) in edi. The original walks pTriangles, this walks pNewTriangles, so what
-// differs is which pointer the loop optimiser makes the induction variable, before any register is given out.
-// A draft, kept out of NONMATCHING's #ifdef as loadGrassModelSet calls it. 29 bytes differ, all in the triangles:
-// the original loads pGeometry's into eax and walks it in the loop (esi), with the new geometry's at [esp + 14h], where this
-// loads and walks the new geometry's. The counts and the texture coordinates in this order took it from 57 bytes. Tried
-// (gc7): the two triangle locals the other way round, declared ahead of either earlier memcpy or between them, the
-// triangle memcpy straight from the fields, the loop as pointers walked (one, the other or both), as pTriangles + i,
-// through a material local or reading the fields, and 1 to 7 valued dead locals ahead of everything.
-// Also tried (gc8): either triangle as a local pointer in the loop, either one post-incremented in its call, and
-// either array read from its geometry in the loop.
+// The loop walks a copy of each triangle pointer: the original copies pTriangles into esi ahead of the loop's test
+// (`rep movsd; mov esi, eax; jle`) and keeps the new array as a difference from it. Indexed with i, cl walks the new
+// array instead and copies it inside the test; with the two copies declared the other way round it's 24 bytes off.
 static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
 {
     RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
@@ -1018,10 +1004,13 @@ static RpAtomic *copyAtomicGeometry(RpAtomic *pAtomic)
     RpTriangle *pNewTriangles = pNewGeometry->triangles;
     memcpy(pNewTriangles, pTriangles, numTriangles * sizeof(RpTriangle));
 
+    RpTriangle *pTri = pTriangles;
+    RpTriangle *pNewTri = pNewTriangles;
     for (int32 i = 0; i < numTriangles; i++)
     {
-        RpGeometryTriangleSetMaterial(pNewGeometry, &pNewTriangles[i],
-                                      RpGeometryTriangleGetMaterial(pGeometry, &pTriangles[i]));
+        RpGeometryTriangleSetMaterial(pNewGeometry, pNewTri, RpGeometryTriangleGetMaterial(pGeometry, pTri));
+        pTri++;
+        pNewTri++;
     }
 
     RpGeometryUnlock(pNewGeometry);

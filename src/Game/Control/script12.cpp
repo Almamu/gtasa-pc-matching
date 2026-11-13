@@ -161,23 +161,17 @@ Bool8 CTheScripts::ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *p
     return TRUE;
 }
 
-// (tri5, 2026-11-13: slots) frame-model.py: 11 of the original's 19 slot groups as is, 12 at best from any single
-// reference-count change (sparkSpeed +1, NewZ -1): several changes are needed, so no lever yet.
-// a draft, compiled outside NONMATCHING as it is what emits this file's copies of CPedClothesDesc::GetTexture,
-// CObject::SetObjectScale, CPedModelInfo::GetFlag, CGangWars::GetTerritoryUnderControlPercentage,
-// CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
+// Compiled as it is what emits this file's copies of CPedClothesDesc::GetTexture, CObject::SetObjectScale,
+// CPedModelInfo::GetFlag, CGangWars::GetTerritoryUnderControlPercentage, CCutsceneMgr::GetCutsceneOffset and
+// CTagManager::GetNumTagged (474590, 4745e0, 474600, 4746e0 to 474700).
 // Android's, with PC's differences: 2203, 2215, 2219, 2256, 2297 and 2298 go through LatestCmpFlagResult (2219, 2297
 // and 2298 clear it first, 2256 sets it with if/else); 2206 and 2277 copy the difference into VecDiff before
-// Magnitude; 2208 sets the flag on both branches and passes CurrCommand; 2221 and 2268 read the range into fRadius
+// Magnitude; 2208 declares the nearest effect and entity at the top of the case, before CollectParameters, and sets
+// them to NULL just before the search (their addresses go to GetClosestAttractorOfType, so their lifetime starts with
+// their block: only then are they live with NewX, NewY and NewZ, which gives the original's seven 4-byte slots and its
+// 0x168-byte frame), sets the flag on both branches and passes CurrCommand; 2221 and 2268 read the range into fRadius
 // first, and 2221 links the exit back through pLink, tests IsPlayer() as is and extracol <= 0; 2257 copies the
-// offset's members as ints; 2283 builds its zero velocity before normalising. Every instruction is the original's
-// but the frame is 0x160 bytes against 0x168: the scalars and short arrays under the big ones sit lower (2208's NewX,
-// NewY and NewZ at 0x14, 0x18 and 0x38 where the original has 0x24, 0x48 and 0x64, TextLabel at 0x54 against 0x58),
-// so every big array is 8 bytes lower too. Declaration order, and not going through NewX/NewY/NewZ in 2206, 2271,
-// 2272 and 2277, changed nothing.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// offset's members as ints; 2283 builds its zero velocity before normalising.
 Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 {
     CPed *pPed;
@@ -300,6 +294,9 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case 2208:  // COMMAND_TASK_USE_CLOSEST_MAP_ATTRACTOR
+    {
+        C2dEffect *pNearestEffect;
+        CEntity *pNearestEntity;
         CollectParameters(6);
         iPedID = ScriptParams[0];
         fRadius = *(float *)&ScriptParams[1];
@@ -333,8 +330,8 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
                 ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
             }
 
-            C2dEffect *pNearestEffect = NULL;
-            CEntity *pNearestEntity = NULL;
+            pNearestEffect = NULL;
+            pNearestEntity = NULL;
 
             CAttractorScanner::GetClosestAttractorOfType(vPos, fRadius, ModelIndex, QT_TRIGGER_SCRIPT, ScriptBrainName,
                                                          true, pEffectToAvoid, pNearestEffect, pNearestEntity);
@@ -361,6 +358,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
             UpdateCompareFlag(LatestCmpFlagResult);
         }
         return 0;
+    }
     case 2209:  // COMMAND_GET_CHAR_MAP_ATTRACTOR_STATUS
         return 0;
     case 2210:  // COMMAND_PLANE_ATTACK_PLAYER_USING_DOG_FIGHT

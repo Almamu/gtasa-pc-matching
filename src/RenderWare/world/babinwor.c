@@ -469,6 +469,11 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
+/* VC6 log (rwl2) for PlaneSectorStreamRead: neither the inliner nor the allocator. Every allocator node gets the
+   original's register (planeSector esi, stream ebx, memory edi, world ebp, version eax). The scratch register of each
+   arm's `lea reg, &version` is the code generator's own pick, not an allocator node, so the log doesn't show why the
+   two left arms take eax and edx (the original: eax in both, which lets it push NULL and &version once ahead of the
+   test). The registers differ first in the WorldSectorStreamRead arm's flags push (ecx here, edx in the original). */
 /* PlaneSectorStreamRead is a draft: it differs from the SDK's babinwor.obj (the game's bytes) under VC6 in how it
    lays out and shares its failure paths. It's compiled in the matching build all the same, for RpWorldStreamRead,
    which matches calling it (VC6 would otherwise have nothing to call). In PlaneSectorStreamRead, writing each left

@@ -551,7 +551,13 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 }
 
 #ifdef NONMATCHING
-/* Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
+/* VC6 log (rwl2): allocator. The original holds CurrentDynamicVertexBufferManager in ebp from the entry (loaded before
+   the caps test) through the loop to the Create call, and vertexSize stays in memory. In VC6's log vertexSize takes ebp
+   (prio 57, weight 20) and the global never forms one web: it's split into pieces of prio 45, 13 and 8, so the loop reads
+   it from memory. Storing the index inside the loop's break arm, as here, gives the original's block for it (store, then
+   the n < 4 test that jump-threading leaves); 71 -> 66 differing lines by nd.py. Not found: what keeps the global's web
+   whole (inlined Destroy's stores and the Create call are where the original reloads it).
+   Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
    them, where cl keeps vertexSize in ebp and reloads the manager's index where it's used, so the registers and the
    order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
    the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
@@ -585,16 +591,13 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
 
                     if (newOffset <= SizeDynamicVertexBufferManager[n])
                     {
+                        CurrentDynamicVertexBufferManager = n;
                         break;
                     }
                 }
             }
 
-            if (n < MAX_DYNAMIC_VERTEX_BUFFER_MANAGER)
-            {
-                CurrentDynamicVertexBufferManager = n;
-            }
-            else
+            if (n >= MAX_DYNAMIC_VERTEX_BUFFER_MANAGER)
             {
                 CurrentDynamicVertexBufferManager++;
 
