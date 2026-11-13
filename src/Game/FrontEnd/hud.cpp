@@ -1096,38 +1096,26 @@ void CHud::DrawWanted()
     }
 }
 
-// (rgn, 2026-11-13) 58 -> 26 bytes. The M16 branch now matches: its block is cut into 80-instruction scheduler regions
-// (symptom 2026-11-13-0353), and the third CRect's left store only lands after the pushes when the first region ends
-// at the second Draw call, i.e. with six bracket pseudo-instructions ahead of it, not three. ch_pos_x and ch_pos_y
-// written alike, each right-hand side and its half-size product in brackets, give exactly that (three to five end it
-// 1-3 instructions short, 53-58 bytes; the sizes written out as Android's `screenWidth / 640.0f * 64.0f` change the
-// frame, 1000+). What's left is branch 3's eax/ecx swap for the model info: its blocks are 4-11 nodes, so register
-// allocation, not a region.
-// (gpl2, 2026-11-12) The weapon texture's suffix is "CROSSHAIR" in capitals (the original pushes 866c68, which holds
-// that); code unchanged, 58 bytes off.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
-// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// 93 bytes off, same size. Branches 1 and 2 match but for the order of the stores of the third CRect (cl stores its right
-// before the pushes, the original after them); in branch 3 the original keeps fOffsetx in the stack slot cl gives the
-// CSE'd fSizey * 0.5f and vice versa, and holds the model info in eax where cl takes ecx. Declaration order and
-// placement of the offsets, the half sizes as locals, and the model info without a local didn't change either.
-// ch_pos_x/ch_pos_y subtract the size's expression, not ch_size_x/ch_size_y, as only that keeps the original's x87
-// register use (the size stays on the FPU stack after its store); Android has the variables there
-// Also tried (gc8): Android's offsets set to 0.0f where they're declared (with and without the sniper branch's own
-// store), the offsets declared first, the texture first, each local in its own declaration and the zero stores apart.
-// Also tried (p2c, 2026-11-12): each repeated half-size or half-screen product bracketed at all its sites at once.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (nall, 2026-11-12) Every HUD_X and HUD_Y use bracketed at once (a second pair round the macro's own) takes it from 69
-// to 61 differing instructions (stack offsets aside), and the whole of ch_pos_x's right-hand side in the third branch to
-// 57. Bracketing every call of each other inline found nothing.
+// Matched (ch15, 2026-11-13) from the 26-byte draft, with three things read off the asm and the logs:
+// - The four `screen / 2 + half size + offset` sums add the half size (a temporary of C2's) ahead of the offset, which
+//   the offsets only allow with a symbol number in the first pool of 31; and the offsets sit below both half sizes in
+//   the frame, which takes 7 references to each where one zero store gives 6. See the FAKEMATCH notes below.
+// - GetWeaponInfo's argument through GetWeaponType(), as DrawWeaponIcon has it: the getter's result is one more live
+//   range in that block, which lifts the block's weight from 10 to 12 and the model id's priority from 28 to 32, past
+//   the txd index's 28, so the model info takes eax and the index ecx (docs/symptoms/2026-11-13-0922-an-inline-getters-*).
+// - The third branch's sizes need no brackets round HUD_X/HUD_Y.
+// rgn's finding stays: the M16 branch's block is cut into 80-instruction scheduler regions (2026-11-13-0353), and the
+// third CRect's left store only lands after the pushes with six bracket pseudo-instructions ahead of the second Draw.
+// cl emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for this function (2026-11-11-1551).
 void CHud::DrawCrossHairs()
 {
     CPlayerPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
     bool bOrig1stPersonMode = false;
     bool bExtraCrossHairMode = false;
+    // FAKEMATCH (#2197): Android declares the offsets in the sprite branch; up here (the initialisers are dead) they
+    // are numbered ahead of the first two branches' locals, which is what orders the sums in the four sprite calls
+    float fOffsetx = 0.0f, fOffsety = 0.0f;
 
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
@@ -1192,6 +1180,9 @@ void CHud::DrawCrossHairs()
                     CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f),
                     CRGBA(255, 255, 255, 255));
 
+            // FAKEMATCH (#2197, #1766): the brackets round HUD_X/HUD_Y here and in the next branch only move the
+            // scheduler's region breaks, and ch_pos_x/ch_pos_y subtract the size's expression where Android has
+            // ch_size_x/ch_size_y (that keeps the size on the x87 stack after its store)
             float ch_size_x = (HUD_X(64.0f)) * fScopeSizeMult;
             float ch_size_y = (HUD_Y(64.0f)) * fScopeSizeMult;
 
@@ -1240,7 +1231,6 @@ void CHud::DrawCrossHairs()
         else
         {
             float fSizex, fSizey;
-            float fOffsetx, fOffsety;
             RwTexture *pTexture = NULL;
 
             RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
@@ -1252,19 +1242,21 @@ void CHud::DrawCrossHairs()
                 if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA ||
                     CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
                 {
-                    fSizex = (HUD_X(256.0f));
-                    fSizey = (HUD_Y(192.0f));
+                    fSizex = HUD_X(256.0f);
+                    fSizey = HUD_Y(192.0f);
+                    // FAKEMATCH (#2197): zeroed in each arm, not once after them: cl merges the two copies, but
+                    // only after the frame is packed, and the original's frame has 7 references to each offset
+                    fOffsetx = fOffsety = 0.0f;
                 }
                 else
                 {
-                    fSizex = (HUD_X(210.0f));
-                    fSizey = (HUD_Y(210.0f));
+                    fSizex = HUD_X(210.0f);
+                    fSizey = HUD_Y(210.0f);
+                    fOffsetx = fOffsety = 0.0f;
                 }
 
-                fOffsetx = fOffsety = 0.0f;
-
                 CWeaponInfo *pWeaponInfo =
-                    CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->m_eWeaponType, WEAPONSKILL_STD);
+                    CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
 
                 if (pWeaponInfo->m_modelId > 0)
                 {
@@ -1282,10 +1274,10 @@ void CHud::DrawCrossHairs()
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
             {
-                fSizex = (HUD_X(24.0f));
-                fSizey = (HUD_Y(24.0f));
-                fOffsetx = (HUD_X(20.0f));
-                fOffsety = (HUD_Y(20.0f));
+                fSizex = HUD_X(24.0f);
+                fSizey = HUD_Y(24.0f);
+                fOffsetx = HUD_X(20.0f);
+                fOffsety = HUD_Y(20.0f);
                 pTexture = Sprites[HUD_ROCKET_CROSSHAIR].mpTexture;
             }
 
@@ -1728,6 +1720,13 @@ void CHud::DrawVitalStats()
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (ch15, 2026-11-13) Read of (1), no change in code. The original calls FindPlayerVehicle for the up vector first and
+// keeps that matrix in esi over the second call, then reads both: so both are arguments of one call, as here. It
+// then stores them as two floats (-right.z with fstp at [esp+0Ch], up.z copied through edx to [esp+8]), calls the
+// vector constructor, and only then loads them for the fpatan. With Android's order (angle, then verts) cl reads both
+// straight into the fpatan and spills the angle over the constructor (1079 bytes). The original's IL had ATan2's two
+// parameters as stored floats and the fpatan after the constructor; which source keeps the parameters is not found.
+// Its loop counts i up in eax and stores it for the fild (`i * HALFPI`), where the UInt16 here counts ecx down from 4.
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
@@ -2375,19 +2374,24 @@ void CHud::DrawMissionTimers()
 
 
 #ifdef NONMATCHING
-// From the asm (PC only: Android draws its help text with a widget). The code is the original's but for register
-// allocation: cl keeps 0 in ebx for the whole function (cmp byte ptr [x], bl for every flag), where the original has it
-// in ebx only for case ZONE_OFF of the first switch and in ebp from the second switch on (mov al, [x] / test al, al), and
-// takes edi for m_HelpMessageQuick's sum where the original has ebx; 0x20 bytes shorter. An early return instead of
-// the else, and the order of the case bodies, didn't change it
-// (na4, 2026-11-12) The flag tests follow from the zero's register alone: ebp has no byte form, so with 0 in ebp the
-// original can't compare a flag with it and loads it into al instead; getting cl to pick ebp for 0 is what's left
-// (ch7, 2026-11-13) The allocator's log has why: here the zero's range has only ebx free (the eleven byte compares
-// need a byte register), weight 6, which keeps ebx from everything coloured before it (`ebx=600` in alpha's pick, so
-// alpha takes esi). In the original alpha has ebx (`xor ebx, ebx; mov bl, al`, then three `push ebx`), so no range
-// was holding ebx when it was coloured, and the zero took what was left, ebx for the ZONE_OFF case and ebp after the
-// first switch. alpha is wider than a byte there (zero-extended once, where a uint8 local is stored as a byte and read
-// back as a dword for each push), so it's a uint32 here; that alone doesn't move the zero.
+// From the asm (PC only: Android draws its help text with a widget). 3 bytes off, same size (ch15, 2026-11-13; it was
+// 0x20 bytes short with other registers throughout). Two things closed the rest:
+// - fAlpha goes straight to CRGBA and to the four GetRGB calls, with no `alpha` local: cl makes the one conversion a
+//   temporary of its own (`xor ebx, ebx; mov bl, al`, then the pushes of ebx). As a named local it had four
+//   registers free and was kept off ebx by the zero's range, which had only ebx (ch7's note). The temporary is a
+//   byte that lives across calls, so it has only ebx free itself and, coloured first (prio 89), takes it; the zero
+//   then comes out as two ranges in the log, ebx for case ZONE_OFF and ebp from the second switch on, with
+//   `mov al, [x]; test al, al` for every flag, as the original has (docs/symptoms/2026-11-13-0922-a-named-byte-local-*).
+// - The fade is `200.0f * (m_HelpMessageTimer * 0.001f)`, as DrawFadeState writes its own: without the brackets cl
+//   folds the two constants into one 0.2f, and the original multiplies twice.
+// What's left is one pair in the GREEN arm's last argument: the original has `mov eax, fTextWidth; faddp; push ecx`,
+// cl `mov eax, fTextWidth; push ecx; faddp`. The scheduler's log: `fmul 28.0` and `push eax` (the bar's width) both
+// issue in cycle 106, the load in 107 and `push ecx` in 108, a cycle ahead of the faddp (ready at 109). The original's
+// order needs `push eax` a cycle later, and since the scheduler issues at most two nodes a cycle (never two x87 ones,
+// 6 cycles from __ftol2 to the push), that takes one more pseudo-instruction ready in cycle 106, i.e. a bracket or
+// float copy right after `fld` of the shared screenHeight / 448.0f. The RED arm, which loads fTextWidth into ecx
+// after `push ecx`, comes out the same either way. Tried for it: the sum's terms the other way round, HUD_Y(28.0f)
+// written out with a second pair of brackets round the scale and with a (float) cast in their place (no node appears).
 void CHud::DrawHelpText()
 {
     if (m_HelpMessage[0])
@@ -2449,7 +2453,7 @@ void CHud::DrawHelpText()
                     m_HelpMessageTimer = 0;
                     m_HelpMessageState = ZONE_ON;
                 }
-                fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+                fAlpha = 200.0f * (m_HelpMessageTimer * 0.001f);
             }
             break;
         case ZONE_FADEOUT:
@@ -2459,7 +2463,7 @@ void CHud::DrawHelpText()
                 m_HelpMessageTimer = 0;
                 m_HelpMessageState = ZONE_OFF;
             }
-            fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+            fAlpha = 200.0f * (m_HelpMessageTimer * 0.001f);
             break;
         case ZONE_FADEOUT_NEW_WAITING:
             m_HelpMessageTimer -= 2 * CTimer::GetTimeElapsedInMilliseconds();
@@ -2469,7 +2473,7 @@ void CHud::DrawHelpText()
                 m_HelpMessageState = ZONE_FADEIN;
                 CMessages::GxtStringCopy(m_HelpMessageToPrint, m_LastHelpMessage, 400);
             }
-            fAlpha = m_HelpMessageTimer * 0.001f * 200.0f;
+            fAlpha = 200.0f * (m_HelpMessageTimer * 0.001f);
             break;
         case ZONE_ON:
             fAlpha = 200.0f;
@@ -2536,8 +2540,7 @@ void CHud::DrawHelpText()
             CFont::SetBackground(true, true);
             CFont::SetDropShadowPosition(0);
 
-            uint32 alpha = (uint8)fAlpha;
-            CFont::SetBackgroundColor(CRGBA(0, 0, 0, alpha));
+            CFont::SetBackgroundColor(CRGBA(0, 0, 0, fAlpha));
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
             float fTextWidth = HUD_X(34.0f) + CFont::GetStringWidth(TheText.Get(gString), true, false) + HUD_X(10.0f);
@@ -2558,12 +2561,12 @@ void CHud::DrawHelpText()
                 CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
                                         HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
                                         CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
-                                        HudColour.GetRGB(HUD_COLOUR_WHITE, alpha), HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
+                                        HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_GREEN, fAlpha));
             else
                 CSprite2d::DrawBarChart(fTextWidth, (155.0f - textBoxYOffset) * 0.6f + HUD_Y(28.0f), HUD_X(62.0f),
                                         HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
                                         CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
-                                        HudColour.GetRGB(HUD_COLOUR_WHITE, alpha), HudColour.GetRGB(HUD_COLOUR_RED, alpha));
+                                        HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_RED, fAlpha));
 
             CFont::PrintString(fTextWidth + HUD_X(65.0f), HUD_Y(28.0f) + HUD_Y((150.0f - textBoxYOffset) * 0.6f),
                                m_HelpMessageToPrint);
