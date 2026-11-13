@@ -169,7 +169,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 66bc00,src/Game/Task/TaskGoTo.cpp,??1CTaskComplexGotoDoorAndOpen@@UAE@XZ,matching,128,90,8451b0,32,cc,8451b0
 66bc80,src/Game/Task/TaskGoTo.cpp,?MakeAbortable@CTaskComplexGotoDoorAndOpen@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,32,90,,,,
 66bca0,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexGotoDoorAndOpen@@UBEPAVCTask@@XZ,matching,160,90,8451d0,32,90,8451d0
-66bd40,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexGotoDoorAndOpen@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,912,90,8451f0,48,cc,8451f0
+66bd40,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexGotoDoorAndOpen@@UAEPAVCTask@@PAVCPed@@@Z,matching,912,90,8451f0,48,cc,8451f0
 66c0d0,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexGotoDoorAndOpen@@UAEPAVCTask@@PAVCPed@@@Z,matching,288,90,845220,32,90,845220
 66c1f0,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexGotoDoorAndOpen@@UAEPAVCTask@@PAVCPed@@@Z,matching,144,90,,,,
 66c280,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexUseEntryExit@@UAEPAVCTask@@PAVCPed@@@Z,matching,160,90,845240,32,cc,845240
