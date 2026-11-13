@@ -2680,8 +2680,9 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * Find's calls get (1000 - F) / 2 (two calls left), Valid's what's left of that after V: 142 here, so both of Valid's
  * first two Edges fit (66 + 66). The original's calls (Valid's first Edges inlined, the other two called, the
  * complement's Edges inlined and NumStripEdges called) need (1000 - F) / 2 - V <= 131 and 66 <= 1000 - F - V - 66 - C
- * <= 130, i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's helpers are bigger than this source's by about
- * 40 between them (Find alone 39 bigger would do; Valid alone can't, as it moves both). No such form found yet. */
+ * <= 130 (and Valid's first Edges still inlined), i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's
+ * helpers are bigger than this source's by about 40 between them (Find 494 to 558 alone, or Valid 169 to 206 alone, would
+ * do; the complement alone can't, as it doesn't move Valid's calls). No such form found yet. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
