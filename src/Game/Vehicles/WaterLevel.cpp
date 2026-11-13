@@ -2908,6 +2908,11 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
 }
 
 #ifdef NONMATCHING
+// (tri5, 2026-11-13: xjump/source) CRenPar::Interpolate is no longer inlined: the logging compiler turns every call
+// down (go=0, weighted=78 against inlT=74), and ours has the original's 26 calls, so the note below is out of date.
+// What makes this 0x60 bytes longer is RenderWaterTriangle: 7 calls against the original's 5 (it has 3
+// RenderWaterRectangle calls, as ours), so the original shares two of them between arms. The first difference is only
+// the X/Y registers (cmp edi, esi against cmp esi, edi) and two slots.
 // the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
 // bytes against 0x10b0)
 void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,

@@ -1421,6 +1421,9 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (mtx, 2026-11-13) Unchanged: the index as Android's ternary with each comparison written the other way round
+// (`GetSize() > m_iProgress`, `>=`/`<=` with the arms swapped) and as if/else either way, each also with Android's
+// direct-initialised vec_to_current and `>= PEDMOVE_JOG` (1 to 36 instructions; none below the 1 here).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 1461): `add
 // tv313 (4e40) [tv305+0] (4008) #4` puts index*12 first. A temporary pointer hashes (n mod 4)*4000h+8, so the reloaded
 // route needs n = 2 or 3 mod 4: one or two more C2 temporaries ahead of it. Probe: `(m_SpeedDecreaseAmt * 1.0f)` once

@@ -1327,6 +1327,13 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (ch20, 2026-11-13) As pluginEnvAtmCopyConstructorCB below, where the probes are. Here the original colours dstObject
+// (ebx) before offsetInObject (ebp), and this text has them at 24 and 30. With the memcpy in both arms (`if
+// (pDstData) memcpy(...); else { New ...; if (pDstData) memcpy(...); else <the fake store> }`, or the same with the
+// test inverted) the log gives dstObject 38 -> ebx and offsetInObject 30 -> ebp (edi scores 1), the original's, but
+// the first pDstData range takes edi and the two copies don't merge (80, 81 bytes). `if (pDstData) memcpy(...); if
+// (!pDstData) <the fake store>` after the New block keeps offsetInObject out of edi too (free: ebx ebp), as the
+// second test isn't threaded before the allocator runs, but it isn't threaded afterwards either (40 bytes).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: as pluginEnvAtmCopyConstructorCB,
 // offsetInObject (prio 30) takes edi at a 0/0/0 tie; the original's is in ebp.
 // (tiny2) Also tried, all leaving offsetInObject in edi (34 bytes or worse): ppSrcData/ppDstData locals in either order
@@ -1516,6 +1523,17 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (ch20, 2026-11-13) Measured, ch16's reading: a probe store of offsetInObject (to a file-scope int) after the memcpy
+// gives `_offsetInObject$ free: ebx ebp -> ebx` and dstObject ebp, the original's registers; the same probe in any
+// block ahead of the memcpy leaves it in edi (esi=1 edi=0). So the original's
+// offsetInObject is live across the memcpy, or edi scored higher than 0 for it: a range that isn't coloured yet adds
+// 1 to each register it prefers for the ranges it interferes with (esi=1 above is pSrcData's), and pDstData, which
+// prefers edi and eax, is coloured first here (42 against 26). Tried for that: the memcpy in both arms (`if
+// (!pDstData) { New ...; if (!pDstData) return dstObject; memcpy(...); } else memcpy(...);`), which splits pDstData
+// in two ranges (28 and 18) and gives offsetInObject ebx and dstObject ebp (esi=2 edi=1 ebx=0), the original's, but
+// then the first range (the one loaded at the top) takes edi, the copy that uses it has no `mov edi, eax`, and the
+// two don't merge (50 bytes). Not it either: the store repeated after the memcpy (kept, 12 bytes), the slot re-read
+// for the memcpy or into pDstData after it, Android's text and the same with no pDstData or pSrcData local (32-65).
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: offsetInObject (prio 26) takes
 // edi at a 0/0/0 tie with ebx/ebp. In the original it's in ebp with edi pushed only round the memcpy, so edi wasn't
 // free to it: its range reached the memcpy, or the memcpy's came first.

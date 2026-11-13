@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7fee20,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9RGBToPixel,matching,592,90,,,,
 7ff070,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9PixelToRGB,matching,512,90,,,,
 7ff270,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9ImageGetFromRaster,matching,480,90,,,,
-7ff450,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Image32GetFromRaster,nonmatching,1136,90,,,,
+7ff450,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Image32GetFromRaster,matching,1136,90,,,,
 7ff8c0,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9Image32GetFromD3D9Raster,matching,800,90,,,,
 7ffbe0,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR5G5B5ToR8G8B8A8,matching,48,90,,,,
 7ffc10,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR5G6B5ToR8G8B8A8,matching,48,90,,,,

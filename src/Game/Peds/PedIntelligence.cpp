@@ -2628,6 +2628,8 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
+// (tri5, 2026-11-13: source) The 4-byte smaller frame and the first differences follow from the missing test below, not
+// from a back-end stage.
 // (andr, 2026-11-12) Android's own text scored 203 normalised instructions off (373 with stack offsets) against this
 // draft's 323 (362); 2118 bytes differed. Now Android's text with PC's m_pTowingVehicle test (in Android's
 // default-first form), the `MAX(0.0f, ...)` order and the divide before the multiply: 194 (365), 2680 bytes. Almost all

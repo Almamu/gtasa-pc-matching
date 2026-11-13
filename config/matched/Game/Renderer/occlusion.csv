@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 71e5d0,src/Game/Renderer/occlusion.cpp,?ProcessOneOccluder@COccluder@@QAE_NPAVCActiveOccluder@@@Z,nonmatching,5008,90,848c30,80,cc,848c30
 71f960,src/Game/Renderer/occlusion.cpp,?NearCamera@COccluder@@QAE_NXZ,matching,224,90,,,,
 71fa40,src/Game/Renderer/occlusion.cpp,?IsPointBehindOccluder@CActiveOccluder@@QAE_NVCVector@@M@Z,matching,160,90,,,,
-71fae0,src/Game/Renderer/occlusion.cpp,?IsEntityOccluded@CEntity@@QAE_NXZ,nonmatching,1488,90,,,,
+71fae0,src/Game/Renderer/occlusion.cpp,?IsEntityOccluded@CEntity@@QAE_NXZ,matching,1488,90,,,,
 7200b0,src/Game/Renderer/occlusion.cpp,?IsPositionOccluded@COcclusion@@SA_NVCVector@@M@Z,matching,272,90,,,,
 7201c0,src/Game/Renderer/occlusion.cpp,?ProcessBeforeRendering@COcclusion@@SAXXZ,matching,768,90,,,,
 855010,src/Game/Renderer/occlusion.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

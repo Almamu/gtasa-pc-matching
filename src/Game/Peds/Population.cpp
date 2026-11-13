@@ -2424,6 +2424,8 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 #ifdef NONMATCHING
 #include "../Vehicles/WaterLevel.h"
 
+// Triage (tri3, 2026-11-13): inline, M. PlaceCouple is turned down before scoring (early=-1, its size), and the original
+// has it inlined; nothing but __forceinline or its body written in place gets that, as the note below says.
 // Draft, 0xe0d bytes against the original's 0x1250. The original inlines PlaceCouple (613d60, whose out-of-line copy
 // nothing calls), and cl won't here: the logging compiler turns it down before scoring (early=-1), probably for its
 // exception handling. (gd1: it's its size. A test file shows a plain 800-cost function with no EH turned down the

@@ -430,6 +430,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     return -1;
 }
 
+// (tri5, 2026-11-13: slots) No single or paired reference-count change gives the original's frame in frame-model.py's
+// packing: it needs liveness changes. ZoneLabel alone in its slot means it is live with every variable (an address-
+// taken local at function scope; 8 of 11 slot groups in the model), and the 12-byte group (CustomPlateString, the
+// TextLabels, vStartPos, vecDiff) must open a slot of its own where ours joins NewX's 8-byte slot.
 // A draft, compiled outside NONMATCHING as it is what emits this file's copies of
 // CLoadMonitor::DisableAmbientCrime, CCarGenerator::SetPlayerHasAlreadyOwnedCar, CTheCarGenerators::GetCarGenerator and
 // AddSpecialPlate (479d30-479d70).
