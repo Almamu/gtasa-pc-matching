@@ -242,6 +242,10 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 }
 
 #ifdef NONMATCHING
+// (scr, 2026-11-13) With Android's two fade constants (19 -> 13 normalised instructions; Android's whole fade block
+// with its result unused gives the same; so did 2 or more unused ints): the later x87 differences go. Left: the three
+// smoke clamps (fst; fcomp st(1) where the original stores and compares with memory), the loop padding after them, and
+// one call's place.
 // (gpl, 2026-11-12) Also no better: `CMaths::Min(x, 1.0f)`, Android's two ternaries, `m = CMaths::Max(0.0f, m)` or
 // Max(m, 0.0f), `if (m < 0.0f)`, brackets round the Min or its sum.
 // The frame and nearly all the code match. Left: each smoke colour's `0.0f > m_red` keeps the value on the x87 stack (fst, fcomp
@@ -477,6 +481,10 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         renderInfo.size.x += renderInfo.sizeBias.x * (prtPtr->m_randR / 255.0f - 0.5f);
         renderInfo.size.y += renderInfo.sizeBias.y * (prtPtr->m_randG / 255.0f - 0.5f);
+
+        // Android's fade constants: PC has no fade, but they count among the function's valued locals
+        const float fadeAreaStart = 2.0f;
+        const float fadeAreaEnd = 4.0f;
 
         if (prtPtr->m_multSize < 255)
         {
