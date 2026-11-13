@@ -2027,19 +2027,15 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     return fTempImpulseMag;
 }
 
-// A draft, but outside NONMATCHING: ProcessCollisionSectorList only matches with this compiled above it.
 // Android's, with PC's names and cheat index and the PC forms the asm shows: MassMultB starts at 1.0f (the door arm
 // stores nothing), MAX(0.0f, ...), an infinite-mass static object returns first, the object's impulse is worked out
-// per GetHasHitWall() as in ApplySoftCollision(CEntity *), the ped-ped branch has its own `return false`, and the
-// other car's normal is tested as `z * -1.0f < 0.7f`. Same size now. Left: the frame (MassMultB and the bools sit
-// 12 bytes higher in the original), the ped branches' dot products (the original loads the normal's x first, as in
-// ApplyCollision(CEntity *)), a negated vector scaled y, z, x (549961) where ours goes x, y, z, and one sum of
-// products in another order (549cb2). Dead locals at the top (1 to 7) moved none of it. Ignoring stack offsets only
-// 22 instructions differ (two `int x = 0; x++;` at the top take off the x terms' tie as in #1153); the infinite-mass
-// test sets bPhysicalMovingInfiniteMass before clearing bThisStandingOnPhysical, as the original stores them. The 12 bytes
-// are vecSpeedB: the original has it at the bottom of the frame (esp+34h in the ped branch), ours at the top; a
-// separate CVector for the ped branch's copy is far off (100 instructions);
-// swapping any one DotProduct's operands, or a `CVector v; v = ...;` form for vecCOMa/vecCOMb, is further off
+// per GetHasHitWall() as in ApplySoftCollision(CEntity *), the ped-ped branch and the two one-ped branches each have
+// their own `return false` (without it the second ReportCollision of each loads AudioEngine after its last push), the
+// branch where only pPhysical is a ped zeroes vecForceB.z before the 0.01 test (with Android's order vecSpeedB and
+// vecForceB sit at the top of the frame, 12 bytes from the original's), and the other car's normal is tested as
+// `z * -1.0f < 0.7f`. The infinite-mass test sets bPhysicalMovingInfiniteMass before clearing
+// bThisStandingOnPhysical, as the original stores them.
+// ProcessCollisionSectorList only matches with this compiled above it.
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2109,6 +2105,12 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 
     CVector vecCOMa = Multiply3x3(GetMatrix(), m_vecCOM);
     CVector vecCOMb = Multiply3x3(pPhysical->GetMatrix(), pPhysical->m_vecCOM);
+    // FAKEMATCH (#2116): a dead temporary. Without it the x term of three DotProduct(m_vecMoveSpeed, normal) and one
+    // MagnitudeSqr's sum come out in another order (12 instructions, the tie of #1153): cl orders them on its count of
+    // the function's valued locals and temporaries (18 or 26 dead ints, mod 32, match too). TurnMassA and TurnMassB
+    // used as ApplySoftCollision(CPhysical *) uses them count two and fix the dot products without this, but leave
+    // the MagnitudeSqr's sum (6 instructions), so the statements below stay Android's
+    CVector(0.0f, 0.0f, 0.0f);
 
     if (m_nPhysicalFlags.bHangingPhysics)
         vecCOMa = CVector(0.0f, 0.0f, 0.0f);
@@ -2422,6 +2424,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                                         false, false);
             return true;
         }
+        return false;
     }
     else if (pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
@@ -2476,9 +2479,9 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
             {
                 if (vecForceB.z < 0.0f)
                 {
+                    vecForceB.z = 0.0f;
                     if (CMaths::Abs(Va) < 0.01)
                         vecForceB *= 0.5f;
-                    vecForceB.z = 0.0f;
                 }
 
                 if (bPhysicalStandingOnThis)
@@ -2501,6 +2504,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                                         false, false);
             return true;
         }
+        return false;
     }
     else
     {
@@ -2618,21 +2622,14 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     return false;
 }
 
-// A draft, but outside NONMATCHING: ProcessCollisionSectorList only matches with this compiled above it.
-// Android's with PC's mass multiplier and impulse forms, and the ped-ped branch's own `return false` (as in
-// ApplyCollision(CPhysical *)). Left: in the ped-ped branch the original multiplies m_vecMoveSpeed.x by the normal's x
-// where ours loads the normal first (as in ApplyCollision(CEntity *)), and the branch where only pPhysical is a ped
-// ends in a jump to the last branch's two ReportCollision calls and `return true`, where ours repeats them (0x62
-// bytes longer), with the frame's slots placed differently throughout. The two copies of the tail are the same
-// instructions up to the epilogue (ours schedules `mov al, 1` before the pops in the copy, as for any non-final return).
-// Swapping the ped-ped Va's operands fixes its x term but flips y and z (the original has m_vecMoveSpeed first in all
-// three): it's the locals-count tie of #1153. Sharing one report tail for the last two branches is 0x59 bytes short
-// Also tried (2026-11-11): valued-locals probes (103 differing instructions, 101 at best) and the ped-ped branch without
-// its own return false (113)
-// nlead: the second branch zeroes vecForceB.z before the 0.01 test, as the original stores it (103 to 99). The missing
-// tail merge (the original's 6 ReportCollision calls to ours 8) depends on what ends the `if` before the reports: with
-// the branch's ApplyMoveForce call removed, or ending in the last branch's ApplyForce (as the first ped branch does), cl
-// merges the reports; any branch ending in an ApplyMoveForce call keeps its own copy (the float overload too).
+// Android's with PC's mass multiplier and impulse forms. Every branch but the last has its own `return false` (as in
+// ApplyCollision(CPhysical *)): with those the last two branches share one pair of ReportCollision calls, as the
+// original does. The branch where only pPhysical is a ped zeroes vecForceB.z before the 0.01 test, and the other car's
+// normal is tested as `z * -1.0f < 0.7f`. Android declares TurnMassA and TurnMassB and never uses them; here each holds
+// the cross product's term of its mass, which is what gives the ped-ped branch's dot product the original's operand
+// order (one more valued local each) and keeps the last branch's second CrossProduct call inside its scheduling
+// region (docs/symptoms/2026-11-13-0407-a-declared-local).
+// ProcessCollisionSectorList only matches with this compiled above it.
 bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                    float &fImpulseMagnitudeB)
 {
@@ -2879,9 +2876,9 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         Vb = DotProduct(vecSpeedB, colPoint.GetNormal());
 
         Ma = MassMultA * m_fMass;
-        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) +
-                     CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
-                         (MassMultB * pPhysical->m_fTurnMass));
+        TurnMassB = CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
+                    (MassMultB * pPhysical->m_fTurnMass);
+        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) + TurnMassB);
 
         if (bPhysicalMovingInfiniteMass)
             Vcog = Vb;
@@ -2933,6 +2930,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                                         false, false);
             return true;
         }
+        return false;
     }
     else if (pPhysical->m_nPhysicalFlags.bPedPhysics)
     {
@@ -2945,9 +2943,8 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         Va = DotProduct(vecSpeedA, colPoint.GetNormal());
         Vb = DotProduct(pPhysical->m_vecMoveSpeed, colPoint.GetNormal());
 
-        Ma = 1.0f /
-             (1.0f / (MassMultA * m_fMass) +
-              CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass));
+        TurnMassA = CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass);
+        Ma = 1.0f / (1.0f / (MassMultA * m_fMass) + TurnMassA);
         Mb = MassMultB * pPhysical->m_fMass;
 
         Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
@@ -3005,6 +3002,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                                         false, false);
             return true;
         }
+        return false;
     }
     else
     {
@@ -3024,12 +3022,11 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         Va = DotProduct(vecSpeedA, colPoint.GetNormal());
         Vb = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        Ma = 1.0f /
-             (1.0f / (MassMultA * m_fMass) +
-              CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass));
-        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) +
-                     CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
-                         (MassMultB * pPhysical->m_fTurnMass));
+        TurnMassA = CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass);
+        Ma = 1.0f / (1.0f / (MassMultA * m_fMass) + TurnMassA);
+        TurnMassB = CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
+                    (MassMultB * pPhysical->m_fTurnMass);
+        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) + TurnMassB);
 
         Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
 
@@ -3067,7 +3064,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 
             if (pPhysical->GetIsTypeVehicle() && !pPhysical->GetHasHitWall())
             {
-                if (colPoint.GetNormal().z > -0.7f)
+                if (colPoint.GetNormal().z * -1.0f < 0.7f)
                     vecForceB.z *= 0.3f;
 
                 if (pPhysical->GetStatus() == STATUS_PLAYER)

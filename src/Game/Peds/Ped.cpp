@@ -4283,7 +4283,6 @@ void CPed::PlayFootSteps()
     }
 }
 
-#ifdef NONMATCHING
 // PC's own tweak values, in this file's .data after m_sGunFlashBlendOutRate (Android has the literals): no names known
 static float unk_8d1378 = 0.2f;
 static float unk_8d137c = 0.1f;
@@ -4291,20 +4290,16 @@ static float unk_8d1380 = 0.2f;
 // and after aStdBonePosisions
 static float unk_8d21f0 = 5.0f;
 
-// (gpl, 2026-11-12) Also no change: pos declared before fxMults, as an RwV3d, copy-constructed or from its three
-// floats, assigned after a declaration at the switch's, loop's or block's top, the sphere through a reference or `+ i`,
-// the random added on the left, the radius in a local, the z line first, and 1-6 valued locals there or at the top.
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
-// bleeds four frames in eight, and the rain splashes have no sniper distance. The splash's velocity is assigned (its
-// temporary is the frame's 12 extra bytes), the piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the
-// ducking test an if/else, which is what branches on the flag. The camera distance and spread are literals, not
-// Android's two const locals: with them the shadow's x distance subtracts its two camera copies the other way round
-// (the valued-locals count). 24 bytes differ: the splash's position copy stores x and y straight after loading them,
-// before the two pushes for GetRandomNumberInRange, where this stores them after (an assignment, member by member,
-// the copy constructor with three floats, the array element, fxMults after it, `pos.x = pos.x + ...`, a cast to
-// CVector and the parentheses search don't either)
-// Also tried (2026-11-11): the gun spin as Android's `speed * step * 180.0f / PI`, in RADTODEG(x)'s brackets and bracketed
-// whole (same code; cl folds 180 / PI into one fmul either way).
+// bleeds four frames in eight, and the rain splashes have no sniper distance: Android's bVisibleForCamera is gone, though
+// its three const locals stay (the valued locals' count decides which of the shadow distance's two camera copies is
+// subtracted first, in eights: their pointers' temporaries have to be C2's $1167 and $1168). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
+// if/else, which is what branches on the flag.
+// The splash's pos and vel are declared outside the loop and assigned in it, where Android declares them in the arm:
+// only a local that outlives the iteration has its stores kept ahead of the next member's load (x and y stored straight
+// after they're loaded, before GetRandomNumberInRange's pushes), as its address has been out to AddParticle by the next
+// time round, and that's also why vel is assigned from a temporary (the frame's 12 extra bytes)
+// (docs/symptoms/2026-11-13-0426-a-vector-copied-*)
 void CPed::PreRenderAfterTest()
 {
     if (GetPedIntelligence()->GetTaskSwim())
@@ -4628,9 +4623,12 @@ void CPed::PreRenderAfterTest()
     if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == 0 &&
         GetPosition().z < 900.0f && !CCullZones::CamNoRain())
     {
+        const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
+        const float CAM_DISTANCE_NOT_VISIBLE_SNIPER = 50.0f;
+
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 
-        if (fCamDistance < 25.0f)
+        if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
         {
             CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
             pModelInfo->AnimatePedColModelSkinnedWorld((RpClump *)m_pRwObject);
@@ -4656,6 +4654,9 @@ void CPed::PreRenderAfterTest()
 
             if (bDisplaySplashes)
             {
+                CVector pos;
+                CVector vel;
+
                 for (int32 i = 0; i < numSpheres; i++)
                 {
                     CColSphere *sphere = &pColData->m_pSphereArray[i];
@@ -4666,14 +4667,15 @@ void CPed::PreRenderAfterTest()
                     case PED_SPHERE_UPPERARM_R:
                     case PED_SPHERE_HEAD:
                     {
+                        const float SPREAD_RADIUS = 0.08f;
+
                         FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.35f, 0.01f, 0.0f, 0.03f);
 
-                        CVector pos = sphere->m_vecCentre;
-                        pos.x += CGeneral::GetRandomNumberInRange(-0.08f, 0.08f);
-                        pos.y += CGeneral::GetRandomNumberInRange(-0.08f, 0.08f);
+                        pos = sphere->m_vecCentre;
+                        pos.x += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
+                        pos.y += CGeneral::GetRandomNumberInRange(-SPREAD_RADIUS, SPREAD_RADIUS);
                         pos.z += sphere->m_fRadius * 0.75f;
 
-                        CVector vel;
                         vel = playerSpeed * 50.0f;
 
                         g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
@@ -4704,7 +4706,6 @@ void CPed::PreRenderAfterTest()
     if (m_nPedFlags.bInVehicle && m_pMyVehicle)
         m_lightingFromCollision = m_pMyVehicle->m_lightingFromCollision;
 }
-#endif
 
 static CColPoint aTempPedColPts[32];
 

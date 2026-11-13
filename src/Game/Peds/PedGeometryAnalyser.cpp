@@ -48,6 +48,10 @@ const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
 
+// Android's, empty there too and at the same place: the file's first function, with no callers (5f13e0)
+void ResetDebugPedAICounters()
+{
+}
 
 int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &ShotOrigin)
 {
@@ -1278,7 +1282,7 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
 
     {
         CEntity **ppVehicles = ped.GetPedIntelligence()->GetNearbyVehicles();
-        const int N = 16;
+        const int N = ped.GetPedIntelligence()->GetMaxNumVehiclesInRange();
         for (int i = 0; i < N; i++)
         {
             CEntity *p = ppVehicles[i];

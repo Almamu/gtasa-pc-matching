@@ -434,29 +434,10 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         pSound->StopSoundAndForget();
 }
 
-#ifdef NONMATCHING
-// (x87a, 2026-11-12) Not a swapped operand pair (#2054): one store's place in the schedule. Not tried.
-// (tiny6, 2026-11-12) Also no change: nr2's pg3 parentheses search (assignments, call arguments and their product
-// terms), brackets round every call of each callee, `T x; x = e;` for both CVectors, and adjacent swaps: 4 normalised
-// instructions.
-// Also tried (tiny3, 2026-11-12, 180 variants): the volume byte as is, `(float)` or `(Int32)`; CMaths::Log10, log10,
-// log10f, `(float)log10`; six spellings of the argument (double `0.75 / 20.0`, `0.25f`, a `(float)` on the unsigned
-// LightningDuration, brackets); the volume first or last: 4 normalised instructions at best, the same schedule.
-// Also tried (gp3b, 2026-11-12, batch variants, ~180 compiled): every gen.py generator (else forms, arm flips,
-// sinks/hoists, tail merges, `T x; x = e;` for both CVectors, adjacent swaps of every statement pair, brackets round
-// every call of each callee, 1-8 valued-locals probes), and every combination of: the index statements before the
-// volume or around it, the log in its own local, the volume split into `= log*20; +=` or `= member; +=`, the index as
-// `+1` then `%= 3`, the member updated first, `fEventVolume = 0.0f`, an int index: 4 normalised instructions at best
-// (unchanged).
-// the store of m_pAudioEventVolumes[141]'s temporary goes after the fadd of 0.25 here and before it in the original, and inc
-// and cdq go with it. It's one schedule: everything else is the same. The (float) on Log10's argument, or the brackets
-// round it that matched UpdateParameters, got closest (12 bytes), of about 25 tries at that expression, its order, and
-// locals. The 0.25 is a double in the original. Also tried (2026-11-11): the parentheses search over the whole function,
-// brackets inside the argument, 0.25f/double literals, the index's statement forms (chained, split, %= 3), local order,
-// 1-7 valued-local probes and the volume's term forms: none moves it below 12.
-// Also tried (p2c, 2026-11-12): seven forms of the Log10 argument (factor orders, 0.0375f, `(x * 0.75f + 5) / 20`)
-// each with the volume sum in three orders, and the frequency products or the clamp ternaries bracketed at all their
-// sites at once: none below 12 bytes.
+// The lightning's share is bracketed and the double 0.25 added outside the brackets: the other forms of Log10's
+// argument (the whole argument bracketed, or none of it) left the volume's int store a cycle late in cl's schedule,
+// after the `fadd 0.25` where the original has it before (logging compiler, `sched`). One bracket pair moved and one
+// removed together, so single-bracket searches didn't reach it.
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
     Int8 ThunderFrequencyIndex;
@@ -474,7 +455,7 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
             else
             {
                 fEventVolume = m_pAudioEventVolumes[141] +
-                               CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
+                               CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f) + 0.25) * 20.0f;
 
                 ThunderFrequencyIndex = (m_nLastThunderFrequencyIndex + 1) % 3;
                 m_nLastThunderFrequencyIndex = ThunderFrequencyIndex;
@@ -503,4 +484,3 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
         }
     }
 }
-#endif

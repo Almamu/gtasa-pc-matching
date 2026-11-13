@@ -107,7 +107,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 424200,src/Game/Control/carctrl.cpp,?GetColModel@CModelInfo@@SAAAVCColModel@@H@Z,matching,16,90,,,,
 424210,src/Game/Control/carctrl.cpp,?GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV2@PAVCNodeAddress@@3PAM11@Z,nonmatching,2768,90,,,,
 424ce0,src/Game/Control/carctrl.cpp,?ChooseModel@CCarCtrl@@SAHPAH@Z,matching,672,90,,,,
-424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,nonmatching,1216,90,,,,
+424f80,src/Game/Control/carctrl.cpp,?PossiblyRemoveVehicle@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1216,90,,,,
 425440,src/Game/Control/carctrl.cpp,?SlowCarDownForPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,1776,90,837430,32,cc,837430
 425b30,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,nonmatching,1088,90,,,,
 425f70,src/Game/Control/carctrl.cpp,?TestCollisionBetween2MovingRects_OnlyFrontBumper@CCarCtrl@@SAMPAVCVehicle@@0MMPAVCVector@@1@Z,matching,688,90,,,,
@@ -142,7 +142,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42bd20,src/Game/Control/carctrl.cpp,?FindNodesThisCarIsNearestTo@CCarCtrl@@SAXPAVCVehicle@@AAVCNodeAddress@@1@Z,matching,1328,90,,,,
 42c250,src/Game/Control/carctrl.cpp,?IsAnyoneParking@CCarCtrl@@SA_NXZ,dual,96,90,,,,
 42c2b0,src/Game/Control/carctrl.cpp,?CreatePoliceChase@CCarCtrl@@SA_NPAVCVehicle@@HVCNodeAddress@@@Z,matching,1168,90,837470,32,90,837470
-42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,nonmatching,1168,90,837490,32,cc,837490
+42c740,src/Game/Control/carctrl.cpp,?CreateConvoy@CCarCtrl@@SA_NPAVCVehicle@@H@Z,matching,1168,90,837490,32,cc,837490
 42cbd0,src/Game/Control/carctrl.cpp,?IsPoliceVehicleInPursuit@CCarCtrl@@SA_NH@Z,matching,288,90,,,,
 42ccf0,src/Game/Control/carctrl.cpp,?GetNoOfUsedSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
 42cd10,src/Game/Control/carctrl.cpp,?RemoveDistantCars@CCarCtrl@@SAXXZ,matching,304,90,,,,

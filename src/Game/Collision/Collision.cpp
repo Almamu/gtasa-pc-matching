@@ -1668,6 +1668,9 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 }
 
 #ifdef NONMATCHING
+// (schd, 2026-11-13) Scheduler log: the first block is cut at 80 instructions (82 nodes, 6 bracket pseudo-
+// instructions), but shifting the break didn't help: v2 as vel.MagnitudeSqr() (one pseudo-instruction fewer) is still
+// 29 bytes, pdtp bracketed whole 31, either DotProduct written out unbracketed 447-653.
 // 29 bytes, all scheduling: the original loads V[0].z's short (movsx eax, [eax + 4]) after the plane offset's
 // fmul and fsubp, and this before them (V[2].z's matches since DecompressTranslationVector's parentheses).
 // Decompressing V[0] before pdtp, declaring V first or last, a reference to the compressed vertex, a local for the

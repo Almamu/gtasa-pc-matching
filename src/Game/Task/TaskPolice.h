@@ -119,6 +119,7 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    CPed *GetCriminal() { return m_pCriminal; }
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed, bool bForce) const;
     CPed *FindNextCriminalToKill(CPed *pPed, bool bAny);

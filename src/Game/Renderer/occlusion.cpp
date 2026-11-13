@@ -342,6 +342,16 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
 // The three separate early returns are what let cl save ebx and ebp after them, as the original does.
 // Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
 // and removing each grouping).
+// (ch5, 2026-11-13) With /J the FacesUsed++ is the original's inc byte ptr now; two places are left (191 bytes).
+// The EH state: the scheduler's region ends on that store and the lea of ZRot after it (nodes 80 and 81 of 82, equal
+// priority, so block order: store, lea), where the original has lea, store, push, push. The brackets round GetRotX's
+// call are one bracket pseudo-instruction ahead of it; one in each of GetRotX, Y and Z's bodies instead (three, so
+// the region starts at the store) gives lea, push, push, lea, push, store: the store's priority there (41984) is
+// below every push's, so neither break gives the original's order.
+// The face tests: the third group's [4] and [5] are each loaded into bl after the call before them in the original;
+// here [4] is loaded into al ahead of the second group's last test (while bl still holds [1]) and reloaded after each
+// call. The operands' order in any of the twelve tests changes nothing (they're sorted), and != for the third group
+// is 1049 bytes.
 // (nall, 2026-11-12) Every DotProduct call bracketed at once, plus the GetRotX argument, takes it from 88 to 71 differing
 // instructions (stack offsets aside); round lone calls, so a FAKEMATCH if it ever matched. A parentheses search from
 // there found nothing more.
@@ -528,6 +538,10 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 }
 
 #ifdef NONMATCHING
+// (ch5, 2026-11-13) Not the count of locals: 0 to 32 dead ints at the top give the same 1055 bytes. The allocator's
+// log has the occluder's address (tv998, prio 50) taken before the col model and given edi, with ebx kept back for
+// bVisible (the only byte register left, +3600), so the original, with the occluder in ebp, coloured its col model
+// first: it refers to it more, or to the occluder less, than this text does.
 // (gp3e, 2026-11-12) Statement generators: the last corner's vTest sunk into both arms of the if (!bVisible) after it
 // (a dead copy in an added else) is 51 normalised against 152 (most registers become the original's, but the end loses
 // bVisible's flag in bl and the frame is 0xc4): not kept, it isn't natural. The three corner blocks after the first,

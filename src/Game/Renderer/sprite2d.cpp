@@ -530,19 +530,12 @@ void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, fl
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-#ifdef NONMATCHING
-// Only the last vertex's scheduling differs: the original finishes combining the colour's first bytes before its fld of
-// the table's cosine, and this starts the fld first
-// Also tried (nr2): Android's DEGTORAD and RADTOTABLE brackets, Android's AngleWeAreAt declared at the top, its second
-// rhw store, the colour store in every other position, 1-8 valued dummy locals and the parentheses searches.
 #define DEGTORAD(x) ((x) * (PI / 180.0f))
-#define RADTOTABLE(x) ((x) * (SIN_TABLE_SIZE / TWOPI))
 
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: vertex 1's SetRecipCameraZ moved among vertex 2's is 18 against 19, not
-// kept.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
+// The angle is DEGTORAD's radians scaled to the table once, not a second macro round DEGTORAD: each pair of brackets
+// that keeps a float product from being re-associated is a pseudo-instruction in cl's scheduler, and its regions are
+// 80 instructions long, so two more of them moved the loop's region break two instructions earlier, leaving the
+// colour's first `or`/`shl` to the next region, after the fld of the cosine (logging compiler, `sched region`).
 void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radius, const CRGBA &rgba,
                                      int NumOfSectionsToCircle)
 {
@@ -564,7 +557,7 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
 
     for (counter = 0; counter < NumOfSectionsToCircle; counter++)
     {
-        float AngleWeAreAt = RADTOTABLE(DEGTORAD(counter * NumDegreesEachSection));
+        float AngleWeAreAt = DEGTORAD(counter * NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
         RwIm2DVertexSetScreenX(&maVertices[1], CenterOfCircle.x + CMaths::CosTabel(AngleWeAreAt) * Radius);
         RwIm2DVertexSetScreenY(&maVertices[1], CenterOfCircle.y + CMaths::SinTabel(AngleWeAreAt) * Radius);
@@ -574,7 +567,7 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
         RwIm2DVertexSetU(&maVertices[1], (CMaths::CosTabel(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
         RwIm2DVertexSetV(&maVertices[1], (CMaths::SinTabel(AngleWeAreAt) + 1.0f) * 0.5f, RecipNearClip);
 
-        AngleWeAreAt += RADTOTABLE(DEGTORAD(NumDegreesEachSection));
+        AngleWeAreAt += DEGTORAD(NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
         RwIm2DVertexSetScreenX(&maVertices[2], CenterOfCircle.x + CMaths::CosTabel(AngleWeAreAt) * Radius);
         RwIm2DVertexSetScreenY(&maVertices[2], CenterOfCircle.y + CMaths::SinTabel(AngleWeAreAt) * Radius);
@@ -587,7 +580,6 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
         RwIm2DRenderTriangle(maVertices, 3, 2, 1, 0);
     }
 }
-#endif
 
 void CSprite2d::SetVerticesForSniper(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                                      const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
