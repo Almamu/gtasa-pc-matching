@@ -566,6 +566,11 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     return -1;
 }
 
+// (scr2, 2026-11-13) The original reads GetCoors's result through eax, so it subtracts straight from the call's
+// temporary as Android does (`vecDiff = aPickUps[i].GetCoors() - vecFirst;`), but with that form cl turns operator-
+// down here (inliner log: early=14 against 11 with the named local, weighted=200 against inlT 74) and calls it. A
+// const or plain reference to the result, `CVector(...GetCoors())`, brackets, `CVector(NewX, NewY, NewZ)` for vecFirst
+// and `vecDiff = GetCoors(); vecDiff -= vecFirst;` don't help: the call site needs to look about 3x hotter.
 // (tri5, 2026-11-13: source) The first difference is IS_ANY_PICKUP_AT_COORDS's subtraction, as below: not a back-end
 // stage.
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CEntityScanner::GetEntitiesInRange

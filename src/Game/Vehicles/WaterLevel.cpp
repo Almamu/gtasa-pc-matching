@@ -1138,12 +1138,6 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
 }
 #endif
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x24 against 0x2c:
-// ours 8 bytes smaller (two 4-byte slots the original has, Vtces and tv temporaries) [81/432]
-// the frame is 8 bytes smaller and the minimum-of-four is laid out differently. The original's frame has room for
-// Vtces[4] with only [2] and [3] stored there, and OfMin and OfMax stored as 0 and read back in the loop's first
-// iteration; a chained `OfMin = OfMax = 0`, an Of[2] array, Int16 counters and other declaration orders didn't do that
 void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
                                     CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
 {
@@ -1158,13 +1152,11 @@ void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, In
     Vtces[2] = AddWaterLevelVertex(X3, Y3, P3);
     Vtces[3] = AddWaterLevelVertex(X4, Y4, P4);
 
-    Int32 Indices[4], OfMin, OfMax;
+    Int32 Indices[4], OfMin = 0, OfMax = 0;
 
 #define VY(n) m_aVertices[Vtces[n]].m_Y
     Int16 MinY = (VY(0) < VY(1) ? VY(0) : VY(1)) < (VY(2) < VY(3) ? VY(2) : VY(3)) ? (VY(0) < VY(1) ? VY(0) : VY(1))
                                                                                    : (VY(2) < VY(3) ? VY(2) : VY(3));
-    OfMin = 0;
-    OfMax = 0;
 
     for (Int32 C = 0; C < 4; C++)
     {
@@ -1216,7 +1208,6 @@ void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, In
     }
     m_nNumOfWaterQuads++;
 }
-#endif
 
 void CWaterLevel::AddWaveToResult(float x, float y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl,
                                   CVector *pNormal)
@@ -3000,6 +2991,11 @@ extern "C"
 }
 
 #ifdef NONMATCHING
+// (scr2, 2026-11-13) `frame-model.py original`: the original's first slot holds fTexUA with the Min inlines' $T and
+// tv1169-style temporaries, the second tv789/fMinU with the tv1179-style ones, the third TimeAngle; ours packs
+// tv789/fMinU first and the temporaries into fTexVC/fTexUD/fTexVD's slots, so in the original the temporaries were
+// packed before fTexVA..fTexVD. No single or paired +/-1 reference change in the walk (best 8 of 12 groups) and no
+// added live pair (7 of 12) gives that; the subtractions written inside the SetU/SetV calls compile the same.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots. TimeAngle/fTexUA/fMinU and three $T
 // vectors in other slots; the fTexV*/fTexU[B-D] slots agree [77/377]
 // the same instructions, with RenderAndEmptyRenderBuffer inlined as in the original, but the original keeps TimeAngle
