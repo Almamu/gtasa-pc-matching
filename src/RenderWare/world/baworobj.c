@@ -250,8 +250,11 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera)
     return cameraExt->oldEndUpdate(camera);
 }
 
-/* inlined into WorldCameraSync (a draft), so it has no address of its own. (rw29) position = 0 at its declaration
-   (first or after nStack) and the sector stored at the index with position++ on its own line: byte-identical */
+/* Inlined into WorldCameraSync, so it has no address of its own. Against Android's, as the original's code shows:
+   the two counters are zeroed first (position's store is ahead of the LTM's call), outside is set from the comparison
+   and then tested (setg), the view point's side is a pair of tests on the two flags with the left subtree's arm first,
+   and running out of memory stores the position for itself and returns: the original has that path after the caller's
+   return, with its own copy of the store, jumping back to the caller's hint. */
 static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -261,18 +264,11 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
     const RwFrustumPlane *plpPlanes;
     RpWorldCameraExt *cameraExt;
     RwBool goBackToFront;
-    RwInt32 nStack = 0;
+    RwInt32 nStack;
     RwInt32 position;
-    RwStandardFunc hintRenderFront2Back;
 
     position = 0;
-    if (!world)
-    {
-        return NULL;
-    }
-
-    hintRenderFront2Back = RWSRCGLOBAL(stdFunc[rwSTANDARDHINTRENDERF2B]);
-
+    nStack = 0;
     cameraExt = WORLDCAMERAEXTFROMCAMERA(camera);
     vViewPoint = RwFrameGetLTM(RwCameraGetFrame(camera))->pos;
     inf = camera->frustumBoundBox.inf;
@@ -319,7 +315,8 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 
                     if (!SectorsInFrustumAddSpace(cameraExt, nNum))
                     {
-                        break;
+                        cameraExt->position = position;
+                        return NULL;
                     }
                 }
 
@@ -361,31 +358,12 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
 
     cameraExt->position = position;
 
-    /* not in Android */
-    hintRenderFront2Back(NULL, NULL, (world->renderOrder == rpWORLDRENDERFRONT2BACK));
-
     return world;
 }
 
-/* (rw8) SectorsInFrustumAddSpace with one result local (FALSE at its declaration, TRUE in a positive arm, the
-   RWERROR in the else), WorldSyncCamera with one (NULL, world at the end of a positive if (world) arm), both:
-   byte-identical; WorldCameraSync itself with a result local: worse (100) */
-/* Draft: the SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes, and it saves esi and edi on
- * entry and ebx after the first test, where cl 13 saves ebx and esi, and their registers and stack slots differ from
- * there on. (rw3a, VC6: 558 -> 153 bytes, 47 instructions of 206 by nd.py.) The original keeps nStack in ebx and sets it
- * to 0 before the world test, which it compares against ebx: with WorldSyncCamera testing world itself after nStack's
- * initialiser (Android's caller tests it) VC6 does the same; outside set from the comparison then tested (setg) and the
- * view point's side written as an && / || pair (the original tests goBackToFront and the flag with branches, VC6 xors
- * them for ^) are closer too. Left: position's 0 is stored before the world test (after it, VC6 loses the rest: 84),
- * the side test's branch layout, and the RWERROR path's place. nStack/position/hint/cameraExt/goBackToFront
- * initialised where declared (all combinations) and the loop as `!outside && i < 6` didn't help.
- * (rw6a) 47 -> 34 instructions with the side test turned round (the arm that pushes the right subtree first): VC6
- * then lays out and tail-merges the two arms as the original does. Left: position's 0 is stored before the world test
- * (set after it, or after the hint's load, VC6 moves world into ebx and adds a slot: 73), and the RWERROR path is
- * laid out inline before the position store, where the original puts it after the return with its own copy of the
- * store. Tried with it: either statement order in each arm, if/else for the ternary, a positive test in
- * SectorsInFrustumAddSpace, the space test and the call in one condition, nNum as a literal, nStack and position
- * initialised before/after the world test or where declared (all combinations). */
+/* The SDK's own baworobj.obj (rpworld.lib, 48 build 9044) has the game's bytes. The world is tested here, as in
+   Android's, and the front to back hint (not in Android) is called here too, after WorldSyncCamera: its two returns
+   meet at the call. */
 static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
 {
     RpWorldCameraExt *cameraExt = WORLDCAMERAEXTFROMCAMERA(object);
@@ -395,7 +373,13 @@ static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object)
         RwCamera *camera = (RwCamera *)object;
         RpWorld *world = cameraExt->world;
 
-        WorldSyncCamera(world, camera);
+        if (world)
+        {
+            RwStandardFunc hintRenderFront2Back = RWSRCGLOBAL(stdFunc[rwSTANDARDHINTRENDERF2B]);
+
+            WorldSyncCamera(world, camera);
+            hintRenderFront2Back(NULL, NULL, (world->renderOrder == rpWORLDRENDERFRONT2BACK));
+        }
 
         return object;
     }

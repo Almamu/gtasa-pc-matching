@@ -256,7 +256,8 @@ with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and
 on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
 the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside, by
 `/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), and again for eight with the frame's hooks, drafts included
-(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), but it's only for
+(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), and for
+seventeen with its refused slots and second packing, but it's only for
 finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
@@ -623,7 +624,16 @@ register allocator (`1075c033`, from `1075a093`). The offsets a listing shows ar
 3. **Packing** (`10777084`). Each argument keeps its place, as a slot of its own. Every other variable is taken in the
    list's order and put in the first of these that has no variable live at the same time as it: an argument's slot at
    least as big as it, in the list's order; or else a slot made earlier, looking at the newest first (`107785cc`: a
-   slot at least half its size will do, and grows). If there's none, it gets a new slot.
+   slot at least half its size will do, and grows). If there's none, it gets a new slot. A variable C2 has marked
+   (its `+6` bit 4; many arguments are) is first made live with every other (`107dab86`), so nothing shares its slot.
+   Some functions offer no argument slots at all (the function's `+84h` top bit or `+42h` bit 0: one with a 16-byte
+   aligned local, whose arguments are reached through `ebp` and locals through `esp`, is one).
+   **Packed again:** if any variable took an argument's slot and the new slots come to **112 bytes or more**, the
+   slots are thrown away and every variable but the arguments is packed again from the start, this time with no
+   argument slots (`107774cc`). So such a frame never has a local in an argument's place, and one variable more (or a
+   bigger one) can take every local out of the arguments' slots at once. That doesn't happen when the locals are
+   reached through `ebp` (the function's `+54h` is `10865fec`, as with `_alloca`), which none of the game functions
+   logged so far are.
 4. **Order.** If the new slots come to more than 128 bytes together, they're sorted (`1079d2c0`) by **references times
    1000 over size**, highest first, where a slot's references are its variables' added up. It's a quicksort whose
    pivot is the middle slot, so slots with the same number don't keep their order. Then the last slot gets the highest
@@ -631,29 +641,54 @@ register allocator (`1075c033`, from `1075a093`). The offsets a listing shows ar
    the one nearest `esp`.
 
 The log has all four. A `frame refs` line gives the references in the order they're walked, a `frame` line names each
-function that has anything to pack, a `frame var` line gives each variable in the list's order, with the numbers of
-those live with it, a `frame packed` line each slot as packed, in the order they were made, when the slots are then
-sorted, and a `frame slot` line each slot with the offset it got and its variables, highest first:
+function that has anything to pack, a `frame var` line gives each variable as it's packed (the arguments first, then
+the others in the list's order; `id` is the place in the list), with the numbers of those live with it and, after
+`refused:`, the slots that turned it down, a `frame args` line how the first packing went, a `frame again` line when
+it's packed again, followed by a `frame var` line for each variable packed again, a `frame packed` line each slot as
+packed, in the order they were made, when the slots are then sorted, and a `frame slot` line each slot with the offset
+it got and its variables, highest first:
 
 ```
 C2LOG:	frame refs scopes: _p$301 _i$302 _p$301 _q$303 _j$304 _q$303 _r$305 _k$306 _r$305 _dd$307
 C2LOG:	frame scopes
-C2LOG:	frame var id=0 _i$302 size=4 align=4 refs=1 kind=4 live: 0 3
-C2LOG:	frame var id=3 _p$301 size=12 align=4 refs=2 kind=4 live: 0 3
-C2LOG:	frame var id=4 _q$303 size=12 align=4 refs=2 kind=4 live: 1 4
+C2LOG:	frame var id=0 _i$302 size=4 align=4 refs=1 kind=4 live: 0 3 refused:
+C2LOG:	frame var id=3 _p$301 size=12 align=4 refs=2 kind=4 live: 0 3 refused: size:0
+C2LOG:	frame var id=4 _q$303 size=12 align=4 refs=2 kind=4 live: 1 4 refused:
+C2LOG:	frame args offered=0 taken=0 bytes=16 ebp=0
 C2LOG:	frame slot 1 offset=-28 size=12 refs=6 key=500: _p$301[id=3 offset=-28 size=12] _q$303[id=4 offset=-28 size=12] _r$305[id=5 offset=-28 size=12]
 C2LOG:	frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 size=4] _j$304[id=1 offset=-32 size=4] _k$306[id=2 offset=-32 size=4]
 ```
 
 - `kind` is 5 for an argument, 4 for a local or one of the front end's temporaries and 3 for one of C2's. `key` is what
   the sort compares. Offsets are the listing's: add the frame's size and what's been pushed for the `esp` offset.
+- `live:` is the set the packing goes by, after `107dab86`: a variable marked live with every other lists them all.
+- `refused:` lists the slots that turned the variable down, by number (the `frame packed` / `frame slot` numbers;
+  arguments' slots come first), in the order they were tried: `size:<n>` when the slot is too small (an argument's
+  smaller than the variable, another less than half its size), `live:<n>` when something in it is live with the
+  variable. The slot it got is the next one tried, or a new one when the list ends with the oldest slot.
+- `frame args`: `offered` is how many argument slots the variables were offered (0 if the function has none or offers
+  none), `taken` how many variables took one, `bytes` what the new slots came to and `ebp` whether the locals are
+  reached through `ebp`. With `taken` above 0, `bytes` 112 or more and `ebp=0`, a `frame again` line follows.
 - `refs` counts operands as they are at that point, which is before the last peepholes and the scheduler: a value
   stored and loaded straight back (`fstp x` / `fld x`) counts twice though the listing ends up with one `fst x`. So a
   listing's count can be lower than the log's, never higher.
 - A local whose address is passed somewhere is live with everything else in its block, and locals of separate blocks
   share a slot (`p`, `q` and `r` above, in three blocks). Others are live from their first store to their last use.
 - Arguments first: a local can only take an argument's slot if the argument is dead by then, which is why copying an
-  argument into a local frees its slot.
+  argument into a local frees its slot. Not in a frame packed again, though: `CWorld::TestSphereAgainstSectorList`'s
+  `Distance` takes `list`'s slot (2) in the first packing, the new slots come to 200 bytes, and it's packed again with
+  `Distance` in a slot of its own:
+
+  ```
+  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused: live:0 live:1
+  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: size:0 size:1 size:2 size:3 size:4 live:5
+  C2LOG:	frame args offered=5 taken=1 bytes=200 ebp=0
+  C2LOG:	frame again
+  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused:
+  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: live:1 size:0
+  ```
+
+  In 683 functions of 17 files' logs, 50 were packed again, and none of them keeps a local in an argument's slot.
 - Small frames (128 bytes of new slots or fewer) aren't sorted, so the offsets follow the list: the smallest and most
   referred to lowest, then by where each one's last reference is.
 
@@ -690,9 +725,14 @@ python3 tools/frame-model.py original build/frame/ped/x.asm '?ProcessEntityColli
 
 - `log` compiles a file with the logging compiler and the build's flags (`--nonmatching` for the drafts), with a
   listing that names every stack operand.
-- `show` prints a function's list and slots; `check` packs the list as C2 does and says whether that's the log's
-  frame. Run it first: when a local may take an argument's slot isn't fully worked out (the docstring has the count),
-  and the other commands say so when the model doesn't give the log's frame.
+- `show` prints a function's list (with the slots that turned each variable down) and slots; `check` packs the list as
+  C2 does, packing again where C2 would, and says whether that's the log's frame. It gives the logged frame for all
+  683 functions of the 17 files tried (train, pathfind, Ped, VehicleModelInfo, Weapon, WaterLevel, PointLights, Bike,
+  Automobile, Camera, World, PedGroup, EventHandler, Stats, Sprite, StencilShadows, AEVehicleAudioEntity). A log made
+  before the `frame args` lines has neither the arguments' live sets as packed nor the second packing, so `check` then
+  falls back to trying with and without locals in arguments' slots, and the other commands say when neither fits.
+- `whatif` and `moves` pack again where C2 would, so a change that takes the new slots to 112 bytes can move every
+  local out of the arguments' slots.
 - `original` lines the listing's named operands up with the two columns of a `try-func.py --diff` of the same compile
   and prints each local's offset in ours and in the original, with `<--` where they differ. It only means something for
   a draft whose instructions are the original's.
