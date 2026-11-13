@@ -16,27 +16,25 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 /* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
  * under baframe.cpp (#361). */
 
-/* MatrixMultiply's a draft, so this is its label for the matching build */
-void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB);
-
-#ifdef NONMATCHING
+/* FAKEMATCH (#2273): the brackets below are a search's, not Android's plain sums. VC6 orders each product's operands
+   and each sum's terms by rank (its commute log, #2254), and reads most members through its own address temporaries
+   ([tv<n>+0]), which rank by n mod 4. (rwop) From #2262's form, 6 lines off: pos's middle products loaded matB->up
+   first, as matA->pos.y's temporary was tv536 (0 mod 4) against up's tv401/414/430; one more pair round each at row's
+   whole sum (three pairs ahead of the pos rows; the up rows' work too) moves matA->pos's temporaries by three, and every
+   pos product then loads matA first. That left the pos.y/pos.z rows adding pos.y's term before pos.z's (103.c03e
+   against 103.803e); the pos.z product bracketed is a deeper tree (104.x) and comes first, as in the original.
+   Static in the SDK, but the other functions here reach it by this label. */
 /* VC6 log (rwl2, with #2254's operand-order lines): operand order. A leaf with the original's three pointer
    registers and no inlining; what differed is which operand of a product VC6 loads first, decided by rank: at.x's last
    product was [tv464] (matA->at.x, rank 1.0007) against [_matB$$1] (matB->right.x, 1.2007), so matB came first. One
    operand bracketed outranks the bare one (2.xxxx), and a greedy search over bracketing either operand of each of the
    36 products (first difference as late as possible, then fewest differing lines) took it from 22 lines by nd.py to 6,
-   with the nine single-operand brackets below. Left: pos's middle products (matA->pos.y * matB->up.x/y/z) load
-   matB->up first; bracketing any of them (26 combinations) makes it 10 to 16. The brackets would be FAKEMATCH-style
-   (#1937) if it matched. */
+   with the nine single-operand brackets below. */
 /* (rw5a) A batched per-element search (six term orders, three groupings, each product bare, (a * b) or
    ((a) * (b)), operands swapped; 10368 forms for up.y alone) finds nothing below the 22 instructions below: up.y and
    up.z don't react to their own statement's form at all. */
-/* 89 bytes differ, in which operand of each multiply the x87 code loads first. static in the SDK, but the matching
-   functions here need its label. Still 89 under VC6 (#1832): the source's order of each sum's terms and of each
-   product's operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help.
-   Bracketing each product and choosing each element's term order (a per-element search over orders, bracket shapes and
-   operand swaps) takes it to 32 bytes, below: up.y and up.z still add the z product before the x one, at's x products
-   load matB first and pos.y/pos.z keep their order */
+/* 89 bytes differ under VC6 (#1832) in Android's form: the source's order of each sum's terms and of each product's
+   operands, and bracketing the sums, give the same code; /G6, /Op, /Oa, /Ow, /Os and /Ox don't help. */
 void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
     dstMat->right.x = ((matA->right.x * matB->right.x) + (matA->right.z * matB->at.x)) + (matA->right.y * matB->up.x);
@@ -45,14 +43,15 @@ void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB
     dstMat->up.x = ((matA->up.x * matB->right.x) + (matA->up.z * matB->at.x)) + (matA->up.y * matB->up.x);
     dstMat->up.y = (((matA->up.x) * matB->right.y) + (matA->up.z * matB->at.y)) + (matA->up.y * matB->up.y);
     dstMat->up.z = (((matA->up.x) * matB->right.z) + (matA->up.z * matB->at.z)) + (matA->up.y * matB->up.z);
-    dstMat->at.x = (((matA->at.y) * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x);
-    dstMat->at.y = ((matA->at.y * matB->up.y) + (matA->at.z * (matB->at.y))) + ((matA->at.x) * matB->right.y);
-    dstMat->at.z = ((matA->at.y * matB->up.z) + (matA->at.z * (matB->at.z))) + ((matA->at.x) * matB->right.z);
+    dstMat->at.x = ((((matA->at.y) * matB->up.x) + (matA->at.z * matB->at.x)) + (matA->at.x * matB->right.x));
+    dstMat->at.y = (((matA->at.y * matB->up.y) + (matA->at.z * (matB->at.y))) + ((matA->at.x) * matB->right.y));
+    dstMat->at.z = (((matA->at.y * matB->up.z) + (matA->at.z * (matB->at.z))) + ((matA->at.x) * matB->right.z));
     dstMat->pos.x = matB->pos.x + ((matA->pos.x * matB->right.x) + (matA->pos.y * matB->up.x) + (matA->pos.z * matB->at.x));
-    dstMat->pos.y = matB->pos.y + ((matA->pos.x) * matB->right.y + matA->pos.y * matB->up.y + matA->pos.z * matB->at.y);
-    dstMat->pos.z = matB->pos.z + ((matA->pos.x) * matB->right.z + matA->pos.y * matB->up.z + matA->pos.z * matB->at.z);
+    dstMat->pos.y =
+        matB->pos.y + ((matA->pos.x) * matB->right.y + matA->pos.y * matB->up.y + (matA->pos.z * matB->at.y));
+    dstMat->pos.z =
+        matB->pos.z + ((matA->pos.x) * matB->right.z + matA->pos.y * matB->up.z + (matA->pos.z * matB->at.z));
 }
-#endif
 
 RwBool _rwMatrixSetMultFn(rwMatrixMultFn multMat)
 {
