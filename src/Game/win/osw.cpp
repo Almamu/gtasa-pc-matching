@@ -359,6 +359,11 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
+// (ch2, 2026-11-13) The flag test is all that's left (the rwsprintf registers follow from ecx being taken by it). cl
+// folds every form of it to `test al, 1`: `== rwVIDEOMODEEXCLUSIVE`, `== TRUE`, a bool, RwUInt8 or RwBool local for it
+// (cast or not), a union's byte, `? true : false`, an inline taking the flags or the mode and returning bool or RwUInt8,
+// an inline taking a bool or RwUInt8, a one-bit `unsigned` field read through a cast (alone, into a bool, by value into
+// an inline as 747130 takes its argument), the test last in the && chain, and a `continue` of its own.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -2732,6 +2737,14 @@ extern RwBool unk_c9246c;
 // the last return makes them share it (300 -> 150 bytes) but isn't kept. WM_TIMER's `return 0` is the WM_CLOSE one in
 // the original, whatever case order or fallthrough is written here. The width/height locals, the call written inline,
 // and the unit mask test either way round don't change WM_SIZING or the shl/test order.
+// (ch2, 2026-11-13) The DVD loop is a `while (true)` that both outcomes break out of, as the original's two blocks after
+// it each jump to the last DefWindowProcA (300 -> 150 bytes, the same size as the original now). What's left is one
+// pattern: where the original loads `window` or `wParam` it skips eax (WM_SIZING's window in ecx after the height is
+// pushed, SetCapture's in edx, the last DefWindowProcA's wParam and window in ecx and edx, WM_MOUSEMOVE's x and y in ecx
+// and edx with lParam left in eax, `mov eax, ebx / shl eax, cl / test [ebp + 0Ch], eax` for the unit mask), and
+// WM_SIZING keeps top and left in edi and esi where ours has esi and ebp. Not moved by: x and y as int locals or a POINTS,
+// `(short)lParam` and `(short)(lParam >> 16)`, the mask as a local or second operand, top and left as locals. Y stored
+// ahead of X changes the instructions (79 to 69 differing) but not the registers.
 LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -2983,19 +2996,23 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
                 FrontEndMenuManager.sub_57C5E0();
 
-                while (!FrontEndMenuManager.ExitToOS)
+                while (true)
                 {
+                    if (FrontEndMenuManager.ExitToOS)
+                    {
+                        OutputDebugStringA("Exiting game as Audio CD was not inserted");
+                        break;
+                    }
+
                     if (AEAudioHardware.CheckDVD())
                     {
                         OutputDebugStringA("GTA Audio DVD has been inserted");
                         CTimer::m_CodePause = false;
-                        return DefWindowProcA(window, message, wParam, lParam);
+                        break;
                     }
 
                     FrontEndMenuManager.sub_57C5E0();
                 }
-
-                OutputDebugStringA("Exiting game as Audio CD was not inserted");
             }
         }
 
@@ -3013,18 +3030,21 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
-// The original has the instance in esi, which WinMain decides: see there. In the original LoadIconA is called first,
-// and esi is used without being saved (only edi is pushed)
+// The original calls LoadIconA before it stores any member, and stores hIcon in its place after hInstance: the icon is
+// worked out ahead of the structure. That keeps the instance live across the call, so cl takes the argument in esi
+// (callee-saved), and WinMain's registers follow from that (docs/symptoms/2026-11-13-*-a-static-functions-register-*).
+// `windowClass.hIcon = LoadIconA(...)` written first stores hIcon first (2 instructions off)
 static BOOL InitApplication(HANDLE instance)
 {
     WNDCLASSA windowClass;
+    HICON icon = LoadIconA((HINSTANCE)instance, MAKEINTRESOURCEA(100));
 
     windowClass.style = CS_BYTEALIGNWINDOW;
     windowClass.lpfnWndProc = MainWndProc;
     windowClass.cbClsExtra = 0;
     windowClass.cbWndExtra = 0;
     windowClass.hInstance = (HINSTANCE)instance;
-    windowClass.hIcon = LoadIconA((HINSTANCE)instance, MAKEINTRESOURCEA(100));
+    windowClass.hIcon = icon;
     windowClass.hCursor = LoadCursorA(NULL, IDC_ARROW);
     windowClass.hbrBackground = NULL;
     windowClass.lpszMenuName = NULL;
@@ -3042,16 +3062,25 @@ public:
 void InitialiseGame();
 void nullsub_58();
 
-// Not in NONMATCHING as CommandLineToArgv, which matches, is only emitted for it and takes its string in a register. The
-// frame is 0x10 bytes bigger here, and instance and argc are in each other's registers. The original calls SetWindowLongA
-// in two places (one for a full screen with unk_c92118 set, one with it clear) sharing one SetWindowPos call, as the
-// if/else below gives (211 differing instructions to 145, ignoring stack offsets); it also shares the title movie's
-// CreateVideoPlayer call between the two languages' arms, which this if/else doesn't (a ?: for the name gives a select)
+// Not in NONMATCHING as CommandLineToArgv, which matches, is only emitted for it and takes its string in a register.
+// 5 bytes off (ch2, 2026-11-13; 1147 before): in the title movies' skip test the original has `mov ecx, eax` ahead of
+// `add esp, 4` after the first GetPad(0), for NewState.CheckForInput(), and the other way round after the later ones,
+// as ours has them all. The scheduler gives both instructions the same priority (7168), so the first in the block goes
+// first: the original's block has the copy ahead of the pop there. Not moved by: brackets round the call, the member or
+// the whole operand, `(&...)->`, a cast to CControllerState *, an inline taking the pad (returning the state's address,
+// a reference or the result), the pad or the state assigned to a local inside the test, `== true`, `!= false`,
+// CheckForInput returning bool (which breaks its own match), GetJoyButtonJustDown() in brackets or `!= 0`.
+// What got it here: InitApplication taking the instance in esi (see there), which put instance, argc, the loop counters,
+// the constant 1 and SystemParametersInfoA in the original's registers; `rect` scoped to its block (it shares its slot
+// with GetMouseSetUp's result: the frame was 0x10 bigger); the two early tests as two ifs (the first return then pops
+// ebx alone, ahead of the other pushes); the command line in a local (GetCommandLineA is called before &argc is pushed);
+// and GetAltJustDown/GetTabJustDown returning bool (`test al, al`). The original calls SetWindowLongA in two places
+// sharing one SetWindowPos call, as the if/else below gives, and shares the title movie's CreateVideoPlayer call between
+// the two languages' arms, which the if/else gives once cmdShow is in esi (a ?: for the name is worse)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 {
     int argc;
     char **argv;
-    RwRect rect;
     RwV2d pos;
     MSG message;
     WINDOWPLACEMENT placement;
@@ -3062,7 +3091,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
 
-    if (isAlreadyRunning() || RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
+    if (isAlreadyRunning())
+    {
+        return FALSE;
+    }
+
+    if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
         return FALSE;
     }
@@ -3072,7 +3106,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
-    argv = CommandLineToArgv(GetCommandLineA(), &argc);
+    char *commandLine = GetCommandLineA();
+
+    argv = CommandLineToArgv(commandLine, &argc);
 
     for (i = 1; i < argc; i++)
     {
@@ -3128,12 +3164,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         RsEventHandler(rsCOMMANDLINE, argv[i]);
     }
 
-    rect.x = 0;
-    rect.y = 0;
-    rect.w = RsGlobal.screenWidth;
-    rect.h = RsGlobal.screenHeight;
+    {
+        RwRect rect;
 
-    RsEventHandler(rsCAMERASIZE, &rect);
+        rect.x = 0;
+        rect.y = 0;
+        rect.w = RsGlobal.screenWidth;
+        rect.h = RsGlobal.screenHeight;
+
+        RsEventHandler(rsCAMERASIZE, &rect);
+    }
 
     SystemParametersInfoA(0x11, 0, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x56, 0, 0, SPIF_SENDCHANGE);
@@ -3228,7 +3268,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
                         CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
                         CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                        CPad::GetPad(0)->isMenuKeyJustPressed() || CPad::GetPad(0)->IsTabJustPressed())
+                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
                     {
                         gGameState++;
                     }

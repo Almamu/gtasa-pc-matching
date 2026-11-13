@@ -4,6 +4,10 @@
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../RwStuff/MemoryMgr.h"
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (849150-8491f0, between streaming.cpp's
+// and ColStore.cpp's, into 96553c-965550, #383), so PC's Pools.h or Collision.h reached both headers
+#include "../Core/Camera.h"
+#include "../Vehicles/handlingMgr.h"
 
 CCollisionData::CCollisionData()
     : m_nNoOfSpheres(0),

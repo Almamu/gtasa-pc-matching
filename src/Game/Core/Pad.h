@@ -174,9 +174,13 @@ public:
     }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
-    // PC only: the names are the asm's labels
-    int32 isMenuKeyJustPressed();
-    int32 IsTabJustPressed();
+    // Android's read its touch library: PC's read the keyboard state. osw.cpp's copies (744d50, 744d90) are the only
+    // ones, called from WinMain, which tests their result as a byte
+    bool GetAltJustDown()
+    {
+        return (NewKeyState.kLALT && !OldKeyState.kLALT) || (NewKeyState.kRALT && !OldKeyState.kRALT);
+    }
+    bool GetTabJustDown() { return NewKeyState.kTAB && !OldKeyState.kTAB; }
     static CPad *GetPad(int32 nPadNumber);
     CPad();
     ~CPad();

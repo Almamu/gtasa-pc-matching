@@ -4,7 +4,6 @@ CPad__DPadDownJustUp,__placed_f53eec0,0
 CPad__DPadUpJustUp,__placed_f53ee80,0
 CPad__GetLastTouched,__placed_f53f210,0
 CPad__GetLeftShoulder1,__placed_f53edb0,0
-CPad__IsTabJustPressed,__placed_f744d90,0
 CPad__LeftShockJustDown,__placed_f509840,0
 CPad__LeftShoulder1JustDown,__placed_f53edc0,0
 CPad__LeftShoulder1JustUp,__placed_f53ee00,0
@@ -19,7 +18,6 @@ CPad__SquareJustDown,__placed_f53ef20,0
 CPad__TriangleJustDown,__placed_f53ef40,0
 CPad__UserTrackSkipButtonJustPressed,__placed_f4e7f20,0
 CPad__func_53ED80,__placed_f53ed80,0
-CPad__isMenuKeyJustPressed,__placed_f744d50,0
 Pads_Init,__placed_f84e1f0,0
 _Z10LittleTestv,__placed_f541330,0
 _ZN14CKeyboardState5ClearEv,__placed_f53f090,0
