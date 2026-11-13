@@ -600,7 +600,8 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_DIE_IN_CAR:
     case CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR:
         pPed->m_nPedFlags.bKilledByStealth = true;
-        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
+        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
@@ -1782,7 +1783,8 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         CPlayerPed *pPlayerPed = FindPlayerPed(-1);
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
-        // FAKEMATCH (#1751): Android only breaks; the store keeps pNextSubTask in edi while the cases return directly
+        // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
+        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
         pNextSubTask = NULL;
         break;
     }
