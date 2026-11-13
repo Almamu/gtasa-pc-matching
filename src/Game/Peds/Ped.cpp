@@ -2890,6 +2890,20 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // (bDownwardCollision, the lighting's int, the hurt speeds, the loop's pointers). No change: 0-11 unused
 // int/float/pointer locals at the top, the magnitude written out or with its sum bracketed, gen.py's safe generators (3
 // greedy rounds); Android's twice-computed Magnitude2D is worse.
+// (sp1, 2026-11-13) Read with the frame log (docs/decompiling.md#the-stack-frame) and each local's offset in the
+// original, worked out from the listing and the diff. The original shares three slots otherwise: -248 has fTopOfCol,
+// the loop's tv, fHitGround and the 2D magnitude; -244 has fGroundColLineOffset, the lighting's day, dir, fHorzThreshHold
+// and fHurtSpdVert; and the 8-byte slot at -236 has the loop's other tv, fVertThreshHold, bGetAllCollisions,
+// fHurtSpdHorz, the lighting's night and GetLocalDirection's CVector2D. A model of the packing says that takes fHitGround
+// packed ahead of that tv (5 references or more; it has 3 here) and the magnitude ahead of fHurtSpdVert. Keeping the
+// magnitude in fHitGround (`(fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz`, then `fHitGround -
+// fHorzThreshHold`) does both: fHitGround has 6 references and all three slots hold what the original's hold. But
+// it's 76 bytes, not 41, as the 8-byte slot then has 22 references (key 2750) and sorts after the 20-byte vector
+// slot (56, key 2800), at -216, where the original has it before, at -236: its key has to be over 2800, so 23
+// references, one more operand on one of its variables before the last peepholes (an `fstp`/`fld` pair that ends
+// as `fst`, say), or the vector slot 54 or fewer. Not found, so the 41-byte form stays. No change either from
+// fHitGround initialised to 0.0f as Android has it (a dead store), assigned 15.0f and passed in the soft landing's
+// arm, or `fHitGround = ...horizontal; fHitGround += ...vertical`.
 // tiny5 (2026-11-12): 48 bytes off now, from 110, with three statement changes gp3b's gen.py found: bUseUpperPoints
 // declared before bUseBlockedPoints (one of the flags' cl/dl swaps), and vecNormal.Normalise() written in each arm of
 // the head-stuck test rather than after it (the funclet's slot and most stack slots). Left: the other two flags

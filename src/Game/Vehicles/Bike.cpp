@@ -739,6 +739,14 @@ static const float fTestSkidMult2 = 0.9f;
 // function, fSteerLimitNotSkid declared with fAdhesiveScalar or initialised to 1.0f with its `else` kept (Android's
 // form, initialised and no `else`, is 6453 bytes), fRearAdhesiveScalar and fBumpShakePad declared and then assigned;
 // `m_fSteerAngle < 0.0f` for the double compare is 9 bytes worse.
+// (sp1, 2026-11-13) The frame is the original's now, 1575 -> 1377 bytes: read with the frame log
+// (docs/decompiling.md#the-stack-frame). The three groups of slots were one packing decision: fSteerLimitNotSkid, with
+// 3 references, shared fDistanceLimit/fRearFriction's slot, and the original has those three operands in
+// fAdhesiveLimit's, where the list would only put it with 5 or more. That gave fAdhesiveLimit's slot 47 references to
+// 4 bytes (key 11750) against the $T vectors' 134 to 12 (11166), so it sorts below them, and left fDistanceLimit's
+// with 10 (2500), behind pColData's (3000) and vecWheelSpeed's (3250). The steer limit's product is assigned to
+// fAdhesiveLimit itself (FAKEMATCH #2155). Left: two instructions scheduled the other way at 6b96db, and from 6bc27f
+// the operand orders of ch8's note (the x terms times the time step, the fBarSteerAngle products).
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -1231,15 +1239,17 @@ void CBike::ProcessControl()
                 CColPoint colTempPoint;
                 colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
                 colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
-                fSteerLimitNotSkid = g_surfaceInfos.GetAdhesiveLimit(colTempPoint) * pBikeHandling->fSpeedSteerFrac *
+                // FAKEMATCH (#2155): Android keeps this product in fSteerLimitNotSkid. The original has it in the stack
+                // slot fAdhesiveLimit has for the wheels, which cl only gives a variable of its own with 5 references
+                fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(colTempPoint) * pBikeHandling->fSpeedSteerFrac *
                                      fAdhesiveScalar * 4.0f;
                 if (g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nRearWheelLine].GetSurfaceTypeB()) ==
                         ADHESION_GROUP_LOOSE ||
                     g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nRearWheelLine].GetSurfaceTypeB()) ==
                         ADHESION_GROUP_SAND)
-                    fSteerLimitNotSkid *= pBikeHandling->fSlippySpeedSteerMult;
+                    fAdhesiveLimit *= pBikeHandling->fSlippySpeedSteerMult;
 
-                fSteerLimitNotSkid = CMaths::ASin(MIN(1.0f, fSteerLimitNotSkid / (fSpeed * fSpeed))) /
+                fSteerLimitNotSkid = CMaths::ASin(MIN(1.0f, fAdhesiveLimit / (fSpeed * fSpeed))) /
                                      (pHandling->fSteeringLock * PI / 180.0f);
 
                 if ((m_fSteerAngle < 0.0 && RideAnimData.m_fLeanAngle < 0.0f) ||
