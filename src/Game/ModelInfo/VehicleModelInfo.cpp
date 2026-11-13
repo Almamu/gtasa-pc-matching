@@ -232,6 +232,13 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 }
 
 #ifdef NONMATCHING
+// (frm, 2026-11-13) Frame and colour logs (#2170) on Android's if/else: pParentFrame refs=5 against pClump's 5, taken
+// first, so the original's slots; no `blocks ... merge` line at all, as the two RpClumpGetFrame copies differ (ecx in
+// the else arm laid first, edx in the inner one). Those scratch registers aren't colour ranges (only tv0/tv233/tv246
+// and the named locals are), so no logged stage picks them. Also no better (212 bytes): the inner test as `!p`, as
+// `(p = Get()) == NULL`, as `p = p ? p : RpClumpGetFrame(...)`, the whole test negated with the arms swapped; this
+// form plus `else p = p;` or a found flag: 9; one local set from RpClumpGetFrame then overwritten by a non-NULL
+// GetFrameFromId: 38.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage:
 // pClump/pParentFrame swapped, code identical.
 // (fr1, 2026-11-13) Read with the frame log (docs/decompiling.md#the-stack-frame): both are 4 bytes, pClump has 5
