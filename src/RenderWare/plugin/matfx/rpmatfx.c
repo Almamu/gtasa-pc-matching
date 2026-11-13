@@ -730,6 +730,10 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
     return stream;
 }
 
+/* (free5, 2026-11-13) The SDK's own rpmatfx.lib rpmatfx.obj (48 build 9044, the compiler the build uses) has the original's
+   instructions exactly (476 of 476, relocations aside), so the game has the SDK's code as built and the gap is in this
+   source (238 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
+   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
 /* Draft: the SDK's object inlines _rpMatFXStreamReadTexture (a draft, #381) four times and the setters, calling
  * MatFXGetData out of line; cl gets 0x3fa bytes against 0x560 even with the helper in the draft build. Not in
  * #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */

@@ -342,7 +342,6 @@ _rwD3D9NativeTextureWrite(void *streamIn, void *textureIn, RwInt32 unused3 __RWU
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* The SDK's d3d9raster.c functions, which the game's copy of it has (src/Game/RwStuff/d3d9raster.c) */
 RwBool _rwD3D9CheckAutoMipmapGenTextureFormat(D3DFORMAT format);
 RwBool _rwD3D9CheckAutoMipmapGenCubeTextureFormat(D3DFORMAT format);
@@ -352,17 +351,11 @@ HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3D
 
 /* Unlike rwcore.lib's, a compressed texture that isn't a cube is made with gtaD3D9CreateTexture, not
    IDirect3DDevice9_CreateTexture, and the addressing modes aren't masked to 4 bits before they're set.
-   (jd1, 2026-11-13) A draft: 4 bytes long (0x5c4). From the palette reads to the end it's the original's code apart from
-   the stream, reloaded from its argument here, and the loops' alignment; before that the registers differ, and the
-   compressed branch's shared tail comes after its non-cube half (the original's after its cube half). The original keeps the stream in ebp from the start to the
-   palette reads, except in the compressed branch, where ebp holds the D3D format and the stream is reloaded from its
-   argument at the branch's end, and the mip level count is in ebx; rwcore.lib's d3d9texdic.obj (VC6) does the same.
-   Here the allocator log (tools/logging-cl.py) has the stream's first range end after the first reads (esi), the level
-   count take ebp and the format ebx, with one colouring pass and no split. Without the d3dFormat local (the format read
-   from nativeRaster each time) the stream is in ebx all through and the format isn't kept in a register (1117 bytes
-   differ, against 1280 with it). Also tried: the level count as a ternary or assigned before rasExt, the format local at
-   the function's top, the stream used as the void * argument directly: no change. The original's outer do/while
-   head isn't aligned (here it gets a jmp and a 3-byte nop) */
+   The compressed branch's last two stores are written in both of its arms: cl cross-jumps the two copies and keeps the
+   cube arm's, so the non-cube arm jumps back into it, as the original has, and the allocator gets the original's
+   registers (stream in ebp, D3D format in ebp in that branch). Written once after the arms, the alpha stores were
+   sunk into the tail instead (1280 bytes differ). rasExt is taken before the level count in both branches that have
+   one (free5) */
 RwBool
 _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUNUSED__)
 {
@@ -422,9 +415,9 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
             return FALSE;
         }
 
-        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
-
         rasExt = RASTEREXTFROMRASTER(raster);
+
+        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
 
         if (nativeRaster.flags & 2)
         {
@@ -459,6 +452,8 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
 
             rasExt->alpha = nativeRaster.flags & 1;
             rasExt->cube = TRUE;
+            rasExt->compressed = TRUE;
+            rasExt->d3dFormat = d3dFormat;
         }
         else
         {
@@ -480,10 +475,9 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
             raster->cFlags &= ~rwRASTERDONTALLOCATE;
 
             rasExt->alpha = nativeRaster.flags & 1;
+            rasExt->compressed = TRUE;
+            rasExt->d3dFormat = d3dFormat;
         }
-
-        rasExt->compressed = TRUE;
-        rasExt->d3dFormat = d3dFormat;
     }
     else if (nativeRaster.flags & 2)
     {
@@ -494,9 +488,9 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
             return FALSE;
         }
 
-        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
-
         rasExt = RASTEREXTFROMRASTER(raster);
+
+        levels = (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? nativeRaster.numMipLevels : 1;
 
         if (!(_RwD3D9DeviceCaps.CubeTextureFilterCaps & (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
             levels > 1)
@@ -667,4 +661,3 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
 
     return TRUE;
 }
-#endif

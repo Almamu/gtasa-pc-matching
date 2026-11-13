@@ -1648,6 +1648,10 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change. The original reloads the char argument as a dword (`mov ecx, [esp+N]; push ecx`), so AsciiText really lives in the frame. AsciiText[1] = 0, char, sizes 2 and 8, and a (UInt8) cast change nothing.
+// (free3, 2026-11-13) Android's other forms change nothing either: its zeroing loop (`ActionText[0] = 0;` and a
+// for loop) compiles to the same rep stosd/stosw as memset (162 against 163 sequence-diff instructions, all of them
+// the 8-byte frame's offsets and `add esp, 8` at each return), and its `switch (AsciiText[0])` for '*' and ' ', with
+// or without `AsciiText[1] = 0;`, is worse (176).
 char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
                                                                     eControllerType ArrayToEnter)
 {

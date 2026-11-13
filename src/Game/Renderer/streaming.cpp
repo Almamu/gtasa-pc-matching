@@ -886,6 +886,15 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (free5, 2026-11-13) Allocator log (tools/logging-cl.py): the edi/ebp swap is two ranges coloured in the other order.
+// Here size (prio 138) is coloured before pStream (82) and takes edi, then pStream gets ebp and pModelInfo/txd share
+// size's edi. The original's registers follow if pStream is coloured first (edi, as ebx is held for tv512) and size
+// after it but before tv512 (77): size ebp, tv512 ebx, pModelInfo/txd ebp. The original also computes the size in
+// eax and copies it (`mov ebp, eax`): `memInfo.length = GetCdSize() * 2048; size = memInfo.length;` gives that copy
+// and drops size to prio 44, but then tv512 (85) is coloured just ahead of pStream (84): 120 normalised instructions
+// off against 148. No better: Android's pHasLoaded pointer, size before memInfo.start, `memInfo.length = size = ...`,
+// memInfo.length for LoadCol's or Load's size, Android's unused `fail`, no empty MI_TYPE_PED test, the second stream
+// passed straight to LoadAtomicFile, and those combined with the copy form.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: only reordered or dropped calls score closer (67-100 against 142).
 // (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or

@@ -687,6 +687,14 @@ CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
 
+// (free5, 2026-11-13) someShittyCrash_afterCarBlownUp's pEntity/pColData registers, from the allocator log: pColData's
+// range across the GetMatrix and Invert calls has weight 6 here, so it takes ebx (the only register left) and
+// pEntity is pushed to ebp by the 600 that leaves on ebx. In the original that range stays in memory (pColData is
+// reloaded from its slot for the vertex count, as sub_70fae0's is in both builds), so pEntity gets ebx and ebp is pushed only before Invert. The dot product also differs where sub_70fae0's
+// doesn't: the original multiplies the cross product's last component while it's still on the x87 stack, where
+// this stores all three and reloads them. No change from: a `float fExtrude = 60.0f;` local (initialised or
+// assigned) used in the six products, the two early tests joined or as else-if, the matrix through a reference, and
+// pEntity read after the collision checks.
 // sub_70fae0 and someShittyCrash_afterCarBlownUp are drafts, but outside #ifdef NONMATCHING: sub_70fa70 is a static
 // that cl only compiles (with its first two arguments in ecx and edx, as the original has them) while a caller in this
 // file is compiled. Their own asm is still what's linked.
