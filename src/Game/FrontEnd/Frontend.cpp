@@ -3070,7 +3070,9 @@ void CMenuManager::ProcessFileActions()
                     CFileMgr::CloseFile(fid);
                     // FAKEMATCH (#2113): found_pack is already true here. The second copy of the constant gives
                     // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
-                    // (docs/symptoms/2026-11-13-0337-*)
+                    // (docs/symptoms/2026-11-13-0337-*). Not an S1 copy (m1s1): found_pack assigned on every path
+                    // with no initial value is 298 bytes off, and splitting either `found_pack ||` test, with or
+                    // without this store, leaves copies cl doesn't merge (0x1fd/0x1f1 against 0x1f0)
                     found_pack = true;
                 }
                 else
