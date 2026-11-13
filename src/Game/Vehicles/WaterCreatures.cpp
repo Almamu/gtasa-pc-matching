@@ -234,7 +234,9 @@ void WaterCreature_c::Update(float deltaTime)
             m_speedBurstTime += (uint16)(deltaTime * 1000.0f);
             float burstRatio = 1.0f - m_speedBurstTime / (float)m_speedBurstLength;
             burstRatio = MAX(burstRatio, 0.0f);
-            // FAKEMATCH (#1188): only with the outer parentheses does cl not fold this into speed * (x + 1)
+            // Android's `speed += speed * (...)` folds into speed * (x + 1); the original adds the increment as a value of its
+            // own, which the brackets (a paren node) and a named increment (`float speedInc = ...; speed += speedInc;`)
+            // give alike, with the same code
             speed += (speed * (m_speedBurstMult * 0.1f) * burstRatio);
             if (m_speedBurstTime >= m_speedBurstLength)
                 m_speedBurstMult = 0;

@@ -404,11 +404,15 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
 
         pStdKeyFrame->t = vec;
 
-        // FAKEMATCH (#663): the negated test and the ternary are what give the original's branches
+        // The original's `test ah, 5; jnp` is this negated test (`>=` gives `test ah, 1; jne`), and it reads t.z where
+        // Android reads vec.z; the arms' shared `fadd/fstp` is cross-jumping's `merge sunk` after register allocation
         if (!(pStdKeyFrame->t.z < -0.8f))
-            pStdKeyFrame->t.z += pStdKeyFrame->t.z < -0.4f
-                                     ? (pStdKeyFrame->t.z * 2.5f + 2.0f) * pFrameData->posn.z
-                                     : pFrameData->posn.z;
+        {
+            if (pStdKeyFrame->t.z < -0.4f)
+                pStdKeyFrame->t.z += (pStdKeyFrame->t.z * 2.5f + 2.0f) * pFrameData->posn.z;
+            else
+                pStdKeyFrame->t.z += pFrameData->posn.z;
+        }
         pStdKeyFrame->t.x += pFrameData->posn.x;
         pStdKeyFrame->t.y += pFrameData->posn.y;
     }

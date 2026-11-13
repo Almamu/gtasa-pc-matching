@@ -262,7 +262,8 @@ void CBirds::Update()
 
         if (pBird->bActive == true)
         {
-            // FAKEMATCH (#691): a switch for the original's movzx / dec / jne, where Android tests Activity in the if
+            // Android tests Activity in the if (`cmp byte ptr [ecx+24h], 1`); the original's movzx / dec / jne is a switch's
+            // dispatch, which cl never makes for an if
             switch (pBird->Activity)
             {
             case CACT_FLYAWAYATRANDOM:

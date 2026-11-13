@@ -2778,9 +2778,9 @@ bool CCam::ProcessArrestCamOne()
     return true;
 }
 
-// FAKEMATCH (#2006): the angle branch computes DeltaChange a second time (Android computes it once): the original
-// stores it to TheTarget's slot, drops the register copy and loads it again at the first loop's test, and only the
-// repeated subtraction gives that (Android's text is 2 instructions off with `== true`, 18 without; a copy `a` 3 off)
+// The angle branch computes DeltaChange a second time (Android computes it once), as the original does: the value it
+// stores to TheTarget's slot and loads again at the first loop's test is C2's common-subexpression temporary (tv194 in
+// the frame log), which only a second copy of the same subtraction makes; with one copy DeltaChange stays on the stack
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle)
 {

@@ -133,8 +133,9 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
 // ShowRadarTrace and ShowRadarTraceWithHeight only match with its body in the file.
 void CRadar::LimitToMap(float *pXPos, float *pYPos)
 {
-    // FAKEMATCH (#1730): Android has a ternary, which gives the same code up to the second test and then has it compute
-    // the sum before the scale
+    // Android's ternary is int-typed and converted to int16 afterwards, which gives the second and fourth tests' converted
+    // limit a C2 temporary numbered 33 higher (tv228 for tv195), whose hash sorts the sum ahead of the scale; converting
+    // each value as it's assigned, as here (or with both arms int16), keeps the original's order.
     int16 limit_amount;
     if (!FrontEndMenuManager.m_field78)
         limit_amount = 140;
@@ -869,9 +870,10 @@ void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Al
 
 int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVector2D &end)
 {
-    // FAKEMATCH (#915): one local for the point on the edge, x or y, where Android has one of each per block: two only
-    // match with the frame slots the other way round, which goes by how often each is used
-    float fCoord;
+    // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
+    // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
+    // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
+    float y, x;
     float fFinalRatio = 1.0f;
     int32 rt = -1;
 
@@ -880,12 +882,12 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.y - start.y) * fRatio + start.y;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        y = (end.y - start.y) * fRatio + start.y;
+        if ((y >= -1.0f) && (y <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
             result.x = -1.0f;
-            result.y = fCoord;
+            result.y = y;
             rt = 3;
         }
     }
@@ -894,12 +896,12 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.y - start.y) * fRatio + start.y;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        y = (end.y - start.y) * fRatio + start.y;
+        if ((y >= -1.0f) && (y <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
             result.x = 1.0f;
-            result.y = fCoord;
+            result.y = y;
             rt = 1;
         }
     }
@@ -908,11 +910,11 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.x - start.x) * fRatio + start.x;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        x = (end.x - start.x) * fRatio + start.x;
+        if ((x >= -1.0f) && (x <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
-            result.x = fCoord;
+            result.x = x;
             result.y = -1.0f;
             rt = 0;
         }
@@ -922,11 +924,11 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     if (fDistance1 * fDistance2 < 0.0f)
     {
         float fRatio = fDistance1 / (fDistance1 - fDistance2);
-        fCoord = (end.x - start.x) * fRatio + start.x;
-        if ((fCoord >= -1.0f) && (fCoord <= 1.0f) && (fRatio <= fFinalRatio))
+        x = (end.x - start.x) * fRatio + start.x;
+        if ((x >= -1.0f) && (x <= 1.0f) && (fRatio <= fFinalRatio))
         {
             fFinalRatio = fRatio;
-            result.x = fCoord;
+            result.x = x;
             result.y = 1.0f;
             rt = 2;
         }

@@ -222,7 +222,9 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)20);
 
-    // FAKEMATCH (#814): each path steps on its own, where Android's for has one step for both
+    // Each path steps on its own, where Android's for has one step for both: the original has two steps (one reloads
+    // pLink, one uses esi), and cl never copies a block that doesn't end the function (one step stays one block in
+    // the blocks log), so the source had a step on each path
     while (pLink != ms_weaponPedsForPC.GetFirst())
     {
         CPed *pPed = pLink->item;

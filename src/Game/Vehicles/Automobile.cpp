@@ -1749,9 +1749,8 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
 
         if (m_fGasPedal > 0.0f)
         {
-            // FAKEMATCH (#898): a local for half of the sum, or cl factors the 0.5 out
-            float keyTime = CMaths::Abs(m_fGasPedal) * 0.5f;
-            DoNitroEffect(keyTime + 0.5f);
+            float keyTime = (CMaths::Abs(m_fGasPedal) * 0.5f) + 0.5f;
+            DoNitroEffect(keyTime);
         }
         else
         {
@@ -3169,7 +3168,9 @@ void CAutomobile::SetupSuspensionLines()
         {
             for (int16 nLine = 0; nLine < 4; nLine++)
             {
-                // FAKEMATCH (#930): Android has fMinMult first and fMaxMult = 1.0f - fMinMult; this order gets the fxch
+                // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
+                // third value on the x87 stack besides the two multipliers: the product's common-subexpression
+                // temporary, which only the product written twice makes (`x87 node ... tv -> stack` ahead of both)
                 float fMaxMult = 1.0f - (nLine + 1) * 0.2f;
                 float fMinMult = (nLine + 1) * 0.2f;
                 pColData->m_pLineArray[4 + nSide * 4 + nLine].m_vecStart =
