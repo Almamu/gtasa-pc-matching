@@ -1,6 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 538ad0,src/Game/Objects/Object.cpp,?Ceil@CMaths@@SAMM@Z,matching,32,90,,,,
 59f010,src/Game/Objects/Object.cpp,?GetLightingB@CColPoint@@QAEEXZ,matching,16,90,,,,
+59f020,src/Game/Objects/Object.cpp,?SetTypeObject@CEntity@@QAEXXZ,matching,16,90,,,,
 59f030,src/Game/Objects/Object.cpp,?GetNeverGoStatic@CPhysical@@QBE_NXZ,matching,16,90,,,,
 59f050,src/Game/Objects/Object.cpp,?IsMIMagnet@@YA_NI@Z,matching,64,90,,,,
 59f090,src/Game/Objects/Object.cpp,?GetDoesNotProvideCover@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
