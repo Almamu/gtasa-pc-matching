@@ -5,9 +5,11 @@ and its first difference put down to a stage: inline budget, allocator priority,
 on #337, #341, #346, #350, #359, #362, #364, #366, #373, #380; skipped what rw2/rw3 had claimed in the last six hours.
 
 **Done**
-- No new match. Three drafts moved by the inliner's arithmetic:
-  - TextureDefaultRead (7f40f0): the original's call to RwTextureSetMaskName for `""` comes out with
-    TextureDefaultNormalRead's tests written out (size 463 -> 482, 480 needed); 194 -> 171 differing lines.
+- No new match. Inliner arithmetic on three drafts:
+  - TextureDefaultRead (7f40f0): the log put the original's call to RwTextureSetMaskName for `""` at
+    TextureDefaultNormalRead 480 or more (463 here); tests written out (482) gave the call. tri4's #2232 closed the same
+    gap with Android's rwstrncpyChecked (block locals from the DWARF) while this was in progress, so that change was
+    reverted in favour of main's.
   - RpClumpStreamRead (74b420): read against the asm, the frame set as soon as the frame list is read, the frame list and
     clump destroyed when the geometry list's chunk is missing, and GeometryListStreamRead counting numGeoms up and freeing
     the list when a geometry fails; its first ~300 instructions are now the original's (aligned diff 492 -> 267).
@@ -30,7 +32,6 @@ on #337, #341, #346, #350, #359, #362, #364, #366, #373, #380; skipped what rw2/
   including scratch tests.
 
 **Left**
-- TextureDefaultRead: the image in esi until its address is taken; the original keeps it in memory, its zero in esi.
 - RpClumpStreamRead: the unfolded `&gl` test, then the GeometryListDeinitialize budget (16 more size, or 32 less in
   GeometryListStreamRead).
 - RpTriStripMeshTunnel: about 40 more size in _rpTriStripTunnelFind or _rpTriStripTunnelValid.
