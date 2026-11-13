@@ -58,9 +58,12 @@ struct Color565
     unsigned nRed : 5;
 };
 
-#ifdef NONMATCHING
-/* Helpers the decompressors inline */
-static __forceinline void
+/* Helpers the decompressors inline, as the SDK's object has no copy of them. __inline, as the SDK writes its inline
+   helpers: with these three __inline, VC6 inlines them everywhere and calls the static DecodeAlpha3BitLinear from
+   _rwD3D9DecompressDXT5, as the original does; with __forceinline (cl 13's need) it inlined DecodeAlpha3BitLinear too,
+   and as plain statics it calls GetColorBlockColors from DXT3 and DXT5. The decompressors are drafts, compiled in the
+   matching build too, though not linked, so that VC6 emits the static DecodeAlpha3BitLinear */
+static __inline void
 GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2, Color8888 *col_3,
                     RwUInt16 *wrd)
 {
@@ -121,7 +124,7 @@ GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_
     }
 }
 
-static __forceinline void
+static __inline void
 DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width,
                  const RwUInt32 *col_0, const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
 {
@@ -156,7 +159,7 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
     }
 }
 
-static __forceinline void
+static __inline void
 DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {
     RwInt32 row, pix;
@@ -383,11 +386,61 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     }
 }
 
-#endif
+static void DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width,
+                                  RwUInt32 alphazero);
 
-/* Static in the SDK object (storage class 3), but VC6 inlines a static into _rwD3D9DecompressDXT5, so it's external
-   here. The row step is in the last loop's for statement: as a statement after the inner loop, VC6 reloads the stride
-   into ebx where the original has edx. */
+/* (rw7) 42 instructions off: the original keeps the texel pointer in the srcPixels slot and col_3 in ebp for the colour
+   loop; VC6 gives ebp to the pointer and reads col_3 from memory, with the row counters swapped as in DXT3. Unchanged:
+   pBlock's step in the for statement (41) or before the call, a copy of pImPos for the colour loop, the pointer as a row
+   pointer stepped by 4 or an index, the colours passed by value, the alpha call first (58) */
+/* The frame and registers, as in _rwD3D9DecompressDXT3 */
+void
+_rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
+{
+    RwInt32 xblocks, yblocks;
+    RwInt32 i, j;
+    const DXTColBlock *pBlock;
+    const DXTAlphaBlock3BitLinear *pAlphaBlock;
+    RwUInt32 *pImPos;
+    Color8888 col_0, col_1, col_2, col_3;
+    RwUInt16 wrd;
+    RwUInt32 alphazero;
+
+    xblocks = width / 4;
+    yblocks = height / 4;
+
+    /* ANDed with a texel to clear its alpha */
+    col_0.a = 0;
+    col_0.r = col_0.g = col_0.b = 0xff;
+    alphazero = *((RwUInt32 *)&col_0);
+
+    for (j = 0; j < yblocks; j++)
+    {
+        /* 16 bytes a block: the interpolated alpha, then the colours */
+        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
+
+        for (i = 0; i < xblocks; i++)
+        {
+            pAlphaBlock = (const DXTAlphaBlock3BitLinear *)pBlock;
+            pBlock++;
+
+            GetColorBlockColors(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd);
+
+            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
+
+            DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
+                             (RwUInt32 *)&col_3);
+
+            DecodeAlpha3BitLinear(pImPos, pAlphaBlock, width, alphazero);
+
+            pBlock++;
+        }
+    }
+}
+
+/* Static, as in the SDK object (storage class 3), which has it after _rwD3D9DecompressDXT5, its one caller. The row
+   step is in the last loop's for statement: as a statement after the inner loop, VC6 reloads the stride into ebx where
+   the original has edx. */
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {
@@ -478,59 +531,6 @@ DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlo
         while (++i < 4);
     }
 }
-
-#ifdef NONMATCHING
-
-/* (rw7) 42 instructions off: the original keeps the texel pointer in the srcPixels slot and col_3 in ebp for the colour
-   loop; VC6 gives ebp to the pointer and reads col_3 from memory, with the row counters swapped as in DXT3. Unchanged:
-   pBlock's step in the for statement (41) or before the call, a copy of pImPos for the colour loop, the pointer as a row
-   pointer stepped by 4 or an index, the colours passed by value, the alpha call first (58) */
-/* The frame and registers, as in _rwD3D9DecompressDXT3 */
-void
-_rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
-{
-    RwInt32 xblocks, yblocks;
-    RwInt32 i, j;
-    const DXTColBlock *pBlock;
-    const DXTAlphaBlock3BitLinear *pAlphaBlock;
-    RwUInt32 *pImPos;
-    Color8888 col_0, col_1, col_2, col_3;
-    RwUInt16 wrd;
-    RwUInt32 alphazero;
-
-    xblocks = width / 4;
-    yblocks = height / 4;
-
-    /* ANDed with a texel to clear its alpha */
-    col_0.a = 0;
-    col_0.r = col_0.g = col_0.b = 0xff;
-    alphazero = *((RwUInt32 *)&col_0);
-
-    for (j = 0; j < yblocks; j++)
-    {
-        /* 16 bytes a block: the interpolated alpha, then the colours */
-        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
-
-        for (i = 0; i < xblocks; i++)
-        {
-            pAlphaBlock = (const DXTAlphaBlock3BitLinear *)pBlock;
-            pBlock++;
-
-            GetColorBlockColors(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd);
-
-            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
-
-            DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
-                             (RwUInt32 *)&col_3);
-
-            DecodeAlpha3BitLinear(pImPos, pAlphaBlock, width, alphazero);
-
-            pBlock++;
-        }
-    }
-}
-
-#endif
 
 /* sub_81f360, a draft below */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);

@@ -13,8 +13,9 @@
 extern RwRGBAReal AmbientSaturated;
 
 
-/* Static in the SDK's object; still in asm, so declared here as an extern until it's written */
-RwBool D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
+/* Static in the SDK's object. A draft, compiled in the matching build too, though not linked, so that VC6 emits the
+   static D3D9VertexElementSortCB it calls; the matched code reaches the asm's copy through an alias */
+static RwBool D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 
 static RwBool D3D9AtomicDefaultReinstanceCallback(void *object, RwResEntry *resEntry,
                                                   RxD3D9AllInOneInstanceCallBack instanceCallback);
@@ -348,7 +349,6 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* Instances an atomic's geometry into one vertex stream, or two when some of it is dynamic (morphing, or the usage
    flags say so): the dynamic data goes in stream 0, in a dynamic vertex buffer, and the rest in the last stream.
    Written from the asm (the SDK's nodeD3D9AtomicAllInOne.obj has the game's bytes). Draft, 0x994 bytes against the
@@ -359,9 +359,9 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
    swapping the if's arms doesn't change. The destroy loop reads managed through resEntryHeader and the rest through
    vertexStream, and the declarations go through vertexStreams, as those are the forms that give the original's
    addressing there */
-int D3D9VertexElementSortCB(const void *pA, const void *pB);
+static int D3D9VertexElementSortCB(const void *pA, const void *pB);
 
-RwBool
+static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
     RpAtomic *atomic = (RpAtomic *)object;
@@ -878,11 +878,9 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
 
     return TRUE;
 }
-#endif
 
-/* FAKEMATCH (#1032): static in the SDK's object; external until D3D9AtomicDefaultInstanceCallback, its only user, is
-   written, as cl doesn't emit a static nothing refers to */
-int
+/* Static, as in the SDK's object: D3D9AtomicDefaultInstanceCallback, its only user, is compiled in the matching build */
+static int
 D3D9VertexElementSortCB(const void *pA, const void *pB)
 {
     const D3DVERTEXELEMENT9 *a = (const D3DVERTEXELEMENT9 *)pA;
