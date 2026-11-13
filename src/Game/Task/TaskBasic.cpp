@@ -2551,8 +2551,9 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
 
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
 {
-    // FAKEMATCH (#1746): Android tests m_pTargetPed round the rest and the area codes with !=; the early return, the
-    // else and the == test keep the original's return true after the first test and its two StandStill calls
+    // PC's shape, not Android's (m_pTargetPed round the rest, the area codes with !=): cl lays blocks out in source
+    // order, and the original's `return true` follows the first test; the area test's return true is cross-jumped
+    // into that first copy, which cl keeps only when the rest is in an else (without it, it keeps the later copy)
     if (!m_pTargetPed)
         return true;
     else
