@@ -289,28 +289,28 @@ void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector &vPosition
 
 void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent)
 {
-    if (Slot < 4)
-    {
-    // FAKEMATCH (#646): always true, and the level it adds stops IsMissionAudioSampleFinished inlining
-    if (Slot >= 0)
-    {
+    // A range check where Android tests Slot >= 4 alone (#646): the Slot < 0 half folds away (Slot is unsigned), but
+    // the test's second level lowers the logging compiler's guess of how often the code below runs, and
+    // IsMissionAudioSampleFinished's call scores weighted=84 against inlT=74 and stays a call, as in the original
+    // (67 without it, which inlines)
+    if (Slot < 0 || Slot >= 4)
+        return;
+
     if (IsMissionAudioSampleFinished(Slot))
     {
-    if (CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(
-            &ScriptSlotAudioEvent, &m_MissionSlotSettings[Slot].BankID, &m_MissionSlotSettings[Slot].SoundID, Slot))
-    {
-        if (m_MissionSlotSettings[Slot].SoundID >= 0)
-            AEAudioHardware.LoadSound(m_MissionSlotSettings[Slot].BankID, m_MissionSlotSettings[Slot].SoundID,
-                                      Slot + 26);
-        else
-            AEAudioHardware.LoadSoundBank(m_MissionSlotSettings[Slot].BankID, Slot + 26);
+        if (CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(
+                &ScriptSlotAudioEvent, &m_MissionSlotSettings[Slot].BankID, &m_MissionSlotSettings[Slot].SoundID, Slot))
+        {
+            if (m_MissionSlotSettings[Slot].SoundID >= 0)
+                AEAudioHardware.LoadSound(m_MissionSlotSettings[Slot].BankID, m_MissionSlotSettings[Slot].SoundID,
+                                          Slot + 26);
+            else
+                AEAudioHardware.LoadSoundBank(m_MissionSlotSettings[Slot].BankID, Slot + 26);
 
-        m_MissionSlotSettings[Slot].AudioEvent = ScriptSlotAudioEvent;
-        m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-        m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
-    }
-    }
-    }
+            m_MissionSlotSettings[Slot].AudioEvent = ScriptSlotAudioEvent;
+            m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
+            m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+        }
     }
 }
 
