@@ -9481,25 +9481,20 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 
-#ifdef NONMATCHING
-// (cam2, 2026-11-13) 778 bytes off to 37 with Process_Rocket's input form (read in one if/else, turned into the offsets
-// in a second one on bUsingMouse) and fStickX and fStickY given their zeros at the top of the ped block: C2 numbers them
-// there, below 32, so the mouse arm's products take the accelerations ahead of them (declared at the input code they
-// were numbered past the first pool and came first). What's left: the scratch registers of the head-bone and
-// ResetStatics code are one turn of eax, ecx, edx off (the original's two `&posn` arguments are in ecx and edx, ours in
-// eax and ecx, and it copies TargetOrientation into edx ahead of Beta's store), and HeadDiff.Magnitude() squares x
-// ahead of y where ours squares y first.
-// PC's input is Process_Rocket's (the mouse, or else the pad's look, squared and signed), it clears four statics of its
-// own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps none of Android's dead locals. After every
-// other function with statics, for its guard ($S)
-// Tried earlier (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// PC's input is Process_Rocket's: the mouse, or else the pad's look, squared and signed, read in one if/else and turned
+// into the offsets in a second one on bUsingMouse, with fStickX and fStickY given their zeros at the top of the ped block
+// (cam2). It clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps Android's
+// dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares) but none of
+// its other dead locals. The skin clump is the entity's m_pRwObject read directly, as Android's ProcessArrestCamOne has
+// it: through GetRwObject() the scratch registers of the head-bone and ResetStatics code are one turn behind (cam3).
+// After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
 {
+    CVector TargetCoors;
     static CVector InitialHeadPos;
 
+    TargetCoors = ThisCamsTarget;
     if (Mode != MODE_SNIPER_RUNABOUT)
         FOV = 70.0f;
     TheCamera.m_1rstPersonRunCloseToAWall = false;
@@ -9511,7 +9506,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         float fStickX = 0.0f;
         float fStickY = 0.0f;
         CVector posn = vecHeadCamOffset;
-        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->GetRwObject());
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->m_pRwObject);
         int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
 
         nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
@@ -9659,8 +9654,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             Beta = fDefaultHeading + fCamDelta;
         }
 
-        CVector TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
-                                                      CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
+        TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
+                                              CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
 
         Front = TargetCoors - Source;
         Front.Normalise();
@@ -9704,7 +9699,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
     RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 }
-#endif
 
 
 // Android's text, with General.h's GetRandomTrueFalse as an if and else, which stores gbNoZoom and gZoomBackOut
