@@ -690,6 +690,9 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines 788/876):
+// `add (sub nGroupChoice #54) 102.011b (op654 call) 803.4a91`: a call result ranks 803h and always sorts first, so it's
+// the base. The original's call value was a single operand by then (rank 1.x) or wasn't in this sum.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // (ntiny, 2026-11-12) Why the lea won't turn: cl orders an add's operands itself before it picks the lea's base. In

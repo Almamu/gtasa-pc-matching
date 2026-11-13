@@ -914,6 +914,9 @@ void CPathFind::CheckGrid()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage: the two
+// GetCoors result pointers are C2 temporaries spilled after colouring (tv223, tv218; not in the colour lines) and take
+// [esp+10h]/[esp+1Ch] the other way round.
 // (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 64
 // normalised
 // Differs in register allocation: the original keeps this in edi and pNode1 in ebx where ours has them the other way

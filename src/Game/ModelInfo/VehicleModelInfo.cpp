@@ -232,6 +232,8 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage:
+// pClump/pParentFrame swapped, code identical.
 // All but two stack slots match: the original has pClump above pParentFrame, and this has them the other way round. Android's
 // if/else, with RpClumpGetFrame in both arms, gets the slots right but puts the else first and doesn't merge the two copies.
 // Also tried (n3c2): pParentFrame NULL in an else, set in the test (`&& (p = ...) != NULL`), from a ternary, declared at

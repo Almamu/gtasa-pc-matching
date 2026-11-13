@@ -934,6 +934,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines
+// 982/983/1005): each term's rank is 8038h + 64 * the vector member's number, v1 x$202 y$384 z$390, v2 x$201 y$223
+// z$389, w x$203 y$222 z$388, so z, y, x. y and z are numbered in C2's later pass; v1/v2 built member by member (any
+// order) is 775+ bytes, declared-then-assigned or the other way round no change.
 // 16 bytes: the original sums every dot product in the loop x, y, z; the inline DotProduct gives z, y, x for f1 and f2
 // and y, x, z for fDot. Written out, z + (y + x) fixes f1 and f2, but then no order of fDot's terms keeps them (the 36
 // orders of both written out are 38 to 56 bytes off). Recomputing t from the dot product, as Android does, rather

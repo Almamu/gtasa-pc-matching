@@ -586,6 +586,8 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: IL/addressing, no logged stage: the original
+// reads [JumpTo+ScriptSpace+8] and then forms the pointer; cl forms the pointer and reads through it.
 // the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,
 // where cl makes the pointer first and reads through it (JumpTo in eax): direct reads, pointer steps and a single
 // lea didn't change that. Its padding also has a stray 0xee after the ret

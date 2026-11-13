@@ -979,6 +979,8 @@ static void setGrassMaterials(RpAtomic *pAtomic, RwRGBA color)
     RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), setGrassMaterial, &color);
 }
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: loop optimiser, before any logged stage:
+// pNewTriangles is made the induction pointer (tv271) where the original walks pTriangles.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,

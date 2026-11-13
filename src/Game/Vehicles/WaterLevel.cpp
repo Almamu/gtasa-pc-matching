@@ -858,6 +858,9 @@ static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: caller frame, not a logged stage: the
+// inliner turns the call down (go=0, cost78=794, before scoring), yet with any body here 6e8780 packs its frame 4 bytes
+// smaller, so cl uses what it sees of the body for the caller's slots. The caller's source is the lead.
 // (tinyV, 2026-11-12) MATCHES on its own now with Android's highlight, DotProduct(CVector(0.577f, ...), *pNormal) (since
 // Vector.h brackets DotProduct's sum, #1988; `(0.577f * pNormal->x) + ...` per term was 4 bytes off), but it can't be
 // compiled: with any body of this function in the file (this one, the per-term one, any highlight form), its caller
@@ -1043,6 +1046,9 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: block layout: the original cross-jumps
+// `SecondIndex = Vtx2` (mov edx, edi) from the first branch's then-arm into the last branch's copy; the log has no
+// merge for it, only `merge sunk` for line 1117.
 // the same moves into First/Second/ThirdIndex, but the original tail-merges SecondIndex = Vtx2 between the first and
 // last branches (its last branch's moves come First, Third, Second), and keeps the triangle count in esi (67 bytes).
 // The flags' bitfields are signed (`and eax, -3`). Every order of the last branch's three

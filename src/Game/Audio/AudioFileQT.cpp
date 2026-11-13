@@ -296,6 +296,8 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: code selection, no logged stage: only `mov
+// ax` against `mov eax` for invalidTrack; the blocks log copies the return block the same way in both.
 // (tiny6, 2026-11-12) Also no change: `long err` for the whole function (8 off), `track == NULL`, and an if/else for
 // the media test (19 off).
 // Also tried (tiny3, 2026-11-12): what gives `mov eax, 0xfffff827` is a returned variable merged from two arms

@@ -1421,6 +1421,11 @@ int CTaskComplexFollowNodeRoute::GetRouteSize()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 1461): `add
+// tv313 (4e40) [tv305+0] (4008) #4` puts index*12 first. A temporary pointer hashes (n mod 4)*4000h+8, so the reloaded
+// route needs n = 2 or 3 mod 4: one or two more C2 temporaries ahead of it. Probe: `(m_SpeedDecreaseAmt * 1.0f)` once
+// or twice MATCHES (three times: tv308, 1 byte). Android's ternary index fixes the lea but loads GetSize before
+// m_iProgress (4 bytes, a scheduler tie on block order); every two-arm index form does the same.
 // (tiny6, 2026-11-12) Also no change: all gen.py generators (176 variants: tail shapes, else wraps, swaps, moves, call
 // brackets) and the second Get written as `m_pPointRoute->m_routePoints[index]` at any subset of sites: the lea stays.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
@@ -3886,6 +3891,8 @@ CTask *CTaskComplexGotoDoorAndOpen::Clone() const
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source: the original loads target1.x into
+// eax before computing target2, an instruction this lacks.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: every combination of posn, target1 and target2 (both arms) declared then assigned, and

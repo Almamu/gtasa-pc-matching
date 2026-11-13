@@ -128,6 +128,9 @@ void CTimer::Update()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser jump threading: `order regs` gains
+// L61856@155 and the return block is copied twice: cl knows MIN's 3.0f arm can't be under 0.00001f and sends it
+// straight to the store.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // The original keeps MIN's result as a merged value, stored to the argument's slot with an fst, and compares that. This

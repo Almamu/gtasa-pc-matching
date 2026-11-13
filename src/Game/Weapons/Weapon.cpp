@@ -1383,6 +1383,9 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler dependence graph (region r6, 37
+// nodes): the z load (n5, prio 77824) goes before the y store (n4, 40960). The original's order needs an edge n4 -> n5
+// (the y store may alias the [eax+8] load), which ours has for x (n2 -> n3) but not y: another memory form of the copy.
 // Differs only in scheduling: copying the hit ped's position into vecTarget, the original stores its y before loading
 // its z, and cl 13 loads the z first. Tried: the copy as a constructor or an assignment, CVector2D's members set one by
 // one or through CVector2D(const CVector &), the Temp local Android declares, pHitEntity in place of pHitPed.
@@ -2705,6 +2708,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source: the original keeps a dead
+// bFiredByPlayer in bl; cl drops it, so `this` moves to ebx.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,

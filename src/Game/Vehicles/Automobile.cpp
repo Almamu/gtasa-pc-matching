@@ -6462,6 +6462,8 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage (GetSpeed
+// result, heli suck-down temporary, event objects).
 // (tinyV, 2026-11-12) No change to the slots from: the suck-down force in a named CVector (copy-initialised: 6
 // instructions worse; assigned: the same), its factors reordered or bracketed, the wheel speed through a CVector copy
 // or constructor, the wheel position as one bracketed sum, or the statement generators (gp3b gen.py, all but

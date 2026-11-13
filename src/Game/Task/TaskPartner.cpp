@@ -964,6 +964,9 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator (region r4 only follows it): ours
+// reuses eax for m_pPartner's clump right after storing pAnim (n7 -> n8); the original loads it into ecx/edx and stores
+// pAnim after the pushes, so its eax was still live.
 // 60 bytes differ, all scheduling: the original stores pAnim after pushing the second clump, in a register other than
 // eax, and copies vDiff's y before its x. The assignment to vDiff is what gets the temporary the original has
 // (FromSubtract or an initialised vDiff are 892 bytes off). The parentheses search and 1-3 valued-local probes didn't

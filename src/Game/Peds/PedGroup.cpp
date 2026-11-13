@@ -1325,6 +1325,8 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots (iSequenceTaskID/pLeader), then
+// the inlined SetDefaultTask's registers follow.
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
 // CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580), which only it emits. Its own asm stays linked.
 // the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle

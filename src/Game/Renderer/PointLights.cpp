@@ -81,6 +81,8 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage: all 44 bytes
+// are offsets of Range/Multiplier/Delta/LightMult (memory in the x87 log either way).
 // (tiny2) The slot order (original Range, Multiplier, Distance, Delta, LightMult from the bottom) didn't move for: 0-63
 // extern declarations ahead of the function (not a symbol-count effect), 1-19 unused float locals or 1-8 unused CVectors,
 // Distance/RDistance/DotPr/Range/Multiplier/Delta in their own blocks, LightMult initialised at its declaration, sqrtf,

@@ -6735,6 +6735,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler priority (region r76, 53 nodes, no
+// cap): after GetRandomNumberInRange, n35 `fst fxMults+8` (prio 12289, height 9) loses to n41 `mov edx,[esi+300]`
+// (51200). The original's fst had a longer path after it in the region.
 // (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
 // tailout, else, flip, lone, loopinc) and #2019's bracketed Magnitude: no change.
 // 24 bytes off, all in one spot of the WS_SPINNING case: after the GetRandomNumberInRange call for m_blue the original

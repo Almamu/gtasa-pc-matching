@@ -96,6 +96,9 @@ void cTransmission::DisplayGearRatios()
 // The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
 // reorders a plain chain. Android's CLAMP, with the comparisons written constant first, gives the original's clamp.
 #define CLAMP(x, lo, hi) ((lo) > ((hi) < (x) ? (hi) : (x)) ? (lo) : ((hi) < (x) ? (hi) : (x)))
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: x87 allocator: `x87 node id=15 _fMult$
+// prio=3 -> stack`. The original spills fMult (1.0f stored with mov imm to its slot and fld'd in each branch), so fMult
+// was spilled or had no positive weight there.
 // Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
 // (nr2/pg3.py): no change.
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,

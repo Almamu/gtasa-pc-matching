@@ -524,6 +524,9 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: front end: a compare's operands aren't
+// sorted (no commute line for line 569's ==), so which GetAllocatedVoice is called first is decided before the logged
+// stages.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,

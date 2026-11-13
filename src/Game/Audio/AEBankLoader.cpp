@@ -132,6 +132,8 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: pSound/NextOffset swap eax/ecx in
+// case 2's else arm.
 // 131 bytes differ, at the same size. The original has pSound in eax and the size in ecx in the else of the case 2
 // branch, and reuses ecx for the bank slot in case 3. About 8 forms of the size computation tried, and each moved
 // registers around the function.

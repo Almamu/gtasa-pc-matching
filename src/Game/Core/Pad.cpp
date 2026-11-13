@@ -1727,6 +1727,8 @@ void CPad::UpdatePads()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: inline cost: GetWeapon scores
+// early=weighted=79 against inlT=74; the original's call costs 6 or more less.
 // not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined. It matches with /d2inlT400, but cl
 // doesn't inline GetWeapon here: the logging compiler scores the call weighted=79 against inlT=74, so the original's
 // GetWeapon, or whatever this calls, costs less. Writing the switch out instead lays the disabled test's zero last.

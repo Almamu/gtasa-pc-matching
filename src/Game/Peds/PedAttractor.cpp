@@ -1272,6 +1272,9 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser threading (blocks log): `retarget
+// known jmp@1306 L64765@1307 -> L41979@1304` sends GetSlot's NULL straight to the loop's end; the original works it out
+// (jns / xor ecx / jmp) and tests it.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3c batch, ~65 variants) `continue` on a NULL slot, `== NULL`, the type in a local, the pool through a pointer, the

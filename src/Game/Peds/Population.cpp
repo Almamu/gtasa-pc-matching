@@ -1338,6 +1338,8 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: if-conversion before block layout (no blocks
+// line): sete/lea against the original's branch to its own `or eax, -1` epilogue; VC10 if-converts this source too.
 // The end differs: the original tests bTestForUsedOccupations with jne to its own `or eax, -1` epilogue and returns 7 from
 // another, where cl computes the result without branches (sete; lea eax, [eax*8 - 1]) whichever way the two returns are
 // written (if/else, ?:, a local set before or in the if, == false or != true): 13 bytes short.
