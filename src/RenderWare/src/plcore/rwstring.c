@@ -211,7 +211,14 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream)
 }
 
 #ifdef NONMATCHING
-/* Draft: the SDK's rwstring.obj has the game's bytes. Android's StringStreamRead and UnicodeStringStreamRead, which the
+/* VC6 log (rwl2): not the inliner or the allocator. Both readers are inlined (sizes 179 and 213 against a budget of
+   1000, total 534), as in the original. The registers differ inside the readers (the original keeps length in ebp and
+   nativeString in baseString's slot; VC6 gives them ebx and edi), but the frame comes first. The original's
+   frame from the SDK object: length 0, bad-version RwError and the readers' baseString 4, version 0xc, the readers'
+   RwErrors 0x10, type 0x18, the readers' buffers 0x1c; VC6's frame has no log stage, so that and the bad-version
+   block's place are open (an inlined helper holding the chunk-find loop and its version check would put that error in
+   a helper's region, but nothing in Android has one).
+   Draft: the SDK's rwstring.obj has the game's bytes. Android's StringStreamRead and UnicodeStringStreamRead, which the
    original inlines, with PC's version check: under VC6 that's the original's size (0x270), but its frame is one slot
    short (0x98 against 0x9c). The original gives the bad version's error structure a slot of its own, shared with the
    reader's baseString, and the readers' errors another; VC6 shares one between all three. It also places the

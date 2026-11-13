@@ -240,10 +240,15 @@ RwBool _rwD3D9Im3DRenderOpen(void)
     }
 
 #ifdef NONMATCHING
-/* Register allocation and frame: the original keeps 0 in ebx and the pool's vertices on the stack, where cl keeps them
+/* VC6 log (rwl2): allocator. The index-expanding loops are for loops again: VC6 doesn't unroll them (the old do-while
+   note was cl 13's), and they give the original's test before each loop and `i = 0` hoisted above the useTexCoords
+   test (252 -> 248 differing lines by nd.py). What's left starts at the entry: VC6 splits vertices, and its entry piece
+   (prio -68) is coloured before the constant 0's first range and can only take ebx, so 0 lands in ebp for all the
+   render-state calls; in the original the piece takes eax (the pool pointer dies at that load, after the stash's lea)
+   and 0 takes ebx. Declaring or assigning vertices before stash, or apart from its declaration, changes nothing.
+   Register allocation and frame: the original keeps 0 in ebx and the pool's vertices on the stack, where cl keeps them
    in ebx and 0 in ebp, and the original reuses primType's slot for the unindexed path's locked vertices once primType
-   is in ebp. The index-expanding loops are do-whiles here, as cl unrolls them four times written as for loops (the
-   original has a for loop's test before each). Static in the SDK's object; external while it's a draft, so that the
+   is in ebp. Static in the SDK's object; external while it's a draft, so that the
    node definition below can refer to its asm */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
@@ -338,8 +343,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                     {
                         _rwD3D9Im3DVertexTex *vertex = (_rwD3D9Im3DVertexTex *)lockedVertices;
 
-                        i = 0;
-                        do
+                        for (i = 0; i < numIndices; i++)
                         {
                             const RwIm3DVertex *src = &vertices[indices[i]];
 
@@ -350,14 +354,13 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                             vertex->u = src->u;
                             vertex->v = src->v;
                             vertex++;
-                        } while (++i < numIndices);
+                        }
                     }
                     else
                     {
                         _rwD3D9Im3DVertexNoTex *vertex = (_rwD3D9Im3DVertexNoTex *)lockedVertices;
 
-                        i = 0;
-                        do
+                        for (i = 0; i < numIndices; i++)
                         {
                             const RwIm3DVertex *src = &vertices[indices[i]];
 
@@ -366,7 +369,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                             vertex->z = src->objVertex.z;
                             vertex->color = src->color;
                             vertex++;
-                        } while (++i < numIndices);
+                        }
                     }
 
                     RwD3D9DynamicVertexBufferUnlock(CurrentVertexBuffer3D);

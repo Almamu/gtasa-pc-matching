@@ -276,11 +276,12 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
 ```
 
 VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, its
-own inliner's lines ([VC6's inliner](#vc6s-inliner), below) and the operand order's `commute` lines ([Operand
-order](#operand-order)), but no x87, scheduler, block layout or frame lines. Its objects, logging, were the same as stock
-VC6's but for their timestamps for twelve RenderWare files, again for fifteen with the inliner's hooks (section by
-section and symbol by symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the output
-folder's name), and for fourteen with the operand order's. cl 13's
+own inliner's lines ([VC6's inliner](#vc6s-inliner), below), the operand order's `commute` lines ([Operand
+order](#operand-order)) and the block layout's `blocks` lines ([VC6's block layout](#vc6s-block-layout)), but no x87,
+scheduler or frame lines. Its objects, logging, were the same as stock VC6's but for their timestamps for twelve
+RenderWare files, again for fifteen with the inliner's hooks (section by section and symbol by symbol; d3d9rendst.c byte
+for byte but for the timestamp, the comment's time and the output folder's name), for fourteen with the operand order's
+and for thirty-six with the block layout's. cl 13's
 inliner lines look like this:
 
 ```
@@ -545,6 +546,68 @@ instructions everywhere else. Seen with it:
   first test's `return FALSE` and sends it forward to the last one's, where the original keeps the first copy and the
   later tests jump back to it. `sunk` always keeps the label's copy, so the form wanted is one where the later tests
   jump to the first return's label (a `tail` merge keeping the first) or never get a copy of their own.
+
+#### VC6's block layout
+
+RenderWare's VC6 lays blocks out with the same rules, and its log has the same `blocks` lines, in the same formats.
+Its jump optimiser is `P2\fg.c`, and it too runs after register allocation (from the driver `1076e010`): `1070ea02`
+runs `1070a5c3(0)` and `1070ec81` runs `1070a5c3(1)`, which repeats `1070a5fe` up to 17 times (cl 13's `1075632d` and
+`10755fcc`), cross-jumping only in the second; then the layout pass `10713812` (cl 13's `10761e35`), and `1071b6f3` and
+`1071b7d6`, which join labels at the same place and drop those nothing jumps to. `order il` is printed before
+`1071cd72`, the optimiser's first pass, which is also the inliner's, so it's before inlining; `order regs` before
+`1070cdb9`, the first pass after register allocation; and `order final` before `10717027` writes the function out (its
+labels were the listing's, in the listing's order, for all 256 functions of five files). Where the rules are:
+
+- `merge tail`: `1074633c` (from `10711fe6`, which pairs a label's jumps in the order of its list, so with the same
+  `kept jmp@` and `swapped`) and `107711fb` (from `107120b9`, for a label after a jump or return, the copy kept moved to
+  just before the label); `merge sunk`: `10712437`; `merge hoisted`: `107462f3` (from `10711883`, the same instructions
+  at the start of a jcc's two blocks, moved above the jcc); `merge other`: `10711bc8`, which runs only without `/O2`;
+  `merge early`: `1072a413`, before register allocation. Each ends in deleting a range with `107137a6`.
+- `retarget`: every jump given a new label goes through `10703dac` (ecx the jump, edx the label, which it puts at the
+  front of the label's list, as cl 13 does), and `1070509e` moves all of a label's jumps to another. `known` is
+  `10721ca6` (the only rule logged before register allocation, as with cl 13), `skip` `10706a2d` (and `10713d7a`, a
+  later pass), `flags` `10711775`, `thread` `10711ca7`, `over` `107128e8`, `twin` `1074b4e7`, `same` `1070a5fe`'s and
+  `1074108c`'s calls of `1070384f`, and `invert` the layout's. Two are VC6's own names: `jump`, a label followed by a
+  `jmp`, whose jumps all go on to the `jmp`'s label (`1070a5fe`, the commonest after `sunk`), and `swap`, a jcc and the
+  `jmp` after it that swap labels, the condition reversed, when the `jmp` leaves a loop the jcc's label is in
+  (`1070ea47`).
+- `pull` and `invert`: `10713812`'s first loop. For a `jmp` (or a jcc followed by a `jmp`, inverting the jcc where
+  that lets the jcc's block come next) to a later label whose block isn't fallen into, `107162a9` finds the block's end,
+  and the code between the jump and the label moves down past it (`1074bdd0`), so the block comes right after the jump,
+  which goes.
+- `move` and `copy`: its second loop, for each `jmp`. `move` (a block that isn't fallen into put after the jump) came
+  up once in thirty-six files (`RxLockedPipeUnlock`, p2define.c). `copy` is cl 13's: a short block that ends the
+  function is copied in place of the jump if its cost (`10710628`, per instruction) is at most 20 at `/O2` (2
+  otherwise). VC6 has no rule against calls, so `call=` is always 0 and a block with a call can be copied; a block with
+  an instruction of kind 13h or 18h is turned down before it's costed (no line), and so is every block of the function
+  after one with a label of kind 53h or 56h.
+
+A tuple has its next at `+0`, its previous at `+0Ch`, its kind at byte `+8` (1Ah a label, 11h a jump: cl 13's less 1),
+its line at word `+10h`, counted from the function's `+24h`; a jump has its condition at `+24h` (0 for a `jmp`) and
+its operand at `+1Ch`, whose `+14h` is the label's symbol, whose `+30h` is the label; a label's symbol is at its
+`+18h`, the listing's number at the symbol's `+28h`, and its jumps are a list at its `+1Ch`.
+
+Seen with it:
+
+- `_NodeCreate` (806de0, a draft): `copy L6079@463 for jmp@432 cost=8 limit=20 call=0 -> copied`. Android's `if
+  (!result) return FALSE;` is a `jmp` to the shared epilogue, and the layout copies the epilogue in its place (cost 8),
+  so the early return gets its own `xor eax, eax` epilogue, where the original's result test jumps straight to the
+  shared `mov eax, ebp` one. With the rest of the body under `if (result) { ... }` there's no `jmp` there to copy
+  (only the third error's `return FALSE`, at 427, is copied, as in the original), and the test goes to the shared
+  return as the original's does. What's left after that is the register allocator's (the draft's comment).
+- `_rwD3D9Im2DRenderOpen` (7fb480, a draft): `copy L81355@117 for jmp@112 cost=8 limit=20 call=0 -> copied` gives the
+  success arm, whose `jmp` goes to the shared `return result`, its own copy of the epilogue, and the inlined
+  `_rwD3D9Im2DRenderClose` falls into the shared one. The original has it the other way round: the success arm falls
+  into the epilogue, and the Close arm, laid out after it, ends in a copy, with its last NULL test jumping back. By
+  these rules that's a `pull` of the return's block after the success arm's `jmp`, which needs the Close arm to end
+  in a `jmp` to the return of its own, so that nothing falls into the return. Turning the test round (`D3D_OK !=`,
+  Close first) moves the copy to the Close arm (`copy ... for jmp@80`) but lays Close out first; a `return result;` in
+  the else gives neither.
+- `RwD3D9SetLight` (FAKEMATCH #1915): with `else if (_rwD3D9LightsEqual(...)) return TRUE;` the copy's block isn't
+  fallen into, so `pull L82620@2965 after jmp@2960` lays it out after the growing loop and the compare goes after the
+  function's return; with the FAKEMATCH's empty arm the compare falls into the copy, there's nothing to pull, and
+  `copy L82621@2968 for jmp@2960 cost=21` is turned down, which keeps the original's order. So in the original the
+  compare's false path fell into the copy.
 
 ### Operand order
 
