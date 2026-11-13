@@ -89,13 +89,14 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     if (m_nDirn & 0x40)
     {
-        // FAKEMATCH (#586): Android has this inline, and without the bool the sum of the angle below swaps its operands
-        bool bStill = TheCamera.m_WideScreenOn ||
-            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0);
-        if (!bStill)
-            m_fAngVel += flt_872328 * fAngVel;
+        // Android's test and arms, with each product bracketed (#586): the brackets renumber C2's temporary for
+        // &m_fAngVel (tv596 -> tv597 in the commute log), so the angle's sum below loads m_fAngVel first, as the
+        // original does; the second arm's alone renumbers it too but moves the arms' own code
+        if (TheCamera.m_WideScreenOn ||
+            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
+            m_fAngVel = (fAngVel * flt_87232c) + m_fAngVel;
         else
-            m_fAngVel += flt_87232c * fAngVel;
+            m_fAngVel = (fAngVel * flt_872328) + m_fAngVel;
     }
     else
     {

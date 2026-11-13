@@ -118,6 +118,9 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the loop pointer
+// points 4 bytes further into each skidmark ([esi+0Ah] against [ebp+0Eh]): the induction base is another member
+// [64/316]
 // Everything lines up but the registers: the original walks the marks with esi on RemoveTime, 0xc79bf4, and keeps NumPoints
 // in bp, where this walks them with ebp on FadeOutTime and rereads NumPoints. Reading each of Status, NumPoints, Type,
 // FadeOutTime and RemoveTime through pSkidmark or through aSkidmarks[C] moves the walking offset between 0x148 and 0x150, but none of 128
@@ -287,7 +290,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                     float SideY = pSkidmark->aPoints[pSkidmark->NumPoints - 1].x -
                                   pSkidmark->aPoints[pSkidmark->NumPoints].x;
 
-                    // FAKEMATCH (#583): one Recip for both vectors puts it below SideX in the frame
+                    // one reciprocal for both vectors: per-block ones (3 references each) can't get below SideX's slot
                     float Recip;
                     float Length = CMaths::Sqrt(SideX * SideX + SideY * SideY);
 

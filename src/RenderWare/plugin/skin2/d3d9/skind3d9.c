@@ -157,12 +157,11 @@ void _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *m
 /* d3d9device.c's */
 extern RwBool _rwD3D9CPUSupportsSSE;
 
-#ifdef NONMATCHING
-/* (rw4) Under VC6: 256 of 445 instructions off, same 0x20 frame; registers differ from the first load (params into edx
-   in the original, eax here) */
-/* Registers: the original keeps the atomic in ebp and the resource entry in ebx, where cl swaps them, and with them
-   the slots of the CPU skinning path's locals; declaring the locals in another order changed nothing. The flow and the
-   calls are the original's (0x4c4 bytes against 0x4d0) */
+/* What the original's code shows of its source (rw4, 2026-11-13): the private data is read ahead of the atomic (their
+   stores are in that order); the mesh header is read from the geometry again ahead of the instancing call, as
+   D3D9AtomicAllInOneNode does; the CPU path takes the resource entry in a local and adds the header's offset once,
+   after the two arms (one add ebx, 18h behind them); and the dynamic buffer's offset is a local, whose division by
+   the stride is done once ahead of the meshes' loop, from the register the product is still in */
 RwBool
 _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params)
 {
@@ -175,8 +174,8 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
     RpSkin *skin;
     RpHAnimHierarchy *hierarchy;
 
-    atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
     privateData = (_rxD3D9SkinInstanceNodeData *)self->privateData;
+    atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
     geometry = RpAtomicGetGeometry(atomic);
 
     /* If there aren't any vertices or meshes there's nothing to render */
@@ -215,6 +214,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                 void *owner;
                 RwResEntry **resEntryPointer;
 
+                meshHeader = geometry->mesh;
                 if (RpGeometryGetNumMorphTargets(geometry) != 1)
                 {
                     owner = (void *)atomic;
@@ -227,7 +227,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                 }
 
                 /* Create vertex buffers and instance */
-                resEntry = _rxD3D9SkinInstance(atomic, owner, resEntryPointer, geometry->mesh);
+                resEntry = _rxD3D9SkinInstance(atomic, owner, resEntryPointer, meshHeader);
                 if (!resEntry)
                 {
                     return FALSE;
@@ -249,6 +249,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
             if (skin && !skin->platformData.useVertexShader && hierarchy)
             {
                 RxD3D9ResEntryHeader *resEntryHeader;
+                RwResEntry *repEntry;
                 const RwV3d *originalNormals;
                 const RwV3d *originalVertices;
                 LPDIRECT3DVERTEXBUFFER9 vertexBuffer;
@@ -257,12 +258,14 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 
                 if (RpGeometryGetNumMorphTargets(geometry) != 1)
                 {
-                    resEntryHeader = (RxD3D9ResEntryHeader *)(atomic->repEntry + 1);
+                    repEntry = atomic->repEntry;
                 }
                 else
                 {
-                    resEntryHeader = (RxD3D9ResEntryHeader *)(geometry->repEntry + 1);
+                    repEntry = geometry->repEntry;
                 }
+
+                resEntryHeader = (RxD3D9ResEntryHeader *)(repEntry + 1);
 
                 originalVertices = geometry->morphTarget[0].verts;
 
@@ -315,12 +318,15 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                     else
                     {
                         RwUInt32 baseIndex;
+                        RwUInt32 offset;
 
                         RwD3D9DynamicVertexBufferLock(stride, geometry->numVertices, (void **)&vertexBuffer,
                                                       (void **)&lockedVertexBuffer, &baseIndex);
 
+                        offset = baseIndex * stride;
+
                         resEntryHeader->vertexStream[0].vertexBuffer = vertexBuffer;
-                        resEntryHeader->vertexStream[0].offset = baseIndex * stride;
+                        resEntryHeader->vertexStream[0].offset = offset;
 
                         if (!resEntryHeader->useOffsets)
                         {
@@ -329,8 +335,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 
                             do
                             {
-                                instancedData->baseIndex = instancedData->minVert +
-                                                           (resEntryHeader->vertexStream[0].offset / stride);
+                                instancedData->baseIndex = instancedData->minVert + (offset / stride);
 
                                 instancedData++;
                             }
@@ -451,13 +456,14 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
     return TRUE;
 }
 
+#ifdef NONMATCHING
 /* Uploads the bone matrices a run of used bones at a time: to their own constants (byBone), or packed one after
    another */
 #define D3D9SKINUPLOADUSEDBONES(_byBone)                                                                               \
     do                                                                                                                 \
     {                                                                                                                  \
-        const RwUInt8 *usedBoneList = skin->boneData.usedBoneList;                                                     \
         RwUInt32 numUsedBones = skin->boneData.numUsedBones;                                                           \
+        const RwUInt8 *usedBoneList = skin->boneData.usedBoneList;                                                     \
         RwUInt32 i = 0;                                                                                                \
                                                                                                                        \
         do                                                                                                             \
@@ -471,7 +477,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
             i++;                                                                                                       \
                                                                                                                        \
             IDirect3DDevice9_SetVertexShaderConstantF(                                                                 \
-                _RwD3DDevice, dispatch.offsetBoneMatrices + ((_byBone) ? usedBoneList[start] : start) * 3,             \
+                _RwD3DDevice, lastOffsetBoneMatrices + ((_byBone) ? usedBoneList[start] : start) * 3,                  \
                 (const float *)&matrixCache[usedBoneList[start] * 3], (i - start) * 3);                                \
         }                                                                                                              \
         while (i < numUsedBones);                                                                                      \
@@ -481,12 +487,21 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
-/* (rw4) Under VC6: 351 of 468 instructions off (0x564 bytes against 0x550); the locals are laid out differently from
-   the start (the second 1.0f store goes to [esp+30h] in the original, [esp+2ch] here) */
-/* The 9044 compiler's bitfield arithmetic: it decrements numPointLights with and/not/dec/xor on the whole byte, where
-   cl shifts the nibble down and back, and inserts numWeights in another register; and the frame: the original keeps
-   the resource entry header in a local and the material colour's pointer in geometry's dead argument slot, which cl
-   swaps. The flow and the calls are the original's */
+/* Draft, under VC6 (rw4, 2026-11-13): 59 instructions of 452 off, from 350, with the original's frame and blocks.
+   Read off the original's code: the resource entry in a local with the header's offset added once after the two arms;
+   the bone matrices' offset taken from lastOffsetBoneMatrices in the three uploads (the original widens it once ahead
+   of each loop and keeps it in geometry's dead argument slot, which it can't do with dispatch's member, as the calls
+   may change it); the hierarchy's test the other way round, `numNodes <= maxNumBones` first and unsigned (ja), with
+   the packed upload in its else (it's the last block); numUsedBones read ahead of usedBoneList in the uploads (the
+   original loads it ahead of the test's jump, for both arms); and `numRLE > 0` (jbe).
+   Left: (a) the constants' sum: the original has `mov ecx, [bones]; lea ecx, [ecx+ecx*2]; add eax, ecx;
+   mov ecx, [max]; cmp eax, ecx`, where VC6 gives `lea edx, [eax+ecx*2]; mov eax, [max]; add ecx, edx` with the count
+   in a local as here, and moves the call's result to ecx first with the sum written in the test (either operand order,
+   `3 *` first, the comparison turned round, a signed local, a local for the bones' constants: no change); the scratch
+   registers are one turn off from there to the lights' callback (dl for cl in the bitfield decrements). (b) the mesh's
+   run lengths: the original loads the bone matrices' offset (eax) between startRLE (ecx, then esi) and numRLE (ecx) and
+   stores numRLE inside the if; with the offset's statement between the two reads VC6 keeps meshRLECount in esi and
+   startRLE in ecx, and with it ahead of or behind both it loads it first or last. A `for` over numRLE moves the frame. */
 void
 _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShaderNode, RpAtomic *atomic,
                                     RpGeometry *geometry, RpSkin *skin, RpHAnimHierarchy *hierarchy)
@@ -494,6 +509,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     _rpD3D9VertexShaderDescriptor desc;
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
     RxD3D9ResEntryHeader *resEntryHeader;
+    RwResEntry *repEntry;
     RxD3D9InstanceData *instancedData;
     const RwUInt8 *meshRLECount;
     const RwUInt8 *meshRLE;
@@ -526,12 +542,14 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
     if (RpGeometryGetNumMorphTargets(geometry) != 1)
     {
-        resEntryHeader = (RxD3D9ResEntryHeader *)(atomic->repEntry + 1);
+        repEntry = atomic->repEntry;
     }
     else
     {
-        resEntryHeader = (RxD3D9ResEntryHeader *)(geometry->repEntry + 1);
+        repEntry = geometry->repEntry;
     }
+
+    resEntryHeader = (RxD3D9ResEntryHeader *)(repEntry + 1);
 
     /* Set the index buffer */
     if (resEntryHeader->indexBuffer != NULL)
@@ -559,6 +577,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     {
         const RpMaterial *material = instancedData->material;
         const RwRGBA *color = &material->color;
+        RwUInt32 numConstants;
 
         if (color->alpha != 0xff || instancedData->vertexAlpha)
         {
@@ -572,8 +591,9 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
         instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
 
         /* Too many constants for the bones: drop lights, then the fog, until they fit */
-        if (_rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3 >
-            _rpSkinGlobals.platform.maxNumConstants)
+        numConstants = _rpD3D9GetNumConstantsUsed(&desc);
+        numConstants += skin->platformData.numShaderBones * 3;
+        if (numConstants > _rpSkinGlobals.platform.maxNumConstants)
         {
             do
             {
@@ -597,9 +617,11 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                 {
                     break;
                 }
+
+                numConstants = _rpD3D9GetNumConstantsUsed(&desc);
+                numConstants += skin->platformData.numShaderBones * 3;
             }
-            while (_rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3 >
-                   _rpSkinGlobals.platform.maxNumConstants);
+            while (numConstants > _rpSkinGlobals.platform.maxNumConstants);
 
             instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
 
@@ -640,11 +662,10 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
             RwUInt32 startRLE = meshRLECount[0];
             RwUInt32 numRLE = meshRLECount[1];
 
+            lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
             meshRLECount += 2;
 
-            lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
-
-            if (numRLE)
+            if (numRLE > 0)
             {
                 const RwUInt8 *rle = &meshRLE[startRLE * 2];
 
@@ -657,7 +678,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                     do
                     {
                         IDirect3DDevice9_SetVertexShaderConstantF(
-                            _RwD3DDevice, dispatch.offsetBoneMatrices + skin->skinSplitData.matrixRemapIndices[bone] * 3,
+                            _RwD3DDevice, lastOffsetBoneMatrices + skin->skinSplitData.matrixRemapIndices[bone] * 3,
                             (const float *)matrix, 3);
 
                         bone++;
@@ -676,18 +697,21 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
             lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
 
-            if (hierarchy->numNodes > (RwInt32)_rpSkinGlobals.platform.maxNumBones)
+            if ((RwUInt32)hierarchy->numNodes <= _rpSkinGlobals.platform.maxNumBones)
             {
-                D3D9SKINUPLOADUSEDBONES(FALSE);
-            }
-            else if (skin->boneData.numUsedBones < (RwUInt32)hierarchy->numNodes)
-            {
-                D3D9SKINUPLOADUSEDBONES(TRUE);
+                if (skin->boneData.numUsedBones < (RwUInt32)hierarchy->numNodes)
+                {
+                    D3D9SKINUPLOADUSEDBONES(TRUE);
+                }
+                else
+                {
+                    IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, lastOffsetBoneMatrices,
+                                                              (const float *)matrixCache, hierarchy->numNodes * 3);
+                }
             }
             else
             {
-                IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, dispatch.offsetBoneMatrices,
-                                                          (const float *)matrixCache, hierarchy->numNodes * 3);
+                D3D9SKINUPLOADUSEDBONES(FALSE);
             }
         }
 

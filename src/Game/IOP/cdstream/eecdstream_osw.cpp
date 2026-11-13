@@ -210,8 +210,10 @@ DWORD WINAPI CdStreamThread(LPVOID data)
 
         i = GetFirstInQueue(&gChannelRequestQ);
         pReadInfo = &gpReadInfo[i];
-        // FAKEMATCH (#675): Android writes pReadInfo->loading; only indexing gpReadInfo again computes the offset before
-        // loading gpReadInfo, as the original does (CdStreamRead does index it directly in its overlapped branch)
+        // Android writes pReadInfo->loading. The original indexes gpReadInfo[i] a second time before the first call
+        // (#675): the commute log shows the address as a common subexpression (tv198) that pReadInfo is copied from,
+        // which is what computes the offset in a scratch register before loading gpReadInfo. The second indexing here
+        // or in the error test below gives the same code (CdStreamRead also indexes gpReadInfo[cid] directly)
         gpReadInfo[i].loading = true;
 
         if (pReadInfo->error == 0)

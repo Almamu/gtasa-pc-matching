@@ -112,9 +112,9 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // FAKEMATCH (#804): the original stores the value twice, and these two statements are the only form found that does
+    // stored, then clamped in place: the original stores m_nAmmoTotal twice, and cl adds no store the source lacks
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = m_nAmmoTotal > 99999 ? 99999 : m_nAmmoTotal;
+    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(pOwnerPed);
     m_nTimer = 0;
@@ -248,9 +248,9 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // FAKEMATCH (#962): stored twice, as in Initialise (#804)
+    // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = m_nAmmoTotal > 99999 ? 99999 : m_nAmmoTotal;
+    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(NULL);
     m_nTimer = 0;
@@ -1480,6 +1480,9 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 #endif
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x7c against 0x6c: 16
+// bytes bigger from the start (an extra vector temporary plus a slot) Lead: a statement-by-statement read of the
+// original (missed-techniques #1) and frame-model `original` once the code lines up. [68/2410]
 // Calls everything in the original's order with the original's registers for the entities, but lays out the frame
 // differently: the original keeps bValidShot, damageEventAccepted, fDotP, DamageDone, dir, fDamage, fShootForce and the
 // tyre loop's counter in the dead slots of pEntity, pHitEntity, pShotOrigin and pShotTarget (a 0x6c frame), and cl 13

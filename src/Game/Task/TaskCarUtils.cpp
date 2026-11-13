@@ -930,7 +930,9 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
             iOffsetType = 2;
         break;
     case 5:
-        // FAKEMATCH (#712): both arms are the same: the original reads m_iTargetDoor here, and nothing else got that load
+        // Both arms are the same, and the original still reads m_iTargetDoor here: its door test lived until after
+        // register allocation, when the cross-jumper sent both arms into case 0/3's `iOffsetType = 0` (two `merge
+        // sunk` lines in the block log) and left the dead load. cl drops a test with no arms long before that
         if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
             iOffsetType = 0;
         else

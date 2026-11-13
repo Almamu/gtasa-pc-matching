@@ -275,6 +275,9 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser) + colour. the
+// original walks the queue with an absolute pointer (`mov esi, 0A9B020h`) and keeps -1 in ebp; ours walks an offset (8)
+// and keeps -1 in ebx [81/257]
 // (gp3e, 2026-11-12) Generators and hand variants (with combinations): iTime declared at the top with no 'else iTime =
 // 0' is 63 normalised against 72 (not kept: the original stores the zero in the else); also a break out of the loop,
 // the free-slot tests nested, == NULL, the pPedWhoInformed test turned round, the rest inside if (iFreeSlot != -1).

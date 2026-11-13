@@ -348,16 +348,14 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
     return TRUE;
 }
 
-/* The original saves all four registers first and has one call of D3D9Image32GetFromD3D9Raster, which the default
-   format and the 32-bit formats' default both go to; cl keeps the two calls apart, saves only esi before the first and
-   swaps eax and ecx in the loops (made external, it's no closer) */
-/* (rw24, VC6) 0x481 bytes against 0x470, from 0x48d: the 24- and 32-bit formats as an if chain (the original
-   compares 16h, 15h, 23h in turn), 1555's alpha as an if/else (test ch, ch; jns), the 16-bit loops stepping srcPixel
-   after the stores and the luminance loop both pointers at the end, and the format read through the macro at both
-   uses. Left: the chain's last arm loads the image into edx where the call at the top uses eax, so VC6 doesn't
-   cross-jump the two calls (a return after it doesn't help); the raster extension is added in the load's address
-   ([eax + ecx + 18h]) where the original adds it first (also with a rasExt local); and with the format in a local
-   the palette loop's two pointers come out right but the 16-bit switch's registers don't. */
+/* The original has one call of D3D9Image32GetFromD3D9Raster, which the default format and the 32-bit formats' default
+   both go to: VC6 merges the two when their arguments come out in the same registers. (rw24, VC6) the 24- and 32-bit
+   formats are an if chain (the original compares 16h, 15h, 23h in turn), 1555's alpha an if/else (test ch, ch; jns),
+   the 16-bit loops step srcPixel after the stores and the luminance loop both pointers at the end. (rw4, 2026-11-13)
+   The chain reads the format through a raster extension local at each test: the original adds the extension's offset
+   first (add eax, edx; mov eax, [eax+18h]), which VC6 only does for a pointer used more than once, and the three
+   reads become one; the scratch registers are then one turn on, the last arm's image is in eax and the two calls
+   merge. The palette loop steps its source after the store (a step inside the subscript swaps the two pointers). */
 static void
 D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
 {
@@ -386,7 +384,9 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
                 x = raster->width;
                 do
                 {
-                    *dstPixel++ = ((RwUInt32 *)palette)[*srcPixel++];
+                    *dstPixel = ((RwUInt32 *)palette)[*srcPixel];
+                    srcPixel++;
+                    dstPixel++;
                 } while (--x);
             }
         }
@@ -517,9 +517,9 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
     case 24:
     case 32:
     {
-        D3DFORMAT d3dFormat = RASTEREXTFROMRASTER(raster->parent)->d3dFormat;
+        const _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster->parent);
 
-        if (d3dFormat == D3DFMT_X8R8G8B8)
+        if (rasExt->d3dFormat == D3DFMT_X8R8G8B8)
         {
                 for (y = 0; y < raster->height; y++)
                 {
@@ -539,7 +539,7 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
                     } while (--x);
                 }
         }
-        else if (d3dFormat == D3DFMT_A8R8G8B8)
+        else if (rasExt->d3dFormat == D3DFMT_A8R8G8B8)
         {
                 for (y = 0; y < raster->height; y++)
                 {
@@ -559,7 +559,7 @@ D3D9Image32GetFromRaster(RwImage *image, RwRaster *raster)
                     } while (--x);
                 }
         }
-        else if (d3dFormat == D3DFMT_A2R10G10B10)
+        else if (rasExt->d3dFormat == D3DFMT_A2R10G10B10)
         {
                 for (y = 0; y < raster->height; y++)
                 {

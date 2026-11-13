@@ -358,19 +358,12 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl()
         m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
 }
 
-#ifdef NONMATCHING
-// (al1, 2026-11-12) The allocator log (#2036): pEvent 51 (esi), pPed 12 (edi), iPriority -3 (ebx), this -5 (ebp). The
-// original's registers need this coloured second, above pPed's 12: it's referenced only at entry and in the target
-// block and is live through every event-type test unreferenced. Android's text gives the same four numbers.
-// Only register allocation differs: the original keeps iPriority in ebp, this in edi, pPed in ebx and pEvent in esi
-// (pushing ebp and edi on entry), where this picks ebx, ebp, edi and esi. The negated dot product, testing the fighting
-// task before the secondary one and an else-if chain for the priorities don't change it.
-// Also tried (n4b): Android's text, else-if chains, a target local, 1 to 5 valued locals. A CPedIntelligence local for
-// the last two calls gives the original's prologue registers (ebp, edi) but then keeps the pointer where the original
-// reads it again (6 instructions off)
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change that keeps the meaning (59).
+// FAKEMATCH (#2219): the collision block is written out for each of the three event types, where Android has one `if`
+// with the tests joined by `||`. With one body `this` is referenced once after entry, the allocator colours it last
+// (-5 against pPed's 12) and it gets ebp; the original has it in edi, iPriority in ebp and pPed in ebx, which three
+// bodies give (three times the references), and cross-jumping merges the copies into the one the original has. Two
+// bodies (1+2 or 2+1) are 37 bytes off, so the bytes decide the split.
+// Not Android's either, and not tagged: the dot product negated and compared with 0.707 (`fchs`, then the compare).
 bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_LEISURE)
@@ -385,9 +378,29 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER ||
             pEvent->GetEventType() == CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED)
             return false;
-        if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION ||
-            pEvent->GetEventType() == CEventTypes::EVENT_OBJECT_COLLISION ||
-            pEvent->GetEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
+        if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
+        {
+            if (m_pTargetEntity == NULL)
+                return true;
+            CVector vDiff;
+            vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
+            vDiff.Normalise();
+            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            if (fDot < 0.707f)
+                return false;
+        }
+        else if (pEvent->GetEventType() == CEventTypes::EVENT_OBJECT_COLLISION)
+        {
+            if (m_pTargetEntity == NULL)
+                return true;
+            CVector vDiff;
+            vDiff.FromSubtract(m_pTargetEntity->GetPosition(), pPed->GetPosition());
+            vDiff.Normalise();
+            const float fDot = -DotProduct(((CEventVehicleCollision *)pEvent)->GetNormal(), vDiff);
+            if (fDot < 0.707f)
+                return false;
+        }
+        else if (pEvent->GetEventType() == CEventTypes::EVENT_BUILDING_COLLISION)
         {
             if (m_pTargetEntity == NULL)
                 return true;
@@ -403,7 +416,6 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
         return pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, iPriority, pEvent);
     return true;
 }
-#endif
 
 bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 {
@@ -6103,24 +6115,16 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CTaskSimpleDuck::PassiveControlDuck's
-// out-of-line copy (61c3c0), which only it emits. Its own asm stays linked.
-// (ch7, 2026-11-13) Four instructions left, all one register: the original keeps a zero in ebx from the duck task's
-// test to ChangeFiringTask's `m_nNextAttackTime = 0` (xor ebx, ebx / cmp eax, ebx for the duck task and the two matrix
-// tests of the gun-control case / mov [eax + 34h], ebx), where this has test and an immediate. The allocator's log has
-// that constant's range at weight 0 on its last colouring, and any other integer zero stored in that range (a probe:
-// `m_nLosBlockedTime = 0;` before ChangeFiringTask) gives the register and the original's bytes for everything else, so
-// one reference to an integer zero is missing between those two points and nothing in the code shows where.
-// What got it here from 125 lines: `pNewSubtask = NULL` for a missing or dead target with the rest in the else (the
-// original stores 0 in pNewSubtask's slot and falls into the shared return), Android's order for the roll timer's test
-// (`>`, with the zero vector in the else as a temporary of its own, which is the original's 8 more bytes of frame), and
-// the seek case's three creations as an else-if chain that each assign pNewSubtask (one test for all three puts the
-// creation after the group's Say; Android's three `return CreateSubTask(...)` have no store to pNewSubtask).
-// Tried for the zero: `== false` on the line-of-sight test, Android's early return for a changed subtask (its return
-// is then in line), the cases the other way round, an empty TASK_SIMPLE_PAUSE case or a default, the type in a local,
-// Android's unused bInLeaderFiringLine given the firing-line test, dead int and bool locals, pDuckTask and pGunTask
-// initialised to NULL first, bStopAndAttack or MoveDir declared earlier, the target test the positive way round.
-// Earlier notes (swp, gp3c): m_nTimeOfLastRoll is stored after ControlDuckMove.
+// Where it differs from Android's text: `pNewSubtask = NULL` for a missing or dead target with the rest in the else (the
+// original stores 0 in pNewSubtask's slot and falls into the shared return), the seek case's three creations as an
+// else-if chain that each assign pNewSubtask (one test for all three puts the creation after the group's Say; Android's
+// three `return CreateSubTask(...)` have no store to pNewSubtask), and the zero vector stored again for a target in
+// the water (the original has both pairs of stores).
+// FAKEMATCH (#2217): the gun-control case calls ChangeFiringTask(FTASK_END) from two ifs where Android has one `||`.
+// The original keeps a zero in ebx from the duck task's test to the inlined `m_nNextAttackTime = 0`; with one call
+// that store is the constant's only counted reference (weight 0 in the allocator's log, an immediate), with two it has
+// two (weight 1), and cross-jumping then merges the two copies into the one the original has. Which tests go with which
+// call isn't decided: 1+3, 2+2 and 3+1 all match, and four calls or 1+2+1 don't.
 CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
 {
     CTask *pNewSubtask = m_pSubTask;
@@ -6184,8 +6188,9 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     (fRange2Target > pWeaponInfo->GetTargetRange() * 0.5f && !pPed->m_nPedFlags.bStayInSamePlace &&
                      CTimer::GetTimeInMilliseconds() > m_nLastAttackTime + 2500) ||
                     (fRange2Target > 4.0f && !pPed->m_nPedFlags.bStayInSamePlace &&
-                     CTimer::GetTimeInMilliseconds() > m_nShootTimer) ||
-                    !LineOfSightClearForAttack(pPed))
+                     CTimer::GetTimeInMilliseconds() > m_nShootTimer))
+                    ((CTaskSimpleGunControl *)m_pSubTask)->ChangeFiringTask(FTASK_END, NULL, NULL, NULL);
+                else if (!LineOfSightClearForAttack(pPed))
                     ((CTaskSimpleGunControl *)m_pSubTask)->ChangeFiringTask(FTASK_END, NULL, NULL, NULL);
                 CTaskSimpleUseGun *pGunTask = pPed->GetPedIntelligence()->GetTaskUseGun();
                 if (pGunTask)
@@ -6631,6 +6636,15 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // cases after the side ones or right before left, the left/right chain as two ifs, a switch, the other way round or
 // with a break of its own in the m_nRequiredAnim arm (which makes the `== 3` assignment a constant and merges
 // FIXED_RHS into that instead).
+// (ch19, 2026-11-13) Read in C2 (10779cff, called from 107523d7 for every pair of unconditional jumps to one label):
+// a copy whose own start follows an unconditional jump always merges into any other jump's identical tail, and
+// one that's fallen into only if the tail costs more than 20. So FIXED_RHS's `mov al, 3; jmp`, a whole block after
+// the table jump, merges as long as any other `mov al, 3; jmp` to the switch's end exists when cross-jumping runs,
+// and the log shows it does whichever copy is taken away (the left/right arm's set to 2: it merges into the
+// `== 3` arm's, then a constant; that arm removed too: into START_FROM_RHS's). In the original it either wasn't a
+// block of its own then (something fell into it) or the other two copies didn't jump to the same label yet. Also
+// tried: FIXED_RHS first, last (with and without its break), after the side cases, before AI_ALL_DIRN, falling into
+// a `default: break;`, a default before it or at the end, AI_ALL_DIRN without its break.
 // The two abort-range tests and the single END_NOW condition are the original's (it tests m_bReachedAbortRange again
 // after the first test fails), which Android's nested form doesn't give.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)

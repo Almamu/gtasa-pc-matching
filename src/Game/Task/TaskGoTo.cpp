@@ -2443,6 +2443,9 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). frame log: `tv164`
+// (the loop's down-counter, a C2 temporary) is the extra 4-byte slot; the original keeps i in edi as a byte offset. The
+// loop strength reduction picks the pointer; no logged stage [32/132]
 // The first loop's induction: the original keeps i in edi as a byte offset (lea esi, [esp + edi + 0x50] for
 // &nearbyPeds[i], cmp edi, 0x40), where cl walks ppNearbyPeds with a pointer and counts down in a stack slot (4 more
 // bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
