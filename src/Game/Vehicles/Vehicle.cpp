@@ -3575,7 +3575,6 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     }
 }
 
-#ifdef NONMATCHING
 #include "Boat.h"
 #include "Floater.h"
 #include "WaterLevel.h"
@@ -3590,32 +3589,13 @@ static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 
-// (schd, 2026-11-13) 4 bytes off, only the Skimmer's x term below is left. The turn resistance's block is longer than
-// the scheduler's 80-instruction regions (logging compiler, `sched region`), and each pair of brackets round float
-// arithmetic is a pseudo-instruction that counts towards them: the two arithmetic brackets in the turn resistance end
-// the first region where the original's does, which fixes both scheduling spots at once (the matrix pushed before
-// TurnResistance.x's store, the offset's x stored after the add esp). The bracket round TurnResistance.x's Pow did the
-// same by one pseudo-instruction and isn't needed. The x term follows the valued-locals count (4 or 12 more `int
-// dd = 0; dd++;` match it); Android's TurnOffset local, `bBoatInWater = false` and Android's DotProduct operand order
-// don't, nor m_pMat for GetMatrix() there.
-// (tinyV, 2026-11-12) The statement generators (gp3b gen.py, all but move) only found brackets round all three Pow
-// calls (a FAKEMATCH form): 6 -> 4 differing instructions. #2019's bracketed Magnitude: no change.
-// 16 bytes off (51 without the brackets round TurnResistance.x's Pow, which only change the x87 order), the frame and
-// every branch the same, in two spots of scheduling:
-// - the Skimmer's forward speed (6dc11e): the original loads m_vecMoveSpeed.z and .y first and the forward's .x first;
-//   DotProduct(GetForward(), m_vecMoveSpeed) gets z and y right and x wrong (DotProduct(m_vecMoveSpeed, forward) gets
-//   all three wrong, 33 bytes), and all three right only with four more valued locals in the function (dead
-//   `int dd = 0; dd++;` probes, the x-term family);
-// - the turn resistance (6dce58): the original pushes the matrix before it stores TurnResistance.x, and stores the
-//   offset's x after the add esp; a local for either or both arguments, and the product's factors in other orders
-//   or brackets, didn't help, with or without the four probes. A parentheses search (pg.py: each call argument,
-//   assignment and initialiser wrapped, each grouping removed, one at a time) moved neither spot.
-// The handbrake drag matches with its factors in the original's order (speed, limit, time step, volume, mass, -0.1).
 // PC differs from Android in: bBoatInWater is set in each branch, not at its declaration; the cosine is of the negated
 // angle too; MIN(...) is an if; bDoRudderSteering starts false; the rudder's sign is flipped with *= -1.0f; the wave's
-// DotProduct takes the speed first.
-// Also tried (2026-11-12): brackets round every Pow call (21 bytes) then a parentheses search with product terms
-// (nr2/pg3.py) from there, and (*m_pMat) for GetMatrix() at each single site: nothing better.
+// DotProduct takes the speed first, and the Skimmer's forward speed the forward (the second argument's terms load
+// first); m_nModelIndex is read directly. The handbrake drag's factors are in the original's order (speed, limit,
+// time step, volume, mass, -0.1).
+// Two workarounds, both about counts and neither changing what the code does: the turn resistance's brackets (the
+// scheduler's regions, #1766) and (float)fabs at the four move-speed tests (C2's symbol count, #2189).
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -3634,8 +3614,10 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             m_nPhysicalFlags.bIsInWater = true;
             bBoatInWater = true;
 
-            if (GetMatrix().GetUp().z < -0.6f && CMaths::Abs(m_vecMoveSpeed.x) < 0.05 &&
-                CMaths::Abs(m_vecMoveSpeed.y) < 0.05)
+            // FAKEMATCH (#2189): (float)fabs for CMaths::Abs here and in the Skimmer's test below, four in all: they
+            // move C2's symbol count ahead of the Skimmer's forward speed, whose x term's order follows it mod 8
+            if (GetMatrix().GetUp().z < -0.6f && (float)fabs(m_vecMoveSpeed.x) < 0.05 &&
+                (float)fabs(m_vecMoveSpeed.y) < 0.05)
             {
                 m_nVehicleFlags.bIsDrowning = true;
                 if (pDriver)
@@ -3672,8 +3654,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         float fVolumeUnderWater = mod_Buoyancy.VolumeUnderWater;
         CVector vecCentreOfBuoyancy = CentreOfBuoyancy;
 
-        if (m_nModelIndex == 460 && GetMatrix().GetUp().z < -0.5f && CMaths::Abs(m_vecMoveSpeed.x) < 0.2f &&
-            CMaths::Abs(m_vecMoveSpeed.y) < 0.2f)
+        if (m_nModelIndex == 460 && GetMatrix().GetUp().z < -0.5f && (float)fabs(m_vecMoveSpeed.x) < 0.2f &&
+            (float)fabs(m_vecMoveSpeed.y) < 0.2f)
             ApplyMoveForce(SEAPLANE_UDOWN_MULT * BuoyancyForce);
         else
             ApplyMoveForce(BuoyancyForce);
@@ -3898,6 +3880,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
+            // FAKEMATCH (#1766): the brackets round the product, and round the next line's, are pseudo-instructions
+            // that end the scheduler's first 80-instruction region where the original's ends
             TurnResistance.x *= 1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x));
             float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
 
@@ -3949,7 +3933,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
     if (pBoat)
         pBoat->m_nBoatFlags.bBoatInWater = bBoatInWater;
 }
-#endif
 
 // Almamu's (#22, his 09:07 claim): here only so that the destructor below inlines it, as the original does
 CVehicle::~CVehicle()
@@ -6754,6 +6737,14 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 #ifdef NONMATCHING
 #include "../Renderer/skidmarks.h"
 
+// (ch13, 2026-11-13) Read against the asm: all three colour stores are one place earlier in the original, each ahead
+// of the integer instruction it shares a cycle with (fst blue / mov edx, fst green / push edx, fstp red / push -1.0f),
+// so it is the stores' priority and not one tie. A store only outranks a memory read like that mov with more
+// successors or a longer path, which is what later loads that might alias it would give (the mov itself, and
+// g_fx.m_fxSysSmoke2's): the original's stores may not have been to a local C2 could tell apart from them (a guess
+// from the priority formula, not measured). Not found:
+// the lighting in a local between the stores (1060 bytes), green and red as two statements, the three as one
+// expression, a local for the blue reused for the product, the particle system in a local (260): the rest no change.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler priority (region r76, 53 nodes, no
 // cap): after GetRandomNumberInRange, n35 `fst fxMults+8` (prio 12289, height 9) loses to n41 `mov edx,[esi+300]`
 // (51200). The original's fst had a longer path after it in the region.

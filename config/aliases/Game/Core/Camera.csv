@@ -464,6 +464,7 @@ __local_src_Game_Core_Camera_?randSign@?3??Process_DW_PlaneCam1@CCam@@QAE_N_N@Z@
 __local_src_Game_Core_Camera_?range1@?6??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd70
 __local_src_Game_Core_Camera_?range2@?6??Process_DW_BirdyCam@CCam@@QAE_N_N@Z@4MA,unk_8ccd68
 __local_src_Game_Core_Camera_?rocketNearClip@?CP@??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_8ccc9c
+__local_src_Game_Core_Camera_?rocketNearClip@?DE@??Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_8ccc9c
 __local_src_Game_Core_Camera_?sAimWeaponMeleeLOSCounter@?DA@??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_b700f8
 __local_src_Game_Core_Camera_?sBlendExtraPos@?CK@??Process_FollowCar_SA@CCam@@QAEXABVCVector@@MMM_N@Z@4MA,unk_b7011c
 __local_src_Game_Core_Camera_?scaleSideVec@?CO@??Process_1stPerson@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8ccd0c
@@ -572,6 +573,7 @@ __real@38000000,unk_858b14
 __real@38000100,unk_858c7c
 __real@383a69dc,unk_8630fc
 __real@38490fdb,unk_8631c4
+__real@38d1b717,unk_858fc4
 __real@3992ccf7,unk_863280
 __real@3a03126f,unk_859978
 __real@3a83126f,unk_858cdc
@@ -623,6 +625,7 @@ __real@3f666666,unk_858c20
 __real@3f75be0c,unk_8631e0
 __real@3f800000,fOne
 __real@3f847ae147ae147b,unk_85a308
+__real@3f860a92,unk_8630f8
 __real@3f8ccccd,unk_858f14
 __real@3f8e38e4,unk_86325c
 __real@3f99999a,unk_858f08
@@ -723,5 +726,6 @@ __local_src_Game_Core_Camera_?gLenFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA
 __local_src_Game_Core_Camera_?gHeightFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf0c
 __real@bca3d70a,unk_85904c
 __real@bdcccccd,unk_858ef4
+__real@c0400000,unk_859024
 __real@c37f0000,unk_86327c
 _gaTempSphereColPoints,unk_b9b250

@@ -52,8 +52,6 @@ bool8 CStats::m_byteB794D4;
 // (docs/symptoms/2026-11-12-1349-*)
 struct D0; struct D0;
 struct D1;
-struct D2;
-struct D3;
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
