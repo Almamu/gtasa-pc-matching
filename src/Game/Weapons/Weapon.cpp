@@ -1382,36 +1382,17 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler dependence graph (region r6, 37
-// nodes): the z load (n5, prio 77824) goes before the y store (n4, 40960). The original's order needs an edge n4 -> n5
-// (the y store may alias the [eax+8] load), which ours has for x (n2 -> n3) but not y: another memory form of the copy.
-// Differs only in scheduling: copying the hit ped's position into vecTarget, the original stores its y before loading
-// its z, and cl 13 loads the z first. Tried: the copy as a constructor or an assignment, CVector2D's members set one by
-// one or through CVector2D(const CVector &), the Temp local Android declares, pHitEntity in place of pHitPed.
-// Also tried (#39, 2026-11-11): the call-argument parentheses search, no Temp or vecSpatter, 1 to 7 extra valued
-// locals, vBulletPath through FromSubtract.
-// Also tried (2026-11-11): the angle of incidence in RADTODEG(x)'s brackets and as `* RADTODEG`, and nveh's parentheses
-// search (nothing moves: the difference is at the copy above).
-// Also tried (p3a, 2026-11-12): Android's dead koBaseAnim, vecTarget declared at the top or in its block and assigned
-// in place, Temp in its place: nothing moves.
-// VC10 against Steam's 770fe0 (du4, 2026-11-12): the same y-before-z store order is there in Steam's too, so it's the
-// source's. The position read through pHitEntity, not pHitPed (Android's), gives Steam's `cmp [ecx + 0x14], 0` and
-// reload, taking VC10's side from 363 bytes to 50; cl 13's is unchanged. What's left in VC10 is that order and a frame
-// 4 bytes bigger (0x4c against 0x48: Steam puts vecTarget in the slot every other CVector shares, and vec2DPedDist in
-// one of its own). Tried there: vecTarget's address taken, assigned after declaration, a reference, Temp in its place,
-// without vecSpatter, CVector2D built from a CVector or as a difference of two.
-// (na10, 2026-11-12) The other difference is InflictDamage's arguments: the original pushes the float's slot after the
-// zero vector's z, cl before it. No change with CPlaceable::GetPosition as an if and two returns, the float as an implicit
-// conversion or a local, a named zero vector or CVector(0, 0, 0); vec2DPedDist from the CVector difference, ConvertTo2D or
-// set member by member is 338 bytes off, y first 50.
+// The vector the hit ped's position is copied into and the bullet's path are ONE address-taken variable (Android's
+// otherwise unused Temp, declared in the hit block): the original stores the position's y before it loads its z, a
+// store-before-load edge cl 13 only adds for a local whose address escapes (here to CVector::Normalise), both share
+// one slot, and the 0x44 frame needs the block scope. The path is set in place (FromSubtract: an assignment from
+// operator- copies through a temporary), and vec2DPedDist's members are set x first, which numbers Temp.x below
+// Temp.y so the dot product sums z, y, x (the constructor evaluates y first).
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
     CEntity *pHitEntity = NULL;
     CPed *pHitPed;
-
-    CVector Temp;
 
     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, *pStartCoors, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f,
                            0.0f, CPointLights::FOGEFF_OFF, false, NULL);
@@ -1426,6 +1407,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 
     if (pHitEntity)
     {
+        CVector Temp;
         if (pHitEntity->GetIsTypePed())
         {
             pHitPed = (CPed *)pHitEntity;
@@ -1433,8 +1415,10 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
             if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
             {
                 CVector vecSpatter;
-                CVector vecTarget = pHitEntity->GetPosition();
-                CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
+                Temp = pHitEntity->GetPosition();
+                CVector2D vec2DPedDist;
+                vec2DPedDist.x = pStartCoors->x - Temp.x;
+                vec2DPedDist.y = pStartCoors->y - Temp.y;
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation *pNewAnim;
 
@@ -1454,9 +1438,9 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
         }
 
         {
-            CVector vBulletPath = *pEndCoors - *pStartCoors;
-            vBulletPath.Normalise();
-            float fDotP = DotProduct(vBulletPath, colPoint.GetNormal());
+            Temp.FromSubtract(*pEndCoors, *pStartCoors);
+            Temp.Normalise();
+            float fDotP = DotProduct(Temp, colPoint.GetNormal());
             if (fDotP < 0.0f)
             {
                 float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
@@ -1477,7 +1461,6 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x7c against 0x6c: 16

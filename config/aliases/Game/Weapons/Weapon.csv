@@ -12,6 +12,7 @@ name,label
 ?Add@CInterestingEvents@@QAEXW4EType@1@PAVCEntity@@@Z,_ZN18CInterestingEvents3AddENS_5ETypeEP7CEntity
 ?AddBlood@Fx_c@@QAEXAAVCVector@@0HM@Z,_ZN4Fx_c8AddBloodER7CVectorS1_if
 ?AddTrace@CBulletTraces@@SAXPAVCVector@@0HPAVCEntity@@@Z,sub_726af0
+?AddTrace@CBulletTraces@@SAXPAVCVector@@0MIE@Z,CBulletTraces__AddTrace
 ?AffectsPed@CEventDamage@@UBE_NPAVCPed@@@Z,_ZNK12CEventDamage10AffectsPedEP4CPed
 ?AllocateData@CColModel@@QAEXHHHHH_N@Z,_ZN9CColModel12AllocateDataEiiiiib
 ?CalculateLighting@CColTriangle@@SAMEM@Z,sub_59f0c0
