@@ -689,6 +689,19 @@ void CBike::ProcessBuoyancy()
 }
 
 #ifdef NONMATCHING
+// (free1, 2026-11-13) ProcessControl's real differences now (sequence diff, relocation noise aside): the scheduling
+// at 6b96db, the x term at 6bc27f (fDotProd's stabilising force `... * GetMatrix().GetUp() * CTimer::GetTimeStep()`),
+// and RideAnimData.m_fBarSteerAngle's place in the three wheelie product chains (6bc545, 6bc5dd, 6bc66f), which the
+// original multiplies in SOURCE order. The commute log explains both: the x member's split number ($T40773+0, 4152)
+// ranks 0x0700 under ms_fTimeStep's 0x07c0 where y/z rank above it, and m_fBarSteerAngle is read through tv5268, whose
+// rank (n mod 4 = 0 -> 0x0008) puts it last. Probes: 6 to 10 initialised dummy locals at the top fix the x term and
+// the function's length (1377 -> 22 bytes with 8; 12 and 16 don't), and with them `(CTimer::GetTimeStep() *
+// RideAnimData.m_fBarSteerAngle) * WHEELIE_STEER_LEAN_ANGLE_MULT` fixes the third chain (17 bytes left: 6b96db and the
+// first two chains). Bracketing the first two chains' prefixes as well puts every factor in order but moves two
+// scheduler regions (43 bytes). Android's forms of the two ApplyTurnForce/ApplyMoveForce statements (fSpeedMag, its
+// factor order) are far worse (200+ instructions). So the original has about 8 more numbered symbols ahead of fDotProd's
+// statement than this source: ddiff lists Android's fSpeedMag here and four locals in the twice-inlined
+// ProcessControlInputs (fStoppieAngle, vecNorm, two events), none tried yet.
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 
 // ProcessControl's tweak constants, in .rdata in Android's order (from 8712d8), with this binary's values
