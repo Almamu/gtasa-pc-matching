@@ -524,6 +524,10 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
 }
 
 #ifdef NONMATCHING
+// (src9, 2026-11-13) With the sides swapped (`pPed2->...GetAllocatedVoice() == pPed1->...GetAllocatedVoice()`) cl
+// still calls pPed2's first (lea ecx, [edi + 294h]): only the cmp then matches. So the side doesn't decide the order;
+// a sort may. The commute log numbers the parameters last first (pPed1 is $$2, pPed2 $$1), and ranks pPed1's vtable
+// read 102.0596, above pPed2's 102.0576. (Int16) and (Int32) casts on either side change nothing.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: front end: a compare's operands aren't
 // sorted (no commute line for line 569's ==), so which GetAllocatedVoice is called first is decided before the logged
 // stages.

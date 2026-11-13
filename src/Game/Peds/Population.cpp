@@ -1338,6 +1338,9 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (src9, 2026-11-13) `return MaxUsage` for the 7 (`if (!bTest...) return MaxUsage; return -1;`, the test the other
+// way round, or `bTest... ? -1 : MaxUsage`) keeps a branch, but it's `je` over `or eax, -1`, with MaxUsage already in
+// eax, and the loop's latch swaps eax and ecx: 0x1dc bytes, 20 short.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: if-conversion before block layout (no blocks
 // line): sete/lea against the original's branch to its own `or eax, -1` epilogue; VC10 if-converts this source too.
 // The end differs: the original tests bTestForUsedOccupations with jne to its own `or eax, -1` epilogue and returns 7 from
