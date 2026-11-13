@@ -1003,6 +1003,11 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
+// (tiny7, 2026-11-13) Still 6 bytes: the break-fight difference's components stay on the x87 stack (z on top) and the
+// original squares them z, y, x, the order #2054's last-reference rule predicts, where cl gives x, z, y here. No change:
+// 0-15 unused int/float/pointer locals at the top, 0-11 valued locals at the top, before the declarations or just before
+// the test (6, 10, 12 or 16 bytes), the distance as DotProduct(d, d), through a CVector temporary, with GetMatrix()'s
+// position at either end or the difference bracketed, Android's bool initialiser and CVector2D constructor.
 // (tiny2, 2026-11-12) 16 -> 6 bytes: the 2-player branch's vecDesiredDirection built component by component fixes its
 // right dot product's term order. Left: the break-fight distance's MagnitudeSqr sums x, z, y where the original sums
 // z, y, x. Tried from there: that vector built from a temporary or with `=` (worse), components in other orders, the

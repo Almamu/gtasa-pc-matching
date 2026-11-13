@@ -896,6 +896,13 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (tiny7, 2026-11-13) The section loop's x87 difference is a count of the function's locals: 9 or 10 unused
+// `int nUnusedN = 0;` locals at the top (or just before `Int32 i, j;`; int or float alike) take it from 881 bytes to 9,
+// all stack slots in the legend block (halfy at +0x34 and y_position at +0x38 in the original; +0x38 and +0x20 here, and
+// three slots sharing theirs). 8 locals leave 4 instructions, 11-12 leave 5, 0-7 and 13-39 leave 8 or more. So the
+// original has about ten more locals than this, which a PC-only function written from the asm can easily have; they
+// aren't added here because none is identified. From the 9-local form, no change from the legend locals declared at
+// the top, declared then assigned, x_position declared with them, or gen.py's statement generators (one round).
 // (gpl, 2026-11-12) Also worse: StretchX/StretchY's scaled return bracketed whole, as `(w * x) / 640.0f` or `w * (x /
 // 640.0f)`, or written as one return of the parameter.
 // Everything but the x87 stack in the four tests of the full map's section loop agrees: the original loads each

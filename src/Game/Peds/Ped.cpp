@@ -2870,6 +2870,13 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 
 // Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CEntity::GetCollisionProcessed's
 // out-of-line copy (5de760), which only it emits. Its own asm stays linked.
+// (tiny7, 2026-11-13) 41 bytes, all stack slots: the blocked-points flags declared in Android's order (blocked, upper,
+// lower) with each arm test reading `bUseBlockedPoints && bUseUpperPoints` fixes the xor cl/dl swap (the original tests
+// cl, the blocked flag, first), and vecLandSpeed declared and then assigned gives the 2D magnitude's y*y-first order.
+// Left: the slots of the two fTopOfCol webs (+0x10/+0x14 in the original, +0x1c/+0x20 here) and those sharing them
+// (bDownwardCollision, the lighting's int, the hurt speeds, the loop's pointers). No change: 0-11 unused
+// int/float/pointer locals at the top, the magnitude written out or with its sum bracketed, gen.py's safe generators (3
+// greedy rounds); Android's twice-computed Magnitude2D is worse.
 // tiny5 (2026-11-12): 48 bytes off now, from 110, with three statement changes gp3b's gen.py found: bUseUpperPoints
 // declared before bUseBlockedPoints (one of the flags' cl/dl swaps), and vecNormal.Normalise() written in each arm of
 // the head-stuck test rather than after it (the funclet's slot and most stack slots). Left: the other two flags
@@ -3085,7 +3092,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
             CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL);
 
-            CVector vecLandSpeed = m_vecMoveSpeed;
+            CVector vecLandSpeed;
+            vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
@@ -3168,8 +3176,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         if (m_nPedFlags.bTestForBlockedPositions && GetUsesCollision() &&
             aColPoints[i].GetPieceTypeA() > PED_COL_SPHERE_HEAD)
         {
-            bool bUseUpperPoints = true;
             bool bUseBlockedPoints = true;
+            bool bUseUpperPoints = true;
             bool bUseLowerPoints = true;
             if (pEntity->GetIsTypePed())
             {
@@ -3180,9 +3188,9 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     bUseUpperPoints = false;
             }
 
-            if (aColPoints[i].GetPieceTypeA() == PED_SPHERE_UPPERARM_R && bUseUpperPoints && bUseBlockedPoints)
+            if (aColPoints[i].GetPieceTypeA() == PED_SPHERE_UPPERARM_R && bUseBlockedPoints && bUseUpperPoints)
                 m_nPedFlags.bRightArmBlocked = true;
-            else if (aColPoints[i].GetPieceTypeA() == PED_SPHERE_UPPERARM_L && bUseUpperPoints && bUseBlockedPoints)
+            else if (aColPoints[i].GetPieceTypeA() == PED_SPHERE_UPPERARM_L && bUseBlockedPoints && bUseUpperPoints)
                 m_nPedFlags.bLeftArmBlocked = true;
             else if (aColPoints[i].GetPieceTypeA() == PED_SPHERE_LEG_R && bUseBlockedPoints)
                 m_nPedFlags.bDuckRightArmBlocked = true;

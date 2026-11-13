@@ -1925,13 +1925,13 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         return true;
     return false;
 }
-// FAKEMATCH (#1692): the parentheses round fMagnitude's and c's calls are only there for the match: they set which values
-// cl keeps on the x87 stack (the centre and radius, with the start copied to the frame) and the order of the dot
-// product's terms. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
+// c squares the centre and the start as dot products of themselves (MagnitudeSqr, as Android has it, keeps the start on
+// the x87 stack and copies the centre and radius to the frame, where the original does the reverse). fMagSqr gives the
+// frame its extra float, and the negated test the original's test ah, 1
 bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
-    float fMagnitude = (vecDirection.Magnitude());
+    float fMagnitude = vecDirection.Magnitude();
 
     CVector vec = sphere.m_vecCentre - line.m_vecStart;
 
@@ -1946,7 +1946,7 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 
     float b = -2.0f * fDistance;
     float fMagSqr = CMaths::Sqr(fMagnitude);
-    float c = (sphere.m_vecCentre.MagnitudeSqr()) + (line.m_vecStart.MagnitudeSqr()) -
+    float c = DotProduct(sphere.m_vecCentre, sphere.m_vecCentre) + DotProduct(line.m_vecStart, line.m_vecStart) -
               2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);
     float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)
@@ -1990,7 +1990,8 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
 // placement and blocks don't help.
 // (nall, 2026-11-12) Brackets round the whole right-hand side of each edge/corner case's
 // `fFinalDistance = (sphere.m_vecCentre - vecN).Magnitude();` (a lone call, so a FAKEMATCH if it ever matched) take it
-// from 211 to 132 differing instructions; a third pair at the first such site gives 123. Bracketing every call of one
+// from 211 to 132 differing instructions (134 since Vector.h brackets the sum inside Magnitude, 213 without them); a
+// third pair at the first such site gives 123. Bracketing every call of one
 // inline at once (each callee in turn, then a second on top) moved nothing.
 bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
                                        const CColTriangle &triangle, const CColTrianglePlane &plane,

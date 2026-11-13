@@ -1415,15 +1415,8 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
     return true;
 }
 
-#ifdef NONMATCHING
-// 13 bytes, 4 instructions, all scheduling: in the first branch the original loads Mb (`mov eax, [edi + 8ch]`) and
-// stores it before it pops the two magnitudes' dead copies, where this pops first. Every DotProduct (now bracketed in
-// Vector.h) and every Magnitude bracketed at once (p2c, 2026-11-12) took it from 70 bytes to 13; one branch at a time, the greedy search
-// (#1706) only reached 70. Round a lone call the brackets would be a FAKEMATCH like #1713's if this matched.
-// Also tried: 1 to 8 extra valued locals, the masses declared before, between or after the magnitudes, Mb declared
-// then assigned, the masses swapped, vecNormalAlongSurface after Vcog, the MagnitudeSqr and Multiply3x3 calls
-// bracketed too, every subset of the first branch's four brackets, the two parentheses greedies from this state, and
-// ApplySpringDampeningOld's draft left out.
+// Every DotProduct and Magnitude here takes its x87 order from Vector.h: with the bracketed sum inside Magnitude's
+// Sqrt, Android's text matches with no brackets round the calls
 bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bPedPhysics && pPhysical->m_nPhysicalFlags.bPedPhysics)
@@ -1433,8 +1426,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = (vecSpeedAlongSurfaceA.Magnitude());
-        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
+        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1478,8 +1471,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedAlongSurfaceA = m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = (vecSpeedAlongSurfaceA.Magnitude());
-        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
+        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1527,8 +1520,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = pPhysical->m_vecMoveSpeed - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = (vecSpeedAlongSurfaceA.Magnitude());
-        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
+        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1583,8 +1576,8 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
         CVector vecSpeedAlongSurfaceB = vecSpeedB - colPoint.GetNormal() * fSpeedAlongNormalB;
-        float Va = (vecSpeedAlongSurfaceA.Magnitude());
-        float Vb = (vecSpeedAlongSurfaceB.Magnitude());
+        float Va = vecSpeedAlongSurfaceA.Magnitude();
+        float Vb = vecSpeedAlongSurfaceB.Magnitude();
 
         CVector vecNormalAlongSurface = vecSpeedAlongSurfaceA / Va;
 
@@ -1624,7 +1617,6 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 
     return false;
 }
-#endif
 
 bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
 {

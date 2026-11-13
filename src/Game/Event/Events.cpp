@@ -1632,10 +1632,15 @@ inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
 
 // A draft, compiled outside NONMATCHING as it is what emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80).
 // Its asm is still what's linked.
-// 0x89d bytes against the original's 0x870. The original keeps pPed in ebx up to the head test and reloads it into edi
-// at the join after the chest block, with the fight task in ebp; this keeps pPed in ebp throughout and 0 in ebx, and
-// lays the join out after the head test's block, before the chest block. The fight accessors are calls in the
-// original (Events.cpp's copies), the hit zone and direction tests are if chains, and the knock-down flag starts false.
+// (tiny7, 2026-11-13) 0x879 bytes against the original's 0x870, one difference left: the hit-by-gun branch's `else
+// m_nAnimId = ANIM_STD_NUM;` and the skip-anim branch's identical store are merged, and the original keeps the first
+// copy (after the hit-by-gun branch, which the skip test jumps back to) where cl keeps the second, so the hit-by-gun
+// tests take long jumps forward (9 bytes, and a loop's alignment after). bShotgun as one initialiser (an if/else or
+// `? true : false` give the same) puts its false store before the last compare as the original does. No change for the
+// merged store: bSkipAnim turned round (bDoAnim), tested `== false`, set before the store, the timer test turned round
+// with its arms swapped, gen.py's generators (2 greedy rounds, unsafe swaps included).
+// The fight accessors are calls in the original (Events.cpp's copies), the hit zone and direction tests are if chains,
+// and the knock-down flag starts false.
 // AnimManager.h's enum doesn't have these yet, and a new enumerator there can move code elsewhere: Android's values,
 // which the original's constants agree with
 #define ANIM_STD_HIT_BEHIND ((AnimationId)40)
@@ -1676,11 +1681,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
         return;
     }
     eMoveState moveState = pPed->GetMoveState();
-    bool bShotgun = false;
-    if (m_eWeaponUsed == WEAPONTYPE_SPAS12_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_SHOTGUN ||
-        m_eWeaponUsed == WEAPONTYPE_SAWNOFF_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_DESERT_EAGLE ||
-        m_eWeaponUsed == WEAPONTYPE_COUNTRYRIFLE)
-        bShotgun = true;
+    bool bShotgun = m_eWeaponUsed == WEAPONTYPE_SPAS12_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_SHOTGUN ||
+                    m_eWeaponUsed == WEAPONTYPE_SAWNOFF_SHOTGUN || m_eWeaponUsed == WEAPONTYPE_DESERT_EAGLE ||
+                    m_eWeaponUsed == WEAPONTYPE_COUNTRYRIFLE;
     if (pPed->m_nPedFlags.bUpperBodyDamageAnimsOnly)
         bShotgun = false;
     float fMeleeStrengthMult = 1.0f;

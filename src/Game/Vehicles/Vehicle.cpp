@@ -1247,7 +1247,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
-                                    CGeneral::GetRandomNumberInRange((fBurstBikeTyreMod * -1.0f), fBurstBikeTyreMod);
+                                    CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
     }
 
     if (bDriving)
@@ -7004,9 +7004,7 @@ void CVehicle::DoSunGlare()
         UInt8 ColourR, ColourG, ColourB;
 
         ToCamVector = TheCamera.GetPosition() - GetPosition();
-        // FAKEMATCH (#2081): ToCamVector.Magnitude() as PR #2019's Vector.h writes it (the squared length bracketed);
-        // with #2019 on main, Android's ToCamVector.Magnitude() matches here
-        DistToCar = CMaths::Sqrt((ToCamVector.MagnitudeSqr()));
+        DistToCar = ToCamVector.Magnitude();
         ToCamVector *= (2.0f / DistToCar);
         SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
         ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);

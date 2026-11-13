@@ -894,6 +894,12 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 }
 
 #ifdef NONMATCHING
+// (tiny7, 2026-11-13) A count of the function's locals: 8 or 16 unused `int nUnusedN = 0;` locals at the top give the
+// skirt blends' x87 stack use as the original (17 normalised instructions to 7 in a batch). Left with them: the first two
+// skirt DotProducts' x terms still load the move speed first, and the Harrier's `m_nSuspensionHydraulics >=
+// HARRIER_NOZZLE_SWITCH_LIMIT` loads the limit before the member (the original loads the member first). No change from
+// there: the test written the other way round, the DotProducts written out or through m_pMat, a local for 1 - fRate,
+// Android's `fRate * z` blends, the DotProducts' arguments swapped (worse).
 // 0x16c9 bytes against the original's 0x16d0. All but the Harrier's skirt (539) block matches. There the original
 // blends each skirt shear with the clamped value kept on the x87 stack (`fld [1 - fRate]; fmul st(2)`, then
 // `fstp st(0)` after the store) where cl uses it up (`fxch st(1); fmul [1 - fRate]`), and loads the right vector's x

@@ -332,10 +332,11 @@ void CCoronas::Render()
 
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
-                                // FAKEMATCH (#732): Android's Size * ScaleY * FogEffect multiplies the locals first
+                                // the height goes through a local: passed straight, cl multiplies the two locals first
+                                float SizeY = aCoronas[Index].Size * ScaleY * FogEffect;
                                 CSprite::RenderOneXLUSprite_Rotate_Aspect(
                                     ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z,
-                                    aCoronas[Index].Size * ScaleX, ScaleY * (aCoronas[Index].Size * FogEffect),
+                                    aCoronas[Index].Size * ScaleX, SizeY,
                                     aCoronas[Index].Red / FogEffect, aCoronas[Index].Green / FogEffect,
                                     aCoronas[Index].Blue / FogEffect, Intensity16, RecipZ * 20.0f, 0.0f, 255);
                             }
