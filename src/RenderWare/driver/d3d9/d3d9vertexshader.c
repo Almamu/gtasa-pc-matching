@@ -103,6 +103,9 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (sdkreg, 2026-11-13) The SDK object's FPO record has an 18-byte prologue against our 15 (*desc loaded into esi
+   before the last push), the same frame and registers. Unchanged: the last arm's `-2 - low`, `-(low + 1)` forms, an
+   else round the last return, position as `-(index + 1)`; stepping low and breaking is worse (43 instructions). */
 /* (free1, 2026-11-13) VC6's colour log: low (prio 74) is coloured before index (72, prefer esi:1) and takes esi, so
    index and *desc get edi; the original needs index coloured first (index and *desc in esi, low in edi, position in
    edi), i.e. index 3 above low or low 3 below. position written as `-1 - index` at each use (worse, 63 instructions),

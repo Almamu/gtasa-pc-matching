@@ -1832,6 +1832,9 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (sdkreg, 2026-11-13) rpworld.lib's baclump.obj is a later revision (#2 against the game's #1) but has this function
+   as the original, with the same FPO record (5 dwords of locals, 4 registers): only the order of the join's two
+   reloads differs, which is the scheduler's (the allocation is already the original's). */
 /* (rwblk, VC6 blocks log) Not the block layout either: the join's two reloads come in three copies, one ending each
    way out of the atomic loop, and `merge sunk n=2 lines 1875-1875` (twice) keeps the copy that falls into the join, the
    one at the end of the callback's no-frame arm, and deletes the two before the jumps (the loop's end and the failed

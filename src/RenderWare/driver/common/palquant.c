@@ -109,6 +109,14 @@ static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQua
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
    398 and 919 bytes) */
+/* (sdkreg, 2026-11-13) assignindex against rwcore.lib's own palquant.obj (the same VC6): only the two leas differ, and
+   its FPO record agrees with ours (9 dwords of locals, 5 parameters, 4 registers). VC6 numbers a function's
+   parameters (last to first) and then its locals in the order of their FIRST USE, and its operand sort puts the
+   higher-ranked operand first, a symbol ranking 32 times its number and a C2 temporary 64 times (tv339 0x54c0 against
+   width's $12, 0x180), which is what matched ImagePathForAllFullNames and _rwD3D9CameraClear. So the original's
+   [width + corner] needs both corners held in symbols numbered before width, not in C2 temporaries. The box's split
+   members do that (col1 from col0, solo1's note) but give a 0x20 frame; the corners in two RwInt32[4] arrays (23
+   instructions off) or eight scalars (124) don't. The SDK object's rcsid string, defined at the top, changes nothing. */
 /* (solo1, 2026-11-13, VC6 commute log) The sums' order is the operand sort's: `add tv339 width` puts the corner's C2
    temporary (hash 54c0) ahead of width ($12, 0180), and no temporary hashes below a variable's here. With
    col1 summed from col0 (`node.col1[0] = node.col0[0] + width`) the corners are the box's split members ($6-$10), width

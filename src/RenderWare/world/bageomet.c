@@ -510,6 +510,10 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
+/* (sdkreg, 2026-11-13) Against rpworld.lib's bageomet.obj: 2 instructions with registers masked, and its FPO record
+   gives 543 bytes against our 539 (the original's extra reload of numVerts), with the same frame and registers. What
+   holds edx in the original is the texture-set test's constant 1 (`mov edx, 1; cmp edx, ebp`, ours ecx), so in the
+   original that constant's range seems to take edx ahead of numVerts' later one. */
 /* (free2, 2026-11-13) VC6 allocator log: numVerts' later range (id 28) has prio -14 and still takes edx, the only
    register free across it; the original leaves it in memory, so something held edx there. Android's
    `if (numVerts < 0 || numVerts >= 65536 || numTriangles < 0) { if (numVerts >= 65536) RWERROR; return NULL; }`

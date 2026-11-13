@@ -2721,6 +2721,10 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (sdkreg, 2026-11-13) Against rpmatfx.lib's effectPipesD3D9.obj: the same 6 instructions, none with registers masked,
+   and the same FPO record (8 dwords of locals, 6 parameters, 4 registers). The three loads (uvAnim->baseTransform, desc,
+   the base raster) are the code generator's scratch temporaries, not ranges in VC6's colour log. An initialised dummy
+   local at the top, and brackets round the matrix argument or round the numTexCoords test, leave the rotation. */
 /* (rw6b) Still 6: uvAnim and secondPass set as statements (any order, before or after matFXData) instead of at their
    declarations, dualData before uvAnim, the matrix through a local or matFXData's path, dispatch as a statement or
    dispatchArg passed straight, the palette test with raster locals, `dualTexture != baseTexture` or `!= 0`, and
