@@ -1260,8 +1260,7 @@ static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *mas
 
 
 /* Static in the SDK's object, as Android's: the original inlines it into TextureDefaultRead, and in it
-   RwTextureCreate (a draft) and RwTextureSetName. Its tests are written out because VC6's inline budget needs it 480 or more
-   for the original's call to the second RwTextureSetMaskName (see TextureDefaultRead) */
+   RwTextureCreate (a draft) and RwTextureSetName */
 static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
 {
     RwRGBA MipPalette[256];
@@ -1275,7 +1274,7 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     rwstrncpyChecked(mipName, name, rwTEXTUREMIPMAPNAMELENGTH);
 
     mipmaskName[0] = '\0';
-    if (maskName != NULL && maskName[0] != '\0')
+    if (maskName && maskName[0])
     {
         rwstrncpyChecked(mipmaskName, maskName, rwTEXTUREMIPMAPNAMELENGTH);
     }
@@ -1286,21 +1285,21 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     rasterHeight = 0;
     image = TextureImageReadAndSize(mipName, mipmaskName, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight,
                                     &rasterDepth, &rasterFlags);
-    if (image == NULL)
+    if (!image)
     {
         return NULL;
     }
 
     raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFlags);
-    if (raster == NULL)
+    if (!raster)
     {
         RwImageDestroy(image);
         return NULL;
     }
 
-    if ((RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) != 0)
+    if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
     {
-        if ((RwRasterGetFormat(raster) & rwRASTERFORMATPAL4) != 0)
+        if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4)
         {
             PalettizeMipmaps(MipPalette, NULL, &image, 1, 4);
         }
@@ -1314,7 +1313,7 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
 
     RwImageGammaCorrect(image);
 
-    if (RwRasterSetFromImage(raster, image) == FALSE)
+    if (!RwRasterSetFromImage(raster, image))
     {
         RwRasterDestroy(raster);
         RwImageDestroy(image);
@@ -1324,7 +1323,7 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     RwImageDestroy(image);
 
     texture = RwTextureCreate(raster);
-    if (texture == NULL)
+    if (!texture)
     {
         RwRasterDestroy(raster);
         return NULL;
@@ -1332,7 +1331,7 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
 
     RwTextureSetName(texture, name);
 
-    if (maskName != NULL)
+    if (maskName)
     {
         RwTextureSetMaskName(texture, maskName);
     }
@@ -1344,14 +1343,6 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
     return texture;
 }
 
-/* (rwl, VC6 inliner log) The original's call to RwTextureSetMaskName for "" is VC6's inline budget: TextureDefaultRead
-   (1000) gives the inlined TextureDefaultNormalRead's calls 1000 less its size, and RwTextureGenerateMipmapName (66),
-   RwTextureCreate (143), RwTextureSetName (104) and the first RwTextureSetMaskName (104) are paid from it, so the second
-   is called only if less than 104 is left: TextureDefaultNormalRead must be 480 or more. Android's form is 463 (17
-   left); with every test written out (`== NULL`, `!= '\0'`, `== FALSE`, `!= 0`) it's 482 and the call comes out
-   (478 isn't enough, as the arithmetic says), 194 -> 171 lines (54 aligned). Left, the register allocator: VC6 keeps
-   the image in esi until its address is taken (the PalettizeMipmaps arms), where the original has it only in memory
-   and its zero in esi; `image = NULL` at its declaration or declared first change nothing. */
 /* (rw8) TextureDefaultNormalRead with one result local (NULL at its declaration, the success path nested, each
    failure freeing in its else: 232), returning texture once after a positive RwTextureCreate test (132), the nested
    form returning texture (182), TextureDefaultRead returning each call (155): all worse than 119 */
