@@ -812,18 +812,17 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
 }
 
 
-#ifdef NONMATCHING
-// 9 bytes, one scheduling difference: where the diagonal walk starts, the original stores the status word of
-// `vecEnd.x > vecStart.x` before it loads DiCo's denominator (fsub [esi+4]; fnstsw ax; fld [edi]; test ah, 41h; fsub [esi];
-// fdivp), and cl loads and subtracts first (fsub [esi+4]; fld [edi]; fsub [esi]; fnstsw ax; test ah, 41h; fdivp). Both
-// arms' DiCo is hoisted above the branch in both. The scheduler's log has `fld [edi]` ready as soon as the numerator's
-// `fsub` is issued, a cycle before `fnstsw` (4 cycles after `fcomp`); the original's order needs it to wait for the
-// numerator's result (3 cycles), as if it depended on the pseudo-instruction (#615) after that `fsub`. Tried: DiCo
-// before the `if` (1452 bytes), the numerator, the denominator or both in locals (no change), `DiCo = dy; DiCo /= dx`
-// (11 bytes), a `(float)` cast of the denominator (no change), `vecStart.x < vecEnd.x` (12 bytes).
-// The rest matched once the column loop's test was written `NextYTile > CurrentYTile`, as the first column's is, where
-// Android has `CurrentYTile < NextYTile`: cl then keeps the descending loop's entry test (cmp ebp, eax; jl), as the
-// original does, where the other spelling drops it, and LoopXTile and LoopYTile get the original's slots and registers
+// The diagonal walk's DiCo is hoisted above the `if (vecEnd.x > vecStart.x)` from both arms, and the original stores
+// that test's status word between the numerator and the denominator (fsub [esi+4]; fnstsw ax; fld [edi]; test ah, 41h;
+// fsub [esi]; fdivp). The denominator's load has to wait for the numerator's result for that: a second bracket
+// pseudo-instruction after the numerator's `fsub` does it (FAKEMATCH #1766), as does the numerator in a local
+// initialised with brackets (`float dy = (vecEnd.y - vecStart.y);`) or a `(float)` cast of the bracketed numerator.
+// One pair, both in locals, the whole quotient bracketed, a cast of the denominator and DiCo declared and then
+// assigned all leave the load ahead of the fnstsw (9 bytes), and the two arms have to be written alike (135 bytes
+// with only one changed).
+// The column loop's test is written `NextYTile > CurrentYTile`, as the first column's is, where Android has
+// `CurrentYTile < NextYTile`: cl then keeps the descending loop's entry test (cmp ebp, eax; jl), as the original does,
+// where the other spelling drops it, and LoopXTile and LoopYTile get the original's slots and registers
 // (docs/symptoms/2026-11-13-0437-an-if-written-the-other-way-round-keeps-the-else-loops-entry-test.md).
 // GetSector's first call stays a call to its out-of-line copy (407260) on both sides
 //
@@ -902,7 +901,9 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     {
         if (vecEnd.x > vecStart.x)
         {
-            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // status word of the `if` above is stored before the denominator is loaded, as in the original
+            float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
             int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
@@ -993,7 +994,9 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         }
         else
         {
-            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+            // FAKEMATCH (#1766): the second pair of brackets round the numerator only changes cl's scheduling: with it the
+            // status word of the `if` above is stored before the denominator is loaded, as in the original
+            float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
             int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
@@ -1087,7 +1090,6 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     return true;
 }
 
-#endif
 
 float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
@@ -3670,7 +3672,15 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
 // - `LoopYTile = CurrentYTile;` ahead of each `if`, the `if` and the loops on LoopYTile: both entry tests kept and the
 //   copy stored ahead of the branch, as in the original, but LoopYTile still has ebp and the top is off again.
 // - `!(NextYTile <= CurrentYTile)`: the same code as `NextYTile > CurrentYTile`.
-// The status word's place where the diagonal walk starts is GetIsLineOfSightClear's difference too.
+// The status word's place where the diagonal walk starts was GetIsLineOfSightClear's difference too: the numerator's
+// second pair of brackets is here as well (2850 -> 2841 bytes; a FAKEMATCH there, #1766).
+// (ch11, 2026-11-13) Read again with those brackets in: in the original StartTileX is in ebp from its Floor to the
+// `+ 1 - 60` (mov ebp, eax; mov [esp+80h], ebp; ...; add ebp, -3Bh; mov [esp+30h], ebp), stored to its slot at once,
+// CurrentYTile is only ever in its slot, and ebp then holds NextYTile; so the loops do run on CurrentYTile and the
+// column loop on StartTileX, and what's missing is the allocation: here CurrentYTile takes ebp ahead of both.
+// Measured with the brackets: the loops over NextYTile on CurrentYTile 2893 bytes (777 aligned lines against 371), the
+// column loop on StartTileX as well 2883, the last column's loops too 3733, without the column loop 3730, and only the
+// column loop on StartTileX 2812 (362 lines). None is kept: each moves the first difference back to the top.
 //
 // The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's.
@@ -3751,7 +3761,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
     {
         if (vecEnd.x > vecStart.x)
         {
-            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+            float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
             int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
@@ -3839,7 +3849,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
         }
         else
         {
-            float DiCo = (vecEnd.y - vecStart.y) / (vecEnd.x - vecStart.x);
+            float DiCo = ((vecEnd.y - vecStart.y)) / (vecEnd.x - vecStart.x);
 
             int32 StartTileX = CMaths::Floor(vecStart.x / 50.0f + 60.0f);
             int32 EndTileX = CMaths::Floor(vecEnd.x / 50.0f + 60.0f);
