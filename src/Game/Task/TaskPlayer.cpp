@@ -354,7 +354,6 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     return true;
 }
 
-#ifdef NONMATCHING
 // Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's #1600 pad.
 // TheCamera's byte at 0x20 (_pad1f[1]) is unnamed for the same reason
 #define ANIM_STEALTH_READY ((AnimationId)347)
@@ -367,13 +366,11 @@ static bool FORCE_CROUCH_RELOAD_ANIMS = true;
 // Written from Android's source and the asm. PC has no crosshair test, no target vehicle and no magnetize target: the
 // melee code finds its target from the lock-on target, or the mouse's recruit ped. Android's GetEnterTargeting is
 // TargetJustDown() or TheCamera's byte at 0x20, its keyboard tests are CCamera::m_bUseMouse3rdPerson, and its
-// CheckForTargetToPutHandsUp is inline in the aiming branch. 4 bytes longer than the original (0x1924 against 0x1920):
-// - cl keeps pWeaponInfo in edi after the fire-type switch, where the original reloads it into ebx, and colours many
-//   scratch registers differently;
-// - ControlThrow's argument converts WeaponJustDown's result to a bool (`test al, al; setne al`), where the original
-//   pushes eax as it is;
-// - the crouched reload loads the anim group into edi before it calls GetCrouchReloadAnim, and the stealth path's first
-//   BlendAnimation loads the clump before its pushes, in the original.
+// CheckForTargetToPutHandsUp is inline in the aiming branch. Three of PC's forms aren't Android's: the reloads pass
+// GetAnimGroup() where Android reads m_animGroup (with the member, the crouched reload loads the group after its call
+// and pWeaponInfo stays in edi), the ducking stealth path's GetFirstAssociation reads GetRwObject() as Android does
+// (m_pRwObject turned the scratch registers round from there on), and WeaponJustDown returns bool, as Android's does
+// (Bool8 converted it for ControlThrow with `test al, al; setne al`)
 void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
 {
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
@@ -465,7 +462,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 {
                     if (pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
                         pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
-                        pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->m_pRwObject);
+                        pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
                     else
                         pStealthReadyAnim = CAnimManager::BlendAnimation(
                             (RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_STEALTH_READY, 8.0f);
@@ -681,14 +678,14 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             {
                 if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject,
                                                     pWeaponInfo->GetCrouchReloadAnim()))
-                    CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->m_animGroup,
+                    CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
                                                  pWeaponInfo->GetCrouchReloadAnim(), 4.0f);
             }
         }
         else
         {
             if (!RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim()))
-                CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->m_animGroup,
+                CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
                                              pWeaponInfo->GetReloadAnim(), 4.0f);
         }
     }
@@ -911,7 +908,6 @@ LOOK_AT:
 SET_LAST:
     m_lastLookAtEntity = currTarget;
 }
-#endif
 
 // The search for a playing idle is a while loop: written as a for loop, cl inlines CGeneral::GetRandomNumberInRange(0,
 // 4) after it (weighted 45 against inlT 74), where the original calls its copy at 407180 (89 as a while).
