@@ -2298,7 +2298,8 @@ CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
             return new CTaskSimplePause(1000);
         pPed->m_nPedFlags.bUsingMobilePhone = false;
         pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
-        // FAKEMATCH (#1029): pNextSubTask is NULL already; the original zeroes edi again after the two flags
+        // pNextSubTask is NULL already, but the original zeroes edi again after the two flags, which cl does only for
+        // an assignment (without one it keeps the register it zeroed at the top)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
@@ -2308,7 +2309,7 @@ CTask *CTaskComplexUseMobilePhone::CreateNextSubTask(CPed *pPed)
         {
             pPed->m_nPedFlags.bUsingMobilePhone = false;
             pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
-            pNextSubTask = NULL;  // FAKEMATCH (#1029): as above, where this block joins it
+            pNextSubTask = NULL;  // as above, where this block joins it
         }
         else
             pNextSubTask = CreateFirstSubTask(pPed);

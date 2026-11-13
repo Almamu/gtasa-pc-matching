@@ -62,13 +62,6 @@ class CCustomCarPlateMgr { public: static void Shutdown(); };
 class CCustomRoadsignMgr { public: static void Shutdown(); };
 class CDarkel { public: static void Init(); static void Update(); };
 class CDecisionMakerTypesFileLoader { public: static void ReStart(); };
-class CDraw
-{
-public:
-    static float ms_fLODDistance;
-    static void SetFOV(float fFOV);
-    static void SetLODDistance(float LODDistance) { ms_fLODDistance = LODDistance; }
-};
 class CEntryExitManager { public: static void Shutdown(); static void ShutdownForRestart(); static void Update(); };
 class CEventScanner { public: static uint32 m_sDeadPedWalkingTimer; };
 class CFileLoader { public: static void LoadLevel(const char *pDatFile); };
