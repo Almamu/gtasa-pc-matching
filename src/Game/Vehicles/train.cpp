@@ -1,7 +1,7 @@
 #include <new>
 // AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3 references each) that goes the
 // other way at one count in 64 of the symbols ahead of it: when CEntitySeekPosCalculatorXYOffset's vtable symbol number
-// is 4 mod 64 (docs/symptoms/2026-11-13-0710-a-frame-tie-*). It's 13 now, so 54 more symbols or 8 fewer are fine; if a
+// is 4 mod 64 (docs/symptoms/2026-11-13-0710-a-frame-tie-*). It's 6 now, so 61 more symbols or 1 fewer are fine; if a
 // header change lands on the bad count, forward declarations here move it off (#1204)
 #include "train.h"
 #include "Heli.h"
