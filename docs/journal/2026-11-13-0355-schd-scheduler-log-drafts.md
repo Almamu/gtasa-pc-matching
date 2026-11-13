@@ -1,8 +1,9 @@
 # 2026-11-13: scheduler-log pass over scheduling drafts (schd)
 
 **Done:** read the logging compiler's `sched` and `x87` lines (#2107) for the scheduling drafts. Matched
-`CAEAudioHardware::sub_4d8490` (4d8490, statement order of the buffer description) and
-`CSprite2d::DrawCircleAtNearClip` (727d60, two fewer bracket pseudo-instructions). `CVehicle::ProcessBoatControl`
+`CAEAudioHardware::sub_4d8490` (4d8490, statement order of the buffer description), and four by moving a scheduler
+region break with bracket pseudo-instructions: `CSprite2d::DrawCircleAtNearClip` (727d60), `CDarkel::DrawMessages`
+(43cec0), `CAEWeatherAudioEntity::AddAudioEvent` (506800) and `CLines::RenderLineWithClipping` (6ff4f0). `CVehicle::ProcessBoatControl`
 (6dbce0) went from 16 to 4 bytes the same way; its last difference is the Skimmer's x term, which follows the
 valued-locals count (4 or 12 more). Notes on what the log showed went to the top of the comments of
 HandleFootstepEvent (4e13a0), AddAudioEvent (506800), Set4Vertices2D (70e1c0), CarWindscreenShatters (71c2b0) and
@@ -16,7 +17,8 @@ HandleFootstepEvent's merged call has `mov ecx` between the pushes in block orde
 shows), so the cause is in how the merged block is built. AddAudioEvent's store waits two cycles with nothing else
 issuing: the unit model, not logged yet.
 
-**Next:** for capped blocks near a difference (DrawSubtitles has one, CarWindscreenShatters five), search pairs of
-bracket changes rather than single ones. Logging the scheduler's units (`dword_1089565c`) would explain AddAudioEvent.
+**Next:** for capped blocks near a difference, search pairs of bracket changes rather than single ones (capscan.py
+lists them: RenderHeatHaze, Render, PrintMap, PlaceOnRoadProperly, DrawCrossHairs, ScanWorld, CBike::ProcessControl,
+CarWindscreenShatters). DrawSubtitles moved 43 -> 23 with HUD macros written out at single sites (not kept). Logging the scheduler's units (`dword_1089565c`) would explain AddAudioEvent.
 The worktree's `build/logging-cl/BIN` copy can be stale even with the right timestamp: delete it if `sched` lines are
 missing.
