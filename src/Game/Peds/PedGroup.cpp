@@ -6,7 +6,8 @@ struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPa
 struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
 struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
 struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
-struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
