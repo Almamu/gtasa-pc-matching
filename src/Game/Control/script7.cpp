@@ -55,6 +55,8 @@
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
+// (scr, 2026-11-13) Unused-locals screen: 10 or more unused valued ints at the top fix 1289's squaring (normalised
+// instructions 5 -> 0) but none of the slots below; Android's declarations are already all here.
 // Android's, with PC's changes: 1263 doesn't test the index for -1, 1283 records CurrCommand and clears space at
 // TempCoors without setting it in that case, 1298 and 1299 pass no label, and 1299 shows its help through sub_588e30.
 // It comes to the original's instructions except for two things. cl gives several locals and temporaries other frame
