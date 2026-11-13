@@ -6254,8 +6254,9 @@ int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
 
 extern int8 gCinematicModeSwitchDir;
 
-// PC-only, with no name in Android: the cinema cameras set it when they start; CamControl reads it
-extern bool unk_b6ec34;
+// PC-only, with no name in Android: the cinema cameras set it when they start; CamControl reads it. A file static:
+// CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an extern's does
+static bool unk_b6ec34;
 
 // PC's cinema cameras also wrap the shot index round past the end (for gCinematicModeSwitchDir's +1), set unk_b6ec34
 // and show "CINCAM" (Android's text key is "CINCAMT")
@@ -11233,6 +11234,13 @@ static inline void DisableControlsCamera(CPad *pPad)
 // 0x12, 2 and 6 in ebp, ebx and edi; ours 3 and 0), the car garage block (the original leaves pDoor1 and pDoor2
 // unset, which here puts a zero in edi everywhere, and stores the player's position only on the zone path), the start
 // (unk_b6ec34 is extern here, so Cams[ActiveCam] is computed twice) and the order of DotProduct's products
+// (ch28, 2026-11-13) 87 hunks of 123 instructions in a sequence diff with stack offsets masked (scratchpad sd.py,
+// MASK=1), 84 of 119 now. The start is the original's with unk_b6ec34 a file static (its store no longer stops cl
+// reusing &Cams[ActiveCam], and it sinks below the locals' stores as the original's does) and the cull-zone call's
+// `test al, al; setne al` with CamCloseInForPlayer returning bool8. Measured and not kept: Android's switches on
+// iVehicleType (the frame grows to 0xe4) and m_nCarZoom (worse), its VehicleApperance local (no change), its
+// `PlayerPosition = ...; CenterOfGarage = PlayerPosition;` (the frame grows to 0xc0), and pDoor1/pDoor2 left unset
+// (the asm has no store of them: the zero register goes, but every register after it moves; 119 to 178).
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
