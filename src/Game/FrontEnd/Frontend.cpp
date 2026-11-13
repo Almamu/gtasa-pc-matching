@@ -1369,7 +1369,8 @@ void CMenuManager::SwitchMenuOnAndOff()
         }
         Initialise();
         LoadAllTextures();
-        // FAKEMATCH (#1108): both arms reset the option; hoisted above the test, the store and the test swap
+        // Both arms reset the option: cl hoists a store the two arms share to between the test and its jump, as the
+        // original has it, where one store ahead of the if comes before the test and one after it gives a select
         if (CCheat::m_bHasPlayerCheated)
         {
             CurrentScreen = SCR_SAVE_AND_CHEAT_SCR;
