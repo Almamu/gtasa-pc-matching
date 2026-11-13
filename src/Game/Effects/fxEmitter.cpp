@@ -242,6 +242,10 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 }
 
 #ifdef NONMATCHING
+// (scr, 2026-11-13) With Android's two fade constants (19 -> 13 normalised instructions; Android's whole fade block
+// with its result unused gives the same; so did 2 or more unused ints): the later x87 differences go. Left: the three
+// smoke clamps (fst; fcomp st(1) where the original stores and compares with memory), the loop padding after them, and
+// one call's place.
 // (tiny7, 2026-11-13) Two or more unused `int nUnusedN = 0;` locals at the top (any count from 2 to 63) fix the
 // trail speed's fmul st(2) and colour range blue's random (19 normalised instructions to 13, a count of locals), not
 // the clamps. With them, the clamps through a `float &c = fxMults.m_red;` reference compare with memory as the original
@@ -482,6 +486,10 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         renderInfo.size.x += renderInfo.sizeBias.x * (prtPtr->m_randR / 255.0f - 0.5f);
         renderInfo.size.y += renderInfo.sizeBias.y * (prtPtr->m_randG / 255.0f - 0.5f);
+
+        // Android's fade constants: PC has no fade, but they count among the function's valued locals
+        const float fadeAreaStart = 2.0f;
+        const float fadeAreaEnd = 4.0f;
 
         if (prtPtr->m_multSize < 255)
         {

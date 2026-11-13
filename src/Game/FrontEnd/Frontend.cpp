@@ -282,12 +282,16 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
     TheCamera.Fade(2.0f, 1);
 }
 
+// Android's new_size local: its own copy compiles the same either way, PrintMap's inlined copies follow it
 float CMenuManager::StretchX(float x)
 {
     if (RsGlobal.screenWidth == 640)
         return x;
     else
-        return RsGlobal.screenWidth * x / 640.0f;
+    {
+        float new_size = RsGlobal.screenWidth * x / 640.0f;
+        return new_size;
+    }
 }
 
 float CMenuManager::StretchY(float y)
@@ -295,7 +299,10 @@ float CMenuManager::StretchY(float y)
     if (RsGlobal.screenHeight == 448)
         return y;
     else
-        return RsGlobal.screenHeight * y / 448.0f;
+    {
+        float new_size = RsGlobal.screenHeight * y / 448.0f;
+        return new_size;
+    }
 }
 
 void CMenuManager::CheckSliderMovement(int8 LeftRight)
@@ -896,6 +903,12 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (scr, 2026-11-13) StretchX/StretchY now return Android's new_size local (their own copies and every matched caller
+// are unchanged): 16 -> 8 normalised instructions, and the count no longer matters (0 to 15 unused ints all give 8).
+// The section loop's x87 copies now match; left are one CRect's products (fld; fmul st(1) where the original has
+// fmul [mem]), a loop-alignment jump, and the legend block's slots (halfy at 0x38 for 0x34, y_position at 0x20 for
+// 0x38). Before this, 9 or 10 unused ints at the top fixed the section loop instead (881 -> 9 bytes, the same slots
+// left); a named CRect or CRGBA for DrawWindow, x_position declared first and a float y_position don't move the slots.
 // (tiny7, 2026-11-13) The section loop's x87 difference is a count of the function's locals: 9 or 10 unused
 // `int nUnusedN = 0;` locals at the top (or just before `Int32 i, j;`; int or float alike) take it from 881 bytes to 9,
 // all stack slots in the legend block (halfy at +0x34 and y_position at +0x38 in the original; +0x38 and +0x20 here, and

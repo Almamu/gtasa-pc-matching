@@ -4201,6 +4201,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
 // It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 #ifdef NONMATCHING
+// (scr, 2026-11-13) Unused-locals screen: any count of unused valued ints from 1 to 35 helps, 2 most (166 -> 95
+// normalised instructions; a block of about 60 instructions near the end comes right, the registers and slots
+// above stay). PickNextNodeToFollowPath matches with 11 or 13 to 17 (FAKEMATCH #2104), so a cause shared by the three
+// PickNextNode functions is likely. Android's unbracketed Dir products and its `?: 1 : -1` lane step are worse.
 // Unlike Android's: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions,
 // ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
 // are tested in the asm's order. Same code and order as the original; still differs in registers and slots: the
@@ -4399,14 +4403,15 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 }
 #endif
 
-#ifdef NONMATCHING
 // Unlike Android's: the path search starts from AutoPilot.NewNode, the lane offsets are multiplied as
 // LaneOffset * Dir and the time is CalcSpeedScaleFactor(...) * (1000 / ActualSpeed), as in PickNextNodeRandomly.
-// Same code and order as the original; still differs in registers in the long-link test (the original loads OldLink
-// from AutoPilot twice more instead of reusing bx) and stores TimeToGetToNextLink before its compare with 10.
-// Dropping the unused FromNode local swaps that test's x and y terms (docs/symptoms/*x-term-swap-follows*)
+// Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*)
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
+    // FAKEMATCH (#2104): 11 or 13 to 17 unused valued locals give the original's long-link test (its squared
+    // distance's term order and registers); the original's own extra locals or symbols haven't been found
+    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0, nUnused7 = 0,
+          nUnused8 = 0, nUnused9 = 0, nUnused10 = 0, nUnused11 = 0, nUnused12 = 0, nUnused13 = 0, nUnused14 = 0;
     Int16 Link;
     CNodeAddress FromNode, CurrNode;
     Int16 LanesToChooseFrom;
@@ -4548,7 +4553,6 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 
     return false;
 }
-#endif
 
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle *pVehicle)
 {

@@ -116,7 +116,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 426970,src/Game/Control/carctrl.cpp,?WeaveForPed@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAM2@Z,matching,592,90,,,,
 426bc0,src/Game/Control/carctrl.cpp,?WeaveForObject@CCarCtrl@@SAXPAVCEntity@@PAVCVehicle@@PAM2@Z,matching,816,90,,,,
 426ef0,src/Game/Control/carctrl.cpp,?PickNextNodeToChaseCar@CCarCtrl@@SA_NPAVCVehicle@@MMM0@Z,nonmatching,2128,90,,,,
-427740,src/Game/Control/carctrl.cpp,?PickNextNodeToFollowPath@CCarCtrl@@SA_NPAVCVehicle@@@Z,nonmatching,2208,90,,,,
+427740,src/Game/Control/carctrl.cpp,?PickNextNodeToFollowPath@CCarCtrl@@SA_NPAVCVehicle@@@Z,matching,2208,90,,,,
 427fe0,src/Game/Control/carctrl.cpp,?FindMaxSteerAngle@CCarCtrl@@SAMPAVCVehicle@@@Z,matching,96,90,,,,
 428040,src/Game/Control/carctrl.cpp,?DealWithBend_Racing@CCarCtrl@@SA_NPAVCVehicle@@VCLinkAddress@@111CCCCMPAM222PAVCVector@@@Z,matching,2384,90,,,,
 428990,src/Game/Control/carctrl.cpp,?SteerAICarWithPhysicsTryingToBlockTarget_Stop@CCarCtrl@@SAXPAVCVehicle@@MMMMPAM11PA_N@Z,matching,592,90,,,,

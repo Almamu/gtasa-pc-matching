@@ -1458,17 +1458,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     return -1;
 }
 
-// A draft, compiled outside NONMATCHING as it is what emits this file's copies of CPed::SetKindaStayInSamePlaceFlag,
-// CTaskComplexEnterCar::GetTargetVehicle and CTaskSimpleSwim::SetTargetPos (470070, 4700b0, 470130). Its asm is still
-// what's linked.
-// Only ADD_STUNT_JUMP differs (2 bytes): for the end box's first sum the original copies the radius's x on the x87 stack
-// and adds the end's (fld st(0); fadd st(3)), as it does for the start box, where cl copies the end's x and adds the
-// radius's (fld st(2); fadd st(1)). Brackets round each vector, the radius first in the sum, the box or the camera
-// vector as temporaries and reading the camera vector first changed nothing or more; so did the radius first in either
-// box, the end's vectors through assignments, one radius and centre reused for both boxes, valued locals and the
-// pg.py/pg2.py bracket searches over the whole function. TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM's
-// heading goes through DEGTORAD, whose outer brackets have cl load the speed among the other parameters' stores as the
-// original does.
+// ADD_STUNT_JUMP's end box only sums in the original's order (radius copied, end added) with DISPLAY_TEXT_WITH_FLOAT
+// reading its position into Android's x and y locals: valued locals the whole function counts (1 to 12 more work).
 // Android's, with PC's differences: 2044 has no line limit or aspect correction and keeps the screen coordinates as
 // they are; 2015 and 2064 swap their bounds in place (2064 with Z too, where Android uses MIN and MAX); the compare
 // flags of 2007, 2014, 2045, 2048, 2072, 2078 to 2080 and 2099 are set and cleared around the test; 2024 goes through
@@ -1476,8 +1467,6 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 // 2021 and 2022 default the index to -1 first and read the next parameter into a local; 2065 sets the vehicle in ifs,
 // the in-car one tested on its own (a test that only changes the code), which keeps it in edi for a test before
 // the join.
-// Also tried (2026-11-11 p2e): the end box built from its two CVector temporaries in place of locals, `vEndRadius +
-// vEnd`, `-vEndRadius + vEnd`.
 Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1980,10 +1969,13 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(2);
         ReadTextLabelFromScript(TextLabel, 8);
         pString = TheText.Get(TextLabel);
-        CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX =
-            *(float *)&ScriptParams[0];
-        CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtY =
-            *(float *)&ScriptParams[1];
+        {
+            // Android's locals, without its aspect correction
+            float x = *(float *)&ScriptParams[0];
+            float y = *(float *)&ScriptParams[1];
+            CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX = x;
+            CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtY = y;
+        }
         CollectParameters(2);
         temp_float = *(float *)&ScriptParams[0];
         temp_int = (Int32)temp_float;
