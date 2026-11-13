@@ -242,6 +242,11 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 }
 
 #ifdef NONMATCHING
+// (tiny7, 2026-11-13) Two or more unused `int nUnusedN = 0;` locals at the top (any count from 2 to 63) fix the
+// trail speed's fmul st(2) and colour range blue's random (19 normalised instructions to 13, a count of locals), not
+// the clamps. With them, the clamps through a `float &c = fxMults.m_red;` reference compare with memory as the original
+// does, but then Min's two arms join (fld 1.0) instead of storing 1.0 and skipping the test (9); a pointer to fxMults,
+// brackets round the member, the Min or its argument, `m < 0.0f`, Android's ternaries and Max(0, Min()) don't.
 // (gpl, 2026-11-12) Also no better: `CMaths::Min(x, 1.0f)`, Android's two ternaries, `m = CMaths::Max(0.0f, m)` or
 // Max(m, 0.0f), `if (m < 0.0f)`, brackets round the Min or its sum.
 // The frame and nearly all the code match. Left: each smoke colour's `0.0f > m_red` keeps the value on the x87 stack (fst, fcomp
