@@ -68,7 +68,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 724e10,src/Game/Renderer/specialfx.cpp,?SetZCoordinateIfNotUpToDate@C3dMarker@@QAEXM@Z,matching,48,90,,,,
 724e40,src/Game/Renderer/specialfx.cpp,?Init@C3dMarkers@@SAXXZ,matching,512,90,,,,
 725040,src/Game/Renderer/specialfx.cpp,?Render@C3dMarkers@@SAXXZ,matching,224,90,,,,
-725120,src/Game/Renderer/specialfx.cpp,?PlaceMarker@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMFMMM_N@Z,nonmatching,2688,90,,,,
+725120,src/Game/Renderer/specialfx.cpp,?PlaceMarker@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMFMMM_N@Z,matching,2688,90,,,,
 725ba0,src/Game/Renderer/specialfx.cpp,?PlaceMarkerSet@C3dMarkers@@SAPAVC3dMarker@@IGAAVCVector@@MEEEEGMF@Z,matching,96,90,,,,
 725c00,src/Game/Renderer/specialfx.cpp,?Render@CCheckpoint@@QAEXXZ,matching,1120,90,,,,
 726060,src/Game/Renderer/specialfx.cpp,?Render@CCheckpoints@@SAXXZ,matching,48,90,,,,
