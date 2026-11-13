@@ -1144,6 +1144,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the original keeps
+// an index (xor ecx, ecx) and a pointer to the array (0x97869c); ours walks one pointer (0x1c offset); plus the count
+// in dx/cx [60/271]
 // (gp3c batch) the string arm as if/else (InsertNumberInString on pGxtString, the plain pointer in the else, either arm
 // first), Android's bare `else continue;`, combinations, plus generators (sink/hoist/tail/swap/lone/probe): 50
 // normalised at best, as here (sinking the pGxtString read into the insert arm alone gives 46 but leaves StringToPrint
@@ -1232,6 +1235,10 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// Triage (tri3, 2026-11-13): colour, M. The first difference is `this` in edi (ours) against ebx from the prologue.
+// The constants log has 370 as one temporary (bucket 50, refs=2) that gets no register in ours, where the original
+// holds it in ebx for the two jetpack tests; the merged GiveDelayedWeapon and money-event tails (0x70 bytes short) follow
+// from the registers. Lead: more references to the 370 temporary's range, or `this` used later.
 // Draft. The statements, branches and block layout follow the original (PC's help message is a switch on the pad's
 // Mode over PU_CF1/CF3/CF4, the property's needs CollectPickupBuffer, the 2P one reads CPad::GetPad(1)'s last touch),
 // but cl allocates the registers differently, and about 430 of its 1570 instructions differ from that alone: the

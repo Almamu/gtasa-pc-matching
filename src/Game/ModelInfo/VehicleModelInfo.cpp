@@ -596,6 +596,9 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots + source.
+// pParentCloneAtomic/pFrame/pMatrix in other slots, then a pointer stepping difference (`add eax, 40h` against `lea
+// edx, [eax+40h]`) [82/598]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: SetAtomicRenderCallback before the frame collapse is 70 against 71, but
 // it reorders calls.
@@ -1360,7 +1363,9 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 // as Android's comment on AddUniqueMaterialToList says
 static bool sub_4C8B00(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
 {
-    // FAKEMATCH (#1804): Android's if has an empty body; cl drops that, comparison and all, so it returns false twice
+    // Android's if has an empty body, which cl drops, comparison and all, before inlining. The original's last
+    // compare ends in a bare `fnstsw ax`: its jump went only once the cross-jumper merged this `return false` into the
+    // one below (`merge sunk` in the block log, after register allocation), so the test had a body that compiles the same
     if (pMaterial1->texture == pMaterial2->texture && *(uint32 *)&pMaterial1->color == *(uint32 *)&pMaterial2->color &&
         pMaterial1->pipeline == pMaterial2->pipeline &&
         pMaterial1->surfaceProps.specular == pMaterial2->surfaceProps.specular)

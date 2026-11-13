@@ -341,6 +341,8 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
+// Triage (tri3, 2026-11-13): region, M. As ch5's note below: the first difference (+30e) is the first poly's region
+// break, 6 nodes later in the original; the missing #615 nodes are what's left to find.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
 // and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).
@@ -1496,6 +1498,9 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. unchanged since blk2: `merge tail`
+// keeps the last (or with an else the first) of the four `return FALSE` copies, the original the second; plus the movzx
+// the made-up struct can't keep [7/23]
 // (blk2, 2026-11-13, block-layout log) The original keeps the SECOND of the four `return FALSE` copies (the texture-
 // count test's, laid out where it falls), and the blend test jumps forward to it, the last two tests back. The log shows
 // cl never keeps a middle copy: with separate `if (...) return FALSE;` the copies are cross-jumped by `merge tail` in

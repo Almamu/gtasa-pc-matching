@@ -3627,9 +3627,10 @@ void CBike::FixHandsToBars(CPed *pPed)
 
         m_nFixLeftHand = 0;
         m_nFixRightHand = 0;
-        // FAKEMATCH (#1114): without this return, the two paths share one copy of the matrices'
-        // destructors, where the original keeps one for each (the NULL frame's at the very end); Android's early
-        // return after the test puts that copy right after the test instead
+        // The original runs the matrices' destructors in two places, here and at the very end for the NULL frame,
+        // so it left the function here: cl never copies that tail itself (the block log's `copy` of it is refused,
+        // cost 21 against a limit of 20), and without this return both paths share the end's copy. Android's early
+        // return after the test puts the NULL frame's copy right after the test instead
         return;
     }
 }

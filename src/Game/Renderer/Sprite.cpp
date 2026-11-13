@@ -550,6 +550,11 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). one capped region (82
+// nodes, no #615): `xor edx, edx` (n19, prio 130048, h=101) beats `fst [eax+12]` (n15, 128001, h=100); heights run to
+// the region's end, so the original's first break (and every height) sits elsewhere: the block's node count before the
+// break differs. Not single-use named floats or bracketed arguments for 1-4 of vertices 1-3's screen x/y (all 54: they
+// add no node here) [13/54]
 // (schd, 2026-11-13) Scheduler log: one region, no bracket pseudo-instructions, so the 80-instruction region break
 // can't be moved by brackets. The colour pointers' loads (`mov esi, _xxxrgba$[esp]`) carry the +32768 memory-read
 // bonus and issue as soon as esi is free, ahead of the stores the original keeps before them; the `mov dh`/`mov dl`
@@ -604,6 +609,8 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). as 70e1c0: one capped
+// region, `mov [eax+4], ecx` and the first vertex's stores issue in another order than the original's [35/148]
 // Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
 // differently.
 // Only scheduling differs: the original stores the first vertex's y before its x and keeps each vertex's stores in

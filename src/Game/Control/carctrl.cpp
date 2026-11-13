@@ -6216,6 +6216,8 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (tri5, 2026-11-13: slots + colour) The original's frame has one more 4-byte slot. Only 277 of the 443 stack operands
+// line up with the original's, as registers differ too, so frame-model.py can't settle it yet.
 // The instructions are the same as the original's apart from the registers chosen, but the frame isn't:
 // - the original's frame is 4 bytes bigger (0x12c) and its slots are in another order (ToNode sits right after FromNode,
 //   at 0x48 and 0x4c, as in GenerateOneEmergencyServicesCar's draft; bTopDown and bNoPoliceChasing are swapped), so

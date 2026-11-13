@@ -88,6 +88,10 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump (save placement). the original pushes
+// esi only, then ebx/ebp/edi after the first three early returns; ours saves ebx/ebp at entry. Per symptom 0404 the
+// late save needs the return block in line after the tests at `order regs` and moved later Lead: statement-by-statement
+// read (missed-techniques #1). [32/691]
 // Also tried (gp3b, 2026-11-12, batch variants, ~630 compiled): every gen.py generator (two greedy rounds: else forms,
 // arm flips, sinks/hoists, tail merges, swaps, call brackets, 1-8 valued-locals probes) and every statement moved to
 // every position within 40 statements (566 variants, StartTimeDelay's += included): the prologue still pushes ebx and
@@ -644,6 +648,10 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. `retarget over jmp@667/671` (the
+// jcc-over-one-instruction rule) puts the greeting ternaries' MALE store ahead of the second test's jne; the original
+// keeps `je T; cmp; jne F; T: store; jmp; F: store`. The `over` rule mustn't apply: arms that aren't a single
+// instruction, or the FEM arm laid out first [29/342]
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,

@@ -3499,9 +3499,9 @@ void CAutomobile::HydraulicControl()
                 fNewUpper = fStdUpper + (fJackedUpper - fStdUpper) * fControlArray[i];
                 fNewLength = fStdLength + (fJackedLength - fStdLength) * fControlArray[i];
 
-                // FAKEMATCH (#1227): this loop's local gives the four loops' products the original's operand orders
-                float fOldExtension = m_aWheelRatios[i] * m_fLineLength[i];
-                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - fOldExtension;
+                // the bracketed product is one more paren node, which renumbers C2's pointer temporaries: the four
+                // loops' products order their two member reads by those numbers mod 4 (the commute log)
+                aWheelColPts[i] = pColData->m_pLineArray[i].m_vecStart.z - (m_aWheelRatios[i] * m_fLineLength[i]);
 
                 pModelInfo->GetWheelPosn(i, posn, false);
 
@@ -5769,6 +5769,11 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// Triage (tri3, 2026-11-13): slots (frame sort), L. The first difference is pColData (edi, GetColModel()->m_pColData) at
+// [esp+90h] against the original's [esp+70h]; the frame is over 128 bytes, so its slots are sorted by references per
+// byte, and frame-model.py original lines up only 68 of 583 named operands (matrix alone sits in 12 of the original's
+// slots): the structure differences come first. The model 486 case now reads DOZER_COL_ANGLEMULT (ch17's lead,
+// unk_871010), which changes no instruction.
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
@@ -6288,7 +6293,7 @@ void CAutomobile::PreRender()
         break;
     }
     case 486:
-        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, m_nSuspensionHydraulics * 0.0002f, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
         break;
     case 524:
         if (GetStatus() != STATUS_WRECKED)
@@ -8363,6 +8368,32 @@ void CAutomobile::ProcessControl()
    first, uninitialised pCar/pBike, GetMoveSpeed()/GetMass() getters and a CPed *pPed = this; none moves `this` into
    edi */
 /* (nvh2) A parentheses search only got 98 to 96 instructions (the bike wheel's `* 0.8f` argument wrapped), not kept. */
+/* (ch18, 2026-11-13) 1016 bytes off to 8, the original's size, from three statements that aren't Android's:
+   - the wheel ratios are compared with a literal 1.0f. The original reads the shared 1.0f eight times (ch17's count on
+     #273: two ratio tests, two DistSqr tests, the two MINs twice each), and Automobile.h's BILLS_EXTENSION_LIMIT is a
+     static const with its own copy, which left six. The literal in both loops: 746 bytes (in one loop only: 937);
+   - MIN(1.0f, x) for both forces, the `fld 1.0; fcomp st(1)` the comment above read. Alone it's still worse (1084);
+     with the literal it's 14;
+   - the bike arm sets pCar = NULL ahead of pBike (`xor ebx, ebx` then the store): 8.
+   Left, 8 bytes in two places:
+   - both DistSqr x products subtract through the second GetPosition() pointer first, where the original takes the
+     first (`fsub [edi]` then `fsub [esi]`). The four pointers are front-end temporaries numbered in a row ($684 to
+     $687 in the commute lines), a product's two operands are ordered by the pointer's number modulo 4, and the
+     original's order (first, then second; fourth, then third) needs the first at 3 modulo 4 where ours is at 0. So
+     the original numbers one symbol fewer, or three more, ahead of them: 3, 7, 11... valued probes give it, and so
+     does the sum tested with no DistSqr local, or pVehicle used with no pEntity (4 bytes each, 6 for both). Android
+     declares all three, so neither is kept. Either base type test reading `pVehicle->m_baseVehicleType` in place of
+     GetBaseVehicleType() is 4 bytes too (an inline getter is one more symbol, 2026-11-13-0807), where
+     CWorld::ms_nCurrentScanCode for GetCurrentScanCode() (either or both) and the list loop as a `while` change
+     nothing; not kept either, as nothing says which getter the original didn't have;
+   - the bike loop's latch reloads pBike and then `this` (`mov esi, [esp+14h] / mov edi, [esp+10h]`), the original the
+     other way round. The allocator's log (of the form with no DistSqr) colours pBike's ranges at priority 224 (id 41)
+     and 0 (id 40) and `this`'s at 32, 8, -8 and -111 (ids 45, 47, 44, 43), in that order; which two are the latch's
+     wasn't read off it. Measured on the form with no DistSqr (4 bytes), still 4: 4, 8 or 12 probes, pBike declared
+     ahead of pCar, `2 * i`, `!= NULL`, the two wheel tests joined by &&. Worse, and not read: the car arm's two
+     statements the other way round (10), the player test (5) or the mass test (11) with its operands swapped, the
+     bloody flag set after the audio event (13). The function's constants have no symbol-keyed entry (all plain
+     numbers in the `constant` lines), so it isn't a count of declarations ahead of the function. */
 void CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
     CPtrNode *pNode;
@@ -8394,8 +8425,8 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                 }
                 else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                 {
-                    pBike = (CBike *)pEntity;
                     pCar = NULL;
+                    pBike = (CBike *)pEntity;
                 }
 
                 if (pVehicle->m_vecMoveSpeed.x * pVehicle->m_vecMoveSpeed.x +
@@ -8408,7 +8439,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                         {
                             if (!pCar->bWheelBloody[i])
                             {
-                                if (pCar->m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
+                                if (pCar->m_aWheelRatios[i] < 1.0f)
                                 {
                                     switch (i)
                                     {
@@ -8453,9 +8484,9 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
 
                                             if (pCar->m_fMass > 500.0f)
                                             {
-                                                pCar->ApplyMoveForce(0.0f, 0.0f, MIN(m_fMass / 1000.0f, 1.0f) * 50.0f);
+                                                pCar->ApplyMoveForce(0.0f, 0.0f, MIN(1.0f, m_fMass / 1000.0f) * 50.0f);
                                                 pCar->ApplyTurnForce(0.0f, 0.0f,
-                                                                     MIN(m_fTurnMass / 2000.0f, 1.0f) * 50.0f,
+                                                                     MIN(1.0f, m_fTurnMass / 2000.0f) * 50.0f,
                                                                      WheelOffsetXFormed.x - pCar->GetPosition().x,
                                                                      WheelOffsetXFormed.y - pCar->GetPosition().y,
                                                                      WheelOffsetXFormed.z - pCar->GetPosition().z);
@@ -8475,7 +8506,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                         {
                             if (!pBike->bWheelBloody[i])
                             {
-                                if (pBike->m_aWheelRatios[i * 2] < BILLS_EXTENSION_LIMIT)
+                                if (pBike->m_aWheelRatios[i * 2] < 1.0f)
                                 {
                                     switch (i)
                                     {

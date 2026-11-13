@@ -104,6 +104,8 @@ uint8 CReplay::Buffers[8][100000];
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
 // loop (45e1b6). CPlayerPedData's is a draft: its bit field copies at 0x34 read an esi that's never set and skip bits
 // 0 to 8, then end in stray bytes, which looks rewritten but is more than the equivalent forms.
+// (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original
+// (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;
 int32 CReplay::m_PedPoolConversion[140];
 int32 CReplay::m_VehiclePoolConversion[110];
@@ -1933,6 +1935,10 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// Triage (tri3, 2026-11-13): inline, M. ScaleAll: go=0 early=39 weighted=111 (inlT 74). weighted = (early * 1e8 / freq
+// + 2 * early) / 3 puts the camera case's frequency near 1.5e7, against 4.2e7 at case 1's GetSlot sites (weighted 38),
+// and inlining needs it 1.8 times hotter. Moving case 5 to the top of the switch leaves it at 111, so it isn't the case
+// order; the original may not call ScaleAll there at all (its other callers call it out of line).
 // (ddiff, 2026-11-13) 22 unused locals take it from 546 to 192 normalised instructions without changing ScaleAll's
 // inlining (the logging compiler scores it weighted=111 against inlT=74 either way): the gain is register choice, not
 // the inlining.

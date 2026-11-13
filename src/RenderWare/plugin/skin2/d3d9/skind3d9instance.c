@@ -557,7 +557,10 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
-/* (rw27, VC6) The original's numStreams sits in memory through the declaration code (loaded into edx at each use)
+/* (tri4, 2026-11-13, VC6 logs) Allocator: the log colours numStreams (id=9, prio -7, weight 38) into edi, while the
+   original keeps it in memory, which VC6 does only for a range whose weight isn't positive; resEntryHeader and the
+   flags are split into several ranges (edi, ebx, eax, memory). No source lever found in the time given.
+   (rw27, VC6) The original's numStreams sits in memory through the declaration code (loaded into edx at each use)
    and in ebx after RwD3D9CreateVertexDeclaration. Counting the empty streams off in a second variable from there
    (numUsed = numStreams) puts numStreams in memory, but grows the code to 0x737 bytes and moves the other slots; not
    kept */

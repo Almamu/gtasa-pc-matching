@@ -1077,6 +1077,11 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 }
 
 #ifdef NONMATCHING
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump (optimiser). no `retarget` line at
+// all for the resync loop: the original threads the unrolled loop's last pass past `mov al, 1; cmp al, bl` to the true
+// side (a `known` retarget); cl only threads a flag it sees set on a jump into the test, so the last pass must reach
+// the test by a jump, not by falling in (the loop's exit/back edge form), not more flag forms Lead (missed-techniques
+// #3/#7): a flag tested twice / getter-vs-member count are the untried kinds. [1/2]
 // (blk2, 2026-11-13, block-layout log) No `retarget known` line at all for this function: the optimiser never threads
 // bResync here, so all eight unrolled passes keep their `mov al, 1` and the last falls into the test. The original's
 // last pass skips the test, so its optimiser threaded the flag after unrolling. A cut-down copy (loop and flag only)

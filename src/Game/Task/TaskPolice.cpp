@@ -969,6 +969,10 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (dead store). the original keeps a
+// dead `mov [esp+58h], edx` (model index into pPed's slot); per #2173 a callee that only stores through a pointer
+// parameter lets a caller drop such stores, so look at how the inlined/called helper uses its pointer parameter Lead:
+// missed-techniques #11 (`bool bDebug = false; if (bDebug) ...` keeps dead stores of an address-taken local). [33/1405]
 // Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
 // CLoadMonitor::IsAmbientCrimeEnabled's copy (68b610).
 // Differs only around one dead store: where the criminal isn't a mad driver, the original keeps
@@ -1274,6 +1278,9 @@ CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (tri5, 2026-11-13: colour) The draft is now the original's size and makes the same calls, operator- out of line at
+// all ten sites (go=0, early=17) as the original does, so the inline-budget reading below is out of date. The first
+// difference is the allocator's: pPed in ebx where the original has ebp, and the layout follows.
 // (andr, 2026-11-12) Android's own text scores 155 normalised instructions off (156 with stack offsets) with `== true`
 // dropped, against this draft's 241 (243), but only because it adds CruiseSpeed as an int: with the original's float `+
 // 10.0f` (fild / fadd / __ftol2 in the asm) and the evacuate event's weapon test, Android's text is this draft exactly
