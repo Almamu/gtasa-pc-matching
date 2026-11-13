@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 618d30,src/Game/SaveLoad/GenericGameStorage.cpp,??OCDate@@QBE_NABV0@@Z,matching,96,90,,,,
 618d90,src/Game/SaveLoad/GenericGameStorage.cpp,??MCDate@@QBE_NABV0@@Z,matching,96,90,,,,
 618df0,src/Game/SaveLoad/GenericGameStorage.cpp,??8CDate@@QBE_NABV0@@Z,matching,64,90,,,,
-618e30,src/Game/SaveLoad/GenericGameStorage.cpp,?PopulateDateFields@CDate@@QAEXABE0000F@Z,matching,64,90,,,,
+618e30,src/Game/SaveLoad/GenericGameStorage.cpp,?PopulateDateFields@CDate@@QAEXABD0000F@Z,matching,64,90,,,,
 618e70,src/Game/SaveLoad/GenericGameStorage.cpp,?InitRadioStationPositionList@CGenericGameStorage@@SAXXZ,matching,16,90,,,,
 618e80,src/Game/SaveLoad/GenericGameStorage.cpp,?GetSavedRadioStationPosition@CGenericGameStorage@@SAIH@Z,matching,16,90,,,,
 618e90,src/Game/SaveLoad/GenericGameStorage.cpp,?DoGameSpecificStuffAfterSucessLoad@CGenericGameStorage@@SAXXZ,matching,192,90,,,,

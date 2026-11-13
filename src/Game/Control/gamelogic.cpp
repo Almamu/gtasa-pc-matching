@@ -611,6 +611,12 @@ void CGameLogic::Remove2ndPlayerIfPresent()
     n2PlayerPedInFocus = 2;
 }
 
+// Android's returns true; PC's has IsCoopGameGoingOn's body (nothing calls it)
+bool CGameLogic::Disable2ndControllerForDebug()
+{
+    return CWorld::Players[0].pPed && CWorld::Players[1].pPed;
+}
+
 void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
 {
     CTimer::Stop();

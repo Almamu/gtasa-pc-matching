@@ -18,6 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 441390,src/Game/Control/gamelogic.cpp,?IsCoopGameGoingOn@CGameLogic@@SA_NXZ,matching,32,90,,,,
 4413b0,src/Game/Control/gamelogic.cpp,?IsScriptCoopGameGoingOn@CGameLogic@@SA_NXZ,matching,16,90,,,,
 4413c0,src/Game/Control/gamelogic.cpp,?Remove2ndPlayerIfPresent@CGameLogic@@SAXXZ,matching,96,90,,,,
+441420,src/Game/Control/gamelogic.cpp,?Disable2ndControllerForDebug@CGameLogic@@SA_NXZ,matching,32,90,,,,
 441440,src/Game/Control/gamelogic.cpp,?SortOutStreamingAndMemory@CGameLogic@@SAXABVCVector@@M@Z,matching,128,90,,,,
 4414c0,src/Game/Control/gamelogic.cpp,?PassTime@CGameLogic@@SAXI@Z,matching,160,90,,,,
 441560,src/Game/Control/gamelogic.cpp,?ClearSkip@CGameLogic@@SAX_N@Z,matching,96,90,,,,

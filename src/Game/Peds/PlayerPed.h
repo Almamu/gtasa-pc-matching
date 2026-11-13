@@ -72,6 +72,7 @@ public:
     void PlayerHasJustAttackedSomeone();
     void PlayerWantsToAttack();
     CPed *FindPedToAttack();
+    bool MovementDisabledBecauseOfTargeting();
     float FindTargetPriority(CEntity *pTarget);
     bool DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon);
     void EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *pOldTargetValue, float fWeaponRange,

@@ -100,7 +100,7 @@ uint8 *CAnimBlendHierarchy::GetSequenceBlock()
 {
     if (m_pSequences[0].KeyFramesInBlock())
     {
-        if (m_pSequences[0].KeyFramesCompressed())
+        if (m_pSequences[0].IsFlagSet(SEQ_KEYFRAMES_COMPRESSED))
             return (uint8 *)&m_pSequences[0].GetCompressedKeyFrame(0);
         else
             return (uint8 *)&m_pSequences[0].GetKeyFrame(0);

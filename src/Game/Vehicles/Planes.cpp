@@ -349,7 +349,8 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
 
-    // FAKEMATCH (#1111): Android multiplies by the MAX in place; only a local keeps it in st(1) as the original does
+    // Android multiplies by the MAX in place. The original keeps it deep on the x87 stack (`fmul st(1)`, popped after
+    // the store), which is what a named float local gives (PR #2084, a value left deep on the x87 stack is a named local)
     float fSteerMult = MAX(0.1f, 1.0f - fSpeed);
     SetSteerAngle(m_fYawControl * -(pHandling->fSteeringLock * PI / 180.0f) * fSteerMult);
 

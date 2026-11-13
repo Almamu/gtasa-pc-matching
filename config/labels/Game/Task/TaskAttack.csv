@@ -507,6 +507,7 @@ _eh_unwind_62e8b0_3,__placed_x62e8b0,33
 _eh_unwind_62e8b0_4,__placed_x62e8b0,44
 _eh_unwind_62e8b0_5,__placed_x62e8b0,52
 _eh_unwind_62e8b0_6,__placed_x62e8b0,63
+_sub_509940,__placed_f509940,0
 _sub_61C0F0,__placed_f61c0f0,0
 _sub_61C110,__placed_f61c110,0
 _sub_61C120,__placed_f61c120,0
@@ -517,6 +518,7 @@ _sub_61C1F0,__placed_f61c1f0,0
 _sub_61C210,__placed_f61c210,0
 _sub_61C220,__placed_f61c220,0
 _sub_61C240,__placed_f61c240,0
+_sub_61C250,__placed_f61c250,0
 _sub_61C260,__placed_f61c260,0
 _sub_61C270,__placed_f61c270,0
 _sub_61C280,__placed_f61c280,0

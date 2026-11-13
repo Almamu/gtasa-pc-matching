@@ -138,9 +138,9 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     else if (m_fAngVel < -fCapSpeed)
         m_fAngVel = -fCapSpeed;
 
-    // FAKEMATCH (#586): Android has m_fAngle += m_fAngVel, and the local keeps the angle on the stack for what follows
-    float fAngle = m_fAngVel;
-    fAngle += m_fAngle;
+    // Android has m_fAngle += m_fAngVel and compares m_fAngle below; the original keeps the new angle on the x87 stack
+    // for the comparisons, which is a named float local (as in PR #2084's 6dfc50)
+    float fAngle = m_fAngle + m_fAngVel;
     m_fAngle = fAngle;
 
     if (!(m_nDirn & 0x80))

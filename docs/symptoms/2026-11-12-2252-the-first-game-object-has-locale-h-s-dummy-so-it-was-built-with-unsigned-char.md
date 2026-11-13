@@ -15,3 +15,7 @@ includes LOCALE.H at `/J`, used or not (`___dummy`, as it's `extern "C"`). With 
 so `/J` for every game file breaks no match. skeleton.cpp's `RwChar` widened with `movzx` (FAKEMATCH #859) is the other sign of
 it. Whether the game was built that way is for the maintainer to decide; LOCALE.H comes in through XLOCINFO.H too, so any
 file using the C++ library's headers would emit it.
+
+**Since (uj1):** the game builds with `/J` (tools/build.py's `GAME_FLAGS`), Building.cpp includes `<locale.h>`, and 403de0
+matches as `___dummy`. With it skeleton.cpp's two casts (#859) and 26 other functions' unsigned casts and locals came out as
+Android has them (docs/journal/2026-11-12-2345-*).

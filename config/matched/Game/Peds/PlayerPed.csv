@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+509950,src/Game/Peds/PlayerPed.cpp,?GetIsFiring@CTaskSimpleUseGun@@QBE_NXZ,matching,32,90,,,,
 5f6340,src/Game/Peds/PlayerPed.cpp,??0CEventPlayerCommandToGroupAttack@@QAE@PAVCPed@@@Z,matching,32,90,,,,
 5f6360,src/Game/Peds/PlayerPed.cpp,?GetEventType@CEventPlayerCommandToGroupAttack@@UBEHXZ,matching,16,90,,,,
 5f6370,src/Game/Peds/PlayerPed.cpp,?CloneEditable@CEventPlayerCommandToGroupAttack@@UBEPAVCEvent@@XZ,matching,96,90,83de70,32,cc,83de70
@@ -53,6 +54,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 609c80,src/Game/Peds/PlayerPed.cpp,?ClearWeaponTarget@CPlayerPed@@QAEXXZ,matching,80,90,,,,
 609cd0,src/Game/Peds/PlayerPed.cpp,?GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ,matching,192,90,,,,
 609d90,src/Game/Peds/PlayerPed.cpp,?PedCanBeTargettedVehicleWise@CPlayerPed@@SA_NPAVCPed@@@Z,matching,64,90,,,,
+609dd0,src/Game/Peds/PlayerPed.cpp,?MovementDisabledBecauseOfTargeting@CPlayerPed@@QAE_NXZ,matching,16,90,,,,
 609de0,src/Game/Peds/PlayerPed.cpp,?FindTargetPriority@CPlayerPed@@QAEMPAVCEntity@@@Z,matching,240,90,,,,
 609ed0,src/Game/Peds/PlayerPed.cpp,?Clear3rdPersonMouseTarget@CPlayerPed@@QAEXXZ,matching,32,90,,,,
 609ef0,src/Game/Peds/PlayerPed.cpp,?Busted@CPlayerPed@@QAEXXZ,matching,32,90,,,,

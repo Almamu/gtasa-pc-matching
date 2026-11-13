@@ -31,9 +31,8 @@ bool strcmpIgnoringDigits(const char *pStr1, const char *pStr2)
 {
     while (*pStr1 != '\0' || *pStr2 != '\0')
     {
-        // unsigned, as the original zero-extends them for islower and isdigit (Android's char is unsigned on ARM)
-        uint8 a = *pStr1;
-        uint8 b = *pStr2;
+        char a = *pStr1;
+        char b = *pStr2;
 
         if (islower(a))
             a -= 32;

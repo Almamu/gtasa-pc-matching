@@ -78,6 +78,9 @@ CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
 # RenderWare's own compiler, VC6 SP5 with the Processor Pack (its SDK objects are stamped tool 48 build 9044), inlining any
 # function it sees fit as the original does
 RENDERWARE_FLAGS = ["/G5", "/Ob2"]
+# the game's own code is built with char unsigned: its first object has LOCALE.H's __dummy, which only /J defines
+# (docs/symptoms/2026-11-12-2252-*)
+GAME_FLAGS = ["/J"]
 RENDERWARE = "RenderWare"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
@@ -314,7 +317,7 @@ def compiler(source):
     """The toolchain a file of src/ is built with and its flags."""
     relative = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "/")
     if RENDERWARE not in relative.split("/"):
-        return vc7.VC7, CL_FLAGS
+        return vc7.VC7, CL_FLAGS + GAME_FLAGS
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
 
 

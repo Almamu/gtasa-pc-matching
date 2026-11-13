@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _sub_4CE8A0
+extern unk_c16ebc:byte
+public _sub_619020
 .text segment byte public use32 'CODE'
-_sub_4CE8A0:
-mov al, byte ptr [ecx + 4]
-shr al, 4
-and al, 1
+_sub_619020:
+mov eax, dword ptr [esp + 4]
+lea eax, [eax*4 + unk_c16ebc]
 ret
-db 090h,090h,090h,090h,090h,090h,090h
+db 090h,090h,090h,090h
 .text ends
 end

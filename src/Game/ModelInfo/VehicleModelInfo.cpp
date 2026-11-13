@@ -1466,11 +1466,11 @@ void sub_4c9360(const char *pName, int32 txdIndex)
     char modelName[24];
     int32 length = strlen(pName);
 
-    if (isdigit((uint8)pName[length - 1]))
+    if (isdigit(pName[length - 1]))
     {
         int32 i = length - 2;
 
-        while (isdigit((uint8)pName[i]))
+        while (isdigit(pName[i]))
             i--;
 
         i++;

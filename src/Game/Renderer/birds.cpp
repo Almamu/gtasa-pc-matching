@@ -214,8 +214,13 @@ void CBirds::Update()
                     Angle = CamOrientation + ((CGeneral::GetRandomNumber() & 255) - 128) / 256.0f;
                 }
 
-                CVector CreationCoors(CamPosn.x + Range * CMaths::Sin(Angle), CamPosn.y + Range * CMaths::Cos(Angle),
-                                      CreationZ);
+                // Android passes these to the constructor, whose arguments cl reads right to left, so CamPosn.y would
+                // be referenced before CamPosn.x and the range test below would square x first; the original squares y
+                // first, which by docs/symptoms/2026-11-12-1732 (5) means x was referenced first: stored one by one
+                CVector CreationCoors;
+                CreationCoors.x = CamPosn.x + Range * CMaths::Sin(Angle);
+                CreationCoors.y = CamPosn.y + Range * CMaths::Cos(Angle);
+                CreationCoors.z = CreationZ;
                 float WaterZ;
 
                 if (!CWaterLevel::GetWaterLevelNoWaves(CreationCoors.x, CreationCoors.y, CreationCoors.z, &WaterZ, NULL,
@@ -239,10 +244,9 @@ void CBirds::Update()
     Int32 TestBird = CTimer::m_FrameCounter % MAX_NUM_BIRDS;
     if (aBirds[TestBird].bActive == true)
     {
-        // FAKEMATCH (#691): the original loads Coors.y before Coors.x; only these locals, y first, give that order
-        float DiffY = aBirds[TestBird].Coors.y - CamPosn.y;
-        float DiffX = aBirds[TestBird].Coors.x - CamPosn.x;
-        if (DiffX * DiffX + DiffY * DiffY > aBirds[TestBird].Range * aBirds[TestBird].Range)
+        if ((aBirds[TestBird].Coors.x - CamPosn.x) * (aBirds[TestBird].Coors.x - CamPosn.x) +
+                (aBirds[TestBird].Coors.y - CamPosn.y) * (aBirds[TestBird].Coors.y - CamPosn.y) >
+            aBirds[TestBird].Range * aBirds[TestBird].Range)
         {
             aBirds[TestBird].bActive = false;
             NumberOfBirds--;
