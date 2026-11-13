@@ -3596,15 +3596,10 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
     }
 }
 
-// (tinyV, 2026-11-12) The statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
-// tailout, else, flip, lone, loopinc; three greedy rounds): no change.
-// 440 bytes off (612 with every arm's MinValN = MaxValN = 1.0f): two plain stores in the sideways arms for "moving
-// away" and in the lengthways first arm's "too late" fixed which copy of that arm cl keeps. Left: the second sideways
-// arm still keeps its own fstp/fld 1.0f before the jump where the original's jumps straight to the shared fld, and a
-// float that the original keeps at [esp + 0xc] is at 0x10 (each other form of each of those eight stores tried, and
-// the pg2.py brackets). ReturnVal's 1.0f has to be set after OurBBHalfLengthNeg for the prologue to match.
-// It stays outside NONMATCHING: SlowCarDownForOtherCar, which calls it, only matches with it compiled.
-// Also unchanged (p2d): every order of the five declaration lines and of the names within them.
+// The fraction of the next step at which his two front corners first come inside our bounding box, 1 when they don't.
+// The four "too late" arms (a crossing after this step) only set the minimum: the binary neither stores nor reloads
+// the maximum there, which is 1 already, where the four "moving away" arms set both. Android's text sets both in all
+// eight, which its compiler can't tell apart (2026-11-13-0622).
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs, float HisSpeedX, float HisSpeedY,
                                                  CVector *pOurFront, CVector *pHisFront)
 {
@@ -3620,6 +3615,8 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
     float OurBBHalfLengthPos = CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMax().y;
     float OurBBHalfWidth = CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMax().x;
     float OurBBHalfLengthNeg = -CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMin().y;
+    // FAKEMATCH (#2149): Android initialises ReturnVal where it's declared; only set here does the prologue load the
+    // 1.0f where the original does
     ReturnVal = 1.0f;
     float HisBBHalfLengthPos = CModelInfo::GetColModel(pHis->GetModelIndex()).GetBoundBoxMax().y;
     float HisBBHalfWidth = CModelInfo::GetColModel(pHis->GetModelIndex()).GetBoundBoxMax().x;
@@ -3662,7 +3659,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 }
                 else
                 {
-                    MinVal1 = MaxVal1 = 1.0f;
+                    MinVal1 = 1.0f;
                 }
             }
             else
@@ -3685,7 +3682,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 }
                 else
                 {
-                    MinVal1 = MaxVal1 = 1.0f;
+                    MinVal1 = 1.0f;
                 }
             }
             else
@@ -3730,12 +3727,12 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 else
                 {
                     MinVal2 = 1.0f;
-                    MaxVal2 = 1.0f;
                 }
             }
             else
             {
-                MinVal2 = MaxVal2 = 1.0f;
+                MinVal2 = 1.0f;
+                MaxVal2 = 1.0f;
             }
         }
         else if (DistFromCentralLine < -OurBBHalfLengthNeg)
@@ -3752,12 +3749,13 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
                 }
                 else
                 {
-                    MinVal2 = MaxVal2 = 1.0f;
+                    MinVal2 = 1.0f;
                 }
             }
             else
             {
-                MinVal2 = MaxVal2 = 1.0f;
+                MinVal2 = 1.0f;
+                MaxVal2 = 1.0f;
             }
         }
         else
@@ -3783,6 +3781,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
 
     return ReturnVal;
 }
+
 
 
 // The fraction of the next step at which one of his four corners first crosses our front bumper, 1 when none does
@@ -4206,8 +4205,12 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
 // are tested in the asm's order. Same code and order as the original; still differs in registers and slots: the
 // original spills CurrNode's node offset and keeps the candidate in ebp, stores ClosestNeighbour's -1 as a word, aligns
-// the neighbour loop's head with a shorter lea, and on the LanesToChooseFrom < 0 path stores OldLane into NewLane
-// through the clamps' shared tail
+// the neighbour loop's head with a shorter lea.
+// (ch7, 2026-11-13) The lane test is `if (LanesToChooseFrom < 0) NewLane = OldLane; else { ... }`, the short arm
+// first: the original loads OldLane right after the test (`jge` over `mov cl, [esi + 3B7h]; jmp` into the clamps' last
+// store), which Android's text has no statement for (its `if (LanesToChooseFrom >= 0)` has no else) and an else after
+// the block puts at the block's end. 48 structural lines to 47; the rest is the registers and slots above. Unused
+// valued ints with this form: 2 to 5 give 111 aligned lines against 187, none of 0 to 19, 24, 28 or 32 matches.
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
 {
     Int16 NeighLoop;
@@ -4345,7 +4348,9 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
     NewDirY =
         (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
 
-    if (LanesToChooseFrom >= 0)
+    if (LanesToChooseFrom < 0)
+        pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane;
+    else
     {
         if ((ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() -
              ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX()) *
