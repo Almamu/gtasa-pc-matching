@@ -87,7 +87,7 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
     return numUniqueClusters;
 }
 
-/* The drafts here (RxLockedPipeUnlock and its inlined helpers, _NodeCreate, RxLockedPipeAddFragment) are compiled in the
+/* The drafts here (RxLockedPipeUnlock and its inlined helpers, RxLockedPipeAddFragment) are compiled in the
  * matching build too, though not linked: the static helpers are only kept out of line, as in the original, while all
  * their callers are compiled */
 static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
@@ -382,21 +382,14 @@ static RwUInt32 IoSpecSearchForCluster(RxIoSpec *iospec, RxClusterDefinition *cl
     return result;
 }
 
-/* (rw6b) result assigned in an if/else on the first test (TRUE in the else, FALSE before the error) is 28: VC6 then
-   keeps the zero in edi as the original does, but result in its argument slot instead of ebp. result = FALSE before
-   either RWERRORCORE, `&= FALSE`, `!= FALSE`/`== TRUE` tests and RwInt32 n change nothing else */
-/* (rw3b) Under VC6 (50 instructions): result = TRUE at its declaration, before the memset or first, and n initialised at
-   its declaration all make it 52; VC6 keeps the 1 in a register of its own and result in eax */
-/* (rw29) result = TRUE at its declaration with Android's `if (!result) return FALSE;` gives the original's registers
-   throughout (result in ebp, the zero in edi, ebp stored as the first pluginID): 132 bytes from 228, all of it the end.
-   Left: the original branches from the result test to the shared epilogue (`cmp ebp, edi; je` to `mov eax, ebp`),
-   where VC6 gives the early return its own `xor eax, eax` epilogue (`return result;` there too). With the body in
-   `if (result) { ... } return result;` VC6 does branch to the shared return, but then keeps result in a slot (the
-   RwError's) and nodespec in ebp, whichever order or initialiser the four declarations have (144 forms, 228 or 257
-   bytes). Android's result = FALSE ahead of the second RWERRORCORE is 155. */
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. Only the registers differ: the original keeps result in
- * ebp and a zero in edi, storing ebp (still TRUE) as the first RwError's pluginID and an immediate 1 for the others, where
- * cl keeps a 1 in edi for all three. */
+/* All three errors only set result, and the work is under one `if (result)` with one `return result;` after it (rwblk,
+   VC6 blocks log). After the third error VC6 knows result is FALSE, so that path skips the result test and returns 0:
+   `xor eax, eax` and a copy of the epilogue (`copy ... for jmp@<the if's line> cost=8`), as the original has it in
+   place. The other two errors go through the third test, so the result test's `je` goes to the shared `mov eax, ebp`
+   return, and result, also stored in the third error's block, keeps ebp (prio 25). Android's early returns (the third
+   error's and `if (!result) return FALSE;`) gave the result test its own epilogue copy (132 bytes), and the work under
+   the if with the third error still returning FALSE left result live through the work unreferenced, so it went to
+   memory (257) */
 static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec)
 {
     RxPipelineNodeTopSortData *topSortData;
@@ -424,40 +417,38 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
     if (n >= RXPIPELINEGLOBAL(maxNodesPerPipe))
     {
         RWERRORCORE((E_RX_PIPELINETOOMANYNODES));
-        return FALSE;
+        result = FALSE;
     }
 
-    if (!result)
+    if (result)
     {
-        return FALSE;
+        outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
+        outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
+
+        node->outputs = outputs;
+        node->numOutputs = n;
+
+        for (n = 0; n < node->numOutputs; n++)
+        {
+            *outputs++ = (RwUInt32)-1;
+        }
+
+        topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
+                                                    RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
+        topSortData += pipeline->numNodes;
+
+        topSortData->numIns = 0;
+        topSortData->numInsVisited = 0;
+        topSortData->req = NULL;
+
+        node->topSortData = topSortData;
+        node->initializationData = NULL;
+        node->initializationDataSize = 0;
+
+        node->nodeDef = nodespec;
+
+        pipeline->numNodes++;
     }
-
-    outputs = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
-    outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
-
-    node->outputs = outputs;
-    node->numOutputs = n;
-
-    for (n = 0; n < node->numOutputs; n++)
-    {
-        *outputs++ = (RwUInt32)-1;
-    }
-
-    topSortData = (RxPipelineNodeTopSortData *)((RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)] +
-                                                RXPIPELINEGLOBAL(maxNodesPerPipe) * RXNODEMAXOUTPUTS);
-    topSortData += pipeline->numNodes;
-
-    topSortData->numIns = 0;
-    topSortData->numInsVisited = 0;
-    topSortData->req = NULL;
-
-    node->topSortData = topSortData;
-    node->initializationData = NULL;
-    node->initializationDataSize = 0;
-
-    node->nodeDef = nodespec;
-
-    pipeline->numNodes++;
 
     return result;
 }
