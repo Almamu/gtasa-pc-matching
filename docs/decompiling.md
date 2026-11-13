@@ -291,8 +291,10 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It also logs the constant temporaries behind the symbol-number windows, as in the next section, and the register
-allocator's choices for the integer registers. It doesn't cover block layout or the x87 stack.
+It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
+allocator's choices for the integer registers, which floating-point values stay on the x87 stack and the instruction
+scheduler's choices (below). It doesn't cover block layout, and it doesn't show which operand of a commutative x87
+operation is the memory one: that's already settled in the IL that reaches code generation (see the x87 stack).
 
 ### The register allocator
 
@@ -356,6 +358,71 @@ weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured befo
 `frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
 original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
 them one by then.
+
+### The x87 stack
+
+(cl 13 only, like the scheduler's lines.) The register allocator hands the floating-point live ranges (named float
+locals, and `tv<n>` temporaries the optimiser made for a value used twice) to an allocator of their own, whose lines come
+after the function's `colour` line (`107a4e49`, in `P2\color.c`). It sorts them by `prio`, as the
+integer one does, but a tie goes to the range with the higher `order`, the later one. Those whose `weight` isn't positive
+stay in memory; the rest are taken off one at a time and either kept on the x87 stack, the whole of their life, or
+spilled, and then it starts again with the spilled ones in memory:
+
+```
+C2LOG:	x87 colour FxEmitterBP_c::Render
+C2LOG:	x87 memory id=48 _renderInfo$11362 weight=-4
+C2LOG:	x87 node id=85 _blue$11275 prio=20 order=1094 weight=20 -> stack
+C2LOG:	x87 node id=83 _green$11274 prio=20 order=1084 weight=20 -> spill
+```
+
+- `memory`: left in memory from the start, its weight being 0 or less (a vector's components, mostly, which have no
+  register of their own anyway). It's loaded and stored where the source uses it.
+- `stack`: the value stays on the x87 stack between its uses: a store and a later load become an `fst` (or `fld st(0)`)
+  and an operand `st(n)`. `spill`: it's stored to its stack slot and loaded again (`fstp`, `fld`), and the ids that follow
+  are the next round's. What `107a6041` checks to decide isn't worked out yet: it walks the range's definitions and uses,
+  not its weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
+- So a value the original keeps on the stack where the draft stores and loads it, or the other way round, is one of these
+  lines: find its name, and compare which ranges are taken first.
+
+What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
+(`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory
+one, so that order (#2054's reference-order rule) is the optimiser's. Neither this allocator nor the scheduler changes it.
+
+### The scheduler
+
+After register allocation, cl schedules each block in regions (`10760964`) for the CPU it targets, with the weights and
+units of its model (the default's are below; `10751f78` picks them). For each region it builds the dependence graph (`10750f38`), gives each instruction a priority (`1075f8e0`), and
+issues them cycle by cycle (`1075f614`): each cycle it walks the ready list, sorted by priority, a tie going to the
+instruction first in the block, and issues what's ready and has a unit free (up to `width`). A `sched` line names the
+function, a `region` line starts each region, and a `node` line follows for each instruction with what its priority is
+made of, then a `cycle` line for each cycle with the ready list and what it issued:
+
+```
+C2LOG:	sched f1
+C2LOG:	sched region weights=23,10,10,-1,-2,15,0 width=3
+C2LOG:	sched node n=1 prio=50176 height=16 succs=1 flags=5 succ: 3/1	fld	DWORD PTR _b$[esp]
+C2LOG:	sched node n=2 prio=52224 height=16 succs=3 flags=5 succ: 8/1 5/1 3/1	mov	eax, DWORD PTR _p$[esp]
+C2LOG:	sched cycle=0 ready: 2/52224@0 1/50176@0 -> 2 1
+```
+
+- `n` is the instruction's place in the block before scheduling, and the issue order is the order of the numbers after
+  `->`, cycle by cycle. The instruction is printed as the listing would print it then: later passes still turn some of
+  them round (a load folded into a `cmp`, a `jcc`'s condition, frame offsets), and `#<n>` is one of C2's own pseudo-ops.
+- `prio` is the sum of each feature shifted by its weight: `flags & 2` by `weights[0]`, `height` by `weights[1]`, `succs`
+  by `weights[2]`, `flags & 1` by `weights[3]`, `flags & 4` by `weights[5]`, and for a floating-point instruction
+  `flags & 8` by `weights[6]` (a negative weight shifts right). With the default weights that's `height * 1024 +
+  succs * 1024 + 32768` for an instruction that reads memory (`flags & 4`), `+ 8388608` for the compare a branch tests
+  (`flags & 2`), and `+ 1` for a floating-point store. `height` is the longest path, in cycles, from the instruction to the
+  region's end, and `succs` the number of instructions that depend on it.
+- `succ: 8/1` means instruction 8 depends on this one and can issue 1 cycle after it. Latencies are the model's: 3 for an
+  x87 result, 1 for most integer ones, 7 from `mov al`/`shr al` to an instruction that reads `eax` (ProcessPlayerJet).
+- A `cycle` line's ready list is `n/prio@cycle`, in the order it's walked, `@` being the cycle it's ready in. An
+  instruction whose cycle hasn't come yet is passed over, and so is one whose unit is busy (an x87 instruction after an
+  `fdiv`, `fyl2x` and the like). A cycle with nothing after `->` issued nothing.
+
+So when the original has two instructions the other way round, find both `node` lines and see which reason applies: one
+had the higher `prio` (a longer `height`, more `succs`, a memory read), or the same and came first in the block, or the
+other wasn't ready yet (`@`), which goes back to a latency on one of its predecessors.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
