@@ -5018,6 +5018,9 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler, inside one 25-node region (no
+// cap): n10 `mov tv235, edx` is ready 3 cycles after n9 movsx (issued cycle 6), n6 fmul at cycle 7, so the fmul goes
+// first. The original's movsx went out 3+ cycles earlier: a priority (height) difference, not a region break.
 // Also tried (tiny5, 2026-11-12): gen.py's brk, noret, tail, else, flip, sink, hoist, swap, move and isplit generators
 // (123 variants, none closer); Android's fRatio (the clamp times 0.3 plus 0.7, then the engine speed if not
 // recording), the ratio's if/else turned round, fSpinNorm defaulted to 0 before an if, Brake read before Accel, Int32

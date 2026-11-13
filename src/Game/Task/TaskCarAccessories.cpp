@@ -2467,7 +2467,7 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim(const CPed *pPed)
                                            1000.0f);
     m_pAnim->SetFinishCallback(FinishAnimCarSlowBeDraggedOutCB, this);
     // 0x800 isn't one of the named m_bitsFlag bits
-    m_bFrontAnim = m_pAnim->IsUnknown800();
+    m_bFrontAnim = m_pAnim->IsFlagSet(0x800);
 }
 
 void CTaskSimpleCarSlowBeDraggedOut::FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData)

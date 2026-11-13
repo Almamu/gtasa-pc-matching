@@ -1001,45 +1001,15 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
-// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
-// CTaskSimpleFight::GetCurrentCommand's copy (685740), which only this function uses here.
-// (opx, 2026-11-13) The commute log: the break-fight difference is operator-'s temporary, its x numbered $616 and its
-// y and z, in a later pass, $709 and $711. A square's rank is 96n + 48 in 16 bits, so y and z wrap (0a10, 0ad0) below x
-// (e730) and cl sums x, z, y. The original's z, y, x needs the three on one side of 683: y and z 27 or more lower, or x
-// 67 or more higher. Brackets anywhere don't move these numbers; code anywhere in the function does (each statement adds
-// symbols to the passes), so it is a whole-function count. Code-neutral forms (fabsf for CMaths::Abs, the break-out
-// command as if/else, a pTarget local, fStickX/fStickY initialised) move them by 0 or 1.
-// (tiny7, 2026-11-13) Still 6 bytes: the break-fight difference's components stay on the x87 stack (z on top) and the
-// original squares them z, y, x, the order #2054's last-reference rule predicts, where cl gives x, z, y here. No change:
-// 0-15 unused int/float/pointer locals at the top, 0-11 valued locals at the top, before the declarations or just before
-// the test (6, 10, 12 or 16 bytes), the distance as DotProduct(d, d), through a CVector temporary, with GetMatrix()'s
-// position at either end or the difference bracketed, Android's bool initialiser and CVector2D constructor.
-// (tiny2, 2026-11-12) 16 -> 6 bytes: the 2-player branch's vecDesiredDirection built component by component fixes its
-// right dot product's term order. Left: the break-fight distance's MagnitudeSqr sums x, z, y where the original sums
-// z, y, x. Tried from there: that vector built from a temporary or with `=` (worse), components in other orders, the
-// lock-on branch's vector component-wise (1150+), sin in a local, brackets round the MagnitudeSqr or the constant, 16.0f,
-// the comparison turned round, a CVector temporary, the lock-on target in a local, 1-3 valued locals, and gp3a's sv.py
-// (acc/isplit/callbr/swap/sink): nothing below 6
-// (gpl, 2026-11-12) The stick vector assigned from a CVector2D temporary after its declaration gives the original's
-// size without probes: 16 bytes, 12 instructions (the 2-player branch's right dot product sums y, z, x where the
-// original sums y, x, z, and the break-fight distance's MagnitudeSqr order). From there no change: either
-// DotProduct's operands turned round or the forward ones as Android has them, m_pMat, the product's operands swapped,
-// the direction assigned from a temporary, brackets round the MagnitudeSqr, Android's MIN and bool forms, 1-6 valued
-// locals, and pg2.py over the whole function.
-// One difference: in the lock-on branch, where the stick direction stays on the FPU stack, cl sums the forward dot
-// product's z term before its x term, and the original sums x first (y, x, z, as in the 2-player branch). So the
-// original's 2-player branch jumps into the lock-on branch's tail at the x term, and cl's can only join it later, 11
-// bytes longer. Both argument orders of each DotProduct, the terms written out in every order and parentheses round
-// them were tried. The order follows the function's count of valued locals: one or three extra (`int x = 0; x++;`
-// probes) give the right size with 16-18 bytes left (another dot product's x and z terms, and the break-fight
-// distance's MagnitudeSqr terms, turned round), none or two give this. Retried 2026-11-11: two probes after
-// nBreakOutCommand give 16 bytes (that dot product's x term and the MagnitudeSqr's order); the parentheses search, with
-// and without them, the DotProduct operand orders and the distance's operand order don't move it further.
-// Also tried (p2c, 2026-11-12): every DotProduct, the MagnitudeSqr or every Magnitude bracketed at once, with 0-3
-// probes: 2 probes give 16 bytes as before, nothing lower.
+// This file's copy of CTaskSimpleFight::GetCurrentCommand (685740) is emitted for this function.
+// The ped's public members are read directly (m_pPedIntelligence, m_pEntLockOnTarget) where Android has
+// GetPedIntelligence() and GetWeaponLockOnTarget(): each inline getter's result is one more symbol in C2's tables, and
+// those numbers order the terms of the three-term sums here (the dot products and the break-fight distance's
+// MagnitudeSqr), so with the getters the sums come out in other orders. m_pPlayerData is protected, and keeps its
+// getter. With that, Android's constructors and DotProduct operand orders are the original's.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
-    CTaskSimpleFight *pFightTask = pPlayerPed->GetPedIntelligence()->GetTaskFighting();
+    CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
     if (pFightTask == NULL)
         return;
 
@@ -1052,8 +1022,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     fStickX = pPad->GetPedWalkLeftRight();
     fStickY = pPad->GetPedWalkUpDown();
-    CVector2D vec2dStickVector;
-    vec2dStickVector = CVector2D(fStickX, fStickY);
+    CVector2D vec2dStickVector(fStickX, fStickY);
     vec2dStickVector /= 128.0f;
     float maxAccel = CTimer::GetTimeStep() * 0.07f;
     uint32 nBreakOutCommand = 0;
@@ -1067,23 +1036,20 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
                 CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) -
                 TheCamera.Orientation;
             fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            CVector vecDesiredDirection;
-            vecDesiredDirection.x = -CMaths::Sin(fStickAngle);
-            vecDesiredDirection.y = CMaths::Cos(fStickAngle);
-            vecDesiredDirection.z = 0.0f;
+            CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
             if (CGameLogic::IsPlayerAllowedToGoInThisDirection(pPlayerPed, vecDesiredDirection, 0.0f))
             {
                 vec2dStickVector.x =
                     moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
                 vec2dStickVector.y =
-                    -(moveBlendRatio * DotProduct(pPlayerPed->GetMatrix().GetForward(), vecDesiredDirection));
+                    -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
             }
             else
                 vec2dStickVector = CVector2D(0.0f, 0.0f);
         }
     }
     // PC's mouse aiming where Android tests for a keyboard
-    else if (pPlayerPed->GetWeaponLockOnTarget() || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
+    else if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         moveBlendRatio = vec2dStickVector.Magnitude();
         if (moveBlendRatio > 0.0f)
@@ -1097,11 +1063,11 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
             vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
             vec2dStickVector.y =
-                -(moveBlendRatio * DotProduct(pPlayerPed->GetMatrix().GetForward(), vecDesiredDirection));
+                -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
         }
     }
 
-    if (pPlayerPed->GetWeaponLockOnTarget() || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
+    if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         diff = vec2dStickVector.y - pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
         if (CMaths::Abs(diff) > maxAccel)
@@ -1124,8 +1090,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
         else
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = vec2dStickVector.x;
 
-        if ((pPlayerPed->GetWeaponLockOnTarget() &&
-             (pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
+        if ((pPlayerPed->m_pEntLockOnTarget &&
+             (pPlayerPed->m_pEntLockOnTarget->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
                  FIGHTER_LOCKON_BREAKFIGHT_DISTSQR &&
              pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1) ||
             pPad->GetSprint() || bForceEndFight)
@@ -1167,7 +1133,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
         }
 
-        if (!pPlayerPed->GetWeaponLockOnTarget() && vec2dStickVector.y <= 0.0f &&
+        if (!pPlayerPed->m_pEntLockOnTarget && vec2dStickVector.y <= 0.0f &&
             pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1)
             m_nFightIdleMoveCount += CTimer::GetTimeElapsedInMilliseconds();
         else
@@ -1180,7 +1146,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             nBreakOutCommand = moveBlendRatio > 0.5f ? MCOMMAND_END_RUNAWAY : MCOMMAND_END_QUICK;
             if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed))
             {
-                pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
+                pPlayerPed->m_pPedIntelligence->SetTaskDuckSecondary(0);
                 nBreakOutCommand = MCOMMAND_END_DUCK;
             }
         }
@@ -1579,21 +1545,25 @@ static const float SWIM_TORSO_RETURN_RATE = 0.92f;
 static const float SWIM_TRANSITION_RETURN_RATE = 0.95f;
 static const float SWIM_DIVE_GO_VERT = 0.001f;
 
-#ifdef NONMATCHING
 // PC: only idle and breast stroke can jump or dive (with the fire button), the mouse takes the keyboard's place, the
 // pitch isn't inverted by a setting, and the roll and dive return at the same rate.
-// Not matching yet (0x18 bytes short, the same blocks in the same order): the original keeps pPlayerPed in ebp and the
-// pad in edi, where cl swaps them, and it keeps the stick's x on the x87 stack differently through the surface
-// strokes' 2-player block (loading it before the move blend ratio test, and multiplying by the ratio from memory in
-// the dot products).
-// Also tried (2026-11-11): the dive angle's limits in DEGTORAD's brackets (folded to the same literals, no change).
-// (ch4, 2026-11-13) The allocator takes pPlayerPed (prio 44) ahead of pPad (42): the original needs pPad first, so two
-// more of priority for it, or two fewer for pPlayerPed. Android's brace-less last case group changes nothing.
+// Where it differs from Android's source, each read off the asm:
+// - the torso pitch's clamp is assigned to fTorsoPitchAdd first (the clamped value stays on the x87 stack under the
+//   product and is popped after the store);
+// - the move blend ratio's acceleration limit is an if and else storing to the player's data, as in
+//   PlayerControlFighter (`fadd` of the old ratio onto maxAccel in one arm, an integer copy of moveBlendRatio in the
+//   other), where Android assigns moveBlendRatio and stores once. That is what keeps moveBlendRatio in memory and the
+//   stick's x on the x87 stack through the surface strokes, and pPad in edi;
+// - the ratio's fall-off is MAX(0.0f, ...) (`fld 0.0; fcomp st(1)`);
+// - a direction the player may not go in zeroes moveBlendRatio before the stick (the store order).
+// m_pPlayerData is read directly (CPed's friend line): with GetPlayerData() the 2-player branch's forward dot product
+// sums y, x, z for the original's y, z, x, as each inline getter's result is one more of C2's symbols and the first
+// four are ahead of it (docs/symptoms/2026-11-13-0807).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)
     {
-        pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+        pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
         return;
     }
 
@@ -1609,7 +1579,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         else if (pPad->WeaponJustDown(pPlayerPed))
         {
             m_nSwimState = SWIM_DIVE;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+            pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
         }
     }
 
@@ -1653,7 +1623,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             float fTorsoPitchAdd = vec2DStickVector.y;
             fTorsoPitchAdd += MAX(-1.0f, MIN(1.0f, m_fRollAngle / SWIM_PITCHROLL_SCALE_MAX)) * SWIM_TORSO_PITCH_RATE *
                               vec2DStickVector.x;
-            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            fTorsoPitchAdd = MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * fTorsoPitchAdd;
         }
         else if (moveBlendRatio > 0.0f)
         {
@@ -1674,15 +1645,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             float fTorsoPitchAdd = vec2DStickVector.y;
             fTorsoPitchAdd += MAX(-1.0f, MIN(1.0f, m_fRollAngle / SWIM_PITCHROLL_SCALE_MAX)) * SWIM_TORSO_PITCH_RATE *
                               vec2DStickVector.x;
-            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            fTorsoPitchAdd = MAX(-1.0f, MIN(1.0f, fTorsoPitchAdd));
+            m_fPitchTorso += CTimer::GetTimeStep() * SWIM_TORSO_PITCH_RATE * fTorsoPitchAdd;
         }
 
         m_fDiveAngle += CTimer::GetTimeStep() * SWIM_DIVE_GO_VERT;
 
         m_fDiveAngle = MAX(-80.0f * PI / 180.0f, MIN(80.0f * PI / 180.0f, m_fDiveAngle));
 
-        if (pPlayerPed->GetPlayerData()->m_fSprintEnergy <= 0.0f)
-            pPlayerPed->GetPlayerData()->m_fSprintEnergy = 0.1f;
+        if (pPlayerPed->m_pPlayerData->m_fSprintEnergy <= 0.0f)
+            pPlayerPed->m_pPlayerData->m_fSprintEnergy = 0.1f;
 
         pPlayerPed->ControlButtonSprint(SPRINT_UNDER_WATER);
         break;
@@ -1729,9 +1701,9 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
                 }
                 else
                 {
+                    moveBlendRatio = 0.0f;
                     vec2DStickVector.x = 0.0f;
                     vec2DStickVector.y = 0.0f;
-                    moveBlendRatio = 0.0f;
                 }
             }
         }
@@ -1750,9 +1722,10 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             moveBlendRatio = -vec2DStickVector.y;
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
-                moveBlendRatio = pPlayerPed->GetPlayerData()->m_moveBlendRatio + maxAccel;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            else
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
 
             vec2DStickVector.x = -(pPlayerPed->m_fDesiredHeading - pPlayerPed->m_fCurrentHeading);
             if (vec2DStickVector.x > PI)
@@ -1782,15 +1755,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             }
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
-                moveBlendRatio = pPlayerPed->GetPlayerData()->m_moveBlendRatio + maxAccel;
-            pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
+            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            else
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
         }
         else
         {
-            if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.0f)
-                pPlayerPed->GetPlayerData()->m_moveBlendRatio =
-                    MAX(pPlayerPed->GetPlayerData()->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep(), 0.0f);
+            if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.0f)
+                pPlayerPed->m_pPlayerData->m_moveBlendRatio =
+                    MAX(0.0f, pPlayerPed->m_pPlayerData->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep());
         }
 
         m_fRollTorso += CTimer::GetTimeStep() * SURFACE_TORSO_ROLL_RATE * vec2DStickVector.x;
@@ -1811,7 +1785,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         if (pPlayerPed->ControlButtonSprint(SPRINT_ON_WATER) >= 1.0f)
             m_nSwimState = SWIM_CRAWL;
-        else if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.5f)
+        else if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.5f)
             m_nSwimState = SWIM_BREAST;
         else
             m_nSwimState = SWIM_IDLE;
@@ -1860,7 +1834,6 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     else if (m_nSwimState != SWIM_CRAWL)
         pPlayerPed->HandleSprintEnergy(false, 1.0f);
 }
-#endif
 
 // .rdata (Android's TweakFloats)
 static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;

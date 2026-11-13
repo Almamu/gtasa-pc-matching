@@ -674,15 +674,6 @@ CTaskSimpleDead::~CTaskSimpleDead()
 {
 }
 
-#ifdef NONMATCHING
-// The code is the original's, but for register allocation: the original keeps `this` in ebp and SetUsesCollision's
-// 0xfffffffe mask in edi, where cl here keeps `this` in edi and a zero in ebp, so the original's `push 0`s become
-// `push ebp`. In the blood loop (unrolled by 8 on both sides) the original has 200 in ebp, kept for the shadows' red,
-// and the footprint flag in ebx; here they're swapped, so the shadows push 200 as an immediate and TimeSinceDeath - 2000
-// lives in ebp, where the original keeps it in the pPed argument's slot. Swapping the two stores in the loop or making
-// the two flags bool8 didn't help. The clamps match as MIN(1.0f, MAX(-1.0f, x)): Android's MIN(MAX(x, -1.0f), 1.0f)
-// and CMaths::Clamp test x first.
-// Also unchanged (2026-11-11): 1-7 valued dummy locals and the parentheses search.
 bool CTaskSimpleDead::ProcessPed(CPed *pPed)
 {
     bool bSetSlopeAngles = false;
@@ -786,7 +777,8 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
         if (TimeSinceDeath > 2000 && !m_bBloodPuddleCreated)
         {
             CVector TempVec = pPed->GetPosition();
-            if (TimeSinceDeath - 2000 <= CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds())
+            TimeSinceDeath -= 2000;
+            if (TimeSinceDeath <= CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds())
             {
                 float WaterZ;
                 if (CWaterLevel::GetWaterLevelNoWaves(pPed->GetPosition().x, pPed->GetPosition().y,
@@ -798,11 +790,10 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
             }
             if (!m_bBloodPuddleCreated && CLocalisation::Blood())
             {
-                if (TimeSinceDeath - 2000 < 5000)
+                if (TimeSinceDeath < 5000)
                     CShadows::StoreStaticShadow((UInt32)this + 17, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
-                                                0.00015f * (TimeSinceDeath - 2000), 0.0f, 0.0f,
-                                                -0.00015f * (TimeSinceDeath - 2000), 255, 200, 0, 0, 4.0f, 1.0f, 40.0f,
-                                                false, 0.0f);
+                                                0.00015f * TimeSinceDeath, 0.0f, 0.0f, -0.00015f * TimeSinceDeath, 255,
+                                                200, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
                 else
                 {
                     CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec, 5000 * 0.00015f, 0.0f, 0.0f,
@@ -824,7 +815,6 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
     }
     return false;
 }
-#endif
 
 CTaskSimpleTired::CTaskSimpleTired(const int iDuration)
     : m_iDuration(iDuration),
@@ -2090,19 +2080,6 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-#ifdef NONMATCHING
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3c batch, ~90 variants) Android's `IsSunbather(...) == true` and its PAUSE block (`if (bShouldLoadSunbatheAnims)
-// return PAUSE; return NULL;`), no rand local, the type chain as nested if/else, m_bBathing after
-// ShouldLoadSunbatheAnims, RequestModel(index + 25575) with `== false`, all combinations, plus generators: registers
-// unchanged (27 normalised) or worse
-// Register allocation only (1 byte short): the original keeps GetRandomTrueFalse's result in eax and the anim
-// blocks' pointers in ecx and eax, their indexes in edx and ecx, where cl here uses ecx, then edx and ecx, eax and
-// edx (an `add eax, imm32` one byte shorter). Tried: no local for the unused rand, `m_nPedType` and `m_nModelIndex`
-// directly, GetRandomTrueFalse as a ternary or written out, RequestModel for RequestAnimations, a const flag.
-// (p2f) Also unchanged: GetRandomTrueFalse() ? SUNBATHER_MALE_2 : SUNBATHER_MALE_1, the comparison written out,
-// SUNBATHER_MALE_1 + or an int32 cast on it, `m_loaded == false` for the anim block tests
 CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 {
     int32 rand = CGeneral::GetRandomNumber();
@@ -2148,7 +2125,6 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
 
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
 }
-#endif
 
 CTask *CTaskComplexSequence::CreateFirstSubTask(CPed *pPed, int &iProgress, int &iRepeatProgress)
 {

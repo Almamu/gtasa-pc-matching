@@ -161,8 +161,8 @@ static RwUInt32 NumRenderStateChanges;
 static RwUInt32 NumTextureStageStateChanges;
 static RwUInt32 LastMaterialFlags;
 static RwUInt32 LastMaterialColor;
-static RwUInt32 LastMaterialDiffuse;
-static RwUInt32 LastMaterialAmbient;
+static RwReal LastMaterialDiffuse;
+static RwReal LastMaterialAmbient;
 
 void
 _rwD3D9RenderStateFlushCache(void)
@@ -314,16 +314,6 @@ RwD3D9SetClipPlane(RwUInt32 index, const RwV4d *plane)
     return SUCCEEDED(IDirect3DDevice9_SetClipPlane(_RwD3DDevice, index, (const float *)plane));
 }
 
-#ifdef NONMATCHING
-/* (rw27, VC6) In the original the byte-to-float conversions' temporary is the register that ends up holding 0 (ebx,
-   `xor ebx, ebx; mov bl, [eax]` each time), where VC6 here uses ecx and so needs surfaceProps elsewhere (esi); the
-   original also reloads surfaceProps->diffuse for the cache update, which VC6 here reuses from the test. No form
-   tried */
-/* (rw4) Under VC6: 181 of 351 instructions off. The original keeps surfaceProps in ecx and does the cache tests with
-   esi and edi only (no ebx pushed); VC6 here keeps surfaceProps in esi and pushes ebx */
-/* The 9044 compiler's prologue: the original saves ebx only once it gets past the early return (`push ebx` after the
-   cache is updated), and loads surfaceProps into ecx, where cl pushes ebx on entry and gives surfaceProps esi, so the
-   registers differ all through */
 RwBool
 RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA *color, RwUInt32 flags)
 {
@@ -337,8 +327,8 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 
     flags &= (rxGEOMETRY_PRELIT | rxGEOMETRY_MODULATE);
 
-    if (LastMaterialDiffuse == FLOATASDWORD(surfaceProps->diffuse) &&
-        LastMaterialAmbient == FLOATASDWORD(surfaceProps->ambient) &&
+    if (FLOATASDWORD(LastMaterialDiffuse) == FLOATASDWORD(surfaceProps->diffuse) &&
+        FLOATASDWORD(LastMaterialAmbient) == FLOATASDWORD(surfaceProps->ambient) &&
         LastMaterialColor == *(const RwUInt32 *)color &&
         LastMaterialFlags == flags &&
         FLOATASDWORD(LastMaterialAmbientSaturated.red) == FLOATASDWORD(AmbientSaturated.red) &&
@@ -348,13 +338,13 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
         return TRUE;
     }
 
-    LastMaterialDiffuse = FLOATASDWORD(surfaceProps->diffuse);
-    LastMaterialAmbient = FLOATASDWORD(surfaceProps->ambient);
+    LastMaterialDiffuse = surfaceProps->diffuse;
+    LastMaterialAmbient = surfaceProps->ambient;
     LastMaterialColor = *(const RwUInt32 *)color;
     LastMaterialAmbientSaturated.red = AmbientSaturated.red;
     LastMaterialAmbientSaturated.green = AmbientSaturated.green;
-    LastMaterialAmbientSaturated.blue = AmbientSaturated.blue;
     LastMaterialFlags = flags;
+    LastMaterialAmbientSaturated.blue = AmbientSaturated.blue;
 
     if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32 *)color != 0xffffffff)
     {
@@ -393,17 +383,20 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 
             material.Ambient.r = color->red * AmbientSaturated.red * ambient;
             material.Ambient.g = color->green * AmbientSaturated.green * ambient;
+            material.Ambient.b = color->blue * AmbientSaturated.blue * ambient;
 
             material.Emissive.r = 0.0f;
             material.Emissive.g = 0.0f;
             material.Emissive.b = 0.0f;
-
-            material.Ambient.b = color->blue * AmbientSaturated.blue * ambient;
         }
     }
     else
     {
-        material.Diffuse.r = material.Diffuse.g = material.Diffuse.b = surfaceProps->diffuse;
+        RwReal diffuse = surfaceProps->diffuse;
+
+        material.Diffuse.r = diffuse;
+        material.Diffuse.g = diffuse;
+        material.Diffuse.b = diffuse;
         material.Diffuse.a = 1.0f;
 
         RwD3D9SetRenderState(D3DRS_AMBIENT, 0xffffffff);
@@ -442,26 +435,16 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
 
     return SUCCEEDED(IDirect3DDevice9_SetMaterial(_RwD3DDevice, &material));
 }
-#endif
 
-#ifdef NONMATCHING
-/* (rw4) Under VC6 (/Ob2) every RwD3D9SetRenderState, SetSamplerState and SetTextureStageState call is inlined (0x737
-   bytes against 0x640). The original calls 18 of the 34 SetRenderState calls (it inlines the first 16), 8 of the 9
-   SetSamplerState calls and all 6 SetTextureStageState calls: an inline budget running out. With
-   #pragma auto_inline(off) round the setters nothing is inlined (0x3c6 bytes), so the budget, not the setters'
-   inlinability, is what differs: the setters' or this function's source form likely costs more in the original */
-/* (rw24) Counted again on main: VC6 calls RwD3D9SetRenderState 16 times here (the original 18), SetSamplerState once
-   (8) and SetTextureStageState 6 times (6); in _rwD3D9RenderStateReset 17 (21), 1 (7) and 6 (6). Padding
-   RwD3D9SetRenderState with dead statements moves both towards the original, but no one size gives both: Open
-   needs five (18, 8, 6) where Reset needs four (21, 7, 6) with the body through RENDERSTATESETCHANGED, and six and
-   five without it. So more than RwD3D9SetRenderState's size differs (this function's own, or Reset's). An explicit
-   `return;` closing the setters, an early return or `!= value` turned round change little; a pointer to the cache
-   entry, or the change count's increment split off, make VC6 inline more */
-/* Inlining: the original inlines RwD3D9SetRenderState into its first fifteen or so calls and calls it for the rest
-   (from D3DRS_STENCILMASK on), where cl inlines it everywhere (0xaf0 bytes against 0x640). Before that the registers
-   differ too (ebp for the zero, and an extra `push ecx`) */
-void
-_rwD3D9RenderStateOpen(void)
+/* FAKEMATCH (#2167): this function's name, its extent and its `__inline` are inferred. _rwD3D9RenderStateOpen and
+   _rwD3D9RenderStateReset both start with these statements, and VC6's inline budgets (docs/decompiling.md#vc6s-inliner)
+   say they're a function of their own in the original: charged to each caller (237, off a budget of twice the caller's
+   own size) it leaves Open room for the original's sixteen RwD3D9SetRenderState and one RwD3D9SetSamplerState, and Reset
+   for its nineteen, where with the statements in each body VC6 expands eighteen and twenty-three. It has no copy in the
+   original, so the name is a placeholder. `__inline`, as a static with two callers that's 175 or more isn't expanded
+   at all without it; two functions under 175 would do the same */
+static __inline void
+inlined_7fcac0(void)
 {
     RwUInt32 i, stage;
 
@@ -494,14 +477,22 @@ _rwD3D9RenderStateOpen(void)
 
     memset(SamplerStageStateD3D, 0xffffffff, sizeof(SamplerStageStateD3D));
 
-    LastMaterialDiffuse = 0;
     memset(&LastMaterial, 0, sizeof(D3DMATERIAL9));
-    LastMaterialAmbient = 0;
+    LastMaterialDiffuse = 0.0f;
+    LastMaterialAmbient = 0.0f;
     LastMaterialAmbientSaturated.red = 0.0f;
     LastMaterialAmbientSaturated.green = 0.0f;
     LastMaterialAmbientSaturated.blue = 0.0f;
     LastMaterialFlags = 0;
     LastMaterialColor = 0;
+}
+
+void
+_rwD3D9RenderStateOpen(void)
+{
+    RwInt32 stage;
+
+    inlined_7fcac0();
 
     /* Fog */
     _RwD3D9StateCache.fogEnable = FALSE;
@@ -583,10 +574,11 @@ _rwD3D9RenderStateOpen(void)
         RwD3D9SetSamplerState(stage, D3DSAMP_BORDERCOLOR, 0xff000000);
         _RwD3D9StateCache.stage[stage].borderColor = 0xff000000;
 
-        RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, 1);
         _RwD3D9StateCache.stage[stage].maxAnisotropy = 1;
+        RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, 1);
 
-        if (stage)
+        /* FAKEMATCH (#2167): `!= 0` for the two units of inline budget it costs, one of several forms that do */
+        if (stage != 0)
         {
             RwD3D9SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
             RwD3D9SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
@@ -634,59 +626,16 @@ _rwD3D9RenderStateOpen(void)
 
     _rwD3D9RenderStateFlushCache();
 }
-#endif
 
-#ifdef NONMATCHING
-/* (rw4) Under VC6 as _rwD3D9RenderStateOpen: every setter call is inlined (0x84a bytes against 0x710), where the original
-   calls RwD3D9SetRenderState 21 times, RwD3D9SetTextureStageState 6 and RwD3D9SetSamplerState 7 (auto_inline(off)
-   round the setters: 0x464 bytes) */
-/* Inlining, as in _rwD3D9RenderStateOpen: the original inlines RwD3D9SetRenderState only up to D3DRS_STENCILPASS and
-   calls it after, where cl inlines it everywhere (0xc30 bytes against 0x710) */
 void
 _rwD3D9RenderStateReset(void)
 {
-    RwUInt32 i, stage;
+    RwInt32 stage;
     RwUInt32 fogStart = RenderStateCache[D3DRS_FOGSTART].value;
     RwUInt32 fogEnd = RenderStateCache[D3DRS_FOGEND].value;
     RwUInt32 alphaRef = RenderStateCache[D3DRS_ALPHAREF].value;
 
-    memset(RenderStateD3D, 0xffffffff, sizeof(RenderStateD3D));
-    RenderStateD3D[D3DRS_FOGCOLOR] = 0;
-    RenderStateD3D[D3DRS_AMBIENT] = 0;
-    RenderStateD3D[D3DRS_STENCILMASK] = 0;
-    RenderStateD3D[D3DRS_STENCILWRITEMASK] = 0;
-
-    for (i = 0; i < MAX_RENDERSTATE_CACHED; i++)
-    {
-        RenderStateCache[i].value = RenderStateD3D[i];
-        RenderStateCache[i].changed = FALSE;
-    }
-
-    NumRenderStateChanges = 0;
-
-    memset(TextureStageStateD3D, 0xffffffff, sizeof(TextureStageStateD3D));
-
-    for (stage = 0; stage < RWD3D9_MAX_TEXTURE_STAGES; stage++)
-    {
-        for (i = 0; i < MAX_TEXTURESTAGESTATE_CACHED; i++)
-        {
-            TextureStageStateCache[stage][i].value = 0xffffffff;
-            TextureStageStateCache[stage][i].changed = FALSE;
-        }
-    }
-
-    NumTextureStageStateChanges = 0;
-
-    memset(SamplerStageStateD3D, 0xffffffff, sizeof(SamplerStageStateD3D));
-
-    LastMaterialDiffuse = 0;
-    memset(&LastMaterial, 0, sizeof(D3DMATERIAL9));
-    LastMaterialAmbient = 0;
-    LastMaterialAmbientSaturated.red = 0.0f;
-    LastMaterialAmbientSaturated.green = 0.0f;
-    LastMaterialAmbientSaturated.blue = 0.0f;
-    LastMaterialFlags = 0;
-    LastMaterialColor = 0;
+    inlined_7fcac0();
 
     /* Fog */
     RwD3D9SetRenderState(D3DRS_FOGDENSITY, FLOATASDWORD(_RwD3D9StateCache.fogDensity));
@@ -763,7 +712,8 @@ _rwD3D9RenderStateReset(void)
         RwD3D9SetSamplerState(stage, D3DSAMP_BORDERCOLOR, _RwD3D9StateCache.stage[stage].borderColor);
         RwD3D9SetSamplerState(stage, D3DSAMP_MAXANISOTROPY, _RwD3D9StateCache.stage[stage].maxAnisotropy);
 
-        if (stage)
+        /* FAKEMATCH (#2167): as in _rwD3D9RenderStateOpen */
+        if (stage != 0)
         {
             RwD3D9SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
             RwD3D9SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
@@ -814,7 +764,6 @@ _rwD3D9RenderStateReset(void)
 
     _rwD3D9RenderStateFlushCache();
 }
-#endif
 
 RwBool
 _rwD3D9RWGetRenderState(RwRenderState state, void *param)
@@ -1469,6 +1418,20 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
 }
 
 #ifdef NONMATCHING
+/* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 901, so its budget is 1802. The
+   original expands, in order, the four RwD3D9SetRenderState of the fog type case (76 each), TextureAddress (157),
+   TextureAddressU and V (86 each), SrcBlend and DestBlend (82 each), and nothing after: ShadeMode (82), BorderColor
+   (76), CullMode and the stencil setters (77 to 82) are called, so under 76 was left after DestBlend, where ours has
+   1005 and expands everything up to StencilFunctionMask. ZWriteEnable and ZTestEnable (241, static in the SDK's
+   object, and a static with one caller is offered whatever its size) are called too, so under 241 was left before
+   SrcBlend. So the budget before TextureAddress was 493 to 568 against our 1498. Tried, in scratch copies: the fog
+   enable, colour and density cases as statics of their own (146, 77 and 87, charged, and the body 651) leave 688
+   there; the fog type case as one can't be, as its four RwD3D9SetRenderState would then be looked at with the budget
+   divided by the calls left and stay calls; `RwBool result = FALSE` with `result = ...; break;` in each case, which
+   the original's `xor eax, eax` ahead of the switch suggests, makes the body 61 bigger. With the three fog statics
+   padded until the budget fits, the same calls are expanded and what's left is the original's zero in ebx (pushed on
+   entry, used for every test and store of 0) and `param` read from its slot in each case. Not found: the form whose
+   sizes fit unpadded */
 /* (rw4) Under VC6 everything is inlined (0x93c bytes against 0x650): the original calls RwD3D9SetRenderState twice and
    about fifteen of the _rwD3D9RenderState* setters */
 /* Inlining: the original inlines _rwD3D9RenderStateTextureAddress, U and V, SrcBlend and DestBlend into their cases

@@ -109,7 +109,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 541200,src/Game/Core/Pad.cpp,?ConversationNoJustDown@CPad@@QAE_NXZ,matching,48,90,,,,
 541230,src/Game/Core/Pad.cpp,?GroupControlForwardJustDown@CPad@@QAE_NXZ,matching,48,90,,,,
 541260,src/Game/Core/Pad.cpp,?GroupControlBackJustDown@CPad@@QAE_NXZ,matching,48,90,,,,
-541290,src/Game/Core/Pad.cpp,?ResetAverageWeapon@CPad@@QAEXXZ,nonmatching,144,90,,,,
+541290,src/Game/Core/Pad.cpp,?ResetAverageWeapon@CPad@@QAEXXZ,matching,144,90,,,,
 541330,src/Game/Core/Pad.cpp,?LittleTest@@YAXXZ,matching,16,90,,,,
 541340,src/Game/Core/Pad.cpp,?EditString@CPad@@SAPADPADH@Z,matching,336,90,,,,
 541490,src/Game/Core/Pad.cpp,?EditCodesForControls@CPad@@SAPAHPAHH@Z,matching,1488,90,,,,

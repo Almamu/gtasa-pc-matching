@@ -1175,6 +1175,9 @@ rwD3D9RasterRenderGeneric(RwRaster *raster, const RwRect *rect, RwBool scale, Rw
     return TRUE;
 }
 
+/* (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator of the callee: the
+   register-argument static rwD3D9RasterRenderGeneric takes raster/rect/scale in edx/ecx/eax where the original has
+   eax/edx/ecx; the wrappers can't change it. */
 /* _rwD3D9RasterRender, ...Fast and ...Scaled are drafts only for rwD3D9RasterRenderGeneric's registers */
 /* (tiny6, 2026-11-12) Each is 3 instructions off and nothing in them can move it: the original passes Generic raster,
    rect and scale in eax, edx and ecx (alpha on the stack), cl here edx, ecx and eax. Generic takes the raster in eax only

@@ -690,6 +690,9 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines 788/876):
+// `add (sub nGroupChoice #54) 102.011b (op654 call) 803.4a91`: a call result ranks 803h and always sorts first, so it's
+// the base. The original's call value was a single operand by then (rank 1.x) or wasn't in this sum.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
 // this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
 // (ntiny, 2026-11-12) Why the lea won't turn: cl orders an add's operands itself before it picks the lea's base. In
@@ -719,6 +722,14 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // (member or plain function, sum in a return, a store, a compare or an argument, `+=`/`-=` chains, a ternary, unsigned,
 // an inline's parameters, valued dead locals 0 to 69 ahead of it). In the whole original exe this is the only
 // `call; lea r, [callee-saved + eax + k]` of cl 13's code where the callee-saved register isn't a second call's result.
+// (ch12, 2026-11-13) The operand-order log has the sum twice: `add motionGroup$7 nGroupChoice$4` first, then, with
+// the local replaced by its value, `add (sub nGroupChoice #54) 102.011b (call) 803.4a8e -> (call) (sub ...)`. The
+// operands arrive in the original's order and the sort turns them round, as a call ranks 8 registers against the
+// sub's 1, and here the first operand is the lea's base. So the original's order would follow if the call's result
+// weren't a call node at that sort (a single operand ranks below the sub and would leave nGroupChoice first), which is
+// unconfirmed: no form tried keeps it from being forwarded. A dead initialiser at the top with the call assigned
+// later, the sum in two statements through requiredMotionGroup (either way round), an offset local for `nGroupChoice
+// - ANIM_PLAYER_PED` and a second use of the local that cl then drops all give the same byte.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
@@ -2215,6 +2226,15 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // one SetWeaponLockOnTarget or an early return (no change or worse)
 // Also tried (2026-11-11, DEGTORAD sweep): each cone test as DEGTORAD(cone * 0.5f), DEGTORAD(cone / 2), DEGTORAD(cone) / 2
 // and bracketed whole, in every pair: none better (the DEGTORAD forms add instructions).
+// (ch14, 2026-11-13) The pad's zero isn't a reference short: a probe store of an integer zero (a file static) ahead of
+// the type tests, inside the first one's branch or after them leaves `test eax, eax` / `push eax`, and is itself
+// written as an immediate (or from eax in the branch), so no zero is kept in esi there at all, though pPad's NULL is
+// in it. pPad set to NULL after the first or the second statement, or declared at the top and set where it is now,
+// the type in a local passed to GetPad, and GetPad(0)'s index as a local give the same bytes. The ped loop's two
+// spill slots aren't the frame's: frame-model.py's table has only `pool` and the slot offset's temporary swapped,
+// one store and one load each, and they follow the scratch registers, which are one turn off (eax, ecx, edx for
+// ecx, edx, eax) from the cone's copy of the forward vector to the range multiplier's call. So one difference ahead
+// of the ped loop (the pad's zero or the tag search's) probably accounts for the loop's too
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

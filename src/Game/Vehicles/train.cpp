@@ -1,14 +1,8 @@
 #include <new>
-// FAKEMATCH (#1204): CreateMissionTrain's and AddNearbyPedAsRandomPassenger's (6f8170) stack slots swap with the count of
-// symbols ahead of them (mod 64), so dummy declarations go here when a header change flips one. 6f8170 has a single bad
-// count, and this many puts it about 32 away either way
-struct TrainPad0; struct TrainPad1; struct TrainPad2; struct TrainPad3; struct TrainPad4; struct TrainPad5;
-struct TrainPad6; struct TrainPad7; struct TrainPad8; struct TrainPad9; struct TrainPad10; struct TrainPad11;
-struct TrainPad12; struct TrainPad13; struct TrainPad14; struct TrainPad15; struct TrainPad16; struct TrainPad17;
-struct TrainPad18; struct TrainPad19; struct TrainPad20; struct TrainPad21; struct TrainPad22; struct TrainPad23;
-struct TrainPad24; struct TrainPad25; struct TrainPad26; struct TrainPad27; struct TrainPad28; struct TrainPad29;
-struct TrainPad30; struct TrainPad31; struct TrainPad32; struct TrainPad33; struct TrainPad34; struct TrainPad35;
-struct TrainPad36; struct TrainPad37;
+// AddNearbyPedAsRandomPassenger (6f8170) has a tie in its frame (k and pool, 4 bytes and 3 references each) that goes the
+// other way at one count in 64 of the symbols ahead of it: when CEntitySeekPosCalculatorXYOffset's vtable symbol number
+// is 4 mod 64 (docs/symptoms/2026-11-13-0710-a-frame-tie-*). It's 13 now, so 54 more symbols or 8 fewer are fine; if a
+// header change lands on the bad count, forward declarations here move it off (#1204)
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"
@@ -325,11 +319,20 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
 static float BendyLimit = 0.996f;
 static float DerailSpeed = 1.0f;
 
-// 12 bytes short of the original's 0x1710, with the same calls and branches. What's left: the node loops keep
-// TempCurrentNode and NextDist in other registers and slots, the average move and turn speeds add their operands the
-// other way round (written either way), and the buoyancy tail has an epilogue of its own here. The bend test's dot
-// product sums z, x, y as the original only written out as (x + z) + y, and the static-frame test takes the original's
-// flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not a negated `||`).
+// (ch9, 2026-11-13) The original's instruction count now and one byte longer, 23 lines of an aligned diff from 87,
+// with five statements read off the asm that aren't Android's: the node tests are `NextNode >= NumTrackNodes_T` with the
+// wrap first (`jl` over it), the front loop tests `< CurrentDist` before `> NextDist`, the wheel height is negated
+// and the suspension limit added to it in the `+=` (`fchs`, `fadd`), the static-frame limits test
+// `!= STATUS_PLAYER` first, and the buoyancy's step is MAX(0.01f, step). What's left: the rear loop's entry loads
+// CurrentNode with a plain `mov dx` where cl has `xor edx, edx / mov dx` (2 bytes, which shift the rest: 2927 bytes
+// differ), the rear point's three sums multiply the current node's term before the next node's (the front point's
+// are right, written the same), pHandling is loaded one instruction early for the wheel height, and the x terms
+// of the average move and turn speeds add the other way round. `int zzN = 0;` probes move the sums (3 and 4 give 16
+// lines, 25 to 28 and 33 about 350 bytes with other sums wrong) but no count from 1 to 33 gives them all, and the
+// `xor` stays at 27. Not it for the entry: TempCurrentNode or NextNode holding CurrentNode there, NextNode set first.
+// The bend test's dot product sums z, x, y as the original only written out as (x + z) + y, and the static-frame test
+// takes the original's flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not
+// a negated `||`).
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
 // the derail speed is a static 1.0 (shake at 0.95 of it), the bend limit a static 0.996, all three turn speeds are
 // clamped to 0.1, and the buoyancy fraction is 1 - 0.05 * z / (max(step, 0.01) * mass * 0.008)
@@ -612,13 +615,13 @@ void CTrain::ProcessControl()
 
         CurrentDist = pTrackNodes_T[CurrentNode].GetLengthFromStart();
         NextNode = CurrentNode + 1;
-        if (NextNode < NumTrackNodes_T)
-            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
-        else
+        if (NextNode >= NumTrackNodes_T)
         {
             NextNode = 0;
             NextDist = TotalLengthOfTrack_T;
         }
+        else
+            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
         while (PositionOnTrack < CurrentDist || PositionOnTrack > NextDist)
         {
             if (PositionOnTrack < CurrentDist)
@@ -633,13 +636,13 @@ void CTrain::ProcessControl()
             }
             CurrentDist = pTrackNodes_T[CurrentNode].GetLengthFromStart();
             NextNode = CurrentNode + 1;
-            if (NextNode < NumTrackNodes_T)
-                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
-            else
+            if (NextNode >= NumTrackNodes_T)
             {
                 NextNode = 0;
                 NextDist = TotalLengthOfTrack_T;
             }
+            else
+                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
         }
 
         SegmentLength = pTrackNodes_T[NextNode].GetLengthFromStart() - pTrackNodes_T[CurrentNode].GetLengthFromStart();
@@ -662,25 +665,25 @@ void CTrain::ProcessControl()
         TempCurrentNode = CurrentNode;
         CurrentDist = pTrackNodes_T[TempCurrentNode].GetLengthFromStart();
         NextNode = TempCurrentNode + 1;
-        if (NextNode < NumTrackNodes_T)
-            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
-        else
+        if (NextNode >= NumTrackNodes_T)
         {
             NextNode = 0;
             NextDist = TotalLengthOfTrack_T;
         }
-        while (PositionOnTrackFront > NextDist || PositionOnTrackFront < CurrentDist)
+        else
+            NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
+        while (PositionOnTrackFront < CurrentDist || PositionOnTrackFront > NextDist)
         {
             TempCurrentNode = (TempCurrentNode + 1) % NumTrackNodes_T;
             CurrentDist = pTrackNodes_T[TempCurrentNode].GetLengthFromStart();
             NextNode = TempCurrentNode + 1;
-            if (NextNode < NumTrackNodes_T)
-                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
-            else
+            if (NextNode >= NumTrackNodes_T)
             {
                 NextNode = 0;
                 NextDist = TotalLengthOfTrack_T;
             }
+            else
+                NextDist = pTrackNodes_T[NextNode].GetLengthFromStart();
         }
 
         SegmentLength =
@@ -700,8 +703,8 @@ void CTrain::ProcessControl()
         GetMatrix().tz = (RearZ + FrontZ) * 0.5f;
 
         float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
-        WheelHeight = pHandling->fSuspensionLowerLimit - WheelHeight;
-        GetMatrix().tz += WheelHeight;
+        WheelHeight = -WheelHeight;
+        GetMatrix().tz += WheelHeight + pHandling->fSuspensionLowerLimit;
 
         TempFront = CVector(FrontX - RearX, FrontY - RearY, FrontZ - RearZ);
         TempFront.Normalise();
@@ -765,17 +768,17 @@ void CTrain::ProcessControl()
         if (!GetIsStuck())
         {
             float fMoveSpeedLimit, fTurnSpeedLimit, fDistanceLimit;
-            if (GetStatus() == STATUS_PLAYER)
-            {
-                fMoveSpeedLimit = 0.003f;
-                fTurnSpeedLimit = 0.003f * 0.3f;  // one ulp above 0.0009f, as in CAutomobile::ProcessControl
-                fDistanceLimit = 0.005f;
-            }
-            else
+            if (GetStatus() != STATUS_PLAYER)
             {
                 fMoveSpeedLimit = 0.006f;
                 fTurnSpeedLimit = 0.0015f;
                 fDistanceLimit = 0.015f;
+            }
+            else
+            {
+                fMoveSpeedLimit = 0.003f;
+                fTurnSpeedLimit = 0.003f * 0.3f;  // one ulp above 0.0009f, as in CAutomobile::ProcessControl
+                fDistanceLimit = 0.005f;
             }
 
             m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
@@ -815,7 +818,7 @@ void CTrain::ProcessControl()
                 float fBuoyancyFraction, fPow;
 
                 m_nPhysicalFlags.bForceFullWaterCheck = true;
-                fBuoyancyFraction = BuoyancyForce.z / (MAX(CTimer::GetTimeStep(), 0.01f) * m_fMass * 0.008f);
+                fBuoyancyFraction = BuoyancyForce.z / (MAX(0.01f, CTimer::GetTimeStep()) * m_fMass * 0.008f);
                 fPow = CMaths::Pow(1.0f - fBuoyancyFraction * 0.05f, CTimer::GetTimeStep());
                 m_vecMoveSpeed *= fPow;
                 m_vecTurnSpeed *= fPow;

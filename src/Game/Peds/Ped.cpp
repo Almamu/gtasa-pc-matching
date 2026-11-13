@@ -1136,6 +1136,18 @@ bool CPed::PositionAnyPedOutOfCollision()
 // call would need x5.3 to stay out of line
 // Also tried (#23, 2026-11-11): `IsEmpty() == false`, `(... < ...) == true`, a `!bNearestCoors ||` in the test and the
 // node pointer in a local; none keeps the operator- call out of line.
+// (ch13, 2026-11-13) 305 bytes, 44 aligned lines on today's main. The inliner's log has five operator- sites in this
+// function: four score early=11, under inlS + 5, so they inline whatever their block (by the lines' order the ped's
+// side of the comparison is one), and only the car node's scores early=14 (its first argument is GetCoors()'s
+// returned vector) and goes on to the weight, 29. So the weight alone has to keep it out, and it is the only operator- that a colder block touches.
+// By the formula (docs/symptoms/2026-11-13-0801-the-inline-weight-...) 29 is a frequency of 0.24 and 74 needs 0.072
+// or less. Measured: one more level round the comparison (`!bNearestCoors ||`, `bNearestCoors &&`, or an if/else on
+// bNearestCoors with the car's coordinates taken when no ped node was found) gives 47 each, a frequency of 0.12, and
+// the asm has no test of bNearestCoors there anyway. The function's one `for` (the four positions along the side)
+// leaks its loop onto what follows: as a while, a do or a for with no increment expression that would be 2.7 times
+// colder (62 by the formula, not logged), but 791 aligned lines change (not read which), and `i < 4 && !bDone` for the
+// break changes 64. Still to find: what makes this block about 3.3 times colder than ours without touching the code
+// ahead of it (returns ahead of the nodes branch each count 0.7).
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -2881,33 +2893,18 @@ static const float FALL_HURT_MULT_H = 100.0f;
 static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
 
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CEntity::GetCollisionProcessed's
-// out-of-line copy (5de760), which only it emits. Its own asm stays linked.
-// (tiny7, 2026-11-13) 41 bytes, all stack slots: the blocked-points flags declared in Android's order (blocked, upper,
-// lower) with each arm test reading `bUseBlockedPoints && bUseUpperPoints` fixes the xor cl/dl swap (the original tests
-// cl, the blocked flag, first), and vecLandSpeed declared and then assigned gives the 2D magnitude's y*y-first order.
-// Left: the slots of the two fTopOfCol webs (+0x10/+0x14 in the original, +0x1c/+0x20 here) and those sharing them
-// (bDownwardCollision, the lighting's int, the hurt speeds, the loop's pointers). No change: 0-11 unused
-// int/float/pointer locals at the top, the magnitude written out or with its sum bracketed, gen.py's safe generators (3
-// greedy rounds); Android's twice-computed Magnitude2D is worse.
-// tiny5 (2026-11-12): 48 bytes off now, from 110, with three statement changes gp3b's gen.py found: bUseUpperPoints
-// declared before bUseBlockedPoints (one of the flags' cl/dl swaps), and vecNormal.Normalise() written in each arm of
-// the head-stuck test rather than after it (the funclet's slot and most stack slots). Left: the other two flags
-// (xor cl/dl swapped), the 2D magnitude's x and y slots, and the slots sharing fTopOfCol's. Further gen.py rounds
-// (swap, move, flip, else, sink, hoist, tail) and the flags' declaration orders, && orders and the ped test's store
-// order found nothing closer.
 // PC: the ground line offset is negative and added, the idle ped's hurt speeds are the tweak values times 2 and 1.5,
-// the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, it keeps the
-// landing speed's 2D magnitude for the damage. 110 bytes differ, all in which stack slot a local gets: the original has fTopOfCol at the frame's
-// +4 and the col model's copy at +0x2c where this has them at +0x10 and +0x18, and the slots sharing them (the landing
-// speed, the hurt speeds, the loop's counter and column pointers) move with them. Same instructions and size
-// otherwise. Tried: the locals at the top in five other orders, fHitGround initialised, the 2D magnitude declared at
-// the top or the block, vecLandSpeed declared before pAnim, and inline getters in place of members (GetModelIndex,
-// GetMoveSpeed, GetRwObject, GetPosition for fOldZPos, m_nPedState for GetPedState)
-// Also tried (2026-11-11): valued-locals probes and a parenthesis search (the x term of mag2d's sum in parentheses: 108)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// the soft landing scales the vertical threshold by 1.5, the midriff test leaves out bUseBlockedPoints, and the
+// landing speed's 2D magnitude is worked out once and kept for the damage. It's kept in fHitGround: the original has
+// it in fHitGround's stack slot (with fTopOfCol and the removal loop's pointer), and only one variable for both gives
+// fHitGround the references that pack it there (docs/decompiling.md#the-stack-frame, docs/symptoms/2026-11-13-0632).
+// Android's text computes the magnitude twice, but its own notes have the `>` of that line 14 columns further right
+// than its text puts it, which is this assignment's width. The blocked-points flags are declared in Android's order
+// with each arm testing `bUseBlockedPoints && bUseUpperPoints`, vecLandSpeed is declared and then assigned (the 2D
+// magnitude's y*y-first order), and vecNormal.Normalise() comes once after the head-stuck test, as Android has it:
+// written in each arm it's the same code (cl merges the two calls) with one more reference to vecNormal, which is what
+// sorted the 20-byte vector slot ahead of the 8-byte one (docs/symptoms/2026-11-13-0710-code-cl-merges-*).
+// Its out-of-line copy of CEntity::GetCollisionProcessed (5de760) is emitted here.
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};
@@ -3110,9 +3107,11 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
-            float fLandSpeed2D;
+            // FAKEMATCH (#2163): Android calls Magnitude2D() here and again for the damage. The original keeps the
+            // first in fHitGround's stack slot, and fHitGround only has the references that put it there if it's the
+            // variable that holds it
             if (!GetWasStanding() &&
-                (((fLandSpeed2D = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar) ||
+                (((fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar) ||
                  vecLandSpeed.z < fHurtSpdVert) &&
                 m_pNOCollisionVehicle != pEntity && m_pMyVehicle != pEntity)
             {
@@ -3125,7 +3124,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 }
 
                 float fHitGroundHorz =
-                    CMaths::Max(0.0f, fLandSpeed2D - fHorzThreshHold) * FALL_HURT_MULT_H;
+                    CMaths::Max(0.0f, fHitGround - fHorzThreshHold) * FALL_HURT_MULT_H;
                 fHitGround = fHitGroundHorz + CMaths::Max(0.0f, fVertThreshHold - vecLandSpeed.z) * FALL_HURT_MULT_V;
 
                 if (vecLandSpeed.z < FALL_HURT_SPEED_DIE)
@@ -3250,7 +3249,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 GetMatrix().GetTranslate().z -= 0.05f;
                 m_nPedFlags.bHeadStuckInCollision = true;
                 m_nPedFlags.bHitSteepSlope = true;
-                vecNormal.Normalise();
             }
             else
             {
@@ -3260,9 +3258,9 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     vecNormal.x *= 1.0f / mag2d;
                     vecNormal.y *= 1.0f / mag2d;
                 }
-                vecNormal.Normalise();
             }
 
+            vecNormal.Normalise();
             aColPoints[i].SetNormal(vecNormal);
 
             if (g_surfaceInfos.IsSteepSlope(aColPoints[i].GetSurfaceTypeB()))

@@ -255,8 +255,10 @@ environment variable turns on the rest. So there's a patched copy of `C2.DLL` th
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
 on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
 the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside, by
-`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), but it's only for finding things out: the build never uses it,
-and a result has to come from `try-func.py`.
+`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), and again for eight with the frame's hooks, drafts included
+(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), and for
+seventeen with its refused slots and second packing, but it's only for
+finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -295,7 +297,8 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 
 It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
 allocator's choices for the integer registers, which floating-point values stay on the x87 stack, the instruction
-scheduler's choices, the block layout's, the order of a commutative operation's operands and the frame's layout (below).
+scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
+packed (below).
 
 ### VC6's inliner
 
@@ -604,84 +607,139 @@ pointer swap, or the numbers. With numbers, the operand the original loads first
 in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
 another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
 
-### The frame
+### The stack frame
 
-(cl 13 only.) Which stack slot each local, front-end temporary (`$T<n>`) and spilled C2 temporary (`tv<n>`) gets, and so
-the frame's size, is decided once, right after register allocation (`1075c033` in `P2\stack.c`, from `1075a093`), so
-before cross-jumping, the peephole passes and the scheduler. `frame` lines show it, the variables as the `colour` and
-`commute` lines name them (with their `$<n>`):
+(cl 13 only.) Which stack slot a local gets is decided once the registers are given out, by the first pass after the
+register allocator (`1075c033`, from `1075a093`). The offsets a listing shows are its work, and it takes four steps:
+
+1. **Listing.** It walks the function's instructions (`1075bdb7`), block by block in the order the blocks have then (the
+   `blocks ... order regs` line), each instruction's sources and then its destination, and collects every variable an
+   operand refers to that's still in memory: locals and arguments that got no register and no place on the x87 stack,
+   the front end's temporaries (`$T<n>`) and C2's own (`tv<n>`). It keeps them in a list (`1075cca1`) sorted by **size,
+   smallest first, then by the number of references, most first**. A variable goes in after the others of its size, and
+   each further reference moves it up past those of its size with fewer references than it now has. So among variables
+   of one size and one count, the first is the one that reached that count first: the one whose last reference comes
+   first.
+2. **Lifetimes.** For each variable it works out which others are live at the same time (`10776561`, `107778c7`).
+3. **Packing** (`10777084`). Each argument keeps its place, as a slot of its own. Every other variable is taken in the
+   list's order and put in the first of these that has no variable live at the same time as it: an argument's slot at
+   least as big as it, in the list's order; or else a slot made earlier, looking at the newest first (`107785cc`: a
+   slot at least half its size will do, and grows). If there's none, it gets a new slot. A variable C2 has marked
+   (its `+6` bit 4; many arguments are) is first made live with every other (`107dab86`), so nothing shares its slot.
+   Some functions offer no argument slots at all (the function's `+84h` top bit or `+42h` bit 0: one with a 16-byte
+   aligned local, whose arguments are reached through `ebp` and locals through `esp`, is one).
+   **Packed again:** if any variable took an argument's slot and the new slots come to **112 bytes or more**, the
+   slots are thrown away and every variable but the arguments is packed again from the start, this time with no
+   argument slots (`107774cc`). So such a frame never has a local in an argument's place, and one variable more (or a
+   bigger one) can take every local out of the arguments' slots at once. That doesn't happen when the locals are
+   reached through `ebp` (the function's `+54h` is `10865fec`, as with `_alloca`), which none of the game functions
+   logged so far are.
+4. **Order.** If the new slots come to more than 128 bytes together, they're sorted (`1079d2c0`) by **references times
+   1000 over size**, highest first, where a slot's references are its variables' added up. It's a quicksort whose
+   pivot is the middle slot, so slots with the same number don't keep their order. Then the last slot gets the highest
+   offset and each one before it goes below, so the first slot is the lowest: in a frame without a frame pointer,
+   the one nearest `esp`.
+
+The log has all four. A `frame refs` line gives the references in the order they're walked, a `frame` line names each
+function that has anything to pack, a `frame var` line gives each variable as it's packed (the arguments first, then
+the others in the list's order; `id` is the place in the list), with the numbers of those live with it and, after
+`refused:`, the slots that turned it down, a `frame args` line how the first packing went, a `frame again` line when
+it's packed again, followed by a `frame var` line for each variable packed again, a `frame packed` line each slot as
+packed, in the order they were made, when the slots are then sorted, and a `frame slot` line each slot with the offset
+it got and its variables, highest first:
 
 ```
-C2LOG:	frame CVehicleModelInfo::CreateInstance var _pClump$$2 size=4 align=4 refs=5 alone=0 -> slot 0 new
-C2LOG:	frame CVehicleModelInfo::CreateInstance var _pParentFrame$19056$3 size=4 align=4 refs=4 alone=0 live:0 -> slot 1 new
-C2LOG:	frame CVehicleModelInfo::CreateInstance slots=2 params=0 bytes=8 paramshared=0 start=0
-C2LOG:	frame CVehicleModelInfo::CreateInstance slot 1 offset=-4 size=4 align=4 refs=4
-C2LOG:	frame CVehicleModelInfo::CreateInstance place _pParentFrame$19056$3 slot=1 offset=-4
-C2LOG:	frame CVehicleModelInfo::CreateInstance slot 0 offset=-8 size=4 align=4 refs=5
-C2LOG:	frame CVehicleModelInfo::CreateInstance place _pClump$$2 slot=0 offset=-8
-C2LOG:	frame CVehicleModelInfo::CreateInstance size=8 low=-8 align=4
+C2LOG:	frame refs scopes: _p$301 _i$302 _p$301 _q$303 _j$304 _q$303 _r$305 _k$306 _r$305 _dd$307
+C2LOG:	frame scopes
+C2LOG:	frame var id=0 _i$302 size=4 align=4 refs=1 kind=4 live: 0 3 refused:
+C2LOG:	frame var id=3 _p$301 size=12 align=4 refs=2 kind=4 live: 0 3 refused: size:0
+C2LOG:	frame var id=4 _q$303 size=12 align=4 refs=2 kind=4 live: 1 4 refused:
+C2LOG:	frame args offered=0 taken=0 bytes=16 ebp=0
+C2LOG:	frame slot 1 offset=-28 size=12 refs=6 key=500: _p$301[id=3 offset=-28 size=12] _q$303[id=4 offset=-28 size=12] _r$305[id=5 offset=-28 size=12]
+C2LOG:	frame slot 0 offset=-32 size=4 refs=3 key=750: _i$302[id=0 offset=-32 size=4] _j$304[id=1 offset=-32 size=4] _k$306[id=2 offset=-32 size=4]
 ```
 
-- The variables kept in memory are taken in one order, which the `var` lines follow: by `size`, smallest first, and of
-  one size by `refs`, most first. `refs` is the number of instructions' operands that refer to it, in the code as it is
-  at that point: a copy of a store that cross-jumping deletes later still counts (`blocks ... merge` says which), and so
-  does one in a block that's later merged. A tie goes to the variable that reached its count first, in the code's order
-  then (the `order regs` blocks, before scheduling): so of two with one store and one load each, the one loaded first.
-- Each in turn goes in a slot: the parameters' own slots come first (`param slot <n>`, at positive offsets, for a local
-  no bigger than the parameter and not live with it), then the slots made so far, from the last made back, taking the
-  first that's at least half its size (the slot grows to fit it) and holds nothing live with it; else a `new` slot. A
-  refused slot is listed as `size:<n>` (too small) or `live:<n>` (something in it is live at the same time as the
-  variable). Live is C2's own liveness of the memory variables (`10776561`, a dataflow pass over the blocks): a
-  variable that's read with no store before it, as a hidden return value that only the callee writes, is live much
-  further than its uses (ProcessBuoyancy, below). `alone=1` (its address is taken, in C2's terms) makes it live with
-  everything.
-- `slots ... bytes=` is the size of all the slots made. If any variable took a parameter's slot and the rest come to 112
-  bytes or more, it starts `again without the parameters' slots`, and the `var` lines after that are the ones that
-  count. Over 128 bytes, the slots (the parameters' aside) are sorted by `1000 * refs / size` (integer division), most
-  first, by C2's quicksort (`1079d2c0`), which isn't stable: slots of the same density can come out in any order, and
-  one reference more or less anywhere can move several.
-- Then each slot gets an offset, from the last to the first, each just below the one before (aligned), down from
-  `start` (0, or -12 below an EH record). So slot 0, the smallest variable with the most references, ends up nearest
-  `esp`, and in a frame under 129 bytes the order from `esp` up is the `var` order (slots shared aside). `place` lines
-  give every variable's offset, which is the listing's (`_pClump$ = -8`); in the code it's `esp` plus that plus `size`
-  plus whatever has been pushed since. `size` is the frame's: `sub esp` has that, less 12 with an EH record. In about
-  one function in fifteen of those tried a later pass, not logged, adds 4 bytes below the lowest slot.
-- A function compiled without optimisation (`#pragma optimize("", off)`) takes another path (`107b0812`): each local
-  keeps an offset of its own, nothing's shared, and it isn't logged.
+- `kind` is 5 for an argument, 4 for a local or one of the front end's temporaries and 3 for one of C2's. `key` is what
+  the sort compares. Offsets are the listing's: add the frame's size and what's been pushed for the `esp` offset.
+- `live:` is the set the packing goes by, after `107dab86`: a variable marked live with every other lists them all.
+- `refused:` lists the slots that turned the variable down, by number (the `frame packed` / `frame slot` numbers;
+  arguments' slots come first), in the order they were tried: `size:<n>` when the slot is too small (an argument's
+  smaller than the variable, another less than half its size), `live:<n>` when something in it is live with the
+  variable. The slot it got is the next one tried, or a new one when the list ends with the oldest slot.
+- `frame args`: `offered` is how many argument slots the variables were offered (0 if the function has none or offers
+  none), `taken` how many variables took one, `bytes` what the new slots came to and `ebp` whether the locals are
+  reached through `ebp`. With `taken` above 0, `bytes` 112 or more and `ebp=0`, a `frame again` line follows.
+- `refs` counts operands as they are at that point, which is before the last peepholes and the scheduler: a value
+  stored and loaded straight back (`fstp x` / `fld x`) counts twice though the listing ends up with one `fst x`. So a
+  listing's count can be lower than the log's, never higher.
+- A local whose address is passed somewhere is live with everything else in its block, and locals of separate blocks
+  share a slot (`p`, `q` and `r` above, in three blocks). Others are live from their first store to their last use.
+- Arguments first: a local can only take an argument's slot if the argument is dead by then, which is why copying an
+  argument into a local frees its slot. Not in a frame packed again, though: `CWorld::TestSphereAgainstSectorList`'s
+  `Distance` takes `list`'s slot (2) in the first packing, the new slots come to 200 bytes, and it's packed again with
+  `Distance` in a slot of its own:
 
-So for two slots the other way round, or a frame of another size, find the variables' `var` lines: which came first in
-the order and why (size, `refs`, the tie), which slots each was refused and why, and in a sorted frame the densities.
-`/home/owner/.cache/gtasa-pc/helpers/lgslot/framesim.py` replays a log's packing, with other reference counts, two
-variables taken in the other order or two no longer live together, and `framesearch.py` tries every such change for the
-original's offsets. Seen with it, on the stack-slot drafts of #2153's list:
+  ```
+  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused: live:0 live:1
+  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: size:0 size:1 size:2 size:3 size:4 live:5
+  C2LOG:	frame args offered=5 taken=1 bytes=200 ebp=0
+  C2LOG:	frame again
+  C2LOG:	frame var id=2 _Distance$ size=4 align=4 refs=2 kind=4 live: 0 1 2 4 7 8 9 10 11 12 refused:
+  C2LOG:	frame var id=9 _OurColSphere$ size=20 align=4 refs=5 kind=4 live: 0 1 2 3 4 6 7 8 9 10 11 12 refused: live:1 size:0
+  ```
 
-- `CVehicleModelInfo::CreateInstance` (4c9680): pClump has 5 references and pParentFrame 4, so pClump is slot 0, at the
-  bottom; the original has them the other way round. With Android's `if/else` (RpClumpGetFrame in both arms)
-  pParentFrame has a third store and 5 references, reaches 5 first, and goes first: the original's slots. The original
-  has one copy of the RpClumpGetFrame store, so it merged the two later, which this form doesn't do here (the block
-  layout difference the draft's comment describes, not the frame's).
-- `CWorld::TestSphereAgainstSectorList` (566140): a sorted frame (204 bytes): OurMat's 7 references in 72 bytes (97 per
-  thousand) put it below OurColData's 4 in 48 (83). Its 7 count three `~CMatrix` calls, one per return, of which
-  cross-jumping later leaves two; with the two `return pEntity` blocks written as one `if (NumCols || ...)` it has 6
-  (83, a tie the quicksort settles the original's way), and the function matches.
-- `CGroupEventHandler::ComputeResponseLeaderEnteredCar` (5f8900): a sorted frame; both `bForceFront` locals have 5
-  references where the replay needs 4 for all seven of the original's slots the diff shows: `bForceFront = a && b;`
-  stores a 0 on the false path that `merge sunk` deletes later. `if (Count() == 1 && a && b) bForceFront = true;` gives
-  every slot of the original (the first difference moves from +3f to +113, a jump past the slots).
-- `CPathFind::GeneratePedCreationCoors` (44e790): tv223 and tv218, the two spilled GetCoors pointers, have 2 references
-  each; tv223's load comes first, so it's packed first and takes the slot that Dist has (`[esp+10h]`). The original
-  loads the other pointer first, which is the operand order of DistNode2's x term (`commute ... line 986 mul`): the
-  pointers' numbers mod 4 decide it (3 against 2), so one more C2 temporary ahead of them (or three fewer) is what's
-  needed, not anything in the frame.
-- `CAutomobile::ProcessBuoyancy` (6a8c00): the replay gives all six of the original's offsets if the wheel loop's unused
-  `GetSpeed` result (`$T51851`, one reference, the `lea` of the hidden pointer) isn't live with the two damage-response
-  calculators, which are in the other arm of the main `if`. Here it is, having no store before the call. The form that
-  gives the original's liveness isn't found yet.
-- `CPointLights::GenerateLightsAffectingObject` (6ffbb0): the original has LightMult above the 12-byte Delta, which this
-  order can't give a 4-byte local, so the original's Delta wasn't one 12-byte variable; three floats give 9 references
-  each and go first, so it isn't that either. Open.
-- `sub_70fae0`: the three `vecLight * fExtrude` temporaries are live together and take three new 12-byte slots, one
-  more than the original's frame has room for.
+  In 683 functions of 17 files' logs, 50 were packed again, and none of them keeps a local in an argument's slot.
+- Small frames (128 bytes of new slots or fewer) aren't sorted, so the offsets follow the list: the smallest and most
+  referred to lowest, then by where each one's last reference is.
+
+How to read a frame that's off, with the original's offsets for each local worked out from the draft's listing and
+the diff (the same instruction with another slot):
+
+- **A variable in another slot than the original's** was packed at another point of the list, or has another
+  lifetime. One reference more is enough to move it ahead of a whole group, where it meets other slots. `CBike::
+  ProcessControl` (6b9250) had three groups of slots elsewhere, and one decision behind them all: the steer limit's
+  product shared `fDistanceLimit`'s slot, with 3 references, and the original has it in `fAdhesiveLimit`'s, which the
+  list only allows with 5 or more. The original keeps that product in `fAdhesiveLimit` itself, and assigning it there
+  gives the original's frame (#274, its comment).
+- **Whole slots in another order**, with the same variables in each, is the sort: compare the `key`s. A slot the
+  original has lower needs a higher key, so more references to one of its variables or a smaller slot. In that function
+  the one variable moved gave its slot 47 references to 4 bytes (11750) against a vector slot's 134 to 12 (11166), and
+  took 3 from another, which fell from 3250 to 2500, behind two slots it used to be ahead of.
+- **Two variables of a size swapped** in a small frame is the list: the one with more references is lower, and of two
+  with the same count the one whose last reference comes first.
+- The packing can be worked through by hand from the `frame var` lines, as each line's `live:` says which slots it
+  can't join. To find what the original did, change one thing in that list (a variable's place, or one more pair live
+  together) and pack again until the slots are the original's: that's how both examples here were found.
+
+`tools/frame-model.py` does that work from a log:
+
+```sh
+python3 tools/frame-model.py log src/Game/Peds/Ped.cpp build/frame/ped        # out.log and x.asm (/FAs) in that folder
+python3 tools/frame-model.py show build/frame/ped/out.log CPed::ProcessEntityCollision
+python3 tools/frame-model.py check build/frame/ped/out.log CPed::ProcessEntityCollision
+python3 tools/frame-model.py whatif build/frame/ped/out.log CPed::ProcessEntityCollision 33:-1 14:1
+python3 tools/frame-model.py moves build/frame/ped/out.log CPed::ProcessEntityCollision 6,9
+python3 tools/try-func.py src/Game/Peds/Ped.cpp 5e2530 --symbol '?ProcessEntityCollision@...' --diff > build/frame/ped/diff
+python3 tools/frame-model.py original build/frame/ped/x.asm '?ProcessEntityCollision@...' build/frame/ped/diff
+```
+
+- `log` compiles a file with the logging compiler and the build's flags (`--nonmatching` for the drafts), with a
+  listing that names every stack operand.
+- `show` prints a function's list (with the slots that turned each variable down) and slots; `check` packs the list as
+  C2 does, packing again where C2 would, and says whether that's the log's frame. It gives the logged frame for all
+  683 functions of the 17 files tried (train, pathfind, Ped, VehicleModelInfo, Weapon, WaterLevel, PointLights, Bike,
+  Automobile, Camera, World, PedGroup, EventHandler, Stats, Sprite, StencilShadows, AEVehicleAudioEntity). A log made
+  before the `frame args` lines has neither the arguments' live sets as packed nor the second packing, so `check` then
+  falls back to trying with and without locals in arguments' slots, and the other commands say when neither fits.
+- `whatif` and `moves` pack again where C2 would, so a change that takes the new slots to 112 bytes can move every
+  local out of the arguments' slots.
+- `original` lines the listing's named operands up with the two columns of a `try-func.py --diff` of the same compile
+  and prints each local's offset in ours and in the original, with `<--` where they differ. It only means something for
+  a draft whose instructions are the original's.
+- `whatif` packs again with a variable's reference count changed (`id:+1`, several joined by commas changed together),
+  and `moves` lists the single moves within the list that put the given variables in one slot. A count the model says
+  is needed and the listing doesn't have is code cl merged afterwards: the references are counted before
+  cross-jumping, so a statement in both arms of a test counts twice though one copy survives.
 
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.

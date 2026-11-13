@@ -46,8 +46,8 @@ name,label
 ?ms_pObjectPool@CPools@@2PAV?$CPool@VCObject@@VCCutsceneObject@@@@A,_ZN6CPools14ms_pObjectPoolE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 _AudioEngine,AudioEngine
-__local_src_Game_Weapons_ProjectileInfo_?A@?GE@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6108
-__local_src_Game_Weapons_ProjectileInfo_?D@?GE@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6104
+__local_src_Game_Weapons_ProjectileInfo_?A@?GP@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6108
+__local_src_Game_Weapons_ProjectileInfo_?D@?GP@??Update@CProjectileInfo@@SAXXZ@4MA,unk_8d6104
 __local_src_Game_Weapons_ProjectileInfo__GAME_ACCELERATION_CONST,unk_c8919c
 __local_src_Game_Weapons_ProjectileInfo__GAME_VELOCITY_CONST,unk_c891a4
 __local_src_Game_Weapons_ProjectileInfo__G_fGravity,unk_c891a0

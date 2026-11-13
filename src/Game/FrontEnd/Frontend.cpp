@@ -903,6 +903,13 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (ch11, 2026-11-13) Unchanged. The section loop's CRect in numbers, from the commute log: its four products are a
+// stretch's temporary against a converted index, `$T$1034` (rank 8140) against tv1528 (7e00), `$T$1032` (8100) against
+// tv1536 (8000), tv1543 (81c0) against `$T$1030` (80c0) and tv1550 (8380) against `$T$1028` (8080). A front-end
+// temporary ranks 32 times its number and one of C2's 64 times its number, less 65536, and the original has the stretch
+// first in all four, so its tv numbers there were 1537 or lower (13 fewer of C2's temporaries ahead of the last one) or
+// its `$T`s 1053 and up (25 more symbols ahead of them). The 16 bytes this is longer by are those two products
+// (`fld [mem] / fmul st(1)` and a later `fstp st(0)`, twice), and the loop-alignment jump follows from them.
 // (ch1, 2026-11-13) Unchanged. What's left, read with the logging compiler: (1) the section loop's CRect: all four
 // inlined StretchX/StretchY results are x87 stack ranges ($T, prio=16, `-> stack`), and the first two products come out
 // stretch * index (`fmul [mem]`, the stretch consumed) like the original's four, the last two index * stretch

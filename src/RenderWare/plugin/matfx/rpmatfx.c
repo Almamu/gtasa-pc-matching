@@ -477,6 +477,21 @@ static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
     return materialData;
 }
 
+/* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 450, so its budget is the
+ * least, 1000. It expands MatFXMaterialGetData and eighteen getters and setters, and each one's MatFXGetData or
+ * MatFXGetConstData (82 as written) is looked at with the budget left divided by the calls still to come. The
+ * original expands that inner call in five in a row (RpMatFXMaterialSetEnvMapFrame to
+ * RpMatFXMaterialGetDualBlendModes) and in the last (RpMatFXMaterialSetUVTransformMatrices), and calls it from the
+ * other twelve. As written VC6 calls it from the last too: 121 is left there, less the setter's 47 is 74. Tried, not
+ * kept: braces round the `return` in both helpers' `if` (84 each) with RpMatFXMaterialSetBumpMapFrame returning
+ * `material` and no result local (38, so not charged) give all of them as the original's and the same twenty calls
+ * (0x414 bytes against 0x430), but then 174
+ * instructions are off where this form has 105: the frame is 0x30 against 0x34, srcMaterial is in ebp where the
+ * original has edi, and the env map coefficient is copied with a mov where the original has fld/fstp. So the calls
+ * are right in that form and the registers aren't yet; it's the one to start from.
+ * MatFXMaterialStreamRead in that form: the original calls RpMatFXMaterialSetDualBlendModes (65), so under 65 is left
+ * there, and ours has 93; it calls MatFXGetData twice among five setters, ours three times. One more MatFXGetData
+ * expanded (RpMatFXMaterialSetEnvMapTexture's needs 578 before it, ours has 548) would leave 9. */
 /* (rw8) Under VC6, 106 instructions off (from 223) with a result local in RpMatFXMaterialSetBumpMapFrame: VC6 then
  * calls MatFXGetConstData out of line seven times and MatFXGetData six, against the original's seven and five (VC6 also
  * calls the UV transform setter's MatFXGetData, which the original inlines). Result locals in the other setters (the

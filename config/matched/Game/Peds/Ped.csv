@@ -123,7 +123,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e1a00,src/Game/Peds/Ped.cpp,?WorkOutHeadingForMovingFirstPerson@CPed@@QAEMM@Z,matching,272,90,,,,
 5e1b10,src/Game/Peds/Ped.cpp,?UpdatePosition@CPed@@QAEXXZ,matching,1168,90,,,,
 5e1fa0,src/Game/Peds/Ped.cpp,?ProcessBuoyancy@CPed@@QAEXXZ,matching,1424,90,83d900,32,cc,83d900
-5e2530,src/Game/Peds/Ped.cpp,?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z,nonmatching,4352,90,83d920,48,90,83d920
+5e2530,src/Game/Peds/Ped.cpp,?ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z,matching,4352,90,83d920,48,90,83d920
 5e3630,src/Game/Peds/Ped.cpp,?particleProduceFootSplash@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,400,90,,,,
 5e37c0,src/Game/Peds/Ped.cpp,?particleProduceFootDust@@YAXPAVCPed@@ABVCVector@@MH@Z,matching,416,90,,,,
 5e3960,src/Game/Peds/Ped.cpp,?IsPedInControl@CPed@@QAE_NXZ,matching,48,90,,,,

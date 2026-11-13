@@ -44,6 +44,11 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 125): `add
+// (mul tv679) fd70 (mul tv687) 0370 (mul tv683) 0070`: a square's hash is 3*n*64 mod 65536, which wraps between tv682
+// and tv683, so z (tv679) sorts first. With 4 or more C2 temporaries ahead of line 125 all three wrap and it's x, y, z:
+// four `* 1.0f` bracket pairs in case 1's GetUp().z test MATCH (5 too; 1-2 don't). The original had 4+ more temporaries
+// before the vehicle loop; Android's single `if`, a float local for the speed and `Int32 i;` at the top don't add any.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 6 bytes.
 // 6 bytes differ: the vehicle loop's Magnitude sums its squares y, z, x where the original sums x, y, z, though the same

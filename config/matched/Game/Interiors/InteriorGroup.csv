@@ -23,7 +23,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 595290,src/Game/Interiors/InteriorGroup.cpp,?Exit@InteriorGroup_c@@QAEXXZ,matching,144,90,,,,
 595320,src/Game/Interiors/InteriorGroup.cpp,?Setup@InteriorGroup_c@@AAEXXZ,matching,96,90,,,,
 595380,src/Game/Interiors/InteriorGroup.cpp,?ArePathsLoaded@InteriorGroup_c@@AAEEXZ,matching,528,90,,,,
-595590,src/Game/Interiors/InteriorGroup.cpp,?SetupPaths@InteriorGroup_c@@AAEXXZ,nonmatching,4176,00,,,,
+595590,src/Game/Interiors/InteriorGroup.cpp,?SetupPaths@InteriorGroup_c@@AAEXXZ,matching,4176,90,,,,
 5965e0,src/Game/Interiors/InteriorGroup.cpp,?SetupHousePeds@InteriorGroup_c@@AAEXXZ,matching,592,90,83d0c0,32,cc,83d0c0
 596830,src/Game/Interiors/InteriorGroup.cpp,?UpdatePeds@InteriorGroup_c@@AAEXXZ,matching,96,90,,,,
 596890,src/Game/Interiors/InteriorGroup.cpp,?SetupPeds@InteriorGroup_c@@AAEXXZ,matching,80,90,,,,

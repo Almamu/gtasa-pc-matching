@@ -268,6 +268,9 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: crack bytes only (rewritten.csv: moved), but
+// `--equivalent` refuses the rewritten `push eax; mov eax, -1; cmp esi, eax; lea ecx, [ecx]; pop eax` (`+ce: cmp esi,
+// -1 against the original's push eax`): a tools-level case, not a source one.
 // (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
 // (up to 8 places), with its other generators: nothing closer.
 // (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
@@ -380,6 +383,8 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocation of the jump chain (cl follows all
+// three in eax before saving esi/edi); VC10 gives Steam's bytes, so the source is right for VC10.
 // (tiny4, 2026-11-12) VC10 gives Steam's bytes for this source exactly (`dual.py --nonmatching`, a certain pair), so
 // only cl 13's register choice for the three jumps is off (it isn't dual while cl 13 differs). Not moved (all 12) by:
 // 1-8 valued-locals probes, `T x; x = e;` splits and joins, a copy of `this` first, the jumps as `ScriptSpace + JumpTo
@@ -536,6 +541,8 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: the original keeps free_index in
+// memory (weight 0 or less) and the loop in ebp; here the loop is coloured first, into ecx.
 // (gp3e, 2026-11-12) Statement generators (swap, else, lone brackets) and hand variants with combinations: free_index
 // initialised at its declaration (18 normalised against 21; free_index still in a register, not the original's stack
 // slot), Android's two loops (62), else-if for the free-slot test, int16 free_index or loop, a reference to the entry,

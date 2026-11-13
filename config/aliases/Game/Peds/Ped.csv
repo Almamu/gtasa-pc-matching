@@ -136,6 +136,7 @@ name,label
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE
+?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_fShadowDisplacementX@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementXE
 ?m_fShadowDisplacementY@CTimeCycle@@2PAMA,_ZN10CTimeCycle22m_fShadowDisplacementYE
 ?m_fShadowFrontX@CTimeCycle@@2PAMA,unk_b79f90
@@ -148,6 +149,7 @@ name,label
 ?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_apPedStats@CPedStats@@2PAV1@A,_ZN9CPedStats13ms_apPedStatsE
+?ms_colModelPed2@CTempColModels@@2VCColModel@@A,unk_968e20
 ?ms_fSenseRangeOfMissionPeds@CPedIntelligence@@2MB,unk_86c92c
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
@@ -202,6 +204,7 @@ __real@3c03126f,gravity
 __real@3c23d70a,unk_858c58
 __real@3c8efa35,unk_8595ec
 __real@3ca3d70a,unk_858b38
+__real@3d088889,unk_858f10
 __real@3d23d70b,unk_863244
 __real@3d4ccccd,g_blendDistInv_
 __real@3d800000,unk_858620
@@ -265,6 +268,7 @@ __real@47c34fff,unk_86c328
 __real@bc23d70a,unk_86c310
 __real@bc83126f,unk_86c320
 __real@bdcccccd,unk_858ef4
+__real@be19999a,unk_86c330
 __real@be851eb8,unk_86c334
 __real@be99999a,unk_858ee4
 __real@bf5df3b6,unk_86c32c

@@ -67,7 +67,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 44e4f0,src/Game/Control/pathfind.cpp,?RemoveBadStartNode@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@PAF@Z,matching,288,90,,,,
 44e610,src/Game/Control/pathfind.cpp,?CountFloodFillGroups@CPathFind@@QAEXE@Z,matching,368,90,,,,
 44e780,src/Game/Control/pathfind.cpp,?CheckGrid@CPathFind@@QAEXXZ,matching,16,90,,,,
-44e790,src/Game/Control/pathfind.cpp,?GeneratePedCreationCoors@CPathFind@@QAEEMMMMMMPAVCVector@@PAVCNodeAddress@@1PAM_NPAVCMatrix@@@Z,nonmatching,1296,90,,,,
+44e790,src/Game/Control/pathfind.cpp,?GeneratePedCreationCoors@CPathFind@@QAEEMMMMMMPAVCVector@@PAVCNodeAddress@@1PAM_NPAVCMatrix@@@Z,matching,1296,90,,,,
 44eca0,src/Game/Control/pathfind.cpp,?GeneratePedCreationCoors_Interior@CPathFind@@QAE_NMMPAVCVector@@PAVCNodeAddress@@1PAM@Z,matching,800,90,,,,
 44efc0,src/Game/Control/pathfind.cpp,?CalcRoadDensity@CPathFind@@QAEMMM@Z,matching,464,90,,,,
 44f190,src/Game/Control/pathfind.cpp,?CalcDistToAnyConnectingLinks@CPathFind@@QAEMPAVCPathNode@@VCVector@@@Z,matching,304,90,,,,

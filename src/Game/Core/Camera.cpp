@@ -358,6 +358,41 @@ void CCamera::RenderMotionBlur()
     }
 }
 
+// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
+// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
+// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
+// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). The place between
+// RenderMotionBlur and ProcessVectorTrackLinear(float) is picked for that count: gHandShaker is at 44 (each of the two
+// functions it moved ahead of on 2026-11-13 is 6 symbols; it was at 56), with room for 19 more symbols ahead of it and
+// 23 fewer (symptoms 2026-11-13-0054 and 2026-11-13-0946)
+class CHandShaker
+{
+public:
+    CVector ang;  // 0x00
+    CVector lim;  // 0x0c
+    CVector motion;  // 0x18
+    CVector vel;  // 0x24
+    CVector slow;  // 0x30
+    CMatrix resultMat;  // 0x3c
+    float scaleReactionMin;  // 0x84
+    float scaleReactionMax;  // 0x88
+    int32 twitchFreq;  // 0x8c
+    float twitchVel;  // 0x90
+    CHandShaker() { SetDefaults(); }
+    ~CHandShaker() {}
+    void Reset();
+    void SetDefaults();
+    void Process(float degree);
+};
+
+extern CHandShaker gHandShaker[6];
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+}
+
 void CCamera::ProcessVectorTrackLinear(float t)
 {
     m_bVectorTrackScript = true;
@@ -401,40 +436,6 @@ void CCamera::ProcessVectorMoveLinear(float t)
         m_VectorMoveScript.y = m_vectorMoveFrom.y + t * (m_vectorMoveTo.y - m_vectorMoveFrom.y);
         m_VectorMoveScript.z = m_vectorMoveFrom.z + t * (m_vectorMoveTo.z - m_vectorMoveFrom.z);
     }
-}
-
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
-// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
-// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). The place between
-// ProcessVectorMoveLinear and ProcessFOVLerp is picked for that count: gHandShaker is at 42, with room for 21 more symbols
-// ahead of it and 21 fewer (symptom 2026-11-13-0054)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
-extern CHandShaker gHandShaker[6];
-
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
 }
 
 void CCamera::ProcessFOVLerp(float t)
@@ -581,6 +582,46 @@ int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
 float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
+
+// FAKEMATCH (#2103): declared here for its symbol number, with nine pad declarations to place it.
+// Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's
+// number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
+// of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
+// accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
+// the declarations above do now. Without the pads it's at 1; with them at 10, with room for 3 fewer and 9 more symbols
+// ahead of it (symptom 2026-11-13-0230; 30-37 match too)
+struct CameraPad1;
+struct CameraPad2;
+struct CameraPad3;
+struct CameraPad4;
+struct CameraPad5;
+struct CameraPad6;
+struct CameraPad7;
+struct CameraPad8;
+struct CameraPad9;
+class CHeliCamSettings;
+extern CHeliCamSettings gHCM[1];
+
+// FAKEMATCH (#2205): sixteen pad declarations for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
+// 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
+// 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
+struct ArrestPad1;
+struct ArrestPad2;
+struct ArrestPad3;
+struct ArrestPad4;
+struct ArrestPad5;
+struct ArrestPad6;
+struct ArrestPad7;
+struct ArrestPad8;
+struct ArrestPad9;
+struct ArrestPad10;
+struct ArrestPad11;
+struct ArrestPad12;
+struct ArrestPad13;
+struct ArrestPad14;
+struct ArrestPad15;
+struct ArrestPad16;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -790,6 +831,11 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
 // valued-locals count effect, as in #1275's GetPosition drafts), and declaring Android's unused debugSource, debugFront
 // and debugUp undoes it again
+// (cam2, 2026-11-13) The log's numbers behind that: each x term is ranked by C2's numbers of operator+='s two pointer
+// temporaries mod 8, `this` numbered ahead of the argument (22 and 23 in the first sum, 26 and 27 in the second). The
+// original's order needs each pair to straddle a multiple of 8 (one more symbol ahead of the first sum and four more
+// between the two), or the argument numbered first, which is what the if/return GetPosition does. Named locals are all
+// numbered ahead of the temporaries, two each, so no declaration comes between the sums (docs/journal/2026-11-13-0804)
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -1461,6 +1507,10 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // case's at 190, 356, 356, 687: a switch weighs its cases by how many labels it has (no case 0: 91..290; default
 // alone stays low), so case 0's copy can't merge with default's. Case 0 falling into default without a break gives
 // default the original's 48, 72, 72, 119 but keeps case 0's calls; case 0 after default changes nothing.
+// (cam2, 2026-11-13) Process_Rocket's input form (the read in one if/else, the offsets in a second one on bUsingMouse,
+// `FOV * 0.0125f` written out) made Process_Rocket match, but here it's 0x34 bytes longer than the original with as many
+// lines of diff (1355 against 1351), so it's left as it was: the differences ahead of the input code (the four constants'
+// stack slots from the first instructions on, TargetFOV's store through edx) have to go first.
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {
@@ -1921,17 +1971,11 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 }
 #endif
 
-#ifdef NONMATCHING
 // PC's input is its own: the mouse when it's moved, or else the pad's sniper-mode look, squared and signed; Android
-// reads its touch, joypad and mouse settings instead.
-// Differs only in that input code: the original lays the mouse arm out after the Alpha clamp's first arm (jumping back
-// to the join, so the stick arm falls into it), and computes the mouse arm's fStickX and fStickY before fFOVScale (fStickY
-// stored), where cl here moves both into their uses; the stick arm's fStickX, fStickY and fFOVScale also get each
-// other's stack slots. Everything from ClipBeta on matches. Tried: either arm first, the test as || or && or through a
-// bool, the Beta/Alpha updates in each arm, compound assignments, and block or function scope for the stick locals.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// reads its touch, joypad and mouse settings instead. The input is read in one if/else and turned into the offsets in
+// a second one on bUsingMouse: the optimiser threads the flag away, and what's left
+// of it is the layout (the mouse arm after the Alpha clamp's first arm) and fStickX and fStickY worked out ahead of
+// their products. `FOV * 0.0125f` is written out at each use (Android: `(FOV / 80.0f)`)
 void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                           bool bHeatSeeking)
 {
@@ -1978,15 +2022,30 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
 
         float fStickX;
         float fStickY;
-        float fFOVScale;
         float StickBetaOffset;
         float StickAlphaOffset;
 
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
-        if (vecMouseMovement.x == 0.0f && vecMouseMovement.y == 0.0f)
+        bool bUsingMouse = false;
+        if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
+        {
+            bUsingMouse = true;
+            fStickX = vecMouseMovement.x * -3.0f;
+            fStickY = vecMouseMovement.y * 4.0f;
+        }
+        else
         {
             fStickX = -CPad::GetPad(0)->SniperModeLookLeftRight((CPed *)CamTargetEntity);
             fStickY = CPad::GetPad(0)->SniperModeLookUpDown((CPed *)CamTargetEntity);
+        }
+
+        if (bUsingMouse)
+        {
+            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        }
+        else
+        {
             float fSignX = 1.0f;
             float fSignY = 1.0f;
 
@@ -1995,23 +2054,10 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
             if (fStickY < 0.0f)
                 fSignY = -1.0f;
 
-            fFOVScale = FOV * 0.0125f;
-
-            float fSpeedX = fStickX * fStickX * 0.0001f;
-            float fScaleX = fFOVScale * 0.0571428575f;
-            StickBetaOffset = fSpeedX * fScaleX * CTimer::GetTimeStep() * fSignX;
-            float fSpeedY = fStickY * fStickY * 4.44444449e-05f;
-            float fScaleY = fFOVScale * 0.0714285746f;
-            StickAlphaOffset = fSpeedY * fScaleY * CTimer::GetTimeStep() * fSignY;
-        }
-        else
-        {
-            fStickX = vecMouseMovement.x * -3.0f;
-            fStickY = vecMouseMovement.y * 4.0f;
-            fFOVScale = FOV * 0.0125f;
-
-            StickBetaOffset = fStickX * (fFOVScale * CCamera::m_fMouseAccelHorzntl);
-            StickAlphaOffset = fFOVScale * CCamera::m_fMouseAccelVertical * fStickY;
+            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) *
+                              CTimer::GetTimeStep() * fSignX;
+            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) *
+                               CTimer::GetTimeStep() * fSignY;
         }
 
         Beta += StickBetaOffset;
@@ -2106,7 +2152,6 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
     static float rocketNearClip = 0.15f;
     RwCameraSetNearClipPlane(Scene.camera, rocketNearClip);
 }
-#endif
 
 float DEADCAM_HEIGHT_START = 2.0f;
 float DEADCAM_HEIGHT_RATE = 0.04f;
@@ -3539,19 +3584,10 @@ float WaveFunc(float val, float min, float max, float freq)
     float x = val - min;
     float t = x / dx;
     float tBig = t * freq * 360.0f;
-    float y = CMaths::Sin(tBig * PI / 180.0f);
+    float y = CMaths::Sin(DEGTORAD(tBig));
     return y;
 }
 
-#ifdef NONMATCHING
-// 68 bytes off, all scheduling at the end: the original interleaves the second line-of-sight test's first pushes with
-// the last `src +=` (the wave's), where ours pushes them later; the instructions and the frame are the same. Without
-// waveHeight, without newFOV, with colPoint after the ignore entity, other forms of WaveFunc (`__forceinline`, `static`,
-// one expression, not inline) and the product turned round changed nothing
-// (na13, 2026-11-12) Also unchanged at 68: brackets round the wave's product (either way), the wave's offset as a local,
-// the product folded into the call, the declarations of newFOV, colPoint and pHitEntity ahead of the sums. Setting
-// CWorld::pIgnoreEntity ahead of the wave's sum or of all the sums is 246 to 402 bytes off, `src = src + ...` 263 and
-// brackets round the pitch's scalars 344 to 684
 // PC flips dirMove with a multiply by -1, leaves the camera when TheCamera is less than unk_8ccdb8 (a tweak of its own,
 // 30) above the ground, works t out with an integer divisor and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
@@ -3683,14 +3719,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
     return true;
 }
-#endif
 
-#ifdef NONMATCHING
-// 18 bytes off, all scheduling: the second line-of-sight test's pushes come later among the last `src +=`'s
-// instructions than the original's (as in Process_DW_PlaneCam1), and the original drops and reloads one sum where ours
-// keeps it. Parentheses round the two scale factors (`right *= (1.0f - t); fwd *= (1.0f - 2.0f * t);`) fixed the load of
-// the copies of targetForward and targetRight (71 to 18 bytes). Declaring right first, comparing the result with
-// false, assigning waveHeight apart and one sum for src changed nothing or made it worse
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
@@ -3769,7 +3798,9 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     fwd.Normalise();
     right.Normalise();
 
-    right *= (1.0f - t);
+    right *= 1.0f - t;
+    // FAKEMATCH (#1766): the parentheses (Android has none) are one scheduler node, which puts the two region edges of
+    // this block where the original's are; round `1.0f - t` instead they do the same
     fwd *= (1.0f - 2.0f * t);
     fwd *= dirMove3;
 
@@ -3818,7 +3849,6 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 5.0f, 1.0f);
     return true;
 }
-#endif
 
 // PC works t out from the camera's start and end times, and passes a near clip of 5 to Finalise_DW_CineyCams
 bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
@@ -8512,11 +8542,6 @@ static bool ACQUIRED_FREEAIM_DIRECTION;
 static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
 static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
 static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
-// FAKEMATCH (#2103): declared here for its symbol number, and count-placed. Process_DW_HeliChaseCam reloads this and
-// curTime after the search in the original's order only while gHCM's number is 0-2 or 7-19 mod 64 (here 13: 6 fewer to
-// 6 more symbols ahead of it keep it); just ahead of the function, where Android defines it, it doesn't match. When the
-// headers ahead of it gain or lose 6, move it again (symptom 2026-11-13-0230)
-extern CHeliCamSettings gHCM[1];
 int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
 int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
 
@@ -9457,13 +9482,17 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode);
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 
 #ifdef NONMATCHING
-// the input code differs as in Process_Rocket: the original lays the mouse arm out after the Alpha clamp's first arm and
-// gives fStickY TargetOrientation's stack slot and fFOVScale its own, where ours swaps them round; a few registers in
-// the head-bone and ResetStatics code differ too. Tried: the locals declared in every order, Android's two tests (with
-// && and with &), and the mouse arm first. PC's input is Process_Rocket's (the mouse, or else the pad's look, squared
-// and signed), it clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps
-// none of Android's dead locals. After every other function with statics, for its guard ($S)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
+// (cam2, 2026-11-13) 778 bytes off to 37 with Process_Rocket's input form (read in one if/else, turned into the offsets
+// in a second one on bUsingMouse) and fStickX and fStickY given their zeros at the top of the ped block: C2 numbers them
+// there, below 32, so the mouse arm's products take the accelerations ahead of them (declared at the input code they
+// were numbered past the first pool and came first). What's left: the scratch registers of the head-bone and
+// ResetStatics code are one turn of eax, ecx, edx off (the original's two `&posn` arguments are in ecx and edx, ours in
+// eax and ecx, and it copies TargetOrientation into edx ahead of Beta's store), and HeadDiff.Magnitude() squares x
+// ahead of y where ours squares y first.
+// PC's input is Process_Rocket's (the mouse, or else the pad's look, squared and signed), it clears four statics of its
+// own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps none of Android's dead locals. After every
+// other function with statics, for its guard ($S)
+// Tried earlier (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
@@ -9479,6 +9508,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
     if (CamTargetEntity->GetIsTypePed())
     {
+        float fStickX = 0.0f;
+        float fStickY = 0.0f;
         CVector posn = vecHeadCamOffset;
         RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->GetRwObject());
         int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
@@ -9546,17 +9577,30 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         RwV3d TorsoPos;
         ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
 
-        float fStickX;
-        float fStickY;
-        float fFOVScale;
         float StickBetaOffset;
         float StickAlphaOffset;
 
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
-        if (vecMouseMovement.x == 0.0f && vecMouseMovement.y == 0.0f)
+        bool bUsingMouse = false;
+        if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
+        {
+            bUsingMouse = true;
+            fStickX = vecMouseMovement.x * -3.0f;
+            fStickY = vecMouseMovement.y * 4.0f;
+        }
+        else
         {
             fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
             fStickY = CPad::GetPad(0)->LookAroundUpDown();
+        }
+
+        if (bUsingMouse)
+        {
+            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        }
+        else
+        {
             float X_Sign = 1.0f;
             float Y_Sign = 1.0f;
 
@@ -9565,23 +9609,10 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             if (fStickY < 0.0f)
                 Y_Sign = -1.0f;
 
-            fFOVScale = FOV * 0.0125f;
-
-            float fSpeedX = fStickX * fStickX * 0.0001f;
-            float fScaleX = fFOVScale * 0.0571428575f;
-            StickBetaOffset = fSpeedX * fScaleX * X_Sign * CTimer::GetTimeStep();
-            float fSpeedY = fStickY * fStickY * 4.44444449e-05f;
-            float fScaleY = fFOVScale * 0.0714285746f;
-            StickAlphaOffset = fSpeedY * fScaleY * Y_Sign * CTimer::GetTimeStep();
-        }
-        else
-        {
-            fStickX = vecMouseMovement.x * -3.0f;
-            fStickY = vecMouseMovement.y * 4.0f;
-            fFOVScale = FOV * 0.0125f;
-
-            StickBetaOffset = fStickX * (fFOVScale * CCamera::m_fMouseAccelHorzntl);
-            StickAlphaOffset = fFOVScale * CCamera::m_fMouseAccelVertical * fStickY;
+            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) * X_Sign *
+                              CTimer::GetTimeStep();
+            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) * Y_Sign *
+                               CTimer::GetTimeStep();
         }
 
         Beta += StickBetaOffset;

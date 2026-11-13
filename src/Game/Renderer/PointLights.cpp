@@ -80,26 +80,14 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
     }
 }
 
-#ifdef NONMATCHING
-// (tiny2) The slot order (original Range, Multiplier, Distance, Delta, LightMult from the bottom) didn't move for: 0-63
-// extern declarations ahead of the function (not a symbol-count effect), 1-19 unused float locals or 1-8 unused CVectors,
-// Distance/RDistance/DotPr/Range/Multiplier/Delta in their own blocks, LightMult initialised at its declaration, sqrtf,
-// `LightMult = LightMult * DistScaled`, `(1.0f - DistScaled)` written out at each use or in its own local; all 44 bytes.
-// Floats DeltaX/Y/Z (any declaration order) give DeltaZ, DeltaY, DeltaX, Multiplier, Range, Distance, LightMult (48)
-// (gp3c batch) generators (sink/hoist/tail/else/flip/swap/isplit/lone/probe 1-8; ~30) and combinations of: Multiplier =
-// 1 - DistScaled before the pPointLightsTotal test (Android) or in its own local, LightMult initialised at its
-// declaration, a separate Dir vector for the normalised delta, Delta.Magnitude(), a bracketed return: the frame never
-// moves (all still 64 stack-offset differences); a Dir vector or Magnitude() change the code (29+)
-// 44 bytes differ, all of them stack offsets: the original has Range at 0x10, Multiplier at 0x14, Delta at 0x1c and
-// LightMult at 0x28, and this has Multiplier at 0x10, Range at 0x14, LightMult at 0x1c and Delta at 0x20. The order of the
-// declarations, their scope and the names don't change it. Delta has to be a CVector, as x, y and z go up in memory
-// Also tried (n4b): Android's separate DeltaX/Y/Z floats put LightMult in the original's slot but reverse the deltas;
-// Multiplier hoisted, LightMult initialised at its declaration, Delta *= RDistance, Range in the loop: no better
+// PC: no MultNorm, the total takes a third of each colour, and the falloff is flat up to half the range. The deltas
+// and the normalised direction are Android's separate floats (DeltaX/Y/Z, DirX/Y/Z), not a CVector: the original has
+// them above Range, Multiplier and Distance and below LightMult, which a 12-byte local can't be, as cl packs the frame
+// by size first (docs/decompiling.md#the-stack-frame), and each Dir takes its Delta's slot.
 float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *pPointLightsTotal, CEntity *pEntity)
 {
-    CVector Delta;
-    float Range, Distance, Multiplier;
-    float LightMult, DistScaled, RDistance, DotPr;
+    float Range, DeltaX, DeltaY, DeltaZ, Distance, Multiplier;
+    float LightMult, DistScaled, RDistance, DirX, DirY, DirZ, DotPr;
     Int16 Light;
 
     LightMult = 1.0f;
@@ -109,25 +97,29 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
         if (aLights[Light].Type != 3 && aLights[Light].Type != 4)
         {
             Range = aLights[Light].Range;
-            Delta.x = aLights[Light].Coors.x - pCoors->x;
-            if (Delta.x > -Range && Delta.x < Range)
+            DeltaX = aLights[Light].Coors.x - pCoors->x;
+            if (DeltaX > -Range && DeltaX < Range)
             {
-                Delta.y = aLights[Light].Coors.y - pCoors->y;
-                if (Delta.y > -Range && Delta.y < Range)
+                DeltaY = aLights[Light].Coors.y - pCoors->y;
+                if (DeltaY > -Range && DeltaY < Range)
                 {
-                    Delta.z = aLights[Light].Coors.z - pCoors->z;
-                    if (Delta.z > -Range && Delta.z < Range)
+                    DeltaZ = aLights[Light].Coors.z - pCoors->z;
+                    if (DeltaZ > -Range && DeltaZ < Range)
                     {
-                        Distance = CMaths::Sqrt(Delta.x * Delta.x + Delta.y * Delta.y + Delta.z * Delta.z);
+                        Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY + DeltaZ * DeltaZ);
                         if (Distance < Range)
                         {
-                            DistScaled = Distance / Range;
                             if (aLights[Light].Type == 2)
                             {
-                                LightMult *= DistScaled;
+                                // FAKEMATCH (#2164): Android works DistScaled out once, ahead of the test. The original's
+                                // frame has Range below Multiplier and Distance below the deltas, which takes one more
+                                // reference to each than its code shows: the division in both arms, which cl merges
+                                // into the one ahead of the jump (docs/symptoms/2026-11-13-0710-code-cl-merges-*)
+                                LightMult *= Distance / Range;
                             }
                             else
                             {
+                                DistScaled = Distance / Range;
                                 if (pPointLightsTotal)
                                 {
                                     Multiplier = 1.0f - DistScaled;
@@ -144,20 +136,20 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                 if (Distance != 0.0f)
                                 {
                                     RDistance = 1.0f / Distance;
-                                    Delta.x *= RDistance;
-                                    Delta.y *= RDistance;
-                                    Delta.z *= RDistance;
+                                    DirX = DeltaX * RDistance;
+                                    DirY = DeltaY * RDistance;
+                                    DirZ = DeltaZ * RDistance;
 
                                     if (aLights[Light].Type == 1 && aLights[Light].pCastingEntity != pEntity)
                                     {
-                                        DotPr = Delta.x * aLights[Light].Dir.x + Delta.y * aLights[Light].Dir.y +
-                                                Delta.z * aLights[Light].Dir.z;
+                                        DotPr = DirX * aLights[Light].Dir.x + DirY * aLights[Light].Dir.y +
+                                                DirZ * aLights[Light].Dir.z;
                                         Multiplier *= CMaths::Max(0.0f, (-DotPr - 0.5f) * 2.0f);
                                     }
 
                                     if (Multiplier > 0.0f)
                                     {
-                                        AddAnExtraDirectionalLight(Scene.world, Delta.x, Delta.y, Delta.z,
+                                        AddAnExtraDirectionalLight(Scene.world, DirX, DirY, DirZ,
                                                                    Multiplier * aLights[Light].Red,
                                                                    Multiplier * aLights[Light].Green,
                                                                    Multiplier * aLights[Light].Blue);
@@ -173,7 +165,6 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
 
     return LightMult;
 }
-#endif
 
 float CPointLights::GetLightMultiplier(const CVector *pCoors)
 {
@@ -232,21 +223,17 @@ void CPointLights::RemoveLightsAffectingObject()
 // in .data, between other files' data
 extern float FogSizes[8];
 
-#ifdef NONMATCHING
 // PC's is older than Android's: the coordinates are cut to 16 bits and rounded down with a %, the sprite's index comes
-// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. The code and the
-// frame's size are the original's; its locals' slots aren't. The original keeps the float Y in the slot of the integer
-// Y it's loaded from, and Size, MinX, MaxX and the inner loop's start one slot higher. The order of the declarations
-// doesn't change that. Without fX and fY, or with the second differences in DiffX and DiffY, the first dot product keeps DiffY on the
-// FPU stack, and the frame is 4 bytes smaller
-// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
+// from the shifted coordinates with its low bit as the test, and the light type is tested with ifs. X, Y and Index
+// are each loop nest's own (the original has them in other slots in the two), and the directional light's second
+// differences are stored in DiffX and DiffY again, where Android has DiffX2 and DiffY2: the original has one slot
+// for both
 void CPointLights::RenderFogEffect()
 {
-    Int32 Light, X, Y;
-    Int16 Index;
+    Int32 Light;
     RwV3d ScreenPos;
     float MinX, MaxX, MinY, MaxY;
-    float DiffX2, DiffY2, DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
+    float DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
     float Intensity, LengthRel;
     float Strength;
     CColPoint TestColPoint;
@@ -314,11 +301,11 @@ void CPointLights::RenderFogEffect()
                     MinY -= 5.0f;
                     MaxY += 5.0f;
 
-                    for (X = (Int16)MinX - (Int16)MinX % 4; X <= (Int16)MaxX + 4; X += 4)
+                    for (Int32 X = (Int16)MinX - (Int16)MinX % 4; X <= (Int16)MaxX + 4; X += 4)
                     {
-                        for (Y = (Int16)MinY - (Int16)MinY % 4; Y <= (Int16)MaxY + 4; Y += 4)
+                        for (Int32 Y = (Int16)MinY - (Int16)MinY % 4; Y <= (Int16)MaxY + 4; Y += 4)
                         {
-                            Index = ((X >> 2) ^ (Y >> 2)) & 15;
+                            Int16 Index = ((X >> 2) ^ (Y >> 2)) & 15;
                             if (Index & 1)
                             {
                                 Index >>= 1;
@@ -337,14 +324,14 @@ void CPointLights::RenderFogEffect()
                                     {
                                         FogPos.z = TestColPoint.GetPosition().z + 1.3f;
 
-                                        DiffX2 = X - aLights[Light].Coors.x;
-                                        DiffY2 = Y - aLights[Light].Coors.y;
+                                        DiffX = X - aLights[Light].Coors.x;
+                                        DiffY = Y - aLights[Light].Coors.y;
                                         DiffZ = FogPos.z - aLights[Light].Coors.z;
-                                        DotP = DiffX2 * aLights[Light].Dir.x + DiffY2 * aLights[Light].Dir.y +
+                                        DotP = DiffX * aLights[Light].Dir.x + DiffY * aLights[Light].Dir.y +
                                                DiffZ * aLights[Light].Dir.z;
                                         if (DotP > 0.0f && DotP < 12.0f)
                                         {
-                                            LenSq = DiffX2 * DiffX2 + DiffY2 * DiffY2 + DiffZ * DiffZ;
+                                            LenSq = DiffX * DiffX + DiffY * DiffY + DiffZ * DiffZ;
                                             PerpSq = LenSq - DotP * DotP;
 
                                             if (PerpSq < 25.0f)
@@ -385,11 +372,11 @@ void CPointLights::RenderFogEffect()
                         MinY = aLights[Light].Coors.y - Size;
                         MaxY = Size + aLights[Light].Coors.y;
 
-                        for (X = (Int16)MinX - (Int16)MinX % 2; X <= (Int16)MaxX + 2; X += 2)
+                        for (Int32 X = (Int16)MinX - (Int16)MinX % 2; X <= (Int16)MaxX + 2; X += 2)
                         {
-                            for (Y = (Int16)MinY - (Int16)MinY % 2; Y <= (Int16)MaxY + 2; Y += 2)
+                            for (Int32 Y = (Int16)MinY - (Int16)MinY % 2; Y <= (Int16)MaxY + 2; Y += 2)
                             {
-                                Index = ((X / 2) ^ (Y / 2)) & 15;
+                                Int16 Index = ((X / 2) ^ (Y / 2)) & 15;
                                 if (Index & 1)
                                 {
                                     Index >>= 1;
@@ -437,7 +424,6 @@ void CPointLights::RenderFogEffect()
 
     CSprite::FlushSpriteBuffer();
 }
-#endif
 
 bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
 {

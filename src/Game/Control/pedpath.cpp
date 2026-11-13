@@ -182,35 +182,22 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
     }
 }
 
-#ifdef NONMATCHING
-// inl2 (2026-11-12, inline cost): PossiblyAddThisNode's early cost (83) moves with nothing tried (Android's `>`, nested
-// or early-return bodies, a pList local in AddNodeToList, `&aDistList[0]`, `&pCurrentNode[-40]`, `(Int16)` arguments),
-// so only the sites' weight (55/56 against inlT 74) can keep it a call. Of 144 loop-form combinations (the node clear,
-// the sector and aDistList loops as for/while/do, the search's outer while/for(;;)/do and inner for/while) and the
-// Done/break forms, only these lift every site to 74 or more: all three loops ahead of the search written as `while`
-// (91/111; the function goes from 583 normalised instructions off to 47), but the node-clear loop as a while doubles
-// AdvanceCurrentScanCode's weight (38 to 78) and it's called where the original inlines it; any form that leaves
-// AdvanceCurrentScanCode at 38 keeps four or more sites at 64. A loop condition `pCurrentNode && !Done` with the
-// sites in an `else` reaches 74/87 too, but makes Done a real flag where the original threads the break.
-// Differs in block layout and register allocation (0x72f bytes against 0x740), and cl inlines PossiblyAddThisNode
-// where the original calls it (`#pragma auto_inline(off)` around PossiblyAddThisNode stops that, and leaves only the
-// rest): the original jumps from the StartX/TargetX test to one `return false` at the end, which the exhausted search
-// shares, where cl puts that return straight after the test; with it the loop padding moves, the target node's
-// DistanceToTarget, pNext and pPrevious are stored through aNodes' index instead of pTargetNode, and `mov eax, ebx`
-// (pCurrentNode = pStartNode) comes after the store of `*pNumNodesGiven = 0` instead of before it. Nesting the rest in
-// `if (StartX != TargetX || StartY != TargetY)` with `return false` after it, or a `break` with `if (Done)` for the
-// exhausted search, changed nothing or made it worse. These are the original's, against Android: the three ABS tests
-// as separate `if`s (their failures return before the pushes), pCurrentNode = pStartNode after the search (it reads
-// pStartNode's register), the back walk testing `pCurrentNode != pTargetNode` first, `pNextNode = NULL` ahead of the
-// tests, and pCurrentNode set before the point is written.
-// The logging compiler (nlead) scores the eight PossiblyAddThisNode calls early=83, weighted=55-56 against inlT=74, so
-// they inline; Android's order (the three as inlines after CalcPedRoute), Android's `DistanceToTarget > Distance`, a
-// do-while or `for (;;)` outer loop and a while inner loop leave them inlined (0x990 bytes against 0x740).
 // A route for a ped round vehicles and objects (not with PPFLG_CANJUMPCARS) over a 40x40 grid of 0.7 m cells, centred
 // halfway between the two points; the target has to be within 85% of the grid's 28 m. aNodes[x][y]: a node pointer's
 // +-40 is the next cell in x and +-1 in y. The search spreads out from the target with a queue bucketed by distance
 // (aDistList; a straight step costs 5, a diagonal 7) until it reaches the start, then walks back down the distances
-// from the start, writing up to NumNodesRequested points
+// from the start, writing up to NumNodesRequested points.
+// These are the original's, against Android: the three ABS tests as separate `if`s (their failures return before the
+// pushes); the target node's distance and links stored through aNodes' index; `!Done` in the inner loop's condition
+// and one test for leaving the outer one; the walk back inside `if (Done)` with `return false` last (the original's
+// one `return false` is the function's last block, and both failures jump to it); pCurrentNode = pStartNode after the
+// search (it reads pStartNode's register); the back walk testing `pCurrentNode != pTargetNode` first, `pNextNode =
+// NULL` ahead of the tests, and pCurrentNode set before the point is written.
+// The original calls PossiblyAddThisNode eight times, where cl inlines it unless each call weighs 74 or more: a call's
+// weight goes down as its block's estimated frequency goes up, everything after a `for` with an increment counts as
+// inside that loop, and a loop with two exit tests counts for less
+// (docs/symptoms/2026-11-13-0801-the-inline-weight-*). So the sector and aDistList loops can't be Android's `for`s,
+// while the node loop is one, as AdvanceCurrentScanCode is inlined after it.
 UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors, CVector *pCoorsList,
                              Int16 *pNumNodesGiven, Int16 NumNodesRequested)
 {
@@ -265,23 +252,31 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     nRight = MIN((Int32)CMaths::Floor(BottomRightPoint.x / 50.0f + 60.0f), 119);
     nBottom = MIN((Int32)CMaths::Floor(BottomRightPoint.y / 50.0f + 60.0f), 119);
 
+    // FAKEMATCH (#2181): `while` loops here and for aDistList below, where Android has `for`s: after a `for` with an
+    // increment cl's inliner takes everything for part of that loop, and inlines PossiblyAddThisNode
     if (Flag != PPFLG_CANJUMPCARS)
     {
-        for (LoopY = nTop; LoopY <= nBottom; LoopY++)
+        LoopY = nTop;
+        while (LoopY <= nBottom)
         {
-            for (LoopX = nLeft; LoopX <= nRight; LoopX++)
+            LoopX = nLeft;
+            while (LoopX <= nRight)
             {
                 CRepeatSector &rsector = CWorld::GetRepeatSector(LoopX, LoopY);
                 AddBlockadeSectorList(rsector.GetOverlapVehiclePtrList(), aNodes, &TopLeftPoint);
                 AddBlockadeSectorList(rsector.GetOverlapObjectPtrList(), aNodes, &TopLeftPoint);
+                LoopX++;
             }
+            LoopY++;
         }
     }
 
-    for (C = 0; C < 416; C++)
+    C = 0;
+    while (C < 416)
     {
         aDistList[C].pNext = NULL;
         aDistList[C].pPrevious = NULL;
+        C++;
     }
 
     pStartNode = &aNodes[StartX][StartY];
@@ -290,15 +285,15 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     pTargetNode->BlockedState = false;
 
     aDistList[0].pNext = pTargetNode;
-    pTargetNode->DistanceToTarget = 0;
-    pTargetNode->pNext = NULL;
-    pTargetNode->pPrevious = &aDistList[0];
+    aNodes[TargetX][TargetY].DistanceToTarget = 0;
+    aNodes[TargetX][TargetY].pNext = NULL;
+    aNodes[TargetX][TargetY].pPrevious = &aDistList[0];
 
     CurrentDist = 0;
     Done = false;
     while (!Done)
     {
-        for (pCurrentNode = aDistList[CurrentDist].pNext; pCurrentNode; pCurrentNode = pCurrentNode->pNext)
+        for (pCurrentNode = aDistList[CurrentDist].pNext; pCurrentNode && !Done; pCurrentNode = pCurrentNode->pNext)
         {
             if (pCurrentNode == pStartNode)
             {
@@ -326,48 +321,52 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
             if (pCurrentNode->Y < 39)
                 PossiblyAddThisNode(pCurrentNode + 1, CurrentDist + 5, aDistList);
         }
-        if (Done)
+        if (Done || CurrentDist == 414)
             break;
-        if (CurrentDist == 414)
-            return false;
         CurrentDist++;
     }
 
-    *pNumNodesGiven = 0;
-    pCurrentNode = pStartNode;
-
-    while (pCurrentNode != pTargetNode && *pNumNodesGiven < NumNodesRequested)
+    if (Done)
     {
-        pNextNode = NULL;
-        if (pCurrentNode->X > 0 && (pCurrentNode - 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode - 40;
-        else if (pCurrentNode->X < 39 && (pCurrentNode + 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode + 40;
-        else if (pCurrentNode->Y > 0 && (pCurrentNode - 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode - 1;
-        else if (pCurrentNode->Y < 39 && (pCurrentNode + 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode + 1;
-        else if (pCurrentNode->X > 0 && pCurrentNode->Y > 0 &&
-                 (pCurrentNode - 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode - 41;
-        else if (pCurrentNode->X > 0 && pCurrentNode->Y < 39 &&
-                 (pCurrentNode - 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode - 39;
-        else if (pCurrentNode->X < 39 && pCurrentNode->Y > 0 &&
-                 (pCurrentNode + 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode + 39;
-        else if (pCurrentNode->X < 39 && pCurrentNode->Y < 39 &&
-                 (pCurrentNode + 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
-            pNextNode = pCurrentNode + 41;
+        pCurrentNode = pStartNode;
+        *pNumNodesGiven = 0;
+        // FAKEMATCH (#2182): a store nothing reads, to Android's unused NodeCoors. The original adds the two
+        // z coordinates as Target + Start, which needs StartCoors.z referred to by name somewhere in the function
+        NodeCoors.z = StartCoors.z;
 
-        pCurrentNode = pNextNode;
-        pCoorsList[*pNumNodesGiven] = TopLeftPoint;
-        pCoorsList[*pNumNodesGiven].x += pCurrentNode->X * 0.7f;
-        pCoorsList[*pNumNodesGiven].y += pCurrentNode->Y * 0.7f;
-        (*pNumNodesGiven)++;
+        while (pCurrentNode != pTargetNode && *pNumNodesGiven < NumNodesRequested)
+        {
+            pNextNode = NULL;
+            if (pCurrentNode->X > 0 && (pCurrentNode - 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode - 40;
+            else if (pCurrentNode->X < 39 && (pCurrentNode + 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode + 40;
+            else if (pCurrentNode->Y > 0 && (pCurrentNode - 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode - 1;
+            else if (pCurrentNode->Y < 39 && (pCurrentNode + 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode + 1;
+            else if (pCurrentNode->X > 0 && pCurrentNode->Y > 0 &&
+                     (pCurrentNode - 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode - 41;
+            else if (pCurrentNode->X > 0 && pCurrentNode->Y < 39 &&
+                     (pCurrentNode - 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode - 39;
+            else if (pCurrentNode->X < 39 && pCurrentNode->Y > 0 &&
+                     (pCurrentNode + 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode + 39;
+            else if (pCurrentNode->X < 39 && pCurrentNode->Y < 39 &&
+                     (pCurrentNode + 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode + 41;
 
+            pCurrentNode = pNextNode;
+            pCoorsList[*pNumNodesGiven] = TopLeftPoint;
+            pCoorsList[*pNumNodesGiven].x += pCurrentNode->X * 0.7f;
+            pCoorsList[*pNumNodesGiven].y += pCurrentNode->Y * 0.7f;
+            (*pNumNodesGiven)++;
+        }
+
+        return true;
     }
 
-    return true;
+    return false;
 }
-#endif

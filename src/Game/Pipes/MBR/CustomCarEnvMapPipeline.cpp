@@ -1327,6 +1327,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: as pluginEnvAtmCopyConstructorCB,
+// offsetInObject (prio 30) takes edi at a 0/0/0 tie; the original's is in ebp.
 // (tiny2) Also tried, all leaving offsetInObject in edi (34 bytes or worse): ppSrcData/ppDstData locals in either order
 // with the memcpy through them, a chained `*ppDstData = pDstData = New()`, `== NULL`, explicit casts on the memcpy,
 // memmove, the memcpy's size or the offset in a local, a result local, the fake data stored through a pointer local,
@@ -1434,6 +1436,9 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source structure: the first difference is a
+// scheduler tie on the parameters' loads, but the gap is the original's branch round one call (push eax; jmp; push 0),
+// which every ternary form folds.
 // The original has both branches of a test of the data around one call (push eax; jmp; push 0), which every form tried folds
 // (Android's text with its tempData block, *ppData ? *ppData : NULL and pData through a local included), and it loads
 // offsetInObject before object. Ten more spellings of the ternary in the argument (!=, ==, negated, casts, 0) all fold.
@@ -1511,6 +1516,9 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 o
 }
 
 #ifdef NONMATCHING
+// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: offsetInObject (prio 26) takes
+// edi at a 0/0/0 tie with ebx/ebp. In the original it's in ebp with edi pushed only round the memcpy, so edi wasn't
+// free to it: its range reached the memcpy, or the memcpy's came first.
 // As pluginEnvMatCopyConstructorCB: the register of offsetInObject
 // Also tried (n4b): Android's text (pointer-to-pointer locals, chained store), the store split, an early return for the
 // failed New, and the offset added on the left: no change

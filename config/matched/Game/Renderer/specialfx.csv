@@ -60,7 +60,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 723fb0,src/Game/Renderer/specialfx.cpp,?Update@CBulletTraces@@SAXXZ,matching,272,90,,,,
 7240c0,src/Game/Renderer/specialfx.cpp,?Update@CMotionBlurStreaks@@SAXXZ,matching,32,90,,,,
 7240e0,src/Game/Renderer/specialfx.cpp,?Render@CMotionBlurStreaks@@SAXXZ,matching,224,90,,,,
-7241c0,src/Game/Renderer/specialfx.cpp,?Render@CBrightLights@@SAXXZ,nonmatching,1456,90,,,,
+7241c0,src/Game/Renderer/specialfx.cpp,?Render@CBrightLights@@SAXXZ,matching,1456,90,,,,
 724770,src/Game/Renderer/specialfx.cpp,?RegisterOne@CBrightLights@@SAXVCVector@@000EEEE@Z,matching,288,90,,,,
 724890,src/Game/Renderer/specialfx.cpp,?Render@CShinyTexts@@SAXXZ,matching,720,90,,,,
 724b60,src/Game/Renderer/specialfx.cpp,?RegisterOne@CShinyTexts@@SAXVCVector@@000MMMMMMMMEEEEM@Z,matching,480,90,,,,
