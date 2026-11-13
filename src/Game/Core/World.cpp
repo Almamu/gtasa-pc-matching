@@ -3671,6 +3671,22 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
 // Measured with the brackets: the loops over NextYTile on CurrentYTile 2893 bytes (777 aligned lines against 371), the
 // column loop on StartTileX as well 2883, the last column's loops too 3733, without the column loop 3730, and only the
 // column loop on StartTileX 2812 (362 lines). None is kept: each moves the first difference back to the top.
+// (ch23, 2026-11-13) Three `if`s turned round, found by generating every comparison of the function the other way
+// and measuring each (docs/journal/2026-11-13-*-ch23-*): `nEndX > nStartX` over the row's two loops and
+// `LastYTile > CurrentYTile` over both last columns' (Android: `nStartX < nEndX`, `CurrentYTile < LastYTile`). Each
+// keeps the descending loop's entry test, as the original has it (docs/symptoms/2026-11-13-0437-*). 382 differing
+// instructions of a sequence diff to 140, and 50 with stack slots and loop padding masked; the byte count goes UP,
+// 2841 to 4240, as the code after the first kept test no longer lines up with the original's.
+// What's left, read off that diff: three slots turned round among fRatio and two of the tile coordinates (80h, 74h
+// and 7Ch in the original for 74h, 80h and 88h here); the first diagonal's first column keeps BOTH entry tests in the
+// original (cmp ebp, eax; jle; cmp eax, ebp; jg at 56c05c) and only the descending one here; the row's descending
+// loop reloads x from its slot into ebp each time round (jmp; mov ebp, [esp+78h] at 56be9b) where ours has it in
+// eax; and that loop's and the first column's ascending loop's argument loads come in another register order.
+// `for (LoopYTile = CurrentYTile; NextYTile >= LoopYTile; LoopYTile++)` in the first column gives that loop the
+// original's argument order (134, 44 masked) without its entry test, so it's a stand-in and isn't kept. From this
+// form no single comparison turned round, loop run on its start variable (nStartY, nStartX, CurrentYTile) or
+// if/else with its arms swapped comes closer, and neither does any of the 32 spellings of the first column's block
+// (the if either way, each loop on LoopYTile or CurrentYTile, each loop's test either way).
 //
 // The nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's.
@@ -3725,7 +3741,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
     }
     else if (nStartY == nEndY)
     {
-        if (nStartX < nEndX)
+        if (nEndX > nStartX)
         {
             for (int32 x = nStartX; x <= nEndX; x++)
             {
@@ -3816,7 +3832,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 CurrentYTile = NextYTile;
             }
 
-            if (CurrentYTile < LastYTile)
+            if (LastYTile > CurrentYTile)
             {
                 for (LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
@@ -3904,7 +3920,7 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 CurrentYTile = NextYTile;
             }
 
-            if (CurrentYTile < LastYTile)
+            if (LastYTile > CurrentYTile)
             {
                 for (LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
