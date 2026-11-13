@@ -658,27 +658,10 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 }
 #endif
 
-#ifdef NONMATCHING
-// (x87a, 2026-11-12) The pair is prtPos.x against cl's own common-subexpression temporary for bottom.x + right.x (tv1036
-// in cl's listing), both on the stack, so #2054's first-reference rule says nothing about it: the temporary for
-// top.x + left.x already loads first, the y and z ones don't, and none of them has a source reference. Not tried further.
-// (tiny6, 2026-11-12) No change: every pair of forms of the two shared x sums (`prtPos.x + (bottom.x + right.x)`, its
-// terms the other way round, `(prtPos.x + bottom.x) + right.x`, the whole sum bracketed; 35 pairs), the texture arms as
-// `GetRaster(m_texturePtrN ? m_texturePtrN : m_texturePtr)` (11-20 off), the three colour stores chained, brackets
-// round the rotation product, brackets round every call of each callee, valued-locals probes 1-6,
-// case/else/flip/sink/hoist/swap generators. Its unused constant temporaries (logging compiler) are only the render-
-// state numbers 5, 10, 11 and 12, so this isn't a symbol-number window; it looks like the store-count family of
-// docs/symptoms/2026-11-12-1543-cl13-*.
-// Only the sum for the second vertex's x, in both triangles, differs: the original loads the x sum on the stack (bottom.x +
-// right.x) and adds prtPos.x, this does it the other way around. Every order of the three terms compiles to the same, and the
-// order of the locals' declarations doesn't change it. Nor did parentheses round any sum or argument, Render's order of
-// RenderBegin and pRaster, the colour stores, the declarations moved, or 1-7 extra valued locals (Render's copy of the same
-// tail matches).
-// Also tried (p3a, 2026-11-12): every combination of Android's pNewRaster = NULL (adds a slot), the (float) cast, its
-// size and multiplier forms and `!= 255`: no better.
-// Also tried (na7, 2026-11-12): all 24 orders of the four RwV3dScale statements (this one is the closest, the rest
-// 34-727 bytes). In cl's listing the x sum is prtPos.x plus a temporary of bottom.x + right.x shared by both
-// triangles, and its prtPos.x + (top.x + left.x) already comes out temporary first as the original's both do.
+// The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
+// moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
+// them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
+// beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
 void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
@@ -795,8 +778,8 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
         g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
-        renderInfo.size.x += renderInfo.sizeBias.x * (prtPtr->m_randR / 255.0f - 0.5f);
-        renderInfo.size.y += renderInfo.sizeBias.y * (prtPtr->m_randG / 255.0f - 0.5f);
+        renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / 255.0f) - 0.5f) * renderInfo.sizeBias.x);
+        renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / 255.0f) - 0.5f) * renderInfo.sizeBias.y);
 
         if (prtPtr->m_multSize < 255)
         {
@@ -875,7 +858,6 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
     RenderEnd();
 }
-#endif
 
 bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
 {
