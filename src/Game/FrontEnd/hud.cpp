@@ -1096,6 +1096,13 @@ void CHud::DrawWanted()
     }
 }
 
+// (rgn, 2026-11-13) 58 -> 26 bytes. The M16 branch now matches: its block is cut into 80-instruction scheduler regions
+// (symptom 2026-11-13-0353), and the third CRect's left store only lands after the pushes when the first region ends
+// at the second Draw call, i.e. with six bracket pseudo-instructions ahead of it, not three. ch_pos_x and ch_pos_y
+// written alike, each right-hand side and its half-size product in brackets, give exactly that (three to five end it
+// 1-3 instructions short, 53-58 bytes; the sizes written out as Android's `screenWidth / 640.0f * 64.0f` change the
+// frame, 1000+). What's left is branch 3's eax/ecx swap for the model info: its blocks are 4-11 nodes, so register
+// allocation, not a region.
 // (gpl2, 2026-11-12) The weapon texture's suffix is "CROSSHAIR" in capitals (the original pushes 866c68, which holds
 // that); code unchanged, 58 bytes off.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CTaskSimpleUseGun::GetSkipAim (588840) for
@@ -1211,11 +1218,11 @@ void CHud::DrawCrossHairs()
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
         {
-            float ch_size_x = (HUD_X(64.0f));
-            float ch_size_y = (HUD_Y(64.0f));
+            float ch_size_x = HUD_X(64.0f);
+            float ch_size_y = HUD_Y(64.0f);
 
-            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_X(64.0f)) * 0.5f);
-            float ch_pos_y = RsGlobal.screenHeight / 2 - (HUD_Y(64.0f)) * 0.5f;
+            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_X(64.0f) * 0.5f));
+            float ch_pos_y = (RsGlobal.screenHeight / 2 - (HUD_Y(64.0f) * 0.5f));
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(
                 CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f),

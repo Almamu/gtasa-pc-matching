@@ -6185,6 +6185,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 // or a cast for the bool, pPlane, and parentheses or a reciprocal for the ratios changed nothing (the parentheses
 // search too, 2026-11-11)
 // Also tried (p2c, 2026-11-12): every `/ 255.0f` (or every argument quotient) bracketed at once: still 14 bytes.
+// (rgn, 2026-11-13) Not a scheduler region: the call's block is one 30-node region. Its log has the xor (priority
+// 24576) issue after the brake ratio's fmul (62464) once the fild's 3-cycle latency is over, and the and (11264) after
+// the fstp (16385); the original issues both earlier, so either its bool's chain is taller or the fmul waits longer.
 void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 {
     CPlane *pPlane;
@@ -7355,6 +7358,13 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 // ProcessDummyHeli, the same code around these, match. The operands either way round, parentheses, a product the other
 // way round, pAutomobile for the health test and NearVolume after the frequency didn't help. Nor did (2026-11-11) the
 // parentheses search or 1-7 valued-local probes
+// (rgn, 2026-11-13) The first place (vp.pVehicle's load) is a scheduler region (symptom 2026-11-13-0353): the block
+// from CameraToVehicle to the health test is capped, its first region ends at the health test's fcomp, and the
+// original's order (add esp straight after NearVolume's fmul, the load between the frequency's fadd and fmul) is what a
+// region ending at that fadd gives, six nodes earlier: six redundant bracket pairs on xy_normalised's and
+// FrontLinearVolume's lines take it to 7 bytes, only the Apache branch's place left (three or four pairs end it at the
+// fstp or the load: 18 and 26). No natural six found: Android's operand order and bracketing of the three volume lines
+// and the frequency (32 combinations: 26 or 28), and either DotProduct's operands the other way round, change nothing.
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;

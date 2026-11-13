@@ -720,6 +720,13 @@ static const float fTestSkidMult2 = 0.9f;
 // (nslot, 2026-11-12) vecOrigMoveSpeed and the replay's vecTempSpeed declared and then assigned took it from 40 to 31
 // differing instructions (stack offsets aside; 34 and 35 with one of them). Hoisting or sinking the other locals, the
 // other class locals' forms and blocks: no better.
+// (rgn, 2026-11-13) The second front wheel's `(GetAdhesiveLimit(...) * fAdhesiveScalar)` brackets are gone (as the
+// other two copies write it): 20 -> 18 instructions off by an aligned diff, 1587 -> 1575 bytes. The 1.0f store's place
+// there is a scheduler region (symptom 2026-11-13-0353): the block from fSin (bDoRearWheelsFirst) to the jb is capped,
+// its first region ends at the fmul, and the original's order (fstp, 1.0f store, fld m_fBrakingSlide) needs that region
+// to end two instructions later, i.e. two fewer bracket pseudo-instructions before it. The only ones there are
+// CMaths::Sin/Cos's and DotProduct's (header-wide), so nothing natural is left at that site; the slot of its own (0x14)
+// isn't the scheduler's. The large difference from 6bc27f on is x87 code, not a capped region.
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -1432,7 +1439,7 @@ void CBike::ProcessControl()
                 fThrust = 0.0f;
 
                 m_aWheelColPoints[nFrontWheelLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-                fAdhesiveLimit = (g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar);
+                fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar;
                 float fBrakingAdhesiveSideLimit = 1.0f;
                 if (m_fBrakingSlide > 0.0f)
                 {

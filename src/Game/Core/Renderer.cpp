@@ -1237,6 +1237,12 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // the second). In a scratch copy of this function the pushes' place in the last block moved with statements well before
 // the first call (the `*= 0.2f` lines, the copies of points 5, 6, 9 and 10), and not with 0 to 15 declarations ahead of
 // the callback, so it isn't a symbol number (docs/symptoms/2026-11-12-1637)
+// (rgn, 2026-11-13) The pushes' place is a scheduler region (symptom 2026-11-13-0353): the block from oldCameraPosn to
+// the end is one block of 82+82+82+23 sched nodes, and the pushes can't issue before the last region, which starts at
+// the second block's frustumTri[3].y here. The original's last region starts at frustumTri[0].y, so the block needs
+// exactly 24 more nodes ahead of that point: 20 bracket pairs (each first-block line as `((p.x / 50.0f) + 60.0f)`) give
+// 22 bytes, 22 give 15, 24 give the original's code throughout, but the extra temporaries' numbers turn two TheCamera
+// operands round in the gbCameraStill test (+13f, +152). No natural source of 24 nodes found (Android's text has none).
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;
