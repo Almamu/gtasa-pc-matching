@@ -230,7 +230,8 @@ void CHeli::ProcessControl()
 
             if (m_LightBrightness < 0.9f || DistSqr > 7.0f * 7.0f)
             {
-                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
             }
             else
             {
@@ -284,7 +285,8 @@ void CHeli::ProcessControl()
                         if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
                                                            false, false))
                         {
-                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                            m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                            m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
                         }
                     }
 
@@ -318,7 +320,8 @@ void CHeli::ProcessControl()
                 }
                 else
                 {
-                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                    m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
+                    m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
                 }
             }
         }
