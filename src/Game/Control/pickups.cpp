@@ -1144,6 +1144,11 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (solo19, 2026-11-14) The original's line table has the function at pickups.cpp:2533-2785, with InsertNumberInString
+// at 2559 and SetProportional at 2771: about 210 lines between the string arm and the font calls compiled to nothing on
+// mobile, and the DWARF declares only Index, StringToPrint and pPickUpMsg (no WeaponType), so the dead store is what's
+// left of a long PC block that can't be read back. Not it: a switch on aMessages[Index].WeaponType with empty cases, or
+// the value stored into a local array (both dropped, 271 bytes).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the original keeps
 // an index (xor ecx, ecx) and a pointer to the array (0x97869c); ours walks one pointer (0x1c offset); plus the count
 // in dx/cx [60/271]

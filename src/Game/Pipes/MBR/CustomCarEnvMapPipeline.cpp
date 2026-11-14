@@ -1422,58 +1422,34 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(RwStream *stream, R
     return stream;
 }
 
-inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMaterialData **ppData)
-{
-    CustomEnvMapPipeMaterialData *pData = *ppData;
-    if (pData)
-        return pData;
-
-    return NULL;
-}
-
-#ifdef NONMATCHING
-// (dlocals, 2026-11-14) The DWARF's pData (read from *ppData at line 1218) and the block's unused tempData (1225) are
-// Android's text, already tried above; this is the select's shape, not a count.
-// (ch22, 2026-11-13) It's one call with the select in its first argument, not two calls merged: the original pops both
-// calls' arguments at once (`add esp, 14h`), where an if/else with a call in each arm pops 8 at the join (45 bytes).
-// Three outcomes for the select, by form (38 bytes is this draft): folded away when the test and the value are the
-// same tree once locals are substituted (every `x ? x : NULL` spelling, the value read through `void **` or the test
-// through `RwInt32 *` included: 38); `neg / sbb / and` when they aren't, `*ppData ? pData : NULL` with pData a local
-// read ahead (23; `== NULL`, `!`, `!= NULL`: 23; an unsigned `> 0`: 13, `cmp / sbb / and`); a real branch into a
-// register, `xor ecx, ecx / test / je / mov ecx, eax`, for `pMem = NULL; if (pData) pMem = pData;` (19, the nearest:
-// the loads of the two parameters and the select's place ahead of `push esi` are what's left). The original's branch
-// is at the pushes, after `&diskData` is pushed, so it's a `?:` in the argument that cl neither folds nor turns into
-// `sbb`: not found (`&*pData`, the address of its first member and an lvalue `?:` for the value: 42).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: source structure: the first difference is a
-// scheduler tie on the parameters' loads, but the gap is the original's branch round one call (push eax; jmp; push 0),
-// which every ternary form folds.
-// The original has both branches of a test of the data around one call (push eax; jmp; push 0), which every form tried folds
-// (Android's text with its tempData block, *ppData ? *ppData : NULL and pData through a local included), and it loads
-// offsetInObject before object. Ten more spellings of the ternary in the argument (!=, ==, negated, casts, 0) all fold.
-// An if/else with a call in each arm keeps the branch and the offsetInObject-first loads (with pData as a local), but
-// only the call is merged, not the &diskData push the original makes ahead of the test (45 bytes).
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change (6).
-// (colour, 2026-11-13) Also folded (38 bytes): `pData ? *ppData : NULL` with pData read ahead (CSE makes the value the
-// test's tree again), a reference to the slot, and an if/else into a local from the slot or from pData, with either
-// test and &diskData taken first; a local `pMem = pData ? pData : NULL` is 42 and `ppData && *ppData ? *ppData : NULL`
-// 51. The original's push in each arm needs a ?: that cl neither folds nor turns into sbb (an arm it can't evaluate
-// unconditionally, such as a load CSE can't merge with the test's): not found.
+// (solo19, 2026-11-14) Two copies of the write, the second reached only when pData is NULL: cl knows pData is 0 there,
+// pushes the 0 itself, and cross-jumps the two copies from the call on, which is the original's `push eax; jmp; push 0`
+// round one call and one `add esp, 14h`. The original's line table says the same: RwStreamWrite (1229:3) and the
+// `return stream;` (1232:3) are two tabs deep, inside the `if`, with tempData's block round the copy and the write; the
+// copy after the `if` has no rows, as clang drops a path that passes NULL to the inlined copy. Every select form tried
+// before (see the history of this comment) was one call with a `?:` argument, which cl folds.
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
 {
     CustomEnvMapPipeMaterialData **ppData = (CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject);
+    CustomEnvMapPipeMaterialData *pData = *ppData;
     CustomEnvMapPipeMaterialDiskData diskData;
 
-    CopyCustomEnvMapPipeMaterialDataMemToDisk(GetEnvMapPipeDataPtr(ppData), &diskData);
+    if (pData)
+    {
+        CustomEnvMapPipeMaterialData tempData;
+        CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
+        RwStreamWrite(stream, &diskData, binaryLength);
+        return stream;
+    }
 
+    // FAKEMATCH (#2390): the bytes need a second copy of the write on the NULL path, but not its spelling (an `else`,
+    // or NULL for pData, compile the same)
+    CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
     RwStreamWrite(stream, &diskData, binaryLength);
-
     return stream;
 }
-#endif
 
 RwInt32 CCustomCarEnvMapPipeline::pluginEnvMatStreamGetSizeCB(const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
