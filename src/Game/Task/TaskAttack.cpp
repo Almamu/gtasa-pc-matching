@@ -2545,16 +2545,15 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
         return false;
     }
 
-    // FAKEMATCH (#2145): Android has the flag start false and set it in the inner if (`m_nLastCommand !=
-    // GCOMMAND_PISTOLWHIP && (m_nNextCommand != GCOMMAND_PISTOLWHIP || m_pAnim)`). Only a flag that starts true on the
-    // blocked path and is cleared gives the original's layout: StartAnim's arm and the function's tail straight after
-    // these tests, the pistol-whip cancel and the blocked body past the epilogue
-    bool bPositionBlocked = (pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
-                            (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
-                             !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM));
+    // the flag starts false, is set on the blocked path and cleared for a pistol whip: the original's DWARF location list
+    // has it const 0, then const 1 (#2145, #2436)
+    bool bPositionBlocked = false;
 
-    if (bPositionBlocked)
+    if ((pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bDuckRightArmBlocked) ||
+        (!pPed->m_nPedFlags.bIsDucking && pPed->m_nPedFlags.bRightArmBlocked &&
+         !m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)))
     {
+        bPositionBlocked = true;
         if (m_nLastCommand == GCOMMAND_PISTOLWHIP || (m_nNextCommand == GCOMMAND_PISTOLWHIP && m_pAnim == NULL))
             bPositionBlocked = false;
     }
