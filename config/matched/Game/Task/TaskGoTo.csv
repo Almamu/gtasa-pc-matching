@@ -295,7 +295,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 671cb0,src/Game/Task/TaskGoTo.cpp,?CreateSubTask@CTaskComplexWander@@AAEPAVCTask@@PBVCPed@@H@Z,matching,576,90,845780,80,cc,845780
 671ef0,src/Game/Task/TaskGoTo.cpp,?ScanForBlockedNode@CTaskComplexWander@@ABE_NPAVCPed@@ABVCNodeAddress@@@Z,matching,240,90,,,,
 671fe0,src/Game/Task/TaskGoTo.cpp,?NearbyPedsInSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAE_NABVCPed@@ABVCColSphere@@PAPAV2@2@Z,matching,160,90,,,,
-672080,src/Game/Task/TaskGoTo.cpp,?ComputeAvoidSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAEXABVCPed@@AAVCColSphere@@@Z,nonmatching,256,00,,,,
+672080,src/Game/Task/TaskGoTo.cpp,?ComputeAvoidSphere@CTaskComplexAvoidOtherPedWhileWandering@@AAEXABVCPed@@AAVCColSphere@@@Z,matching,256,90,,,,
 672180,src/Game/Task/TaskGoTo.cpp,?ComputeDetourTarget@CTaskComplexAvoidOtherPedWhileWandering@@AAE_NABVCPed@@@Z,matching,48,90,,,,
 6721b0,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z,matching,896,90,8457d0,32,cc,8457d0
 672530,src/Game/Task/TaskGoTo.cpp,?CreateFirstSubTask@CTaskComplexAvoidEntity@@UAEPAVCTask@@PAVCPed@@@Z,matching,208,90,8457f0,32,cc,8457f0

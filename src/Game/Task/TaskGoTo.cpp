@@ -2421,41 +2421,28 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
     sphere.Set(fMaxRadius + ms_fPedAvoidRadius, vCentre, 0, 0, 255);
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). frame log: `tv164`
-// (the loop's down-counter, a C2 temporary) is the extra 4-byte slot; the original keeps i in edi as a byte offset. The
-// loop strength reduction picks the pointer; no logged stage [32/132]
-// The first loop's induction: the original keeps i in edi as a byte offset (lea esi, [esp + edi + 0x50] for
-// &nearbyPeds[i], cmp edi, 0x40), where cl walks ppNearbyPeds with a pointer and counts down in a stack slot (4 more
-// bytes of frame). Android's pPed local is 132 bytes off; the original's if/else storing each arm was 181. Also tried:
-// separate loops for accountedPeds before or after, the stores in either order, the Set after the pointer, and (gc7)
-// a while, a do/while and a for with no initialiser, i unsigned or declared first, a ternary (the frame comes right, 133),
-// NULL stored first, nested ifs, and the arms through a reference. (gd1) The original's whole shape (accountedPeds
-// cleared first with rep stosd, then each arm storing nearbyPeds[i] and ppNearbyPeds[i] read again after the call)
-// comes from a clearing loop ahead of an if/else one, but cl still steps a pointer into ppNearbyPeds with a counter in
-// memory (0xf6 bytes, 181 differing) with i as int, int16 or uint8, the arrays declared the other way round, i declared
-// in the for, a memset, or ppNearbyPeds as CPed **. Reading GetNearbyPeds() each time steps an offset into the
-// intelligence instead, and the frame comes right (0x80), but it reloads the intelligence pointer every time.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (na3, 2026-11-12) What takes the register: the original leaves sphere and ped on the stack until after the first loop
-// (Set's this is [esp + 0ach]) and only then loads them into esi and edi, where this holds sphere in ebp from the Set on.
-// The clearing loop first with a `CPed *&` or `CPed **` to nearbyPeds[i], or the test the other way round: 181 bytes;
-// GetNearbyPeds() through a CPedIntelligence * local: 206.
+// The loop as the original's DWARF and line table have it: pPed is read from the slot first (3773, its load at the
+// column of `ppNearbyPeds[i]` after a `(CPed *)`), tested, and the found arm reads the slot again (3776:28, the
+// reload after AreInSameGroup) with an else storing NULL. Android's `CPed *pPed = NULL; if (...) pPed = ...;` gave
+// cl's pointer walk and a counter in memory.
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
-    sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, 255);
     CPed *nearbyPeds[16];
     CPed *accountedPeds[16];
+    sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, 255);
     int i;
     for (i = 0; i < 16; i++)
     {
-        CPed *pPed = NULL;
-        if (ppNearbyPeds[i] != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, (CPed *)ppNearbyPeds[i]))
-            pPed = (CPed *)ppNearbyPeds[i];
-        nearbyPeds[i] = pPed;
+        CPed *pPed = (CPed *)ppNearbyPeds[i];
+        if (pPed != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, pPed))
+        {
+            nearbyPeds[i] = (CPed *)ppNearbyPeds[i];
+        }
+        else
+        {
+            nearbyPeds[i] = NULL;
+        }
         accountedPeds[i] = NULL;
     }
     // start with a sphere round the other ped and grow it over every nearby ped (outside the ped's own group) it
@@ -2464,7 +2451,6 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped
     while (NearbyPedsInSphere(ped, sphere, nearbyPeds, accountedPeds))
         ComputeSphere(sphere, accountedPeds);
 }
-#endif
 
 bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(const CPed &ped, CColSphere &sphere)
 {
