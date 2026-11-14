@@ -183,6 +183,8 @@ _sub_509720,__placed_f509720,0
 _sub_509730,__placed_f509730,0
 _sub_509740,__placed_f509740,0
 _sub_509750,__placed_f509750,0
+_sub_5097E0,__placed_f5097e0,0
+_sub_509820,__placed_f509820,0
 _sub_5098A0,__placed_f5098a0,0
 _sub_5098B0,__placed_f5098b0,0
 _sub_5098C0,__placed_f5098c0,0
@@ -194,6 +196,7 @@ _sub_509970,__placed_f509970,0
 _sub_5099C0,__placed_f5099c0,0
 _sub_5099D0,__placed_f5099d0,0
 _sub_5099F0,__placed_f5099f0,0
+_sub_509A00,__placed_f509a00,0
 _sub_50AB40,__placed_f50ab40,0
 _sub_50AC00,__placed_f50ac00,0
 _sub_50AC10,__placed_f50ac10,0
@@ -224,6 +227,7 @@ loc_420d36,__placed_f420c40,246
 loc_420d67,__placed_f420d40,39
 loc_420d87,__placed_f420d40,71
 loc_50979c,__placed_f509760,60
+loc_509834,__placed_f509820,20
 loc_5099cc,__placed_f5099c0,12
 loc_509ad9,__placed_f509a30,169
 loc_509b10,__placed_f509ae0,48
