@@ -2909,6 +2909,10 @@ void CGarages::PrintMessages()
 {
     if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
     {
+        // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
+        // arguments right to left, and the original calls Get before the numbers are pushed
+        char *pString;
+
         CFont::SetScale(0.5f * (RsGlobal.screenWidth * (1.0f / 640.0f)), 1.4f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
@@ -2919,25 +2923,23 @@ void CGarages::PrintMessages()
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
-        // Android nests TheText.Get as the first argument. cl evaluates arguments right to left, so that call would
-        // come after the numbers are read and pushed; the original calls Get first: an earlier statement, these locals
         if (MessageNumberInString2 >= 0)
         {
-            char *pText = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pText, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
                                             gGxtString);
             CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
         }
         else if (MessageNumberInString >= 0)
         {
-            char *pText = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pText, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
+            pString = TheText.Get(MessageIDString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
             CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), gGxtString);
         }
         else
         {
-            char *pText = TheText.Get(MessageIDString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pText);
+            pString = TheText.Get(MessageIDString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, 155.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)), pString);
         }
     }
     else

@@ -949,6 +949,12 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (clangcol, 2026-11-14) The original's columns, checked against r15c clang on candidate lines, give the shape here:
+// f1 and f2 are `DotProduct(v1,normals[i]) + ds[i]` (DotProduct's own rows, then the add at 1451:46 and 1452:46),
+// normals[i] is DotProduct's v2 (its loads sit at v2's columns), and t recomputes the dot product, as here: its
+// negation and divide are at 1490:22 and :58, which `-(DotProduct(v1,normals[i]) + ds[i]) / fDot` gives and `-f1 / fDot`
+// can't. The tail's Magnitude is one level deeper (1528:25, inside an if) as here. No sum is a macro or written out,
+// so the x, y, z sums aren't a matter of form.
 // (swaps, 2026-11-14) One float bracket ahead of the dot products (round f1's or f2's sum, or round -fTolerance in
 // their tests) moves the loop's pointer tvs, but gives 36-44 bytes, never the original's x, y, z sums: the normals read
 // through the pointer rank only 0, 4000h, 8000h or C000h (+8) by the tv's number mod 4, which no single value turns

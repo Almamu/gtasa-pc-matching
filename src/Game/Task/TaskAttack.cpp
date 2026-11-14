@@ -7008,7 +7008,8 @@ void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)
         float fSideAngle = CMaths::Sin(desiredYaw - pPed->m_pMyVehicle->GetHeading()) *
                            ((CBike *)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;
         desiredPitch += fSideAngle;
-        // computed before the arcsine, as the original does
+        // FAKEMATCH (#2397): fFrontAngle isn't in the DWARF. The original computes the cosine before the arcsine;
+        // Android's one product doesn't
         float fFrontAngle = CMaths::Cos(desiredYaw - pPed->m_pMyVehicle->GetHeading());
         desiredPitch += fFrontAngle * CMaths::ASin(MIN(1.0f, MAX(-1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
     }

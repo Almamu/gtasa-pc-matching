@@ -695,6 +695,10 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
 }
 
 #ifdef NONMATCHING
+/* (rwline, 2026-11-14) libGTASA's SkinCreate is a later revision (RpSkinCreate calls it with the counts), but its
+   SkinCreateSkinData DWARF has a block-scoped `size` local for the usedBoneList copy too (line 418, abstract only),
+   as for the index and weight copies. That block (`if (usedBoneList) { RwUInt32 size; ...; memcpy(...); }`, with or
+   without the count test) gives 43 or the same 27: the address test still folds. */
 /* (rwl) The same unfolded test of a local's address is in RpClumpStreamRead's original (the &gl that the inlined
    GeometryListStreamRead returns): in both VC6 folds it, as it does in scratch tests with plain static, __inline and
    __forceinline helpers, one or two levels deep, and after a loop. What keeps it in the original is still unknown. */

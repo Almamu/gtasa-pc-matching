@@ -73,6 +73,7 @@ void C_PcSave::PopulateSlotInfo()
     int SlotIndex;
     int32 FileHandle;
     char *MonthName = NULL;
+    char *TempCorruptedMessage;  // the original's DWARF names it and declares it here
     CSimpleVariablesSaveStructure slotData;
 
     PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
@@ -108,14 +109,16 @@ void C_PcSave::PopulateSlotInfo()
         {
             if (!CGenericGameStorage::CheckDataNotCorrupt(SlotIndex, FileToOpen))
             {
-                // Android nests the Get call as the first argument. cl evaluates arguments right to left, so that call
-                // would come after the other seven pushes; the original calls Get before any push: an earlier statement
-                char *pCorruptText = TheText.Get("FEC_SLC");
-                CMessages::InsertNumberInString(pCorruptText, SlotIndex + 1, -1, -1, -1, -1, -1,
+                // Android's text nests the Get call as the first argument, but the DWARF has this variable: cl evaluates
+                // arguments right to left, and the original calls Get before any push
+                TempCorruptedMessage = TheText.Get("FEC_SLC");
+                CMessages::InsertNumberInString(TempCorruptedMessage, SlotIndex + 1, -1, -1, -1, -1, -1,
                                                 CGenericGameStorage::GetSlotFileNamePC(SlotIndex));
             }
             else
             {
+                // the original's own copy: it copies the 16-byte SYSTEMTIME into a frame slot of its own before the
+                // switch (reading slotData's in place is 287 bytes off). PC-only code: the DWARF's body is Android's
                 SYSTEMTIME SaveTime = slotData.m_SaveTime;
                 switch (SaveTime.wMonth)
                 {

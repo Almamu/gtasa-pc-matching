@@ -1484,23 +1484,20 @@ void CPopulation::LoadCarGroups()
 // GetHitLevel and GetHitSound sit before LoadMeleeData, which calls them
 uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
 {
-    // the first character is read once: the original zero-extends it for the multi-character compares
-    char FirstChar = pString[0];
-
-    if (FirstChar == 'H')
+    if (pString[0] == 'H')
         return MHIT_LEVEL_HIGH;
-    else if (FirstChar == 'L')
+    else if (pString[0] == 'L')
         return MHIT_LEVEL_LOW;
-    else if (FirstChar == 'G')
+    else if (pString[0] == 'G')
         return MHIT_LEVEL_GROUND;
-    else if (FirstChar == 'B')
+    else if (pString[0] == 'B')
         return MHIT_LEVEL_BEHIND;
     // PC's compares the first character with multi-character constants where Android calls strcmp
-    else if (FirstChar == 'HL')
+    else if (pString[0] == 'HL')
         return MHIT_LEVEL_HIGH_LONG;
-    else if (FirstChar == 'LL')
+    else if (pString[0] == 'LL')
         return MHIT_LEVEL_LOW_LONG;
-    else if (FirstChar == 'GL')
+    else if (pString[0] == 'GL')
         return MHIT_LEVEL_GROUND_LONG;
 
     return MHIT_LEVEL_NUM;

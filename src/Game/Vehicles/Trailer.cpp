@@ -261,8 +261,8 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
                 fHeadingDiff += TWOPI;
             }
 
-            // in a local, where Android passes the difference straight in: that gives the original's `fstp st(0)` before
-            // `pop ebx`
+            // FAKEMATCH (#2396): fSteer isn't in the DWARF. Android passes the difference straight in, which puts the
+            // original's `fstp st(0)` after `pop ebx`
             float fSteer = fHeadingDiff - fThisHeading;
             SetSteerAngle(fSteer);
         }
@@ -636,8 +636,8 @@ void CTrailer::PreRender()
         float fRotCarbAngle = MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())));
 
         PropRotate -= fRotCarbAngle * CTimer::GetTimeStep();
-        // The original stores the angle in a frame slot and pushes it from there with mov/push, the shape of a named
-        // local (docs/symptoms/2026-11-13-0008-what-only-a-named-local-gives.md); Android passes PropRotate itself
+        // FAKEMATCH (#2397): fAngle isn't in the DWARF. The original stores the angle in a frame slot and pushes it
+        // from there with mov/push, the shape of a named local; Android passes PropRotate itself
         float fAngle = PropRotate;
 
         SetComponentRotation(m_aCarNodes[21], 0, fAngle, true);
@@ -733,15 +733,15 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             }
         }
 
-        // The DWARF's i starts at 0 (the support lines are 4 and 5)
-        for (int i2 = 0; i2 < 2; i2++)
+        // the support lines are 4 and 5
+        for (int i = 0; i < 2; i++)
         {
-            if (aWheelRatios[i2 + 4] < unk_871c10 && aWheelRatios[i2 + 4] < m_aSupportRatios[i2])
+            if (aWheelRatios[i + 4] < unk_871c10 && aWheelRatios[i + 4] < m_aSupportRatios[i])
             {
                 nNoOfWheelCollisions++;
 
-                m_aSupportRatios[i2] = aWheelRatios[i2 + 4];
-                m_aSupportColPoints[i2] = aWheelColPoints[i2 + 4];
+                m_aSupportRatios[i] = aWheelRatios[i + 4];
+                m_aSupportColPoints[i] = aWheelColPoints[i + 4];
             }
         }
     }

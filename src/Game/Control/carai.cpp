@@ -658,6 +658,12 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 // (41dbe6, 41dd0f) and breaks others, and no count fixes every site. The original's temporaries differ BETWEEN the
 // sites (an inline call more or fewer somewhere in the switch), not ahead of them all. The spill-slot differences
 // (41e7bf, 41f4ef...) are the same pointers' slots and follow the pairing.
+// (clangcol, 2026-11-14) The original's columns show the Sqrt distances written out as here, one column per operator,
+// in our operand order: line 167 has FindPlayerCoors() at :32, its .x at :50, the `-` at :52, GetPosition().x at :78
+// and the `*` at :81 (the y terms on 168); the TargetCoors sum of GOTOCOORDINATES (or its _ACCURATE twin; the test
+// on AISwitchToStraightLineDistance is at 345) has TargetCoors.x at 342:64, `-` :66, GetPosition().x :92, `*` :95 and
+// the `+` at :161 (clang paired its x and y terms in d registers, so the y terms' rows merged into these). So the
+// pairing doesn't come from those lines' form.
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
     float Distance, Vel;

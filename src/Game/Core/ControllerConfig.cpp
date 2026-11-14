@@ -2200,8 +2200,12 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
         }
 
         // camera modes: no enum in the DWARF, and PC tests them in this order
-        Int16 Mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-        if (Mode == 16 || Mode == 7 || Mode == 8 || Mode == 51 || Mode == 34 || Mode == 46)
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 7 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 8 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 51 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 34 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 46)
         {
             InFirstPersonMode = true;
         }

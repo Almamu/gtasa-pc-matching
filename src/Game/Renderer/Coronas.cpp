@@ -332,7 +332,8 @@ void CCoronas::Render()
 
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
-                                // the height goes through a local: passed straight, cl multiplies the two locals first
+                                // FAKEMATCH (#2397): SizeY isn't in the DWARF. Passed straight, as Android has it, cl
+                                // multiplies ScaleY by FogEffect first
                                 float SizeY = aCoronas[Index].Size * ScaleY * FogEffect;
                                 CSprite::RenderOneXLUSprite_Rotate_Aspect(
                                     ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z,

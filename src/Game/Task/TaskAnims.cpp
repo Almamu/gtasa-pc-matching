@@ -593,8 +593,8 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
             {
                 if (ms_animBlock != -1)
                 {
-                    // Android has no local. The original computes the block's address into a register of its own, a live
-                    // range the allocator only has for a named pointer: without one the address folds into the cmp
+                    // the original's DWARF declares pBlock in both arms (Android's text dropped it): the asm computes the
+                    // block's address into a register of its own, which without the pointer folds into the cmp
                     CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(ms_animBlock);
                     if (pBlock->m_numRefs == 0)
                         CStreaming::RemoveAnimations(ms_animBlock);

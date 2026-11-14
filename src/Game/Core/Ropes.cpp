@@ -450,6 +450,12 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (clangcol, 2026-11-14) The original's DWARF and columns leave Diff's construction no other shape: line 690 is
+// `CVector Diff = pWeightPhys->GetPosition() - aCoors[0];` (operator- inlined there with v1 the position and v2
+// aCoors[0], Normalise at 691), so its members' numbering comes from elsewhere. They also settle #454's form: DotPr at
+// 692 is `DotProduct(Diff, WeightSpeed)` (the inline's v1 has a location, r0 = &Diff at sp+276, and Diff's loads sit at
+// v1's columns 77/91/105), and 695 is `WeightSpeed -= DotPr * Diff;` (operator*(float, const CVector &) inlined). That
+// call is 74 bytes off here (either order), the written-out sum 58.
 // (dlocals, 2026-11-14) The original's DWARF has no local this lacks but `bool bCheckController` (line 591), which belongs
 // to Android's touch-screen crane controls (CTouchInterface::IsTouched), not PC code; DotPr is an inlined
 // DotProduct(WeightSpeed, Diff) at 692 with no named result. So nothing there numbers Diff.z before Diff.x.

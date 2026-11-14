@@ -985,8 +985,8 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
     pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
 
-    // a local for the two headings and the conversion again for SetHeading, where Android converts NewHeading in
-    // place: the original keeps the value on the x87 stack for both stores and copies it to a local of its own
+    // FAKEMATCH (#2396): Heading isn't in the DWARF. Android converts NewHeading in place and passes it three times;
+    // the original keeps the value on the x87 stack for both stores and converts again for SetHeading
     float Heading = NewHeading * (PI / 180.0f);
     pPlayerPed->m_fCurrentHeading = Heading;
     pPlayerPed->m_fDesiredHeading = Heading;

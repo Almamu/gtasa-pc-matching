@@ -259,20 +259,20 @@ void CPhysical::RemoveAndAdd()
         }
     }
 
-    // Remove()'s loop on a variable of its own: the original keeps pOldInfoNode on the stack and walks this loop in
-    // esi, two ranges; Android's loop on pOldInfoNode makes it one range to the end, which takes ebp from this
+    // the original's DWARF declares this loop's pList, pNode and pOldInfoNode in its block, so the loop walks
+    // pInfoNode and the copy to delete is a pOldInfoNode of its own (Android's text swaps the two names)
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {
-        pList = pInfoNode->GetListPtr();
-        pNode = pInfoNode->GetNodePtr();
+        CPtrListDoubleLink *pList = pInfoNode->GetListPtr();
+        CPtrNodeDoubleLink *pNode = pInfoNode->GetNodePtr();
         pNode->Remove(*pList);
         delete pNode;
 
-        CEntryInfoNode *pNodeToDelete = pInfoNode;
+        CEntryInfoNode *pOldInfoNode = pInfoNode;
         pInfoNode = pInfoNode->GetNextPtr();
-        pNodeToDelete->Remove(m_listEntryInfo);
-        delete pNodeToDelete;
+        pOldInfoNode->Remove(m_listEntryInfo);
+        delete pOldInfoNode;
     }
 }
 
