@@ -2,6 +2,9 @@
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
 struct PedGroupPad0;
+struct PedGroupPad1;
+struct PedGroupPad2;
+struct PedGroupPad3;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

@@ -1529,7 +1529,7 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
 // GetAmountWheelMoved move the headers' symbol counts. Three of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
 // GetFirstPerson, GetHeavy) went to pay for them, which keeps Stats.cpp, Init_overlay.cpp and ControllerConfig.cpp
-// (none has a pad) where they were, and CameraPadN (30 -> 32) and PedGroup.cpp's pad (27 -> 30) were re-tuned
+// (none has a pad) where they were, and CameraPadN (30 -> 32) and PedGroup.cpp's pad (1 -> 4) were re-tuned
 // (journal 2026-11-14-1716).
 // This block's own symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
