@@ -242,6 +242,7 @@ _sub_677EB0,__placed_f677eb0,0
 _sub_677EC0,__placed_f677ec0,0
 _sub_677ED0,__placed_f677ed0,0
 _sub_677EE0,__placed_f677ee0,0
+_sub_677EF0,__placed_f677ef0,0
 _sub_677F10,__placed_f677f10,0
 _sub_677F20,__placed_f677f20,0
 _sub_677F40,__placed_f677f40,0
@@ -255,6 +256,7 @@ jpt_6791C8,__placed_f679120,320
 jpt_67CCEF,__placed_f67ccb0,1336
 jpt_680F85,__placed_f680dc0,2220
 jpt_6813DD,__placed_f680dc0,2244
+loc_677f0a,__placed_f677ef0,26
 loc_677fbe,__placed_f677f80,62
 loc_677ffa,__placed_f677fe0,26
 loc_67800b,__placed_f677fe0,43

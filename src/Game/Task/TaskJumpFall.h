@@ -345,7 +345,8 @@ public:
     static void DeleteAnimJetPackCB(CAnimBlendAssociation *, void *);
     void ApplyRollAndPitch(CPed *pPed);
     void RenderJetPack(CPed *pPed);
-    int8 GetThrust() { return m_nThrustFwd; }
+    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect
+    int8 GetThrust() { return m_nThrustFwd || m_fThrustStrafe != 0.0f; }
     void DropJetPack(CPed *pPed);
 private:
     void ProcessControlInput(CPlayerPed *pPlayerPed);

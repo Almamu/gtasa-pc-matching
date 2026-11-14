@@ -72,7 +72,7 @@ public:
     RwFrame *SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera);
     void DrawBorderAroundTexture(const RwRGBA &borderColor);
     RwSphere *GetClumpBoundingSphere();
-    RwSphere *GetClumpWorldBoundingSphere();
+    RwSphere *GetClumpWorldBoundingSphere() { return &m_ClumpWorldBoundingSphere; }
     CShadowCamera *GetShadowCamera();
 };
 
