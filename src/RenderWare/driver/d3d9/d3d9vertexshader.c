@@ -103,6 +103,11 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (idavc6r, 2026-11-14) With the allocator's rule read from VC6's C2.DLL (symptom 2026-11-14-2301): low is 74 (order
+   39) and index 72 (order 67), from the per-block sums in the log; at equal priority index goes first on its order, so
+   the original has index at least 2 higher or low at least 2 lower. The search's last-element arm (n=2 there) and the
+   count test's block (n=5, with the constants 0, 1 and -1) are where one range more or less moves them; `index > -1`
+   for the second test makes index 76 and gives the search's registers, but breaks the shared tail (28 off) */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 3 is relocation addends only); against it this
    is 22 lines off, 2 with registers masked (the prologue's early *desc load), i.e. the esi/edi swap alone. The cache
    miss handled inside the search's if (index < 0 returns from there, no index = 0 at the top, which would shorten
