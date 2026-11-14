@@ -868,7 +868,7 @@ void CStreaming::RequestVehicleUpgrade(int32 modelId, int32 flags)
 {
     RequestModel(modelId, flags);
 
-    int32 otherModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+    int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
     if (otherModelId != -1)
         RequestModel(otherModelId, flags);
 }
@@ -879,7 +879,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 
     if (bLoaded)
     {
-        int32 otherModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+        int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
         if (otherModelId != -1)
             bLoaded = HasModelLoaded(otherModelId);
     }
