@@ -496,7 +496,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 nAttackCombo = MCOMMAND_ATTACK_1;
 
             if (nAttackCombo == MCOMMAND_ATTACK_2 &&
-                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy())
+                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+                    ->IsWeaponFlagSet(WEAPONINFO_HEAVY))
                 nAttackCombo = MCOMMAND_ATTACK_1;
         }
         else
@@ -1387,7 +1388,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     else
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
 
-    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+             ->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
         !(pPlayerPed->m_pGroundPhysical && pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass &&
           !pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed) &&
         !(pPlayerPed->GetPedIntelligence()->GetTaskHold(false) &&
@@ -1415,7 +1417,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 
     if (!bMoveOnly && !pPlayerPed->m_nPedFlags.bIsInTheAir &&
-        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+             ->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
         pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity)
     {
         if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||

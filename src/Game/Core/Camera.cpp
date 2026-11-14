@@ -583,14 +583,15 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with 30 pad declarations to place it. Process_DW_HeliChaseCam
+// FAKEMATCH (#2103): declared here for its symbol number, with 32 pad declarations to place it. Process_DW_HeliChaseCam
 // (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
 // window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
 // function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
-// this is Camera.cpp's only pad: with 24-36 of them HeliChaseCam matches, and Process_DW_CamManCam (51b120) and
-// ProcessArrestCamOne (518500), which had pads of their own (#2482, #2205), match at nearly every count. Under
-// /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols (CamControl's above all;
-// symptom 2026-11-14-1624)
+// this is Camera.cpp's only pad. Since Process_M16_1stPerson's header declarations (journal 2026-11-14-1716)
+// HeliChaseCam matches with 24-36 of them and ProcessArrestCamOne (518500) with 28-82, so 32 is the middle of the
+// counts both take; Process_DW_CamManCam (51b120) matches at every count. 51b120 and 518500 had pads of their own
+// (#2482, #2205). Under /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols
+// (CamControl's above all; symptom 2026-11-14-1624)
 struct CameraPad1;
 struct CameraPad2;
 struct CameraPad3;
@@ -621,6 +622,8 @@ struct CameraPad27;
 struct CameraPad28;
 struct CameraPad29;
 struct CameraPad30;
+struct CameraPad31;
+struct CameraPad32;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
@@ -1524,10 +1527,11 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
 // ahead of 1/10000 as the original does and keeps the bracket count the bump's products need.
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
-// GetAmountWheelMoved add 6 symbols to the headers; two reserve getters (WeaponInfo.h's GetOnlyFreeAim and
-// GetFirstPerson, 3 symbols each) went to pay for them. That nets 0 in most units but +3 here and in Init_overlay.cpp:
-// this file's three count-fragile functions still match (room in the journal entry 2026-11-14-1716). This block's own
-// symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
+// GetAmountWheelMoved move the headers' symbol counts. Three of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
+// GetFirstPerson, GetHeavy) went to pay for them, which keeps Stats.cpp, Init_overlay.cpp and ControllerConfig.cpp
+// (none has a pad) where they were, and CameraPadN (30 -> 32) and PedGroup.cpp's pad (27 -> 30) were re-tuned
+// (journal 2026-11-14-1716).
+// This block's own symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom

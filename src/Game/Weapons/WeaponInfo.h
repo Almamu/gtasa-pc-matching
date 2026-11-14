@@ -238,7 +238,6 @@ public:
     // the body is from its copies in CPlayerPed, which read the bit-fields through a bool
     bool GetCanAim() { return bCanAim; }
     bool GetAimWithArm() { return bAimWithArm; }
-    bool GetHeavy() { return bHeavy; }
     // ?: rather than != 0: pickups.cpp's copy (454910) tests and setne's, where != 0 gives neg/sbb
     bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) ? true : false; }
     AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }

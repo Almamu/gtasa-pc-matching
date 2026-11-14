@@ -28,6 +28,9 @@ struct PedGroupPad23;
 struct PedGroupPad24;
 struct PedGroupPad25;
 struct PedGroupPad26;
+struct PedGroupPad27;
+struct PedGroupPad28;
+struct PedGroupPad29;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
