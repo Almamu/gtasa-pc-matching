@@ -513,26 +513,19 @@ bool CCarCtrl::StopCarIfNodesAreInvalid(CVehicle *pVehicle)
     return false;
 }
 
-// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and returns from each branch. Written that way
-// only the x87 order of the x term differs (the original subtracts the first GetPosition()'s x from the copy on top of
-// the stack). That follows the function's count of valued locals (docs/symptoms/2026-11-09-1505-*): the DistSqr and
-// Perc locals are two more.
 float CCarCtrl::FindPercDependingOnDistToLink(CVehicle *pVehicle, CLinkAddress Link)
 {
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
-    float DistSqr =
+    float Distance = CMaths::Sqrt(
         (pLink->GetCoorsX() - pVehicle->GetPosition().x) * (pLink->GetCoorsX() - pVehicle->GetPosition().x) +
-        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y);
-    float Distance = CMaths::Sqrt(DistSqr);
-    float Perc;
+        (pLink->GetCoorsY() - pVehicle->GetPosition().y) * (pLink->GetCoorsY() - pVehicle->GetPosition().y));
 
     if (Distance < 5.0f)
-        Perc = 0.5f;
+        return 0.5f;
     else if (Distance < 15.0f)
-        Perc = (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
+        return (Distance - 5.0f) * 0.5f / 10.0f + 0.5f;
     else
-        Perc = 1.0f;
-    return Perc;
+        return 1.0f;
 }
 
 // Where the line through Center1 along Dir1 crosses the one through Center2 along Dir2 (Center1 when they're parallel)
@@ -2471,8 +2464,11 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 }
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
+// FAKEMATCH (#NNNN): one unused valued local. The text is Android's, and its locals are the DWARF's, but without it the
+// distance's x term subtracts its two GetPosition().x the other way round (any count but a multiple of four matches)
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 {
+    Int32 nUnused = 0;
     CHeli *pHeli = (CHeli *)pVeh;
 
     if (pVeh->HeliRequestedOrientation >= 0.0f)
@@ -2946,36 +2942,37 @@ void CCarCtrl::GetAIPlaneToDoDogFightAgainstPlayer(CAutomobile *pVeh)
     GetAIPlaneToDoDogFight(pVeh);
 }
 
-// FAKEMATCH (#1328): Android computes the distance straight into Sqrt and reaches AutoPilot through pVeh. Written
-// that way the distance's first two position pointers are spilled to each other's stack slots: that follows the
-// function's count of valued locals (docs/symptoms/2026-11-09-1505-*), and the DistSqr and AutoPilot locals are two more.
+// FAKEMATCH (#1328): three unused valued locals. Android's text, whose locals are the DWARF's (pHeli, FlightDirection
+// and Distance), spills the distance's first two position pointers to each other's stack slots; 3 or 7 more valued
+// locals give the original's (docs/symptoms/2026-11-09-1505-*). FindPercDependingOnDistToLink needs none since
+// GetPosition() is the original's if/return after the class.
 void CCarCtrl::GetAIHeliToAttackPlayer(CAutomobile *pVeh)
 {
+    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0;
     CHeli *pHeli = (CHeli *)pVeh;
-    CAutoPilot &AutoPilot = pVeh->AutoPilot;
 
     float FlightDirection = CGeneral::GetATanOfXY(FindPlayerCoors(-1).x - pVeh->GetPosition().x,
                                                   FindPlayerCoors(-1).y - pVeh->GetPosition().y);
-    float DistSqr = (FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
-                    (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y);
-    float Distance = CMaths::Sqrt(DistSqr);
+    float Distance =
+        CMaths::Sqrt((FindPlayerCoors(-1).x - pVeh->GetPosition().x) * (FindPlayerCoors(-1).x - pVeh->GetPosition().x) +
+                     (FindPlayerCoors(-1).y - pVeh->GetPosition().y) * (FindPlayerCoors(-1).y - pVeh->GetPosition().y));
     pHeli->m_LowestFlightHeight = FindPlayerCoors(-1).z;
-    AutoPilot.TargetCoors = FindPlayerCoors(-1);
+    pVeh->AutoPilot.TargetCoors = FindPlayerCoors(-1);
 
     // Strafing runs: fly at (and past) the player, turn away once within 15 m and come back once 18 m away
-    switch (AutoPilot.Mission)
+    switch (pVeh->AutoPilot.Mission)
     {
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
         if (Distance < 15.0f)
         {
-            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
+            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY;
         }
         Distance += 50.0f;
         break;
     case CAutoPilot::MISSION_HELI_ATTACK_PLAYER_FLY_AWAY:
         if (Distance > 18.0f)
         {
-            AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
+            pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_ATTACK_PLAYER;
         }
         FlightDirection += PI;
         break;
@@ -4210,7 +4207,7 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // cause found.
 // (scr, 2026-11-13) Unused-locals screen: any count of unused valued ints from 1 to 35 helps, 2 most (166 -> 95
 // normalised instructions; a block of about 60 instructions near the end comes right, the registers and slots
-// above stay). PickNextNodeToFollowPath matches with 11 or 13 to 17 (FAKEMATCH #2104), so a cause shared by the three
+// above stay). PickNextNodeToFollowPath matched with 11 or 13 to 17 (FAKEMATCH #2104; now 15 and an increment), so a cause shared by the three
 // PickNextNode functions is likely. Android's unbracketed Dir products and its `?: 1 : -1` lane step are worse.
 // Unlike Android's: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions,
 // ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
@@ -4429,11 +4426,14 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 // Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*)
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
-    // FAKEMATCH (#2104): 11 or 13 to 17 unused valued locals give the original's long-link test (its squared
-    // distance's term order and registers); the original's own extra locals or symbols haven't been found
-    // (ddiff, 2026-11-13: not Android's locals, which are the draft's, nor file-level symbols; see PickNextNodeToChaseCar)
+    // FAKEMATCH (#2104): 15 unused valued locals and an increment of one give the original's long-link test (its
+    // squared distance's term order and registers). Before GetPosition() was the original's if/return after the class,
+    // 11 or 13 to 17 locals did it; now no count of them alone does (0 to 21 tried). The original's own extra locals or
+    // symbols haven't been found (ddiff, 2026-11-13: not Android's locals, which are the draft's, nor file-level symbols;
+    // see PickNextNodeToChaseCar)
     Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0, nUnused7 = 0,
           nUnused8 = 0, nUnused9 = 0, nUnused10 = 0, nUnused11 = 0, nUnused12 = 0, nUnused13 = 0, nUnused14 = 0;
+    nUnused0++;
     Int16 Link;
     CNodeAddress FromNode, CurrNode;
     Int16 LanesToChooseFrom;
@@ -7586,8 +7586,6 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
     *pSteerAngle = AngleDiff;
 }
 
-// Android keeps the squared distance in a local (SqrDistToTarget); with it, the x term loads its two GetPosition()
-// factors the other way round
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEntity *pTargetEntity, float TargetX,
                                                         float TargetY, float TargetVelX, float TargetVelY,
                                                         float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
@@ -7608,9 +7606,10 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle *pVehicle, CEnt
     SteerAICarWithPhysicsHeadingForTarget(pVehicle, NULL, RealTargetX, RealTargetY, pSteerAngle, pGasPedal, pBrakePedal,
                                           pHandBrake);
 
-    if ((RealTargetX - pVehicle->GetPosition().x) * (RealTargetX - pVehicle->GetPosition().x) +
-            (RealTargetY - pVehicle->GetPosition().y) * (RealTargetY - pVehicle->GetPosition().y) <
-        5.0f * 5.0f)
+    float SqrDistToTarget = (RealTargetX - pVehicle->GetPosition().x) * (RealTargetX - pVehicle->GetPosition().x) +
+                            (RealTargetY - pVehicle->GetPosition().y) * (RealTargetY - pVehicle->GetPosition().y);
+
+    if (SqrDistToTarget < 5.0f * 5.0f)
     {
         if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKCAR_CLOSE)
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_HANDBRAKESTOP;
@@ -8010,15 +8009,12 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
     }
 }
 
-// Android keeps the car-to-target angle in CarToTarget, which nothing reads and the asm never stores: with that local
-// the squared distance's x term loads its two GetPosition() factors the other way round (it follows the function's
-// count of valued locals, docs/symptoms/2026-11-09-1505-*). The offset is Android's temporary again.
 void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetCar, float OffsetX, float OffsetY,
                                               float *pSteerAngle, float *pGasPedal, float *pBrakePedal,
                                               bool *pHandBrake)
 {
     float CarOrientation, TargetOrientation, AngleDiff, Speed, SpeedDiff;
-    float CarDirX, CarDirY, Length, ReqSpeed;
+    float CarDirX, CarDirY, Length, ReqSpeed, CarToTarget;
     float DistToTarget, PastTarget, TargetSpeed, MaxSteerAngle;
     CVector SpeedVector;
     CVector Side, PlayerSpeed, Front, TargetPoint, TargetPoint_Ahead;
@@ -8062,7 +8058,7 @@ void CCarCtrl::SteerAICarTowardsPointInEscort(CVehicle *pCar, CVehicle *pTargetC
     if (AngleDiff > MaxSteerAngle)
         AngleDiff = MaxSteerAngle;
 
-    CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
+    CarToTarget = CGeneral::GetATanOfXY(TargetPoint.x - pCar->GetPosition().x, TargetPoint.y - pCar->GetPosition().y);
 
     PastTarget = CarDirX * (TargetPoint.x - pCar->GetPosition().x) + CarDirY * (TargetPoint.y - pCar->GetPosition().y);
     DistToTarget = CMaths::Sqrt((TargetPoint.x - pCar->GetPosition().x) * (TargetPoint.x - pCar->GetPosition().x) +

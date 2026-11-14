@@ -8443,11 +8443,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                     pCar = (CAutomobile *)pEntity;
                     pBike = NULL;
                 }
-                // FAKEMATCH (#2251): Android calls GetBaseVehicleType() here too. Both DistSqr sums below subtract through
-                // the first GetPosition() pointer first, which needs that pointer's temporary numbered 3 modulo 4, one
-                // symbol fewer than Android's text gives; an inlined getter is one symbol. Reading the member in the car
-                // test instead matches too, as does a local for the type; in both tests it's 2 bytes off.
-                else if (pVehicle->m_baseVehicleType == VEHICLE_TYPE_BIKE)
+                else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                 {
                     pCar = NULL;
                     pBike = (CBike *)pEntity;
