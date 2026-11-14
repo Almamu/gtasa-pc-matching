@@ -386,29 +386,23 @@ public:
     void Process(float degree);
 };
 
-// FAKEMATCH (#2482): 20 pad declarations put gHandShaker in Process_DW_CamManCam's window (0-38 of them match) since #2465's CVector
-// members. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
-// at 9-11, 16-28 and 39-46 of them and ArrestCamOne at 0-24, so 20 is the middle of the run all three share (16-24)
-struct HandShakerPad1;
-struct HandShakerPad2;
-struct HandShakerPad3;
-struct HandShakerPad4;
-struct HandShakerPad5;
-struct HandShakerPad6;
-struct HandShakerPad7;
-struct HandShakerPad8;
-struct HandShakerPad9;
-struct HandShakerPad10;
-struct HandShakerPad11;
-struct HandShakerPad12;
-struct HandShakerPad13;
-struct HandShakerPad14;
-struct HandShakerPad15;
-struct HandShakerPad16;
-struct HandShakerPad17;
-struct HandShakerPad18;
-struct HandShakerPad19;
-struct HandShakerPad20;
+// FAKEMATCH (#2482): 62 pad declarations put gHandShaker in Process_DW_CamManCam's window (33-75 of them match) since the
+// inline-copy accessors' header symbols (asmonly). They move gHCM and the BUSTED string too: with CameraPadN at 2 and
+// ArrestPadN at 12, HeliChaseCam matches at 53-55, 60-72 and 76-83 of them and ArrestCamOne at 54-64 and 66, so 62 is the
+// middle of the run all three share (60-64); only the count mod 64 matters
+struct HandShakerPad1; struct HandShakerPad2; struct HandShakerPad3; struct HandShakerPad4; struct HandShakerPad5;
+struct HandShakerPad6; struct HandShakerPad7; struct HandShakerPad8; struct HandShakerPad9; struct HandShakerPad10;
+struct HandShakerPad11; struct HandShakerPad12; struct HandShakerPad13; struct HandShakerPad14; struct HandShakerPad15;
+struct HandShakerPad16; struct HandShakerPad17; struct HandShakerPad18; struct HandShakerPad19; struct HandShakerPad20;
+struct HandShakerPad21; struct HandShakerPad22; struct HandShakerPad23; struct HandShakerPad24; struct HandShakerPad25;
+struct HandShakerPad26; struct HandShakerPad27; struct HandShakerPad28; struct HandShakerPad29; struct HandShakerPad30;
+struct HandShakerPad31; struct HandShakerPad32; struct HandShakerPad33; struct HandShakerPad34; struct HandShakerPad35;
+struct HandShakerPad36; struct HandShakerPad37; struct HandShakerPad38; struct HandShakerPad39; struct HandShakerPad40;
+struct HandShakerPad41; struct HandShakerPad42; struct HandShakerPad43; struct HandShakerPad44; struct HandShakerPad45;
+struct HandShakerPad46; struct HandShakerPad47; struct HandShakerPad48; struct HandShakerPad49; struct HandShakerPad50;
+struct HandShakerPad51; struct HandShakerPad52; struct HandShakerPad53; struct HandShakerPad54; struct HandShakerPad55;
+struct HandShakerPad56; struct HandShakerPad57; struct HandShakerPad58; struct HandShakerPad59; struct HandShakerPad60;
+struct HandShakerPad61; struct HandShakerPad62;
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const

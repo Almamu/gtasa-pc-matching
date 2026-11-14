@@ -1,3 +1,12 @@
+// FAKEMATCH (#1600): LoadHandlingData's two reloads come out in the original's registers only while the symbol number of
+// its "DATA" literal (first seen there) sits in a window mod 64. Android's function order needed no pad (#2491) until the
+// inline-copy accessors (asmonly) added header symbols; 26 is the middle of 4-49, which match
+struct InitPad0; struct InitPad1; struct InitPad2; struct InitPad3; struct InitPad4;
+struct InitPad5; struct InitPad6; struct InitPad7; struct InitPad8; struct InitPad9;
+struct InitPad10; struct InitPad11; struct InitPad12; struct InitPad13; struct InitPad14;
+struct InitPad15; struct InitPad16; struct InitPad17; struct InitPad18; struct InitPad19;
+struct InitPad20; struct InitPad21; struct InitPad22; struct InitPad23; struct InitPad24;
+struct InitPad25;
 // The functions are defined in Android's order (its DWARF's decl_lines), the original's: LoadHandlingData's two reloads
 // follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad, with room
 // for 19 more symbols ahead of it and 26 fewer (docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback
