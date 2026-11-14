@@ -723,42 +723,23 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *root, OctantMap Octs, RwInt32 depth)
     return result;
 }
 
-/* A draft, compiled in the matching build for GetIndex, the static only it calls (#1649) */
-#define MATCHPACKED(_color) \
-    { \
-        RwRGBA *color = _color; \
-\
-        Octs = GetOctAdr(color); \
-        nodeIndex = GetIndex(pq->root, Octs, QuantDepth); \
-        if (x & 1) \
-        { \
-            *dstLinePixels = (*dstLinePixels & 0x0f) | (nodeIndex << 4); \
-            dstLinePixels++; \
-        } \
-        else \
-        { \
-            *dstLinePixels = (*dstLinePixels & 0xf0) | (nodeIndex & 0x0f); \
-        } \
-    }
-
 /* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
    definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
    398 and 919 bytes) */
-/* (rw7) 30 instructions off: the unpacked 32-bit loop passes srcLinePixels++ to GetOctAdr directly (its red/green loads
-   were swapped through a color local). Left: the packed store, where the original loads *dstLinePixels before the
-   x & 1 test and loads it again in the else; the byte read into a local first hoists it but VC6 then reuses it in the
-   else (36 forms of both arms with the local, *p or p[0], tried) */
-/* (rw4) 34 instructions off (from 100) with GetOctAdr inlined as Android writes it (as RwPalQuantAddImage does): left is
-   the packed branch, where the original loads *dstLinePixels into bl ahead of the x & 1 test and reloads it in the
-   else, and the 32-bit loops' register choice. Unchanged: the test negated, a pointer local for dstLinePixels, the
-   else written as an xor, a ?: store, the step as += x & 1, `dstPacked` without == TRUE, Android's unused maxcol */
-/* Gives each of img's pixels the palette index of its colour's leaf, into dstpixels, two to a byte if dstPacked.
-   Draft, from Android's _rwPalQuantMatchImage with PC's QuantDepth (0x4f4 bytes against 0x510): the flow is the
-   original's, with GetIndex inlined one level; the original works out the shift with mov edx, 8 / sub edx, edi from
-   QuantDepth loaded for each pixel (GetOctAdr's int cs gives that), and keeps x and dstLinePixels in the slots of
-   dstPacked and dstdepth */
+/* (solo73, 2026-11-14) Matches. libGTASA's line table has no macro here: each packed loop is written out, with the
+   for body a block (color at 968 and 1005 in its DWARF), and each arm of the x & 1 test two statements on two lines,
+   an `&=` and an `|=` whose operation and store share one column (977:43 and 978:43, 983:43 and 984:43, with
+   `nodeIndex & 0x0f` at 984:56). Under VC6 the two compound assignments give the original's packed stores (the byte
+   loaded ahead of the test, and the else's xor form reading it again), where Android's single `= (... & ...) | (...)`
+   (its MATCHPACKED macro) was 12 instructions off. Unpacked loops and the rest are Android's.
+
+   Gives each of img's pixels the palette index of its colour's leaf, into dstpixels, two to a byte if dstPacked.
+   From Android's _rwPalQuantMatchImage with PC's QuantDepth: GetIndex is inlined one level; the shift is worked out
+   with mov edx, 8 / sub edx, edi from QuantDepth loaded for each pixel (GetOctAdr's int cs gives that), and x and
+   dstLinePixels are kept in the slots of dstPacked and dstdepth. Compiled in the matching build for GetIndex, the
+   static only it calls (#1649) */
 void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdepth, RwBool dstPacked, RwPalQuant *pq,
                           RwImage *img)
 {
@@ -787,7 +768,23 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     dstLinePixels = dstpixels;
                     width = img->width;
                     for (x = 0; x < width; x++)
-                        MATCHPACKED(&palette[*srcLinePixels++]);
+                    {
+                        RwRGBA *color = &palette[*srcLinePixels++];
+
+                        Octs = GetOctAdr(color);
+                        nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
+                        if (x & 1)
+                        {
+                            *dstLinePixels &= 0x0f;
+                            *dstLinePixels |= nodeIndex << 4;
+                            dstLinePixels++;
+                        }
+                        else
+                        {
+                            *dstLinePixels &= 0xf0;
+                            *dstLinePixels |= nodeIndex & 0x0f;
+                        }
+                    }
 
                     pixels += stride;
                     dstpixels += dststride;
@@ -804,7 +801,23 @@ void RwPalQuantMatchImage(RwUInt8 *dstpixels, RwInt32 dststride, RwInt32 dstdept
                     dstLinePixels = dstpixels;
                     width = img->width;
                     for (x = 0; x < width; x++)
-                        MATCHPACKED(srcLinePixels++);
+                    {
+                        RwRGBA *color = srcLinePixels++;
+
+                        Octs = GetOctAdr(color);
+                        nodeIndex = GetIndex(pq->root, Octs, QuantDepth);
+                        if (x & 1)
+                        {
+                            *dstLinePixels &= 0x0f;
+                            *dstLinePixels |= nodeIndex << 4;
+                            dstLinePixels++;
+                        }
+                        else
+                        {
+                            *dstLinePixels &= 0xf0;
+                            *dstLinePixels |= nodeIndex & 0x0f;
+                        }
+                    }
 
                     pixels += stride;
                     dstpixels += dststride;
