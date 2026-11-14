@@ -1426,6 +1426,9 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
    (a do/while takes three), the sizes above fit; this function is then the SDK object's, instruction for instruction.
    Two numbers still differ: from GetRenderState's first case to this function's switch, ours 322 against the SDK's 313,
    and between the two functions' jump tables (numbered when the back end compiles each) 209 against 177. */
+/* FAKEMATCH (#2462): an invented __forceinline copy of RwD3D9SetRenderState's body, used only by the fog type setter.
+   VC6's inliner needs a callee there that is always expanded and free, and only __forceinline is both. The SDK
+   headers, the SDK object and libGTASA (an OpenGL driver) show no such function, so its name and form are ours */
 static __forceinline void
 rwD3D9SetRenderStateInline(RwUInt32 state, RwUInt32 value)
 {
