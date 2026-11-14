@@ -6738,6 +6738,7 @@ void CCarCtrl::GenerateOneRandomCar()
                                 .Magnitude2D();
                         FractionBetweenLinks =
                             (OurDistToOldNode + DistOldLinkToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                        FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
                     }
                     else
                     {
@@ -6753,8 +6754,8 @@ void CCarCtrl::GenerateOneRandomCar()
                                 .Magnitude2D();
                         FractionBetweenLinks =
                             (DistOldLinkToOldNode - OurDistToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                        FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
                     }
-                    FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
 
                     OldDirX = pNewVehicle->AutoPilot.InvertDirOldLink *
                               (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f);
