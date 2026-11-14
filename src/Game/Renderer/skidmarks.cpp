@@ -141,6 +141,12 @@ void CSkidmarks::Update()
 // moved by: either order of the first position's sums (Android's is kept), every order of either vertex's four
 // statements, the vertex pointer reused, stepped or a second local for the second vertex, no `vert` local, the alpha
 // statement anywhere between the test and the first macro.
+// (solo46, 2026-11-14) The scheduler log says what's left: at the loop's end the three pointer steps (`add esi, 4`,
+// `add edx, 0Ch`, `add eax, 48h`) all have prio 5120 and are ready together, so they issue in their order in the
+// block, esi, edx, eax, with the y store between the last two; the original's esi, eax, edx means its steps were
+// made in another order. Not moved by: any order of the second vertex's four statements (23), of the first's (23,
+// 2 at best), or `vert` declared ahead of Brightness. The DWARF's tempRGBA and tempV3d block locals are the mobile
+// RW macros' (Android's OpenGL headers), not PC's.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);

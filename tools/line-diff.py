@@ -19,7 +19,9 @@ environment, or from the devenv's ndk-clang++ wrapper. llvm-undname comes from t
 1. Our definition (from SOURCE, or from --text, a file holding another text of it) replaces Android's, under `#line`
    directives that keep our file's line numbers (and a file name of its own, as they can be another function's in
    Android's file). Multi-line statements are put on their first line. --prelude adds declarations ahead of it for
-   names Android's file doesn't have. It's compiled with Android's tools/cc.sh (GTASA_CLANG=linux, Android's -I).
+   names Android's file doesn't have. It's compiled with Android's tools/cc.sh (GTASA_CLANG=linux, Android's -I, and
+   -fno-access-control, as our text can use members Android's class makes private). Of overloads, on both sides, the
+   definition is the one whose parameter count, then parameter types, fit llvm-undname's reading of the decorated name.
 2. Android's line numbers aren't the original's (Timer.cpp's UpdateVariables is at 118 in Android, 369 in libGTASA), so
    lines are paired by the code: both functions' instructions (mnemonic, callee) are aligned with difflib, each pair
    votes for (our line, original line), and the heaviest chain that never goes back in either file is the mapping.
@@ -150,10 +152,11 @@ def _tokens_cached(text):
     return _TOKCACHE[key]
 
 
-def find_definitions(text, qual):
+def find_definitions(text, qual, params=False):
     """[(first line, last line, open-brace line, parameter count)] for each definition of `qual` (A::B::name) at
     namespace scope in `text`. The first line is the line of the name's first part (the return type is expected on
-    it), the last is the closing brace's."""
+    it), the last is the closing brace's. With `params`, each also has a fifth item: the parameters' token texts, a
+    list per parameter (for `signature_score`)."""
     parts = qual.split("::")
     if parts[-1].split("operator")[-1] not in text:
         return []
@@ -187,7 +190,7 @@ def find_definitions(text, qual):
                 ok = False
             if ok and j + 1 < n and toks[j + 1][1] == "(":
                 # the parameter list, then qualifiers or an initializer list, then { (a definition) or ; (not)
-                k2, d, commas, empty = j + 1, 0, 0, True
+                k2, d, commas, empty, plist = j + 1, 0, 0, True, [[]]
                 while k2 < n:
                     t = toks[k2][1]
                     if t in "([{":
@@ -198,8 +201,13 @@ def find_definitions(text, qual):
                             break
                     elif t == "," and d == 1:
                         commas += 1
+                        plist.append([])
+                        k2 += 1
+                        continue
                     elif d >= 1 and not (t == "void" and toks[k2 + 1][1] == ")" and toks[k2 - 1][1] == "("):
                         empty = False
+                    if not (d == 1 and t == "("):
+                        plist[-1].append(t)
                     k2 += 1
                 k3 = k2 + 1
                 while k3 < n and toks[k3][1] not in ("{", ";"):
@@ -214,7 +222,8 @@ def find_definitions(text, qual):
                             if d == 0:
                                 break
                         k4 += 1
-                    out.append((toks[i][2], toks[k4][2], toks[k3][2], 0 if empty else commas + 1))
+                    item = (toks[i][2], toks[k4][2], toks[k3][2], 0 if empty else commas + 1)
+                    out.append(item + (([] if empty else plist,) if params else ()))
                     i = k4 + 1
                     continue
         i += 1
@@ -317,25 +326,97 @@ def joinable(mapping, rows_lines, text_lines, first):
     return joins
 
 
+def _undname(decorated):
+    """(`A::B::name`, [each parameter's type, as llvm-undname writes it]) from an MSVC decorated name, or None."""
+    if not decorated.startswith("?"):
+        return None
+    exe = next((p for p in (tool("llvm-undname"),
+                            os.path.join(PC, ".devenv", "profile", "bin", "llvm-undname")) if os.path.exists(p)),
+               "llvm-undname")
+    try:
+        out = run([exe, decorated]).stdout.strip().splitlines()[-1]
+    except (OSError, IndexError):
+        out = ""
+    m = re.search(r"([\w:~]+(?:operator\S*?)?)\((.*)\)", out)
+    if not m:
+        return None
+    name = m.group(1).split(" ")[-1]
+    params, d, cur, types = m.group(2).strip(), 0, "", []
+    if params in ("", "void"):
+        return name, []
+    for c in params:
+        d += c in "(<" and 1 or (c in ")>" and -1 or 0)
+        if c == "," and d == 0:
+            types.append(cur.strip())
+            cur = ""
+        else:
+            cur += c
+    return name, types + [cur.strip()]
+
+
 def undecorate(decorated):
     """(`A::B::name`, parameter count or None) from an MSVC decorated name, by llvm-undname."""
-    if decorated.startswith("?"):
-        exe = next((p for p in (tool("llvm-undname"),
-                                os.path.join(PC, ".devenv", "profile", "bin", "llvm-undname")) if os.path.exists(p)),
-                   "llvm-undname")
-        try:
-            out = run([exe, decorated]).stdout.strip().splitlines()[-1]
-        except (OSError, IndexError):
-            out = ""
-        m = re.search(r"([\w:~]+(?:operator\S*?)?)\((.*)\)", out)
-        if m:
-            name = m.group(1).split(" ")[-1]
-            params, d, n = m.group(2).strip(), 0, 1
-            for c in params:
-                d += c in "(<" and 1 or (c in ")>" and -1 or 0)
-                n += c == "," and d == 0
-            return name, (0 if params in ("", "void") else n)
+    u = _undname(decorated)
+    if u:
+        return u[0], len(u[1])
     return msvc_name(decorated), None
+
+
+def signature(decorated):
+    """The parameter types llvm-undname gives an MSVC decorated name (a list of strings), or None."""
+    u = _undname(decorated)
+    return u[1] if u else None
+
+
+BUILTIN = {"void", "bool", "char", "short", "int", "long", "float", "double", "signed", "unsigned", "__int64",
+           "wchar_t"}
+TAGGED = re.compile(r"\b(?:class|struct|union|enum)\s+([\w:]+)")
+
+
+def _param_fits(undname_type, toks):
+    """Whether a definition's parameter (its token texts) can be llvm-undname's type: the same `*`s and `&`s, and the
+    same class, struct, union or enum name, or for a built-in type the same built-in words where the text has any (a
+    typedef such as UInt32 is taken to fit)."""
+    if "=" in toks:
+        toks = toks[:toks.index("=")]
+    if "(" in toks:   # a function pointer: not compared
+        return True
+    toks = ["*" if t == "[" else t for t in toks if t != "]" and not re.fullmatch(r"\d\w*", t)]
+    ids = [t for t in toks if re.fullmatch(r"\w+", t) and t not in ("const", "volatile")]
+    if len(ids) > 1 and ids[-1] not in BUILTIN:
+        ids = ids[:-1]   # the parameter's name
+    if "".join(t for t in toks if t in "*&") != "".join(c for c in undname_type if c in "*&"):
+        return False
+    tag = TAGGED.search(undname_type)
+    if tag:
+        return tag.group(1).split("::")[-1] in ids
+    words = {w for w in re.findall(r"\w+", undname_type) if w in BUILTIN}
+    mine = {w for w in ids if w in BUILTIN}
+    return not mine or (mine | {"int"}) == (words | {"int"})
+
+
+def signature_score(sig, params):
+    """How many of a definition's parameters (find_definitions(..., params=True)'s fifth item) fit `sig`, a
+    signature() list; -1 when the counts differ."""
+    if sig is None or len(sig) != len(params):
+        return -1
+    return sum(_param_fits(t, p) for t, p in zip(sig, params))
+
+
+def by_signature(defs, sig):
+    """Of find_definitions(..., params=True)'s `defs`, those whose parameter types fit `sig` best, in their order."""
+    scores = [signature_score(sig, d[4]) for d in defs]
+    return [d for d, s in zip(defs, scores) if s == max(scores)]
+
+
+def pick_definition(defs, decorated):
+    """Our definition of `decorated` among find_definitions(..., params=True)'s `defs`: overloads by their parameter
+    count, then by how many parameter types fit llvm-undname's (CSkidmarks::RegisterOne's two take seven each); of
+    several left (a draft's #ifdef NONMATCHING copy), the last."""
+    _, count = undecorate(decorated)
+    if count is not None and any(d[3] == count for d in defs):
+        defs = [d for d in defs if d[3] == count]
+    return by_signature(defs, signature(decorated))[-1]
 
 
 def msvc_name(decorated):
@@ -539,14 +620,14 @@ def android_source(qual, hint=None):
         cands = glob.glob(os.path.join(ANDROID, "src", "**", base), recursive=True)
     for p in cands:
         with open(p, errors="replace") as f:
-            d = find_definitions(f.read(), qual)
+            d = find_definitions(f.read(), qual, params=True)
         if d:
             return p, d
     out = run(["grep", "-rlE", r"\b" + re.escape(qual.split("::")[-1]) + r"\s*\(", os.path.join(ANDROID, "src"),
                "--include=*.cpp", "--include=*.c"]).stdout.split()
     for p in out:
         with open(p, errors="replace") as f:
-            d = find_definitions(f.read(), qual)
+            d = find_definitions(f.read(), qual, params=True)
         if d:
             return p, d
     return None, []
@@ -560,7 +641,10 @@ def compile_unit(src_text, path, out):
         f.write(src_text)
     env = dict(os.environ, GTASA_CLANG="linux", ANDROID_NDK_HOME=NDK, PATH=BIN + os.pathsep + os.environ["PATH"])
     r = run([os.path.join(ANDROID, "tools", "cc.sh"), tmp, out, "-I" + os.path.join(ANDROID, "src"),
-             "-iquote", os.path.dirname(path), "-w"], env=env, cwd=ANDROID)
+             "-iquote", os.path.dirname(path), "-w",
+             # our text sits where Android's class may not grant it access (a PC member Android made private, a
+             # function Android's class doesn't befriend); access checks change no code and no rows
+             "-fno-access-control"], env=env, cwd=ANDROID)
     return r.returncode == 0, r.stderr
 
 
@@ -744,23 +828,19 @@ def analyse(source, func, text=None, line=None, tmpdir=None, prelude=None):
     else:
         decorated = func
     qual, count = undecorate(decorated)
+    sig = signature(decorated)
     res = {"function": func, "symbol": decorated, "name": qual, "source": source}
 
-    def pick(defs):
-        # overloads by their parameter count; of several left (a draft's #ifdef NONMATCHING copy), the last
-        if count is not None and any(d[3] == count for d in defs):
-            defs = [d for d in defs if d[3] == count]
-        return defs[-1]
     with open(text or os.path.join(PC, source), errors="replace") as f:
         ourfile = f.read()
-    defs = find_definitions(ourfile, qual)
+    defs = find_definitions(ourfile, qual, params=True)
     if line:
         defs = [d for d in defs if d[0] <= line <= d[1]]
     if True:
         if not defs:
             res["error"] = f"no definition of {qual} in {text or source}"
             return res
-        lo, hi, _, nparams = pick(defs)
+        lo, hi, _, nparams, _ = pick_definition(defs, decorated)
         body = "\n".join(ourfile.splitlines()[lo - 1:hi])
         first = lo
     apath, adefs = android_source(qual, source)
@@ -769,7 +849,7 @@ def analyse(source, func, text=None, line=None, tmpdir=None, prelude=None):
         return res
     if len(adefs) > 1:
         same = [d for d in adefs if d[3] == nparams]
-        adefs = same or adefs
+        adefs = by_signature(same or adefs, sig)
     alo, ahi = adefs[0][0], adefs[0][1]
     res["android"] = f"{os.path.relpath(apath, ANDROID)}:{alo}-{ahi}"
     with open(apath, errors="replace") as f:
