@@ -3129,7 +3129,14 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // prio=4 -> stack`: cl keeps vec2dDirA's floats on the x87 stack round the wake loop; the original copies them with
 // ecx/edx (`vec2dDirA = vec2dDirB` as integer moves), so its vec2dDirA wasn't an x87 candidate (memory, weight <= 0, or
 // its members not split) [28/483]
-// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is converted once into a float; the wake
+// (dl2, 2026-11-14) Read against the DWARF's locals: it has no speed local (the draft had `float fSpeed`), so the
+// speed (a uint8 on PC) is read where it's used, as in Android; cl converts it once per point all the same, and the
+// speed's code now matches (masked 67 -> 40, 483 -> 476 bytes). The DWARF's other locals change nothing: its unused
+// fTimeWidthMult (declared, or holding the speed, or the time factor of either width) and the boat block's
+// `float fade = 1.0f;`. Left: the x87 log still sends vec2dDirA's loop range (ids 83/84, prio 4, order 299/301, the
+// highest order at prio 4) to the stack; its range before the loop is memory (weight 0), as the original's is
+// throughout, and the frame slots follow.
+// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is read as Android does (a uint8 here); the wake
 // widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
 // product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first
 // point's alpha is speed * 0.01f times 0.0f, with no 0.15f; and the wake segment gets fWaveZ for the width it doesn't
@@ -3172,12 +3179,11 @@ void CWaterLevel::RenderBoatWakes()
                 fBoatWidth *= 0.4f;
             }
 
-            float fSpeed = pBoat->m_fWakeBoatSpeed[0];
-            float widthMult = fSpeed * 0.04f + 0.5f;
+            float widthMult = pBoat->m_fWakeBoatSpeed[0] * 0.04f + 0.5f;
             fWakeWidthA = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[0]) * (widthMult / CBoat::WAKE_LIFETIME) *
                           fBoatWidth;
             fWakeWidthA += fBoatWidth;
-            fWakeAlphaA = fSpeed * 0.01f;
+            fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
             CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
@@ -3203,8 +3209,7 @@ void CWaterLevel::RenderBoatWakes()
                         bRenderSegment = false;
                 }
 
-                fSpeed = pBoat->m_fWakeBoatSpeed[nWakePoint];
-                widthMult = fSpeed * 0.04f + 0.5f;
+                widthMult = pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.04f + 0.5f;
                 fWakeWidthB = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[nWakePoint]) *
                               (widthMult / CBoat::WAKE_LIFETIME) * fBoatWidth;
                 fWakeWidthB += fBoatWidth;
@@ -3228,7 +3233,7 @@ void CWaterLevel::RenderBoatWakes()
                     fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
                 }
 
-                fWakeAlphaB *= fSpeed * 0.01f + 0.15f;
+                fWakeAlphaB *= pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.01f + 0.15f;
 
                 if (distToBoat > 50.0f)
                 {
