@@ -35,6 +35,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5099e0,src/Game/Core/Camera.cpp,?SpeedFXDisableForThisFrame@CPostEffects@@SAXXZ,matching,16,90,,,,
 5099f0,src/Game/Core/Camera.cpp,?UsesLodMultiplier@CCutsceneMgr@@SA_NXZ,matching,16,90,,,,
 509a00,src/Game/Core/Camera.cpp,?IsInSexCamMode@CTaskComplexProstituteSolicit@@QAE_NXZ,matching,16,90,,,,
+509a10,src/Game/Core/Camera.cpp,??1CIdleCam@@QAE@XZ,matching,16,90,,,,
+509a20,src/Game/Core/Camera.cpp,?CheckValidCam@@YAXXZ,matching,16,90,,,,
 509a30,src/Game/Core/Camera.cpp,?bIsLampPost@@YA_NH@Z,matching,176,90,,,,
 509ae0,src/Game/Core/Camera.cpp,?WellBufferMe@@YAXMPAM0MM_N@Z,matching,256,90,,,,
 509be0,src/Game/Core/Camera.cpp,?MakeAngleLessThan180@@YAXAAM@Z,matching,112,90,,,,
