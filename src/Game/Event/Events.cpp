@@ -55,18 +55,6 @@ inline int CPedIntelligence::GetNumEventsInQueue() const
     return m_eventGroup.GetNumEventsInQueue();
 }
 
-class CDecisionMakerTypes
-{
-public:
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-    void MakeDecision(const CPed &ped, const int iEventType, const int iEventSourceType, const bool bInVehicle,
-                      const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3, const int iTaskToSeek,
-                      const bool bUseInGroupDecisionMaker, int16 &iTaskType, int16 &iFacialTaskType) const;
-    int MakeDecision(const CPedGroup &pedGroup, const int iEventType, const int iEventSourceType, const bool bInVehicle,
-                     const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3,
-                     const int iTaskToSeek) const;
-};
-
 CEvent::CEvent()
 {
     m_iAccumulatedTime = 0;

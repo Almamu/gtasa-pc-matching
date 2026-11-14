@@ -22,6 +22,7 @@ class CPlayerPedData;
 class CPedStats;
 class CWanted;
 class CColPoint;
+class CPedDamageResponse;
 struct AnimBlendFrameData;
 class CVehicle;
 struct RpClump;
@@ -348,6 +349,8 @@ public:
     UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
+    static int32 nCloseBlockedLosWaitTime;
+    static int32 nFarBlockedLosWaitTime;
     int8 LastDamagedWeaponType;  // 0x760
     CEntity *pLastDamageEntity;  // 0x764
     UInt32 LastDamagedTime;  // 0x768
@@ -362,6 +365,7 @@ public:
     float fRemoveRangeMultiplier;  // 0x790
     Int16 StreamedScriptBrainToLoad;  // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
     UInt32 LastTalkSfx;  // 0x798
+    UInt8 GetPedRadioCategory(UInt32);
 
     UInt8 GetCharCreatedBy() const { return CharCreatedBy; }
     explicit CPed(uint32);
@@ -384,6 +388,7 @@ public:
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
     virtual void FlagToDestroyWhenNextProcessed();  // vtable 21
+    void SetJump();
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22
     virtual void SetMoveAnim();  // vtable 23
     virtual bool Save();  // vtable 24
@@ -391,6 +396,7 @@ public:
     CWeapon *GetWeapon() { return &m_WeaponSlots[m_nCurrentWeapon]; }
     void SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
     int32 GetPedState() const { return m_nPedState; }
+    const char *GetPedStateString();
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
     void ClearAll();
@@ -432,6 +438,7 @@ public:
     CEntity *GetEntityThatThisPedIsHolding();
     int32 GetLocalDirection(const CVector2D &dir);
     static void Initialise();
+    static void Shutdown();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
@@ -450,6 +457,7 @@ public:
     void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    void GetHeadAndFootPositions(CVector &vecPedHead, CVector &vecPedFeet, bool bOffset);
     void RestoreHeadingRate();
     void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
@@ -488,9 +496,14 @@ public:
     void CalculateNewOrientation();
     bool PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes);
     void SetPedPositionInCar();
+    void SetPedPositionInTrain();
     void SetMoveAnimSpeed(CAnimBlendAssociation *pAnim);
     void SetHeadingChangeRate(const float fRate) { m_fHeadingChangeRate = fRate; }
     float GetHeadingChangeRate() const { return m_fHeadingChangeRate; }
+    void SetHealth(const float);
+    void SetArmour(const float);
+    float GetArmour() const;
+    void ApplyDamageResponse(const CPedDamageResponse &);
     Bool8 GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
@@ -500,9 +513,13 @@ public:
     void SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
     Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible,
               Bool8 bFrontEnd);
+    void PlayHitSound(CPed *);
+    Bool8 ServiceTalkingWhenDead();
+    void ServiceTalking();
     void SetPedStats(ePedStats nIndex);
     static void Update();
     bool CanSeeEntity(CEntity *pEntity, float viewAngle);
+    void ReactToAttack(CEntity *);
     bool CanUseTorsoWhenLooking();
     void SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride);
     void SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride);
