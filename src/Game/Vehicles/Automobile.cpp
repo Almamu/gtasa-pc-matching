@@ -5777,6 +5777,12 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// (steamw, 2026-11-14) Steam's VC10 build (6d8e40, certain) as a witness: both gas tests are `CMaths::Abs(GetGasPedal())
+// > 0.0f` (both exes `fabs; fcomp`, 1.0 against fZero; cl 13 444 -> 438 masked, VC10 727 -> 709). Both exes then load
+// the time step and multiply it by the constant in each arm (Steam with double constants, (double)0.5f and
+// (double)0.3f); `GetTimeStep() * (Abs(...) > 0.0f ? 0.5f : 0.3f)` changes neither compiler's code. Steam keeps the
+// siren colours in registers with two shared tails as 1.0 does, and copies each siren position from a temporary per
+// case; the rest is block order and slots.
 // Triage (tri3, 2026-11-13): slots (frame sort), L. The first difference is pColData (edi, GetColModel()->m_pColData) at
 // [esp+90h] against the original's [esp+70h]; the frame is over 128 bytes, so its slots are sorted by references per
 // byte, and frame-model.py original lines up only 68 of 583 named operands (matrix alone sits in 12 of the original's
