@@ -26,6 +26,7 @@ VC10's side is held to Steam's bytes but for what the linker fills in, which has
   where cl 13's reference goes in the compact exe. One it doesn't map is listed as unchecked, and that's all.
 """
 import argparse
+import atexit
 import bisect
 import collections
 import concurrent.futures
@@ -64,6 +65,26 @@ CONTEXT = 4
 DECORATION = re.compile(r"@\d+$")
 _checked = {}
 _lock = threading.Lock()
+_scratch = set()
+_scratch_lock = threading.Lock()
+
+
+def _remove_scratch():
+    for path in _scratch:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def scratch(kind):
+    """A folder of build/vc10 for this process and thread alone, removed when the process ends. Objects are compiled and
+    copied from the cache into it, as several dual.py runs on one source at once (or try-func.py alongside) would
+    otherwise write, and read half-written, the same object."""
+    path = os.path.join(OBJ, kind, f"{os.getpid()}.{threading.get_ident()}")
+    os.makedirs(path, exist_ok=True)
+    with _scratch_lock:
+        if not _scratch:
+            atexit.register(_remove_scratch)
+        _scratch.add(path)
+    return path
 
 
 def shown(path):
@@ -114,10 +135,9 @@ class Steam:
 
 
 def compile_source(source, nonmatching=False, extra=()):
-    """Compiles a file of src/ with VC10 into build/vc10, cached as build.py caches cl 13's. Returns its object's path, or
+    """Compiles a file of src/ with VC10 into this process's own folder of build/vc10, cached as build.py caches cl 13's. Returns its object's path, or
     None if it didn't compile, with what VC10 said."""
-    output = os.path.join(OBJ, "src-nonmatching" if nonmatching else "src")
-    os.makedirs(output, exist_ok=True)
+    output = scratch("src-nonmatching" if nonmatching else "src")
     # the same stem as cl 13's object, as a static's name goes by it
     stem = os.path.relpath(os.path.abspath(source), build.ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     flags = FLAGS + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
@@ -382,7 +402,8 @@ def one(options):
     if steam_map.get(address, (0, 0, LIGHT))[2] == LIGHT:
         sys.exit(f"config/steam.csv has no Steam address for {address:x}, other than for references")
     steam_address, size, confidence = steam_map[address]
-    path = build.compile_source(os.path.join(build.ROOT, source), options.nonmatching)
+    path = build.compile_source(os.path.join(build.ROOT, source), options.nonmatching,
+                                output=scratch("cl13-nonmatching" if options.nonmatching else "cl13"))
     if not path:
         sys.exit(f"{source} didn't compile with cl 13")
     original = tf.Original()
