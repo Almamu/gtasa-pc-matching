@@ -43,7 +43,9 @@ is that function, whatever its label.
 
 An equivalent function is one config/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
 but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack rewrote
-it, and everything else is held to the bytes as before. Its row says equivalent, and the build still links its asm.
+it, and everything else is held to the bytes as before. There, a push r1; mov r1, imm; cmp r2, r1; pop r1 with nothing
+but padding between is taken for cl's cmp r2, imm, as SecuROM put one for the other (fold_compares). Its row says
+equivalent, and the build still links its asm.
 
 A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
 how that's compared). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
@@ -63,7 +65,7 @@ import sys
 
 import pefile
 from capstone import CS_ARCH_X86, CS_GRP_BRANCH_RELATIVE, CS_MODE_32, Cs
-from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
+from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
@@ -432,6 +434,78 @@ def same_operands(a, b, relocated_fields, ours_where, theirs_where, start, end):
     return True
 
 
+def folded_compare(insns, real, k, loose):
+    """Whether the k-th of the real instructions starts SecuROM's push r1; mov r1, imm; cmp r2, r1; pop r1, with only
+    padding between, all of it rewritten: what it put for cl's cmp r2, imm (470510). r1 and r2 are two 32-bit registers,
+    neither esp. Gives (r2, imm) and the four instructions, or None."""
+    if k + 4 > len(real):
+        return None
+    push, mov, cmp, pop = (i for _, i in real[k:k + 4])
+    if any(not loose(i) for i in insns[real[k][0]:real[k + 3][0] + 1]):
+        return None
+    if any(any(i.prefix) for i in (push, mov, cmp, pop)):
+        return None
+    if [i.mnemonic for i in (push, mov, cmp, pop)] != ["push", "mov", "cmp", "pop"]:
+        return None
+    if [len(i.operands) for i in (push, mov, cmp, pop)] != [1, 2, 2, 1]:
+        return None
+    r1 = push.operands[0]
+    if r1.type != X86_OP_REG or r1.size != 4 or r1.reg == X86_REG_ESP:
+        return None
+    for op, type_ in (
+        (mov.operands[0], X86_OP_REG), (mov.operands[1], X86_OP_IMM), (cmp.operands[1], X86_OP_REG),
+        (pop.operands[0], X86_OP_REG),
+    ):
+        if op.type != type_ or (type_ == X86_OP_REG and op.reg != r1.reg):
+            return None
+    r2 = cmp.operands[0]
+    if r2.type != X86_OP_REG or r2.size != 4 or r2.reg in (r1.reg, X86_REG_ESP):
+        return None
+    return (r2.reg, mov.operands[1].imm & 0xffffffff), (push, mov, cmp, pop)
+
+
+def is_compare(a, r2, imm):
+    """Whether cl's instruction is cmp r2, imm, of 32 bits."""
+    ops = a.operands
+    return (
+        a.mnemonic == "cmp" and not any(a.prefix) and len(ops) == 2 and ops[0].type == X86_OP_REG and ops[0].size == 4
+        and ops[0].reg == r2 and ops[1].type == X86_OP_IMM and not (ops[1].imm - imm) & 0xffffffff
+    )
+
+
+def fold_compares(ours_real, theirs, theirs_real, theirs_where, fields, loose):
+    """The original's real instructions with each of SecuROM's push r1; mov r1, imm; cmp r2, r1; pop r1 that stands
+    where cl has cmp r2, imm (not one the linker fills in) taken as that one instruction, and where each address is
+    then. An address inside one, past its push, is nowhere, so a branch, a table entry or a reference to it doesn't
+    match."""
+    folded = set()
+    real = []
+    renumber = {}
+    inside = set()
+    k = 0
+    for n, a in ours_real:
+        if k >= len(theirs_real):
+            break
+        found = folded_compare(theirs, theirs_real, k, loose)
+        if found and n not in fields and is_compare(a, *found[0]):
+            push, _, _, pop = found[1]
+            folded.add(len(real))
+            renumber.update({k + d: len(real) for d in range(4)})
+            inside.update(at for at in theirs_where if push.address < at < pop.address + pop.size)
+            real.append(theirs_real[k + 2])
+            k += 4
+        else:
+            renumber[k] = len(real)
+            real.append(theirs_real[k])
+            k += 1
+    # the rest, and the end
+    shift = len(real) - k
+    real += theirs_real[k:]
+    renumber.update({j: j + shift for j in range(k, len(theirs_real) + 1)})
+    where = {at: renumber[j] for at, j in theirs_where.items() if at not in inside}
+    return real, where, folded
+
+
 def compare_equivalent(obj, index, address, size, rewritten, original, targets, homes, problems):
     """compare_section for a function the crack rewrote: instruction by instruction, where the rewritten ones only have
     to do what cl's do, and padding doesn't count. Everything the crack didn't touch has to be the same bytes."""
@@ -489,11 +563,15 @@ def compare_equivalent(obj, index, address, size, rewritten, original, targets, 
     def loose(i):
         return kind == "moved" or any(i.address < e and i.address + i.size > s for s, e in ranges)
 
+    theirs_real, theirs_where, folded = fold_compares(ours_real, theirs, theirs_real, theirs_where, fields, loose)
     tables = []
-    for (n, a), (_, b) in zip(ours_real, theirs_real):
+    for k, ((n, a), (_, b)) in enumerate(zip(ours_real, theirs_real)):
         where = f"+{a.address - address:x}"
         relocated = fields.get(n, {})
-        if loose(b):
+        if k in folded:
+            # fold_compares has compared it, and nothing in it is filled in by the linker
+            ok = True
+        elif loose(b):
             ok = same_operands(a, b, relocated, ours_where, theirs_where, address, end)
         else:
             # what the crack didn't touch is cl's, byte for byte but for what the linker fills in

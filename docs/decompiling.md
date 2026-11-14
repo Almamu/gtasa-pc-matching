@@ -101,8 +101,9 @@ python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>' --equivale
 ```
 
 It's compared instruction by instruction. Where the crack rewrote the bytes, an instruction has to do what cl's does, with
-the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count, and
-the two registers of a `test` can be either way round ([below](#where-the-rewritten-forms-come-from)). Everything
+the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count, the
+two registers of a `test` can be either way round, and `push r1; mov r1, imm; cmp r2, r1; pop r1` counts as cl's
+`cmp r2, imm` ([below](#where-the-rewritten-forms-come-from)). Everything
 else has to be cl's byte for byte, and references are followed as `--accept` follows them. It refuses a function the crack
 didn't touch, and one that matches (`--accept` that). The asm stays what's linked, so the game is still the same bytes,
 and `try-func.py --all` compares the function again each time. `report.py` counts it as matched but not complete.
@@ -115,7 +116,7 @@ identical and its `.rdata` differs only in the import table.
 
 | Who | What they did |
 |---|---|
-| SecuROM, when the game was protected | Moved 500 functions into its `.securom` section and re-encoded them there: base and index turned round, 2- and 3-byte `lea` padding and three nops, `66 83 F8` for `cmp ax, imm`, reversed `reg, reg` encodings (`38 DA` for `3A D3`), a `test` of two registers with them the other way round (`85 F8`, `test eax, edi`, for cl's `85 C7`, `test edi, eax`, in `CGangWars::TellGangMembersTo` at 444530), and an instruction shortened by a byte with a nop after it. It turned some instructions into obfuscated sequences whose values are computed from bytes of the game's own code, split some functions into pieces joined by jumps, encrypted 21 of them in place, and replaced 707 single instructions in `.text` with jumps to stubs of its own. |
+| SecuROM, when the game was protected | Moved 500 functions into its `.securom` section and re-encoded them there: base and index turned round, 2- and 3-byte `lea` padding and three nops, `66 83 F8` for `cmp ax, imm`, reversed `reg, reg` encodings (`38 DA` for `3A D3`), a `test` of two registers with them the other way round (`85 F8`, `test eax, edi`, for cl's `85 C7`, `test edi, eax`, in `CGangWars::TellGangMembersTo` at 444530), `push eax`, one of its sequences loading -1 into `eax`, `cmp esi, eax`, `lea ecx, [ecx]` and `pop eax` for `cmp esi, -1` (in `CScriptResourceManager::RemoveFromResourceManager` at 470510), and an instruction shortened by a byte with a nop after it. It turned some instructions into obfuscated sequences whose values are computed from bytes of the game's own code, split some functions into pieces joined by jumps, encrypted 21 of them in place, and replaced 707 single instructions in `.text` with jumps to stubs of its own. |
 | HOODLUM, the crack | Decrypted, filled in the imports, nopped one SecuROM check (in `CPlayerPedData::operator=`) and added the `jmp`s into the section, which it renamed `.HOODLUM`. It changed no code: apart from those, `.HOODLUM` is the retail `.securom` byte for byte. |
 | Whoever made our base | Copied the moved code back into place and turned SecuROM's sequences back into single instructions. That's where the long `push` of a small value, the restored import calls and immediates and one `31 C0` (4064d1, where retail has `33 C0`) come from. SecuROM's junk was left in: `shr ebp, 0` is the first instruction of one of its sequences, and the bytes after a `ret` are what the cracked exe has at that address. |
 
@@ -139,6 +140,20 @@ order compiles with VC10 to the Steam exe's bytes for it (a `certain` pair), and
 [dual](#dual-matches). `--equivalent` takes either order for a `test` of two registers only, and only in rewritten
 bytes; of the 97 drafts in rewritten functions, compared as equivalent with and without that, it changed only this one's
 result.
+
+So is `push r1; mov r1, imm; cmp r2, r1; pop r1` for `cmp r2, imm` (2026-11-14), seen in
+`CScriptResourceManager::RemoveFromResourceManager` (470510, moved), with a 2-byte `lea ecx, [ecx]` of SecuROM's
+padding before the `pop`. The cracked exe's `.HOODLUM` copy (156b2de) has `push eax`, then one of SecuROM's sequences
+where our base has `mov eax, -1` (`shr eax, 0; pushfd; mov eax, 0aae496e3h; push esp; xor eax, 0aa2fe503h; push
+156001ch; call eax; popfd`), then the same `cmp esi, eax; lea ecx, [ecx]; pop eax`: SecuROM took the constant out of
+the `cmp` and computed it at run time, and our base's maker put the computation back as a `mov`. Everything else in
+the function is cl's byte for byte, and the source compiles with VC10 to the Steam exe's 475d10 (a `certain` pair), so
+`dual.py` says it's dual. The four instructions leave the registers, the flags and `esp` as `cmp r2, imm` does (only
+the dword below `esp` is written). `--equivalent` takes them only where all of it is in rewritten bytes, with nothing
+but padding between the four, `r1` and `r2` two different 32-bit registers other than `esp`, the same `r2` and the
+same 32-bit value as cl's `cmp`, and no relocation on cl's; a branch, table entry or reference to anywhere in it past
+the `push` doesn't match. Of the 33 recorded drafts in rewritten functions, compared as equivalent with and without
+the change, only 470510's result changed.
 
 ### Dual matches
 

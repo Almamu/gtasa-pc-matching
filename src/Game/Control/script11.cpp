@@ -267,22 +267,10 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
     }
 }
 
-#ifdef NONMATCHING
-// (free1, 2026-11-13) The end was NOT crack bytes: the original's `xor ecx, ecx; cmp ecx, edx; sbb al, al; inc al` (also
-// in the cracked exe's .HOODLUM copy at 156b31d) is cl's code for the count tested as `<= 0` (or `> 0` with the returns
-// the other way round); Android's `== 0` gives `test eax, eax; sete al`. With that, everything but the found_index test
-// is the original's byte for byte. What's left is only SecuROM's `push eax; mov eax, -1; cmp esi, eax; lea ecx, [ecx];
-// pop eax` for cl's `cmp esi, -1`, which `--equivalent` still refuses (`+ce: cmp esi, -1 against the original's push
-// eax`): this is a tools case now, ready for `--equivalent` once it takes that sequence.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: crack bytes only (rewritten.csv: moved), but
-// `--equivalent` refuses the rewritten `push eax; mov eax, -1; cmp esi, eax; lea ecx, [ecx]; pop eax` (`+ce: cmp esi,
-// -1 against the original's push eax`): a tools-level case, not a source one.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
-// the original tests found_index with push eax / mov eax, -1 / cmp esi, eax / lea ecx, [ecx] / pop eax where cl has
-// cmp esi, -1: protection-rewritten, and the rest (the loop unrolled five times) is the same
+// SecuROM moved it: the original tests found_index with push eax / mov eax, -1 / cmp esi, eax / lea ecx, [ecx] /
+// pop eax where cl has cmp esi, -1 (--equivalent takes that), and VC10 gives Steam's 475d10, so it's dual. The count
+// is tested `<= 0`, which gives the original's xor ecx, ecx / cmp ecx, edx / sbb al, al / inc al (Android's `== 0`
+// gives test / sete).
 Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type,
                                                         CRunningScript *pScriptFreeingThisResource)
 {
@@ -318,7 +306,6 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
     }
     return FALSE;
 }
-#endif
 
 Bool8 CScriptResourceManager::HasResourceBeenRequested(Int32 Index, UInt32 Type)
 {

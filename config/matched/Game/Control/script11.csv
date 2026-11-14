@@ -15,7 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4703c0,src/Game/Control/script11.cpp,?UseSwitchJumpTable@CTheScripts@@SAXPAH@Z,dual,192,90,,,,
 470480,src/Game/Control/script11.cpp,?Initialise@CScriptResourceManager@@QAEXXZ,dual,48,90,,,,
 4704b0,src/Game/Control/script11.cpp,?AddToResourceManager@CScriptResourceManager@@QAEXHIPAVCRunningScript@@@Z,matching,96,90,,,,
-470510,src/Game/Control/script11.cpp,?RemoveFromResourceManager@CScriptResourceManager@@QAEEHIPAVCRunningScript@@@Z,nonmatching,272,90,,,,
+470510,src/Game/Control/script11.cpp,?RemoveFromResourceManager@CScriptResourceManager@@QAEEHIPAVCRunningScript@@@Z,dual,272,90,,,,
 470620,src/Game/Control/script11.cpp,?HasResourceBeenRequested@CScriptResourceManager@@QAEEHI@Z,matching,64,90,,,,
 470660,src/Game/Control/script11.cpp,?Initialise@CStreamedScripts@@QAEXXZ,dual,64,90,,,,
 4706a0,src/Game/Control/script11.cpp,?ReInitialise@CStreamedScripts@@QAEXXZ,matching,32,90,,,,
