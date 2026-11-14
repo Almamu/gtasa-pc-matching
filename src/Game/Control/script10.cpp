@@ -1122,10 +1122,11 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         ReadTextLabelFromScript(ZoneLabel, 8);
         CollectParameters(2);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
-        if (ZoneIndex < 0)
-            return 0;
-        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
-            .aGangStrengths[ScriptParams[0]] = ScriptParams[1];
+        if (ZoneIndex >= 0)
+        {
+            CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
+                .aGangStrengths[ScriptParams[0]] = ScriptParams[1];
+        }
         return 0;
     case 1901:  // COMMAND_GET_ZONE_GANG_STRENGTH
         ReadTextLabelFromScript(ZoneLabel, 8);
@@ -1642,26 +1643,28 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
         if (ActualIndex < 0)
         {
+            ActualIndex = ScriptParams[0] + 10;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 10].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 10].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
         }
-        else if (ActualIndex != 0)
+        else if (ActualIndex > 0)
         {
+            ActualIndex = ScriptParams[0] + 9;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 9].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 9].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
@@ -1677,7 +1680,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
                 // PC tests the three conditions in one if, with the CRT's abs
                 if (TimeTillNextBeat != 0 && pBeatInfo->BeatNumber != 0 &&
-                    abs(TimeSinceLastBeat) < abs(TimeTillNextBeat))
+                    abs(TimeTillNextBeat) > abs(TimeSinceLastBeat))
                 {
                     ScriptParams[0] = TimeSinceLastBeat;
                     ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
@@ -1787,7 +1790,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                       *(float *)&ScriptParams[4]);
         temp_quat.Get(&temp_matrix);
         TempCoors = pObj->GetPosition();
-        pObj->SetMatrix(CMatrix(&temp_matrix, false));
+        pObj->SetMatrix(&temp_matrix);
         pObj->SetPosition(TempCoors);
         return 0;
     case 1989:  // COMMAND_GET_VEHICLE_QUATERNION
@@ -1808,7 +1811,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                       *(float *)&ScriptParams[4]);
         temp_quat.Get(&temp_matrix);
         TempCoors = pVehicle->GetPosition();
-        pVehicle->SetMatrix(CMatrix(&temp_matrix, false));
+        pVehicle->SetMatrix(&temp_matrix);
         pVehicle->SetPosition(TempCoors);
         return 0;
     case 1991:  // COMMAND_SET_MISSION_TRAIN_COORDINATES

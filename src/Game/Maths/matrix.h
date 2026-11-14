@@ -23,7 +23,7 @@ public:
         m_owner = false;
     }
     CMatrix(const CMatrix &);
-    CMatrix(RwMatrix *, bool);
+    CMatrix(RwMatrix *, bool = false);
     explicit CMatrix(float s)
     {
         m_pRwMat = NULL;
