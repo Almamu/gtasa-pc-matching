@@ -1777,8 +1777,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
     if (bUsingMouse)
     {
-        StickBetaOffset = fStickX * ((FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl);
-        StickAlphaOffset = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical * fStickY;
+        float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+        float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        StickBetaOffset = fStickX * fSensitivityX;
+        StickAlphaOffset = fSensitivityY * fStickY;
 
         AlphaSpeed = 0.0f;
         BetaSpeed = 0.0f;
@@ -1804,10 +1806,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             if (fStickY < 0.0f)
                 fSignY = -1.0f;
 
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) *
-                              CTimer::GetTimeStep() * fSignX;
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) *
-                               CTimer::GetTimeStep() * fSignY;
+            float fSensitivityX = (fStickX * fStickX * 0.0001f);
+            float fSensitivityY = (fStickY * fStickY * 4.44444449e-05f);
+            StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * CTimer::GetTimeStep() * fSignX;
+            StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
         }
 
         static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
