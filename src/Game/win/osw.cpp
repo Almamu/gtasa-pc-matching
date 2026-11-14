@@ -359,6 +359,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
+// (solo19, 2026-11-14) In a scratch file cl 13 gives the original's dword load and `and` only when the masked value is
+// also used as an int (`int f = vm.flags & 1; bool b = f; ... out(f);`), and narrows to `test al, 1` for every
+// single-use form (bitfields, inlines taking int or bool, switches on it, `% 2` gives `and ecx, 80000001h`); in the
+// function, an int or RwBool local with a bool or RwUInt8 conversion, and a flags local, give the same 222 bytes.
 // (ch2, 2026-11-13) The flag test is all that's left (the rwsprintf registers follow from ecx being taken by it). cl
 // folds every form of it to `test al, 1`: `== rwVIDEOMODEEXCLUSIVE`, `== TRUE`, a bool, RwUInt8 or RwBool local for it
 // (cast or not), a union's byte, `? true : false`, an inline taking the flags or the mode and returning bool or RwUInt8,
@@ -2730,6 +2734,9 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (solo19, 2026-11-14) WM_MOUSEMOVE through 16-bit locals (`short x = LOWORD(lParam); short y = HIWORD(lParam);` in
+// either order, the shifts written out, y alone): the same 150 bytes, so the x and y registers follow the function's
+// eax pattern, not a 16-bit variable.
 // (lines, 2026-11-14) No line table to read: MainWndProc is PC-only, with no function in libGTASA.so.
 // Not in NONMATCHING as InitApplication and WinMain, and through them the register arguments of the static functions,
 // need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently.

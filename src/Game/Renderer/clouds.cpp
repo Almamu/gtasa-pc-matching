@@ -1498,6 +1498,9 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (solo19, 2026-11-14) Still 4 bytes, the movzx: cl folds it for the shade bit through the `ok` flag, a struct member
+// assigned in the last arm, an inline taking a UInt8 or returning UInt8/bool8, Int8/char/UInt16 casts, `!= 0`, and
+// `?:` forms (17 spellings).
 // (s24, 2026-11-13) 23 -> 4 bytes, the block layout now the original's: the blend test sets a flag the next test reads
 // (`ok`, FALSE unless the blend test passes, then the texture-count flag), so cl threads the blend test's failure
 // straight to the count test's `return FALSE` (`retarget known`), which is laid out in place as in the original; with
