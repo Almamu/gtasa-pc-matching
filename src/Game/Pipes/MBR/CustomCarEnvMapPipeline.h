@@ -119,6 +119,8 @@ private:
     static RwBool CustomPipeInstanceCB(void *object, RwResEntry *resEntry,
                                        RxD3D9AllInOneInstanceCallBack instanceCallback);
 public:
+    CCustomCarEnvMapPipeline();
+    ~CCustomCarEnvMapPipeline();
     static RwBool CreatePipe();
     static void DestroyPipe();
     static RwBool RegisterPlugin();

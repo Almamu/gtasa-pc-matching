@@ -3,6 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59f010,src/Game/Objects/Object.cpp,?GetLightingB@CColPoint@@QAEEXZ,matching,16,90,,,,
 59f020,src/Game/Objects/Object.cpp,?SetTypeObject@CEntity@@QAEXXZ,matching,16,90,,,,
 59f030,src/Game/Objects/Object.cpp,?GetNeverGoStatic@CPhysical@@QBE_NXZ,matching,16,90,,,,
+59f040,src/Game/Objects/Object.cpp,?GetObjectsWithControlCodePtrList@CWorld@@SAAAVCPtrListDoubleLink@@XZ,matching,16,90,,,,
 59f050,src/Game/Objects/Object.cpp,?IsMIMagnet@@YA_NI@Z,matching,64,90,,,,
 59f090,src/Game/Objects/Object.cpp,?GetDoesNotProvideCover@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,
 59f0b0,src/Game/Objects/Object.cpp,?SetRemapTexture@CVehicleModelInfo@@SAXPAURwTexture@@@Z,matching,16,90,,,,
