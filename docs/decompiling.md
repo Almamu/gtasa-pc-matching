@@ -11,7 +11,8 @@ leaves one function at a time and the build is the proof. ML and `cl` are the or
 was, and only the linker isn't. It has to be `ld`: Microsoft's has no way to place one function or to give it another name.
 
 Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is
-`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
+`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C. The few functions that were assembly in the original are `.asm`
+files ([hand-written assembly](#hand-written-assembly)).
 
 - **Matching** functions are linked into both builds.
 - **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`. Only `build.py --nonmatching` and
@@ -85,6 +86,66 @@ such bytes, the draft is off.
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
 to take for pointers in `build/false-pointers.txt`.
+
+## Hand-written assembly
+
+A few functions were assembly in the original, and no compiler gives them: RenderWare's nine in `_rwcseg`
+(857000-857432) are the SDK's `x86matvc.asm`, `x86matml.asm` and `baprocfp.asm`. Those go in `src/` as `.asm` files,
+which `build.py` assembles with ML as it does `asm/`, and they're placed, compared and accepted like compiled code, as
+`matching`:
+
+```sh
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm             # lists its functions
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm 857404 --symbol __rwProcessorInitialize --accept
+```
+
+**Only where the original was assembly, with the evidence.** Writing a function in asm because cl won't give it is a
+workaround: `__asm` and FAKEMATCH are for that, and a draft is the honest form of a function that doesn't match. The
+evidence is what the bytes can't have come from cl or VC6: a register saved that the calling convention doesn't need
+(`push eax`), a prologue no `/O2` gives, `fnstcw`/`fldcw` on data of a segment of its own (`_rwdseg`), and best of all
+the SDK's own objects. `rwcore.lib` has `x86matvc.obj`, `x86matml.obj` and `baprocfp.obj` with a `.file` of
+`C:/daily/rwsdk/driver/common/*.asm`, stamped `@comp.id` 2a2263h (ML 6.15, build 8803, VC6 SP5's and the Processor Pack's)
+where VC6's have 48 or 49, and their `_rwcseg` sections are the game's 857000-857451 byte for byte, with the
+linker's `0CCh` between them. `rwplcore.h` declares
+`rwMatrixMultFn` `RWASMCALL`, too. Say which of these the file has in its first comment.
+
+**How to write it.** One file per original object, named and placed as the original's (`.file` says), with the
+original's segments: these are `_rwcseg SEGMENT DWORD PUBLIC USE32 'CODE'` and `_rwdseg ... 'DATA'`, as the library's
+section flags say (4-byte alignment).
+
+- `.686p`, `.model flat` and `option casemap:none`. With `.model flat`, data of another segment can be named without
+  an `ASSUME`.
+- Each function is a public `PROC` (MASM makes a `PROC` public), named as C calls it: `_rwProcessorInitialize PROC C`
+  gives `__rwProcessorInitialize`, as RenderWare's C does. A function runs from its public label to the next one, so
+  anything else public in the code would split it: loop labels inside a `PROC` are local to it, so give them names
+  (`nextPoint:`), not `loc_857013`.
+- Parameters by name: `PROC C pointsOut:PTR RwV3d, ...` with `option prologue:none` and `option epilogue:none` gives
+  `[ebp + 8]` for `pointsOut` and leaves the `push ebp; mov ebp, esp` and the `ret` as written. A function with no frame
+  says in a comment what each `[esp + n]` is.
+- Structures as `STRUCT`s from the SDK headers' declarations (`rwplcore.h`'s `RwMatrixTag`), so that a field reads
+  `[ebx].RwMatrix.pos.x` and not `[ebx + 030h]`; flags and masks as `equ`s (`PRECISION_CONTROL equ 0300h`).
+- Names from Android, the SDK headers' declarations or the library's symbol table (`_rwX86AsmMatMul`, `_rwFPUCtrl`),
+  never a placeholder.
+- Data of the file is its own, as a C file's statics are: `_rwFPUCtrl dd 0` in `_rwdseg`. What's linked is still the
+  asm's, at its address, and `--accept` gives it an alias (`__local_<file>_<name>`), as for a C global, after comparing its
+  initial value.
+- No `include`: the build only knows a C file's headers changed, and nothing of these needs one.
+- Padding the original's linker added between objects (`0CCh`) isn't written: it's the slot's fill.
+
+**What the build does with it.** ML puts a segment's procedures in one section, so the object is rewritten with a
+section per function before anything else sees it, as cl's `/Gy` gives them (`coff.split_functions`), with cl's section
+names. A branch from one function to another is resolved by ML within a segment without a relocation, and would go wrong
+once they're placed apart, so it stops the build (`jmp ... goes to another function of its segment`), as do bytes before
+the first function and a reference to the segment's own code that isn't absolute. From there it's what a compiled
+function is: `--accept` compares the bytes and references and takes the asm away, and the build places it by
+`config/link.txt` and the script. Zeros a slot ends in at a section's end are left to the section's own, as the file
+only has them up to its file alignment: `_rwProcessorForceSinglePrecision`'s slot runs to 858000 in `functions.csv`, and
+the file's `_rwcseg` to 857600.
+
+They're `matching` rather than a status of their own: what they are is the original's code, assembled from its source
+form as the rest is compiled, and every tool that reads `config/matched/` (the build, `try-func.py --all`, `report.py`,
+`make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them. The
+`.asm` of the source says how they were made.
 
 ## Equivalent functions
 

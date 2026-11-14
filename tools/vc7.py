@@ -91,6 +91,8 @@ def run(tool, args, cwd, toolchain=VC7):
 # ML starts a process per file at once, of 9 MB under wine, so these multiplied are how many run at the same time
 BATCH = 32
 JOBS = 8
+# asm/'s flags, and those of hand-written asm in src/
+ML_FLAGS = ["/nologo", "/c", "/coff", "/Cp"]
 
 
 def assemble(sources, output, batch=BATCH, jobs=JOBS):
@@ -106,7 +108,7 @@ def assemble(sources, output, batch=BATCH, jobs=JOBS):
             stem = os.path.splitext(os.path.basename(source))[0]
             if os.path.exists(os.path.join(output, stem + ".obj")):
                 os.remove(os.path.join(output, stem + ".obj"))
-        args = ["/nologo", "/c", "/coff", "/Cp"] + [os.path.relpath(s, output).replace("/", "\\") for s in chunk]
+        args = ML_FLAGS + [os.path.relpath(s, output).replace("/", "\\") for s in chunk]
         result = run("ML.EXE", args, output)
         if result.returncode and " error " not in result.stdout:
             print(f"ML died with {result.returncode}: {result.stdout[-200:]} {result.stderr[-200:]}")

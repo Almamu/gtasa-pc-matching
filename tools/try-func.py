@@ -15,6 +15,9 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        --frame                print the function's stack slots from cl's listing, lowest first
        --diff                 show the whole function side by side, not just where it first differs
 
+SOURCE can be a .asm file, for a function that was assembly in the original (docs/decompiling.md, hand-written
+assembly): it's assembled as the build does, and compared and accepted as cl's code is.
+
 Run build.py first, as the original's bytes and labels come from its output: build/gta_sa_original.exe, the build that
 links dual functions from asm/, which is the compact exe byte for byte.
 
