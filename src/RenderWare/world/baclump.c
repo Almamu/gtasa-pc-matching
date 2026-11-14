@@ -1832,6 +1832,10 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (rwline, 2026-11-14) libGTASA's line table for the callback: the frame read at column 25 (`frame = (RwFrame
+   *)RpAtomicGetFrame(atomic);` or rwObjectGetParent), RpAtomicSetFrame one level deeper (frame->root at column 44), so
+   `if (frame) { RpAtomicSetFrame(...); } else { RpAtomicDestroy(...); RWERROR(...); return NULL; }`. Unchanged under VC6
+   (2). */
 /* (sdkreg, 2026-11-13) rpworld.lib's baclump.obj is a later revision (#2 against the game's #1) but has this function
    as the original, with the same FPO record (5 dwords of locals, 4 registers): only the order of the join's two
    reloads differs, which is the scheduler's (the allocation is already the original's). */

@@ -510,6 +510,11 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
+/* (rwline, 2026-11-14) libGTASA's line table, columns reproduced with Android's clang (r15c): the native test is
+   `!(rpGEOMETRYNATIVE & format)` (column 28), the texture coordinate size `sizeof(RwTexCoords) * numVerts *
+   numTexCoordSets` (column 53), numTexCoordSets comes from one macro (every row at column 23) and Android returns early
+   from one `(numVerts < 0) || ... || (numTriangles < 0)` test. Under VC6 the two operand orders change nothing (36) and
+   the early return is worse (43). */
 /* (sdkreg, 2026-11-13) Against rpworld.lib's bageomet.obj: 2 instructions with registers masked, and its FPO record
    gives 543 bytes against our 539 (the original's extra reload of numVerts), with the same frame and registers. What
    holds edx in the original is the texture-set test's constant 1 (`mov edx, 1; cmp edx, ebp`, ours ecx), so in the

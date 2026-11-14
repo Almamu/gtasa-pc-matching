@@ -8,6 +8,11 @@
 #define rwFIXEDONE 0x10000 /* 1 in 16.16 fixed point (Android's name, not the original's (unconfirmed)) */
 
 #ifdef NONMATCHING
+/* (rwline, 2026-11-14) libGTASA's line table (the same SDK code as C++), each row's column reproduced with Android's
+   clang (r15c): the statements are ours in order and nesting, the final reciprocal sits at column 27, which is
+   `nScale = (((RwReal)1) / nArea);` (a bracket round the whole right-hand side), the loop body's conversion and add
+   share line 104 (ours: two lines), and nPos's initialiser has its arithmetic at its first column. The bracketed
+   reciprocal changes nothing under VC6 (13). */
 /* (rwsched) ImageResampleGetSpan against rwcore.lib's own object (13 instructions off, 225 against 230): not a
    scheduling difference. The original stores nArea as it's made (fst [esp+24h] after the cmp), pops it at the start
    of the else arm (fstp st(0) after push ebx) and at the end of the first arm, so both arms join with an empty x87

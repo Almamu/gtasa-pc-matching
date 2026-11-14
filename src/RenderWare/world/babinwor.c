@@ -676,6 +676,11 @@ fail:
     return NULL;
 }
 
+/* (rwline, 2026-11-14) libGTASA (a later revision without the cleanup) has line-0 rows for each subtree's store and
+   NULL test, so the source writes them in both arms, and one merged bad-version error. Under VC6 the store and test in
+   each arm (left, right or both) give the same code (71), and with an RWERROR in each arm 77 (45 masked). What the SDK
+   object has and ours lacks is the arms' shared start: it pushes &version and NULL before the leftIsWorldSector test,
+   as both arms' first lea uses eax there, where ours puts the plane arm's in edx. */
 /* (rwsdk2) rpworld.lib's babinwor.obj lays this out with ONE bad-version error block, placed inside the right plane
    arm between its version test and its recursive call (`jbe` over it, `jmp` to the cleanup after it), which all four
    arms' version tests reach; the cleanup and its two epilogue copies come next and the success return last. Each arm

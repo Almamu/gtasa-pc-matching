@@ -2718,6 +2718,12 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * <= 130 (and Valid's first Edges still inlined), i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's
  * helpers are bigger than this source's by about 40 between them (Find 494 to 558 alone, or Valid 169 to 206 alone, would
  * do; the complement alone can't, as it doesn't move Valid's calls). No such form found yet. */
+/* (rwline, 2026-11-14) libGTASA's line table (columns reproduced with Android's clang): its _rpTriStripTunnelEdges
+   is a toggle, `tunnel->edges[i]->strip = !tunnel->edges[i]->strip;` (one row at columns 33, 36, 44 and 54);
+   ComplementTunnel tests rwLLLinkAttached(&polygon->inEndLink) and nests the `< 2` test in a plain else; CheckStrips
+   tests `next != NULL`. The toggle under VC6 changes the inline verdicts: 318 instructions against the SDK's 307, 133
+   off (36 masked), so it is not this revision's (helpers here need to grow, not shrink). Android's tunnel loop is a
+   later revision (the found branch's statements come after the do-while in its line numbers). */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
