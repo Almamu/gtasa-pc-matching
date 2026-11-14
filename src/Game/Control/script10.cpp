@@ -1530,6 +1530,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             ScriptParams[1] = *(Int32 *)&TempCoors.y;
             ScriptParams[2] = *(Int32 *)&TempCoors.z;
             StoreParameters(3);
+            return 0;
         }
         else
         {
@@ -1538,8 +1539,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             ScriptParams[1] = *(Int32 *)&tempfloat;
             ScriptParams[2] = *(Int32 *)&tempfloat;
             StoreParameters(3);
+            return 0;
         }
-        return 0;
     case 1959:  // COMMAND_TASK_JETPACK
     {
         CollectParameters(1);
