@@ -7359,55 +7359,10 @@ static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
 static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
-#ifdef NONMATCHING
-// (ch26, 2026-11-13) The separate-ifs form is one hunk by a sequence diff: only where the merged `mov al, 1` sits.
-// In its log the exit has two labels, the one the returns after the save jump to (C2's own, made before the jump
-// optimiser's: it's where `pop edi` goes) and the function's, which `return true` jumps to; the last `return false`
-// falls into the first, so the function's label follows that stub and not a jump (read off the log's labels, not
-// in C2), which would be why the `tail` rule that moves a copy to just before the label doesn't run. The original's
-// end is what that move would give (the last `return false` with a copy of the epilogue, then `mov al, 1` falling
-// into the exit). Still the separate-ifs layout (309-310 bytes):
-// each arm of the attacker test with its own `return false`, with or without the last one, and the two early
-// returns as `if ... else if`.
-// (ch22, 2026-11-13) Read against the two logs: with separate ifs the two `mov al, 1` copies merge in place (`merge
-// tail n=1 ... kept jmp@` the second test's) and the exit's epilogue is then copied after it (`copy ... cost=7 ->
-// copied`), as the last `return false` falls into the exit label. The other `tail` rule, which moves the kept copy to
-// just before a label that follows a jump or a return, would give the original's end (return false with its own
-// epilogue, then `mov al, 1` and the exit) if something stood between the last `return false` and the exit when
-// cross-jumping ran; in this form that something is the `return true` block itself, already moved there. Also 31
-// bytes: the first test the positive way round with the second an early return inside it and `return true` last,
-// and the first an early return with the body under `if (m_pOtherPed != NULL)` and `return true` last; both early
-// returns followed by that same `if` and a third `return true`: 309.
-// (blk2, 2026-11-13, block-layout log) Where edi is saved follows where the `return true` block is at `order regs`,
-// before cross-jumping and the layout pass: in line after the tests (separate ifs: `L47896@7336 L47897@7338` first)
-// gives the late save, and the layout pass then leaves it there (`merge tail ... kept jmp@7337`, fallen into from the
-// second test, so it can't be pulled); at the end (`||`, nested, a flag: L47897 last before the epilogue) gives the
-// save at entry. The original needs the block in line at regs time and moved to the end later, which needs a block
-// nothing falls into or a `tail` merge of the other rule (one that moves the kept copy to just before a label after a
-// jump); no form tried (flags set by either test, `else` round the body, a `return false` inside the attacker arm)
-// produced either: each is this one (3 instructions off) or the separate-ifs one (only the block's place, 22 off).
-// (brt2, 2026-11-12) Also tried: the two tests setting a flag tested once (`if (flag) return true;`, `if (!flag) {
-// body } return true;`, the flag cleared instead of set, set by separate ifs or an else-if), Android's separate ifs as
-// an else-if chain, `if (a) return true; if (b) { body } return true;`, both tests nested the positive way with
-// `return true` after either level or both, `if (a) return true; else if (b) { body } return true;`, the test in
-// braces with the body in an else, and `== true`/`!= false` on the bool. Every form is either this one (31 bytes: one
-// shared `return true` at the end, edi saved at entry) or the separate-ifs one (308-317 bytes: edi saved late, but the
-// `return true` laid out right after the tests); the original has the late save and the block at the end.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators, also scoring branch targets: nothing closer.
-// (gp3a, 2026-11-12) Also tried: Android's whole body (two early returns, the else block, MIN, one ATan2 after the
-// arms), with the first two tests merged and/or the clamp as an if (43-58 instructions off, base 4), and
-// statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes, if/else arm swaps, call brackets per
-// callee, accessor subsets, 1-7 valued-local probes): none closer.
-// Only `push edi` differs: the original saves edi after the two `return true` tests, which jump forward to a shared
-// block at the end, and this saves it at entry. Separate `if (...) return true;` statements keep the save late but
-// put the return block right after the tests; nesting the body, `else`, and moving the m_bAnimAdded test don't help.
-// The first test the positive way round, with the body inside it and `return true` after (as `!a && b`, `!(a || b)`,
-// nested ifs or the first test kept as an early return), an empty `then` with the body in the `else`, and the
-// pointer test first all leave the save in the first test's block (31 bytes); a bool result local moves the return.
-// Also tried (p3a, 2026-11-12): two separate early returns keep the save late but put the return block after the tests
-// (309 bytes); `!m_pOtherPed`, brackets, the rest of the body inside `if (m_pOtherPed)` or `if (!m_bIsFinished &&
-// m_pOtherPed)`, the anim test nested or inside the first if: 31.
+// The body after the anim tests is one block under `if (m_pAnim || !m_bAnimAdded)`, as the original's DWARF has it
+// (vecDelta is declared in a lexical block, and line 10260's columns are the `||` and m_bAnimAdded), not an early
+// `return false`: that puts the shared `return true` at the end and saves edi after the first test, as the original
+// does.
 bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished || m_pOtherPed == NULL)
@@ -7418,33 +7373,33 @@ bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
             pPed->SetPedState(PED_DIE_BY_STEALTH);
         ManageAnim(pPed);
     }
-    if (m_pAnim == NULL && m_bAnimAdded)
-        return false;
-    pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
-    CVector vecDelta = m_pOtherPed->GetPosition() - pPed->GetPosition();
-    if (m_bAttacker)
+    if (m_pAnim || !m_bAnimAdded)
     {
-        // the attacker closes in to STEALTH_KILL_RANGE_OFFSET from the victim
-        float fDist = vecDelta.Magnitude() - STEALTH_KILL_RANGE_OFFSET;
-        if (CMaths::Abs(fDist) > STEALTH_KILL_RANGE_ERROR)
+        pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
+        CVector vecDelta = m_pOtherPed->GetPosition() - pPed->GetPosition();
+        if (m_bAttacker)
         {
-            float fMove = CTimer::GetTimeStep() * STEALTH_KILL_RANGE_MOVERATE;
-            if (fDist > fMove)
-                fDist = fMove;
-            pPed->m_extractedVelocity.x = 0.0f;
-            pPed->m_extractedVelocity.y = fDist;
+            // the attacker closes in to STEALTH_KILL_RANGE_OFFSET from the victim
+            float fDist = vecDelta.Magnitude() - STEALTH_KILL_RANGE_OFFSET;
+            if (CMaths::Abs(fDist) > STEALTH_KILL_RANGE_ERROR)
+            {
+                float fMove = CTimer::GetTimeStep() * STEALTH_KILL_RANGE_MOVERATE;
+                if (fDist > fMove)
+                    fDist = fMove;
+                pPed->m_extractedVelocity.x = 0.0f;
+                pPed->m_extractedVelocity.y = fDist;
+            }
+            pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
         }
-        pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
-    }
-    else if (m_pAnim == NULL || m_pAnim->GetAnimId() == ANIM_STEALTH_HIT_PART1)
-    {
-        // the victim turns its back on the attacker
-        vecDelta *= -1.0f;
-        pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
+        else if (m_pAnim == NULL || m_pAnim->GetAnimId() == ANIM_STEALTH_HIT_PART1)
+        {
+            // the victim turns its back on the attacker
+            vecDelta *= -1.0f;
+            pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
+        }
     }
     return false;
 }
-#endif
 
 // The condition tests m_pCoverPed first, as Android's does
 CTask *CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed *pPed)
