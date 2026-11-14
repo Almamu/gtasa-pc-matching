@@ -995,6 +995,11 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // in Steam's), as 563950's is its `list` argument's. Not it either: `return U7Probe(m_pCriminal->m_nModelIndex);` on
 // the store's path, with `static CTask *U7Probe(uint16) { return NULL; }` defined ahead (a uint16 argument inlined
 // away leaves nothing, 29 differing instructions as before).
+// (solo29, 2026-11-14) Android's DWARF has a local Android's text lacks: `int bProbabilityOfChase` (line 1530, in the
+// m_bRandomise block, 0 from the in-vehicle test on and the random number's result after it), with lines 1531-1534
+// giving no code. Declared there, set to 0 and then to GetRandomNumberInRange(0, 3) and tested, or set from the model
+// index first: the same 21 differing instructions (1405 bytes); as a flag the mad-driver test sets, 26. The dead
+// store isn't it, but a statement on 1531-1534 that Android compiled to nothing may be.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;

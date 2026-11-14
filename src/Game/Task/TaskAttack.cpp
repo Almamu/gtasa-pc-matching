@@ -1454,6 +1454,11 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // 6 getter and member swaps that compile (pPed->m_pRwObject as GetRwObject() moves both, 19 and 124), and ch20's
 // 7 splits again on the second form. Nothing comes under 12 on this one; the second form's best is the block
 // loop test's `||` as an else-if chain (100), which leaves pPed in ebp.
+// (solo29, 2026-11-14) The original's DWARF has two currentCombo references, one in the block arm (line 383) and one in
+// the attack arm (414), as Android's text does, none ahead of the chainsaw test. Written that way here (one declaration
+// at the top of each arm) it's 138 differing instructions: the zero register moves to edi and pPed to ebp, as with
+// the early declaration, and currentCombo is worked out in each arm, not ahead of the chainsaw test as the original
+// does. So the original's early `movsx edi, [esi + 24h]` isn't Android's two declarations, and the PC text differs here.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)

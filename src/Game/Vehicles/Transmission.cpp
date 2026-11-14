@@ -114,6 +114,16 @@ void cTransmission::DisplayGearRatios()
 // was spilled or had no positive weight there.
 // Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
 // (nr2/pg3.py): no change.
+// (solo29, 2026-11-14) 12 differing instructions of the masked sequence diff to 7 (495 to 490 bytes): fMult
+// initialised in its declaration AND set again at the end of the third branch. The third branch's own 1.0f is then a
+// constant load at its end, and the first two load the declaration's value from its home, [esp + 30h], at theirs, which
+// is the original's loads in every branch. All that's left is the home's store: cl puts the one `mov [esp + 30h],
+// 3f800000h` ahead of the gear test (scheduled between `cmp dl, 1` and `jne`), the original has one in each of the first
+// two branches after fScale's load. A `fMult = 1.0f` written in a branch is always folded to `fld 1.0f` there, with or
+// without the initialiser, first or last in the branch (16 combinations), so the original's two stores are a def that
+// isn't folded, copied into the branches. The second assignment isn't believed to be the original's text (it only
+// shows where the loads come from); nothing in Android's DWARF (fMult and fScale both declared at line 230, no fBoost)
+// says more.
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
@@ -151,7 +161,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         }
     }
 
-    float fMult, fScale;
+    float fMult = 1.0f, fScale;
     if (m_nNumberOfGears == 1)
     {
         fScale = 1.0f;
@@ -171,10 +181,10 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         else
             fScale *= 3.0f;
         fScale += 1.0f;
+        fMult = 1.0f;
     }
 
     fCheat = 1.0f;
-    fMult = 1.0f;
     if (nFasterCheat == 1)
         fCheat = TRANSMISSION_AI_CHEAT_MULT;
     else if (nFasterCheat == 2)
