@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c9150,src/Game/Vehicles/Planes.cpp,?BurstTyre@CPlane@@UAE_NE_N@Z,matching,16,90,,,,
 6c9160,src/Game/Vehicles/Planes.cpp,??1CPlane@@UAE@XZ,matching,256,90,848560,32,cc,848560
 6c9260,src/Game/Vehicles/Planes.cpp,?ProcessControl@CPlane@@UAEXXZ,matching,576,90,,,,
-6c94a0,src/Game/Vehicles/Planes.cpp,?PreRender@CPlane@@UAEXXZ,nonmatching,5840,90,848580,64,cc,848580
+6c94a0,src/Game/Vehicles/Planes.cpp,?PreRender@CPlane@@UAEXXZ,matching,5840,90,848580,64,cc,848580
 6cab70,src/Game/Vehicles/Planes.cpp,?Render@CPlane@@UAEXXZ,matching,32,90,,,,
 6cab90,src/Game/Vehicles/Planes.cpp,?IsAlreadyFlying@CPlane@@QAEXXZ,matching,32,90,,,,
 6cabb0,src/Game/Vehicles/Planes.cpp,?Fix@CPlane@@UAEXXZ,matching,96,90,,,,

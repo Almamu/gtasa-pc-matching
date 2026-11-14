@@ -894,7 +894,17 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     }
 }
 
-#ifdef NONMATCHING
+// (near8, 2026-11-14) MATCHES with FAKEMATCH #2371. The hydraulics test's load order isn't a scheduler tie at heart:
+// the two loads tie (prio 40960) and the first in the block wins, but the block order comes from the compare's
+// operand ranks. m_nSuspensionHydraulics is read for fNozzleAngle first, so cl keeps its address in a CSE temporary
+// (tv2168) and the compare reads `(cvt [tv2168+0])`, rank (n mod 4)*4000h+0x24 = 0x24, below the global limit's
+// `(cvt HARRIER_NOZZLE_SWITCH_LIMIT$N)` (32*N+0x1c), so the limit is loaded first (a probe file shows the same: with
+// an earlier read of the member the global goes first, without one the member does). One more C2 temporary in any
+// earlier statement makes it tv2169 and the member goes first; nothing else moves. The bracket round the first
+// propeller product is that temporary (the elevator RHS bracketed works the same; DEGTORAD's lone-load brackets,
+// Android's elevator text and fAngle splits, and the five other factor orders don't). The ten nUnused ints are still
+// the skirt's count (with the bracket, 0-9 ints leave 19-1161 bytes; 10 matches). Android's DWARF lists no local we
+// lack, so both are FAKEMATCHes.
 // (tvscan, 2026-11-14) The skirt DotProducts' x terms against the count, read with try-func and the masked diff: 4
 // unused ints just ahead of the skirt statics (or 8 at the top plus 1 there) turn the forward line's x term and keep
 // the blends, 8 masked instructions: the right line still loads the move speed first in one or two of its copies, and
@@ -949,7 +959,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 void CPlane::PreRender()
 {
     int32 alpha = 255;
-    // count probe, not the original's: see the note above
+    // FAKEMATCH (#2371): unused locals that number the skirt DotProducts' argument temporaries
     int32 nUnused0 = 0;
     int32 nUnused1 = 0;
     int32 nUnused2 = 0;
@@ -1153,7 +1163,9 @@ void CPlane::PreRender()
     {
         if (m_aCarNodes[nCompStatic])
         {
-            SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, fRotationDirn * m_fPropellerAngle * 2.0f, true);
+            // FAKEMATCH (#2371): the bracket adds the C2 temporary that orders the hydraulics test's loads
+            SetComponentRotation(m_aCarNodes[nCompStatic], ROT_AXIS_Y, (fRotationDirn * m_fPropellerAngle) * 2.0f,
+                                 true);
 
             pRotorAtomic = NULL;
             RwFrameForAllObjects(m_aCarNodes[nCompStatic], GetCurrentAtomicObjectCB, ppAtomicData);
@@ -1469,7 +1481,6 @@ void CPlane::PreRender()
     if (GetModelIndex() == 460 && m_nPhysicalFlags.bIsInWater)
         DoBoatSplashes(GunElevation);
 }
-#endif
 
 void CPlane::Render()
 {
