@@ -1317,7 +1317,10 @@ void CAERadioTrackManager::UpdateRadioVolumes()
                 }
             }
 
-            // FAKEMATCH (#2433): the DWARF has CMaths::Min at both clamps; with Min the original's if/else they differ
+            // MIN, where libGTASA's DWARF has CMaths::Min at both clamps (#2433): PC's first clamp calls both master
+            // scaling factors twice, once for the test and once for the value, which only a macro that names its argument
+            // twice does (libGTASA calls them once). At the second, cl leaves CMaths::Min out of line (weighted 86 against
+            // inlT 74), where PC has it inline
             if (bDialogueActive)
             {
                 m_fDialogueRadioDuckingVolume =
