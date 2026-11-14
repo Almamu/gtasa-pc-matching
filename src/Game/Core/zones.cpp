@@ -436,6 +436,23 @@ void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float New
     }
 }
 
+void CTheZones::CheckZonesForOverlap()
+{
+    // a debug check that leaves no code (572b60 is a bare `ret`): Android's text
+    UInt16 loop, loop2;
+
+    for (loop = 1; loop < TotalNumberOfNavigationZones; loop++)
+    {
+        for (loop2 = 1; loop2 < TotalNumberOfNavigationZones; loop2++)
+        {
+            if (loop != loop2 &&
+                ZoneIsEntirelyContainedWithinOtherZone(&NavigationZoneArray[loop], &NavigationZoneArray[loop2]))
+            {
+            }
+        }
+    }
+}
+
 void CTheZones::PostZoneCreation()
 {
 }

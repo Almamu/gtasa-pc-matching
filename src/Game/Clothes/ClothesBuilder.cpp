@@ -168,7 +168,7 @@ RpClump *PreInstanceClump(RpClump *pClump)
     RwStream *pPreInstStream;
     RwMemory BufferData;
     BufferData.start = (RwUInt8 *)CStreaming::GetStreamingBuffer();
-    BufferData.length = CStreaming::ms_streamingBufferSize << 12;
+    BufferData.length = CStreaming::GetStreamingBufferSize();
     pPreInstStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMAPPEND, &BufferData);
     if (pPreInstStream)
     {

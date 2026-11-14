@@ -433,7 +433,7 @@ static const float QUADBIKE_TOP_MULT = 2.0f;
 bool CBike::DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
                                 CVector &vecDamagePos, CVector &vecDamageNormal)
 {
-    float fFallImpulse = fImpulse / pVehicle->m_fMass * 800.0f;
+    float fFallImpulse = fImpulse * 800.0f / pVehicle->m_fMass;
 
     if (pVehicle->GetStatus() == STATUS_PLAYER)
     {
@@ -2024,7 +2024,10 @@ void CBike::PreRender()
         DoBurstAndSoftGroundRatios();
 
         float ratio = 1.0f - m_fSuspensionLength[0] / m_fLineLength[0];
-        ratio = (MIN(m_aWheelRatios[1], m_aWheelRatios[0]) - ratio) / (1.0f - ratio);
+        if (m_aWheelRatios[1] < m_aWheelRatios[0])
+            ratio = (m_aWheelRatios[1] - ratio) / (1.0f - ratio);
+        else
+            ratio = (m_aWheelRatios[0] - ratio) / (1.0f - ratio);
 
         float fHeight = pColData->m_pLineArray[0].m_vecStart.z;
         if (ratio > 0.0f)
@@ -2033,7 +2036,10 @@ void CBike::PreRender()
         m_aWheelSuspensionHeights[0] += (fHeight - m_aWheelSuspensionHeights[0]) * 0.75f;
 
         ratio = 1.0f - m_fSuspensionLength[2] / m_fLineLength[2];
-        ratio = (MIN(m_aWheelRatios[3], m_aWheelRatios[2]) - ratio) / (1.0f - ratio);
+        if (m_aWheelRatios[3] < m_aWheelRatios[2])
+            ratio = (m_aWheelRatios[3] - ratio) / (1.0f - ratio);
+        else
+            ratio = (m_aWheelRatios[2] - ratio) / (1.0f - ratio);
 
         fHeight = pColData->m_pLineArray[2].m_vecStart.z;
         if (ratio > 0.0f)

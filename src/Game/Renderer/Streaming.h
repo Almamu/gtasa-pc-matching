@@ -142,7 +142,9 @@ public:
     static int32 GetMemoryUsed();
     static void ClearFlagForAll(uint32 flag);
     static char *GetStreamingBuffer() { return ms_pStreamingBuffer[0]; }
-    static int32 GetStreamingBufferSize() { return ms_streamingBufferSize; }
+    // PC's returns the size in bytes, the shift that Android's ClothesBuilder.cpp writes after the call: its copy
+    // (5a4120, in ClothesBuilder.cpp's run) is mov eax, [ms_streamingBufferSize] / shl eax, 0Ch
+    static int32 GetStreamingBufferSize() { return ms_streamingBufferSize << 12; }
     static const char *GetObjectName(int32);
     static bool IsVeryBusy();
     static void DeleteFarAwayRwObjects(const CVector &posn);

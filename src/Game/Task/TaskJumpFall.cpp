@@ -3467,7 +3467,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed *pPed)
     }
 
     // the effect's key time (its flame size) eases toward 1 while thrusting, toward 0 otherwise
-    int8 targetTime = GetThrust() || m_fThrustStrafe != 0.0f;
+    int8 targetTime = GetThrust();
 
     if (m_fxKeyTime < targetTime)
     {

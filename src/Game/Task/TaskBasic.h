@@ -1148,7 +1148,8 @@ public:
         : m_iDM(iDM)
     {
     }
-    virtual ~CTaskSimpleSetCharDecisionMaker() {}
+    // no destructor, where Android's declares an empty one: script10.cpp's copy (46af10) is a bare jmp to
+    // ~CTaskSimple with no vtable store, which only the implicit one gives (as FxEmitter_c's)
     virtual CTask *Clone() const { return new CTaskSimpleSetCharDecisionMaker(m_iDM); }
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SET_CHAR_DECISION_MAKER; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }

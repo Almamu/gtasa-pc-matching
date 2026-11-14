@@ -1091,8 +1091,8 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
                              const CVector &endDir, float Time, Int32 TraverselTimeInMillis, CVector &resultCoor,
                              CVector &resultSpeed)
 {
-    Time = Time > 0.0f ? Time : 0.0f;
-    Time = Time < 1.0f ? Time : 1.0f;
+    Time = MAX(Time, 0.0f);
+    Time = MIN(Time, 1.0f);
 
     float StraightDist1, StraightDist2, BendDist, BendDist_Time, CurrentDist_Time, Interpol,
           TotalDist_Time;

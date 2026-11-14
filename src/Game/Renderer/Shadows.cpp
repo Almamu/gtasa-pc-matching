@@ -1883,7 +1883,7 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
             RwSphere collSphereObj;
             {
-                RwSphere *pCollSphereWorld = &pRealTimeShadow->m_ClumpWorldBoundingSphere;
+                RwSphere *pCollSphereWorld = pRealTimeShadow->GetClumpWorldBoundingSphere();
 
                 CVector center = pCollSphereWorld->center;
                 center += CVector(ForwardX * -1.1f, ForwardY * -1.1f, -0.5f);

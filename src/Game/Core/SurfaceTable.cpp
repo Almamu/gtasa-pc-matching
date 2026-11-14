@@ -801,7 +801,7 @@ bool8 SurfaceInfos_c::IsAudioTile(uint32 surfaceId)
 
 float SurfaceInfos_c::GetAdhesiveLimit(CColPoint &colPoint)
 {
-    int32 groupTypeB = GetAdhesionGroup(colPoint.GetSurfaceTypeB());
     int32 groupTypeA = GetAdhesionGroup(colPoint.GetSurfaceTypeA());
+    int32 groupTypeB = GetAdhesionGroup(colPoint.GetSurfaceTypeB());
     return m_adhesiveLimitTable[groupTypeB * 6 + groupTypeA];
 }

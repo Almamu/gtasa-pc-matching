@@ -39,6 +39,8 @@ private:
 public:
     static void Initialise();
     static void Shutdown();
+    // IplStore.h:55 in the original's DWARF, without a body; this file's copy (404320) returns the pool's size
+    static int32 GetSize() { return 256; }
     static int32 AddIplSlot(const char *pName);
     static void RemoveIplSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pPool->GetSlot(index) != NULL; }

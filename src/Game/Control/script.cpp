@@ -105,11 +105,18 @@ static ScriptFunction processCommandFuncs[] = {
     &CRunningScript::ProcessCommands2600To2699,
 };
 
+// in Android's order: the ones whose structs hold a CVector emit their implicit constructors' copies (stuck_car_data
+// 463730, script_sphere_struct 463740, script_searchlight_struct 463790, CStuckCarCheck 4652a0), the initialisers
+// folding away
 CMissionCleanup CTheScripts::MissionCleanUp;
+CUpsideDownCarCheck CTheScripts::UpsideDownCars;
+CStuckCarCheck CTheScripts::StuckCars;
 CScriptsForBrains CTheScripts::ScriptsForBrains;
+script_sphere_struct CTheScripts::ScriptSphereArray[16];
 intro_text_line CTheScripts::IntroTextLines[96];
 intro_script_rectangle CTheScripts::IntroRectangles[128];
 CSprite2d CTheScripts::ScriptSprites[128];
+script_searchlight_struct CTheScripts::ScriptSearchLightArray[8];
 
 CMissionCleanup::CMissionCleanup()
 {

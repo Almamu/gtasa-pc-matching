@@ -17,7 +17,7 @@ typedef enum
     MB_FX_MAXNUM,
 } FxType;
 
-// Android's BlurOn, ms_bJustInitialised and pBufVertCount have no storage in this build, and neither do its destructor,
+// Android's BlurOn, ms_bJustInitialised and pBufVertCount have no storage in this build, and neither do its
 // Initialise, AddRenderFx, CheckWithinHudArea or PosInside: they're left out
 class CMBlur
 {
@@ -25,6 +25,7 @@ public:
     static float Drunkness;
     static RwRaster *pFrontBuffer;
     CMBlur();
+    ~CMBlur();
     static void MotionBlurRender(RwCamera *camera, RwUInt32 m_BlurRed, RwUInt32 m_BlurGreen, RwUInt32 m_BlurBlue,
                                  RwUInt32 alpha, int BlurType, RwUInt32 AddAlpha);
     static RwBool MotionBlurOpen(RwCamera *camera);

@@ -169,8 +169,9 @@ void CRope::CreateHookObjectForRope()
     m_WinchDisabled = 0;
 }
 
-// Android's DistBetweenLinks, but the test works the length out on its own and only the first backward pass's divisor
-// goes through the local (Android's single local for both is 69 instructions off).
+// FAKEMATCH (#2514): Android's DistBetweenLinks, but the test works the length out on its own and only the first
+// backward pass's divisor goes through the local (Android's single local for both is 69 instructions off). The DWARF has
+// a DistBetweenLinks in each of the three loops (329, 347, 361), and the forward pass's alone, as Android has it, is off.
 bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors)
 {
     Int32 i;

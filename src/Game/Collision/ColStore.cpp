@@ -53,7 +53,7 @@ void CColStore::Initialise()
 
 void CColStore::Shutdown()
 {
-    for (int32 i = 0; i < 255; i++)
+    for (int32 i = 0; i < GetSize(); i++)
     {
         if (IsValidSlot(i))
             RemoveColSlot(i);
@@ -337,7 +337,8 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         return;
 
     int32 entityAreaCode;
-    if (FindPlayerPed(-1))
+    CEntity *pPlayer = FindPlayerPed(-1);
+    if (pPlayer)
         entityAreaCode = FindPlayerPed(-1)->GetAreaCode();
     else
         entityAreaCode = CGame::currArea;

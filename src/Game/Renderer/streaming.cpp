@@ -76,6 +76,8 @@ class CReplay
 {
 public:
     static uint8 Mode;
+    // this file's copy (4073e0) is the only one in the binary; not on Android, the name is ours
+    static bool IsPlayingBack() { return Mode == 1; }
 };
 
 // Android's body. Through CModelInfo::GetBoundingBox(int) it gives this file's copies of that (4082f0) and of
@@ -362,7 +364,7 @@ void CStreaming::Update()
             m_bBoatsNeeded = ThePaths.IsWaterNodeNearby(TheCamera.GetPosition(), 80.0f);
     }
 
-    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == 0 && CReplay::Mode != 1 &&
+    if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == 0 && !CReplay::IsPlayingBack() &&
         height < 50.0f)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors(-1));
@@ -868,7 +870,7 @@ void CStreaming::RequestVehicleUpgrade(int32 modelId, int32 flags)
 {
     RequestModel(modelId, flags);
 
-    int32 otherModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+    int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
     if (otherModelId != -1)
         RequestModel(otherModelId, flags);
 }
@@ -879,7 +881,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 
     if (bLoaded)
     {
-        int32 otherModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(modelId);
+        int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
         if (otherModelId != -1)
             bLoaded = HasModelLoaded(otherModelId);
     }

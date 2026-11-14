@@ -287,6 +287,7 @@ public:
     void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
 #endif
     bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
+    static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
     RpClump *GetClump() { return (RpClump *)m_pRwObject; }
     bool IsCompDamageModelAvailable(uint32 nCompIndex)

@@ -13,6 +13,12 @@ CMBlur::CMBlur()
     pFrontBuffer = NULL;
 }
 
+// it inlines MotionBlurClose, defined below, so cl puts it after the file's last function (71d7a0, a bare ret)
+CMBlur::~CMBlur()
+{
+    MotionBlurClose();
+}
+
 // Motion blur is compiled out of this build too: these keep their signatures and do nothing
 void CMBlur::CreateImmediateModeData(RwCamera *camera, RwRect *rect)
 {

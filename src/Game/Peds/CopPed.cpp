@@ -220,7 +220,7 @@ void CCopPed::ClearCriminalsToKill()
     {
         if (m_aCriminalsImAfter[i])
         {
-            m_aCriminalsImAfter[i]->DontUseSmallerRemovalRange = CTimer::m_snTimeInMilliseconds;
+            m_aCriminalsImAfter[i]->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds();
             m_aCriminalsImAfter[i]->m_nPedFlags.bCullExtraFarAway = false;
             m_aCriminalsImAfter[i]->fRemoveRangeMultiplier = 1.0f;
             if (m_aCriminalsImAfter[i])

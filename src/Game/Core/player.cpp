@@ -354,6 +354,9 @@ CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
+    // FAKEMATCH (#2515): the original's rows are Android's nested test (player.cpp:1516 at columns 6 and 30, then
+    // 1518:7, `if (!...bInVehicle) return NULL;` inside `if (pPed)`); that form matches here but the copies inlined
+    // later in player.cpp grow, so the build doesn't link
     if (CWorld::Players[Player].pPed && CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle)
     {
         // the remote-controlled vehicle (an RC car or plane) counts as the player's vehicle when asked for

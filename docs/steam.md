@@ -128,6 +128,12 @@ its neighbours) has no callers left and `CControllerConfigManager`'s members 8 b
 whatever the pair; `531f20 ReinitControls`, which Steam's callers of it don't call (inlined or changed); the other
 `likely` drafts and asm rows, whose callers pair only through the matcher's own picks.
 
+Raised later the same day (asmonly, #2498), by the same checks:
+
+| 1.0 | Steam | was | evidence |
+|---|---|---|---|
+| 492cb0 | 498640 | likely | between `certain` 48e610/493f00 and 492d10/4986a0; the run ahead of the anchor pairs one for one, 492c80/498610 (`[ecx+18h]` bit 8), 492c90/498620 (byte through `[ecx+480h]` to +84h), 492cb0/498640, 492cf0/498680 (+0cch), 492d00/498690 (+30h); its body is unique in Steam and 1.0's but for the frame and the alignment filler; its one caller each way pairs: 1.0's 495419 in `ProcessCommands1600To1699` (493fe0) and Steam's 49ae74 in 499ad0, the same slot of the command handler table (8a61a8 / 914bf0, next to `certain` 496e00/49ccb0), both `lea eax, [reg - 642h]; cmp eax, 61h`, the call after `CollectParameters(2)` and `GetActualScriptThingIndex(ScriptParams[0], 6)` with a 36-byte stride into `ms_userLists` |
+
 ## deps/vc10
 
 `bin/`, `include/` and `lib/` of the `VC` folder of Visual C++ 2010 Express RTM

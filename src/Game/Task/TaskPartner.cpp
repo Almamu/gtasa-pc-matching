@@ -1449,5 +1449,8 @@ int32 CTaskComplexBeInCouple::GetPartnerSide(CPed *pPed)
     float fPlaneDist = -DotProduct(vRight, m_pPed->GetPosition());
     float fDist = DotProduct(vRight, pPed->GetPosition()) + fPlaneDist;
 
-    return fDist >= fEps ? SIDE_RIGHT : SIDE_LEFT;
+    if (fDist >= fEps)
+        return SIDE_RIGHT;
+    else
+        return SIDE_LEFT;
 }

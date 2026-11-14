@@ -29,6 +29,9 @@ float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
 CRGBA CClouds::ms_colourTop;
 CRGBA CClouds::ms_colourBottom;
+// their implicit constructors' copies (712f80, 712f90) are this file's
+CClouds::volumeClouds CClouds::ms_vc;
+CClouds::movingFog CClouds::ms_mf;
 
 static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};

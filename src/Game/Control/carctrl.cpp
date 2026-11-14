@@ -3423,6 +3423,8 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
                 {
                     CWorld::Remove(pVehicle);
                     delete pVehicle;
+                    // Android's text; the empty inline leaves only this file's copy (4207d0)
+                    CDebug::DebugLog("Removed random plane/heli that was stuck in map\n");
                     return;
                 }
             }

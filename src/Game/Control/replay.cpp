@@ -198,7 +198,7 @@ void sub_45b4d0(CPed *pPed, uint8 *pState)
     pAnim->SetCurrentTime(pState[2] * 0.015686275f);
     pAnim->SetSpeed(pState[3] * 0.011764706f);
     pAnim->SetBlend(1.0f, 1.0f);
-    pAnim->m_cbType = ABCB_NONE;
+    pAnim->ClearCallback();
 
     if (pState[10] && *(uint16 *)&pState[6])
     {
@@ -218,7 +218,7 @@ void sub_45b4d0(CPed *pPed, uint8 *pState)
             pAnim->SetCurrentTime(CurrentTime);
             pAnim->SetSpeed(Speed);
             pAnim->SetBlend(Blend, 1.0f);
-            pAnim->m_cbType = ABCB_NONE;
+            pAnim->ClearCallback();
         }
     }
 partial:

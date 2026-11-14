@@ -32,8 +32,8 @@ CMonsterTruck::CMonsterTruck(int MI, UInt8 CreatedBy)
 
     SetupSuspensionLines();
 
-    m_nAutomobileFlags.bIsMonsterTruck = true;
     m_vehicleType = VEHICLE_TYPE_MONSTERTRUCK;
+    m_nAutomobileFlags.bIsMonsterTruck = true;
 }
 
 CMonsterTruck::~CMonsterTruck()

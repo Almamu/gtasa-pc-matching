@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4041e0,src/Game/Buildings/IplStore.cpp,?Init@CRect@@QAEXXZ,matching,32,90,,,,
 404200,src/Game/Buildings/IplStore.cpp,??YCRect@@QAEAAV0@ABV0@@Z,matching,96,90,,,,
 4042d0,src/Game/Buildings/IplStore.cpp,?DoesIntersect@CRect@@QBE_NABVCVector2D@@M@Z,matching,80,90,,,,
+404320,src/Game/Buildings/IplStore.cpp,?GetSize@CIplStore@@SAHXZ,matching,16,90,,,,
 404350,src/Game/Buildings/IplStore.cpp,??0CVector@@QAE@XZ,matching,16,90,,,,
 404360,src/Game/Buildings/IplStore.cpp,??0CVector2D@@QAE@ABVCVector@@@Z,matching,32,90,,,,
 404380,src/Game/Buildings/IplStore.cpp,?GetTranslate@CSimpleTransform@@QAEAAVCVector@@XZ,matching,16,90,,,,
