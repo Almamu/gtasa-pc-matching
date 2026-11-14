@@ -1076,6 +1076,7 @@ static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 // TempSource went (docs/symptoms/2026-11-13-1257-*)
 void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
 {
+    float RotateCam;
     CPad *p2ndPad;
     CPed *p2ndPed;
 
@@ -1150,9 +1151,10 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         Y_Targetting += fDiff;
     }
 
-    // FAKEMATCH (#2239): declared here, where Android declares it first in the function (738 bytes there, from the
-    // frame on)
-    float RotateCam = 0.0f;
+    // FAKEMATCH (#2239): zeroed here, where Android's `float RotateCam = 0.0f;` zeroes it at the top (738 bytes there,
+    // from the frame on). The original's DWARF declares it at the top (Camera.cpp:8074, before p2ndPad), so only the
+    // zero's place is in doubt: the store leaves no row
+    RotateCam = 0.0f;
     if (X_Targetting > 0.9f)
     {
         RotateCam = X_Targetting - 0.9f;

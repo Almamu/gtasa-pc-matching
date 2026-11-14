@@ -6131,11 +6131,13 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
 // else-if chain that each assign pNewSubtask (one test for all three puts the creation after the group's Say; Android's
 // three `return CreateSubTask(...)` have no store to pNewSubtask), and the zero vector stored again for a target in
 // the water (the original has both pairs of stores).
-// FAKEMATCH (#2217): the gun-control case calls ChangeFiringTask(FTASK_END) from two ifs where Android has one `||`.
-// The original keeps a zero in ebx from the duck task's test to the inlined `m_nNextAttackTime = 0`; with one call
-// that store is the constant's only counted reference (weight 0 in the allocator's log, an immediate), with two it has
-// two (weight 1), and cross-jumping then merges the two copies into the one the original has. Which tests go with which
-// call isn't decided: 1+3, 2+2 and 3+1 all match, and four calls or 1+2+1 don't.
+// The gun-control case calls ChangeFiringTask(FTASK_END) from two ifs, the three range tests and then the line of
+// sight, where Android has one `||` (#2217). The original's line table (libGTASA.so) has the three range tests on
+// consecutive lines (TaskAttack.cpp:7396-7398), LineOfSightClearForAttack four lines on (7402) and the inlined call two
+// after that (7404), and the call's `this` load at line 0, which r15c clang gives a load merged from two calls on
+// different lines and not one call's: so two calls, split 3+1. Here the original keeps a zero in ebx from the duck
+// task's test to the inlined `m_nNextAttackTime = 0`, which one call doesn't give (the store is then the constant's
+// only counted reference, weight 0 in the allocator's log), and cross-jumping merges the two copies into one.
 CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
 {
     CTask *pNewSubtask = m_pSubTask;
