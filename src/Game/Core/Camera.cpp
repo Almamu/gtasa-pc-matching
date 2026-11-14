@@ -4975,8 +4975,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity *pTest, CVector *pVec)
     if (pTest->GetIsTypePed())
     {
         CPed *pPed = (CPed *)pTest;
-        bool bFemale = pPed->GetPedType() == PEDTYPE_PROSTITUTE || pPed->GetPedType() == PEDTYPE_CIVFEMALE;
-        if (bFemale)
+        if (CPedType::IsFemaleType(pPed->GetPedType()))
         {
             static float femalePartsOffset = 0.1f;
             pVec->z += femalePartsOffset;
