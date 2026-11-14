@@ -11267,6 +11267,10 @@ static inline void DisableControlsCamera(CPad *pPad)
 // iVehicleType (the frame grows to 0xe4) and m_nCarZoom (worse), its VehicleApperance local (no change), its
 // `PlayerPosition = ...; CenterOfGarage = PlayerPosition;` (the frame grows to 0xc0), and pDoor1/pDoor2 left unset
 // (the asm has no store of them: the zero register goes, but every register after it moves; 119 to 178).
+// Also measured, from Android's DWARF (2026-11-14, register-masked count 691): the train block's dead
+// NeedToRestoreCamera/TrainSpeed/ComingToAStopAStation, `int nMaxZoom = ZOOM_FOUR;` (PC's zoom cycle never reads it),
+// `const int N = CEntityScanner::MAX_NUM_ENTITIES;` for the arrest scan and the garage block's named
+// directionOfDoor1/2 copies: each alone changes nothing, and together or named copies give 696.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
