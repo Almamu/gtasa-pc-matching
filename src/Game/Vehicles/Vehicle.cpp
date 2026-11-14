@@ -4553,6 +4553,11 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (steam3, 2026-11-14) Steam's 712740 is this function (`likely` pair: same calls and case shapes, 3589 against VC10's
+// 3597 instructions, 152 off). Steam computes the Dodo's two angles of attack as one expression each, the dot product
+// times -1.0 divided straight by the magnitude (`fmul -1.0; fdiv [mag]`, no store between): written so, cl 13 405 ->
+// 377 masked; VC10's structure there is Steam's, but it swaps which dead parameter homes ([ebp+0Ch]/[ebp+10h]) take
+// the magnitude and the angle, which counts against it (152 -> 167).
 // (ch11, 2026-11-13) 8180 -> 5965 bytes off, 1194 -> 546 aligned lines (163 with the stack offsets masked), from
 // statements read off the asm (PC's, where Android's text differs):
 // - DODO: fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed), on the copy just made;
@@ -4613,9 +4618,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     {
     case FLIGHTMODEL_DODO:
     {
-        float fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetRight());
-        fAngleOfAttack *= -1.0f;
-        fAngleOfAttack /= vecAirSpeed.Magnitude();
+        float fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetRight()) * -1.0f / vecAirSpeed.Magnitude();
 
         CVector vecRudderArm = GetMatrix().GetForward();
         float fRudderForceMag = DotProduct(vecRudderArm, vecAirSpeed);
@@ -4631,9 +4634,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         ApplyMoveForce(vecRudderForce);
         ApplyTurnForce(vecRudderForce, 2.0f * GetMatrix().GetUp());
 
-        fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp());
-        fAngleOfAttack *= -1.0f;
-        fAngleOfAttack /= vecAirSpeed.Magnitude();
+        fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) * -1.0f / vecAirSpeed.Magnitude();
 
         float fTailPlane = 0.0f;
         if (pPad)
