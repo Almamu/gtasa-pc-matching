@@ -815,6 +815,8 @@ public:
     // Entity.cpp (532860-532890) emit for IsSphereVisible and GetIsBoundingBoxOnScreen show
     const CMatrix &GetInverseMatrix() const { return m_matInverse; }
     const CMatrix &GetMirrorInverseMatrix() const { return m_matMirrorInverse; }
+    // fxEmitter.cpp emits its copy (4a13a0)
+    const CMatrix &GetOldMatrix() const { return m_cameraMatrixOld; }
     const CVector &GetLeftFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_LEFT]; }
     const CVector &GetRightFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_RIGHT]; }
     const CVector &GetBottomFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_BOTTOM]; }
