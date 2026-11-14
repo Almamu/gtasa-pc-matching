@@ -14,6 +14,13 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (w8g, 2026-11-14) The original's tail (72d376-72d3a8): the i == iHighestY copy keeps `fld; fsub; jmp 72d395`, then
+// the outer else's `<` arm is `fld; jmp 72d395` and its other arm falls through (`fld; fsub; 72d395: sub esp, 8; ...`),
+// so that arm took the plain arm's tail first. Y5e's arm orders, none of which gets there: the outer else as `if
+// (leftDelta >= 0.0f) minus else plain` (7 masked: test ah, 1 / jne, the minus arm first and the i == iHighestY copy
+// still merged whole) or `if (!(leftDelta < 0.0f))` (7: test ah, 5 / jnp, the same layout); the i == iHighestY arm as
+// `if (leftDelta >= 0.0f) copy else loop` (6: test ah, 1 / je). Every form with the original's layout has the i ==
+// iHighestY jmp first in instruction order, so the merge order isn't an arm order.
 // (near4, 2026-11-14) The last difference is the order of two `merge sunk` cross-jumps (block-layout log). The jump
 // optimiser (10755fcc) walks the instructions in order and tries `sunk` (1075353a) on each jmp; that matches backwards
 // from the jump and from its label, each walk running through labels (10753652 stops at C2's kinds 23, 24, 26 and 16,

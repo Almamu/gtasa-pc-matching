@@ -8962,6 +8962,11 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (idapool, 2026-11-14) In C2's pool terms (docs/symptoms/2026-11-14-2001-*): the wobble's tv's are the late pass's
+// (kind 15), numbered from 928 = 32 x the pools opened before that pass (23 extra pools of C2 temporaries, two extra of
+// locals and inlined parameters). Two fewer needs 34 fewer early C2 temporaries in the whole function (the temporaries'
+// last pool holds 2), or 2 fewer of those and 22 fewer locals-class symbols at their peak (the inliner's parameters);
+// a member store for either SetMoveSpeed, Interp unbracketed, no Result or the status test as a block don't change it.
 // (near4, 2026-11-14) DirVec2's operand order is cl 13's rank wrap: the commute log has the seed as tv1085 (rank f40)
 // between link1's tv1081 (e40) and link2's tv1098 (1280), where the original puts the seed first in both, so it needs
 // seed > link2 mod 1024, i.e. 62-74 fewer temporaries ahead of the wobble (seed 1011-1023, link2 past 1024) - no other

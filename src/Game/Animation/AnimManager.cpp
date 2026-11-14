@@ -510,6 +510,10 @@ typedef struct
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CQuaternion::Invert (4d37d0) and
 // CAnimBlendHierarchy::SetNumSequences, SetCompressed and SetRunCompressed (4d3800-4d3840) for this function, so the
 // matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
+// (w8g, 2026-11-14) Y6e (an aggregate local moves the scratch rotation) has no aggregate to use here: the DWARF has
+// iAllocSize and iFlags as int32s (1092, 1093), and as an `int32 info[2]` probe they take 8 more bytes of frame (315
+// masked). No change either from animIndex read before m_loaded's store (45 masked) or from `ms_numAnimBlocks++` and
+// `animIndex++` as statements of their own (44). The turn is still taken somewhere ahead of the ANP3 reads.
 // (solo22, 2026-11-14) 615 bytes differ, 48 instructions by shape, all in the ANP2/ANP3 path: the old format matches
 // but for its relocations. libGTASA's DWARF has two pAnimBlocks, one declared in the ANP2/ANP3 block (line 1040) and
 // one at the function's own scope (line 1263, in no lexical block, so not in an else), as Android has them, with the

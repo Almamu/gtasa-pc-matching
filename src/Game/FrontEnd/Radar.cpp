@@ -87,11 +87,15 @@ void CRadar::LoadTextures()
 
 int32 CRadar::GetNewUniqueBlipIndex(int32 ArrayIndex)
 {
+    int32 UniqueId;
+
     if (ms_RadarTrace[ArrayIndex].ReferenceIndex < 0xfffe)
         ms_RadarTrace[ArrayIndex].ReferenceIndex++;
     else
         ms_RadarTrace[ArrayIndex].ReferenceIndex = 1;
-    return ArrayIndex | (ms_RadarTrace[ArrayIndex].ReferenceIndex << 16);
+
+    UniqueId = ArrayIndex | (ms_RadarTrace[ArrayIndex].ReferenceIndex << 16);
+    return UniqueId;
 }
 
 int32 CRadar::GetActualBlipArrayIndex(int32 Index)
@@ -265,14 +269,14 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
             ms_RadarTrace[Index].nColour = 7;
         else
             ms_RadarTrace[Index].nColour = 1;
-        ms_RadarTrace[Index].PoolIndex = IndexInPool;
         ms_RadarTrace[Index].bBright = true;
         ms_RadarTrace[Index].bTrackingBlip = true;
         ms_RadarTrace[Index].bShortRange = false;
         ms_RadarTrace[Index].bFriendly = false;
-        ms_RadarTrace[Index].fBlipMarkerScale = 1.0f;
         ms_RadarTrace[Index].bBlipRemain = false;
         ms_RadarTrace[Index].bBlipFade = false;
+        ms_RadarTrace[Index].fBlipMarkerScale = 1.0f;
+        ms_RadarTrace[Index].PoolIndex = IndexInPool;
         ms_RadarTrace[Index].nBlipScale = 1;
         ms_RadarTrace[Index].nBlipDisplayFlag = DispFlag;
         ms_RadarTrace[Index].nBlipSprite = 0;
@@ -519,12 +523,14 @@ void CRadar::SetupRadarRect(int32 x, int32 y)
 {
     int32 tx, ty;
 
+    // FAKEMATCH (#2504): the original has `ty = 11 - y` and subtracts 3000 on each side, as Android does (86 bytes off),
+    // so the 3000 is folded into tx and ty here
     tx = x - 6;
     ty = 5 - y;
 
-    m_radarRect.left = tx * 500 - 500;
+    m_radarRect.left = (tx - 1) * 500;
     m_radarRect.right = (tx + 2) * 500;
-    m_radarRect.bottom = ty * 500 - 500;
+    m_radarRect.bottom = (ty - 1) * 500;
     m_radarRect.top = (ty + 2) * 500;
 }
 
@@ -613,6 +619,8 @@ void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
 {
     int32 tx, ty;
 
+    // FAKEMATCH (#2504): the original has `ty = 11 - y` (Radar.cpp:3294's rsb) and subtracts 3000 at each corner, as
+    // Android does; that form is 107 bytes off, so the 3000 is folded into tx and ty here
     tx = x - 6;
     ty = 5 - y;
 
@@ -1091,8 +1099,8 @@ void CRadar::DrawRadarMask()
         TransformRadarPointToScreenSpace(screenPt[0], radarPt);
         for (j = 0; j < 7; j++)
         {
-            radarPt.x = CMaths::Cos(j * (HALFPI / 6.0f)) * radarCorners[i].x;
-            radarPt.y = CMaths::Sin(j * (HALFPI / 6.0f)) * radarCorners[i].y;
+            radarPt.x = CMaths::Cos(j * HALFPI / 6.0f) * radarCorners[i].x;
+            radarPt.y = CMaths::Sin(j * HALFPI / 6.0f) * radarCorners[i].y;
             TransformRadarPointToScreenSpace(screenPt[j + 1], radarPt);
         }
         CSprite2d::SetMaskVertices(8, (float *)screenPt, CSprite2d::NearScreenZ);
@@ -1571,7 +1579,7 @@ void CRadar::DrawMap()
             if (speed < 0.3f)
                 m_radarRange = 340.0f;
             else if (speed < 0.9f)
-                m_radarRange = (speed - 0.3f) * (10.0f / (0.9f - 0.3f)) + 340.0f;
+                m_radarRange = (speed - 0.3f) * 10.0f / (0.9f - 0.3f) + 340.0f;
             else
                 m_radarRange = 350.0f;
         }
@@ -1581,7 +1589,7 @@ void CRadar::DrawMap()
             if (speed < 0.3f)
                 m_radarRange = 180.0f;
             else if (speed < 0.9f)
-                m_radarRange = (speed - 0.3f) * (170.0f / (0.9f - 0.3f)) + 180.0f;
+                m_radarRange = (speed - 0.3f) * 170.0f / (0.9f - 0.3f) + 180.0f;
             else
                 m_radarRange = 350.0f;
         }
@@ -2517,8 +2525,8 @@ void CRadar::SetMapCentreToPlayerCoords()
 
         FrontEndMenuManager.m_field70 = playerPosn.x;
         FrontEndMenuManager.m_field74 = playerPosn.y;
-        FrontEndMenuManager.DisplayingMap = false;
         FrontEndMenuManager.MAP_OFFSET_X = x;
         FrontEndMenuManager.MAP_OFFSET_Y = y;
+        FrontEndMenuManager.DisplayingMap = false;
     }
 }

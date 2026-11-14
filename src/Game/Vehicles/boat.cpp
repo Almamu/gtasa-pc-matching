@@ -169,7 +169,7 @@ void CBoat::PreRender()
     SetComponentRotation(m_aBoatNodes[6], 2, -m_fSteerAngle, true);
     SetComponentRotation(m_aBoatNodes[7], 2, -m_fSteerAngle, true);
 
-    int nPropAlpha = (1.0f - CMaths::Min(1.0f, 2.0f * m_fEngineSpeed / (PI / 8.0f))) * 255.0f;
+    int nPropAlpha = (1.0f - MIN(1.0f, 2.0f * m_fEngineSpeed / (PI / 8.0f))) * 255.0f;
     int32 nCompStatic = 8;
     int32 nCompMoving = 9;
     float fRotationDirn = 1.0f;
@@ -312,17 +312,17 @@ void CBoat::Render()
     if (GetModelIndex() == 460)
         return;
 
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
-
     KeepWaterOutIndices[0] = 0;
     KeepWaterOutIndices[1] = 2;
     KeepWaterOutIndices[2] = 1;
     KeepWaterOutIndices[3] = 1;
     KeepWaterOutIndices[4] = 2;
     KeepWaterOutIndices[5] = 3;
+
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
+    RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
 
     switch (GetModelIndex())
     {
@@ -1138,7 +1138,7 @@ float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQua
         if (fRangeSqr < fRadiusSqr)
         {
             nWakeSkipCounterVertex[nWakeQuadrant] = 0;
-            return 1.0f - CMaths::Min(1.0f, CMaths::Sqrt(fRangeSqr / fRadiusSqr) * fRangeMult +
+            return 1.0f - MIN(1.0f, CMaths::Sqrt(fRangeSqr / fRadiusSqr) * fRangeMult +
                                   fTimeMult * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]));
         }
 

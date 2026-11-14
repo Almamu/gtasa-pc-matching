@@ -1,3 +1,6 @@
+// The functions are defined in the order of their decl_lines in Android's DWARF, the original's (the exe's order is the
+// compiler's, callees first). GetControllerSettingTextKeyBoard (52fe10) keeps its symbol numbers mod 64 in this order
+// (its literals move by 256): it matches while they move between 8 fewer and 10 more (docs/symptoms/2026-11-14-1955-*)
 #include "controllerconfig.h"
 #include "Pad.h"
 #include "FileMgr.h"
@@ -43,6 +46,20 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);
 
 CControllerConfigManager ControlsManager;
 
+void CControllerConfigManager::MakeControllerActionsBlank()
+{
+    int TypeOfController;
+    int ActionNum;
+
+    for (TypeOfController = KEYBOARD; TypeOfController < 4; TypeOfController++)
+    {
+        for (ActionNum = 0; ActionNum < NUM_OF_CONTROLLER_ACTIONS; ActionNum++)
+        {
+            ClearSettingsAssociatedWithAction((e_ControllerAction)ActionNum, (eControllerType)TypeOfController);
+        }
+    }
+}
+
 eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
 {
     for (int ButtonNo = 0; ButtonNo < 16; ButtonNo++)
@@ -79,6 +96,345 @@ void CControllerConfigManager::SaveSettings(int FileHandle)
                                 (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
                                 sizeof(CControllerConfig));
             }
+        }
+    }
+}
+
+bool CControllerConfigManager::LoadSettings(int FileHandle)
+{
+    bool FileIsValid = true;
+    int SettingsVersionNumber = 0;
+
+    if (FileHandle)
+    {
+        char FirstLine[50];
+        CFileMgr::Read(FileHandle, FirstLine, 29);
+        if (strncmp(FirstLine, TopLineEmptyFile, 26) == 0)
+        {
+            FileIsValid = false;
+        }
+        else
+        {
+            CFileMgr::Seek(FileHandle, 0, 0);
+            CFileMgr::Read(FileHandle, (char *)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
+        }
+    }
+
+    if (FileIsValid && SettingsVersionNumber >= 6)
+    {
+        int ControllerAction;
+        int CheckControllerAction = 0;
+        int ControlNum;
+
+        ControlNum = KEYBOARD;
+        while (ControlNum < 4)
+        {
+            ControllerAction = 0;
+            while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
+            {
+                CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
+                if (CheckControllerAction != ControllerAction)
+                    return false;
+                CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), 1);
+                ControllerAction++;
+            }
+            ControlNum++;
+        }
+
+        CFileMgr::Seek(FileHandle, 4, 0);
+        ControlsManager.MakeControllerActionsBlank();
+
+        for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
+        {
+            for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
+            {
+                CFileMgr::Seek(FileHandle, 4, 1);
+                CFileMgr::Read(FileHandle,
+                               (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
+                               sizeof(CControllerConfig));
+            }
+        }
+    }
+
+    return true;
+}
+
+// Equivalent: Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
+// so it's the rewritten code. The rest is the same.
+void CControllerConfigManager::ReinitControls()
+{
+    ControlsManager.MakeControllerActionsBlank();
+    ControlsManager.InitDefaultControlConfiguration();
+    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
+                                                  FrontEndMenuManager.m_ControlMethod == 0);
+
+    if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
+    {
+        DIDEVCAPS devCaps;
+        devCaps.dwSize = sizeof(DIDEVCAPS);
+        ((psGlobalType *)RsGlobal.ps)->m_pJoyDevice->GetCapabilities(&devCaps);
+        ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
+    }
+}
+
+void CControllerConfigManager::InitDefaultControlConfiguration()
+{
+    SetControllerKeyAssociatedWithAction(GO_FORWARD, rsUP, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(GO_BACK, rsDOWN, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(GO_LEFT, rsLEFT, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(GO_RIGHT, rsRIGHT, KEYBOARD);
+
+    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_GERMAN)
+    {
+        SetControllerKeyAssociatedWithAction(CONVERSATION_YES, 'Z', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, 'Y', OPTIONAL_EXTRA_KEY);
+    }
+    else
+    {
+        SetControllerKeyAssociatedWithAction(CONVERSATION_YES, 'Y', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, 'X', OPTIONAL_EXTRA_KEY);
+    }
+
+    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
+    {
+        SetControllerKeyAssociatedWithAction(GO_FORWARD, 'Z', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(GO_LEFT, 'Q', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, 'A', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, 'W', OPTIONAL_EXTRA_KEY);
+    }
+    else
+    {
+        SetControllerKeyAssociatedWithAction(GO_FORWARD, 'W', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(GO_LEFT, 'A', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, 'Q', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, 'Z', OPTIONAL_EXTRA_KEY);
+    }
+
+    SetControllerKeyAssociatedWithAction(GO_BACK, 'S', OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(GO_RIGHT, 'D', OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, 'E', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, rsNUMPAD_ENTER, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, rsNUMPAD_DOT, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, rsNUMPAD_ZERO, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, rsPGUP, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, rsPGDN, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, '\\', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, 'G', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, 'H', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(CONVERSATION_NO, 'N', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, 'F', OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, rsENTER, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, 'V', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, rsHOME, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_JUMPING, rsLSHIFT, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_JUMPING, rsRCTRL, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_SPRINT, ' ', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_DUCK, 'C', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, rsTAB, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_WALK, rsLALT, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, rsDEL, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, rsCAPSLK, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, rsNUMPAD_FOUR, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, rsNUMPAD_SIX, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, rsNUMPAD_TWO, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, rsNUMPAD_EIGHT, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, '#', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, rsNUMPAD_ONE, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_UP, rsUP, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_DOWN, rsDOWN, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, rsINS, KEYBOARD);
+
+    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
+    {
+        SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, 'Q', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, 'A', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, '`', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, 233, KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, 'Z', KEYBOARD);
+    }
+    else
+    {
+        SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, 'A', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, 'Q', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, '4', OPTIONAL_EXTRA_KEY);
+        SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, '2', KEYBOARD);
+        SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, 'W', KEYBOARD);
+    }
+
+    SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, rsNUMPAD_PLUS_SIGN, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsRCTRL, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLALT, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, rsLCTRL, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, rsNUMPAD_ZERO, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, 'S', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, 'D', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, rsLEFT, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, rsRIGHT, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_HORN, rsCAPSLK, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_HORN, 'H', OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, ' ', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, rsRCTRL, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, 'E', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, rsNUMPAD_FOUR, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, rsNUMPAD_SIX, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, rsNUMPAD_TWO, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, rsNUMPAD_EIGHT, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, rsEND, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, rsDEL, OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_TRACK_SKIP, rsF5, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, rsDEL, KEYBOARD);
+    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, 'R', OPTIONAL_EXTRA_KEY);
+    SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, '[', KEYBOARD);
+    SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, ']', KEYBOARD);
+
+    for (int ControllerType = 0; ControllerType < 4; ControllerType++)
+    {
+        m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
+        m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = false;
+        m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
+        m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = false;
+    }
+}
+
+void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControllerState &MouseSetUp,
+                                                             bool bMouseControls)
+{
+    if (MouseSetUp.m_bLeftButton)
+    {
+        MouseFoundInitSet = true;
+        SetMouseButtonAssociatedWithAction(PED_FIREWEAPON, LEFT_MS_BUTTON);
+        SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, LEFT_MS_BUTTON);
+    }
+    if (MouseSetUp.m_bRightButton)
+    {
+        SetMouseButtonAssociatedWithAction(PED_LOCK_TARGET, RIGHT_MS_BUTTON);
+        SetMouseButtonAssociatedWithAction(VEHICLE_MOUSELOOK, RIGHT_MS_BUTTON);
+    }
+    if (MouseSetUp.m_bMiddleButton)
+    {
+        SetMouseButtonAssociatedWithAction(VEHICLE_LOOKBEHIND, MIDDLE_MS_BUTTON);
+        SetMouseButtonAssociatedWithAction(PED_LOOKBEHIND, MIDDLE_MS_BUTTON);
+    }
+    if (MouseSetUp.m_bWheelMovedUp || MouseSetUp.m_bWheelMovedDown)
+    {
+        SetMouseButtonAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, WHEEL_MS_UP);
+        SetMouseButtonAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, WHEEL_MS_DOWN);
+
+        SetMouseButtonAssociatedWithAction(VEHICLE_RADIO_STATION_UP, WHEEL_MS_UP);
+        SetMouseButtonAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, WHEEL_MS_DOWN);
+
+        SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN, WHEEL_MS_UP);
+        SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT, WHEEL_MS_DOWN);
+    }
+}
+
+void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
+{
+    m_bJoyJustInitialised = true;
+    if (NumButtons > 16)
+        NumButtons = 16;
+
+    if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 && AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)
+    {
+        switch (NumButtons)
+        {
+        case 16:
+            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
+        case 15:
+            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+        case 14:
+            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
+        case 13:
+            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
+        case 12:
+        case 11:
+            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
+        case 10:
+            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
+        case 9:
+            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
+        case 8:
+            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
+        case 7:
+            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+        case 6:
+            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
+        case 5:
+            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
+        case 4:
+            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_FOUR, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_FOUR, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_FOUR, JOY_STICK);
+        case 3:
+            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_THREE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_THREE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_THREE, JOY_STICK);
+        case 2:
+            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
+        case 1:
+            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_ONE, JOY_STICK);
+        }
+    }
+    else
+    {
+        switch (NumButtons)
+        {
+        case 16:
+            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
+        case 15:
+            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+        case 14:
+            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
+        case 13:
+            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
+        case 12:
+        case 11:
+            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
+        case 10:
+            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
+        case 9:
+            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
+        case 8:
+            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
+        case 7:
+            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+        case 6:
+            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
+        case 5:
+            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
+        case 4:
+            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_FOUR, JOY_STICK);
+        case 3:
+            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_THREE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_THREE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_THREE, JOY_STICK);
+        case 2:
+            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_TWO, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_TWO, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_TWO, JOY_STICK);
+        case 1:
+            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
+            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
         }
     }
 }
@@ -369,6 +725,451 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
     }
 }
 
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType)
+{
+    bool CanUpdate = true;
+
+    if (ControllerType == KEYBOARD || ControllerType == OPTIONAL_EXTRA_KEY)
+    {
+        if (ButtonPress == rsNULL)
+            CanUpdate = false;
+    }
+    if (ControllerType == JOY_STICK)
+    {
+        if (ButtonPress == NO_JOYBUTTONS)
+            CanUpdate = false;
+    }
+    if (ControllerType == MOUSE)
+    {
+        if (ButtonPress == NO_BUTTON)
+            CanUpdate = false;
+    }
+
+    if (CanUpdate)
+    {
+        CPad *pPad0 = CPad::GetPad(0);
+        bool PlayerDriving = false;
+        bool InFirstPersonMode = false;
+
+        if (FindPlayerVehicle(-1, false))
+        {
+            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+            if (pPlayerPed)
+            {
+                if (pPlayerPed->GetPedState() == PED_DRIVING)
+                {
+                    PlayerDriving = true;
+                    if (pPad0->DisablePlayerControls != 0)
+                        PlayerDriving = false;
+                }
+            }
+        }
+
+        // camera modes: no enum in the DWARF, and PC tests them in this order
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 7 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 8 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 51 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 34 ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == 46)
+        {
+            InFirstPersonMode = true;
+        }
+
+        CControllerState *ControllerToUpdate;
+        switch (ControllerType)
+        {
+        case KEYBOARD:
+        case OPTIONAL_EXTRA_KEY:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
+            break;
+        case MOUSE:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
+            break;
+        case JOY_STICK:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
+            break;
+        }
+
+        if (pPad0)
+        {
+            if (PlayerDriving)
+            {
+                AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);
+                AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
+                                                                             *ControllerToUpdate);
+            }
+            else
+            {
+                AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(ButtonPress, ControllerType,
+                                                                           *ControllerToUpdate);
+                if (InFirstPersonMode)
+                {
+                    AffectControllerStateOn_ButtonDown_FirstPersonOnly(ButtonPress, ControllerType,
+                                                                       *ControllerToUpdate);
+                }
+                else
+                {
+                    AffectControllerStateOn_ButtonDown_ThirdPersonOnly(ButtonPress, ControllerType,
+                                                                       *ControllerToUpdate);
+                    AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
+                                                                                 *ControllerToUpdate);
+                }
+            }
+            AffectControllerStateOn_ButtonDown_AllStates(ButtonPress, ControllerType, *ControllerToUpdate);
+        }
+    }
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress,
+                                                                          eControllerType ControllerType,
+                                                                          CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonCircle = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, ControllerType) == ButtonPress)
+        ControllerToUpdate.LeftShoulder1 = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKBEHIND, ControllerType) == ButtonPress)
+    {
+        ControllerToUpdate.LeftShoulder2 = 255;
+        ControllerToUpdate.RightShoulder2 = 255;
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, ControllerType) == ButtonPress)
+        ControllerToUpdate.LeftShoulder2 = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, ControllerType) == ButtonPress)
+        ControllerToUpdate.RightShoulder2 = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bVehicleMouseLook = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_HORN, ControllerType) == ButtonPress)
+        ControllerToUpdate.ShockButtonL = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, ControllerType) == ButtonPress)
+        ControllerToUpdate.RightShoulder1 = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonCross = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonSquare = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_UP, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickY = 0;
+            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickY = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_DOWN, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickY = 0;
+            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickY = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickX = 0;
+            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickX = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickX = 0;
+            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickX = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, ControllerType) == ButtonPress)
+        ControllerToUpdate.DPadUp = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, ControllerType) == ButtonPress)
+        ControllerToUpdate.DPadDown = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_TRACK_SKIP, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bRadioTrackSkip = 255;
+    if (GetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, ControllerType) == ButtonPress)
+        ControllerToUpdate.ShockButtonR = 255;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickX = 0;
+            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickX = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickX = 0;
+            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickX = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickY = 0;
+            m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickY = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickY = 0;
+            m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickY = -128;
+        }
+    }
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress,
+                                                                                  eControllerType ControllerType,
+                                                                                  CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonSquare = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonCross = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
+        ControllerToUpdate.ShockButtonL = 255;
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress,
+                                                                                  eControllerType ControllerType,
+                                                                                  CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, ControllerType) == ButtonPress)
+        ControllerToUpdate.ShockButtonR = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_JUMPING, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonSquare = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, ControllerType) == ButtonPress)
+        ControllerToUpdate.LeftShoulder1 = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, ControllerType) == ButtonPress)
+        ControllerToUpdate.LeftShoulder2 = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, ControllerType) == ButtonPress)
+        ControllerToUpdate.RightShoulder2 = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_SPRINT, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonCross = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
+        ControllerToUpdate.ShockButtonL = 255;
+    if (FrontEndMenuManager.m_ControlMethod == 1)
+    {
+        if (GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerType) == ButtonPress)
+            ControllerToUpdate.LeftShoulder1 = 255;
+    }
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(
+    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
+{
+    CPad *pPad0 = CPad::GetPad(0);
+
+    if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonCircle = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, ControllerType) == ButtonPress)
+        ControllerToUpdate.LeftShoulder1 = 255;
+    if (GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, ControllerType) == ButtonPress)
+        ControllerToUpdate.RightShoulder1 = 255;
+    if (GetControllerKeyAssociatedWithAction(GO_FORWARD, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickY = 0;
+            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickY = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(GO_BACK, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickY = 0;
+            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickY = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(GO_LEFT, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickX = 0;
+            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickX = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(GO_RIGHT, ControllerType) == ButtonPress)
+    {
+        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.LeftStickX = 0;
+            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.LeftStickX = 128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(PED_WALK, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bPedWalk = 255;
+    if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.DPadDown)
+        {
+            ControllerToUpdate.DPadDown = 0;
+            ControllerToUpdate.DPadUp = 0;
+        }
+        else
+        {
+            ControllerToUpdate.DPadUp = 255;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.DPadUp)
+        {
+            ControllerToUpdate.DPadDown = 0;
+            ControllerToUpdate.DPadUp = 0;
+        }
+        else
+        {
+            ControllerToUpdate.DPadDown = 255;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickX = 0;
+            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickX = -128;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        {
+            ControllerToUpdate.RightStickX = 0;
+            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
+        }
+        else
+        {
+            ControllerToUpdate.RightStickX = 128;
+        }
+    }
+    if (FrontEndMenuManager.m_ControlMethod == 1)
+    {
+        if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, ControllerType) == ButtonPress)
+        {
+            if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+            {
+                ControllerToUpdate.RightStickY = 0;
+                m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
+            }
+            else
+            {
+                ControllerToUpdate.RightStickY = 128;
+            }
+        }
+        if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, ControllerType) == ButtonPress)
+        {
+            if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+            {
+                ControllerToUpdate.RightStickY = 0;
+                m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
+            }
+            else
+            {
+                ControllerToUpdate.RightStickY = -128;
+            }
+        }
+    }
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress,
+                                                                            eControllerType ControllerType,
+                                                                            CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, ControllerType) == ButtonPress)
+        ControllerToUpdate.Select = 255;
+    if (GetControllerKeyAssociatedWithAction(CONVERSATION_NO, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.DPadRight)
+        {
+            ControllerToUpdate.DPadLeft = 0;
+            ControllerToUpdate.DPadRight = 0;
+        }
+        else
+        {
+            ControllerToUpdate.DPadLeft = 255;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(CONVERSATION_YES, ControllerType) == ButtonPress)
+    {
+        if (ControllerToUpdate.DPadLeft)
+        {
+            ControllerToUpdate.DPadLeft = 0;
+            ControllerToUpdate.DPadRight = 0;
+        }
+        else
+        {
+            ControllerToUpdate.DPadRight = 255;
+        }
+    }
+    if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bChatIndicated = 255;
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(
+    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
+        ControllerToUpdate.ButtonTriangle = 255;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress,
                                                                              eControllerType ControllerType)
 {
@@ -465,9 +1266,121 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPre
     }
 }
 
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPress, eControllerType ControllerType)
+{
+    bool CanUpdate = true;
+
+    if (ControllerType == KEYBOARD || ControllerType == OPTIONAL_EXTRA_KEY)
+    {
+        if (ButtonPress == rsNULL)
+            CanUpdate = false;
+    }
+    if (ControllerType == JOY_STICK)
+    {
+        if (ButtonPress == NO_JOYBUTTONS)
+            CanUpdate = false;
+    }
+    if (ControllerType == MOUSE)
+    {
+        if (ButtonPress == NO_BUTTON)
+            CanUpdate = false;
+    }
+
+    CControllerState *ControllerToUpdate;
+    switch (ControllerType)
+    {
+    case KEYBOARD:
+    case OPTIONAL_EXTRA_KEY:
+        ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
+        break;
+    case MOUSE:
+        ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
+        break;
+    case JOY_STICK:
+        ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
+        break;
+    }
+
+    if (CanUpdate)
+    {
+        CPad *pPad0 = CPad::GetPad(0);
+
+        if (pPad0)
+        {
+            if (!FrontEndMenuManager.m_field5c)
+                AffectControllerStateOn_ButtonUp_All_Player_States(ButtonPress, ControllerType, *ControllerToUpdate);
+        }
+    }
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress,
+                                                                                  eControllerType ControllerType,
+                                                                                  CControllerState &ControllerToUpdate)
+{
+    if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bChatIndicated = 0;
+    if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
+        ControllerToUpdate.m_bVehicleMouseLook = 0;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonUp_DebugStuff(RwInt32 ButtonPress,
                                                                            eControllerType ControllerType)
 {
+}
+
+void CControllerConfigManager::AffectPadFromKeyBoard()
+{
+    int ActionNumber;
+    RwInt32 KeyFromArrayZero = 0;
+    RwInt32 KeyFromArrayOne = 0;
+    bool ProcessKeyDown = false;
+    RsKeyCodes ks;
+
+    gtaTranslateShiftKey(&ks, 0);
+
+    if (!CPad::GetMapPadOneToPadTwo())
+    {
+        if (!FrontEndMenuManager.m_field5c)
+            ProcessKeyDown = true;
+    }
+
+    for (ActionNumber = 0; ActionNumber < NUM_OF_CONTROLLER_ACTIONS; ActionNumber++)
+    {
+        KeyFromArrayZero = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, KEYBOARD);
+        if (GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayZero) && ProcessKeyDown)
+            AffectControllerStateOn_ButtonDown(KeyFromArrayZero, KEYBOARD);
+
+        KeyFromArrayOne = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, OPTIONAL_EXTRA_KEY);
+        if (GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayOne) && ProcessKeyDown)
+            AffectControllerStateOn_ButtonDown(KeyFromArrayOne, OPTIONAL_EXTRA_KEY);
+
+        if (!GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayZero))
+            AffectControllerStateOn_ButtonUp(KeyFromArrayZero, KEYBOARD);
+        else if (!GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayOne))
+            AffectControllerStateOn_ButtonUp(KeyFromArrayOne, OPTIONAL_EXTRA_KEY);
+    }
+}
+
+void CControllerConfigManager::AffectPadFromMouse()
+{
+    int ActionNumber;
+    RwInt32 KeyFromArrayMouse;
+    bool ProcessMouseDown = false;
+
+    if (!CPad::GetMapPadOneToPadTwo())
+    {
+        if (!FrontEndMenuManager.m_field5c)
+            ProcessMouseDown = true;
+    }
+
+    for (ActionNumber = 0; ActionNumber < NUM_OF_CONTROLLER_ACTIONS; ActionNumber++)
+    {
+        KeyFromArrayMouse = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, MOUSE);
+        if (GetIsMouseButtonDown((RsKeyCodes)KeyFromArrayMouse) && ProcessMouseDown)
+            AffectControllerStateOn_ButtonDown(KeyFromArrayMouse, MOUSE);
+        if (GetIsMouseButtonUp((RsKeyCodes)KeyFromArrayMouse))
+            AffectControllerStateOn_ButtonUp(KeyFromArrayMouse, MOUSE);
+    }
 }
 
 void CControllerConfigManager::ClearSimButtonPressCheckers()
@@ -953,7 +1866,6 @@ bool CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck)
 
 // the original tests the right button for MIDDLE_MS_BUTTON and the middle one for RIGHT_MS_BUTTON here (unlike
 // GetIsMouseButtonDown/Up)
-
 bool CControllerConfigManager::GetIsMouseButtonJustUp(RsKeyCodes RwKeyCodeToCheck)
 {
     switch ((int)RwKeyCodeToCheck)
@@ -995,1368 +1907,6 @@ bool CControllerConfigManager::GetIsMouseButtonJustUp(RsKeyCodes RwKeyCodeToChec
         break;
     }
     return false;
-}
-
-bool CControllerConfigManager::GetIsKeyBlank(RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
-{
-    switch (ControllerTypeToBeChecked)
-    {
-    case KEYBOARD:
-    case OPTIONAL_EXTRA_KEY:
-        if (KeyToBeChecked != rsNULL)
-            return false;
-        break;
-    case JOY_STICK:
-        if (KeyToBeChecked != NO_JOYBUTTONS)
-            return false;
-        break;
-    case MOUSE:
-        if (KeyToBeChecked != NO_BUTTON)
-            return false;
-        break;
-    }
-    return true;
-}
-
-eACTION_TYPE CControllerConfigManager::GetActionType(e_ControllerAction Action)
-{
-    switch (Action)
-    {
-    case CAMERA_CHANGE_VIEW_ALL_SITUATIONS:
-    case NETWORK_TALK:
-    case TOGGLE_DPAD:
-    case SWITCH_DEBUG_CAM_ON:
-    case TAKE_SCREEN_SHOT:
-    case SHOW_MOUSE_POINTER_TOGGLE:
-        return COMMON_CONTROLS;
-    case PED_CYCLE_WEAPON_RIGHT:
-    case PED_CYCLE_WEAPON_LEFT:
-    case PED_JUMPING:
-    case PED_SPRINT:
-    case PED_LOOKBEHIND:
-    case PED_DUCK:
-    case PED_ANSWER_PHONE:
-    case PED_WALK:
-    case PED_CYCLE_TARGET_LEFT:
-    case PED_CYCLE_TARGET_RIGHT:
-    case PED_CENTER_CAMERA_BEHIND_PLAYER:
-    case CONVERSATION_YES:
-    case CONVERSATION_NO:
-    case GROUP_CONTROL_FWD:
-    case GROUP_CONTROL_BWD:
-        return THIRD_PERSON;
-    case VEHICLE_FIREWEAPON:
-    case VEHICLE_FIREWEAPON_ALT:
-    case VEHICLE_STEER_LEFT:
-    case VEHICLE_STEER_RIGHT:
-    case VEHICLE_STEER_UP:
-    case VEHICLE_STEER_DOWN:
-    case VEHICLE_ACCELERATE:
-    case VEHICLE_BRAKE:
-    case VEHICLE_RADIO_STATION_UP:
-    case VEHICLE_RADIO_STATION_DOWN:
-    case VEHICLE_RADIO_TRACK_SKIP:
-    case VEHICLE_HORN:
-    case TOGGLE_SUBMISSIONS:
-    case VEHICLE_HANDBRAKE:
-    case VEHICLE_LOOKLEFT:
-    case VEHICLE_LOOKRIGHT:
-    case VEHICLE_LOOKBEHIND:
-    case VEHICLE_MOUSELOOK:
-    case VEHICLE_TURRETLEFT:
-    case VEHICLE_TURRETRIGHT:
-    case VEHICLE_TURRETUP:
-    case VEHICLE_TURRETDOWN:
-        return IN_CAR;
-    case VEHICLE_ENTER_EXIT:
-        return IN_CAR_THIRD_PERSON;
-    case PED_FIREWEAPON:
-    case PED_FIREWEAPON_ALT:
-    case GO_FORWARD:
-    case GO_BACK:
-    case GO_LEFT:
-    case GO_RIGHT:
-    case PED_SNIPER_ZOOM_IN:
-    case PED_SNIPER_ZOOM_OUT:
-    case PED_1RST_PERSON_LOOK_LEFT:
-    case PED_1RST_PERSON_LOOK_RIGHT:
-    case PED_LOCK_TARGET:
-    case PED_1RST_PERSON_LOOK_UP:
-    case PED_1RST_PERSON_LOOK_DOWN:
-        return FIRST_THIRD_PERSON;
-    default:
-        return NO_ACTION_TYPE;
-    }
-}
-
-char *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction Action)
-{
-    switch (ConfigurationForAction[Action][MOUSE].m_uiActionInitiator)
-    {
-    case LEFT_MS_BUTTON:
-        return TheText.Get("FEC_MSL");
-    case MIDDLE_MS_BUTTON:
-        return TheText.Get("FEC_MSM");
-    case RIGHT_MS_BUTTON:
-        return TheText.Get("FEC_MSR");
-    case WHEEL_MS_UP:
-        return TheText.Get("FEC_MWF");
-    case WHEEL_MS_DOWN:
-        return TheText.Get("FEC_MWB");
-    case FIRST_MS_X_BUTTON:
-        return TheText.Get("FEC_MXO");
-    case SECOND_MS_X_BUTTON:
-        return TheText.Get("FEC_MXT");
-    }
-    return NULL;
-}
-
-char *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction Action)
-{
-    static char NewStringWithNumber[30];
-
-    if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator == NO_JOYBUTTONS)
-        return NULL;
-    CMessages::InsertNumberInString(TheText.Get("FEC_JBO"),
-                                    ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator, -1, -1, -1, -1, -1,
-                                    NewStringWithNumber);
-    return NewStringWithNumber;
-}
-
-UInt32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Action)
-{
-    UInt32 NumOfActions = 0;
-
-    if (ConfigurationForAction[Action][KEYBOARD].m_uiActionInitiator != rsNULL)
-        NumOfActions++;
-    if (ConfigurationForAction[Action][OPTIONAL_EXTRA_KEY].m_uiActionInitiator != rsNULL)
-        NumOfActions++;
-    if (ConfigurationForAction[Action][MOUSE].m_uiActionInitiator != NO_BUTTON)
-        NumOfActions++;
-    if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator != NO_JOYBUTTONS)
-        NumOfActions++;
-    return NumOfActions;
-}
-
-Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action,
-                                                                     eControllerType ControllerArraytoEnter)
-{
-    return ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator;
-}
-
-void CControllerConfigManager::UpdateJoyButtonState(int PadID)
-{
-    memset(m_arrJoyButtonState, 0, sizeof(m_arrJoyButtonState));
-
-    for (int ButtonNo = 0; ButtonNo < 17; ButtonNo++)
-        m_arrJoyButtonState[ButtonNo] = m_NewJoyState.rgbButtons[ButtonNo] >> 7;
-}
-
-bool CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction Action)
-{
-    return false;
-}
-
-char *CControllerConfigManager::GetButtonComboText(e_ControllerAction Action)
-{
-    switch (Action)
-    {
-    case VEHICLE_LOOKBEHIND:
-        return TheText.Get("FEC_LBC");
-    default:
-        return NULL;
-    }
-}
-
-Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerAction Action)
-{
-    return ConfigurationForAction[Action][MOUSE].m_uiActionInitiator;
-}
-
-// Equivalent: One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
-// function, so it's the rewritten code, and no source reaches it (docs/symptoms/2026-11-07-0433-...).
-void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)
-{
-    Int32 SetOrder = GetNumOfSettingsForAction(Action);
-    ConfigurationForAction[Action][MOUSE].m_uiActionInitiator = MouseAction;
-    ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)(SetOrder + 1);
-}
-
-void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
-{
-    int OrderToSet;
-    int ArrayIn;
-    int ArrayOfLowestOrderSoFar = KEYBOARD;
-    bool FoundMatch;
-    bool FoundLower;
-
-    for (OrderToSet = FIRST; OrderToSet < 5; OrderToSet++)
-    {
-        FoundMatch = false;
-        for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
-        {
-            if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder == OrderToSet)
-                FoundMatch = true;
-        }
-        FoundLower = false;
-        if (!FoundMatch)
-        {
-            for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
-            {
-                if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder > OrderToSet &&
-                    ConfigurationForAction[Action][ArrayIn].m_uiSetOrder != NO_ORDER_SET)
-                {
-                    if (FoundLower)
-                    {
-                        if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder <
-                            ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder)
-                            ArrayOfLowestOrderSoFar = ArrayIn;
-                    }
-                    else
-                    {
-                        FoundLower = true;
-                        ArrayOfLowestOrderSoFar = ArrayIn;
-                    }
-                }
-            }
-            if (FoundLower)
-                ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder = (eContSetOrder)OrderToSet;
-        }
-    }
-}
-
-void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControllerState &MouseSetUp,
-                                                             bool bMouseControls)
-{
-    if (MouseSetUp.m_bLeftButton)
-    {
-        MouseFoundInitSet = true;
-        SetMouseButtonAssociatedWithAction(PED_FIREWEAPON, LEFT_MS_BUTTON);
-        SetMouseButtonAssociatedWithAction(VEHICLE_FIREWEAPON, LEFT_MS_BUTTON);
-    }
-    if (MouseSetUp.m_bRightButton)
-    {
-        SetMouseButtonAssociatedWithAction(PED_LOCK_TARGET, RIGHT_MS_BUTTON);
-        SetMouseButtonAssociatedWithAction(VEHICLE_MOUSELOOK, RIGHT_MS_BUTTON);
-    }
-    if (MouseSetUp.m_bMiddleButton)
-    {
-        SetMouseButtonAssociatedWithAction(VEHICLE_LOOKBEHIND, MIDDLE_MS_BUTTON);
-        SetMouseButtonAssociatedWithAction(PED_LOOKBEHIND, MIDDLE_MS_BUTTON);
-    }
-    if (MouseSetUp.m_bWheelMovedUp || MouseSetUp.m_bWheelMovedDown)
-    {
-        SetMouseButtonAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, WHEEL_MS_UP);
-        SetMouseButtonAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, WHEEL_MS_DOWN);
-
-        SetMouseButtonAssociatedWithAction(VEHICLE_RADIO_STATION_UP, WHEEL_MS_UP);
-        SetMouseButtonAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, WHEEL_MS_DOWN);
-
-        SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN, WHEEL_MS_UP);
-        SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT, WHEEL_MS_DOWN);
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress,
-                                                                          eControllerType ControllerType,
-                                                                          CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCircle = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKBEHIND, ControllerType) == ButtonPress)
-    {
-        ControllerToUpdate.LeftShoulder2 = 255;
-        ControllerToUpdate.RightShoulder2 = 255;
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder2 = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder2 = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bVehicleMouseLook = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_HORN, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder1 = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_UP, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickY = 0;
-            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickY = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_DOWN, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickY = 0;
-            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickY = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickX = 0;
-            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickX = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickX = 0;
-            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickX = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, ControllerType) == ButtonPress)
-        ControllerToUpdate.DPadUp = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, ControllerType) == ButtonPress)
-        ControllerToUpdate.DPadDown = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_TRACK_SKIP, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bRadioTrackSkip = 255;
-    if (GetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonR = 255;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickX = 0;
-            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickX = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickX = 0;
-            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickX = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickY = 0;
-            m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickY = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickY = 0;
-            m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickY = -128;
-        }
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonR = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_JUMPING, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder2 = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder2 = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_SPRINT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
-    if (FrontEndMenuManager.m_ControlMethod == 1)
-    {
-        if (GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerType) == ButtonPress)
-            ControllerToUpdate.LeftShoulder1 = 255;
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(
-    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
-{
-    CPad *pPad0 = CPad::GetPad(0);
-
-    if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCircle = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
-    if (GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder1 = 255;
-    if (GetControllerKeyAssociatedWithAction(GO_FORWARD, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickY = 0;
-            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickY = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(GO_BACK, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickY = 0;
-            m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickY = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(GO_LEFT, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickX = 0;
-            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickX = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(GO_RIGHT, ControllerType) == ButtonPress)
-    {
-        if (m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.LeftStickX = 0;
-            m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.LeftStickX = 128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(PED_WALK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bPedWalk = 255;
-    if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.DPadDown)
-        {
-            ControllerToUpdate.DPadDown = 0;
-            ControllerToUpdate.DPadUp = 0;
-        }
-        else
-        {
-            ControllerToUpdate.DPadUp = 255;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.DPadUp)
-        {
-            ControllerToUpdate.DPadDown = 0;
-            ControllerToUpdate.DPadUp = 0;
-        }
-        else
-        {
-            ControllerToUpdate.DPadDown = 255;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickX = 0;
-            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickX = -128;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
-        {
-            ControllerToUpdate.RightStickX = 0;
-            m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
-        }
-        else
-        {
-            ControllerToUpdate.RightStickX = 128;
-        }
-    }
-    if (FrontEndMenuManager.m_ControlMethod == 1)
-    {
-        if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, ControllerType) == ButtonPress)
-        {
-            if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
-            {
-                ControllerToUpdate.RightStickY = 0;
-                m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
-            }
-            else
-            {
-                ControllerToUpdate.RightStickY = 128;
-            }
-        }
-        if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, ControllerType) == ButtonPress)
-        {
-            if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
-            {
-                ControllerToUpdate.RightStickY = 0;
-                m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
-            }
-            else
-            {
-                ControllerToUpdate.RightStickY = -128;
-            }
-        }
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress,
-                                                                            eControllerType ControllerType,
-                                                                            CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, ControllerType) == ButtonPress)
-        ControllerToUpdate.Select = 255;
-    if (GetControllerKeyAssociatedWithAction(CONVERSATION_NO, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.DPadRight)
-        {
-            ControllerToUpdate.DPadLeft = 0;
-            ControllerToUpdate.DPadRight = 0;
-        }
-        else
-        {
-            ControllerToUpdate.DPadLeft = 255;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(CONVERSATION_YES, ControllerType) == ButtonPress)
-    {
-        if (ControllerToUpdate.DPadLeft)
-        {
-            ControllerToUpdate.DPadLeft = 0;
-            ControllerToUpdate.DPadRight = 0;
-        }
-        else
-        {
-            ControllerToUpdate.DPadRight = 255;
-        }
-    }
-    if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bChatIndicated = 255;
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(
-    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonTriangle = 255;
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
-{
-    if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bChatIndicated = 0;
-    if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bVehicleMouseLook = 0;
-}
-
-void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction Action,
-                                                                 eControllerType ArrayToEnter)
-{
-    switch (ArrayToEnter)
-    {
-    case KEYBOARD:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case OPTIONAL_EXTRA_KEY:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case MOUSE:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_BUTTON;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case JOY_STICK:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_JOYBUTTONS;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    }
-    ResetSettingOrder(Action);
-}
-
-// (solo41, 2026-11-14) The original's DWARF has no local for the key: it reads it with
-// GetControllerKeyAssociatedWithAction each time. Line 3955's range test has its `&&` where the call's 58 characters put
-// it (70; r15c clang gives 71 for this form with tab indents, 77 for the member written out). A Key local, as this had,
-// lets both compilers fold `Key >= 0 && Key <= 255` into one unsigned compare and keeps AsciiText[0] out of the frame.
-// With the calls and the DWARF's `int i` zeroing loop (Android's; with memset the parameters' registers swap but for
-// some counts of declarations ahead, such as the draft-only ones in the headers: 3-5, 10, 20, 30, 40, 50, 52, 54 and
-// 56 more give the bytes, 0-2, 6, 8, 58 and 60 don't), cl 13 gives 1.0's bytes. VC10
-// gives Steam's 53e440 but for ConfigurationForAction's offset (0xb78 there: the re-release's class is 8 bytes longer
-// ahead of it), so it can't be dual.
-char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
-                                                                    eControllerType ArrayToEnter)
-{
-    static char ActionText[50];
-    UInt8 AsciiText[5];
-
-    Int32 i;
-
-    ActionText[0] = 0;
-
-    for (i = 0; i < 50; i++)
-        ActionText[i] = 0;
-
-    if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) != rsNULL)
-    {
-        if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) >= 0 &&
-            GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) <= 255)
-        {
-            AsciiText[0] = GetControllerKeyAssociatedWithAction(Action, ArrayToEnter);
-
-            if (AsciiText[0] == '*')
-                return TheText.Get("FEC_AST");
-            if (AsciiText[0] == ' ')
-                return TheText.Get("FEC_SPC");
-
-            if (AsciiText[0] == '^')
-            {
-                if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_GERMAN)
-                {
-                    ActionText[0] = '|';
-                    ActionText[1] = 0;
-                    return ActionText;
-                }
-            }
-            else if (AsciiText[0] == 0xb2)
-            {
-                if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
-                {
-                    ActionText[0] = '2';
-                    ActionText[1] = 0;
-                    return ActionText;
-                }
-            }
-
-            ActionText[0] = CFont::character_code(AsciiText[0]);
-            if (ActionText[0] == 0)
-                ActionText[0] = CFont::character_code('#');
-            ActionText[1] = 0;
-            return ActionText;
-        }
-        else
-        {
-            static char NewStringWithNumber[30];
-
-            switch (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter))
-            {
-            case rsF1:
-            case rsF2:
-            case rsF3:
-            case rsF4:
-            case rsF5:
-            case rsF6:
-            case rsF7:
-            case rsF8:
-            case rsF9:
-            case rsF10:
-            case rsF11:
-            case rsF12:
-                CMessages::InsertNumberInString(TheText.Get("FEC_FNC"),
-                                                GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) - rsESC, -1,
-                                                -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsINS:
-                return TheText.Get("FEC_IRT");
-            case rsDEL:
-                return TheText.Get("FEC_DLL");
-            case rsHOME:
-                return TheText.Get("FEC_HME");
-            case rsEND:
-                return TheText.Get("FEC_END");
-            case rsPGUP:
-                return TheText.Get("FEC_PGU");
-            case rsPGDN:
-                return TheText.Get("FEC_PGD");
-            case rsUP:
-                return TheText.Get("FEC_UPA");
-            case rsDOWN:
-                return TheText.Get("FEC_DWA");
-            case rsLEFT:
-                return TheText.Get("FEC_LFA");
-            case rsRIGHT:
-                return TheText.Get("FEC_RFA");
-            case rsNUMPAD_FRW_SLASH:
-                return TheText.Get("FEC_FWS");
-            case rsNUMPAD_STAR:
-                return TheText.Get("FECSTAR");
-            case rsNUMPAD_PLUS_SIGN:
-                return TheText.Get("FEC_PLS");
-            case rsNUMPAD_MINUS:
-                return TheText.Get("FEC_MIN");
-            case rsNUMPAD_DOT:
-                return TheText.Get("FEC_DOT");
-            case rsNUMPAD_ONE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 1, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_TWO:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 2, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_THREE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 3, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_FOUR:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 4, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_FIVE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 5, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMLOCK:
-                return TheText.Get("FEC_NLK");
-            case rsNUMPAD_SIX:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 6, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_SEVEN:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 7, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_EIGHT:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 8, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_NINE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 9, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_ZERO:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 0, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_ENTER:
-                return TheText.Get("FEC_ETR");
-            case rsSCROLL_LOCK:
-                return TheText.Get("FEC_SLK");
-            case rsPAUSE_BREAK:
-                return TheText.Get("FEC_PSB");
-            case rsBACKSP:
-                return TheText.Get("FEC_BSP");
-            case rsTAB:
-                return TheText.Get("FEC_TAB");
-            case rsCAPSLK:
-                return TheText.Get("FEC_CLK");
-            case rsENTER:
-                return TheText.Get("FEC_RTN");
-            case rsLSHIFT:
-                return TheText.Get("FEC_LSF");
-            case rsRSHIFT:
-                return TheText.Get("FEC_RSF");
-            case rsLCTRL:
-                return TheText.Get("FEC_LCT");
-            case rsRCTRL:
-                return TheText.Get("FEC_RCT");
-            case rsLALT:
-                return TheText.Get("FEC_LAL");
-            case rsRALT:
-                return TheText.Get("FEC_RAL");
-            case rsLEFT_WINDOW_KEY:
-                return TheText.Get("FEC_LWD");
-            case rsRIGHT_WINDOW_KEY:
-                return TheText.Get("FEC_RWD");
-            case rsRIGHT_CLICK_MENU:
-                return TheText.Get("FEC_WRC");
-            case rsSHIFT:
-                return TheText.Get("FEC_SFT");
-            }
-        }
-    }
-    return NULL;
-}
-
-void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *pStringToFill, UInt16 MaximumLength)
-{
-    char *pRetString = NULL;
-
-    if (FrontEndMenuManager.m_ControlMethod)
-        pRetString = GetControllerSettingTextJoystick((e_ControllerAction)KeyIndex);
-    else
-        pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
-
-    if (pRetString == NULL)
-        pRetString = GetControllerSettingTextKeyBoard((e_ControllerAction)KeyIndex, KEYBOARD);
-
-    if (pRetString == NULL)
-        pRetString = GetControllerSettingTextKeyBoard((e_ControllerAction)KeyIndex, OPTIONAL_EXTRA_KEY);
-
-    if (pRetString == NULL)
-        pRetString = GetControllerSettingTextJoystick((e_ControllerAction)KeyIndex);
-
-    if (pRetString == NULL)
-        pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
-
-    UInt16 BigStringLength = CMessages::GetGxtStringLength(pRetString);
-    CMessages::GxtStringCopy(pStringToFill, pRetString, MaximumLength - BigStringLength);
-}
-
-void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode,
-                                                                    eControllerType ControllerArraytoEnter)
-{
-    ResetSettingOrder(Action);
-    UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
-    ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator = RwKeyCode;
-    ConfigurationForAction[Action][ControllerArraytoEnter].m_uiSetOrder = (eContSetOrder)SetOrder;
-}
-
-bool CControllerConfigManager::LoadSettings(int FileHandle)
-{
-    bool FileIsValid = true;
-    int SettingsVersionNumber = 0;
-
-    if (FileHandle)
-    {
-        char FirstLine[50];
-        CFileMgr::Read(FileHandle, FirstLine, 29);
-        if (strncmp(FirstLine, TopLineEmptyFile, 26) == 0)
-        {
-            FileIsValid = false;
-        }
-        else
-        {
-            CFileMgr::Seek(FileHandle, 0, 0);
-            CFileMgr::Read(FileHandle, (char *)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
-        }
-    }
-
-    if (FileIsValid && SettingsVersionNumber >= 6)
-    {
-        int ControllerAction;
-        int CheckControllerAction = 0;
-        int ControlNum;
-
-        ControlNum = KEYBOARD;
-        while (ControlNum < 4)
-        {
-            ControllerAction = 0;
-            while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
-            {
-                CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
-                if (CheckControllerAction != ControllerAction)
-                    return false;
-                CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), 1);
-                ControllerAction++;
-            }
-            ControlNum++;
-        }
-
-        CFileMgr::Seek(FileHandle, 4, 0);
-        ControlsManager.MakeControllerActionsBlank();
-
-        for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
-        {
-            for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
-            {
-                CFileMgr::Seek(FileHandle, 4, 1);
-                CFileMgr::Read(FileHandle,
-                               (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
-                               sizeof(CControllerConfig));
-            }
-        }
-    }
-
-    return true;
-}
-
-void CControllerConfigManager::MakeControllerActionsBlank()
-{
-    int TypeOfController;
-    int ActionNum;
-
-    for (TypeOfController = KEYBOARD; TypeOfController < 4; TypeOfController++)
-    {
-        for (ActionNum = 0; ActionNum < NUM_OF_CONTROLLER_ACTIONS; ActionNum++)
-        {
-            ClearSettingsAssociatedWithAction((e_ControllerAction)ActionNum, (eControllerType)TypeOfController);
-        }
-    }
-}
-
-void CControllerConfigManager::InitDefaultControlConfiguration()
-{
-    SetControllerKeyAssociatedWithAction(GO_FORWARD, rsUP, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(GO_BACK, rsDOWN, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(GO_LEFT, rsLEFT, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(GO_RIGHT, rsRIGHT, KEYBOARD);
-
-    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_GERMAN)
-    {
-        SetControllerKeyAssociatedWithAction(CONVERSATION_YES, 'Z', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, 'Y', OPTIONAL_EXTRA_KEY);
-    }
-    else
-    {
-        SetControllerKeyAssociatedWithAction(CONVERSATION_YES, 'Y', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, 'X', OPTIONAL_EXTRA_KEY);
-    }
-
-    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
-    {
-        SetControllerKeyAssociatedWithAction(GO_FORWARD, 'Z', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(GO_LEFT, 'Q', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, 'A', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, 'W', OPTIONAL_EXTRA_KEY);
-    }
-    else
-    {
-        SetControllerKeyAssociatedWithAction(GO_FORWARD, 'W', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(GO_LEFT, 'A', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, 'Q', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, 'Z', OPTIONAL_EXTRA_KEY);
-    }
-
-    SetControllerKeyAssociatedWithAction(GO_BACK, 'S', OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(GO_RIGHT, 'D', OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, 'E', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, rsNUMPAD_ENTER, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, rsNUMPAD_DOT, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, rsNUMPAD_ZERO, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, rsLCTRL, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, rsPGUP, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, rsPGDN, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, '\\', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, 'G', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, 'H', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(CONVERSATION_NO, 'N', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, 'F', OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, rsENTER, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, 'V', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, rsHOME, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_JUMPING, rsLSHIFT, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_JUMPING, rsRCTRL, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_SPRINT, ' ', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_DUCK, 'C', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, rsTAB, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_WALK, rsLALT, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, rsDEL, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, rsCAPSLK, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, rsNUMPAD_FOUR, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, rsNUMPAD_SIX, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, rsNUMPAD_TWO, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, rsNUMPAD_EIGHT, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, '#', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, rsNUMPAD_ONE, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_UP, rsUP, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_DOWN, rsDOWN, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, rsINS, KEYBOARD);
-
-    if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
-    {
-        SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, 'Q', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, 'A', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, '`', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, 233, KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, 'Z', KEYBOARD);
-    }
-    else
-    {
-        SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, 'A', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, 'Q', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, '4', OPTIONAL_EXTRA_KEY);
-        SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, '2', KEYBOARD);
-        SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, 'W', KEYBOARD);
-    }
-
-    SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, rsNUMPAD_PLUS_SIGN, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsRCTRL, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, rsLALT, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, rsLCTRL, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, rsNUMPAD_ZERO, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, 'S', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, 'D', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, rsLEFT, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, rsRIGHT, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_HORN, rsCAPSLK, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_HORN, 'H', OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, ' ', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, rsRCTRL, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, 'E', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, rsNUMPAD_FOUR, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, rsNUMPAD_SIX, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, rsNUMPAD_TWO, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, rsNUMPAD_EIGHT, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, rsEND, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, rsDEL, OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_TRACK_SKIP, rsF5, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, rsDEL, KEYBOARD);
-    SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, 'R', OPTIONAL_EXTRA_KEY);
-    SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, '[', KEYBOARD);
-    SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, ']', KEYBOARD);
-
-    for (int ControllerType = 0; ControllerType < 4; ControllerType++)
-    {
-        m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
-        m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = false;
-        m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
-        m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = false;
-    }
-}
-
-void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
-{
-    m_bJoyJustInitialised = true;
-    if (NumButtons > 16)
-        NumButtons = 16;
-
-    if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 && AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)
-    {
-        switch (NumButtons)
-        {
-        case 16:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case 15:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case 14:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case 13:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case 12:
-        case 11:
-            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case 10:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case 9:
-            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case 8:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case 7:
-            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case 6:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case 5:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case 4:
-            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_FOUR, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_FOUR, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_FOUR, JOY_STICK);
-        case 3:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_THREE, JOY_STICK);
-        case 2:
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
-        case 1:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_ONE, JOY_STICK);
-        }
-    }
-    else
-    {
-        switch (NumButtons)
-        {
-        case 16:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case 15:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case 14:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case 13:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case 12:
-        case 11:
-            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case 10:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case 9:
-            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case 8:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case 7:
-            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case 6:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case 5:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case 4:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_FOUR, JOY_STICK);
-        case 3:
-            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_THREE, JOY_STICK);
-        case 2:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_TWO, JOY_STICK);
-        case 1:
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
-        }
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType)
-{
-    bool CanUpdate = true;
-
-    if (ControllerType == KEYBOARD || ControllerType == OPTIONAL_EXTRA_KEY)
-    {
-        if (ButtonPress == rsNULL)
-            CanUpdate = false;
-    }
-    if (ControllerType == JOY_STICK)
-    {
-        if (ButtonPress == NO_JOYBUTTONS)
-            CanUpdate = false;
-    }
-    if (ControllerType == MOUSE)
-    {
-        if (ButtonPress == NO_BUTTON)
-            CanUpdate = false;
-    }
-
-    if (CanUpdate)
-    {
-        CPad *pPad0 = CPad::GetPad(0);
-        bool PlayerDriving = false;
-        bool InFirstPersonMode = false;
-
-        if (FindPlayerVehicle(-1, false))
-        {
-            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
-            if (pPlayerPed)
-            {
-                if (pPlayerPed->GetPedState() == PED_DRIVING)
-                {
-                    PlayerDriving = true;
-                    if (pPad0->DisablePlayerControls != 0)
-                        PlayerDriving = false;
-                }
-            }
-        }
-
-        // camera modes: no enum in the DWARF, and PC tests them in this order
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 7 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 8 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 51 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 34 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 46)
-        {
-            InFirstPersonMode = true;
-        }
-
-        CControllerState *ControllerToUpdate;
-        switch (ControllerType)
-        {
-        case KEYBOARD:
-        case OPTIONAL_EXTRA_KEY:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
-            break;
-        case MOUSE:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
-            break;
-        case JOY_STICK:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
-            break;
-        }
-
-        if (pPad0)
-        {
-            if (PlayerDriving)
-            {
-                AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);
-                AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                             *ControllerToUpdate);
-            }
-            else
-            {
-                AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                           *ControllerToUpdate);
-                if (InFirstPersonMode)
-                {
-                    AffectControllerStateOn_ButtonDown_FirstPersonOnly(ButtonPress, ControllerType,
-                                                                       *ControllerToUpdate);
-                }
-                else
-                {
-                    AffectControllerStateOn_ButtonDown_ThirdPersonOnly(ButtonPress, ControllerType,
-                                                                       *ControllerToUpdate);
-                    AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                                 *ControllerToUpdate);
-                }
-            }
-            AffectControllerStateOn_ButtonDown_AllStates(ButtonPress, ControllerType, *ControllerToUpdate);
-        }
-    }
-}
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPress, eControllerType ControllerType)
-{
-    bool CanUpdate = true;
-
-    if (ControllerType == KEYBOARD || ControllerType == OPTIONAL_EXTRA_KEY)
-    {
-        if (ButtonPress == rsNULL)
-            CanUpdate = false;
-    }
-    if (ControllerType == JOY_STICK)
-    {
-        if (ButtonPress == NO_JOYBUTTONS)
-            CanUpdate = false;
-    }
-    if (ControllerType == MOUSE)
-    {
-        if (ButtonPress == NO_BUTTON)
-            CanUpdate = false;
-    }
-
-    CControllerState *ControllerToUpdate;
-    switch (ControllerType)
-    {
-    case KEYBOARD:
-    case OPTIONAL_EXTRA_KEY:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
-        break;
-    case MOUSE:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
-        break;
-    case JOY_STICK:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
-        break;
-    }
-
-    if (CanUpdate)
-    {
-        CPad *pPad0 = CPad::GetPad(0);
-
-        if (pPad0)
-        {
-            if (!FrontEndMenuManager.m_field5c)
-                AffectControllerStateOn_ButtonUp_All_Player_States(ButtonPress, ControllerType, *ControllerToUpdate);
-        }
-    }
-}
-
-void CControllerConfigManager::AffectPadFromKeyBoard()
-{
-    int ActionNumber;
-    RwInt32 KeyFromArrayZero = 0;
-    RwInt32 KeyFromArrayOne = 0;
-    bool ProcessKeyDown = false;
-    RsKeyCodes ks;
-
-    gtaTranslateShiftKey(&ks, 0);
-
-    if (!CPad::GetMapPadOneToPadTwo())
-    {
-        if (!FrontEndMenuManager.m_field5c)
-            ProcessKeyDown = true;
-    }
-
-    for (ActionNumber = 0; ActionNumber < NUM_OF_CONTROLLER_ACTIONS; ActionNumber++)
-    {
-        KeyFromArrayZero = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, KEYBOARD);
-        if (GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayZero) && ProcessKeyDown)
-            AffectControllerStateOn_ButtonDown(KeyFromArrayZero, KEYBOARD);
-
-        KeyFromArrayOne = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, OPTIONAL_EXTRA_KEY);
-        if (GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayOne) && ProcessKeyDown)
-            AffectControllerStateOn_ButtonDown(KeyFromArrayOne, OPTIONAL_EXTRA_KEY);
-
-        if (!GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayZero))
-            AffectControllerStateOn_ButtonUp(KeyFromArrayZero, KEYBOARD);
-        else if (!GetIsKeyboardKeyDown((RsKeyCodes)KeyFromArrayOne))
-            AffectControllerStateOn_ButtonUp(KeyFromArrayOne, OPTIONAL_EXTRA_KEY);
-    }
-}
-
-void CControllerConfigManager::AffectPadFromMouse()
-{
-    int ActionNumber;
-    RwInt32 KeyFromArrayMouse;
-    bool ProcessMouseDown = false;
-
-    if (!CPad::GetMapPadOneToPadTwo())
-    {
-        if (!FrontEndMenuManager.m_field5c)
-            ProcessMouseDown = true;
-    }
-
-    for (ActionNumber = 0; ActionNumber < NUM_OF_CONTROLLER_ACTIONS; ActionNumber++)
-    {
-        KeyFromArrayMouse = GetControllerKeyAssociatedWithAction((e_ControllerAction)ActionNumber, MOUSE);
-        if (GetIsMouseButtonDown((RsKeyCodes)KeyFromArrayMouse) && ProcessMouseDown)
-            AffectControllerStateOn_ButtonDown(KeyFromArrayMouse, MOUSE);
-        if (GetIsMouseButtonUp((RsKeyCodes)KeyFromArrayMouse))
-            AffectControllerStateOn_ButtonUp(KeyFromArrayMouse, MOUSE);
-    }
 }
 
 void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
@@ -2580,6 +2130,123 @@ void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction
     }
 }
 
+bool CControllerConfigManager::GetIsKeyBlank(RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
+{
+    switch (ControllerTypeToBeChecked)
+    {
+    case KEYBOARD:
+    case OPTIONAL_EXTRA_KEY:
+        if (KeyToBeChecked != rsNULL)
+            return false;
+        break;
+    case JOY_STICK:
+        if (KeyToBeChecked != NO_JOYBUTTONS)
+            return false;
+        break;
+    case MOUSE:
+        if (KeyToBeChecked != NO_BUTTON)
+            return false;
+        break;
+    }
+    return true;
+}
+
+eACTION_TYPE CControllerConfigManager::GetActionType(e_ControllerAction Action)
+{
+    switch (Action)
+    {
+    case CAMERA_CHANGE_VIEW_ALL_SITUATIONS:
+    case NETWORK_TALK:
+    case TOGGLE_DPAD:
+    case SWITCH_DEBUG_CAM_ON:
+    case TAKE_SCREEN_SHOT:
+    case SHOW_MOUSE_POINTER_TOGGLE:
+        return COMMON_CONTROLS;
+    case PED_CYCLE_WEAPON_RIGHT:
+    case PED_CYCLE_WEAPON_LEFT:
+    case PED_JUMPING:
+    case PED_SPRINT:
+    case PED_LOOKBEHIND:
+    case PED_DUCK:
+    case PED_ANSWER_PHONE:
+    case PED_WALK:
+    case PED_CYCLE_TARGET_LEFT:
+    case PED_CYCLE_TARGET_RIGHT:
+    case PED_CENTER_CAMERA_BEHIND_PLAYER:
+    case CONVERSATION_YES:
+    case CONVERSATION_NO:
+    case GROUP_CONTROL_FWD:
+    case GROUP_CONTROL_BWD:
+        return THIRD_PERSON;
+    case VEHICLE_FIREWEAPON:
+    case VEHICLE_FIREWEAPON_ALT:
+    case VEHICLE_STEER_LEFT:
+    case VEHICLE_STEER_RIGHT:
+    case VEHICLE_STEER_UP:
+    case VEHICLE_STEER_DOWN:
+    case VEHICLE_ACCELERATE:
+    case VEHICLE_BRAKE:
+    case VEHICLE_RADIO_STATION_UP:
+    case VEHICLE_RADIO_STATION_DOWN:
+    case VEHICLE_RADIO_TRACK_SKIP:
+    case VEHICLE_HORN:
+    case TOGGLE_SUBMISSIONS:
+    case VEHICLE_HANDBRAKE:
+    case VEHICLE_LOOKLEFT:
+    case VEHICLE_LOOKRIGHT:
+    case VEHICLE_LOOKBEHIND:
+    case VEHICLE_MOUSELOOK:
+    case VEHICLE_TURRETLEFT:
+    case VEHICLE_TURRETRIGHT:
+    case VEHICLE_TURRETUP:
+    case VEHICLE_TURRETDOWN:
+        return IN_CAR;
+    case VEHICLE_ENTER_EXIT:
+        return IN_CAR_THIRD_PERSON;
+    case PED_FIREWEAPON:
+    case PED_FIREWEAPON_ALT:
+    case GO_FORWARD:
+    case GO_BACK:
+    case GO_LEFT:
+    case GO_RIGHT:
+    case PED_SNIPER_ZOOM_IN:
+    case PED_SNIPER_ZOOM_OUT:
+    case PED_1RST_PERSON_LOOK_LEFT:
+    case PED_1RST_PERSON_LOOK_RIGHT:
+    case PED_LOCK_TARGET:
+    case PED_1RST_PERSON_LOOK_UP:
+    case PED_1RST_PERSON_LOOK_DOWN:
+        return FIRST_THIRD_PERSON;
+    default:
+        return NO_ACTION_TYPE;
+    }
+}
+
+void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction Action,
+                                                                 eControllerType ArrayToEnter)
+{
+    switch (ArrayToEnter)
+    {
+    case KEYBOARD:
+        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
+        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+        break;
+    case OPTIONAL_EXTRA_KEY:
+        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
+        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+        break;
+    case MOUSE:
+        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_BUTTON;
+        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+        break;
+    case JOY_STICK:
+        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_JOYBUTTONS;
+        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+        break;
+    }
+    ResetSettingOrder(Action);
+}
+
 char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action,
                                                                            eContSetOrder OrderSet)
 {
@@ -2613,20 +2280,355 @@ char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerActio
     return NULL;
 }
 
-// Equivalent: Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
-// so it's the rewritten code. The rest is the same.
-void CControllerConfigManager::ReinitControls()
+// (solo41, 2026-11-14) The original's DWARF has no local for the key: it reads it with
+// GetControllerKeyAssociatedWithAction each time. Line 3955's range test has its `&&` where the call's 58 characters put
+// it (70; r15c clang gives 71 for this form with tab indents, 77 for the member written out). A Key local, as this had,
+// lets both compilers fold `Key >= 0 && Key <= 255` into one unsigned compare and keeps AsciiText[0] out of the frame.
+// With the calls and the DWARF's `int i` zeroing loop (Android's; with memset the parameters' registers swap but for
+// some counts of declarations ahead, such as the draft-only ones in the headers: 3-5, 10, 20, 30, 40, 50, 52, 54 and
+// 56 more give the bytes, 0-2, 6, 8, 58 and 60 don't), cl 13 gives 1.0's bytes. VC10
+// gives Steam's 53e440 but for ConfigurationForAction's offset (0xb78 there: the re-release's class is 8 bytes longer
+// ahead of it), so it can't be dual.
+char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
+                                                                    eControllerType ArrayToEnter)
 {
-    ControlsManager.MakeControllerActionsBlank();
-    ControlsManager.InitDefaultControlConfiguration();
-    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
-                                                  FrontEndMenuManager.m_ControlMethod == 0);
+    static char ActionText[50];
+    UInt8 AsciiText[5];
 
-    if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
+    Int32 i;
+
+    ActionText[0] = 0;
+
+    for (i = 0; i < 50; i++)
+        ActionText[i] = 0;
+
+    if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) != rsNULL)
     {
-        DIDEVCAPS devCaps;
-        devCaps.dwSize = sizeof(DIDEVCAPS);
-        ((psGlobalType *)RsGlobal.ps)->m_pJoyDevice->GetCapabilities(&devCaps);
-        ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
+        if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) >= 0 &&
+            GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) <= 255)
+        {
+            AsciiText[0] = GetControllerKeyAssociatedWithAction(Action, ArrayToEnter);
+
+            if (AsciiText[0] == '*')
+                return TheText.Get("FEC_AST");
+            if (AsciiText[0] == ' ')
+                return TheText.Get("FEC_SPC");
+
+            if (AsciiText[0] == '^')
+            {
+                if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_GERMAN)
+                {
+                    ActionText[0] = '|';
+                    ActionText[1] = 0;
+                    return ActionText;
+                }
+            }
+            else if (AsciiText[0] == 0xb2)
+            {
+                if (FrontEndMenuManager.m_PrefsKeyboardLanguage == LANGUAGE_FRENCH)
+                {
+                    ActionText[0] = '2';
+                    ActionText[1] = 0;
+                    return ActionText;
+                }
+            }
+
+            ActionText[0] = CFont::character_code(AsciiText[0]);
+            if (ActionText[0] == 0)
+                ActionText[0] = CFont::character_code('#');
+            ActionText[1] = 0;
+            return ActionText;
+        }
+        else
+        {
+            static char NewStringWithNumber[30];
+
+            switch (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter))
+            {
+            case rsF1:
+            case rsF2:
+            case rsF3:
+            case rsF4:
+            case rsF5:
+            case rsF6:
+            case rsF7:
+            case rsF8:
+            case rsF9:
+            case rsF10:
+            case rsF11:
+            case rsF12:
+                CMessages::InsertNumberInString(TheText.Get("FEC_FNC"),
+                                                GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) - rsESC, -1,
+                                                -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsINS:
+                return TheText.Get("FEC_IRT");
+            case rsDEL:
+                return TheText.Get("FEC_DLL");
+            case rsHOME:
+                return TheText.Get("FEC_HME");
+            case rsEND:
+                return TheText.Get("FEC_END");
+            case rsPGUP:
+                return TheText.Get("FEC_PGU");
+            case rsPGDN:
+                return TheText.Get("FEC_PGD");
+            case rsUP:
+                return TheText.Get("FEC_UPA");
+            case rsDOWN:
+                return TheText.Get("FEC_DWA");
+            case rsLEFT:
+                return TheText.Get("FEC_LFA");
+            case rsRIGHT:
+                return TheText.Get("FEC_RFA");
+            case rsNUMPAD_FRW_SLASH:
+                return TheText.Get("FEC_FWS");
+            case rsNUMPAD_STAR:
+                return TheText.Get("FECSTAR");
+            case rsNUMPAD_PLUS_SIGN:
+                return TheText.Get("FEC_PLS");
+            case rsNUMPAD_MINUS:
+                return TheText.Get("FEC_MIN");
+            case rsNUMPAD_DOT:
+                return TheText.Get("FEC_DOT");
+            case rsNUMPAD_ONE:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 1, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_TWO:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 2, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_THREE:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 3, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_FOUR:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 4, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_FIVE:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 5, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMLOCK:
+                return TheText.Get("FEC_NLK");
+            case rsNUMPAD_SIX:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 6, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_SEVEN:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 7, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_EIGHT:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 8, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_NINE:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 9, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_ZERO:
+                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 0, -1, -1, -1, -1, -1, NewStringWithNumber);
+                return NewStringWithNumber;
+            case rsNUMPAD_ENTER:
+                return TheText.Get("FEC_ETR");
+            case rsSCROLL_LOCK:
+                return TheText.Get("FEC_SLK");
+            case rsPAUSE_BREAK:
+                return TheText.Get("FEC_PSB");
+            case rsBACKSP:
+                return TheText.Get("FEC_BSP");
+            case rsTAB:
+                return TheText.Get("FEC_TAB");
+            case rsCAPSLK:
+                return TheText.Get("FEC_CLK");
+            case rsENTER:
+                return TheText.Get("FEC_RTN");
+            case rsLSHIFT:
+                return TheText.Get("FEC_LSF");
+            case rsRSHIFT:
+                return TheText.Get("FEC_RSF");
+            case rsLCTRL:
+                return TheText.Get("FEC_LCT");
+            case rsRCTRL:
+                return TheText.Get("FEC_RCT");
+            case rsLALT:
+                return TheText.Get("FEC_LAL");
+            case rsRALT:
+                return TheText.Get("FEC_RAL");
+            case rsLEFT_WINDOW_KEY:
+                return TheText.Get("FEC_LWD");
+            case rsRIGHT_WINDOW_KEY:
+                return TheText.Get("FEC_RWD");
+            case rsRIGHT_CLICK_MENU:
+                return TheText.Get("FEC_WRC");
+            case rsSHIFT:
+                return TheText.Get("FEC_SFT");
+            }
+        }
+    }
+    return NULL;
+}
+
+char *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction Action)
+{
+    switch (ConfigurationForAction[Action][MOUSE].m_uiActionInitiator)
+    {
+    case LEFT_MS_BUTTON:
+        return TheText.Get("FEC_MSL");
+    case MIDDLE_MS_BUTTON:
+        return TheText.Get("FEC_MSM");
+    case RIGHT_MS_BUTTON:
+        return TheText.Get("FEC_MSR");
+    case WHEEL_MS_UP:
+        return TheText.Get("FEC_MWF");
+    case WHEEL_MS_DOWN:
+        return TheText.Get("FEC_MWB");
+    case FIRST_MS_X_BUTTON:
+        return TheText.Get("FEC_MXO");
+    case SECOND_MS_X_BUTTON:
+        return TheText.Get("FEC_MXT");
+    }
+    return NULL;
+}
+
+char *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction Action)
+{
+    static char NewStringWithNumber[30];
+
+    if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator == NO_JOYBUTTONS)
+        return NULL;
+    CMessages::InsertNumberInString(TheText.Get("FEC_JBO"),
+                                    ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator, -1, -1, -1, -1, -1,
+                                    NewStringWithNumber);
+    return NewStringWithNumber;
+}
+
+UInt32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Action)
+{
+    UInt32 NumOfActions = 0;
+
+    if (ConfigurationForAction[Action][KEYBOARD].m_uiActionInitiator != rsNULL)
+        NumOfActions++;
+    if (ConfigurationForAction[Action][OPTIONAL_EXTRA_KEY].m_uiActionInitiator != rsNULL)
+        NumOfActions++;
+    if (ConfigurationForAction[Action][MOUSE].m_uiActionInitiator != NO_BUTTON)
+        NumOfActions++;
+    if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator != NO_JOYBUTTONS)
+        NumOfActions++;
+    return NumOfActions;
+}
+
+void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *pStringToFill, UInt16 MaximumLength)
+{
+    char *pRetString = NULL;
+
+    if (FrontEndMenuManager.m_ControlMethod)
+        pRetString = GetControllerSettingTextJoystick((e_ControllerAction)KeyIndex);
+    else
+        pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
+
+    if (pRetString == NULL)
+        pRetString = GetControllerSettingTextKeyBoard((e_ControllerAction)KeyIndex, KEYBOARD);
+
+    if (pRetString == NULL)
+        pRetString = GetControllerSettingTextKeyBoard((e_ControllerAction)KeyIndex, OPTIONAL_EXTRA_KEY);
+
+    if (pRetString == NULL)
+        pRetString = GetControllerSettingTextJoystick((e_ControllerAction)KeyIndex);
+
+    if (pRetString == NULL)
+        pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
+
+    UInt16 BigStringLength = CMessages::GetGxtStringLength(pRetString);
+    CMessages::GxtStringCopy(pStringToFill, pRetString, MaximumLength - BigStringLength);
+}
+
+Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action,
+                                                                     eControllerType ControllerArraytoEnter)
+{
+    return ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator;
+}
+
+void CControllerConfigManager::UpdateJoyButtonState(int PadID)
+{
+    memset(m_arrJoyButtonState, 0, sizeof(m_arrJoyButtonState));
+
+    for (int ButtonNo = 0; ButtonNo < 17; ButtonNo++)
+        m_arrJoyButtonState[ButtonNo] = m_NewJoyState.rgbButtons[ButtonNo] >> 7;
+}
+
+bool CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction Action)
+{
+    return false;
+}
+
+char *CControllerConfigManager::GetButtonComboText(e_ControllerAction Action)
+{
+    switch (Action)
+    {
+    case VEHICLE_LOOKBEHIND:
+        return TheText.Get("FEC_LBC");
+    default:
+        return NULL;
+    }
+}
+
+void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode,
+                                                                    eControllerType ControllerArraytoEnter)
+{
+    ResetSettingOrder(Action);
+    UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
+    ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator = RwKeyCode;
+    ConfigurationForAction[Action][ControllerArraytoEnter].m_uiSetOrder = (eContSetOrder)SetOrder;
+}
+
+Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerAction Action)
+{
+    return ConfigurationForAction[Action][MOUSE].m_uiActionInitiator;
+}
+
+// Equivalent: One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
+// function, so it's the rewritten code, and no source reaches it (docs/symptoms/2026-11-07-0433-...).
+void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)
+{
+    Int32 SetOrder = GetNumOfSettingsForAction(Action);
+    ConfigurationForAction[Action][MOUSE].m_uiActionInitiator = MouseAction;
+    ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)(SetOrder + 1);
+}
+
+void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
+{
+    int OrderToSet;
+    int ArrayIn;
+    int ArrayOfLowestOrderSoFar = KEYBOARD;
+    bool FoundMatch;
+    bool FoundLower;
+
+    for (OrderToSet = FIRST; OrderToSet < 5; OrderToSet++)
+    {
+        FoundMatch = false;
+        for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
+        {
+            if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder == OrderToSet)
+                FoundMatch = true;
+        }
+        FoundLower = false;
+        if (!FoundMatch)
+        {
+            for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
+            {
+                if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder > OrderToSet &&
+                    ConfigurationForAction[Action][ArrayIn].m_uiSetOrder != NO_ORDER_SET)
+                {
+                    if (FoundLower)
+                    {
+                        if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder <
+                            ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder)
+                            ArrayOfLowestOrderSoFar = ArrayIn;
+                    }
+                    else
+                    {
+                        FoundLower = true;
+                        ArrayOfLowestOrderSoFar = ArrayIn;
+                    }
+                }
+            }
+            if (FoundLower)
+                ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder = (eContSetOrder)OrderToSet;
+        }
     }
 }

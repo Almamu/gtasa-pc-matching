@@ -183,6 +183,8 @@ void GameInit()
 void ValidateVersion()
 {
     char buffer[128];
+    // the DWARF's local (Init_overlay.cpp:466)
+    const char *pGta3 = "grandtheftauto3";
     int32 id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
     int32 i = 0;
 
@@ -200,7 +202,7 @@ void ValidateVersion()
             CFileMgr::Seek(id, 99, 1);
         }
 
-        if (strncmp(buffer, "grandtheftauto3", 15) == 0)
+        if (strncmp(buffer, pGta3, 15) == 0)
         {
             strncpy(version_name, &buffer[15], 64);
             CFileMgr::CloseFile(id);
@@ -699,7 +701,9 @@ void CFont::Initialise()
     CTxdStore::PopCurrentTxd();
 }
 
-// the HUD's sprites and their masks; the name of the table is unconfirmed
+// the HUD's sprites and their masks; the name of the table is unconfirmed. The DWARF's type is hud.h's sFilename: with it
+// and AnimBlendAssociation.h's 14 missing declarations LoadHandlingData still matches, but the two together flip
+// Camera.cpp's ProcessArrestCamOne and Process_DW_CamManCam, which have no pad, so both wait (solo81)
 static const char *WeaponFilenames[][2] = {
     {"fist", "fistm"},
     {"siteM16", "siteM16m"},

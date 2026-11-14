@@ -228,6 +228,9 @@ bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
     int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
     int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
 
+    // FAKEMATCH (#1766): the bracket round each midpoint (57 bytes off without). The original's rows for these two lines
+    // are all at column 19, where the right-hand side starts, so it called a macro whose expansion brackets its
+    // argument; its name isn't in the DWARF
     int32 nMiddleX = CMaths::Floor(((rect.left + rect.right) * 0.5f) / 50.0f + 60.0f);
     int32 nMiddleY = CMaths::Floor(((rect.bottom + rect.top) * 0.5f) / 50.0f + 60.0f);
 
@@ -1309,7 +1312,11 @@ void CEntity::Remove()
 
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
-    return -GetColModel().GetBoundBoxMin().z;
+    float LowestZ;
+
+    CColModel &ColMod = GetColModel();
+    LowestZ = ColMod.GetBoundBoxMin().z;
+    return -LowestZ;
 }
 
 // PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
@@ -1363,43 +1370,43 @@ void CEntity::ModifyMatrixForBannerInWind()
     UInt16 TabelEntry65536, TabelEntry32;
     UInt16 OffsetVal;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
-        return;
+    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    {
+        OffsetVal = GetPosition().x + GetPosition().y;
+        TabelEntry65536 = (OffsetVal << 10) + (CTimer::GetTimeInMilliseconds() << 4);
+        TabelEntry32 = TabelEntry65536 >> 11;
+        Inter = (TabelEntry65536 & 2047) / 2048.0f;
+        WindValue = BannerWindTabel[TabelEntry32] * (1.0f - Inter) + BannerWindTabel[(TabelEntry32 + 1) & 31] * Inter;
 
-    OffsetVal = GetPosition().x + GetPosition().y;
-    TabelEntry65536 = (OffsetVal << 10) + (CTimer::GetTimeInMilliseconds() << 4);
-    TabelEntry32 = TabelEntry65536 >> 11;
-    Inter = (TabelEntry65536 & 2047) / 2048.0f;
-    WindValue = BannerWindTabel[TabelEntry32] * (1.0f - Inter) + BannerWindTabel[(TabelEntry32 + 1) & 31] * Inter;
+        if (CWeather::Wind < 0.1f)
+            WindAmplitude = 0.2f;
+        else if (CWeather::Wind < 0.8f)
+            WindAmplitude = 0.43f;
+        else
+            WindAmplitude = 0.66f;
 
-    if (CWeather::Wind < 0.1f)
-        WindAmplitude = 0.2f;
-    else if (CWeather::Wind < 0.8f)
-        WindAmplitude = 0.43f;
-    else
-        WindAmplitude = 0.66f;
+        ZMult = WindAmplitude * WindValue;
 
-    ZMult = WindAmplitude * WindValue;
+        WindValue = CMaths::Sqrt(1.0f - ZMult * ZMult);
 
-    WindValue = CMaths::Sqrt(1.0f - ZMult * ZMult);
+        CVector TempRight = CrossProduct(GetMatrix().GetForward(), GetMatrix().GetUp());
+        TempRight.z = 0.0f;
+        TempRight.Normalise();
+        CVector TempUp = TempRight * ZMult;
+        TempUp.z = WindValue;
+        TempRight = CrossProduct(GetMatrix().GetForward(), TempUp);
 
-    CVector TempRight = CrossProduct(GetMatrix().GetForward(), GetMatrix().GetUp());
-    TempRight.z = 0.0f;
-    TempRight.Normalise();
-    CVector TempUp = TempRight * ZMult;
-    TempUp.z = WindValue;
-    TempRight = CrossProduct(GetMatrix().GetForward(), TempUp);
+        GetMatrix().xx = TempRight.x;
+        GetMatrix().yx = TempRight.y;
+        GetMatrix().zx = TempRight.z;
 
-    GetMatrix().xx = TempRight.x;
-    GetMatrix().yx = TempRight.y;
-    GetMatrix().zx = TempRight.z;
+        GetMatrix().xz = TempUp.x;
+        GetMatrix().yz = TempUp.y;
+        GetMatrix().zz = TempUp.z;
 
-    GetMatrix().xz = TempUp.x;
-    GetMatrix().yz = TempUp.y;
-    GetMatrix().zz = TempUp.z;
-
-    UpdateRwMatrix();
-    UpdateRwFrame();
+        UpdateRwMatrix();
+        UpdateRwFrame();
+    }
 }
 
 CColModel &CEntity::GetColModel()

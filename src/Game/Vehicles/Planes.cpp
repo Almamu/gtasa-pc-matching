@@ -1049,6 +1049,7 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
+            // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
             quat.Set((RwV3d *)&vecDirn, m_fYawControl * (PLANE_RUDDER_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
 
@@ -1083,6 +1084,7 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
+            // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
             quat.Set((RwV3d *)&vecDirn, fExtendFlapAngle + m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
             if (fExtendFlapsMult > 1.0f)
@@ -1105,6 +1107,7 @@ void CPlane::PreRender()
 
                 vecDirn.x *= -1.0f;
 
+                // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
                 quat.Set((RwV3d *)&vecDirn, m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f) - fExtendFlapAngle);
                 quat.Get(matrix.GetRwMatrix());
                 if (fExtendFlapsMult > 1.0f)
@@ -1877,7 +1880,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     CWorld::Add(pPlane);
 
                     pPlane->AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYINDIRECTION;
-                    pPlane->m_FlightDirectionAvoidingTerrain = pPlane->m_FlightDirection = PlaneOrientation;
+                    pPlane->m_FlightDirection = PlaneOrientation;
+                    pPlane->m_FlightDirectionAvoidingTerrain = PlaneOrientation;
                     pPlane->m_LowestFlightHeight = FlightHeight;
                     pPlane->m_MinHeightAboveTerrain = FlightHeight;
                     float FlightSpeed = 2.0f / 3.0f;
@@ -2033,9 +2037,9 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     KillPedsInVehicle();
 
     m_nVehicleFlags.bEngineOn = false;
+    m_fxActive = false;
     OverrideLights = 0;
     m_nVehicleFlags.bLightsOn = false;
-    m_fxActive = false;
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
 
