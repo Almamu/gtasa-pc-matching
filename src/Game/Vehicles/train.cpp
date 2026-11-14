@@ -314,16 +314,13 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
     return ClosestNode;
 }
 
-// Android's locals DerailSpeed (0.95 there) and BendyLimit are data on PC, after aStationCoors
-static float BendyLimit = 0.996f;
-static float DerailSpeed = 1.0f;
-
-// (u45, 2026-11-13) Matches with three reference locals (FAKEMATCH #2323), the fourth pass's U4 for the count ch27
-// measured below: `const CColModel &colModel` for the wheel height (a reference for a call made once) turns the move
-// speed's x term round, and `const CVector &vecMax`/`&vecMin` for WagonLength the turn speed's. One reference for
-// both of WagonLength's calls counts one fewer (ch27); a CBox reference for them, a col model reference at the front
-// position (after the line), a CMatrix reference for the matrix stores or a reference to GetPosition() for the
-// camera shake don't help (the last two change the code).
+// (solo38, 2026-11-14) Matches in the DWARF's form, with CMaths::Min/Max the original's if/else (Maths.h): DerailSpeed
+// and BendyLimit are statics declared in the function where the DWARF has them (lines 1052 and 1072, no location), the
+// bend test is the DWARF's inlined DotProduct, and the three reference locals FAKEMATCH #2323 had are gone. Under the
+// ternary Min/Max those locals were what turned the average speeds' x terms round; under the if/else body, without
+// these three changes, the end's (OldPosition - GetPosition()).Magnitude() summed x last instead of first.
+// (u45, 2026-11-13) Matched then with three reference locals (FAKEMATCH #2323): `const CColModel &colModel` for the
+// wheel height and `const CVector &vecMax`/`&vecMin` for WagonLength.
 // (ch9, 2026-11-13) The original's instruction count now and one byte longer, 23 lines of an aligned diff from 87,
 // with five statements read off the asm that aren't Android's: the node tests are `NextNode >= NumTrackNodes_T` with the
 // wrap first (`jl` over it), the front loop tests `< CurrentDist` before `> NextDist`, the wheel height is negated
@@ -335,7 +332,8 @@ static float DerailSpeed = 1.0f;
 // of the average move and turn speeds add the other way round. `int zzN = 0;` probes move the sums (3 and 4 give 16
 // lines, 25 to 28 and 33 about 350 bytes with other sums wrong) but no count from 1 to 33 gives them all, and the
 // `xor` stays at 27. Not it for the entry: TempCurrentNode or NextNode holding CurrentNode there, NextNode set first.
-// The bend test's dot product sums z, x, y as the original only written out as (x + z) + y, and the static-frame test
+// The bend test's dot product summed z, x, y as the original only written out as (x + z) + y (with the if/else
+// Min/Max, DotProduct itself does, as the DWARF has it), and the static-frame test
 // takes the original's flags written as CAutomobile::ProcessControl's (`<=`, `<=`, `<` and a negated damage test, not
 // a negated `||`).
 // PC differs from Android in places the asm shows: the Gas and Brake terms keep their 1/256 factor apart (the brackets),
@@ -539,6 +537,9 @@ void CTrain::ProcessControl()
 
             if (GetStatus() == STATUS_PLAYER)
             {
+                // static, as the DWARF has it with no location at the function's scope (Android's is 0.95, a plain
+                // local); PC's data has it after aStationCoors
+                static float DerailSpeed = 1.0f;
                 if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
                 {
                     CPad::GetPad(0)->StartShake(300, 70, 0);
@@ -556,7 +557,8 @@ void CTrain::ProcessControl()
                     CVector Vector2 = pTrackNodes_T[OldNode].GetCoors() - pTrackNodes_T[VeryOldNode].GetCoors();
                     Vector1.Normalise();
                     Vector2.Normalise();
-                    float DotPr = (Vector1.x * Vector2.x + Vector1.z * Vector2.z) + Vector1.y * Vector2.y;
+                    float DotPr = DotProduct(Vector1, Vector2);
+                    static float BendyLimit = 0.996f;
                     if (DotPr < BendyLimit)
                     {
                         CTrain *pNextOne = this;
@@ -684,11 +686,8 @@ void CTrain::ProcessControl()
         RearZ = pTrackNodes_T[NextNode].GetCoorsZ() * Inter +
                 pTrackNodes_T[CurrentNode].GetCoorsZ() * (1.0f - Inter);
 
-        // FAKEMATCH (#2323): the three reference locals here and at WheelHeight only add named symbols, which turn
-        // the average speeds' x terms round (see the comment above the function)
-        const CVector &vecMax = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax;
-        const CVector &vecMin = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin;
-        float WagonLength = vecMax.y - vecMin.y;
+        float WagonLength = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y -
+                            CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y;
         PositionOnTrackFront = PositionOnTrack + WagonLength;
         if (PositionOnTrackFront > TotalLengthOfTrack_T)
             PositionOnTrackFront -= TotalLengthOfTrack_T;
@@ -733,8 +732,7 @@ void CTrain::ProcessControl()
         GetMatrix().ty = (RearY + FrontY) * 0.5f;
         GetMatrix().tz = (RearZ + FrontZ) * 0.5f;
 
-        const CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
-        float WheelHeight = colModel.GetBoundBox().m_vecMin.z;
+        float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
         WheelHeight = -WheelHeight;
         GetMatrix().tz += WheelHeight + pHandling->fSuspensionLowerLimit;
 

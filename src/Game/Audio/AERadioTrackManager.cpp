@@ -1317,6 +1317,7 @@ void CAERadioTrackManager::UpdateRadioVolumes()
                 }
             }
 
+            // FAKEMATCH (#2433): the DWARF has CMaths::Min at both clamps; with Min the original's if/else they differ
             if (bDialogueActive)
             {
                 m_fDialogueRadioDuckingVolume =

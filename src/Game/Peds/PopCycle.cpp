@@ -272,19 +272,11 @@ void CPopCycle::UpdatePercentages()
     case 4:
     case 14:
     case 16:
-    {
-        // FAKEMATCH (#2396): PercCops isn't in the DWARF. The original selects the value on the x87 stack and stores
-        // it with fstp in both arms (no `mov [m], imm`, no dropped self-assignment), which cl does only for a float local
-        float PercCops = CMaths::Max(m_fPercCops, 0.1f);
-        m_fPercCops = PercCops;
+        m_fPercCops = CMaths::Max(m_fPercCops, 0.1f);
         break;
-    }
     case 5:
-    {
-        float PercCops = CMaths::Max(m_fPercCops, 0.05f);
-        m_fPercCops = PercCops;
+        m_fPercCops = CMaths::Max(m_fPercCops, 0.05f);
         break;
-    }
     case 8:
     case 17:
         m_fPercCops = 0.0f;
@@ -561,7 +553,7 @@ void CPopCycle::UpdateAreaDodgyness()
     for (Int32 Gang = 0; Gang < 10; Gang++)
         m_fCurrentZoneDodgyness += m_pCurrZoneInfo->aGangStrengths[Gang] * 0.01f;
 
-    m_fCurrentZoneDodgyness = CMaths::Min(m_fCurrentZoneDodgyness, 1.0f);
+    m_fCurrentZoneDodgyness = MIN(m_fCurrentZoneDodgyness, 1.0f);
 }
 
 void CPopCycle::UpdateIsGangArea()

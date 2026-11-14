@@ -127,46 +127,18 @@ void CTimer::Update()
     m_FrameCounter++;
 }
 
-#ifdef NONMATCHING
-// (minmax, 2026-11-14) MATCHES as written once CMaths::Min is the original's if and two returns (FAKEMATCH #2426): the
-// if form leaves Min's result as one merged value, so cl no longer threads the 3.0f arm past SetTimeStep's test. It
-// stays a draft while Maths.h has the ternary, which other matched functions need for now.
+// (solo38, 2026-11-14) Matches now Maths.h has CMaths::Min/Max as the original's if and else: the if form leaves
+// Min's result one merged value, so cl doesn't thread the 3.0f arm past SetTimeStep's test as it did with the ternary,
+// where this was a draft 34 bytes off. No `(float)` on millisecondsElapsed's line (solo40's column diff: the original
+// has 7 characters fewer ahead of the divide), but the brackets stay: without them the divide comes after the
+// conversion (6 bytes).
 // (solo11, 2026-11-14) Written as the original's DWARF and line table have it: one local, millisecondsElapsed (370),
 // no clipped local (the clamp is part of 377's `+=`, its conversion at the right-hand side's first column), and
 // `SetTimeStep(CMaths::Min(...))` on 394 (Min and SetTimeStep are its two inlined calls). The clamp as MIN(300, x) gives
-// the original's `jbe` (MIN(x, 300) gives `jb`), so no local is needed for it. Still the same 34 bytes in the tail.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser jump threading: `order regs` gains
-// L61856@155 and the return block is copied twice: cl knows MIN's 3.0f arm can't be under 0.00001f and sends it
-// straight to the store.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
-// The original keeps MIN's result as a merged value, stored to the argument's slot with an fst, and compares that. This
-// compiler sees the 3.0f can't be under 0.00001f and takes that side straight to the store, splitting the tail in two.
-// A parameter, a local, a reference and a ternary all do that. The (float) divides first, as the brackets do in
-// Update (#481). Android's `ms_fTimeStep = MAX(MIN(ms_fTimeStepNonClipped, 3.0f), 0.00001f);` (with or without
-// Android's ternary SetTimeStep in Timer.h), CMaths::Min/Max, MAX's arms swapped and brackets round MIN all split the
-// tail too (27 to 41 bytes).
-// (ch21, 2026-11-13) The original's tail reads: MIN's two arms join on the x87 stack, `fst` copies the result to the
-// argument's slot, one `fcomp` with 0.00001f, then `mov [ms_fTimeStep], imm` or an integer copy from the slot. The
-// integer copy is Android's MAX (or an if and else that each store), not SetTimeStep's single store; what's missing is
-// only that cl mustn't thread the 3.0f arm past the second test (`retarget known` in the block log). Measured: a local
-// set by MIN and an if/else storing ms_fTimeStep in each arm is 26 bytes (30 with the test as `>`); the same with the
-// parameter, CMaths::Min, an if for MIN, a (float) cast or brackets round MIN: 26; MAX of a local 30; MAX of
-// MIN(3.0f, x) 27; templates taking const references (returning a reference 43-67, a value 32); and with a double
-// `3.0` in MIN the threading stops (25 bytes, 22 with a double inline Min: one join and one compare, as the original
-// has) but the constant is then read as a qword and the result stays on the x87 stack. So a conversion between the
-// join and the test stops the threading, and no float-only form found has one.
-// (ch26, 2026-11-13) Still threaded (`retarget known`): MIN's limit as the integer 3 (34 bytes through SetTimeStep, 41
-// in Android's MAX, 26 with a local or the parameter and an if/else), the test and both stores on MIN written out
-// twice with no local (39: cl works MIN out twice), `ms_fTimeStep = MIN(...)` with an if after it that reads the
-// global back (28), and a file-local inline taking the step as `const float &`, `const float` or `float`, with a
-// ternary (32) or an if/else (28): the reference changes nothing. A `(double)` cast on the local in the test only
-// (`if ((double)t <= 0.00001f)`, either way round, as a ternary or in MAX) does stop it and leaves MIN's 3.0f a
-// dword, 22-23 bytes: one join and one test, but the test reads 0.00001f as a qword (`fcom qword`) and the value
-// stays on the x87 stack (`fstp` to the global) where the original has `fst` to the slot and an integer copy.
+// the original's `jbe` (MIN(x, 300) gives `jb`), so no local is needed for it.
 void CTimer::UpdateVariables(float timeElapsed)
 {
-    float millisecondsElapsed = (float)(timeElapsed / timerDef.millisecondRatio);
+    float millisecondsElapsed = (timeElapsed / timerDef.millisecondRatio);
 
     m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
     ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
@@ -179,7 +151,6 @@ void CTimer::UpdateVariables(float timeElapsed)
     ms_fOldTimeStep = ms_fTimeStep;
     SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
 }
-#endif
 
 void CTimer::Suspend()
 {

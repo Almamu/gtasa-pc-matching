@@ -1206,7 +1206,7 @@ void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
     {
         float ts = CTimer::GetTimeStep() * fRate;
         if (GetPlayerData()->m_fBreath > 0.0f && m_nPedFlags.bDrownsInWater)
-            GetPlayerData()->m_fBreath = MAX(0.0f, GetPlayerData()->m_fBreath - ts);
+            GetPlayerData()->m_fBreath = CMaths::Max(0.0f, GetPlayerData()->m_fBreath - ts);
         else
             CWeapon::GenerateDamageEvent(this, this, WEAPONTYPE_DROWNING, (int32)(ts * 3.0f), PED_SPHERE_CHEST, 0);
     }
@@ -1550,9 +1550,8 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     const float distance = (m_pMouseLockOnRecruitPed->GetPosition() - GetPosition()).Magnitude();
     const float minDistance = 10.0f;
     const float beta = 0.02f;
-    // the macros, where Android calls CMaths::Min and Max
-    float fDist = MAX(distance - minDistance, 0.0f) * beta;
-    const float scale = MIN(1.0f, fDist) * (maxScale - minScale) + minScale;
+    const float scale =
+        CMaths::Min(1.0f, CMaths::Max(distance - minDistance, 0.0f) * beta) * (maxScale - minScale) + minScale;
 
     CVector right = TheCamera.GetRight();
     right *= scale;

@@ -909,7 +909,8 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     float Shad1;
     float Shad2;
 
-    *pResultShading = CMaths::Max(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
+    // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
+    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;

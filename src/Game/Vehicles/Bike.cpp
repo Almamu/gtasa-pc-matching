@@ -1623,7 +1623,7 @@ void CBike::ProcessControl()
         if (m_aWheelRatios[i] < 1.0f && GetStatus() == STATUS_PLAYER)
         {
             float fShake = g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB()) * 0.1f;
-            fSurfaceShakePad = MAX(fSurfaceShakePad, fShake);
+            fSurfaceShakePad = CMaths::Max(fSurfaceShakePad, fShake);
         }
 
         m_aRatioHistory[i] = m_aWheelRatios[i];

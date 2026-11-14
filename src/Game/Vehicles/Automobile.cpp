@@ -5089,7 +5089,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
 
                     float fChange = MIN(TEST_CAR_LINE_COL_MAX_CHANGE,
                                         (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - unk_c1c214);
-                    fChange *= CMaths::Abs(DotProduct(GetMatrix().GetUp(), aColPoints[nNoOfCollisions].GetNormal())) *
+                    fChange *= CMaths::Abs(DotProduct(aColPoints[nNoOfCollisions].GetNormal(), GetMatrix().GetUp())) *
                                MIN(0.3f, CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()))) /
                                0.3f;
                     aColPoints[nNoOfCollisions].SetDepth(1.0f *
@@ -7999,7 +7999,8 @@ void CAutomobile::ProcessControl()
             if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
                 m_aWheelCounts[i] = 4.0f;
             else
-                m_aWheelCounts[i] = CMaths::Max(m_aWheelCounts[i] - CTimer::GetTimeStep(), 0.0f);
+                // the macro: the original's DWARF has the GetTimeStep inlined on this line (5501) but no CMaths::Max
+                m_aWheelCounts[i] = MAX(m_aWheelCounts[i] - CTimer::GetTimeStep(), 0.0f);
 
             if (m_aWheelCounts[i] > 0.0f)
             {
@@ -8086,8 +8087,9 @@ void CAutomobile::ProcessControl()
                 colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
                 float fAdhesiveLimit = fAdhesiveScalar * fDoSpeepSteerFrac * 4.0f * g_surfaceInfos.GetAdhesiveLimit(colTempPoint);
 
-                fSteerLimitNotSkid = CMaths::ASin(CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed)));
-                fSteerLimitNotSkid /= pHandling->fSteeringLock * PI / 180.0f;
+                // two lines, as the original's DWARF has the Min on one (5621) and the ASin and the divide on the next
+                fSteerLimitNotSkid = CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed));
+                fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / (pHandling->fSteeringLock * PI / 180.0f);
 
                 if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) ||
                     (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())

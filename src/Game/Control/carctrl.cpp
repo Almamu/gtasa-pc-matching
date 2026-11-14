@@ -1532,7 +1532,8 @@ float FindFlightHeight(CPlane *pPlane, float Orientation)
 }
 
 // Unlike Android's: bWithinAngles in one expression, the take-off speed and bTakingOff set in each arm, the clamps of
-// the yaw and the turn with the constant first, the roll multiplier a static -1, and 20.0 a double
+// the yaw and the turn with the constant first, the yaw and the turn negated before a `*=`, the roll multiplier a static
+// -1, and 20.0 a double
 void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
 {
     UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pPlane->RandomSeed) % 1000;
@@ -1543,7 +1544,7 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
         float PlaneOrientation, DesiredOrientation, FlightHeightFound;
 
         PlaneOrientation =
-            CGeneral::GetATanOfXY(pPlane->m_pMat->GetForward().x, pPlane->m_pMat->GetForward().y);
+            CGeneral::GetATanOfXY(pPlane->GetMatrix().GetForward().x, pPlane->GetMatrix().GetForward().y);
         DesiredOrientation = pPlane->m_FlightDirection;
 
         switch (pPlane->AutoPilot.TempAction)
@@ -1621,9 +1622,9 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     else
         TakeOffSpeed = 32.0f;
 
-    float Orientation = CGeneral::GetATanOfXY(pPlane->m_pMat->GetForward().x, pPlane->m_pMat->GetForward().y);
-    float Speed = (pPlane->m_pMat->GetForward().x * pPlane->m_vecMoveSpeed.x +
-                   pPlane->m_pMat->GetForward().y * pPlane->m_vecMoveSpeed.y) *
+    float Orientation = CGeneral::GetATanOfXY(pPlane->GetMatrix().GetForward().x, pPlane->GetMatrix().GetForward().y);
+    float Speed = (pPlane->GetMatrix().GetForward().x * pPlane->m_vecMoveSpeed.x +
+                   pPlane->GetMatrix().GetForward().y * pPlane->m_vecMoveSpeed.y) *
                   60.0f;
 
     bool bTakingOff;
@@ -1665,7 +1666,7 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     {
         CVector FutureCoors = pPlane->GetPosition() + pPlane->m_vecMoveSpeed * 100.0f;
 
-        float CurrentTilt = CMaths::ASin(pPlane->m_pMat->GetForward().z);
+        float CurrentTilt = asinf(pPlane->GetMatrix().GetForward().z);
         float FutureTilt = CurrentTilt + (CurrentTilt - pPlane->m_OldTilt) * (100.0f / CTimer::GetTimeStep());
         pPlane->m_OldTilt = CurrentTilt;
 
@@ -1694,9 +1695,11 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     if (bTakingOff)
     {
         OrientationDiff = pPlane->m_TakeOffDirection - Orientation;
-        // Android's `OrientationDiff * -10.0f` folds the negation into the constant; the original's fchs before the fmul is
-        // a paren node round the negation (the same IL as a local holding it)
-        float Yaw = (-OrientationDiff) * 10.0f;
+        // Android's `OrientationDiff * -10.0f` folds the negation into the constant. The original's rows have the
+        // multiply at the column of a `*=` on the line after Yaw's (and Turn's two lines after), and its fchs comes before
+        // the fmul
+        float Yaw = -OrientationDiff;
+        Yaw *= 10.0f;
         Yaw = MIN(1.0f, Yaw);
         Yaw = MAX(-1.0f, Yaw);
         pPlane->m_fYawControl = Yaw;
@@ -1704,7 +1707,11 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     }
     else
     {
-        float Turn = (-OrientationDiff) * 1.5f;
+        // FAKEMATCH (#2429): the original's rows have Turn's multiply two lines after its declaration, with nothing on
+        // the line between; what's there is picked by the count of IL nodes, which orders PredictedRoll's product
+        float Turn = OrientationDiff;
+        Turn = -Turn;
+        Turn *= 1.5f;
         Turn = MIN(0.9f, Turn);
         Turn = MAX(-0.9f, Turn);
         float DesiredRoll;
@@ -2253,10 +2260,10 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
     PossiblyFireHSMissile(pVeh, pTargetPhys);
 }
 
-// Unlike Android's: the whole move speed's 2D magnitude, the scan length and the throttle added to in each arm, the
-// distances to the sides starting at 1000 with no final else, !(Dist2 < 0) (test ah, 5; jnp), and the speed cheat
-// multiplied by the time step before 0.001. The matrix is read through GetMatrix() as Android does everywhere but in
-// the heading's GetATanOfXY, which reads m_pMat as it is
+// Unlike Android's: MoveVec a copy of the whole move speed with z cleared (the original's row for it is at the column
+// of `= pHeli->`, and its Magnitude at the next line but one), the scan length and the throttle added to in each arm,
+// the distances to the sides starting at 1000 with no final else, !(Dist2 < 0) (test ah, 5; jnp), and the speed
+// cheat multiplied by the time step before 0.001. The DWARF's GetMoveSpeed on PredictedHeight's line is there too
 void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, float Distance, bool bSlowDownAtTarget)
 {
     bool bNewsHeliIsClose = false;
@@ -2301,8 +2308,8 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 
         Forward = CVector(CMaths::Cos(Orientation), CMaths::Sin(Orientation), 0.0f);
         CVector MoveVec = pHeli->m_vecMoveSpeed;
-
-        float MSpeed = MoveVec.Magnitude2D();
+        MoveVec.z = 0.0f;
+        float MSpeed = MoveVec.Magnitude();
 
         float ScanLength = MSpeed * 100.0f;
         if (pHeli->m_nVehicleFlags.bIsRCVehicle)
@@ -2369,8 +2376,8 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
         pHeli->m_fRollControl = 0.0f;
     }
 
-    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->m_pMat->GetForward().x, pHeli->m_pMat->GetForward().y);
-    float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
+    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->GetMatrix().GetForward().x, pHeli->GetMatrix().GetForward().y);
+    float PredictedHeight = pHeli->GetPosition().z + pHeli->GetMoveSpeed().z * 100.0f;
     float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
 
     pHeli->m_fThrottleControl = 0.0f;

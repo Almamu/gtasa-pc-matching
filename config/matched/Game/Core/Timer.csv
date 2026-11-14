@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5617d0,src/Game/Core/Timer.cpp,?SetupPerformanceCounters@@YAXXZ,matching,16,90,,,,
 5617e0,src/Game/Core/Timer.cpp,?Initialise@CTimer@@SAXXZ,matching,224,90,,,,
 5618c0,src/Game/Core/Timer.cpp,?Shutdown@CTimer@@SAXXZ,matching,16,90,,,,
-5618d0,src/Game/Core/Timer.cpp,?UpdateVariables@CTimer@@SAXM@Z,nonmatching,256,90,,,,
+5618d0,src/Game/Core/Timer.cpp,?UpdateVariables@CTimer@@SAXM@Z,matching,256,90,,,,
 5619d0,src/Game/Core/Timer.cpp,?Suspend@CTimer@@SAXXZ,matching,48,90,,,,
 561a00,src/Game/Core/Timer.cpp,?Resume@CTimer@@SAXXZ,matching,64,90,,,,
 561a40,src/Game/Core/Timer.cpp,?GetCyclesPerMillisecond@CTimer@@SAIXZ,matching,16,90,,,,

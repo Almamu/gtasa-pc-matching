@@ -854,7 +854,7 @@ void CEntity::PreRender()
         float Distance =
             CMaths::Sqrt((TheCamera.GetPosition().x - GetPosition().x) * (TheCamera.GetPosition().x - GetPosition().x) +
                          (TheCamera.GetPosition().y - GetPosition().y) * (TheCamera.GetPosition().y - GetPosition().y));
-        CObject::fDistToNearestTree = CMaths::Min(CObject::fDistToNearestTree, Distance);
+        CObject::fDistToNearestTree = MIN(CObject::fDistToNearestTree, Distance);
         ModifyMatrixForTreeInWind();
     }
 

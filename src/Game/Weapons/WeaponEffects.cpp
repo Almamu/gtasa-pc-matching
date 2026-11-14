@@ -113,8 +113,8 @@ void CWeaponEffects::DrawCrossHair(uint32, float)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // PC differs from Android in: the screen test calls CalcScreenCoors with false, false; the three triangles' angles are
-// DEGTORAD(i * 120) and that +-15 inside the macro, with the radius negated and ScreenCoords added after; m_fScale is
-// clamped in one Max(Min()); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0],
+// DEGTORAD(i * 120) and that +-15 inside the macro, with the radius negated and ScreenCoords added after; (m_fScale's
+// clamp is Android's Min then Max on two lines, as the DWARF has them, since CMaths::Min/Max became if/else); the arrow has one size static (15) for Android's 15, 7.5 and 1.5, its apex is triPts[0],
 // and its second triangle is the first moved by a tenth of that and scaled by 0.8; the passenger's crosshair is drawn
 // whatever the ammo, 10 wide, and the lock-on box needs only a target.
 void CWeaponEffects::Render()
@@ -259,7 +259,8 @@ void CWeaponEffects::Render()
                 }
                 else
                 {
-                    gCrossHair[C].m_fScale = CMaths::Max(CMaths::Min(gCrossHair[C].m_fScale, 1.2f), 0.3f);
+                    gCrossHair[C].m_fScale = CMaths::Min(gCrossHair[C].m_fScale, 1.2f);
+                    gCrossHair[C].m_fScale = CMaths::Max(gCrossHair[C].m_fScale, 0.3f);
                     float fInnerRadius = gCrossHair[C].m_fScale * 5.0f;
                     float fOuterRadius = gCrossHair[C].m_fScale * 25.0f;
                     if (ScreenCoords.z < 2.5f)

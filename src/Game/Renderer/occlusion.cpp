@@ -271,18 +271,14 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
             return true;
     }
 
-    // FAKEMATCH (#2396): Val isn't in the DWARF. The original keeps each result on the x87 stack to one store
-    // (fstp st(0); fld b; fstp g), as cl does only for a float local; Android sets each global twice, and a plain
-    // nested Min stores b with mov
-    float Val;
-    Val = CMaths::Min(CMaths::Min(gMinXInOccluder, CoorsPoint1OnScreen.x), CoorsPoint2OnScreen.x);
-    gMinXInOccluder = Val;
-    Val = CMaths::Max(CMaths::Max(gMaxXInOccluder, CoorsPoint1OnScreen.x), CoorsPoint2OnScreen.x);
-    gMaxXInOccluder = Val;
-    Val = CMaths::Min(CMaths::Min(gMinYInOccluder, CoorsPoint1OnScreen.y), CoorsPoint2OnScreen.y);
-    gMinYInOccluder = Val;
-    Val = CMaths::Max(CMaths::Max(gMaxYInOccluder, CoorsPoint1OnScreen.y), CoorsPoint2OnScreen.y);
-    gMaxYInOccluder = Val;
+    gMinXInOccluder = CMaths::Min(gMinXInOccluder, CoorsPoint1OnScreen.x);
+    gMinXInOccluder = CMaths::Min(gMinXInOccluder, CoorsPoint2OnScreen.x);
+    gMaxXInOccluder = CMaths::Max(gMaxXInOccluder, CoorsPoint1OnScreen.x);
+    gMaxXInOccluder = CMaths::Max(gMaxXInOccluder, CoorsPoint2OnScreen.x);
+    gMinYInOccluder = CMaths::Min(gMinYInOccluder, CoorsPoint1OnScreen.y);
+    gMinYInOccluder = CMaths::Min(gMinYInOccluder, CoorsPoint2OnScreen.y);
+    gMaxYInOccluder = CMaths::Max(gMaxYInOccluder, CoorsPoint1OnScreen.y);
+    gMaxYInOccluder = CMaths::Max(gMaxYInOccluder, CoorsPoint2OnScreen.y);
 
     DeltaX = CoorsPoint2OnScreen.x - CoorsPoint1OnScreen.x;
     DeltaY = CoorsPoint2OnScreen.y - CoorsPoint1OnScreen.y;

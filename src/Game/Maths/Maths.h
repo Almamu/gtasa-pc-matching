@@ -32,26 +32,19 @@ public:
     static float ATan2(float y, float x) { return atan2f(y, x); }
 
     static float Sqr(float f) { return f * f; }
-    static float Sqrt(float f) { return sqrtf(f); }
+    static float Sqrt(float f);
     static float RecipSqrt(float f) { return RecipSqrt(1.0f, f); }
     // sqrtf, not Sqrt: the original's copies record no CMaths::Sqrt in it (CVector::Normalise: Maths.h:191 only)
-    static float RecipSqrt(float n, float d) { return n / sqrtf(d); }
+    static float RecipSqrt(float n, float d);
     static float Pow(float x, float y) { return powf(x, y); }
     static float Log10(float x) { return log10f(x); }
     static float Ceil(float f) { return ceilf(f); }
     static float Floor(float f) { return floorf(f); }
-    static float Abs(float f) { return fabsf(f); }
-    // FAKEMATCH (#2426): the original's Min and Max are `if (v1 < v2) return v1; return v2;` on separate lines
-    // (libGTASA's rows sit at Maths.h:215:9/216:3 and 223:9/224:3, which only that shape gives under r15c). That
-    // form matches 5618d0 and brings 5f1fa0 much closer, but it breaks 8 matched functions that the ternary matches
-    // (docs/symptoms/2026-11-14-0755-*)
-    static float Min(float v1, float v2) { return v1 < v2 ? v1 : v2; }
-    static float Max(float v1, float v2) { return v1 > v2 ? v1 : v2; }
-    static float Clamp(const float val, const float minval, const float maxval)
-    {
-        return val < minval ? minval : (val > maxval ? maxval : val);
-    }
-    static bool Eq(const float val1, const float val2, const float epsilon) { return Abs(val1 - val2) < epsilon; }
+    static float Abs(float f);
+    static float Min(float v1, float v2);
+    static float Max(float v1, float v2);
+    static float Clamp(const float val, const float minval, const float maxval);
+    static bool Eq(const float val1, const float val2, const float epsilon);
 
     static float MultNorm(float a, float b) { return a * b; }
     static float NormalizeMultErr(float);
@@ -61,3 +54,48 @@ public:
     static float SinTabel(float Arg) { return ms_SinTable[(Int32)Arg & 0xff]; }
     static float CosTabel(float Arg) { return ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff]; }
 };
+
+// Defined after the class, where the original's line table has their code: Sqrt's sqrtf at Maths.h:186, RecipSqrt's at
+// 191, Abs's fabsf at 210:9, Min's `<` and `return v1` at 215:9 and 216:3 (an if and an else, eight lines from 213),
+// Max's at 223:9 and 224:3, Clamp's at 235-238 and Eq's `-` and `<` at 246:18 and 246:26, the in-class ones being on
+// 48-69 (docs/symptoms/2026-11-14-0741-cmaths-min-*)
+inline float CMaths::Sqrt(float f)
+{
+    return sqrtf(f);
+}
+
+inline float CMaths::RecipSqrt(float n, float d)
+{
+    return n / sqrtf(d);
+}
+
+inline float CMaths::Abs(float f)
+{
+    return fabsf(f);
+}
+
+inline float CMaths::Min(float v1, float v2)
+{
+    if (v1 < v2)
+        return v1;
+    else
+        return v2;
+}
+
+inline float CMaths::Max(float v1, float v2)
+{
+    if (v1 > v2)
+        return v1;
+    else
+        return v2;
+}
+
+inline float CMaths::Clamp(const float val, const float minval, const float maxval)
+{
+    return val < minval ? minval : (val > maxval ? maxval : val);
+}
+
+inline bool CMaths::Eq(const float val1, const float val2, const float epsilon)
+{
+    return Abs(val1 - val2) < epsilon;
+}
