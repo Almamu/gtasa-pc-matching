@@ -667,7 +667,7 @@ void CPlayerPed::PickWeaponAllowedFor2Player()
 
 void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 {
-    switch (GetWeapon()->m_eWeaponType)
+    switch (GetWeapon()->GetWeaponType())
     {
     case WEAPONTYPE_ROCKETLAUNCHER:
         TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
@@ -866,7 +866,7 @@ void CPlayerPed::ClearWeaponTarget()
 
 float CPlayerPed::GetWeaponRadiusOnScreen()
 {
-    eWeaponType weaponType = GetWeapon()->m_eWeaponType;
+    eWeaponType weaponType = GetWeapon()->GetWeaponType();
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(weaponType, GetWeaponSkill());
     float fScopeSizeMult = 0.5f / pWeaponInfo->GetAccuracy();
 

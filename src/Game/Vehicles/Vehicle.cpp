@@ -2565,7 +2565,8 @@ uint32 CVehicle::GetPlaneGunsRateOfFire()
         iMillisecs = 100;
         break;
     }
-    return (int32)(iMillisecs / fMultiplier);
+    iMillisecs = (int32)(iMillisecs / fMultiplier);
+    return iMillisecs;
 }
 
 uint32 CVehicle::GetPlaneOrdnanceRateOfFire(eOrdnanceType iType)
@@ -7131,6 +7132,8 @@ void CVehicle::DoSunGlare()
                         MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y)) * 1.4f;
                     if (Length > 0.6f)
                     {
+                        // FAKEMATCH (#2524): the DWARF inlines operator*(float, CVector) here (5696), Android's
+                        // CenterCoors + Length * ToSunVector, which is 1736 bytes off
                         Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
                                                                      Length * ToSunVector.z));
                         Coors += ToCamVector;
