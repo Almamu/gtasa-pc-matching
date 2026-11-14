@@ -903,6 +903,13 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (dlocals, 2026-11-14) No DWARF local to add: Android's PrintMap is empty, and the DWARF of its descendant
+// Menu_MapRender (MobileMenuMap.cpp) lists nothing ahead of the section loop that this lacks (SECTION_SCALE,
+// SECTION_BLANK_SCALE, max_n/s/w/e, `i, j` declared before xxx/yyy, status and MapTimeUpdater, AreaName; the legend's
+// halfy/x_position/y_position and an unused `int columnPoint` come after the loop). Measured with the commute log:
+// `Int32 i, j;` ahead of xxx/yyy, at the top or ahead of max_n leaves tv1528-1550 and $T1029-1035 as they are; dropping
+// the zoom block's PlayerCoors local (`CVector2D PlayerPos(FindPlayerCentreOfWorld_NoSniperShift(0))`) moves the tvs the
+// wrong way (+4, 1522 bytes).
 // (tvscan, 2026-11-14) No natural -12: the function's only redundant float brackets are the two `(MAP_OFFSET_ - 140.0f)`
 // (-2, tv1548), the float locals (SECTION_SCALE, SECTION_BLANK_SCALE, xxx, yyy) are all read more than once, and
 // StretchX/StretchY without Android's new_size local go to 16 masked instructions. Unused ints inside the test's block,

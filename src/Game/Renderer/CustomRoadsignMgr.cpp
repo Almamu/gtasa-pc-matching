@@ -555,6 +555,15 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (dlocals, 2026-11-14) The original's DWARF lists exactly these locals, block for block (one `i` per loop, the
+// material loop's cleanup `i` at 775 only); the one difference is matColor's type, CRGBA (line 758 column 9 is
+// `CRGBA matColor`): through the out-of-line constructor it's 995 bytes, default-constructed with member stores it's
+// the same 16 bytes and tv1094/tv1098 don't move. Android's line table has one row per vertex for the copies (853-856),
+// the scales (859-862) and the adds (918-921), and one line per switch case (759-768); our member-by-member statements
+// give that code, while a whole-vertex copy (`currVerts[0] = vtab[0];` or RwV3dAssign) is 1459 bytes. vtab assigned
+// after its declaration (members, Set, or CVector temporaries) moves the tvs but is 336-751 bytes. The 21 lines between
+// vtab (824) and LineHeight (846) have no code and no locals in the DWARF, so the missing pool of C2 temporaries isn't
+// a dropped local.
 // (v1tv, 2026-11-14) Locals: 0-48 unused `int32 nUnusedN = 0;` change nothing (16 bytes), but 39 to 46
 // `float fDummyN = 0.0f; fDummyN++;` locals MATCH (1-38 and 47-48 don't). Each such dummy adds about 2 front-end numbers
 // (trans.y $241 -> $312 with 39) and every 32 C2 temporaries more move the vertex values' tvs by a pool (tv1098 ->

@@ -450,6 +450,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (dlocals, 2026-11-14) The original's DWARF has no local this lacks but `bool bCheckController` (line 591), which belongs
+// to Android's touch-screen crane controls (CTouchInterface::IsTouched), not PC code; DotPr is an inlined
+// DotProduct(WeightSpeed, Diff) at 692 with no named result. So nothing there numbers Diff.z before Diff.x.
 // (swaps, 2026-11-14) Not a count: in `DotPr * Diff` the original loads DotPr first for y and z and Diff first for x,
 // so it needs Diff.y and Diff.z ranked below DotPr ($396) and Diff.x above it, while Diff's members are numbered y $400,
 // x $402, z $406: z would have to be numbered before x. A reference local for the weight's position (`const CVector

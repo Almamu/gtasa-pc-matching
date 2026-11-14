@@ -596,6 +596,8 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (dlocals, 2026-11-14) The DWARF's locals that this lacks, pAtomic1/pAtomic2 (1379-1380), are Android's LOD pair
+// (m_pXtraAtomicLOD) in the extra-atomic arm, which PC's single-atomic arm doesn't have; nothing for the zero in ebp.
 // (u45, 2026-11-13) Fourth pass's U5 on the second loop: the original zeroes ebp right after the FindFrameFromIdCB
 // search and compares assoc.pObject with it (`cmp eax, ebp`), then stores pAtomics' NULLs and tests pAtomics[0] and
 // pParentCloneAtomic against it; this zeroes ebp only in the damageable arm and tests with `test eax, eax`. pAtomics

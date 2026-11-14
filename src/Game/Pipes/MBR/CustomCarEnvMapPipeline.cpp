@@ -1431,6 +1431,8 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 }
 
 #ifdef NONMATCHING
+// (dlocals, 2026-11-14) The DWARF's pData (read from *ppData at line 1218) and the block's unused tempData (1225) are
+// Android's text, already tried above; this is the select's shape, not a count.
 // (ch22, 2026-11-13) It's one call with the select in its first argument, not two calls merged: the original pops both
 // calls' arguments at once (`add esp, 14h`), where an if/else with a call in each arm pops 8 at the join (45 bytes).
 // Three outcomes for the select, by form (38 bytes is this draft): folded away when the test and the value are the
