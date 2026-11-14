@@ -769,6 +769,7 @@ public:
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void DrawBordersForWideScreen();
     void ProcessMusicFade();
+    void SetIgnoreFadingForMusic(bool IgnoreTrueOrFalse) { m_bIgnoreFadingStuffForMusic = IgnoreTrueOrFalse; }
     void RenderMotionBlur();
     void SetMotionBlurAlpha(int blur);
     void InitialiseScriptableComponents();

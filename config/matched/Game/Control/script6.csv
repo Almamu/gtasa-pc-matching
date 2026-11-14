@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+4893b0,src/Game/Control/script6.cpp,?SetIgnoreFadingForMusic@CCamera@@QAEX_N@Z,matching,16,90,,,,
 4893c0,src/Game/Control/script6.cpp,?DisableControlsCutscenes@CPad@@QAEXXZ,matching,16,90,,,,
 4893d0,src/Game/Control/script6.cpp,?GetEntitiesInRange@CEntityScanner@@QAEPAPAVCEntity@@XZ,matching,16,90,,,,
 4893f0,src/Game/Control/script6.cpp,?GetMaxNumPedsInRange@CPedIntelligence@@QBEHXZ,matching,16,90,,,,

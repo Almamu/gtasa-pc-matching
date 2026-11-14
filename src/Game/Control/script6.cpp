@@ -494,7 +494,10 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         return 0;
     case 1084:  // COMMAND_SET_MUSIC_DOES_FADE
         CollectParameters(1);
-        TheCamera.m_bIgnoreFadingStuffForMusic = ScriptParams[0] == 0;
+        if (ScriptParams[0])
+            TheCamera.SetIgnoreFadingForMusic(false);
+        else
+            TheCamera.SetIgnoreFadingForMusic(true);
         return 0;
     case 1086:  // COMMAND_SET_PLAYER_HOOKER
         return 0;
