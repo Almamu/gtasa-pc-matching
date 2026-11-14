@@ -4,7 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4d7f20,src/Game/Audio/AEAudioEnvironment.cpp,?GetDistanceAttenuation@CAEAudioEnvironment@@SAMM@Z,matching,64,90,,,,
 4d7f60,src/Game/Audio/AEAudioEnvironment.cpp,?GetDirectionalMikeAttenuation@CAEAudioEnvironment@@SAMABVCVector@@@Z,matching,176,90,,,,
 4d8010,src/Game/Audio/AEAudioEnvironment.cpp,?GetReverbEnvironmentAndDepth@CAEAudioEnvironment@@SAXPACPAH@Z,matching,160,90,,,,
-4d80b0,src/Game/Audio/AEAudioEnvironment.cpp,?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,nonmatching,656,90,83bdf0,32,cc,83bdf0
+4d80b0,src/Game/Audio/AEAudioEnvironment.cpp,?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,matching,656,90,83bdf0,32,cc,83bdf0
 4d8340,src/Game/Audio/AEAudioEnvironment.cpp,?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@PAVCPlaceable@@@Z,matching,48,90,,,,
 84c1b0,src/Game/Audio/AEAudioEnvironment.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84c1d0,src/Game/Audio/AEAudioEnvironment.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

@@ -588,7 +588,7 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
 // of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
 // accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. With 33 pads it's at 13, with room for 6 fewer and 6 more symbols
+// the declarations above do now. With 19 pads it's at 13, with room for 6 fewer and 6 more symbols
 // ahead of it (symptom 2026-11-13-0230; 30-37 match too)
 struct CameraPad1;
 struct CameraPad2;
@@ -609,28 +609,14 @@ struct CameraPad16;
 struct CameraPad17;
 struct CameraPad18;
 struct CameraPad19;
-struct CameraPad20;
-struct CameraPad21;
-struct CameraPad22;
-struct CameraPad23;
-struct CameraPad24;
-struct CameraPad25;
-struct CameraPad26;
-struct CameraPad27;
-struct CameraPad28;
-struct CameraPad29;
-struct CameraPad30;
-struct CameraPad31;
-struct CameraPad32;
-struct CameraPad33;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
-// FAKEMATCH (#2205): pad declarations (38 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// FAKEMATCH (#2205): pad declarations (12 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
-// (the string is at 26 with them). Accepting a draft that sits ahead of the function in this file moves the string
+// (the string is at 0 with them, the only number that matches since TheText moved to 3 in #2382). Accepting a draft that sits ahead of the function in this file moves the string
 // too (Process_Editor's took it down by 11): re-count these then
 struct ArrestPad1;
 struct ArrestPad2;
@@ -644,32 +630,6 @@ struct ArrestPad9;
 struct ArrestPad10;
 struct ArrestPad11;
 struct ArrestPad12;
-struct ArrestPad13;
-struct ArrestPad14;
-struct ArrestPad15;
-struct ArrestPad16;
-struct ArrestPad17;
-struct ArrestPad18;
-struct ArrestPad19;
-struct ArrestPad20;
-struct ArrestPad21;
-struct ArrestPad22;
-struct ArrestPad23;
-struct ArrestPad24;
-struct ArrestPad25;
-struct ArrestPad26;
-struct ArrestPad27;
-struct ArrestPad28;
-struct ArrestPad29;
-struct ArrestPad30;
-struct ArrestPad31;
-struct ArrestPad32;
-struct ArrestPad33;
-struct ArrestPad34;
-struct ArrestPad35;
-struct ArrestPad36;
-struct ArrestPad37;
-struct ArrestPad38;
 
 bool CCam::Using3rdPersonMouseCam()
 {

@@ -59,20 +59,11 @@ float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float
     }
 }
 
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87 / frame. frame 12 bytes bigger:
-// MikePosition is copied out of the operator's temporary through memory; the original keeps the mike position on the
-// x87 stack across the switch's end [66/405]
-// (gp3e, 2026-11-12) Compiled in place (the function's static constants make the batch copies differ): generators
-// (case, sink, hoist, tail, else, flip, brackets) found nothing; TranslatedPosition computed in each case (with or
-// without MikePosition), TranslatedPosition initialised at its use, and = then -= : 73-122 normalised against 74.
-// Android's text is the same as this.
-// A draft, but not in NONMATCHING: it's the only reader of the three static mike constants above, which cl would
-// otherwise drop.
-// Android's source. The original keeps the mike position on the x87 stack across the end of the switch and starts the
-// first dot product in each case, while this copies `MikePosition` out of the operator's temporary through memory (a frame
-// 12 bytes bigger) and uses edi for pOriginalPosition. Writing the rest out in each case gives the right frame, but cl
-// then merges the cases from the mike position on, where the original only merges from the first dot product's second
-// add. A member-wise CVector::operator= and `+=`/`-=` forms were further off.
+// The original's DWARF (libGTASA.so) has the translation's operator- and the three DotProducts called from lines 136-142,
+// inside the switch's block and ahead of the default case's pPlayer (147): each case does the rest itself, and r15c clang
+// merged the default's copy into the first case's (a scratch file with both copies keeps only the first case's call
+// lines). pPlayer's lexical block starts at the first case's code, so it's the switch's own block (no braces round the
+// default). The player test's lines (148, CamToPlayer at 154, the clamp at 157) leave room for the fallback arm first.
 void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition, CVector *pOriginalPosition)
 {
     CMatrix CameraMatrix;
@@ -91,31 +82,37 @@ void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition
         case 16:
             CameraMatrix = TheCamera.GetMatrix();
             MikePosition = TheCamera.GetPosition() - AE_1ST_PERSON_PULLBACK_DIST * CameraMatrix.GetForward();
+
+            TranslatedPosition = *pOriginalPosition - MikePosition;
+
+            pRelativePosition->x = -DotProduct(TranslatedPosition, CameraMatrix.GetRight());
+            pRelativePosition->y = DotProduct(TranslatedPosition, CameraMatrix.GetForward());
+            pRelativePosition->z = DotProduct(TranslatedPosition, CameraMatrix.GetUp());
             break;
 
         default:
-        {
             CPlayerPed *pPlayer = FindPlayerPed(-1);
-            if (pPlayer)
+            if (!pPlayer)
+            {
+                fDistToPlayer = AE_MIN_MIKE_DIST_TO_PLAYER;
+            }
+            else
             {
                 CamToPlayer = pPlayer->GetPosition() - TheCamera.GetPosition();
                 fDistToPlayer = CamToPlayer.Magnitude();
             }
-            else
-                fDistToPlayer = AE_MIN_MIKE_DIST_TO_PLAYER;
 
             fBoomMikeLength = MAX(0.0f, MIN(fDistToPlayer - AE_MIN_MIKE_DIST_TO_PLAYER, AE_BOOM_MIKE_LENGTH));
             CameraMatrix = TheCamera.GetMatrix();
             MikePosition = TheCamera.GetPosition() + fBoomMikeLength * CameraMatrix.GetForward();
+
+            TranslatedPosition = *pOriginalPosition - MikePosition;
+
+            pRelativePosition->x = -DotProduct(TranslatedPosition, CameraMatrix.GetRight());
+            pRelativePosition->y = DotProduct(TranslatedPosition, CameraMatrix.GetForward());
+            pRelativePosition->z = DotProduct(TranslatedPosition, CameraMatrix.GetUp());
             break;
         }
-        }
-
-        TranslatedPosition = *pOriginalPosition - MikePosition;
-
-        pRelativePosition->x = -DotProduct(TranslatedPosition, CameraMatrix.GetRight());
-        pRelativePosition->y = DotProduct(TranslatedPosition, CameraMatrix.GetForward());
-        pRelativePosition->z = DotProduct(TranslatedPosition, CameraMatrix.GetUp());
     }
 }
 
