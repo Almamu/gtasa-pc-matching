@@ -376,9 +376,9 @@ CTask *CTaskInteriorGoToInfo::CreateNextSubTask(CPed *pPed)
         if (distSq <= 0.2f * 0.2f)
         {
             CVector dir(m_pInteriorInfo->dir);
-            // FAKEMATCH (#2387): angle isn't in the DWARF; the call passed straight to LimitRadianAngle differs
-            float angle = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
-            float heading = CGeneral::LimitRadianAngle(angle);
+            // heading takes both calls, on two lines, as the original's line table has them
+            float heading = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+            heading = CGeneral::LimitRadianAngle(heading);
             return new CTaskSimpleAchieveHeading(heading, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
         }
@@ -398,9 +398,9 @@ CTask *CTaskInteriorGoToInfo::CreateFirstSubTask(CPed *pPed)
     {
         CVector dir = m_pInteriorInfo->dir;
         pPed->SetPosition(m_pInteriorInfo->pos);
-        // FAKEMATCH (#2387): angle isn't in the DWARF; the call passed straight to LimitRadianAngle differs
-        float angle = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
-        float heading = CGeneral::LimitRadianAngle(angle);
+        // heading takes both calls, on two lines, as the original's line table has them
+        float heading = CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.0f, 0.0f);
+        heading = CGeneral::LimitRadianAngle(heading);
         pPed->SetDesiredHeading(heading);
         pPed->SetCurrentHeading(heading);
         pPed->SetHeading(heading);

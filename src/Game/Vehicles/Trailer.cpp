@@ -628,19 +628,19 @@ void CTrailer::PreRender()
 
     if (GetModelIndex() == 610)
     {
+        float fRotCarbAngle;
+
         if (PropRotate > TWOPI)
         {
             PropRotate -= TWOPI;
         }
 
-        float fRotCarbAngle = MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())));
-
-        PropRotate -= fRotCarbAngle * CTimer::GetTimeStep();
-        // FAKEMATCH (#2397): fAngle isn't in the DWARF. The original stores the angle in a frame slot and pushes it
-        // from there with mov/push, the shape of a named local; Android passes PropRotate itself
-        float fAngle = PropRotate;
-
-        SetComponentRotation(m_aCarNodes[21], 0, fAngle, true);
+        // One statement, as the original's line table has it (Trailer.cpp:453: PropRotate's store at column 30, the
+        // subtraction at 43, the MAX's compare and the time step's product on the same line), with fRotCarbAngle
+        // declared on its own line ahead of the TWOPI test (450) and passed as the angle
+        fRotCarbAngle = PropRotate = PropRotate - MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())))
+                                                      * CTimer::GetTimeStep();
+        SetComponentRotation(m_aCarNodes[21], 0, fRotCarbAngle, true);
     }
 }
 

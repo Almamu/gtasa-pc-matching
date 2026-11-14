@@ -85,9 +85,10 @@ void CClothesBuilder::RequestGeometry(int32 index, uint32 key)
     CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
 
     pModelInfo->SetHasComplexHierarchy(true);
-    // FAKEMATCH (#2387): fullKey isn't in the DWARF; the call passed straight differs
-    uint32 fullKey = CKeyGen::AppendStringToKey(key, ".DFF");
-    gPlayerImageDir.FindItem(fullKey, posn, size);
+    // key takes the appended key on a line of its own, as the original's line table has it (ClothesBuilder.cpp:161,
+    // the call at column 8 after `\tkey = `)
+    key = CKeyGen::AppendStringToKey(key, ".DFF");
+    gPlayerImageDir.FindItem(key, posn, size);
     CStreaming::RequestFile(index, posn, size, CClothes::ms_clothesImageId,
                             STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
 }

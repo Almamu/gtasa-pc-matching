@@ -1636,9 +1636,9 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            // FAKEMATCH (#2387): list isn't in the DWARF; the head read straight off the call differs
-            CPtrListDoubleLink &list = CWorld::GetRepeatSector(x, y).GetOverlapVehiclePtrList();
-            CPtrNode *pNode = list.GetHeadPtr();
+            // the original's DWARF has the sector as rsector (Population.cpp:1128) and the head on the next line
+            CRepeatSector &rsector = CWorld::GetRepeatSector(x, y);
+            CPtrNode *pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
             while (pNode)
             {
                 CEntity *pEntity = (CEntity *)pNode->GetPtr();

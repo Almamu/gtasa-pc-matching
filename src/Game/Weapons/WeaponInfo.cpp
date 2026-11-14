@@ -98,17 +98,18 @@ int32 CWeaponInfo::GetWeaponReloadTime()
     if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
         return 1000;
 
-    // FAKEMATCH (#2387): Time isn't in the DWARF, where Android returns from each test; that form differs
-    Int32 Time = 400;
+    // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), and one inlined call per
+    // test on every other line (210, 212, 214, 216): an else-if chain storing into it, not Android's returns
+    int32 nMaxReloadSampleTime = 400;
 
-    if (GetReloadSampleTimeA(false) + 100 > Time)
-        Time = GetReloadSampleTimeA(false) + 100;
-    else if (GetReloadSampleTimeA(true) + 100 > Time)
-        Time = GetReloadSampleTimeA(true) + 100;
-    else if (GetReloadSampleTimeB(false) + 100 > Time)
-        Time = GetReloadSampleTimeB(false) + 100;
-    else if (GetReloadSampleTimeB(true) + 100 > Time)
-        Time = GetReloadSampleTimeB(true) + 100;
+    if (GetReloadSampleTimeA(false) + 100 > nMaxReloadSampleTime)
+        nMaxReloadSampleTime = GetReloadSampleTimeA(false) + 100;
+    else if (GetReloadSampleTimeA(true) + 100 > nMaxReloadSampleTime)
+        nMaxReloadSampleTime = GetReloadSampleTimeA(true) + 100;
+    else if (GetReloadSampleTimeB(false) + 100 > nMaxReloadSampleTime)
+        nMaxReloadSampleTime = GetReloadSampleTimeB(false) + 100;
+    else if (GetReloadSampleTimeB(true) + 100 > nMaxReloadSampleTime)
+        nMaxReloadSampleTime = GetReloadSampleTimeB(true) + 100;
 
-    return Time;
+    return nMaxReloadSampleTime;
 }
