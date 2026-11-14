@@ -1726,7 +1726,10 @@ void CHud::DrawVitalStats()
 // vector constructor, and only then loads them for the fpatan. With Android's order (angle, then verts) cl reads both
 // straight into the fpatan and spills the angle over the constructor (1079 bytes). The original's IL had ATan2's two
 // parameters as stored floats and the fpatan after the constructor; which source keeps the parameters is not found.
-// Its loop counts i up in eax and stores it for the fild (`i * HALFPI`), where the UInt16 here counts ecx down from 4.
+// (solo22, 2026-11-14) The loop's i is an int32 in libGTASA's DWARF (Android's `for (int32 i = 0; ...)`), and as an
+// Int32 it counts up in eax and is stored for the fild as the original's is: 1023 bytes, 45 instructions by shape
+// where the UInt16 gave 1085 and 62. Most hunks left are offsets shifted by (1). The DWARF also declares angle ahead
+// of verts, which is Android's order (1007 bytes, 53) and with `-PI / 4.0f` first 1077 and 50, so it doesn't decide (1).
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
@@ -1756,7 +1759,7 @@ void CHud::DrawRadar()
                                          FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) -
                           PI / 4.0f;
 
-            for (UInt16 i = 0; i < 4; i++)
+            for (Int32 i = 0; i < 4; i++)
             {
                 float fSin = CMaths::Sin(angle + i * HALFPI);
                 float fCos = CMaths::Cos(angle + i * HALFPI);

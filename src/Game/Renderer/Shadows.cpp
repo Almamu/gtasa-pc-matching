@@ -783,6 +783,11 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
+// (solo22, 2026-11-14) Unchanged. libGTASA's line table has this function's lines up to 1768 (RenderStuffInBuffer)
+// and then 2006 (the closing render states): the water pass, which Android compiles out, took about 238 lines of the
+// original's file, against about 60 here and the macro's 10, so its corners were probably written out. Tried with
+// the count as it is now: U and V split into a dot product and its scaling (787 bytes), the colour set first (1288),
+// U and V straight into the setters with the colour first (1432), and the position first (1425).
 // (mtx, 2026-11-13) Unchanged. The four corners are still sched regions r51-r55 (82, 82, 82, 82, 70 nodes; 7 #615s in
 // the first); the first region ends after `fld $T[esp]; fmul; fld $T+4` where the original stores U and the RGBA and
 // starts V's dot product with its y term. Redundant pairs round `Z = WaterZ * 1.0f` ahead of the first corner (1 to 7)
