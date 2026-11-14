@@ -51,14 +51,6 @@
 #include <string.h>
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// Android's is in PedIntelligence.h, and only this much is needed here (as in script9.cpp)
-class CDecisionMakerTypesFileLoader
-{
-public:
-    static void GetPedDMName(const int index, char *pName);
-    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
-};
-
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through

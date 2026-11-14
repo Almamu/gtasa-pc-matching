@@ -66,194 +66,6 @@ inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
 // Android's calls strcasecmp, which the PC build links as _stricmp
 #define strcasecmp _stricmp
 
-// These belong in PedIntelligence.h, but Events.cpp, Init_overlay.cpp, script4.cpp and Game.cpp declare their own
-// CDecisionMakerTypes and CDecisionMakerTypesFileLoader and include it
-class CDecision
-{
-    friend class CDecisionMaker;
-public:
-    // the responses one decision chooses among (the DWARF's anonymous enum, PedIntelligence.h:894)
-    enum
-    {
-        MAX_NUM_CHOICES = 6
-    };
-private:
-    int m_tasks[MAX_NUM_CHOICES];  // 0x00
-    uint8 m_probs[MAX_NUM_CHOICES][4];  // 0x18: per event source (CEventSource's EVENT_SOURCE_*)
-    bool m_bools[MAX_NUM_CHOICES][2];  // 0x30: whether the response applies on foot, in a vehicle
-public:
-    void Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*facialProbs)[6]);
-    void Add(const int iTaskType, float *pProbs, int *pBools);
-    CDecision();
-    CDecision &operator=(const CDecision &src)
-    {
-        From(src);
-        return *this;
-    }
-    void SetDefault();
-    bool HasResponse() const;
-private:
-    void From(const CDecision &src);
-    void MakeDecision(const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1,
-                      const int iTaskTypeToReject2, const int iTaskTypeToReject3, const int iTaskTypeToSeek,
-                      int16 &iTask, int16 &iFacialTask) const;
-};
-
-class CDecisionSimple
-{
-    int m_tasks[6];  // 0x00
-    float m_probs[6];  // 0x18
-    int m_iSize;  // 0x30
-public:
-    CDecisionSimple()
-    {
-        for (int i = 0; i < 6; i++)
-        {
-            m_tasks[i] = CTaskTypes::TASK_NONE;
-            m_probs[i] = 0;
-        }
-    }
-    ~CDecisionSimple() {}
-    void Set(int *pTasks, uint8 *pProbs, const int iSize);
-    void SetDefault();
-    void MakeDecision(const int iTaskTypeToSeek, int16 &iTaskType, int &index) const;
-};
-
-class CDecisionMaker
-{
-    friend class CDecisionMakerTypes;
-public:
-    // one decision per event the decision makers respond to (m_eventIndices' values; the DWARF's anonymous enum,
-    // PedIntelligence.h:1008)
-    enum
-    {
-        MAX_NUM_DECISIONS = 41
-    };
-private:
-    CDecision m_decisions[MAX_NUM_DECISIONS];
-public:
-    void AddDecision(const int index, const CDecision &decision) { m_decisions[index] = decision; }
-    void FlushDecision(const int index) { m_decisions[index].SetDefault(); }
-    void AddEventResponse(const int index, const int iTaskType, float *pProbs, int *pBools)
-    {
-        m_decisions[index].Add(iTaskType, pProbs, pBools);
-    }
-    bool HasResponse(const int index) const
-    {
-        const CDecision &decision = m_decisions[index];
-        return decision.HasResponse();
-    }
-    CDecisionMaker() { SetDefault(); }
-    CDecisionMaker &operator=(const CDecisionMaker &src)
-    {
-        From(src);
-        return *this;
-    }
-    void SetDefault()
-    {
-        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
-        {
-            m_decisions[i].SetDefault();
-        }
-    }
-private:
-    void From(const CDecisionMaker &src)
-    {
-        for (int i = 0; i < MAX_NUM_DECISIONS; i++)
-        {
-            m_decisions[i] = src.m_decisions[i];
-        }
-    }
-    void MakeDecision(const int index, const int iEventSourceType, const bool bInVehicle, const int iTaskTypeToReject1,
-                      const int iTaskTypeToReject2, const int iTaskTypeToReject3, const int iTaskTypeToSeek,
-                      int16 &iTask, int16 &iFacialTask) const
-    {
-        const CDecision &decision = m_decisions[index];
-        decision.MakeDecision(iEventSourceType, bInVehicle, iTaskTypeToReject1, iTaskTypeToReject2, iTaskTypeToReject3,
-                              iTaskTypeToSeek, iTask, iFacialTask);
-    }
-};
-
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        DECISION_MAKER_PED_GROUPMEMBER,
-        DECISION_MAKER_PED_COP,
-        DECISION_MAKER_PED_RANDOM1,
-        DECISION_MAKER_PED_RANDOM2,
-        DECISION_MAKER_PED_RANDOM3,
-        DECISION_MAKER_PED_FIREMAN,
-        DECISION_MAKER_PED_EMPTY,
-        DECISION_MAKER_PED_INDOORS,
-        DECISION_MAKER_GROUP_RANDOM_AGGRESSIVE,
-        DECISION_MAKER_GROUP_RANDOM_PASSIVE,
-        DECISION_MAKER_MISSION0,
-        DECISION_MAKER_MISSION1,
-        DECISION_MAKER_MISSION2,
-        DECISION_MAKER_MISSION3,
-        DECISION_MAKER_MISSION4,
-        DECISION_MAKER_MISSION5,
-        DECISION_MAKER_MISSION6,
-        DECISION_MAKER_MISSION7,
-        DECISION_MAKER_MISSION8,
-        DECISION_MAKER_MISSION9,
-        MAX_NUM_DECISION_MAKER_TYPES
-    };
-    int m_iNoOfDecisionMakers;  // 0x0000
-    CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES];  // 0x0004
-    enum
-    {
-        DEFAULT_DECISION_MAKER = -1,
-        PLAYER_DECISION_MAKER = -2
-    };
-    static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-    static uint8 m_types[MAX_NUM_DECISION_MAKER_TYPES];
-private:
-    int m_eventIndices[96];  // 0xc034
-    CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
-    CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50
-    CDecisionMaker m_defaultPlayerPedDecisionMaker;  // 0xd4ec
-    CDecisionMaker m_defaultRandomPedGroupDecisionMaker;  // 0xde88
-    CDecisionMaker m_defaultMissionPedGroupDecisionMaker;  // 0xe824
-public:
-    void RemoveDecisionMaker(const int iDecisionMakerIndex);
-    void FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType);
-    void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float *pProbs,
-                          int *pBools);
-    bool HasResponse(const CPed &ped, const int *pEventTypes, const int iNoOfEventTypes) const;
-    void LoadEventIndices();
-    // public, as Init_overlay.cpp (which defines it) declares it
-    void LoadEventIndices(int *pMap, const char *pName);
-    // out of line on PC (004684f0, script.cpp's chunk)
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-    // PC's has no indexToReplace: it takes the first free slot
-    int AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType, const bool8 bDecisionMakerForMission);
-    int CopyDecisionMaker(const int index, const int iType, const bool8 bDecisionMakerForMission);
-    void MakeDecision(const CPed &ped, const int iEventType, const int iEventSourceType, const bool bInVehicle,
-                      const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3, const int iTaskToSeek,
-                      const bool bUseInGroupDecisionMaker, int16 &iTaskType, int16 &iFacialTaskType) const;
-    int MakeDecision(const CPedGroup &pedGroup, const int iEventType, const int iEventSourceType, const bool bInVehicle,
-                     const int iTaskToAvoid1, const int iTaskToAvoid2, const int iTaskToAvoid3,
-                     const int iTaskToSeek) const;
-    int GetEventIndex(const int iEventType) const { return m_eventIndices[iEventType]; }
-};
-
-class CDecisionMakerTypesFileLoader
-{
-public:
-    static char *ms_ped_DM_Names[];
-    static char *ms_grp_DM_Names[];
-    static void GetPedDMName(const int index, char *pName);
-    static void GetGrpDMName(const int index, char *pName);
-    // PC's has no indexToReplace (its callers push three arguments)
-    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const bool8 bDecisionMakerForMission);
-    static bool LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker);
-    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
-    static void ReStart();
-};
-
 const int CEntityScanner::ms_iScanPeriod = 16;
 
 void CEntityScanner::Clear()
@@ -635,7 +447,7 @@ void CDecision::SetDefault()
     int i;
     for (i = 0; i < MAX_NUM_CHOICES; i++)
     {
-        m_tasks[i] = -1;
+        m_tasks[i] = (CTaskTypes::eTaskType)-1;
 
         int j;
         for (j = 0; j < 4; j++)
@@ -652,7 +464,7 @@ void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*fac
     int i;
     for (i = 0; i < MAX_NUM_CHOICES; i++)
     {
-        m_tasks[i] = pTasks[i];
+        m_tasks[i] = (CTaskTypes::eTaskType)pTasks[i];
 
         int j;
         for (j = 0; j < 4; j++)
@@ -707,7 +519,7 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
 
     if (iEmptySlot != -1)
     {
-        m_tasks[iEmptySlot] = iTaskType;
+        m_tasks[iEmptySlot] = (CTaskTypes::eTaskType)iTaskType;
         int j;
         for (j = 0; j < 4; j++)
             m_probs[iEmptySlot][j] = (uint8)pProbs[j];
@@ -756,7 +568,7 @@ void CDecisionSimple::Set(int *pTasks, uint8 *pProbs, const int iSize)
     float fSum = 0.0f;
     for (i = 0; i < m_iSize; i++)
     {
-        m_tasks[i] = pTasks[i];
+        m_tasks[i] = (CTaskTypes::eTaskType)pTasks[i];
         fSum += pProbs[i];
         m_probs[i] = fSum;
     }
@@ -2666,6 +2478,13 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 // before multiplying in the object case, and clears m_bAlreadyHitByCar at the end. Tried for the store: a pointer
 // local assigned in that arm, at the player block's scope (dropped as dead). Not tried much past that: it's the
 // biggest function in the file, and the next step would be the event arguments' register choices.
+// (steam3, 2026-11-14) The player's last hit-speed arm now has the test both exes show, with a dead store for its
+// unknown body (see there): VC10 370 -> 86 instructions off Steam's 620a50 (the vehicle case is Steam's to the
+// instruction; what's left starts in the object case's damage block), cl 13 275 -> 226 masked and the original's
+// 0x114 frame. cl 13 drops the inner DotProduct test with a body it can see is dead, where 1.0 calls DotProduct out
+// of line and stores ebx (&pVehicle->m_vecMoveSpeed) to [esp+28h] (cornerAngle's slot): a dead store cl 13 kept, so
+// the original's target was probably something cl 13 couldn't prove dead. A pointer local (declared in the arm, at
+// the block's top, or NULL-initialised) doesn't keep it; vecHitOffset = m_vecMoveSpeed leaves code in VC10.
 void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
@@ -2724,9 +2543,14 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                         else
                         {
                             fHitSpeed = DotProduct(pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
-                            // Android's dead read. PC tests fVehicleSpeedSqr > 0.1f * 0.1f, fHitSpeed < 0.1f and the
-                            // vehicle's right against the ped's forward here (see the comment above the function)
-                            pVehicle->m_vecMoveSpeed.MagnitudeSqr();
+                            // Both exes test these three; what the body did is unknown: Steam keeps the tests with
+                            // nothing after them, 1.0 stores &pVehicle->m_vecMoveSpeed to a dead slot. This dead store
+                            // stands in for it (VC10 then has Steam's tests; cl 13 still drops the inner one)
+                            if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f)
+                            {
+                                if (DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
+                                    cornerAngle = 0.0f;
+                            }
                         }
 
                         if (fHitSpeed > 0.1f)

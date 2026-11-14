@@ -36,6 +36,8 @@
 
 class CMatrix;
 class CNodeRoute;
+class CPathInfoForObject;
+class CTempNode;
 class CTempPathNode;
 
 struct CNodesSwitchedOnOrOff
@@ -65,6 +67,7 @@ public:
     }
     void SetEmpty() { Region = EMPTY_NODE_REGION; }
     bool IsEmpty() const { return Region == EMPTY_NODE_REGION; }
+    bool IsInterior();
     bool operator==(const CNodeAddress &Other) const { return Region == Other.Region && Index == Other.Index; }
     bool operator!=(const CNodeAddress &Other) const { return Region != Other.Region || Index != Other.Index; }
     // one expression: Android's ifs leave a setb behind in FindLinksToGoWithTheseNodes
@@ -72,6 +75,9 @@ public:
     {
         return Region < Other.Region || (Region == Other.Region && Index < Other.Index);
     }
+    bool operator<=(const CNodeAddress &) const;
+    bool operator>(const CNodeAddress &) const;
+    bool operator>=(const CNodeAddress &) const;
 };
 
 class CLinkAddress
@@ -81,6 +87,7 @@ public:
     CLinkAddress() { SetEmpty(); }
     UInt32 GetRegion() const { return Address >> 10; }
     UInt32 GetIndex() const { return Address & 0x3ff; }
+    void Set(UInt32, UInt32);
     void SetEmpty() { Address = EMPTY_LINK_ADDRESS; }
     bool IsEmpty() const { return Address == EMPTY_LINK_ADDRESS; }
     bool operator==(const CLinkAddress &Other) { return Address == Other.Address; }
@@ -109,6 +116,8 @@ public:
     UInt8 TrafficLightsCycle : 2;
     UInt8 BridgeLights : 1;
     float OneWayLaneOffset();
+    void SetCoorsX(float);
+    void SetCoorsY(float);
     float GetCoorsX() { return (CoorsX / 8.0f); }
     float GetCoorsY() { return (CoorsY / 8.0f); }
     // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
@@ -160,6 +169,7 @@ public:
     UInt8 Dummy : 2;
     UInt8 Density : 4;
     UInt8 SpecialFunction : 4;
+    CPathNode();
     CPathNode *GetPrevious() { return pPrevious; }
     CPathNode *GetNext() { return pNext; }
     void SetPrevious(CPathNode *pPtr) { pPrevious = pPtr; }
@@ -170,6 +180,7 @@ public:
         CoorsY = Y * 8.0f;
         CoorsZ = Z * 8.0f;
     }
+    void SetCoors(CVector);
     // The parentheses round each coordinate: CWorld::RemoveFallenPeds and RemoveFallenCars only store the copy of the
     // position in the original's order with them, and the CVector & form's copy (667310) only gives its order with them
     CVector GetCoors() { return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
@@ -221,8 +232,12 @@ public:
     float RequestMaxX;
     float RequestMinY;
     float RequestMaxY;
+    CPathFind() {}
     void Init();
     void PreparePathData();
+    void SavePathFindData();
+    void TryToMergeExternalNode(float, float, float, CPathInfoForObject *, float, CTempNode *, Int32, UInt8);
+    void PreparePathDataForType(UInt8, CTempNode *, float, CPathInfoForObject *, Int32);
     void RemoveNodeFromList(CPathNode *pNode);
     void AddNodeToList(CPathNode *pNode, Int32 Dist);
     bool These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2);
@@ -242,6 +257,7 @@ public:
                                   float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff, bool bBetweenLevels,
                                   UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, bool bUnderBridge,
                                   UInt8 ArgSpecialFunction);
+    void ArrangeOneNodeList(CPathInfoForObject *, Int16);
     void RegisterMarker(CVector *pCoors);
     bool ThisNodeWillLeadIntoADeadEnd(CPathNode *pToNode, CPathNode *pFromNode);
     void TidyUpNodeSwitchesAfterMission();
@@ -299,7 +315,10 @@ public:
     void FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType, CNodeAddress *pNode1, CNodeAddress *pNode2,
                                     float *pOrientation, float MinDistApart, float CutoffDistForNodeSearch,
                                     bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bWaterNode);
+    Int32 FindNodeNearCoors(CVector, UInt8, float, float);
     float FindNodeOrientationForCarPlacement(CNodeAddress CarNode);
+    UInt8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector *, CNodeAddress *,
+                                   CNodeAddress *, float *, bool);
     UInt8 GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose,
                                    float MaxRadClose, CVector *pResult, CNodeAddress *pFromNode, CNodeAddress *pToNode,
                                    float *pFraction, bool bIncludeSwitchedOffs, CMatrix *pInvCam);

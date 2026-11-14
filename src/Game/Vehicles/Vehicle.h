@@ -428,9 +428,9 @@ public:
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
-    void RemoveAllUpgrades();
     // Vehicle.h:706 in the original's DWARF, without a body; garages.cpp's copy (447010) returns m_upgrades
     int16 *GetVehicleUpgradeArray() { return m_upgrades; }
+    void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
@@ -533,6 +533,8 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
+    uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel; }
+    float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;
     bool IsDriver(const CPed *pPed) const;
@@ -545,6 +547,7 @@ public:
     void SetCarDoorLocks(eCarLockState NewLockState) { m_eDoorLockState = NewLockState; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     uint8 GetCurrentGear() const { return m_nCurrentGear; }
+    bool ClutchDisengaged() const;
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
     void DoDriveByShootings();
     void ActivateBomb();

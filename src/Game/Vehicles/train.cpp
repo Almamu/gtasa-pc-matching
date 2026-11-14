@@ -60,16 +60,6 @@ extern bool gbModelViewer;
 // Floater.cpp's
 extern cBuoyancy mod_Buoyancy;
 
-// Android's PedIntelligence.h declares it; no header here does yet
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        DECISION_MAKER_PED_EMPTY = 6,
-    };
-};
-
 CVector CTrain::aStationCoors[6] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),
     CVector(1434.0f, 2632.0f, 13.0f),  CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f),

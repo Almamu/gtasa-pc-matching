@@ -86,20 +86,6 @@ enum eFiringTasks
     FTASK_END,
 };
 
-// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        MAX_NUM_DECISION_MAKER_TYPES = 20,
-    };
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-    void FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType);
-    void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float *pProbs,
-                          int *pBools);
-};
-
 void CTheScripts::ClearAllSuppressedCarModels()
 {
     for (UInt8 loop = 0; loop < 40; loop++)

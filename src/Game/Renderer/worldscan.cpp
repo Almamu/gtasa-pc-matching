@@ -14,6 +14,28 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) The last difference is the order of two `merge sunk` cross-jumps (block-layout log). The jump
+// optimiser (10755fcc) walks the instructions in order and tries `sunk` (1075353a) on each jmp; that matches backwards
+// from the jump and from its label, each walk running through labels (10753652 stops at C2's kinds 23, 24, 26 and 16,
+// some calls, or after 30 instructions). Here the jmp ending the i == iHighestY arm (line 292) comes first and takes
+// the whole `Floor(leftValue - leftDelta)` copy before the end label (n=9, into the outer else's minus arm); the
+// original instead first merges the outer else's two arms (our n=6 at@296), and the i == iHighestY copy then only
+// shares from `sub esp, 8` on. So presumably its jump was skipped on the first pass (its label not yet the end label,
+// or a label with nothing before it) and merged on a later one. The right side merges as ours does, so the left side's
+// source differs from the right's there. Not fixed: the outer else as `else if`, the general case's last test as one
+// `&&`, `;` after the outer else, the outer if's arms swapped (28 masked).
+// (steam3, 2026-11-14) Steam's VC10 build (75f180, `likely` pair: same calls and shape, 1027 against VC10's 1026
+// instructions) settles (1) and (3) below: VC10 68 -> 2 differing instructions against Steam, cl 13 25 -> 4 masked.
+// Steam increments count at the top of each edge loop's body (`xor eax, eax` before the loop, `inc eax` at its top,
+// stored to the slot and compared after the Floor test), so `count++;` first in the body and `count < NumHullPoints`
+// in the test; Steam copies lowest into a register for nextRight before the left loop, so nextRight = lowest is set
+// next to nextLeft = lowest (both loops then are Steam's, and cl 13's count is the original's); and Steam compares the
+// row counter's own slot with no copy from iLowestY, so the row loop's counter is the Floor of lowestY itself (i here).
+// libGTASA's rows still have Android's `iLowestY = ` (line 223) and `++count` in the test (238, 249), so the PC source
+// differs from Android's there. Left (cl 13): only (2) below, the i == iHighestY arm's `Floor(leftValue - leftDelta)`
+// merged whole into the outer else's copy where the original keeps its own fld/fsub (the right side's twin merges as
+// the original does). Not fixed by swapping the outer else's arms, the inner arm's, the first arm's, or the outer else
+// as one Floor of a ternary.
 // (tri5, 2026-11-13: source) The first difference is NumHullPoints' slot, but what's left is the shape of the do-while
 // tests below (front end), not a back-end stage.
 // Android's, and its shape, but for the first loop: the original copies the points down with C3 < NumPoints - 1 and
@@ -127,7 +149,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
     int32 left, right, nextLeft, nextRight;
     float lowestY = HullPoints[0].y;
     float highestY = HullPoints[0].y;
-    int32 iLowestY, iHighestY;
+    int32 iHighestY;
     float leftDelta, rightDelta;
     float leftValue, rightValue;
     int32 tempLeftValue = 9999, tempRightValue = -9999;
@@ -149,13 +171,15 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
         }
     }
 
-    iLowestY = CMaths::Floor(lowestY);
+    i = CMaths::Floor(lowestY);
     iHighestY = CMaths::Floor(highestY);
 
     nextLeft = lowest;
+    nextRight = lowest;
     count = 0;
     do
     {
+        count++;
         left = nextLeft;
         nextLeft = left - 1;
         if (nextLeft < 0)
@@ -163,12 +187,12 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
         if (HullPoints[left].x < tempLeftValue)
             tempLeftValue = CMaths::Floor(HullPoints[left].x);
     } while ((int32)CMaths::Floor(HullPoints[left].y) == (int32)CMaths::Floor(HullPoints[nextLeft].y) &&
-             ++count < NumHullPoints);
+             count < NumHullPoints);
 
-    nextRight = lowest;
     count = 0;
     do
     {
+        count++;
         right = nextRight;
         nextRight = right + 1;
         if (nextRight == NumHullPoints)
@@ -176,7 +200,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
         if (HullPoints[right].x > tempRightValue)
             tempRightValue = CMaths::Floor(HullPoints[right].x);
     } while ((int32)CMaths::Floor(HullPoints[right].y) == (int32)CMaths::Floor(HullPoints[nextRight].y) &&
-             ++count < NumHullPoints);
+             count < NumHullPoints);
 
     difference = CMaths::Ceil(HullPoints[right].y) - HullPoints[right].y;
     rightValue = HullPoints[right].x;
@@ -187,7 +211,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
     leftDelta = CalcNewDeltaVal(&HullPoints[left], &HullPoints[nextLeft]);
     leftValue += difference * leftDelta;
 
-    if (iLowestY != iHighestY)
+    if (i != iHighestY)
     {
         if (leftDelta < 0.0f)
         {
@@ -201,7 +225,6 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
         }
     }
 
-    i = iLowestY;
     while (i <= iHighestY)
     {
         for (C = tempLeftValue; C <= tempRightValue; C++)

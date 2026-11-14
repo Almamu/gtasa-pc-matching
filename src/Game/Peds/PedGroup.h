@@ -3,6 +3,7 @@
 
 #include "../Core/General.h"
 #include "../Core/dma.h"
+#include "PedAttractor.h"
 #include "PedType.h"
 
 class CEvent;
@@ -36,6 +37,7 @@ public:
     CPedGroupMembership();
     CPedGroupMembership(const CPedGroupMembership &src);
     ~CPedGroupMembership();
+    CPedGroupMembership &operator=(const CPedGroupMembership &);
     void SetPedGroup(CPedGroup *pPedGroup) { m_pPedGroup = pPedGroup; }
     void Flush();
     void RemoveMember(const int iSlot);
@@ -60,34 +62,6 @@ private:
     void From(const CPedGroupMembership &src);
 };
 
-// 0x14 bytes, the stride of CPedGroupIntelligence's arrays and of CPedAttractor's (Android has it in PedAttractor.h)
-class CPedTaskPair
-{
-public:
-    CPed *m_pPed;
-    CTask *m_pTask;
-    int m_iSlot;
-    int m_matchID;
-    bool m_bUsedTask;
-    CPedTaskPair()
-        : m_pPed(NULL),
-          m_pTask(NULL),
-          m_iSlot(-1),
-          m_matchID(0),
-          m_bUsedTask(false)
-    {
-    }
-    CPedTaskPair(CPed *pPed, CTask *pTask, const int iSlot)
-        : m_pPed(pPed),
-          m_pTask(pTask),
-          m_iSlot(iSlot),
-          m_matchID(0),
-          m_bUsedTask(false)
-    {
-    }
-    void Flush();
-};
-
 class CPedGroupDefaultTaskAllocator
 {
 public:
@@ -101,6 +75,8 @@ class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskA
 {
 public:
     CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 0; }  // vtable 1
 };
@@ -109,6 +85,8 @@ class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAl
 {
 public:
     CPedGroupDefaultTaskAllocatorFollowLimited() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorFollowLimited() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 1; }  // vtable 1
 };
@@ -117,6 +95,8 @@ class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAlloc
 {
 public:
     CPedGroupDefaultTaskAllocatorStandStill() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorStandStill() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 2; }  // vtable 1
 };
@@ -125,6 +105,8 @@ class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator
 {
 public:
     CPedGroupDefaultTaskAllocatorChat() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorChat() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 3; }  // vtable 1
 };
@@ -133,6 +115,8 @@ class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator
 {
 public:
     CPedGroupDefaultTaskAllocatorRandom() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorRandom() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 5; }  // vtable 1
 };
@@ -141,6 +125,8 @@ class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskA
 {
 public:
     CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
     virtual int GetType() const { return 4; }  // vtable 1
 };
@@ -154,6 +140,8 @@ public:
     static CPedGroupDefaultTaskAllocatorChat ms_chatAllocator;
     static CPedGroupDefaultTaskAllocatorRandom ms_randomAllocator;
     static CPedGroupDefaultTaskAllocatorSitInLeaderCar ms_sitInLeaderCarAllocator;
+    CPedGroupDefaultTaskAllocators();
+    ~CPedGroupDefaultTaskAllocators();
     static const CPedGroupDefaultTaskAllocator *Get(const int iType);
 };
 
@@ -170,6 +158,8 @@ public:
         DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR,
         DEFAULT_TASK_ALLOCATOR_RANDOM,
     };
+    CPedGroupDefaultTaskAllocatorTypes();
+    ~CPedGroupDefaultTaskAllocatorTypes();
 };
 
 class CPedGroupIntelligence
@@ -214,7 +204,9 @@ public:
     void SetDefaultTaskAllocatorType(const int iType);
     void SetDefaultTaskAllocator(const CPedGroupDefaultTaskAllocator *p);
     void SetPrimaryTaskAllocator(CTaskAllocator *p);
+    CTaskAllocator *GetPrimaryTaskAllocator();
     void SetEventResponseTaskAllocator(CTaskAllocator *p);
+    CTaskAllocator *GetEventResponseTaskAllocator();
     void ComputeDefaultTasks(CPed *pPed);
     void ComputeScriptCommandTasks();
     CTaskAllocator *ComputeEventResponseTasks();
@@ -233,6 +225,8 @@ public:
 class CGroupEventHandler
 {
 public:
+    CGroupEventHandler();
+    ~CGroupEventHandler();
     static CTaskAllocator *ComputeEventResponseTasks(const CEventGroupEvent &rEventGroupEvent, CPedGroup *pPedGroup);
 protected:
     static CTaskAllocator *ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
@@ -301,7 +295,6 @@ private:
     CPedGroupMembership m_membership;  // 0x08
     CPedGroupIntelligence m_intelligence;  // 0x30
     int8 m_iGroupCreatedBy;  // 0x2d0
-    uint8 _pad2d1[0x3];  // 0x2d1: not declared yet
 public:
     CPedGroup();
     ~CPedGroup();
@@ -354,6 +347,8 @@ public:
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     static bool ms_bIsPlayerOnAMission;
     static int ms_iNoOfPlayerKills;
+    CPedGroups();
+    ~CPedGroups();
     static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);

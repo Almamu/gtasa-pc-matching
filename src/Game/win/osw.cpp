@@ -359,6 +359,13 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
+// (solo77, 2026-11-14) No other game function in the binary has `and r32, 1` followed by `test r8, r8` on it (one
+// in Ped.cpp is a bitfield store), so it's not a form the file's other code shares. In a scratch file, 50 more forms
+// all give `test al, 1`: a mask in a local, a 1-bit signed or enum field, `!!`, `== true`, `(u8)x == 1`, a `volatile`
+// read, a struct copy, an aggregate (struct or array) local for the flag, if/else assigning a flag, an inline with an
+// if and two returns, `% 256`, `^ 0`, `| 0`. The dword load and `and` come only with a second use of the int (`u8 b =
+// x; ... Out(x)`, `b && x == 1`, `b && ... && x`, `(u8)(x ? x : 0)`), and each leaves a test or store this function
+// doesn't have.
 // (solo19, 2026-11-14) In a scratch file cl 13 gives the original's dword load and `and` only when the masked value is
 // also used as an int (`int f = vm.flags & 1; bool b = f; ... out(f);`), and narrows to `test al, 1` for every
 // single-use form (bitfields, inlines taking int or bool, switches on it, `% 2` gives `and ecx, 80000001h`); in the
@@ -2734,6 +2741,18 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (solo77, 2026-11-14) 150 -> 2 bytes. Every register difference was one step of the eax/ecx/edx rotation, starting
+// in WM_SIZING: with plain int width and height locals (either order, or the call written inline) `window` is loaded
+// into eax, one pick behind the original, and every later case follows (LBUTTONDOWN, MOUSEMOVE, the unit mask's
+// shl/test, the last DefWindowProcA). Any aggregate local for the size, assigned height first, gives the original's
+// registers in WM_SIZING and so in the rest of the function: RwRect, RECT, SIZE and int[2] all do, width first is 15
+// bytes off, so which type it was isn't decided (RwRect, as WM_SIZE has one). A scratch switch shows the rotation: a
+// case moved ahead shifts the next case's `movsx ecx/edx` to `movsx edx/eax`, the pattern this draft had.
+// What's left is one jump table entry: 0x20a goes to LBUTTONUP's epilogue copy (74833e) where the original's goes to
+// WM_CLOSE's (748048), as WM_TIMER's `je` does here too. The log has `merge tail n=1` of the empty `return 0` into the
+// latest `return 0` before it in the epilogue's jump list, LBUTTONUP's, wherever the case is (first, last, before or
+// after WM_CLOSE, before LBUTTONUP), split or swapped, as a fallthrough from WM_CLOSE, with LBUTTONUP split into its
+// three cases in four orders, with `default: break;` or a result local for the last call.
 // (solo19, 2026-11-14) WM_MOUSEMOVE through 16-bit locals (`short x = LOWORD(lParam); short y = HIWORD(lParam);` in
 // either order, the shifts written out, y alone): the same 150 bytes, so the x and y registers follow the function's
 // eax pattern, not a 16-bit variable.
@@ -2963,10 +2982,11 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         }
 
         RECT *rect = (RECT *)lParam;
-        int height = rect->bottom - rect->top;
-        int width = rect->right - rect->left;
+        RwRect r;
+        r.h = rect->bottom - rect->top;
+        r.w = rect->right - rect->left;
 
-        SetWindowPos(window, HWND_TOP, 0, 0, width, height, SWP_NOMOVE);
+        SetWindowPos(window, HWND_TOP, 0, 0, r.w, r.h, SWP_NOMOVE);
         CPostEffects::SetupBackBufferVertex();
         return 0;
     }

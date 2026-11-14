@@ -6271,6 +6271,28 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) The onscreen Dist test is `Dist > (CMaths::Max(170.0f, (float)ExtendedRemovalRange) * GDM) ||`:
+// libGTASA's row 1606 has its `*`, GenerationDistMultiplier and `||` at 85/97/123, which fit this text at the depth's
+// offset (-14, as rows 1559/1561 next to it) and Android's (-6, -6, -5) don't: one more character between the `*` and
+// the `||` (the bracket) and seven more ahead of them (the cast). The bracket's node fixes the `add esp, 8` before the
+// fcomp, but every C2 temporary is one higher, which turns two FindNodePointer(FromNode) sums round (`lea ebp, [eax +
+// edx]`): the commute log ranks the node pointer's load [tv6307+0] at (6307*64*256 + 8) & 0xffff = c008 against the
+// index product's tv6311 at 29c0, and tv6308 gives 0008, so the load goes second: the same masked count, 43 bytes (48).
+// Probe: one more front-end symbol on top (an unused `float x = 1.0f;` at the top, or three; two don't) fixes those two
+// AND the Density loads, leaving only SetCoors.z's `mov ecx, ebp` (9 bytes) - so the Density loads are numbering
+// too. Not found naturally: the original's other DWARF locals (pPlayer, TempVec, RequiredDistance, bClearAreaTest)
+// declared unused change nothing (TempVec, a CVector, moves the frame), and RequiredDistance/bClearAreaTest as named
+// arguments of GenerateCarCreationCoors2 are far worse (46/118 masked).
+// (steam3, 2026-11-14) Line table: libGTASA's Density row (1049) is one column at the start of the right-hand side,
+// a macro's, so `MIN(From, To)` (VC10 = Steam there either way); SetCoors.z's last product is `To.z * Fraction`
+// (columns exact, no brackets); the eight link-direction products are `UNK_MACRO_422760(...) * Invert` as in the rest
+// of the file (column counts now agree). cl 13 is unchanged by all three (9 masked: the Density loads, `mov ecx,
+// ebp` one slot early in SetCoors.z, `add esp, 8` before the onscreen Dist fcomp). Probes: brackets round both
+// SetCoors.z products fix the `mov ecx, ebp` and brackets round `(Max(...) * GenerationDistMultiplier)` then fix the
+// fcomp (7 masked), but libGTASA's columns show no brackets in SetCoors.z, so not kept. The Density loads follow the
+// operand order cl 13 sees first: `To > From ? From : To` (or `To >= From`) gives the original's loads and default
+// store but `cmp al, cl; ja` for `cmp cl, al; jb` (5 bytes); MIN(To, From), the other four orders, UInt8/Int32
+// Density, Density declared first or at the top, and ToNode declared before FromNode don't.
 // (steam2, 2026-11-14) Steam (431fb0) stores ClosestZ = 1.0e9f BEFORE `if (bIsBoat)` and lays out the water test's
 // delete-and-return arm first, so the test is `if (!GetWaterLevel(...)) { delete; return; } else ClosestZ = WaterZ;`;
 // Steam computes the bound radius into a slot before GetPosition()'s test (Android's GetBoundRadius() getter, not
@@ -6481,9 +6503,7 @@ void CCarCtrl::GenerateOneRandomCar()
     {
         bool bIsBoat = false;
         UInt32 Density;
-        Density = ThePaths.FindNodePointer(FromNode)->Density < ThePaths.FindNodePointer(ToNode)->Density
-                      ? ThePaths.FindNodePointer(FromNode)->Density
-                      : ThePaths.FindNodePointer(ToNode)->Density;
+        Density = MIN(ThePaths.FindNodePointer(FromNode)->Density, ThePaths.FindNodePointer(ToNode)->Density);
         if ((CGeneral::GetRandomNumber() & 15) <= Density)
         {
             if (ThePaths.FindNodePointer(FromNode)->WaterNode)
@@ -6798,14 +6818,14 @@ void CCarCtrl::GenerateOneRandomCar()
                         FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
                     }
 
-                    OldDirX = pNewVehicle->AutoPilot.InvertDirOldLink *
-                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f);
-                    OldDirY = pNewVehicle->AutoPilot.InvertDirOldLink *
-                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb * 0.01f);
-                    NewDirX = pNewVehicle->AutoPilot.InvertDirNewLink *
-                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb * 0.01f);
-                    NewDirY = pNewVehicle->AutoPilot.InvertDirNewLink *
-                              (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb * 0.01f);
+                    OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb) *
+                              pNewVehicle->AutoPilot.InvertDirOldLink;
+                    OldDirY = UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb) *
+                              pNewVehicle->AutoPilot.InvertDirOldLink;
+                    NewDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb) *
+                              pNewVehicle->AutoPilot.InvertDirNewLink;
+                    NewDirY = UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb) *
+                              pNewVehicle->AutoPilot.InvertDirNewLink;
 
                     OldLaneOffset = (pNewVehicle->AutoPilot.OldLane +
                                      ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
@@ -6837,14 +6857,14 @@ void CCarCtrl::GenerateOneRandomCar()
                                     ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->GetCoorsY() -
                                         NewDirX * NewLaneOffset,
                                     0.0f),
-                            pNewVehicle->AutoPilot.InvertDirOldLink *
-                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f),
-                            pNewVehicle->AutoPilot.InvertDirOldLink *
-                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb * 0.01f),
-                            pNewVehicle->AutoPilot.InvertDirNewLink *
-                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb * 0.01f),
-                            pNewVehicle->AutoPilot.InvertDirNewLink *
-                                (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb * 0.01f)) *
+                            UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb) *
+                                pNewVehicle->AutoPilot.InvertDirOldLink,
+                            UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirYb) *
+                                pNewVehicle->AutoPilot.InvertDirOldLink,
+                            UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirXb) *
+                                pNewVehicle->AutoPilot.InvertDirNewLink,
+                            UNK_MACRO_422760(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb) *
+                                pNewVehicle->AutoPilot.InvertDirNewLink) *
                         (1000.0f / pNewVehicle->AutoPilot.ActualSpeed);
                     pNewVehicle->AutoPilot.TimeToLeaveLink =
                         CTimer::GetTimeInMilliseconds() -
@@ -6872,7 +6892,7 @@ void CCarCtrl::GenerateOneRandomCar()
                     float DiffLength = Diff.Magnitude();
                     SetCoors = Result + Diff * (PullBackDistance / DiffLength);
                     SetCoors.z = ThePaths.FindNodePointer(FromNode)->GetCoors().z * (1.0f - Fraction) +
-                                 Fraction * ThePaths.FindNodePointer(ToNode)->GetCoors().z;
+                                 ThePaths.FindNodePointer(ToNode)->GetCoors().z * Fraction;
 
                     ClosestZ = 1.0e9f;
                     if (bIsBoat)
@@ -6962,8 +6982,8 @@ void CCarCtrl::GenerateOneRandomCar()
                     if (pNewVehicle->GetIsOnScreen())
                     {
                         Dist = (PlayerPos - pNewVehicle->GetPosition()).Magnitude2D();
-                        if (Dist > CMaths::Max(170.0f, pNewVehicle->ExtendedRemovalRange) *
-                                       TheCamera.GenerationDistMultiplier ||
+                        if (Dist > (CMaths::Max(170.0f, (float)pNewVehicle->ExtendedRemovalRange) *
+                                       TheCamera.GenerationDistMultiplier) ||
                             Dist < TheCamera.GenerationDistMultiplier * 150.0f)
                         {
                             delete pNewVehicle;
@@ -8944,6 +8964,15 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) DirVec2's operand order is cl 13's rank wrap: the commute log has the seed as tv1085 (rank f40)
+// between link1's tv1081 (e40) and link2's tv1098 (1280), where the original puts the seed first in both, so it needs
+// seed > link2 mod 1024, i.e. 62-74 fewer temporaries ahead of the wobble (seed 1011-1023, link2 past 1024) - no other
+// count works. The temporaries move in pools of 32, not one by one: a logging compile cut after this function shows
+// one SetMoveSpeed(CVector(0, 0, 0)) statement worth exactly 32, the wait case's NotStuck and Moving timer reads 32
+// together and 0 alone (as do the time test's or Interp's read, or the chained `Moving = NotStuck = GetTime()`), the
+// float SetMoveSpeed(x, y, z) overload 0, Interp's outer brackets 1 and a scope brace or an unused local 0. So the
+// original has two pools (64) fewer, which none of these gives naturally: both cases keep their own SetMoveSpeed and
+// three timer reads in the original's asm.
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble's y sums are signed (solo60's note
 // below; it used to add the whole 16-bit address through a cast, which is the same bytes once cl drops GetIndex()'s
 // mask). Before solo60 it still
@@ -8970,6 +8999,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
 // `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
 // `/ 8` and `% 8` add sign fixes.
+// (steam3, 2026-11-14) Since solo60's wobble casts below, VC10 compiles this text to Steam's 438c50 exactly (dual.py:
+// `VC10 matches Steam`), so it is the re-release's source; cl 13's 13 masked instructions (Interp's fstp, DirVec2's
+// operand order) are 1.0's numbering, not a statement. It isn't dual, as the cl 13 side isn't SecuROM's bytes.
 // (solo60, 2026-11-14) 648 -> 110 bytes (24 -> 13 masked). The wobble is GetIndex() (cl drops its 0x3ff mask, as
 // & 7 and >> 3 & 7 only read the low bits), and the y sums are cast to Int32 before the shift: the original's `sar` needs a signed sum, and
 // that signed add is a separate expression from the x line's unsigned one, so cl no longer shares it. libGTASA's rows

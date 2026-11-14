@@ -1,3 +1,18 @@
+// FAKEMATCH (#1157): GetControllerSettingTextKeyBoard (52fe10) gets its two arguments' registers the original's way
+// round only while the file's symbol numbers sit in a window mod 64. With main's DWARF headers (#2500, #2502) and the
+// inline-copy accessors' header symbols (asmonly) together it no longer matched with no pad; 51 is the middle of
+// 42-60, the widest window
+struct ControllerConfigPad0; struct ControllerConfigPad1; struct ControllerConfigPad2; struct ControllerConfigPad3; struct ControllerConfigPad4;
+struct ControllerConfigPad5; struct ControllerConfigPad6; struct ControllerConfigPad7; struct ControllerConfigPad8; struct ControllerConfigPad9;
+struct ControllerConfigPad10; struct ControllerConfigPad11; struct ControllerConfigPad12; struct ControllerConfigPad13; struct ControllerConfigPad14;
+struct ControllerConfigPad15; struct ControllerConfigPad16; struct ControllerConfigPad17; struct ControllerConfigPad18; struct ControllerConfigPad19;
+struct ControllerConfigPad20; struct ControllerConfigPad21; struct ControllerConfigPad22; struct ControllerConfigPad23; struct ControllerConfigPad24;
+struct ControllerConfigPad25; struct ControllerConfigPad26; struct ControllerConfigPad27; struct ControllerConfigPad28; struct ControllerConfigPad29;
+struct ControllerConfigPad30; struct ControllerConfigPad31; struct ControllerConfigPad32; struct ControllerConfigPad33; struct ControllerConfigPad34;
+struct ControllerConfigPad35; struct ControllerConfigPad36; struct ControllerConfigPad37; struct ControllerConfigPad38; struct ControllerConfigPad39;
+struct ControllerConfigPad40; struct ControllerConfigPad41; struct ControllerConfigPad42; struct ControllerConfigPad43; struct ControllerConfigPad44;
+struct ControllerConfigPad45; struct ControllerConfigPad46; struct ControllerConfigPad47; struct ControllerConfigPad48; struct ControllerConfigPad49;
+struct ControllerConfigPad50;
 #include "controllerconfig.h"
 #include "Pad.h"
 #include "FileMgr.h"

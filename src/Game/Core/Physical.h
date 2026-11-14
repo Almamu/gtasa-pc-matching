@@ -119,15 +119,20 @@ public:
         ApplyTurnForce(CVector(fx, fy, fz), CVector(ox, oy, oz));
     }
     float GetLightingTotal() const;
+    CVector GetSpeed(float xo, float yo, float zo) { return GetSpeed(CVector(xo, yo, zo)); }
     CVector GetSpeed(CVector vecOffset);
     float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     float GetTurnMass() { return m_fTurnMass; }
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
+    float GetAirResistance();
     void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
+    float GetElasticity();
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
+    float GetBuoyancyConstant();
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
+    void SetCentreOfMass(const CVector &);
     void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
     bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
@@ -144,6 +149,7 @@ public:
     uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
+    void ApplyForce(float, float, float, float, float, float);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
     float GetMass() { return m_fMass; }
@@ -168,8 +174,11 @@ public:
                                  CVector &vecSpeed);
     void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
     void ApplyGravity();
+    void ApplyFrictionMoveForce(float, float, float);
     void ApplyFrictionMoveForce(CVector vecForce);
+    void ApplyFrictionTurnForce(float, float, float, float, float, float);
     void ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset);
+    void ApplyFrictionForce(float, float, float, float, float, float);
     void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
     void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
     bool GetHasCollidedWithAnyObject();

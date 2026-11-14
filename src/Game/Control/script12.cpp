@@ -94,14 +94,6 @@ inline bool CPedModelInfo::GetFlag(uint32 type)
 // hud.cpp's width of the help message box
 extern float textBoxWidth;
 
-// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
-class CDecisionMakerTypes
-{
-public:
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-    int CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission);
-};
-
 bool IsVecIn2dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float TargetX2, float TargetY2,
                          float DistanceFrom1To4);
 bool IsVecIn3dAngledArea(CVector &vecPos, float TargetX1, float TargetY1, float TargetZ1, float TargetX2,

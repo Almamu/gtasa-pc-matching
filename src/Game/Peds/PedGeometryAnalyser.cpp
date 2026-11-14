@@ -179,6 +179,12 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 }
 
 #ifdef NONMATCHING
+// (steam3, 2026-11-14) Steam's VC10 build (60ddc0, `likely` pair: same calls and shape, 1099 against 1093 instructions)
+// stores the FLT_MAX bounds before it computes ped_base and ped_top, and sums OffsetWidth as Android writes it
+// (Width1 + Width2): both written so, VC10 166 -> 148 against Steam and cl 13 29 -> 23 masked. The rest of VC10's
+// difference is x87 operand order in the Offset products and the corners (Steam loads the matrix member first); a
+// greedy search over every Offset statement's operand and term orders (VC10 only) found nothing better, and the
+// statements are Android's columns, so that looks like the compilers', not the source.
 // the setup of the object branch differs: the original keeps the FLT_MAX vectors in stack slots and has a word test in ax
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
@@ -235,14 +241,14 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         }
         else
         {
+            bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
+            bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
+
             float ped_base = fHeight - 1.0f;
             float ped_top = fHeight + 1.0f;
             CVector wld_min, wld_max;
             CVector sphere_min, sphere_max;
             int i;
-
-            bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
-            bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
 
             for (i = 0; i < pColData->m_nNoOfBoxes; i++)
             {
@@ -362,7 +368,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         }
 
         OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
-        OffsetWidth = ABS(OffsetWidth2) + ABS(OffsetWidth1);
+        OffsetWidth = ABS(OffsetWidth1) + ABS(OffsetWidth2);
 
         MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
 
@@ -959,6 +965,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (steam3, 2026-11-14) Steam's 610fd0 is this function (`likely` pair; 324 instructions on both sides, same calls):
+// VC10 is 34 instructions off it, all x87 operand order in the dot products (Steam loads w/v1's member first) plus
+// Steam's fabs. Swapping DotProduct's arguments for fDot or for f1/f2 leaves VC10 at 34 (and cl 13 at 16), so the
+// order is the compilers' or Steam's own Vector.h, not this text: no lead.
 // (clangcol, 2026-11-14) The original's columns, checked against r15c clang on candidate lines, give the shape here:
 // f1 and f2 are `DotProduct(v1,normals[i]) + ds[i]` (DotProduct's own rows, then the add at 1451:46 and 1452:46),
 // normals[i] is DotProduct's v2 (its loads sit at v2's columns), and t recomputes the dot product, as here: its
