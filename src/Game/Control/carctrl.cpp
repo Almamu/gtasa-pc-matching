@@ -8912,6 +8912,13 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // (after the switch, so the stuck/brake cases return), and everything from Interp to SetMoveSpeed at two, inside the
 // status test (`if (GetStatus() != STATUS_PHYSICS) { ... }`, its `!=` at column 28) rather than after an early return.
 // Written either way, or both: the same 648 bytes.
+// (steamw, 2026-11-14) Steam's VC10 build (438c50, certain) is this source's VC10 code instruction for instruction but
+// for the wobble sums, so the stores, the z order and the link registers above are cl 13's own: Steam keeps RandomSeed
+// in one register for both links but adds it to each link TWICE (`lea edx, [eax + ecx]` for x, `add ecx, eax; sar ecx,
+// 3` for y), where VC10 shares one sum as cl 13 does. So the two sums differ as expressions in the original. The link
+// written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
+// `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
+// `/ 8` and `% 8` add sign fixes.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
