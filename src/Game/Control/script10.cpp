@@ -1118,7 +1118,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     CVector TempCoors;
     Int32 IPLSlotIndex;
     Char IPLName[18];
-    float temp_float, fMinHeightAboveTerrain;
+    float temp_float, fDistance, fMinHeightAboveTerrain;
     CTrain *pTrainEngine, *pTrainCarriage;
     Int32 *pGlobalVar;
     UInt32 ItemID;
@@ -1262,7 +1262,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             pTargetEntity = CPools::GetPedPool().GetAt(ScriptParams[1]);
         if (ScriptParams[2] >= 0)
             pTargetEntity = CPools::GetVehiclePool().GetAt(ScriptParams[2]);
-        temp_float = *(float *)&ScriptParams[3];
+        fDistance = *(float *)&ScriptParams[3];
         fMinHeightAboveTerrain = *(float *)&ScriptParams[4];
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_KEEP_ENTITY_IN_VIEW);
         if (pVehicle->AutoPilot.pTargetEntity)
@@ -1271,7 +1271,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         pTargetEntity->RegisterReference(&pVehicle->AutoPilot.pTargetEntity);
         ((CHeli *)pVehicle)->m_MinHeightAboveTerrain = fMinHeightAboveTerrain;
         pVehicle->AutoPilot.CruiseSpeed = 100;
-        pVehicle->AutoPilot.HooverDistFromTarget = temp_float;
+        pVehicle->AutoPilot.HooverDistFromTarget = fDistance;
         return 0;
     case 1921:  // COMMAND_GET_WEAPONTYPE_MODEL
         CollectParameters(1);
