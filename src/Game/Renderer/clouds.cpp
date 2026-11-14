@@ -1498,6 +1498,9 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (solo46, 2026-11-14) Also the movzx-first shape spelled with a byte of its own before the `& 1`: a fourth struct
+// member, a UInt8 or char local, `ok` or `f.a` reused for it (assigned in the last arm, `return x & 1;`), and
+// `(UInt8)((x >> 9) & 1)`: cl folds the movzx in all of them (1 instruction), and the member set in the first arm is 9.
 // (solo19, 2026-11-14) Still 4 bytes, the movzx: cl folds it for the shade bit through the `ok` flag, a struct member
 // assigned in the last arm, an inline taking a UInt8 or returning UInt8/bool8, Int8/char/UInt16 casts, `!= 0`, and
 // `?:` forms (17 spellings).
