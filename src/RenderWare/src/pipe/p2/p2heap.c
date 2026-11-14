@@ -4,84 +4,58 @@
 
 #include "../../plcore/baerr.h"
 
-/* Static, as in Android and the SDK's p2heap.obj. HeapFreeBlocksNewEntry is a draft, compiled in the matching build
- * too, though not linked, and the matched callers reach the asm's copy through an alias (#458) */
+/* Static, as in Android and the SDK's p2heap.obj. (#458: the callers reached the asm's copy of
+ * HeapFreeBlocksNewEntry through an alias while it was a draft) */
 static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
 static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
                            RxHeap *heap);
 static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 size);
 
-/* A draft, compiled in the matching build too (see the declarations above) */
-/* (sdkreg, 2026-11-13) rwcore.lib's p2heap.obj has the same FPO record but for the prologue: 10 bytes against our 6,
-   as its heap load (`mov esi, [esp + 14h]`) comes before `push edi`, VC6 pushing a register just before its first
-   use; the same swap seen from the other side. The SDK object's rcsid string at the top (before or after the
-   includes) changes nothing. */
-/* (m1s1, 2026-11-13) VC6 also allocates before it merges copies: `heap->freeBlocks = freeBlocks;` at the end of the
-   fix-up's `if` and again in a new `else` adds a block (weight 2) to both ranges (heap 65, freeBlocks 69) and the code
-   is the same 23 bytes off. A probe store of heap in the realloc block's head (77/57), the loop (83/63) or the final
-   index (69/65) gives heap the lead; a copy of the final NULL test in each arm of the size test isn't merged (0xb9
-   against 0xb0), and six spellings of the final index change nothing */
-/* (tri4, 2026-11-13, VC6 allocator log, block by block) heap minus freeBlocks: entry block (weight 5) +20, realloc
-   block (5) -20, error arm (2) +8, the fix-up's pre-header (4: entriesUsed, its copy, iter, freeBlocks) -12, the final
-   NULL test (2, heap only live) -6, the final index (4) +8, the last return (1) -2: -4 in all (61 against 65). One
-   range more in the entry block, or one fewer in the realloc block (its five: the realloc result, entriesAlloced + 32,
-   freeBlocks, the constant 0, heap), makes it a tie, which heap wins on its lower order (10 against 13). Not found: the
-   form that adds or drops that range with the same code */
-/* (al1, 2026-11-12) The logging VC6 (#2047): freeBlocks (prio 65, order 13) is coloured before heap (61, order 10) and
-   takes esi; the original's pairing needs heap first, 4 more (a tie goes to heap's lower order). heap's lead is in the
-   entry block (weight 5, 6 refs against 2) and the error arm (weight 2, 6 against 2); freeBlocks' in the realloc block
-   (weight 5, 6 refs against 2). `!freeBlocks` for either NULL test, `entriesUsed != 0` or bare for the counter tests and
-   the size test turned round leave every number as it is; Android's `return &freeBlocks[...]` / `return NULL` (or a
-   `return NULL` in the error arm) give heap 47-51 and freeBlocks 51-65, so the order stays (138-150 bytes). */
-/* (rw6a) Indexing heap->freeBlocks at the end (`&heap->freeBlocks[heap->entriesUsed++]`) gives the original's
-   registers (heap in esi, freeBlocks in edi) but reloads the pointer (4 instructions; `heap->entriesUsed++;` then
-   `[heap->entriesUsed - 1]` also swaps them, 8). A batch of 4752 forms (declaration and load orders, initialised
-   declarations, the realloc's argument, the size test's form, the error arm first or returning, three loop forms,
-   three comparison orders, five end forms, the entries' add apart) leaves the rest at 20. */
-/* (rw3b) Also no change: a while or indexed loop for the fix-up, a ternary or `return &freeBlocks[...]` at the end */
-/* Draft: the code is the original's, but heap and freeBlocks swap registers (esi and edi here, edi and esi in the
- * original). The SDK's p2heap.obj (48 build 9044) has the game's bytes; changing the declarations, the loop, the tests'
- * order or the returns didn't move cl 13's choice. Still 23 bytes under VC6 (#1832): the declarations' and the first
- * loads' order, Android's test order and return, the loop's forms, a separate add of entriesAlloced and a local for
- * the realloc's result change nothing; nor do locals initialised at their declaration or a static definition. */
+/* (rwline, 2026-11-14) Matches. libGTASA's line table and locals (the same SDK code built as C++) give the source's
+   shape, each row's column reproduced by compiling this form with Android's own clang (r15c): freeBlocks declared
+   before entriesUsed, the fix-up's test as `(freeBlocks != heap->freeBlocks) && ...` (the member load one column
+   right of the test's start), a do-while whose step `while (iter++, --entriesUsed)` sits below the body, and the end
+   as a one-line `if (freeBlocks) freeBlocks = &freeBlocks[heap->entriesUsed++];` (test, address and increment on one
+   row at columns 9, 35 and 63) with one return. VC6 gives rwcore.lib's p2heap.obj byte for byte. */
 static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
 {
-    RwUInt32 entriesUsed;
     rxHeapFreeBlock *freeBlocks;
+    RwUInt32 entriesUsed;
 
     freeBlocks = heap->freeBlocks;
     entriesUsed = heap->entriesUsed;
 
     if (heap->entriesAlloced <= entriesUsed)
     {
-        freeBlocks = (rxHeapFreeBlock *)RwRealloc(freeBlocks, sizeof(rxHeapFreeBlock) * (heap->entriesAlloced += 32),
-                                                  rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
+        freeBlocks = (rxHeapFreeBlock *)
+            RwRealloc(freeBlocks, sizeof(rxHeapFreeBlock) * (heap->entriesAlloced += 32),
+                      rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
 
         if (freeBlocks == NULL)
         {
             RWERRORCORE((E_RW_NOMEM, sizeof(rxHeapFreeBlock) * heap->entriesAlloced));
+
             heap->entriesAlloced -= 32;
         }
         else
         {
-            if (freeBlocks != heap->freeBlocks && entriesUsed > 0)
+            if ((freeBlocks != heap->freeBlocks) && entriesUsed > 0)
             {
                 rxHeapFreeBlock *iter;
 
-                for (iter = freeBlocks; entriesUsed > 0; entriesUsed--, iter++)
+                iter = freeBlocks;
+                do
                 {
                     iter->ptr->freeEntry = iter;
                 }
+                while (iter++, --entriesUsed);
             }
 
             heap->freeBlocks = freeBlocks;
         }
     }
 
-    if (freeBlocks != NULL)
-    {
-        freeBlocks = &freeBlocks[heap->entriesUsed++];
-    }
+    if (freeBlocks) freeBlocks = &freeBlocks[heap->entriesUsed++];
 
     return freeBlocks;
 }
