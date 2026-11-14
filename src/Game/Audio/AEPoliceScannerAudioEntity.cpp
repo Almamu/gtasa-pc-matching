@@ -1,14 +1,8 @@
-// FAKEMATCH (#802): declared ahead of the includes to fix the number the compiler gives it, as the registers of
-// FinishedPlayingScannerDialogue depend on that number modulo 64, by
-// docs/symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md. The original would just have
-// included AudioEngine.h, and with this gone any header change can swap them again.
-// (#853's pad of unused names is gone: with CVector::FromCross declared in Vector.h, PlayLoadedDialogue and
-// FinishedPlayingScannerDialogue both match with none. Measured with nsweep at line 1: PlayLoadedDialogue matches with
-// 0 to 3 names added here or 0 to 14 taken away, FinishedPlayingScannerDialogue with 0 to 34 added or 0 to 14 taken away.)
-extern "C" class CAudioEngine AudioEngine;
-
+// Android's include list (with PC/SoundBankSlots.h, PC adds Crime.h): it gives AudioEngine the number that
+// FinishedPlayingScannerDialogue and PlayLoadedDialogue need, so no declaration ahead of the includes (#802).
 #include "AEPoliceScannerAudioEntity.h"
 #include "PC/GameAudioEvents.h"
+#include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 #include "AEAudioHardware.h"
@@ -26,7 +20,6 @@ extern "C" class CAudioEngine AudioEngine;
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-#include "AEVehicleAudioEntity.h"
 
 // the delays and volumes, from this binary: Android has them as constants
 int unk_8c8140 = 10000;
