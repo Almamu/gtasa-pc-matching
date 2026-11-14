@@ -734,13 +734,15 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic)
             RpMorphTarget *endMorphTarget;
             RwReal scale;
 
-            scale = interpolator->recipTime * interpolator->position;
+            scale = ((interpolator->recipTime) * (interpolator->position));
             startMorphTarget = &geom->morphTarget[interpolator->startMorphTarget];
             endMorphTarget = &geom->morphTarget[interpolator->endMorphTarget];
 
-            /* FAKEMATCH (#1877): brackets round the end radius keep VC6's lea of endMorphTarget before the fsub */
+            /* the scale and radius bracketed as libGTASA's rows have them (#1877) */
             atomic->boundingSphere.radius =
-                ((endMorphTarget->boundingSphere.radius) - startMorphTarget->boundingSphere.radius) * scale +
+                ( ( (endMorphTarget->boundingSphere.radius)
+                     -
+                     (startMorphTarget->boundingSphere.radius) ) * (scale) ) +
                 startMorphTarget->boundingSphere.radius;
 
             RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
