@@ -88,6 +88,9 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// (solo16, 2026-11-14) The original's DWARF has no CurrentContext local (only FreeSlot, PedTypeSpecificSpeechContext,
+// SoundVariation and RelativePosition), but Android's three-read ternary in its place is far worse (45 instructions,
+// 689 bytes). Line 274's pain test reuses line 246's subtraction (no inlined IsGlobalContextPain there).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump (save placement). the original pushes
 // esi only, then ebx/ebp/edi after the first three early returns; ours saves ebx/ebp at entry. Per symptom 0404 the
 // late save needs the return block in line after the tests at `order regs` and moved later Lead: statement-by-statement

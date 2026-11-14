@@ -275,6 +275,10 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
+// (solo16, 2026-11-14) The original's line table (libGTASA.so) has the free-slot test as `else if (iEmptySlot == -1)`
+// (463:11) with the m_pEvent test nested a few lines down (467), and timeToWait's block (477) starts right after the
+// `iEmptySlot == -1` exit; that nesting with the rest inside `if (iEmptySlot != -1) { ... return true; } return false;`
+// is worse here (82 sequence-diff instructions, 0x133 bytes).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser) + colour. the
 // original walks the queue with an absolute pointer (`mov esi, 0A9B020h`) and keeps -1 in ebp; ours walks an offset (8)
 // and keeps -1 in ebx [81/257]

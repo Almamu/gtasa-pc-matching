@@ -2910,6 +2910,14 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
 }
 
 #ifdef NONMATCHING
+// (solo16, 2026-11-14) The original's columns (libGTASA.so, lines 4182/4183 and the other three branches' copies) give
+// SplitPointX's sum as `X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1)` (add at 21, sub 28, mul 34, sub 44, div 51,
+// sub 57) and I as `float(SplitY - Y1) / (Y3 - Y1)` (conversions at 14 and 29, divide at 27, as r15c gives for that
+// text), as written below; cl compiles both the same as before. Writing the outer test `Y1 < Y3` gives the original's
+// `cmp esi, edi; jge` and brings it to 0x10d4 bytes (2863 differ, against 3790), but the original's mobile copy compares
+// Y3 with Y1 (`cmp r1, r5; ble`), which is `Y3 > Y1`, so that isn't taken. What's left is the cross-jumped
+// RenderWaterTriangle tails: the original copies the CRenPar arguments through ecx/edx and jumps into another branch's
+// call (`jmp 6ef626`), where cl copies through esi/edi and keeps its own.
 // (tri5, 2026-11-13: xjump/source) CRenPar::Interpolate is no longer inlined: the logging compiler turns every call
 // down (go=0, weighted=78 against inlT=74), and ours has the original's 26 calls, so the note below is out of date.
 // What makes this 0x60 bytes longer is RenderWaterTriangle: 7 calls against the original's 5 (it has 3
@@ -2927,8 +2935,8 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
     {
         if (X1 == X3)
         {
-            SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
-            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
+            SplitPointX = X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1);
+            I = float(SplitY - Y1) / (Y3 - Y1);
             RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, Y1, SplitY, P1, CRenPar::Interpolate(P2, P1, I),
@@ -2938,8 +2946,8 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         }
         else
         {
-            SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
-            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
+            SplitPointX = X1 + ((X2 - X1) * (SplitY - Y1)) / (Y3 - Y1);
+            I = float(SplitY - Y1) / (Y3 - Y1);
             RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P1, P3, I));
             RenderWaterRectangle(SplitPointX, X2, Y1, SplitY, CRenPar::Interpolate(P1, P2, I), P2,
@@ -2952,8 +2960,8 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
     {
         if (X1 == X3)
         {
-            SplitPointX = (X1 - X2) * (SplitY - Y1) / (Y3 - Y1) + X2;
-            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
+            SplitPointX = X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1);
+            I = float(SplitY - Y1) / (Y3 - Y1);
             RenderWaterTriangle(SplitPointX, Y1, CRenPar::Interpolate(P2, P1, I), X2, Y2, P2, SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
@@ -2963,8 +2971,8 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         }
         else
         {
-            SplitPointX = (X2 - X1) * (SplitY - Y1) / (Y3 - Y1) + X1;
-            I = (float)(SplitY - Y1) / (float)(Y3 - Y1);
+            SplitPointX = X1 + ((X2 - X1) * (SplitY - Y1)) / (Y3 - Y1);
+            I = float(SplitY - Y1) / (Y3 - Y1);
             RenderWaterTriangle(X1, Y1, P1, SplitPointX, Y1, CRenPar::Interpolate(P1, P2, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P1, P3, I));
             RenderWaterRectangle(SplitPointX, X2, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
@@ -3001,6 +3009,9 @@ extern "C"
 }
 
 #ifdef NONMATCHING
+// (solo16, 2026-11-14) In the original's DWARF the Mins are called from 4895/4897 and the Floors from 4896/4898, so
+// it floors in a statement of its own (`fMinU = CMaths::Floor(fMinU);`), and its subtractions are two to a line
+// (4900-4903, `-=` at 10 and 27): the split Floor compiles the same here (377 bytes).
 // (scr2, 2026-11-13) `frame-model.py original`: the original's first slot holds fTexUA with the Min inlines' $T and
 // tv1169-style temporaries, the second tv789/fMinU with the tv1179-style ones, the third TimeAngle; ours packs
 // tv789/fMinU first and the temporaries into fTexVC/fTexUD/fTexVD's slots, so in the original the temporaries were

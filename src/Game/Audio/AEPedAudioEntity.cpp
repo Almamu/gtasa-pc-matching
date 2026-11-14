@@ -1326,6 +1326,9 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (solo16, 2026-11-14) The original's DWARF has bOnBike's location list going from 0 to 1 at the start of the
+// vehicle block's code (399ba0), so it is set true there (`bOnBike = true;`, then `if (bOnBike) { ... }`): compiles
+// the same 35 bytes. Mobile's clamp is MIN alone (480:13), so its line table doesn't show PC's lower bound.
 // (s24, 2026-11-13) Sequence diff: 7 instructions, all the bike clamp. S4's macro-vs-function lever (a macro names its
 // argument twice): Android's `MIN(fForwardSpeed, 1.0f)` then MAX(0, fRatio) either way round, CMaths::Min with the
 // MAX macro and the reverse, MAX of CMaths::Min in one line: 16-34 instructions; the clamp as `if (1.0f < fRatio) ...

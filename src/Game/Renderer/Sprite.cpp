@@ -550,6 +550,8 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (solo16, 2026-11-14) The original's DWARF declares fScreenZ and fRecipCameraZ `const float` (and a `pv` pointer);
+// `const` changes nothing (54 bytes). Its line table keeps each vertex's stores in this statement order.
 // (osched, 2026-11-13) Lined up with the region's nodes, the original issues each vertex's `xor edx, edx` (n19, n40,
 // n60) later and BottomRightrgba's pointer load (n41) later; the xor's priority counts every later edx write in the
 // region. No node probe moves it: `(float)(double)x` and an inline taking `const float &` on 1-8 screen x/y add no node
