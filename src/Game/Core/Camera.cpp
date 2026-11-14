@@ -883,6 +883,16 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // way round then, position 23 and Source 24), none the second (at 5 it straddles the pool, position 31 and Source
 // 288, still the position first). The DWARF's three unused CVectors (debugSource, debugFront, debugUp) are 6 symbols:
 // 28/29 and 288/289, both sums off.
+// (camr, 2026-11-14) Still 4 bytes, the two x terms. In the commute log each x term ranks operator+='s two pointer
+// temporaries by number mod 8 (the higher loads first) and the y and z terms by number outright, so the original has
+// each `this` (Source, then Front) at 7 mod 8 with the position's temporary the next number (or 31 then 288 at the pool's
+// end, which is still +1 mod 8). With 5 ints the second sum is the original's (Front 31, position 288) and the first
+// isn't. The two `this` temporaries are always 4 apart (the position's, then the second Multiply3x3 line's GetMatrix
+// `this` and &m_pMat), whatever locals there are: every local, even one declared between the sums, is numbered ahead of
+// all the temporaries. So no count of locals fixes both sums. The original has 4 more (or 4 fewer) temporaries between
+// the two `this`s than this text. A `CMatrix &` local for the second GetMatrix() removes one of them (gap 3). These
+// change nothing: `x = x + pos`, Android's text with the DWARF's split tiltAngle and debug CVectors, and a reference
+// local for either position. The else arm written first changes the code.
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -1591,6 +1601,16 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
 // four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
 // many labels it has (no case 0: 91..290; default alone stays low).
+// (camr, 2026-11-14) 8 masked instructions. The original calls SniperZoomIn whenever the wheel moved, even after
+// SniperZoomOut returned true (it tests the wheel flag after each call). So the DWARF's bZoomOut and bZoomIn can be
+// locals: `bool bZoomOut = CPad::GetPad(0)->SniperZoomOut(); bool bZoomIn;` with `if (bZoomOut && !Sniper...)` and
+// `else if ((bZoomIn = CPad::GetPad(0)->SniperZoomIn()) && !Sniper...)` give the same code and number fRate 30 and
+// fAngTime 31 (2 more). With 2 more valued locals ahead of the stick offsets (ints or floats), the beta blend and the
+// bump's Vert product become the original's. The stack-masked diff drops to 5 instructions, but every slot offset moves
+// (3713 bytes; 3 or more extra locals always move the frame). So the original's extra symbols aren't plain locals, or
+// something else keeps its frame. Also left: the alpha blend's spill, and m_fCamBumpedHorz's temporary tv2209, which
+// needs 0 mod 4 (it's 1). Moving fSignX/fSignY's declarations ahead of the mouse arm changes the frame. A parentheses
+// search over the stick and bump statements (helpers/nveh/pg.py) found nothing (22 tries, all 147 bytes).
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {
