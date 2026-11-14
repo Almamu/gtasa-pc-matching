@@ -30,7 +30,8 @@ class CColStore
 public:
     static void Initialise();
     static void Shutdown();
-    static int32 GetSize();
+    // ColStore.h:41 in the original's DWARF, without a body; this file's copy (410300) returns the pool's size
+    static int32 GetSize() { return 255; }
     static int32 AddColSlot(const char *pName);
     static void RemoveColSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pColPool->GetSlot(index) != NULL; }
