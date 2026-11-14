@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4043f0,src/Game/Collision/ColStore.cpp,?GetAreaCode@CEntity@@QBEEXZ,matching,16,90,,,,
 404590,src/Game/Collision/ColStore.cpp,??_GCQuadTreeNode@@QAEPAXI@Z,matching,32,90,,,,
 4102f0,src/Game/Collision/ColStore.cpp,?GetLevel@CColModel@@QAEEXZ,matching,16,90,,,,
+410300,src/Game/Collision/ColStore.cpp,?GetSize@CColStore@@SAHXZ,matching,16,90,,,,
 410310,src/Game/Collision/ColStore.cpp,?HasColModel@CBaseModelInfo@@QAE_NXZ,matching,16,90,,,,
 410320,src/Game/Collision/ColStore.cpp,?DoesItOwnTheColModel@CBaseModelInfo@@QAE_NXZ,matching,16,90,,,,
 410330,src/Game/Collision/ColStore.cpp,?GetColModel@CBaseModelInfo@@QAEAAVCColModel@@XZ,matching,16,90,,,,

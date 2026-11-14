@@ -53,7 +53,7 @@ void CColStore::Initialise()
 
 void CColStore::Shutdown()
 {
-    for (int32 i = 0; i < 255; i++)
+    for (int32 i = 0; i < GetSize(); i++)
     {
         if (IsValidSlot(i))
             RemoveColSlot(i);

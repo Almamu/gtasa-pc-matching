@@ -69,7 +69,7 @@ void CIplStore::Shutdown()
 {
     RemoveAllIpls();
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < GetSize(); i++)
     {
         if (ms_pPool->GetSlot(i))
             RemoveIplSlot(i);
