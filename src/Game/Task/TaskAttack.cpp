@@ -6656,6 +6656,10 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // a `default: break;`, a default before it or at the end, AI_ALL_DIRN without its break.
 // The two abort-range tests and the single END_NOW condition are the original's (it tests m_bReachedAbortRange again
 // after the first test fails), which Android's nested form doesn't give.
+// (mclose, 2026-11-13) Android's text for the side styles (each with its own `else if (nChooseSide == 1 ||
+// nChooseSide == 3)`) is 93 masked instructions off, and each style with its own two ifs (`== 1`, then `== 3`) instead of
+// falling through is 83: the falls-through shape stays. Swapping the fixed cases or writing either side assignment as
+// a constant leaves the 2.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();

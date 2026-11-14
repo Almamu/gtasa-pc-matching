@@ -689,6 +689,16 @@ void CBike::ProcessBuoyancy()
 }
 
 #ifdef NONMATCHING
+// (x87d, 2026-11-13) Android's `TurnResistance.x *= 1.0f / (1.0f + ...)` (both members) for the draft's `/=` fixed the
+// two instructions at 6b96db: they were the end of a capped scheduler region (82 nodes from the turn resistance's fld
+// to `mov edx, $T`, sched log); Android's brackets round each sum are a #615 node each (2 -> 4 in the region), which
+// ends it at `sub esp, 12`, and in the next region the TurnResistance copy's loads issue before `mov ecx, esp`, as in
+// the original. 13 -> 7 masked instructions, 1377 -> 1372 bytes. With 8 initialised dummies
+// on top (the count free1/free4 measured) it's now 4 bytes: only the first wheelie chain's m_fBarSteerAngle (6bc545)
+// is left (the second and third come out in the original's order), so the missing ~8 symbols are still the gap.
+// That last swap is two C2 `tv` temporaries, whose numbers unused locals move only in steps of 32 (0 mod 4), so it
+// needs one more C2 temporary made earlier (a bracket or a split statement ahead of it). Not found: bracketing the
+// chain's first product (20 bytes) or the stabilise force's `*=` right-hand side (1044) are worse.
 // (free1, 2026-11-13) ProcessControl's real differences now (sequence diff, relocation noise aside): the scheduling
 // at 6b96db, the x term at 6bc27f (fDotProd's stabilising force `... * GetMatrix().GetUp() * CTimer::GetTimeStep()`),
 // and RideAnimData.m_fBarSteerAngle's place in the three wheelie product chains (6bc545, 6bc5dd, 6bc66f), which the
@@ -860,8 +870,8 @@ void CBike::ProcessControl()
             }
         }
 
-        TurnResistance.x /= 1.0f + m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x * fBalanceSpeedMult;
-        TurnResistance.y /= 1.0f + fDAxisY * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y;
+        TurnResistance.x *= 1.0f / (1.0f + fBalanceSpeedMult * m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x);
+        TurnResistance.y *= 1.0f / (1.0f + fDAxisY * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y);
 
         TurnResistance.x = CMaths::Pow(TurnResistance.x, CTimer::GetTimeStep());
         TurnResistance.y = CMaths::Pow(TurnResistance.y, CTimer::GetTimeStep());

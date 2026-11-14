@@ -527,33 +527,6 @@ void CAEPedSpeechAudioEntity::ReleasePlayerConversation()
     s_pConversationPedSlot1 = -1;
 }
 
-#ifdef NONMATCHING
-// (fin, 2026-11-13) Voice locals at function level (`Int16 Voice1 = ...; if (Voice1 == pPed2->...)`, or both voices in
-// locals) call in the original's order but make the function 11 bytes shorter (234 bytes differ from +23).
-// (src9, 2026-11-13) With the sides swapped (`pPed2->...GetAllocatedVoice() == pPed1->...GetAllocatedVoice()`) cl
-// still calls pPed2's first (lea ecx, [edi + 294h]): only the cmp then matches. So the side doesn't decide the order;
-// a sort may. The commute log numbers the parameters last first (pPed1 is $$2, pPed2 $$1), and ranks pPed1's vtable
-// read 102.0596, above pPed2's 102.0576. (Int16) and (Int32) casts on either side change nothing.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: front end: a compare's operands aren't
-// sorted (no commute line for line 569's ==), so which GetAllocatedVoice is called first is decided before the logged
-// stages.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 4 bytes.
-// (al1, 2026-11-12) Not the allocator: pPed1 is in ebx and pPed2 in edi in both (the stores to s_pConversationPed1 and 2
-// agree), and the log colours pPed2 (4) before pPed1 (0) as the original's registers need. Only the calls' order differs.
-// the original calls pPed1's GetAllocatedVoice before pPed2's; cl calls pPed2's first, whichever side of the ==
-// each is on, so two registers swap (3 bytes)
-// (2026-11-11) With the sides swapped (pPed2's == pPed1's) the cmp matches and only the three address registers
-// differ (3 bytes); Android's dead RelativePosition block, Int16 locals for the voices, merged tests, parentheses round
-// either call, 1-6 valued dummy locals and leaving out each other draft were worse or unchanged.
-// Also tried (2026-11-11 p2e): pointer locals for one or both speech entities, an Int16 local for either voice in its
-// own block (right call order, but no ebp and the entity address computed after the call), `!(a != b)`, `a - b == 0`,
-// int casts, brackets round either side, an empty if with an else.
-// Also tried (p3a, 2026-11-12): Android's magnitude temporaries with either side order, RelativePosition declared where
-// it's set, the || tests split, the two conversation flags merged: cl calls pPed2's GetAllocatedVoice first whichever
-// side it's on.
 Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
 {
     CVector RelativePosition;
@@ -579,7 +552,11 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     if (s_bPlayerConversationHappening)
         return false;
 
-    if (pPed1->m_PedSpeechAudioEntity.GetAllocatedVoice() == pPed2->m_PedSpeechAudioEntity.GetAllocatedVoice())
+    // FAKEMATCH (#2335): a reference to pPed1's speech entity makes cl call its GetAllocatedVoice before pPed2's, as
+    // the original does (written straight into the ==, either side round, cl calls pPed2's first). A pointer local
+    // declared after one to pPed2's also matches; both declared pPed1's first, or one at the top of the function, don't.
+    CAEPedSpeechAudioEntity &PedSpeech1 = pPed1->m_PedSpeechAudioEntity;
+    if (PedSpeech1.GetAllocatedVoice() == pPed2->m_PedSpeechAudioEntity.GetAllocatedVoice())
         return false;
 
     if (!pPed1->CanPedHoldConversation() || !pPed2->CanPedHoldConversation())
@@ -605,7 +582,6 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
     SetUpConversation();
     return true;
 }
-#endif
 
 void CAEPedSpeechAudioEntity::ReleasePedConversation()
 {

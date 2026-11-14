@@ -158,6 +158,9 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // right, but with DotProduct for fDot the fDist terms move (15 bytes), and 0 to 40 probes on that form give 4, 11 or
 // 15. vPedPos declared ahead of n or of vv changes the frame (232 bytes or more). In a cut-down copy (scratch) DotProduct(n, w)
 // with the plane form gives exactly the original's fDot at +7 to +9 valued locals, so the term order is the count's.
+// (mclose, 2026-11-13) Masked diff: 2 instructions, the z product's load order only. Reference locals don't reach it
+// either: 1 to 9 `const CVector &` to n just before fDot give 2, 6, 12 or 6 masked instructions, and Android's text
+// (8) with the same references stays at 8 to 14.
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

@@ -573,6 +573,9 @@ void CAESoundManager::PauseManually(Bool8 On)
 // fold). Earlier (tri3): Android's getters for PlaySound's flags with `* n` (`<< n` gets factored into a shl/or chain)
 // and `&&` for the last bit, the float getters' bracketed returns (fld/fstp copies, as GetDoppler), `j != ...` first,
 // pTempSound set inside the in-use test (the original addresses the sound from `this + n * 0x74`)
+// (mclose, 2026-11-13) Brackets don't move the two hashes: round the product, the quotient or the lengths read in the
+// SetPlayTime, round each TimeElapsed difference (one at a time and all three), and an (Int32) cast on GetPlayTime()
+// all keep the 2 masked instructions.
 void CAESoundManager::Service()
 {
     Int16 i, j, k, l;

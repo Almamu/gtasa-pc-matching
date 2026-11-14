@@ -4147,6 +4147,8 @@ void CAutomobile::Render()
 }
 
 #ifdef NONMATCHING
+// (x87d, 2026-11-13) The x87 move scan's pair here (6af6e4) belongs to the rear test's x87 stack use (the spill
+// split below), not to scheduling: the integer copy of HeightFound is simply absent from the original.
 // (free1, 2026-11-13) 12 instructions off by sequence diff, all in the rear's second test. The x87 log (#2107) has every
 // HeightFound range as `memory` (ids 66, 42 and 23 at weight 0, id 13 at -2), so none reaches the stack allocator. The
 // original's code is a SPILL split: the rear's first test still copies HeightFound into its slot with integer moves,
