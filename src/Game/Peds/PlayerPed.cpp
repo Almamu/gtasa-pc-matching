@@ -738,6 +738,11 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // (mclose, 2026-11-13) Also the same byte: a `const AssocGroupId &` or an `AssocGroupId *` to nGroupChoice read in the
 // sum, and the sum stored through a reference to requiredMotionGroup (the reference-local lever that matched
 // 4e50e0's call order doesn't reach a commute sort).
+// (colour, 2026-11-13) Also the same byte: `nGroupChoice - (ANIM_PLAYER_PED - motionGroup)` (the call in a local or in
+// place), `nGroupChoice - ANIM_PLAYER_PED - -motionGroup`, an offset local `ANIM_PLAYER_PED - <call>`, nGroupChoice
+// first in the sum, and the call (or the whole sum) through a file-local inline that keeps the result in a local of its
+// own (the lever that matched 470750, where an inline's local stayed a live range): each comes to the sort as `add (sub
+// nGroupChoice #54) (call)`, and the call ranks first.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

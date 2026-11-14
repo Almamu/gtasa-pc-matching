@@ -17,4 +17,14 @@ ebx ebp` and the original's registers, which is how to tell), or being picked wh
 still waiting. Writing the `memcpy` in both arms of the destination's test splits `pDstData` into two ranges (28 and
 18), the second is still waiting when the parameter is picked (`esi=2 edi=1 ebx=0`), and both parameters get the
 original's registers; but that second range then takes `edi` itself, its copy has no `mov edi, eax`, and the two
-copies don't merge, so it isn't the original's form. Not found for either function.
+copies don't merge, so it isn't the original's form.
+
+**Found (2026-11-14):** put the call's result in a local of its own and copy it into the pointer only once it's known
+good: `CustomEnvMapPipeAtomicData *pNew = m_gEnvMapPipeAtmDataPool->New(); *ppDstData = pNew; if (!pNew) return
+dstObject; pDstData = pNew;`. `pNew` takes the call's references (prio 28) and `pDstData` drops from 42 to 22-24, below
+the parameters, so it's still waiting when they're picked (`esi=1 edi=1 ebx=0`) and edi stays free for the `memcpy`;
+the copy between the two costs no code. That matched 5d9780 at once. 5d9600, whose failed `New()` also stores the fake
+data, needed dstObject coloured before offsetInObject as well: an early return on a NULL source (`if (!pSrcData)
+return dstObject;`) is one more reference to dstObject (22 to 30, offsetInObject's level), and with Android's pointer
+locals (`ppSrcData`, `ppDstData`) dstObject's `order` wins the tie (10 against 9; with the sums written in place it
+lost, 6 against 9, and loading the destination first won it but moved the loads).

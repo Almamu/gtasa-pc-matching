@@ -1452,6 +1452,11 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change (6).
+// (colour, 2026-11-13) Also folded (38 bytes): `pData ? *ppData : NULL` with pData read ahead (CSE makes the value the
+// test's tree again), a reference to the slot, and an if/else into a local from the slot or from pData, with either
+// test and &diskData taken first; a local `pMem = pData ? pData : NULL` is 42 and `ppData && *ppData ? *ppData : NULL`
+// 51. The original's push in each arm needs a ?: that cl neither folds nor turns into sbb (an arm it can't evaluate
+// unconditionally, such as a load CSE can't merge with the test's): not found.
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
