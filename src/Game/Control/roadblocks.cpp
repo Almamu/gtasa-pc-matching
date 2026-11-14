@@ -383,6 +383,10 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 // load the translation first because its members ($1192-$1194) outrank the boxes' (x $897/$907, y and z in a later pass,
 // $1164-$1170), and the cars' z adjustment (`z = z - BoundBoxMin.x + 0.3f` takes cl 13 to 231 bytes but VC10 away from
 // Steam, see below). VC10 is unchanged by the store order.
+// (solo40, 2026-11-14) That y-before-x order isn't the original's text: libGTASA's line table has
+// `TowardPlayerUnit.x = DiffUnit.y;` on roadblocks.cpp:607 and `.y = -DiffUnit.x;` on 608, each with the same columns
+// as ours (tools/line-diff.py reports our y store as orig 608, `moved`), then `.z = 0.0f;` on 609: Android's order. So
+// the store order here only stands in for whatever gives the DotProduct's z, x, y sum; the original's cause is elsewhere.
 // Draft. Both frames are right (0x10c with cl 13, 0x108 with VC10, Steam's 466360, certain) once the barriers' matrix
 // is written member by member, as the cars' is (Android assigns CVector temporaries to its forward and up rows, which
 // cl 13 and VC10 both give 0x18 and 4 more bytes of frame for, and VC10 copies through integer registers outside the
