@@ -43,6 +43,9 @@ public:
     static Bool8 InsertAtomicIntoReallyDrawLastList(RpAtomic *pAtomic, float dist);
     static Bool8 InsertEntityIntoReallyDrawLastList(CEntity *pEntity, float dist);
     static Bool8 InsertObjectIntoSortedList(void *pObj, float dist, CVisibilityPlugins::RenderFunction fn);
+    // Android declares these two without a body: PC's copies (5531a0, 5531b0) return the lists
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaList() { return m_alphaEntityList; }
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaUnderwaterList() { return m_alphaUnderwaterEntityList; }
     static void SetModelInfoIndex(RpAtomic *pAtomic, int32 index);
     static int32 GetModelInfoIndex(RpAtomic *pAtomic);
     static CBaseModelInfo *GetModelInfo(RpAtomic *pAtomic);
