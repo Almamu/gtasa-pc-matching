@@ -356,6 +356,10 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (x8g, 2026-11-14) The matrix copy is RwMatrixCopy: the original's row for it (195) is one column at the statement's
+// start, a macro's (W3), where `tempNodeMatrx = *RwFrameGetMatrix(...)` has two; same code, still 25 bytes. X7(c) has
+// nothing to move here: tempNodeMatrx, the block's one escaping local, is declared first (190), ahead of pFrame (191)
+// and pParentFrame (192). The DWARF lists no GetWheelScale in the last loop (Android's text calls it).
 // (solo11, 2026-11-14) Written as the original's DWARF has it, still 25 bytes: one function-level `int16 i` (156,
 // no lexical block, so not declared in either for) serves both loops, and in the support-frame block pParentFrame
 // (192) holds m_aCarNodes[20] (r11 from the test's load on) while pFrame (191, r6) walks the parents (196 and 201
@@ -437,7 +441,7 @@ void CTrailer::SetupSuspensionLines()
         RwFrame *pFrame;
         RwFrame *pParentFrame = m_aCarNodes[20];
 
-        tempNodeMatrx = *RwFrameGetMatrix(pParentFrame);
+        RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pParentFrame));
 
         pFrame = RwFrameGetParent(pParentFrame);
         while (pFrame)
