@@ -949,6 +949,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (swaps, 2026-11-14) One float bracket ahead of the dot products (round f1's or f2's sum, or round -fTolerance in
+// their tests) moves the loop's pointer tvs, but gives 36-44 bytes, never the original's x, y, z sums: the normals read
+// through the pointer rank only 0, 4000h, 8000h or C000h (+8) by the tv's number mod 4, which no single value turns
+// into x, y, z with w's members at x $203, y $222, z $388.
 // (u45, 2026-11-13) Fourth pass's U4 (a natural reference local as the missing symbol): `const CVector &normal =
 // normals[i];` for the two plane products changes nothing (16 bytes); `const CVector &vPedPos = ped.GetPosition();`
 // copied into v1 is 38, and also read for the planes' height 741; a reference for vTarget 38.
