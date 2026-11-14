@@ -529,10 +529,8 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 {
     for (Int32 Face = 0; Face < FacesUsed; Face++)
     {
-        float DotPr = DotProduct(Pos, FaceNormals[Face]);
-        DotPr -= FaceOffset[Face];
-        float DotPrCam = DotProduct(TheCamera.GetPosition(), FaceNormals[Face]);
-        DotPrCam -= FaceOffset[Face];
+        float DotPr = DotProduct(FaceNormals[Face], Pos) - FaceOffset[Face];
+        float DotPrCam = DotProduct(FaceNormals[Face], TheCamera.GetPosition()) - FaceOffset[Face];
 
         if (DotPr * DotPrCam >= 0.0f || CMaths::Abs(DotPr) < Radius)
             return false;

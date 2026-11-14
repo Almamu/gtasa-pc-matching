@@ -231,8 +231,11 @@ extern float FogSizes[8];
 // are each loop nest's own (the original has them in other slots in the two), and the directional light's second
 // differences are stored in DiffX and DiffY again, where Android has DiffX2 and DiffY2: the original has one slot
 // for both
+// FAKEMATCH (#NNNN): one unused valued local; without it a squared distance's x term loads its factors the other way
+// round (any count but a multiple of four matches)
 void CPointLights::RenderFogEffect()
 {
+    Int32 nUnused = 0;
     Int32 Light;
     RwV3d ScreenPos;
     float MinX, MaxX, MinY, MaxY;

@@ -183,7 +183,8 @@ void CPhoneInfo::Update()
     float PlayerX, PlayerY, NewHeading, DistSqr;
     CVector2D vecDiff;
     bool bPlayerOnFoot;
-    bool bIsRinging;
+    bool bIsRinging, bWasRinging;
+    UInt32 NewVal, OldVal;
     CAnimBlendAssociation *pAnim;
     CPlayerPed *pPlayerPed = FindPlayerPed(-1);
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
@@ -285,7 +286,9 @@ void CPhoneInfo::Update()
                     ms_aPhone[i].nState = SCRIPT_RINGING_MESSAGEREPEATEDLY_ALREADY;
                 break;
             case SCRIPT_RINGING_NOMESSAGE:
-                if ((CTimer::GetTimeInMilliseconds() / 1880) & 1)
+                NewVal = CTimer::GetTimeInMilliseconds() / 1880;
+                bIsRinging = NewVal & 1;
+                if (bIsRinging)
                     ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f + (rand() & 1023) / 16000.0f;
                 else
                     ms_aPhone[i].pEntity->GetMatrix().zz = 1.0f;

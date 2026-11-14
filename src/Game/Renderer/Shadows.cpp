@@ -622,11 +622,6 @@ float MAX_DISTANCE_PED_SHADOWS_SQR = MAX_DISTANCE_PED_SHADOWS * MAX_DISTANCE_PED
 void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY,
                                        float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
-    // FAKEMATCH (#831): three unused locals, for the operand order of the distance's x term; the original has some
-    // locals Android doesn't
-    Int32 Unused1 = 0;
-    Int32 Unused2 = 0;
-    Int32 Unused3 = 0;
     CVector ShadowPos;
     ((CPed *)pPed)->GetBonePosition(ShadowPos, 0, false);
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +

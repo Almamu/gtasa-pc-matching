@@ -14093,8 +14093,6 @@ void CCam::Process()
     }
 }
 
-// The minimum height is a literal where Android has a `const float MINHEIGHT = 30.0f;` local: with the local, cl loads
-// the first car's x before the second's in LookAtCoors (the valued-locals count, docs/symptoms/2026-11-09-1505-*).
 // At the end of the file, as its static TOPDOWNANGLE ahead of Process_DW_CamManCam moves that function's stack slots
 // (109 bytes), as static CVectors do to guards (#1737)
 void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
@@ -14125,6 +14123,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 
     CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
     float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    const float MINHEIGHT = 30.0f;
     float WantedCameraHeightMultiplier, CameraHeight;
 
     if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
@@ -14155,7 +14154,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
         m_fCameraHeightMultiplier += MaxChange;
     }
 
-    CameraHeight = MAX(30.0f, DistApart + 10.0f);
+    CameraHeight = MAX(MINHEIGHT, DistApart + 10.0f);
     CameraHeight *= m_fCameraHeightMultiplier;
 
     static float TOPDOWNANGLE = 0.4f;
