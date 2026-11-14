@@ -6763,7 +6763,8 @@ float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
 // FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
 // the rhino's wheel loop loads aWheelRatios[i] before m_fLineLength[i] in -aWheelRatios[i] * m_fLineLength[i], where
-// the original loads the member first (any one of the function's two dot products unbracketed gives it)
+// the original loads the member first (any one of the function's two dot products unbracketed gives it). The rest is
+// Android's text: the DWARF's bRealWheel (11352) and GetMatrix() in fForwardSpeed, which match together
 inline float DotProductUnbracketed(const CVector &v1, const CVector &v2)
 {
     return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
@@ -6781,10 +6782,10 @@ void CAutomobile::ProcessSuspension()
     CVector aWheelDirections[4];
     CVector aWheelOffsets[4];
 
-    // through the matrix pointer, as Android's carctrl.cpp reads it (GetMatrix() swaps the x product's operands)
-    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward()));
+    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));
 
     int32 nLoops = 1;
+    bool bRealWheel = true;  // unused
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
     // not during a replay, on PC
