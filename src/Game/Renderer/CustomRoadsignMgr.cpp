@@ -555,6 +555,14 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (w8g, 2026-11-14) LineHeight's two rows (the divide, then nNumLines' conversion) are 8 columns apart in libGTASA
+// where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing (line-diff then has only a
+// one-character shift there), `(float)nNumLines` 9, brackets 2, so the original converts with a functional cast. No
+// byte changes (8 masked). Y4's macros: the copies and the scales as one comma-expression macro per vertex
+// (`VERT_COPY(currVerts[0], vtab[0])`, `VERT_SCALE(currVerts[0], scale)`) are still 8; through pointers, RW-style
+// (`(o)->x = (((a)->x) * ((b)->x))`), 105, as the constants no longer fold. The adds are RwV3dAdd, already a macro whose
+// rows agree with libGTASA's. The scale's row (`* 0.95f`) is 12 characters further left in libGTASA; `{fRsWidth,
+// LineHeight * 0.95f, 1.0f}` would leave 2, but SCALE_X/Y/Z are DWARF locals (821-823), so that's not it either.
 // (x8g, 2026-11-14) No float getter to call: the original's DWARF lists no inlined call at all in this function, so
 // X8's unbracketed-getter pool has nothing to come from here. line-diff (with line-diff-fixup's text) shows the
 // vertex copies (853-856), scales (859-862) and adds (918-921) each as ONE row at the statement's start (column 3,
@@ -712,7 +720,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     CVector vtab[4] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f),
                        CVector(0.0f, 1.0f, 0.0f)};
 
-    const float LineHeight = fRsHeight / nNumLines;
+    const float LineHeight = fRsHeight / float(nNumLines);
     const RwV3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
 
     for (int32 i = 0; i < nNumLines; i++)

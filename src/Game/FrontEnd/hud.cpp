@@ -974,7 +974,7 @@ float CHud::DrawFadeState(DRAW_FADE_STATE flag, int32 change)
 
     if (alpha < 0.0f)
         alpha = 0.0f;
-    else if (alpha > 255.0f)
+    if (alpha > 255.0f)
         alpha = 255.0f;
     return alpha;
 }

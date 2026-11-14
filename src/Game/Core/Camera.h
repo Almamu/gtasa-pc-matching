@@ -954,8 +954,7 @@ public:
     int GetMotionBlur();
     bool GetIsSurfaceTypeSteepHill(int);
     float FindCamOrientation();
-    // fxEmitter.cpp emits its copy (4a13a0)
-    const CMatrix &GetOldMatrix() const { return m_cameraMatrixOld; }
+    const CMatrix &GetOldMatrix() const;
     const CVector *GetFrustumNormals() const;
     bool GetBetaAngleAmendmentForClearView(const CVector &, float, float, const float, float *, float, bool, bool, bool,
                                            bool, bool);

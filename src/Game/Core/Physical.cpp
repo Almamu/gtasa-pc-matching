@@ -735,6 +735,8 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
         return true;
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    // FAKEMATCH (#2504): the original's product is Android's,
+    // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * (fCompression * m_fMass * fSpringStrength * 0.016f) * fSuspensionBias;
 
     CVector vecForce = vecDirection * -fImpulseMagnitude;
@@ -748,6 +750,7 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
 {
+    // FAKEMATCH (#1766): parentheses that change nothing in C++
     float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
@@ -756,6 +759,8 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
         vecColNormal *= -1.0f;
 
     float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    // FAKEMATCH (#2504): the original's product is Android's,
+    // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * m_fMass * fCompression * fSpringStrength * fSuspensionBias * 0.016f;
     if (m_nPhysicalFlags.bExtraHeavy)
         fImpulseMagnitude *= 0.75f;

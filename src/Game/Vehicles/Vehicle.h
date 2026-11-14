@@ -428,8 +428,7 @@ public:
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
-    // Vehicle.h:706 in the original's DWARF, without a body; garages.cpp's copy (447010) returns m_upgrades
-    int16 *GetVehicleUpgradeArray() { return m_upgrades; }
+    int16 *GetVehicleUpgradeArray();
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
     void ClearWindowOpenFlag(uint8 nDoor);

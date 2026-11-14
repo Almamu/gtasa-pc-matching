@@ -2,17 +2,6 @@
 // CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
 // (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
 // and the others, #2500; Camera.h, #2502). It's still count-fragile: after a header change, check it first
-// FAKEMATCH (#1602): with the inline-copy accessors' header symbols (asmonly) on top of main's headers, the count is
-// off again, and 42 declarations (the only count that matches) put CTaskComplexSequence's constructor back on 7
-struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
-struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
-struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
-struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
-struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
-struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
-struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
-struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
-struct PedGroupPad40; struct PedGroupPad41;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

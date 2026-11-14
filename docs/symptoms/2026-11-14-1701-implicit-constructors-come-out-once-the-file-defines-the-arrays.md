@@ -12,4 +12,6 @@ Family: classes
 `??0volumeClouds@CClouds@@QAE@XZ` and `??0movingFog@CClouds@@QAE@XZ` in the binary's order, and the initialisers fold
 away, as the original has none. A `mov eax, ecx; ret` followed by a `ret` right after a file's copies is often the
 empty constructor and destructor Android defines at the top of the .cpp (`CCustomCarEnvMapPipeline` 5d80b0/5d80c0,
-`CGrassRenderer` 5dab80/5dab90, `CAEBankLoader` 4dfb10/4dfb20 with PC's extra members).
+`CGrassRenderer` 5dab80/5dab90, `CAEBankLoader` 4dfb10/4dfb20 with PC's extra members). The header's two
+declarations count: CGrassRenderer's pair stays in asm for now, as it moves Init_overlay.cpp's LoadHandlingData out of
+its window (#2498).

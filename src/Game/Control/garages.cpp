@@ -2989,7 +2989,7 @@ void CStoredCar::StoreCar(CVehicle *pCar)
     }
 
     for (int32 i = 0; i < 15; i++)
-        CarMods[i] = pCar->GetVehicleUpgradeArray()[i];
+        CarMods[i] = pCar->m_upgrades[i];
     PaintJob = pCar->GetRemapIndex();
 
     m_nNitroBoosts = pCar->m_nNitroBoosts;

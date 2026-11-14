@@ -157,8 +157,6 @@ public:
         }
     }
     static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
-    // Android declares it without a body; Object.cpp's copy is 59f040
-    static CPtrListDoubleLink &GetObjectsWithControlCodePtrList() { return ms_listObjectsWithControlCode; }
     static void ClearScanCodes();
     static void CheckBlockListIntegrity();
     static void ClearForRestart();

@@ -18,14 +18,6 @@ static CPPTriPlantBuffer PPTriPlantBuffer;
 
 static RwTexture *_pPlantTexture;
 
-CGrassRenderer::CGrassRenderer()
-{
-}
-
-CGrassRenderer::~CGrassRenderer()
-{
-}
-
 void CGrassRenderer::Shutdown()
 {
 }

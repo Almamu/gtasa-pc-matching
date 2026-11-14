@@ -1,16 +1,3 @@
-// FAKEMATCH (#2086): ConstructStatLine (55a780) keeps its registers only while its string literals' symbol numbers sit
-// in a window mod 64 (docs/symptoms/2026-11-12-1349-*). With main's DWARF headers (#2500, #2502) and the inline-copy
-// accessors' header symbols (asmonly) together it no longer matched with no pad; 41 is the middle of 39-44, the widest
-// window (the others are 1-2, 9-12, 16-18, 22-25...)
-struct StatsPad0; struct StatsPad1; struct StatsPad2; struct StatsPad3; struct StatsPad4;
-struct StatsPad5; struct StatsPad6; struct StatsPad7; struct StatsPad8; struct StatsPad9;
-struct StatsPad10; struct StatsPad11; struct StatsPad12; struct StatsPad13; struct StatsPad14;
-struct StatsPad15; struct StatsPad16; struct StatsPad17; struct StatsPad18; struct StatsPad19;
-struct StatsPad20; struct StatsPad21; struct StatsPad22; struct StatsPad23; struct StatsPad24;
-struct StatsPad25; struct StatsPad26; struct StatsPad27; struct StatsPad28; struct StatsPad29;
-struct StatsPad30; struct StatsPad31; struct StatsPad32; struct StatsPad33; struct StatsPad34;
-struct StatsPad35; struct StatsPad36; struct StatsPad37; struct StatsPad38; struct StatsPad39;
-struct StatsPad40;
 #include "Stats.h"
 #include "Timer.h"
 #include "World.h"

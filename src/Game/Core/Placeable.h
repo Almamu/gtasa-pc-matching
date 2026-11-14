@@ -184,7 +184,6 @@ public:
     void Insert(CMatrixLink *pLink);
     void Remove();
     CMatrixLink *GetPrevious() const { return m_pPrev; }
-    CMatrixLink *GetNext() const { return m_pNext; }
 };
 
 class CMatrixLinkList
@@ -205,8 +204,6 @@ public:
     void MoveToFreeList(CMatrixLink *pLink);
     void MoveToList1(CMatrixLink *pLink);
     void MoveToList2(CMatrixLink *pLink);
-    // Android declares it without a body: PC's copy (54e8d0) is the address of m_lastLink1
-    CMatrixLink *GetLastInList1() { return &m_lastLink1; }
     int32 GetNumFree();
     int32 GetNumUsed1();
     int32 GetNumUsed2();

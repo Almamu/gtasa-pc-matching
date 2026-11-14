@@ -487,7 +487,7 @@ void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
     m_compressedNormal.z = CompressNormalFloat(normal.z);
     GetNormal(normal);
     normalOffset = DotProduct(vec1, normal);
-    m_compressedNormalOffset = CompressTranslationFloat(normalOffset);
+    m_compressedNormalOffset = normalOffset * 128.0f;
 
     if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
     {

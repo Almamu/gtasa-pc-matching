@@ -89,7 +89,7 @@ int32 CMatrixLinkList::GetNumFree()
     while (pLink != &m_lastFreeLink)
     {
         count++;
-        pLink = pLink->GetNext();
+        pLink = pLink->m_pNext;
     }
     return count;
 }
@@ -101,7 +101,7 @@ int32 CMatrixLinkList::GetNumUsed1()
     while (pLink != &m_lastLink1)
     {
         count++;
-        pLink = pLink->GetNext();
+        pLink = pLink->m_pNext;
     }
     return count;
 }
@@ -113,7 +113,7 @@ int32 CMatrixLinkList::GetNumUsed2()
     while (pLink != &m_lastLink2)
     {
         count++;
-        pLink = pLink->GetNext();
+        pLink = pLink->m_pNext;
     }
     return count;
 }
@@ -348,7 +348,7 @@ void CPlaceable::AllocateStaticMatrix()
     CMatrixLink *pLink = gMatrixList.AddToList2();
     if (!pLink)
     {
-        pLink = gMatrixList.GetLastInList1()->GetPrevious();
+        pLink = gMatrixList.m_lastLink1.GetPrevious();
         pLink->pPlaceable->RemoveMatrix();
         pLink = gMatrixList.AddToList2();
     }
@@ -363,7 +363,7 @@ void CPlaceable::AllocateMatrix()
         CMatrixLink *pLink = gMatrixList.AddToList1();
         if (!pLink)
         {
-            pLink = gMatrixList.GetLastInList1()->GetPrevious();
+            pLink = gMatrixList.m_lastLink1.GetPrevious();
             pLink->pPlaceable->RemoveMatrix();
             pLink = gMatrixList.AddToList1();
         }
