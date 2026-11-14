@@ -895,6 +895,14 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 }
 
 #ifdef NONMATCHING
+// (tvscan, 2026-11-14) The skirt DotProducts' x terms against the count, read with try-func and the masked diff: 4
+// unused ints just ahead of the skirt statics (or 8 at the top plus 1 there) turn the forward line's x term and keep
+// the blends, 8 masked instructions: the right line still loads the move speed first in one or two of its copies, and
+// the hydraulics test stays. Ints put between the forward and the right statements count exactly like ones at the top
+// (k between = k more ahead: mid4+right1 = mid5, 21 placements), since the argument temporaries are numbered after
+// every named local. By the commute ranks (x term = number mod 8) the forward pair ($T1551/1552) turns at +1 to +7 and
+// the right pair ($T1561/1560) only at +7 mod 8, but +7 (37 bytes) breaks the blends that +4 keeps, and nothing in
+// 0-23 ints, in any split, gets below 16 bytes.
 // (free2, 2026-11-13) The Harrier's hydraulics test: the two loads tie in the scheduler (prio 40960) and the limit's
 // movsx is the first in the block, where ProcessControl's same compare (line 680, matched) emits the member's movzx
 // first. Not moved by braces round the call, int32 casts on both sides, `!(a < b)` or `/ 2.0f` in thrust.

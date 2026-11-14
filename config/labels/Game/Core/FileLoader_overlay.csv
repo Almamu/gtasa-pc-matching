@@ -49,6 +49,7 @@ _ZN11CFileLoader26LoadCollisionFileFirstTimeEPhjh,__placed_f5b5000,0
 _ZN11CFileLoader8LoadZoneEPKc,__placed_f5b4ab0,0
 _ZN11CFileLoader9LoadLevelEPKc,__placed_f5b9030,0
 _ZN11CFileLoader9LoadSceneEPKc,__placed_f5b8700,0
+_ZN11CObjectData10InitialiseEPc,__placed_f5b5360,0
 _ZN11CPopulation19FindPedRaceFromNameEPc,__placed_f5b6d40,0
 _ZN17CVehicleModelInfo15SetupCommonDataEv,__placed_f5b8f00,0
 _ZN17CVehicleModelInfo18LoadVehicleColoursEv,__placed_f5b6890,0
@@ -66,6 +67,7 @@ _sub_5B3260,__placed_f5b3260,0
 _sub_5B3280,__placed_f5b3280,0
 _sub_5B32A0,__placed_f5b32a0,0
 _sub_5B32C0,__placed_f5b32c0,0
+_sub_5B32E0,__placed_f5b32e0,0
 _sub_5B32F0,__placed_f5b32f0,0
 _sub_5B3310,__placed_f5b3310,0
 _sub_5B3330,__placed_f5b3330,0
