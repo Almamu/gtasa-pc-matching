@@ -108,8 +108,8 @@ tree that was checked.
 - **What's checked by hand:** pull requests that change more than `src/`, `asm/`, `docs/` and `config/{matched,aliases,labels}/`,
   and any that remove or change existing alias rows, equivalents outside `config/rewritten.csv`, and FAKEMATCHes without a
   `cleanup` issue.
-- **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (Stats.cpp's
-  #1259, train.cpp's #1204), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
+- **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (PedGroup.cpp's
+  #1602, Camera.cpp's #2103, #2205 and #2482), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
   body, and the pad is re-tuned when it lands.
 
 Nothing runs on a pull request, so the checks you ran are what it's trusted on until then. `report` runs on `main` after each
