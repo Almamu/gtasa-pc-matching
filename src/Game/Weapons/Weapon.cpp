@@ -1483,6 +1483,14 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 // angles of incidence, which VC10 keeps as fmul and fdiv where cl 13 folds them into radToDeg either way. What's left in
 // VC10: CMaths::Min inlined in Steam's (called in ours and in the compact exe), and fShootForce * the normal loading
 // fShootForce first. cl 13's frame is unchanged.
+// (solo10, 2026-11-14) Frame log: the second vBulletPath (after the switch) is the last address-taken local of a
+// function with exception handling, so every other variable is live with it
+// (docs/symptoms/2026-11-14-0148-with-exception-handling-the-last-address-taken-local-is-live-with-the-others.md). It
+// takes a 12-byte slot of its own, the first packing comes to 120 bytes, and at 112 or more it's packed again without the
+// arguments' slots. With its Normalise() taken out (an experiment), the frame is the original's 0x6c, every slot at the
+// original's offset, and 271 bytes differ. Still to be found: what the original had declared after it. One vBulletPath
+// for both blocks at the top, or at the top of the else, still gives 0x7c, and so does an empty inline function given
+// VecTarget's address.
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
