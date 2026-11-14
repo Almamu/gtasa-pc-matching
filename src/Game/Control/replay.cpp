@@ -104,6 +104,9 @@ uint8 CReplay::Buffers[8][100000];
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
 // loop (45e1b6). CPlayerPedData's is a draft: its bit field copies at 0x34 read an esi that's never set and skip bits
 // 0 to 8, then end in stray bytes, which looks rewritten but is more than the equivalent forms.
+// (steam2, 2026-11-14) CPlayerPedData's operator= compiles with VC10 to Steam's 460b10 (certain) instruction for
+// instruction (dual.py: VC10 matches), so the implicit copy is right; only the compact exe's moved copy at 0x34 differs,
+// which no source gives: it would be dual if the tools could take a moved function whose cl 13 side isn't equivalent.
 // (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original
 // (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;
