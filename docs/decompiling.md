@@ -816,10 +816,31 @@ C2LOG:	x87 node id=83 _green$11274 prio=20 order=1084 weight=20 -> spill
   register of their own anyway). It's loaded and stored where the source uses it.
 - `stack`: the value stays on the x87 stack between its uses: a store and a later load become an `fst` (or `fld st(0)`)
   and an operand `st(n)`. `spill`: it's stored to its stack slot and loaded again (`fstp`, `fld`), and the ids that follow
-  are the next round's. What `107a6041` checks to decide isn't worked out yet: it walks the range's definitions and uses,
-  not its weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
+  are the next round's. What `107a6041` checks is below: it compares the range's life with those already kept, not its
+  weight, so of four colour locals of the same `prio` in `Render` only the first taken stays.
 - So a value the original keeps on the stack where the draft stores and loads it, or the other way round, is one of these
   lines: find its name, and compare which ranges are taken first.
+
+**The verdict** (`107a6041`, read in C2 and checked with extra hooks, [11-14-1515](symptoms/2026-11-14-1515-the-x87-stack-keeps-a-value-only-if-its-life-nests-with-those-kept-before-it.md)). A range's "use point" is the end of
+the statement that reads it for the last time (the first instruction from there on that leaves no unnamed value on the
+x87 stack); a statement in each arm gives it two. The ranges already kept are a stack, and the new range R has to nest
+in it:
+
+1. **Below it.** A kept range that is live where R is defined and whose use point comes while R is still live (R defined
+   in that block) has to be popped from under R. One such crossing per range can be repaired: when both have a single
+   use point, the other's last read is right before the store that ends its statement, and nothing between that point
+   and R's use stores an x87 range or defines a kept one, C2 moves that read down to R's use (so both go at once) and keeps
+   R. A second crossing, or one it can't repair, spills R.
+2. **Above it.** A kept range defined while R is live and still live at R's use point would be on top of R when R is read:
+   R is spilled, unless all such ranges and R have one use point each and C2 can move R's to theirs (`1080ec99`).
+3. **Inside an expression.** If, in the statement that reads R for the last time, another x87 range is assigned before
+   the read (`a = (b = x) + r`), R is spilled (`107a6403`).
+4. Definitions at different stack depths that `1080e095` can't reconcile spill it too.
+
+A spilled range is split: its definition stores to its slot (`fstp`, which the next `fld` of it folds into `fst`) and
+each later read loads it again, so the order of the stores is the statements' own. Ranges are taken in the sorted order
+(prio, then the higher `order`, which is the earlier-defined at equal prio), so a range of higher `prio` that's defined
+later can refuse an earlier one under rule 2: that's why `fRate` and `1 - fRate` are spilled in the M16 blend.
 
 What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
 (`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory

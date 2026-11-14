@@ -1824,6 +1824,10 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
 }
 
 #ifdef NONMATCHING
+/* (solo73, 2026-11-14) The first Reset's test written with the zero first (`D3D_OK <= Reset(...)`) is the same 13
+   bytes. In the original the restore's own `SUCCEEDED(hr)` after the light loop is `test eax, eax` right after a
+   `xor edi, edi`, so the zero in a register isn't what makes a compare `cmp eax, edi`: the first Reset's test is a
+   reference of the zero constant (id 1 in the VC6 log's constants, 25 refs) there, and ours is only live across it */
 /* (rwsdk3, 2026-11-13) rwcore.lib's d3d9device.obj equals the exe here (triage's sdk-vs-exe of 11 is relocation
    operands and the jump table after the code), and this is 5 lines off it, all at the first Reset's test: the SDK
    object clears edi there and compares (xor edi, edi / cmp eax, edi), so the zero's range starts at that test, where
