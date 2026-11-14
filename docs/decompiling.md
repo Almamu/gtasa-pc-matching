@@ -520,8 +520,10 @@ environment variable turns on the rest. So there's a patched copy of `C2.DLL` th
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
 on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
 the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside), and again for eight with the frame's hooks, drafts included
-(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), and for
-seventeen with its refused slots and second packing, but it's only for
+(byte for byte but for the timestamp, the compile time in the comment and the output folder's name), for
+seventeen with its refused slots and second packing, and for six game files and five RenderWare ones with the block
+frequencies and the dropped ranges (section by section and symbol by symbol, and every line their logs had before byte
+for byte the same, the new ones taken out), but it's only for
 finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
 If its log lacks a kind of line that `tools/patch-c2.py` has hooks for, the copy in `build/logging-cl/BIN` (or `VC6`)
@@ -548,7 +550,7 @@ python3 tools/logging-cl.py /nologo /c /O2 /G5 /Ob2 /IZ:$PWD/deps/rw36/RW36/Grap
 VC6's log has the constant temporaries and the register allocator, with the block weights behind each priority, its
 own inliner's lines ([VC6's inliner](#vc6s-inliner), below), the operand order's `commute` lines ([Operand
 order](#operand-order)), the block layout's `blocks` lines ([VC6's block layout](#vc6s-block-layout)) and the
-scheduler's `sched` lines ([VC6's scheduler](#vc6s-scheduler)), but no x87 or frame lines. Its objects, logging, were
+scheduler's `sched` lines ([VC6's scheduler](#vc6s-scheduler)), but no block frequency, x87 or frame lines. Its objects, logging, were
 the same as stock VC6's but for their timestamps for twelve RenderWare files, again for fifteen with the inliner's hooks
 (section by section and symbol by symbol; d3d9rendst.c byte for byte but for the timestamp, the comment's time and the
 output folder's name), for fourteen with the operand order's, for thirty-six with the block layout's and for fifteen
@@ -569,18 +571,54 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
-It also logs the constant temporaries behind the symbol-number windows, as in the next section, the register
-allocator's choices for the integer registers, which floating-point values stay on the x87 stack, the instruction
-scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
+It also logs the block frequencies behind `weighted` (next section), the constant temporaries behind the
+symbol-number windows, the register allocator's choices for the integer registers, which floating-point values stay on
+the x87 stack, the instruction scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
 packed (below).
 
 ### cl 13's inliner weights
 
-`weighted` is `early` scaled by C2's static estimate of how often the call's block runs: `(early * 100000000 /
-frequency + 2 * early) / 3` (107717f0), with a frequency of about 1e8 at the function's top. So it runs from
-`early * 2/3` in a block C2 thinks very hot up through `early` at the top level and beyond in cold blocks, and
-`1 / (3 * weighted / early - 2)` is the block's frequency against the top ([11-13-0801](symptoms/2026-11-13-0801-the-inline-weight-is-the-cost-over-the-blocks-frequency-and-a-for-leaks-its-loop.md),
-[11-13-0857](symptoms/2026-11-13-0857-a-switch-cases-frequency-and-what-a-verdict-needs-from-early.md)). Measured with a scratch callee:
+`weighted` is the callee's cost `c` scaled by C2's static estimate of how often the call's block runs, `f` times per
+call of the function (`10771671`, from `107717f0`): `(6 * c + c / f) / 7` when `f` is 1 or less, `(2 * c + c / f) / 3`
+when it's more. `c` is `early` for a function with external linkage; a static's `early` is less than its `c`, and C2 can
+add a term to `c` for the weight alone (`10771416`)
+([11-14-1116](symptoms/2026-11-14-1116-the-inline-weight-divides-by-seven-in-cold-blocks-and-early-is-the-cost-less-fixed-bonuses.md)).
+So it runs from `c * 2/3` in a block C2 thinks very hot up through `c` at the top level and beyond in cold blocks
+([11-13-0801](symptoms/2026-11-13-0801-the-inline-weight-is-the-cost-over-the-blocks-frequency-and-a-for-leaks-its-loop.md),
+[11-13-0857](symptoms/2026-11-13-0857-a-switch-cases-frequency-and-what-a-verdict-needs-from-early.md)).
+
+The log gives `f`. Each `caller` line is followed by a `site` line, the frequency of the call's block as the weight used
+it, and before them each function the inliner looks for calls in, an expanded callee's copy too (its calls are looked at
+in turn), has a `freq` line and then a `freq block` line for each of its blocks, from C2's estimate (`1076ff1a`, hooked
+where `1076fc15` calls it, in a section of its own, `.c2frq`):
+
+```
+C2LOG:	freq f_while
+C2LOG:	freq block=0 line=15 freq=0.00000000 -> 1:1.00000000 <-
+C2LOG:	freq block=1 line=16 freq=1.00000000 -> 2:1.00000000 <- 0
+C2LOG:	freq block=2 line=16 freq=10.00000000 loop=2..3 flags=0 outer=-1 -> 4:1.00000000 3:9.00000000 <- 3 1
+C2LOG:	freq block=3 line=17 freq=9.00000000 loop=2..3 flags=0 outer=-1 -> 2:9.00000000 <- 2
+C2LOG:	freq block=4 line=18 freq=1.00000000 -> 6:1.00000000 <- 2
+C2LOG:	caller f_while callee g go=0 cost78=312 size68=349 flags64=106e final=-1 early=296 weighted=208 inlS=9 inlT=74
+C2LOG:	site freq=9.00000000
+```
+
+- `block` is C2's number for the block, in the layout's order, and `line` the source line of its first instruction that
+  has one. Block 0 is an empty entry with 0 and the function's code starts at 1, with 1; a block nothing reaches has 0.
+- `freq` is how many times the block runs per call of the function, to eight places: C2 counts in hundred-millionths.
+- `loop` is the first and last block of the innermost loop it's in, `flags` 1 if C2 marked that loop irreducible (every
+  `for` with an increment is), and `outer` the first block of the loop round it, or -1.
+- `->` lists the edges out, each with the frequency it carries, and `<-` the blocks the edges in come from.
+
+How C2 gets there is in [11-14-1115](symptoms/2026-11-14-1115-cl-13s-block-frequency-for-the-inliner-and-why-a-for-leaks.md):
+a test splits what reaches it equally between its exits, a loop's header has ten times what enters it, and the exits
+of a loop that isn't irreducible get back what entered it, so a `for` with an increment leaks five times its entry into
+the code after it. The lines show it on scratch functions: one `if` 0.5, two 0.25, a `while` body 9 and after it 1, a
+`do` body 10, a `for` body and after it 5, a `while` round a `for` 25 inside and 5 after, a `switch` with four targets
+and no range test 0.25 each. On six game files the formulas above, with the `site` line's frequency and `c = early`,
+give 355 of the 402 weights exactly; the others are above it, statics' and calls with the extra term. The table
+below was measured with a scratch callee before these lines, by inverting `/ 3` in cold blocks too, so its frequencies
+under 1 are too high (one `if` is 0.5, two 0.25): read the `freq` lines instead.
 
 | The call is | Frequency |
 |---|---|
@@ -624,12 +662,11 @@ C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
 
 - `size` is a function's size as the front end counted it while parsing, before any optimisation: it's the number of
   nodes in its trees, written into the IL (C2 reads it into the word at +62h of the function's symbol and never changes
-  it). A void function with no parameters and an empty body is 11, and each part of the source adds a fixed count
-  ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md) has the table): a
-  constant 1, a variable read 2 and a variable written 1, an operator, an assignment, an explicit cast or a call 1 more,
-  an expression statement 1, `if` 2, `else` 2, a `{ }` block 2, `return x;` 2 plus `x`. Implicit conversions, a bare
-  test (`if (p)`, `if (!p)`), declarations without an initialiser and brackets round integer or pointer expressions
-  cost nothing; brackets round a float or double expression cost 1 each, and `p != NULL` is 2 more than `p`.
+  it). A void function with no parameters and an empty body is 11, and each part of the source adds a fixed count, in
+  the table below ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md)).
+  Implicit conversions, a bare test (`if (p)`, `if (!p)`), declarations without an initialiser and brackets round
+  integer or pointer expressions cost nothing; brackets round a float or double expression cost 1 each, and `p != NULL`
+  is 2 more than `p`.
 - An `inline` line starts each function C2 looks for calls in. Its `budget` is twice its own size, but 1000 if that is
   1000 or less, and at most 35000 (`10740f87`).
 - A `caller` line is the verdict on one call (`1075cdd1`), in the order of the function's IL, which is the source's
@@ -649,16 +686,60 @@ C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
   costs nothing, one after it (`1075cf8a`, `1075d196`) leaves the charge in place, which the `call` line's budget shows.
   A `call` line with no `caller` line before it was turned down before the verdict, as when the arguments don't fit the
   callee's parameters (`1075cd39`).
-- The log replays exactly: with each function's list of calls and every size, these rules give every `budget`, `left`,
-  `total` and verdict the log prints (checked on d3d9rendst.c, p2define.c and rpmatfx.c, 0 differences), so a size
-  change can be tried on paper before it's tried in the source
-  ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md)).
+- The log replays exactly: with each copy's list of calls and every size, these rules give every `budget`, `left`,
+  `total` and verdict the log prints, so a size change can be tried on paper before it's tried in the source
+  ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md)). The list is the
+  copy's own, not the callee's: a function pointer passed in can make one copy's indirect call a direct one, as in
+  p2dep.c, where only one of `_ForAllNodesWriteClusterAllocations`'s two copies of `_EnumPipelineClusters` calls its
+  callback directly.
 - No line at all means the call was never a candidate: no body in this file, neither `inline` nor `/Ob2`, or a callee
   of 175 or more, which is never offered for expansion (174 has verdicts, 175 none). That's so for an external
   function and for a static with more than one caller; a static with one caller is always offered, and so is any
   `__inline` one, whatever their size ([11-13-0717](symptoms/2026-11-13-0717-vc6-offers-a-function-of-175-or-more-only-if-inline-or-a-static-with-one-caller.md)).
   175 is none of C2's own limits: C2 only lists calls whose callee came with a body in the IL (`107389ac`, `1073c2f5`),
   so it's the front end that leaves the body out.
+
+The sizes the front end counts, each checked by building functions of a predicted size:
+
+| Part of the source | Nodes |
+|---|---|
+| a void function with no parameters, `{ }` | 11 (the return type changes nothing), and 1 for each parameter |
+| a declaration | 0, or as an assignment if it has an initialiser (`int l = 1;` is 4) |
+| an expression statement | 1 + the expression |
+| a `{ }` block inside the function | 2 |
+| `if (c) s` / `else s` | 2 + c + s / 2 + s |
+| `while (c) s`, `do s while (c);` | 4 + c + s |
+| `for (;;) s` / `for (i = 0; i < 4; i++) s` | 3 + s / 18 + s |
+| `switch (e) { }` | 8 + e, then `case k:` 3 (another label on the same statement 2), `default:` 1 |
+| `break;`, `continue;`, `goto L;`, `L:` | 1 each |
+| `return;` / `return e;` | 1 / 2 + e |
+| a constant, or what the front end folds to one (`1 + 2`, `-1`, `NULL`, `sizeof x`) | 1 |
+| a variable read / written or its address taken (`&x`) | 2 / 1 |
+| `a = b` | 1 + a + b |
+| `a += k`, `a \|= k` / `a++`, `++a` (`g++;` is 4) | 1 + a + k / 1 + a + 1 |
+| a binary operator, a comparison, unary `-` or `~` | 1 + its operands |
+| `&&` / `\|\|` in a condition | 1 / 2 + its operands |
+| `!x` in a condition / as a value | x / 1 + x |
+| `c ? a : b` / `(a, b)` | 2 + c + a + b / 1 + a + b |
+| an explicit cast, even one that makes no code (`(unsigned)i`, `(int *)p`) | 1 + its operand |
+| an implicit conversion (int to float, char to int, `void *` to `T *`) | 0 |
+| `*p` read / written | p + 1 / p |
+| `s.m` / `p->m` read, `s` a struct variable, `p` a pointer one (written: one fewer) | 4 / 5 |
+| `a[2]` / `a[i]` read, `a` an array variable (written: one fewer) | 4 / 7 |
+| `f(x, ...)` / `fp(x, ...)` through a pointer | 3 / 4, + 1 + each argument |
+| brackets round a float or double expression, each pair | 1 |
+| brackets round an integer or pointer expression | 0 |
+
+`tools/vc6-inline.py` replays a log with these rules. With the log alone it prints each function's calls in the order C2
+looks at them, indented by depth, each with its size, the `budget`, `left` and `total` it was looked at with, the
+verdict and what it left; `--check` replays with the log's own sizes and compares every number of every `inline`,
+`caller` and `call` line with the log's (all 96 RenderWare files: 1508 `inline`, 1233 `caller` and 1235 `call` lines,
+10143 numbers, 0 differences); `--set F=N,G=M` replays with other sizes and marks each verdict that moves. `--sdk` takes
+the file's object out of the SDK's `.lib` and lists the calls whose count differs from the replay's in each function,
+and with `--windows all` (or a list of functions) prints, for each function's size with the others as they are, the
+values that give the SDK object's calls everywhere: the size a draft's caller or callee has to have. Cross-jumping can
+merge two calls and a recursive callee keeps a call in its copy, which the replay doesn't see, so run `--sdk` on our
+own object first: a call that differs there isn't the budget's.
 
 So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
 decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
@@ -723,9 +804,13 @@ C2LOG:	memory id=1
   which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
 - `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
   splits or spills it and colours the function again); `later` that it went back into the list.
-  A range still in the list whose free registers have all been taken meanwhile is dropped with no line at all, when the
-  next pick hands back ranges to spill: a constant goes back to immediates, a variable is split and its pieces re-sorted
+  A range still in the list whose free registers have all been taken meanwhile is dropped, with a `dropped` line
+  (`10722f3d`) and no `node` line, when the next pick hands back ranges to spill: a constant goes back to immediates, a
+  variable is split and its pieces re-sorted
   ([11-14-1114](symptoms/2026-11-14-1114-a-constant-with-no-colour-node-was-dropped-when-its-last-free-register-went.md)).
+  The line has the range's number, name, `prio`, `order` and `weight`, as a `node` line would, as in
+  `dropped id=1 tv0 prio=-8 order=0 weight=1` after the pick that took its last register. On three game files these
+  lines were the same ranges, in the same places, as the ones the experimental `scan` hook of 11-14-1114 found flagged.
 
 So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
 What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
