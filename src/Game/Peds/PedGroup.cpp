@@ -1,7 +1,7 @@
 // FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
-struct PedGroupPad0; struct PedGroupPad1;
+struct PedGroupPad0;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
