@@ -621,19 +621,6 @@ extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 base
                                             RwUInt32 numVertices, RwUInt32 startIndex, RwUInt32 primitiveCount);
 extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
 
-// FAKEMATCH (#837): D3D9RenderNotLit's body again, as PreLit has a copy of it and the render callback calls it out of line
-__forceinline void D3D9Render(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
-{
-    _rwD3D9SetPixelShader(NULL);
-    _rwD3D9SetVertexShader(instancedData->vertexShader);
-
-    if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
-                                    instancedData->startIndex, instancedData->numPrimitives);
-    else
-        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
-}
-
 void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {
     _rwD3D9SetPixelShader(NULL);
@@ -646,6 +633,8 @@ void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
         _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
 }
 
+// PreLit ends with NotLit's statements written out: by cl 13's inliner model (#2452) a call to NotLit here has
+// weight 77 at f = 1, over the 74 limit, and lowering its cost would inline the render callback's call too (#837)
 void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
                       RwTexture *texture)
 {
@@ -668,7 +657,15 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
         RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     }
 
-    D3D9Render(resEntryHeader, instancedData);
+
+    _rwD3D9SetPixelShader(NULL);
+    _rwD3D9SetVertexShader(instancedData->vertexShader);
+
+    if (resEntryHeader->indexBuffer != NULL)
+        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
+                                    instancedData->startIndex, instancedData->numPrimitives);
+    else
+        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
 }
 
 // 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
