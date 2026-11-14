@@ -239,7 +239,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(const CPed &ped)
     CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, *m_pTargetVehicle, normals, dists);
     d = DotProduct(normals[ped_side], ped.GetPosition());
     proj_pedpos.FromAdd(ped.GetPosition(), normals[ped_side] * -(d + dists[ped_side]));
-    d = DotProduct(m_vTarget, normals[door_side]);
+    d = DotProduct(normals[door_side], m_vTarget);
     proj_doorpos.FromAdd(m_vTarget, normals[door_side] * -(d + dists[door_side]));
     CPointRoute tmproute;
     CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(ped, proj_pedpos, *m_pTargetVehicle, proj_doorpos,
