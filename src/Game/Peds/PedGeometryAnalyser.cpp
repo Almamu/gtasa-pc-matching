@@ -965,6 +965,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (steam3, 2026-11-14) Steam's 610fd0 is this function (`likely` pair; 324 instructions on both sides, same calls):
+// VC10 is 34 instructions off it, all x87 operand order in the dot products (Steam loads w/v1's member first) plus
+// Steam's fabs. Swapping DotProduct's arguments for fDot or for f1/f2 leaves VC10 at 34 (and cl 13 at 16), so the
+// order is the compilers' or Steam's own Vector.h, not this text: no lead.
 // (clangcol, 2026-11-14) The original's columns, checked against r15c clang on candidate lines, give the shape here:
 // f1 and f2 are `DotProduct(v1,normals[i]) + ds[i]` (DotProduct's own rows, then the add at 1451:46 and 1452:46),
 // normals[i] is DotProduct's v2 (its loads sit at v2's columns), and t recomputes the dot product, as here: its
