@@ -583,12 +583,12 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with 32 pad declarations to place it. Process_DW_HeliChaseCam
+// FAKEMATCH (#2103): declared here for its symbol number, with 36 pad declarations to place it. Process_DW_HeliChaseCam
 // (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
 // window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
 // function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
 // this is Camera.cpp's only pad. Since Process_M16_1stPerson's header declarations (journal 2026-11-14-1716)
-// HeliChaseCam matches with 24-36 of them and ProcessArrestCamOne (518500) with 28-82, so 32 is the middle of the
+// HeliChaseCam matches with 28-40 of them and ProcessArrestCamOne (518500) with 32-86, so 36 is the middle of the
 // counts both take; Process_DW_CamManCam (51b120) matches at every count. 51b120 and 518500 had pads of their own
 // (#2482, #2205). Under /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols
 // (CamControl's above all; symptom 2026-11-14-1624)
@@ -624,6 +624,10 @@ struct CameraPad29;
 struct CameraPad30;
 struct CameraPad31;
 struct CameraPad32;
+struct CameraPad33;
+struct CameraPad34;
+struct CameraPad35;
+struct CameraPad36;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
@@ -1529,7 +1533,7 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
 // GetAmountWheelMoved move the headers' symbol counts. Three of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
 // GetFirstPerson, GetHeavy) went to pay for them, which keeps Stats.cpp, Init_overlay.cpp and ControllerConfig.cpp
-// (none has a pad) where they were, and CameraPadN (30 -> 32) and PedGroup.cpp's pad (1 -> 4) were re-tuned
+// (none has a pad) where they were, and CameraPadN (30 -> 36) and PedGroup.cpp's pad (1 -> 4) were re-tuned
 // (journal 2026-11-14-1716).
 // This block's own symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
