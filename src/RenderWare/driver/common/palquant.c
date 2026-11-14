@@ -541,6 +541,8 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
    398 and 919 bytes) */
 /* A draft, compiled in the matching build for the statics only it calls (#1649) */
+/* (solo73, 2026-11-14) libGTASA's _rwPalQuantResolvePalette is another algorithm (nVar, nCut, nVol and nAssign inlined,
+   uniquecols and next locals), so its rows and DWARF don't apply here */
 /* (rw4) Under VC6: 370 of 386 instructions off, frame 0x5c against the original's 0x68; not tried further */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
    the colour space, each cut taken from the box with the most variance, along the channel that leaves the least.

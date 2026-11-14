@@ -53,6 +53,8 @@ SkinGlobals _rpSkinGlobals;
     (_dst)[2].w = (_m)->pos.z
 
 #ifdef NONMATCHING
+/* (solo73, 2026-11-14) libGTASA's sibling _rpSkinPrepareAtomicMatrix (x86matbl.cpp) has `RwFrame *node` and
+   `RwMatrix *ltm` locals in its no-matrices loop (DWARF lines 168-169); the same two locals here are 110, worse */
 /* (rw4) Under VC6: 185 of 219 instructions off, same 0xc4 frame. The original keeps skinToBone in ebx without storing it,
    reads hierarchy->pNodeInfo into esi before _rwD3D9VSGetInverseWorldMatrix and uses ebp for the zero; VC6 here
    stores skinToBone to a slot and uses ebx for the zero */
