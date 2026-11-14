@@ -317,8 +317,7 @@ llvm-dwarfdump --debug-line t.o
   `IsDummyPointerValid` (#613) lost their tags. It cuts both ways: the dead locals of #1790, #1270, #1153 and #831 aren't
   in it, so "the original had more locals" is ruled out there ([11-14-0129](symptoms/2026-11-14-0129-the-originals-dwarf-lists-the-locals-and-inlined-calls-android-dropped.md)). Count workarounds
   (casts, brackets, `nUnusedN` pads) go once the DWARF's dropped locals are declared where it puts them, with a value:
-  each counts, and inside a helper once per inlined copy ([11-14-0220](symptoms/2026-11-14-0220-locals-androids-text-dropped-are-in-the-originals-dwarf-and-count.md); a list in
-  `/home/owner/.cache/gtasa-pc/nearmiss/dwarf-const.txt`). A local the asm needs can be the DWARF's under another name,
+  each counts, and inside a helper once per inlined copy ([11-14-0220](symptoms/2026-11-14-0220-locals-androids-text-dropped-are-in-the-originals-dwarf-and-count.md)). A local the asm needs can be the DWARF's under another name,
   place or role, and a column can show which variable took the value (a parameter, a chained assignment) when none is
   listed ([11-14-0434](symptoms/2026-11-14-0434-a-local-the-asm-needs-can-be-the-dwarfs-under-another-name-or-place.md), [11-14-0751](symptoms/2026-11-14-0751-the-line-tables-columns-rebuild-a-statement-a-local-stands-in-for.md)). Without a DWARF local, the asm alone isn't evidence for one.
 - **Lexical blocks.** A local in a block that runs to the end of the body means the rest is nested in an `if`, not
@@ -520,8 +519,7 @@ hint that something had a name:
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
 with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
 on first use and runs it. Its objects, logging, were the same as the stock compiler's but for their timestamps and paths for
-the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside, by
-`/home/owner/.cache/gtasa-pc/helpers/lgblk/coffcmp.py`), and again for eight with the frame's hooks, drafts included
+the twelve files tried last (the build's flags, compared section by section and symbol by symbol, `.debug$S` aside), and again for eight with the frame's hooks, drafts included
 (byte for byte but for the timestamp, the compile time in the comment and the output folder's name), and for
 seventeen with its refused slots and second packing, but it's only for
 finding things out: the build never uses it, and a result has to come from `try-func.py`.
