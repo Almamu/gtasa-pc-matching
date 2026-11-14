@@ -786,6 +786,7 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
     return 0;
 }
 
+// (lines, 2026-11-14) No line table to read: Android's replay.cpp has no code in libGTASA.so (DWARF only).
 // Sets the camera for TriggerPlayback's camera modes: 1 looks down on the point at unk_97f678, 2 looks at it from
 // TriggerPlayback's coordinates. Draft (5 bytes): in mode 2 the original loads Right.z before m_cameraMatrix.tx for the
 // copy into the RwMatrix (45d1d8), cl the other way round. Not moved in the cracked exe, so it's the source; the

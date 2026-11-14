@@ -1338,6 +1338,10 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (lines, 2026-11-14) Android's line table doesn't settle the end: the 7/-1 choice is one select at line 2522,
+// column 3 (two indents, where a test at one indent would put its condition at column 6), and the closing brace is at
+// 2533, eleven lines later. So the original's end is not a plain one-indent `if` after the loops; what sits at two
+// indents there is unknown. The loops are `for (Int32 Usage = 0; ...)`-shaped (the outer increment at column 41).
 // (free1, 2026-11-13) Two more ends that keep a branch: `MI = -1; if (!bTest...) MI = 7; return MI;` gives `or eax, -1;
 // test cl, cl; jne; mov eax, 7` into ONE shared epilogue (8 instructions off by sequence diff, against 9 here), and
 // `if (!bTest... && MaxUsage == 7) return 7; return -1;` gives the original's `jne` to its own `or eax, -1` epilogue
