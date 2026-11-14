@@ -547,8 +547,10 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
-// the original's top-of-file declarations (its DWARF's lines 169-377) that have no initialiser; those with one are
-// still defined where their functions are
+// FAKEMATCH (#2103): the original's top-of-file declarations (its DWARF's lines 169-377) that have no initialiser;
+// those with one are still defined where their functions are. Every symbol here is the original's, but which of them
+// come up was chosen to centre gHCM in Process_DW_HeliChaseCam's window: hoisting the initialised ones too pushes gHCM
+// past 19 (#2508)
 CVector gTargetCoordsForLookingBehind;
 static bool bDidWeProcessAnyCinemaCam;
 
