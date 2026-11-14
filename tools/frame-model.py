@@ -5,7 +5,9 @@
 usage: frame-model.py log SOURCE OUTDIR [--nonmatching] [--flags '...']
            compile SOURCE with the logging compiler and the build's flags: OUTDIR/out.log and OUTDIR/x.asm (/FAs)
        frame-model.py show LOG FUNCTION [--refs]
-           the function's list (size, references, who's live with whom) and its slots, lowest first
+           the function's list (size, references, who's live with whom) and its slots, lowest first; with exception
+           handling, its EH alias symbols (the log's "frame alias" lines), most calls first, and "EH alias" by each
+           variable of the first, which is live from its first call to its last (docs/symptoms/2026-11-14-0515)
        frame-model.py check LOG FUNCTION
            pack the list as C2 does and compare with the slots the log has
        frame-model.py whatif LOG FUNCTION ID:DELTA[,ID:DELTA...] ...
@@ -47,15 +49,17 @@ VAR = re.compile(r"frame var id=(\d+) (\S+) size=(\d+) align=(\d+) refs=(\d+) ki
 ARGS = re.compile(r"frame args offered=(\d+) taken=(\d+) bytes=(\d+) ebp=(\d+)")
 SLOT = re.compile(r"frame (packed|slot) (\d+) (?:offset=(-?\d+) )?size=(\d+) refs=(\d+) key=(\d+):(.*)")
 MEMBER = re.compile(r"(\S+)\[id=(\d+)")
+ALIAS = re.compile(r"alias (.+): sym=(\d+) calls=(\d+):(.*)$")
 
 
 def load(path, function):
     """the function's variables in list order, its slots as logged, and the walk of its references. Each variable has
     the slots that turned it down (refused, and refused_again after "frame again"); variables[0]["first"], from the
     "frame args" line, says how the first packing went, with "again" if it was done again (None in a log without
-    those lines)"""
+    those lines), and variables[0]["aliases"], from the "frame alias" lines, its EH alias symbols, most calls first"""
     variables, slots, refs = [], [], ""
     first, again = None, False
+    aliases = []
     inside = False
     for line in open(path, errors="replace"):
         if "\tframe " not in line:
@@ -64,6 +68,12 @@ def load(path, function):
         if text.startswith("refs "):
             if text.startswith("refs " + function + ":"):
                 refs = text[len("refs " + function) + 1:].strip()
+                aliases = []
+            continue
+        if text.startswith("alias "):
+            m = ALIAS.match(text)
+            if m and m[1] == function:
+                aliases.append(alias_members(int(m[2]), int(m[3]), m[4]))
             continue
         if not text.startswith(("var ", "packed ", "slot ", "args ", "again")):
             inside = text.strip() == function
@@ -102,7 +112,29 @@ def load(path, function):
     if first is not None:
         first["again"] = again
     variables[0]["first"] = first
+    variables[0]["aliases"] = sorted(aliases, key=lambda a: -a["calls"])
     return variables, slots, refs
+
+
+def alias_members(symbol, calls, text):
+    """a "frame alias" line's members: groups, each a list of (name, id), in brackets, and the rest after them"""
+    alias = {"symbol": symbol, "calls": calls, "groups": [], "own": []}
+    group = None
+    for token in text.split():
+        if token == "[":
+            group = []
+        elif token == "]":
+            alias["groups"].append(group)
+            group = None
+        else:
+            name, number = token.rsplit("=", 1)
+            (alias["own"] if group is None else group).append((name, int(number)))
+    return alias
+
+
+def alias_ids(alias):
+    """the numbers in the list of an EH alias's variables: those every call it's on takes as used"""
+    return {i for members in alias["groups"] + [alias["own"]] for _, i in members if i >= 0}
 
 
 def pack(variables, share=True):
@@ -285,11 +317,18 @@ def command_show(args):
         print("arguments' slots offered: %d, taken: %d, new slots' bytes: %d%s%s" % (
               first["offered"], first["taken"], first["bytes"], ", ebp" if first["ebp"] else "",
               ", packed again without the arguments' slots" if first["again"] else ""))
+    aliases = variables[0]["aliases"]
+    for a in aliases:
+        print("EH alias sym=%d, on %d calls: %s" % (a["symbol"], a["calls"], " ".join(
+              ["[" + " ".join("%s=%d" % (short(n), i) for n, i in g) + "]" for g in a["groups"]] +
+              ["%s=%d" % (short(n), i) for n, i in a["own"]])))
+    marked = alias_ids(aliases[0]) if aliases else set()
     for v in variables:
-        print("%3d %-36s size=%-3d refs=%-3d %s live: %s%s%s" % (v["id"], v["name"], v["size"], v["refs"],
+        print("%3d %-36s size=%-3d refs=%-3d %s live: %s%s%s%s" % (v["id"], v["name"], v["size"], v["refs"],
               {5: "argument", 4: "local", 3: "temporary"}.get(v["kind"], v["kind"]), " ".join(map(str, sorted(v["live"]))),
               "  refused: " + " ".join(v["refused"]) if v.get("refused") else "",
-              "  again: " + " ".join(v["refused_again"]) if v.get("refused_again") else ""))
+              "  again: " + " ".join(v["refused_again"]) if v.get("refused_again") else "",
+              "  EH alias" if v["id"] in marked else ""))
     for s in sorted(slots, key=lambda s: s["offset"]):
         print("%6d size=%-3d refs=%-3d key=%-6d %s" % (s["offset"], s["size"], s["refs"], s["key"],
               " ".join(short(names[m]) for m in s["members"])))
