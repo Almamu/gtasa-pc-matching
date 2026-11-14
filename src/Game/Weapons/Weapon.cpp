@@ -1382,18 +1382,16 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
-// FAKEMATCH (#2378): the original's DWARF has a separate vBulletPath and Temp unused; here they're one variable.
-// The vector the hit ped's position is copied into and the bullet's path are ONE address-taken variable (Android's
-// otherwise unused Temp, declared in the hit block): the original stores the position's y before it loads its z, a
-// store-before-load edge cl 13 only adds for a local whose address escapes (here to CVector::Normalise), both share
-// one slot, and the 0x44 frame needs the block scope. The path is set in place (FromSubtract: an assignment from
-// operator- copies through a temporary), and vec2DPedDist's members are set x first, which numbers Temp.x below
-// Temp.y so the dot product sums z, y, x (the constructor evaluates y first).
+// The original's locals, from its DWARF: Temp unused, vecTarget for the hit ped's position, and vBulletPath
+// (`*pEndCoors - *pStartCoors`) declared in the hit block itself, not in a block of its own. Its address escapes (to
+// CVector::Normalise), so it's live with everything in that block, and that's what has cl store vecTarget's y before
+// it loads its z and push InflictDamage's argument after its vector's z store.
 void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Damage)
 {
     CColPoint colPoint;
     CEntity *pHitEntity = NULL;
     CPed *pHitPed;
+    CVector Temp;
 
     CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, *pStartCoors, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f,
                            0.0f, CPointLights::FOGEFF_OFF, false, NULL);
@@ -1408,7 +1406,6 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 
     if (pHitEntity)
     {
-        CVector Temp;
         if (pHitEntity->GetIsTypePed())
         {
             pHitPed = (CPed *)pHitEntity;
@@ -1416,12 +1413,11 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
             if (!(nPedState == PED_DIE || nPedState == PED_DEAD))
             {
                 CVector vecSpatter;
-                Temp = pHitEntity->GetPosition();
-                CVector2D vec2DPedDist;
-                vec2DPedDist.x = pStartCoors->x - Temp.x;
-                vec2DPedDist.y = pStartCoors->y - Temp.y;
+                CVector vecTarget = pHitPed->GetPosition();
+                CVector2D vec2DPedDist(pStartCoors->x - vecTarget.x, pStartCoors->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
                 CAnimBlendAssociation *pNewAnim;
+                AnimationId koBaseAnim = ANIM_STD_KO_FRONT;
 
                 pNewAnim = CAnimManager::AddAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED,
                                                       (AnimationId)(ANIM_STD_HITBYGUN_FRONT + dir));
@@ -1438,16 +1434,14 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
                 ->InflictDamage(NULL, WEAPONTYPE_MICRO_UZI, (float)Damage, CVector(0.0f, 0.0f, 0.0f));
         }
 
+        CVector vBulletPath = *pEndCoors - *pStartCoors;
+        vBulletPath.Normalise();
+        float fDotP = DotProduct(vBulletPath, colPoint.GetNormal());
+        if (fDotP < 0.0f)
         {
-            Temp.FromSubtract(*pEndCoors, *pStartCoors);
-            Temp.Normalise();
-            float fDotP = DotProduct(Temp, colPoint.GetNormal());
-            if (fDotP < 0.0f)
-            {
-                float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
-                AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
-                                            fAngleOfIncidence);
-            }
+            float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+            AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
+                                        fAngleOfIncidence);
         }
     }
     else
