@@ -1522,10 +1522,10 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
 // ahead of 1/10000 as the original does and keeps the bracket count the bump's products need.
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
-// GetAmountWheelMoved move the headers' symbol counts. Two of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
-// GetFirstPerson) pay for the statics, so units that don't include Pad.h are where they were. Pad.h's getter adds 3
-// more to the ones that do: gHCM's extern below moved up past eight globals to make up for it (journal 2026-11-14-1716).
-// This block's own symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
+// GetAmountWheelMoved move the headers' symbol counts. Two of WeaponInfo.h's invented getters (GetOnlyFreeAim,
+// GetFirstPerson, now Android's IsWeaponFlagSet) went to pay for them, and every count-fragile function still matches
+// with no pad (headroom in the journal entry 2026-11-14-1716). This block's own symbols come after gHandShaker and
+// gHCM, so they move only the "BUSTED" string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
