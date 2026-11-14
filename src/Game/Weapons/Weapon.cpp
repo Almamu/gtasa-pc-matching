@@ -1457,40 +1457,12 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
     }
 }
 
-#ifdef NONMATCHING
-// (gline, 2026-11-14) Android's DWARF has nothing address-taken declared after the second vBulletPath (1905): only
-// VecTarget (1949, no location, so unused) in AddTrace's `else` and pPed (1956), and the original's AddTrace there
-// pushes pShotTarget itself. So the original's source has the same last address-taken local as this one; what keeps it
-// from being marked isn't a later declaration. The original does call Normalise on both vBulletPaths (59c910) and both
-// sit at [esp+2Ch], with Temp at [esp+20h].
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x7c against 0x6c: 16
-// bytes bigger from the start (an extra vector temporary plus a slot) Lead: a statement-by-statement read of the
-// original (missed-techniques #1) and frame-model `original` once the code lines up. [68/2410]
-// Calls everything in the original's order with the original's registers for the entities, but lays out the frame
-// differently: the original keeps bValidShot, damageEventAccepted, fDotP, DamageDone, dir, fDamage, fShootForce and the
-// tyre loop's counter in the dead slots of pEntity, pHitEntity, pShotOrigin and pShotTarget (a 0x6c frame), and cl 13
-// gives them slots of their own (0x7c), so every offset and the length differ (0xbff bytes against 0xca0). Tried: bool
-// for the bool8s, int32 for the particle and blood counts, without the unused VecTarget. cl's listing puts no local
-// in an argument's home: it packs those block locals into the slots of this, pWeaponInfo and pPlayerPed, which the
-// original keeps to themselves. Copying all or some of the arguments into locals, 4 to 60 struct declarations ahead
-// of it and compiling it with each other draft of the file all gave the same bytes.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// VC10 against Steam's 76e1d0 (du6, 2026-11-12): from 1,590 bytes to 993 with three changes the compact exe's bytes
-// agree with too: the lock-on target read first with the hit entity as the fallback (`mov ebp, [ebx + 71Ch]` /
-// `test` / `jne` / `mov ebp, esi`), `pHitPed == pThisPed` (`cmp esi, ebp`), and Android's `* 180.0f / PI` for both
-// angles of incidence, which VC10 keeps as fmul and fdiv where cl 13 folds them into radToDeg either way. What's left in
-// VC10: CMaths::Min inlined in Steam's (called in ours and in the compact exe), and fShootForce * the normal loading
-// fShootForce first. cl 13's frame is unchanged.
-// (solo10, 2026-11-14) Frame log: the second vBulletPath (after the switch) is the last address-taken local of a
-// function with exception handling, so every other variable is live with it
-// (docs/symptoms/2026-11-14-0148-with-exception-handling-the-last-address-taken-local-is-live-with-the-others.md). It
-// takes a 12-byte slot of its own, the first packing comes to 120 bytes, and at 112 or more it's packed again without the
-// arguments' slots. With its Normalise() taken out (an experiment), the frame is the original's 0x6c, every slot at the
-// original's offset, and 271 bytes differ. Still to be found: what the original had declared after it. One vBulletPath
-// for both blocks at the top, or at the top of the else, still gives 0x7c, and so does an empty inline function given
-// VecTarget's address.
+// (solo23, 2026-11-14) With exception handling, every call refers to an alias built from the last block that declares
+// a local whose address is taken, which keeps that block's escaping locals live from the first call to the last
+// (docs/symptoms/2026-11-14-0515-with-exception-handling-the-last-block-with-an-address-taken-local-decides-what-every-call-keeps-live.md).
+// VecTarget's inline constructor makes the else block that one, and VecTarget itself never escapes, so the second
+// vBulletPath shares its slot as in the original (0x6c frame). With Android's `CVector VecTarget;` it's the second
+// vBulletPath's block, which costs vBulletPath a slot of its own (0x7c).
 void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pShotOrigin, CVector *pShotTarget,
                              CColPoint *pColPoint, int nIncrementalHit)
 {
@@ -1593,7 +1565,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
+                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1691,13 +1664,13 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                     float fShootForce = -10.0f;
                     switch (m_eWeaponType)
                     {
-                    case WEAPONTYPE_DESERT_EAGLE:
-                    case WEAPONTYPE_MINIGUN:
-                        fShootForce = -20.0f;
-                        break;
                     case WEAPONTYPE_SHOTGUN:
                     case WEAPONTYPE_SPAS12_SHOTGUN:
                         fShootForce = -4.0f;
+                        break;
+                    case WEAPONTYPE_DESERT_EAGLE:
+                    case WEAPONTYPE_MINIGUN:
+                        fShootForce = -20.0f;
                         break;
                     default:
                         break;
@@ -1784,7 +1757,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
+                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1793,7 +1767,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     }
     else
     {
-        CVector VecTarget;
+        // FAKEMATCH (#2403): an inline constructor's call is needed (see above), its arguments are a guess
+        CVector VecTarget(0.0f, 0.0f, 0.0f);
         CBulletTraces::AddTrace(pShotOrigin, pShotTarget, m_eWeaponType, pEntity);
     }
 
@@ -1808,7 +1783,6 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
         }
     }
 }
-#endif
 
 bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
 {

@@ -78,6 +78,7 @@ name,label
 ?fWeaponSpreadRate@CWorld@@2MA,_ZN6CWorld17fWeaponSpreadRateE
 ?gCrossHair@@3PAVCWeaponEffects@@A,gCrossHair
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
+?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?g_fx@@3VFx_c@@A,g_fx
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos

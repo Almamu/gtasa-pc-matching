@@ -26,7 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 73b380,src/Game/Weapons/Weapon.cpp,?TargetWeaponRangeMultiplier@CWeapon@@SAMPAVCEntity@@0@Z,matching,176,90,,,,
 73b430,src/Game/Weapons/Weapon.cpp,??0CWeapon@@QAE@W4eWeaponType@@H@Z,matching,112,90,,,,
 73b4a0,src/Game/Weapons/Weapon.cpp,?Initialise@CWeapon@@QAEXW4eWeaponType@@HPAVCPed@@@Z,matching,176,90,,,,
-73b550,src/Game/Weapons/Weapon.cpp,?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,nonmatching,3232,90,848e40,32,cc,848e40
+73b550,src/Game/Weapons/Weapon.cpp,?DoBulletImpact@CWeapon@@QAEXPAVCEntity@@0PAVCVector@@1PAVCColPoint@@H@Z,matching,3232,90,848e40,32,cc,848e40
 73c1f0,src/Game/Weapons/Weapon.cpp,?TakePhotograph@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@@Z,matching,1312,90,,,,
 73c710,src/Game/Weapons/Weapon.cpp,?SetUpPelletCol@CWeapon@@QAEXHPAVCEntity@@0AAVCVector@@AAVCColPoint@@AAVCMatrix@@@Z,matching,1168,90,,,,
 73cba0,src/Game/Weapons/Weapon.cpp,?FireInstantHitFromCar2@CWeapon@@QAEXVCVector@@0PAVCVehicle@@PAVCEntity@@@Z,matching,544,90,848e60,32,cc,848e60
