@@ -1274,11 +1274,23 @@ Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
 
     if (pModelInfo->GetAudioPedType() == PED_TYPE_SPECIAL)
         return GetSexForSpecialPed(pModelInfo->GetHashKey());
-
-    if (pModelInfo->GetDefaultPedType() == PEDTYPE_CIVFEMALE || pModelInfo->GetDefaultPedType() == PEDTYPE_PROSTITUTE)
-        m_bFemale = true;
+    // A switch, as libGTASA's line table has it: the ped type's compares are at a keyword's column one depth in
+    // (13 lines below the PED_TYPE_SPECIAL test) and the two stores share a line-0 row. Android's `||` on the two
+    // types puts them at its `||`. cl gives the same bytes for both. What holds it one depth in isn't known: the else
+    // is a guess, and changes no code.
     else
-        m_bFemale = false;
+    {
+        switch (pModelInfo->GetDefaultPedType())
+        {
+        case PEDTYPE_CIVFEMALE:
+        case PEDTYPE_PROSTITUTE:
+            m_bFemale = true;
+            break;
+        default:
+            m_bFemale = false;
+            break;
+        }
+    }
 
     return true;
 }

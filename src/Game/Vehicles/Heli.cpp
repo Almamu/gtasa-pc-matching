@@ -948,9 +948,10 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
         Coors.z = CMaths::Max(Coors.z, 560.0f);
     }
 
-    // the DWARF has GetMatrix and this Max inlined on SetTranslate's line (1577); Android assigns Coors.z first
-    pNewHeli->GetMatrix().SetTranslate(Coors.x, Coors.y,
-                                       CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f));
+    // as Android has it: the DWARF has this Max inlined at 1577, FindGroundZForCoord at 1577:33 and the + at :79, and
+    // GetMatrix and SetTranslate(const CVector &) at 1579
+    Coors.z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
+    pNewHeli->GetMatrix().SetTranslate(Coors);
 
     pNewHeli->SetStatus(STATUS_PHYSICS);
     pNewHeli->m_nVehicleFlags.bIsLocked = true;

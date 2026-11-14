@@ -619,6 +619,8 @@ RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels
 void _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 
+/* (rwinl, 2026-11-14) Inline verdicts: against the exe (the SDK object is a later revision), 73 calls each, the same
+   named callees, only the vtable calls' registers differ (70 instructions off with registers masked). */
 /* Rockstar's version of the SDK's function: the SDK object's has palettised (P8) textures, more luminance formats and
    _rwD3D9ImageFindFormat for the converted raster's format, where this one has A2R10G10B10, A2B10G10R10 and
    A16B16G16R16 and picks the converted raster's format itself. What it shares with the SDK's is the same code.

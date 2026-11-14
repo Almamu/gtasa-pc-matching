@@ -1358,7 +1358,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / ((1.0f / m_fMass) + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
+            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fSpeedAlongNormal * fMassRot;
@@ -4301,6 +4301,12 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if; the lights-off arm's `bForcedOff ||`; the
 // order of the 16 and 32 flags' clears.
 // (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
+// (solo60, 2026-11-14) line-diff.py has one hunk Android's text lacks: the light status test, a `col` hunk of the
+// same count (rows at 6 and 48 against ours at 9 and 45), where Android has `bLightsOn != lightsShouldBeOn`. The asm
+// has `cmp al, cl` with the status in al, which only this order gives (Android's: `cmp cl, al`, 1586 bytes), so the
+// rows don't outweigh it. The rest are spacing (the
+// lights-off arm's rows sit at its `bForcedOff || !bUseRR`, one character off), so the line table has nothing left
+// for the inlined DoHeadLightEffect(1, ...) register ranges above.
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
     if (ms_forceVehicleLightsOff)
@@ -6297,7 +6303,7 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     CVector vecDeltaVDirn = vecDeltaV;
     vecDeltaVDirn.Normalise();
     float fMass =
-        (1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass));
+        1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
@@ -6741,7 +6747,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass));
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;

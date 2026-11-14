@@ -17,7 +17,6 @@
 
 /* A render state the cache knows has changed: it's sent at the next flush without comparing it with the cached one */
 #define RENDERSTATESETCHANGED(state, newValue) \
-    do \
     { \
         RenderStateCache[state].value = (newValue); \
         if (!RenderStateCache[state].changed) \
@@ -25,15 +24,14 @@
             RenderStateCache[state].changed = TRUE; \
             RenderStateChanges[NumRenderStateChanges++] = (state); \
         } \
-    } while (0)
+    }
 
 /* A sampler state sent at once, without comparing it with the cached one */
 #define SAMPLERSTATESET(stage, type, newValue) \
-    do \
     { \
         SamplerStageStateD3D[stage][type] = (newValue); \
         IDirect3DDevice9_SetSamplerState(_RwD3DDevice, (stage), (type), (newValue)); \
-    } while (0)
+    }
 
 typedef struct _rwD3D9StateCacheEntry _rwD3D9StateCacheEntry;
 
@@ -1297,10 +1295,9 @@ _rwD3D9RenderStateStencilFunctionWriteMask(RwInt32 writeMask)
     return TRUE;
 }
 
-/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own. Under VC6 (#1832) all five, as statics, are inlined into
-   _rwD3D9RWSetRenderState's draft, even with the draft compiled in the matching build */
-RwBool
+/* The five statics below are only called by _rwD3D9RWSetRenderState, so VC6 emits them after it, in the order it
+   calls them (7fea70-7fed00) */
+static RwBool
 rwD3D9RenderStateZWriteEnable(RwBool enable)
 {
     if (enable)
@@ -1335,9 +1332,7 @@ rwD3D9RenderStateZWriteEnable(RwBool enable)
     return TRUE;
 }
 
-/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own */
-RwBool
+static RwBool
 rwD3D9RenderStateZTestEnable(RwBool enable)
 {
     if (enable)
@@ -1372,9 +1367,7 @@ rwD3D9RenderStateZTestEnable(RwBool enable)
     return TRUE;
 }
 
-/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own */
-RwBool
+static RwBool
 rwD3D9RenderStateShadeMode(RwShadeMode shadeMode)
 {
     if (shadeMode != _RwD3D9StateCache.shadeMode)
@@ -1387,9 +1380,7 @@ rwD3D9RenderStateShadeMode(RwShadeMode shadeMode)
     return TRUE;
 }
 
-/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own */
-RwBool
+static RwBool
 rwD3D9RenderStateBorderColor(RwUInt32 borderColor)
 {
     if (borderColor != _RwD3D9StateCache.stage[0].borderColor)
@@ -1402,9 +1393,7 @@ rwD3D9RenderStateBorderColor(RwUInt32 borderColor)
     return TRUE;
 }
 
-/* FAKEMATCH (#967): static in the SDK's object, whose compiler still passes its argument on the stack, where cl gives
-   a static that's only called a register of its own */
-RwBool
+static RwBool
 rwD3D9RenderStateCullMode(RwCullMode cullMode)
 {
     if (cullMode != _RwD3D9StateCache.cullMode)
@@ -1417,205 +1406,247 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
     return TRUE;
 }
 
-#ifdef NONMATCHING
-/* (idavc6) With the exact replay of VC6's inliner and the front end's node costs (docs/symptoms/2026-11-14-1107-*):
-   RwD3D9SetRenderState must stay 76 (any other size changes a verdict elsewhere in this file), so the four fog type
-   expansions, TextureAddress, U, V, SrcBlend and DestBlend charge 787 (macro without do/while) and the budget left
-   after DestBlend must be 0 to 71 for ShadeMode to be called. The budget is never under 1000, so the original charged
-   at least 142 more nodes before ShadeMode than the form below, which charges nothing else (and is 901, budget 1802):
-   something like rwsdk2's three fog statics. With them (287) this function must be 537 to 572 against 637. A node of
-   the body is 2 of the budget, a node moved from the body into one of the statics -3, a node added to a static or to
-   one of the expanded setters -1. The body's spellings that make no code give at most -14 (the enum casts at the
-   setter calls -12, `default: break;` -2), and the alpha test case (100 nodes) can't be a static: it comes after
-   ShadeMode, with under 72 left, so it would be called. So the rest has to be in the sizes of the statics and the
-   expanded setters (129 to 200 more between them, with this body), not in this function's text. */
-/* (rwsdk2) Inliner arithmetic against rwcore.lib's object, with sizes from the logging VC6: the fog enable, colour and
-   density cases as static setters of their own (`static RwBool rwD3D9RenderStateFogEnable(RwBool)`, ...FogColor,
-   ...FogDensity(const RwReal *), each `return TRUE;`, defined above this function; sizes 136, 72 and 79) and
-   RENDERSTATESETCHANGED without its do/while (5 a use) take this function to 637 and 366 -> 200 instructions off the
-   SDK object, 21 calls of its 22 (ShadeMode and BorderColor still expanded), and every other function of the file
-   still the SDK object's. The replay (sim.py, _rwD3D9RenderStateReset ignored) then wants this function at 537 to 572:
-   65 to 100 fewer nodes in the body, with nothing else changed. The linear fog block is 48 nodes, the default arm's
-   `break; } return FALSE;` 1; a `value` cast at each use instead of the local is 15 more. The three statics aren't
-   in the SDK object, but statics inlined at their only call aren't emitted, so it can't show them either way. */
-/* (rword, 2026-11-13) Not the function order (#2285): the original has this function ahead of the five setters
-   (7fea70-7fed00) only because VC6 emits a static after its first caller (docs/symptoms/2026-11-13-1535-*); the rest of
-   the file is already in the binary's order. The setters defined below it change nothing: as externs the same 1240
-   bytes, and as statics VC6 inlines all five whether they're above or below it (the same code either way, 1056) */
-/* (sdk) rwcore.lib's d3d9rendst.obj (the same VC6, same rcsid #1) has the original's code for every function of this
-   file, and all but this one already compile to it, so rw2's verdicts below are exact: the SDK object calls ShadeMode,
-   VertexAlphaEnable, BorderColor, CullMode and the eight stencil setters and RwD3D9SetRenderState twice (22 calls
-   against ours 14; 366 instructions off it). The inliner replay (build/sw/py/sim.py, see the PR's journal) finds no
-   single size change to one function of the file that gives the SDK object's calls */
-/* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 901, so its budget is 1802. The
-   original expands, in order, the four RwD3D9SetRenderState of the fog type case (76 each), TextureAddress (157),
-   TextureAddressU and V (86 each), SrcBlend and DestBlend (82 each), and nothing after: ShadeMode (82), BorderColor
-   (76), CullMode and the stencil setters (77 to 82) are called, so under 76 was left after DestBlend, where ours has
-   1005 and expands everything up to StencilFunctionMask. ZWriteEnable and ZTestEnable (241, static in the SDK's
-   object, and a static with one caller is offered whatever its size) are called too, so under 241 was left before
-   SrcBlend. So the budget before TextureAddress was 493 to 568 against our 1498. Tried, in scratch copies: the fog
-   enable, colour and density cases as statics of their own (146, 77 and 87, charged, and the body 651) leave 688
-   there; the fog type case as one can't be, as its four RwD3D9SetRenderState would then be looked at with the budget
-   divided by the calls left and stay calls; `RwBool result = FALSE` with `result = ...; break;` in each case, which
-   the original's `xor eax, eax` ahead of the switch suggests, makes the body 61 bigger. With the three fog statics
-   padded until the budget fits, the same calls are expanded and what's left is the original's zero in ebx (pushed on
-   entry, used for every test and store of 0) and `param` read from its slot in each case. Not found: the form whose
-   sizes fit unpadded */
-/* (rw4) Under VC6 everything is inlined (0x93c bytes against 0x650): the original calls RwD3D9SetRenderState twice and
-   about fifteen of the _rwD3D9RenderState* setters */
-/* Inlining: the original inlines _rwD3D9RenderStateTextureAddress, U and V, SrcBlend and DestBlend into their cases
-   and calls the rest of the setters, where cl inlines more of them (0x920 bytes against 0x650); it also reads its
-   arguments through slots of its own frame differently (fogStart and fogEnd in the argument slots) */
+/* (rwinl) The fog cases' setters. libGTASA's driver is OpenGL, so nothing of theirs is in its line table; their shape
+   comes from rwcore.lib's d3d9rendst.obj, which is this file's code (same VC6, rcsid #1), read two ways:
+   - Its symbol numbers: VC6's front end numbers labels as it reads the file, so the jump table's case labels
+     ($L52802...$L52832) show what each case holds. Every case takes exactly one number, the alpha test case four (its
+     three ifs) and the switch's exit label is three below the first case. In ours an explicit cast in a case's argument
+     takes one more, an if inside a case at least one more, and `default: break;` a late number of its own. So every case
+     is a call taking `value` (or `param`) as it is, with no default: the fog enable, colour, type and density cases too,
+     as statics of their own that VC6 inlines and doesn't emit. The `xor eax, eax` ahead of the switch is `result`.
+   - The inliner (VC6's C2 read in IDA, an exact replay, #2450): this function is 492, so its
+     budget is 1000. Fog enable 136, colour 72, type 206, density 79, TextureAddress 147, U and V 81 leave 178 (ZWrite and
+     ZTest, 221, called); SrcBlend and DestBlend (77) are expanded and leave 24, under ShadeMode's 77, so it and every
+     setter after it are called, as in the SDK object. But the fog type setter's four compare-and-set stores are expanded
+     there too, and a callee's own calls only get the budget left divided by the calls left in the caller (here 178 / 23),
+     so RwD3D9SetRenderState (76) can't be what it calls; written out as code instead, they make it 378 and SrcBlend is
+     called. Only a __forceinline callee is both always expanded and free, so the fog type setter's sets go through one:
+     its name is ours (it's expanded everywhere, so the SDK object has no symbol for it).
+   Without the do/while in RENDERSTATESETCHANGED and SAMPLERSTATESET, as the alpha test case's four numbers show
+   (a do/while takes three), the sizes above fit; this function is then the SDK object's, instruction for instruction.
+   Two numbers still differ: from GetRenderState's first case to this function's switch, ours 322 against the SDK's 313,
+   and between the two functions' jump tables (numbered when the back end compiles each) 209 against 177. */
+/* FAKEMATCH (#2462): an invented __forceinline copy of RwD3D9SetRenderState's body, used only by the fog type setter.
+   VC6's inliner needs a callee there that is always expanded and free, and only __forceinline is both. The SDK
+   headers, the SDK object and libGTASA (an OpenGL driver) show no such function, so its name and form are ours */
+static __forceinline void
+rwD3D9SetRenderStateInline(RwUInt32 state, RwUInt32 value)
+{
+    if (RenderStateCache[state].value != value)
+    {
+        RenderStateCache[state].value = value;
+
+        if (!RenderStateCache[state].changed)
+        {
+            RenderStateCache[state].changed = TRUE;
+            RenderStateChanges[NumRenderStateChanges++] = state;
+        }
+    }
+}
+
+static RwBool
+rwD3D9RenderStateFogEnable(RwBool enable)
+{
+    if (enable)
+    {
+        if (!_RwD3D9StateCache.fogEnable &&
+            (_RwD3D9DeviceCaps.RasterCaps & (D3DPRASTERCAPS_FOGVERTEX | D3DPRASTERCAPS_FOGTABLE)))
+        {
+            RENDERSTATESETCHANGED(D3DRS_FOGENABLE, TRUE);
+
+            _RwD3D9StateCache.fogEnable = TRUE;
+        }
+    }
+    else
+    {
+        if (_RwD3D9StateCache.fogEnable)
+        {
+            RENDERSTATESETCHANGED(D3DRS_FOGENABLE, FALSE);
+
+            _RwD3D9StateCache.fogEnable = FALSE;
+        }
+    }
+
+    return TRUE;
+}
+
+static RwBool
+rwD3D9RenderStateFogColor(RwUInt32 fogColor)
+{
+    if (fogColor != _RwD3D9StateCache.fogColor)
+    {
+        RENDERSTATESETCHANGED(D3DRS_FOGCOLOR, fogColor);
+
+        _RwD3D9StateCache.fogColor = fogColor;
+    }
+
+    return TRUE;
+}
+
+static RwBool
+rwD3D9RenderStateFogType(RwFogType fogType)
+{
+    if (fogType != _RwD3D9StateCache.fogType)
+    {
+        if ((_RwD3D9DeviceCaps.RasterCaps & D3DPRASTERCAPS_FOGTABLE) &&
+            (_RwD3D9DeviceCaps.RasterCaps & D3DPRASTERCAPS_WFOG))
+        {
+            RENDERSTATESETCHANGED(D3DRS_FOGTABLEMODE, _RwD3D9FogConvTable[fogType]);
+            rwD3D9SetRenderStateInline(D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
+        }
+        else
+        {
+            rwD3D9SetRenderStateInline(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+            RENDERSTATESETCHANGED(D3DRS_FOGVERTEXMODE, _RwD3D9FogConvTable[fogType]);
+        }
+
+        _RwD3D9StateCache.fogType = fogType;
+    }
+
+    if (fogType == rwFOGTYPELINEAR)
+    {
+        const RwReal fogStart = dgGGlobals.curCamera->fogPlane;
+        const RwReal fogEnd = dgGGlobals.curCamera->farPlane;
+
+        rwD3D9SetRenderStateInline(D3DRS_FOGSTART, FLOATASDWORD(fogStart));
+        rwD3D9SetRenderStateInline(D3DRS_FOGEND, FLOATASDWORD(fogEnd));
+    }
+
+    return TRUE;
+}
+
+static RwBool
+rwD3D9RenderStateFogDensity(const RwReal *fogDensityPtr)
+{
+    const RwReal fogDensity = *fogDensityPtr;
+
+    if (fogDensity != _RwD3D9StateCache.fogDensity)
+    {
+        RENDERSTATESETCHANGED(D3DRS_FOGDENSITY, FLOATASDWORD(fogDensity));
+
+        _RwD3D9StateCache.fogDensity = fogDensity;
+    }
+
+    return TRUE;
+}
+
 RwBool
 _rwD3D9RWSetRenderState(RwRenderState state, void *param)
 {
     const RwUInt32 value = (RwUInt32)param;
+    RwBool result = FALSE;
 
     switch (state)
     {
     case rwRENDERSTATEFOGENABLE:
-        if (value)
-        {
-            if (!_RwD3D9StateCache.fogEnable &&
-                (_RwD3D9DeviceCaps.RasterCaps & (D3DPRASTERCAPS_FOGVERTEX | D3DPRASTERCAPS_FOGTABLE)))
-            {
-                RENDERSTATESETCHANGED(D3DRS_FOGENABLE, TRUE);
-
-                _RwD3D9StateCache.fogEnable = TRUE;
-            }
-        }
-        else
-        {
-            if (_RwD3D9StateCache.fogEnable)
-            {
-                RENDERSTATESETCHANGED(D3DRS_FOGENABLE, FALSE);
-
-                _RwD3D9StateCache.fogEnable = FALSE;
-            }
-        }
-        return TRUE;
+        result = rwD3D9RenderStateFogEnable(value);
+        break;
 
     case rwRENDERSTATEFOGCOLOR:
-        if (value != _RwD3D9StateCache.fogColor)
-        {
-            RENDERSTATESETCHANGED(D3DRS_FOGCOLOR, value);
-
-            _RwD3D9StateCache.fogColor = value;
-        }
-        return TRUE;
+        result = rwD3D9RenderStateFogColor(value);
+        break;
 
     case rwRENDERSTATEFOGTYPE:
-        if (value != (RwUInt32)_RwD3D9StateCache.fogType)
-        {
-            if ((_RwD3D9DeviceCaps.RasterCaps & D3DPRASTERCAPS_FOGTABLE) &&
-                (_RwD3D9DeviceCaps.RasterCaps & D3DPRASTERCAPS_WFOG))
-            {
-                RENDERSTATESETCHANGED(D3DRS_FOGTABLEMODE, _RwD3D9FogConvTable[value]);
-                RwD3D9SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
-            }
-            else
-            {
-                RwD3D9SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
-                RENDERSTATESETCHANGED(D3DRS_FOGVERTEXMODE, _RwD3D9FogConvTable[value]);
-            }
-
-            _RwD3D9StateCache.fogType = (RwFogType)value;
-        }
-
-        if (value == rwFOGTYPELINEAR)
-        {
-            const RwReal fogStart = dgGGlobals.curCamera->fogPlane;
-            const RwReal fogEnd = dgGGlobals.curCamera->farPlane;
-
-            RwD3D9SetRenderState(D3DRS_FOGSTART, FLOATASDWORD(fogStart));
-            RwD3D9SetRenderState(D3DRS_FOGEND, FLOATASDWORD(fogEnd));
-        }
-        return TRUE;
+        result = rwD3D9RenderStateFogType(value);
+        break;
 
     case rwRENDERSTATEFOGDENSITY:
-        {
-            const RwReal density = *(const RwReal *)param;
-
-            if (density != _RwD3D9StateCache.fogDensity)
-            {
-                RENDERSTATESETCHANGED(D3DRS_FOGDENSITY, FLOATASDWORD(density));
-
-                _RwD3D9StateCache.fogDensity = density;
-            }
-        }
-        return TRUE;
+        result = rwD3D9RenderStateFogDensity(param);
+        break;
 
     case rwRENDERSTATETEXTUREADDRESS:
-        return _rwD3D9RenderStateTextureAddress((RwTextureAddressMode)value);
+        result = _rwD3D9RenderStateTextureAddress(value);
+        break;
 
     case rwRENDERSTATETEXTUREADDRESSU:
-        return _rwD3D9RenderStateTextureAddressU((RwTextureAddressMode)value);
+        result = _rwD3D9RenderStateTextureAddressU(value);
+        break;
 
     case rwRENDERSTATETEXTUREADDRESSV:
-        return _rwD3D9RenderStateTextureAddressV((RwTextureAddressMode)value);
+        result = _rwD3D9RenderStateTextureAddressV(value);
+        break;
 
     case rwRENDERSTATETEXTUREFILTER:
-        return _rwD3D9RenderStateTextureFilter((RwTextureFilterMode)value);
+        result = _rwD3D9RenderStateTextureFilter(value);
+        break;
 
     case rwRENDERSTATETEXTURERASTER:
-        return _rwD3D9RWSetRasterStage((RwRaster *)param, 0);
+        result = _rwD3D9RWSetRasterStage(param, 0);
+        break;
 
     case rwRENDERSTATEZWRITEENABLE:
-        return rwD3D9RenderStateZWriteEnable(value);
+        result = rwD3D9RenderStateZWriteEnable(value);
+        break;
 
     case rwRENDERSTATEZTESTENABLE:
-        return rwD3D9RenderStateZTestEnable(value);
+        result = rwD3D9RenderStateZTestEnable(value);
+        break;
 
     case rwRENDERSTATESRCBLEND:
-        return _rwD3D9RenderStateSrcBlend((RwBlendFunction)value);
+        result = _rwD3D9RenderStateSrcBlend(value);
+        break;
 
     case rwRENDERSTATEDESTBLEND:
-        return _rwD3D9RenderStateDestBlend((RwBlendFunction)value);
+        result = _rwD3D9RenderStateDestBlend(value);
+        break;
 
     case rwRENDERSTATESHADEMODE:
-        return rwD3D9RenderStateShadeMode((RwShadeMode)value);
+        result = rwD3D9RenderStateShadeMode(value);
+        break;
 
     case rwRENDERSTATEVERTEXALPHAENABLE:
-        return _rwD3D9RenderStateVertexAlphaEnable(value);
+        result = _rwD3D9RenderStateVertexAlphaEnable(value);
+        break;
 
     case rwRENDERSTATEBORDERCOLOR:
-        return rwD3D9RenderStateBorderColor(value);
+        result = rwD3D9RenderStateBorderColor(value);
+        break;
 
     case rwRENDERSTATETEXTUREPERSPECTIVE:
         /* always on */
-        return (value != FALSE);
+        result = (value != FALSE);
+        break;
 
     case rwRENDERSTATECULLMODE:
-        return rwD3D9RenderStateCullMode((RwCullMode)value);
+        result = rwD3D9RenderStateCullMode(value);
+        break;
 
     case rwRENDERSTATESTENCILENABLE:
-        return _rwD3D9RenderStateStencilEnable(value);
+        result = _rwD3D9RenderStateStencilEnable(value);
+        break;
 
     case rwRENDERSTATESTENCILFAIL:
-        return _rwD3D9RenderStateStencilFail((RwStencilOperation)value);
+        result = _rwD3D9RenderStateStencilFail(value);
+        break;
 
     case rwRENDERSTATESTENCILZFAIL:
-        return _rwD3D9RenderStateStencilZFail((RwStencilOperation)value);
+        result = _rwD3D9RenderStateStencilZFail(value);
+        break;
 
     case rwRENDERSTATESTENCILPASS:
-        return _rwD3D9RenderStateStencilPass((RwStencilOperation)value);
+        result = _rwD3D9RenderStateStencilPass(value);
+        break;
 
     case rwRENDERSTATESTENCILFUNCTION:
-        return _rwD3D9RenderStateStencilFunction((RwStencilFunction)value);
+        result = _rwD3D9RenderStateStencilFunction(value);
+        break;
 
     case rwRENDERSTATESTENCILFUNCTIONREF:
-        return _rwD3D9RenderStateStencilFunctionRef(value);
+        result = _rwD3D9RenderStateStencilFunctionRef(value);
+        break;
 
     case rwRENDERSTATESTENCILFUNCTIONMASK:
-        return _rwD3D9RenderStateStencilFunctionMask(value);
+        result = _rwD3D9RenderStateStencilFunctionMask(value);
+        break;
 
     case rwRENDERSTATESTENCILFUNCTIONWRITEMASK:
-        return _rwD3D9RenderStateStencilFunctionWriteMask(value);
+        result = _rwD3D9RenderStateStencilFunctionWriteMask(value);
+        break;
 
     case rwRENDERSTATEALPHATESTFUNCTION:
-        if (value != (RwUInt32)_RwD3D9StateCache.alphaTestFunction)
+        if (value != _RwD3D9StateCache.alphaTestFunction)
         {
-            _RwD3D9StateCache.alphaTestFunction = (RwAlphaTestFunction)value;
+            _RwD3D9StateCache.alphaTestFunction = value;
             _RwD3D9StateCache.alphaTestEnable = (value != rwALPHATESTFUNCTIONALWAYS);
 
             if (RenderStateCache[D3DRS_ALPHABLENDENABLE].value)
@@ -1625,17 +1656,16 @@ _rwD3D9RWSetRenderState(RwRenderState state, void *param)
 
             RENDERSTATESETCHANGED(D3DRS_ALPHAFUNC, _RwD3D9CmpFuncConvTable[value]);
         }
-        return TRUE;
+        result = TRUE;
+        break;
 
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
         RwD3D9SetRenderState(D3DRS_ALPHAREF, value);
-        return TRUE;
-
-    default:
+        result = TRUE;
         break;
+
     }
 
-    return FALSE;
+    return result;
 }
-#endif
 

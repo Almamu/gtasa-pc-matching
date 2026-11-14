@@ -268,6 +268,9 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 /* D3DX's shader assembler, for the draft below only */
 #include "../../../../deps/dx90bsdk/sdk/Include/d3dx9shader.h"
 
+/* (rwinl, 2026-11-14) Inline verdicts: against the exe (the SDK object is a later revision), the calls to named
+   functions are the same; ours makes 216 calls against 217, all the difference in the device's vtable calls
+   ([reg+0f0h] 212 against 213, [reg+8] the same): a statement's call is missing, nothing the inliner decides. */
 /* Writes a vertex shader for the descriptor in assembly, works out where its constants go (dispatch) and assembles
    it. Written from the asm: the SDK's d3d9vertexshader.obj doesn't have the game's bytes for it, so it's only a
    guide to the names of the statics (TextArray, elements, maskelements, replicateelements). Draft under VC6: the

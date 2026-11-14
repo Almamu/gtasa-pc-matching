@@ -661,16 +661,19 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
+        // The original's operands, in its order: libGTASA's rows for both calls (TaskAttack.cpp:1164 and 1168) are the
+        // columns of `.00075f * pHitCar->pHandling->fMass * fStrikeDamage` and `.01f * ...` at two tabs, the constant
+        // first; cl moves it last.
         // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
-        // a bare member through a pointer always comes after the fStrikeDamage local
+        // a bare member through a pointer always comes after the fStrikeDamage local, the original's order included
         // (opx, 2026-11-13) The commute log shows it is the float lowering's swap (`mul lower [pHandling+4]
         // fStrikeDamage -> fStrikeDamage [...]`), which goes by kind, not by symbol number, so no numbering replaces the
         // brackets; Android's `fStrikeDamage * (fMass * 0.00075f)` folds the constant first (20 bytes off)
-        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.00075f, nColPieceType, pPed,
+        pHitCar->VehicleDamage(.00075f * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed,
                                &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
-        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.01f, nColPieceType, pPed, &vecHitPoint,
+        pHitCar->VehicleDamage(.01f * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed, &vecHitPoint,
                                &vecDelta, weaponType);
     CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)
@@ -1459,6 +1462,17 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // at the top of each arm) it's 138 differing instructions: the zero register moves to edi and pPed to ebp, as with
 // the early declaration, and currentCombo is worked out in each arm, not ahead of the chainsaw test as the original
 // does. So the original's early `movsx edi, [esi + 24h]` isn't Android's two declarations, and the PC text differs here.
+// (solo51, 2026-11-14) With currentCombo declared ahead of the chainsaw test, the code is the original's but for the
+// allocation (97 masked), and the colour log has pPed at prio 44 against tv1182, the two SWING calls' shared
+// `&pPed->m_PedAudioEntity` (ebp in the original), at 41, so pPed is coloured first and takes ebp. Under the priority
+// rule (docs/symptoms/2026-11-14-1113-*) one more range referenced in the second SWING call's block is +2 for tv1182
+// and -1 for pPed, which lives through it: a probe (`gProbe++;` inside that `if`) gives 43 and 43, and at the tie the
+// higher order goes first (tv1182 461, pPed 73; 2026-11-14-1112), so pPed gets ebx as in the original. But the same
+// range takes one off the zero constant, which spans that block, and the zero loses ebp (79 masked). A probe ahead of
+// the second call's test, in the first call's block, gives tv1182 45 and pPed 46. Unchanged at 44 and 41: MCOMBO_END
+// for the first test, GetWeaponType() as the member, the second call's tests as nested ifs. So the original's text has
+// one more range than this in the second SWING block, or three fewer of pPed's points elsewhere, and the zero keeps its
+// register either way; no natural form found.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)

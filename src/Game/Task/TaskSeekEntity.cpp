@@ -689,6 +689,17 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (col2, 2026-11-14) Where the 9 points are, block by block (kit's blk hook): the 1's -107 is +4 from the two `test
+// [esi+1Eh], 1` (cost 1, n=2 each) and -111 from the 47 blocks it spans unreferenced; its other uses (the `true`
+// pushes and `and al, 1` in the LOS block, n=7; the loop's `i = 1`; `GetSize() > 1`; MakeAbortable's 1) cost 0. The
+// split piece of pNewSubTask (-99) spans almost the same blocks (-115) but is referenced at the entry (+10: def, n=5)
+// and at three `return pNewSubTask` reads (+2 each), so the two differ by their references, not their spans. By the
+// formula one more use of 1 against memory in any block with n >= 4 that the 1 spans (the d2/LOS/Clear/SetTarget
+// blocks have 4 to 6) gives it 2n+1 >= 9; no statement of the function has such a 1, and the loop's guard isn't the
+// lever: a tiny case (a register-held 1 and `for (i = 1; i < s->n; i++)`) gives the original's `cmp [esi], ebx` guard
+// by itself once the 1 has its register, with the same cost-0 `sub` entry as here. No change: `1 < GetSize()`, the
+// KeepWithin test as `if (!m_bLastLosClear) return pNewSubTask;`, Android's loop body, `return CreateSubTask(...)`
+// and total_length after lastpos all leave -107 against -99.
 // (idareg, 2026-11-14) Why the 1 has no colour node (C2.DLL read, symptom 2026-11-14-1114): it is in the sorted
 // list at prio -107 (weight 1, only ebx left to it), above the whole pNewSubTask (-140); when tv763 takes ebp,
 // pNewSubTask is split, its last piece comes back at -99, takes ebx, and the 1 is dropped without a log line. Its prio

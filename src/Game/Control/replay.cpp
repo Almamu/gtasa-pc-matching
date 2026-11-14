@@ -1075,6 +1075,17 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (solo63, 2026-11-14) PC-only (no definition in libGTASA), so line-diff and the DWARF have nothing on it. The 15.0
+// arm: the block log (`order il` against `final`) shows ours keeps it between the then arm's `jmp` and the join, where
+// the original's layout pulled the join up after the then arm and left the 15.0 arm after the next statement's
+// GetPosition() `jmp`, which needs the join not fallen into at that point. Not it (count against 10): the clamp as
+// `CMaths::Max(CMaths::Min(x, 15.0f), 3.0f)` into the global (16, immediates stored), MAX(MIN(...)) into the global
+// or into f (both store immediates or keep the arm in line), two ifs `f = x < 15 ? x : 15; if (!(f > 3)) f = 3;`
+// (13: the 15 path is threaded past the second test, but the global's store and reloads go), the arms the other way
+// round (`if (!(x < 15.0f)) f = 15.0f; else {...}`), f starting at 15.0f with no else (12). The CamPos sum: the commute
+// log ranks CamPos+4 $559 over $T+4 $555 (z $561/$557), which puts CamPos's member in the register; `CVector CamPos =
+// Offset + CVector(...)` (93) and a named target CVector used for all four `CVector(unk_97f678, ...)` (130, the frame
+// back to 0x90) are far worse.
 // (t34, 2026-11-13) 592 bytes off now, and 17 instructions of a sequence diff where there were 193 (6 of the 17 are
 // only unlinked relocations). CamPos starts as a copy of Offset and the target is added after (`CVector CamPos =
 // Offset; CamPos += CVector(...)`): the original copies Offset's three stores into CamPos's slot and adds the
@@ -1988,6 +1999,16 @@ void CReplay::Update()
 // expression the compiler could evaluate again. A `int32 VehicleIndex` local for m_VehiclePoolConversion[...] (used by
 // GetSlot and the new, or by the new only) makes VC10 save the unshifted index instead (357 and 1094 off). Steam and
 // 1.0 also load pAddress into two registers at the top (edi/ebx, ebx/ebp), where this loads it once.
+// (solo51, 2026-11-14) Read with C2's estimator (docs/symptoms/2026-11-14-1115-*, 1116): case 1's GetSlot calls at
+// weighted 38 (early 26) are at 0.24 of the top, the start of a case of the 20-target table (the `while` body's 9.5,
+// halved by the range test, a twentieth each), and case 5's ScaleAll is there too: it scores 111 at the start of case
+// 3 or case 6 as well. The difference is ScaleAll's loops: a callee with a loop is weighed from about twice its early
+// (ScaleAll alone at a function's top scores early 39, weighted 76; docs/symptoms/2026-11-14-1201-a-callee-with-*),
+// so here (6 * 76 + 76 / f) / 7 < 74 needs f over 1.2, hotter than the function's top, which no case of this switch
+// is (`for (;;)`, a do-while and the 8 test in the `while`'s condition give 110). So cl 13 can't have scored ScaleAll
+// at this site: the original's two inlined copies were __forceinline or written out there, or ScaleAll's body was
+// another, cheaper one that still compiles to 45af40 (the `i += 4` loop scores the same 76, each row's three
+// products written out in the loop 121).
 // Triage (tri3, 2026-11-13): inline, M. ScaleAll: go=0 early=39 weighted=111 (inlT 74). weighted = (early * 1e8 / freq
 // + 2 * early) / 3 puts the camera case's frequency near 1.5e7, against 4.2e7 at case 1's GetSlot sites (weighted 38),
 // and inlining needs it 1.8 times hotter. Moving case 5 to the top of the switch leaves it at 111, so it isn't the case

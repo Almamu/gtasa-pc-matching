@@ -264,26 +264,21 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type,
                              bool *pBloody, float Width)
 {
-    int32 i;
+    int32 C;
 
     if (CReplay::Mode == 1)
         return;
 
-    // FAKEMATCH (#1803): both searches written as whiles, where Android has fors, only so that cl calls the out-of-line
-    // CCamera::IsSphereVisible further down as the original does (its weight goes from 47 to 116, against inlT 74)
-    i = 0;
-    while (i < 32)
-    {
-        if (aSkidmarks[i].Status == 1 && aSkidmarks[i].ID == ID)
-        {
-            break;
-        }
-        i++;
-    }
+    // both searches are whiles with the test in their condition, not Android's fors with a break: the original's line
+    // table has each loop's exit at its keyword's column and the second's C++ on a line of its own (706:5), and its
+    // bound is a 16-character name, not 32 (columns 704:11 to :30 and 714:24 to :48)
+    C = 0;
+    while (C < 32 && !(aSkidmarks[C].Status == 1 && aSkidmarks[C].ID == ID))
+        C++;
 
-    if (i < 32)
+    if (C < 32)
     {
-        CActiveSkidmark *pSkidmark = &aSkidmarks[i];
+        CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
         if ((pSkidmark->Type == SKIDMARKTYPE_BLOODY) != *pBloody)
         {
@@ -306,41 +301,44 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 
                     float SideX = pSkidmark->aPoints[pSkidmark->NumPoints].y -
                                   pSkidmark->aPoints[pSkidmark->NumPoints - 1].y;
-                    float SideY = pSkidmark->aPoints[pSkidmark->NumPoints - 1].x -
-                                  pSkidmark->aPoints[pSkidmark->NumPoints].x;
+                    float SideY = -pSkidmark->aPoints[pSkidmark->NumPoints].x +
+                                  pSkidmark->aPoints[pSkidmark->NumPoints - 1].x;
 
-                    // one reciprocal for both vectors: per-block ones (3 references each) can't get below SideX's slot
-                    float Recip;
                     float Length = CMaths::Sqrt(SideX * SideX + SideY * SideY);
 
+                    // the 1.0f arm first: the original's divides are six lines below each if (636, 642), and the PC
+                    // code's test ah, 41h; jp is <= (libGTASA's ble would be !(Length > 0.0f), a je here)
                     if (Length <= 0.0f)
                     {
                         SideX = 1.0f;
                     }
                     else
                     {
-                        Recip = 1.0f / Length;
-                        SideX *= Recip;
-                        SideY *= Recip;
+                        SideX /= Length;
+                        SideY /= Length;
                     }
 
-                    float FrontLength = CMaths::Sqrt(CarFrontX * CarFrontX + CarFrontY * CarFrontY);
+                    Length = CMaths::Sqrt(CarFrontX * CarFrontX + CarFrontY * CarFrontY);
 
-                    if (FrontLength <= 0.0f)
+                    if (Length <= 0.0f)
                     {
                         CarFrontX = 1.0f;
                     }
                     else
                     {
-                        Recip = 1.0f / FrontLength;
-                        CarFrontX *= Recip;
-                        CarFrontY *= Recip;
+                        CarFrontX /= Length;
+                        CarFrontY /= Length;
                     }
 
-                    float Mult = 1.0f + CMaths::Abs(SideX * CarFrontX + SideY * CarFrontY);
+                    float Dot = CMaths::Abs(SideX * CarFrontX + SideY * CarFrontY);
+                    SideX *= (1.0f + Dot);
+                    SideY *= (1.0f + Dot);
 
-                    pSkidmark->SidesX[pSkidmark->NumPoints] = SideX * Mult * Width * 0.5f;
-                    pSkidmark->SidesY[pSkidmark->NumPoints] = SideY * Mult * Width * 0.5f;
+                    SideX *= Width;
+                    SideY *= Width;
+
+                    pSkidmark->SidesX[pSkidmark->NumPoints] = 0.5f * SideX;
+                    pSkidmark->SidesY[pSkidmark->NumPoints] = 0.5f * SideY;
 
                     if (pSkidmark->NumPoints == 1)
                     {
@@ -368,45 +366,44 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     }
     else
     {
-        // FAKEMATCH (#1803): a while, as above
-        i = 0;
-        while (i < 32)
+        int32 C = 0;
+
+        while (C < 32 && aSkidmarks[C].Status != 0)
         {
-            if (aSkidmarks[i].Status == 0)
-                break;
-            i++;
+            C++;
         }
 
-        if (i >= 32)
+        if (C >= 32)
         {
-            int32 oldest = -1;
-            UInt32 oldestTime = 0xFFFFFFFF;
+            Int32 Test, BestTest = -1;
+            UInt32 BestTime = 0xFFFFFFFF;
 
-            for (int32 j = 0; j < 32; j++)
+            for (Test = 0; Test < 32; Test++)
             {
-                if (!aSkidmarks[j].bUpdatedThisFrame)
+                if (!aSkidmarks[Test].bUpdatedThisFrame)
                 {
-                    if (aSkidmarks[j].LastPointStoredTime < oldestTime)
+                    if (aSkidmarks[Test].LastPointStoredTime < BestTime)
                     {
-                        CVector centre =
-                            (aSkidmarks[j].aPoints[0] + aSkidmarks[j].aPoints[aSkidmarks[j].NumPoints]) * 0.5f;
+                        CVector Center =
+                            (aSkidmarks[Test].aPoints[0] + aSkidmarks[Test].aPoints[aSkidmarks[Test].NumPoints]) * 0.5f;
+                        float Radius = (aSkidmarks[Test].aPoints[0] - Center).Magnitude();
 
-                        if (!TheCamera.IsSphereVisible(centre, (aSkidmarks[j].aPoints[0] - centre).Magnitude()))
+                        if (!TheCamera.IsSphereVisible(Center, Radius))
                         {
-                            oldestTime = aSkidmarks[j].LastPointStoredTime;
-                            oldest = j;
+                            BestTime = aSkidmarks[Test].LastPointStoredTime;
+                            BestTest = Test;
                         }
                     }
                 }
             }
 
-            if (oldest >= 0)
-                i = oldest;
+            if (BestTest >= 0)
+                C = BestTest;
         }
 
-        if (i < 32)
+        if (C < 32)
         {
-            CActiveSkidmark *pSkidmark = &aSkidmarks[i];
+            CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
             pSkidmark->Status = 1;
             pSkidmark->ID = ID;

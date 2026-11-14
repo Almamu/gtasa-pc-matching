@@ -257,7 +257,8 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     // from 1.46 (weighted 74) to 22 (56). Android's line table says the original has Android's three `for`s (each
     // increment or test on its header line), and with them no form of the search gets the calls under 1.48 without
     // four more tests ahead of them (docs/symptoms/2026-11-14-*-cl-13s-block-frequency-*), so something else kept
-    // its eight calls out of line
+    // its eight calls out of line. No `for` with an increment avoids the leak: the front end always lays it out
+    // increment first (docs/symptoms/2026-11-14-1150-*)
     if (Flag != PPFLG_CANJUMPCARS)
     {
         LoopY = nTop;

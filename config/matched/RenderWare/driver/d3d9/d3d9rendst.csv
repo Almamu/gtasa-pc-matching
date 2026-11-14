@@ -32,7 +32,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7fe330,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateStencilFunctionRef,matching,80,90,,,,
 7fe380,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateStencilFunctionMask,matching,80,90,,,,
 7fe3d0,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RenderStateStencilFunctionWriteMask,matching,80,90,,,,
-7fe420,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RWSetRenderState,nonmatching,1616,90,,,,
+7fe420,src/RenderWare/driver/d3d9/d3d9rendst.c,__rwD3D9RWSetRenderState,matching,1616,90,,,,
 7fea70,src/RenderWare/driver/d3d9/d3d9rendst.c,_rwD3D9RenderStateZWriteEnable,matching,256,90,,,,
 7feb70,src/RenderWare/driver/d3d9/d3d9rendst.c,_rwD3D9RenderStateZTestEnable,matching,256,90,,,,
 7fec70,src/RenderWare/driver/d3d9/d3d9rendst.c,_rwD3D9RenderStateShadeMode,matching,80,90,,,,
