@@ -253,7 +253,9 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     nBottom = MIN((Int32)CMaths::Floor(BottomRightPoint.y / 50.0f + 60.0f), 119);
 
     // FAKEMATCH (#2181): `while` loops here and for aDistList below, where Android has `for`s: after a `for` with an
-    // increment cl's inliner takes everything for part of that loop, and inlines PossiblyAddThisNode
+    // increment cl's inliner takes everything for part of that loop, and inlines PossiblyAddThisNode. Android's line
+    // table says the original has Android's three `for`s (each increment on its header line), so something else
+    // kept its eight calls out of line
     if (Flag != PPFLG_CANJUMPCARS)
     {
         LoopY = nTop;

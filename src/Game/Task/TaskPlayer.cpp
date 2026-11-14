@@ -1005,6 +1005,7 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // getter. With that, Android's constructors and DotProduct operand orders are the original's.
 // (s24, 2026-11-13) Of the 128 getter/member subsets of the seven reads, two match: all seven members, and the same
 // with the getter for the break-fight test's `->GetPosition()` read; so the bytes don't pick one form (#2193 stays).
+// (fmw) Android's line table puts every load of the three members on Ped.h's getter lines, none on TaskPlayer.cpp's.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();

@@ -130,6 +130,17 @@ void CSkidmarks::Update()
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: 54 -> 48 only by setting the second vertex's U and V before its position (the first keeps position first). Not kept.
+// (solo6, 2026-11-14) 316 bytes to 5. The original truncates the alpha to 16 bits before packing it (`sar ecx, 8; movsx
+// ecx, cx`), where `(Brightness * OverAllI) >> 8` in the macro let cl fold the shift into the packing's (`and ecx,
+// 0ffffff00h`): the product is stored back into Brightness, an Int16 (an Int16 local of its own is 9 bytes off, a cast
+// 25). Then the members through pSkidmark, the inner loop's included, which gives the original's registers (esi for the
+// walking pointer, bp for NumPoints); a sweep of the read sites (aSkidmarks[C] or pSkidmark, 256 groupings) puts the
+// pointer on RemoveTime, as the original's, only with both RemoveTime reads through pSkidmark and exactly one of the
+// two FadeOutTime reads through aSkidmarks[C] (either one). Left: the second vertex's x store is scheduled before the
+// vertex pointer's `add eax, 48h` here and after it in the original (and the aPoints pointer's step after both). Not
+// moved by: either order of the first position's sums (Android's is kept), every order of either vertex's four
+// statements, the vertex pointer reused, stepped or a second local for the second vertex, no `vert` local, the alpha
+// statement anywhere between the test and the first macro.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -144,7 +155,7 @@ void CSkidmarks::Render()
     {
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
-        if (aSkidmarks[C].Status != 0 && aSkidmarks[C].NumPoints >= 1)
+        if (pSkidmark->Status != 0 && pSkidmark->NumPoints >= 1)
         {
             RwRGBA skidColor = {0, 0, 0, 255};
 
@@ -175,49 +186,51 @@ void CSkidmarks::Render()
 
             Int16 OverAllI;
 
-            if (aSkidmarks[C].Status == 1 || CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
+            if (pSkidmark->Status == 1 || CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
             {
                 OverAllI = 255;
             }
             else
             {
-                OverAllI = 255 * (aSkidmarks[C].RemoveTime - CTimer::GetTimeInMilliseconds()) /
-                           (aSkidmarks[C].RemoveTime - aSkidmarks[C].FadeOutTime);
+                OverAllI = 255 * (pSkidmark->RemoveTime - CTimer::GetTimeInMilliseconds()) /
+                           (pSkidmark->RemoveTime - aSkidmarks[C].FadeOutTime);
             }
 
-            int32 numPoints = aSkidmarks[C].NumPoints;
+            int32 numPoints = pSkidmark->NumPoints;
 
             for (int32 Point = 0; Point <= numPoints; Point++)
             {
                 Int16 Brightness = 128;
 
-                if (Point == 0 || (Point == numPoints && aSkidmarks[C].Status == 2))
+                if (Point == 0 || (Point == numPoints && pSkidmark->Status == 2))
                     Brightness = 0;
+
+                Brightness = (Brightness * OverAllI) >> 8;
 
                 RwIm3DVertex *vert = &TempVertexBuffer.m_3d[Point * 2];
 
-                RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, (Brightness * OverAllI) >> 8);
-                RwIm3DVertexSetPos(vert, aSkidmarks[C].SidesX[Point] + aSkidmarks[C].aPoints[Point].x,
-                                   aSkidmarks[C].SidesY[Point] + aSkidmarks[C].aPoints[Point].y,
-                                   aSkidmarks[C].aPoints[Point].z + 0.1f);
+                RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
+                RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point],
+                                   pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
+                                   pSkidmark->aPoints[Point].z + 0.1f);
                 RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
 
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[Point * 2 + 1], skidColor.red, skidColor.green,
-                                    skidColor.blue, (Brightness * OverAllI) >> 8);
+                                    skidColor.blue, Brightness);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[Point * 2 + 1],
-                                   aSkidmarks[C].aPoints[Point].x - aSkidmarks[C].SidesX[Point],
-                                   aSkidmarks[C].aPoints[Point].y - aSkidmarks[C].SidesY[Point],
-                                   aSkidmarks[C].aPoints[Point].z + 0.1f);
+                                   pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
+                                   pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point],
+                                   pSkidmark->aPoints[Point].z + 0.1f);
                 RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2 + 1], 1.0f);
                 RwIm3DVertexSetV(&TempVertexBuffer.m_3d[Point * 2 + 1], Point * 5.01f);
             }
 
             LittleTest();
 
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, aSkidmarks[C].NumPoints * 2 + 2, NULL, rwIM3D_VERTEXUV))
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, pSkidmark->NumPoints * 2 + 2, NULL, rwIM3D_VERTEXUV))
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, aSkidmarks[C].NumPoints * 6);
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, pSkidmark->NumPoints * 6);
                 RwIm3DEnd();
             }
         }

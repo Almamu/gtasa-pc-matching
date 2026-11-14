@@ -262,7 +262,8 @@ void CRope::Render()
         {
             UInt32 Alpha = 128;
             DefinedState();
-            // FAKEMATCH (#788): a do-while, as cl unrolls Android's for loop eight times, where the original doesn't
+            // FAKEMATCH (#788): a do-while, as cl unrolls Android's for loop eight times, where the original doesn't.
+            // Android's line table has the original's test and step on a header line ahead of the body: Android's `for`
             C = 0;
             do
             {
