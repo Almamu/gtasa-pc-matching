@@ -1835,6 +1835,9 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
    *)RpAtomicGetFrame(atomic);` or rwObjectGetParent), RpAtomicSetFrame one level deeper (frame->root at column 44), so
    `if (frame) { RpAtomicSetFrame(...); } else { RpAtomicDestroy(...); RWERROR(...); return NULL; }`. Unchanged under VC6
    (2). */
+/* (rwline2, 2026-11-14) The callback's tests written `NULL == newAtomic` / `NULL == frame` (or `NULL != frame` in the
+   if/else form), the forms that kept other drafts' tests (RpClumpStreamRead, MatFXMaterialCopy, RpSkinCreate), leave
+   the same 2. */
 /* (sdkreg, 2026-11-13) rpworld.lib's baclump.obj is a later revision (#2 against the game's #1) but has this function
    as the original, with the same FPO record (5 dwords of locals, 4 registers): only the order of the join's two
    reloads differs, which is the scheduler's (the allocation is already the original's). */

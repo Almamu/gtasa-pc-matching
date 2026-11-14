@@ -718,6 +718,10 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
     return 0;
 }
 
+/* (rwline2, 2026-11-14) libGTASA's columns in the propagation's first loop don't fit Android's text: the j loop's
+   bound is read at column 42 and j++ at 65 (ours 33 and 56: nine characters more before `numClustersOfInterest`, as
+   a `(RwInt32)` cast would give), and the cluster's read at columns 35/57 (four more than `cluster = iospec->...` at
+   the j loop's body indentation). Not resolved, and no change tried under VC6 moved the registers. */
 /* A draft, compiled in the matching build too (see the top of the file) */
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller

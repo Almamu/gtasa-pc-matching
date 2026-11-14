@@ -510,6 +510,10 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
+/* (rwline2, 2026-11-14) libGTASA's RpGeometryCreate is another revision: its flags keep format's bits 8-11 (it masks
+   with 0x0f000f7b where PC's rpGEOMETRYFLAGSMASK is 0xff). Its one early test (`if ((numVerts < 0) || ...)`, '||' at
+   column 24) with the vertex-count RWERROR nested in it, in five spellings of the bounds, gives 38 to 45 here; the
+   flags' texture bits in six spellings give 36 to 55. */
 /* (rwline, 2026-11-14) libGTASA's line table, columns reproduced with Android's clang (r15c): the native test is
    `!(rpGEOMETRYNATIVE & format)` (column 28), the texture coordinate size `sizeof(RwTexCoords) * numVerts *
    numTexCoordSets` (column 53), numTexCoordSets comes from one macro (every row at column 23) and Android returns early

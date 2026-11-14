@@ -790,6 +790,16 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rwline2, 2026-11-14) The shared RwError slot: under VC6 the RWERROR blocks of an inlined helper never share a slot
+   with each other (one of them can share the caller's), while the same blocks written in the caller all share one
+   (scratch tests: plain static, __inline and __forceinline helpers, errors in or out of loops, one exit or several).
+   With PipelineUnlockTopSort's body (and PipelineTallyInputs', which VC6 then calls unless it's also written in place)
+   written into RxLockedPipeUnlock in a block, the frame is the original's 0x14 and the diff against rwcore.lib's object
+   drops from 211 to 98 (45 with registers masked); left: the entry point error isn't cross-jumped into the
+   fragmented one's tail, the zero register (edi) doesn't last to `pipeline->entryPoint = 0`, and the outputs loop's
+   NULL arm comes first in the original. libGTASA has both helpers as inlined functions (a later revision?), so this
+   form is a lead, not kept. Its columns also give the parameter test as `((RxPipeline *)NULL != pipeline) &&` /
+   `(FALSE != pipeline->locked)` (both at column 29), which changes nothing here. */
 /* VC6 log (rwl2): neither the inliner nor the allocator comes first. The inliner makes the original's calls: the four
    size/sort helpers and PipelineTallyInputs inlined (1784 of a 2436 budget), ReallocAndFixupSuperBlock, PipelineTopSort
    and _rxChaseDependencies called. The first difference is the frame (no VC6 log stage), the RwError slots as below.
