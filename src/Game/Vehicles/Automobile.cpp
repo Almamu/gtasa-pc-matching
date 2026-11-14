@@ -6268,7 +6268,7 @@ void CAutomobile::PreRender()
     case 424:
     {
         float fRotSpeed = 0.0f;
-        if (GetGasPedal() != 0.0f)
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = 0.5f;
         else
             fRotSpeed = 0.3f;
@@ -6438,7 +6438,7 @@ void CAutomobile::PreRender()
         }
 
         float fRotSpeed = 0.0f;
-        if (GetGasPedal() != 0.0f)
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = 0.5f;
         else
             fRotSpeed = 0.3f;
