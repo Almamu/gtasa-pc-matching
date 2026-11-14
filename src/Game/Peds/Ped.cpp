@@ -1875,6 +1875,8 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
         float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
 
         // PC multiplies by one constant each, where Android divides by 0.3f
+        // FAKEMATCH (#2504): the original's columns are a multiply and a divide with the constant first, as Android's
+        // `(1.5f * fStepDist) / 0.3f`, which cl doesn't fold
         if (GetPlayerData())
         {
             if (m_pGroundPhysical)

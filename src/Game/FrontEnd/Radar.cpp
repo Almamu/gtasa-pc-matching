@@ -122,11 +122,7 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     {
         float dist = radarPt.Magnitude();
         if (dist > 1.0f)
-        {
-            float recip = 1.0f / dist;
-            radarPt.x *= recip;
-            radarPt.y *= recip;
-        }
+            radarPt /= dist;
         return dist;
     }
 }
@@ -204,6 +200,8 @@ void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVecto
     texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
+    // FAKEMATCH (#2503): the DWARF has `texCoord /= 500.0f;` (operator/=), which DrawRadarSection's inlined copy
+    // doesn't match
     texCoord.x /= 500.0f;
     texCoord.y /= 500.0f;
 }
@@ -874,6 +872,7 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
     // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
     // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
+    // FAKEMATCH (#2503): the DWARF has y and x in each block, two unused CVectors and result = CVector2D(...) per block
     float y, x;
     float fFinalRatio = 1.0f;
     int32 rt = -1;
@@ -991,6 +990,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                             }
                         }
                     }
+                    // FAKEMATCH (#2503): the DWARF has one CVector2D temp in this block (and no clip local in the
+                    // search loop)
                     float x = pClipVerts[num].x;
                     float y = pClipVerts[num].y;
                     for (j = prevClip; j != afterClip; j = (j + 1) & 3)

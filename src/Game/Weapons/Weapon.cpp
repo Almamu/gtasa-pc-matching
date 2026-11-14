@@ -2981,7 +2981,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
 
     if (m_bFirstPersonWeaponModeSelected)
     {
-        float fShotHeading = pEntity->GetHeading() * RADTODEG;
+        float fShotHeading = pEntity->GetHeading() * 180.0f / PI;
         pStartPosn->x -= sinf(fShotHeading * 0.017453216f) * 0.15f;
         pStartPosn->y += cosf(fShotHeading * 0.017453216f) * 0.15f;
     }
@@ -3067,6 +3067,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         {
             CVector vecDiff = *pTargetPosn - pEntity->GetPosition();
             float fForce = (vecDiff.Magnitude() - 10.0f) * 0.1f;
+            // FAKEMATCH (#2505): the original has fForce = MAX(fForce, 0.2f); and then the if (2 bytes off here)
             if (fForce < 0.2f)
                 fForce = 0.2f;
             else if (fForce > 1.0f)

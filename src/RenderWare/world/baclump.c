@@ -1833,6 +1833,11 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
+/* (solo75, 2026-11-14) libGTASA's DWARF has the callback's cloneStatus `[abstract only]` on 488, with newAtomic and
+   frame on 489-490 and the first statement on 498. The lines between leave room for `cloneStatus = (RpClumpCloneStatus
+   *)pData;` as a statement of its own. The callback's cloneStatus assigned on its own, alone or with libGTASA's `if (frame) {...} else
+   {...}`, and `(void)` on each call whose value isn't used (RpClumpSetFrame on 3622 sits six columns in, the width of
+   `(void)`), all leave the same 4 bytes. */
 /* (rwline, 2026-11-14) libGTASA's line table for the callback: the frame read at column 25 (`frame = (RwFrame
    *)RpAtomicGetFrame(atomic);` or rwObjectGetParent), RpAtomicSetFrame one level deeper (frame->root at column 44), so
    `if (frame) { RpAtomicSetFrame(...); } else { RpAtomicDestroy(...); RWERROR(...); return NULL; }`. Unchanged under VC6

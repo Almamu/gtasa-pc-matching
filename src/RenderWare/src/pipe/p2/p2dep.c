@@ -730,6 +730,12 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
    a `(RwInt32)` cast on the bound (the nine columns) and the read as its own statement change nothing; the bound and
    the read through `node->nodeDef->io.` give 146 and 131, with more instructions (330/336 against 323), as the
    original reads clustersOfInterest through nodeDef but keeps iospec in a stack slot. */
+/* (solo75, 2026-11-14) Line 530's four extra columns fit an aligned `=`: `cluster     = iospec->...` at the j loop's
+   indentation puts clustersOfInterest at 35 and clusterDef at 57, and `cluster2    = iospec->...` (541) puts clusterDef
+   at 61. Both `=` are 13 columns in, so both are assignments of their own after declarations on 529 and 540. Under VC6
+   that's the same code (721 bytes), alone or with the `(RwInt32)` bound. VC6's colour log gives an iospec range (prio 80) ebx,
+   a node range (56) ebp and cluster (34) edi. The original has node in ebx and keeps iospec and cluster in stack slots,
+   with nodeDef in edx for the clustersOfInterest read ([edx+24h]). */
 /* A draft, compiled in the matching build too (see the top of the file) */
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller

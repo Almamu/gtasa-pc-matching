@@ -244,16 +244,16 @@ void CEntity::SetupBigBuilding()
 
 void CEntity::ModifyMatrixForCrane()
 {
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
-        return;
-
-    RwMatrix *pRwMatrix = GetRwMatrix();
-    if (pRwMatrix)
+    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
     {
-        CMatrix CraneMat(GetRwMatrix(), false);
-        CraneMat.SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 1023) * 0.0061328127f);
-        CraneMat.UpdateRW();
-        UpdateRwFrame();
+        RwMatrix *pRwMatrix = GetRwMatrix();
+        if (pRwMatrix)
+        {
+            CMatrix CraneMat(GetRwMatrix(), false);
+            CraneMat.SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 1023) * 0.0061328127f);
+            CraneMat.UpdateRW();
+            UpdateRwFrame();
+        }
     }
 }
 
@@ -1315,45 +1315,45 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 // PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
 void CEntity::ModifyMatrixForTreeInWind()
 {
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
-        return;
-
-    RwMatrix *pRwMatrix = GetRwMatrix();
-    if (!pRwMatrix)
-        return;
-
-    if (CWeather::Wind < 0.5f)
+    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
     {
-        if (CWeather::Wind < 0.2f)
-            pRwMatrix->at.x =
-                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+        RwMatrix *pRwMatrix = GetRwMatrix();
+        if (!pRwMatrix)
+            return;
+
+        if (CWeather::Wind < 0.5f)
+        {
+            if (CWeather::Wind < 0.2f)
+                pRwMatrix->at.x =
+                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+            else
+                pRwMatrix->at.x =
+                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+        }
         else
-            pRwMatrix->at.x =
-                CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+        {
+            uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() << 3) + RandomSeed) & 0xFFFF;
+            uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
+
+            float Inter = (TabelEntry65536 & 4095) / 4096.0f;
+            float WindValue =
+                1.0f + (1.0f - Inter) * WindTabel[TabelEntry16] + Inter * WindTabel[(TabelEntry16 + 1) & 15];
+
+            pRwMatrix->at.x = WindValue * 0.015f * CWeather::Wind;
+        }
+
+        if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetIsPalmTree())
+            pRwMatrix->at.x += CWeather::Wind * 0.03f;
+
+        pRwMatrix->at.y = pRwMatrix->at.x;
+
+        pRwMatrix->at.x *= CWeather::WindDir.x;
+        pRwMatrix->at.y *= CWeather::WindDir.y;
+
+        CWindModifiers::FindWindModifier(GetPosition(), &pRwMatrix->at.x, &pRwMatrix->at.y);
+
+        UpdateRwFrame();
     }
-    else
-    {
-        uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() << 3) + RandomSeed) & 0xFFFF;
-        uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
-
-        float Inter = (TabelEntry65536 & 4095) / 4096.0f;
-        float WindValue =
-            1.0f + (1.0f - Inter) * WindTabel[TabelEntry16] + Inter * WindTabel[(TabelEntry16 + 1) & 15];
-
-        pRwMatrix->at.x = WindValue * 0.015f * CWeather::Wind;
-    }
-
-    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetIsPalmTree())
-        pRwMatrix->at.x += CWeather::Wind * 0.03f;
-
-    pRwMatrix->at.y = pRwMatrix->at.x;
-
-    pRwMatrix->at.x *= CWeather::WindDir.x;
-    pRwMatrix->at.y *= CWeather::WindDir.y;
-
-    CWindModifiers::FindWindModifier(GetPosition(), &pRwMatrix->at.x, &pRwMatrix->at.y);
-
-    UpdateRwFrame();
 }
 
 void CEntity::ModifyMatrixForBannerInWind()

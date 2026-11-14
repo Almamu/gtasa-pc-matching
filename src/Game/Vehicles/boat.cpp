@@ -477,8 +477,8 @@ void CBoat::ProcessControl()
 
     if (m_nPhysicalFlags.bRenderScorched)
     {
-        if (m_fBuoyancyConstant > m_fMass * (0.008f * 100.0f / 125.0f))
-            m_fBuoyancyConstant -= m_fMass * (0.001f * 0.008f);
+        if (m_fBuoyancyConstant > m_fMass * 0.008f * 100.0f / 125.0f)
+            m_fBuoyancyConstant += m_fMass * -0.001f * 0.008f;
     }
 
     if (FindPlayerPed(-1)->GetWantedLevel() > 0)
@@ -978,9 +978,8 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
         for (int16 j = 0; j < pBoat->m_nNumWakeCoords; j++)
         {
             fRadius = fShapeLength * j + fShapeTime * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]);
-            fRadius += SemiSize;
-            if (CMaths::Abs(pBoat->m_vecWakeCoords[j].x - CentreCoords.x) < fRadius &&
-                CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius)
+            if (CMaths::Abs(pBoat->m_vecWakeCoords[j].x - CentreCoords.x) < fRadius + SemiSize &&
+                CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius + SemiSize)
             {
                 apBoatList[nFoundBoats] = pBoat;
                 // Android's has ++ (`inc bl`); the original's `mov bl, 1` is this assignment, as cl emits it as written
