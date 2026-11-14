@@ -119,6 +119,11 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (x8g, 2026-11-14) No getter for X8's nodes: everything the DWARF inlines ahead of fDist is a reference getter
+// (GetPosition), the effect helpers with CVector(const RwV3d &) and DotProduct, all as written here. With the
+// original's text (#2394: `-DotProduct(n, vv)`, `DotProduct(n, vPedPos) + d`, `DotProduct(w, n)`, constant-first
+// compare) it's 15 bytes; d as `-(DotProduct(n, vv))`, `(-DotProduct(n, vv))` or `0.0f - DotProduct(n, vv)` the same,
+// `-DotProduct(vv, n)` 21.
 // (clangcol, 2026-11-14) The original's DWARF and line columns give its text (r15c clang on candidates gives the
 // same rows): `float d = -DotProduct(n, vv);` (the negation folds into fDist's subtract; PC's fchs/fadd show it),
 // `const float fDist = DotProduct(n,vPedPos) + d;` (its one operator at 1765:44, after the call), `const float fDot =

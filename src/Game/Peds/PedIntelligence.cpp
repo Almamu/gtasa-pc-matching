@@ -3463,6 +3463,11 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
+// (solo51, 2026-11-14) The same with C2's estimator and formulas (docs/symptoms/2026-11-14-1115-*, 1116): the switch's
+// range test halves the top, its six targets (the default's end included) take a sixth each, and the light test and
+// its else-if halve that twice, so BadlyLit's site is at 1/2 * 1/6 * 1/2 * 1/2 = 0.021, and (6c + c/f) / 7 = 385
+// for c = 50, as logged. Inlining needs under 74: f over 0.229 with c = 50, more than any block under a test in a
+// switch's case gets (1/2 * 1/2 * 1/2 at most, with two targets), or c of 9 or less at 0.021.
 // (free1, 2026-11-13) Read only. With ch14's numbers (frequency 0.047 at BadlyLit's site, early 50 for any form of its
 // constructor, and a weight that only falls as a site gets hotter, #2258), cl's scoring can't inline this constructor
 // here, so the original's site was either written out by hand or the constructor skipped the scoring (__forceinline;

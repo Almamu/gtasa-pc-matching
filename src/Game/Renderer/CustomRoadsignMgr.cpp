@@ -555,6 +555,12 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (x8g, 2026-11-14) No float getter to call: the original's DWARF lists no inlined call at all in this function, so
+// X8's unbracketed-getter pool has nothing to come from here. line-diff (with line-diff-fixup's text) shows the
+// vertex copies (853-856), scales (859-862) and adds (918-921) each as ONE row at the statement's start (column 3,
+// two tabs) per vertex, the mark of a macro per vertex (W3), where ours has a row per member; the copies and scales
+// fold away on PC (the loop stores constants times scale), so that's no code here. Also no change: the copies and
+// scales as one comma expression per vertex, each member read bracketed (24 parens).
 // (dlocals, 2026-11-14) The original's DWARF lists exactly these locals, block for block (one `i` per loop, the
 // material loop's cleanup `i` at 775 only); the one difference is matColor's type, CRGBA (line 758 column 9 is
 // `CRGBA matColor`): through the out-of-line constructor it's 995 bytes, default-constructed with member stores it's

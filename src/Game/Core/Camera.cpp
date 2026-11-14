@@ -883,6 +883,16 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // way round then, position 23 and Source 24), none the second (at 5 it straddles the pool, position 31 and Source
 // 288, still the position first). The DWARF's three unused CVectors (debugSource, debugFront, debugUp) are 6 symbols:
 // 28/29 and 288/289, both sums off.
+// (camr, 2026-11-14) Still 4 bytes, the two x terms. In the commute log each x term ranks operator+='s two pointer
+// temporaries by number mod 8 (the higher loads first) and the y and z terms by number outright, so the original has
+// each `this` (Source, then Front) at 7 mod 8 with the position's temporary the next number (or 31 then 288 at the pool's
+// end, which is still +1 mod 8). With 5 ints the second sum is the original's (Front 31, position 288) and the first
+// isn't. The two `this` temporaries are always 4 apart (the position's, then the second Multiply3x3 line's GetMatrix
+// `this` and &m_pMat), whatever locals there are: every local, even one declared between the sums, is numbered ahead of
+// all the temporaries. So no count of locals fixes both sums. The original has 4 more (or 4 fewer) temporaries between
+// the two `this`s than this text. A `CMatrix &` local for the second GetMatrix() removes one of them (gap 3). These
+// change nothing: `x = x + pos`, Android's text with the DWARF's split tiltAngle and debug CVectors, and a reference
+// local for either position. The else arm written first changes the code.
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -1591,6 +1601,22 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
 // four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
 // many labels it has (no case 0: 91..290; default alone stays low).
+// (camr, 2026-11-14) 8 masked instructions down to 3, one hunk. The beta blend and both bump products are now the
+// original's. The cause was the count: with 4 more valued locals ahead of fRate, fRate and fAngTime are numbered past
+// the first pool. The DWARF has those 4 locals: fSensitivityX/fSensitivityY in the mouse arm and again in the pad arm.
+// Here they're the mouse arm's (FOV * 0.0125f) * accel products and the pad arm's squared, scaled sticks, which give the
+// same code. The pad arm's pair needs its brackets: without them it's 5 masked instructions (each bracket is a #615
+// node). The bytes went from 147 to 2712 only because the function is now 8 bytes short: what's left is the alpha
+// blend's spill. The original keeps the new StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, a
+// spilled temporary in the argument slot, where ours keeps it on the x87 stack (x87 log: tv2194, prio 3, -> stack).
+// These don't fix it: the chains reversed or split, Android's operand orders, brackets round either blend's right-hand
+// side, the alpha line first, `Alpha +=` ahead of `Beta +=`, and a parentheses search over the stick statements
+// (helpers/nveh/pg.py). The original calls SniperZoomIn whenever the wheel moved, even after SniperZoomOut returned true,
+// so the DWARF's bZoomOut and bZoomIn also fit: `bool bZoomOut = ...SniperZoomOut(); bool bZoomIn;` and
+// `else if ((bZoomIn = ...SniperZoomIn()) && ...)` give the same code (2 more numbers). They aren't needed with the
+// sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
+// product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
+// mod 4.
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {
@@ -1757,8 +1783,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
     if (bUsingMouse)
     {
-        StickBetaOffset = fStickX * ((FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl);
-        StickAlphaOffset = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical * fStickY;
+        float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+        float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        StickBetaOffset = fStickX * fSensitivityX;
+        StickAlphaOffset = fSensitivityY * fStickY;
 
         AlphaSpeed = 0.0f;
         BetaSpeed = 0.0f;
@@ -1784,10 +1812,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             if (fStickY < 0.0f)
                 fSignY = -1.0f;
 
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) *
-                              CTimer::GetTimeStep() * fSignX;
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) *
-                               CTimer::GetTimeStep() * fSignY;
+            float fSensitivityX = (fStickX * fStickX * 0.0001f);
+            float fSensitivityY = (fStickY * fStickY * 4.44444449e-05f);
+            StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * CTimer::GetTimeStep() * fSignX;
+            StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
         }
 
         static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
@@ -10055,6 +10083,11 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // the frame's quicksort doesn't keep in order), scanPos2's z product in targetForward's own slot, and two reloads near
 // the source's lerp from other slots. Android's `src.x = ...` member stores for the lerp, with the eased t written out
 // or named, are 0x34 bytes shorter and further off.
+// (camr, 2026-11-14) With stack offsets masked it's 8 instructions: the two arrays' offsets, one fld/fsub order near the
+// lerp, and two loop-alignment pads. But `tools/frame-model.py original` puts most of the other locals and temporaries
+// in other slots too, so it isn't only the arrays' quicksort tie. By `whatif`, one more reference to ppResults1 or one
+// fewer to ppResults2 swaps the two arrays. The DWARF's unused `CEntity *pFoundEntity[2];` (declared after the arrays)
+// changes nothing.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -11251,6 +11284,11 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (idareg, 2026-11-14) C2.DLL read (symptoms 2026-11-14-1113/1114): here 0x12, 2 and 6 go into the sorted list at
+// prio -2190, -2127 and -1493 (weights 2, 8, 2): each spans from the block dominating its uses to its last uses and
+// pays `-n` for every block in between, so all three are dropped once their free registers are gone. The original
+// loads all three twice (`mov ebp, 12h; mov ebx, 2; mov edi, 6`, again after SetCamPositionForFixedMode), i.e. its
+// constants were split and the pieces after each reload won their registers; ours never get that far.
 // PC's differences from Android's: the car and ped zooms cycle on the camera-mode buttons (with the cinema camera as
 // ZOOM_FIVE), a ped can be put in first person on foot (field_1f, until he moves or 2.85s pass), the weapon modes are
 // left when the target button is up, there's no loop over both players' pads, a pending mode (unk_8cc824) is taken

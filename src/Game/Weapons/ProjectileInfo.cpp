@@ -495,6 +495,14 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // `{ CVector vecTestPos = pProj->GetPosition() + pProj->m_vecMoveSpeed; ... }` round the type tests and the teargas
 // arm's unused `float fx = 0.0f, fy, fz`; each, and both, leave the code unchanged (2922 bytes, masked 167). No
 // inlined helper's local is missing (dconst/inl.py). The block is no `if` level, so it doesn't touch ch14's weight.
+// (solo51, 2026-11-14) ch14's weight worked out with C2's estimator (docs/symptoms/2026-11-14-1115-*, 1116): the replay
+// return halves the top (0.5); the `for` with an increment is irreducible, so its header has 10 times that and its
+// body half of it (2.5); the `continue` halves it (1.25), the three tests that join give it back, and the teargas and
+// time tests halve it twice: 0.3125. With c = early = 43 that's (6c + c/f) / 7 = 56, as logged. The original's call
+// needs 74 or more: f at most 0.165, one more halving ahead of the call, or c at least 57 here, and c is General.h's
+// inline, which every other caller matches with. ch14's teargas test nested in the satchel/grenade/teargas `||` (59)
+// is the same rule: the chain's three entries add to 1.09, and two tests leave 0.27. A one-case `switch` on the type
+// for the teargas test also leaves it at 56. So there's still no level the asm shows that ours lacks.
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)

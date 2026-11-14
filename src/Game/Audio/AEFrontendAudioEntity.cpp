@@ -130,6 +130,10 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 }
 
 #ifdef NONMATCHING
+// (steamw, 2026-11-14) Steam's VC10 build (4e8030, certain) is this source's VC10 code byte for byte (code, funclets,
+// jump tables) but for ONE constant: the radio clicks' SetEnvironment (one copy in both VC10 builds, the two cases
+// merged from the Initialise call on) is 0x15b in Steam, SOUND_MUSIC_MASTERED added, where 1.0 passes 0x11b in both
+// clicks, so the re-release changed those lines and this can't be dual. Everything the source decides is witnessed: only cl 13's zero register (below) is left.
 // (m1s1, 2026-11-13) One body per case label (S1), for each of the six shared groups alone and for all of them: the
 // PICKUP_INFO and CAR_NO_CASH copies aren't merged (0xa8/0xf0 longer), the other four merge and change nothing (5029
 // bytes either way). The constants' kept temporaries come out as 99 short tv0 ranges (three of weight 1 get ebx), so
