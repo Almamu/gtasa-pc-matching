@@ -562,7 +562,12 @@ void CAESoundManager::PauseManually(Bool8 On)
 // `test byte ptr [m], 10h`.
 // The start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` multiplies two walking pointers whose
 // commute ranks are (tv number mod 4) * 4000h; unused locals move tv numbers only by 32, so it takes two float paren
-// nodes anywhere in the function (FAKEMATCH #2340) to put the lengths pointer first, as the original does
+// nodes anywhere in the function (FAKEMATCH #2340) to put the lengths pointer first, as the original does.
+// (solo33, 2026-11-14) Android's and the DWARF's m_ListenerVolume in place of GetListenerVolume() at the PlaySound
+// block and both arms of the last loop gives the original's order with no brackets (three paren nodes fewer), but the
+// getter's bracketed return is what copies the volume through the x87 into SetChannelVolume's argument: read directly,
+// the PlaySound block's becomes a `mov` (442 bytes off). So the original called the getter there, though its DWARF
+// lists no inline for it on those lines.
 void CAESoundManager::Service()
 {
     Int16 i, j, k, l;

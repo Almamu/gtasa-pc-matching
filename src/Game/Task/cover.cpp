@@ -44,6 +44,10 @@ void CCover::Init()
 }
 
 #ifdef NONMATCHING
+// (solo33, 2026-11-14) The original's DWARF lists no GetMoveSpeed or GetUp inline in this function, but those two
+// return references and add no C2 temporary: m_vecMoveSpeed for case 2's and the vehicles' speed and `.zz` for case
+// 1's up test leave tv679/683/687 where they are. The squares need 4 to 8 more temporaries ahead of the vehicle loop
+// (docs/symptoms/2026-11-14-0716-*: an IL node each, such as a float getter in place of a member read).
 // (x87d, 2026-11-13) The x87 move scan's pair here (699916, `fld st(2)` two places early) is the square order
 // below, not scheduling: no sched-node lever applies.
 // (mtx, 2026-11-13) Now 13 bytes (12 instructions) on main, the same square order. Unchanged or worse, as getter/member

@@ -842,6 +842,11 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // numbered ahead of the temporaries, two each, so no declaration comes between the sums (docs/journal/2026-11-13-0804)
 // (solo30, 2026-11-14) Android's DWARF has tiltAngle declared on the line before its value (6898, 6899) and its other
 // lines and columns in this form; `float tiltAngle;` and the assignment as two statements changes nothing.
+// (solo33, 2026-11-14) The x terms are the position's $T (23, then 27) against Source's (22, then 26), and the higher
+// mod 8 loads first. 1 to 7 initialised ints at the top: only 1 fixes the first sum (the pair is numbered the other
+// way round then, position 23 and Source 24), none the second (at 5 it straddles the pool, position 31 and Source
+// 288, still the position first). The DWARF's three unused CVectors (debugSource, debugFront, debugUp) are 6 symbols:
+// 28/29 and 288/289, both sums off.
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
