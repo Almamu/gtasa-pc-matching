@@ -38,7 +38,9 @@ function, a "frame var" line gives each local, argument and temporary left in me
 its size, its references, the numbers of those live at the same time and the slots it was turned down by, a "frame
 args" line what the first packing came to, a "frame again" line when it starts again without the arguments' slots, a
 "frame packed" line each slot as packed when the slots are sorted afterwards, and a "frame slot" line each slot with
-its offset and the variables sharing it.
+its offset and the variables sharing it. Before the "frame" line, with exception handling, a "frame alias" line for
+each alias symbol of a call whose own list has __$EHRec$, with how many calls have it and its variables, a group's in
+brackets, each with its id (docs/symptoms/2026-11-14-0515: the one on most calls keeps its locals live throughout).
 
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
@@ -2263,6 +2265,17 @@ FRAME_BY_ID = 0x10895204    # the variables by number
 FRAME_LIVE = 0x10895200     # by number, the set of the variables live at the same time
 FRAME_SLOTS = 0x108951fc    # the slots: +0 the set of its variables, +4 of those live with any of them, +8 its size,
 FRAME_COUNT = 0x108951f8    # +0Ch its references, +10h its offset, +14h its alignment; and how many there are
+# The liveness walk (107778c7, called once per function just before the packing) goes by the instructions from the
+# last to the first, and at a call (10777fc5) takes as used every variable of each kind 0Ch operand's alias symbol: the
+# symbol's number (+18h) indexes ALIAS_TABLE, a list of nodes (+0 the next, +4 a variable), and a variable of kind 0Ch
+# there is a group with a list of its own at +34h. With exception handling every call has one whose own list has
+# __$EHRec$, the base group and the head of the scope groups (docs/symptoms/2026-11-14-0515).
+ALIAS_WALK_CALL = 0x1075beca    # the call of the liveness walk, one stack argument: the function
+ALIAS_WALK = 0x107778c7
+ALIAS_INSTRUCTION = 0x10777a39  # mov edx, [esp+14h]; test byte ptr [edx+9], 1: the walk's next instruction
+ALIAS_TABLE = 0x108707c4        # by symbol number, an alias symbol's list
+ALIAS_COUNT = 0x108707a4        # how many symbols the table has
+ALIAS_MAX = 32                  # EH alias symbols kept per function, the rest left out
 # a variable: +0 its symbol, none for one of C2's temporaries, +4 its kind, +1Ch its number as tv<n>, +20h its size,
 # +28h its offset unless its symbol has it (+18h), +2Ch its alignment's log2 plus 1, +38h its references, +3Ch its
 # number in the list; a set: +0 its first word: +0 the number of its bit 0, +4 the next word, +8 32 bits
@@ -2275,7 +2288,8 @@ def build_frame(va):
     slots that turned it down, a "frame args" line when the first packing's done, a "frame again" line if it starts
     again without the arguments' slots, followed by a "frame var" line for each variable packed again, a "frame packed"
     line for each slot as packed if the slots are then sorted, and a "frame slot" line for each slot with its offset and
-    its variables, in the order the offsets are given, highest first."""
+    its variables, in the order the offsets are given, highest first. And, from the liveness walk just before the
+    packing, a "frame alias" line for each EH alias symbol its calls have, with how many and its variables."""
     c = NearCode(va)
     site = {}
     fmt_frame = c.string("C2LOG:\tframe %s\n")
@@ -2684,6 +2698,194 @@ def build_frame(va):
     c.raw(0x8b, 0x4c, 0x24, 0x28)               # mov ecx, [esp+28h]    ; what was here
     c.raw(0x8b, 0x74, 0x24, 0x1c)               # mov esi, [esp+1Ch]
     c.jmp(FRAME_SLOT_BACK)
+
+    # The EH alias (docs/symptoms/2026-11-14-0515): the alias symbols, of a call's kind 0Ch operands, whose own list
+    # has __$EHRec$, each with how many calls refer to it, collected while the liveness walk goes by the calls and
+    # printed as "frame alias" lines once it's done
+    while c.here() & 3:
+        c.raw(0)
+    aliasing = c.here()                         # nonzero while the liveness walk runs
+    c.raw(0, 0, 0, 0)
+    alias_count = c.here()                      # how many of the table's entries are used
+    c.raw(0, 0, 0, 0)
+    alias_table = c.here()                      # per alias symbol: its number, how many calls refer to it
+    c.raw(*bytes(8 * ALIAS_MAX))
+    fmt_alias = c.string("C2LOG:\tframe alias %s: sym=%d calls=%d:")
+    fmt_open = c.string(" [")
+    fmt_close = c.string(" ]")
+    fmt_number = c.string("=%d")
+    ehrec = c.string("__$EHRec$")
+
+    # eax = a variable of an alias: " name=its number", if it's in memory or has a number in the list
+    site["alias_leaf"] = c.here()
+    c.raw(0x80, 0x78, 0x04, 0x04)               # cmp byte ptr [eax+4], 4
+    c.short_jump(0x74, "alias_leaf_print")      # je
+    c.raw(0x83, 0x78, 0x3c, 0x00)               # cmp dword ptr [eax+3Ch], 0
+    c.short_jump(0x7c, "alias_leaf_end")        # jl
+    c.label("alias_leaf_print")
+    c.raw(0x50)                                 # push eax
+    log(fmt_space, 0)
+    c.raw(0x8b, 0x04, 0x24)                     # mov eax, [esp]
+    c.call(site["name"])
+    c.raw(0x58)                                 # pop eax
+    c.raw(0xff, 0x70, 0x3c)                     # push [eax+3Ch]
+    log(fmt_number, 1)
+    c.label("alias_leaf_end")
+    c.raw(0xc3)                                 # ret
+
+    # eax = an alias symbol's number: its variables, a group's in brackets
+    site["alias_members"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x8b, 0x0d); c.abs(ALIAS_TABLE)       # mov ecx, [table]
+    c.raw(0x8b, 0x1c, 0x81)                     # mov ebx, [ecx+eax*4]  ; its list
+    c.label("alias_member")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "alias_members_end")     # je
+    c.raw(0x8b, 0x43, 0x04)                     # mov eax, [ebx+4]      ; the variable
+    c.raw(0x80, 0x78, 0x04, 0x0c)               # cmp byte ptr [eax+4], 0Ch
+    c.short_jump(0x74, "alias_group")           # je
+    c.call(site["alias_leaf"])
+    c.short_jump(0xeb, "alias_member_next")
+    c.label("alias_group")
+    c.raw(0x8b, 0x70, 0x34)                     # mov esi, [eax+34h]    ; the group's list
+    log(fmt_open, 0)
+    c.label("alias_group_member")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "alias_group_end")       # je
+    c.raw(0x8b, 0x46, 0x04)                     # mov eax, [esi+4]
+    c.call(site["alias_leaf"])
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "alias_group_member")
+    c.label("alias_group_end")
+    log(fmt_close, 0)
+    c.label("alias_member_next")
+    c.raw(0x8b, 0x1b)                           # mov ebx, [ebx]
+    c.short_jump(0xeb, "alias_member")
+    c.label("alias_members_end")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc3)                                 # ret
+
+    # eax = an alias symbol's number: counted in the table if its own list has __$EHRec$
+    site["alias_check"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0x8b, 0xe8)                           # mov ebp, eax
+    c.raw(0x8b, 0x0d); c.abs(ALIAS_TABLE)       # mov ecx, [table]
+    c.raw(0x8b, 0x1c, 0x81)                     # mov ebx, [ecx+eax*4]
+    c.label("alias_check_node")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "alias_check_end")       # je
+    c.raw(0x8b, 0x43, 0x04)                     # mov eax, [ebx+4]
+    c.raw(0x80, 0x78, 0x04, 0x0c)               # cmp byte ptr [eax+4], 0Ch
+    c.short_jump(0x74, "alias_check_next")      # je
+    c.raw(0x8b, 0x30)                           # mov esi, [eax]        ; its symbol
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "alias_check_next")      # je
+    c.raw(0x53)                                 # push ebx
+    c.raw(0x55)                                 # push ebp
+    c.call(NAME_TEXT)
+    c.raw(0x5d)                                 # pop ebp
+    c.raw(0x5b)                                 # pop ebx
+    c.raw(0x8b, 0xf0)                           # mov esi, eax
+    c.raw(0xbf); c.abs(ehrec)                   # mov edi, ehrec
+    c.raw(0xb9, 10, 0, 0, 0)                    # mov ecx, 10
+    c.raw(0xf3, 0xa6)                           # repe cmpsb
+    c.short_jump(0x74, "alias_check_found")     # je
+    c.label("alias_check_next")
+    c.raw(0x8b, 0x1b)                           # mov ebx, [ebx]
+    c.short_jump(0xeb, "alias_check_node")
+    c.label("alias_check_found")
+    c.raw(0x8b, 0x0d); c.abs(alias_count)       # mov ecx, [count]
+    c.raw(0x33, 0xd2)                           # xor edx, edx
+    c.label("alias_check_seen")
+    c.raw(0x3b, 0xd1)                           # cmp edx, ecx
+    c.short_jump(0x7d, "alias_check_new")       # jge
+    c.raw(0x39, 0x2c, 0xd5); c.abs(alias_table)     # cmp [table+edx*8], ebp
+    c.short_jump(0x74, "alias_check_count")     # je
+    c.raw(0x42)                                 # inc edx
+    c.short_jump(0xeb, "alias_check_seen")
+    c.label("alias_check_new")
+    c.raw(0x83, 0xf9, ALIAS_MAX)                # cmp ecx, ALIAS_MAX
+    c.short_jump(0x7d, "alias_check_end")       # jge                   ; no room: left out
+    c.raw(0x89, 0x2c, 0xcd); c.abs(alias_table)     # mov [table+ecx*8], ebp
+    c.raw(0xc7, 0x04, 0xcd); c.abs(alias_table + 4); c.raw(0, 0, 0, 0)  # mov [table+ecx*8+4], 0
+    c.raw(0xff, 0x05); c.abs(alias_count)       # inc [count]
+    c.raw(0x8b, 0xd1)                           # mov edx, ecx
+    c.label("alias_check_count")
+    c.raw(0xff, 0x04, 0xd5); c.abs(alias_table + 4)     # inc [table+edx*8+4]
+    c.label("alias_check_end")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc3)                                 # ret
+
+    # esi = an instruction's first operand: each kind 0Ch operand's alias symbol, checked
+    site["alias_operands"] = c.here()
+    c.label("alias_operand")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "alias_operands_end")    # je
+    c.raw(0x80, 0x7e, 0x08, 0x0c)               # cmp byte ptr [esi+8], 0Ch
+    c.short_jump(0x75, "alias_operand_next")    # jne
+    c.raw(0x8b, 0x46, 0x18)                     # mov eax, [esi+18h]    ; its symbol's number
+    c.raw(0x3b, 0x05); c.abs(ALIAS_COUNT)       # cmp eax, [symbols]
+    c.short_jump(0x73, "alias_operand_next")    # jae
+    c.call(site["alias_check"])
+    c.label("alias_operand_next")
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "alias_operand")
+    c.label("alias_operands_end")
+    c.raw(0xc3)                                 # ret
+
+    # ALIAS_INSTRUCTION: the next instruction of the walk, [esp+14h]: a call's operands, as 10777fc5 takes them
+    site["alias_instruction"] = c.here()
+    c.raw(0x60)                                 # pushad
+    skip_without_log("alias_instruction_done")
+    c.raw(0x83, 0x3d); c.abs(aliasing); c.raw(0x00)     # cmp [aliasing], 0
+    c.short_jump(0x74, "alias_instruction_done")    # je
+    c.raw(0x8b, 0x7c, 0x24, 0x34)               # mov edi, [esp+34h]    ; [esp+14h], past pushad
+    c.raw(0xf6, 0x47, 0x09, 0x01)               # test byte ptr [edi+9], 1
+    c.short_jump(0x74, "alias_instruction_done")    # je
+    c.raw(0x80, 0x7f, 0x08, 0x0f)               # cmp byte ptr [edi+8], 0Fh
+    c.short_jump(0x74, "alias_instruction_call")    # je
+    c.raw(0x81, 0x7f, 0x04, 0xa2, 0x01, 0, 0)   # cmp dword ptr [edi+4], 1A2h
+    c.short_jump(0x75, "alias_instruction_done")    # jne
+    c.label("alias_instruction_call")
+    c.raw(0x8b, 0x77, 0x28)                     # mov esi, [edi+28h]
+    c.call(site["alias_operands"])
+    c.raw(0x8b, 0x77, 0x2c)                     # mov esi, [edi+2Ch]
+    c.call(site["alias_operands"])
+    c.label("alias_instruction_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0x8b, 0x54, 0x24, 0x14)               # mov edx, [esp+14h]    ; what was here
+    c.raw(0xf6, 0x42, 0x09, 0x01)               # test byte ptr [edx+9], 1
+    c.jmp(ALIAS_INSTRUCTION + 8)
+
+    # in place of the call of the liveness walk, [esp+4] = the function: a "frame alias" line for each EH alias found
+    site["alias_walk"] = c.here()
+    c.raw(0xc7, 0x05); c.abs(alias_count); c.raw(0, 0, 0, 0)    # mov [count], 0
+    c.raw(0xc7, 0x05); c.abs(aliasing); c.raw(1, 0, 0, 0)       # mov [aliasing], 1
+    c.raw(0xff, 0x74, 0x24, 0x04)               # push [esp+4]
+    c.call(ALIAS_WALK)                          # which takes it off
+    c.raw(0x60)                                 # pushad
+    c.raw(0xc7, 0x05); c.abs(aliasing); c.raw(0, 0, 0, 0)       # mov [aliasing], 0
+    skip_without_log("alias_walk_done")
+    c.raw(0x8b, 0x6c, 0x24, 0x24)               # mov ebp, [esp+24h]    ; the function, past pushad
+    c.raw(0x33, 0xff)                           # xor edi, edi
+    c.label("alias_walk_entry")
+    c.raw(0x3b, 0x3d); c.abs(alias_count)       # cmp edi, [count]
+    c.short_jump(0x7d, "alias_walk_done")       # jge
+    c.raw(0xff, 0x34, 0xfd); c.abs(alias_table + 4)     # push [table+edi*8+4]  ; the calls
+    c.raw(0xff, 0x34, 0xfd); c.abs(alias_table)         # push [table+edi*8]    ; the symbol's number
+    c.raw(0x6a, 0x00)                           # push 0
+    c.raw(0x8b, 0x45, 0x00)                     # mov eax, [ebp]        ; the function's symbol
+    c.call(SYM_NAME)
+    c.raw(0x50)                                 # push eax
+    log(fmt_alias, 3)
+    c.raw(0x8b, 0x04, 0xfd); c.abs(alias_table)         # mov eax, [table+edi*8]
+    c.call(site["alias_members"])
+    log(newline, 0)
+    c.raw(0x47)                                 # inc edi
+    c.short_jump(0xeb, "alias_walk_entry")
+    c.label("alias_walk_done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc2, 0x04, 0x00)                     # ret 4
     c.finish()
     return c, site
 
@@ -2710,6 +2912,9 @@ def patch_frame(image):
     image.jump(FRAME_PACK_NEXT, 0xe9, site["pack_next"], b"\x8b\x44\x24\x20\x4e\x83\xeb\x18")
     image.jump(FRAME_FIRST, 0xe9, site["first"], b"\x8b\x6c\x24\x24\x33\xdb")
     image.jump(FRAME_AGAIN, 0xe9, site["again"], b"\x3b\xf3\x0f\x8e\xcf\x00\x00\x00")
+    image.jump(ALIAS_WALK_CALL, 0xe8, site["alias_walk"],
+               b"\xe8" + struct.pack("<i", ALIAS_WALK - ALIAS_WALK_CALL - 5))
+    image.jump(ALIAS_INSTRUCTION, 0xe9, site["alias_instruction"], b"\x8b\x54\x24\x14\xf6\x42\x09\x01")
     image.add_relocations(c.fix)
     return f"frame packing hooks {len(c.b):x} bytes at {va:x}"
 

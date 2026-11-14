@@ -612,11 +612,11 @@ struct CameraPad19;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
-// FAKEMATCH (#2205): pad declarations (12 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// FAKEMATCH (#2205): pad declarations (8 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
-// (the string is at 0 with them, the only number that matches since TheText moved to 3 in #2382). Accepting a draft that sits ahead of the function in this file moves the string
+// (the string is at 0 with them, the only number that matches with TheText at 7, since #2410). Accepting a draft that sits ahead of the function in this file moves the string
 // too (Process_Editor's took it down by 11): re-count these then
 struct ArrestPad1;
 struct ArrestPad2;
@@ -626,10 +626,6 @@ struct ArrestPad5;
 struct ArrestPad6;
 struct ArrestPad7;
 struct ArrestPad8;
-struct ArrestPad9;
-struct ArrestPad10;
-struct ArrestPad11;
-struct ArrestPad12;
 
 bool CCam::Using3rdPersonMouseCam()
 {
