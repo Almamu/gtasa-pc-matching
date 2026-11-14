@@ -386,29 +386,6 @@ public:
     void Process(float degree);
 };
 
-// FAKEMATCH (#1980): 20 pad declarations put gHandShaker in Process_DW_CamManCam's window (0-38 of them match) since #2465's CVector
-// members. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
-// at 9-11, 16-28 and 39-46 of them and ArrestCamOne at 0-24, so 20 is the middle of the run all three share (16-24)
-struct HandShakerPad1;
-struct HandShakerPad2;
-struct HandShakerPad3;
-struct HandShakerPad4;
-struct HandShakerPad5;
-struct HandShakerPad6;
-struct HandShakerPad7;
-struct HandShakerPad8;
-struct HandShakerPad9;
-struct HandShakerPad10;
-struct HandShakerPad11;
-struct HandShakerPad12;
-struct HandShakerPad13;
-struct HandShakerPad14;
-struct HandShakerPad15;
-struct HandShakerPad16;
-struct HandShakerPad17;
-struct HandShakerPad18;
-struct HandShakerPad19;
-struct HandShakerPad20;
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const
@@ -606,13 +583,14 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with nine pad declarations to place it.
-// Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's
-// number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
-// of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
-// accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. With 9 pads (and HandShakerPadN's ten ahead) it's at 13, with room for 6 fewer and 6 more symbols
-// ahead of it (symptom 2026-11-13-0230; 30-37 match too)
+// FAKEMATCH (#2103): declared here for its symbol number, with 30 pad declarations to place it. Process_DW_HeliChaseCam
+// (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
+// window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
+// function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
+// this is Camera.cpp's only pad: with 24-36 of them HeliChaseCam matches, and Process_DW_CamManCam (51b120) and
+// ProcessArrestCamOne (518500), which had pads of their own (#2482, #2205), match at nearly every count. Under
+// /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols (CamControl's above all;
+// symptom 2026-11-14-1624)
 struct CameraPad1;
 struct CameraPad2;
 struct CameraPad3;
@@ -622,23 +600,29 @@ struct CameraPad6;
 struct CameraPad7;
 struct CameraPad8;
 struct CameraPad9;
+struct CameraPad10;
+struct CameraPad11;
+struct CameraPad12;
+struct CameraPad13;
+struct CameraPad14;
+struct CameraPad15;
+struct CameraPad16;
+struct CameraPad17;
+struct CameraPad18;
+struct CameraPad19;
+struct CameraPad20;
+struct CameraPad21;
+struct CameraPad22;
+struct CameraPad23;
+struct CameraPad24;
+struct CameraPad25;
+struct CameraPad26;
+struct CameraPad27;
+struct CameraPad28;
+struct CameraPad29;
+struct CameraPad30;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
-
-// FAKEMATCH (#2205): pad declarations (8 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
-// latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
-// 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
-// 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
-// (the string is at 0 with them, the only number that matches with TheText at 7, since #2410). Accepting a draft that sits ahead of the function in this file moves the string
-// too (Process_Editor's took it down by 11): re-count these then
-struct ArrestPad1;
-struct ArrestPad2;
-struct ArrestPad3;
-struct ArrestPad4;
-struct ArrestPad5;
-struct ArrestPad6;
-struct ArrestPad7;
-struct ArrestPad8;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -1531,6 +1515,18 @@ float fDuckingBackOffset = 0.5f;
 void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoFar, float TopSpeed, float SpeedStep,
                   bool IsAnAngle);
 
+// (idax87, 2026-11-14) MATCHES under /DNONMATCHING (try-func: code and data). Three changes: the blend as four
+// statements, the speeds first and the offsets after them (`BetaSpeed = ...; AlphaSpeed = ...; StickBetaOffset =
+// BetaSpeed; StickAlphaOffset = AlphaSpeed;`): the copy into StickBetaOffset then sits inside tv2194's (the new
+// alpha's) life, so tv2190 under it dies there while it's live (a crossing that can't be repaired) and
+// StickBetaOffset's stack range is defined above it and outlives its last use, both refusals of the x87 allocator,
+// and tv2194 is spilled (`fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, docs/symptoms/2026-11-14-1515-*); the near-clip test's
+// angle as DEGTORAD(35.0f) (0x3f1c61aa where 0.610865295f rounds to ...ab); and the wheel zoom-out's product
+// bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
+// ahead of 1/10000 as the original does and keeps the bracket count the bump's products need. Still a draft: taking
+// it out of NONMATCHING needs CCam's three bump statics in Camera.h, Pad.h's GetAmountWheelMoved and this block's
+// includes in the matching build, and those declarations flip the pad-tuned 4c27d4 (EventHandler), 5f8180 (PedGroup)
+// and 51a740 (here); 1-6 extra Android CCam declarations after the statics didn't bring all of them back.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
@@ -1584,7 +1580,7 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // Here they're the mouse arm's (FOV * 0.0125f) * accel products and the pad arm's squared, scaled sticks, which give the
 // same code. The pad arm's pair needs its brackets: without them it's 5 masked instructions (each bracket is a #615
 // node). The bytes went from 147 to 2712 only because the function is now 8 bytes short: what's left is the alpha
-// blend's spill. The original keeps the new StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, a
+// blend's spill (fixed by idax87, above). The original keeps the new StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, a
 // spilled temporary in the argument slot, where ours keeps it on the x87 stack (x87 log: tv2194, prio 3, -> stack).
 // These don't fix it: the chains reversed or split, Android's operand orders, brackets round either blend's right-hand
 // side, the alpha line first, `Alpha +=` ahead of `Beta +=`, and a parentheses search over the stick statements
@@ -1653,8 +1649,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomOut == WHEEL_MS_DOWN))
         {
             TargetFOV *=
-                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE + 10000.0f) /
-                 10000.0f);
+                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) + 10000.0f) /
+                10000.0f;
             SniperJustMovedByMouseWheel = true;
         }
         else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) ||
@@ -1805,8 +1801,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
         fRate = CMaths::Pow(fRate, CTimer::GetTimeStep());
 
-        StickBetaOffset = BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
-        StickAlphaOffset = AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+        BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
+        AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+        StickBetaOffset = BetaSpeed;
+        StickAlphaOffset = AlphaSpeed;
     }
 
     Beta += StickBetaOffset;
@@ -2016,8 +2014,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         else
         {
             CVector TestTarget;
-            TestTarget = Source + 3.0f * CVector(CMaths::Cos(Beta + 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
-                                                 CMaths::Sin(Beta + 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
+            TestTarget = Source + 3.0f * CVector(CMaths::Cos(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                                 CMaths::Sin(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
                                                  CMaths::Sin(Alpha - 0.34906587f));
             if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
             {
@@ -2027,8 +2025,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             else
             {
                 TestTarget =
-                    Source + 3.0f * CVector(CMaths::Cos(Beta - 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
-                                            CMaths::Sin(Beta - 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
+                    Source + 3.0f * CVector(CMaths::Cos(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                            CMaths::Sin(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
                                             CMaths::Sin(Alpha - 0.34906587f));
                 if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
                 {

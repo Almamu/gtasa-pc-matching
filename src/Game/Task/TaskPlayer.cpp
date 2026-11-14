@@ -998,7 +998,7 @@ const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 
 // This file's copy of CTaskSimpleFight::GetCurrentCommand (685740) is emitted for this function.
-// The ped's public members are read directly (m_pPedIntelligence, m_pEntLockOnTarget) where Android has
+// FAKEMATCH (#2193): public members read directly (m_pPedIntelligence, m_pEntLockOnTarget) where Android has
 // GetPedIntelligence() and GetWeaponLockOnTarget(): each inline getter's result is one more symbol in C2's tables, and
 // those numbers order the terms of the three-term sums here (the dot products and the break-fight distance's
 // MagnitudeSqr), so with the getters the sums come out in other orders. m_pPlayerData is protected, and keeps its
@@ -1555,9 +1555,9 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 //   stick's x on the x87 stack through the surface strokes, and pPad in edi;
 // - the ratio's fall-off is MAX(0.0f, ...) (`fld 0.0; fcomp st(1)`);
 // - a direction the player may not go in zeroes moveBlendRatio before the stick (the store order).
-// m_pPlayerData is read directly (CPed's friend line): with GetPlayerData() the 2-player branch's forward dot product
-// sums y, x, z for the original's y, z, x, as each inline getter's result is one more of C2's symbols and the first
-// four are ahead of it (docs/symptoms/2026-11-13-0807).
+// FAKEMATCH (#2193): m_pPlayerData is read directly (CPed's friend line): with GetPlayerData() the 2-player branch's
+// forward dot product sums y, x, z for the original's y, z, x, as each inline getter's result is one more of C2's
+// symbols and the first four are ahead of it (docs/symptoms/2026-11-13-0807).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)

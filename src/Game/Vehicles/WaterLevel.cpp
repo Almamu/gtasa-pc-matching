@@ -3144,6 +3144,14 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 #endif
 
 #ifdef NONMATCHING
+// (idax87, 2026-11-14) Unchanged. The four 4-byte slots all have 3 references, so their order is the order each one
+// reaches its third in the frame walk (blocks in `order regs` order): fWaveZ reaches it at RenderWakeSegment's pushes,
+// ahead of the inner loop's test block (the count's and the point's int temporaries, tv601/tv602) and the outer
+// latch (LoopBoats). The original's order needs fWaveZ's third reference after LoopBoats' (or only two), so the
+// original's call block is walked later than ours or one of its references was merged away earlier; a `while` for the
+// wake points changes the code (722 bytes). vec2dDirA's floats: the x87 allocator only sees ranges of positive weight,
+// and a copy into a range (`vec2dDirA = vec2dDirB` at the latch) costs it weight, so the copies' order decides
+// whether vec2dDirA is a candidate at all (docs/decompiling.md, "The x87 stack").
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _vec2dDirA$ (ids 83/84)
 // prio=4 -> stack`: cl keeps vec2dDirA's floats on the x87 stack round the wake loop; the original copies them with
 // ecx/edx (`vec2dDirA = vec2dDirB` as integer moves), so its vec2dDirA wasn't an x87 candidate (memory, weight <= 0, or

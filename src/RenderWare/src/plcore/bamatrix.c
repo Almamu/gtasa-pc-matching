@@ -569,29 +569,10 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
     return MatrixOrthoNormalize(dst, src);
 }
 
-/* FAKEMATCH (#2287): this macro for RwV3dScale and the brackets round the nine axes' right-hand sides. Every x87
- * instruction is the original's with the SDK header's RwV3dScale and bare right-hand sides too (27 bytes off with
- * three of them bracketed); what those leave wrong is where six integer instructions (combineOp's load and
- * `sub eax, 0`, the zero position, the flags) go among the x87 ones, four after right.z's fsub and two after up.x's
- * in the original. VC6's scheduler works in regions of 81 nodes counted from the block's start, and a node is an
- * instruction or a temporary that is folded away later (a bracket round float arithmetic or a read through a
- * pointer, a float named for one use), so the place is a count: the original has four nodes more ahead of
- * right.z than the header's macro and three bracketed rows give. The macro's two pointer temporaries and the nine
- * brackets are one way to that count out of many (134 of 648 mixes of six macro bodies over the three scales match),
- * so which the original had isn't shown.
- * Each concatenation returns after its copy (the original gives each its own epilogue), and vLeading's and vCrossed's
- * products have each operand bracketed, as an SDK macro expands them, which the x87 instructions' order needs (rw3a). */
-#define RwV3dScale_7f1d00(o, a, s) \
-    MACRO_START \
-    { \
-        const RwV3d *_a = (a); \
-        RwV3d *_o = (o); \
-        _o->x = ((_a->x) * ((s))); \
-        _o->y = ((_a->y) * ((s))); \
-        _o->z = ((_a->z) * ((s))); \
-    } \
-    MACRO_STOP
-
+/* Written as libGTASA's rows have it (#2287, r15c-checked): the SDK header's RwV3dScale, vLeading's rows with the
+ * product bracketed twice more, and the axes' rows as ((vCrossed.c) +/- (vScaled.c)). Each concatenation returns after
+ * its copy (the original gives each its own epilogue), and vLeading's and vCrossed's products have each operand
+ * bracketed, as an SDK macro expands them, which the x87 instructions' order needs (rw3a). */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwReal oneMinusCosine, RwReal sine,
                                            RwOpCombineType combineOp)
 {
@@ -601,26 +582,26 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     RwV3d vScaled;
     RwV3d vCrossed;
 
-    vLeading.x = ((RwReal)1) - ((unitAxis->x) * (unitAxis->x));
-    vLeading.y = ((RwReal)1) - ((unitAxis->y) * (unitAxis->y));
-    vLeading.z = ((RwReal)1) - ((unitAxis->z) * (unitAxis->z));
-    RwV3dScale_7f1d00(&vLeading, &vLeading, oneMinusCosine);
+    vLeading.x = (((RwReal)1) - (((unitAxis->x) * (unitAxis->x))));
+    vLeading.y = (((RwReal)1) - (((unitAxis->y) * (unitAxis->y))));
+    vLeading.z = (((RwReal)1) - (((unitAxis->z) * (unitAxis->z))));
+    RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
     vCrossed.x = ((unitAxis->y) * (unitAxis->z));
     vCrossed.y = ((unitAxis->z) * (unitAxis->x));
     vCrossed.z = ((unitAxis->x) * (unitAxis->y));
-    RwV3dScale_7f1d00(&vCrossed, &vCrossed, oneMinusCosine);
-    RwV3dScale_7f1d00(&vScaled, unitAxis, sine);
+    RwV3dScale(&vCrossed, &vCrossed, oneMinusCosine);
+    RwV3dScale(&vScaled, unitAxis, sine);
 
     mRotate.right.x = (((RwReal)1) - vLeading.x);
-    mRotate.right.y = (vCrossed.z + vScaled.z);
-    mRotate.right.z = (vCrossed.y - vScaled.y);
+    mRotate.right.y = ((vCrossed.z) + (vScaled.z));
+    mRotate.right.z = ((vCrossed.y) - (vScaled.y));
 
-    mRotate.up.x = (vCrossed.z - vScaled.z);
+    mRotate.up.x = ((vCrossed.z) - (vScaled.z));
     mRotate.up.y = (((RwReal)1) - vLeading.y);
-    mRotate.up.z = (vScaled.x + vCrossed.x);
+    mRotate.up.z = ((vCrossed.x) + (vScaled.x));
 
-    mRotate.at.x = (vScaled.y + vCrossed.y);
-    mRotate.at.y = (vCrossed.x - vScaled.x);
+    mRotate.at.x = ((vCrossed.y) + (vScaled.y));
+    mRotate.at.y = ((vCrossed.x) - (vScaled.x));
     mRotate.at.z = (((RwReal)1) - vLeading.z);
 
     mRotate.pos.x = ((RwReal)0);

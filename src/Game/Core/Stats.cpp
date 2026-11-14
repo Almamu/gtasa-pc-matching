@@ -46,28 +46,10 @@ extern "C" sStatStruct StatsMiscList[];
 
 UInt32 CStats::DebugStatValue;
 bool8 CStats::m_byteB794D4;
-// FAKEMATCH (#1259): ConstructStatLine comes out in the original's registers only with some symbol counts ahead of the
-// stat arrays (FindCriminalRatingString no longer depends on it). Several of its string literals' symbol numbers mod 64
-// decide it, so only 25 of 64 counts work, scattered, and the next one up or down usually breaks it: re-tune by sweeping
-// here with a pad of declarations (docs/symptoms/2026-11-12-1349-*). 17 is in the middle of a run of four counts (15-18)
-// that work.
-struct D0;
-struct D1;
-struct D2;
-struct D3;
-struct D4;
-struct D5;
-struct D6;
-struct D7;
-struct D8;
-struct D9;
-struct D10;
-struct D11;
-struct D12;
-struct D13;
-struct D14;
-struct D15;
-struct D16;
+// The functions are defined in Android's order (its DWARF's decl_lines), the original's, with BuildStatLine after
+// ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
+// mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, at 37 of 64 counts, with room for 1
+// more symbol ahead of it and 2 fewer.
 float CStats::StatTypesFloat[82];
 Int32 CStats::StatTypesInt[223];
 float CStats::StatReactionValue[59];
@@ -391,301 +373,6 @@ Int32 CStats::FindLeastFavoriteRadioStation()
     return LeastFavouriteStation;
 }
 
-float CStats::GetPercentageProgress()
-{
-    float Percentage;
-
-    if (GetStatValue(1) == 0.0f)
-        Percentage = 0.0f;
-    else
-        Percentage = GetStatValue(0) * 100.0f / GetStatValue(1);
-
-    Percentage = MIN(100.0f, Percentage);
-    return Percentage;
-}
-
-// PC's "%.2fm" and "%.2fft" have no space, and its weight in kilograms goes to sprintf as a double, with no (Int32).
-// Type is switched on, where Android has an if: the original tests it with a dec and puts the case last
-void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, void *NumberPtr2, Int32 Type)
-{
-    int32 inum1, inum2;
-    float fnum1, fnum2;
-
-    if (TEXT == NULL)
-        return;
-
-    gString2[0] = '\0';
-
-    switch (Type)
-    {
-    case 1:
-    {
-        int32 n1 = *(int32 *)NumberPtr;
-        int32 n2 = *(int32 *)NumberPtr2;
-        if (n2 < 10)
-            sprintf(gString2, "%d:0%d", n1, n2);
-        else
-            sprintf(gString2, "%d:%d", n1, n2);
-        break;
-    }
-    default:
-    if (NumberPtr2 != NULL)
-        {
-            switch (bNumberIsFloat)
-            {
-            case NUMBER_IS_INT:
-                inum1 = *(Int32 *)NumberPtr;
-                inum2 = *(Int32 *)NumberPtr2;
-                sprintf(gString2, " %d %s %d", inum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), inum2);
-                break;
-            case NUMBER_IS_FLOAT:
-                fnum1 = *(float *)NumberPtr;
-                fnum2 = *(float *)NumberPtr2;
-                sprintf(gString2, "%.2f %s %.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
-                break;
-            case NUMBER_IS_CASH:
-                fnum1 = *(float *)NumberPtr;
-                fnum2 = *(float *)NumberPtr2;
-                sprintf(gString2, "$%.2f %s $%.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
-                break;
-            }
-        }
-        else if (NumberPtr != NULL)
-        {
-            switch (bNumberIsFloat)
-            {
-            case NUMBER_IS_INT:
-                inum1 = *(Int32 *)NumberPtr;
-                sprintf(gString2, "%d", inum1);
-                break;
-            case NUMBER_IS_FLOAT:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "%.2f", fnum1);
-                break;
-            case NUMBER_IS_PERCENT:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "%0.2f%%", fnum1);
-                break;
-            case NUMBER_IS_DEGREES:
-                inum1 = *(Int32 *)NumberPtr;
-                sprintf(gString2, "%d|", inum1);
-                break;
-            case NUMBER_IS_WEIGHT:
-                inum1 = *(Int32 *)NumberPtr;
-                if (CLocalisation::Metric())
-                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
-                else
-                    sprintf(gString2, "%dlbs", inum1);
-                break;
-            case NUMBER_IS_CASH:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "$%.2f", fnum1);
-                break;
-            case NUMBER_IS_METERS:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "%.2fm", fnum1);
-                break;
-            case NUMBER_IS_FEET:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "%.2fft", fnum1 / 0.3f);
-                break;
-            case NUMBER_IS_MILES:
-                fnum1 = *(float *)NumberPtr;
-                sprintf(gString2, "%.2f %s", fnum1, GxtCharToAscii(TheText.Get("ST_MILE"), 0));
-                break;
-            case NUMBER_IS_SECONDS:
-                inum1 = *(Int32 *)NumberPtr;
-                sprintf(gString2, "%d %s", inum1, GxtCharToAscii(TheText.Get("ST_SECS"), 0));
-                break;
-            }
-        }
-        break;
-    }
-
-    GxtCharStrcpy(gGxtString, TheText.Get(TEXT));
-
-    CFont::FilterOutTokensFromString(gGxtString);
-
-    AsciiToGxtChar(gString2, gGxtString2);
-}
-
-// sub_559540 and sub_559560 in the asm: ConvertToMins and ConvertToSecs, between BuildStatLine and SafeToShowThisStat as in
-// Android's file, and ConstructStatLine calls them one after the other as Android's does. PC tests > 59 where Android has
-// >= 60: cl works the loop out as (TimeInSecs - 60) / 60 + 1 only from that form
-Int32 CStats::ConvertToMins(Int32 TimeInSecs)
-{
-    Int32 theCurrentTime = 0;
-
-    while (TimeInSecs > 59)
-    {
-        TimeInSecs -= 60;
-        theCurrentTime++;
-    }
-
-    return theCurrentTime;
-}
-
-Int32 CStats::ConvertToSecs(Int32 TimeInSecs)
-{
-    while (TimeInSecs > 59)
-        TimeInSecs -= 60;
-
-    return ABS(TimeInSecs);
-}
-
-void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
-{
-    switch (index)
-    {
-    case 22:
-    case 225:
-        if (GetStatValue(165) < 0.0f)
-            DecrementStat(21, 23.0f);
-        break;
-    case 165:
-        if (GetStatValue(165) > 1000.0f)
-            IncrementStat(21, GetStatValue(165) - 1000.0f);
-        break;
-    }
-}
-
-bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
-{
-    bool8 bResult = false;
-    if (*stored_value + 40.0f < new_value || *stored_value - 40.0f > new_value)
-    {
-        bResult = true;
-        *stored_value = new_value;
-    }
-    return bResult;
-}
-
-// An if chain here, in this order, where Android has a switch
-bool8 CStats::IsStatCapped(UInt16 index)
-{
-    if (index == RESPECT_GIRLFRIEND || index == RESPECT_CLOTHES || index == RESPECT_FITNESS || index == FAT ||
-        index == STAMINA || index == BODY_MUSCLE || index == MAX_HEALTH || index == SEX_APPEAL ||
-        index == WEAPONTYPE_PISTOL_SKILL || index == WEAPONTYPE_PISTOL_SILENCED_SKILL ||
-        index == WEAPONTYPE_DESERT_EAGLE_SKILL || index == WEAPONTYPE_SHOTGUN_SKILL ||
-        index == WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL || index == WEAPONTYPE_SPAS12_SHOTGUN_SKILL ||
-        index == WEAPONTYPE_MICRO_UZI_SKILL || index == WEAPONTYPE_MP5_SKILL || index == WEAPONTYPE_AK47_SKILL ||
-        index == WEAPONTYPE_M4_SKILL || index == WEAPONTYPE_SNIPERRIFLE_SKILL || index == SEX_APPEAL_CLOTHES ||
-        index == ARMOUR || index == ENERGY || index == DRIVING_SKILL || index == FLYING_SKILL ||
-        index == UNDERWATER_BREATH_STAMINA || index == BIKE_SKILL || index == LUCK || index == HORSESHOES_COLLECTED ||
-        index == TOTAL_HORSESHOES || index == OYSTERS_COLLECTED || index == TOTAL_OYSTERS || index == CYCLE_SKILL)
-        return true;
-    return false;
-}
-
-void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
-{
-    switch (index)
-    {
-    case 165:
-        if (GetStatValue(165) < 0.0f)
-            DecrementStat(21, 23.0f);
-        break;
-    }
-}
-
-Int32 CStats::FindMaxNumberOfGroupMembers()
-{
-    float Respect = GetStatValue(64);
-    if (Respect < 10.0f)
-        return 0;
-    if (Respect < 60.0f)
-        return 2;
-    if (Respect < 160.0f)
-        return 3;
-    if (Respect < 330.0f)
-        return 4;
-    if (Respect < 540.0f)
-        return 5;
-    return Respect < 800.0f ? 6 : 7;
-}
-
-void CStats::UpdateStatsWhenSprinting()
-{
-    UpdateFatAndMuscleStats(StatReactionValue[30]);
-
-    if (m_SprintStaminaCounter > StatReactionValue[35] * 1000.0f)
-    {
-        m_SprintStaminaCounter = 0;
-        IncrementStat(22, StatReactionValue[2]);
-        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[2]);
-    }
-    else
-        m_SprintStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
-}
-
-void CStats::UpdateStatsWhenRunning()
-{
-    UpdateFatAndMuscleStats(StatReactionValue[31]);
-
-    if (m_RunningCounter > StatReactionValue[36] * 1000.0f)
-    {
-        m_RunningCounter = 0;
-        IncrementStat(22, StatReactionValue[3]);
-        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[3]);
-    }
-    else
-        m_RunningCounter += CTimer::GetTimeElapsedInMilliseconds();
-}
-
-void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
-{
-    CAutomobile *pCar = NULL;
-    if (pVehicle->GetBaseVehicleType() == 0)
-        pCar = (CAutomobile *)pVehicle;
-
-    if (m_DrivingCounter > StatReactionValue[37] * 1000.0f)
-    {
-        m_DrivingCounter = 0;
-        IncrementStat(160, StatReactionValue[4]);
-        DisplayScriptStatUpdateMessage(1, 160, StatReactionValue[4]);
-    }
-    else
-    {
-        float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
-        if (fSpeed > fDrivingSpeedFast || (pCar && pCar->nNoOfContactWheels == 0))
-            m_DrivingCounter += fDrivingRateFast * CTimer::GetTimeElapsedInMilliseconds();
-        else if (fSpeed > fDrivingSpeedSlow)
-            m_DrivingCounter += fDrivingRateSlow * CTimer::GetTimeElapsedInMilliseconds();
-    }
-}
-
-void CStats::UpdateStatsWhenFighting()
-{
-    UpdateFatAndMuscleStats(StatReactionValue[32]);
-}
-
-void CStats::UpdateStatsOnRespawn()
-{
-    if (m_DeathCounter > StatReactionValue[57])
-    {
-        if (GetStatValue(24) > 400.0f)
-        {
-            IncrementStat(24, StatReactionValue[25]);
-            DisplayScriptStatUpdateMessage(0, 24, StatReactionValue[25]);
-        }
-        m_DeathCounter = 0;
-    }
-    else
-        m_DeathCounter++;
-}
-
-void CStats::UpdateStatsAddToHealth(uint32 nAdd)
-{
-    m_AddToHealthCounter += nAdd;
-
-    if (m_AddToHealthCounter > StatReactionValue[58])
-    {
-        IncrementStat(24, StatReactionValue[11]);
-        DisplayScriptStatUpdateMessage(1, 24, StatReactionValue[11]);
-        m_AddToHealthCounter = 0;
-    }
-}
-
 const float fDrivingSpeedSlow = 0.2f;
 const float fDrivingRateSlow = 0.5f;
 const float fDrivingSpeedFast = 0.8f;
@@ -858,24 +545,17 @@ Int32 CStats::FindCriminalRatingNumber()
     return CriminalRating;
 }
 
-bool8 CStats::SafeToShowThisStat(uint8 index)
+float CStats::GetPercentageProgress()
 {
-    if (CLocalisation::GermanGame())
-    {
-        switch (index)
-        {
-        case HIGHEST_PED_KILLS_ON_SPREE:
-        case HIGHEST_POLICE_KILLS_ON_SPREE:
-        case HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE:
-        case HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE:
-        case HIGHEST_TANKS_DESTROYED_ON_SPREE:
-        case KILL_FRENZIES_ATTEMPTED:
-        case KILL_FRENZIES_PASSED:
-        case TOTAL_LEGITIMATE_KILLS:
-            return false;
-        }
-    }
-    return true;
+    float Percentage;
+
+    if (GetStatValue(1) == 0.0f)
+        Percentage = 0.0f;
+    else
+        Percentage = GetStatValue(0) * 100.0f / GetStatValue(1);
+
+    Percentage = MIN(100.0f, Percentage);
+    return Percentage;
 }
 
 // Each of ConstructStatLine's lines keeps its locals, its index check and its BuildStatLine together (Android's
@@ -1412,6 +1092,210 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
     return Index;
 }
 
+// PC's "%.2fm" and "%.2fft" have no space, and its weight in kilograms goes to sprintf as a double, with no (Int32).
+// Type is switched on, where Android has an if: the original tests it with a dec and puts the case last
+void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, void *NumberPtr2, Int32 Type)
+{
+    int32 inum1, inum2;
+    float fnum1, fnum2;
+
+    if (TEXT == NULL)
+        return;
+
+    gString2[0] = '\0';
+
+    switch (Type)
+    {
+    case 1:
+    {
+        int32 n1 = *(int32 *)NumberPtr;
+        int32 n2 = *(int32 *)NumberPtr2;
+        if (n2 < 10)
+            sprintf(gString2, "%d:0%d", n1, n2);
+        else
+            sprintf(gString2, "%d:%d", n1, n2);
+        break;
+    }
+    default:
+    if (NumberPtr2 != NULL)
+        {
+            switch (bNumberIsFloat)
+            {
+            case NUMBER_IS_INT:
+                inum1 = *(Int32 *)NumberPtr;
+                inum2 = *(Int32 *)NumberPtr2;
+                sprintf(gString2, " %d %s %d", inum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), inum2);
+                break;
+            case NUMBER_IS_FLOAT:
+                fnum1 = *(float *)NumberPtr;
+                fnum2 = *(float *)NumberPtr2;
+                sprintf(gString2, "%.2f %s %.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
+                break;
+            case NUMBER_IS_CASH:
+                fnum1 = *(float *)NumberPtr;
+                fnum2 = *(float *)NumberPtr2;
+                sprintf(gString2, "$%.2f %s $%.2f", fnum1, GxtCharToAscii(TheText.Get("FEST_OO"), 0), fnum2);
+                break;
+            }
+        }
+        else if (NumberPtr != NULL)
+        {
+            switch (bNumberIsFloat)
+            {
+            case NUMBER_IS_INT:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d", inum1);
+                break;
+            case NUMBER_IS_FLOAT:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2f", fnum1);
+                break;
+            case NUMBER_IS_PERCENT:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%0.2f%%", fnum1);
+                break;
+            case NUMBER_IS_DEGREES:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d|", inum1);
+                break;
+            case NUMBER_IS_WEIGHT:
+                inum1 = *(Int32 *)NumberPtr;
+                if (CLocalisation::Metric())
+                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
+                else
+                    sprintf(gString2, "%dlbs", inum1);
+                break;
+            case NUMBER_IS_CASH:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "$%.2f", fnum1);
+                break;
+            case NUMBER_IS_METERS:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2fm", fnum1);
+                break;
+            case NUMBER_IS_FEET:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2fft", fnum1 / 0.3f);
+                break;
+            case NUMBER_IS_MILES:
+                fnum1 = *(float *)NumberPtr;
+                sprintf(gString2, "%.2f %s", fnum1, GxtCharToAscii(TheText.Get("ST_MILE"), 0));
+                break;
+            case NUMBER_IS_SECONDS:
+                inum1 = *(Int32 *)NumberPtr;
+                sprintf(gString2, "%d %s", inum1, GxtCharToAscii(TheText.Get("ST_SECS"), 0));
+                break;
+            }
+        }
+        break;
+    }
+
+    GxtCharStrcpy(gGxtString, TheText.Get(TEXT));
+
+    CFont::FilterOutTokensFromString(gGxtString);
+
+    AsciiToGxtChar(gString2, gGxtString2);
+}
+
+// sub_559540 and sub_559560 in the asm: ConvertToMins and ConvertToSecs, between BuildStatLine and SafeToShowThisStat as in
+// Android's file, and ConstructStatLine calls them one after the other as Android's does. PC tests > 59 where Android has
+// >= 60: cl works the loop out as (TimeInSecs - 60) / 60 + 1 only from that form
+Int32 CStats::ConvertToMins(Int32 TimeInSecs)
+{
+    Int32 theCurrentTime = 0;
+
+    while (TimeInSecs > 59)
+    {
+        TimeInSecs -= 60;
+        theCurrentTime++;
+    }
+
+    return theCurrentTime;
+}
+
+Int32 CStats::ConvertToSecs(Int32 TimeInSecs)
+{
+    while (TimeInSecs > 59)
+        TimeInSecs -= 60;
+
+    return ABS(TimeInSecs);
+}
+
+bool8 CStats::SafeToShowThisStat(uint8 index)
+{
+    if (CLocalisation::GermanGame())
+    {
+        switch (index)
+        {
+        case HIGHEST_PED_KILLS_ON_SPREE:
+        case HIGHEST_POLICE_KILLS_ON_SPREE:
+        case HIGHEST_CIV_VEHICLES_DESTROYED_ON_SPREE:
+        case HIGHEST_COP_VEHICLES_DESTROYED_ON_SPREE:
+        case HIGHEST_TANKS_DESTROYED_ON_SPREE:
+        case KILL_FRENZIES_ATTEMPTED:
+        case KILL_FRENZIES_PASSED:
+        case TOTAL_LEGITIMATE_KILLS:
+            return false;
+        }
+    }
+    return true;
+}
+
+void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
+{
+    switch (index)
+    {
+    case 22:
+    case 225:
+        if (GetStatValue(165) < 0.0f)
+            DecrementStat(21, 23.0f);
+        break;
+    case 165:
+        if (GetStatValue(165) > 1000.0f)
+            IncrementStat(21, GetStatValue(165) - 1000.0f);
+        break;
+    }
+}
+
+bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
+{
+    bool8 bResult = false;
+    if (*stored_value + 40.0f < new_value || *stored_value - 40.0f > new_value)
+    {
+        bResult = true;
+        *stored_value = new_value;
+    }
+    return bResult;
+}
+
+// An if chain here, in this order, where Android has a switch
+bool8 CStats::IsStatCapped(UInt16 index)
+{
+    if (index == RESPECT_GIRLFRIEND || index == RESPECT_CLOTHES || index == RESPECT_FITNESS || index == FAT ||
+        index == STAMINA || index == BODY_MUSCLE || index == MAX_HEALTH || index == SEX_APPEAL ||
+        index == WEAPONTYPE_PISTOL_SKILL || index == WEAPONTYPE_PISTOL_SILENCED_SKILL ||
+        index == WEAPONTYPE_DESERT_EAGLE_SKILL || index == WEAPONTYPE_SHOTGUN_SKILL ||
+        index == WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL || index == WEAPONTYPE_SPAS12_SHOTGUN_SKILL ||
+        index == WEAPONTYPE_MICRO_UZI_SKILL || index == WEAPONTYPE_MP5_SKILL || index == WEAPONTYPE_AK47_SKILL ||
+        index == WEAPONTYPE_M4_SKILL || index == WEAPONTYPE_SNIPERRIFLE_SKILL || index == SEX_APPEAL_CLOTHES ||
+        index == ARMOUR || index == ENERGY || index == DRIVING_SKILL || index == FLYING_SKILL ||
+        index == UNDERWATER_BREATH_STAMINA || index == BIKE_SKILL || index == LUCK || index == HORSESHOES_COLLECTED ||
+        index == TOTAL_HORSESHOES || index == OYSTERS_COLLECTED || index == TOTAL_OYSTERS || index == CYCLE_SKILL)
+        return true;
+    return false;
+}
+
+void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
+{
+    switch (index)
+    {
+    case 165:
+        if (GetStatValue(165) < 0.0f)
+            DecrementStat(21, 23.0f);
+        break;
+    }
+}
+
 #undef STAT_HEADING_LINE
 #undef STAT_TEXT_LINE
 #undef STAT_NUMBER_LINE
@@ -1583,6 +1467,22 @@ void CStats::LoadActionReactionStats()
         StatReactionValue[num] = value;
     }
     CFileMgr::CloseFile(fid);
+}
+
+Int32 CStats::FindMaxNumberOfGroupMembers()
+{
+    float Respect = GetStatValue(64);
+    if (Respect < 10.0f)
+        return 0;
+    if (Respect < 60.0f)
+        return 2;
+    if (Respect < 160.0f)
+        return 3;
+    if (Respect < 330.0f)
+        return 4;
+    if (Respect < 540.0f)
+        return 5;
+    return Respect < 800.0f ? 6 : 7;
 }
 
 // PC has no loading screen test and no usingRespectCheat
@@ -1761,6 +1661,34 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
         m_MaxHealthCounter += CTimer::GetTimeElapsedInMilliseconds();
 }
 
+void CStats::UpdateStatsWhenSprinting()
+{
+    UpdateFatAndMuscleStats(StatReactionValue[30]);
+
+    if (m_SprintStaminaCounter > StatReactionValue[35] * 1000.0f)
+    {
+        m_SprintStaminaCounter = 0;
+        IncrementStat(22, StatReactionValue[2]);
+        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[2]);
+    }
+    else
+        m_SprintStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
+}
+
+void CStats::UpdateStatsWhenRunning()
+{
+    UpdateFatAndMuscleStats(StatReactionValue[31]);
+
+    if (m_RunningCounter > StatReactionValue[36] * 1000.0f)
+    {
+        m_RunningCounter = 0;
+        IncrementStat(22, StatReactionValue[3]);
+        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[3]);
+    }
+    else
+        m_RunningCounter += CTimer::GetTimeElapsedInMilliseconds();
+}
+
 void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
 {
     // StatReactionValue: [27] and [26] STAT_EXERCISE_RATE_CYCLE_SPRINT and _CYCLE, [33] STAT_TIMELIMIT_CYCLE_STAMINA,
@@ -1830,6 +1758,28 @@ void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
         }
         else
             m_SwimUnderWaterCounter += CTimer::GetTimeElapsedInMilliseconds();
+    }
+}
+
+void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
+{
+    CAutomobile *pCar = NULL;
+    if (pVehicle->GetBaseVehicleType() == 0)
+        pCar = (CAutomobile *)pVehicle;
+
+    if (m_DrivingCounter > StatReactionValue[37] * 1000.0f)
+    {
+        m_DrivingCounter = 0;
+        IncrementStat(160, StatReactionValue[4]);
+        DisplayScriptStatUpdateMessage(1, 160, StatReactionValue[4]);
+    }
+    else
+    {
+        float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
+        if (fSpeed > fDrivingSpeedFast || (pCar && pCar->nNoOfContactWheels == 0))
+            m_DrivingCounter += fDrivingRateFast * CTimer::GetTimeElapsedInMilliseconds();
+        else if (fSpeed > fDrivingSpeedSlow)
+            m_DrivingCounter += fDrivingRateSlow * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
 
@@ -1910,6 +1860,38 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
         }
         else
             m_WeaponCounter++;
+    }
+}
+
+void CStats::UpdateStatsWhenFighting()
+{
+    UpdateFatAndMuscleStats(StatReactionValue[32]);
+}
+
+void CStats::UpdateStatsOnRespawn()
+{
+    if (m_DeathCounter > StatReactionValue[57])
+    {
+        if (GetStatValue(24) > 400.0f)
+        {
+            IncrementStat(24, StatReactionValue[25]);
+            DisplayScriptStatUpdateMessage(0, 24, StatReactionValue[25]);
+        }
+        m_DeathCounter = 0;
+    }
+    else
+        m_DeathCounter++;
+}
+
+void CStats::UpdateStatsAddToHealth(uint32 nAdd)
+{
+    m_AddToHealthCounter += nAdd;
+
+    if (m_AddToHealthCounter > StatReactionValue[58])
+    {
+        IncrementStat(24, StatReactionValue[11]);
+        DisplayScriptStatUpdateMessage(1, 24, StatReactionValue[11]);
+        m_AddToHealthCounter = 0;
     }
 }
 
