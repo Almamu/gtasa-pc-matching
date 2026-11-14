@@ -1913,9 +1913,9 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
                 {
                     const float NORMAL_SCALE = 0.028f;
                     CVector collNormal;
-                    collNormal.x = DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.x);
-                    collNormal.y = DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.y);
-                    collNormal.z = DecompressNormalFloat(pColData->m_pTrianglePlaneArray[Tri].m_compressedNormal.z);
+                    collNormal.x = pColData->m_pTrianglePlaneArray[Tri].GetNormalX();
+                    collNormal.y = pColData->m_pTrianglePlaneArray[Tri].GetNormalY();
+                    collNormal.z = pColData->m_pTrianglePlaneArray[Tri].GetNormalZ();
 
                     CVector collNormalScaled = collNormal * NORMAL_SCALE;
                     collTriangle[0] += collNormalScaled;

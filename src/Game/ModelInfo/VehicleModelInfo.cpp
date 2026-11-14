@@ -1438,7 +1438,7 @@ static RpAtomic *UseReducedMaterialListCB(RpAtomic *pAtomic, void *pData)
 
 void CVehicleModelInfo::ReduceMaterialsInVehicle()
 {
-    RpClump *pClump = (RpClump *)m_pRwObject;
+    RpClump *pClump = GetClump();
     RpMaterialList matList;
 
     CMemoryMgr::LockScratchPad();
