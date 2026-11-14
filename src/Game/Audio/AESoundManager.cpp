@@ -556,26 +556,13 @@ void CAESoundManager::PauseManually(Bool8 On)
     m_bManualPause = On;
 }
 
-// A draft, compiled in the matching build (its asm is still linked) for the CAESound getter copies it brings, 4eef80-4ef090
-// (mrank, 2026-11-13) Register-masked sequence diff: 2 instructions (the movsx pair). Android's unpaused arm (TimeNow
-// stored to m_TimeLastCalled in each arm) and `m_TimeLastCalled = TimeNow;` after the test are 10 masked instructions.
-// fin (logging compiler): 5 bytes, the original's length. Only the start-percentage loop's
-// `GetPlayTime() * m_VirtualChannelSoundLengths[i]` is left (movsx order before the imul). Commute log, line of the
-// SetPlayTime: `mul (cvt [tv2782+0]) 2.8024 (cvt [tv2701+0]) 2.4024`: the two walking pointers' hashes are (n mod 4) *
-// 4000h, so the lengths pointer (tv2701, n mod 4 = 1) sorts behind the sound's (tv2782, 2). Moving both numbers by 2 (mod
-// 4) gives the original's order (the paused arm's `TimeElapsed = CTimer::GetCurrentTimeInPauseMode() - ...` does, with
-// TimeNow's registers then wrong); every natural edit tried moves them by 0 or 1 (getter vs TimeNow in the unpaused arm,
-// `== FALSE` tests, the multiply's forms, Android's initialisers). Fixed in this pass: TimeNow's registers (the paused
-// arm stores m_TimeLastCalled in each inner arm, as Android does, which makes its TimeNow heavier than the temporaries,
-// and the unpaused arm stores CTimer::GetTimeInMilliseconds() once after the test, which makes the global its only range,
-// lighter than them), and the three `test byte ptr [m], 10h` (GetRelativePlaybackFrequencyWithDoppler's product
-// returned in brackets: its #615 node holds the fstp back a cycle, so GetUnpausable's load and test stay together and
-// fold). Earlier (tri3): Android's getters for PlaySound's flags with `* n` (`<< n` gets factored into a shl/or chain)
-// and `&&` for the last bit, the float getters' bracketed returns (fld/fstp copies, as GetDoppler), `j != ...` first,
-// pTempSound set inside the in-use test (the original addresses the sound from `this + n * 0x74`)
-// (mclose, 2026-11-13) Brackets don't move the two hashes: round the product, the quotient or the lengths read in the
-// SetPlayTime, round each TimeElapsed difference (one at a time and all three), and an (Int32) cast on GetPlayTime()
-// all keep the 2 masked instructions.
+// The paused arm stores m_TimeLastCalled in each inner arm, as Android does, and the unpaused arm stores
+// CTimer::GetTimeInMilliseconds() once after the test: that gives TimeNow's registers. The bracketed product in
+// GetRelativePlaybackFrequencyWithDoppler holds the inlined fstp back a cycle, so GetUnpausable's load and test fold into
+// `test byte ptr [m], 10h`.
+// The start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` multiplies two walking pointers whose
+// commute ranks are (tv number mod 4) * 4000h; unused locals move tv numbers only by 32, so it takes two float paren
+// nodes anywhere in the function (FAKEMATCH #2340) to put the lengths pointer first, as the original does
 void CAESoundManager::Service()
 {
     Int16 i, j, k, l;
@@ -847,10 +834,11 @@ void CAESoundManager::Service()
                     if (pTempSound->GetUnpausable())
                     {
                         AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
+                        // FAKEMATCH (#2340): brackets round this product and the unpaused arm's, for C2's numbering
                         AEAudioHardware.SetChannelFrequencyScalingFactor(
                             m_AudioHardwareHandle, i,
-                            pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
-                                pTempSound->GetSlowMoFrequencyScalingFactor());
+                            (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
+                                pTempSound->GetSlowMoFrequencyScalingFactor()));
                     }
                     else
                     {
@@ -861,10 +849,11 @@ void CAESoundManager::Service()
                 else
                 {
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
+                    // FAKEMATCH (#2340): see the unpausable arm
                     AEAudioHardware.SetChannelFrequencyScalingFactor(
                         m_AudioHardwareHandle, i,
-                        pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
-                            pTempSound->GetSlowMoFrequencyScalingFactor());
+                        (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
+                            pTempSound->GetSlowMoFrequencyScalingFactor()));
                 }
 
                 pTempSound->GetRelativePosition(&RelativePosition);
