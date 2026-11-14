@@ -680,12 +680,10 @@ bool IsOnScreen(const CVector &In, float Radius, bool ClipFarPlane)
 
     CVector vecResult;
 
-    // a named matrix: the original reaches its slot three times (constructor, operator*, destructor), where
-    // Android's temporary gives operator* the constructor's eax (two); it's destroyed right after the multiply
-    {
-        CMatrix mat(camMatrix, false);
-        vecResult = mat * In;
-    }
+    // Android's `CMatrix(camMatrix, false) * In` as an implicit conversion (matrix.h's default argument): cl pushes its
+    // temporary with `lea`, as the original does, where `CMatrix(camMatrix, false)`, `CMatrix(camMatrix)` and
+    // `(CMatrix)camMatrix` all pass the constructor's eax
+    vecResult = camMatrix * In;
 
     if (vecResult.z > nearClip - Radius && (vecResult.z < farClip || !ClipFarPlane))
         return true;

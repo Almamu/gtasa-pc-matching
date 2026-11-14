@@ -3600,8 +3600,10 @@ static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 // DotProduct takes the speed first, and the Skimmer's forward speed the forward (the second argument's terms load
 // first); m_nModelIndex is read directly. The handbrake drag's factors are in the original's order (speed, limit,
 // time step, volume, mass, -0.1).
-// Two workarounds, both about counts and neither changing what the code does: the turn resistance's brackets (the
-// scheduler's regions, #1766) and (float)fabs at the four move-speed tests (C2's symbol count, #2189).
+// One workaround, about counts and not changing what the code does: the turn resistance's brackets (the scheduler's
+// regions, #1766). C2's symbol count ahead of the Skimmer's forward speed (whose x term's order follows it mod 8) comes
+// from four unused locals the original's DWARF declares in the thrust block and Android's text dropped (dconst,
+// 2026-11-14; they used to be four `(float)fabs` for CMaths::Abs, #2189).
 void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
                                   bool bBoatGrounded)
 {
@@ -3620,11 +3622,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             m_nPhysicalFlags.bIsInWater = true;
             bBoatInWater = true;
 
-            // FAKEMATCH (#2189): (float)fabs for CMaths::Abs here and in the Skimmer's test below, four in all: they
-            // move C2's symbol count ahead of the Skimmer's forward speed, whose x term's order follows it mod 8.
-            // Android's GetModelIndex() at the two Skimmer tests and its TurnOffset local don't move the count (fmz)
-            if (GetMatrix().GetUp().z < -0.6f && (float)fabs(m_vecMoveSpeed.x) < 0.05 &&
-                (float)fabs(m_vecMoveSpeed.y) < 0.05)
+            if (GetMatrix().GetUp().z < -0.6f && CMaths::Abs(m_vecMoveSpeed.x) < 0.05 &&
+                CMaths::Abs(m_vecMoveSpeed.y) < 0.05)
             {
                 m_nVehicleFlags.bIsDrowning = true;
                 if (pDriver)
@@ -3661,8 +3660,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         float fVolumeUnderWater = mod_Buoyancy.VolumeUnderWater;
         CVector vecCentreOfBuoyancy = CentreOfBuoyancy;
 
-        if (GetModelIndex() == 460 && GetMatrix().GetUp().z < -0.5f && (float)fabs(m_vecMoveSpeed.x) < 0.2f &&
-            (float)fabs(m_vecMoveSpeed.y) < 0.2f)
+        if (GetModelIndex() == 460 && GetMatrix().GetUp().z < -0.5f && CMaths::Abs(m_vecMoveSpeed.x) < 0.2f &&
+            CMaths::Abs(m_vecMoveSpeed.y) < 0.2f)
             ApplyMoveForce(SEAPLANE_UDOWN_MULT * BuoyancyForce);
         else
             ApplyMoveForce(BuoyancyForce);
@@ -3808,15 +3807,23 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                             vecForward.z = 0.0f;
                         ApplyMoveForce(vecForward * CTimer::GetTimeStep());
                     }
+                    // The original's DWARF (Android's libGTASA.so) declares vecWaterJet here and bSpecialCameraMode
+                    // (const 1), posWake and speedWake around the thrust jet's wake below, none with a location: they
+                    // compile to nothing, but each one with a value counts in C2's symbol numbers (declared bare, or
+                    // without one of them, the Skimmer's forward speed is 4 bytes off). Their initialisers are a guess
+                    CVector vecWaterJet = vecForward;
 
                     if (m_fGasPedal > 0.0f)
                     {
                         if (GetStatus() == STATUS_PLAYER)
                         {
+                            bool8 bSpecialCameraMode = true;
                             CVector vecWakeOffset = GetColModel().GetBoundBoxMin();
                             vecWakeOffset.x = 0.0f;
                             vecWakeOffset.z = 0.0f;
                             CVector posThrustJet = Multiply3x3(GetMatrix(), vecWakeOffset);
+                            CVector posWake = GetPosition() + posThrustJet;
+                            CVector speedWake = m_vecMoveSpeed;
                         }
                     }
                 }

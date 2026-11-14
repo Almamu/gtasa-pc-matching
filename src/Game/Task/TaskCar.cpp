@@ -2232,8 +2232,11 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
             {
                 int iNewTargetDoor = 0;
                 bool bPassengerBlocking = false;
-                // FAKEMATCH (#983): Android computes the bool and sets the door unconditionally; only the door in an
-                // else lets cl jump from each case straight to the force-out block, as the original does
+                // Each case tests the seat and the flag in an `if`, where Android computes the bool: the original's
+                // line table has the seat's load, the flag's and the branch on one line (TaskCar.cpp:5072:39, :73 and
+                // :20), and the condition starts too far left to be an assignment's right-hand side.
+                // FAKEMATCH (#983): Android sets the door unconditionally; only the door in an else lets cl jump from
+                // each case straight to the force-out block, as the original does
                 switch (m_iTargetDoor)
                 {
                 case CAR_DOOR_LF:

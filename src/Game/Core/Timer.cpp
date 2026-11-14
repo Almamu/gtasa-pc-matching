@@ -128,6 +128,10 @@ void CTimer::Update()
 }
 
 #ifdef NONMATCHING
+// (solo11, 2026-11-14) Written as the original's DWARF and line table have it: one local, millisecondsElapsed (370),
+// no clipped local (the clamp is part of 377's `+=`, its conversion at the right-hand side's first column), and
+// `SetTimeStep(CMaths::Min(...))` on 394 (Min and SetTimeStep are its two inlined calls). The clamp as MIN(300, x) gives
+// the original's `jbe` (MIN(x, 300) gives `jb`), so no local is needed for it. Still the same 34 bytes in the tail.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser jump threading: `order regs` gains
 // L61856@155 and the return block is copied twice: cl knows MIN's 3.0f arm can't be under 0.00001f and sends it
 // straight to the store.
@@ -159,21 +163,18 @@ void CTimer::Update()
 // stays on the x87 stack (`fstp` to the global) where the original has `fst` to the slot and an integer copy.
 void CTimer::UpdateVariables(float timeElapsed)
 {
-    float frameDelta = (float)(timeElapsed / timerDef.millisecondRatio);
+    float millisecondsElapsed = (float)(timeElapsed / timerDef.millisecondRatio);
 
-    m_snTimeInMillisecondsNonClipped += frameDelta;
-    ms_fTimeStepNonClipped = frameDelta / 20.0f;
+    m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
+    ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
 
-    uint32 clippedDelta = frameDelta;
-    if (clippedDelta > 300)
-        clippedDelta = 300;
-    m_snTimeInMilliseconds += clippedDelta;
+    m_snTimeInMilliseconds += MIN(300, (uint32)millisecondsElapsed);
 
     if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
         ms_fTimeStepNonClipped = 0.01f;
 
     ms_fOldTimeStep = ms_fTimeStep;
-    SetTimeStep(MIN(ms_fTimeStepNonClipped, 3.0f));
+    SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
 }
 #endif
 

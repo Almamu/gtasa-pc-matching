@@ -356,6 +356,10 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (solo11, 2026-11-14) Written as the original's DWARF has it, still 25 bytes: one function-level `int16 i` (156,
+// no lexical block, so not declared in either for) serves both loops, and in the support-frame block pParentFrame
+// (192) holds m_aCarNodes[20] (r11 from the test's load on) while pFrame (191, r6) walks the parents (196 and 201
+// read `pFrame = RwFrameGetParent(...)` by their columns): the other way round from Android's names here.
 // (osched, 2026-11-13) Also 25 bytes: pFrame declared at the top of the function (with or without `= NULL`) and set
 // in the if, the matrix copied from m_aCarNodes[20] before pFrame is set, pFrame and the parent declared before the
 // matrix.
@@ -397,8 +401,9 @@ void CTrailer::SetupSuspensionLines()
     }
 
     CVector posn;
+    Int16 i;
 
-    for (Int16 i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++)
     {
         pModelInfo->GetWheelPosn(i, posn, false);
 
@@ -429,20 +434,20 @@ void CTrailer::SetupSuspensionLines()
     if (m_aCarNodes[20])
     {
         RwMatrix tempNodeMatrx;
-        RwFrame *pFrame = m_aCarNodes[20];
-        RwFrame *pParentFrame;
+        RwFrame *pFrame;
+        RwFrame *pParentFrame = m_aCarNodes[20];
 
-        tempNodeMatrx = *RwFrameGetMatrix(pFrame);
+        tempNodeMatrx = *RwFrameGetMatrix(pParentFrame);
 
-        pParentFrame = RwFrameGetParent(pFrame);
-        while (pParentFrame)
+        pFrame = RwFrameGetParent(pParentFrame);
+        while (pFrame)
         {
-            RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pParentFrame), rwCOMBINEPOSTCONCAT);
+            RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
 
-            pParentFrame = RwFrameGetParent(pParentFrame);
-            if (pParentFrame == pFrame)
+            pFrame = RwFrameGetParent(pFrame);
+            if (pFrame == pParentFrame)
             {
-                pParentFrame = NULL;
+                pFrame = NULL;
             }
         }
 
@@ -489,9 +494,9 @@ void CTrailer::SetupSuspensionLines()
         fStart - (fStart + m_fHeightAboveRoad) / (1.0f - (1.0f - fFracOnWheels) / (m_fTrailerSuspensionForce * 2.0f));
     pColData->m_pLineArray[5].m_vecEnd.z = pColData->m_pLineArray[4].m_vecEnd.z;
 
-    for (Int16 i2 = 0; i2 < 4; i2++)
+    for (i = 0; i < 4; i++)
     {
-        m_aWheelSuspensionHeights[i2] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
+        m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
     }
 }
 #endif

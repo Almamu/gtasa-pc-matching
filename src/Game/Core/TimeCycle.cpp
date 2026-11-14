@@ -167,9 +167,13 @@ CColourSet::CColourSet(Int32 Time, Int32 Weather)
 
 }
 
+// The three helpers' named results (color, f) are the original's: its DWARF lists them in every inlined copy. They're
+// one more named symbol per copy in CalcColoursForPoint, which gives the bottom red channel's table read the original's
+// stack slot (the #2132 local isn't needed with them, dconst 2026-11-14)
 float InterpColorFloat(float val1, float mult1, float val2, float mult2)
 {
-    return val1 * mult1 + val2 * mult2;
+    float color = val1 * mult1 + val2 * mult2;
+    return color;
 }
 
 float InterpValFloat(float val1, float mult1, float val2, float mult2)
@@ -180,12 +184,14 @@ float InterpValFloat(float val1, float mult1, float val2, float mult2)
 
 int InterpValInt(int val1, float mult1, int val2, float mult2)
 {
-    return (val1 * mult1) + (val2 * mult2);
+    float f = (val1 * mult1) + (val2 * mult2);
+    return f;
 }
 
 int InterpColorInt(int val1, float mult1, int val2, float mult2)
 {
-    return val1 * mult1 + val2 * mult2;
+    float color = val1 * mult1 + val2 * mult2;
+    return color;
 }
 
 // The products in InterpValInt and InterpValFloat are bracketed: without that, two of the sun core colours' member loads
@@ -624,12 +630,10 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
             pResult->m_nSkyTopBlue =
                 InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
         }
-        // FAKEMATCH (#2132): Android tests and passes the table's value; the local gives it the original's own slot
-        Int32 BottomRed = m_nSkyBottomRed[extraSample][extraWeather];
-        if (BottomRed != -1)
+        if (m_nSkyBottomRed[extraSample][extraWeather] != -1)
         {
             pResult->m_nSkyBottomRed =
-                InterpColorInt(BottomRed, Inter, pResult->m_nSkyBottomRed, InterOld);
+                InterpColorInt(m_nSkyBottomRed[extraSample][extraWeather], Inter, pResult->m_nSkyBottomRed, InterOld);
             pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld,
                                                         m_nSkyBottomGreen[extraSample][extraWeather], Inter);
             pResult->m_nSkyBottomBlue =

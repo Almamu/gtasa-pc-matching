@@ -15,3 +15,12 @@ class, a virtual destructor, `explicit`, a constructor defined in the same file,
 named local in a block gives `lea` but shares one slot between sibling blocks. 46b460 went from 3921 bytes and 0x60 too
 long to the original's size; CCutsceneObject::ProcessControl matches written `*m_pMat = RwFrameGetLTM(m_pFrame);` the
 same way, without the block its named local needed.
+
+**Also (implt, 2026-11-14):** a one-argument functional cast `CMatrix(m)` and a C-style `(CMatrix)m` are explicit too
+and push the constructor's eax (`IsOnScreen`, 6e67a0); only the bare pointer converts with `lea`. The same form
+replaced six named-matrix blocks that had been written for the `lea` in matched functions, each as Android's assignment
+without the `CMatrix(..., false)`: `*m_pMat = RwFrameGetLTM(m_pFrame);` (CCutsceneObject::ProcessControl and PreRender,
+CHandObject::ProcessControl and PreRender), `MatLTM = RwFrameGetLTM(...);` (CSpecialFX::AddWeaponStreak, three) and
+`vecResult = camMatrix * In;` (IsOnScreen, through `operator*(const CMatrix &, const CVector &)`). A scan of the cl 13
+game drafts for a constructor call followed by `push eax` on one side and `lea r, [esp+N]; push r` on the other found no
+others once 46b460 had it.

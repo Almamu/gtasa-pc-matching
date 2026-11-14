@@ -1241,12 +1241,10 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
         if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
         {
-            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
-            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
-            {
-                CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
-                MatLTM = matrix;
-            }
+            // Android's `MatLTM = CMatrix(RwFrameGetLTM(...), false);` as an implicit conversion (matrix.h's default
+            // argument): cl pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the
+            // constructor's eax
+            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(0.246f, 0.0325f, 0.796f);
@@ -1254,12 +1252,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_GOLFCLUB)
         {
-            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
-            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
-            {
-                CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
-                MatLTM = matrix;
-            }
+            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(-0.054f, 0.0325f, 0.796f);
@@ -1267,12 +1260,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
         }
         else if (nWeaponType == WEAPONTYPE_KATANA)
         {
-            // a named matrix: the original reaches its slot three times (constructor, operator=, destructor),
-            // where Android's temporary gives operator= the constructor's eax; it's destroyed right after
-            {
-                CMatrix matrix(RwFrameGetLTM(RpClumpGetFrame(pWeaponClump)), false);
-                MatLTM = matrix;
-            }
+            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(0.096f, -0.0175f, 1.096f);

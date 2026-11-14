@@ -53,13 +53,10 @@ void CHandObject::ProcessControl()
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pOwner->GetRwObject());
 
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-    // a named matrix in a block of its own: the original's three `lea`s of the slot are a named object's three frame
-    // references (Android's temporary has two and passes the constructor's eax). m_pMat directly: PC's GetMatrix would
-    // allocate one
-    {
-        CMatrix matrix(pMatrix, false);
-        *m_pMat = matrix;
-    }
+    // Android's `GetMatrix() = CMatrix(pMatrix, false);` as an implicit conversion (matrix.h's default argument): cl
+    // pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the constructor's eax. m_pMat
+    // directly: PC's GetMatrix would allocate one
+    *m_pMat = pMatrix;
 
     SetIsInSafePosition(true);
     RemoveAndAdd();
@@ -74,13 +71,10 @@ void CHandObject::PreRender()
     m_pOwner->m_nFlags.bDontUpdateHierarchy = true;
 
     RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-    // a named matrix in a block of its own: the original's three `lea`s of the slot are a named object's three frame
-    // references (Android's temporary has two and passes the constructor's eax). m_pMat directly: PC's GetMatrix would
-    // allocate one
-    {
-        CMatrix matrix(pMatrix, false);
-        *m_pMat = matrix;
-    }
+    // Android's `GetMatrix() = CMatrix(pMatrix, false);` as an implicit conversion (matrix.h's default argument): cl
+    // pushes its temporary with `lea`, as the original does, where `CMatrix(...)` passes the constructor's eax. m_pMat
+    // directly: PC's GetMatrix would allocate one
+    *m_pMat = pMatrix;
 
     // the original steps to the next bone before the test and at the end of the loop, not at its start as in Android's
     int32 index = m_boneIndex + 1;

@@ -111,10 +111,13 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                         {
                             if (aLights[Light].Type == 2)
                             {
-                                // FAKEMATCH (#2164): Android works DistScaled out once, ahead of the test. The original's
-                                // frame has Range below Multiplier and Distance below the deltas, which takes one more
-                                // reference to each than its code shows: the division in both arms, which cl merges
-                                // into the one ahead of the jump (docs/symptoms/2026-11-13-0710-code-cl-merges-*)
+                                // The division is in both arms, where Android works DistScaled out once ahead of the
+                                // test (#2164): the original's line table (libGTASA.so) has its one vdiv at line 0,
+                                // between the distance test (PointLights.cpp:179) and the type test (181), which r15c
+                                // clang gives two divisions hoisted out of the arms and not one of its own statement.
+                                // Here the frame wants the extra reference to Range and Distance (Range below
+                                // Multiplier, Distance below the deltas), and cl merges the two into the one ahead of the
+                                // jump (docs/symptoms/2026-11-13-0710-code-cl-merges-*)
                                 LightMult *= Distance / Range;
                             }
                             else
