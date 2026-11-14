@@ -26,7 +26,7 @@ Android name (5098e0, 4d7880, the PC-only Pad.cpp, osw.cpp and MemoryMgr.cpp one
 WaterLevel.obj) is 11 bytes off, one `movsx` scheduled differently. The six flip-only copies above can come in with a
 ControllerConfig.cpp pad if the maintainer wants them.
 
-## Update: merged with main at b57f109a7, no pads (2026-11-14)
+## Update: merged with main (b57f109a7, then bb0cf1269), no pads (2026-11-14)
 
 The maintainer asked for no pad the tree doesn't need. Merged main (#2500, #2502, #2508, #2512) instead of rebasing,
 took main's Camera.cpp and ControllerConfig.cpp, and removed every pad this branch had (Camera, PedGroup, Stats,
