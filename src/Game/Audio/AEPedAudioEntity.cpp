@@ -1326,6 +1326,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (w8g, 2026-11-14) Not an inline (Y6f's inverse): CMaths::Clamp(fForwardSpeed, 0.0f, 1.0f), Clamp on fRatio after
+// `fRatio = fForwardSpeed;`, CMaths::Min(1.0f, CMaths::Max(0.0f, x)) and Max(0.0f, Min(1.0f, x)), on fForwardSpeed or
+// on fRatio, are all 26 masked instructions (5 here); MIN(1.0f, MAX(0.0f, fForwardSpeed)) is 12. libGTASA's DWARF lists
+// no inlined call in the vehicle block but Magnitude's (line 462), and the clamp's row is one column (480:13), so the
+// original's bike clamp is a macro, as the other four are.
 // (solo48, 2026-11-14) The bike clamp is a single `fRatio = M(` at 480:13 (three tabs), like the other four. But its
 // code is another shape: it tests the upper bound once (threaded), where the other four test it twice. So it isn't
 // their spelling on fForwardSpeed directly (11 instructions, the upper bound tested twice). The rest of the

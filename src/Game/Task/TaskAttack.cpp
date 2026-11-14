@@ -6654,6 +6654,12 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (w8g, 2026-11-14) Y3b's tested bool doesn't apply: the AI_SIDE side test as `else if ((nChooseSide == 1 ||
+// nChooseSide == 3) == true)` or as a plain `||` is 11 masked instructions (it loses the `== 1` arm's own `mov al, 1;
+// jmp`, which FIXED_LHS's table entry lands on). The pattern of the other fixed cases: each table entry lands on the
+// LAST copy of its constant in layout (FIXED_LHS on the side test's `mov al, 1` at 627972, FIXED_FWD on its `xor al,
+// al` at 6279a2, FIXED_BAK on the forward/back arm's `mov al, 2`), so FIXED_RHS would land on the LR arm's `mov al, 3`
+// (627969); the original keeps a copy of its own instead.
 // (x8g, 2026-11-14) Two of the original's forms, neither of which moves a byte (still the 2 of FIXED_RHS's copy): the
 // DWARF inlines CPed::GetHealth at the ped's health test (8211), so it's `GetHealth()` (line-diff's Ped.h hunk is gone);
 // the vehicle's test reads m_nHealth (no inline at 8212). And the second switch's anims are if/else, not `?:`: the
