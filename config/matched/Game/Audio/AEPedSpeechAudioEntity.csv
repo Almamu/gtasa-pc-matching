@@ -34,7 +34,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e3870,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?ReservePlayerConversationSpeechSlot@CAEPedSpeechAudioEntity@@SAEXZ,matching,80,90,,,,
 4e38c0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?RequestPlayerConversation@CAEPedSpeechAudioEntity@@SAEPAVCPed@@@Z,matching,160,90,,,,
 4e3960,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?ReleasePlayerConversation@CAEPedSpeechAudioEntity@@SAXXZ,matching,160,90,,,,
-4e3a00,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?SetUpConversation@CAEPedSpeechAudioEntity@@SAXXZ,nonmatching,608,00,,,,
+4e3a00,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?SetUpConversation@CAEPedSpeechAudioEntity@@SAXXZ,matching,608,90,,,,
 4e3c60,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?GetAudioPedType@CAEPedSpeechAudioEntity@@SAFPAD@Z,matching,112,90,,,,
 4e3cd0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?GetVoice@CAEPedSpeechAudioEntity@@SAFPADF@Z,matching,480,90,,,,
 4e3eb0,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?DisableAllPedSpeech@CAEPedSpeechAudioEntity@@SAXXZ,matching,16,90,,,,

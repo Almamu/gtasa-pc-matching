@@ -1326,6 +1326,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (solo48, 2026-11-14) The bike clamp is a single `fRatio = M(` at 480:13 (three tabs), like the other four. But its
+// code is another shape: it tests the upper bound once (threaded), where the other four test it twice. So it isn't
+// their spelling on fForwardSpeed directly (11 instructions, the upper bound tested twice). The rest of the
+// difference is cl copy-propagating fForwardSpeed into the compares, where the original stores it and compares from
+// memory.
 // (gcols, 2026-11-14) The clamps ARE a macro: libGTASA's rows put each of them at a single column, the right-hand
 // side's first (skydive 513:20 and parachute 519:22 at three tabs, the air clamp 533:12 at two, the bike's MIN
 // 480:13), where an expression written out gets one column per operator under r15c (W3) - so the hand-written

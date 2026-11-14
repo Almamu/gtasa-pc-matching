@@ -628,19 +628,10 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
     s_pConversationPedSlot2 = -1;
 }
 
-#ifdef NONMATCHING
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. `retarget over jmp@667/671` (the
-// jcc-over-one-instruction rule) puts the greeting ternaries' MALE store ahead of the second test's jne; the original
-// keeps `je T; cmp; jne F; T: store; jmp; F: store`. The `over` rule mustn't apply: arms that aren't a single
-// instruction, or the FEM arm laid out first [29/342]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
-// the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps
-// the greeting contexts in the other two registers; if/else or an inverted test make no difference
-// (lscan, 2026-11-14) Android's line table puts cases 5-8's first GetRandomNumberInRange at column 8 like the `i = ...`
-// after it, so the original assigns it (to i or a local of the same length); `i = ` there: the same 342 bytes.
+// The ped-type tests are CPedType::IsFemaleType, its bool result tested by an if with a store in each arm: Android's
+// line table puts each test's select at an if's condition column and the ped's load 23 characters in, as
+// `if (CPedType::IsFemaleType(s_pConversationPed2->...` does. Android's ternary on the `||` itself let cl store MALE
+// ahead of the second test (`retarget over`), where the original keeps `je T; cmp; jne F; T: FEM; jmp; F: MALE`.
 void CAEPedSpeechAudioEntity::SetUpConversation()
 {
     Int16 i;
@@ -652,14 +643,14 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
         s_Conversation[i][1] = 0;
     }
 
-    s_Conversation[0][0] = (s_pConversationPed2->GetPedType() == PEDTYPE_PROSTITUTE ||
-                            s_pConversationPed2->GetPedType() == PEDTYPE_CIVFEMALE)
-                               ? CONTEXT_GLOBAL_PCONV_GREET_FEM
-                               : CONTEXT_GLOBAL_PCONV_GREET_MALE;
-    s_Conversation[0][1] = (s_pConversationPed1->GetPedType() == PEDTYPE_PROSTITUTE ||
-                            s_pConversationPed1->GetPedType() == PEDTYPE_CIVFEMALE)
-                               ? CONTEXT_GLOBAL_PCONV_GREET_FEM
-                               : CONTEXT_GLOBAL_PCONV_GREET_MALE;
+    if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
+        s_Conversation[0][0] = CONTEXT_GLOBAL_PCONV_GREET_FEM;
+    else
+        s_Conversation[0][0] = CONTEXT_GLOBAL_PCONV_GREET_MALE;
+    if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
+        s_Conversation[0][1] = CONTEXT_GLOBAL_PCONV_GREET_FEM;
+    else
+        s_Conversation[0][1] = CONTEXT_GLOBAL_PCONV_GREET_MALE;
 
     ConversationType = CAEAudioUtility::GetRandomNumberInRange(1, 10);
     switch (ConversationType)
@@ -691,14 +682,14 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
         else
             s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_ANS_NO;
 
-        s_Conversation[3][0] = (s_pConversationPed2->GetPedType() == PEDTYPE_PROSTITUTE ||
-                                s_pConversationPed2->GetPedType() == PEDTYPE_CIVFEMALE)
-                                   ? CONTEXT_GLOBAL_PCONV_PART_FEM
-                                   : CONTEXT_GLOBAL_PCONV_PART_MALE;
-        s_Conversation[3][1] = (s_pConversationPed1->GetPedType() == PEDTYPE_PROSTITUTE ||
-                                s_pConversationPed1->GetPedType() == PEDTYPE_CIVFEMALE)
-                                   ? CONTEXT_GLOBAL_PCONV_PART_FEM
-                                   : CONTEXT_GLOBAL_PCONV_PART_MALE;
+        if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
+            s_Conversation[3][0] = CONTEXT_GLOBAL_PCONV_PART_FEM;
+        else
+            s_Conversation[3][0] = CONTEXT_GLOBAL_PCONV_PART_MALE;
+        if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
+            s_Conversation[3][1] = CONTEXT_GLOBAL_PCONV_PART_FEM;
+        else
+            s_Conversation[3][1] = CONTEXT_GLOBAL_PCONV_PART_MALE;
         break;
     case 5:
     case 6:
@@ -716,14 +707,14 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
         else
             s_Conversation[1][1] = CONTEXT_GLOBAL_PCONV_ANS_NO;
 
-        s_Conversation[2][0] = (s_pConversationPed2->GetPedType() == PEDTYPE_PROSTITUTE ||
-                                s_pConversationPed2->GetPedType() == PEDTYPE_CIVFEMALE)
-                                   ? CONTEXT_GLOBAL_PCONV_PART_FEM
-                                   : CONTEXT_GLOBAL_PCONV_PART_MALE;
-        s_Conversation[2][1] = (s_pConversationPed1->GetPedType() == PEDTYPE_PROSTITUTE ||
-                                s_pConversationPed1->GetPedType() == PEDTYPE_CIVFEMALE)
-                                   ? CONTEXT_GLOBAL_PCONV_PART_FEM
-                                   : CONTEXT_GLOBAL_PCONV_PART_MALE;
+        if (CPedType::IsFemaleType(s_pConversationPed2->GetPedType()))
+            s_Conversation[2][0] = CONTEXT_GLOBAL_PCONV_PART_FEM;
+        else
+            s_Conversation[2][0] = CONTEXT_GLOBAL_PCONV_PART_MALE;
+        if (CPedType::IsFemaleType(s_pConversationPed1->GetPedType()))
+            s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_PART_FEM;
+        else
+            s_Conversation[2][1] = CONTEXT_GLOBAL_PCONV_PART_MALE;
         break;
     case 9:
     case 10:
@@ -739,7 +730,6 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
         break;
     }
 }
-#endif
 
 Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
 {

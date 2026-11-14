@@ -296,6 +296,11 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (solo48, 2026-11-14) No DWARF: QuickTime is PC only, so libGTASA has no GetMovieMedia. The label is a placeholder, so
+// the short return is ours, but CAudioFileQT::Initialise matches testing `ax` and the last path's `mov ax, si` is a
+// 16-bit return. In scratch compiles a short constant reaches `mov eax, imm` only through a register variable (`mov
+// esi` when err is merged, symptoms/2026-11-12-1823's local merged from several arms); returned directly, through a
+// `static const OSErr`, or with the media test nested under `if (track)` (with either return), it is `mov ax`.
 // (free2, 2026-11-13) Also no change: a `long` or initialised OSErr result set only on the missing-track path with
 // `return err;` kept inside the else (cl propagates the single constant def), and `(OSErr)(long)invalidTrack`.
 // (src9, 2026-11-13) A `long` (or `int`) result merged from both arms (`if (!track) result = invalidTrack; else

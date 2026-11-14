@@ -550,6 +550,10 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (solo48, 2026-11-14) The DWARF's `pv` stepped with `pv++` gives `add eax, 1Ch` between the vertices, which the
+// original lacks. `pv` indexed (`&pv[n]`) with the const floats gives the same 54 bytes. Each vertex's rows run X, Y
+// (Z folded in), a line with no code, RecipZ, another line with no code, U and V, colour. Vertex 3 has the second of
+// those lines ahead of RecipZ. On D3D9 RwIm2DVertexSetCameraZ is `/* Nothing */`, so those lines move no code.
 // (solo16, 2026-11-14) The original's DWARF declares fScreenZ and fRecipCameraZ `const float` (and a `pv` pointer);
 // `const` changes nothing (54 bytes). Its line table keeps each vertex's stores in this statement order.
 // (osched, 2026-11-13) Lined up with the region's nodes, the original issues each vertex's `xor edx, edx` (n19, n40,

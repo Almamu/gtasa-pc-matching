@@ -80,6 +80,8 @@ name,label
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numModelsRequested@CStreaming@@2HA,_ZN10CStreaming21ms_numModelsRequestedE
+?s_Conversation@CAEPedSpeechAudioEntity@@2PAY01FA,unk_b613ec
+?s_ConversationLength@CAEPedSpeechAudioEntity@@2FA,unk_b613e8
 ?s_NextSpeechSlot@CAEPedSpeechAudioEntity@@2FA,unk_b61414
 ?s_PedSpeechSlots@CAEPedSpeechAudioEntity@@2PAVCAEPedSpeechSlot@@A,_ZN23CAEPedSpeechAudioEntity16s_PedSpeechSlotsE
 ?s_PhraseMemory@CAEPedSpeechAudioEntity@@2PAY01FA,unk_b61418
