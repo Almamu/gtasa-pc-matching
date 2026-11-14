@@ -550,6 +550,11 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (idasched, 2026-11-14) Replayed with C2's own pick rule (symptom 2026-11-14-2251): not a tie. At the first
+// difference `fst [eax+12]` (n15, 128001) and `xor edx, edx` (n19, 130048) issue in one cycle (one x87 and one integer
+// node), in priority order; the original's order needs n15's height + succs >= n19's (2 more than now). No region end
+// from node 51 to 81 and no single extra node in a natural place does it; nudging n15 +2, n41 -12, n39 +6 and n60 -3
+// (x1024) reproduces the whole region, so the original's dependence graph has other edges.
 // (solo48, 2026-11-14) The DWARF's `pv` stepped with `pv++` gives `add eax, 1Ch` between the vertices, which the
 // original lacks. `pv` indexed (`&pv[n]`) with the const floats gives the same 54 bytes. Each vertex's rows run X, Y
 // (Z folded in), a line with no code, RecipZ, another line with no code, U and V, colour. Vertex 3 has the second of
@@ -619,6 +624,9 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (idasched, 2026-11-14) Not a tie either (symptom 2026-11-14-2251): the original issues the y store (n10) and the
+// BottomLeftrgba load (n18) ahead of x's fld/fstp and the `xor edx`, which needs other readiness, not only other
+// priorities; no single-node priority change gets past the 6th instruction.
 // (osched, 2026-11-13) Lined up with the region's nodes, the original issues vertex 1's z/rhw stores (n33, n34), its
 // v store (n37) and vertex 2's `fld st(1)` (n53) later than ours: the same kind of priority difference as 70e1c0.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). as 70e1c0: one capped
