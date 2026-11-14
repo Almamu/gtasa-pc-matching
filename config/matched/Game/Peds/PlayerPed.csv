@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6097f0,src/Game/Peds/PlayerPed.cpp,?ProcessPlayerWeapon@CPlayerPed@@QAEXPAVCPad@@@Z,matching,16,90,,,,
 609800,src/Game/Peds/PlayerPed.cpp,?PickWeaponAllowedFor2Player@CPlayerPed@@QAEXXZ,matching,48,90,,,,
 609830,src/Game/Peds/PlayerPed.cpp,?UpdateCameraWeaponModes@CPlayerPed@@QAEXPAVCPad@@@Z,matching,192,90,,,,
-6098f0,src/Game/Peds/PlayerPed.cpp,?ProcessAnimGroups@CPlayerPed@@QAEXXZ,nonmatching,912,90,,,,
+6098f0,src/Game/Peds/PlayerPed.cpp,?ProcessAnimGroups@CPlayerPed@@QAEXXZ,matching,912,90,,,,
 609c80,src/Game/Peds/PlayerPed.cpp,?ClearWeaponTarget@CPlayerPed@@QAEXXZ,matching,80,90,,,,
 609cd0,src/Game/Peds/PlayerPed.cpp,?GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ,matching,192,90,,,,
 609d90,src/Game/Peds/PlayerPed.cpp,?PedCanBeTargettedVehicleWise@CPlayerPed@@SA_NPAVCPed@@@Z,matching,64,90,,,,
