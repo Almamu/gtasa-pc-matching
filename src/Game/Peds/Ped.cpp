@@ -637,7 +637,7 @@ void CPed::SetPedPositionInCar()
 
         Matrix2.SetTranslate(0.0f, 0.0f, -fChassisZPos);
         Matrix2.RotateY(((CAutomobile *)m_pMyVehicle)->GunOrientation);
-        Matrix2.GetTranslate().z += fChassisZPos;
+        Matrix2.Translate(0.0f, 0.0f, fChassisZPos);
         Matrix *= Matrix2;
     }
 
@@ -655,7 +655,7 @@ void CPed::SetPedPositionInCar()
             m_fCurrentHeading = m_pMyVehicle->GetHeading() - HALFPI;
             Matrix2.SetTranslate(0.0f, 0.0f, 0.0f);
             Matrix2.RotateZ(-HALFPI);
-            Matrix2.GetTranslate().y += 0.6f;
+            Matrix2.Translate(0.0f, 0.6f, 0.0f);
             Matrix *= Matrix2;
         }
         else if (this == m_pMyVehicle->pPassengers[2])
@@ -3041,6 +3041,9 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 {
                     if (m_fHitHeadHeight < 99999.99f)
                     {
+                        // FAKEMATCH (#2514): the DWARF declares `float fOldZ` here (Ped.cpp:3814, no location),
+                        // Android's `float fOldZ = GetMatrix().GetTranslate().z;`; declared, two float slots of the
+                        // slope branch's x * x + y * y swap (4 bytes)
                         if (aLegColPoints[0].GetPosition().z + fTopOfCol + 1.0f > m_fHitHeadHeight)
                         {
                             vecHitHead_LegNormal = aLegColPoints[0].GetNormal();

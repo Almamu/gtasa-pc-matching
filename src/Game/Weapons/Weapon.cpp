@@ -2106,8 +2106,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
     CEntity *pResult = NULL;
     float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
 
-    ScreenX = (ScreenX + 1.0f) * RsGlobal.screenWidth * 0.5f;
-    ScreenY = (ScreenY + 1.0f) * RsGlobal.screenHeight * 0.5f;
+    ScreenX = (ScreenX + 1.0f) * 0.5f * RsGlobal.screenWidth;
+    ScreenY = (ScreenY + 1.0f) * 0.5f * RsGlobal.screenHeight;
 
     CPedPool &PedPool = CPools::GetPedPool();
     CPed *pPed;

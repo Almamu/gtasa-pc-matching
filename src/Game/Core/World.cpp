@@ -2123,7 +2123,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
 
                             if (pPhysical->GetIsStatic())
                             {
-                                LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+                                LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
                                 ((CObject *)pPhysical)
                                     ->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner,
                                                    WEAPONTYPE_EXPLOSION);
@@ -2138,7 +2138,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
 
                     if (!pPhysical->GetIsStatic() && pPhysical->m_nFlags.bUsesCollision)
                     {
-                        LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+                        LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
                         float fForce = LocalStrength * fImpulseMagnitude * (pPhysical->m_fMass / 1400.0f);
 
                         CVector vecForce = vecDistance / CMaths::Max(0.01f, fDistance);
@@ -2193,7 +2193,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     vecForce.z += 0.2f;
 
                                 fDistance = (vecApplyPoint + pVehicle->GetPosition() - vecPosition).Magnitude();
-                                LocalStrength = MIN((fEffectRadius - fDistance) / fEffectRadius * 2.0f, 1.0f);
+                                LocalStrength = CMaths::Min((fEffectRadius - fDistance) * 2.0f / fEffectRadius, 1.0f);
 
                                 static float VEHICLE_EXPLOSION_THIS_EXPLODING_MULT = 0.2f;
                                 if (pVehicle == pExplodingEntity)
