@@ -87,6 +87,9 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
 }
 
 /* A draft, compiled in the matching build too (see the declarations above) */
+/* (rwcom, 2026-11-13) Reaching the corners or planes through `camera->frustumCorners[...]`/`camera->frustumPlanes[...]`
+   instead of the locals, to renumber plane 3's temporaries without paren nodes, changes the code: plane 2's distance
+   69, plane 2's closest flags 85, plane 3's vTmp2 65, plane 3's cross product 111, plane 3's distance 67 or 98 */
 /* (rwsdk3, 2026-11-13) Plane 2's and plane 3's dot products are ranked by temporaries exactly 80 apart (tv1811/1813
    and tv1891/1893), so any count of nodes AHEAD of plane 2 turns both together, and the SDK object wants them turned
    opposite ways: 2 or 6 pairs round -viewOffset.x (k = 2: 1812/1814, 1892/1894) give plane 3 the SDK object's order

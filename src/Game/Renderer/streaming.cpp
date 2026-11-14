@@ -1385,6 +1385,14 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
+// (solo5, 2026-11-14) Why the breaks' block sits after the anim test: the blocks log has `invert jcc@1475` (the anim
+// test's last `!= STREAMING_READING`) and `pull L36408@1494 after jmp@1479`, and the block can be pulled because nothing
+// falls into it. The `totalSize -= size; break;` exit still has i in edx from the `i > 0` test, so it jumps past the
+// fill block's `mov edx, [i]` reload, straight to its `cmp edx, 16`. The original reloads i into eax there (`mov eax,
+// [esp + 18h]` at 40cef8), so its sub block can't skip the load and falls into it, and the fill stays after the loop's
+// latch. So the layout follows the register of the fill's i. No change (439 bytes) from Android's outer `if (index !=
+// -1) { ... }` round everything, its unused pToLoad, txdIndex, bOnHardDrive and bCopyToHardDrive, or the fill as
+// `while (i < 16) ms_channel[ch].currentLoading[i++] = -1;`.
 // (free1, 2026-11-13) The colour log: the loop's index * 20 (tv417) is coloured while a range that can only take ebx
 // (tv431, &ms_aInfoForModel[index], prefer ebp:1) is still to come, so the pick scores ebx 3900 and gives tv417 ebp;
 // tv431 then takes ebx. The original has them the other way round, so in it tv431 isn't confined to ebx when tv417 is
