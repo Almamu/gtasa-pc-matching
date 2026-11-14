@@ -263,6 +263,20 @@ When a call inlines on one side only, [the logging compiler](#the-logging-compil
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
 
+## The original's line table
+
+libGTASA.so's DWARF has a row (line, column, is_stmt) for each run of instructions, and Android's r15c clang gives a
+statement written the original's way the original's rows, so the columns rebuild what the source said: an extra local,
+two statements in one, an operator order, a macro against an inline, a `for` against a `while` (docs/symptoms, from
+2026-11-14). `python3 tools/line-diff.py ADDRESS` compiles our text of a game function with r15c in place of Android's
+definition in Android's file of the unit, and diffs its rows against libGTASA's for that function: `split`, `merge`,
+`moved`, `ours`/`orig`, `col`, `shift`, `stmt` and `hdr` hunks, in our file's line numbers, with `=` on those
+Android's own text has too. Android's line numbers aren't the original's, so the tool pairs lines by the code, not by
+number. `--text FILE` tries another text of the function, `--prelude FILE` declares names Android's file lacks, and
+`--drafts --fakematch -j 8` runs every game draft and every matched function with a FAKEMATCH tag. It is read-only and
+needs ../gtasa-android: libGTASA.so, src/, tools/cc.sh and its devenv's bin (its docstring has the details). Read a hunk
+before acting on it: most same-count `col` hunks are spacing, and a mobile rewrite's rows don't apply.
+
 ## The logging compiler
 
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
