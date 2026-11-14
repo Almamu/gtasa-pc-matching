@@ -197,6 +197,14 @@ CustomEnvMapPipeAtomicDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPo
 CustomSpecMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 
+CCustomCarEnvMapPipeline::CCustomCarEnvMapPipeline()
+{
+}
+
+CCustomCarEnvMapPipeline::~CCustomCarEnvMapPipeline()
+{
+}
+
 RpMaterial *CCustomCarEnvMapPipeline::CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__)
 {
     CARFX_SET_PASS_CFG(pMaterial, 0);
