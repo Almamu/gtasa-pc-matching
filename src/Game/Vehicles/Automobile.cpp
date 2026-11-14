@@ -5878,7 +5878,9 @@ void CAutomobile::PreRender()
                 GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
-                // they skid). The original's location list has `=0` before `=1`
+                // they skid). The original's location list has `=0` before `=1`, and its line table has a row at the
+                // `||` of the test below, which r15c gives for `== false` and Android's `&& bDoFrontSkidSmoke` but not
+                // for `&& !bDoFrontSkidSmoke` (solo60: same bytes here, line-diff similarity 0.987 -> 0.998)
                 bool8 bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
                     bDoFrontSkidSmoke = true;
@@ -5892,7 +5894,7 @@ void CAutomobile::PreRender()
                 for (int32 i = 0; i < 4; i++)
                 {
                     nWheelParticleFlags = 0;
-                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && !bDoFrontSkidSmoke)
+                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && bDoFrontSkidSmoke == false)
                         nWheelParticleFlags |= 4;
 
                     if (bWheelBloody[i])
