@@ -664,6 +664,11 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 // on AISwitchToStraightLineDistance is at 345) has TargetCoors.x at 342:64, `-` :66, GetPosition().x :92, `*` :95 and
 // the `+` at :161 (clang paired its x and y terms in d registers, so the y terms' rows merged into these). So the
 // pairing doesn't come from those lines' form.
+// (steamw, 2026-11-14) Steam's VC10 build (41ea40, certain) as a witness: fStaticTimeToGetOut is set to 2500 and then
+// to 20000 in an `if` (both exes store the default first; VC10 if-converts a ternary either way round, cl 13 doesn't
+// care). Everything else VC10 differs from Steam in is the same GetPosition() pairing in the Sqrt distances (which
+// pointer each factor of a square subtracts, and their slots), at the same kind of sites as cl 13: so VC10 numbers the
+// four inlined copies by the same count, and the original's count differs in both compilers.
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
     float Distance, Vel;
@@ -1143,7 +1148,9 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                 else
                     pVehicle->GetOutOfCarTimer = 0;
 
-                float fStaticTimeToGetOut = (pVehicle->GetModelIndex() != 523) ? 2500.0f : 20000.0f;
+                float fStaticTimeToGetOut = 2500.0f;
+                if (pVehicle->GetModelIndex() == 523)
+                    fStaticTimeToGetOut = 20000.0f;
 
                 if ((!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->IsUpsideDown() ||
                      pVehicle->GetOutOfCarTimer > fStaticTimeToGetOut) &&
