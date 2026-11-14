@@ -2671,6 +2671,13 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 }
 
 
+/* (rwinl, 2026-11-14) Exact VC6 inliner replay (#2450), with every function's size from the logging compiler: with
+   Edges' if/else toggle (90) every function of the file gets the SDK object's calls, and the windows (one size changed
+   at a time) are Edges 86-117, Valid 121-182, Find 446-510, Complement 171-235. With libGTASA's toggle (`strip =
+   !strip`, 66) and its other spellings (rwLLLinkAttached and the nested else in Complement, `next != NULL` twice in
+   CheckStrips) the complement's Edges is called: one of Valid 167-206, Find 492-556 or Complement 219-283 (it's 182)
+   would be needed, about 37 nodes more, and no spelling found gives that. The if/else is the single change that fits,
+   so it stays; the 69 (21 masked) left are registers and slots. */
 /* (rwsdk2) 171 -> 69 instructions off rpworld.lib's object (62 -> 21 with registers masked), every call the SDK
    object's: (1) _rpTriStripTunnelEdges' toggle written as an if/else (rw4's form below, size 90, the same code for
    Edges itself), which gives the five inline verdicts; that form is chosen for the budget, nothing in the code shows

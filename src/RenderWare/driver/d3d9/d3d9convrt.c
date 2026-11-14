@@ -1216,6 +1216,11 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     }
 }
 
+/* (rwinl, 2026-11-14) The inline verdicts are the SDK object's already: 18 calls each, and the exact VC6 inliner
+   replay (#2450) over the whole file gives every function the SDK object's calls (helpers/sdk/triage.txt's 20 against
+   18 is from before #2319). The four conversions written out in the loops are the form that does: as calls to the
+   converters (44, 44, 55, 53) the kid budget can't take all four, and only a callee of 40 or less is free. So the 37
+   left are registers and slots, not inlining. */
 /* (rwnum, 2026-11-13) 37 instructions off rwcore.lib's object, 9 with registers masked (from 79 and 30). Three
    changes: the compressed flag read through RASTEREXTFROMRASTER(raster) itself while the rest use rasExt, which makes
    VC6 keep rasExt in edi (`lea edi, [eax + esi]` with the first read through [eax + esi + 0ah], as #1950 saw for

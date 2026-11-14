@@ -790,6 +790,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rwinl, 2026-11-14) The call list's difference (23 calls against the SDK object's 21: one __rwerror/RwErrorSet pair
+   more) isn't an inline verdict: the exact replay gives the SDK object's calls. Ours has two blocks for error 0x24
+   (push 24h, at 1eb and 52a) where the SDK object has one. With every RwError in one slot ([esp+20h] in the SDK
+   object) the two blocks are identical and VC6 merges them, so the missing pair follows from the slot question
+   below. */
 /* (rwline2, 2026-11-14) The shared RwError slot: under VC6 the RWERROR blocks of an inlined helper never share a slot
    with each other (one of them can share the caller's), while the same blocks written in the caller all share one
    (scratch tests: plain static, __inline and __forceinline helpers, errors in or out of loops, one exit or several).
