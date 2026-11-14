@@ -426,7 +426,7 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosit
 // arm first (1.0 `test al, al; je` to the 70 arm), so the tests are `!= 0` with the arms the other way round, and
 // both put case 1131 ahead of 1145 (1.0 1131, 1145, 1101; Steam 1131, 1145, 1100, 1101), so it moved there: cl 13 433 ->
 // 367 masked. Steam's other differences are case blocks laid out or tail-merged in other orders (many calls share
-// their pushes), still to be read case by case against Steam's layout; 1.0 can't show them as SecuROM rewrote it.
+// their pushes), still to be read case by case against both layouts.
 // Triage (tri3, 2026-11-13): source, M. The AreSoundsOfThisEventPlayingForThisEntity(AndPhysical) calls of cases 104,
 // 1012, 1020 and 1147 pass Event now (the original pushes it from edi; 4947 -> 4108 bytes). Next: cases whose calls have
 // other arguments than the original's (at 4ed441 the original pushes 3, 1 where this pushes 2, 2), which cl then
