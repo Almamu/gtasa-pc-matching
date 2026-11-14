@@ -1676,8 +1676,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomOut == WHEEL_MS_DOWN))
         {
             TargetFOV *=
-                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE + 10000.0f) /
-                 10000.0f);
+                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) + 10000.0f) /
+                10000.0f;
             SniperJustMovedByMouseWheel = true;
         }
         else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) ||
@@ -1828,8 +1828,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
         fRate = CMaths::Pow(fRate, CTimer::GetTimeStep());
 
-        StickBetaOffset = BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
-        StickAlphaOffset = AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+        BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
+        AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+        StickBetaOffset = BetaSpeed;
+        StickAlphaOffset = AlphaSpeed;
     }
 
     Beta += StickBetaOffset;
@@ -2039,8 +2041,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         else
         {
             CVector TestTarget;
-            TestTarget = Source + 3.0f * CVector(CMaths::Cos(Beta + 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
-                                                 CMaths::Sin(Beta + 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
+            TestTarget = Source + 3.0f * CVector(CMaths::Cos(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                                 CMaths::Sin(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
                                                  CMaths::Sin(Alpha - 0.34906587f));
             if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
             {
@@ -2050,8 +2052,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             else
             {
                 TestTarget =
-                    Source + 3.0f * CVector(CMaths::Cos(Beta - 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
-                                            CMaths::Sin(Beta - 0.610865295f) * CMaths::Cos(Alpha - 0.34906587f),
+                    Source + 3.0f * CVector(CMaths::Cos(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                            CMaths::Sin(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
                                             CMaths::Sin(Alpha - 0.34906587f));
                 if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
                 {
