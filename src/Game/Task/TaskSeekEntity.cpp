@@ -689,6 +689,21 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (last3, 2026-11-14) The original's ebx is the constant 1's temporary (C2's per-constant `tv0`, docs/decompiling.md
+// "Why mod 64"): `mov ebx, 1` at the top, then every 1 is ebx (the `true` pushes, `and al, bl`, both `test [esi+1Eh],
+// bl`, the `GetSize() > 1` and the loop guard's `cmp [eax], ebx`, ABORT_PRIORITY_URGENT's push), and the loop's i
+// shares ebx, which leaves pNewSubTask nothing but its slot. Here the logging compiler's colour section has no node for
+// the 1 at all (its `constant ... key=1` line has refs=9), so it's never a candidate and ebx goes to i, then
+// pNewSubTask. Taking away EITHER the loop's `i = 1` (probe `i = 2`, refs=7) OR MakeAbortable's 1 (probe `2`, refs=8)
+// brings it in as a `tv0` node with weight=1 that takes ebx: with `i = 2` the whole function is the original's (ebx = 1
+// from the top, pNewSubTask in memory, the original's pops and reloads) but for the loop's init and the pNewSubTask /
+// total_length slots swapped (16 masked). Taking away one or both `true` pushes or the `GetSize() > 1` use changes
+// nothing either way, so the count of uses isn't what decides it; it's the loop's init together with a use on the
+// paths that join at the end. Also tried, no change in the colouring: `i += 1`, `i = i + 1`, `++i`, `GetSize() > i`,
+// a while loop, i declared ahead of the loop, int32/Int32 (Int16 is worse), `m_bLastLosClear == true` in either test,
+// `true` for the abort priority, total_length set after lastpos, the declarations of newTaskType and pNewSubTask
+// swapped; Android's `return CreateSubTask(...)` (29 masked), `return m_pSubTask` in the first else (34), Android's
+// loop body (65).
 // (gline, 2026-11-14) Android's DWARF declares the loop's `i` at the loop's own line (1183) in a block of its own, and
 // its line table has the loop's test at the `for` keyword and its step on the header line, so the loop is a `for` with
 // its own `int i = 1` (Android's text): 25 masked instructions to 19 (1127 bytes to 1160 as the rest shifts) against the

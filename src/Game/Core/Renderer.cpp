@@ -562,10 +562,11 @@ void CRenderer::RenderEverythingBarRoads()
             {
                 if (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                 {
-                    Int16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-                    if (camMode != 14 &&
-                        (camMode != 16 || TheCamera.GetLookDirection() == 3 || TheCamera.GetLookDirection() == 0) &&
-                        CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) == 255)
+                    // not from the wheel camera, from first person looking to the side, or while the boat is faded
+                    if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == 14 ||
+                          (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 && TheCamera.GetLookDirection() != 3 &&
+                           TheCamera.GetLookDirection() != 0) ||
+                          CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
                         bUnderwater = true;
                 }
                 else if (((CPhysical *)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck)

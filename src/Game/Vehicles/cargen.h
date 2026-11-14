@@ -58,12 +58,8 @@ class CCarGenerator
 
 public:
     float GetRot() { return rot * ((2.0f * PI) / 256.0f); }
-    void SetRot(float Radians)
-    {
-        while (Radians < 0.0f)
-            Radians += 2.0f * PI;
-        rot = (UInt8)(Radians * (256.0f / (2.0f * PI)));
-    }
+    // PC's has no while (Radians < 0) loop: 6f2c30 is only the multiply
+    void SetRot(float Radians) { rot = (UInt8)(Radians * (256.0f / (2.0f * PI))); }
     float GetX() { return (nX / 8.0f); }
     float GetY() { return (nY / 8.0f); }
     float GetZ() { return (nZ / 8.0f); }

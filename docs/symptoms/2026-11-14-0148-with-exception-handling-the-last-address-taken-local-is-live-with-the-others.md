@@ -30,3 +30,7 @@ experiment only), the frame is the original's 0x6c, with every slot at the origi
 pPlayerPed with vec2DPedDist, Temp, both vBulletPaths with two temporaries, vecTarget, the vehicle case's two `ApplyForce`
 temporaries, and the event. The diff goes from 2410 bytes to 271. Which source form leaves the original's last
 address-taken local without a slot of its own is still to be found.
+
+Found (solo23): it goes by the last block with an address-taken local, not the last declaration, and a later block
+whose local doesn't escape frees it
+(docs/symptoms/2026-11-14-0515-with-exception-handling-the-last-block-with-an-address-taken-local-decides-what-every-call-keeps-live.md).

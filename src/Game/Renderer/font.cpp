@@ -1220,7 +1220,8 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
         if (!shadow)
         {
             uint32 r, g, b;
-            // the products in locals: with them in the Min calls, cl makes room for the float argument after the fmul
+            // FAKEMATCH (#2397): the DWARF has only r, g and b. With the products in the Min calls, as Android has
+            // them, cl stores the int for the fild after the first push
             float fRed = color.red * 1.5f;
             float fGreen = color.green * 1.5f;
             float fBlue = color.blue * 1.5f;

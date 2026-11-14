@@ -21,6 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 61c2a0,src/Game/Task/TaskAttack.cpp,?SetShotFiredByPlayerFlag@CTaskComplexKillPedOnFootMelee@@QAEX_N@Z,matching,16,90,,,,
 61c2b0,src/Game/Task/TaskAttack.cpp,?SetAimImmediate@CTaskComplexKillPedOnFootArmed@@QAEX_N@Z,matching,16,90,,,,
 61c2c0,src/Game/Task/TaskAttack.cpp,?SetShotFiredByPlayerFlag@CTaskComplexKillPedOnFootArmed@@QAEX_N@Z,matching,16,90,,,,
+61c2d0,src/Game/Task/TaskAttack.cpp,?GetNormal@CEventObjectCollision@@QBEABVCVector@@XZ,matching,16,90,,,,
 61c2e0,src/Game/Task/TaskAttack.cpp,??0CEventVehicleDamageWeapon@@QAE@PAVCVehicle@@PAVCEntity@@W4eWeaponType@@@Z,matching,48,90,,,,
 61c310,src/Game/Task/TaskAttack.cpp,??1CEventVehicleDamageWeapon@@UAE@XZ,matching,16,90,,,,
 61c320,src/Game/Task/TaskAttack.cpp,?GetEventType@CEventVehicleDamageWeapon@@UBEHXZ,matching,16,90,,,,

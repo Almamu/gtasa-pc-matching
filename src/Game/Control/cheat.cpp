@@ -591,17 +591,16 @@ void CCheat::MayhemCheat()
 
     if (m_aCheatsActive[MAYHEM_CHEAT])
     {
-        // its own counter: with Android's i, which this compiler's for scope shares with the pool loop's, the loops
-        // get other registers
-        for (int j = PEDTYPE_CIVMALE; j <= PEDTYPE_PROSTITUTE; j++)
+        // one i for both loops, as in the original's DWARF: this compiler's for scope leaves the for's i in the block
+        for (int i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
         {
-            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, j, 0xfffff);
+            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
         }
 
         CPedPool &pool = CPools::GetPedPool();
         CPed *pPed;
 
-        int i = pool.GetSize();
+        i = pool.GetSize();
         while (i--)
         {
             pPed = pool.GetSlot(i);
