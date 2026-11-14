@@ -57,6 +57,12 @@
 #include "../Task/TaskCar.h"
 #include "../Ragdoll/IKChain.h"
 
+// the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
+// every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
+// 21-63 (symptom 2026-11-12-1240), and here it's at 38, in the middle
+extern bool gbFirstPersonRunThisFrame;
+extern CHandShaker gHandShaker[6];
+
 // Android's Camera.cpp macro: its parentheses keep `FOV * 0.5f` apart from PI / 180, as the original multiplies twice
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
@@ -358,10 +364,6 @@ void CCamera::RenderMotionBlur()
     }
 }
 
-// gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
-// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
-extern CHandShaker gHandShaker[6];
-
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
@@ -545,10 +547,19 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
+// the original's top-of-file declarations (its DWARF's lines 169-377) that have no initialiser; those with one are
+// still defined where their functions are
+CVector gTargetCoordsForLookingBehind;
+static bool bDidWeProcessAnyCinemaCam;
 
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
 float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
 float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
+static float DrunkRotation;
+extern int8 gCinematicModeSwitchDir;
+extern int32 gDWLastModeForCineyCam;
+static float AvoidTheWallsFraction;
+static float AvoidTheWallsFractionSpeed;
 
 int BOAT_UNDERWATER_CAM_BLUR = 20;
 float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
@@ -559,10 +570,54 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 
 // declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
 // its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
-// order only while gHCM's number is 0-2 or 7-19 mod 64. With Camera.h's members as the original's DWARF has them
-// (solo79) it's at 19, with no pad (#2103 had 30 declarations here): one more symbol ahead of it flips HeliChaseCam.
-// Process_DW_CamManCam (51b120) and ProcessArrestCamOne (518500) match at nearly every count
-class CHeliCamSettings;
+// order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
+// the class is defined just ahead of gHCM, and with the top-of-file declarations above that puts gHCM at 13, the
+// middle of 7-19: 6 symbols of room each way. ProcessArrestCamOne (518500) needs the "BUSTED" string (52 here) at 8-62
+// or 0 while TheText is at 53, and TheText away from 63
+// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
+class CHeliCamSettings
+{
+public:
+    CVector heliMoveTo;  // 0x00
+    CVector heliMoveFrom;  // 0x0c
+    float heliSpeed;  // 0x18
+    float behindStart;  // 0x1c
+    float heliHeight;  // 0x20
+    float heliOutSideOfVehicle;  // 0x24
+    float zoomInTime;  // 0x28
+    float zoomFOVStart;  // 0x2c
+    float zoomFOVEnd;  // 0x30
+    float heliSpeedLookInFrontMul;  // 0x34
+    float heliRollScale;  // 0x38
+    float heliClip;  // 0x3c
+    bool gbLockDest;  // 0x40
+    int32 gLockDestTimeOut;  // 0x44
+    int32 gLockDestHeliTimeoutDefault;  // 0x48
+    CVector gLockedDest;  // 0x4c
+    int32 numAttemptsToFindAValidOne;  // 0x58
+    bool gbHeliCollided;  // 0x5c
+    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
+    int32 gFramesBeenOutOfSight;  // 0x64
+    float gHeliDistFOVZoomMore;  // 0x68
+    float gHeliDistFOVZoomMoreMax;  // 0x6c
+    float gLessFOV;  // 0x70
+    float gLenToCarToPushCameraOut;  // 0x74
+    float gRadiusOfSphereAroundHeli;  // 0x78
+    float gZoomOutFOV;  // 0x7c
+    bool gbWeLostTheCar;  // 0x80
+    bool gbNoZoom;  // 0x81
+    float gFOVZoomBackOutFrom;  // 0x84
+    bool gZoomBackOut;  // 0x88
+    int32 gZoomBackOutTimeStart;  // 0x8c
+    int32 gZoomBackOutTimeEnd;  // 0x90
+    float timeToZoomOut;  // 0x94
+    int32 gZoomBackOutSpeed;  // 0x98
+    CHeliCamSettings() { SetDefault(); }
+    ~CHeliCamSettings() {}
+    void SetDefault();
+    void Reset();
+    void RandomiseABit();
+};
 extern CHeliCamSettings gHCM[1];
 
 bool CCam::Using3rdPersonMouseCam()
@@ -3109,8 +3164,6 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars()
     }
 }
 
-extern bool gbFirstPersonRunThisFrame;
-
 float fBike1stPersonOffsetZ = 0.15f;
 
 // PC scales the bike's side vector by scaleSideVec, which Android declares and leaves unused
@@ -3305,7 +3358,6 @@ void CCam::Process_1stPerson(const CVector &ThisCamsTarget, float TargetOrientat
     ResetStatics = false;
 }
 
-extern int32 gDWLastModeForCineyCam;
 extern int32 gLastFrameProcessedDWCineyCam;
 extern int32 gDWCineyCamStartTime;
 extern int32 gDWCineyCamEndTime;
@@ -4495,8 +4547,6 @@ void CCamera::CamShake(float Power, float xCoor, float yCoor, float zCoor)
         m_uiCamShakeStart = CTimer::GetTimeInMilliseconds();
     }
 }
-
-static bool bDidWeProcessAnyCinemaCam;
 
 void CCamera::DontProcessObbeCinemaCamera()
 {
@@ -6186,8 +6236,6 @@ int32 SequenceOfPlaneCams[7] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM20, MOVI
 
 int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
 
-extern int8 gCinematicModeSwitchDir;
-
 // PC-only, with no name in Android: the cinema cameras set it when they start; CamControl reads it. A file static:
 // CamControl's store of it doesn't stop cl reusing &Cams[ActiveCam], as an extern's does
 static bool unk_b6ec34;
@@ -6543,51 +6591,6 @@ void CCamera::ProcessShake(float time)
     TempRight.Normalise();
     pCam->Up = CrossProduct(TempRight, pCam->Front);
 }
-
-// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
-class CHeliCamSettings
-{
-public:
-    CVector heliMoveTo;  // 0x00
-    CVector heliMoveFrom;  // 0x0c
-    float heliSpeed;  // 0x18
-    float behindStart;  // 0x1c
-    float heliHeight;  // 0x20
-    float heliOutSideOfVehicle;  // 0x24
-    float zoomInTime;  // 0x28
-    float zoomFOVStart;  // 0x2c
-    float zoomFOVEnd;  // 0x30
-    float heliSpeedLookInFrontMul;  // 0x34
-    float heliRollScale;  // 0x38
-    float heliClip;  // 0x3c
-    bool gbLockDest;  // 0x40
-    int32 gLockDestTimeOut;  // 0x44
-    int32 gLockDestHeliTimeoutDefault;  // 0x48
-    CVector gLockedDest;  // 0x4c
-    int32 numAttemptsToFindAValidOne;  // 0x58
-    bool gbHeliCollided;  // 0x5c
-    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
-    int32 gFramesBeenOutOfSight;  // 0x64
-    float gHeliDistFOVZoomMore;  // 0x68
-    float gHeliDistFOVZoomMoreMax;  // 0x6c
-    float gLessFOV;  // 0x70
-    float gLenToCarToPushCameraOut;  // 0x74
-    float gRadiusOfSphereAroundHeli;  // 0x78
-    float gZoomOutFOV;  // 0x7c
-    bool gbWeLostTheCar;  // 0x80
-    bool gbNoZoom;  // 0x81
-    float gFOVZoomBackOutFrom;  // 0x84
-    bool gZoomBackOut;  // 0x88
-    int32 gZoomBackOutTimeStart;  // 0x8c
-    int32 gZoomBackOutTimeEnd;  // 0x90
-    float timeToZoomOut;  // 0x94
-    int32 gZoomBackOutSpeed;  // 0x98
-    CHeliCamSettings() { SetDefault(); }
-    ~CHeliCamSettings() {}
-    void SetDefault();
-    void Reset();
-    void RandomiseABit();
-};
 
 void CHeliCamSettings::RandomiseABit()
 {
@@ -8230,8 +8233,6 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
     return bCollided;
 }
 
-CVector gTargetCoordsForLookingBehind;
-
 bool CCam::LookBehind()
 {
     CColPoint colPoint;
@@ -9154,8 +9155,6 @@ static TweakFloat JETPACK_CAM_ALPHA_EXTRA = -0.34906587f;
 
 float fRangePlayerRadius = 0.5f;
 float fCloseNearClipLimit = 0.15f;
-static float AvoidTheWallsFraction;
-static float AvoidTheWallsFractionSpeed;
 float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
 bool bAvoidTest1;
@@ -12583,8 +12582,6 @@ void CCamera::CamControl()
 #include "Renderer.h"
 
 void ResetMadeInvisibleObjects();
-
-static float DrunkRotation;
 
 // PC's differences from Android's: fades are only processed while they run, the LOD and generation distances aren't
 // scaled further, the shake's force is scaled in place, the closest the camera may come to the player while
