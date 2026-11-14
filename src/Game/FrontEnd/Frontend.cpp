@@ -903,6 +903,14 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (v1tv, 2026-11-14) Masked diff: 8 instructions, one product in the section test (fstp/fxch/fmul [mem] where the
+// original has fst/fmul st(2)) and one in the CRect. Commute log: the CRect's last two products are tv1543 (81c0) against
+// `$T$1031` (80e0) and tv1550 (8380) against `$T$1029` (80a0); for the original's stretch-first order they need tv1539
+// and tv1538 or lower (a C2 temporary ranks 64n - 65536), i.e. 12 fewer C2 temporaries ahead of the loop, or 24 more
+// front-end symbols. Every float paren node ahead of the loop moves the tvs by 1: dropping the redundant brackets in
+// `(MAP_OFFSET_X - 140.0f) - ScreenPos.x` and its y twin gives tv1548 (no change in code), and the tvs sit at the top of a
+// band of 32: ONE added bracket (anywhere ahead) takes tv1528 to tv1561, as do `float fDummy = 0.0f; fDummy++;` probes.
+// Unused `Int32 nUnusedN = 0;` locals (4-28) leave the 8 masked instructions. So there's no small natural edit here.
 // (t5, 2026-11-13) The legend's window height is a variable of its own (y_bottom), not y_position: frame-model.py's
 // `whatif` put y_position in max_e's slot and halfy in max_w's, as the original has them, with 4 references fewer, and
 // splitting the window's four from the legend's five does that. Every legend slot is now the original's (25 -> 16
