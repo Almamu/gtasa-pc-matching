@@ -358,34 +358,8 @@ void CCamera::RenderMotionBlur()
     }
 }
 
-// the DW cinema cameras' hand-held shake (gHandShaker); 0x94 bytes
-// FAKEMATCH (#1157): Android declares it in Camera.h, but with it visible to EventHandler.cpp
-// CEventHandler::ComputePotentialPedCollideResponse (4c2610) swaps two loads, so it's declared here.
 // gHandShaker comes ahead of CIdleCam, in the order of Android's Camera.cpp: Process_DW_CamManCam (51b120) keeps its stack
-// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240). The place between
-// RenderMotionBlur and ProcessVectorTrackLinear(float) is picked for that count: gHandShaker is at 44 (each of the two
-// functions it moved ahead of on 2026-11-13 is 6 symbols; it was at 56), with room for 19 more symbols ahead of it and
-// 23 fewer (symptoms 2026-11-13-0054 and 2026-11-13-0946)
-class CHandShaker
-{
-public:
-    CVector ang;  // 0x00
-    CVector lim;  // 0x0c
-    CVector motion;  // 0x18
-    CVector vel;  // 0x24
-    CVector slow;  // 0x30
-    CMatrix resultMat;  // 0x3c
-    float scaleReactionMin;  // 0x84
-    float scaleReactionMax;  // 0x88
-    int32 twitchFreq;  // 0x8c
-    float twitchVel;  // 0x90
-    CHandShaker() { SetDefaults(); }
-    ~CHandShaker() {}
-    void Reset();
-    void SetDefaults();
-    void Process(float degree);
-};
-
+// slots only while gHandShaker's symbol number mod 64 is 21 or more (symptom 2026-11-12-1240)
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const
@@ -583,44 +557,11 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with 30 pad declarations to place it. Process_DW_HeliChaseCam
-// (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
-// window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
-// function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
-// this is Camera.cpp's only pad: with 24-36 of them HeliChaseCam matches, and Process_DW_CamManCam (51b120) and
-// ProcessArrestCamOne (518500), which had pads of their own (#2482, #2205), match at nearly every count. Under
-// /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols (CamControl's above all;
-// symptom 2026-11-14-1624)
-struct CameraPad1;
-struct CameraPad2;
-struct CameraPad3;
-struct CameraPad4;
-struct CameraPad5;
-struct CameraPad6;
-struct CameraPad7;
-struct CameraPad8;
-struct CameraPad9;
-struct CameraPad10;
-struct CameraPad11;
-struct CameraPad12;
-struct CameraPad13;
-struct CameraPad14;
-struct CameraPad15;
-struct CameraPad16;
-struct CameraPad17;
-struct CameraPad18;
-struct CameraPad19;
-struct CameraPad20;
-struct CameraPad21;
-struct CameraPad22;
-struct CameraPad23;
-struct CameraPad24;
-struct CameraPad25;
-struct CameraPad26;
-struct CameraPad27;
-struct CameraPad28;
-struct CameraPad29;
-struct CameraPad30;
+// declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
+// its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
+// order only while gHCM's number is 0-2 or 7-19 mod 64. With Camera.h's members as the original's DWARF has them
+// (solo79) it's at 19, with no pad (#2103 had 30 declarations here): one more symbol ahead of it flips HeliChaseCam.
+// Process_DW_CamManCam (51b120) and ProcessArrestCamOne (518500) match at nearly every count
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
@@ -4132,40 +4073,6 @@ void CCam::DoCamBump(float fBumpHorz, float fBumpVert)
     m_fCamBumpedVert = fBumpVert;
     m_nCamBumpedTime = CTimer::GetTimeInMilliseconds();
 }
-
-// the rest of Camera.h's collision settings (the DWARF's anonymous enum, camera.h:1146): with them in the header,
-// CEventHandler::ComputePotentialPedCollideResponse (4c27d4) gets its registers the other way round
-enum
-{
-    CAM_COL_VARS_FOLLOW_CAR_MED_RANGE = CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE + 1,
-    CAM_COL_VARS_FOLLOW_CAR_FAR_RANGE,
-    CAM_COL_VARS_FOLLOW_BIKE_NEAR_RANGE,
-    CAM_COL_VARS_FOLLOW_BIKE_MED_RANGE,
-    CAM_COL_VARS_FOLLOW_BIKE_FAR_RANGE,
-    CAM_COL_VARS_FOLLOW_HELI_NEAR_RANGE,
-    CAM_COL_VARS_FOLLOW_HELI_MED_RANGE,
-    CAM_COL_VARS_FOLLOW_HELI_FAR_RANGE,
-    CAM_COL_VARS_FOLLOW_PLANE_NEAR_RANGE,
-    CAM_COL_VARS_FOLLOW_PLANE_MED_RANGE,
-    CAM_COL_VARS_FOLLOW_PLANE_FAR_RANGE,
-    CAM_COL_VARS_FOLLOW_RCCAR_NEAR_RANGE,
-    CAM_COL_VARS_FOLLOW_RCCAR_MED_RANGE,
-    CAM_COL_VARS_FOLLOW_RCCAR_FAR_RANGE,
-    CAM_COL_VARS_FOLLOW_RCHELI_NEAR_RANGE,
-    CAM_COL_VARS_FOLLOW_RCHELI_MED_RANGE,
-    CAM_COL_VARS_FOLLOW_RCHELI_FAR_RANGE,
-    CAM_COL_VARS_MAX,
-};
-
-struct SCamColVars
-{
-    float camRad;
-    float maxCamRad;
-    float camMinDist;
-    float distToModClipping;
-    float clippingDistance;
-    float speedZoomOut;
-};
 
 extern SCamColVars gCamColVars[CAM_COL_VARS_MAX];
 extern float gCurDistForCam;
