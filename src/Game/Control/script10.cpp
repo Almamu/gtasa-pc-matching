@@ -1069,8 +1069,10 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 //   BeatWindow[ActualIndex]), so both arms' bodies merge after `lea edi`; the test is `> 0` (jle) and the abs
 //   comparison `abs(TimeTillNextBeat) > abs(TimeSinceLastBeat)` (cmp eax, ebp; jle).
 // - 1958 returns from each arm, so its two StoreParameters(3) aren't sunk into one (`push 3` before `mov ecx, esi`).
-// Left: temp_float shares LatestCmpFlagResult's slot ([esp+10h], 1920) where the original gives it [esp+14h]; from 1923
-// (GetExtraInfo) the scratch registers of a few small cases rotate (1936, 1938, 1940s: eax/ecx/edx), as before.
+// - 1920 keeps its distance in Android's declared-but-unused fDistance: the original's is in another slot ([esp+14h])
+//   than the pitch case's temp_float ([esp+10h]), so they were two variables.
+// Left (160 bytes): from 1923 (GetExtraInfo) the scratch registers of a few small cases rotate (1936, 1938, 1940s:
+// eax/ecx/edx), as before; the colour log has no lines for this function.
 // (lines, 2026-11-14) Android's line table (libGTASA.so) for 1900: the failure test at 4186 and the store at 4204 one
 // indent deeper (column 5), so the store is inside a positive `if (ZoneIndex >= 0)`-style test, which compiles the
 // same here as the other spellings (see s24 below). The cases run in Android's source order. Not taken further: the
