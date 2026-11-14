@@ -141,7 +141,7 @@ static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUs
     skin->vertexMaps.matrixIndices = (RwUInt32 *)(skin->boneData.invBoneToSkinMat + numBones);
     skin->vertexMaps.matrixWeights = (RwMatrixWeights *)(skin->vertexMaps.matrixIndices + numVertices);
 
-    if (usedBoneList && numUsedBones)
+    if ((NULL != usedBoneList) && numUsedBones)
         memcpy(skin->boneData.usedBoneList, usedBoneList, numUsedBones);
 
     if (inverseMatrices && skin->boneData.numBones)
@@ -694,25 +694,10 @@ RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin)
     return geometry;
 }
 
-#ifdef NONMATCHING
-/* (rwline, 2026-11-14) libGTASA's SkinCreate is a later revision (RpSkinCreate calls it with the counts), but its
-   SkinCreateSkinData DWARF has a block-scoped `size` local for the usedBoneList copy too (line 418, abstract only),
-   as for the index and weight copies. That block (`if (usedBoneList) { RwUInt32 size; ...; memcpy(...); }`, with or
-   without the count test) gives 43 or the same 27: the address test still folds. */
-/* (rwl) The same unfolded test of a local's address is in RpClumpStreamRead's original (the &gl that the inlined
-   GeometryListStreamRead returns): in both VC6 folds it, as it does in scratch tests with plain static, __inline and
-   __forceinline helpers, one or two levels deep, and after a loop. What keeps it in the original is still unknown. */
-/* (rw8) SkinCreateSkinData with one result local (FALSE at its declaration, TRUE at the end of the success arm),
-   SkinCreate with one (NULL, set to skin when the data is made), both, and RpSkinCreate returning SkinCreate's value
-   directly: byte-identical (SkinCreate's form breaks its three matched callers) */
-/* (rw7) Unchanged: the size not in a local (written out in RwMalloc and memset), initialised at its declaration, the
-   NULL test in braces */
-/* (rw4) Under VC6: 29 instructions off. The original keeps the size in numUsedBones' slot ([esp+10h], free once
-   SkinFindNumUsedBones has filled it) and reloads it for the memset, where VC6 keeps it in edi */
-/* Not matching under VC6, 14 bytes short: SkinCreate and SkinCreateSkinData are inlined as in the original, but the
-   original keeps the allocation size in a stack slot for the memset and still tests the local usedBoneList's address
-   (lea eax, [esp+14h]; test eax, eax) before copying it, which VC6 folds away here. Writing the test as != NULL, nesting
-   it, one size local for the memcpys or a pointer to the buffer change nothing */
+/* Matches with SkinCreateSkinData's usedBoneList test written `NULL != usedBoneList` (rwline2): VC6 keeps that test of
+   the caller's local array after inlining (`lea eax, [esp+14h]; test eax, eax`), as the original does, where
+   `usedBoneList` or `usedBoneList != NULL` folds it away, and then keeps the size in numUsedBones' slot for the memset.
+   (rw4, rw7, rw8, rwl, rwline: the size in a local or not, result locals, the copy in a block of its own) */
 RpSkin *RpSkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                      RwMatrix *inverseMatrices)
 {
@@ -722,7 +707,6 @@ RpSkin *RpSkinCreate(RwUInt32 numVertices, RwUInt32 numBones, RwMatrixWeights *v
 
     return skin;
 }
-#endif
 
 RpSkin *RpSkinDestroy(RpSkin *skin)
 {
