@@ -505,6 +505,9 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (steam2, 2026-11-14) The second switch's cases are laid out in this source's order in Steam (662780) and 1.0 (both
+// tables read case by case); Steam's only out-of-order target is SET_PED_IN_AS_PASSENGER's, the FINISHED stub right
+// after GO_TO_CAR_DOOR's code, i.e. the tail merging described below, not a case moved.
 // (solo37, 2026-11-14) VC10 against Steam's 662780 (certain) is 0x10 bytes from the same size and has the same kind of
 // difference cl 13 has, nothing else: the FINISHED stubs (`mov reg, ebx; push reg; jmp` into the shared
 // CreateSubTask(TASK_FINISHED) tail). Steam jumps from GO_TO_CAR_DOOR's door-not-ready else straight to the last case's

@@ -1962,6 +1962,12 @@ void CBrightLights::Render()
 
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
+// (solo63, 2026-11-14) line-diff.py: the two dB lines are `20.0f * CMaths::Log10(...)` in the original (its multiply's
+// row is 31 characters after the indentation, `fVolumeScalingFactorDB = 20.0f * `; Android's text has the constant last
+// too), so they're written so here: same code, still 36 bytes. Every other line's rows are the original's but for
+// spacing (the Dist line's columns, one character fewer per term) and the ReportFrontendAudioEvent lines' indentation,
+// both Android's too. The DWARF's locals and blocks are these (the block from Point1InCamSpace on, its seven locals in
+// this order and lines), so what's left is the dot products' term order, a matter of symbol numbers (ch22's note).
 // (ch8, 2026-11-13) The camera-space points have y up and z forward here, where Android's have y forward and z up:
 // the original's frame has each point's three floats in the order right, up, forward (Point2 at esp+4, 8 and 0xc,
 // Point1 at 0x10, 0x14 and a slot it never writes, as it keeps the forward one on the x87 stack), which is also the
@@ -2060,7 +2066,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else
-                        fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
+                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
 
                     if (Point1InCamSpace.z > 0.0)
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT,
@@ -2075,7 +2081,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
                     if (fLinearVolumeScalingFactor == 0.0f)
                         fVolumeScalingFactorDB = -100.0f;
                     else
-                        fVolumeScalingFactorDB = CMaths::Log10(fLinearVolumeScalingFactor) * 20.0f;
+                        fVolumeScalingFactorDB = 20.0f * CMaths::Log10(fLinearVolumeScalingFactor);
 
                     if (Point1InCamSpace.z > 0.0)
                         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT,

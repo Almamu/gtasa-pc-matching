@@ -708,10 +708,9 @@ static const float fTestSkidMult2 = 0.9f;
 // on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to fAdhesiveLimit
 // itself (FAKEMATCH #2155); Android's `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at
 // `sub esp, 12`; the static frames' `!bSkipPhysics` is always true there, but it keeps their CVector operators out of
-// line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: eight
-// unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length)
-// and a bracket in the static-frames test, whose paren node renumbers m_fBarSteerAngle's C2 address temporary (but
-// not m_fTurnMass's) so the first wheelie chain keeps its source order
+// line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: seven
+// unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length;
+// the DWARF's fSpeedMag in the wheelie arm is the eighth)
 void CBike::ProcessControl()
 {
     static float fThrust;
@@ -724,7 +723,7 @@ void CBike::ProcessControl()
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // FAKEMATCH (#2345): unused, for C2's symbol count (only 8 works)
+    // FAKEMATCH (#2345): unused, for C2's symbol count (7 here with the wheelie arm's fSpeedMag, which was the 8th)
     int32 nUnused0 = 0;
     int32 nUnused1 = 0;
     int32 nUnused2 = 0;
@@ -732,7 +731,6 @@ void CBike::ProcessControl()
     int32 nUnused4 = 0;
     int32 nUnused5 = 0;
     int32 nUnused6 = 0;
-    int32 nUnused7 = 0;
 
     m_VehicleAudioEntity.Service();
 
@@ -785,8 +783,8 @@ void CBike::ProcessControl()
                 float fWheelieDampingMult = 0.2f * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BIKE_BALANCE_DAMPING);
                 if ((m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
                     TurnResistance.x -= MIN(fMinWheelieDampingMod,
-                                            (fWheelieDampingMult * CMaths::Abs(pBikeHandling->fWheelieBalancePoint -
-                                                                              GetMatrix().GetForward().z)));
+                                            fWheelieDampingMult * CMaths::Abs(pBikeHandling->fWheelieBalancePoint -
+                                                                              GetMatrix().GetForward().z));
                 else
                     TurnResistance.x = fInAirXRes;
             }
@@ -860,9 +858,9 @@ void CBike::ProcessControl()
         m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
         m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
 
-        // FAKEMATCH (#2345): the bracket renumbers m_fBarSteerAngle's address temporary for the first wheelie chain
-        if ((m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr((fMoveSpeedLimit * CTimer::GetTimeStep())) &&
-             m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+        // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
+        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
              GetDistanceTravelled() < fDistanceLimit) ||
             bForceStatic)
         {
@@ -1126,7 +1124,7 @@ void CBike::ProcessControl()
             CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT));
         fDriveForce /= m_fMassMultiplier;
 
-        fFriction = pHandling->fBrakeDeceleration * m_fBrakePedal * CTimer::GetTimeStep();
+        fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 
         const bool bNeutralHandling = GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE &&
                                       (pHandling->hFlags & HF_NPC_NEUTRAL_HANDLING);
@@ -1724,6 +1722,8 @@ void CBike::ProcessControl()
                                CTimer::GetTimeStep() * 0.5f * GetMatrix().GetRight(),
                            vecCOM + GetMatrix().GetForward());
 
+            // The DWARF's local, where Android declares it, but the length is worked out again at both uses below
+            float fSpeedMag = m_vecMoveSpeed.Magnitude();
             static float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
             ApplyMoveForce(m_vecMoveSpeed.Magnitude() * m_fMass * pBikeHandling->fWheelieSteerMult *
                            RideAnimData.m_fBarSteerAngle * CTimer::GetTimeStep() * WHEELIE_STEER_MOVE_FORCE_MULT *

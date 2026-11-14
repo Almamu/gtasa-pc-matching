@@ -2020,7 +2020,7 @@ CTask *CTaskComplexWaitForBus::CreateFirstSubTask(CPed *pPed)
 
 CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
 {
-    if (pPed->m_nPedType == PEDTYPE_PROSTITUTE || pPed->m_nPedType == PEDTYPE_CIVFEMALE)
+    if (CPedType::IsFemaleType(pPed->m_nPedType))
     {
         g_InterestingEvents.Add(CInterestingEvents::EPedSunbathing, pPed);
     }

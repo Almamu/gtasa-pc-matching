@@ -368,6 +368,16 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
+// (solo68, 2026-11-14) Under CVector's form A: cl 13 36 masked instructions off, VC10 30 normalised (57 bytes), and
+// those are the TowardPlayerUnit store order (Steam stores x first, as the line table has it) and the fadd operand
+// orders below. Android's x-then-y order takes VC10 to 24 (48 bytes: only the four `+= OurMat.GetTranslate()` sums and
+// the barriers' Point1 + ... sum, where both compilers load the second operand first and the originals the first) but
+// cl 13 to 40 (the DotProduct's sum), so the y store stays first. The `+=` pairs are OurMat's translation, numbered
+// late ($1192-$1194) as a member reached only through GetTranslate(), against BoxMinTrans ($897, $1164, $1166); the
+// first sort, while it's still `[$T+0]` read through the reference, has the box first as the original. The free
+// operators moved ahead of the compound ones, as the DWARF's lines have them (112-121 before 129), change neither
+// compiler's bytes; Android's `bGangRoadBlock || ModelIndex == 433` (the line table's column) is 42 and 28, and its
+// PedsPositionForRoadBlock as one `= DotProduct(...) >= 0.0f` 44 and 41, as the asm tests ModelIndex first and branches.
 // (solo37, 2026-11-14) VC10 against Steam's 466360: `Width = Diff.Magnitude()` makes VC10 round the squared length
 // through memory twice before the sqrt call, where Steam does it once; that one extra slot renumbers Diff's and later
 // slots, 175 normalised instructions off. It's Vector.h's `CMaths::Sqrt((MagnitudeSqr()))`: VC10 gives the extra

@@ -1629,29 +1629,34 @@ Int32 CPopulation::PickRiotRoadBlockCar()
             return MI;
     }
 
-    // the vehicle lists are literals: the DWARF has no enum for them
+    // The vehicle lists are literals: the DWARF has no enum for them. Each loop's test is one `if` on the inlined
+    // GetVehicleList (one row, at the first `&&`'s column, three lines after MI's), where Android has a switch
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_AppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the byte compares, where Android has a switch
-        if (C >= 0)
-        {
-            Int8 List = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->m_inList;
-            if (List != 5 && List != 7 && List != 8)
-                return MI;
-        }
+        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
+        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
+        // a guess
+        if (C < 0)
+            continue;
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 7 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 8)
+            return MI;
     }
 
     for (Int32 C = 0; C < 23; C++)
     {
         Int32 MI = m_InAppropriateLoadedCars.GetMember(C);
-        // FAKEMATCH (#1082): the original tests the index's sign before the byte compares, where Android has a switch
-        if (C >= 0)
-        {
-            Int8 List = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->m_inList;
-            if (List != 5 && List != 7 && List != 8)
-                return MI;
-        }
+        // FAKEMATCH (#1082): the original tests the index's sign before the list. Two lines without rows sit between MI's
+        // and the test's in its line table, room for this (clang drops it, as C is never negative), but its text is
+        // a guess
+        if (C < 0)
+            continue;
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 7 &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 8)
+            return MI;
     }
 
     return CStreaming::GetDefaultCopCarModel(true);

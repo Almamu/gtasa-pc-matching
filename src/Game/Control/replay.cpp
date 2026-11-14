@@ -104,6 +104,9 @@ uint8 CReplay::Buffers[8][100000];
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
 // loop (45e1b6). CPlayerPedData's is a draft: its bit field copies at 0x34 read an esi that's never set and skip bits
 // 0 to 8, then end in stray bytes, which looks rewritten but is more than the equivalent forms.
+// (steam2, 2026-11-14) CPlayerPedData's operator= compiles with VC10 to Steam's 460b10 (certain) instruction for
+// instruction (dual.py: VC10 matches), so the implicit copy is right; only the compact exe's moved copy at 0x34 differs,
+// which no source gives: it would be dual if the tools could take a moved function whose cl 13 side isn't equivalent.
 // (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original
 // (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;
@@ -1072,6 +1075,17 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (solo63, 2026-11-14) PC-only (no definition in libGTASA), so line-diff and the DWARF have nothing on it. The 15.0
+// arm: the block log (`order il` against `final`) shows ours keeps it between the then arm's `jmp` and the join, where
+// the original's layout pulled the join up after the then arm and left the 15.0 arm after the next statement's
+// GetPosition() `jmp`, which needs the join not fallen into at that point. Not it (count against 10): the clamp as
+// `CMaths::Max(CMaths::Min(x, 15.0f), 3.0f)` into the global (16, immediates stored), MAX(MIN(...)) into the global
+// or into f (both store immediates or keep the arm in line), two ifs `f = x < 15 ? x : 15; if (!(f > 3)) f = 3;`
+// (13: the 15 path is threaded past the second test, but the global's store and reloads go), the arms the other way
+// round (`if (!(x < 15.0f)) f = 15.0f; else {...}`), f starting at 15.0f with no else (12). The CamPos sum: the commute
+// log ranks CamPos+4 $559 over $T+4 $555 (z $561/$557), which puts CamPos's member in the register; `CVector CamPos =
+// Offset + CVector(...)` (93) and a named target CVector used for all four `CVector(unk_97f678, ...)` (130, the frame
+// back to 0x90) are far worse.
 // (t34, 2026-11-13) 592 bytes off now, and 17 instructions of a sequence diff where there were 193 (6 of the 17 are
 // only unlinked relocations). CamPos starts as a copy of Offset and the target is added after (`CVector CamPos =
 // Offset; CamPos += CVector(...)`): the original copies Offset's three stores into CamPos's slot and adds the

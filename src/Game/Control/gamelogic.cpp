@@ -45,6 +45,8 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 extern bool gbLARiots;
 
 class CRenderer
@@ -985,12 +987,9 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
     pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
 
-    // FAKEMATCH (#2396): Heading isn't in the DWARF. Android converts NewHeading in place and passes it three times;
-    // the original keeps the value on the x87 stack for both stores and converts again for SetHeading
-    float Heading = NewHeading * (PI / 180.0f);
-    pPlayerPed->m_fCurrentHeading = Heading;
-    pPlayerPed->m_fDesiredHeading = Heading;
-    pPlayerPed->SetHeading(NewHeading * (PI / 180.0f));
+    pPlayerPed->m_fCurrentHeading = DEGTORAD(NewHeading);
+    pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;
+    pPlayerPed->SetHeading(DEGTORAD(NewHeading));
 
     CTheScripts::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
     CWorld::ClearExcitingStuffFromArea(NewCoors, 4000.0f, true);
