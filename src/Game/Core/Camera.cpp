@@ -546,6 +546,15 @@ static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
 
+// declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
+// its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
+// order only while gHCM's number is 0-2 or 7-19 mod 64. With Camera.h's members as the original's DWARF has them
+// (solo79) it was at 19 after the globals below, with no pad (#2103 had 30 declarations here).
+// Process_M16_1stPerson's header declarations put 3 more symbols ahead of it, so it's ahead of the globals now, which
+// takes 8 off. Process_DW_CamManCam (51b120) and ProcessArrestCamOne (518500) match at nearly every count
+class CHeliCamSettings;
+extern CHeliCamSettings gHCM[1];
+
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
 float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
 float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
@@ -556,14 +565,6 @@ int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
 float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
-
-// declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
-// its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
-// order only while gHCM's number is 0-2 or 7-19 mod 64. With Camera.h's members as the original's DWARF has them
-// (solo79) it's at 19, with no pad (#2103 had 30 declarations here): one more symbol ahead of it flips HeliChaseCam.
-// Process_DW_CamManCam (51b120) and ProcessArrestCamOne (518500) match at nearly every count
-class CHeliCamSettings;
-extern CHeliCamSettings gHCM[1];
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -1465,10 +1466,9 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
 // ahead of 1/10000 as the original does and keeps the bracket count the bump's products need.
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
-// GetAmountWheelMoved move the headers' symbol counts. Three of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
-// GetFirstPerson, GetHeavy) went to pay for them, which keeps Stats.cpp, Init_overlay.cpp and ControllerConfig.cpp
-// (none has a pad) where they were, and CameraPadN (30 -> 36) and PedGroup.cpp's pad (1 -> 4) were re-tuned
-// (journal 2026-11-14-1716).
+// GetAmountWheelMoved move the headers' symbol counts. Two of WeaponInfo.h's reserve getters (GetOnlyFreeAim,
+// GetFirstPerson) pay for the statics, so units that don't include Pad.h are where they were. Pad.h's getter adds 3
+// more to the ones that do: gHCM's extern below moved up past eight globals to make up for it (journal 2026-11-14-1716).
 // This block's own symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
