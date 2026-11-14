@@ -44,22 +44,21 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
     zOutInf = RwIm2DGetNearScreenZ();
     zOutSup = RwIm2DGetFarScreenZ();
 
-    /* FAKEMATCH (#459): Android has if (projectionType == rwPARALLEL) with both planes loaded in each arm; only a
-     * switch gives the original's sub/je, and only an already loaded plane its fld/fdivr. Same under VC6 (#1832): Android's
-     * if/else is 96 bytes off, its divisions in this switch 87; a switch loading both planes in each arm then taking the
-     * reciprocals in place (zInSup = 1.0f / zInSup) matches too */
-    zInSup = camera->farPlane;
-
+    /* libGTASA's rows have both planes loaded in each arm and the divisors bracketed (#459) */
     switch (camera->projectionType)
     {
         case rwPARALLEL:
-            zInInf = camera->nearPlane;
-            break;
+            {
+                zInSup = camera->farPlane;
+                zInInf = camera->nearPlane;
+                break;
+            }
         default:
-            zInSup = 1.0f / zInSup;
-            zInInf = camera->nearPlane;
-            zInInf = 1.0f / zInInf;
-            break;
+            {
+                zInSup = ((RwReal)1) / (camera->farPlane);
+                zInInf = ((RwReal)1) / (camera->nearPlane);
+                break;
+            }
     }
 
     {
