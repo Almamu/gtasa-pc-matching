@@ -1069,7 +1069,7 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
         }
     }
 
-    pTask = m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX);
+    pTask = GetTaskSecondaryFacialComplex();
     CTask *pTaskFacial = NULL;
     if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FACIAL)
     {
@@ -1103,12 +1103,12 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
             ((CObject *)((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld())->ObjectCreatedBy = objCreatedBy;
             ((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld()->m_nFlags.bIsVisible = bVisible;
         }
-        m_taskManager.SetTaskSecondary(pTaskHold, TASK_SECONDARY_PARTIAL_ANIM);
+        AddTaskSecondaryPartialAnim(pTaskHold);
         ((CTaskSimple *)pTaskHold)->ProcessPed(m_pPed);
     }
 
     if (pTaskFacial)
-        m_taskManager.SetTaskSecondary(pTaskFacial, TASK_SECONDARY_FACIAL_COMPLEX);
+        AddTaskSecondaryFacialComplex(pTaskFacial);
 
     if (bRestartDefaultTasks)
     {
