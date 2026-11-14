@@ -96,8 +96,6 @@ enum
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
-    // replay.cpp's restore of a ped's animations writes m_cbType itself (45b4d0)
-    friend void sub_45b4d0(class CPed *pPed, uint8 *pState);
 
     ListLink m_list;
     int16 m_iNumAnimBlendNodes;
@@ -184,6 +182,8 @@ public:
     void SetBlendTo(float fBlendToAmount, float fBlendDelta);
     void Start(float fStartTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void *pData);
+    // AnimBlendAssociation.h:264 in the original's DWARF, without a body; replay.cpp's copy (45b0d0) clears the type only
+    void ClearCallback() { m_cbType = ABCB_NONE; }
     // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
     AnimBlendCallbackType GetCallbackType() { return m_cbType; }
     bool HasCallBackDataPtr() const { return m_pCBData != NULL; }
