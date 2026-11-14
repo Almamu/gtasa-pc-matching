@@ -926,7 +926,8 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         bPickupFound = FALSE;
         LatestCmpFlagResult = FALSE;
         // FAKEMATCH (#2448): Android's line table has a `for` here; as one, C2 takes the loop for an irreducible one and
-        // weighs operator- below at 200, a call, where the `while` gives 64 and inlines it as the original does
+        // weighs operator- below at 200, a call, where the `while` gives 64 and inlines it as the original does. No
+        // `for` with an increment avoids that (docs/symptoms/2026-11-14-1150-*)
         PickupIndex = 0;
         while (PickupIndex < NUMPICKUPS && !bPickupFound)
         {
