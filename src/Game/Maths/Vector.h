@@ -29,11 +29,25 @@ public:
     // below gives it (that spelling compiles the same, but as an out-of-class definition it adds a declaration and
     // flips count-fragile functions). With them Android's text matches in CPickups::CreatePickupCoorsCloseToCoors,
     // CPhysical::ApplyFriction and CEscalator::Update, and lone (v.Magnitude()) brackets aren't needed
-    // (docs/symptoms, "a bracketed sum inside Magnitude")
+    // (docs/symptoms, "a bracketed sum inside Magnitude"). The original's DWARF has Magnitude in the class (line 28)
+    // inlining MagnitudeSqr and Sqrt, so it's this body; brackets leave no row to check. It defines MagnitudeSqr after
+    // the class (176, the sum on 178), but that definition adds a symbol and flips count-fragile functions, and a
+    // bracketed return there instead of here breaks seven matched functions (docs/symptoms/2026-11-14-1034-*)
     float Magnitude() const { return CMaths::Sqrt((MagnitudeSqr())); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
     float MagnitudeSqr() const { return x * x + y * y + z * z; }
     float Magnitude2DSqr() const { return x * x + y * y; }
+
+    // A friend in the class, where the original's DWARF has it (Vector.h:33, between Magnitude2DSqr and operator+=;
+    // its rows' columns fit `\tfriend float DotProduct(const CVector& v1, const CVector& v2) { return (v1.x * v2.x ...`
+    // on one line). The returned sum is in parentheses (as RenderWare's RwV3dDotProductMacro has it): with them eighteen
+    // matched functions no longer need parentheses round their DotProduct calls, and Android's own text matches in
+    // LiesInsideBoundingBox, ComputeRouteRoundSmallCar and CAutomobile::ProcessControl (docs/symptoms, "a bracketed
+    // DotProduct")
+    friend float DotProduct(const CVector &v1, const CVector &v2)
+    {
+        return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
+    }
 
     CVector &operator+=(const CVector &v)
     {
@@ -92,14 +106,6 @@ public:
         z = zz;
     }
 };
-
-// The returned sum is in parentheses (as RenderWare's RwV3dDotProductMacro has it): with them eighteen matched functions
-// no longer need parentheses round their DotProduct calls, and Android's own text matches in LiesInsideBoundingBox,
-// ComputeRouteRoundSmallCar and CAutomobile::ProcessControl (docs/symptoms, "a bracketed DotProduct")
-inline float DotProduct(const CVector &v1, const CVector &v2)
-{
-    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
-}
 
 inline bool operator==(const CVector &v1, const CVector &v2)
 {
