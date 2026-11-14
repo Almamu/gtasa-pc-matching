@@ -1072,6 +1072,17 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (solo63, 2026-11-14) PC-only (no definition in libGTASA), so line-diff and the DWARF have nothing on it. The 15.0
+// arm: the block log (`order il` against `final`) shows ours keeps it between the then arm's `jmp` and the join, where
+// the original's layout pulled the join up after the then arm and left the 15.0 arm after the next statement's
+// GetPosition() `jmp`, which needs the join not fallen into at that point. Not it (count against 10): the clamp as
+// `CMaths::Max(CMaths::Min(x, 15.0f), 3.0f)` into the global (16, immediates stored), MAX(MIN(...)) into the global
+// or into f (both store immediates or keep the arm in line), two ifs `f = x < 15 ? x : 15; if (!(f > 3)) f = 3;`
+// (13: the 15 path is threaded past the second test, but the global's store and reloads go), the arms the other way
+// round (`if (!(x < 15.0f)) f = 15.0f; else {...}`), f starting at 15.0f with no else (12). The CamPos sum: the commute
+// log ranks CamPos+4 $559 over $T+4 $555 (z $561/$557), which puts CamPos's member in the register; `CVector CamPos =
+// Offset + CVector(...)` (93) and a named target CVector used for all four `CVector(unk_97f678, ...)` (130, the frame
+// back to 0x90) are far worse.
 // (t34, 2026-11-13) 592 bytes off now, and 17 instructions of a sequence diff where there were 193 (6 of the 17 are
 // only unlinked relocations). CamPos starts as a copy of Offset and the target is added after (`CVector CamPos =
 // Offset; CamPos += CVector(...)`): the original copies Offset's three stores into CamPos's slot and adds the
