@@ -1053,6 +1053,11 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// (gline, 2026-11-14) No tails left: the masked diff is 10 instructions, all load order. In 1938, 1942, 1943 and 1945
+// the original pushes GetAt's argument (and FlushImmediately's `push 1`) before it loads the pool pointer into ecx,
+// where cl loads the pool first; 1952 loads ScriptParams[3] before ScriptParams[2] (ebp) after
+// GetActualScriptThingIndex. Android's text for these cases is the draft's (`CPools::GetPedPool().GetAt(...)`, the
+// four const ints), so the line table has nothing to add.
 // (tails, 2026-11-14) Same size now, 162 bytes (from 0x60 longer, 3921 bytes), the first difference at +4ab. What did
 // it, from the blocks log's `merge tail`/`twin` lines:
 // - 1988 and 1990 pass their CMatrix by an IMPLICIT conversion, `pObj->SetMatrix(&temp_matrix);`, with matrix.h's

@@ -1464,6 +1464,11 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
 }
 
 #ifdef NONMATCHING
+// (gline, 2026-11-14) Android's DWARF has nothing address-taken declared after the second vBulletPath (1905): only
+// VecTarget (1949, no location, so unused) in AddTrace's `else` and pPed (1956), and the original's AddTrace there
+// pushes pShotTarget itself. So the original's source has the same last address-taken local as this one; what keeps it
+// from being marked isn't a later declaration. The original does call Normalise on both vBulletPaths (59c910) and both
+// sit at [esp+2Ch], with Temp at [esp+20h].
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0x7c against 0x6c: 16
 // bytes bigger from the start (an extra vector temporary plus a slot) Lead: a statement-by-statement read of the
 // original (missed-techniques #1) and frame-model `original` once the code lines up. [68/2410]

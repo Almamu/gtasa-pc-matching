@@ -6636,6 +6636,11 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (gline, 2026-11-14) Android's line table has no line-0 row that points at a statement written twice: its fixed-style
+// cases merge into the START_FROM_* copies, which are phi constants (W2's caveat). The first switch's line (8249) is
+// 17 lines above START_FROM_LHS's test (8266), and AI_SIDE's side test (8289) is only 8 lines above AI_FWD_BAK's
+// (8297), so the original lists FIXED_FWD and FIXED_BAK at the top with FIXED_LHS and FIXED_RHS. That and two other
+// case orders compile to the same bytes here: cl lays the case blocks out by case value, not by source order.
 // (ch7, 2026-11-13) Two instructions left: the original keeps DRIVEBY_FIXED_RHS's own `mov al, 3; jmp` (62793c),
 // where cl sends that case into the copy of the AI_SIDE case's `nChooseLR == 1` arm (`merge tail n=1 ... kept
 // jmp@` that arm's); DRIVEBY_FIXED_LHS, FIXED_FWD and FIXED_BAK merge as the original's do.

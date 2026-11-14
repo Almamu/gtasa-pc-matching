@@ -689,6 +689,12 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (gline, 2026-11-14) Android's DWARF declares the loop's `i` at the loop's own line (1183) in a block of its own, and
+// its line table has the loop's test at the `for` keyword and its step on the header line, so the loop is a `for` with
+// its own `int i = 1` (Android's text): 25 masked instructions to 19 (1127 bytes to 1160 as the rest shifts) against the
+// draft's `int i = 1;` at the top and `for (; ...)`. The body's rows are pos, diff, total_length at 1185-1187, as here.
+// What's left is the constant 1 in ebx from the top (the `true` pushes, `and al, bl`, `test [esi+1Eh], bl` and the
+// `GetSize() > 1` compare all use it in the original), which cl doesn't give a register here.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + sched. the original loads pPed
 // (ebp) later and stores [esi+8] to a slot; ours loads pPed into ebp first: allocation of pPed Lead:
 // statement-by-statement read (missed-techniques #1). [79/1087]
@@ -710,7 +716,6 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
     CTask *pNewSubTask = m_pSubTask;
-    int i = 1;
 
     if (m_pTargetPed == NULL || m_PointRoute == NULL || !m_pTargetPed->IsAlive())
     {
@@ -803,7 +808,7 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 
                 total_length = 0.0f;
                 lastpos = m_PointRoute->Get(0);
-                for (; i < m_PointRoute->GetSize(); i++)
+                for (int i = 1; i < m_PointRoute->GetSize(); i++)
                 {
                     pos = m_PointRoute->Get(i);
                     diff = pos - lastpos;

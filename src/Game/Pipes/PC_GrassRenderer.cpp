@@ -123,6 +123,10 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // (dec / jne) where the original keeps TriIdx counting up against numTriPlants (re-read from its slot) and steps three
 // pointers by 0x5c, which is most of the 0x33 bytes it's short by. No change from: v1-v3 through pCurrTriPlant, any mix
 // of the two forms, or the three written into GenPointInTriangle's call without locals
+// (gline, 2026-11-14) Android's DWARF has TriIdx at function scope (239) and the body's locals in the loop's block,
+// as here, and the outer loop keeps an index counting up there too (`adds r1, #1; cmp r1, r0` with numTriPlants
+// reloaded from the stack). But all three of those rows are at 242:3, the test's own column: r15c (W1) gives a `for`'s
+// step the `++`'s column and a `while`'s step its own line, so the header doesn't say which form it is.
 // (free3, 2026-11-13) 154 sequence-diff instructions. The original's loop end is `mov eax, 5Ch; add edx, eax; add
 // ecx, eax; add esi, eax; inc ebx` with TriIdx reloaded from [esp+1c] and compared against numTriPlants read again
 // from its slot: three induction pointers (pCurrTriPlant/v1 in esi, v2 and v3 in two slots, passed straight to

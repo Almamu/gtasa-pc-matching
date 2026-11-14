@@ -1332,6 +1332,11 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
+// (gline, 2026-11-14) Android calls SetTask(CPed *) out of line, so its rows say nothing about the inlined copy's call
+// order (and there's no reload row to read, W5). Its own rows (1040, 1042 at columns 12, 20, 31, 49, 71, 7) are what
+// r15c gives (W1) for the form here, the test and its body inside the loop's `if` with a `return;`, not Android's
+// `break` and test after the loop, and with a bracket round the compare: `(bForce || (p[i].m_pTask->GetTaskType() !=
+// Task.GetTaskType()))`. That bracket compiles to the same code here (m_pTask's call still first), so it isn't kept.
 // (frm, 2026-11-13) Frame log (#2170): both bForceFront locals had 5 references where the original's slots need 4:
 // `bForceFront = a && b;` stores a 0 on the false path that `merge sunk` deletes later, but it still counts. The `if`
 // that sets it to true gives every slot of the original (251 -> 221 bytes, nearly all of them call targets). What's

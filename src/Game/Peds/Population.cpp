@@ -1338,6 +1338,16 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (gline, 2026-11-14) The end is a `switch` on the flag. Android's row for the 7/-1 select (2522:3) carries the flag's
+// load and compare at a statement keyword's column, and r15c (W1) only puts a compare there for a `switch` (or a loop
+// header): every if/else, `?:` and early-return form puts it at the condition's column. With `switch
+// (bTestForUsedOccupations) { case true: return -1; default: return 7; }` cl keeps the two constant-return epilogues
+// in the original's order with the `return MI` one between them (no sete/lea): 34 bytes to 3, 11 masked instructions to
+// 2. Left: cl compares the case value with `dec al; je` where the original has `test al, al; jne`. With `case false:`
+// (either arm order, with or without a default or a return after the switch) cl if-converts again (11), `case 1`, `case
+// TRUE`, a `break` and a return after the switch, or MI set in the cases are the same 2, a cast of the flag to int32 or
+// uint8 is 3, a switch on `!flag` or `flag == false` is 6. The row is at column 3 (two indents), so the original's
+// switch may sit inside a block the line table doesn't show; the eleven rowless lines to the brace fit its cases.
 // (lines, 2026-11-14) Android's line table doesn't settle the end: the 7/-1 choice is one select at line 2522,
 // column 3 (two indents, where a test at one indent would put its condition at column 6), and the closing brace is at
 // 2533, eleven lines later. So the original's end is not a plain one-indent `if` after the loops; what sits at two
@@ -1423,9 +1433,13 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
         }
     }
 
-    if (!bTestForUsedOccupations)
+    switch (bTestForUsedOccupations)
+    {
+    case true:
+        return -1;
+    default:
         return 7;
-    return -1;
+    }
 }
 #endif
 

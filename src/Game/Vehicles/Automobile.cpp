@@ -6483,6 +6483,12 @@ void CAutomobile::PreRender()
 // that is the whole difference. Unchanged (same 75 bytes, the result still in every address-taken variable's list):
 // GetSpeed's result discarded, copy-initialised into a local in the if, assigned to a local declared in the if or in
 // the loop body, or declared at the function's top.
+// (gline, 2026-11-14) This is W7's rule: the GetSpeed result ($T, the last address-taken thing declared) gets the slot
+// just under the EH record (-24) and everything else is 12 bytes lower, at the original's frame size. Android's line
+// table has the dry loop's rows at 4819-4826 (for, if, IsWater, vecWheelPos, GetSpeed) and nothing from 4827 to the
+// function's brace at 4895: 68 lines clang dropped after GetSpeed (the splash code fTemp and radius belong to). PC
+// has no code from them either, and an address passed only to code that leaves nothing doesn't take the mark (W7), so
+// these lines don't explain it.
 // (frm, 2026-11-13) Frame log (main's `frame var` lines): the original shares the GetSpeed result's slot ([esp+40h])
 // with the two damage-response calculators. Here the result ($T, one reference: the lea of the hidden return pointer)
 // has no store before it, so C2 takes it as live everywhere: every address-taken variable's `live:` list (both
