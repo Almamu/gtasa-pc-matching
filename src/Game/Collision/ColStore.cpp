@@ -233,26 +233,25 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 }
 
 // the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
-// recorded as equivalent
-// Not dual yet (solo32, 2026-11-14): Steam's 41b250 pushes the callback and the CVector2D's address in each branch and
-// builds the CVector2D once after them, before one shared call, and threads the no-player path (areaCode is currArea)
-// straight to SetIfCollisionIsRequired. VC10 builds it above the test with two calls, as cl 13 does, with this source,
-// with posn passed for the CVector2D, a CVector2D local in each branch, the test inverted or made on entityAreaCode;
-// a ?: for the callback or a function pointer local gives one call but cl 13 loses the original's bytes.
+// recorded as equivalent, and dual: VC10 gives Steam's 41b250.
+// Each branch sets entityAreaCode itself, and the test reads it, as libGTASA's line table has it: the area code's
+// assignments (lines 346 and 348) start their right-hand side at column 21, which under its tab indent is
+// "entityAreaCode = " (its call on line 344 is at column 25, "CPlayerPed *pPlayer = "), and line 355's
+// CGame::currArea is at column 30, after "if(entityAreaCode == CGame::". Android's source assigns areaCode.
 void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
     {
         CPlayerPed *pPlayer = FindPlayerPed(-1);
         if (pPlayer)
-            areaCode = pPlayer->GetAreaCode();
+            entityAreaCode = pPlayer->GetAreaCode();
         else
-            areaCode = CGame::currArea;
+            entityAreaCode = CGame::currArea;
     }
+    else
+        entityAreaCode = areaCode;
 
-    entityAreaCode = areaCode;
-
-    if (areaCode == CGame::currArea)
+    if (entityAreaCode == CGame::currArea)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequired);
     else
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfCollisionIsRequiredReducedBB);

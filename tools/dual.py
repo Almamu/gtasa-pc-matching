@@ -177,6 +177,8 @@ class Comparison:
         self.problems = []
         self.unchecked = {}
         self.pending = []
+        # --diff's listing of code that doesn't differ, which isn't a problem
+        self.listing = []
 
     def follow(self, symbol, target, where):
         obj = self.obj
@@ -258,11 +260,12 @@ class Comparison:
             first = different[0] if different else 0
             at = next((n for n, line in enumerate(ours) if int(line[:8], 16) - address >= first), 0)
             start, end = (0, max(len(ours), len(theirs))) if full else (max(0, at - CONTEXT), at + CONTEXT + 1)
+            into = self.problems if different else self.listing
             for n in range(start, min(max(len(ours), len(theirs)), end)):
                 a = ours[n] if n < len(ours) else ""
                 b = theirs[n] if n < len(theirs) else ""
                 # by their bytes, as an operand the linker fills in reads differently on each side
-                self.problems.append(f"  {'>' if a[:30] != b[:30] else ' '} {a[:62]:62} | {b[:62]}")
+                into.append(f"  {'>' if a[:30] != b[:30] else ' '} {a[:62]:62} | {b[:62]}")
         if ends:
             after = self.steam.bytes_at(address + len(code), 1)
             if after and after[0] not in PADDING and (address + len(code)) % ALIGNMENT:
@@ -288,10 +291,10 @@ class Comparison:
             self.follow(self.obj.symbols[symbol_index], target, f"+{offset:x}")
 
 
-def compare(obj, symbol, steam_address, steam, names, steam_map, size=None, full=False):
+def compare(obj, symbol, steam_address, steam, names, steam_map, size=None, full=False, listing=None):
     """VC10's function against Steam's at an address. names is where cl 13's references go in the compact exe, by name,
     as try-func.compare finds them. Returns (problems, unchecked references), the latter as {name: (where cl 13's goes
-    or None, where VC10's goes)}."""
+    or None, where VC10's goes)}. With full, code that doesn't differ is listed into listing, if one's given."""
     index = obj.functions()[symbol]
     comparison = Comparison(obj, steam, names, steam_map)
     comparison.homes[index] = steam_address
@@ -305,6 +308,8 @@ def compare(obj, symbol, steam_address, steam, names, steam_map, size=None, full
         comparison.compare_section(home, comparison.homes[home], full=full)
     if funclets is not None and comparison.homes[funclets] is None:
         comparison.problems.append("its funclets aren't referred to")
+    if listing is not None:
+        listing.extend(comparison.listing)
     return comparison.problems, comparison.unchecked
 
 
@@ -393,9 +398,11 @@ def one(options):
     obj = coff.Object(path)
     if symbol not in obj.functions():
         sys.exit(f"{symbol} isn't in VC10's object")
-    steam_problems, unchecked = compare(obj, symbol, steam_address, Steam(), names, steam_map, size, options.diff)
+    listing = []
+    steam_problems, unchecked = compare(obj, symbol, steam_address, Steam(), names, steam_map, size, options.diff,
+                                        listing)
     print(f"{address:08x} {name}: VC10 {'DIFFERS' if steam_problems else 'matches'} Steam's {steam_address:x} ({confidence})")
-    for problem in steam_problems:
+    for problem in listing + steam_problems:
         print(f"  {problem}")
     if unchecked:
         print(f"  unchecked: {described(unchecked)}")
