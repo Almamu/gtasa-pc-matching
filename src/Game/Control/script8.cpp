@@ -49,9 +49,6 @@
 #include "../Renderer/color.h"
 #include "../Task/TaskAttack.h"
 #include <string.h>
-// an inline returning 0x7fffffff that only this file emits (its copy, 48e8d0, closes the file's run): the three times
-// of -2 below; numeric_limits is our guess at which (unconfirmed), INT_MAX would leave no copy
-#include <limits>
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // Android's is in PedIntelligence.h, and only this much is needed here (as in script9.cpp)
@@ -62,7 +59,7 @@ public:
     static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
 };
 
-// Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into the int maximum, 1497 passes the seek task's
+// Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through
 // LatestCmpFlagResult with an if.
@@ -735,7 +732,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         if (iTime == -1)
             iTime = 20000;
         else if (iTime == -2)
-            iTime = std::numeric_limits<int>::max();
+            iTime = 0x7fffffff;
 
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
 
@@ -808,7 +805,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         if (iTime == -1)
             iTime = 20000;
         else if (iTime == -2)
-            iTime = std::numeric_limits<int>::max();
+            iTime = 0x7fffffff;
 
         pTask = new CTaskSimpleHandsUp(iTime);
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
@@ -858,7 +855,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         if (iTime == -1)
             iTime = 20000;
         else if (iTime == -2)
-            iTime = std::numeric_limits<int>::max();
+            iTime = 0x7fffffff;
 
         CTask *pTask = new CTaskSimpleLookAbout(iTime);
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
