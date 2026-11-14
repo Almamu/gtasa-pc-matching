@@ -1224,6 +1224,10 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // names the range that takes ebp first: tv1778, the inlined copy's &m_vehicleAnimGroups[group] (prio 30, order 410,
 // `lea ebp, [eax + m_vehicleAnimGroups]` at line 1386), coloured before pAnim (prio 30, order 132) at the tie, so pAnim
 // is left ebx; the original has that pointer in ebx and pAnim in ebp.
+// (solo43, 2026-11-14) tools/line-diff.py puts the CRAWLOUT case last before the default, fXBlend first, as Android
+// has it: cl 13 unchanged (104 masked instructions), VC10 against Steam 344 -> 290. It also puts the LOCKED case right
+// after the ALIGN one (Android's order), but there cl 13 is 3 worse: the original lays the CLOSE_OUTSIDE block
+// (fXBlend 1, fZBlend 0) out first and LOCKED's else jumps into its fZBlend store, which this order gives.
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;
@@ -1314,11 +1318,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
                 fZBlend = 1.0f;
             break;
         }
-        case ANIM_STD_CRAWLOUT_LHS:
-        case ANIM_STD_CRAWLOUT_RHS:
-            fZBlend = 0.0f;
-            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            break;
         case ANIM_VEH_GETIN_FRONT_LHS:
         case ANIM_VEH_GETIN_FRONT_RHS:
         case ANIM_VEH_GETIN_REAR_LHS:
@@ -1413,6 +1412,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             }
             break;
         }
+        case ANIM_STD_CRAWLOUT_LHS:
+        case ANIM_STD_CRAWLOUT_RHS:
+            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+            fZBlend = 0.0f;
+            break;
         default:
             break;
         }

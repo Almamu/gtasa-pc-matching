@@ -480,8 +480,8 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
-        renderInfo.size.x += renderInfo.sizeBias.x * (prtPtr->m_randR / 255.0f - 0.5f);
-        renderInfo.size.y += renderInfo.sizeBias.y * (prtPtr->m_randG / 255.0f - 0.5f);
+        renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / 255.0f - 0.5f) * renderInfo.sizeBias.x;
+        renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / 255.0f - 0.5f) * renderInfo.sizeBias.y;
 
         // Android's fade constants: PC has no fade, but they count among the function's valued locals
         const float fadeAreaStart = 2.0f;
@@ -489,8 +489,8 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         if (prtPtr->m_multSize < 255)
         {
-            renderInfo.size.x = (prtPtr->m_multSize / 255.0f) * renderInfo.size.x;
-            renderInfo.size.y = (prtPtr->m_multSize / 255.0f) * renderInfo.size.y;
+            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
+            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
         }
 
         float red = renderInfo.colour.red;
@@ -778,8 +778,8 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
         if (prtPtr->m_multSize < 255)
         {
-            renderInfo.size.x = (prtPtr->m_multSize / 255.0f) * renderInfo.size.x;
-            renderInfo.size.y = (prtPtr->m_multSize / 255.0f) * renderInfo.size.y;
+            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
+            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
         }
 
         renderInfo.colour.red = 0;

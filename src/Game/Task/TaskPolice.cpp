@@ -1017,6 +1017,10 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // positively, `if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
 // m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)` at two indents. With the random test inside it and an else
 // returning NULL it's the same bytes; with bProbabilityOfChase set in it and tested after, 47 and 1583 bytes.
+// (solo43, 2026-11-14) The partner's task test is the original's text (tools/line-diff.py): the DWARF's pDriverTask
+// (1606) and eventHate (1612), the test negated with the event first and SetIAmDriver(false) after it (1619), and
+// `!pDriverTask || pDriverTask->GetCriminal() != m_pCriminal`, whose columns are the original's. Same bytes in cl 13
+// and VC10.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1096,21 +1100,18 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             {
                 if (m_pCopPed->GetPartner()->IAmDriver())
                 {
-                    CTaskComplexKillCriminal *pPartnersTask =
+                    CTaskComplexKillCriminal *pDriverTask =
                         (CTaskComplexKillCriminal *)m_pCopPed->GetPartner()->GetPedIntelligence()->FindTaskByType(
                             CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                    if (pPartnersTask && pPartnersTask->GetCriminal() == m_pCriminal)
+                    if (!pDriverTask || pDriverTask->GetCriminal() != m_pCriminal)
                     {
-                        m_pCopPed->SetIAmDriver(false);
-                        m_pCopPed->m_nPedFlags.bDontDragMeOutCar = true;
-                    }
-                    else
-                    {
-                        CEventAcquaintancePedHate event(m_pCriminal);
-                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
-                        m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(event, false);
+                        CEventAcquaintancePedHate eventHate(m_pCriminal);
+                        eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
+                        m_pCopPed->GetPartner()->GetPedIntelligence()->AddEvent(eventHate, false);
                         return NULL;
                     }
+                    m_pCopPed->SetIAmDriver(false);
+                    m_pCopPed->m_nPedFlags.bDontDragMeOutCar = true;
                 }
             }
             else

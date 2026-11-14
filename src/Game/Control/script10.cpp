@@ -1095,8 +1095,8 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 // CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through
 // memory; 1920 clears its target first; 1932 and 1968 take the script variable's address before strncpy; 1949 doesn't
 // clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and 1964 breaks the tow link (a virtual
-// on PC) from two branches; 1969 tests its three conditions in one if with the CRT's abs; 1972 goes through a
-// CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
+// on PC) from two branches; 1969 uses the CRT's abs and puts its second test's TimeSinceLastBeat arm first; 1972 goes
+// through a CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
 // are set in ifs. 0x1980 bytes against 0x1920, from what cl does with the tails: it duplicates the GivePedScriptedTask
 // joins of 1906, 1935 and 1957 where the original keeps them joined, and cross-jumps 1903 into 1985, 1952 into 1980
 // and 1958's two StoreParameters, where the original cross-jumps 1957 into 1906, 1967 into 1923, 1985 into 1903,
@@ -1704,19 +1704,30 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                 TimeTillNextBeat = pBeatInfo->BeatWindow[10].Time;
                 TimeSinceLastBeat = pBeatInfo->BeatWindow[9].Time;
 
-                // PC tests the three conditions in one if, with the CRT's abs
-                if (TimeTillNextBeat != 0 && pBeatInfo->BeatNumber != 0 &&
-                    abs(TimeTillNextBeat) > abs(TimeSinceLastBeat))
-                {
-                    ScriptParams[0] = TimeSinceLastBeat;
-                    ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
-                    ScriptParams[2] = pBeatInfo->BeatNumber - 1;
-                }
-                else
+                // (solo43, 2026-11-14) The original's two tests (libGTASA's columns at 5795 and 5803), the
+                // TimeTillNextBeat stores written in both arms; cl joins them, the same bytes as one if with three
+                // conditions. Android's order in the second test (TimeTillNextBeat's arm first, as libGTASA has it)
+                // is 30 bytes worse: the original falls through to the TimeSinceLastBeat stores there.
+                if (TimeTillNextBeat == 0 || pBeatInfo->BeatNumber == 0)
                 {
                     ScriptParams[0] = TimeTillNextBeat;
                     ScriptParams[1] = pBeatInfo->BeatWindow[10].Type;
                     ScriptParams[2] = pBeatInfo->BeatNumber;
+                }
+                else
+                {
+                    if (abs(TimeTillNextBeat) > abs(TimeSinceLastBeat))
+                    {
+                        ScriptParams[0] = TimeSinceLastBeat;
+                        ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
+                        ScriptParams[2] = pBeatInfo->BeatNumber - 1;
+                    }
+                    else
+                    {
+                        ScriptParams[0] = TimeTillNextBeat;
+                        ScriptParams[1] = pBeatInfo->BeatWindow[10].Type;
+                        ScriptParams[2] = pBeatInfo->BeatNumber;
+                    }
                 }
                 bFoundBeatInfo = true;
             }
