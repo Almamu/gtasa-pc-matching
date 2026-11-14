@@ -622,29 +622,43 @@ C2LOG: call StringCompare inlined=1 budget=329 total=353
 C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
 ```
 
-- `size` is a function's size as the front end counted it while parsing, before any optimisation: it's in the IL, and C2
-  only reads it. Roughly one per operator, operand and statement: `int f(void) { return 0; }` is 14 and
-  `int f(int a) { return a; }` 16, `int l = a; return l;` in its place 21, `g = a; return 0;` 20, `if (a) g = 1; return 0;`
-  23 and with `if (a != 0)` 25, `return !a;` 17 and `return a == 0;` 18, `void f(int a) { g = a; }` 17 and with a closing
-  `return;` 18.
-- An `inline` line starts each function C2 looks for calls in. Its `budget` is twice its own size, at least 1000 and at
-  most 35000.
-- A `caller` line is the verdict on one call, in the order the calls come in the function: `go=1` if the callee is
-  `__forceinline` (`flags68` has 2000h), or its size is 40 or less, or its size is no more than the `budget` left. It's
-  `go=0` past `maxdepth` (`#pragma inline_depth`, 8 unless set), or once `total`, the function's size with everything
-  expanded into it so far, is over 35000.
-- A callee over 40 takes its size off the budget. One of 40 or less is free, however many times it's expanded, and so is a
-  `__forceinline` one, whatever its size.
-- The calls in the callee's copy are then looked at the same way, one level deeper (`depth`), with a budget of what the
-  caller has left divided by `left`, the calls the caller still has to look at, this one included. What they use comes off
-  the caller's budget too.
-- A `call` line ends each call, after the lines of the calls in its copy: `inlined` says whether it was expanded (a later
-  check can still refuse a `go=1`), and `budget` what that leaves the caller. A `call` line with no `caller` line before
-  it was turned down before the verdict, as when the arguments don't fit the callee's parameters.
+- `size` is a function's size as the front end counted it while parsing, before any optimisation: it's the number of
+  nodes in its trees, written into the IL (C2 reads it into the word at +62h of the function's symbol and never changes
+  it). A void function with no parameters and an empty body is 11, and each part of the source adds a fixed count
+  ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md) has the table): a
+  constant 1, a variable read 2 and a variable written 1, an operator, an assignment, an explicit cast or a call 1 more,
+  an expression statement 1, `if` 2, `else` 2, a `{ }` block 2, `return x;` 2 plus `x`. Implicit conversions, a bare
+  test (`if (p)`, `if (!p)`), declarations without an initialiser and brackets round integer or pointer expressions
+  cost nothing; brackets round a float or double expression cost 1 each, and `p != NULL` is 2 more than `p`.
+- An `inline` line starts each function C2 looks for calls in. Its `budget` is twice its own size, but 1000 if that is
+  1000 or less, and at most 35000 (`10740f87`).
+- A `caller` line is the verdict on one call (`1075cdd1`), in the order of the function's IL, which is the source's
+  order of evaluation (a call in another call's argument comes first): `go=0` past `maxdepth` (`#pragma inline_depth`, 8
+  unless set); otherwise `go=1` if the callee is `__forceinline` (`flags68` has 2000h); otherwise `go=0` once `total`,
+  the function's size with everything expanded into it so far, is over 35000; otherwise `go=1` if its size is 40 or
+  less or no more than the `budget` left (equal is enough).
+- A callee over 40 takes its size off the budget (`1075ceda`). One of 40 or less is free, however many times it's
+  expanded, and so is a `__forceinline` one, whatever its size.
+- The calls in the callee's copy are then looked at at once, depth first, the same way, one level deeper (`depth`), with
+  a budget of what the caller has left after the callee's own size divided by `left`, truncated (`1075d06e`). `left`
+  counts every call of the caller's list from this one on, those turned down before their verdict included. What the
+  copy's calls use comes off the caller's budget too, except under a `__forceinline` callee: then neither its size nor
+  anything expanded into its copy is charged.
+- A `call` line ends each call, after the lines of the calls in its copy: `inlined` says whether it was expanded, and
+  `budget` what that leaves the caller. A later check can still refuse a `go=1`; one before the charge (`1075ce23`)
+  costs nothing, one after it (`1075cf8a`, `1075d196`) leaves the charge in place, which the `call` line's budget shows.
+  A `call` line with no `caller` line before it was turned down before the verdict, as when the arguments don't fit the
+  callee's parameters (`1075cd39`).
+- The log replays exactly: with each function's list of calls and every size, these rules give every `budget`, `left`,
+  `total` and verdict the log prints (checked on d3d9rendst.c, p2define.c and rpmatfx.c, 0 differences), so a size
+  change can be tried on paper before it's tried in the source
+  ([11-14-1107](symptoms/2026-11-14-1107-vc6-a-functions-inline-size-is-its-front-end-node-count.md)).
 - No line at all means the call was never a candidate: no body in this file, neither `inline` nor `/Ob2`, or a callee
   of 175 or more, which is never offered for expansion (174 has verdicts, 175 none). That's so for an external
   function and for a static with more than one caller; a static with one caller is always offered, and so is any
   `__inline` one, whatever their size ([11-13-0717](symptoms/2026-11-13-0717-vc6-offers-a-function-of-175-or-more-only-if-inline-or-a-static-with-one-caller.md)).
+  175 is none of C2's own limits: C2 only lists calls whose callee came with a body in the IL (`107389ac`, `1073c2f5`),
+  so it's the front end that leaves the body out.
 
 So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
 decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
