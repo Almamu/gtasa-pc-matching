@@ -1667,21 +1667,17 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
     return dP.MagnitudeSqr();
 }
 
-// The first scheduler region is capped at 82 nodes; four bracket pseudo-instructions ahead of V[0] end it before V[0].z's
-// short load, as the original's does (1, 2 or 3 give 31, 11 or 6 bytes). Brackets in GetNormal and GetNormalOffset
-// give the same count but break ProcessColModels.
 bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
                                         CollisionVector *pVerts)
 {
     CVector vel = pB->m_vecCentre - pA->m_vecCentre;
     CVector *v = &vel;
-    // FAKEMATCH (#2213): the brackets here and on pdtp only add scheduler nodes
-    float v2 = (DotProduct(vel, vel));
+    float v2 = DotProduct(vel, vel);
     CVector V[3], n, pip, a = pA->m_vecCentre;
     float r = pA->m_fRadius;
 
     pPlane->GetNormal(n);
-    float pdtp = ((DotProduct(a, n)) - (pPlane->GetNormalOffset()));
+    float pdtp = DotProduct(a, n) - pPlane->GetNormalOffset();
     DecompressTranslationVector(V[0], pVerts[pP->m_nIndex1]);
     if (CMaths::Abs(pdtp) > r)
     {
@@ -2301,8 +2297,11 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // the sphere, box and triangle counts in that order, bCollided is set in an else and cleared before pSphere, and the
 // sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. The first disk loop has a
 // counter of its own (with `i` the disk loops address pDiskArray[i] as [base + index] where the original has
-// [index + base]), the wheel test brackets both sides and reads its 0.35 from a constant (a literal loads the radius
-// first). The parentheses round TestSphereBox's sums give the inlined copies' load order. Whether the callees' bodies
+// [index + base]), the wheel test reads its 0.35 from a constant (a literal loads the radius first), and the wheel
+// offsets bracket their three products (FAKEMATCH #2344). The parentheses round TestSphereBox's sums give the inlined
+// copies' load order; the B-spheres copy's z sum also depends on how many C2 temporaries come before it (the order of
+// its two pointer temporaries goes by their numbers mod 4): the three in GetNormal's DecompressNormalFloat calls, plus
+// the products' and the wheel test's brackets, give the original's. Whether the callees' bodies
 // are compiled matters too: without ProcessSphereTriangle's the first disk loop's y and z flip, and without
 // TestSphereTriangle's the frame is 12 bytes bigger (the line and final loops' temporaries get a slot of their own).
 // The guard's bits 1, 2 and 4 are the two sphere arrays and the line array, which is why CColSphere has a constructor
@@ -2587,8 +2586,10 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                         vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                         vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
-                        fWheelOffsetCalc = pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
-                                           vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;
+                        // FAKEMATCH (#2344): Android has no brackets on these products; they only renumber C2 temporaries
+                        fWheelOffsetCalc =
+                            (pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius) -
+                            (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
                         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                         if (fWheelOffsetCalc >= aLineRatios[i])
@@ -2615,15 +2616,16 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                         {
                             vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                             vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
+                            // FAKEMATCH (#2344): as above, brackets only for C2 numbering
                             fWheelOffsetCalc =
-                                pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
-                                vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;
+                                (pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius) -
+                                (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
                             fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
-                                if ((fWheelOffsetCalc - aLineRatios[i]) >
-                                    (pColDataA->m_pDiskArray[i].m_fRadius * WHEEL_LIFT_LIMIT))
+                                if (fWheelOffsetCalc - aLineRatios[i] >
+                                    pColDataA->m_pDiskArray[i].m_fRadius * WHEEL_LIFT_LIMIT)
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;

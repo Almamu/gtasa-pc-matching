@@ -237,24 +237,10 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
     return new CTaskSimplePause(5000);
 }
 
-// (m1s1, 2026-11-13) S1 probes: the zero's kept temporary is prio 17 (weight 7) and takes ebx; the 1's is 4 (weight 0)
-// and stays in memory. A probe store of 1 in any one block raises the 1 to 8 at most (the stop-all block), so a merged
-// copy of one statement can't swap them: the zero needs fewer references in the heavy blocks, not the 1 more
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour (zero register). ours materialises
-// `xor ebx, ebx` before the first test and pushes ebx for 0; the original pushes 0 (no zero register yet) and lays the
-// jne elsewhere [61/442]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: `m_request = -1` before the timer's Set is 60 against 61, not kept.
-// (gp3c batch) m_talkingLastFrame before m_request2, `pAnim == NULL`, m_stopAll cleared first, the IsAlive test nested,
-// the talking anim tested without a local, the new facial task built before m_request is cleared, all combinations,
-// plus generators: 61 normalised (a wrapping `else` round the rest after the first two returns, with the timer Set
-// after `m_request = -1`, is 59: not kept)
-// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
-// CTaskSimpleFacial::GetFacialType's copy (690b00), which only this function uses here.
-// The code and its layout are the original's, but for registers: the original keeps 1 in ebx from after the IsAlive
-// branch (ABORT_PRIORITY_URGENT, m_talkingLastFrame = true and the EH state) and pushes and stores its zeros as
-// immediates, where cl keeps 0 in ebx from the start; that also sends the inlined pause's failed `new` to a shared
-// `return NULL` where the original's has its own
+// The request arm tests a flag after the join: the original sets it to 1 (the 1 it keeps in ebx), clears it with
+// `xor bl, bl` behind the facial test and tests it after m_request is cleared on both paths, where Android has an
+// if/else with the clear in each arm. The stop-all arm clears m_stopAll before m_talkingLastFrame, as the original
+// stores them (Android has them the other way round).
 CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 {
     if (!pPed->IsAlive() && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
@@ -262,8 +248,8 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 
     if (m_stopAll && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
     {
-        m_talkingLastFrame = false;
         m_stopAll = false;
+        m_talkingLastFrame = false;
         return new CTaskSimplePause(5000);
     }
 
@@ -283,18 +269,17 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
     }
     else if (m_request != -1)
     {
+        bool bNewTask = true;
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL &&
             ((CTaskSimpleFacial *)m_pSubTask)->GetFacialType() == m_request)
         {
             ((CTaskSimpleFacial *)m_pSubTask)->m_timer.Set(CTimer::GetTimeInMilliseconds(), m_requestTime);
-            m_request = -1;
+            bNewTask = false;
         }
-        else
-        {
-            int request = m_request;
-            m_request = -1;
+        int request = m_request;
+        m_request = -1;
+        if (bNewTask)
             return new CTaskSimpleFacial(request, m_requestTime);
-        }
     }
 
     return m_pSubTask;

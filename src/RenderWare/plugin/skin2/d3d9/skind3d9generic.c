@@ -191,6 +191,12 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwcom, 2026-11-13) The register swap (vertices in esi where the SDK object has edx, originalNormals in edx for esi)
+   stays under every form of the bone lookup tried: the index read into its own local first
+   (`const RwUInt32 matrixIndex = *matrixIndexMap & 0xff;`, 45 -> 38 with the macros as they are, but by term order
+   only), `*matrixIndexMap++` inside the index, `matrixArray + index`, or matrixIndexMap stepped at the loop's end (74)
+   or no matrix local at all (181). Blend1Matrix's point forms (RwV3dDotProduct rows; its bracket descent's best) give
+   52-58 here, so the two one-bone blends' best bracket texts differ too */
 /* (rwsdk3, 2026-11-13) Not a scheduling case: against rpskin.lib's object (= the exe) the integer instructions already
    sit where the SDK object has them; what differs is each sum's term order and each product's first operand, i.e.
    VC6's commute sort of [tv<n>+0] reads by n mod 4 (see Blend1Matrix's note), plus vertices in esi for edx. With the
@@ -244,6 +250,14 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 /* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
    _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
    Blend2Weights all four blends compile to the same bytes */
+/* (rwcom, 2026-11-13) Each line as the SDK's RwV3dDotProduct of the row, `RwV3dDotProduct((const RwV3d *)&matrix->_11,
+   originalVertices) + matrix->_14` (either argument order): 42 -> 22, with normal x and z and point z's term order the
+   SDK object's. But the macro nests ((x + y) + z), so its z term always comes last, and the SDK object adds point x
+   and y as x, z, y and normal y as z, y, x: those lines at least are flat sums, not the macro. From rwsdk3's point
+   form below (normals bare, 14), a descent over each normal product's brackets ((m * v), (m) * v, m * (v), ((m * v)),
+   (m) * (v)) reaches 10 with normal x written `(m->_11 * in->x) + m->_12 * in->y + (m->_13) * (in->z)`; none of the
+   shapes is a natural text, so not kept. 1-3 bracket pairs round a whole normal line's right-hand side change
+   nothing; round a point line's, 30-40. Blend1Weight with the same forms: 52-58 */
 /* (rwsdk3, 2026-11-13) Against rpskin.lib's object (= the exe), 42 lines off. With the two macros written out here and
    each product of the three POINT lines bracketed, except the y line's second and third, `(m->_21 * in->x) +
    m->_22 * in->y + m->_23 * in->z + m->_24` (x and z lines: all three bracketed), the point half is the SDK object's
