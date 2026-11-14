@@ -63,14 +63,14 @@ void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
     }
 }
 
-// The list walk is a while, where Android has a for: with the for, cl inlines FindSector (weighted 66 against inlT 74)
-// where the original calls it, as docs/symptoms/2026-11-11-0425 has it. The recursion into the child is a loop either way
+// The list walk is a while, where Android has a for: the original's DWARF declares p_LinkNode with GetHeadPtr inlined
+// on its line (144), and its line table has the while on a line of its own (146) and GetNextPtr two lines below the
+// body's (150), #1803. With a for, cl inlines FindSector (weighted 66 against inlT 74) where the original calls it.
+// The recursion into the child is a loop either way
 void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink &matches)
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
 
-    // FAKEMATCH (#1803): Android's for; only the while keeps FindSector out of line, as the original has it
-    p_LinkNode = m_DataItems.GetHeadPtr();
     while (p_LinkNode)
     {
         matches.Add(p_LinkNode->GetPtr());
@@ -96,14 +96,12 @@ void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, vo
     }
 }
 
-// The list walk is a while, where Android has a for: with the for, cl inlines FindSector (weighted 66 against inlT 74)
-// where the original calls it, as docs/symptoms/2026-11-11-0425 has it. The recursion into the child is a loop either way
+// The list walk is a while, as GetAllMatching's: the original's DWARF declares p_LinkNode with GetHeadPtr inlined on
+// its line (220), with the while at 222 and GetNextPtr at 225 (#1803)
 void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVector2D &, void *))
 {
-    CPtrNode *p_LinkNode;
+    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
 
-    // FAKEMATCH (#1803): Android's for; only the while keeps FindSector out of line, as the original has it
-    p_LinkNode = m_DataItems.GetHeadPtr();
     while (p_LinkNode)
     {
         fn(posn, p_LinkNode->GetPtr());
