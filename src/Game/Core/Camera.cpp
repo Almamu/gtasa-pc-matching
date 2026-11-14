@@ -1601,16 +1601,22 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // for case 0 and default inlines the first three and calls the fourth (13 calls). The logging compiler scores default's
 // four at weighted 52, 80, 80, 135 (inlT 74) and each case's at 190, 356, 356, 687: a switch weighs its cases by how
 // many labels it has (no case 0: 91..290; default alone stays low).
-// (camr, 2026-11-14) 8 masked instructions. The original calls SniperZoomIn whenever the wheel moved, even after
-// SniperZoomOut returned true (it tests the wheel flag after each call). So the DWARF's bZoomOut and bZoomIn can be
-// locals: `bool bZoomOut = CPad::GetPad(0)->SniperZoomOut(); bool bZoomIn;` with `if (bZoomOut && !Sniper...)` and
-// `else if ((bZoomIn = CPad::GetPad(0)->SniperZoomIn()) && !Sniper...)` give the same code and number fRate 30 and
-// fAngTime 31 (2 more). With 2 more valued locals ahead of the stick offsets (ints or floats), the beta blend and the
-// bump's Vert product become the original's. The stack-masked diff drops to 5 instructions, but every slot offset moves
-// (3713 bytes; 3 or more extra locals always move the frame). So the original's extra symbols aren't plain locals, or
-// something else keeps its frame. Also left: the alpha blend's spill, and m_fCamBumpedHorz's temporary tv2209, which
-// needs 0 mod 4 (it's 1). Moving fSignX/fSignY's declarations ahead of the mouse arm changes the frame. A parentheses
-// search over the stick and bump statements (helpers/nveh/pg.py) found nothing (22 tries, all 147 bytes).
+// (camr, 2026-11-14) 8 masked instructions down to 3, one hunk. The beta blend and both bump products are now the
+// original's. The cause was the count: with 4 more valued locals ahead of fRate, fRate and fAngTime are numbered past
+// the first pool. The DWARF has those 4 locals: fSensitivityX/fSensitivityY in the mouse arm and again in the pad arm.
+// Here they're the mouse arm's (FOV * 0.0125f) * accel products and the pad arm's squared, scaled sticks, which give the
+// same code. The pad arm's pair needs its brackets: without them it's 5 masked instructions (each bracket is a #615
+// node). The bytes went from 147 to 2712 only because the function is now 8 bytes short: what's left is the alpha
+// blend's spill. The original keeps the new StickAlphaOffset through `fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, a
+// spilled temporary in the argument slot, where ours keeps it on the x87 stack (x87 log: tv2194, prio 3, -> stack).
+// These don't fix it: the chains reversed or split, Android's operand orders, brackets round either blend's right-hand
+// side, the alpha line first, `Alpha +=` ahead of `Beta +=`, and a parentheses search over the stick statements
+// (helpers/nveh/pg.py). The original calls SniperZoomIn whenever the wheel moved, even after SniperZoomOut returned true,
+// so the DWARF's bZoomOut and bZoomIn also fit: `bool bZoomOut = ...SniperZoomOut(); bool bZoomIn;` and
+// `else if ((bZoomIn = ...SniperZoomIn()) && ...)` give the same code (2 more numbers). They aren't needed with the
+// sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
+// product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
+// mod 4.
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {
