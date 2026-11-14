@@ -636,6 +636,8 @@ void CAEPedSpeechAudioEntity::ReleasePedConversation()
 // if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): none closer.
 // the original pops each GetRandomNumberInRange's arguments right after the call, where cl defers them, and keeps
 // the greeting contexts in the other two registers; if/else or an inverted test make no difference
+// (lscan, 2026-11-14) Android's line table puts cases 5-8's first GetRandomNumberInRange at column 8 like the `i = ...`
+// after it, so the original assigns it (to i or a local of the same length); `i = ` there: the same 342 bytes.
 void CAEPedSpeechAudioEntity::SetUpConversation()
 {
     Int16 i;
