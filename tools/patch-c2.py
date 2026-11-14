@@ -121,6 +121,8 @@ class Code:
         self.short.append((len(self.b), label))
 
     def label(self, name):
+        if name in self.labels:     # the later one would take the earlier one's jumps
+            sys.exit(f"label {name} is defined twice")
         self.labels[name] = len(self.b)
 
     def string(self, text):
@@ -2542,9 +2544,9 @@ def build_frame(va):
         live with what's in it. After pushad: [esp+size] = the variable's size, [esp+slot] = the slot's +4 and
         [esp+number] = its number; twice when the slot will do at half the variable's size"""
         c.raw(0x60)                             # pushad
-        skip_without_log(f"{name}_done")
+        skip_without_log(f"{name}_refused_done")
         c.raw(0x83, 0x3d); c.abs(started); c.raw(0x00)  # cmp [started], 0
-        c.short_jump(0x74, f"{name}_done")      # je
+        c.short_jump(0x74, f"{name}_refused_done")      # je
         c.raw(0x8b, 0x44, 0x24, size)           # mov eax, [esp+size]   ; the variable's size
         c.raw(0x8b, 0x4c, 0x24, slot)           # mov ecx, [esp+slot]   ; the slot's +4
         c.raw(0x8b, 0x49, 0x04)                 # mov ecx, [ecx+4]      ; its size
@@ -2553,13 +2555,13 @@ def build_frame(va):
         c.raw(0xff, 0x74, 0x24, number)         # push [esp+number]
         c.raw(0xba); c.abs(fmt_live)            # mov edx, fmt_live
         c.raw(0x3b, 0xc1)                       # cmp eax, ecx
-        c.short_jump(0x7e, f"{name}_print")     # jle
+        c.short_jump(0x7e, f"{name}_refused_print")     # jle
         c.raw(0xba); c.abs(fmt_too_big)         # mov edx, fmt_too_big
-        c.label(f"{name}_print")
+        c.label(f"{name}_refused_print")
         c.raw(0x52)                             # push edx
         c.call(LOG)
         c.raw(0x83, 0xc4, 0x08)                 # add esp, 8
-        c.label(f"{name}_done")
+        c.label(f"{name}_refused_done")
         c.raw(0x61)                             # popad
 
     # FRAME_ARG_NEXT: an argument's slot turned it down: ebx = its number, esi = its +4, [esp+28h] = the size
