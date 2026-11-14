@@ -1,5 +1,7 @@
 # A large draft thousands of bytes off can be a handful of statements that aren't Android's
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a draft of a long function with Android's text, the right calls and a frame of nearly the right size, but

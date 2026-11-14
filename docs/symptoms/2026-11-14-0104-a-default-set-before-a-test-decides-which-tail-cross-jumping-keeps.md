@@ -1,5 +1,7 @@
 # A default set before a test decides which case's tail cross-jumping keeps
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** in a script switch, several cases' `mov [flag], ...; push; call UpdateCompareFlag; xor al, al; jmp` tails

@@ -1,5 +1,7 @@
 # VC6 pulls a jump's target up behind the jump, as far as that code's first jump: block order gives statement order
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft under VC6 has the original's instructions, but the original has an `else` arm (or a whole

@@ -1,5 +1,7 @@
 # VC6 inlines by size against a per-function budget, and the logging VC6 shows both
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under RenderWare's VC6 (`/O2 /G5 /Ob2`) a function is expanded at a caller's first calls and called at its

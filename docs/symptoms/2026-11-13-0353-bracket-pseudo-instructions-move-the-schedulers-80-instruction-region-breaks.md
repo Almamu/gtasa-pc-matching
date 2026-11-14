@@ -1,5 +1,7 @@
 # Brackets are pseudo-instructions that move the scheduler's 80-instruction region breaks
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a long block (a run of transforms, a loop body with several vertices, a block of `Pow` calls) has a few

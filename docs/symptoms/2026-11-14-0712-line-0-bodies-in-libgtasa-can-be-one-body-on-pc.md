@@ -1,5 +1,7 @@
 # A body libGTASA has twice (line 0) can be a single body on PC
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** libGTASA's line table gives a whole block no rows (every instruction at line 0, W2: clang merged two

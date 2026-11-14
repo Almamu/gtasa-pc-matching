@@ -1,5 +1,7 @@
 # A local in another local's slot can be that local in the original
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft has the original's instructions, and a value the source keeps in a local of its own sits, in the

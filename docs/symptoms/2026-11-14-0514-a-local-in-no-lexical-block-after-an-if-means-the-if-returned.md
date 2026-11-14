@@ -1,5 +1,7 @@
 # A local in no lexical block after an `if` means the `if` returned; two locals of one name are two variables
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** one path of a function matches but for where a pointer is kept (in a register where the original

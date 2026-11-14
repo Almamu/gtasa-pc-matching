@@ -1,5 +1,7 @@
 # A constant kept in a scratch register across a call, where the original has immediates: the callee is `inline`
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a draft is the original instruction for instruction except for registers around one stretch: ours loads

@@ -1,5 +1,7 @@
 # VC6: an early return gets a copy of the epilogue
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** RenderWare (VC6): the original's early-exit test jumps to the shared `mov eax, reg; pop ...; ret` at the

@@ -1,5 +1,7 @@
 # A flag that starts true and is cleared moves the set path's body past the epilogue
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a bool local set under some tests and tested once afterwards, `bool b = false; if (cond) { if (x) b =

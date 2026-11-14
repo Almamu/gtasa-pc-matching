@@ -1,5 +1,7 @@
 # Two reloads at a loop's latch the other way round: the list pointer was read ahead of the NULL initialisers
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** an inner loop's latch reloads two values that were spilled round the loop's body, `mov esi, [pBike] / mov

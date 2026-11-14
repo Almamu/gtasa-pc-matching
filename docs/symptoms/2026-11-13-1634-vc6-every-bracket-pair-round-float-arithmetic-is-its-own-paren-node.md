@@ -1,5 +1,7 @@
 # VC6: every bracket pair round float arithmetic is its own paren node
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare function's integer instructions sit a place or two off among x87 ones, and a node count

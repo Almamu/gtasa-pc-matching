@@ -1,5 +1,7 @@
 # A redundant store Android has in every arm is only in some of the original's
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: order
 
 **Symptom:** several arms of an if/else tree each end by setting the same two locals to a constant, `MinVal1 = 1.0f;

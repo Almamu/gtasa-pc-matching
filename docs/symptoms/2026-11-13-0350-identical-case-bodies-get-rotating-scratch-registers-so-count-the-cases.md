@@ -1,5 +1,7 @@
 # Identical case bodies get rotating scratch registers, so count the cases
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: flow
 
 **Symptom:** several cases of a `switch` build the same value (here a `CRect` copied field by field through integer

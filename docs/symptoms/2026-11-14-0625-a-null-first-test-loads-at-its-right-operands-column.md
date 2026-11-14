@@ -1,5 +1,7 @@
 # libGTASA's columns tell a NULL-first test from the other spellings
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: evidence
 
 **Symptom:** you want to know whether the original wrote a pointer test `NULL != p` (which VC6 treats differently,

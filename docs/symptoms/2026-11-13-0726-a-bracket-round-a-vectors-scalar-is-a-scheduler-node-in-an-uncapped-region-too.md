@@ -1,5 +1,7 @@
 # A bracket round a vector's scalar is a scheduler node in an uncapped region too
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** the argument copies of a call that takes two vectors by value are woven into the x87 code one step off:

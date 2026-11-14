@@ -1,5 +1,7 @@
 # Accessors Android declares with no body can be PC inlines whose copies are still in asm
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a run of one-line `this`-based getters (`lea eax, [ecx + N] / ret`) sits in a file's run of copies. Nothing

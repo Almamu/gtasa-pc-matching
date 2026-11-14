@@ -1,5 +1,7 @@
 # VC6: a value kept in a parameter's slot may be the parameter itself, which ranks below every local
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a RenderWare (VC6) draft computes two weights into locals before a loop, and the original keeps one of

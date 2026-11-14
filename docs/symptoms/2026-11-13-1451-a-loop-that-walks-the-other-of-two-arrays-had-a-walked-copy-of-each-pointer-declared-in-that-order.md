@@ -1,5 +1,7 @@
 # A loop that walks the other of two arrays had a walked copy of each pointer, declared in that order
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a loop reads `a[i]` and writes `b[i]`, and cl keeps one walked pointer and reaches the other array as

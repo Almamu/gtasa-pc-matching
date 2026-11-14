@@ -1,5 +1,7 @@
 # The original's files mix tabs and spaces, so check a column's depth against a neighbouring line
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a statement's column in the original's line table (`lines.py --cols` in ../gtasa-android) is read as its

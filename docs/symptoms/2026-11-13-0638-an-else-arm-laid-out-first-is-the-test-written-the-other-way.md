@@ -1,5 +1,7 @@
 # An else arm laid out first, and four more one-statement reads from CTrain::ProcessControl
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a draft with Android's text has the original's calls and branches, but the two arms of small `if`/`else`

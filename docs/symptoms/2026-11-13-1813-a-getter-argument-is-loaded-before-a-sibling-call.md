@@ -1,5 +1,7 @@
 # A getter argument is loaded ahead of a call in the same argument list
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: calls
 
 **Symptom:** in a call with another call among its arguments (`BlendAnimation(clump, pInfo->m_animGroup,

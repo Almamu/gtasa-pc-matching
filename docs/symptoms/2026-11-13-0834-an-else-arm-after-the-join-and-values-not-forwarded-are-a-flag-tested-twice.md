@@ -1,5 +1,7 @@
 # An else arm laid out after the join, with its values worked out ahead of their uses, is a flag tested in a second if
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** an `if`/`else` whose arms both end in the same join, where the original has one arm in line, the join and

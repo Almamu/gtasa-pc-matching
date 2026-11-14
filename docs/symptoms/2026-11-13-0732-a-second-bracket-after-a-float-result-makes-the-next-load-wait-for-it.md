@@ -1,5 +1,7 @@
 # A second bracket after a float result makes the next load wait for that result
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** in a short block (13 scheduler nodes, nowhere near a region break) the original stores a compare's status

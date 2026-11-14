@@ -1,5 +1,7 @@
 # build.py's offsets are file offsets: the Camera.h flip was ProcessArrestCamOne, not Process_1stPerson
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: tools
 
 **Symptom:** with Android's `CCamera::SetIgnoreFadingForMusic` added to Camera.h, `build.py` says "21 bytes differ, the

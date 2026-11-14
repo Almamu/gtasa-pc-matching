@@ -1,5 +1,7 @@
 # VC6 offers a function of 175 or more for expansion only if it's `__inline` or a static with one caller
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under RenderWare's VC6 (`/Ob2`) a function is called from everywhere and the logging VC6 has no `caller`

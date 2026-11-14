@@ -1,5 +1,7 @@
 # A counter of the for loop reused after it is the DWARF's one i
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a function needs a second counter name (`j`, `i2`) where Android's text has two variables called `i`

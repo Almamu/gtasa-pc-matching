@@ -1,5 +1,7 @@
 # `mov al, [m]; test al, n` where the original has `test byte ptr [m], n`: a bracket node missing ahead of a store
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a flag test reads the byte into a register first (`mov al, [edi+56h]; fstp [esp+18h]; test al, 10h`)

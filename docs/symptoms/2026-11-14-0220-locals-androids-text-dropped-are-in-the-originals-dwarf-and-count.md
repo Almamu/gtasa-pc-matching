@@ -1,5 +1,7 @@
 # Locals Android's text dropped are in the original's DWARF, and they count
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a function only matches with a count workaround (casts, brackets or unused `int nUnusedN = 0;` locals

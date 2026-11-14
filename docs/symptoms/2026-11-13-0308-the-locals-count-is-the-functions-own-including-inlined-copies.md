@@ -1,5 +1,7 @@
 # The locals count is the function's own, inlined copies' locals included, and not the file's symbol numbering
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft (or a FAKEMATCH) that only matches with N unused `int32 nUnused = 0;` locals (docs/symptoms/

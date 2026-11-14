@@ -1,5 +1,7 @@
 # Process_DW_HeliChaseCam follows gHCM's symbol number, and a draft's own count differs from the matching build's
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** `CCam::Process_DW_HeliChaseCam` (51a740) matched under `try-func.py --flags /DNONMATCHING` but not on

@@ -1,5 +1,7 @@
 # A clamp left under a product and popped after the store was assigned to its local first
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** after a MAX/MIN clamp the original loads the other factors, multiplies by `st(1)` and pops the clamped

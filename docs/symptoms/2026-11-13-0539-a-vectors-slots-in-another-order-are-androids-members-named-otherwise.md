@@ -1,5 +1,7 @@
 # A vector's stack slots in another order are Android's members named otherwise
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft works out a local vector's members in the original's order only with its statements reordered

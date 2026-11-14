@@ -1,5 +1,7 @@
 # VC6: a value stored once after a switch keeps every case in one register, and its type groups the ORs
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 whose switch stores a packed pixel through a pointer in each case

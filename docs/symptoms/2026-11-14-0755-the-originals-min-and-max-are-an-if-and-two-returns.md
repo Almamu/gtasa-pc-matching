@@ -1,5 +1,7 @@
 # The original's CMaths::Min and Max are an if and two returns, not a ternary
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: calls
 
 **Symptom:** `x = CMaths::Min(x, v)` becomes a conditional store, where the original stores in both outcomes

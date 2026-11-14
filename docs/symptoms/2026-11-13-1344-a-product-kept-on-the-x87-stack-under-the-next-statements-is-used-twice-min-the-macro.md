@@ -1,5 +1,7 @@
 # A product worked out first and kept on the x87 stack under the next statements is used twice: `MIN`, the macro
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: floats
 
 **Symptom:** `fDiffMult = ts * RATE;` is followed by a few statements that build another float, and then

@@ -1,5 +1,7 @@
 # The scheduler and the x87 stack are logged; commutative operand order is neither's
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a near-miss draft differs from the original in an x87 operand order (which of `fld a; fmul b` and

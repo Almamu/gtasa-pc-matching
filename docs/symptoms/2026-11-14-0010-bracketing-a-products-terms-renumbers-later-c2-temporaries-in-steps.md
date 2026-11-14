@@ -1,5 +1,7 @@
 # Bracketing a statement's products renumbers C2 temporaries in uneven steps
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a commutative float sum that reads two members through strength-reduced pointer temporaries (`fld [ecx];

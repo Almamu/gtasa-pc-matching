@@ -1,5 +1,7 @@
 # A float constant one bit off Android's decimal is `DEGTORAD` of a whole number of degrees
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** a function's code matches and `try-func.py` still says it differs, with `data at 863228 differs:

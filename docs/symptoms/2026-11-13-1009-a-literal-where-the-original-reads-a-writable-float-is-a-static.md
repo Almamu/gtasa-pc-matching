@@ -1,5 +1,7 @@
 # A literal where the original reads a writable float: a `static float`, in the function or the file
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** `try-func.py` prints `data at 0 of .rdata goes to 8d5e48, in a section that's the other kind` above the

@@ -1,5 +1,7 @@
 # VC6: a call in the same sum outranks a product, and a named component outranks a loaded one
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare (VC6) count plus a product, `n = f(); n += b * 3;`, comes out as `lea edx, [eax + ecx*2];

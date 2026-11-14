@@ -1,5 +1,7 @@
 # A RenderWare matrix inverse is rwplcore.h's rwMat03Inv
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a RenderWare function computes a 3x3 inverse by cofactors (`up.y * at.z - up.z * at.y` and so on, a

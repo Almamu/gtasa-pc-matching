@@ -1,5 +1,7 @@
 # VC6 packs the frame by block, and a merged copy reads a compare's two globals in the other order
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** (a) a RenderWare draft's frame is 4 or 8 bytes off the original's with the same code, and the locals sit in

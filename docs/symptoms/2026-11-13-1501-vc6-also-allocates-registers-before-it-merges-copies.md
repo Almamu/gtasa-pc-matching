@@ -1,5 +1,7 @@
 # VC6 also allocates registers before it merges copies
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft whose registers are swapped between two ranges, with the VC6 allocator log's block

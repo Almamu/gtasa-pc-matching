@@ -1,5 +1,7 @@
 # Two arms that share one body worked out their index into a variable first
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original sets a register from the tested value in each arm (`lea edi, [eax + 0ah]` / `lea edi,

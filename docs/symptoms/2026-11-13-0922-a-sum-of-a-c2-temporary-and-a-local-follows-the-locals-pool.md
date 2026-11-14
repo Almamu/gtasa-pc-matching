@@ -1,5 +1,7 @@
 # A sum of one of C2's temporaries and a local is ordered by the pool the local is numbered in
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** `a + half + offset`, with `half` a product cl shares between four calls, adds the offset before the half

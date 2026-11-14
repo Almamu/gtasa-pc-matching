@@ -1,5 +1,7 @@
 # A call's EH alias is its EH state's scope group; the last group goes only on calls outside any state
 
+Folded into docs/decompiling.md#exception-handlings-aliases on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a function with exception handling has a `frame alias` line (the logging compiler, `frame-model.py show`)

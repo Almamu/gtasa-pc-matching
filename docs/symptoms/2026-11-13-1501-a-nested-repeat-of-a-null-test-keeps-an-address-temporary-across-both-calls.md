@@ -1,5 +1,7 @@
 # A nested repeat of a NULL test keeps an address temporary across both calls
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** two callee-saved registers are swapped between `this` and the address of a member that's passed to calls

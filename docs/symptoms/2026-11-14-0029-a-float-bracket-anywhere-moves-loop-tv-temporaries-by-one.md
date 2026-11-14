@@ -1,5 +1,7 @@
 # A float bracket anywhere in the function moves two tied `tv` temporaries by one
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** two operands of one add or mul come out the other way round. The `commute` line ranks both as C2 temporaries

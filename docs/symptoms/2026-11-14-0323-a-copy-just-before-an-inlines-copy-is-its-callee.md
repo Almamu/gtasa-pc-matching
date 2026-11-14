@@ -1,5 +1,7 @@
 # An unexplained copy right before an inline's copy can be the inline it calls
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a small still-asm copy with no references sits right before a matched copy of an inline from the same

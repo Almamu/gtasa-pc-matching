@@ -1,5 +1,7 @@
 # Camera.cpp's windows after the inline IsSphereVisible: text.h at Android's neighbour, gHandShaker moved up
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** on main after #2088 and #2098, the three-argument `CCamera::IsSphereVisible` as a Camera.h inline

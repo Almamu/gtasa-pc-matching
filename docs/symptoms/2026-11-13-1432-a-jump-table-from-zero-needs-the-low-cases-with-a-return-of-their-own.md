@@ -1,5 +1,7 @@
 # A jump table from zero needs the low cases with a return of their own
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original's switch indexes its jump table straight from the value (`cmp eax, 6; ja default;

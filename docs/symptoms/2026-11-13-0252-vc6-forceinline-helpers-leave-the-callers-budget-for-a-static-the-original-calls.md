@@ -1,5 +1,7 @@
 # VC6: `__forceinline` helpers leave a caller room to inline a static the original calls
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under VC6 `/O2 /G5 /Ob2` a static with one caller, which the SDK's object keeps as a function of its own

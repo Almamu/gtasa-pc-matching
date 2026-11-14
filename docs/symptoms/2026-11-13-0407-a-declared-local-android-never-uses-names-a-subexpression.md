@@ -1,5 +1,7 @@
 # A local Android declares and never uses names a subexpression
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft is Android's text and differs only in x87 operand order (the x term of a `DotProduct`, the

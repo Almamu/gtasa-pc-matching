@@ -1,5 +1,7 @@
 # A difference stored back into its variable's own slot is a `-=`, and it frees a callee-saved register
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft whose code is the original's but for which values hold the callee-saved registers all through

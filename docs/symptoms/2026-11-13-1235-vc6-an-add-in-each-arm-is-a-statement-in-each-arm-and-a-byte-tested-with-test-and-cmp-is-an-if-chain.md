@@ -1,5 +1,7 @@
 # VC6: an add in each arm is a statement in each arm, and a byte tested with `test al, al` and `cmp al, 1` is an if chain
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft under VC6 is 4 bytes of frame over the original and has one arm of an `if`/`else if` in

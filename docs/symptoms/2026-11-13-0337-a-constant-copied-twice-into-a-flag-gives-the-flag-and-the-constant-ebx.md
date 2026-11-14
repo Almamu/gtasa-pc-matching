@@ -1,5 +1,7 @@
 # A constant copied twice into a flag gives the flag, and the constant, ebx
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a byte flag that lives across calls sits in `bl` in the original, with `ebx` pushed at the function's entry, and

@@ -1,5 +1,7 @@
 # A comparison flip kept for its count was wrong: read both arms' entry tests in the original first
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a generated variant (`if (a < b)` over an ascending and a descending loop written `if (b > a)`) lowers

@@ -1,5 +1,7 @@
 # A copy in a file's run whose only user our source has in another file: move the user
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** an unreferenced header-inline copy sits in one file's run of copies, that file's compile never lists it,

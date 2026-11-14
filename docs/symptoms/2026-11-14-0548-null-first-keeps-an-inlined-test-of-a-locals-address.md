@@ -1,5 +1,7 @@
 # `NULL != p` keeps VC6's test of an inlined pointer parameter that is a local's address
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft has the SDK object's code but for a test the original keeps and VC6 folds away: an

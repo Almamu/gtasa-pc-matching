@@ -1,5 +1,7 @@
 # `fcomp qword ptr` against a zero is a `0.0` without its f
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** the original compares a float with `fcomp qword ptr [859ef8]` (the double zero) where the draft has `fcomp

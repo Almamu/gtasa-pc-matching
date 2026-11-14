@@ -1,5 +1,7 @@
 # A member store the original issues later than ours, past loads of a .data global: make the global static
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** a member assignment (`m_target1 = posn + forward * k1;`) whose stores the original issues at the end of

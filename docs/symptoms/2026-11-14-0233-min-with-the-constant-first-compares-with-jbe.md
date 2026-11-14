@@ -1,5 +1,7 @@
 # MIN with the constant first compares with `jbe`
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: flow
 
 **Symptom:** an unsigned clamp the original writes as `cmp eax, 12Ch; jbe; mov eax, 12Ch` comes out with `jb` from

@@ -1,5 +1,7 @@
 # VC6: a failing path after the return, with its own copy of a store, is an inlined callee's early return
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft under VC6 leaves a loop with `break` on an error and stores a result after the loop, then

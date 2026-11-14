@@ -1,5 +1,7 @@
 # A `return false` behind `||` goes to the front of the epilogue's list: two ifs keep the first case's copy of a shared tail
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a big switch whose cases end in the same statements (`TakeControl(...); if (CameraObscuredByWaterLevel())

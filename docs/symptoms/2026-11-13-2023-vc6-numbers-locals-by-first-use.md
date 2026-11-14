@@ -1,5 +1,7 @@
 # VC6 numbers locals by first use, and the number orders an add's operands
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare (VC6) draft whose only difference is an add's operand order: `lea ecx, [ebx + ebp]` after a

@@ -1,5 +1,7 @@
 # Two copies of a tail, scheduled differently, are two copies in the source
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original ends one arm of a long `if`/`else` with its own copy of the function's last statements and the

@@ -1,5 +1,7 @@
 # A member read again with nothing between is the object written out a second time
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: locals
 
 **Symptom:** `CVector TargetCoors = pVehicle->GetPosition(); float TargetOrientation = pVehicle->GetHeading() -

@@ -1,5 +1,7 @@
 # A `this` copy ahead of the argument pop after a call is two copies of the call, merged
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** `f(0)->Method()` comes out as `push 0; call f; add esp, 4; mov ecx, eax; call Method` and the original has

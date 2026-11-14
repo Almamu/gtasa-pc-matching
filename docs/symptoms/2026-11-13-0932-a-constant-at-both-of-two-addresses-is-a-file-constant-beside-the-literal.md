@@ -1,5 +1,7 @@
 # "data at 0 of .rdata is at both A and B" for a float: one of the uses reads a constant of the file, not the literal
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** a draft's bytes are the original's and `try-func.py` still says `data at 0 of .rdata is at both 871d94 and

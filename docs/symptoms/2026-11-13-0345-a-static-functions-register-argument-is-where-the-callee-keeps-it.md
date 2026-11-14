@@ -1,5 +1,7 @@
 # A static function's register argument is where the callee keeps it, and its caller's registers follow
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a `static` function with one caller takes its argument in a register (cl 13 does that for a file's own

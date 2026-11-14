@@ -1,5 +1,7 @@
 # A `break` inside the arm decides which case keeps a shared tail call
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** several cases of a switch end in the same tail call (`FinishedPlayingScannerDialogue()`), and the original

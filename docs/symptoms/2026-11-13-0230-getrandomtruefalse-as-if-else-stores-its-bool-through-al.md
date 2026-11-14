@@ -1,5 +1,7 @@
 # GetRandomTrueFalse as an if and else stores its bool through al; as a ternary, in memory or another register
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a bool from `CGeneral::GetRandomTrueFalse()` stored straight into a variable, where the original has

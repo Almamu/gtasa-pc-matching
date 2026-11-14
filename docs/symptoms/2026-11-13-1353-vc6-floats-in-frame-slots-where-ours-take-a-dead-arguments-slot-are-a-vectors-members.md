@@ -1,5 +1,7 @@
 # VC6: floats in frame slots of their own, where ours take a dead argument's slot, are the members of a vector
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 has every instruction of the original but its frame is 8 bytes short

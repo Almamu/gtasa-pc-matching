@@ -1,5 +1,7 @@
 # VC6: a 16-bit member saved in a 32-bit local takes a busy register, and a whole path's place follows
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 saves a 16-bit member round a call

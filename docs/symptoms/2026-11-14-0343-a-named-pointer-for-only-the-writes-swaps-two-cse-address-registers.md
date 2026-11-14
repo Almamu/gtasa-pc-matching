@@ -1,5 +1,7 @@
 # A named pointer for only the writes and the `this` of a call swaps two CSE address registers
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a loop over `arr[index]` where cl keeps `index * size` and `&arr[index]` in two callee-saved registers

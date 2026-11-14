@@ -1,5 +1,7 @@
 # A member read through its getter in an argument is read before a later argument's call
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: order
 
 **Symptom:** `f(p->m_member, g())`: the original loads the member before it calls `g` (`mov edi, [edx+esi+5a0h];

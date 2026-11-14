@@ -1,5 +1,7 @@
 # A local the asm needs can be the DWARF's under another name, place or role
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a matched function keeps a local that Android's text doesn't have, with a comment saying the asm needs it

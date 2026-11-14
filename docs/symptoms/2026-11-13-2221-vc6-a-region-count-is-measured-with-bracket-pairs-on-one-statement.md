@@ -1,5 +1,7 @@
 # VC6: measure a scheduler region count with k bracket pairs round one right-hand side, and keep the paren count ahead of the commute temporaries at a multiple of 4
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare (VC6) function has every x87 instruction right, but a few integer instructions sit in the wrong

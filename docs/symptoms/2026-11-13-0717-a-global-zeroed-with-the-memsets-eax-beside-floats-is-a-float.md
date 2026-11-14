@@ -1,5 +1,7 @@
 # A global zeroed with the memset's `eax`, beside floats, where ours uses the zero register: it's a float
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** after an inline `memset(..., 0, ...)` (`xor eax, eax` / `rep stosd`) the original stores `eax` to a run of

@@ -1,5 +1,7 @@
 # A global stored to two members is read once only in a chained assignment
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: order
 
 **Symptom:** the original loads a global once and stores it to two members through a register copy (`mov edx,

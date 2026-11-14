@@ -1,5 +1,7 @@
 # Bool flags shifted into one value are factored into a shift chain; multiplied, they aren't
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: order
 
 **Symptom:** a value built from several 0/1 flags ORed together, where the original works out each term with its own

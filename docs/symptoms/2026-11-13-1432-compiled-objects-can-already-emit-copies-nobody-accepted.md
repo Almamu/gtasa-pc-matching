@@ -1,5 +1,7 @@
 # Compiled objects can already emit copies nobody accepted
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a run of small unplaced functions sits in front of a file whose code is matched (Vehicle.cpp's

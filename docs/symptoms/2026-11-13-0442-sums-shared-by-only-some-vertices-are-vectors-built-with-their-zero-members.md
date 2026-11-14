@@ -1,5 +1,7 @@
 # Sums shared by only some of the vertices are vectors built with their zero members
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** four vertices are a centre plus or minus two offsets, and the original computes `Coors.x - Offset1` once

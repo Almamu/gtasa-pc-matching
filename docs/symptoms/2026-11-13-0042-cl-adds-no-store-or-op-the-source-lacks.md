@@ -1,5 +1,7 @@
 # What the asm proves the source had: a repeated store, an or, a store a path cross-jumps to, a switch's dec
 
+Folded into docs/decompiling.md#statements-the-asm-shows on 2026-11-14.
+
 Family: order
 
 **Symptom:** a FAKEMATCH whose workaround adds a statement Android doesn't have, where the asm executes exactly that

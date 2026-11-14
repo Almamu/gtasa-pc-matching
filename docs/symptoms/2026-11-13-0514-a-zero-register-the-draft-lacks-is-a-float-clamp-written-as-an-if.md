@@ -1,5 +1,7 @@
 # A zero register the draft lacks is a float clamp written as an `if`
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original keeps 0 in a callee-saved register for the whole function (`xor ebp, ebp` near the top, then

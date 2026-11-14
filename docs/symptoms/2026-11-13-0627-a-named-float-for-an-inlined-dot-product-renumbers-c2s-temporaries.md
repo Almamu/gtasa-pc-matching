@@ -1,5 +1,7 @@
 # A named float for an inlined dot product renumbers C2's temporaries, which decides a loop's dot product order
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** with every mnemonic of a function the original's, the dot products in its loops that read a vector through

@@ -1,5 +1,7 @@
 # A switch case with its own test that does nothing held a statement cl deleted later
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original's switch tests a case explicitly (`sub eax, 0; je end`) though that case's code is nothing

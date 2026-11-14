@@ -1,5 +1,7 @@
 # VC6: integer moves a place early or late among x87 instructions move with brackets round products or right-hand sides
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare function (VC6, `/G5`) has every instruction of the original, the x87 ones in the original's

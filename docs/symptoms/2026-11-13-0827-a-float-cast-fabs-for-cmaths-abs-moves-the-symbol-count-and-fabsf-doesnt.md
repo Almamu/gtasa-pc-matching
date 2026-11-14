@@ -1,5 +1,7 @@
 # `(float)fabs(x)` for `CMaths::Abs(x)` moves C2's symbol count, `fabsf(x)` doesn't: a probe for a count mod 8
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** one term of a dot product has its factors the other way round (`fld [esi + 44h] / fmul [eax + 10h]` for

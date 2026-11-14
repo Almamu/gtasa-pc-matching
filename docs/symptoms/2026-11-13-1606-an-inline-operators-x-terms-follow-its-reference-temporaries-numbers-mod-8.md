@@ -1,5 +1,7 @@
 # An inline operator's x terms follow its reference temporaries' numbers mod 8
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** `v = (v + w) / 2.0f;` on two members through `this` (CVector's inline `operator+` taking references)

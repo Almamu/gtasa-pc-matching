@@ -1,5 +1,7 @@
 # A count of C2 temporaries decides a wrapped sum of squares and an lea's base
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a `Magnitude()` sums its squares in another order than the original (cl x, y, z in one place and z, x, y

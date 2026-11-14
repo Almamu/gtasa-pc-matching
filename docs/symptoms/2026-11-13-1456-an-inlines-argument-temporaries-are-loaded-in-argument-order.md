@@ -1,5 +1,7 @@
 # An inline's argument temporaries are loaded in argument order
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** an expression of several calls to a float inline (`CMaths::Sqr(a) - CMaths::Sqr(b) - CMaths::Sqr(c)`)

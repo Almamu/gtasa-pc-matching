@@ -1,5 +1,7 @@
 # VC10 calls CMaths::Max out of line in a big function where Steam inlines it, unless Max is an if and two returns
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a rewritten draft whose VC10 build (`tools/dual.py --nonmatching --diff`) has `sub esp, 8; fstp [esp + 4];

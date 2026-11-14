@@ -1,5 +1,7 @@
 # A failing return laid out after the function's last `return true` is the success path inside an `if`
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original has one `return false` block as the very last block of the function, after the

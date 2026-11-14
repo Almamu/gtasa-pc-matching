@@ -1,5 +1,7 @@
 # A named object passed with `lea` has one more frame reference than a temporary
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: classes
 
 **Symptom:** the original constructs a class object (a `CMatrix` from an `RwMatrix *`), then passes it to an operator

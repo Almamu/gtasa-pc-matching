@@ -1,5 +1,7 @@
 # One assignment fewer of a constant frees its register for another constant
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original keeps a mask in a callee-saved register for the whole function (`mov ebx, 100h` once, then

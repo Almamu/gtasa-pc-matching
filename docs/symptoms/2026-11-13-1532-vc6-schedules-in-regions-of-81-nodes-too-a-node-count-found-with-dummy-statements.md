@@ -1,5 +1,7 @@
 # VC6 schedules in regions of 81 nodes too: integer instructions a place off are a node count, found with dummy statements
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare function (VC6, `/G5`) has a long run of x87 statements followed by integer ones (zero

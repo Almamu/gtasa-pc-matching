@@ -1,5 +1,7 @@
 # A store scheduled between a test and its jump is the statement ahead of the if, and it moves registers far away
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: order
 
 **Symptom:** a draft has `this` and a counter in each other's registers through a whole function and stack slots that

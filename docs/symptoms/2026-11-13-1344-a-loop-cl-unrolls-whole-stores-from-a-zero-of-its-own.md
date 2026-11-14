@@ -1,5 +1,7 @@
 # A loop cl unrolls whole stores from a zero of its own; stores from the function's shared zero are statements
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a run of zero stores to an array (or a few globals) uses a different zero from the rest of the function: a

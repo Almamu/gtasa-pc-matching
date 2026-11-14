@@ -1,5 +1,7 @@
 # One slot for values from two blocks is one variable
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original stores the results of two separate blocks (two reciprocals, say) to the same stack slot, and

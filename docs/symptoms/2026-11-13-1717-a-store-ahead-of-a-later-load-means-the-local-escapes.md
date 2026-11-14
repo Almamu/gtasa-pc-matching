@@ -1,5 +1,7 @@
 # A vector copy's store issued ahead of the next load: the local's address escapes
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a CVector copied member by member (`mov edx, [eax]; mov [esp+n], edx; mov edx, [eax+4]; ...`) where the

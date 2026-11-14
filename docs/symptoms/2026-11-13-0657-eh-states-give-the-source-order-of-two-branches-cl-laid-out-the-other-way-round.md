@@ -1,5 +1,7 @@
 # EH states give the source order of two branches cl laid out the other way round
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function tests `a || b` at the top and its two big branches come in the opposite order to the

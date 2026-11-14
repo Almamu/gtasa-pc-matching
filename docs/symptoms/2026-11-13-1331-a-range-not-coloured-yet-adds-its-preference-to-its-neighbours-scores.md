@@ -1,5 +1,7 @@
 # A range that isn't coloured yet adds its preferences to the scores of the ranges it interferes with
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a parameter takes `edi` (or `esi`) in a function with an inline `memcpy`, where the original keeps it in

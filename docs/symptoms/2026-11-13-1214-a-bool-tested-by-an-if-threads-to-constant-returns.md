@@ -1,5 +1,7 @@
 # A bool tested by an if threads to constant returns; one returned as a value doesn't
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original ends in two exits, `xor al, al / ... ret` and `mov al, 1 / ... ret`. Android's

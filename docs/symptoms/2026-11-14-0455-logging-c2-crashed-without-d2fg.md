@@ -1,5 +1,7 @@
 # The logging C2.DLL stopped with C1001 when run without /d2Fg
 
+Folded into docs/decompiling.md#the-logging-compiler on 2026-11-14.
+
 Family: tools
 
 **Symptom:** `logging-cl.py` without a `/d2Fg<file>` stops with `fatal error C1001: INTERNAL COMPILER ERROR (compiler

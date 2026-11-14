@@ -1,5 +1,7 @@
 # RenderWare's SDK objects are an exact compile target
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a RenderWare draft won't match and its notes blame "the SDK's compiler". The SDK's own objects

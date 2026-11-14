@@ -1,5 +1,7 @@
 # A float that's only copied adds no scheduler node, named or bracketed
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a draft whose only region is capped at 82 nodes with no `#615` pseudo-instructions in it (only copies of

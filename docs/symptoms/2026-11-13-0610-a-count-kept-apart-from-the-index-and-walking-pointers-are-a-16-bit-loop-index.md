@@ -1,5 +1,7 @@
 # A count kept apart from the index, with walking pointers, is a 16-bit loop index
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a loop over a few small arrays where the original has a pointer per array stepped by the element size

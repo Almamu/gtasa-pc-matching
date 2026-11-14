@@ -1,5 +1,7 @@
 # A NULL returned with its own `xor eax, eax` on one path is a store on that path
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a result variable starts as `NULL` (`xor edi, edi` before the switch) and most paths return it from its

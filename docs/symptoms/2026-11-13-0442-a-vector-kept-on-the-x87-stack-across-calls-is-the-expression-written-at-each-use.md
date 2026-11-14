@@ -1,5 +1,7 @@
 # A vector kept on the x87 stack across calls is the expression written at each use
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** the original scales a vector once, keeps its components on the x87 stack for the rest of the function

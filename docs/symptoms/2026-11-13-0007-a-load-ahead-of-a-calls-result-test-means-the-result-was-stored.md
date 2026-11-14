@@ -1,5 +1,7 @@
 # A load scheduled ahead of a call result's test means the result was stored first
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: order
 
 **Symptom:** right after a bool call, the original loads a value (`fld [col.z]`) before `test al, al`, and on the

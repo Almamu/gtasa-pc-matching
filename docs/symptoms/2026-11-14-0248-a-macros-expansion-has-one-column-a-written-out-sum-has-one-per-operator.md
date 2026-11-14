@@ -1,5 +1,7 @@
 # A macro's expansion has one column in the line table; a written-out expression has one per operator
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a tag replaces an SDK macro Android uses with the expression written out, because the macro's brackets give

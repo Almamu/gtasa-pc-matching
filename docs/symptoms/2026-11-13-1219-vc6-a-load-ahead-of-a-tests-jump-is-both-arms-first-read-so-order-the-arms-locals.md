@@ -1,5 +1,7 @@
 # VC6: a load ahead of a test's jump is both arms' first read, so order each arm's locals to start with it
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original has a member's load between a `cmp` and its jump (`cmp ecx, edx; mov edx, [ebx+4]; ja`), and

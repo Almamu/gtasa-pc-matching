@@ -1,5 +1,7 @@
 # An unsigned count tested as `<= 0` gives `cmp 0, n; sbb al, al; inc al`
 
+Folded into docs/decompiling.md#where-the-rewritten-forms-come-from on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a bool function ends `xor ecx, ecx; cmp ecx, edx; sbb al, al; inc al` on an unsigned counter, where ours,

@@ -1,5 +1,7 @@
 # VC6: a value packed back into its own variable keeps its register, and three callee-saved registers rotate without it
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 has three callee-saved registers rotated through the whole function

@@ -1,5 +1,7 @@
 # A limit whose arms each store to the member keeps the limited float in memory, and moves registers far away
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a float local the original keeps in memory all through (stored and loaded straight back, `fstp [x]` /

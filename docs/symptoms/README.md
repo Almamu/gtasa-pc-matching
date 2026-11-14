@@ -33,6 +33,14 @@ file per finding, so that pull requests don't all append to the same table.
 
 Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 
+## Folded by hand
+
+The findings of 2026-11-13 and 2026-11-14 were folded into the sections of `decompiling.md` they belong to by hand,
+as prose rather than table rows, and their files were kept: each has a `Folded into docs/decompiling.md#<section>` line
+(or `Superseded by ...`) under its title. Files without that line weren't folded, as they're open, unconfirmed or one
+function's (the list is in [the journal](../journal/2026-11-14-0918-solo42-fold-symptoms.md)). `foldsymptoms.py` doesn't
+look for the line yet, so it would append the folded files as rows as well: skip them before running it.
+
 ## Folded files
 
 Each of these is now a row of the table named beside it:

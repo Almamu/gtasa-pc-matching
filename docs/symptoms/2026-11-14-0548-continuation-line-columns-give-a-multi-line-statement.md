@@ -1,5 +1,7 @@
 # A row at an indent-plus-four column is a continuation line, which recovers a statement's text
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: order
 
 **Symptom:** libGTASA's rows for a statement sit at columns that fit no spelling on one line (an operator at 43 and

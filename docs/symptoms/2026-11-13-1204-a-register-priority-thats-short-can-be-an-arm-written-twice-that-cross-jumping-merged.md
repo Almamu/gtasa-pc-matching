@@ -1,5 +1,7 @@
 # A register priority that's short can be an arm written twice, which cross-jumping merged
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft is the original's instruction for instruction except for registers, and the allocator's log says

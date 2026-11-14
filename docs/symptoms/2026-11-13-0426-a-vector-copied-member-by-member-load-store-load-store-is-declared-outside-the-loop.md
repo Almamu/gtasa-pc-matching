@@ -1,5 +1,7 @@
 # A vector copied load, store, load, store inside a loop is a local declared outside it
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** in a loop's body the original copies a `CVector` through a pointer one member at a time, each store straight

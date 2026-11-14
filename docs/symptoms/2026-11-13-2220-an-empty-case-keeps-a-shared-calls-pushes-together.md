@@ -1,5 +1,7 @@
 # An empty case keeps a shared call's pushes together
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a switch over two adjacent values with one body comes out as `dec eax; je L; dec eax; jne skip; L:` in

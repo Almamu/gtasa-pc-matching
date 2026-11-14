@@ -1,5 +1,7 @@
 # An inlined call's argument that lives in memory is the only one with a DWARF location: it names v1 or v2
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a draft is stuck on an operand order inside an inline whose arguments Android's text may have the wrong way

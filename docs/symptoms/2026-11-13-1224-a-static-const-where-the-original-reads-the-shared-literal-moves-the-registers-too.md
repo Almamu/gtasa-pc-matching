@@ -1,5 +1,7 @@
 # A `static const` float where the original reads the shared literal moves the registers too
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** a draft that is Android's text keeps a pointer on the stack that the original has in a register, with

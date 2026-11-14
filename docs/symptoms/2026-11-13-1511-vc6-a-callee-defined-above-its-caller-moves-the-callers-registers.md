@@ -1,5 +1,7 @@
 # VC6: a callee defined above its caller moves the caller's registers; the binary's function order is the source's
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 has the original's code shape, frame and inlining, but its allocation is

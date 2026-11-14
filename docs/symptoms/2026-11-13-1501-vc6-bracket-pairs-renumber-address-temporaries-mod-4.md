@@ -1,5 +1,7 @@
 # VC6: bracket pairs ahead of a sum renumber its address temporaries, and only the count mod 4 matters
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a RenderWare (VC6) draft loads the other operand of a product of two member reads first, or adds a sum's

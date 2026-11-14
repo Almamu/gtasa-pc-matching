@@ -1,5 +1,7 @@
 # An inline reader's return local is a live range of its own; a read straight through the pointer isn't
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a chain of reads through a moving pointer (`JumpTo = ReadInt32FromScript(pc); pc = &ScriptSpace[JumpTo];`

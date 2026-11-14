@@ -1,5 +1,7 @@
 # A product cl shares and the original recomputes has its double constant grouped first
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** the draft loads a `double` constant once and keeps a float product on the x87 stack for a later statement

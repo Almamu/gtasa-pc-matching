@@ -1,5 +1,7 @@
 # `xor` between two bools is a `^` in the source
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original compares two bools (here a bitfield bit and a `bool` set by a float compare) with `xor dl, al;

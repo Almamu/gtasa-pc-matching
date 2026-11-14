@@ -1,5 +1,7 @@
 # A position copied in each arm of GetPosition's test is the other branch's copy written member by member
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: flow
 
 **Symptom:** `if (p) v = p->GetPosition(); else v = other;`. The original copies the position separately in each arm

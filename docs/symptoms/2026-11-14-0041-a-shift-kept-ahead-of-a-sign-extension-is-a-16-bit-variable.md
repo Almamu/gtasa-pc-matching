@@ -1,5 +1,7 @@
 # A shift kept ahead of a 16-bit sign extension is a 16-bit variable, not an expression
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a value is packed into a colour with shifts (`RwIm3DVertexSetRGBA`'s `(a) << 24 | (r) << 16 | ...`). The

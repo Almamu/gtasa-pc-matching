@@ -1,5 +1,7 @@
 # A hand-expanded SDK macro is smaller than the macro, and moves VC6's inline budget
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under VC6 a helper the original calls out of line at a function's last call site is expanded in ours, and

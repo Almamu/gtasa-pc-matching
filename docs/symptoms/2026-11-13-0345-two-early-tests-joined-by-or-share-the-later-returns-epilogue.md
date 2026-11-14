@@ -1,5 +1,7 @@
 # Two early tests joined by `||` share the later returns' epilogue; two ifs give the first its own
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original pushes one register on entry, runs two tests that each `return FALSE`, and its first return

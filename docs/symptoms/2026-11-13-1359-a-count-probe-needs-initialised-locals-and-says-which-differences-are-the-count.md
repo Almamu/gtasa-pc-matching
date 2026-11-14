@@ -1,5 +1,7 @@
 # A count probe needs initialised locals, and it says which of a draft's differences are the count
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a near-miss draft has several operand-order differences that the commute log puts down to C2's symbol

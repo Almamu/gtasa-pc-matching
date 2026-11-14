@@ -1,5 +1,7 @@
 # VC6: a float getter's bracketed return makes its inlined copy go through the FPU
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: floats
 
 **Symptom:** RenderWare (VC6): a float read through an inlined getter and stored, unchanged, into a local or a field is

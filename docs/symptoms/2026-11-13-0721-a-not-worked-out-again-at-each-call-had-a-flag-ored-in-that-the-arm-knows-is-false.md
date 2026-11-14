@@ -1,5 +1,7 @@
 # A `!flag` worked out again at each call had a flag `||`ed in that the arm knows is false
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** in one arm of an `if`, the original works a `bool` argument out again at each of two calls (`mov al,

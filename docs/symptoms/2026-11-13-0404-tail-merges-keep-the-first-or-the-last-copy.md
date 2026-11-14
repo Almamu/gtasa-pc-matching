@@ -1,5 +1,7 @@
 # Cross-jumping keeps the first or the last of a run of identical returns, never one in the middle
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function has several identical early returns (`if (...) return FALSE;` four times) and the original keeps

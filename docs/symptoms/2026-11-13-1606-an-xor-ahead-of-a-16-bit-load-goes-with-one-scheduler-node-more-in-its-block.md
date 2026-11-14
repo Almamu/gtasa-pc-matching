@@ -1,5 +1,7 @@
 # An `xor` ahead of a 16-bit load goes with one scheduler node more in its block
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: order
 
 **Symptom:** a block that starts by loading a 16-bit member has `xor edx, edx / mov dx, word ptr [...]` in the draft

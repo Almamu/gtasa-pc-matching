@@ -1,5 +1,7 @@
 # A branch that won't take Android's form can be waiting on a mismatch further down
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original has a call in each arm of an inline's ternary (`je`; `add esi, 30h`; `push esi`; `lea ecx`;

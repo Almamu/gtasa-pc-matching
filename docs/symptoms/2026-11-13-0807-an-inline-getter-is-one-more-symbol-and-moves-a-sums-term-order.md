@@ -1,5 +1,7 @@
 # An inline getter is one more C2 symbol, and that count orders a sum's terms: read the public member directly
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a three-term sum (a `DotProduct`, a `MagnitudeSqr`) adds its terms in another order than the original, no

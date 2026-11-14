@@ -1,5 +1,7 @@
 # A paren node takes the fadd's latency, so the fcomp issues before the integer stores
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: floats
 
 **Symptom:** integer stores or `xor reg, reg` clears that the source writes before a float comparison sit in the

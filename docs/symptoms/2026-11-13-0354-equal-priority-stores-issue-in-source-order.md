@@ -1,5 +1,7 @@
 # Equal-priority stores issue in source order, and a struct copy's last store ties with them
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** in a block that fills locals (a DirectSound buffer description, a vertex), the stores of constants are in

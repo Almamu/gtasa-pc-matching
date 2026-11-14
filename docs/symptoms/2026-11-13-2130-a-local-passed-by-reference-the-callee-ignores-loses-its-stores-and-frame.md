@@ -1,5 +1,7 @@
 # A local passed by reference to a callee in the file that never reads it loses its stores, and the frame shrinks
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the draft's frame is smaller than the original's (here 0x18 bytes), a local the original stores before a

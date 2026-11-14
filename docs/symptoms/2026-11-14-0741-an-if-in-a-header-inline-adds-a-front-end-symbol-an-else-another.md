@@ -1,5 +1,7 @@
 # An if in a header's inline adds a front-end symbol, an else another
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: locals
 
 **Symptom:** rewriting a shared inline's body, with the same declarations and the same code where it's called, flips

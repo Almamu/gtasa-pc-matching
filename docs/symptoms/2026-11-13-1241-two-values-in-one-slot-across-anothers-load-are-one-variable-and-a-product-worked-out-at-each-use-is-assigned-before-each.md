@@ -1,5 +1,7 @@
 # Two values in one slot across another variable's load are one variable, and a product worked out at each use is assigned before each
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft whose instructions are nearly the original's has four constants' slots and half a dozen floats'

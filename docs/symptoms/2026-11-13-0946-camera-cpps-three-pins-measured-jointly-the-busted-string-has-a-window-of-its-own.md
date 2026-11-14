@@ -1,5 +1,7 @@
 # Camera.cpp's three pins measured jointly: the "BUSTED" string has a window of its own
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** one more header symbol ahead of Camera.cpp (`CPad::ResetAverageWeapon`'s declaration out of its `#ifdef`,

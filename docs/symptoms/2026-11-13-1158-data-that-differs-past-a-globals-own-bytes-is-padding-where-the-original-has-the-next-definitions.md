@@ -1,5 +1,7 @@
 # Data that differs past a global's own bytes is padding where the original has the next definitions
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: data
 
 **Symptom:** try-func says `data at 8cc538 differs: d007000000000000 against d00700009a99193f` for an `int32` whose

@@ -1,5 +1,7 @@
 # A product Android multiplies by 0.0f can be the sine of a local that's always zero
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: game
 
 **Symptom:** Android's source has `x - x * fPulseFrac * 0.0f` and a local commented as unused, its DWARF location a

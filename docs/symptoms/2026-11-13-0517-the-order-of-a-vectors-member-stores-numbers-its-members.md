@@ -1,5 +1,7 @@
 # The order of a vector's member stores numbers its members
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a dot product or sum of a vector's terms comes out with two terms the other way round, and its `commute`

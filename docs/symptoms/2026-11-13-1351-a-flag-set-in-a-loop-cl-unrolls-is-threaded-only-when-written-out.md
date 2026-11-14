@@ -1,5 +1,7 @@
 # A flag set in a constant loop's last pass jumps straight to its test's true side: write the passes out
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a small constant `for` loop that sets a flag (`bResync = true;`) is unrolled whole, each pass ending in

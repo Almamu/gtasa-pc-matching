@@ -1,5 +1,7 @@
 # Stack slots are packed by size, references and lifetimes, not by declarations
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft has the original's instructions and only stack offsets differ: two locals swapped, a local

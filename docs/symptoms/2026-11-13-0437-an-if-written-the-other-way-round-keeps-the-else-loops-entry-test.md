@@ -1,5 +1,7 @@
 # An `if` written the other way round keeps the else loop's entry test, and with it the registers
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: loops
 
 **Symptom:** `if (a < b) { for (i = a; i <= b; i++) ... } else { for (i = a; i >= b; i--) ... }`, and the original has

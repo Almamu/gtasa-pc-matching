@@ -1,5 +1,7 @@
 # A test or load with no jump after it is the original's `if`, whose arms compile the same
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original sets flags and never reads them (`test al, 1` after `rand()`, a bare `fnstsw ax` after the

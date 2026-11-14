@@ -1,5 +1,7 @@
 # An address-passed local's lifetime starts with its block
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a script command's frame is a few bytes smaller than the original's, or its 4-byte slots are grouped

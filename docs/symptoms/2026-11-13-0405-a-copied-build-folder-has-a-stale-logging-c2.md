@@ -1,5 +1,7 @@
 # A worktree's copied build folder can hold a logging C2.DLL without the newest hooks
 
+Folded into docs/decompiling.md#the-logging-compiler on 2026-11-14.
+
 Family: tools
 
 **Symptom:** `logging-cl.py` runs and logs the inliner, constants and registers, but no `blocks` lines (or no `x87`/

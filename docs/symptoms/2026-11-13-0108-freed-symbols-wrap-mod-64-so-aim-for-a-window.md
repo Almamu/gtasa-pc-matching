@@ -1,5 +1,7 @@
 # Freed symbols wrap mod 64: aim header removals at a window, not at "as many as possible"
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: tools
 
 **Symptom:** dropping invented inline getters from a widely included header to buy count room (symptom

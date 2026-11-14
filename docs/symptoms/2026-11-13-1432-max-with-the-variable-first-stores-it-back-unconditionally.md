@@ -1,5 +1,7 @@
 # MAX with the variable first stores it back unconditionally
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a clamp of a byte member, `m = MAX(k, m)`, compiles to a store only on the clamping path (`cmp al, 6; jae

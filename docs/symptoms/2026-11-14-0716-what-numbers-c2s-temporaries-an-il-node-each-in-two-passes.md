@@ -1,5 +1,7 @@
 # What numbers C2's temporaries: an IL node each, in two passes, and which getters count
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a draft is off only by the order of a `+=`, a sum's terms or a product's factors, the `commute` line ranks

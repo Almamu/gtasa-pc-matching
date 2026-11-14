@@ -1,5 +1,7 @@
 # A probe store says whether a missing zero register is one reference short
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original keeps 0 in a callee-saved register for part of a function (`xor ebx, ebx`, then `cmp eax,

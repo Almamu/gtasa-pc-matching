@@ -1,5 +1,7 @@
 # SecuROM's push / mov / cmp / pop for a cmp with a constant
 
+Folded into docs/decompiling.md#where-the-rewritten-forms-come-from on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a function `config/rewritten.csv` lists differs only where cl has `cmp r2, imm` and the original has

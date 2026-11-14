@@ -1,5 +1,7 @@
 # A switch case's inline frequency, and reading what a verdict needs from `early`
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original inlines (or calls) a function at one site where cl does the other, and the question is

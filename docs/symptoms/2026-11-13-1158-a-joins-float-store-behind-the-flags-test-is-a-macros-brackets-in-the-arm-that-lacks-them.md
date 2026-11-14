@@ -1,5 +1,7 @@
 # A join's float store behind the flag's test is a macro's brackets in the arm that lacks them
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** two arms of an `if`/`else` each end by assigning the same float local, cl merges the two `fstp`s into the

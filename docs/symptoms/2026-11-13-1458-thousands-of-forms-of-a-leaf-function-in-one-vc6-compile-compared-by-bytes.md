@@ -1,5 +1,7 @@
 # Thousands of forms of a small function in one VC6 compile, compared by bytes
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a RenderWare draft (VC6) is down to an operand order, a sum's order or the place of a few instructions, and

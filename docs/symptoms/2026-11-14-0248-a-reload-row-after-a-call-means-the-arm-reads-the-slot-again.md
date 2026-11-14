@@ -1,5 +1,7 @@
 # A reload row after a call means the arm reads the slot again
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a loop that filters an array (`out[i] = test(in[i]) ? in[i] : NULL`) comes out with cl walking the input

@@ -153,7 +153,8 @@ the dword below `esp` is written). `--equivalent` takes them only where all of i
 but padding between the four, `r1` and `r2` two different 32-bit registers other than `esp`, the same `r2` and the
 same 32-bit value as cl's `cmp`, and no relocation on cl's; a branch, table entry or reference to anywhere in it past
 the `push` doesn't match. Of the 33 recorded drafts in rewritten functions, compared as equivalent with and without
-the change, only 470510's result changed.
+the change, only 470510's result changed ([11-14-0326](symptoms/2026-11-14-0326-crack-push-mov-cmp-pop-for-cmp-imm.md)). The same function's `cmp 0, n; sbb al, al; inc al` is
+in the cracked exe's copy too, so it's cl's, an unsigned `n <= 0` ([11-13-1719](symptoms/2026-11-13-1719-an-unsigned-count-tested-as-le-0-gives-cmp-sbb-inc.md)).
 
 ### Dual matches
 
@@ -200,6 +201,18 @@ A VC10 difference only proves something about the source when the Steam pair is 
 some code: `CReplay`'s packet sizes are different (the switch on the packet type in `StreamAllNecessaryCarsAndPeds`
 steps `0x34` where VC10 gives `0x38` from our source, which is 1.0's), and `CReplay::TriggerPlayback` calls a function 1.0
 doesn't. Those stay equivalent, as do pairs that are only `likely`, where a difference can be the map's.
+
+That makes Steam's exe a second witness, but only for the functions SecuROM rewrote, whose 1.0 bytes are gone: for
+any other function the compact exe is the evidence. `dual.py --nonmatching --diff` compares a draft's VC10 side, and
+what it's shown so far:
+
+- A VC10 difference inside an inline every caller shares, where all of Steam's callers differ the same way, is the
+  re-release's header, not the function: leave it equivalent ([11-14-0645](symptoms/2026-11-14-0645-steam-shared-inlines-differ-from-1-0.md)).
+- An extra `fstp`/`fld` before a `Magnitude()`'s sqrt is Vector.h's bracketed `CMaths::Sqrt((MagnitudeSqr()))`, the same
+  in every caller: put it aside rather than respell the caller ([11-14-0815](symptoms/2026-11-14-0815-vc10-tells-the-bracketed-magnitude-apart.md)). A `Max` or `Min` VC10 calls where
+  Steam inlines it is Maths.h's ternary ([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)).
+- VC10 keeps some values in memory in source order where cl 13 schedules them, which shows which statement came
+  first ([11-14-0104](symptoms/2026-11-14-0104-a-value-set-before-other-code-has-a-live-range-across-it.md)).
 
 ### Patching dual functions in
 
@@ -263,19 +276,243 @@ When a call inlines on one side only, [the logging compiler](#the-logging-compil
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
 
-## The original's line table
+Rank drafts, and judge a change, by the masked sequence diff of the two instruction streams (cam4's `sd.py`, with
+`MASK=1 SCALED=1`: jump and call targets, absolute addresses and scaled-index displacements normalised, the larger of
+the two sides' differing instructions), not by bytes. The older `rank.py` cut each side after its last `ret`, and as the
+listing ends at the original's size, a draft longer than the original lost the original's last `ret` and was cut at an
+early return's: 6d05e0 counted 220 instead of 12, and drafts that differ after a mid-function `ret` were counted too
+low ([solo29's ranking](journal/2026-11-14-0621-solo29-drafts-re-ranked-by-the-sequence-diff.md)). For statements, read an aligned diff with the stack offsets masked (`align.py`'s
+`s` mode). A variant that lowers the count is only a form when the original's instructions at that statement show it:
+of 5172 generated variants, 61 lowered the count and none matched, and a falling count is often a later call no longer
+inlined, which makes the draft shorter rather than closer ([11-13-1428](symptoms/2026-11-13-1428-a-generated-variant-that-lowers-the-count-is-a-form-only-if-the-asm-has-it.md), [11-13-1505](symptoms/2026-11-13-1505-a-for-written-as-a-while-moves-the-inline-verdicts-behind-it.md),
+[11-13-1445](symptoms/2026-11-13-1445-a-comparison-flip-kept-for-its-count-was-wrong-read-the-entry-tests-of-both-arms.md)). Splitting every `||` and every case group into variants mechanically does find
+copies cl merged ([11-13-1303](symptoms/2026-11-13-1303-splitting-every-or-and-case-group-mechanically-finds-merged-copies.md)). For a RenderWare leaf, thousands of forms can go in one VC6
+compile, compared section by section with relocations zeroed; a form found that way is a FAKEMATCH unless the asm or the log says why ([11-13-1458](symptoms/2026-11-13-1458-thousands-of-forms-of-a-leaf-function-in-one-vc6-compile-compared-by-bytes.md)).
 
-libGTASA.so's DWARF has a row (line, column, is_stmt) for each run of instructions, and Android's r15c clang gives a
-statement written the original's way the original's rows, so the columns rebuild what the source said: an extra local,
-two statements in one, an operator order, a macro against an inline, a `for` against a `while` (docs/symptoms, from
-2026-11-14). `python3 tools/line-diff.py ADDRESS` compiles our text of a game function with r15c in place of Android's
+Most of a large draft's difference is usually a few statements that aren't Android's, readable straight off the
+original's code: read the integer code against the draft first ([11-13-0627](symptoms/2026-11-13-0627-a-draft-thousands-of-bytes-off-can-be-a-few-statements-not-androids.md),
+[11-13-0721](symptoms/2026-11-13-0721-flyingcontrols-statements-read-off-the-x87-code.md), [11-13-0638](symptoms/2026-11-13-0638-an-else-arm-laid-out-first-is-the-test-written-the-other-way.md)), fix the rest of the function before a branch that won't take
+Android's form, as the allocator colours the whole function at once ([11-13-0442](symptoms/2026-11-13-0442-a-branch-that-wont-take-androids-form-can-wait-on-a-mismatch-further-down.md)), and use
+[the original's debug info](#the-originals-debug-info) before calling anything a workaround.
+[Statements the asm shows](#statements-the-asm-shows) has what's been read off it so far.
+
+## The original's debug info
+
+Android's `libGTASA.so` was built from the same source with debug info, and `../gtasa-android` has the tools to read it.
+It's the original's text seen through another compiler (clang r15c): which locals were declared, where, in which
+lexical block, which inlines were called, and the line and column of every row. It has settled more FAKEMATCH tags than
+anything else, both ways. Run from `../gtasa-android`:
+
+```sh
+python3 tools/locals.py lib/armeabi-v7a/libGTASA.so <mangled>       # every local, its line and block, inlined calls
+python3 tools/lines.py lib/armeabi-v7a/libGTASA.so <mangled> --cols # the line table's rows, line:column
+llvm-dwarfdump --debug-info --name=<mangled> -c lib/armeabi-v7a/libGTASA.so   # location lists
+build/clang-r15c-build/bin/clang++ --target=armv7a-linux-androideabi -mthumb -O2 -g -c t.cpp   # a candidate's rows
+llvm-dwarfdump --debug-line t.o
+```
+
+- **Locals.** `locals.py` lists every declared local with its line, `[no location]` and `[abstract only]` included, and
+  every inlined call with its line. Before calling an extra local or call a workaround, look for it there: `camPos` in
+  `CShadowCamera::SetCenter` (#1712), garages.cpp's `pGarage` (#779) and the `_NotInWorld` inline in
+  `IsDummyPointerValid` (#613) lost their tags. It cuts both ways: the dead locals of #1790, #1270, #1153 and #831 aren't
+  in it, so "the original had more locals" is ruled out there ([11-14-0129](symptoms/2026-11-14-0129-the-originals-dwarf-lists-the-locals-and-inlined-calls-android-dropped.md)). Count workarounds
+  (casts, brackets, `nUnusedN` pads) go once the DWARF's dropped locals are declared where it puts them, with a value:
+  each counts, and inside a helper once per inlined copy ([11-14-0220](symptoms/2026-11-14-0220-locals-androids-text-dropped-are-in-the-originals-dwarf-and-count.md); a list in
+  `/home/owner/.cache/gtasa-pc/nearmiss/dwarf-const.txt`). A local the asm needs can be the DWARF's under another name,
+  place or role, and a column can show which variable took the value (a parameter, a chained assignment) when none is
+  listed ([11-14-0434](symptoms/2026-11-14-0434-a-local-the-asm-needs-can-be-the-dwarfs-under-another-name-or-place.md), [11-14-0751](symptoms/2026-11-14-0751-the-line-tables-columns-rebuild-a-statement-a-local-stands-in-for.md)). Without a DWARF local, the asm alone isn't evidence for one.
+- **Lexical blocks.** A local in a block that runs to the end of the body means the rest is nested in an `if`, not
+  behind an early return ([11-14-0233](symptoms/2026-11-14-0233-a-dwarf-lexical-block-round-the-rest-of-a-body-is-an-if-not-an-early-return.md)); a second local of the same name at function level after an `if`
+  means the `if` returned ([11-14-0514](symptoms/2026-11-14-0514-a-local-in-no-lexical-block-after-an-if-means-the-if-returned.md)). Two locals of one name are two variables, and one `i` with no block of
+  its own is one counter reused after its `for` ([11-14-0434](symptoms/2026-11-14-0434-a-for-counter-reused-after-the-loop-is-the-dwarfs-one-i.md)). The blocks also say where an escaping local
+  was declared, which orders the stores of nested blocks ([11-14-0331](symptoms/2026-11-14-0331-an-escaping-local-later-in-the-block-orders-the-blocks-stores.md)).
+- **Columns.** A tab is one column, so a statement at depth `d` is at column `d + 1` and an `if`'s condition at `d + 5`
+  ([11-14-0023](symptoms/2026-11-14-0023-an-early-return-before-the-tail-keeps-another-exits-copy.md)). A call's row is at the callee's name, an argument copy at the argument, a conversion at its
+  operand, arithmetic at its operator, a store at its `=`, an initialiser at the declared name; `-=` has its store and
+  subtraction at one column where `x = x - y` has two ([11-14-0130](symptoms/2026-11-14-0130-a-rows-columns-give-an-expressions-shape-check-them-with-r15c-clang.md), [11-14-0751](symptoms/2026-11-14-0751-the-line-tables-columns-rebuild-a-statement-a-local-stands-in-for.md)). Compile candidates
+  with r15c at the same indentation and compare rows. Every instruction of a macro is at the macro's column, where a sum
+  written out has one per operator ([11-14-0248](symptoms/2026-11-14-0248-a-macros-expansion-has-one-column-a-written-out-sum-has-one-per-operator.md)); a constant factor clang folded leaves its multiply at
+  the operator before the last operand ([11-14-0412](symptoms/2026-11-14-0412-a-folded-constant-factor-leaves-its-multiply-at-the-operator-before-the-last-operand.md)); rows at the statement's column plus 4 are continuation
+  lines ([11-14-0548](symptoms/2026-11-14-0548-continuation-line-columns-give-a-multi-line-statement.md)); `NULL != p` gives `p` a row of its own, where `if (p)` and `p != NULL` give
+  the same one ([11-14-0625](symptoms/2026-11-14-0625-a-null-first-test-loads-at-its-right-operands-column.md)); a select at a keyword's column is a `switch` ([11-14-0403](symptoms/2026-11-14-0403-a-select-whose-row-is-at-a-keyword-column-is-a-switch.md)).
+- **Tabs or spaces.** The original's files mix them, in one function sometimes: check a neighbouring line and a line of
+  fixed shape before reading a column as a depth ([11-14-0429](symptoms/2026-11-14-0429-the-originals-files-mix-tabs-and-spaces-so-check-a-columns-depth-on-a-neighbour.md)).
+- **Line order.** clang lays the arms of an `if` out either way, but each arm keeps its lines in source order, so the
+  arm with the lower lines is the `then` ([11-14-0541](symptoms/2026-11-14-0541-an-if-whose-arms-are-laid-out-the-other-way-round.md)). A `for` has its init, test and step rows on its header
+  line, a `while` its step further down ([11-14-0240](symptoms/2026-11-14-0240-a-loops-header-rows-tell-a-for-from-a-while.md)). Inlined calls whose lines sit between two cases mean each
+  case wrote the tail out ([11-14-0321](symptoms/2026-11-14-0321-calls-inlined-between-two-cases-mean-each-case-wrote-the-tail-out.md)); a second load row of the same element after a call means the arm read
+  it again ([11-14-0248](symptoms/2026-11-14-0248-a-reload-row-after-a-call-means-the-arm-reads-the-slot-again.md)).
+- **Line 0.** A line-0 row on plain code is clang merging two copies from different lines, and its column means
+  nothing. It can also be a phi's constant on an edge or a join reached by a third copy, and it says mobile's text had
+  two copies, not that PC's does: check the PC size against one copy ([11-14-0243](symptoms/2026-11-14-0243-a-line-0-row-on-plain-code-is-two-copies-clang-hoisted-or-merged.md), [11-14-0712](symptoms/2026-11-14-0712-line-0-bodies-in-libgtasa-can-be-one-body-on-pc.md)). The
+  location lists name what such a block holds ([11-14-0340](symptoms/2026-11-14-0340-a-locals-location-list-names-what-a-line-0-block-holds.md)). A `DW_AT_const_value` is one value for the whole
+  function, so other assignments never happened or were if-converted away.
+- **Arguments and walkers.** Of an inline's `const &` parameters, the one with a location is the argument in memory,
+  which gives the argument order ([11-14-0420](symptoms/2026-11-14-0420-an-inlined-calls-argument-in-memory-is-the-only-one-with-a-location.md)); the variable whose register the location lists step is the
+  walking pointer ([11-14-0548](symptoms/2026-11-14-0548-dwarf-locations-say-which-pointer-walks-and-which-is-returned.md)).
+- **RenderWare.** Compiling a whole RW file with r15c and diffing the rows function by function gives the SDK's guards,
+  flags and loop shapes (`helpers/rwline/fn.sh`), but Android's RW revision can be later: check the call list first
+  ([11-14-0414](symptoms/2026-11-14-0414-libgtasa-rows-give-the-rw-sdks-guards-flags-and-loop-shapes.md)).
+
+**Our text against it.** r15c gives a statement written the original's way the original's rows, so the rows of our
+text, compiled the same way, can be diffed against libGTASA's. `python3 tools/line-diff.py ADDRESS` (in this repository) compiles our text of a game function with r15c in place of Android's
 definition in Android's file of the unit, and diffs its rows against libGTASA's for that function: `split`, `merge`,
 `moved`, `ours`/`orig`, `col`, `shift`, `stmt` and `hdr` hunks, in our file's line numbers, with `=` on those
-Android's own text has too. Android's line numbers aren't the original's, so the tool pairs lines by the code, not by
-number. `--text FILE` tries another text of the function, `--prelude FILE` declares names Android's file lacks, and
+Android's own text has too. Android's line numbers aren't the original's (Timer.cpp:118-135 in Android's source is 369-395 in the line table),
+so the tool pairs lines by the code, not by number ([11-14-0908](symptoms/2026-11-14-0908-androids-line-numbers-arent-the-originals-pair-lines-by-code.md)). `--text FILE` tries another text of the function, `--prelude FILE` declares names Android's file lacks, and
 `--drafts --fakematch -j 8` runs every game draft and every matched function with a FAKEMATCH tag. It is read-only and
 needs ../gtasa-android: libGTASA.so, src/, tools/cc.sh and its devenv's bin (its docstring has the details). Read a hunk
 before acting on it: most same-count `col` hunks are spacing, and a mobile rewrite's rows don't apply.
+
+What it can't do: a missing row proves nothing, as clang folds stores into selects and drops no-ops, and a
+one-instruction getter missing from the inlines isn't evidence either.
+
+### CMaths::Min and Max
+
+Every inlined `Min` in libGTASA is at Maths.h:215:9 and then 216:3, and every `Max` at 223:9 and 224:3, never on a
+third line. Only `if (v1 < v2)` / `return v1;` / `return v2;` on separate lines, tab-indented, gives those rows under r15c,
+with or without an `else`; a ternary puts all of them on one line ([11-14-0741](symptoms/2026-11-14-0741-cmaths-min-and-max-are-an-if-and-else-in-the-original-the-line-tables-columns.md), [11-14-0755](symptoms/2026-11-14-0755-the-originals-min-and-max-are-an-if-and-two-returns.md)).
+So the original's are an `if` and two returns, and VC10 inlines `Max` the way the Steam exe does only in that form
+([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)). Maths.h still has the ternaries, tagged FAKEMATCH #2426: the original's form matches 5618d0
+and brings 5f1fa0 much closer, but breaks about ten matched functions, two of which (610560, 535fa0) only need
+Android's `MIN` where ours has `CMaths::Min`. A `CMaths::Min` that matches where Android has `MIN` or `MAX` is leaning
+on the ternary. Changing the body also changes symbol counts: an `if` in a header inline is one more front-end symbol
+for everything after it, and an `else` another ([11-14-0741](symptoms/2026-11-14-0741-an-if-in-a-header-inline-adds-a-front-end-symbol-an-else-another.md)). Do #2426 with `Min` and `Max` together.
+
+The macros: `MIN`/`MAX` name their arguments twice, so a value kept on the x87 stack under later statements is the
+macro, where the inline gives it no weight ([11-13-1344](symptoms/2026-11-13-1344-a-product-kept-on-the-x87-stack-under-the-next-statements-is-used-twice-min-the-macro.md)); `m = MAX(m, k)` stores back on both paths
+([11-13-1432](symptoms/2026-11-13-1432-max-with-the-variable-first-stores-it-back-unconditionally.md)); the constant as the first argument compares `fld k; fcomp st(1)` and, unsigned, `jbe`
+([11-13-0721](symptoms/2026-11-13-0721-flyingcontrols-statements-read-off-the-x87-code.md), [11-14-0233](symptoms/2026-11-14-0233-min-with-the-constant-first-compares-with-jbe.md)).
+
+## Statements the asm shows
+
+What a piece of the original's code says the source had, each read off a function that then matched, unless it says
+otherwise. cl 13 doesn't repeat a store to a local, turn an assignment into an `or`, or emit a switch's `dec` chain for
+an `if`, so when the asm executes exactly the statement a workaround adds, it's the original's statement, not a
+workaround ([11-13-0042](symptoms/2026-11-13-0042-cl-adds-no-store-or-op-the-source-lacks.md)). That doesn't hold where the asm only shows its side effects (a dead store
+cl removed, an extra EH state).
+
+### Android's unused declarations
+
+Android's compiler folds away what its decompilation then can't show, so a local Android declares and never uses is a
+hint that something had a name:
+
+- Restore every declaration Android has, even unused ones, before bracketing products or adding pads: they number
+  the locals after them into C2's next pool ([11-13-1012](symptoms/2026-11-13-1012-androids-unused-declarations-number-the-locals-after-them-into-c2s-next-pool.md)). A dropped one with a value counts in the
+  locals count, a class with no constructor included ([11-13-0207](symptoms/2026-11-13-0207-an-unused-locals-hit-is-often-an-android-local-the-pc-draft-dropped.md), [11-13-0503](symptoms/2026-11-13-0503-renderstoredshadows-dot-products-wanted-androids-unused-colpoint.md)).
+- Give an unused local the part of the expression its name suggests, in a statement of its own (`TurnMassA = ...;`):
+  the code is the same, with one more valued local and one more scheduler node ([11-13-0407](symptoms/2026-11-13-0407-a-declared-local-android-never-uses-names-a-subexpression.md)). An
+  unused `CVector` can be where a member was named directly ([11-13-0801](symptoms/2026-11-13-0801-a-member-only-reached-through-inline-operators-is-numbered-late.md)).
+- An unused `const` of 1.0f or 0 is a factor or term of statements that compile to nothing there and to self-copies
+  here: a member loaded and stored back to itself is `m *= DarknessMult;` ([11-13-0504](symptoms/2026-11-13-0504-a-member-copied-onto-itself-is-a-product-with-a-constant-one.md)). A product with 0.0f
+  can be the sine of a local that's always zero, which cl works out at run time ([11-13-0539](symptoms/2026-11-13-0539-a-product-android-multiplies-by-zero-can-be-a-sine-of-a-zero-local.md)).
+- A redundant store Android has in every arm may be in only some of the original's: count the arms that have it
+  ([11-13-0622](symptoms/2026-11-13-0622-a-redundant-store-android-has-in-every-arm-is-only-in-some-of-the-originals.md)). A tied store order can be a statement Android dropped that stores the late members again
+  ([11-13-1223](symptoms/2026-11-13-1223-tied-stores-in-another-order-can-be-a-statement-android-dropped.md)).
+
+### Tests and branches
+
+- `xor` between two bools is `^` ([11-13-0042](symptoms/2026-11-13-0042-xor-of-two-bools-is-a-caret-in-the-source.md)). `cmp 0, n; sbb al, al; inc al` is an unsigned `n <= 0`
+  ([11-13-1719](symptoms/2026-11-13-1719-an-unsigned-count-tested-as-le-0-gives-cmp-sbb-inc.md)). `xor eax, eax; cmp ebx, 1; setne al; inc eax` is `x == 1 ? 1 : 2` ([11-13-0627](symptoms/2026-11-13-0627-a-draft-thousands-of-bytes-off-can-be-a-few-statements-not-androids.md)).
+- A load scheduled ahead of a call result's test means the result was stored in a local and tested after the read
+  ([11-13-0007](symptoms/2026-11-13-0007-a-load-ahead-of-a-calls-result-test-means-the-result-was-stored.md)). A store between a flag's `test` and its jump is a statement ahead of the `if`, and it has to
+  move in every twin block, the ones that show nothing included ([11-13-0645](symptoms/2026-11-13-0645-a-store-scheduled-between-a-test-and-its-jump-is-the-statement-ahead-of-the-if.md)).
+- A flag set from an `||` chain whose false is stored just before the last compare is one initialiser,
+  `bool b = a == X || ...;` ([11-13-0111](symptoms/2026-11-13-0111-a-flag-from-an-or-chain-written-as-one-initialiser.md)). A flag test that jumps to the shared store is in the same
+  `||` as the other tests ([11-13-1303](symptoms/2026-11-13-1303-a-flag-test-that-jumps-to-the-store-is-in-the-same-or-as-the-other-tests.md)). A `!flag` worked out again at each call had a flag `||`ed in
+  that the arm knows is false ([11-13-0721](symptoms/2026-11-13-0721-a-not-worked-out-again-at-each-call-had-a-flag-ored-in-that-the-arm-knows-is-false.md)).
+- A byte flag tested after a join: `mov ebx, 1` kept all function long, `xor bl, bl` in one arm and `test bl, bl` after
+  shared statements is `bool b = true;` cleared in the arm and tested after the join ([11-13-2358](symptoms/2026-11-13-2358-a-1-kept-in-a-register-and-cleared-behind-a-test-is-a-flag-tested-after-the-join.md)). A byte read
+  `shr al, 1; and al, 1` is `flags & MASK ? true : false`, not a bitfield ([11-13-1456](symptoms/2026-11-13-1456-a-flag-test-as-a-bool-gives-a-bitfields-byte-read.md)).
+- Two early tests whose first return has its own epilogue are two `if`s, not one `||` ([11-13-0345](symptoms/2026-11-13-0345-two-early-tests-joined-by-or-share-the-later-returns-epilogue.md)). A
+  test with no jump left is an `if` whose arms compile the same, and two calls in the asm are two in the source, so
+  such tags can go ([11-13-1231](symptoms/2026-11-13-1231-a-test-with-no-jump-is-the-originals-if-with-arms-that-compile-the-same.md), [11-13-1451](symptoms/2026-11-13-1451-a-flag-kept-in-a-register-that-nothing-reads-was-tested-by-an-if-whose-arms-compile-the-same.md)).
+- A case with a test of its own that does nothing held a dead statement ([11-13-1446](symptoms/2026-11-13-1446-a-case-with-its-own-test-that-does-nothing-held-a-dead-statement.md)). A byte tested
+  `test al, al; cmp al, 1` is an `if` chain, where a `switch` widens and subtracts ([11-13-1235](symptoms/2026-11-13-1235-vc6-an-add-in-each-arm-is-a-statement-in-each-arm-and-a-byte-tested-with-test-and-cmp-is-an-if-chain.md)). A jump-table
+  entry for 0 that's the default's is `case 0:;` just ahead of `default:` ([11-13-1241](symptoms/2026-11-13-1241-a-jump-table-whose-entry-for-0-is-defaults-block-is-case-0-with-an-empty-statement.md)), and a table
+  from 0 whose low entries go to the default needs those cases with a return of their own ([11-13-1432](symptoms/2026-11-13-1432-a-jump-table-from-zero-needs-the-low-cases-with-a-return-of-their-own.md)).
+- Two signed branches where ours has one `ja` mean the source read the value again at each use instead of a local:
+  both compilers merge compares on one variable ([11-14-0856](symptoms/2026-11-14-0856-a-local-for-a-value-the-original-reads-again-folds-its-range-test.md)). A `NULL` test kept after a read means
+  the read went through the expression again, not the pointer (VC6, [11-13-1331](symptoms/2026-11-13-1331-vc6-a-null-test-kept-on-a-pointer-already-read-through-is-the-read-spelled-out-again.md)).
+- `if (a < b)` drops a loop's entry test where `if (b > a)` keeps the else loop's: count which arms have one
+  ([11-13-0437](symptoms/2026-11-13-0437-an-if-written-the-other-way-round-keeps-the-else-loops-entry-test.md)); read the original's `cmp`/`jcc` for the operator before keeping a flip found by a sweep
+  ([11-13-1445](symptoms/2026-11-13-1445-a-comparison-flip-kept-for-its-count-was-wrong-read-the-entry-tests-of-both-arms.md)).
+
+### Reads, arguments and copies
+
+- cl evaluates arguments right to left, and an inline getter in an argument is read before a later argument's call,
+  where `p->m_member` is read after it: where the DWARF shows the getter inlined, use it ([11-14-0354](symptoms/2026-11-14-0354-a-getter-in-an-argument-is-read-before-a-later-arguments-call.md),
+  [11-13-1813](symptoms/2026-11-13-1813-a-getter-argument-is-loaded-before-a-sibling-call.md)).
+- A member read again with nothing between is the object expression written out a second time
+  ([11-13-1257](symptoms/2026-11-13-1257-a-member-read-again-with-nothing-between-is-the-object-written-out-a-second-time.md)); a pointer built in a scratch register from a second indexing is `arr[i]` indexed again, a
+  common subexpression ([11-13-1218](symptoms/2026-11-13-1218-a-pointer-copied-from-a-second-indexing-is-a-common-subexpression.md)). Under VC6 a second read the original doesn't merge went through
+  a pointer set in another block, and a loaded pointer in the zero's register is a member read through it at each
+  test ([11-13-1331](symptoms/2026-11-13-1331-vc6-a-second-read-the-original-doesnt-merge-with-the-first-goes-through-a-pointer-set-in-another-block.md), [11-13-1342](symptoms/2026-11-13-1342-vc6-a-loaded-pointer-in-the-zeros-register-with-test-for-the-later-null-checks-is-a-member-read-more-than-once.md)).
+- A global loaded once and stored to two places through a `mov reg, reg` is a chained assignment, `a = b = g;`, which
+  stores right to left ([11-13-1316](symptoms/2026-11-13-1316-a-global-stored-to-two-members-is-read-once-only-in-a-chain.md)). Flags shifted separately into a sum were multiplied (`* 4`),
+  not shifted, as cl factors a shift chain ([11-13-1258](symptoms/2026-11-13-1258-bool-flags-shifted-into-a-sum-are-factored-into-a-shift-chain-multiplied-they-are-not.md)).
+- A path that should go to the `or eax, -1` exit but reloads a spilled local that starts at -1 has a literal
+  `return -1;` ([11-14-0147](symptoms/2026-11-14-0147-a-spilled-locals-starting-constant-isnt-propagated-a-path-returning-it-needs-the-literal.md)). Each branch of a chain ending in its own `return false` orders its last
+  call's `mov ecx` and merges the right tails ([11-13-0407](symptoms/2026-11-13-0407-each-branchs-own-return-false-orders-the-last-calls-this.md)).
+- A register copy ahead of a loop is a second variable, and a store on the back edge an assignment in the loop (VC6,
+  [11-13-1359](symptoms/2026-11-13-1359-vc6-a-register-copy-before-a-loop-and-a-store-on-the-back-edge-are-source-statements.md)). A position copied member by member in each arm of `GetPosition()`'s test is the other
+  branch's copy written out ([11-13-1211](symptoms/2026-11-13-1211-a-position-copied-in-each-arm-of-getpositions-test-is-the-other-branchs-copy-written-member-by-member.md)).
+
+### Floats
+
+- A float max, min or clamp stored with `fstp` in each arm, or a value left deep on the x87 stack, was a named float
+  local stored by a second statement ([11-13-0008](symptoms/2026-11-13-0008-a-float-select-stored-with-fstp-in-each-arm-is-a-named-local.md)). Several of these locals turned out to be the
+  original's `CMaths::Min`/`Max` body instead (#2396, [CMaths::Min and Max](#cmathsmin-and-max)), so check that first.
+- A clamp left under a product and popped after the store was assigned to its local first ([11-13-0813](symptoms/2026-11-13-0813-a-clamp-left-under-a-product-and-popped-after-was-assigned-to-its-local.md)).
+  A limit whose arms each store to the member keeps the limited float in memory; the tell is an integer copy of the
+  local in one arm ([11-13-0813](symptoms/2026-11-13-0813-a-limit-stored-in-both-arms-keeps-the-limited-float-in-memory.md), [11-13-1451](symptoms/2026-11-13-1451-a-limit-that-pops-its-value-into-the-member-and-compares-from-memory-stores-in-both-arms-with-the-value-written-out-in-each.md)).
+- A product cl shares that the original recomputes had its `double` constant grouped first ([11-13-0639](symptoms/2026-11-13-0639-a-product-cl-shares-and-the-original-recomputes-has-its-double-constant-grouped-first.md)).
+  `fcomp qword` against the double zero is `> 0.0` without the `f` ([11-13-1009](symptoms/2026-11-13-1009-a-compare-with-a-double-zero-is-a-literal-without-its-f.md)).
+- A vector kept on the x87 stack across calls is the expression written at each use, not an assignment
+  ([11-13-0442](symptoms/2026-11-13-0442-a-vector-kept-on-the-x87-stack-across-calls-is-the-expression-written-at-each-use.md)). Sums shared by only some vertices are vectors built by constructor with their zero
+  members ([11-13-0442](symptoms/2026-11-13-0442-sums-shared-by-only-some-vertices-are-vectors-built-with-their-zero-members.md)).
+- `fmul [-1.0]` is `-1.0f * x`, a unary minus `fchs`; `1.0f - d * d * k` with the constant positive; a second call to a
+  getter where the draft keeps the first result is the getter written twice; `fld [k]; jne join` with the other arm
+  overwriting is an initialised local ([11-13-0721](symptoms/2026-11-13-0721-flyingcontrols-statements-read-off-the-x87-code.md)). An `fadd` where ours has `fsubr` is the
+  negation as a statement of its own ([11-13-0638](symptoms/2026-11-13-0638-an-else-arm-laid-out-first-is-the-test-written-the-other-way.md)).
+- One float stored and one kept on the stack, for what looked like two values, is one variable assigned again (VC6,
+  [11-13-1331](symptoms/2026-11-13-1331-vc6-a-float-stored-and-read-from-memory-beside-one-left-on-the-stack-is-one-variable-assigned-again.md)).
+
+### Loops and 16-bit values
+
+- A loop index cl can't scale: pointers per array stepped by the element size, the index in a register as well and a
+  count running down in a stack slot are a 16-bit index, `for (UInt16 i = 0; ...)` ([11-13-0610](symptoms/2026-11-13-0610-a-count-kept-apart-from-the-index-and-walking-pointers-are-a-16-bit-loop-index.md)).
+- A shift kept ahead of a sign extension (`sar; movsx cx; shl`) is an `Int16` variable the product is stored back into
+  ([11-14-0041](symptoms/2026-11-14-0041-a-shift-kept-ahead-of-a-sign-extension-is-a-16-bit-variable.md)); `and reg, 0FFFFh` on a saved copy is a 16-bit member saved in a 32-bit local (VC6,
+  [11-13-1227](symptoms/2026-11-13-1227-vc6-a-16-bit-member-saved-in-a-32-bit-local-takes-a-busy-register-and-moves-a-whole-path.md)); an extra `xor` before a 16-bit load is one scheduler node short in its block
+  ([11-13-1606](symptoms/2026-11-13-1606-an-xor-ahead-of-a-16-bit-load-goes-with-one-scheduler-node-more-in-its-block.md)).
+- A few instructions repeated with consecutive offsets and no counter can be a small `for` cl unrolled whole, which
+  changes code far away: write the statements out ([11-13-0356](symptoms/2026-11-13-0356-a-loop-cl-unrolls-whole-turns-an-unrelated-x87-add-round-write-the-statements-out.md)). The same with a flag set in the loop
+  ([11-13-1351](symptoms/2026-11-13-1351-a-flag-set-in-a-loop-cl-unrolls-is-threaded-only-when-written-out.md)), zero stores from a fresh `xor` of their own ([11-13-1344](symptoms/2026-11-13-1344-a-loop-cl-unrolls-whole-stores-from-a-zero-of-its-own.md)), a `?:` in a
+  macro's argument worked out in each copy ([11-13-0721](symptoms/2026-11-13-0721-a-select-in-an-unrolled-loops-macro-argument-is-worked-out-in-each-copy.md)) and counters zeroed earlier
+  ([11-13-1525](symptoms/2026-11-13-1525-a-counter-read-back-in-an-unrolled-loops-first-pass-was-zeroed-earlier.md)). A variable invariant makes cl unroll where a constant keeps the loop rolled
+  ([11-14-0128](symptoms/2026-11-14-0128-a-constant-colour-keeps-a-loop-rolled-where-a-variable-one-is-unrolled.md)).
+- A vector copied load, store, load, store inside a loop is a local declared outside it ([11-13-0426](symptoms/2026-11-13-0426-a-vector-copied-member-by-member-load-store-load-store-is-declared-outside-the-loop.md)).
+  A copy of a pointer ahead of the entry test is a walked copy, declared in the order the original walks them
+  ([11-13-1451](symptoms/2026-11-13-1451-a-loop-that-walks-the-other-of-two-arrays-had-a-walked-copy-of-each-pointer-declared-in-that-order.md)). A value worked out once ahead of a loop with calls or stores was read from a local
+  (VC6, [11-13-1219](symptoms/2026-11-13-1219-vc6-a-value-worked-out-once-ahead-of-a-loop-with-calls-or-stores-is-a-local-not-the-member.md)).
+
+### Constants and data
+
+- `try-func.py`'s "is at both" and "isn't data" lines only count once the code lengths agree, and only where both
+  addresses hold the literal's bytes as data of the operand's size ([11-13-1009](symptoms/2026-11-13-1009-is-at-both-only-counts-when-both-addresses-hold-the-literals-bytes.md)). Of those: a constant at
+  both of two addresses, the odd one among the file's constants, is a file `static const float` for that use
+  ([11-13-0932](symptoms/2026-11-13-0932-a-constant-at-both-of-two-addresses-is-a-file-constant-beside-the-literal.md)); a literal where the original reads writable `.data` is a `static float`
+  ([11-13-1009](symptoms/2026-11-13-1009-a-literal-where-the-original-reads-a-writable-float-is-a-static.md)); a header `static const` where the original reads the pooled literal wants the literal
+  ([11-13-1224](symptoms/2026-11-13-1224-a-static-const-where-the-original-reads-the-shared-literal-moves-the-registers-too.md)).
+- A float one bit off Android's decimal is `DEGTORAD` of a whole number of degrees ([11-13-1344](symptoms/2026-11-13-1344-a-float-one-bit-off-androids-decimal-is-degtorad-of-a-whole-number.md)), and a
+  table one ulp out wants its angles through the macro; data that differs past a global's own bytes is where the
+  original has the next definitions ([11-13-1158](symptoms/2026-11-13-1158-data-that-differs-past-a-globals-own-bytes-is-padding-where-the-original-has-the-next-definitions.md)).
+- A global zeroed with a memset's `eax` beside floats is a float ([11-13-0717](symptoms/2026-11-13-0717-a-global-zeroed-with-the-memsets-eax-beside-floats-is-a-float.md)). Member stores that sink
+  past loads of a same-file global want the global `static` ([11-13-1717](symptoms/2026-11-13-1717-a-static-global-lets-member-stores-wait.md)).
+- An inline copy's `lea` pushed again after the constructor is an implicit conversion, not `T(x)`
+  ([11-14-0158](symptoms/2026-11-14-0158-an-implicit-conversions-temporary-is-pushed-with-lea.md)); three `lea`s of one slot (constructor, operator, destructor) are a named object in
+  a block of its own ([11-13-1348](symptoms/2026-11-13-1348-a-named-object-passed-by-lea-has-one-more-frame-reference-than-a-temporary.md)).
 
 ## The logging compiler
 
@@ -288,6 +525,12 @@ the twelve files tried last (the build's flags, compared section by section and 
 (byte for byte but for the timestamp, the compile time in the comment and the output folder's name), and for
 seventeen with its refused slots and second packing, but it's only for
 finding things out: the build never uses it, and a result has to come from `try-func.py`.
+
+If its log lacks a kind of line that `tools/patch-c2.py` has hooks for, the copy in `build/logging-cl/BIN` (or `VC6`)
+is older than the patcher but newer on disk, as when `build/` was copied into a new worktree: delete it and run again,
+and it prints the patcher's summary as it remakes it ([11-13-0405](symptoms/2026-11-13-0405-a-copied-build-folder-has-a-stale-logging-c2.md)). Run without `/d2Fg`, it used to stop with
+`fatal error C1001`, from two hooks' labels colliding in the patcher; that's fixed, and the patcher now refuses a label
+defined twice ([11-14-0455](symptoms/2026-11-14-0455-logging-c2-crashed-without-d2fg.md)).
 
 Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
@@ -333,6 +576,41 @@ allocator's choices for the integer registers, which floating-point values stay 
 scheduler's choices, the block layout's, the order of a commutative operation's operands and how the stack frame is
 packed (below).
 
+### cl 13's inliner weights
+
+`weighted` is `early` scaled by C2's static estimate of how often the call's block runs: `(early * 100000000 /
+frequency + 2 * early) / 3` (107717f0), with a frequency of about 1e8 at the function's top. So it runs from
+`early * 2/3` in a block C2 thinks very hot up through `early` at the top level and beyond in cold blocks, and
+`1 / (3 * weighted / early - 2)` is the block's frequency against the top ([11-13-0801](symptoms/2026-11-13-0801-the-inline-weight-is-the-cost-over-the-blocks-frequency-and-a-for-leaks-its-loop.md),
+[11-13-0857](symptoms/2026-11-13-0857-a-switch-cases-frequency-and-what-a-verdict-needs-from-early.md)). Measured with a scratch callee:
+
+| The call is | Frequency |
+|---|---|
+| under one `if`, or after `if (c) return;` | 0.7 |
+| under two `if`s, `if (a && b)`, or after two returns or `if (a \|\| b) return;` | 0.45 |
+| in a `while` or a goto loop / a `do` / a `for` with an increment | 5.5 to 7 / 6 to 8 / 3.6 to 4.5 |
+| in two loops | 14 to 26 |
+| after a `while`, a `do`, a `for (;;)` or a `for` with no increment | 1 |
+| after a `for (init; cond; inc)`, at any distance, nested or not | 4.5, as if still in it |
+| after `if (c) { for ... }` | 2.7 |
+| at a case's start in a five-label `switch` / under an `if` in it / in that `if`'s `else if` | 0.18 / 0.09 / 0.047 |
+| in an `else if` of the `default:` case | 0.29 |
+
+- Each `if` level or early exit ahead of a call is worth about 0.63 whatever it tests: `if (1)` for an enclosing test
+  leaves the weight where it was. A range check stating both bounds adds a level although it's folded away
+  ([11-13-1218](symptoms/2026-11-13-1218-a-range-check-on-an-unsigned-value-keeps-a-call-out-of-line.md)).
+- Every `for` with an increment ahead of a call makes it likelier to inline. Where the original calls and ours
+  inlines, a `while` for such a loop, or a second test in a loop's condition, is the lever (FAKEMATCH #2181 in
+  `CPedPath::CalcPedRoute`, as Android has `for`s).
+- As the weight only falls as a site gets hotter, one callee can't be inlined at a cold site and called at a hotter one:
+  the body was written out at the cold site, or the callee wasn't visible at the hot one ([11-13-1348](symptoms/2026-11-13-1348-one-callee-cant-be-inlined-at-a-cold-site-and-called-at-a-hotter-one.md)).
+- Under `inlS + 5 = 14`, `early` inlines whatever the weight. If no place in the function has the frequency a verdict
+  needs, it's the callee's `early` that differs. Each `||` term of the callee's test on a constant argument costs 4,
+  where the same test as an `else if` chain costs nothing more and leaves the callee's own code the same
+  ([11-13-0846](symptoms/2026-11-13-0846-each-or-term-of-a-test-on-a-constant-argument-costs-the-inliner-four.md)); each argument that's an inline call's result costs 3 ([11-14-0107](symptoms/2026-11-14-0107-an-inline-calls-result-as-an-argument-costs-the-inliner-three-a-local-the-asm-copies-it-into-doesnt.md)).
+- Compare a variant against the draft's own compile: a drop can be a later callee no longer inlined
+  ([11-13-1505](symptoms/2026-11-13-1505-a-for-written-as-a-while-moves-the-inline-verdicts-behind-it.md)).
+
 ### VC6's inliner
 
 VC6's C2 (RenderWare's, `/Ob2`) has another inliner than cl 13's: no scores and no `inlS`/`inlT` (it parses `/d2inls<n>` and
@@ -366,12 +644,34 @@ C2LOG: call RwTexDictionaryFindNamedTexture inlined=1 budget=788 total=482
   check can still refuse a `go=1`), and `budget` what that leaves the caller. A `call` line with no `caller` line before
   it was turned down before the verdict, as when the arguments don't fit the callee's parameters.
 - No line at all means the call was never a candidate: no body in this file, neither `inline` nor `/Ob2`, or a callee
-  of 175 or more, which is never offered for expansion (174 has verdicts, 175 none).
+  of 175 or more, which is never offered for expansion (174 has verdicts, 175 none). That's so for an external
+  function and for a static with more than one caller; a static with one caller is always offered, and so is any
+  `__inline` one, whatever their size ([11-13-0717](symptoms/2026-11-13-0717-vc6-offers-a-function-of-175-or-more-only-if-inline-or-a-static-with-one-caller.md)).
 
 So a callee over 40 is expanded at a function's first calls and called at its later ones once the budget is gone, and what
 decides where that happens is the sizes: the caller's own (its budget), the callee's, and those of everything expanded
 before it. To move it, look for the form that changes those counts: an `inline` function that's a macro in the SDK's
 headers or the other way round, a local, an explicit comparison.
+
+The verdicts hold to the unit, so write the original's as inequalities from the `caller` and `call` lines and solve
+for the size the caller or callee must have; a call the original keeps and ours expands bounds the callee's size from
+both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-is-a-budget-gap-the-log-measures-exactly.md), [11-13-1254](symptoms/2026-11-13-1254-vc6-a-call-the-original-keeps-and-the-draft-expands-gives-an-interval-for-a-functions-size.md), [11-13-0349](symptoms/2026-11-13-0349-vc6-inlines-by-size-against-a-budget-and-the-log-shows-both.md)). What's known to move them:
+
+- A `__forceinline` call adds nothing to the budget, so helpers the SDK's object has no copy of are `__inline` (the
+  SDK's own form), not `__forceinline`, which left room for a static the original calls ([11-13-0252](symptoms/2026-11-13-0252-vc6-forceinline-helpers-leave-the-callers-budget-for-a-static-the-original-calls.md)).
+- One level down, a callee's copy gets what the caller has left divided by `left`, so the form of a middle function's
+  return decides where its own callee stops being expanded: four natural forms of `RpGeometryDestroy` are 80, 73, 70
+  and 68 ([11-13-0723](symptoms/2026-11-13-0723-vc6-a-callee-expanded-many-times-its-return-form-decides-where-its-own-callee-stops.md)).
+- A statement moved from a caller into a callee it expands costs three times its size: twice off the caller's budget,
+  and once more in the callee. Two callers that share a start and expand fewer calls than ours had that start as a
+  function of their own, `static __inline` ([11-13-0717](symptoms/2026-11-13-0717-vc6-two-callers-that-share-a-start-and-inline-fewer-calls-have-it-as-a-function.md), FAKEMATCH #2167).
+- An SDK macro written out by hand is smaller than the macro with its block locals: write Android's macro
+  ([11-13-1230](symptoms/2026-11-13-1230-vc6-a-hand-expanded-sdk-macro-is-smaller-than-the-macro-and-moves-the-inline-budget.md)). `return (x);` (RWRETURN's expansion) is one more than `return x;` and copies a float through
+  the FPU ([11-13-2130](symptoms/2026-11-13-2130-vc6-a-bracketed-float-return-copies-through-the-fpu.md)); each extra comparison is 2, so `NULL != p` and `p` differ
+  ([11-14-0548](symptoms/2026-11-14-0548-null-first-keeps-an-inlined-test-of-a-locals-address.md)).
+- The SDK's own `.lib` objects are the same compiler and flags, and 53 of 55 drafts with a counterpart are identical to
+  it there, so diff a RenderWare draft against its SDK object: a call list that differs is the budget, and the object's
+  symbol order is VC6's emission order ([11-13-1938](symptoms/2026-11-13-1938-renderware-sdk-objects-are-an-exact-compile-target.md)).
 
 ### The register allocator
 
@@ -411,6 +711,46 @@ So two registers swapped between two ranges is two ranges taken off in the other
 What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer
 references to a variable, as when its value is reused from the copy of a global it was loaded from. The integer allocation
 doesn't depend on symbol numbers, and floating-point operand order isn't decided here.
+
+What the source changes in it, each seen on a function that then matched:
+
+- **Registers are given out before cross-jumping**, so code written twice and merged later still counts twice. A range
+  a few references short, reached through a `||` block or a switch's shared body, is often an arm written once per
+  test or per case label ([11-13-1204](symptoms/2026-11-13-1204-a-register-priority-thats-short-can-be-an-arm-written-twice-that-cross-jumping-merged.md), [11-13-1303](symptoms/2026-11-13-1303-registers-permuted-round-a-switch-can-be-one-body-per-case-label.md)); VC6 does the same
+  ([11-13-1501](symptoms/2026-11-13-1501-vc6-also-allocates-registers-before-it-merges-copies.md)). To find which block a range is short in, put a probe store (`gProbe = x;`) in one block
+  at a time ([11-13-1303](symptoms/2026-11-13-1303-a-probe-store-in-each-block-says-where-a-priority-is-short.md)).
+- **Constants.** cl gives a register to the constant used most, so one assignment fewer of a constant frees its
+  register for another ([11-13-2133](symptoms/2026-11-13-2133-one-assignment-fewer-of-a-constant-frees-its-register-for-another.md)). A use joins a constant's temporary only when an earlier use dominates
+  it: one `found = true` is an immediate, two make a temporary that lives across the calls between them and takes
+  `ebx` everywhere ([11-13-0337](symptoms/2026-11-13-0337-a-constant-copied-twice-into-a-flag-gives-the-flag-and-the-constant-ebx.md)). A zero register the draft lacks is often a store of an integer zero that's
+  missing: a float clamp written `if (x < 0.0f) x = 0.0f;` stores one, where `MAX` never does ([11-13-0514](symptoms/2026-11-13-0514-a-zero-register-the-draft-lacks-is-a-float-clamp-written-as-an-if.md)). A
+  probe store of a zero says whether the range is exactly one reference short, as its `tv0` goes from `weight=0` to
+  `weight=1` on the last colouring ([11-13-0551](symptoms/2026-11-13-0551-a-probe-store-says-whether-a-missing-zero-register-is-one-reference-short.md)). A pointer's `NULL` as an `else` keeps the zero live at
+  the tests ahead of it ([11-13-1505](symptoms/2026-11-13-1505-a-pointers-null-as-an-else-keeps-the-zero-register-live-at-the-tests-ahead-of-it.md)).
+- **Live ranges the source makes.** An inline getter's result is a range of its own and lifts its block's weight, where
+  a direct read leaves none ([11-13-0922](symptoms/2026-11-13-0922-an-inline-getters-result-is-a-live-range-that-lifts-its-blocks-weight.md), [11-14-0030](symptoms/2026-11-14-0030-an-inline-readers-return-local-is-a-live-range-a-direct-read-isnt.md)); so is a `?:` passed to an inline setter
+  ([11-13-2309](symptoms/2026-11-13-2309-a-ternary-argument-to-an-inline-setter-turns-a-later-lea-s-register.md)) and a value cl shares in a temporary, where a `-=` written back to the variable's own slot has
+  none ([11-13-0903](symptoms/2026-11-13-0903-a-difference-stored-back-into-its-variables-slot-is-a-compound-assignment.md)). A copy's source used after the copy keeps the two in separate registers
+  ([11-13-0459](symptoms/2026-11-13-0459-a-copys-source-used-after-the-copy-keeps-the-two-in-separate-registers.md)). A nested repeat of a `NULL` test keeps an address temporary across both calls
+  ([11-13-1501](symptoms/2026-11-13-1501-a-nested-repeat-of-a-null-test-keeps-an-address-temporary-across-both-calls.md)). A `NULL` returned by its own `xor` on one path is a store on that path
+  ([11-13-1231](symptoms/2026-11-13-1231-a-null-returned-by-its-own-xor-on-one-path-is-a-store-on-that-path.md)).
+- **Preferences.** A range not coloured yet adds its `prefer:` to its neighbours' scores, so a call's result put in a
+  local of its own and copied into the pointer once it's known good lowers the pointer's priority
+  ([11-13-1331](symptoms/2026-11-13-1331-a-range-not-coloured-yet-adds-its-preference-to-its-neighbours-scores.md)).
+- **Static callees.** A file's own static function takes its argument in the register it keeps it in, and the caller's
+  registers follow from that: when a caller is off by a rotation of its callee-saved registers, look at the callee
+  first, at whether it keeps the argument across a call ([11-13-0345](symptoms/2026-11-13-0345-a-static-functions-register-argument-is-where-the-callee-keeps-it.md)), or reads it late enough to take
+  it in `eax` ([11-13-1135](symptoms/2026-11-13-1135-a-statics-argument-comes-in-eax-when-its-last-use-is-early.md)). A value ours keeps in `ecx` or `edx` across a same-file call that the
+  original doesn't is a callee declared `inline` ([11-13-1511](symptoms/2026-11-13-1511-a-constant-kept-in-a-scratch-register-across-a-call-the-original-doesnt-keep-is-an-inline-callee.md)).
+- **Scratch registers** (`eax`, `ecx`, `edx` for copies) aren't the allocator's: cl hands them out in turn as it writes
+  the code, and the turn carries over from block to block in source order. Identical case bodies then come out in up
+  to three forms, and only those that agree merge ([11-13-0350](symptoms/2026-11-13-0350-identical-case-bodies-get-rotating-scratch-registers-so-count-the-cases.md)). A turn one off from a call's arguments on is
+  an inline getter where the original read the member ([11-13-1012](symptoms/2026-11-13-1012-scratch-registers-one-turn-behind-from-a-calls-argument-on-are-an-inline-getter-where-the-original-read-the-member.md)), or under VC6 a pointer read more
+  than once ([11-13-1243](symptoms/2026-11-13-1243-vc6-an-offset-added-ahead-of-a-load-is-a-pointer-read-more-than-once-and-it-turns-the-scratch-registers.md)). A pointer local assigned just before the stores and used only for them and the
+  call's `this` swaps two common-subexpression address registers ([11-14-0343](symptoms/2026-11-14-0343-a-named-pointer-for-only-the-writes-swaps-two-cse-address-registers.md)).
+- **Under VC6** a value packed back into its own variable keeps its register ([11-13-1006](symptoms/2026-11-13-1006-vc6-a-value-packed-back-into-its-own-variable-keeps-its-register.md)), and an
+  offset added once behind two arms is a pointer local in each arm, which moves a priority
+  ([11-13-1219](symptoms/2026-11-13-1219-vc6-an-offset-added-once-behind-two-arms-is-a-pointer-local-and-it-moves-a-priority.md)).
 
 VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
 list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
@@ -501,6 +841,52 @@ So when the original has two instructions the other way round, find both `node` 
 had the higher `prio` (a longer `height`, more `succs`, a memory read), or the same and came first in the block, or the
 other wasn't ready yet (`@`), which goes back to a latency on one of its predecessors.
 
+**Regions.** A block is scheduled in regions of 82 nodes (a start node and 81 more) cut from the block's start; calls
+don't end one, and nothing moves across a region's edge, so where each edge falls decides what can be woven together.
+A long block that has the original's instructions but weaves integer ones into the x87 code a few places off from some
+point on is an edge in another place ([11-13-0442](symptoms/2026-11-13-0442-the-scheduler-works-in-regions-of-82-nodes-and-dropped-float-copies-count.md), [11-13-0353](symptoms/2026-11-13-0353-bracket-pseudo-instructions-move-the-schedulers-80-instruction-region-breaks.md)). Work out from each
+difference which way the original's edge is before changing anything: instructions the original keeps in order and
+ours hoists are on the far side of its edge, and since regions are cut from the start, an edge one node earlier means
+one node *more* ahead of it ([11-13-0639](symptoms/2026-11-13-0639-two-weaving-differences-a-region-apart-give-the-node-count-to-find.md), [11-13-0804](symptoms/2026-11-13-0804-a-region-edge-one-node-off-is-a-macros-brackets-in-an-inlined-helper.md)).
+
+**Pseudo-instructions.** The nodes aren't only instructions. A `sched node` line with no text, `#615`, emits nothing
+and is a node like any other: a bracket pair round float arithmetic cl mustn't re-associate leaves one, and so does
+every float value cl forwards from where the source names or returns it to its one use. Counted in scratch functions
+([11-13-0612](symptoms/2026-11-13-0612-a-float-named-for-one-use-leaves-a-node-like-a-bracket-pair.md)):
+
+| Form | `#615`s |
+|---|---|
+| `gout = (ga + gb) * gc;` | 1 |
+| `float t = ga + gb; gout = t * gc;` (named, used once, initialised or assigned) | 1 |
+| the same with `t` used twice | 0 |
+| `float xy = DotProduct(a, b); gout = xy * ga;` | 2 |
+| `v = a - b;` or `v = CVector(x, y, z);` into an existing vector | 2 (Y and Z) |
+| `CVector v = a - b;`, or `v.x = ...; v.y = ...; v.z = ...;` | 0 |
+| an inline helper taking its float by value / by `const float &` | 0 / 1 |
+| `(float)` of a `double` expression | 1 per cast |
+| `ga * 1.0f + gb`, `x / 2.0f` for `x * 0.5f`, `0.5` for `0.5f` | 0 |
+
+A float that's only copied moves as integer instructions and leaves none ([11-13-1223](symptoms/2026-11-13-1223-a-float-that-is-only-copied-adds-no-scheduler-node.md)). A macro's own
+brackets count, in the caller and inside an inlined helper alike (`DEGTORAD`, `HUD_Y`): writing a macro out without its
+outer brackets, or the reverse, is one node ([11-13-0804](symptoms/2026-11-13-0804-a-region-edge-one-node-off-is-a-macros-brackets-in-an-inlined-helper.md), [11-13-1158](symptoms/2026-11-13-1158-a-joins-float-store-behind-the-flags-test-is-a-macros-brackets-in-the-arm-that-lacks-them.md),
+[11-13-1451](symptoms/2026-11-13-1451-integer-instructions-one-place-late-all-through-a-block-are-one-pseudo-instruction-too-many-at-its-first-difference.md)). The minus of `-(a * b) * c` sits over a bracket and `-a * b * c` doesn't, with the same
+`fmul` and `fchs` ([11-13-0639](symptoms/2026-11-13-0639-two-weaving-differences-a-region-apart-give-the-node-count-to-find.md)). So search for the node count first (pairs of bracket changes, `* 1.0f`
+probes, which add a node and no instruction) and then for the natural form that has it.
+
+**Issue slots.** A cycle issues at most two nodes, and never two x87 ones, whatever `width` says, and a `#615` takes a
+slot: one ready in the same cycle as an x87 and an integer node pushes the integer one to the next cycle
+([11-13-0922](symptoms/2026-11-13-0922-the-scheduler-issues-two-nodes-a-cycle-and-never-two-x87-ones.md), [11-13-0932](symptoms/2026-11-13-0932-stores-after-a-call-one-place-late-want-a-pseudo-instruction-ahead-of-the-call.md), [11-13-1014](symptoms/2026-11-13-1014-a-push-and-faddp-swapped-wants-brackets-round-the-product-the-faddp-adds.md)). So brackets matter in short blocks
+too, far from any edge: a bracket between a product and its negation holds the chain back ([11-13-0503](symptoms/2026-11-13-0503-a-bracket-between-a-product-and-its-negation-holds-the-x87-chain-back.md)),
+one round a vector's scalar takes a cycle ([11-13-0726](symptoms/2026-11-13-0726-a-bracket-round-a-vectors-scalar-is-a-scheduler-node-in-an-uncapped-region-too.md)), a second one after a float result makes the
+next load wait for it ([11-13-0732](symptoms/2026-11-13-0732-a-second-bracket-after-a-float-result-makes-the-next-load-wait-for-it.md)), one round a sum takes the `fadd`'s latency ([11-13-1231](symptoms/2026-11-13-1231-a-paren-node-takes-the-fadds-latency-so-the-fcomp-issues-before-the-integer-stores.md)), a
+bracketed cast delays its `fmul` ([11-13-2221](symptoms/2026-11-13-2221-a-bracketed-int-to-float-cast-delays-its-fmul.md), [11-13-2310](symptoms/2026-11-13-2310-degtorads-inner-brackets-delay-the-angles-fmul.md)) and one ahead of a store keeps a
+load and test together ([11-13-1351](symptoms/2026-11-13-1351-a-load-and-test-split-by-an-fstp-is-a-bracket-node-missing-ahead-of-the-store.md)). Read the `sched cycle` lines at the block's first difference only:
+one node too many there shifts everything after it ([11-13-1451](symptoms/2026-11-13-1451-integer-instructions-one-place-late-all-through-a-block-are-one-pseudo-instruction-too-many-at-its-first-difference.md)).
+
+**Ties.** Stores of equal priority (immediates to address-taken locals, a struct copy's last store) issue in block
+order, so their order is the statements' ([11-13-0354](symptoms/2026-11-13-0354-equal-priority-stores-issue-in-source-order.md)); registers are picked before scheduling from the same
+order, so try the statement's place together with its neighbours'.
+
 #### VC6's scheduler
 
 RenderWare's VC6 schedules the same way, with the same node layout, priority formula and ready list, and its log has the
@@ -545,6 +931,11 @@ node) the `fadd` issues in cycle 5.
 So the place an integer instruction goes among x87 ones is a count of nodes, brackets and one-use float locals
 included: when the original has it elsewhere, count the `paren` nodes in the region against what the original's
 instructions need, and look for the source form (an SDK macro's own brackets, a local) that gives that count.
+Every bracket pair round float arithmetic is a node of its own, `((a * b))` two, and brackets round a leaf none but as
+an `fadd`'s memory operand ([11-13-1634](symptoms/2026-11-13-1634-vc6-every-bracket-pair-round-float-arithmetic-is-its-own-paren-node.md), [11-13-1609](symptoms/2026-11-13-1609-vc6s-scheduler-is-logged-a-bracket-is-a-paren-node-that-takes-an-issue-slot.md)). To measure how many a region is missing,
+wrap one statement's right-hand side in 1 to 12 pairs and read where the region's edge goes
+([11-13-2221](symptoms/2026-11-13-2221-vc6-a-region-count-is-measured-with-bracket-pairs-on-one-statement.md), [11-13-1532](symptoms/2026-11-13-1532-vc6-schedules-in-regions-of-81-nodes-too-a-node-count-found-with-dummy-statements.md), [11-13-1458](symptoms/2026-11-13-1458-vc6-integer-moves-a-place-early-or-late-among-x87-instructions-move-with-brackets-round-products.md)); brackets also renumber the address
+temporaries mod 4, so keep the count of those in step ([VC6's operand order](#vc6s-operand-order)).
 
 ### The block layout
 
@@ -555,7 +946,7 @@ repeats `10755fcc` up to 17 times), then the layout pass `10761e35`, then `10761
 jumps to any more. A `blocks` line names the function, then what happened. Blocks are named by the label the listing
 gives them, `$L<n>` (`/FAsc`), and a line number, `@<line>`: that of the first instruction after the label, or of the
 jump, as the listing's `; <line> :` comments show it. A label with no `$L` in the asm was dropped later, and labels the
-optimiser makes have numbers above the front end's.
+optimiser makes have numbers above the front end's. Most close "register" drafts have turned out to be this kind ([11-13-0253](symptoms/2026-11-13-0253-the-block-layout-is-logged-and-says-which-copy-a-cross-jump-keeps.md)).
 
 ```
 C2LOG:	blocks CRadar::DisplayThisBlip order il: L83307@318 L83308@345 ... L83322@402 L83320@402 L83301@402
@@ -621,6 +1012,51 @@ instructions everywhere else. Seen with it:
   first test's `return FALSE` and sends it forward to the last one's, where the original keeps the first copy and the
   later tests jump back to it. `sunk` always keeps the label's copy, so the form wanted is one where the later tests
   jump to the first return's label (a `tail` merge keeping the first) or never get a copy of their own.
+
+The rules of the jump lists, as they've come up:
+
+- A tail copy that starts after an unconditional jump (or a table's) is always deleted; one that's fallen into is
+  merged only once its cost and what's already merged come to more than 20 at `/O2` ([11-13-1204](symptoms/2026-11-13-1204-cross-jumping-always-merges-a-copy-that-starts-after-a-jump-and-others-only-above-a-cost-of-20.md)).
+- Separate `if (...) return X;` statements ending in a top-level `return` keep the *last* copy; the same tail inside an
+  `else` that ends the function keeps the *first*, as its jumps are moved onto the statement's end label one at a time,
+  which turns the list round; with `||` tests or a final return that falls into the epilogue, `sunk` keeps the copy
+  before the label. 84 shapes of 5d8980 gave only those three, never a middle copy ([11-13-0404](symptoms/2026-11-13-0404-tail-merges-keep-the-first-or-the-last-copy.md)).
+- So the way a function ends turns round every pair at once: a `return;` on the last block, though nothing follows
+  it ([11-13-0452](symptoms/2026-11-13-0452-a-return-at-the-functions-end-turns-round-which-copies-the-tail-merges-keep.md)), or an early `if (!ok) return false;` ahead of the tail ([11-14-0023](symptoms/2026-11-14-0023-an-early-return-before-the-tail-keeps-another-exits-copy.md)).
+- An arm written `if (stop) { F(); break; }` jumps to the switch's end label straight away, an `if`/`else` arm only
+  later, which puts its jump at the front of the list ([11-13-0404](symptoms/2026-11-13-0404-a-break-inside-the-arm-keeps-a-case-tail-copy.md)); an `if (a || b) return false;`
+  case's jumps are sunk and go to the front too, and two `if`s keep the first copy ([11-13-1344](symptoms/2026-11-13-1344-a-return-false-joined-by-or-goes-to-the-front-of-the-epilogues-list-two-ifs-keep-the-first-copy.md)).
+- A path the optimiser threads (`retarget known`) gets its jump made after the front end's, at the front of the list:
+  put a statement duplicated beside a threaded flag on the side the optimiser makes no new jump for
+  ([11-13-0404](symptoms/2026-11-13-0404-a-store-beside-a-threaded-flag-keeps-the-later-copy.md)). A default set before a test that every `kept jmp@` names wants setting in each arm
+  instead ([11-14-0104](symptoms/2026-11-14-0104-a-default-set-before-a-test-decides-which-tail-cross-jumping-keeps.md)).
+- Trailing stores written at the end of both arms keep the first arm's copy ([11-13-1847](symptoms/2026-11-13-1847-trailing-stores-written-in-both-arms-keep-the-first-arms-copy.md)); a call's assignment
+  ahead of a copy in each arm keeps the arms apart ([11-13-1821](symptoms/2026-11-13-1821-a-call-ahead-of-a-copy-in-each-arm-keeps-the-arms-apart.md)); two arms that share a body after
+  setting a register compute the index into a variable first ([11-14-0158](symptoms/2026-11-14-0158-two-arms-that-share-a-body-computed-the-index-into-a-variable-first.md)); an empty `case A:;` ahead of
+  `case B:` keeps a shared call's pushes together ([11-13-2220](symptoms/2026-11-13-2220-an-empty-case-keeps-a-shared-calls-pushes-together.md)).
+
+What the layout says the source was:
+
+- **A flag.** Which outcome's block stays in line follows the flag's value on the fall-through path, so a flag that
+  starts `true` and is cleared lays the set path's body past the epilogue, where one that starts `false` and is set
+  gives source order ([11-13-0558](symptoms/2026-11-13-0558-a-flag-that-starts-true-and-is-cleared-moves-the-set-paths-body-past-the-epilogue.md)). An `else` arm laid out after the join, with values worked out ahead of their
+  uses, is a flag set in one `if` and tested in a second, which the optimiser threads away ([11-13-0834](symptoms/2026-11-13-0834-an-else-arm-after-the-join-and-values-not-forwarded-are-a-flag-tested-twice.md)). A
+  failing `return` laid out last is the success path inside `if (Done) { ...; return true; } return false;`
+  ([11-13-0801](symptoms/2026-11-13-0801-a-failing-return-laid-out-last-is-the-rest-inside-an-if-with-the-return-after-it.md)), or a result set in the arms that can't fail and tested once
+  ([11-13-1135](symptoms/2026-11-13-1135-a-result-set-in-the-arm-that-cant-fail-moves-the-failing-return-last.md)). Known values are kept per variable, so a test cl threads and the original keeps had
+  the expression written out, not a local, and a global tested after a loop breaks on it wants a local copy
+  ([11-13-1403](symptoms/2026-11-13-1403-a-test-cl-threads-and-the-original-keeps-had-no-local-for-the-tested-value.md), [11-13-1446](symptoms/2026-11-13-1446-a-global-tested-after-a-loop-breaks-on-it-is-threaded-past-the-test-a-copy-is-not.md)). A bool tested by an `if` threads to constant returns
+  ([11-13-1214](symptoms/2026-11-13-1214-a-bool-tested-by-an-if-threads-to-constant-returns.md)).
+- **Cases that fall through.** A shared else block no source `else` could reach from every case that jumps to it, and
+  a constant in a register for only some of its uses, are cases that fall into each other, each with its own test
+  and a `break` ([11-13-0551](symptoms/2026-11-13-0551-cases-that-fall-through-share-the-else-and-keep-the-constant-in-a-register.md)).
+- **Copies.** Two copies of a tail scheduled differently are two copies in the source ([11-13-0539](symptoms/2026-11-13-0539-two-copies-of-a-tail-scheduled-differently-are-two-copies-in-the-source.md)); an
+  arm laid out ahead of its own test is the first of two ([11-13-1135](symptoms/2026-11-13-1135-an-arm-laid-out-ahead-of-its-own-test-is-the-first-of-two-copies.md)); `mov ecx, eax` ahead of the
+  `add esp` after a call is two copies of the call merged ([11-13-1344](symptoms/2026-11-13-1344-a-this-copy-ahead-of-the-argument-pop-after-a-call-is-two-copies-of-the-call-merged.md)); a branch round one push of a
+  tested pointer or 0 is the rest of the function written twice ([11-14-0411](symptoms/2026-11-14-0411-a-branch-round-one-push-of-a-tested-pointer-is-two-copies-of-the-call.md)). A failing path after the `ret`
+  with its own copy of a store is an inlined callee's early return (VC6, [11-13-1202](symptoms/2026-11-13-1202-vc6-a-failing-path-after-the-return-with-its-own-copy-of-a-store-is-an-inlined-callees-early-return.md)).
+- **EH states** are numbered in source order, so the branch whose `new` has state 0 came first, whatever the layout
+  ([11-13-0657](symptoms/2026-11-13-0657-eh-states-give-the-source-order-of-two-branches-cl-laid-out-the-other-way-round.md)).
 
 #### VC6's block layout
 
@@ -690,7 +1126,14 @@ Seen with it:
 
 So when the original's layout looks like a branch made from a second look at a value (an arm reached straight from an
 earlier test, another arm laid out first though written second), try setting a flag in the first test and testing it
-again: VC6 threads the known paths, and the blocks then come out where the original has them.
+again: VC6 threads the known paths, and the blocks then come out where the original has them
+([11-13-1537](symptoms/2026-11-13-1537-vc6-a-branch-laid-out-as-a-second-test-of-a-flag.md), [11-13-1147](symptoms/2026-11-13-1147-vc6-an-arm-threaded-into-a-later-test-leaves-that-tests-arm-mid-function.md)). Where no flag is threaded, block order is statement order: a jump
+to later code nothing falls into pulls that code up behind the jump, as far as the code's first unconditional jump, so
+an else arm found past the next statement's tests is a separate `if (flag && ...)` ([11-13-1006](symptoms/2026-11-13-1006-vc6-pulls-a-jumps-target-up-as-far-as-its-first-jump-so-block-order-gives-statement-order.md)).
+VC6 copies a `jmp` to the shared return (calls and all) but never a jcc, so an early return that should branch to the
+shared epilogue is the body nested under the test ([11-13-1456](symptoms/2026-11-13-1456-vc6-an-early-return-gets-a-copy-of-the-epilogue.md)). Of two cases with the same tail, VC6
+keeps the copy written second ([11-13-1147](symptoms/2026-11-13-1147-vc6-a-value-stored-once-after-a-switch-keeps-every-case-in-one-register.md)), and a load between a test and its jump is the first
+instruction of both arms, hoisted ([11-13-1219](symptoms/2026-11-13-1219-vc6-a-load-ahead-of-a-tests-jump-is-both-arms-first-read-so-order-the-arms-locals.md)).
 
 ### Operand order
 
@@ -753,7 +1196,49 @@ number, and the next one it makes takes it. That's #2054's rule seen from inside
 So when an operand order is off, find the line, and see which rule decides it: a kind (constant, single, computed), the
 pointer swap, or the numbers. With numbers, the operand the original loads first needs the higher one: referred to later
 in the function (statement order, a constructor against member stores, which argument of a call), or numbered from
-another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged.
+another pool. For integers the sort is the same, but how the lowering then uses the order isn't logged
+([11-13-0342](symptoms/2026-11-13-0342-operand-order-is-logged-ranks-from-c2s-symbol-numbers.md), [11-13-0243](symptoms/2026-11-13-0243-the-scheduler-and-x87-stack-are-logged-and-operand-order-is-neither.md)).
+
+**C2's own temporaries** (`tv<n>`) are numbered in two passes, about one IL node each (#2421, [11-14-0716](symptoms/2026-11-14-0716-what-numbers-c2s-temporaries-an-il-node-each-in-two-passes.md)):
+straight-line temporaries in source order, so only earlier code moves them, and the strength-reduced pointers of loops
+after every straight-line one, so a node anywhere in the function moves those. An operator, a conversion, a member's
+address and load, a compare, a `paren` and a named float local's value are a node each: `use(g1)` and `g1 = k` add 0,
+`g1 * k` 1, `(g1 * k) * g2` 3, `m_fA * k` 4, `float t = g1 * k; use(t);` 2, `if (m_fA > k) use(g1);` 4. A float getter
+is one more than the member, and an unbracketed `return m_fA;` opens a pool of 32 for every later temporary; a
+reference getter adds nothing. `* 2.0f` against `a + a`, `/ 2.0f` against `* 0.5f`, `+=` against `= a +` and operand
+order change nothing. So:
+
+- Brackets in an *earlier* statement renumber the temporaries after them, not the front end's `$T<n>` or a split
+  local's members ([11-13-0431](symptoms/2026-11-13-0431-brackets-earlier-in-a-function-renumber-c2s-temporaries.md), [11-14-0010](symptoms/2026-11-14-0010-bracketing-a-products-terms-renumbers-later-c2-temporaries-in-steps.md), [11-14-0029](symptoms/2026-11-14-0029-a-float-bracket-anywhere-moves-loop-tv-temporaries-by-one.md); a header's brackets do it for every
+  caller, as `DecompressNormalFloat`'s `return (i / 4096.0f);` did, [11-13-2327](symptoms/2026-11-13-2327-bracketed-normal-decompression-fixes-two-scheduler-node-fakematches.md)); a named float for an inlined dot
+  product, or a `?:` against a plain return, is one more too ([11-13-0627](symptoms/2026-11-13-0627-a-named-float-for-an-inlined-dot-product-renumbers-c2s-temporaries.md)). Work out from the hashes how
+  many the line needs, probe the count with `(x * 1.0f)` pairs, and then look for the natural code with that count: the
+  probes are a measurement, not the fix ([11-13-0630](symptoms/2026-11-13-0630-a-temporary-count-decides-wrapped-square-sums-and-an-leas-base.md)).
+- A value read through a temporary pointer ranks `(n mod 4) * 4000h + 8`, so every product pair turned round at once is
+  the pointers' temporaries one off mod 4 ([11-13-1009](symptoms/2026-11-13-1009-every-product-pair-turned-round-is-the-member-pointers-temporaries-one-off-mod-4.md)); two spill slots swapped can be such an operand
+  order, as the frame's list follows the order of last references ([11-13-0710](symptoms/2026-11-13-0710-two-spill-slots-swapped-can-be-an-operand-order.md)); an integer compare's load
+  order and an `lea`'s base follow the same ranks ([11-14-0252](symptoms/2026-11-14-0252-an-integer-compares-load-order-follows-a-cse-address-temporarys-rank.md), [11-13-0630](symptoms/2026-11-13-0630-a-temporary-count-decides-wrapped-square-sums-and-an-leas-base.md)).
+- The front end's `$T<n>` (an inline's reference arguments) come after every named local of the function, later ones
+  included, and only their last three bits count, so dropping a code-neutral named local can stand in for adding
+  unused ones; an int-returning getter is a symbol per call ([11-13-1448](symptoms/2026-11-13-1448-a-dot-products-reference-temporaries-count-every-named-local-anywhere-in-the-function.md), [11-13-1606](symptoms/2026-11-13-1606-an-inline-operators-x-terms-follow-its-reference-temporaries-numbers-mod-8.md),
+  [11-13-1609](symptoms/2026-11-13-1609-reference-temporaries-come-after-every-named-local-so-dropping-one-can-replace-unused-ones.md)). `tv` numbers don't follow the named locals ([11-13-2035](symptoms/2026-11-13-2035-strength-reduced-pointer-temporaries-dont-move-for-unused-locals.md)). An inline's argument
+  temporaries are loaded in argument order, before the common subexpressions' ([11-13-1456](symptoms/2026-11-13-1456-an-inlines-argument-temporaries-are-loaded-in-argument-order.md)), and one
+  made before a split member takes the free number it wanted ([11-13-1214](symptoms/2026-11-13-1214-an-inlines-argument-temporary-takes-the-free-number-a-split-member-wanted.md)).
+
+**Members and locals.** A vector filled member by member has its members numbered in the order they're first stored,
+so storing `y` before `x` turns a tie round ([11-13-0517](symptoms/2026-11-13-0517-the-order-of-a-vectors-member-stores-numbers-its-members.md)); one built by a constructor, or a member only reached
+through inline operators, is numbered late, in the order of the first such statement, and its later members can wrap
+past the others ([11-13-0440](symptoms/2026-11-13-0440-a-split-vectors-y-and-z-are-numbered-by-the-whole-function.md), [11-13-0801](symptoms/2026-11-13-0801-a-member-only-reached-through-inline-operators-is-numbered-late.md), [11-13-1316](symptoms/2026-11-13-1316-a-reciprocal-multiplied-from-memory-where-the-original-keeps-it-is-a-vector-zeroed-member-by-member.md)). The first pool's
+31 fill in the order of first reference, so a local first referred to after many temporaries ranks above a global
+and a temporary, and one referred to at the top below ([11-13-0922](symptoms/2026-11-13-0922-a-sum-of-a-c2-temporary-and-a-local-follows-the-locals-pool.md)). An inline getter leaves a symbol for
+its result where a direct read of a public member leaves none, with the same code: the count of getters ahead of a sum
+can be all that orders it ([11-13-0807](symptoms/2026-11-13-0807-an-inline-getter-is-one-more-symbol-and-moves-a-sums-term-order.md)). `(float)fabs(x)` for `CMaths::Abs(x)` is one more symbol with the same
+code, and `fabsf(x)` none, which makes it a probe for a count mod 8 ([11-13-0827](symptoms/2026-11-13-0827-a-float-cast-fabs-for-cmaths-abs-moves-the-symbol-count-and-fabsf-doesnt.md)). A named float holding a bare
+member read stays a variable, not a `paren` ([11-13-1344](symptoms/2026-11-13-1344-a-named-local-holding-a-member-read-is-not-a-paren-node.md)).
+
+**Macros.** `RwV3dDotProduct` brackets `(x*x + y*y) + z*z`, so a sum of squares in another order may be written out
+without it ([11-13-0645](symptoms/2026-11-13-0645-a-dot-product-macros-brackets-order-its-squares.md)). A RenderWare 3x3 inverse by cofactors is `rwMat03Inv` from rwplcore.h, whose
+brackets order every product ([11-13-0308](symptoms/2026-11-13-0308-a-renderware-matrix-inverse-is-rwmat03inv.md)).
 
 #### VC6's operand order
 
@@ -790,7 +1275,16 @@ Seen with it:
   the y term's product hashes `40ca` against the x term's `00ca`, so y is summed first; the original sums x first.
 - `_rpD3D9VertexDeclarationInstV3dMorph` (753b60): in the normalized formats' y and z blends the `scaleK` product
   (`104.0398`) outranks the `invScaleK` one (`104.0378`) by `scaleK`'s number, one above `invScaleK`'s. Assigning
-  `scaleK` first in the first case gives the order but moves 20h bytes elsewhere.
+  `scaleK` first in the first case gives the order but moves 20h bytes elsewhere. Scaling the parameter in place
+  (`scale *= 255.0f`) ranks it below every local, as parameters are numbered after them ([11-13-1501](symptoms/2026-11-13-1501-vc6-a-weight-scaled-in-the-parameter-ranks-below-locals.md)).
+
+VC6 numbers the parameters last to first, then the locals by first use, so of two bare operands the one used first
+later in the function goes first; a tree outranks a bare operand, a call (seven registers more) outranks a product,
+and of named float sums the most bracketed goes first ([11-13-1338](symptoms/2026-11-13-1338-vc6-orders-a-sums-terms-by-symbol-number-and-a-bracketed-operand-goes-first.md), [11-13-2023](symptoms/2026-11-13-2023-vc6-numbers-locals-by-first-use.md),
+[11-13-2129](symptoms/2026-11-13-2129-vc6-call-in-a-sum-outranks-a-product.md), [11-13-1458](symptoms/2026-11-13-1458-vc6-named-float-sums-added-in-another-order-are-the-ones-with-a-bracket-or-a-macro-in-them.md)). Each float bracket pair renumbers the later `[tv<n>]`
+temporaries by one, across switch cases too, and the brackets of a function fall into classes that each shift the
+temporaries by their own vector mod 4: measure each class once and solve the parity before searching combinations
+([11-13-1501](symptoms/2026-11-13-1501-vc6-bracket-pairs-renumber-address-temporaries-mod-4.md), [11-13-2240](symptoms/2026-11-13-2240-vc6-address-temporaries-renumber-across-switch-cases.md), [11-14-0007](symptoms/2026-11-14-0007-vc6-bracket-classes-are-vectors-mod-4-check-parity-before-searching.md)).
 
 ### The stack frame
 
@@ -818,7 +1312,7 @@ register allocator (`1075c033`, from `1075a093`). The offsets a listing shows ar
    argument slots (`107774cc`). So such a frame never has a local in an argument's place, and one variable more (or a
    bigger one) can take every local out of the arguments' slots at once. That doesn't happen when the locals are
    reached through `ebp` (the function's `+54h` is `10865fec`, as with `_alloca`), which none of the game functions
-   logged so far are.
+   logged so far are ([11-13-1059](symptoms/2026-11-13-1059-a-frame-of-112-bytes-has-no-local-in-an-arguments-slot.md)).
 4. **Order.** If the new slots come to more than 128 bytes together, they're sorted (`1079d2c0`) by **references times
    1000 over size**, highest first, where a slot's references are its variables' added up. It's a quicksort whose
    pivot is the middle slot, so slots with the same number don't keep their order. Then the last slot gets the highest
@@ -926,6 +1420,62 @@ python3 tools/frame-model.py original build/frame/ped/x.asm '?ProcessEntityColli
   is needed and the listing doesn't have is code cl merged afterwards: the references are counted before
   cross-jumping, so a statement in both arms of a test counts twice though one copy survives.
 
+Map every local to the original's offsets with `original` first, and read the map before any packing by hand
+([11-13-0628](symptoms/2026-11-13-0628-stack-slots-are-packed-by-size-references-and-lifetimes-not-declarations.md), [11-13-0912](symptoms/2026-11-13-0912-a-local-in-two-slots-is-two-variables-and-two-locals-in-one-slot-can-be-one.md)):
+
+- **One local at two of the original's offsets** is two variables: a loop variable declared once for two nests, or a
+  float reused for two jobs. The odd-offset references usually belong to another local of the same type already in
+  that slot ([11-13-0726](symptoms/2026-11-13-0726-a-local-in-two-of-the-originals-slots-is-two-variables-and-locals-it-cant-pack-together-are-one.md), [11-13-1241](symptoms/2026-11-13-1241-one-local-at-two-offsets-in-the-original-is-two-variables.md)).
+- **Two locals at one offset, with nothing else moved into it**, are one variable assigned twice; so are two blocks'
+  results in one slot below a common local, and two values in one slot across another's load
+  ([11-13-1214](symptoms/2026-11-13-1214-one-slot-for-two-blocks-values-is-one-variable.md), [11-13-1241](symptoms/2026-11-13-1241-two-values-in-one-slot-across-anothers-load-are-one-variable-and-a-product-worked-out-at-each-use-is-assigned-before-each.md)). Split before you join: either alone can make it worse.
+- **A local in another local's slot** can be that local: a value the draft keeps in a variable of its own that can't
+  have the references its slot needs was kept in the variable whose slot the original uses ([11-13-0632](symptoms/2026-11-13-0632-a-local-in-another-locals-slot-can-be-that-local-in-the-original.md)).
+- **A reference short or over** that nothing in the local's statements can give is code written twice and merged
+  afterwards: the references are counted before cross-jumping, so a statement in both arms counts twice
+  ([11-13-0710](symptoms/2026-11-13-0710-code-cl-merges-afterwards-counts-twice-when-the-frame-is-packed.md)), and a destructor runs once per `return` that leaves its scope, though cross-jumping later
+  merges the calls: the number of `return`s is a lever on a sorted frame ([11-13-0756](symptoms/2026-11-13-0756-a-destructor-call-per-return-counts-for-the-frame.md)).
+- **Lifetimes.** A local whose address goes to a call is live from the start of its block, so declare it at the top of
+  the block that opens the case ([11-13-1426](symptoms/2026-11-13-1426-an-address-passed-locals-lifetime-starts-with-its-block.md)); one passed near the top is live with everything in its scope,
+  and a block of its own frees its slot ([11-13-0756](symptoms/2026-11-13-0756-an-address-passed-local-is-live-with-everything-after-it.md)). Dead argument slots go to locals in the order
+  of most references, so a variable shared by several loops can take one ahead of a busier local
+  ([11-13-1445](symptoms/2026-11-13-1445-a-variable-declared-once-for-several-loops-takes-a-dead-arguments-slot-ahead-of-a-busier-local.md)). A local whose stores cl drops after a same-file call is a parameter the callee only
+  stores through, or never reads: make the callee use it as the original's does ([11-13-0720](symptoms/2026-11-13-0720-a-callee-that-only-stores-through-a-pointer-lets-the-caller-drop-the-locals-store.md),
+  [11-13-2130](symptoms/2026-11-13-2130-a-local-passed-by-reference-the-callee-ignores-loses-its-stores-and-frame.md)). Struct locals declared in the block that fills them let their stores wait
+  ([11-13-1135](symptoms/2026-11-13-1135-a-struct-local-declared-in-its-block-lets-its-stores-wait-for-later-loads.md)), and a store ahead of each later load means the local's address escapes
+  ([11-13-1717](symptoms/2026-11-13-1717-a-store-ahead-of-a-later-load-means-the-local-escapes.md)).
+- **Size first.** A vector whose members sit between 4-byte locals isn't a vector, as the list puts every 4-byte
+  variable ahead of a 12-byte one ([11-13-0710](symptoms/2026-11-13-0710-code-cl-merges-afterwards-counts-twice-when-the-frame-is-packed.md)); a vector's slots in another order are its members named
+  otherwise ([11-13-0539](symptoms/2026-11-13-0539-a-vectors-slots-in-another-order-are-androids-members-named-otherwise.md)). An aligned frame (`and esp, -8`) decided by one sum is a product the
+  original kept in a local ([11-13-1706](symptoms/2026-11-13-1706-an-aligned-frame-from-one-sum-is-a-product-the-original-kept-in-a-local.md)).
+- **A tie** between two slots that moves at one count of declarations out of 64 follows the order of two reloads,
+  which follows an unused constant's bucket: place the pad from that constant's key, not by sweeping
+  ([11-13-0710](symptoms/2026-11-13-0710-a-frame-tie-follows-two-reloads-order-which-follows-a-constants-bucket.md)). Latch reloads the other way round can be the loop pointer's first read made ahead of the
+  `NULL` initialisers ([11-13-1338](symptoms/2026-11-13-1338-two-reloads-at-a-loops-latch-the-other-way-round-are-the-loop-pointers-first-read-ahead-of-the-null-initialisers.md)).
+
+VC6 packs by declaration block: the block a local is declared in decides what it can share a slot with, so a frame
+12 bytes short with a vector's stores kept is a vector each block declares for itself, and adjacent floats with 4
+untouched bytes are an `RwV3d`'s members ([11-13-1006](symptoms/2026-11-13-1006-vc6-packs-the-frame-by-block-and-a-merged-copy-reads-a-compares-globals-the-other-way.md), [11-13-1331](symptoms/2026-11-13-1331-vc6-a-frame-12-bytes-short-with-a-vectors-stores-kept-is-a-vector-each-block-declares-for-itself.md),
+[11-13-1353](symptoms/2026-11-13-1353-vc6-floats-in-frame-slots-where-ours-take-a-dead-arguments-slot-are-a-vectors-members.md)).
+
+#### Exception handling's aliases
+
+With `/GX` and a local that has a destructor, a call can keep address-taken locals live that nothing else touches,
+which gives them slots of their own and makes the frame bigger than the original's. C2 builds an alias group at each
+scope start with an address-taken local: that scope's escaping locals and its outer scopes'. A call made while a
+destructible object is alive, in an EH state, refers to that state's scope group; a call outside any state (the
+destructor calls at a scope's end included) refers to the last group made in source order, with the base group and
+`__$EHRec$`. Liveness treats every local of the group a call refers to as used there, so they're live from its first
+call to its last ([11-14-0515](symptoms/2026-11-14-0515-with-exception-handling-the-last-block-with-an-address-taken-local-decides-what-every-call-keeps-live.md), [11-14-0602](symptoms/2026-11-14-0602-a-calls-eh-alias-is-its-eh-states-scope-group-and-the-last-group-only-outside-any-state.md); this replaces [11-14-0148](symptoms/2026-11-14-0148-with-exception-handling-the-last-address-taken-local-is-live-with-the-others.md)'s "the last declared
+address-taken local", which was the approximation).
+
+The log has a `frame alias` line for each group (`frame-model.py show` prints it, `calls=` saying how many calls refer
+to it). To free a marked local, the block it's in mustn't be the last group the calls outside any state see: a later
+block with a local that makes a group, such as the DWARF's unused local given a constructor that writes its members,
+or a reference bound to it, takes the mark. A trivial copy, an empty constructor or an empty inline makes no group.
+`CWeapon::DoBulletImpact` (73b550) matched that way, with `CVector VecTarget(0.0f, 0.0f, 0.0f);` (FAKEMATCH #2403, as its
+arguments are a guess).
+
 The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
 written up like anything else that's been seen.
 
@@ -972,6 +1522,40 @@ log a count that matches and one that doesn't and compare the order. Only lines 
 VC6 does the same (made at `1072e93b`, 64 buckets at `107ad868`, let go at `1073053e`, newest first, buckets 0 to 63), so
 RenderWare's drafts have the same windows, and its log has the same lines. The temporaries kept are live ranges in the
 allocator's log, as `tv0`.
+
+### Count-fragile functions
+
+Some functions only match while a symbol sits in one window of its bucket, so a declaration added to a header they
+include, or an accept above them in their file, can flip them. What's been learnt about keeping them:
+
+- Read the symbol's number with `il-dump.py` before looking for anything else: most flips were a known symbol moved a
+  few places, not a new crossing ([11-13-0230](symptoms/2026-11-13-0230-process-dw-helichasecam-follows-ghcms-symbol-number.md)). A function's statics are numbered where its body is, so
+  every accept above a pinned `extern` moves it; pin such declarations ahead of every function with statics and every
+  draft. Under `/DNONMATCHING` the drafts above a symbol declare theirs too, so a draft can match in its own compile and
+  fail on `--accept`: compare it without the define before counting it done.
+- Sweep without editing the file with `try-func.py ... --flags '/FI<a file of N declarations>'`, which moves everything
+  by N + 1, and never after a build that didn't match, as try-func then compares against that build.
+- Freed numbers wrap mod 64, so a header removal can leave less room than before: sweep the reserve in the header
+  itself (`nsweep.py --file ... --before ... --decl ...`) and choose a count where every fragile function matches
+  ([11-13-0108](symptoms/2026-11-13-0108-freed-symbols-wrap-mod-64-so-aim-for-a-window.md)). An in-class getter is 3 symbols; an `if` in a header inline's body is one, an `else` another
+  ([11-14-0741](symptoms/2026-11-14-0741-an-if-in-a-header-inline-adds-a-front-end-symbol-an-else-another.md)).
+- A tie that moves at one count out of 64 can be placed from the unused constant's key rather than swept
+  ([11-13-0710](symptoms/2026-11-13-0710-a-frame-tie-follows-two-reloads-order-which-follows-a-constants-bucket.md)).
+- Camera.cpp has four pinned symbols (`TheText`, the `BUSTED` string, `gHCM`, `gHandShaker`), each moved by a different
+  set of declarations: after any change above them check all four ([11-13-0946](symptoms/2026-11-13-0946-camera-cpps-three-pins-measured-jointly-the-busted-string-has-a-window-of-its-own.md), [11-13-0054](symptoms/2026-11-13-0054-camera-cpp-windows-after-the-inline-issphere-visible-text-h-at-androids-neighbour.md),
+  [11-14-0544](symptoms/2026-11-14-0544-build-py-offsets-are-file-offsets-the-camera-h-flip-was-arrestcamone.md)). New Camera.h declarations also flip the Stats and PedGroup pads.
+
+The **locals count** is another kind: a draft whose last difference is an x87 operand order or a register tie that
+moves with N unused `int nUnusedN = 0;` locals. It's the function's own count, inlined copies' locals included and
+wherever in the body the locals sit, not the file's symbol numbering: the constants don't move, the allocator's
+same-priority ranges come off in another order ([11-13-0308](symptoms/2026-11-13-0308-the-locals-count-is-the-functions-own-including-inlined-copies.md)). The windows are narrow and sit
+anywhere from 4 to 24, so screen 0 to 47 at once ([11-13-0128](symptoms/2026-11-13-0128-dead-local-count-windows-sit-anywhere-from-4-to-24.md)); the count has period 32 and goes down as well
+as up, so a window at N also means 32 - N fewer locals, and a default-constructed `CVector` counts 2
+([11-13-0407](symptoms/2026-11-13-0407-the-locals-count-has-period-32-and-removing-locals-counts-down.md)). Probes need an initialiser to get a number, and from three on they change the frame,
+so they're a measurement ([11-13-1359](symptoms/2026-11-13-1359-a-count-probe-needs-initialised-locals-and-says-which-differences-are-the-count.md)). A hit says the original had more valued locals, not where:
+look in the DWARF and in Android's declarations, then at the inlines the function expands many times, where one
+local counts once per copy ([11-13-0207](symptoms/2026-11-13-0207-an-unused-locals-hit-is-often-an-android-local-the-pc-draft-dropped.md), [the original's debug info](#the-originals-debug-info)). A pad that
+matches with nothing behind it is a FAKEMATCH.
 
 ## Workarounds
 
@@ -1041,6 +1625,9 @@ the executable keeps far from the function. `try-func.py` compares all three and
 stays in `asm/rdata`, as it's mixed with other data, and the funclets are pointed at it. `new` is enough to get all this:
 the compiler has to free the memory if the constructor throws.
 
+It also changes the frame: calls made while an object with a destructor is alive keep address-taken locals live
+([exception handling's aliases](#exception-handlings-aliases)).
+
 ## Globals
 
 Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;` in
@@ -1086,6 +1673,35 @@ The name check takes an initialiser's reference to its `atexit` function when th
 its class's in it (`_ZN8CIdleCamD2Ev` for `gIdleCam`'s), and any reference to a function already recorded under the same
 name or key, whatever its label. A made-up label (`font_cpp_dtor`) still fails until the `atexit` function is accepted.
 
+A second set of a header constant's initialisers belongs to the file whose code lies between the two sets in `.text`
+and whose `.bss` holds the stores ([11-14-0438](symptoms/2026-11-14-0438-a-header-constant-set-between-two-sets-is-the-file-between.md)).
+
+## Inline copies and function order
+
+The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
+function is in and which inlines its header has:
+
+- A copy in the gap between two files is the second file's: COMDAT copies come ahead of an object's own functions
+  (2,264 against 43 in gaps), except constructors and destructors a vtable emits, at an object's end. In the object, the
+  COMDAT aux symbol's selection byte is 1 for a definition and 2 for an inline copy ([11-14-0438](symptoms/2026-11-14-0438-a-copy-between-two-files-is-the-second-files.md)). A copy
+  whose only user is filed elsewhere, while its address is inside this file's code, means the user belongs here
+  ([11-14-0129](symptoms/2026-11-14-0129-a-copy-whose-only-user-sits-in-another-files-code.md)).
+- An unnamed stub among a file's copies is often what Android's header declares next to its neighbours, bodies or not,
+  or what Android's file defines before its first function. The copies aren't in the order the file uses them
+  ([11-13-0426](symptoms/2026-11-13-0426-an-unnamed-stub-next-to-a-files-copies-androids-neighbouring-declaration-or-first-function.md)). Runs of unreferenced `lea eax, [ecx+N]; ret` are the accessors Android declares
+  without a body: give them bodies and call them ([11-14-0143](symptoms/2026-11-14-0143-androids-body-less-accessors-are-pcs-inlines.md)). An unexplained copy just before an inline's copy
+  can be the inner inline it calls ([11-14-0323](symptoms/2026-11-14-0323-a-copy-just-before-an-inlines-copy-is-its-callee.md)). Each new header declaration can flip a count-fragile function
+  ([count-fragile functions](#count-fragile-functions)).
+- Which form a header inline's body has decides its callers' code: `GetRandomTrueFalse` as an `if` stores its bool
+  through `al`, as a ternary straight to memory ([11-13-0230](symptoms/2026-11-13-0230-getrandomtruefalse-as-if-else-stores-its-bool-through-al.md), FAKEMATCH #2103 for the callers that
+  then want an `if`).
+- A scan of the build's objects against the addresses still unplaced, relocations masked, finds copies nobody accepted
+  ([11-13-1432](symptoms/2026-11-13-1432-compiled-objects-can-already-emit-copies-nobody-accepted.md)).
+
+VC6 emits an unreferenced static after its first caller, depth first in definition order, so compare the object's
+symbol order with the binary's, not the source's ([11-13-1535](symptoms/2026-11-13-1535-vc6-emits-a-static-after-its-first-caller-so-compare-the-objects-order.md)); and a same-file callee defined above its
+caller changes the caller's registers, so keep the definitions in the binary's order ([11-13-1511](symptoms/2026-11-13-1511-vc6-a-callee-defined-above-its-caller-moves-the-callers-registers.md)).
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than the
@@ -1098,6 +1714,10 @@ name or key, whatever its label. A made-up label (`font_cpp_dtor`) still fails u
 - `python3 tools/playtest.py` can stick on a loading screen on any build, the original too. It's the game's own race:
   `CdStreamSync` tests `sectors` and then sets `waiting`, while `StreamReaderThread` clears `sectors` and then tests
   `waiting`. The main thread in `CdStreamSync` and the reader in its semaphore wait mean that's what happened.
+- `build.py`'s "first at file offsets [...]" are file offsets, not addresses: in `.text` the address is the offset
+  plus 0x400c00 (`objdump -h` has the other sections). Read as 0x400000 plus the offset, a Camera.h flip was once put on
+  the wrong function ([11-14-0544](symptoms/2026-11-14-0544-build-py-offsets-are-file-offsets-the-camera-h-flip-was-arrestcamone.md), correcting [11-14-0519](symptoms/2026-11-14-0519-one-more-camera-h-declaration-flips-process-1stperson.md)); `try-func.py` names the function that
+  differs.
 - Wine sometimes fails to start `cl` right as another of its programs ends, with `ShellExecuteEx failed`. `build.py`
   tries again.
 - `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB each.

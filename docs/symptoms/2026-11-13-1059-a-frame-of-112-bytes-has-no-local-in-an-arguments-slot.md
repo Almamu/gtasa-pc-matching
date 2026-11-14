@@ -1,5 +1,7 @@
 # A frame of 112 bytes has no local in an argument's slot
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a local the original keeps in an argument's place (an `esp` offset above the return address) has a slot

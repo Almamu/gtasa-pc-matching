@@ -1,5 +1,7 @@
 # DEGTORAD's inner brackets delay the angle's fmul behind integer work
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a `fld angle; fmul [PI / 180]` issues the fmul right after the fld, where the original issues one or two

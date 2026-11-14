@@ -1,5 +1,7 @@
 # A line-0 row on plain code in the original's line table is two copies that clang merged
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a tag says a statement is written twice (once in each arm of a test, or as two ifs with the same body)

@@ -1,5 +1,7 @@
 # Bracketed normal decompression fixes two scheduler-node FAKEMATCHes and breaks ProcessColModels
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** two collision-plane users match only with bracket pairs that add `#615` scheduler nodes:

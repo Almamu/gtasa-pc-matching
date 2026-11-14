@@ -1,5 +1,7 @@
 # Dead-local count windows sit anywhere from 4 to 24: screen 0 to 47
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft whose remaining difference is an x87 operand or stack order that no source form moves. Earlier

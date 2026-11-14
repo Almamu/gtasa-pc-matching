@@ -1,5 +1,7 @@
 # A callee that only stores through a pointer parameter lets its caller drop that local's stores
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a function matches by itself, but once its body is in the file, a caller that passes it a local's address

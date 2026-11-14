@@ -1,5 +1,7 @@
 # VC6: two callers that share a start and expand fewer calls than ours have it as a function of their own
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under RenderWare's VC6 two functions that begin with the same run of statements each expand a few more of

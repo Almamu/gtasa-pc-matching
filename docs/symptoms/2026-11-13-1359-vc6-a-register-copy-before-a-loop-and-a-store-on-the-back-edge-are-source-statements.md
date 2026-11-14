@@ -1,5 +1,7 @@
 # VC6: a register copy before a loop, and a store on a loop's back edge, are statements of the source
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: locals
 
 **Symptom:** under VC6 a variable sits in one register throughout ours (`lea esi, [ecx - 1]` for the counter, the

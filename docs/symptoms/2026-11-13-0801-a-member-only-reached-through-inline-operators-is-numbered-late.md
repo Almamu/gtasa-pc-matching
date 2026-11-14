@@ -1,5 +1,7 @@
 # A parameter's member only reached through inline operators is numbered late, in the first operator's order
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a vector sum's three adds have two components one way round and the third the other

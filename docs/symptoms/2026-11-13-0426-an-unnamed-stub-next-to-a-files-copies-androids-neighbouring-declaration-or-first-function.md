@@ -1,5 +1,7 @@
 # An unnamed stub next to a file's inline copies: Android's neighbouring declaration, or the file's first function
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a stub with no caller and no name in a file's run of inline copies (the out-of-line copies cl emits ahead of

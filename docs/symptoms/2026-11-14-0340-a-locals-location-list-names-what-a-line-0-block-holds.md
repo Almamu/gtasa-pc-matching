@@ -1,5 +1,7 @@
 # A local's location list names the variable in a block the line table gives as line 0
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** the question is which local the original used in one case of a big switch (a tag says Android's names give

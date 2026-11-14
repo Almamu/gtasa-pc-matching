@@ -1,5 +1,7 @@
 # Steam's re-release changed some shared inlines and tables, not just functions
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a rewritten function that cl 13 gives as `equivalent` differs on VC10's side from its `certain` Steam

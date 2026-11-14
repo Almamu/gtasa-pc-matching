@@ -1,5 +1,7 @@
 # A counter read back in an unrolled loop's first pass was zeroed earlier
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** cl unrolls a small loop with two counters, and in the original the first pass reads one of them back from

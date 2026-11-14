@@ -1,5 +1,7 @@
 # A float max/min stored with fld/fstp in each arm is a named float local
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a `MAX`/`Min` that writes back into a member or global: the original selects the value on the x87 stack

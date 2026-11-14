@@ -1,5 +1,7 @@
 # "is at both A and B" only says something when both addresses are data holding the literal's bytes
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: tools
 
 **Symptom:** `try-func.py` prints `data at N of .rdata is at both A and B` (or `goes to A, which isn't data`) dozens of

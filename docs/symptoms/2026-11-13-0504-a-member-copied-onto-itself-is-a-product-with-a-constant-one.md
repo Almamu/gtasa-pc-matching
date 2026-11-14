@@ -1,5 +1,7 @@
 # A member copied onto itself in memory is a product with a constant 1.0f
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: order
 
 **Symptom:** the original loads members of a local object and stores each back where it came from, with nothing in

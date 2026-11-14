@@ -1,5 +1,7 @@
 # A header-constant initialiser between two files' sets is the file in between
 
+Folded into docs/decompiling.md#static-initialisers on 2026-11-14.
+
 Family: data
 
 **Symptom:** still-asm initialisers in "Game/Static initializers" that work out Camera.h's `MIN_HORIZONTAL_ACCEL`

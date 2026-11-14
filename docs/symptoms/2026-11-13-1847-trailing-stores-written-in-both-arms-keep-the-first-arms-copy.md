@@ -1,5 +1,7 @@
 # Trailing stores written in both arms keep the first arm's copy
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** an if/else whose two arms end with the same stores, where the original falls from the first arm straight

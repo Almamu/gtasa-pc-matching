@@ -1,5 +1,7 @@
 # A frame tie follows the order of two reloads, which follows one constant's bucket (train.cpp's pad)
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a matching function swaps two stack slots, and one instruction moves with them, at exactly one count of

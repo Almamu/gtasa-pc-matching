@@ -1,5 +1,7 @@
 # A local whose address goes to a call is live with everything in its scope, a hidden return temporary everywhere
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the frame is a 12-byte slot bigger than the original's, or a vector temporary has a slot of its own where

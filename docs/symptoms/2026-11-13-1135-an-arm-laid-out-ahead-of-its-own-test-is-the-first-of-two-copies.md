@@ -1,5 +1,7 @@
 # An arm laid out ahead of its own test, jumped back to, is the first of two copies in the source
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a fallback arm (`or esi, 100h / mov [edi+14h], ebp / jmp`) sits before the test that leads to it, which

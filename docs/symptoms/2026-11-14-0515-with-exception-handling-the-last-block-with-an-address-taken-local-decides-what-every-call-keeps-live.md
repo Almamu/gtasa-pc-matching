@@ -1,5 +1,7 @@
 # With exception handling, the last block with an address-taken local decides what every call keeps live
 
+Folded into docs/decompiling.md#exception-handlings-aliases on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a function with exception handling (a local with a destructor) has a local in a slot of its own, in its

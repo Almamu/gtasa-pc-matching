@@ -1,5 +1,7 @@
 # VC10 tells the bracketed Magnitude apart from the DotProduct one
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a rewritten draft with a `certain` Steam pair, where VC10 (`tools/dual.py --nonmatching --diff`) rounds a

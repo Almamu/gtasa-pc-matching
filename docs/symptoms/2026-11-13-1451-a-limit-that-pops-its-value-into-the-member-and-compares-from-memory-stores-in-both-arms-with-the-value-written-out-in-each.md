@@ -1,5 +1,7 @@
 # A limit that pops its value into the member and compares from memory stores in both arms, with the value written out in each
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a float limited to 0..1 into a struct member. The original tests the sum against 1.0 on the x87 stack and

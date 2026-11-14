@@ -1,5 +1,7 @@
 # CMaths::Min and Max are an if and else in the original: the line table's columns
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-14.
+
 Family: calls
 
 **Symptom:** `x = CMaths::Max(x, c)` (or `Min`) where the original keeps the result on the x87 stack and stores it once

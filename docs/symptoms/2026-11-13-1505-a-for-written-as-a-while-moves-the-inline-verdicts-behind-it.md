@@ -1,5 +1,7 @@
 # A `for` written as a `while` moves the inline verdicts of the calls behind it
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a generated variant that writes one inner `for (i = 0; i < n; i++)` as `{ i = 0; while (i < n) { ...

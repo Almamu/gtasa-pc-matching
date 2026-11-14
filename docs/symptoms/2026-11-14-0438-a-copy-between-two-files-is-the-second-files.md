@@ -1,5 +1,7 @@
 # A copy between two files' code belongs to the file after it
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a still-asm copy of an inline (no references, 16 or 32 bytes) sits between the last non-inline function of

@@ -1,5 +1,7 @@
 # An inline call's result as an argument costs the inliner 3; a local the asm copies it into doesn't
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original inlines a small operator at one site and calls it at others, and the logging compiler's

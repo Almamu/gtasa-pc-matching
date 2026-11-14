@@ -1,5 +1,7 @@
 # The inline weight is the cost scaled by the call block's frequency, and a `for` leaks its loop onto what follows
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original calls a function where cl inlines it (or the reverse), the logging compiler's `weighted` is

@@ -1,5 +1,7 @@
 # Each branch's own `return false` orders its last call's `mov ecx` and merges the right tails
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: flow
 
 **Symptom:** an if / else-if chain whose branches each end in `if (...) { ...; g.Call(a, b); g.Call(b, a); return true; }`

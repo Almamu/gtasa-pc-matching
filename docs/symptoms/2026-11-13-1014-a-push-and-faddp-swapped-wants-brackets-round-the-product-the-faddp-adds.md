@@ -1,5 +1,7 @@
 # `push ecx` and `faddp` swapped ahead of a float argument: brackets round the product the faddp adds
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** one argument of a call, a sum of a product and a scaled constant, has its `faddp` after the `push ecx`

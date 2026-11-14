@@ -1,5 +1,7 @@
 # An if whose arms are laid out the other way round: libGTASA's line numbers say which arm the source had first
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a large draft whose code is right block by block, but an `if`/`else` comes out with its arms in the other

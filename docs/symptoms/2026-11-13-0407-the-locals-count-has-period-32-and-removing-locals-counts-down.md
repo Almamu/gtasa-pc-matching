@@ -1,5 +1,7 @@
 # The locals count has period 32, removing a local counts down, and a class temporary counts 18
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the valued-locals tie of 2026-11-12-1540 (x87 operand order that follows the number of a function's valued

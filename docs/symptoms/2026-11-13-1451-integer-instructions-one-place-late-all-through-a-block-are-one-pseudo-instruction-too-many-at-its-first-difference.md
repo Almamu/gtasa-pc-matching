@@ -1,5 +1,7 @@
 # Integer instructions one place late all through a block are one pseudo-instruction too many at its first difference
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** in a block of float arguments and calls, every difference is an integer instruction (`push ecx`, `cdq`,

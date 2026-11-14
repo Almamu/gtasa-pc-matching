@@ -1,5 +1,7 @@
 # A `?:` in a macro's argument is worked out in each copy of an unrolled loop
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a short loop over vertices that cl unrolls whole has the original's stores, but works a packed colour out

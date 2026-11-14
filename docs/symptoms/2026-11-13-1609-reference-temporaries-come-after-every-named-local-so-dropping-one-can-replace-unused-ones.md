@@ -1,5 +1,7 @@
 # A tie between two reference temporaries: count the whole function's named locals, and try one fewer as well as more
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a float product or sum has two operands of the same kind, each read through an inline's reference

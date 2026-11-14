@@ -1,5 +1,7 @@
 # Android's line numbers aren't the original's: pair lines by the code
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a statement's rows are compared between libGTASA.so and a compile of our text (or Android's) with r15c,

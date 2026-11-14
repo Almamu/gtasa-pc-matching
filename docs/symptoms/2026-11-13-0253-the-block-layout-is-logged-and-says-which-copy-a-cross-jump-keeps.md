@@ -1,5 +1,7 @@
 # The block layout is logged, and says which copy a cross-jump keeps and why a block moved
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a near-miss draft has the original's instructions but in another block order: the other copy of a shared

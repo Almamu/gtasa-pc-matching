@@ -1,5 +1,7 @@
 # Two weaving differences a region apart give the node count to find, and a minus on the first factor has no node
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a long block differs from the original only in how a few integer instructions are woven round x87 ones, at

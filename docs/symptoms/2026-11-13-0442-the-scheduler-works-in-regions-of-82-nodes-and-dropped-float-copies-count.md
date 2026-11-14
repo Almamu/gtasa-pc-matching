@@ -1,5 +1,7 @@
 # The scheduler works in regions of 82 nodes, and the float copies cl drops count as nodes
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a long block (no branch for hundreds of instructions, calls included) has the original's instructions and

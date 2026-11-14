@@ -1,5 +1,7 @@
 # A local for a value the original reads again folds its range test into one unsigned compare
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original tests a value against both ends of a range with two signed branches, `test eax, eax; jl` and

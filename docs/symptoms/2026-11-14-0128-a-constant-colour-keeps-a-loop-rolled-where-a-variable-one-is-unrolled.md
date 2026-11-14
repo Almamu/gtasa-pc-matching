@@ -1,5 +1,7 @@
 # A constant colour keeps a loop rolled, where a colour from a variable is unrolled eight times
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** the original fills a vertex buffer in one rolled loop (`mov [eax+18h], edi` with `edi = 80000000h` set

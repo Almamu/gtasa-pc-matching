@@ -1,5 +1,7 @@
 # Scratch registers one turn behind from a call's argument on are an inline getter where the original read the member
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: registers
 
 **Symptom:** an otherwise exact function has `eax`, `ecx`, `edx` one turn off over a stretch: the two `&posn`

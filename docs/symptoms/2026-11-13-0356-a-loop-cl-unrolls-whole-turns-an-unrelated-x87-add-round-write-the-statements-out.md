@@ -1,5 +1,7 @@
 # A loop cl unrolls whole turns an unrelated x87 add round: write the statements out
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: floats
 
 **Symptom:** one commutative x87 add of two members of `this` loads its operands the other way round (`fld [esi+64h];

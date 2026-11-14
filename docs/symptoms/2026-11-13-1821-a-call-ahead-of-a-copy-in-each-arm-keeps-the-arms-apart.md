@@ -1,5 +1,7 @@
 # Out-of-line calls merged across switch arms where the original keeps them apart: the call comes first in each arm
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: order
 
 **Symptom:** a switch (or if chain) whose arms each set a vector and a float, for example `vecFinalPoint = vec1;

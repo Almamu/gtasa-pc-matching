@@ -1,5 +1,7 @@
 # A `return` at the function's end turns round which copies the tail merges keep
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a `void` function with the same few statements and a `return` in several places (`CWorld::Remove(p); delete

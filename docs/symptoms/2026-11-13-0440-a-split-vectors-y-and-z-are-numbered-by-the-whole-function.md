@@ -1,5 +1,7 @@
 # A split vector's y and z are numbered by the whole function
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a squared distance or a sum of a vector's components comes out in the wrong order (x, z, y against the

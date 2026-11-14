@@ -1,5 +1,7 @@
 # Splitting every `||` and every shared case body, one at a time, finds merged copies
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a draft differs only in registers or stack slots and nobody knows which statement was written twice

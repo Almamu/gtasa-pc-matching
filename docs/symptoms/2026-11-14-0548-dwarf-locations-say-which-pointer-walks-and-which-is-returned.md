@@ -1,5 +1,7 @@
 # libGTASA's location lists say which of two pointers walks a buffer and which one is returned
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft copies into a buffer through one pointer and returns the other (`base = p; ... p[i] =

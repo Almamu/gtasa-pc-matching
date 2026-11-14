@@ -1,5 +1,7 @@
 # Registers permuted round a switch can be one body per case label
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft with a `switch` in a loop is the original's code with the registers permuted, and the allocator's

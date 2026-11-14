@@ -1,5 +1,7 @@
 # With exception handling, the last address-taken local is live with the others
 
+Superseded by 2026-11-14-0515-* and 2026-11-14-0602-*; the corrected rule was folded into docs/decompiling.md#exception-handlings-aliases on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the function has a local with a destructor, so it has an exception-handling frame. A vector or other

@@ -1,5 +1,7 @@
 # VC6 orders a sum's terms by symbol number, and a bracketed operand goes first
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare function (VC6) is the original's but for the order of a commutative operation's operands: the

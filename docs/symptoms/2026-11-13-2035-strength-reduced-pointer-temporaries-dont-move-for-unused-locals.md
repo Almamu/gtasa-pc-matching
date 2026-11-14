@@ -1,5 +1,7 @@
 # Strength-reduced pointer temporaries don't move for unused locals, unlike reference temporaries
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** an x87 add of two members of the same array element (`m_aCheckPtArray[i].m_pointDir.z +=

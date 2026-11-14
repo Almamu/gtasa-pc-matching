@@ -1,5 +1,7 @@
 # One more declaration in Camera.h flips CCam::Process_1stPerson
 
+Superseded by 2026-11-14-0544-*; the corrected rule was folded into docs/decompiling.md#things-that-look-like-bugs-and-arent on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a change that adds one inline member to `CCamera` in Camera.h (Android's

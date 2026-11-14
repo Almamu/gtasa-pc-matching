@@ -1,5 +1,7 @@
 # VC6: a float stored and read from memory, beside one left on the x87 stack until later, is one variable assigned again
 
+Folded into docs/decompiling.md#floats on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a RenderWare draft under VC6 scales two vectors by two differences, each in a local of its own

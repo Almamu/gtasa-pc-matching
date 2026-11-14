@@ -1,5 +1,7 @@
 # A pointer's NULL written as an `else` keeps the zero register live at the tests ahead of it
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** the original has 0 in a callee-saved register from the function's top, compares a value with it and

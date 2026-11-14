@@ -1,5 +1,7 @@
 # Statements read off x87 code: which operand a clamp compares, a `-1.0f` product, a default overwritten
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a long float function with Android's text has the right calls and constants, and hundreds of aligned

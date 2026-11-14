@@ -1,5 +1,7 @@
 # An early return ahead of the function's tail decides which failure exit cl keeps whole
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function with several `CloseFile(); return false;` exits ends in `if (bOk) { ...; return true; } return

@@ -1,5 +1,7 @@
 # An inline getter's result is a live range of its own, and lifts its block's weight in the allocator
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** two registers swapped in a short run, with the same source as a function that matches. `CHud::DrawCrossHairs`

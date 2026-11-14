@@ -1,5 +1,7 @@
 # A reciprocal multiplied from memory where the original keeps it on the x87 stack: the vector was zeroed member by member
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** an inlined normalise (`recip = 1.0f / dist; v.x *= recip; v.y *= recip;`) scales y with `fmul [v.y]`,

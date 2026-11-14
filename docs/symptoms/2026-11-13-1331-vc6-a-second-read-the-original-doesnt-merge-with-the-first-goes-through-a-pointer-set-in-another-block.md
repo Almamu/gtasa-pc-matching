@@ -1,5 +1,7 @@
 # VC6: a second read the original doesn't merge with the first goes through a pointer set in another block
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare draft under VC6 tests `processed[indices[i]]` at the top of a loop and assigns

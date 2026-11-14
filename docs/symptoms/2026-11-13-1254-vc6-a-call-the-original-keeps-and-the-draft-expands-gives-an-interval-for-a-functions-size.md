@@ -1,5 +1,7 @@
 # VC6: a call the original keeps and the draft expands gives an interval for a function's size
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a RenderWare draft under VC6 expands a static helper at one call more than the original

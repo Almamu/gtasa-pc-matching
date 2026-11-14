@@ -1,5 +1,7 @@
 # A 1 kept in a register and cleared behind a test is a flag tested after the join
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original keeps the constant 1 in a callee-saved register (`mov ebx, 1`) and uses it for unrelated

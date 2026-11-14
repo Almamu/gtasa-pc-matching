@@ -1,5 +1,7 @@
 # Every product pair of an unrolled loop turned round: the member pointers' temporaries are one off mod 4
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a function is the original's length and its only differences are `fld a; fmul [esi + m]; fld b; fmul [esi

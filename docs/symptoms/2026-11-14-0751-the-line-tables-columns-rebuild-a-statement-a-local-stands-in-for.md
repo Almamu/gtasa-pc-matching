@@ -1,5 +1,7 @@
 # The line table's columns rebuild the statement an extra local stands in for
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a matched function keeps a local that the original's DWARF doesn't list, and without it the function

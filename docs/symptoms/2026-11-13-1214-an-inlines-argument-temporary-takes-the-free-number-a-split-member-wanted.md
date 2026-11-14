@@ -1,5 +1,7 @@
 # An inline's argument temporary takes the free number a split member wanted
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a vector local reached only through inlines (`vDiff.Magnitude2D()`, `vDiff.MagnitudeSqr()`) is split

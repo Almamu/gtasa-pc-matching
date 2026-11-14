@@ -1,5 +1,7 @@
 # Constant stores in another order than the original's can be a statement Android dropped
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: order
 
 **Symptom:** a run of member stores comes out grouped by register (`mov [eax+20h], esi; mov [eax+2Ch], esi; mov [eax+1Ch],

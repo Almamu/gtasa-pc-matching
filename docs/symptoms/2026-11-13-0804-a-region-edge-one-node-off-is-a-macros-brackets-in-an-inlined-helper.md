@@ -1,5 +1,7 @@
 # A region edge one node off can be a macro's brackets inside an inlined helper
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a long vector block has the original's instructions and frame, and from one point on a call's pushes are

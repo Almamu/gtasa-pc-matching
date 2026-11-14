@@ -1,5 +1,7 @@
 # VC6: a value worked out once ahead of a loop with calls or stores in it is a local, not the member
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-14.
+
 Family: loops
 
 **Symptom:** a RenderWare draft under VC6 reads a struct's member inside a loop on every pass, where the original works

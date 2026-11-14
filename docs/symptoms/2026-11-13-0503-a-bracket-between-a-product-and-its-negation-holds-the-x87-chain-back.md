@@ -1,5 +1,7 @@
 # A bracket between a product and its negation holds the x87 chain back in the scheduler
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a block that isn't long enough for a region break (71 nodes) has an integer chain woven into the x87 code

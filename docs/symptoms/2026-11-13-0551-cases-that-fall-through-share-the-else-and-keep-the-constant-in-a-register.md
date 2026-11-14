@@ -1,5 +1,7 @@
 # Cases that each test the same thing and share one else fall through into each other
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** three cases of a switch each start with the same test against a constant (`cmp [esi + 24h], edi; jne`),

@@ -1,5 +1,7 @@
 # VC6: one float bracket renumbers the address temporaries of other switch cases, not in source order
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare (VC6) byte sum such as `dst[2] = 0xff - dst[3] - dst[1] - dst[0];` subtracts its terms in

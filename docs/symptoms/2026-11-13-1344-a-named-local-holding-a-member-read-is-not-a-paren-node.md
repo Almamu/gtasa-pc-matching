@@ -1,5 +1,7 @@
 # A named float local holding a bare member read is a variable, not a bracket
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a FAKEMATCH bracket round a single member read through a pointer (`fStrikeDamage * (p->fMass) * k`), and

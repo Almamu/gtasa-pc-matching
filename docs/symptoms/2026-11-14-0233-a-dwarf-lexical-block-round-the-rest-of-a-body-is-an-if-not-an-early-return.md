@@ -1,5 +1,7 @@
 # A DWARF lexical block round the rest of a body is an `if`, not an early return
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function's tail is right but for where one register is saved or where a shared `return` block is laid

@@ -1,5 +1,7 @@
 # An integer compare's load order follows a CSE'd address temporary's rank
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** `if (m_member >= CLASS::GLOBAL)` (two 16-bit loads, `movzx`/`movsx`, then `cmp`) loads the global first

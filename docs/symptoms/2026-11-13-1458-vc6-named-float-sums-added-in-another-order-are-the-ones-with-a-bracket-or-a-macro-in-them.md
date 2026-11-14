@@ -1,5 +1,7 @@
 # VC6: named float sums added in another order are the ones with a bracket or a macro in them
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare function (VC6) works out several float locals, each a sum of products, and adds them at the end

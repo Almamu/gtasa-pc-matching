@@ -1,5 +1,7 @@
 # A flag's test that jumps to the store, not past it, is in the same `||` as the other tests
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a draft is two bytes off in a function of several `if (!flag) { if (a || b || c) flag = true; }` blocks:

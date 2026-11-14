@@ -1,5 +1,7 @@
 # The scheduler issues at most two nodes a cycle, never two x87 ones, and a pseudo-instruction takes one of the two
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** one integer instruction lands on the other side of an x87 one (`push ecx; faddp` for `faddp; push ecx`) in a

@@ -1,5 +1,7 @@
 # VC6: a frame 12 bytes short, with a vector's stores kept where the original has none, is a vector each block declares for itself
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 has a frame of 0x1e4 against the original's 0x1f0, and in one of three

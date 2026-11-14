@@ -1,5 +1,7 @@
 # A pointer copied from a second indexing is a common subexpression
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: order
 
 **Symptom:** `p = &arr[i];` where the original works out `i * size` in a scratch register, then loads the array's base

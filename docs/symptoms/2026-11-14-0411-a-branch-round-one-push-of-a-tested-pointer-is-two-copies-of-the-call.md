@@ -1,5 +1,7 @@
 # A branch round one push of a tested pointer is two copies of the call, the second on the NULL path
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original tests a pointer and pushes it or a literal 0 as a call's argument (`test eax, eax; ... je;

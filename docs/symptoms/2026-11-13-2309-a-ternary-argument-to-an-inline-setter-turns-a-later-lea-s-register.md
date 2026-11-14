@@ -1,5 +1,7 @@
 # A ?: passed to an inline setter turns a later lea's register; an else-if with a store per arm doesn't
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** one `lea r, [esp + N]; push r` (a local's address passed by reference) is eax in ours and edx in the

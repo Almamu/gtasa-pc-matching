@@ -1,5 +1,7 @@
 # A flag kept in a register that nothing reads was tested by an `if` whose arms compile the same
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original clears a byte register at entry and sets it in one branch (`xor bl, bl` ... `mov bl, 1`), and

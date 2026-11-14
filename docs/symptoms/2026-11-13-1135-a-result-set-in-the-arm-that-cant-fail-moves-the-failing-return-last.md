@@ -1,5 +1,7 @@
 # A result set in the arm that can't fail, tested once after both, puts the failing return last
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a `switch` whose cases return FALSE on a failed call. The original has one `return FALSE` block as the

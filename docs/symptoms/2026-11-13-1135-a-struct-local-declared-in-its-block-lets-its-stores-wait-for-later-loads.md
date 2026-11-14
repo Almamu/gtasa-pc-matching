@@ -1,5 +1,7 @@
 # A struct local declared in its block lets its member stores wait behind later pointer loads
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a `RECT` and a `POINT` filled member by member and passed by address to one call: every instruction is the

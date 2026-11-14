@@ -1,5 +1,7 @@
 # A flag test made into a bool gives a bitfield's byte read
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: data
 
 **Symptom:** the original reads a flag as `mov al, [p]; shr al, 1; and al, 1` (or `mov bl, [p]; and bl, 1` for bit 0),

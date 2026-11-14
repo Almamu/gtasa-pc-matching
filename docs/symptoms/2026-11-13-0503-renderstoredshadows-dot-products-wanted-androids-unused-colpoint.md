@@ -1,5 +1,7 @@
 # RenderStoredShadows' dot products wanted Android's unused CColPoint
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: locals
 
 **Symptom:** every inlined `DotProduct` of a long function multiplies its x term first where the original multiplies y,

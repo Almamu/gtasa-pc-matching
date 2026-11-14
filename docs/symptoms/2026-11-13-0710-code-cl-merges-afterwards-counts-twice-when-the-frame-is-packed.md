@@ -1,5 +1,7 @@
 # Code cl merges afterwards counts twice when the frame is packed
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft has the original's instructions and only stack offsets differ, and the frame log

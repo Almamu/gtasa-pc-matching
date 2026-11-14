@@ -1,5 +1,7 @@
 # A test cl threads and the original keeps had no local for the tested value
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** `if (v == A && d == 16) ... else if (v == B && d == 32) ... else return FALSE;` in the original goes on

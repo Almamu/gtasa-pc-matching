@@ -1,5 +1,7 @@
 # A range check on an unsigned value keeps a call out of line
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original calls an inline (`IsMissionAudioSampleFinished`, `CGeneral::GetRandomNumberInRange`) at a site

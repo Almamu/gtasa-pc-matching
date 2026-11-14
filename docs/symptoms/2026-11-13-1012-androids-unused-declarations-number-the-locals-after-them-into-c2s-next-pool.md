@@ -1,5 +1,7 @@
 # Android's unused declarations number the locals after them into C2's next pool
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: order
 
 **Symptom:** a product's operands come out in another order than the original's in one statement of a pair that reads

@@ -1,5 +1,7 @@
 # VC6: bracket classes are vectors mod 4, so check them for parity before searching their counts
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare (VC6) draft is a few lines off its SDK object because two or more sums sort their

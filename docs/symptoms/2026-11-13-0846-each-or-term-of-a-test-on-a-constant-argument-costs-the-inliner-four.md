@@ -1,5 +1,7 @@
 # Each `||` term of a test on a constant argument costs the inliner 4, and an if chain doesn't
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original inlines a function at a site that passes a constant, where cl calls it, and the logging

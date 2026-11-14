@@ -1,5 +1,7 @@
 # A spilled local's starting constant isn't propagated: a path the original sends to the constant exit returns the literal
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function returns `index` at its end, and `index` starts at -1 and lives on the stack (`[esp+10h]`, as a

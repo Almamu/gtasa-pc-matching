@@ -1,5 +1,7 @@
 # libGTASA's rows give the RW SDK's guard tests, flags and loop shapes, which move VC6's registers
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft has the SDK object's instructions but two ranges swap registers (frame in edi for ebp),

@@ -1,5 +1,7 @@
 # A local in two of the original's slots is two variables, and locals the packing can't put together are one
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft with the original's instructions has one more stack slot (`sub esp` 4 bytes bigger), or the same

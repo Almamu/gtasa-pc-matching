@@ -1,5 +1,7 @@
 # An implicit conversion's temporary is pushed with `lea`; `T(args)` pushes the constructor's eax
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-14.
+
 Family: classes
 
 **Symptom:** a call takes a class temporary by `const &` (`pObj->SetMatrix(CMatrix(&m, false))`), and the original

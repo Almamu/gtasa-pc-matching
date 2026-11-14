@@ -1,5 +1,7 @@
 # An escaping local declared later in a block orders that block's earlier stores
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a vector copied member by member into a local where the original stores each member before it loads the

@@ -1,5 +1,7 @@
 # A jump table whose entry for 0 is default's block is `case 0:` with an empty statement of its own
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** the original has `cmp eax, 3 / ja default / jmp [eax*4 + table]` with four entries, and entry 0 is the

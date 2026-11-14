@@ -1,5 +1,7 @@
 # VC6: an arm threaded into a later test's arm leaves that arm in the middle of the function
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft under VC6 ends an early arm with its own `flag = FALSE; return;` and tests a value

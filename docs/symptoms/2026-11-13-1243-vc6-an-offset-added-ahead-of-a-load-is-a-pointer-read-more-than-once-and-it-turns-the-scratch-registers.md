@@ -1,5 +1,7 @@
 # VC6: an offset added ahead of a load is a pointer the source reads through more than once, and it turns the scratch registers
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: order
 
 **Symptom:** a RenderWare draft under VC6 reads a plugin's member with the offset in the address

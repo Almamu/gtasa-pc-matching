@@ -1,5 +1,7 @@
 # A bracketed int-to-float cast delays its fmul a cycle
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: floats
 
 **Symptom:** at a call taking `x / 255.0f` of an integer (`fild; fmul; fstp [esp+n]`), the original issues an integer

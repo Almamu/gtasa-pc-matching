@@ -1,5 +1,7 @@
 # A loop's header rows tell a for from a while, and a run of lines with no rows before the brace is dead code
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a tag says only a `while` keeps a call after the loop out of line, where Android has a `for` (#1803), or a

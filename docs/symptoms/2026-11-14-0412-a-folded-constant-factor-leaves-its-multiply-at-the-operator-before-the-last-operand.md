@@ -1,5 +1,7 @@
 # A folded constant factor leaves its multiply at the operator before the last operand
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a product of three factors where one is a loop constant (`fRotationDirn`, 1 then -1 in an unrolled loop)

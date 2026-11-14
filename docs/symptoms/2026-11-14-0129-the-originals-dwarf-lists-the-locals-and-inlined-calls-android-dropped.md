@@ -1,5 +1,7 @@
 # The original's DWARF lists the locals and inlined calls Android's text dropped
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a match needs a local, or a call to a small function of the file, that Android's source doesn't have. It

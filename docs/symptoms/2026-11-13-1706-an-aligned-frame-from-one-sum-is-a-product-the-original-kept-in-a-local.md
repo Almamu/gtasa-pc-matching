@@ -1,5 +1,7 @@
 # An aligned frame that hangs on one sum is a product the original kept in a local
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** yours opens `push ebp / mov ebp, esp / and esp, 0FFFFFFF8h` and the original has a plain `sub esp`, with

@@ -1,5 +1,7 @@
 # A generated variant that lowers the count is a form only if the original's instructions are that form's
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a mechanical variant of a draft (a vector copied member by member, a float literal made a double, a clamp

@@ -1,5 +1,7 @@
 # A value set before other code has a live range across it, wherever the scheduler puts its store
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a loop counter and a default (`free_index = -1`) are stored late in the original, after the code ahead of

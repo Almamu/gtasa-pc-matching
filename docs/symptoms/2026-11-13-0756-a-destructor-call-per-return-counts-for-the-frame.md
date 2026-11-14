@@ -1,5 +1,7 @@
 # A destructor call per return counts in the frame's sort, though cross-jumping merges them
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a sorted frame (over 128 bytes) has two class-type locals' slots the other way round, with the same code.

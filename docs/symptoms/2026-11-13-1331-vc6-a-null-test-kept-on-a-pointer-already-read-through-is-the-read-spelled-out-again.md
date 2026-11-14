@@ -1,5 +1,7 @@
 # VC6: a NULL test kept on a pointer that was already read through is the read spelled out again, not through the pointer
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a RenderWare draft under VC6 searches a list for an object, keeps it and tests it afterwards

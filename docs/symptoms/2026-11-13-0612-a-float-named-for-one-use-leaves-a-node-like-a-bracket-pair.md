@@ -1,5 +1,7 @@
 # A float named for one use leaves a scheduler node like a bracket pair, and an assigned vector temporary leaves two
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** a capped block (symptom 2026-11-13-0442) needs a few more or fewer nodes ahead of its region break, and

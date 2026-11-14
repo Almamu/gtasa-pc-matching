@@ -1,5 +1,7 @@
 # VC6: a branch laid out as if the source tested a flag twice
 
+Folded into docs/decompiling.md#vc6s-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** RenderWare (VC6): the blocks are the original's but laid out in another order, or the return's epilogue

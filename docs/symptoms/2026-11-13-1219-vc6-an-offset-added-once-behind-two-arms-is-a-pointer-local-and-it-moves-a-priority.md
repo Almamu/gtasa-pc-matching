@@ -1,5 +1,7 @@
 # VC6: an offset added once behind two arms is a pointer in a local, and it moves an allocator priority
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 is the original's instruction for instruction with two callee-saved registers

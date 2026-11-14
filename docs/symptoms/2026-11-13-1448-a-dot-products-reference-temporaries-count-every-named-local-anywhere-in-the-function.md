@@ -1,5 +1,7 @@
 # One term of an inlined dot product turned round: count Android's named locals over the whole function, later ones too
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a draft is the original but for one `fld`/`fmul` pair, the x term of a `DotProduct` of two vectors read

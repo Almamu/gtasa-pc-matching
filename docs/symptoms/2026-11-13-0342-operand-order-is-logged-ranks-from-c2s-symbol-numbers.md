@@ -1,5 +1,7 @@
 # Operand order is logged: ranks from C2's own symbol numbers
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a draft loads the other operand of an `fmul`/`fadd` first (`fld a; fmul b` against the original's `fld b;

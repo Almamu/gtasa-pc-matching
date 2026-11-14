@@ -1,5 +1,7 @@
 # VC6: a call the original makes where VC6 inlines is a budget gap the log measures to the unit
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a RenderWare draft has every call of the original but for one or two that VC6 inlines and the original

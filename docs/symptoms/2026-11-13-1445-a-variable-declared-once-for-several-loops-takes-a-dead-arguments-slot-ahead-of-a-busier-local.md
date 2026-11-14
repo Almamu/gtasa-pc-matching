@@ -1,5 +1,7 @@
 # A loop variable declared once for several loops takes a dead argument's slot ahead of a busier local
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** every instruction is the original's but two locals have each other's stack slot, both of them dead

@@ -1,5 +1,7 @@
 # VC6's scheduler is logged: a bracket is a `paren` node that takes an issue slot
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a RenderWare function (VC6, `/G5`) has its x87 instructions right and its integer ones a place or two off

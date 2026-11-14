@@ -1,5 +1,7 @@
 # An unused-locals hit is often a local Android has that the PC draft dropped
 
+Folded into docs/decompiling.md#androids-unused-declarations on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a draft that matches, or comes much closer, with N `int nUnusedN = 0;` lines at the top of its body

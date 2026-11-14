@@ -1,5 +1,7 @@
 # VC6 emits a static after its first caller: compare the object's function order with the binary's, not the source's
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
+
 Family: calls
 
 **Symptom:** you want to use the binary's function order as evidence of the source order (#2285, symptom

@@ -1,5 +1,7 @@
 # Cross-jumping always merges a copy that starts after a jump, and a fallen-into one only above a cost of 20
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a draft differs by one short copy of a tail (`mov al, 3; jmp`): the original keeps it as a block of its

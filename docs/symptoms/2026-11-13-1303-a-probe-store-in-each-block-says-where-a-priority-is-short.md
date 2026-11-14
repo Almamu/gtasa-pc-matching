@@ -1,5 +1,7 @@
 # A probe store in each block says where a priority is short, and an assignment after an `if` can be in both its arms
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** two callee-saved registers are swapped between a result local and a parameter, and with them the

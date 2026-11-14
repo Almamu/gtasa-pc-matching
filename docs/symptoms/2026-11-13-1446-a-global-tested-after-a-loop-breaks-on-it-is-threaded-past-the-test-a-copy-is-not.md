@@ -1,5 +1,7 @@
 # A global tested after loops that break on it is threaded past the test; a local copy of it is not
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** loops that `break` once a global is set (`if (CReferences::pEmptyList) break;`), then a final

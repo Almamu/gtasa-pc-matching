@@ -1,5 +1,7 @@
 # A static's pointer argument comes in eax, with a copy to a saved register, when the source reads it late
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: calls
 
 **Symptom:** a `static` function with callers only in its file takes all its arguments on the stack, and a frame 4

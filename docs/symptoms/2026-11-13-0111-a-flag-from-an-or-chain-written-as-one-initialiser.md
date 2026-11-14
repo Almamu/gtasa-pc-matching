@@ -1,5 +1,7 @@
 # A flag set from an || chain: one initialiser stores its false after the compares
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-14.
+
 Family: order
 
 **Symptom:** a bool local set from a chain of equality tests (`bShotgun`, five weapon types) where the original's

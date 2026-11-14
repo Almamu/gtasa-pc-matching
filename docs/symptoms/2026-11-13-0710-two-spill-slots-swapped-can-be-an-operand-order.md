@@ -1,5 +1,7 @@
 # Two spill slots swapped can be an operand order
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: locals
 
 **Symptom:** two bytes differ: two values cl spills (C2's own temporaries, `tv<n>` in the listing, such as the

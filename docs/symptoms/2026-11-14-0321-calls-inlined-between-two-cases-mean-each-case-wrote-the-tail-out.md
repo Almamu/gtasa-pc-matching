@@ -1,5 +1,7 @@
 # Calls inlined from lines between two cases mean each case wrote the shared tail out
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a switch whose cases each set up a value and then share the same tail (a subtraction and three dot products),

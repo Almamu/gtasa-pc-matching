@@ -1,5 +1,7 @@
 # Float stores after a call, each one place late, want one more pseudo-instruction ahead of the call
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-14.
+
 Family: order
 
 **Symptom:** after a call that returns a float, each store of it or of what's computed from it comes one instruction

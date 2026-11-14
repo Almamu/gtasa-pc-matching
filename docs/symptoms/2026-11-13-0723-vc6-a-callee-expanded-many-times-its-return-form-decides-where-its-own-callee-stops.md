@@ -1,5 +1,7 @@
 # VC6: a callee expanded many times, and the form of its return decides where its own callee stops being expanded
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-14.
+
 Family: calls
 
 **Symptom:** under RenderWare's VC6 a function expands a small callee at every one of its calls, as the original does,

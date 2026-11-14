@@ -1,5 +1,7 @@
 # One callee can't be inlined at a cold site and called at a hotter one
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-14.
+
 Family: calls
 
 **Symptom:** the original has a callee's body copied into one function, at its top level, and calls the same callee

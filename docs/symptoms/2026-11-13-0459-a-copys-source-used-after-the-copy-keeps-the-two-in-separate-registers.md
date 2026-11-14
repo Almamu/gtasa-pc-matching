@@ -1,5 +1,7 @@
 # A copy's source used after the copy keeps the two in separate registers
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a loop that ends `a = b; arr[n++] = b;` and starts again reading `a`. The original has `a` and `b` in one

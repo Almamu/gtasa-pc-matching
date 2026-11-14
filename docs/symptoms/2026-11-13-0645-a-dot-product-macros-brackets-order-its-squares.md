@@ -1,5 +1,7 @@
 # RwV3dDotProduct's brackets order its terms: a sum of squares in another order may not be the macro
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** the squares of a vector held on the x87 stack are summed z, y, x in the original (`fld st(0) / fmul st(1)

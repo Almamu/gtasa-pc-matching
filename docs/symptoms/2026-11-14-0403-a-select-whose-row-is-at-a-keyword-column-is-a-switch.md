@@ -1,5 +1,7 @@
 # A select whose compare row sits at a statement keyword's column is a switch, which cl 13 doesn't if-convert
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: flow
 
 **Symptom:** a function ends in two constant returns chosen by a flag. The original tests the flag and branches to a

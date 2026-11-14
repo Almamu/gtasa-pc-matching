@@ -1,5 +1,7 @@
 # A line-table row's columns give an expression's shape: compile candidates with r15c clang to read them
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
+
 Family: tools
 
 **Symptom:** a tag says only one spelling of an expression matches, where Android's differs: operands in another order

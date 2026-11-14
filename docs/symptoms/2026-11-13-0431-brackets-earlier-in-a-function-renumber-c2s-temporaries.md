@@ -1,5 +1,7 @@
 # Brackets earlier in a function renumber C2's temporaries
 
+Folded into docs/decompiling.md#operand-order on 2026-11-14.
+
 Family: floats
 
 **Symptom:** a sum or product loads a variable first where the original loads a value cl computed once and kept in a

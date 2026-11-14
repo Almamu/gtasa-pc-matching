@@ -1,5 +1,7 @@
 # A store beside a flag the optimiser threads keeps that copy of a shared tail
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-14.
+
 Family: flow
 
 **Symptom:** two arms of a chain end in the same store (`m_nAnimId = ANIM_STD_NUM;`), and one of them sits beside a

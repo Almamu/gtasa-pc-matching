@@ -1,5 +1,7 @@
 # One local at two offsets in the original is two variables
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
+
 Family: locals
 
 **Symptom:** `tools/frame-model.py original` lists a local with two offsets in the original (`_Radius$ original {-184:

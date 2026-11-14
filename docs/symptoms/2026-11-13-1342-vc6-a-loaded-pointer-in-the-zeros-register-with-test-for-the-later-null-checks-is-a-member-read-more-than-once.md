@@ -1,5 +1,7 @@
 # VC6: a loaded pointer that takes the zero's register, with `test` for the NULL checks after it, is a pointer whose member the source reads more than once
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-14.
+
 Family: locals
 
 **Symptom:** a RenderWare draft under VC6 keeps a zero in a register for the whole function and compares every pointer
