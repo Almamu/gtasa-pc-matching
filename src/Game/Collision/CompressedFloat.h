@@ -26,9 +26,11 @@ inline CompressedFloat CompressNormalFloat(const float f)
     return f * 4096.0f;
 }
 
+// The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
+// the original's scheduling through CColTrianglePlane::GetNormal (#2213, #2214)
 inline float DecompressNormalFloat(const CompressedFloat i)
 {
-    return i / 4096.0f;
+    return (i / 4096.0f);
 }
 
 inline CompressedFloat8 CompressTranslationFloat8(const float f)

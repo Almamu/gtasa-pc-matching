@@ -388,24 +388,14 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
     return i;
 }
 
-#ifdef NONMATCHING
-// (free2, 2026-11-13) Allocator log: the ReadInt32FromScript NewVar ranges of the three jumps and the size (ids 9-12)
-// tie at prio 32 and are coloured in order, each preferring its predecessor's register (`prefer: eax:1`), so all take
-// eax; the original's eax, ecx, esi, edx is the scratch rotation with no such preference. Reading straight into the
-// program counter (`&ScriptSpace[ReadInt32FromScript(pc)]`) and `ScriptSpace + JumpTo` change nothing.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocation of the jump chain (cl follows all
-// three in eax before saving esi/edi); VC10 gives Steam's bytes, so the source is right for VC10.
-// (tiny4, 2026-11-12) VC10 gives Steam's bytes for this source exactly (`dual.py --nonmatching`, a certain pair), so
-// only cl 13's register choice for the three jumps is off (it isn't dual while cl 13 differs). Not moved (all 12) by:
-// 1-8 valued-locals probes, `T x; x = e;` splits and joins, a copy of `this` first, the jumps as `ScriptSpace + JumpTo
-// + 3`, the program counter initialised at its declaration, JumpTo declared first or UInt32, the size read into a
-// local, name and index at function scope, Android's unused locals, the num read as Pad16, FindStreamedScriptQuiet.
-// Also tried (gp3b, 2026-11-12, batch variants, ~770 compiled): a 2-round greedy over every gen.py generator (each
-// statement moved within 10 of its place, swaps, call brackets, loop forms): nothing below 12 normalised instructions
-// that keeps the reads in stream order (moving the Pad32 read ahead of the name gives 6 but reads the file wrongly).
-// the original's loop padding is lea ecx, [ecx] and lea esp, [esp] in 2 and 3 bytes (protection-rewritten), and it saves
-// esi and edi and copies this before following the three jumps, in eax, ecx and esi, where cl follows them all in eax
-// first. With the FindStreamedScript inlined, the rest is the same
+// The header's words are read straight through the program counter, `*(Int32 *)pc` (colour, 2026-11-13). Android's
+// CTheScripts::ReadInt32FromScript gives each read its inline's NewVar as a live range of its own (prio 32, each
+// preferring the register of the one before), so cl followed the three jumps all in eax; read directly, the jumps have
+// no live range (no colour line) and take the scratch rotation's registers, eax, ecx, then esi (the program
+// counter's), and the size edx, as the original. Measured: the first three jumps through the inline, or all four
+// through CopyUnalignedInt32, bring the ranges back; CopyUnalignedInt32 for some of them otherwise gives these bytes too.
+// SecuROM moved it (padding `lea ecx, [ecx]` and `lea esp, [esp]`), so it's recorded dual: cl 13 is equivalent and VC10
+// matches Steam's 475f50.
 void CStreamedScripts::ReadStreamedScriptData()
 {
     UInt8 *pCurrentProgramCounter;
@@ -416,21 +406,26 @@ void CStreamedScripts::ReadStreamedScriptData()
 
     pCurrentProgramCounter = CTheScripts::ScriptSpace;
     pCurrentProgramCounter += 3;
-    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
     pCurrentProgramCounter++;
-    SizeOfLargestStreamedScript = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
+    SizeOfLargestStreamedScript = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
 
     int32 num = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
     Pad16 = CTheScripts::ReadInt16FromScript(pCurrentProgramCounter);
@@ -451,7 +446,6 @@ void CStreamedScripts::ReadStreamedScriptData()
         ScriptStructures[index].IndexUsedByScriptFile = loop;
     }
 }
-#endif
 
 Int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(Int16 IndexFromScriptFile)
 {

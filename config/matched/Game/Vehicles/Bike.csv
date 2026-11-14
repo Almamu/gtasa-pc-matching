@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6b8970,src/Game/Vehicles/Bike.cpp,?SetModelIndex@CBike@@UAEXI@Z,matching,64,90,,,,
 6b89b0,src/Game/Vehicles/Bike.cpp,?SetupSuspensionLines@CBike@@UAEXXZ,matching,1296,90,,,,
 6b8ec0,src/Game/Vehicles/Bike.cpp,?VehicleDamage@CBike@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,912,90,,,,
-6b9250,src/Game/Vehicles/Bike.cpp,?ProcessControl@CBike@@UAEXXZ,nonmatching,14048,90,8482e0,32,cc,8482e0
+6b9250,src/Game/Vehicles/Bike.cpp,?ProcessControl@CBike@@UAEXXZ,matching,14048,90,8482e0,32,cc,8482e0
 6bc930,src/Game/Vehicles/Bike.cpp,?ProcessAI@CBike@@UAE_NAAI@Z,matching,1680,90,,,,
 6bcfc0,src/Game/Vehicles/Bike.cpp,?Teleport@CBike@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6bd090,src/Game/Vehicles/Bike.cpp,?PreRender@CBike@@UAEXXZ,matching,3472,90,848300,48,cc,848300

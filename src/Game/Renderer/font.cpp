@@ -417,6 +417,15 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (solo5, 2026-11-14) The space after a word is PC's own: the original pushes 0 for GetCharacterSize and steps past the
+// space with no test (`push 0; call 719750; ...; inc esi`), as GetNextSpace only stops at ' ', '\0' or '~' and those
+// two are tested first, where Android's `*pNewStringChars - ' '` and `if (*pNewStringChars == ' ')` (for its Japanese
+// arm) compiled to a sub and a test here. 766 -> 756 bytes, 34 -> 33 masked instructions. What's left is FirstWord:
+// the original keeps it in bl, and Details.Centre in cl, reloaded after each call; here the allocator log has
+// FirstWord at weight 0 (prio -26, only ecx and edx free) and the Centre range (prio -38, free: ebx) coloured first,
+// so Centre takes ebx across the calls and FirstWord stays in memory. Not moved by: bool for FirstWord, FirstWord and
+// LastWordEndx set ahead of the fCurrentX test (755), or an `if (*pNewStringChars != '\0')` round the loop for the
+// original's two tests on the way in (716 bytes, but both tests come before the pushes).
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + slots. the original pushes ebx at
 // entry and its locals sit 4 higher; ours never uses ebx [60/766]
 // PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
@@ -570,9 +579,8 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
                 }
                 else
                 {
-                    fCurrentX += GetCharacterSize(*pNewStringChars - ' ');
-                    if (*pNewStringChars == ' ')
-                        pNewStringChars++;
+                    fCurrentX += GetCharacterSize(0);
+                    pNewStringChars++;
                 }
 
                 FirstWord = false;

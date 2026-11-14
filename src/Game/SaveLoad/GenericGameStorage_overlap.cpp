@@ -41,33 +41,9 @@
 
 static void MakeSaveNameSave(char *pName);
 
-#ifdef NONMATCHING
-// (s24, 2026-11-13) S5's always-deleted rule explains the merge: in the `regs` block order the ms_bFailed exit's copy
-// (L75528@170) sits right after the tag save's failure copy (L75493@78), whose last instruction is its jump to the
-// epilogue, so the ms_bFailed copy is always the one deleted. The original keeps it whole (5d1660, after the tag/padding
-// copy's ret at 5d165f), so something else must have stood between those two blocks, or the tag failure wasn't a copy
-// of its own there. No change (30 instructions of the sequence diff, 200 bytes) from: `if (!ms_bFailed) continue;`
-// before the exit, `else continue;`, the tag save tested positively round the switch with the failure in an `else` (or
-// shared with the ms_bFailed exit after the if, 28), and the final SaveWorkBuffer(true) tail in an `else` or tested
-// positively (79).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. `merge tail n=8 lines 165-165 at@166
-// -> L75539@192 kept jmp@193`: the block loop's ms_bFailed exit (line 165) is deleted and jumps into the final
-// SaveWorkBuffer(true) failure's copy (192); the original keeps 165's whole and cross-jumps 192's into it at its
-// CloseFile call. The pair's order in the label's jump list must turn round (#2120: a separate if/return keeps the last
-// copy when the function ends in a top-level return, the first when the tail is in an else) [81/200]
-// 0x38c bytes against the original's 0x3d0, all from one tail merge: the original keeps a whole copy of the failure exit of
-// the block loop's `if (ms_bFailed)` (CloseFile inlined and its own epilogue, at 5d1660), where cl here makes it a
-// `mov eax, ms_WorkBuffer; jmp` into the final SaveWorkBuffer(true) failure's copy, which moves everything after it.
-// The rest, layout included, is the original's. Tried: the failure check as a `break` and a test after the loop, the
-// final test as `!`, `== false` and `!= true`, the padding's sums in either order, a signed diff, bCloseSuccess declared
-// first, the tag save's test as `!= true`
-// (na13, 2026-11-12) In the original the final failure's copy is cross-jumped into the loop's shared one at its CloseFile
-// call (`push edx; jmp 5d164b`), and the ms_bFailed copy is left whole; here ms_bFailed's is jumped into the final one's
-// after its hoisted `mov eax, ms_WorkBuffer`. `!ms_bFailed` in the for's condition (either order) with the test after
-// the loop is 382 to 393 bytes off, a do-while ending in `block < BLOCK_NUMBLOCKS && !ms_bFailed` 163 but with CloseFile
-// no longer inlined in the failure exits, so not the original's either
-// Can't be dual: Steam's 5ece00 is another source. Its switch has two calls more (one case calls a function, tests
-// its bool and calls another, and a case empty here calls one), which 1.0's bytes don't have (du4, 2026-11-12).
+// The end is `if (!bCloseSuccess) return false;` with FixPadsAfterSave after it: Android's line table (libGTASA.so) has
+// the test at line 392 and FixPadsAfterSave at 395 with one indent, outside the test. Written as
+// `if (bCloseSuccess) { FixPadsAfterSave(); return true; } return false;` cl kept the wrong copy of the ms_bFailed exit.
 bool CGenericGameStorage::GenericSave(int SlotNum)
 {
     CSimpleVariablesSaveStructure simpleVars;
@@ -210,14 +186,12 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
 
     strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, 259);
 
-    if (bCloseSuccess)
-    {
-        CPad::FixPadsAfterSave();
-        return true;
-    }
-    return false;
+    if (!bCloseSuccess)
+        return false;
+
+    CPad::FixPadsAfterSave();
+    return true;
 }
-#endif
 
 bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
 {

@@ -63,7 +63,7 @@ public:
         normal.y = DecompressNormalFloat(m_compressedNormal.y);
         normal.z = DecompressNormalFloat(m_compressedNormal.z);
     }
-    // compressed like the vertices, 1/128 to a unit
-    float GetNormalOffset() const { return m_compressedNormalOffset / 128.0f; }
+    // compressed like the vertices, 1/128 to a unit; the parentheses are SphereCastVersusVsPoly's (#2213)
+    float GetNormalOffset() const { return (m_compressedNormalOffset / 128.0f); }
     float GetNormalZ() const { return DecompressNormalFloat(m_compressedNormal.z); }
 };

@@ -37,6 +37,7 @@ name,label
 ?ScriptEffectSystemArray@CTheScripts@@2PAUscript_effect_struct@@A,_ZN11CTheScripts23ScriptEffectSystemArrayE
 ?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,_ZN8CCarCtrl37ScriptGenerateOneEmergencyServicesCarEj7CVector
 ?ScriptParams@@3PAHA,ScriptParams
+?ScriptSpace@CTheScripts@@2PAEA,_ZN11CTheScripts11ScriptSpaceE
 ?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A,_ZN11CTheScripts16ScriptsForBrainsE
 ?SetKindaStayInSamePlaceFlag@CPed@@QAEX_N@Z,dummy_470070
 ?SetMoveSpeed@CPhysical@@QAEXMMM@Z,_ZN9CPhysical12SetMoveSpeedEfff

@@ -54,6 +54,18 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 }
 
 #ifdef NONMATCHING
+/* (rwcom, 2026-11-13) Why the last 4 lines can't come from the bracket classes found so far: read the four temporaries'
+   numbers mod 4 off the last `commute` lines of the D3DCOLOR (line of dst[2]) and UBYTE4N (dst[0]) remainders, one
+   compile per class. Each class adds a fixed vector to (D3DCOLOR dst+1, D3DCOLOR dst[0], UBYTE4N dst[2],
+   UBYTE4N dst[1]) per bracket pair: D3DCOLOR y or w (1,3,1,1), D3DCOLOR z or UBYTE4N z (1,3,3,3), UBYTE4N y or w
+   (0,0,0,2), and any later case's product, FLOAT4's `(src->w)` copy or DEC3N's `(src->z)` compare (1,1,1,1) (UBYTE4N's
+   dst[1] temporary jumps by 32 between pools, 1604 against 1572, keeping its number mod 4). Now (0,1,2,0); the SDK
+   object needs D3DCOLOR's two at 0 or 1 with dst+1's the higher (tv numbers' ranks 0x0022/0x4022 below _res's 0x451b)
+   and UBYTE4N's at >= 1 and 0. With t and g the counts of the first two classes and of the last, D3DCOLOR's pair differs by
+   -1 - 2t (always odd, so never a tie), dst+1 > dst[0] needs dst+1 at 1, i.e. t + g odd, and UBYTE4N's dst[1] is then
+   t + g + 2(...), odd too: no count of these brackets can do it. It needs a node that moves UBYTE4N's dst[1] temporary by an odd amount against the others. No node: brackets
+   round the `src->x >= 1.0f` compares, FLOAT1's copy, `(RwReal)(255)` for 255.0f, and the remainders' terms in any
+   of the six orders (the same temporaries, the same 4 lines) */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 26 was the jump table after the code). 40 lines
    off it -> 4 with ONE bracket, round D3DCOLOR's `src->y * 255.0f`: the 0xff - ... remainders are sorted by rank, the
    inlined RwFastRealToUInt32's _res (2.451b in UBYTE4N's case 2.3f7b) against two [tv<n>+0] reads ranked by n mod 4

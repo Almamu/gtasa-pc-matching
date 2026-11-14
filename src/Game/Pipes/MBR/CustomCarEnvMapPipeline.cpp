@@ -1332,57 +1332,39 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void *object, RwInt32 o
     return object;
 }
 
-#ifdef NONMATCHING
-// (ch20, 2026-11-13) As pluginEnvAtmCopyConstructorCB below, where the probes are. Here the original colours dstObject
-// (ebx) before offsetInObject (ebp), and this text has them at 24 and 30. With the memcpy in both arms (`if
-// (pDstData) memcpy(...); else { New ...; if (pDstData) memcpy(...); else <the fake store> }`, or the same with the
-// test inverted) the log gives dstObject 38 -> ebx and offsetInObject 30 -> ebp (edi scores 1), the original's, but
-// the first pDstData range takes edi and the two copies don't merge (80, 81 bytes). `if (pDstData) memcpy(...); if
-// (!pDstData) <the fake store>` after the New block keeps offsetInObject out of edi too (free: ebx ebp), as the
-// second test isn't threaded before the allocator runs, but it isn't threaded afterwards either (40 bytes).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: as pluginEnvAtmCopyConstructorCB,
-// offsetInObject (prio 30) takes edi at a 0/0/0 tie; the original's is in ebp.
-// (tiny2) Also tried, all leaving offsetInObject in edi (34 bytes or worse): ppSrcData/ppDstData locals in either order
-// with the memcpy through them, a chained `*ppDstData = pDstData = New()`, `== NULL`, explicit casts on the memcpy,
-// memmove, the memcpy's size or the offset in a local, a result local, the fake data stored through a pointer local,
-// pSrcData/pDstData re-read before the memcpy, pDstData read inside the block, pSrcData read in the test, an early
-// return on a NULL source. The sibling pluginEnvAtmCopyConstructorCB's original also leaves edi to the memcpy alone
-// (offsetInObject in ebx, dstObject in ebp there), so the cause is likely shared
-// (gp3c batch, ~70 variants) pDstData read at the top / inside the block / through ppSrcData+ppDstData locals, x memcpy
-// plain, in its own block, with casts, writing through the slot, or through a static / inline / __forceinline copy
-// helper, x a return inside the block: offsetInObject stays in edi (13 normalised, same as this). Generators
-// (sink/hoist/tail/else/swap/lone/probe 1-8): nothing
-// All but the register of offsetInObject: the original has ebp, and pushes edi only around the memcpy, where this keeps it in edi
-// (and pops esi before the store of fakeEnvMapPipeMatData). Android's text, and it with the pointers read through ppDstData, are
-// further off
-// Tried (n4a): Android's text (16 instructions), a ppDstData local (15), == NULL, a return inside the block, the memcpy
-// in an if/else (31), int parameters, an early return on !pSrcData, the memcpy re-reading the slot (18), the slot
-// stored from New() in a chain or re-read after it (16), 1-7 valued locals: none moves offsetInObject out of edi.
+// Android's pointer locals, with an early return on a NULL source and New()'s result in a local of its own (colour,
+// 2026-11-13). The local keeps pDstData's priority down (22-24 against 42 with New() assigned to pDstData), so pDstData
+// is coloured after the parameters and its edi preference keeps them out of edi (the original pushes edi only round
+// the memcpy); the early return's dstObject reference raises dstObject to offsetInObject's 30, and with the pointer
+// locals dstObject's order wins the tie, so it takes ebx and offsetInObject ebp.
 void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
-    CustomEnvMapPipeMaterialData *pSrcData = *(CustomEnvMapPipeMaterialData **)((uint8 *)srcObject + offsetInObject);
-    CustomEnvMapPipeMaterialData *pDstData = *(CustomEnvMapPipeMaterialData **)((uint8 *)dstObject + offsetInObject);
+    CustomEnvMapPipeMaterialData **ppSrcData = (CustomEnvMapPipeMaterialData **)((uint8 *)srcObject + offsetInObject);
+    CustomEnvMapPipeMaterialData **ppDstData = (CustomEnvMapPipeMaterialData **)((uint8 *)dstObject + offsetInObject);
 
-    if (pSrcData)
+    CustomEnvMapPipeMaterialData *pSrcData = *ppSrcData;
+    CustomEnvMapPipeMaterialData *pDstData = *ppDstData;
+
+    if (!pSrcData)
+        return dstObject;
+
+    if (!pDstData)
     {
-        if (!pDstData)
+        CustomEnvMapPipeMaterialData *pNew = m_gEnvMapPipeMatDataPool->New();
+        *ppDstData = pNew;
+        if (!pNew)
         {
-            pDstData = m_gEnvMapPipeMatDataPool->New();
-            *(CustomEnvMapPipeMaterialData **)((uint8 *)dstObject + offsetInObject) = pDstData;
-            if (!pDstData)
-            {
-                *(CustomEnvMapPipeMaterialData **)((uint8 *)dstObject + offsetInObject) = &fakeEnvMapPipeMatData;
-                return dstObject;
-            }
+            *ppDstData = &fakeEnvMapPipeMatData;
+            return dstObject;
         }
-
-        memcpy(pDstData, pSrcData, sizeInObject);
+        pDstData = pNew;
     }
 
+    // original bug: sizeInObject is the plugin's slot, a pointer, so only the data's first 4 bytes are copied
+    memcpy(pDstData, pSrcData, sizeInObject);
     return dstObject;
 }
-#endif
 
 void CopyCustomEnvMapPipeMaterialDataDiskToMem(CustomEnvMapPipeMaterialDiskData *pDiskData,
                                                       CustomEnvMapPipeMaterialData *pMemData)
@@ -1470,6 +1452,11 @@ inline CustomEnvMapPipeMaterialData *GetEnvMapPipeDataPtr(CustomEnvMapPipeMateri
 // (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
 // in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
 // 1-8 valued-locals probes), greedy, scored by nd.py: no change (6).
+// (colour, 2026-11-13) Also folded (38 bytes): `pData ? *ppData : NULL` with pData read ahead (CSE makes the value the
+// test's tree again), a reference to the slot, and an if/else into a local from the slot or from pData, with either
+// test and &diskData taken first; a local `pMem = pData ? pData : NULL` is 42 and `ppData && *ppData ? *ppData : NULL`
+// 51. The original's push in each arm needs a ?: that cl neither folds nor turns into sbb (an arm it can't evaluate
+// unconditionally, such as a load CSE can't merge with the test's): not found.
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, RwInt32 binaryLength,
                                                               const void *object, RwInt32 offsetInObject,
                                                               RwInt32 sizeInObject)
@@ -1538,49 +1525,34 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 o
     return object;
 }
 
-#ifdef NONMATCHING
-// (ch20, 2026-11-13) Measured, ch16's reading: a probe store of offsetInObject (to a file-scope int) after the memcpy
-// gives `_offsetInObject$ free: ebx ebp -> ebx` and dstObject ebp, the original's registers; the same probe in any
-// block ahead of the memcpy leaves it in edi (esi=1 edi=0). So the original's
-// offsetInObject is live across the memcpy, or edi scored higher than 0 for it: a range that isn't coloured yet adds
-// 1 to each register it prefers for the ranges it interferes with (esi=1 above is pSrcData's), and pDstData, which
-// prefers edi and eax, is coloured first here (42 against 26). Tried for that: the memcpy in both arms (`if
-// (!pDstData) { New ...; if (!pDstData) return dstObject; memcpy(...); } else memcpy(...);`), which splits pDstData
-// in two ranges (28 and 18) and gives offsetInObject ebx and dstObject ebp (esi=2 edi=1 ebx=0), the original's, but
-// then the first range (the one loaded at the top) takes edi, the copy that uses it has no `mov edi, eax`, and the
-// two don't merge (50 bytes). Not it either: the store repeated after the memcpy (kept, 12 bytes), the slot re-read
-// for the memcpy or into pDstData after it, Android's text and the same with no pDstData or pSrcData local (32-65).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: offsetInObject (prio 26) takes
-// edi at a 0/0/0 tie with ebx/ebp. In the original it's in ebp with edi pushed only round the memcpy, so edi wasn't
-// free to it: its range reached the memcpy, or the memcpy's came first.
-// As pluginEnvMatCopyConstructorCB: the register of offsetInObject
-// Also tried (n4b): Android's text (pointer-to-pointer locals, chained store), the store split, an early return for the
-// failed New, and the offset added on the left: no change
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: one statement move gets 9 of 10 at best; also Android's text, the dst slot read inside the test, the memcpy in an if, re-reading the slot for the memcpy, a size_t size, the store chained, and all their combinations: offsetInObject stays in edi.
+// As pluginEnvMatCopyConstructorCB (colour, 2026-11-13): with New()'s result in a local of its own, pDstData (24) is
+// coloured after offsetInObject (26), whose pick then scores edi 1 for pDstData's memcpy copy and takes ebx; dstObject
+// gets ebp, and edi is left to the memcpy. The same body inside `if (pSrcData) { ... }` matches too.
 void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, const void *srcObject,
                                                               RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
-    CustomEnvMapPipeAtomicData *pSrcData = *(CustomEnvMapPipeAtomicData **)((uint8 *)srcObject + offsetInObject);
-    CustomEnvMapPipeAtomicData *pDstData = *(CustomEnvMapPipeAtomicData **)((uint8 *)dstObject + offsetInObject);
+    CustomEnvMapPipeAtomicData **ppSrcData = (CustomEnvMapPipeAtomicData **)((uint8 *)srcObject + offsetInObject);
+    CustomEnvMapPipeAtomicData **ppDstData = (CustomEnvMapPipeAtomicData **)((uint8 *)dstObject + offsetInObject);
 
-    if (pSrcData)
+    CustomEnvMapPipeAtomicData *pSrcData = *ppSrcData;
+    CustomEnvMapPipeAtomicData *pDstData = *ppDstData;
+
+    if (!pSrcData)
+        return dstObject;
+
+    if (!pDstData)
     {
-        if (!pDstData)
-        {
-            pDstData = m_gEnvMapPipeAtmDataPool->New();
-            *(CustomEnvMapPipeAtomicData **)((uint8 *)dstObject + offsetInObject) = pDstData;
-            if (!pDstData)
-                return dstObject;
-        }
-
-        memcpy(pDstData, pSrcData, sizeInObject);
+        CustomEnvMapPipeAtomicData *pNew = m_gEnvMapPipeAtmDataPool->New();
+        *ppDstData = pNew;
+        if (!pNew)
+            return dstObject;
+        pDstData = pNew;
     }
 
+    // original bug: sizeInObject is the plugin's slot, a pointer, so only the data's first 4 bytes are copied
+    memcpy(pDstData, pSrcData, sizeInObject);
     return dstObject;
 }
-#endif
 
 void *CCustomCarEnvMapPipeline::pluginSpecMatConstructorCB(void *object, int offsetInObject, int sizeInObject)
 {

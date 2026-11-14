@@ -1052,6 +1052,12 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 
 
 #ifdef NONMATCHING
+// (lines, 2026-11-14) Android's line table (libGTASA.so, lines 957-1027) settles the statement order but not the
+// layout: in the first two branches the inner X test sits two lines after the outer test (957/959, 972/974), so
+// ThirdIndex is assigned after the inner if/else there, as here, not first as Android's text has it; the third branch
+// has one more line ahead of its inner test (990), which may be ThirdIndex = Vtx1 first, but that is 128 bytes here
+// (ThirdIndex then shares esi with Vtx1). The inner tests compare Vtx1/Vtx2, Vtx1/Vtx3 and Vtx2/Vtx3 with that operand
+// order, as here. The arms are if-converted (one select per branch), so they give no arm or assignment order.
 // (tri, 2026-11-13) Triage, first difference by the stage that decides it: block layout: the original cross-jumps
 // `SecondIndex = Vtx2` (mov edx, edi) from the first branch's then-arm into the last branch's copy; the log has no
 // merge for it, only `merge sunk` for line 1117.

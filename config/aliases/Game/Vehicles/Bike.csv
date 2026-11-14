@@ -33,6 +33,7 @@ name,label
 ?BlowUpCarCutSceneNoExtras@CVehicle@@UAEX_N000@Z,_ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
 ?BreakTowLink@CVehicle@@UAE_NXZ,_ZN8CVehicle12BreakTowLinkEv
 ?BurstTyre@CBike@@UAE_NE_N@Z,_ZN5CBike9BurstTyreEhb
+?CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z,_ZN13cTransmission26CalculateDriveAccelerationERKfRhRfS1_PfS4_hh
 ?CamShake@CCamera@@QAEXMMMM@Z,_ZN7CCamera8CamShakeEffff
 ?CanPedJumpOutCar@CVehicle@@UBE_NPAVCPed@@@Z,_ZNK8CVehicle16CanPedJumpOutCarEP4CPed
 ?CanPedStepOutCar@CVehicle@@UBE_N_N@Z,_ZNK8CVehicle16CanPedStepOutCarEb
@@ -81,6 +82,7 @@ name,label
 ?Load@CVehicle@@UAE_NXZ,_ZN8CVehicle4LoadEv
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?OpenDoor@CVehicle@@UAEXPAVCPed@@HW4eDoors@@M_N@Z,_ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
 ?PlayCarHorn@CBike@@UAEXXZ,_ZN5CBike11PlayCarHornEv
@@ -135,10 +137,12 @@ name,label
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
 ?XaxisIK@CPedIK@@2URwV3d@@A,unk_8d232c
 ?YaxisIK@CPedIK@@2URwV3d@@A,unk_8d2338
+?bForceProcessControl@CWorld@@2EA,_ZN6CWorld20bForceProcessControlE
 ?bUseCarAI@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording9bUseCarAIE
 ?fBikeBurstFallSpeed@@3MA,unk_8d3230
 ?fBikeBurstFallSpeedPlayer@@3MA,unk_8d3234
 ?fBikeBurstForceMult@@3MA,max
+?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_surfaceInfos@@3VSurfaceInfos_c@@A,g_surfaceInfos
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
 ?m_aCheatsActive@CCheat@@2PAEA,_ZN6CCheat15m_aCheatsActiveE

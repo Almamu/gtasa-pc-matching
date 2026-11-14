@@ -585,38 +585,13 @@ void CTheScripts::CleanUpThisObject(CObject *pObj)
     }
 }
 
-#ifdef NONMATCHING
-// (free1, 2026-11-13) Still 5 instructions off (sequence diff). The original's code is SecuROM's moved copy (the cracked
-// exe's .HOODLUM at 156f5a0 has the same three first instructions, plus the obfuscated `mov edi` and the 3-byte
-// padding), and VC10 still matches Steam, so this is cl 13 only. Reading the count by index,
-// `*(UInt16 *)&ScriptSpace[JumpTo + 8]` (with or without `JumpTo += 8`, an Int32 offset for the names, or the pointer set
-// before or after), is the only form found that puts the load AHEAD of the pointer as the original does, but cl then
-// folds the pointer to `lea edx, [eax + 12]` and keeps the count in cx (12 instructions off). Every pointer form
-// (`*(UInt16 *)pc`, `((UInt16 *)pc)[0]`, CopyUnalignedInt16 into the global, `ScriptSpace + JumpTo`) gives the base's
-// code. The sched log shows ours already has the load after the lea in the IL (no folding at that stage).
-// The original's load-then-lea is what cl emits when the address's base register is reused for the pointer (matched
-// code has it for every `x[i].m += k`, e.g. CCheat::MoneyArmourHealthCheat), so this is the ALLOCATOR: the first JumpTo
-// (NewVar, prio 16) takes eax on an all-zero tie where the original gives it pc's ecx. A preference for ecx needs a copy
-// between them, which `JumpTo + ScriptSpace`, `pc = ScriptSpace; pc += JumpTo;` and an int-to-pointer cast don't make.
-// (src9, 2026-11-13) Also no change: ReadUInt16FromScript for the count, `ScriptSpace + JumpTo`, and `*pc++` for the
-// names (shorter). In the commute log, the count's address and the pointer are the same sum, the inline's NewVar
-// (JumpTo) plus &ScriptSpace+8 (lines 622 and 627). The original keeps JumpTo in ecx and reads [ecx + ScriptSpace+8]
-// before its lea, where cl puts JumpTo in eax and reads through the lea's result.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: IL/addressing, no logged stage: the original
-// reads [JumpTo+ScriptSpace+8] and then forms the pointer; cl forms the pointer and reads through it.
-// the original loads NumberOfUsedObjects through [JumpTo + ScriptSpace + 8] in ax before it makes the pointer in ecx,
-// where cl makes the pointer first and reads through it (JumpTo in eax): direct reads, pointer steps and a single
-// lea didn't change that. Its padding also has a stray 0xee after the ret
-// dual.py --nonmatching (n4b): VC10 matches Steam's 48bc30 (certain), so the source is right; cl 13 still loads JumpTo
-// into eax and reads through the pointer. ScriptSpace + JumpTo, CopyUnalignedInt16 or a direct read for the count and
-// skipping the dead reads didn't change it
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change (5).
-// (mclose, 2026-11-13) Colour log: NumberOfUsedObjects's range (prio 22) is coloured before the last JumpTo (NewVar,
-// prio 16) and takes eax; NewVar then takes eax too, as the two don't overlap here. In the original they must overlap
-// (the count is read through [JumpTo + ScriptSpace + 8] while JumpTo is still live), which leaves NewVar the next free
-// register, ecx, and the pointer then reuses it. 470750 (CStreamedScripts::ReadStreamedScriptData) has the same shape.
+// The two GOTO addresses are read straight through the program counter, `*(Int32 *)pc` (colour, 2026-11-13), as in
+// CStreamedScripts::ReadStreamedScriptData. Through Android's ReadInt32FromScript the first jump was the inline's
+// NewVar, a live range of its own (prio 16) coloured after NumberOfUsedObjects's (22): both took eax, and cl formed
+// the pointer from it and read the count through the pointer. Read directly, the jump has no live range and takes
+// ecx, the count is read through [ecx + ScriptSpace + 8] into ax, and the pointer reuses ecx (`lea ecx`), as the
+// original. Only the first jump's read matters; the second, a dead read, can be either. SecuROM moved it (a stray
+// 0xee after the ret), so it's recorded dual: cl 13 is equivalent and VC10 matches Steam's 48bc30.
 void CTheScripts::ReadObjectNamesFromScript()
 {
     UInt8 *pCurrentProgramCounter;
@@ -632,13 +607,15 @@ void CTheScripts::ReadObjectNamesFromScript()
 
     CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
 
     pCurrentProgramCounter = &ScriptSpace[JumpTo];
 
     CurrentCommand = ReadInt16FromScript(pCurrentProgramCounter);
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
-    JumpTo = ReadInt32FromScript(pCurrentProgramCounter);
+    JumpTo = *(Int32 *)pCurrentProgramCounter;
+    pCurrentProgramCounter += 4;
     CurrentInt8 = ReadInt8FromScript(pCurrentProgramCounter);
 
     NumberOfUsedObjects = ReadInt16FromScript(pCurrentProgramCounter);
@@ -652,7 +629,6 @@ void CTheScripts::ReadObjectNamesFromScript()
         UsedObjectArray[ObjectLoop].Index = 0;
     }
 }
-#endif
 
 void CTheScripts::UpdateObjectIndices()
 {

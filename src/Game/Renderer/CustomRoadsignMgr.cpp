@@ -555,6 +555,13 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (v1tv, 2026-11-14) Locals: 0-48 unused `int32 nUnusedN = 0;` change nothing (16 bytes), but 39 to 46
+// `float fDummyN = 0.0f; fDummyN++;` locals MATCH (1-38 and 47-48 don't). Each such dummy adds about 2 front-end numbers
+// (trans.y $241 -> $312 with 39) and every 32 C2 temporaries more move the vertex values' tvs by a pool (tv1098 ->
+// tv1162 with 38, tv1194 with 39). The match comes when tv1194's hash (2*n mod 2048 = 340) passes trans.y's (312) while
+// trans.y stays above scale.y ($290): the same "one more pool of C2 temporaries" as fin's bracket probes, so still a
+// diagnostic, not a source form. The original's cause should be a statement that makes about 35-50 C2 temporaries ahead
+// of the vertex loop.
 // (fin, 2026-11-13, commute log) What's left needs about 35 more of C2's own temporaries ahead of the vertex loop, not a
 // lower symbol for trans. The y sums need the order tv1098 > trans.y > scale.y at once (vertices 0/1 take the vertex
 // value first, 2/3 keep `fld [scale.y]` second), and with hashes n*64 for a temporary and n*32 for trans.y ($241) and

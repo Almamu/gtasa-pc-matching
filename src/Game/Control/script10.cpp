@@ -1053,6 +1053,10 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// (lines, 2026-11-14) Android's line table (libGTASA.so) for 1900: the failure test at 4186 and the store at 4204 one
+// indent deeper (column 5), so the store is inside a positive `if (ZoneIndex >= 0)`-style test, which compiles the
+// same here as the other spellings (see s24 below). The cases run in Android's source order. Not taken further: the
+// tail merges need the blocks log case by case.
 // (s24, 2026-11-13) Sequence diff: 534 instructions. 1900's failure written as `if (ZoneIndex >= 0) store;`, as
 // `break;` or with the store in an `else` compiles byte for byte the same (cl joins the returns before cross-jumping),
 // so which `return 0` copy it reaches is decided by the other cases' copies (S5: a copy whose block follows an

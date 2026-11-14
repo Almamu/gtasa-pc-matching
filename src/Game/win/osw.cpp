@@ -2730,6 +2730,7 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (lines, 2026-11-14) No line table to read: MainWndProc is PC-only, with no function in libGTASA.so.
 // Not in NONMATCHING as InitApplication and WinMain, and through them the register arguments of the static functions,
 // need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently.
 // The drive letter is unsigned (the original's `jb`). The DVD-inserted path's DefWindowProcA is the function's last one
