@@ -16,6 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 572670,src/Game/Core/zones.cpp,?Init@CTheZones@@SAXXZ,matching,400,90,,,,
 572800,src/Game/Core/zones.cpp,?SetCurrentZoneAsUnlocked@CTheZones@@SAXXZ,matching,160,90,,,,
 5728a0,src/Game/Core/zones.cpp,?CreateZone@CTheZones@@SAXPADW4eZoneType@@MMMMMMW4eLevelName@@0@Z,matching,704,90,,,,
+572b60,src/Game/Core/zones.cpp,?CheckZonesForOverlap@CTheZones@@SAXXZ,matching,16,90,,,,
 572b70,src/Game/Core/zones.cpp,?PostZoneCreation@CTheZones@@SAXXZ,matching,16,90,,,,
 572b80,src/Game/Core/zones.cpp,?DoesPointLieWithinZoneWithGivenName@CTheZones@@SAEPBVCVector@@_KW4eZoneType@@@Z,matching,192,90,,,,
 572c40,src/Game/Core/zones.cpp,?FindZoneByLabelAndReturnIndex@CTheZones@@SAFPADW4eZoneType@@@Z,matching,128,90,,,,

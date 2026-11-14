@@ -9,6 +9,23 @@ int32 CdStreamOpen(const char *pFilename, bool bLocked);
 int32 CdStreamGetStatus(int32 Channel);
 int32 CdStreamRead(int32 Channel, void *pBuffer, UInt32 Sector, UInt32 NumSectors);
 
+CAEBankLoader::CAEBankLoader()
+{
+    m_bInitialised = false;
+    field_66a = 4;
+}
+
+CAEBankLoader::~CAEBankLoader()
+{
+    if (m_bInitialised)
+    {
+        delete[] m_pBankSlotData;
+        CMemoryMgr::Free(field_1c);
+        delete[] m_pBankLookupData;
+        delete[] field_20;
+    }
+}
+
 void CAEBankLoader::sub_4dfb60()
 {
     for (int i = 0; i < 50; i++)

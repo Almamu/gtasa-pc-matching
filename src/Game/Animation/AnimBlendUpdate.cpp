@@ -132,7 +132,7 @@ void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOn
 
     gpAnimBlendClump = pAnimBlendClump;
 
-    ListLink *pList = pAnimBlendClump->m_list.pNext;
+    ListLink *pList = pAnimBlendClump->GetList()->pNext;
     if (pList == NULL)
         return;
 

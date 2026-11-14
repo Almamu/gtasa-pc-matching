@@ -7,6 +7,8 @@ _ZN13CAEBankLoader20LoadSFXPakLookupFileEv,__placed_f4dfc70,0
 _ZN13CAEBankLoader21UpdateVirtualChannelsEP23tVirtualChannelSettingsPsS2_,__placed_f4e0450,0
 _ZN13CAEBankLoader16readAudioStreamsEv,__placed_f4dfe30,0
 _sub_4DFDE0,__placed_f4dfde0,0
+dummy_4DFB10,__placed_f4dfb10,0
+loc_4dfb50,__placed_f4dfb20,48
 loc_4dfb70,__placed_f4dfb60,16
 loc_4dfbb1,__placed_f4dfba0,17
 loc_4dfbca,__placed_f4dfba0,42
@@ -48,6 +50,7 @@ loc_4e05d3,__placed_f4e0590,67
 loc_4e062a,__placed_f4e0590,154
 loc_4e0917,__placed_f4e08f0,39
 loc_4e091b,__placed_f4e08f0,43
+sub_4dfb20,__placed_f4dfb20,0
 sub_4dfb60,__placed_f4dfb60,0
 sub_4dfba0,__placed_f4dfba0,0
 sub_4e08f0,__placed_f4e08f0,0

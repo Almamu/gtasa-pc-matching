@@ -492,8 +492,8 @@ void CRenderer::PreRender()
 
     CLink<CVisibilityPlugins::AlphaObjectInfo> *pLink;
 
-    for (pLink = CVisibilityPlugins::m_alphaEntityList.GetFirst()->GetNext();
-         pLink != CVisibilityPlugins::m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    for (pLink = CVisibilityPlugins::GetAlphaList().GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::GetAlphaList().GetLast(); pLink = pLink->GetNext())
     {
         if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
         {
@@ -502,8 +502,8 @@ void CRenderer::PreRender()
         }
     }
 
-    for (pLink = CVisibilityPlugins::m_alphaUnderwaterEntityList.GetFirst()->GetNext();
-         pLink != CVisibilityPlugins::m_alphaUnderwaterEntityList.GetLast(); pLink = pLink->GetNext())
+    for (pLink = CVisibilityPlugins::GetAlphaUnderwaterList().GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::GetAlphaUnderwaterList().GetLast(); pLink = pLink->GetNext())
     {
         if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
         {
