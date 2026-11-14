@@ -368,6 +368,14 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
+// (solo37, 2026-11-14) VC10 against Steam's 466360: `Width = Diff.Magnitude()` makes VC10 round the squared length
+// through memory twice before the sqrt call, where Steam does it once; that one extra slot renumbers Diff's and later
+// slots, 175 normalised instructions off. It's Vector.h's `CMaths::Sqrt((MagnitudeSqr()))`: VC10 gives the extra
+// rounding for the bracketed argument and not for `CMaths::Sqrt(MagnitudeSqr())` or `CMaths::Sqrt(DotProduct(*this,
+// *this))`, which cl 13 can't tell apart from the bracketed one (docs/symptoms 2026-11-12-1640). With Magnitude as
+// the DotProduct form (out of class, after DotProduct) this is 31 off, all of them the fadd operand orders below, and
+// FindNextNodeWandering (451b70) stays dual; but that declaration flips matched functions (546 bytes), so the header
+// keeps its form. cl 13 drops the dead Width either way (296 bytes, 35 normalised instructions).
 // (opx, 2026-11-13) cl 13 296 bytes off (was 614), all of it from the boxes on: TowardPlayerUnit's y is stored before
 // its x (the asm shows no order: cl schedules both forms' stores the same), which numbers y $28 and x $31, so the test's
 // DotProduct sums z, x, y as the original. With Android's order its x and y terms tied on rank (62d0 each: 733*32 +
@@ -837,6 +845,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     }
 }
 
+// (solo37, 2026-11-14) VC10 against Steam's 467280 (certain): besides the moved chain below (VC10 doesn't pull it
+// either) and two fadd operand orders, the script road block's distance test was the only difference. Steam stores the
+// magnitude and compares it as `fld 90.0f; fcomp [local]; test ah, 41h`, which VC10 gives only from a float local
+// (Distance), and rounds the squared length through memory once before the sqrt call where VC10 does it twice, which is
+// Vector.h's Magnitude (see CreateRoadBlockBetween2Points). cl 13 is unchanged by the local (1127 bytes, 154
+// normalised instructions).
 // Draft: the same code, laid out differently. The original puts the code after the node loop (bGenerateDynamicRoadBlocks
 // = false and the script road blocks) straight after the pNode->Width branch, and the paired-node search and one
 // InOrOut = false block, which all five failed distance tests jump to, after it; cl keeps them in source order. VC10 lays
@@ -1015,9 +1029,13 @@ void CRoadBlocks::GenerateRoadBlocks()
 
     if (aScriptRoadBlocks[ScriptRoadBlock].bActive)
     {
-        CVector Center = (aScriptRoadBlocks[ScriptRoadBlock].Coors1 + aScriptRoadBlocks[ScriptRoadBlock].Coors2) * 0.5f;
+        // Distance, with no Center local: the DWARF has none, and its line 312 has the compare at column 7 and the
+        // constant at 16, which is `if (Distance < 90.0f)` two tabs in
+        Distance = ((aScriptRoadBlocks[ScriptRoadBlock].Coors1 + aScriptRoadBlocks[ScriptRoadBlock].Coors2) * 0.5f -
+                    FindPlayerCoors(-1))
+                       .Magnitude();
 
-        if ((Center - FindPlayerCoors(-1)).Magnitude() < 90.0f)
+        if (Distance < 90.0f)
         {
             if (aScriptRoadBlocks[ScriptRoadBlock].bSafeToCreate)
             {

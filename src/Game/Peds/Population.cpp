@@ -1338,6 +1338,14 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (solo37, 2026-11-14) VC10 against Steam's 630b50 (certain) says the end isn't a switch: with this one VC10 tests the
+// flag as `movzx eax; dec eax; je` and allocates the loops differently (Usage in ebx, 21 normalised instructions off),
+// where with any if-shaped end (`if (flag) return -1; return 7;`, either way round, an else, `?:`, a goto, `for (;;)`,
+// `do ... while (0)`, a cast to Int32, MI or Usage set and returned, a dead store before `return 7`) VC10 has Steam's
+// whole body: Usage in [ebp - 8], compatibleWithThisPedStat in ebx, the same frame. Left in all of those is the end
+// alone: Steam's `cmp byte ptr [ebp + 20h], 0; jne` to an `or eax, -1` epilogue against VC10's sete/lea (15
+// instructions, 13 with `MI = -1; if (!flag) MI = 7; return MI;`, which shares one epilogue). So both compilers
+// if-convert every plain form of the end the original has; the switch stays as the closer form for cl 13 (3 bytes).
 // (last3, 2026-11-14) The flag is `bool` in Android's DWARF. cl lowers a one-case switch on it as `sub al, <case>`,
 // which is `dec al; je` for `case true` (or `case 1`, `case TRUE`, `(bool)` of it, the default written first, the case
 // in a block of its own, or `case false: break;` beside it: all 3 bytes), and `sub al, 0` for a 0 that isn't alone

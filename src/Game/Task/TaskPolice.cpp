@@ -1000,6 +1000,15 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // giving no code. Declared there, set to 0 and then to GetRandomNumberInRange(0, 3) and tested, or set from the model
 // index first: the same 21 differing instructions (1405 bytes); as a flag the mad-driver test sets, 26. The dead
 // store isn't it, but a statement on 1531-1534 that Android compiled to nothing may be.
+// (solo37, 2026-11-14) VC10 against Steam's 6badf0 (certain): with the DWARF's pPassenger local in the first passenger
+// loop (line 1518) VC10 loads each passenger once, as Steam does (48 -> 43 normalised instructions off; cl 13 unchanged
+// at 35, 1405 bytes). Everything VC10 still differs in is the dead store: Steam has it as `movzx eax, word ptr
+// [eax + 22h]; mov [ebp + 8], eax` in a NULL-returning block of its own, reached from the three mad-driver tests (not
+// the random one) and laid out after the partner loop, as 1.0 has it. Keeping m_pCriminal in eax for it is why both
+// exes have the vehicle in ecx there and the AddCriminalToKill argument in another register. So both builds' source
+// has a statement storing the criminal's model index, zero-extended (uint16, where CEntity's is read signed here) to a
+// 4-byte home. `volatile uint16` and `volatile int32` in that block don't give it in VC10 either: a word store or a
+// movsx, and a frame 0x18 bigger.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1019,7 +1028,9 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             return NULL;
         for (int i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
         {
-            if (m_pCriminal->m_pMyVehicle->pPassengers[i] && m_pCriminal->m_pMyVehicle->pPassengers[i]->IsPlayer())
+            // the DWARF's local (line 1518), which Android's text doesn't have
+            CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
+            if (pPassenger && pPassenger->IsPlayer())
                 return NULL;
         }
     }

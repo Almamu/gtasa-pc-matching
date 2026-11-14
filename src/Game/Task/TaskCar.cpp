@@ -505,6 +505,13 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (solo37, 2026-11-14) VC10 against Steam's 662780 (certain) is 0x10 bytes from the same size and has the same kind of
+// difference cl 13 has, nothing else: the FINISHED stubs (`mov reg, ebx; push reg; jmp` into the shared
+// CreateSubTask(TASK_FINISHED) tail). Steam jumps from GO_TO_CAR_DOOR's door-not-ready else straight to the last case's
+// stub (`mov edx, ebx` at 663658) and from its !HasAchievedDoor to a stub after the case, with another stub before the
+// case; VC10 gives both their own stubs in line, with other registers, and one call pair's argument registers rotated.
+// Moving TASK_NONE, STAND_STILL, ENTER_BOAT_AS_DRIVER or DRIVE_TIMED to the front of the main switch changes nothing in
+// VC10 either. So the rotation is in both compilers' tail merging, not in a statement or local VC10 can see.
 // (free1, 2026-11-13) The first rotated register is the vtable load of the SIMPLE_CAR_ALIGN case's
 // CreateNextSubTask_AfterSimpleCarAlign call (63ed39: edx here, eax in the original), the block the bike test falls into.
 // Its three copies (lines 631, 643 and CreateFirstSubTask's 883) are allocated before they're merged (merge sunk n=1
