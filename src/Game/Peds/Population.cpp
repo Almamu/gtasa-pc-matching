@@ -1338,6 +1338,15 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (last3, 2026-11-14) The flag is `bool` in Android's DWARF. cl lowers a one-case switch on it as `sub al, <case>`,
+// which is `dec al; je` for `case true` (or `case 1`, `case TRUE`, `(bool)` of it, the default written first, the case
+// in a block of its own, or `case false: break;` beside it: all 3 bytes), and `sub al, 0` for a 0 that isn't alone
+// (`case false: return 7; case true: return -1;`, in either order, with or without a default or a return after the
+// switch: 46 to 56 bytes). A one-case `case false` is if-converted (34) whatever the order, a default or a
+// `case true: default:` beside it. So the original's `test al, al; jne` isn't cl's switch lowering of the bare flag. Also
+// tried: `switch (flag & 1)` (44), `flag ^ 1` (30), `flag - 1` (33), `-flag` (36), `flag ? 1 : 0`, `!!flag`, `flag ==
+// true`, `flag != 0` (46), casts to char, signed char, Int16, UInt32, UInt8 (7), and the select as a loop
+// (`while (flag) return -1;`, `for (; !flag;) return 7;`, 34, if-converted).
 // (gline, 2026-11-14) The end is a `switch` on the flag. Android's row for the 7/-1 select (2522:3) carries the flag's
 // load and compare at a statement keyword's column, and r15c (W1) only puts a compare there for a `switch` (or a loop
 // header): every if/else, `?:` and early-return form puts it at the condition's column. With `switch
