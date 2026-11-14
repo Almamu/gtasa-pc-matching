@@ -666,8 +666,11 @@ void InteriorGroup_c::SetupPaths()
                     RwV3d vec;
                     RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
 
-                    // FAKEMATCH (#2159): Android has RwV3dDotProduct(&vec, &vec), whose brackets round the first
-                    // two terms make cl sum y, x, z; the original sums z, y, x, as the bare sum gives
+                    // The sum written out, where Android has RwV3dDotProduct(&vec, &vec) (#2159): the original's line
+                    // table (libGTASA.so, InteriorGroup.cpp:942) has the multiplies and adds at their own columns,
+                    // 7 apart (27, 34, 41, 48), which r15c clang gives `vec.x*vec.x + vec.y*vec.y + vec.z*vec.z`
+                    // with no bracket, and not a macro (all at one column) or an inline. The macro's bracket round
+                    // the first two terms makes cl sum y, x, z; the original sums z, y, x, as the bare sum gives
                     float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
 
                     if (distSq < closestDistSq)
