@@ -1,6 +1,6 @@
 # solo18: FAKEMATCH tags from 2026-11-13/14 against the original's debug info
 
-**Done:** read eleven open game FAKEMATCH tags against libGTASA.so's DWARF and line table (Android project's `tools/locals.py`,
+**Done:** read ten open game FAKEMATCH tags against libGTASA.so's DWARF and line table (Android project's `tools/locals.py`,
 `tools/lines.py --cols`, location lists, r15c clang for candidate lines). None could be closed. Each got a comment:
 
 - #2371 `CPlane::PreRender`: line 1150's columns say the propeller product was `fRotationDirn*2.0f*m_fPropellerAngle`,
