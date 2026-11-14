@@ -4301,9 +4301,10 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // bForcedOn, and its off arm sets bForcedOff first; pCar is set by an if; the lights-off arm's `bForcedOff ||`; the
 // order of the 16 and 32 flags' clears.
 // (nvh2) A parentheses search and HEADLIGHT_ZR350_ANGLE as DEGTORAD(40.0f) changed nothing (185 instructions).
-// (solo60, 2026-11-14) line-diff.py has one hunk Android's text lacks: the light status test, which libGTASA's rows
-// give as Android's `bLightsOn != lightsShouldBeOn`. The asm has `cmp al, cl` with the status in al, and a compare's
-// operands keep their source order, so PC's is this one (Android's order: 1586 bytes). The rest are spacing (the
+// (solo60, 2026-11-14) line-diff.py has one hunk Android's text lacks: the light status test, a `col` hunk of the
+// same count (rows at 6 and 48 against ours at 9 and 45), where Android has `bLightsOn != lightsShouldBeOn`. The asm
+// has `cmp al, cl` with the status in al, which only this order gives (Android's: `cmp cl, al`, 1586 bytes), so the
+// rows don't outweigh it. The rest are spacing (the
 // lights-off arm's rows sit at its `bForcedOff || !bUseRR`, one character off), so the line table has nothing left
 // for the inlined DoHeadLightEffect(1, ...) register ranges above.
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
