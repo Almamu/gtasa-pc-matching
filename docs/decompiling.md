@@ -276,9 +276,9 @@ When a call inlines on one side only, [the logging compiler](#the-logging-compil
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
 
-Rank drafts, and judge a change, by the masked sequence diff of the two instruction streams (cam4's `sd.py`, with
-`MASK=1 SCALED=1`: jump and call targets, absolute addresses and scaled-index displacements normalised, the larger of
-the two sides' differing instructions), not by bytes. The older `rank.py` cut each side after its last `ret`, and as the
+Rank drafts, and judge a change, by the masked sequence diff of the two instruction streams, not by bytes:
+`tools/rank-drafts.py` gives it for every draft, closest first, over the whole of both listings (`--stack` masks the
+frame's offsets too, `--show N` prints the hunks). The older `rank.py` cut each side after its last `ret`, and as the
 listing ends at the original's size, a draft longer than the original lost the original's last `ret` and was cut at an
 early return's: 6d05e0 counted 220 instead of 12, and drafts that differ after a mid-function `ret` were counted too
 low ([solo29's ranking](journal/2026-11-14-0621-solo29-drafts-re-ranked-by-the-sequence-diff.md)). For statements, read an aligned diff with the stack offsets masked (`align.py`'s

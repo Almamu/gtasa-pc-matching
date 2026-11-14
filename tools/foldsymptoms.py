@@ -6,6 +6,9 @@ usage: foldsymptoms.py [--dry-run]
 Each staged file (docs/symptoms/*.md but README.md) is named <date>-<symptom>.md and has a `Family:` line naming its table,
 a **Symptom:** paragraph and a **Try:** paragraph (see docs/symptoms/README.md). Each becomes a row at the end of its table,
 oldest first, is listed in the README and is deleted. If any file is wrong, nothing changes.
+
+A file folded by hand already, which says so on the first line under its title ("Folded into docs/decompiling.md#..."
+or "Superseded by ..."), is kept as it is and left out.
 """
 import argparse
 import os
@@ -17,6 +20,8 @@ DOC = os.path.join(ROOT, "docs", "decompiling.md")
 SYMPTOMS = os.path.join(ROOT, "docs", "symptoms")
 README = os.path.join(SYMPTOMS, "README.md")
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+\.md$")
+# the line under the title of a file folded by hand (docs/symptoms/README.md#folded-by-hand)
+FOLDED = re.compile(r"^(Folded into docs/decompiling\.md|Superseded by)")
 
 
 def read(path):
@@ -60,6 +65,12 @@ def families(lines):
     return found
 
 
+def folded(name):
+    """Whether a file says under its title that it was folded by hand already."""
+    lines = [line for line in read(os.path.join(SYMPTOMS, name)).split("\n") if line.strip()]
+    return len(lines) > 1 and lines[0].startswith("# ") and FOLDED.match(lines[1]) is not None
+
+
 def parse(name, known):
     """(family, row), or a string saying what's wrong with the file."""
     if not NAME.match(name):
@@ -91,6 +102,10 @@ def main():
     if not known or None in [last for _, last in known.values()]:
         sys.exit(f"{DOC}: every section under ## Symptoms needs a table")
     staged = sorted(name for name in os.listdir(SYMPTOMS) if name.endswith(".md") and name != "README.md")
+    by_hand = [name for name in staged if folded(name)]
+    staged = [name for name in staged if name not in by_hand]
+    if by_hand:
+        print(f"{len(by_hand)} file(s) folded by hand already, left as they are")
     if not staged:
         print("nothing staged in docs/symptoms/")
         return 0

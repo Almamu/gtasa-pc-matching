@@ -506,27 +506,22 @@ def fold_compares(ours_real, theirs, theirs_real, theirs_where, fields, loose):
     return real, where, folded
 
 
-def compare_equivalent(obj, index, address, size, rewritten, original, targets, homes, problems):
-    """compare_section for a function the crack rewrote: instruction by instruction, where the rewritten ones only have
-    to do what cl's do, and padding doesn't count. Everything the crack didn't touch has to be the same bytes."""
-    kind, ranges = rewritten
+def code_end(obj, index):
+    """How much of a compiled function's section is its code. cl puts a switch's tables after the code, its addresses
+    first: the code ends where the first table of this function's own addresses starts, which is somewhere the function
+    refers to that holds one of them."""
     section = obj.sections[index]
-    data = section["data"][:obj.code_size(index)]
-    # cl puts a switch's tables after the code, its addresses first: the code ends where the first table of this
-    # function's own addresses starts, which is somewhere the function refers to that holds one of them
     relocated_at = {offset for offset, _, _ in section["relocations"]}
     to_self = {
         obj.symbols[symbol]["value"] + struct.unpack_from("<i", section["data"], offset)[0]
         for offset, symbol, _ in section["relocations"] if obj.symbols[symbol]["section"] - 1 == index
     }
-    code = data[:min(to_self & relocated_at, default=len(data))]
-    end = address + size
-    ours = decode(code, address)
-    if sum(i.size for i in ours) != len(code):
-        problems.append("cl's code doesn't decode")
-        return
-    want = original.bytes_at(address, size)
-    # a switch's tables come after the code, in both: the original's start where its first table reference goes
+    return min(to_self & relocated_at, default=obj.code_size(index))
+
+
+def original_code_end(want, address, end):
+    """Where the original's code of a function that ends at end stops: a switch's tables come after the code, in both,
+    and the original's start where its first table reference goes."""
     table_starts = [
         op.mem.disp & 0xffffffff for i in decode(want, address) for op in i.operands
         if op.type == X86_OP_MEM and not op.mem.base and op.mem.index and address < op.mem.disp & 0xffffffff < end
@@ -534,7 +529,23 @@ def compare_equivalent(obj, index, address, size, rewritten, original, targets, 
         op.mem.disp & 0xffffffff for i in decode(want, address) for op in i.operands
         if op.type == X86_OP_MEM and op.mem.base and not op.mem.index and i.mnemonic == "movzx" and address < op.mem.disp & 0xffffffff < end
     ]
-    theirs_end = min(table_starts, default=end)
+    return min(table_starts, default=end)
+
+
+def compare_equivalent(obj, index, address, size, rewritten, original, targets, homes, problems):
+    """compare_section for a function the crack rewrote: instruction by instruction, where the rewritten ones only have
+    to do what cl's do, and padding doesn't count. Everything the crack didn't touch has to be the same bytes."""
+    kind, ranges = rewritten
+    section = obj.sections[index]
+    data = section["data"][:obj.code_size(index)]
+    code = data[:code_end(obj, index)]
+    end = address + size
+    ours = decode(code, address)
+    if sum(i.size for i in ours) != len(code):
+        problems.append("cl's code doesn't decode")
+        return
+    want = original.bytes_at(address, size)
+    theirs_end = original_code_end(want, address, end)
     theirs = decode(want[:theirs_end - address], address)
     # where each relocation goes in our instructions: the displacement or the immediate
     fields = {}
