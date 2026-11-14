@@ -10,7 +10,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 810c40,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialConstructor,matching,32,90,,,,
 810c60,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialDestructor,matching,64,90,,,,
 810ca0,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialDataClean,matching,128,90,,,,
-810d20,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialCopy,nonmatching,1072,90,,,,
+810d20,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialCopy,matching,1072,90,,,,
 811150,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXGetData,matching,80,90,,,,
 8111a0,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXGetConstData,matching,80,90,,,,
 8111f0,src/RenderWare/plugin/matfx/rpmatfx.c,_MatFXMaterialStreamWrite,matching,544,90,,,,

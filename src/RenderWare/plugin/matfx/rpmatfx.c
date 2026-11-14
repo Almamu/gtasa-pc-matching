@@ -477,39 +477,12 @@ static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material)
     return materialData;
 }
 
-/* (rwsdk2) 107 -> 102 instructions off rpmatfx.lib's object: RpMatFXMaterialGetEnvMapCoefficient's bracketed return
-   (RWRETURN's expansion) gives the env map arm's fld/fstp copy of the coefficient. Left: (1) the UV transform arm: the
-   SDK object keeps RpMatFXMaterialGetUVTransformMatrices' two `if (pointer)` tests (`lea edx, [esp+34h]; test edx,
-   edx`) and so leaves baseTransform/dualTransform in slots of their own; ours folds both tests and moves the locals
-   into the dead argument slots. Function-level declarations, an array of two, or every return bracketed don't change
-   that. (2) srcMaterial in edi (ours ebp) with ebp pushed late for the dst walker, and the frame 0x34 against 0x30. */
-/* (sdk) With the helper forms MatFXMaterialStreamRead's comment gives, this function's calls are the SDK object's
-   (rpmatfx.lib's rpmatfx.obj, the same VC6): 123 -> 107 instructions off it, 122 with registers masked. Left: the
-   frame (0x30 against 0x34), srcMaterial's register, and the order and layout of the env map arm's inlined
-   MatFXGetData loops */
-/* (rw2) With VC6's inliner logged (docs/decompiling.md#vc6s-inliner): this function is 450, so its budget is the
- * least, 1000. It expands MatFXMaterialGetData and eighteen getters and setters, and each one's MatFXGetData or
- * MatFXGetConstData (82 as written) is looked at with the budget left divided by the calls still to come. The
- * original expands that inner call in five in a row (RpMatFXMaterialSetEnvMapFrame to
- * RpMatFXMaterialGetDualBlendModes) and in the last (RpMatFXMaterialSetUVTransformMatrices), and calls it from the
- * other twelve. As written VC6 calls it from the last too: 121 is left there, less the setter's 47 is 74. Tried, not
- * kept: braces round the `return` in both helpers' `if` (84 each) with RpMatFXMaterialSetBumpMapFrame returning
- * `material` and no result local (38, so not charged) give all of them as the original's and the same twenty calls
- * (0x414 bytes against 0x430), but then 174
- * instructions are off where this form has 105: the frame is 0x30 against 0x34, srcMaterial is in ebp where the
- * original has edi, and the env map coefficient is copied with a mov where the original has fld/fstp. So the calls
- * are right in that form and the registers aren't yet; it's the one to start from.
- * MatFXMaterialStreamRead in that form: the original calls RpMatFXMaterialSetDualBlendModes (65), so under 65 is left
- * there, and ours has 93; it calls MatFXGetData twice among five setters, ours three times. One more MatFXGetData
- * expanded (RpMatFXMaterialSetEnvMapTexture's needs 578 before it, ours has 548) would leave 9. */
-/* (rw8) Under VC6, 106 instructions off (from 223) with a result local in RpMatFXMaterialSetBumpMapFrame: VC6 then
- * calls MatFXGetConstData out of line seven times and MatFXGetData six, against the original's seven and five (VC6 also
- * calls the UV transform setter's MatFXGetData, which the original inlines). Result locals in the other setters (the
- * env map ones and the bump map coefficient's put more calls out of line: 192), in the getters (one-off register
- * changes) and one-statement getters and setters change nothing else. The frame is still 0x2c against 0x34.
- * Draft: the SDK's compiler inlines the getters and setters here, each calling MatFXGetData or MatFXGetConstData out of
- * line (12 calls), and RpMatFXMaterialSetEffects stays a call; cl inlines the helpers too (0x63c bytes against
- * 0x430). Not in #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
+/* Matches against rpmatfx.lib's rpmatfx.obj (the game's bytes) with the inline forms MatFXMaterialStreamRead's comment
+   gives (rw2, sdk, rwsdk2; the helpers' braces are FAKEMATCH #2316's) and RpMatFXMaterialGetUVTransformMatrices'
+   pointer tests written `NULL != baseTransform`: VC6 keeps those tests of the caller's &baseTransform/&dualTransform
+   after inlining (`lea edx, [esp+34h]; test edx, edx`), which leaves both locals in slots of their own, where
+   `if (baseTransform)` folds them away and changes the frame and srcMaterial's register (rwline2). Not in
+   #ifdef NONMATCHING: RpMatFXPluginAttach registers it. */
 static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size)
 {
     const RpMaterial *srcMaterial;
@@ -1578,10 +1551,10 @@ const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *materi
 
     uvAnimData = &MatFXGetConstData(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
-    if (baseTransform)
+    if (NULL != baseTransform)
         *baseTransform = uvAnimData->baseTransform;
 
-    if (dualTransform)
+    if (NULL != dualTransform)
         *dualTransform = uvAnimData->dualTransform;
 
     return material;
