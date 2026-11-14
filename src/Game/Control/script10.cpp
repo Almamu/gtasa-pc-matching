@@ -1053,6 +1053,26 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// (tails, 2026-11-14) Same size now, 162 bytes (from 0x60 longer, 3921 bytes), the first difference at +4ab. What did
+// it, from the blocks log's `merge tail`/`twin` lines:
+// - 1988 and 1990 pass their CMatrix by an IMPLICIT conversion, `pObj->SetMatrix(&temp_matrix);`, with matrix.h's
+//   `CMatrix(RwMatrix *, bool = false)`. Only an implicit conversion's temporary is pushed with `lea` after the
+//   constructor (`CMatrix(&temp_matrix, false)` pushes the constructor's eax, whatever else is tried); a named local
+//   in a block also gives `lea` but packs both matrices into one slot (frame 72 bytes short), where the original has
+//   two. With it 1988's tail cross-jumps into 1990's destructor call as in the original, and 1990's `return 0` becomes
+//   the copy every early `return 0` goes to (L@1990 kept), which put back 1906's, 1935's and 1957's
+//   GivePedScriptedTask joins and 1985 into 1903 with no change to those cases. CCutsceneObject::ProcessControl also
+//   matches written `*m_pMat = RwFrameGetLTM(m_pFrame);` with the default argument (no block), the same shape.
+// - 1900 stores inside `if (ZoneIndex >= 0)` (Android's line table, below): its failure jump is then `twin`-retargeted
+//   into 1990's copy (`jl 46c921`); as an early `return 0;` it merged into the 1997/empty-case copy.
+// - 1969 sets the window index into ActualIndex in each sign's arm (`ActualIndex = ScriptParams[0] + 10;`, then
+//   BeatWindow[ActualIndex]), so both arms' bodies merge after `lea edi`; the test is `> 0` (jle) and the abs
+//   comparison `abs(TimeTillNextBeat) > abs(TimeSinceLastBeat)` (cmp eax, ebp; jle).
+// - 1958 returns from each arm, so its two StoreParameters(3) aren't sunk into one (`push 3` before `mov ecx, esi`).
+// - 1920 keeps its distance in Android's declared-but-unused fDistance: the original's is in another slot ([esp+14h])
+//   than the pitch case's temp_float ([esp+10h]), so they were two variables.
+// Left (160 bytes): from 1923 (GetExtraInfo) the scratch registers of a few small cases rotate (1936, 1938, 1940s:
+// eax/ecx/edx), as before; the colour log has no lines for this function.
 // (lines, 2026-11-14) Android's line table (libGTASA.so) for 1900: the failure test at 4186 and the store at 4204 one
 // indent deeper (column 5), so the store is inside a positive `if (ZoneIndex >= 0)`-style test, which compiles the
 // same here as the other spellings (see s24 below). The cases run in Android's source order. Not taken further: the
@@ -1100,7 +1120,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     CVector TempCoors;
     Int32 IPLSlotIndex;
     Char IPLName[18];
-    float temp_float, fMinHeightAboveTerrain;
+    float temp_float, fDistance, fMinHeightAboveTerrain;
     CTrain *pTrainEngine, *pTrainCarriage;
     Int32 *pGlobalVar;
     UInt32 ItemID;
@@ -1122,10 +1142,11 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         ReadTextLabelFromScript(ZoneLabel, 8);
         CollectParameters(2);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
-        if (ZoneIndex < 0)
-            return 0;
-        CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
-            .aGangStrengths[ScriptParams[0]] = ScriptParams[1];
+        if (ZoneIndex >= 0)
+        {
+            CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
+                .aGangStrengths[ScriptParams[0]] = ScriptParams[1];
+        }
         return 0;
     case 1901:  // COMMAND_GET_ZONE_GANG_STRENGTH
         ReadTextLabelFromScript(ZoneLabel, 8);
@@ -1243,7 +1264,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             pTargetEntity = CPools::GetPedPool().GetAt(ScriptParams[1]);
         if (ScriptParams[2] >= 0)
             pTargetEntity = CPools::GetVehiclePool().GetAt(ScriptParams[2]);
-        temp_float = *(float *)&ScriptParams[3];
+        fDistance = *(float *)&ScriptParams[3];
         fMinHeightAboveTerrain = *(float *)&ScriptParams[4];
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_KEEP_ENTITY_IN_VIEW);
         if (pVehicle->AutoPilot.pTargetEntity)
@@ -1252,7 +1273,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         pTargetEntity->RegisterReference(&pVehicle->AutoPilot.pTargetEntity);
         ((CHeli *)pVehicle)->m_MinHeightAboveTerrain = fMinHeightAboveTerrain;
         pVehicle->AutoPilot.CruiseSpeed = 100;
-        pVehicle->AutoPilot.HooverDistFromTarget = temp_float;
+        pVehicle->AutoPilot.HooverDistFromTarget = fDistance;
         return 0;
     case 1921:  // COMMAND_GET_WEAPONTYPE_MODEL
         CollectParameters(1);
@@ -1529,6 +1550,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             ScriptParams[1] = *(Int32 *)&TempCoors.y;
             ScriptParams[2] = *(Int32 *)&TempCoors.z;
             StoreParameters(3);
+            return 0;
         }
         else
         {
@@ -1537,8 +1559,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
             ScriptParams[1] = *(Int32 *)&tempfloat;
             ScriptParams[2] = *(Int32 *)&tempfloat;
             StoreParameters(3);
+            return 0;
         }
-        return 0;
     case 1959:  // COMMAND_TASK_JETPACK
     {
         CollectParameters(1);
@@ -1642,26 +1664,28 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
         if (ActualIndex < 0)
         {
+            ActualIndex = ScriptParams[0] + 10;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 10].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 10].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
         }
-        else if (ActualIndex != 0)
+        else if (ActualIndex > 0)
         {
+            ActualIndex = ScriptParams[0] + 9;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex + 9].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[ActualIndex].Time;
                 ScriptParams[0] = TimeTillNextBeat;
-                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex + 9].Type;
+                ScriptParams[1] = pBeatInfo->BeatWindow[ActualIndex].Type;
                 ScriptParams[2] = pBeatInfo->BeatNumber;
                 bFoundBeatInfo = true;
             }
@@ -1677,7 +1701,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
                 // PC tests the three conditions in one if, with the CRT's abs
                 if (TimeTillNextBeat != 0 && pBeatInfo->BeatNumber != 0 &&
-                    abs(TimeSinceLastBeat) < abs(TimeTillNextBeat))
+                    abs(TimeTillNextBeat) > abs(TimeSinceLastBeat))
                 {
                     ScriptParams[0] = TimeSinceLastBeat;
                     ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
@@ -1787,7 +1811,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                       *(float *)&ScriptParams[4]);
         temp_quat.Get(&temp_matrix);
         TempCoors = pObj->GetPosition();
-        pObj->SetMatrix(CMatrix(&temp_matrix, false));
+        pObj->SetMatrix(&temp_matrix);
         pObj->SetPosition(TempCoors);
         return 0;
     case 1989:  // COMMAND_GET_VEHICLE_QUATERNION
@@ -1808,7 +1832,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                       *(float *)&ScriptParams[4]);
         temp_quat.Get(&temp_matrix);
         TempCoors = pVehicle->GetPosition();
-        pVehicle->SetMatrix(CMatrix(&temp_matrix, false));
+        pVehicle->SetMatrix(&temp_matrix);
         pVehicle->SetPosition(TempCoors);
         return 0;
     case 1991:  // COMMAND_SET_MISSION_TRAIN_COORDINATES

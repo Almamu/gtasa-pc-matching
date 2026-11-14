@@ -588,7 +588,7 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
 // of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
 // accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. Without the pads it's at 1; with them at 10, with room for 3 fewer and 9 more symbols
+// the declarations above do now. With 33 pads it's at 13, with room for 6 fewer and 6 more symbols
 // ahead of it (symptom 2026-11-13-0230; 30-37 match too)
 struct CameraPad1;
 struct CameraPad2;
@@ -599,6 +599,30 @@ struct CameraPad6;
 struct CameraPad7;
 struct CameraPad8;
 struct CameraPad9;
+struct CameraPad10;
+struct CameraPad11;
+struct CameraPad12;
+struct CameraPad13;
+struct CameraPad14;
+struct CameraPad15;
+struct CameraPad16;
+struct CameraPad17;
+struct CameraPad18;
+struct CameraPad19;
+struct CameraPad20;
+struct CameraPad21;
+struct CameraPad22;
+struct CameraPad23;
+struct CameraPad24;
+struct CameraPad25;
+struct CameraPad26;
+struct CameraPad27;
+struct CameraPad28;
+struct CameraPad29;
+struct CameraPad30;
+struct CameraPad31;
+struct CameraPad32;
+struct CameraPad33;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
@@ -606,7 +630,7 @@ extern CHeliCamSettings gHCM[1];
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
-// (the string is at 30 with them). Accepting a draft that sits ahead of the function in this file moves the string
+// (the string is at 26 with them). Accepting a draft that sits ahead of the function in this file moves the string
 // too (Process_Editor's took it down by 11): re-count these then
 struct ArrestPad1;
 struct ArrestPad2;

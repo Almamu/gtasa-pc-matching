@@ -23,7 +23,8 @@ order, goes into the first argument's slot big enough with nothing live alongsid
 the newest slot made so far that has nothing live alongside it and is at least half its size, or else a new one. If a
 variable took an argument's slot and the new slots come to 112 bytes or more, it's all packed again with no arguments'
 slots (not when the locals are reached through ebp). If the new slots then come to more than 128 bytes they're sorted
-by references * 1000 / size with a quicksort whose pivot is the middle slot. The list itself (size, then references,
+by references * 1000 / size with a quicksort whose pivot is the middle slot. Offsets go from the last slot down to the
+first, or with the locals reached through ebp from the first down to the last. The list itself (size, then references,
 then who got to that count first) and the live sets, as the packing goes by them, are the log's, and so is whether the
 function offers arguments' slots at all (its "frame args" line). `whatif` makes the list again from the log's walk of
 the references, taking a reference more to come right after the variable's last and one fewer to be its last.
@@ -169,12 +170,19 @@ def quicksort(slots, lo, hi):
 
 
 def layout(variables, rule=(True, False)):
-    """the new slots, lowest first"""
+    """the new slots, lowest first: the first slot is the lowest, but with the locals reached through ebp offsets are
+    given from the first slot to the last (10776f27), so the first is the highest"""
     slots, fixed, _ = packed(variables, rule)
     slots = list(slots)
     if sum(s["size"] for s in slots[fixed:]) > 0x80:
         quicksort(slots, fixed, len(slots) - 1)
-    return slots[fixed:]
+    return slots[fixed:][::-1] if rule[1] else slots[fixed:]
+
+
+def new_slots(variables, slots):
+    """the logged new slots, lowest first: those with no argument in them (with ebp a local's offset can be above 0)"""
+    arguments = {v["id"] for v in variables if v["kind"] == 5}
+    return [sorted(s["members"]) for s in sorted(slots, key=lambda s: s["offset"]) if not arguments & set(s["members"])]
 
 
 def relist(variables, walk):
@@ -215,7 +223,7 @@ def logged_rule(variables):
 def calibrate(variables, slots):
     """the rule (see packed) that gives the logged frame, or None when none does: the log's own if it has one, else
     letting variables take arguments' slots or not"""
-    logged = [sorted(s["members"]) for s in sorted(slots, key=lambda s: s["offset"]) if s["offset"] < 0]
+    logged = new_slots(variables, slots)
     rule = logged_rule(variables)
     for rule in [rule] if rule else [(True, False), (False, False)]:
         if [sorted(s["members"]) for s in layout(copy.deepcopy(variables), rule)] == logged:
@@ -293,7 +301,7 @@ def command_check(args):
     rule = calibrate(variables, slots)
     used = rule or logged_rule(variables) or (True, False)
     model = [sorted(s["members"]) for s in layout(copy.deepcopy(variables), used)]
-    logged = [sorted(s["members"]) for s in sorted(slots, key=lambda s: s["offset"]) if s["offset"] < 0]
+    logged = new_slots(variables, slots)
     print(len(variables), "variables,", len(model), "new slots in the model,", len(logged), "in the log")
     again = packed(copy.deepcopy(variables), used)[2]
     first = variables[0]["first"]

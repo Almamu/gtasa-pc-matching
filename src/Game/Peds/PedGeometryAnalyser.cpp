@@ -949,6 +949,10 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (swaps, 2026-11-14) One float bracket ahead of the dot products (round f1's or f2's sum, or round -fTolerance in
+// their tests) moves the loop's pointer tvs, but gives 36-44 bytes, never the original's x, y, z sums: the normals read
+// through the pointer rank only 0, 4000h, 8000h or C000h (+8) by the tv's number mod 4, which no single value turns
+// into x, y, z with w's members at x $203, y $222, z $388.
 // (u45, 2026-11-13) Fourth pass's U4 (a natural reference local as the missing symbol): `const CVector &normal =
 // normals[i];` for the two plane products changes nothing (16 bytes); `const CVector &vPedPos = ped.GetPosition();`
 // copied into v1 is 38, and also read for the planes' height 741; a reference for vTarget 38.
@@ -1072,8 +1076,11 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
         return WANDER_PATH_BLOCKED_HEIGHT;
 
     const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
-    // FAKEMATCH (#1095): Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight); the original
-    // builds each end with fHeight first and then passes a whole copy of it
+    // the original's form, where Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight): in
+    // libGTASA.so's line table the ends' loads are at 1553:26 and 1554:22, the `x` of `CVector startPos(vStart.x` and
+    // `CVector endPos(vEnd.x` (Android's `= vStart` would be at 21 and 19), and the call's two argument copies at 1573:36
+    // and 1573:54, with the call at 6: `if(!CWorld::GetIsLineOfSightClear(CVector(startPos),CVector(endPos), ...`
+    // gives exactly those columns under the original's clang, and Android's arguments don't fit
     CVector startPos(vStart.x, vStart.y, fHeight);
     CVector endPos(vEnd.x, vEnd.y, fHeight);
     if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,

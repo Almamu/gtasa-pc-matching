@@ -1012,9 +1012,10 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 
                 if (CCollision::DistToLine(pStartCoors, pEndCoors, &Pos) < 0.8f)
                 {
-                    // FAKEMATCH (#1793): written inline, cl loads pHelis[C] before the setl where the original loads it after
-                    bool bRandom = CGeneral::GetRandomTrueFalse();
-                    pHelis[C]->ZRotSpeed = bRandom * 0.1f - 0.05f;
+                    // the constant first, as libGTASA.so's line table has it (Heli.cpp:1656: the add at column 37, the
+                    // call's conversion at 39, the store at 28); Android's `GetRandomTrueFalse() * 0.1f - 0.05f` loads
+                    // pHelis[C] before the setl here
+                    pHelis[C]->ZRotSpeed = -0.05f + CGeneral::GetRandomTrueFalse() * 0.1f;
                     pHelis[C]->BlowUpCar(FindPlayerPed(-1), false);
                     pHelis[C]->m_nSwatOnBoard = 0;
                     bRetVal = true;

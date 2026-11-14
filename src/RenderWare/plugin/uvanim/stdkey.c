@@ -84,9 +84,11 @@ RwInt32 RpUVAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation)
 {
     RwInt32 size;
 
-    /* FAKEMATCH (#523): one expression, which cl folds into a single lea where the game adds the 4 first (VC6 too:
-       Android's single return is 14 bytes off) */
-    size = _rpUVAnimCustomDataStreamGetSize((const _rpUVAnimCustomData *)animation->customData) + sizeof(RwInt32);
+    /* three statements, as libGTASA.so's DWARF and line table have them: a size local (stdkey.cpp:251), the call added
+       on 260 (`+=` at column 10, the call at 13, customData at 86, exactly what r15c clang gives for this line) and
+       the frames and the 4 on 263's `+=`. Android returns one expression, which cl folds into a single lea */
+    size = sizeof(RwInt32);
+    size += _rpUVAnimCustomDataStreamGetSize((const _rpUVAnimCustomData *)animation->customData);
     size += animation->numFrames * (sizeof(RwReal) + sizeof(RpUVAnimKeyFrameData) + sizeof(RwInt32));
 
     return size;

@@ -1349,20 +1349,16 @@ void CRadar::SetupAirstripBlips()
             else
                 Nearest = 3;
 
-            if (airstrip_location != Nearest)
+            if (airstrip_location != Nearest && airstrip_blip)
             {
-                if (airstrip_blip)
-                {
-                    ClearBlip(airstrip_blip);
-                    airstrip_location = Nearest;
-                }
-                goto create;  // FAKEMATCH (#917): the original goes to the call with no store to airstrip_blip
+                ClearBlip(airstrip_blip);
+                airstrip_blip = 0;
+                airstrip_location = Nearest;
             }
         }
 
         if (airstrip_blip == 0)
         {
-        create:
             airstrip_blip = SetCoordBlip(
                 BLIPTYPE_AIRSTRIP,
                 CVector(airstrip_table[airstrip_location].pos_x, airstrip_table[airstrip_location].pos_y, 0.0f), 0,

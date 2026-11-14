@@ -2,6 +2,7 @@ name,label
 ??2@YAPAXI@Z,_Znwj
 ??3@YAXPAX@Z,_ZdlPv
 ??3CColModel@@SAXPAX@Z,_ZN9CColModeldlEPv
+??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_01KDCPPGHE@r?$AA@,aR
 ??_C@_02DPKJAMEF@?$CFd?$AA@,aD
 ??_C@_02JDPG@rb?$AA@,mode
@@ -184,6 +185,7 @@ name,label
 ??_C@_0DD@FGMNNMLI@?$CFs?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aSDDDDDDDDDDDDD
 ??_C@_0DG@JNBPGFOL@?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aFFFFFFFFFFFDDS
 ??_C@_0DG@KJMFGPC@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,aDFFFDDFFFFFFFF
+??_C@_0EI@PLJGCFNK@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFd@,aSFFFFFFFDDDDDF
 ??_C@_0GD@FNDADHA@?$CFs?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd@,aSDDDDDDDDDDD_0
 ??_C@_0HF@CBCOBLAP@?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFd?5?$CFd?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFd@,aDFFFDDFFFFDDDD
 ??_C@_0L@CGDNJNIK@TEXDICTION?$AA@,aTexdiction
@@ -386,6 +388,8 @@ name,label
 ?animationStyleCount@@3HA,_animationStyleCount
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
 ?gString@@3PADA,gString
+?g_fxMan@@3VFxManager_c@@A,g_fxMan
+?gravity@@3MA,gravity
 ?m_bHarvesterModelsRequested@CStreaming@@2_NA,unk_8e4b9c
 ?m_bStreamHarvesterModelsThisFrame@CStreaming@@2_NA,unk_8e4b9d
 ?m_pInfoPool@CVehicleStructure@CVehicleModelInfo@@2PAV?$CPool@VCVehicleStructure@CVehicleModelInfo@@V12@@@A,_ZN17CVehicleModelInfo17CVehicleStructure11m_pInfoPoolE
@@ -473,6 +477,7 @@ name,label
 ?mp_poolEntryExits@CEntryExitManager@@2PAV?$CPool@VCEntryExit@@V1@@@A,_ZN17CEntryExitManager17mp_poolEntryExitsE
 ?ms_NextPedToLoadFromGroup@CStreaming@@2PAHA,unk_8e4bb8
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
+?ms_aObjectInfo@CObjectData@@2PAVCObjectInfo@@A,_ZN11CObjectData14ms_aObjectInfoE
 ?ms_bEnableRequestListPurge@CStreaming@@2_NA,_ZN10CStreaming26ms_bEnableRequestListPurgeE
 ?ms_bIsInitialised@CStreaming@@2HA,_ZN10CStreaming17ms_bIsInitialisedE
 ?ms_bLoadingBigModel@CStreaming@@2_NA,_ZN10CStreaming19ms_bLoadingBigModelE

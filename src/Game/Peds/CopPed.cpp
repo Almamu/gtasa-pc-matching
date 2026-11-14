@@ -156,50 +156,53 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
 {
     int32 index = -1;
     int32 i;
-    // FAKEMATCH (#492): Android returns early from each of these tests, but then the last return gets an epilogue of its own,
-    // where the original has one exit
-    if (pCriminal && !pCriminal->IsPlayer() && pCriminal->GetPedType() != PEDTYPE_COP &&
-        pCriminal->GetPedType() != PEDTYPE_MEDIC && pCriminal->GetPedType() != PEDTYPE_FIRE &&
-        pCriminal->GetPedType() < PEDTYPE_MISSION1 && pCriminal->GetCharCreatedBy() != MISSION_CHAR)
+    // laid out as libGTASA.so's line table has it: one test over six lines (584-589) with an early return, the
+    // health test at one tab (603) with only the search loop inside it (608, two tabs), and the index test back at
+    // one tab (614) round the rest (616-634, two tabs); Android returns early after each test, which gives the last
+    // return an epilogue of its own here
+    if (!pCriminal || pCriminal->IsPlayer() || pCriminal->GetPedType() == PEDTYPE_COP ||
+        pCriminal->GetPedType() == PEDTYPE_MEDIC || pCriminal->GetPedType() == PEDTYPE_FIRE ||
+        pCriminal->GetPedType() >= PEDTYPE_MISSION1 || pCriminal->GetCharCreatedBy() == MISSION_CHAR)
+        return -1;
+    for (i = 0; i < 5; i++)
+    {
+        if (m_aCriminalsImAfter[i] && m_aCriminalsImAfter[i]->m_nHealth <= 0.0f)
+        {
+            m_aCriminalsImAfter[i]->CleanUpOldReference((CEntity **)&m_aCriminalsImAfter[i]);
+            m_aCriminalsImAfter[i] = NULL;
+        }
+    }
+    // FAKEMATCH (#492): the jnp only comes from <=, and the else's own -1 (no row of its own in the line table) is what
+    // sends the failure to the constant exit, as the original's does, rather than through index's reload
+    if (!(pCriminal->m_nHealth <= 0.0f))
     {
         for (i = 0; i < 5; i++)
         {
-            if (m_aCriminalsImAfter[i] && m_aCriminalsImAfter[i]->m_nHealth <= 0.0f)
-            {
-                m_aCriminalsImAfter[i]->CleanUpOldReference((CEntity **)&m_aCriminalsImAfter[i]);
-                m_aCriminalsImAfter[i] = NULL;
-            }
-        }
-        // FAKEMATCH (#492): the jnp only comes from <=
-        if (!(pCriminal->m_nHealth <= 0.0f))
-        {
-            for (i = 0; i < 5; i++)
-            {
-                if (!m_aCriminalsImAfter[i] && index == -1)
-                    index = i;
-                else if (m_aCriminalsImAfter[i] == pCriminal)
-                    return i;
-            }
-            if (index != -1)
-            {
-                m_aCriminalsImAfter[index] = pCriminal;
-                pCriminal->RegisterReference((CEntity **)&m_aCriminalsImAfter[index]);
-                pCriminal->m_nPedFlags.bWantedByPolice = true;
-                pCriminal->DontUseSmallerRemovalRange = CTimer::m_snTimeInMilliseconds + 300000;
-                pCriminal->m_nPedFlags.bCullExtraFarAway = true;
-                pCriminal->fRemoveRangeMultiplier = 0.3f;
-                if (pCriminal->m_pMyVehicle)
-                {
-                    pCriminal->m_pMyVehicle->ExtendedRemovalRange = 255;
-                    pCriminal->m_pMyVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-                }
-                if (m_pPartner)
-                    m_pPartner->AddCriminalToKill(pCriminal);
-            }
-            return index;
+            if (!m_aCriminalsImAfter[i] && index == -1)
+                index = i;
+            else if (m_aCriminalsImAfter[i] == pCriminal)
+                return i;
         }
     }
-    return -1;
+    else
+        return -1;
+    if (index != -1)
+    {
+        m_aCriminalsImAfter[index] = pCriminal;
+        pCriminal->RegisterReference((CEntity **)&m_aCriminalsImAfter[index]);
+        pCriminal->m_nPedFlags.bWantedByPolice = true;
+        pCriminal->DontUseSmallerRemovalRange = CTimer::m_snTimeInMilliseconds + 300000;
+        pCriminal->m_nPedFlags.bCullExtraFarAway = true;
+        pCriminal->fRemoveRangeMultiplier = 0.3f;
+        if (pCriminal->m_pMyVehicle)
+        {
+            pCriminal->m_pMyVehicle->ExtendedRemovalRange = 255;
+            pCriminal->m_pMyVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
+        }
+        if (m_pPartner)
+            m_pPartner->AddCriminalToKill(pCriminal);
+    }
+    return index;
 }
 
 void CCopPed::RemoveCriminalToKill(CPed *pCriminal, int32 i)

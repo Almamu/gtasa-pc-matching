@@ -260,16 +260,16 @@ void CRope::Render()
         float Dist = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
         if (Dist < 120.0f)
         {
-            UInt32 Alpha = 128;
             DefinedState();
-            // FAKEMATCH (#788): a do-while, as cl unrolls Android's for loop eight times, where the original doesn't.
-            // Android's line table has the original's test and step on a header line ahead of the body: Android's `for`
-            C = 0;
-            do
+            // Android's DWARF has this Alpha with the value 120, declared after DefinedState, while every vertex gets
+            // alpha 128 (0x80000000), so the colours are the constant 128 and Alpha is unused. With a variable colour
+            // (Android's text, Alpha = 128) cl unrolls the loop eight times, which the original doesn't
+            UInt32 Alpha = 120;
+            for (C = 0; C < 32; C++)
             {
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, Alpha);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, 128);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[C], aCoors[C].x, aCoors[C].y, aCoors[C].z);
-            } while (++C < 32);
+            }
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -283,9 +283,9 @@ void CRope::Render()
             }
             if (RopeType == ROPETYPE_CRANEQUARRY)
             {
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 0, 0, 0, Alpha);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 0, 0, 0, 128);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], aCoors[0].x, aCoors[0].y, aCoors[0].z);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 0, 0, 0, Alpha);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 0, 0, 0, 128);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], 709.32f, 916.2f, 53.0f);
                 if (RwIm3DTransform(TempVertexBuffer.m_3d, 2, NULL, 0))
                 {
@@ -450,6 +450,10 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (swaps, 2026-11-14) Not a count: in `DotPr * Diff` the original loads DotPr first for y and z and Diff first for x,
+// so it needs Diff.y and Diff.z ranked below DotPr ($396) and Diff.x above it, while Diff's members are numbered y $400,
+// x $402, z $406: z would have to be numbered before x. A reference local for the weight's position (`const CVector
+// &WeightPos`) or a const DotPr shift every number by one and stay at 58 bytes.
 // (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't reach the gap: none of the Min/Max sites is near the two
 // swapped products. Diff built member by member in all six orders, or declared then assigned whole: 3338-3368 bytes
 // (the function's size changes). Unchanged.
