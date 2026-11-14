@@ -6481,6 +6481,15 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (solo60, 2026-11-14) Read against the EH alias rule (docs/decompiling.md#exception-handlings-aliases, which replaced
+// the last-declared-local rule gline used): `frame-model.py original` puts GetSpeed's $T at the original's -204, in the
+// damage calculators' slot, and the heli's operator/ results ($T51939, $T51941) in a 12-byte slot of their own at -172.
+// That is exactly the packing with $T unmarked: it is live with the dry loop's other temporaries, so it refuses every
+// slot and makes a new one, and the calculators (20 bytes, packed after it) join that newest slot. Here the dry loop
+// body is the last group in source order (sym=143, on 26 calls outside any EH state), so $T is live with everything.
+// So the original had a later group, or no group for that block, and the DWARF has no local after line 4825 to give
+// one: its last locals are fTemp and radius (constant 0, declared before the loop) and lines 4827-4895 have no rows.
+// Not tried by compiling: any invented later block would be a FAKEMATCH.
 // (fsb, 2026-11-13) frame-model.py, with the diff realigned by instruction text (all 108 named stack operands line up):
 // unlinking the GetSpeed result ($T, 1 reference) from the two damage-response calculators alone gives every one of
 // the original's slots (11 of 11 groups, the heli suck-down temporaries and the events 12 bytes higher included), so

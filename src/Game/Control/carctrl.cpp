@@ -4222,6 +4222,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // store), which Android's text has no statement for (its `if (LanesToChooseFrom >= 0)` has no else) and an else after
 // the block puts at the block's end. 48 structural lines to 47; the rest is the registers and slots above. Unused
 // valued ints with this form: 2 to 5 give 111 aligned lines against 187, none of 0 to 19, 24, 28 or 32 matches.
+// (solo60, 2026-11-14) The DWARF's locals are exactly these declarations (StraightLineDistance and PathFindDist in
+// their block), and FindNodePointer, IsRegionLoaded, CPathNode::GetCoors and CNodeAddress's operators have no locals
+// of their own in it, so it has no local for the count leads above. line-diff.py's only hunk past spacing was the lane
+// change's written-out GetRandomTrueFalse (now the call; same bytes).
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
 {
     Int16 NeighLoop;
@@ -4386,9 +4390,9 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
                 if (pVehicle->AutoPilot.LaneChangeCounter == 0)
                 {
                     pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
-                    // GetRandomTrueFalse() written out: with every draft compiled, cl calls an out-of-line copy the
-                    // game doesn't have
-                    if (CGeneral::GetRandomNumber() < RAND_MAX / 2)
+                    // GetRandomTrueFalse(), as libGTASA's row at the call's column shows (it was written out here
+                    // before, for an out-of-line copy an earlier compile called; it inlines now, the same bytes)
+                    if (CGeneral::GetRandomTrueFalse())
                         pVehicle->AutoPilot.NewLane++;
                     else
                         pVehicle->AutoPilot.NewLane--;
@@ -5622,6 +5626,12 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // FindSequenceElement's body as a result local, an early return or a `?:` matches on its own (421770) and leaves this
 // draft's bytes unchanged. (cam4's sd.py doesn't normalise a scaled index's displacement, `[ecx*4 + 0x804]`, so 29
 // of its 338 masked differences are relocations.)
+// (solo60, 2026-11-14) line-diff.py: libGTASA has the first loop's link test as two lines (Android's nested `if
+// (IsRegionLoaded(TempLink))` / `if (GetStatus() != STATUS_SIMPLE || !bSharpTurn)`): nested with the flag clears
+// where they are, the same bytes; with Android's clears inside the inner `if`, 2571 bytes against 2560. Its loops 2 and
+// 3 also have FindPathDirection rows (5157, 5192) that PC's code has no call for. Android's dead
+// bGoingIntoOneWayStreet stores in loops 2 and 3 leave an instruction (919 against 918) at a statement where the
+// original has no second lane test, so though they take the count from 292 to 284, they aren't the form.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -8900,8 +8910,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
-// Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
-// GetIndex() mask) to RandomSeed as a signed int (the cast stands for that: CLinkAddress's Address is private). Still
+// Unlike Android's: the time test is a 64-bit integer compare, and the wobble's y sums are signed (solo60's note
+// below; it used to add the whole 16-bit address through a cast, which is the same bytes once cl drops GetIndex()'s
+// mask). Before solo60 it still
 // differs (648 bytes, 47 instructions): the original works out the x and y wobble sums separately (cl merges ours),
 // stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
 // Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
@@ -8925,6 +8936,19 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
 // `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
 // `/ 8` and `% 8` add sign fixes.
+// (solo60, 2026-11-14) 648 -> 110 bytes (24 -> 13 masked). The wobble is GetIndex() (cl drops its 0x3ff mask, as
+// & 7 and >> 3 & 7 only read the low bits), and the y sums are cast to Int32 before the shift: the original's `sar` needs a signed sum, and
+// that signed add is a separate expression from the x line's unsigned one, so cl no longer shares it. libGTASA's rows
+// for 3062/3064 put the &, - and * at the columns of Android's text, so the cast sits where it adds no characters,
+// `(((Int32)(Seed + Link.GetIndex()) >> 3) & 7)` for Android's `(Int32)(((Seed + Link.GetIndex()) >> 3) & 7)`: with
+// it line-diff has no hunk on any wobble line. The DirVec1.x bracket is gone (it now costs 61 bytes). Still off:
+// (1) Interp's fstp issues before DirXb's movsx (x87c's note above); (2) DirVec2's sums take the link first (`lea edx,
+// [ecx+eax]`, `add ecx, eax`) where the original takes the seed first, and with that the z stores issue early. The
+// commute log ranks them by C2 temporaries, link2's tv1097 over the seed's tv1084 (hashes 1240h and f00h); the seed
+// first needs its number at 1011-1023 mod 1024 with link2's past the 1024 wrap, about 61-73 temporaries fewer ahead
+// of the wobble (two pools of 32?), and nothing natural found gives that. Android's unbracketed Dir lines and Interp
+// (the line table's form, like every bracketed Dir line in this file's matched functions) are 912 and 751, and every
+// subset of those five bracket pairs is worse than these.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
@@ -9001,12 +9025,12 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 
         {
             CVector DirVec1, DirVec2;
-            DirVec1.x = (((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f);
+            DirVec1.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec1.y =
-                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) >> 3) & 7) - 3) * 0.009f;
-            DirVec2.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) & 7) - 3) * 0.009f;
+                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
+            DirVec2.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec2.y =
-                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) >> 3) & 7) - 3) * 0.009f;
+                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
             DirVec1.x += OldDirX;
             DirVec1.y += OldDirY;
             DirVec2.x += NewDirX;
