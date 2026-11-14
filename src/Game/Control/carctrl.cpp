@@ -6269,6 +6269,18 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) The onscreen Dist test is `Dist > (CMaths::Max(170.0f, (float)ExtendedRemovalRange) * GDM) ||`:
+// libGTASA's row 1606 has its `*`, GenerationDistMultiplier and `||` at 85/97/123, which fit this text at the depth's
+// offset (-14, as rows 1559/1561 next to it) and Android's (-6, -6, -5) don't: one more character between the `*` and
+// the `||` (the bracket) and seven more ahead of them (the cast). The bracket's node fixes the `add esp, 8` before the
+// fcomp, but every C2 temporary is one higher, which turns two FindNodePointer(FromNode) sums round (`lea ebp, [eax +
+// edx]`): the commute log ranks the node pointer's load [tv6307+0] at (6307*64*256 + 8) & 0xffff = c008 against the
+// index product's tv6311 at 29c0, and tv6308 gives 0008, so the load goes second: the same masked count, 43 bytes (48).
+// Probe: one more front-end symbol on top (an unused `float x = 1.0f;` at the top, or three; two don't) fixes those two
+// AND the Density loads, leaving only SetCoors.z's `mov ecx, ebp` (9 bytes) - so the Density loads are numbering
+// too. Not found naturally: the original's other DWARF locals (pPlayer, TempVec, RequiredDistance, bClearAreaTest)
+// declared unused change nothing (TempVec, a CVector, moves the frame), and RequiredDistance/bClearAreaTest as named
+// arguments of GenerateCarCreationCoors2 are far worse (46/118 masked).
 // (steam3, 2026-11-14) Line table: libGTASA's Density row (1049) is one column at the start of the right-hand side,
 // a macro's, so `MIN(From, To)` (VC10 = Steam there either way); SetCoors.z's last product is `To.z * Fraction`
 // (columns exact, no brackets); the eight link-direction products are `UNK_MACRO_422760(...) * Invert` as in the rest
@@ -6968,8 +6980,8 @@ void CCarCtrl::GenerateOneRandomCar()
                     if (pNewVehicle->GetIsOnScreen())
                     {
                         Dist = (PlayerPos - pNewVehicle->GetPosition()).Magnitude2D();
-                        if (Dist > CMaths::Max(170.0f, pNewVehicle->ExtendedRemovalRange) *
-                                       TheCamera.GenerationDistMultiplier ||
+                        if (Dist > (CMaths::Max(170.0f, (float)pNewVehicle->ExtendedRemovalRange) *
+                                       TheCamera.GenerationDistMultiplier) ||
                             Dist < TheCamera.GenerationDistMultiplier * 150.0f)
                         {
                             delete pNewVehicle;
@@ -8950,6 +8962,15 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) DirVec2's operand order is cl 13's rank wrap: the commute log has the seed as tv1085 (rank f40)
+// between link1's tv1081 (e40) and link2's tv1098 (1280), where the original puts the seed first in both, so it needs
+// seed > link2 mod 1024, i.e. 62-74 fewer temporaries ahead of the wobble (seed 1011-1023, link2 past 1024) - no other
+// count works. The temporaries move in pools of 32, not one by one: a logging compile cut after this function shows
+// one SetMoveSpeed(CVector(0, 0, 0)) statement worth exactly 32, the wait case's NotStuck and Moving timer reads 32
+// together and 0 alone (as do the time test's or Interp's read, or the chained `Moving = NotStuck = GetTime()`), the
+// float SetMoveSpeed(x, y, z) overload 0, Interp's outer brackets 1 and a scope brace or an unused local 0. So the
+// original has two pools (64) fewer, which none of these gives naturally: both cases keep their own SetMoveSpeed and
+// three timer reads in the original's asm.
 // Unlike Android's: the time test is a 64-bit integer compare, and the wobble's y sums are signed (solo60's note
 // below; it used to add the whole 16-bit address through a cast, which is the same bytes once cl drops GetIndex()'s
 // mask). Before solo60 it still

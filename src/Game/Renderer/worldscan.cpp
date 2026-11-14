@@ -14,6 +14,16 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (near4, 2026-11-14) The last difference is the order of two `merge sunk` cross-jumps (block-layout log). The jump
+// optimiser (10755fcc) walks the instructions in order and tries `sunk` (1075353a) on each jmp; that matches backwards
+// from the jump and from its label, each walk running through labels (10753652 stops at C2's kinds 23, 24, 26 and 16,
+// some calls, or after 30 instructions). Here the jmp ending the i == iHighestY arm (line 292) comes first and takes
+// the whole `Floor(leftValue - leftDelta)` copy before the end label (n=9, into the outer else's minus arm); the
+// original instead first merges the outer else's two arms (our n=6 at@296), and the i == iHighestY copy then only
+// shares from `sub esp, 8` on. So presumably its jump was skipped on the first pass (its label not yet the end label,
+// or a label with nothing before it) and merged on a later one. The right side merges as ours does, so the left side's
+// source differs from the right's there. Not fixed: the outer else as `else if`, the general case's last test as one
+// `&&`, `;` after the outer else, the outer if's arms swapped (28 masked).
 // (steam3, 2026-11-14) Steam's VC10 build (75f180, `likely` pair: same calls and shape, 1027 against VC10's 1026
 // instructions) settles (1) and (3) below: VC10 68 -> 2 differing instructions against Steam, cl 13 25 -> 4 masked.
 // Steam increments count at the top of each edge loop's body (`xor eax, eax` before the loop, `inc eax` at its top,
