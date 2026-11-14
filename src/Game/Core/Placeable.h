@@ -57,8 +57,8 @@ public:
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
     bool HasFullTransform() const { return m_pMat != NULL; }
-    const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
-    CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    const CVector &GetPosition() const;
+    CVector &GetPosition();
     Bool8 IsWithinArea(float x1, float y1, float x2, float y2) const;
     Bool8 IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const;
     static void InitMatrixArray();
@@ -169,6 +169,21 @@ public:
             m_transform.SetTranslate(x, y, z);
     }
 };
+
+// defined after the class, as libGTASA's DWARF has them (Placeable.h:127 and 137, the test's rows at column 5)
+inline const CVector &CPlaceable::GetPosition() const
+{
+    if (m_pMat)
+        return m_pMat->GetTranslate();
+    return m_transform.GetTranslate();
+}
+
+inline CVector &CPlaceable::GetPosition()
+{
+    if (m_pMat)
+        return m_pMat->GetTranslate();
+    return m_transform.GetTranslate();
+}
 
 // 0x54 bytes
 class CMatrixLink

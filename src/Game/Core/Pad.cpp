@@ -78,12 +78,16 @@ void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
 
 void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z)
 {
+    float Distance = 0.0f;
+
     if (!FrontEndMenuManager.m_PrefsUseVibration || CCutsceneMgr::IsCutsceneRunning())
         return;
 
-    if (CMaths::Sqrt((TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +
-                     (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y) +
-                     (TheCamera.GetPosition().z - Z) * (TheCamera.GetPosition().z - Z)) < 70.0f)
+    Distance = CMaths::Sqrt((TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +
+                            (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y) +
+                            (TheCamera.GetPosition().z - Z) * (TheCamera.GetPosition().z - Z));
+
+    if (Distance < 70.0f)
     {
         if (Frequency == 0)
         {
@@ -1414,8 +1418,11 @@ CControllerState CPad::ReconcileTwoControllersInput(const CControllerState &From
     return ReconState;
 }
 
+// FAKEMATCH (#2518): one unused valued local (1 to 7 match); without it the squared distance's x term loads its
+// factors the other way round. PC only, so there's no Android text or DWARF for it
 void CPad::StartShake_Train(float X, float Y)
 {
+    Int32 nUnused = 0;
     if (!FrontEndMenuManager.m_PrefsUseVibration)
         return;
     if (CCutsceneMgr::IsCutsceneRunning())

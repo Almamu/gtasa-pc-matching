@@ -729,14 +729,15 @@ bool CPickup::PickUpShouldBeInvisible()
     return false;
 }
 
-// Android's bDoLightEffect (unused) and bShine (set, never read) are left out: the asm never stores them, and with
-// them cl swaps the operands of Distance's x term.
+// Android's bDoLightEffect (unused, though the DWARF has it as the constant true) is left out: with it as well as
+// bShine, cl swaps the operands of Distance's x term.
 void CPickups::DoPickUpEffects(CEntity *pEntity)
 {
     CVector Coors;
     Int16 Index;  // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
+    bool bShine = false;
 
     CPickup *pPickUp = FindPickUpForThisObject((CObject *)pEntity);
 
@@ -745,6 +746,7 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
             ((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender = false;
+            bShine = true;
         }
         else
         {

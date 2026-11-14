@@ -831,12 +831,9 @@ void CEntity::PreRender()
             RpAtomic *pAtomic = pAtomicModel->GetAtomic();
             if (pAtomic && RpMatFXAtomicQueryEffects(pAtomic))
             {
-                // FAKEMATCH (#2099): Android keeps the geometry in a local, `RpGeometry *pGeom`. Without it, the tree
-                // distance's x product loads its factors in the original's order. cl numbers GetPosition()'s
-                // temporaries after every named local in the function, so one local fewer works like the 4, 7 or 12
-                // unused ones this replaces. RpAtomicGetGeometry is a member read, so the code is the same
-                if (RpAtomicGetGeometry(pAtomic))
-                    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), MaterialUpdateUVAnimCB, NULL);
+                RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+                if (pGeom)
+                    RpGeometryForAllMaterials(pGeom, MaterialUpdateUVAnimCB, NULL);
             }
         }
 

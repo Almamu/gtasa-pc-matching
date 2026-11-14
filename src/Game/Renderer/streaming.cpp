@@ -2843,8 +2843,8 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     if (gGenerateCopsOnBikes && !bNoBikes && HasModelLoaded(gCopList[4]) && HasModelLoaded(gCopCarList[4]))
         return gCopCarList[4];
 
-    desiredCopCar = gCopCarList[level];
     desiredCop = gCopList[level];
+    desiredCopCar = gCopCarList[level];
 
     if (HasModelLoaded(desiredCop) && HasModelLoaded(desiredCopCar))
         return desiredCopCar;

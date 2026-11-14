@@ -164,8 +164,11 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // ahead of vecImpact with no brackets. In the knocked-up arm the height the ped must rise to is kept in fVehicleTop and
 // the distance in fVehicleRear, where Android keeps them in fPedRelativeHeight and fVehicleFront: the original's stack
 // slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
+// FAKEMATCH (#2518): one unused valued local (1 or 2 match); without it the run-over arm's distance loads its factors
+// the other way round. Android's bAffectsPed flag (the DWARF's) is one local too, but in its block it isn't enough
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
+    Int32 nUnused = 0;
     int nActiveTaskType = CTaskTypes::TASK_NONE;
     if (GetPedIntelligence()->GetTaskActiveSimplest())
         nActiveTaskType = GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType();

@@ -818,40 +818,10 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
     }
 }
 
-#ifdef NONMATCHING
-// (na7, 2026-11-12) It matches with CPlaceable::GetPosition written as an if and two returns instead of its ?:
-// (docs/symptoms/2026-11-12-1513), but that flips 21 to 23 matching functions elsewhere, whichever overload changes,
-// so the ?: is the form the game's other callers had and this one reads its position some other way.
-// (ntiny, 2026-11-12) Also no change: *m_pMat for either Multiply3x3's matrix (580-700 bytes), m_pMat->GetTranslate()
-// for either sum, tiltAngle declared where it's used (678), TempLookAt dropped, fCamWaterLevel without its 0 (255), and
-// the sums written as `x = x + pos` or in one statement with the product.
-// 4 bytes off: in Source += and Front += the entity's position the original loads Source's (Front's) x first, where
-// ours loads the position's. DEGTORAD's brackets fixed tiltAngle's store (12 to 4 bytes). Binding the position to a
-// const reference, an extra pointer local, or 1 or 5 dead valued locals fix the first sum but not the second (a
-// valued-locals count effect, as in #1275's GetPosition drafts), and declaring Android's unused debugSource, debugFront
-// and debugUp undoes it again
-// (cam2, 2026-11-13) The log's numbers behind that: each x term is ranked by C2's numbers of operator+='s two pointer
-// temporaries mod 8, `this` numbered ahead of the argument (22 and 23 in the first sum, 26 and 27 in the second). The
-// original's order needs each pair to straddle a multiple of 8 (one more symbol ahead of the first sum and four more
-// between the two), or the argument numbered first, which is what the if/return GetPosition does. Named locals are all
-// numbered ahead of the temporaries, two each, so no declaration comes between the sums (docs/journal/2026-11-13-0804)
-// (solo30, 2026-11-14) Android's DWARF has tiltAngle declared on the line before its value (6898, 6899) and its other
-// lines and columns in this form; `float tiltAngle;` and the assignment as two statements changes nothing.
-// (solo33, 2026-11-14) The x terms are the position's $T (23, then 27) against Source's (22, then 26), and the higher
-// mod 8 loads first. 1 to 7 initialised ints at the top: only 1 fixes the first sum (the pair is numbered the other
-// way round then, position 23 and Source 24), none the second (at 5 it straddles the pool, position 31 and Source
-// 288, still the position first). The DWARF's three unused CVectors (debugSource, debugFront, debugUp) are 6 symbols:
-// 28/29 and 288/289, both sums off.
-// (camr, 2026-11-14) Still 4 bytes, the two x terms. In the commute log each x term ranks operator+='s two pointer
-// temporaries by number mod 8 (the higher loads first) and the y and z terms by number outright, so the original has
-// each `this` (Source, then Front) at 7 mod 8 with the position's temporary the next number (or 31 then 288 at the pool's
-// end, which is still +1 mod 8). With 5 ints the second sum is the original's (Front 31, position 288) and the first
-// isn't. The two `this` temporaries are always 4 apart (the position's, then the second Multiply3x3 line's GetMatrix
-// `this` and &m_pMat), whatever locals there are: every local, even one declared between the sums, is numbered ahead of
-// all the temporaries. So no count of locals fixes both sums. The original has 4 more (or 4 fewer) temporaries between
-// the two `this`s than this text. A `CMatrix &` local for the second GetMatrix() removes one of them (gap 3). These
-// change nothing: `x = x + pos`, Android's text with the DWARF's split tiltAngle and debug CVectors, and a reference
-// local for either position. The else arm written first changes the code.
+// (getpos3, 2026-11-14) Matches in this text with CPlaceable::GetPosition as the original's if/return after the class
+// (Placeable.h, #2495): `Source +=` and `Front +=` load Source's (Front's) x first, as the original does, which no
+// count of locals gave under the ?: form (cam2, solo33 and camr's notes: the position's temporary is now numbered
+// ahead of operator+='s `this`).
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -907,7 +877,6 @@ void CCam::Process_AttachedCam()
 
     CWorld::pIgnoreEntity = NULL;
 }
-#endif
 
 extern uint8 gCurCamColVars;
 
@@ -13983,8 +13952,6 @@ void CCam::Process()
     }
 }
 
-// The minimum height is a literal where Android has a `const float MINHEIGHT = 30.0f;` local: with the local, cl loads
-// the first car's x before the second's in LookAtCoors (the valued-locals count, docs/symptoms/2026-11-09-1505-*).
 // At the end of the file, as its static TOPDOWNANGLE ahead of Process_DW_CamManCam moves that function's stack slots
 // (109 bytes), as static CVectors do to guards (#1737)
 void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
@@ -14015,6 +13982,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
 
     CVector LookAtCoors = (pCar0->GetPosition() + pCar1->GetPosition()) * 0.5f;
     float DistApart = (pCar0->GetPosition() - pCar1->GetPosition()).Magnitude();
+    const float MINHEIGHT = 30.0f;
     float WantedCameraHeightMultiplier, CameraHeight;
 
     if (CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
@@ -14045,7 +14013,7 @@ void CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown()
         m_fCameraHeightMultiplier += MaxChange;
     }
 
-    CameraHeight = MAX(30.0f, DistApart + 10.0f);
+    CameraHeight = MAX(MINHEIGHT, DistApart + 10.0f);
     CameraHeight *= m_fCameraHeightMultiplier;
 
     static float TOPDOWNANGLE = 0.4f;

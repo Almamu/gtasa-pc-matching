@@ -539,7 +539,7 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // Android writes (1.0f - AlongX) in place. The original computes it first and multiplies it in
+                    // FAKEMATCH (#2503): Android writes (1.0f - AlongX) in place, and the DWARF has no such local. The original computes it first and multiplies it in
                     // deep on the x87 stack (`fmul st(2)`, after the AlongY term), which is a named float local
                     // (PR #2084's rule); the waves below keep Android's text and reuse the same register
                     float OneMinusAlongX = 1.0f - AlongX;

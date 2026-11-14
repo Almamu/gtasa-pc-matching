@@ -231,6 +231,10 @@ extern float FogSizes[8];
 // are each loop nest's own (the original has them in other slots in the two), and the directional light's second
 // differences are stored in DiffX and DiffY again, where Android has DiffX2 and DiffY2: the original has one slot
 // for both
+// The directional light's ground height reads TestColPoint's m_vecPosition directly: libGTASA's DWARF lists no CColPoint
+// accessor among the function's inlined calls (a reference getter can leave none, so it doesn't prove it). Through
+// GetPosition() the point light's squared camera distance loads its x term's factors the other way round, as one
+// local-class symbol more (the getter's `this`) moves its C2 numbers (getpos3, 2026-11-14)
 void CPointLights::RenderFogEffect()
 {
     Int32 Light;
@@ -325,7 +329,7 @@ void CPointLights::RenderFogEffect()
                                     if (CWorld::ProcessVerticalLine(FogPos, FogPos.z - 20.0f, TestColPoint, TestEntity,
                                                                     true, false, false, false, true, false, NULL))
                                     {
-                                        FogPos.z = TestColPoint.GetPosition().z + 1.3f;
+                                        FogPos.z = TestColPoint.m_vecPosition.z + 1.3f;
 
                                         DiffX = X - aLights[Light].Coors.x;
                                         DiffY = Y - aLights[Light].Coors.y;

@@ -513,11 +513,10 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
         CObject *pObject = pool.GetSlot(i);
         if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
         {
-            // Android's DistSqr local isn't kept: with it, the x term loads its two GetPosition()s the other way round
-            if ((Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
-                    (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
-                    (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z) <
-                Radius * Radius)
+            float DistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
+                            (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
+                            (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
+            if (DistSqr < Radius * Radius)
             {
                 CWorld::Remove(pObject);
                 delete pObject;
