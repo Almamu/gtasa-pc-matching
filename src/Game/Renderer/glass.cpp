@@ -696,10 +696,9 @@ void CGlass::CarWindscreenShatters(CVehicle *pVehicle, bool bExplosion)
     Coors[4] = pVehicle->GetMatrix() * Coors[4];
     Coors[5] = pVehicle->GetMatrix() * Coors[5];
 
-    // FAKEMATCH (#2214): the brackets on the first three dot products only add scheduler nodes
-    fUpDotProd[0] = (DotProduct(Coors[0], vecUp));
-    fSideDotProd[0] = (DotProduct(Coors[0], vecSide));
-    fUpDotProd[1] = (DotProduct(Coors[1], vecUp));
+    fUpDotProd[0] = DotProduct(Coors[0], vecUp);
+    fSideDotProd[0] = DotProduct(Coors[0], vecSide);
+    fUpDotProd[1] = DotProduct(Coors[1], vecUp);
     fSideDotProd[1] = DotProduct(Coors[1], vecSide);
     fUpDotProd[2] = DotProduct(Coors[2], vecUp);
     fSideDotProd[2] = DotProduct(Coors[2], vecSide);
