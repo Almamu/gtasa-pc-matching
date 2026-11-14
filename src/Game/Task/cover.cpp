@@ -78,6 +78,10 @@ void CCover::Init()
 // x, y, z. So the original has 6 or more symbols more (or enough fewer). Probes count anywhere in the body, and inside
 // an inline's body; an empty inline's parameters, Android's `Int32 i;` and its single `if` don't move it
 // (docs/symptoms/2026-11-12-1622).
+// (lscan, 2026-11-14) Android's line table (columns = indent): the sector scan is one indent inside a
+// `!FindPlayerVehicle(-1, false)` test (its `!` at column 7, the Y loop at 4) rather than after an early return, and the
+// object block is one indent shallower than here (AddCoverPoint at 6: `pObject && z > 0.95f` in one test). Either or
+// both: the same 13 bytes.
 void CCover::Update()
 {
     if (CReplay::Mode == 1)

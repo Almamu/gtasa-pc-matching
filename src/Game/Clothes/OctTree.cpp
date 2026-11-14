@@ -55,7 +55,8 @@ void COctTree::empty()
     red = 0;
     green = 0;
     blue = 0;
-    // FAKEMATCH (#702): Android calls RemoveChildren() here, too big for cl to inline, and this binary has its loop in place
+    // the loop written out, as the original has it: libGTASA.so's DWARF gives empty() a loop counter of its own
+    // (OctTree.cpp:104) and the loop's rows (104-109) and no inlined RemoveChildren; Android calls RemoveChildren() here
     for (Int32 i = 0; i < 8; i++)
     {
         if (nextIndex[i] >= 0)

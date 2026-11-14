@@ -1140,13 +1140,13 @@ bool CEntity::GetIsBoundingBoxOnScreen()
     {
         CMatrix matInv;
         Invert(*m_pMat, matInv);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, matInv, TheCamera.m_vecFrustumWorldNormals);
+        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, matInv, TheCamera.GetFrustumWorldNormals());
     }
     else
     {
         CSimpleTransform tInv;
         tInv.Invert(m_transform);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, tInv, TheCamera.m_vecFrustumWorldNormals);
+        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, tInv, TheCamera.GetFrustumWorldNormals());
     }
 
     for (int32 i = 0; i < NUM_REJECTION_PLANES; i++)
@@ -1159,10 +1159,10 @@ bool CEntity::GetIsBoundingBoxOnScreen()
 
         nearestCorner = TransformIntoWorldSpace(nearestCorner);
 
-        if (DotProduct(TheCamera.m_vecFrustumWorldNormals[i], nearestCorner) > TheCamera.m_fFrustumPlaneOffsets[i])
+        if (DotProduct(TheCamera.GetFrustumWorldNormals()[i], nearestCorner) > TheCamera.GetFrustumPlaneOffsets()[i])
         {
-            if (!TheCamera.m_bMirrorActive || DotProduct(TheCamera.m_vecFrustumWorldNormals_Mirror[i], nearestCorner) >
-                                                  TheCamera.m_fFrustumPlaneOffsets_Mirror[i])
+            if (!TheCamera.m_bMirrorActive || DotProduct(TheCamera.GetFrustumWorldNormals_Mirror()[i], nearestCorner) >
+                                                  TheCamera.GetFrustumPlaneOffsets_Mirror()[i])
             {
                 numBBfailed++;
                 return false;

@@ -279,7 +279,7 @@ Int16 CGarages::FindGarageIndex(char *pName)
 
 void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:723), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Type = NewType;
@@ -391,7 +391,7 @@ bool CGarages::HasCarBeenDroppedOffYet(Int16 NumGarage)
 
 void CGarages::DeActivateGarage(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3484), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = true;
@@ -399,7 +399,7 @@ void CGarages::DeActivateGarage(Int16 NumGarage)
 
 void CGarages::ActivateGarage(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3500), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = false;
@@ -413,7 +413,7 @@ void CGarages::ActivateGarage(Int16 NumGarage)
 
 bool CGarages::IsGarageOpen(Int16 NumGarage)
 {
-    // FAKEMATCH (#779): Android's indexes each time, and the original adds aGarages to the index first
+    // the original's local: its DWARF declares CGarage *pGarage (garages.cpp:3648), where Android indexes each time
     CGarage *pGarage = &aGarages[NumGarage];
 
     if (pGarage->GetState() == CGarage::GSTATE_OPEN ||

@@ -540,6 +540,7 @@ public:
     void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
     float GetGasPedal() const { return m_fGasPedal; }
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
+    void SetCarDoorLocks(eCarLockState NewLockState) { m_eDoorLockState = NewLockState; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     uint8 GetCurrentGear() const { return m_nCurrentGear; }
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }

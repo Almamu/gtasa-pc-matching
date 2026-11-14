@@ -502,7 +502,7 @@ CVehicle *CCheat::VehicleCheat(int32 modelId)
             pNewVehicle->SetPosition(vecSpawnPos);
             pNewVehicle->SetOrientation(0.0f, 0.0f, FindPlayerPed(-1)->m_fCurrentHeading + HALFPI);
             pNewVehicle->SetStatus(STATUS_ABANDONED);
-            pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
+            pNewVehicle->SetCarDoorLocks(CARLOCK_UNLOCKED);
 
             CWorld::Add(pNewVehicle);
 

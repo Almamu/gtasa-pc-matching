@@ -810,6 +810,18 @@ public:
     void SetPercentAlongCutScene(float Percent);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp (420be0-420c30) and
+    // Entity.cpp (532860-532890) emit for IsSphereVisible and GetIsBoundingBoxOnScreen show
+    const CMatrix &GetInverseMatrix() const { return m_matInverse; }
+    const CMatrix &GetMirrorInverseMatrix() const { return m_matMirrorInverse; }
+    const CVector &GetLeftFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_LEFT]; }
+    const CVector &GetRightFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_RIGHT]; }
+    const CVector &GetBottomFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_BOTTOM]; }
+    const CVector &GetTopFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_TOP]; }
+    const CVector *GetFrustumWorldNormals() const { return m_vecFrustumWorldNormals; }
+    const CVector *GetFrustumWorldNormals_Mirror() const { return m_vecFrustumWorldNormals_Mirror; }
+    const float *GetFrustumPlaneOffsets() const { return m_fFrustumPlaneOffsets; }
+    const float *GetFrustumPlaneOffsets_Mirror() const { return m_fFrustumPlaneOffsets_Mirror; }
     bool IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
     {
         CVector vecCentre(posn.x, posn.y, posn.z);
@@ -818,24 +830,23 @@ public:
             return false;
         if (vecCentre.y - radius > CDraw::GetFarClipZ())
             return false;
-        if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_LEFT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_LEFT].y > radius)
+        if (vecCentre.x * GetLeftFrustumNormal().x + vecCentre.y * GetLeftFrustumNormal().y > radius)
             return false;
-        if (vecCentre.x * m_vecFrustumNormals[FRUSTUM_RIGHT].x + vecCentre.y * m_vecFrustumNormals[FRUSTUM_RIGHT].y > radius)
+        if (vecCentre.x * GetRightFrustumNormal().x + vecCentre.y * GetRightFrustumNormal().y > radius)
             return false;
-        if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_BOTTOM].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_BOTTOM].z >
-            radius)
+        if (vecCentre.y * GetBottomFrustumNormal().y + vecCentre.z * GetBottomFrustumNormal().z > radius)
             return false;
-        if (vecCentre.y * m_vecFrustumNormals[FRUSTUM_TOP].y + vecCentre.z * m_vecFrustumNormals[FRUSTUM_TOP].z > radius)
+        if (vecCentre.y * GetTopFrustumNormal().y + vecCentre.z * GetTopFrustumNormal().z > radius)
             return false;
         return true;
     }
     // PC has no sphere map test
     bool IsSphereVisible(const CVector &posn, float radius)
     {
-        if (IsSphereVisible(posn, radius, &m_matInverse))
+        if (IsSphereVisible(posn, radius, &GetInverseMatrix()))
             return true;
         if (m_bMirrorActive)
-            return IsSphereVisible(posn, radius, &m_matMirrorInverse);
+            return IsSphereVisible(posn, radius, &GetMirrorInverseMatrix());
         return false;
     }
     // specialfx.cpp's copy (720f00) tests the result again, so it goes through ?:

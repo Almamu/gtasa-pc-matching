@@ -143,10 +143,11 @@ RwCamera *CShadowCamera::SetCenter(RwV3d *center)
     RwFrame *camFrame = RwCameraGetFrame(m_pShadowCamera);
     RwMatrix *camMatrix = RwFrameGetMatrix(camFrame);
 
-    // FAKEMATCH (#1712): Android has camMatrix->pos twice; written so, the matrix and its pos swap registers
-    RwV3d *pos = &camMatrix->pos;
-    *pos = *center;
-    RwV3dIncrementScaled(pos, &camMatrix->at, -0.5f * RwCameraGetFarClipPlane(m_pShadowCamera));
+    // the original's DWARF declares camPos (RealTimeShadow.cpp:203, no location), and its line table has the copy's
+    // `=` at 205:13, `*camPos = *center;`'s column; Android writes camMatrix->pos twice, which swaps two registers here
+    RwV3d *camPos = &camMatrix->pos;
+    *camPos = *center;
+    RwV3dIncrementScaled(camPos, &camMatrix->at, -0.5f * RwCameraGetFarClipPlane(m_pShadowCamera));
 
     RwMatrixUpdate(camMatrix);
     RwFrameUpdateObjects(camFrame);

@@ -1253,6 +1253,9 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // round the whole value, and Vector.h's operator*(v, f) written out (either operand order) or taking its vector by
 // value all keep the 16 #615s these lines have. Nor in the 0.2f lines: points 7, 8, 11 and 12 copied through
 // CVector(...) or *(CVector *)& change nothing, and built from the scaled members change the code (1112 bytes).
+// (lscan, 2026-11-14) Android's line table: both frustumTri blocks and their CWorldScan::ScanWorld calls are one indent
+// deeper than m_loadingPriority (frustumTri[0].x's `=` at column 19, the calls at 3), so each block is in braces of its
+// own (no condition row). Braces round each block, with the function's array or one of its own: the same 147 bytes.
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;

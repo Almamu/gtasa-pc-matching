@@ -8901,6 +8901,10 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // (x87c, 2026-11-13) In the sched log the original's `fstp Interp` before DirXb's movsx needs that movsx ready later
 // (after cycle 53): ours issues the imul at 40, once the fidiv frees the unit, and the movsx at 48. Brackets round
 // Interp's casts (either: 660 or 957 bytes; both: 956) are worse, a bracketed (float) InvertDirOldLink leaves 648.
+// (lscan, 2026-11-14) Android's line table (columns = indent): SlowCarOnRailsDownForTrafficAndLights is at one indent
+// (after the switch, so the stuck/brake cases return), and everything from Interp to SetMoveSpeed at two, inside the
+// status test (`if (GetStatus() != STATUS_PHYSICS) { ... }`, its `!=` at column 28) rather than after an early return.
+// Written either way, or both: the same 648 bytes.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;

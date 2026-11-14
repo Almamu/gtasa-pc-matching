@@ -1072,8 +1072,11 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
         return WANDER_PATH_BLOCKED_HEIGHT;
 
     const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
-    // FAKEMATCH (#1095): Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight); the original
-    // builds each end with fHeight first and then passes a whole copy of it
+    // the original's form, where Android copies vStart and vEnd and passes CVector(startPos.x, startPos.y, fHeight): in
+    // libGTASA.so's line table the ends' loads are at 1553:26 and 1554:22, the `x` of `CVector startPos(vStart.x` and
+    // `CVector endPos(vEnd.x` (Android's `= vStart` would be at 21 and 19), and the call's two argument copies at 1573:36
+    // and 1573:54, with the call at 6: `if(!CWorld::GetIsLineOfSightClear(CVector(startPos),CVector(endPos), ...`
+    // gives exactly those columns under the original's clang, and Android's arguments don't fit
     CVector startPos(vStart.x, vStart.y, fHeight);
     CVector endPos(vEnd.x, vEnd.y, fHeight);
     if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
