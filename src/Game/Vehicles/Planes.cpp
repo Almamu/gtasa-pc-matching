@@ -939,9 +939,27 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // other vector first (`fld [esi + 44h]; fmul [ecx + 10h]` in Steam's where VC10 gives the reverse), for GetForward as
 // well as GetRight, and the MAX/MIN expansions come in another order. Android's DotProduct(m_vecMoveSpeed, GetRight())
 // is 4 instructions worse in cl 13; Android's `fRate * z` blends give cl 13 and VC10 the same bytes as these.
+// (swaps, 2026-11-14) 1073 -> 8 bytes: Android's argument order for the right line, DotProduct(m_vecMoveSpeed,
+// GetRight()), numbers its pair of argument temporaries the forward line's way round, so one count now turns both x
+// terms and keeps the blends: 10 or 18 unused ints at the top (also 34-58 in steps of 8; 4-9 and 11-17 leave 16-37
+// bytes, 19-26 over 1000). The ten nUnused ints are that count probe, kept so the draft shows how close it is. All that's
+// left (masked diff) is the hydraulics test's load order: the original loads the member (`movzx eax`) before the
+// fadd and the limit after, this the limit first; the Yoda test, `!(<)`, int32 casts and thrust as `(1 + t) * 0.5`,
+// `0.5 * (t + 1)` or `/ 2.0f` all keep the 8 bytes at 10 and 18 ints, and 1-3 unused floats lose the blends.
 void CPlane::PreRender()
 {
     int32 alpha = 255;
+    // count probe, not the original's: see the note above
+    int32 nUnused0 = 0;
+    int32 nUnused1 = 0;
+    int32 nUnused2 = 0;
+    int32 nUnused3 = 0;
+    int32 nUnused4 = 0;
+    int32 nUnused5 = 0;
+    int32 nUnused6 = 0;
+    int32 nUnused7 = 0;
+    int32 nUnused8 = 0;
+    int32 nUnused9 = 0;
     CQuaternion quat;
     CMatrix matrix;
     CVector posn;
@@ -1338,7 +1356,7 @@ void CPlane::PreRender()
                                        SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())));
             matrix.GetUp().x = MAX(-SKIRT_DRAG_SHEAR_LIMIT,
                                    MIN(SKIRT_DRAG_SHEAR_LIMIT,
-                                       SKIRT_DRAG_SHEAR_MULT * DotProduct(GetMatrix().GetRight(), m_vecMoveSpeed)));
+                                       SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetRight())));
 
             static float SKIRT_LEAN_BLEND_RATE = 0.9f;
             float fRate = CMaths::Pow(SKIRT_LEAN_BLEND_RATE, CTimer::GetTimeStep());

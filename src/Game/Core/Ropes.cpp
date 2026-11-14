@@ -450,6 +450,10 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (swaps, 2026-11-14) Not a count: in `DotPr * Diff` the original loads DotPr first for y and z and Diff first for x,
+// so it needs Diff.y and Diff.z ranked below DotPr ($396) and Diff.x above it, while Diff's members are numbered y $400,
+// x $402, z $406: z would have to be numbered before x. A reference local for the weight's position (`const CVector
+// &WeightPos`) or a const DotPr shift every number by one and stay at 58 bytes.
 // (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't reach the gap: none of the Min/Max sites is near the two
 // swapped products. Diff built member by member in all six orders, or declared then assigned whole: 3338-3368 bytes
 // (the function's size changes). Unchanged.

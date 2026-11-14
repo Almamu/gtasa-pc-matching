@@ -690,68 +690,16 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
     }
 }
 
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines 788/876):
-// `add (sub nGroupChoice #54) 102.011b (op654 call) 803.4a91`: a call result ranks 803h and always sorts first, so it's
-// the base. The original's call value was a single operand by then (rank 1.x) or wasn't in this sum.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CWeaponInfo::GetMeleeCombo (608f40) for
-// this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// (ntiny, 2026-11-12) Why the lea won't turn: cl orders an add's operands itself before it picks the lea's base. In
-// small tests (/O2) `x + g() - 54` with x a local always gives `lea eax, [eax + reg - 54]`, the call's result as the
-// base, whatever the source order, with x set in branches or through a copy, a member, a ternary or an inline's
-// parameter; two named locals give the one defined later as the base; only two call results keep the source order (the
-// first call's as the base). So the original's [edi + eax] says nGroupChoice wasn't a plain local at the add, or the
-// call's result was kept in a local defined before nGroupChoice's last value. The logging compiler logs only inlining,
-// and nothing inlines here. Also no change: weaponType, pModelInfo or motionGroup declared at the top,
-// requiredMotionGroup declared first, its own nAnimGrp for the extra combo, the sum through requiredMotionGroup or
-// nGroupChoice in two statements, the offset folded into the call's local, and `nGroupChoice = m_motionAnimGroup` (767
-// bytes).
-// one byte off: the original adds the default motion group as `lea eax, [edi + eax - 36h]`, with nGroupChoice as the base, and
-// this gives `[eax + edi - 36h]`. Both exes have it, so it isn't the crack. Tried: every order of the sum, with and without the
-// local, `+=`, int32/uint32 for nGroupChoice, weaponType, requiredMotionGroup, nAnimGrp, blockIndex and the local, and the
-// declarations in other orders. nGroupChoice has no initialiser, being set in the last `else`, as that's what lets it share edi
-// with weaponType and requiredMotionGroup as the original's does, and the heading test is written as `!(>)` / `!(<)` for its jumps.
-// Also tried (#243, 2026-11-11): 1 to 7 extra valued locals, the sum as `motion + (choice - ANIM_PLAYER_PED)` and the
-// difference first.
-// Also tried (2026-11-11, DEGTORAD sweep): the heading limits as DEGTORAD(50.0f) / -DEGTORAD(50.0f) and DEGTORAD(-50.0f)
-// (cl folds them to the same literals), the test as <= / >=, the parentheses search (nothing moves).
-// Also tried (pass 2, 2026-11-11): the sum as `choice - 54 + motion`, `motion - 54 + choice`, an offset local, `+=` on
-// the local, an AssocGroupId local and int32 casts on the operands: the lea keeps eax as its base.
-// (na6, 2026-11-12) Not a count: 0 to 64 `struct ZzPadN;` lines at the top of the file leave the byte. In small tests
-// the base is the operand cl computes later when both are named locals (`int m = g(); int x = gx; ... m + x` gives
-// [x + m], with x loaded after the call), but a local held across the call always becomes the index, in over 40 spellings
-// (member or plain function, sum in a return, a store, a compare or an argument, `+=`/`-=` chains, a ternary, unsigned,
-// an inline's parameters, valued dead locals 0 to 69 ahead of it). In the whole original exe this is the only
-// `call; lea r, [callee-saved + eax + k]` of cl 13's code where the callee-saved register isn't a second call's result.
-// (ch12, 2026-11-13) The operand-order log has the sum twice: `add motionGroup$7 nGroupChoice$4` first, then, with
-// the local replaced by its value, `add (sub nGroupChoice #54) 102.011b (call) 803.4a8e -> (call) (sub ...)`. The
-// operands arrive in the original's order and the sort turns them round, as a call ranks 8 registers against the
-// sub's 1, and here the first operand is the lea's base. So the original's order would follow if the call's result
-// weren't a call node at that sort (a single operand ranks below the sub and would leave nGroupChoice first), which is
-// unconfirmed: no form tried keeps it from being forwarded. A dead initialiser at the top with the call assigned
-// later, the sum in two statements through requiredMotionGroup (either way round), an offset local for `nGroupChoice
-// - ANIM_PLAYER_PED` and a second use of the local that cl then drops all give the same byte.
-// (ch21, 2026-11-13) Same byte with the model's group assigned inside the PLAYER2 test (`(requiredMotionGroup = ...)
-// != ANIM_PLAYER_PED`, with an empty arm or the test negated round the call), the call's result assigned to
-// requiredMotionGroup and summed in a second statement, nGroupChoice lowered by ANIM_PLAYER_PED first, a `const int32 &`
-// bound to the call, an unsigned local, and even pointer arithmetic with nGroupChoice as the pointer
-// (`&((char *)nGroupChoice)[call - 54]`): the call is the lea's base in all eight.
-// (mclose, 2026-11-13) Also the same byte: a `const AssocGroupId &` or an `AssocGroupId *` to nGroupChoice read in the
-// sum, and the sum stored through a reference to requiredMotionGroup (the reference-local lever that matched
-// 4e50e0's call order doesn't reach a commute sort).
-// (colour, 2026-11-13) Also the same byte: `nGroupChoice - (ANIM_PLAYER_PED - motionGroup)` (the call in a local or in
-// place), `nGroupChoice - ANIM_PLAYER_PED - -motionGroup`, an offset local `ANIM_PLAYER_PED - <call>`, nGroupChoice
-// first in the sum, and the call (or the whole sum) through a file-local inline that keeps the result in a local of its
-// own (the lever that matched 470750, where an inline's local stayed a live range): each comes to the sort as `add (sub
-// nGroupChoice #54) (call)`, and the call ranks first.
-// (tvscan, 2026-11-14) Not a count: a commute rank is major.minor, and the call's major (803, 8 registers) beats the
-// sub's (102) before any symbol or C2 temporary number is looked at, so no unused local, bracket or declaration order
-// can turn it. Android's text (nGroupChoice initialised, no last else: 778 bytes, its allocation) and the sum written on
-// the call itself (call first, no local) reach the same sort.
+// FAKEMATCH (#2356): motionGroup is set at the top and the sum sits under a second, always-true bMotionHasFatAnims
+// test. Written as Android does, the call's result is forwarded into the sum and a call always sorts first in an add
+// (major rank 803 against the sub's 102), so it becomes the lea's base (`[eax + edi - 36h]`). The repeated test keeps
+// the result a symbol, and two symbols sort by number: nGroupChoice comes first only when motionGroup is used before it.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
     AssocGroupId requiredMotionGroup = m_motionAnimGroup;
     bool bMotionHasFatAnims = true;
+    int32 motionGroup = 0;
 
     if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) ||
          !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) &&
@@ -812,8 +760,9 @@ void CPlayerPed::ProcessAnimGroups()
         }
         else
         {
-            int32 motionGroup = CClothes::GetDefaultPlayerMotionGroup();
-            requiredMotionGroup = (AssocGroupId)(motionGroup + nGroupChoice - ANIM_PLAYER_PED);
+            motionGroup = CClothes::GetDefaultPlayerMotionGroup();
+            if (bMotionHasFatAnims)
+                requiredMotionGroup = (AssocGroupId)(motionGroup + nGroupChoice - ANIM_PLAYER_PED);
         }
     }
 

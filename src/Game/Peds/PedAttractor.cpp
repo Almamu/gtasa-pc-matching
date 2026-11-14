@@ -119,6 +119,13 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (swaps, 2026-11-14) With fDot as DotProduct(n, w) and fDist as `d + DotProduct(n, vPedPos)` (or `... + d`), all
+// three of fDot's products load as the original's (n.z first) and only their sum order is off: y, x, z against y, z, x
+// (15 bytes). A product ranks as its higher operand plus twice the lower (+30h), so the original's order needs
+// 2 w.z + n.z > w.x + 2 n.x in symbol numbers; here w.z is $16 and n.x $22 (first pass), n.z $227 and w.x $224 (later
+// pass), 9 short. Still 15 bytes with fDot, fDist or d const or not and w by its constructor; w built from its three
+// values is 8, member by member 19-42, `CVector w = vPedPos; w -= vv;` 154, a reference to the ped's position in the
+// shelter branch 4.
 // (opx, 2026-11-13) The commute log: n is $14/$16/$18 (x/y/z), w $24/$26/$21, vv $30/$27/$195, and the z product puts
 // w.z ($21, rank 02a0) before n.z ($18, 0240). The original needs w.z below n.z with the sum still y, z, x (with ranks
 // 32n, wy + 2ny > nz + 2wz > wx + 2nx), e.g. w.z 13-17. Of 2592 combinations of the shelter branch's local, the
