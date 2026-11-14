@@ -68,8 +68,9 @@ static const float flt_871ac0 = 0.5f;
 static const float flt_871ac4 = 1.0f;
 static const float flt_871ac8 = 1.0f;
 
-// The second offset reads the forward vector through m_pMat, not GetMatrix(): with GetMatrix() there cl adds its x the
-// other way round (`fld [eax]; fadd [edi + 0x10]`), and the valued-locals count could turn only one of the two sums.
+// The turn forces are the DWARF's: TurnResistance reused for each force and the TurnOffset local (line 160) for each
+// offset, where a force local of our own needed m_pMat for the second offset's forward vector; the wheelie's MIN takes
+// the constant first, as the asm compares it (Android has it second).
 void CQuadBike::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && bDoQuadDamping)
@@ -85,9 +86,8 @@ void CQuadBike::ProcessControl()
 
             if ((m_aWheelRatios[1] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
             {
-                // FAKEMATCH (#2387): fTemp isn't in the DWARF; the product in the MIN differs
-                float fTemp = 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z);
-                TurnResistance.x -= MIN(0.07f, fTemp);
+                TurnResistance.x -=
+                    MIN(0.07f, 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z));
             }
             else
             {
@@ -116,11 +116,13 @@ void CQuadBike::ProcessControl()
         float fTempTurnForceX = m_vecTurnSpeedTemp.x * TurnResistance.x - m_vecTurnSpeedTemp.x;
         float fTempTurnForceY = m_vecTurnSpeedTemp.y * TurnResistance.y - m_vecTurnSpeedTemp.y;
 
-        CVector vecForce = -1.0f * GetMatrix().GetUp() * fTempTurnForceY * m_fTurnMass;
-        ApplyTurnForce(vecForce, GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM));
+        TurnResistance = -1.0f * GetMatrix().GetUp() * fTempTurnForceY * m_fTurnMass;
+        CVector TurnOffset = GetMatrix().GetRight() + Multiply3x3(GetMatrix(), m_vecCOM);
+        ApplyTurnForce(TurnResistance, TurnOffset);
 
-        vecForce = fTempTurnForceX * GetMatrix().GetUp() * m_fTurnMass;
-        ApplyTurnForce(vecForce, m_pMat->GetForward() + Multiply3x3(GetMatrix(), m_vecCOM));
+        TurnResistance = GetMatrix().GetUp() * fTempTurnForceX * m_fTurnMass;
+        TurnOffset = GetMatrix().GetForward() + Multiply3x3(GetMatrix(), m_vecCOM);
+        ApplyTurnForce(TurnResistance, TurnOffset);
     }
 
     CAutomobile::ProcessControl();

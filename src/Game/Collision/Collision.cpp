@@ -2554,6 +2554,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         CVector vecTempColPt, vecTempColNorm;
         float fWheelOffsetCalc;
 
+        // FAKEMATCH (#2443): the DWARF has no k, and the line's columns are `i = 0`'s; with i, an earlier fadd takes
+        // its operands the other way round
         for (int32 k = 0; k < pColDataA->m_nNoOfDisks; k++)
             pColDataA->m_pDiskArray[k].m_vecCentre.z = aLineRatios[k];
 

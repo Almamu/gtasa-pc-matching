@@ -406,13 +406,11 @@ def run(job):
     src = rows[addr]["source"]
     with open(os.path.join(PC, src), errors="replace") as f:
         ourlines = f.read().split("\n")
-    qual, count = ld.undecorate(rows[addr]["symbol"])
-    defs = ld.find_definitions("\n".join(ourlines), qual)
+    qual, _ = ld.undecorate(rows[addr]["symbol"])
+    defs = ld.find_definitions("\n".join(ourlines), qual, params=True)
     if not defs:
         return addr, {"error": "no definition"}, []
-    if count is not None and any(d[3] == count for d in defs):
-        defs = [d for d in defs if d[3] == count]
-    lo, hi = defs[-1][0], defs[-1][1]
+    lo, hi = ld.pick_definition(defs, rows[addr]["symbol"])[:2]
     text = list(ourlines)
     for no, l in fold_map(ourlines, lo, hi).items():
         text[no - 1] = l

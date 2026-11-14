@@ -124,6 +124,13 @@ void cTransmission::DisplayGearRatios()
 // isn't folded, copied into the branches. The second assignment isn't believed to be the original's text (it only
 // shows where the loads come from); nothing in Android's DWARF (fMult and fScale both declared at line 230, no fBoost)
 // says more.
+// (solo46, 2026-11-14) The DWARF puts fMult, fScale and fVal in a lexical block that starts at the gear test (line
+// 230) and closes before the speed limit (MAX_SPEED_LIMIT_RANGE at 322 is at function level), and has no pGear, fLimit
+// or fBoost: the limit is Android's two written-out arms, each `fAcceleration *= 1.0f - MIN(1.0f, ...)` (no
+// CMaths::Min is inlined), which compiles to the same code as the old pGear/fLimit form, so it's that now. The block
+// round the rest, fMult's literal as 1.0, 1, (float)1.0 or 1.0f, set first or last in the first two arms with or
+// without the declaration's value or the third arm's, and Android's `fCheat = 1.0f; fMult = 1.0f;` (or either chained)
+// inside the block or not (120 variants): none moves the home's store into the first two arms, 2 at best.
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
@@ -248,19 +255,13 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         }
     }
 
-    tGearRatio *pGear = &m_GearRatio[nCurrentGear];
-    float fLimit;
-
-    if (pGear->fMaxVelocity < 0.0f && fVelocity < (fLimit = fCheat * pGear->fMaxVelocity))
-        fVal = fLimit - fVelocity;
-    else if (pGear->fMaxVelocity > 0.0f && fVelocity > (fLimit = fCheat * pGear->fMaxVelocity))
-        fVal = fVelocity - fLimit;
-    else
-        return fAcceleration;
-
-    fVal /= MAX_SPEED_LIMIT_RANGE;
-    fVal = MIN(1.0f, fVal);
-    fAcceleration *= 1.0f - fVal;
+    if (m_GearRatio[nCurrentGear].fMaxVelocity < 0.0f && fVelocity < fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
+        fAcceleration *=
+            1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);
+    else if (m_GearRatio[nCurrentGear].fMaxVelocity > 0.0f &&
+             fVelocity > fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
+        fAcceleration *=
+            1.0f - MIN(1.0f, (fVelocity - fCheat * m_GearRatio[nCurrentGear].fMaxVelocity) / MAX_SPEED_LIMIT_RANGE);
 
     return fAcceleration;
 }

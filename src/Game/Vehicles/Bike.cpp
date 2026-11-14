@@ -1024,7 +1024,7 @@ void CBike::ProcessControl()
             {
                 aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
                 aWheelDirections[i] =
-                    Multiply3x3(GetMatrix(), pColData->m_pLineArray[i].m_vecEnd - pColData->m_pLineArray[i].m_vecStart);
+                    Multiply3x3(GetMatrix(), pColData->GetLine(i).m_vecEnd - pColData->GetLine(i).m_vecStart);
                 aWheelDirections[i].Normalise();
             }
         }
@@ -1060,7 +1060,7 @@ void CBike::ProcessControl()
                     bMoreSkidMarks[wheelIndex] = true;
             }
             else
-                aWheelOffsets[i] = Multiply3x3(GetMatrix(), pColData->m_pLineArray[i].m_vecEnd);
+                aWheelOffsets[i] = Multiply3x3(GetMatrix(), pColData->GetLine(i).m_vecEnd);
         }
 
         uint16 i;
@@ -1178,8 +1178,8 @@ void CBike::ProcessControl()
         else
             nFrontWheelLine = 1;
         vecResolvedWheelOffset[0].x = 0.0f;
-        vecResolvedWheelOffset[0].y = pColData->m_pLineArray[0].m_vecStart.y;
-        vecResolvedWheelOffset[0].z = pColData->m_pLineArray[0].m_vecStart.z -
+        vecResolvedWheelOffset[0].y = pColData->GetLine(0).m_vecStart.y;
+        vecResolvedWheelOffset[0].z = pColData->GetLine(0).m_vecStart.z -
                                       m_aWheelRatios[nFrontWheelLine] * m_fSuspensionLength[0] -
                                       pModelInfo->m_wheelScale * 0.5f;
         vecResolvedWheelOffset[0] = Multiply3x3(GetMatrix(), vecResolvedWheelOffset[0]);
@@ -1189,8 +1189,8 @@ void CBike::ProcessControl()
         else
             nRearWheelLine = 3;
         vecResolvedWheelOffset[1].x = 0.0f;
-        vecResolvedWheelOffset[1].y = pColData->m_pLineArray[3].m_vecStart.y;
-        vecResolvedWheelOffset[1].z = pColData->m_pLineArray[2].m_vecStart.z -
+        vecResolvedWheelOffset[1].y = pColData->GetLine(3).m_vecStart.y;
+        vecResolvedWheelOffset[1].z = pColData->GetLine(2).m_vecStart.z -
                                       m_aWheelRatios[nRearWheelLine] * m_fSuspensionLength[2] -
                                       pModelInfo->m_wheelScaleRear * 0.5f;
         vecResolvedWheelOffset[1] = Multiply3x3(GetMatrix(), vecResolvedWheelOffset[1]);
@@ -1242,6 +1242,8 @@ void CBike::ProcessControl()
             RideAnimData.m_fBarSteerAngle = m_fSteerAngle * fSteerLimitNotSkid;
         }
 
+        // FAKEMATCH (#2443): the line table has `CVector vecOrigMoveSpeed = m_vecMoveSpeed;` on one line, which turns a
+        // later fmul's operands the other way round
         CVector vecOrigMoveSpeed;
         vecOrigMoveSpeed = m_vecMoveSpeed;
 
@@ -1269,7 +1271,7 @@ void CBike::ProcessControl()
                 fThrust = 0.0f;
 
                 m_aWheelColPoints[nFrontWheelLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-                fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar;
+                fAdhesiveLimit = fAdhesiveScalar * g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]);
                 float fBrakingAdhesiveSideLimit = 1.0f;
                 if (m_fBrakingSlide > 0.0f)
                 {
@@ -1354,7 +1356,7 @@ void CBike::ProcessControl()
             fThrust = fDriveForce;
 
             m_aWheelColPoints[nRearWheelLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-            fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nRearWheelLine]) * fRearAdhesiveScalar;
+            fAdhesiveLimit = fRearAdhesiveScalar * g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nRearWheelLine]);
             float fBrakingAdhesiveSideLimit = 1.0f;
             if (m_fBrakingSlide > 0.0f)
             {
@@ -1436,7 +1438,7 @@ void CBike::ProcessControl()
                 fThrust = 0.0f;
 
                 m_aWheelColPoints[nFrontWheelLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-                fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]) * fAdhesiveScalar;
+                fAdhesiveLimit = fAdhesiveScalar * g_surfaceInfos.GetAdhesiveLimit(m_aWheelColPoints[nFrontWheelLine]);
                 float fBrakingAdhesiveSideLimit = 1.0f;
                 if (m_fBrakingSlide > 0.0f)
                 {

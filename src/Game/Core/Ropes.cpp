@@ -450,6 +450,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (solo47, 2026-11-14) The winch's `m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f`: libGTASA's
+// columns put the time step ahead of PadPosition (as Android's text has it), and the bytes are the same either way;
+// the `fsubr` and the positive 0.00001f (858c14) say `-=`, where Android has `+= ... * -0.00001f`.
 // (solo41, 2026-11-14) VC10 against Steam's 56da80 (certain), stack offsets masked: 62 instructions off. One is
 // Maths.h: VC10 calls CMaths::Max out of line at the ped branch's `m_fWinchHeight = CMaths::Max(...)` where Steam
 // inlines it, and with Min and Max written as `if (v1 < v2) return v1; return v2;` (the 2026-11-14-0755 shape) VC10
@@ -562,7 +565,7 @@ void CRope::Update()
                     int16 PadPosition = CPad::GetPad(0)->GetCarGunUpDown();
                     if ((PadPosition < 0 && CTheScripts::bEnableCraneRaise) ||
                         (PadPosition > 0 && CTheScripts::bEnableCraneLower))
-                        m_fWinchHeight -= PadPosition * CTimer::GetTimeStep() * 0.00001f;
+                        m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f;
                     m_fWinchHeight = CMaths::Min(0.84f, m_fWinchHeight);
                 }
                 else

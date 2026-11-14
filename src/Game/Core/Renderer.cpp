@@ -1238,6 +1238,8 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // Also tried: parenthesis searches, valued-locals probes (no change), each block in its own scope with its own array, two
 // arrays, * 0.005f, casts. Only extra IL nodes move the pushes: the product terms of the second block's first six lines in
 // parentheses give 76 bytes, nested 3-6 deep 36, so the pushes follow the node count of those lines, not a natural form
+// (solo47, 2026-11-14) The four `frustumPoints[n] = CVector(...)` lines are without the `*(CVector *)&` cast now, as
+// libGTASA's columns have them (13 characters fewer ahead of the code); the same 147 bytes.
 // (na13, 2026-11-12) Android's `frustumPoints[5] = CVector(...)` without the cast (any of the four) is the same code, and
 // 1 to 5 stores to distinct globals after m_pFirstPersonVehicle leave the pushes after the seventh store (the original:
 // the second). In a scratch copy of this function the pushes' place in the last block moved with statements well before
@@ -1289,16 +1291,16 @@ void CRenderer::ScanWorld()
     oldCameraPosn = TheCamera.GetPosition();
     oldCameraView = TheCamera.m_cameraMatrix.GetForward();
 
-    *(CVector *)&frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
-    *(CVector *)&frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
+    frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
+    frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
     frustumPoints[7] = frustumPoints[5];
     frustumPoints[8] = frustumPoints[6];
     frustumPoints[7].x *= 0.2f;
     frustumPoints[8].x *= 0.2f;
     frustumPoints[7].y *= 0.2f;
     frustumPoints[8].y *= 0.2f;
-    *(CVector *)&frustumPoints[9] = CVector(frustumPoints[3]) * 300.0f / farPlane;
-    *(CVector *)&frustumPoints[10] = CVector(frustumPoints[4]) * 300.0f / farPlane;
+    frustumPoints[9] = CVector(frustumPoints[3]) * 300.0f / farPlane;
+    frustumPoints[10] = CVector(frustumPoints[4]) * 300.0f / farPlane;
     frustumPoints[11] = frustumPoints[9];
     frustumPoints[12] = frustumPoints[10];
     frustumPoints[11].x *= 0.2f;
