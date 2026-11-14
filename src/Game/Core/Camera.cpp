@@ -386,7 +386,7 @@ public:
     void Process(float degree);
 };
 
-// FAKEMATCH (#1980): 20 pad declarations put gHandShaker in Process_DW_CamManCam's window (0-38 of them match) since #2465's CVector
+// FAKEMATCH (#2482): 20 pad declarations put gHandShaker in Process_DW_CamManCam's window (0-38 of them match) since #2465's CVector
 // members. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
 // at 9-11, 16-28 and 39-46 of them and ArrestCamOne at 0-24, so 20 is the middle of the run all three share (16-24)
 struct HandShakerPad1;
