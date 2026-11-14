@@ -1,38 +1,11 @@
 // FAKEMATCH (#1600): LoadHandlingData's two reloads come out in the original's registers only while the symbol number of
 // its "DATA" literal (first seen there) sits in a window mod 64; dummy declarations go here when a header change flips it.
-// Since #2435's Maths.h it needs some: 31 is the middle of 4-59, which match
+// 4 is the middle of the counts that match since Process_M16_1stPerson's header declarations (41-63 and 0-32)
 // (ReadIniFile no longer depends on it; docs/symptoms/2026-11-12-1349-*)
 struct InitPad1;
 struct InitPad2;
 struct InitPad3;
 struct InitPad4;
-struct InitPad5;
-struct InitPad6;
-struct InitPad7;
-struct InitPad8;
-struct InitPad9;
-struct InitPad10;
-struct InitPad11;
-struct InitPad12;
-struct InitPad13;
-struct InitPad14;
-struct InitPad15;
-struct InitPad16;
-struct InitPad17;
-struct InitPad18;
-struct InitPad19;
-struct InitPad20;
-struct InitPad21;
-struct InitPad22;
-struct InitPad23;
-struct InitPad24;
-struct InitPad25;
-struct InitPad26;
-struct InitPad27;
-struct InitPad28;
-struct InitPad29;
-struct InitPad30;
-struct InitPad31;
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"

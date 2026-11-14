@@ -393,7 +393,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
          (CCamera::m_bUseMouse3rdPerson && pPlayerPed->m_pMouseLockOnRecruitPed)))
         pPlayerPed->PlayerHasJustAttackedSomeone();
 
-    if (!pPlayerPed->m_pFire && pWeaponInfo->GetFirstPerson())
+    if (!pPlayerPed->m_pFire && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
     {
         if (pPad->TargetJustDown() || TheCamera._pad1f[1] ||
             (pPad->GetTarget() && m_nLastFrameProcessed < CTimer::m_FrameCounter - 1))
@@ -786,7 +786,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             else
                 pPlayerPed->FindNextWeaponLockOnTarget(NULL, pPad->ShiftTargetLeftJustDown());
         }
-        else if (!pWeaponInfo->GetOnlyFreeAim() || pPlayerPed->GetWeaponLockOnTarget() ||
+        else if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM) || pPlayerPed->GetWeaponLockOnTarget() ||
                  pPlayerPed->GetPlayerData()->m_bFreeAiming)
         {
             if (CCamera::m_bUseMouse3rdPerson && pPlayerPed->GetPlayerData()->m_bFreeAiming)
@@ -1172,8 +1172,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     }
 }
 
-// Its bFirstPerson read (`shr ecx, 2; test cl, 1`) is GetFirstPerson's, through a bool. The 2-player heading branch
-// builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and reuses the outer one's slot.
+// Its first-person flag read (`shr ecx, 2; test cl, 1`) is Android's IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON). The
+// 2-player heading branch builds its own vecDesiredDirection: cl keeps the sine and cosine in memory for it and
+// reuses the outer one's slot.
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleUseGun *pGunTask = pPlayerPed->GetPedIntelligence()->GetTaskUseGun();
@@ -1184,7 +1185,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2dStickVector(0.0f, 0.0f);
-    if (pGunTask->GetWeaponInfo()->GetFirstPerson() && !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
+    if (pGunTask->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON) &&
+        !CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
     {
         // Android leaves the stick at 0 here
         if (TheCamera.Using1stPersonWeaponMode())

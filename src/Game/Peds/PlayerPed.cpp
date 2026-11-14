@@ -948,7 +948,8 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     if (!pWeaponInfo->GetCanAim())
         ClearWeaponTarget();
 
-    if (!pWeaponInfo->GetOnlyFreeAim())
+    // IsWeaponFlagSet as Android's TaskPlayer.cpp writes it: Android's `!(m_nFlags & ...)` here swaps two registers above
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM))
         GetPlayerData()->m_bFreeAiming = false;
 
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);

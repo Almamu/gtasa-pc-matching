@@ -1509,7 +1509,6 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
 }
 
-#ifdef NONMATCHING
 #include "../Control/script.h"
 #include "../Vehicles/Heli.h"
 #include "controllerconfig.h"
@@ -1539,10 +1538,12 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // and tv2194 is spilled (`fst [esp+60h]; fstp AlphaSpeed; fld [esp+60h]`, docs/symptoms/2026-11-14-1515-*); the near-clip test's
 // angle as DEGTORAD(35.0f) (0x3f1c61aa where 0.610865295f rounds to ...ab); and the wheel zoom-out's product
 // bracketed instead of the whole quotient (`((Abs(wheel) * RATE) + 10000.0f) / 10000.0f`), which loads TargetFOV
-// ahead of 1/10000 as the original does and keeps the bracket count the bump's products need. Still a draft: taking
-// it out of NONMATCHING needs CCam's three bump statics in Camera.h, Pad.h's GetAmountWheelMoved and this block's
-// includes in the matching build, and those declarations flip the pad-tuned 4c27d4 (EventHandler), 5f8180 (PedGroup)
-// and 51a740 (here); 1-6 extra Android CCam declarations after the statics didn't bring all of them back.
+// ahead of 1/10000 as the original does and keeps the bracket count the bump's products need.
+// (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
+// GetAmountWheelMoved add 6 symbols to the headers; two reserve getters (WeaponInfo.h's GetOnlyFreeAim and
+// GetFirstPerson, 3 symbols each) went to pay for them. That nets 0 in most units but +3 here and in Init_overlay.cpp:
+// this file's three count-fragile functions still match (room in the journal entry 2026-11-14-1716). This block's own
+// symbols come after gHandShaker and gHCM, so they move only the BUSTED string, which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
@@ -2072,7 +2073,6 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
     ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
     ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
 }
-#endif
 
 // PC's input is its own: the mouse when it's moved, or else the pad's sniper-mode look, squared and signed; Android
 // reads its touch, joypad and mouse settings instead. The input is read in one if/else and turned into the offsets in
