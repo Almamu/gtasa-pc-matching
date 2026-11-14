@@ -226,7 +226,7 @@ address,size,name,unit
 406c90,16,sub_406C90,Game/IOP/cdstream/eecdstream_osw.cpp
 406ca0,32,sub_406CA0,Game/IOP/cdstream/eecdstream_osw.cpp
 406cc0,16,sub_406CC0,Game/IOP/cdstream/eecdstream_osw.cpp
-406cd0,16,nullsub_212,Game/IOP/cdstream/eecdstream_osw.cpp
+406cd0,16,nullsub_212,Game/Renderer/streaming.cpp
 406ce0,32,floor,Game/IOP/cdstream/eecdstream_osw.cpp
 406d00,16,sub_406D00,Game/IOP/cdstream/eecdstream_osw.cpp
 406d10,16,fabs,Game/IOP/cdstream/eecdstream_osw.cpp
@@ -561,7 +561,7 @@ address,size,name,unit
 4113d0,32,ZN9CColStore20LoadAllBoundingBoxesEv,Game/Collision/ColStore.cpp
 4113f0,224,ZN9CColStore10InitialiseEv,Game/Collision/ColStore.cpp
 4114d0,176,freeCollisionFilePool,Game/Collision/ColStore.cpp
-411580,16,sub_411580,Game/Collision/Collision.cpp
+411580,16,sub_411580,Game/Collision/ColStore.cpp
 411590,80,sub_411590,Game/Collision/ColStore.cpp
 4115e0,16,sub_4115E0,Game/Collision/ColStore.cpp
 4115f0,32,sub_4115F0,Game/Collision/ColStore.cpp
@@ -801,7 +801,7 @@ address,size,name,unit
 4207a0,16,sub_4207A0,Game/Control/carctrl.cpp
 4207b0,16,sub_4207B0,Game/Control/carctrl.cpp
 4207c0,16,sub_4207C0,Game/Control/carctrl.cpp
-4207d0,16,nullsub_222,Game/Control/carai.cpp
+4207d0,16,nullsub_222,Game/Control/carctrl.cpp
 4207e0,16,sub_4207E0,Game/Control/carctrl.cpp
 4207f0,16,sub_4207F0,Game/Control/carctrl.cpp
 420800,32,max_0,Game/Control/carctrl.cpp
@@ -1343,7 +1343,7 @@ address,size,name,unit
 446fe0,16,dummy_446FE0,Game/Core/Entity.cpp
 446ff0,16,sub_446FF0,Game/Core/Entity.cpp
 447000,16,sub_447000,Game/Core/Entity.cpp
-447010,16,sub_447010,Game/Core/Entity.cpp
+447010,16,sub_447010,Game/Control/garages.cpp
 447020,16,sub_447020,Game/Core/Entity.cpp
 447030,32,ZN18CAEDoorAudioEntityC2Ev,Game/Audio/AEDoorAudioEntity.cpp
 447050,16,ZN18CAEDoorAudioEntityD2Ev,Game/Audio/AEDoorAudioEntity.cpp
@@ -1443,7 +1443,7 @@ address,size,name,unit
 44cee0,48,ZN14COnscreenTimer25SetClockBeepCountdownSecsEjj,Game/Control/onsctime.cpp
 44cf10,48,ZN14COnscreenTimer18SetCounterColourIDEjh,Game/Control/onsctime.cpp
 44cf40,64,sub_44CF40,Game/Control/onsctime.cpp
-44cf80,16,sub_44CF80,Game/Control/onsctime.cpp
+44cf80,16,sub_44CF80,Game/Control/pathfind.cpp
 44cf90,16,sub_44CF90,Game/Control/onsctime.cpp
 44cfa0,16,sub_44CFA0,Game/Control/onsctime.cpp
 44cfb0,16,sub_44CFB0,Game/Control/onsctime.cpp
@@ -1559,7 +1559,7 @@ address,size,name,unit
 453690,1856,sub_453690,Game/Control/pathfind.cpp
 453dd0,16,sub_453DD0,Game/Control/pathfind.cpp
 453de0,16,sub_453DE0,Game/Control/pathfind.cpp
-453df0,16,nullsub_234,Game/Control/pathfind.cpp
+453df0,16,nullsub_234,Game/Control/phones.cpp
 453e00,16,sub_453E00,Game/Control/pathfind.cpp
 453e10,16,sub_453E10,Game/Control/pathfind.cpp
 453e20,16,sub_453E20,Game/Control/pathfind.cpp
@@ -1797,7 +1797,7 @@ address,size,name,unit
 463390,16,sub_463390,Game/Renderer/color.cpp
 4633a0,16,sub_4633A0,Game/Renderer/color.cpp
 4633b0,32,sub_4633B0,Game/Renderer/color.cpp
-4633d0,16,sub_4633D0,Game/Renderer/color.cpp
+4633d0,16,sub_4633D0,Game/Control/script.cpp
 4633e0,32,dummy_4633E0,Game/Renderer/color.cpp
 463400,16,sub_463400,Game/Renderer/color.cpp
 463410,32,sub_463410,Game/Renderer/color.cpp
@@ -1811,10 +1811,10 @@ address,size,name,unit
 4634b0,16,sub_4634B0,Game/Renderer/color.cpp
 4634c0,16,ZN19CDecisionMakerTypesD2Ev,Game/Peds/PedIntelligence.cpp
 4634d0,32,sub_4634D0,Game/Peds/PedIntelligence.cpp
-4634f0,16,nullsub_236,Game/Peds/PedIntelligence.cpp
+4634f0,16,nullsub_236,Game/Control/script.cpp
 463500,32,sub_463500,Game/Peds/PedIntelligence.cpp
 463520,16,sub_463520,Game/Peds/PedIntelligence.cpp
-463530,16,nullsub_237,Game/Peds/PedIntelligence.cpp
+463530,16,nullsub_237,Game/Control/script.cpp
 463540,32,ZN15CTaskSimpleNoneC2Ev,Game/Peds/PedGroup.cpp
 463560,16,ZN15CTaskSimpleNoneD2Ev,Game/Peds/PedGroup.cpp
 463570,80,ZNK15CTaskSimpleNone5CloneEv,Game/Peds/PedGroup.cpp
@@ -1983,7 +1983,7 @@ address,size,name,unit
 46ae40,64,sub_46AE40,Game/Control/script5.cpp
 46ae80,112,sub_46ae80,Game/Control/script5.cpp
 46aef0,32,GCTaskSimpleSetCharDecisionMaker__UAEPAXI_Z,Game/Control/script5.cpp
-46af10,16,1CTaskSimpleSetCharDecisionMaker__UAE_XZ,Game/Control/script5.cpp
+46af10,16,1CTaskSimpleSetCharDecisionMaker__UAE_XZ,Game/Control/script10.cpp
 46af20,48,process_CEntitySeekPosCalculatorStandard__UAEXIPAVCEntity,Game/Control/script5.cpp
 46af50,592,ZN14CRunningScript22ScriptTaskPickUpObjectEi,Game/Control/script10.cpp
 46b1a0,96,ZN11CTheScripts28AddToSuppressedCarModelArrayEi,Game/Control/script10.cpp
@@ -2018,7 +2018,7 @@ address,size,name,unit
 470050,16,sub_470050,Game/Core/Physical.cpp
 470060,16,sub_470060,Game/Core/Physical.cpp
 470070,32,dummy_470070,Game/Core/Physical.cpp
-470090,16,sub_470090,Game/Core/Physical.cpp
+470090,16,sub_470090,Game/Control/script11.cpp
 4700a0,16,sub_4700A0,Game/Core/Physical.cpp
 4700b0,16,sub_4700B0,Game/Core/Physical.cpp
 4700c0,16,sub_4700C0,Game/Core/Physical.cpp
@@ -2181,7 +2181,7 @@ address,size,name,unit
 488b50,880,ZN14CRunningScript22CharInAreaCheckCommandEi,Game/Control/script5.cpp
 488ec0,656,sub_488ec0,Game/Control/script5.cpp
 489150,608,ZN14CRunningScript24ObjectInAreaCheckCommandEi,Game/Control/script5.cpp
-4893b0,16,sub_4893B0,Game/Control/script5.cpp
+4893b0,16,sub_4893B0,Game/Control/script6.cpp
 4893c0,16,sub_4893C0,Game/Control/script5.cpp
 4893d0,16,sub_4893D0,Game/Control/script5.cpp
 4893e0,16,dummy_4893E0,Game/Control/script5.cpp
@@ -2255,7 +2255,7 @@ address,size,name,unit
 48e8a0,16,1CTaskSimplePause__UAE_XZ,Game/Event/Events.cpp
 48e8b0,16,sub_48E8B0,Game/Event/Events.cpp
 48e8c0,16,sub_48E8C0,Game/Event/Events.cpp
-48e8d0,16,sub_48E8D0,Game/Event/Events.cpp
+48e8d0,16,sub_48E8D0,Game/Control/script8.cpp
 48e8e0,32,GCTaskSimpleCower__UAEPAXI_Z,Game/Event/Events.cpp
 48e900,16,1CTaskSimpleCower__UAE_XZ,Game/Event/Events.cpp
 48e910,32,GCTaskSimpleScratchHead__UAEPAXI_Z,Game/Event/Events.cpp
@@ -2271,9 +2271,9 @@ address,size,name,unit
 48ea90,16,CTask_85A164__destructor,Game/Control/script8.cpp
 48eaa0,8976,ZN14CRunningScript25ProcessCommands1400To1499Ei,Game/Control/script8.cpp
 490db0,7888,ZN14CRunningScript25ProcessCommands1500To1599Ei,Game/Control/script8.cpp
-492c80,16,sub_492C80,Game/Control/script8.cpp
+492c80,16,sub_492C80,Game/Control/script9.cpp
 492c90,32,sub_492C90,Game/Control/script8.cpp
-492cb0,64,sub_492cb0,Game/Control/script8.cpp
+492cb0,64,sub_492cb0,Game/Control/script9.cpp
 492cf0,16,sub_492CF0,Game/Control/script8.cpp
 492d00,16,sub_492D00,Game/Control/script8.cpp
 492d10,48,0CTaskSimpleTogglePedThreatScanner__QAE__N_N_N_Z,Game/Control/script8.cpp
@@ -2419,7 +2419,7 @@ address,size,name,unit
 49cb10,48,ZN17CStuntJumpManager18ShutdownForRestartEv,Game/Control/stuntjump.cpp
 49cb40,128,ZN17CStuntJumpManager6AddOneERK9CBoundBoxS2_RK7CVectori,Game/Control/stuntjump.cpp
 49cbc0,80,ZN17CStuntJumpManager8ShutdownEv,Game/Control/stuntjump.cpp
-49cc10,16,sub_49CC10,Game/Control/stuntjump.cpp
+49cc10,16,sub_49CC10,Game/Control/tag.cpp
 49cc20,32,sub_49CC20,Game/Control/stuntjump.cpp
 49cc40,16,sub_49CC40,Game/Control/stuntjump.cpp
 49cc50,16,ZN11CTagManager4InitEv,Game/Control/tag.cpp
@@ -2499,10 +2499,10 @@ address,size,name,unit
 4a1280,80,ZN4Fx_c15DestroyEntityFxEP7CEntity,Game/Effects/fx.cpp
 4a12d0,80,ZN4Fx_c17ExitEntitySystemsEv,Game/Effects/fx.cpp
 4a1320,32,ZN4Fx_c4ExitEv,Game/Effects/fx.cpp
-4a1340,32,sub_4A1340,Game/Effects/fx.cpp
-4a1360,48,sub_4A1360,Game/Effects/fx.cpp
-4a1390,16,sub_4A1390,Game/Effects/fx.cpp
-4a13a0,16,sub_4A13A0,Game/Effects/fx.cpp
+4a1340,32,sub_4A1340,Game/Effects/fxEmitter.cpp
+4a1360,48,sub_4A1360,Game/Effects/fxEmitter.cpp
+4a1390,16,sub_4A1390,Game/Effects/fxEmitter.cpp
+4a13a0,16,sub_4A13A0,Game/Effects/fxEmitter.cpp
 4a13b0,96,Z11RenderBeginP8RwRasterP11RwMatrixTagj,Game/Effects/fxEmitter.cpp
 4a1410,496,Z12RenderAddTrifffffffffffffffiiiiiiiiiiii,Game/Effects/fxEmitter.cpp
 4a1600,96,Z9RenderEndv,Game/Effects/fxEmitter.cpp
@@ -3617,7 +3617,7 @@ address,size,name,unit
 4b8720,16,getId_CTaskSimpleOnEscalator__UAEI_Z,Game/Event/Events.cpp
 4b8730,32,GCTaskSimpleOnEscalator__UAEPAXI_Z,Game/Event/Events.cpp
 4b8750,16,1CTaskSimpleOnEscalator__UAE_XZ,Game/Event/Events.cpp
-4b8760,16,sub_4B8760,Game/Event/Events.cpp
+4b8760,16,sub_4B8760,Game/EventHandler/EventHandler.cpp
 4b8770,16,sub_4B8770,Game/Event/Events.cpp
 4b8780,16,sub_4B8780,Game/Event/Events.cpp
 4b8790,32,0CTaskComplexUseClosestFreeScriptedAttractorRun__QAE_XZ,Game/Event/Events.cpp
@@ -3860,7 +3860,7 @@ address,size,name,unit
 4c58e0,32,ZN6CStoreI16CWeaponModelInfoLi51EED2Ev,Game/ModelInfo/ModelInfo.cpp
 4c5900,32,ZN6CStoreI15CClumpModelInfoLi92EED2Ev,Game/ModelInfo/ModelInfo.cpp
 4c5920,16,ZN17CVehicleModelInfoD2Ev,Game/ModelInfo/VehicleModelInfo.cpp
-4c5930,16,sub_4C5930,Game/ModelInfo/VehicleModelInfo.cpp
+4c5930,16,sub_4C5930,Game/ModelInfo/ModelInfo.cpp
 4c5940,112,ZN10CModelInfo12GetModelInfoEPKcPi,Game/ModelInfo/ModelInfo.cpp
 4c59b0,64,ZN10CModelInfo23GetModelInfoFromHashKeyEjPi,Game/ModelInfo/ModelInfo.cpp
 4c59f0,48,ZN10CModelInfo18GetModelInfoUInt16EPKcPt,Game/ModelInfo/ModelInfo.cpp
@@ -3978,8 +3978,8 @@ address,size,name,unit
 4c7300,64,sub_4c7300,Game/ModelInfo/PedModelInfo.cpp
 4c7340,80,ZN13CPedModelInfo8SetClumpEP7RpClump,Game/ModelInfo/PedModelInfo.cpp
 4c7390,16,sub_4C7390,Game/ModelInfo/PedModelInfo.cpp
-4c73a0,16,sub_4C73A0,Game/ModelInfo/PedModelInfo.cpp
-4c73b0,16,sub_4C73B0,Game/ModelInfo/PedModelInfo.cpp
+4c73a0,16,sub_4C73A0,Game/ModelInfo/VehicleModelInfo.cpp
+4c73b0,16,sub_4C73B0,Game/ModelInfo/VehicleModelInfo.cpp
 4c73c0,16,sub_4C73C0,Game/ModelInfo/PedModelInfo.cpp
 4c73d0,16,sub_4C73D0,Game/ModelInfo/PedModelInfo.cpp
 4c73e0,16,sub_4C73E0,Game/ModelInfo/PedModelInfo.cpp
@@ -4283,7 +4283,7 @@ address,size,name,unit
 4d1350,16,CAnimBlendHierarchy_GetAnimSequences,Game/Animation/AnimBlendSequence.cpp
 4d1360,16,sub_4D1360,Game/Animation/AnimBlendSequence.cpp
 4d1370,16,sub_4D1370,Game/Animation/AnimBlendSequence.cpp
-4d1380,16,sub_4D1380,Game/Animation/AnimBlendSequence.cpp
+4d1380,16,sub_4D1380,Game/Animation/AnimBlendUpdate.cpp
 4d1390,16,ZN20CDefaultAnimCallback13DefaultAnimCBEP21CAnimBlendAssoci,Game/Animation/AnimBlendUpdate.cpp
 4d13a0,48,sub_4D13A0,Game/Animation/AnimBlendUpdate.cpp
 4d13d0,192,sub_4d13d0,Game/Animation/AnimBlendUpdate.cpp
@@ -4321,7 +4321,7 @@ address,size,name,unit
 4d3890,16,sub_4D3890,Game/Animation/AnimBlendUpdate.cpp
 4d38a0,16,sub_4D38A0,Game/Animation/AnimBlendUpdate.cpp
 4d38b0,32,sub_4D38B0,Game/Animation/AnimBlendUpdate.cpp
-4d38d0,16,sub_4D38D0,Game/Animation/AnimBlendUpdate.cpp
+4d38d0,16,sub_4D38D0,Game/Animation/AnimManager.cpp
 4d38e0,96,sub_4D38E0,Game/Animation/AnimBlendUpdate.cpp
 4d3940,80,ZN12CAnimManager17GetAnimationBlockEPKc,Game/Animation/AnimManager.cpp
 4d3990,32,ZN12CAnimManager22GetAnimationBlockIndexEPKc,Game/Animation/AnimManager.cpp
@@ -4452,7 +4452,7 @@ address,size,name,unit
 4d6df0,112,sub_4d6df0,Game/Audio/AEAmbienceTrackManager.cpp
 4d6e60,2144,ZN23CAEAmbienceTrackManager28UpdateAmbienceTrackAndVolumeEv,Game/Audio/AEAmbienceTrackManager.cpp
 4d76c0,448,ZN23CAEAmbienceTrackManager7ServiceEi,Game/Audio/AEAmbienceTrackManager.cpp
-4d7880,16,sub_4D7880,Game/Audio/AEAmbienceTrackManager.cpp
+4d7880,16,sub_4D7880,Game/Audio/AEAudioChannel.cpp
 4d7890,128,ZN15CAEAudioChannelC2Etjt,Game/Audio/AEAudioChannel.cpp
 4d7910,64,ZN15CAEAudioChannelD2Ev,Game/Audio/AEAudioChannel.cpp
 4d7950,48,sub_4d7950,Game/Audio/AEAudioChannel.cpp
@@ -4478,10 +4478,10 @@ address,size,name,unit
 4d80b0,656,ZN19CAEAudioEnvironment27GetPositionRelativeToCameraEP7CVec,Game/Audio/AEAudioEnvironment.cpp
 4d8340,48,ZN19CAEAudioEnvironment27GetPositionRelativeToCameraEP7CVec,Game/Audio/AEAudioEnvironment.cpp
 4d8370,16,sub_4D8370,Game/Audio/AEAudioEnvironment.cpp
-4d8380,16,sub_4D8380,Game/Audio/AEAudioEnvironment.cpp
-4d8390,16,sub_4D8390,Game/Audio/AEAudioEnvironment.cpp
+4d8380,16,sub_4D8380,Game/Audio/AEAudioHardwarePC.cpp
+4d8390,16,sub_4D8390,Game/Audio/AEAudioHardwarePC.cpp
 4d83a0,16,dummy_4D83A0,Game/Audio/AEAudioEnvironment.cpp
-4d83b0,32,sub_4D83B0,Game/Audio/AEAudioEnvironment.cpp
+4d83b0,32,sub_4D83B0,Game/Audio/AEAudioHardwarePC.cpp
 4d83d0,16,sub_4D83D0,Game/Audio/AEAudioEnvironment.cpp
 4d83e0,176,sub_4d83e0,Game/Audio/AEAudioEnvironment.cpp
 4d8490,480,sub_4d8490,Game/Audio/AEAudioEnvironment.cpp
@@ -4648,8 +4648,8 @@ address,size,name,unit
 4df060,432,ZN26CAEGlobalWeaponAudioEntity14ProjectileFireE11eWeaponTyp,Game/Audio/AEGlobalWeaponAudioEntity.cpp
 4df210,2192,ZN26CAEGlobalWeaponAudioEntity21ServiceAmbientGunFireEv,Game/Audio/AEGlobalWeaponAudioEntity.cpp
 4dfaa0,112,ZN26CAEGlobalWeaponAudioEntity13AddAudioEventEi11eWeaponTyp,Game/Audio/AEGlobalWeaponAudioEntity.cpp
-4dfb10,16,dummy_4DFB10,Game/Audio/AEGlobalWeaponAudioEntity.cpp
-4dfb20,64,sub_4dfb20,Game/Audio/AEGlobalWeaponAudioEntity.cpp
+4dfb10,16,dummy_4DFB10,Game/Audio/AEBankLoader.cpp
+4dfb20,64,sub_4dfb20,Game/Audio/AEBankLoader.cpp
 4dfb60,64,sub_4dfb60,Game/Audio/AEGlobalWeaponAudioEntity.cpp
 4dfba0,48,sub_4dfba0,Game/Audio/AEGlobalWeaponAudioEntity.cpp
 4dfbd0,160,ZN13CAEBankLoader18LoadBankLookupFileEv,Game/Audio/AEBankLoader.cpp
@@ -4838,8 +4838,8 @@ address,size,name,unit
 4e7f20,32,CPad__UserTrackSkipButtonJustPressed,Game/Core/Pad.cpp
 4e7f40,16,sub_4E7F40,Game/Core/Pad.cpp
 4e7f50,16,sub_4E7F50,Game/Core/Pad.cpp
-4e7f60,16,sub_4E7F60,Game/Core/Pad.cpp
-4e7f70,16,sub_4E7F70,Game/Core/Pad.cpp
+4e7f60,16,sub_4E7F60,Game/Audio/AERadioTrackManager.cpp
+4e7f70,16,sub_4E7F70,Game/Audio/AERadioTrackManager.cpp
 4e7f80,640,ZN20CAERadioTrackManager5ResetEv,Game/Audio/AERadioTrackManager.cpp
 4e8200,144,ZN20CAERadioTrackManager15ResetStatisticsEv,Game/Audio/AERadioTrackManager.cpp
 4e8290,80,ZN20CAERadioTrackManager11RetuneRadioEa,Game/Audio/AERadioTrackManager.cpp
@@ -4915,7 +4915,7 @@ address,size,name,unit
 4eeec0,96,ZN19CAESmoothFadeThread10InitialiseEv,Game/Audio/AESmoothFadeThread.cpp
 4eef20,16,sub_4EEF20,Game/Audio/AESmoothFadeThread.cpp
 4eef30,16,sub_4EEF30,Game/Audio/AESmoothFadeThread.cpp
-4eef40,16,sub_4EEF40,Game/Audio/AESmoothFadeThread.cpp
+4eef40,16,sub_4EEF40,Game/Audio/AESoundManager.cpp
 4eef50,16,sub_4EEF50,Game/Audio/AESmoothFadeThread.cpp
 4eef60,16,sub_4EEF60,Game/Audio/AESmoothFadeThread.cpp
 4eef70,16,sub_4EEF70,Game/Audio/AESmoothFadeThread.cpp
@@ -5787,7 +5787,7 @@ address,size,name,unit
 52d150,64,ZN6CClock12SetGameClockEhhh,Game/Core/Clock.cpp
 52d190,16,sub_52D190,Game/Core/Clock.cpp
 52d1a0,16,sub_52D1A0,Game/Core/Clock.cpp
-52d1b0,16,sub_52D1B0,Game/Core/Clock.cpp
+52d1b0,16,sub_52D1B0,Game/Core/ControllerConfig.cpp
 52d1c0,32,ZN24CControllerConfigManager18GetJoyButtonJustUpEv,Game/Core/ControllerConfig.cpp
 52d1e0,32,ZN24CControllerConfigManager20GetJoyButtonJustDownEv,Game/Core/ControllerConfig.cpp
 52d200,96,ZN24CControllerConfigManager12SaveSettingsEi,Game/Core/ControllerConfig.cpp
@@ -5878,8 +5878,8 @@ address,size,name,unit
 5326f0,64,ZN6CDummydlEPv,Game/Core/Dummy.cpp
 532730,64,Z19IsDummyPointerValidP6CDummy,Game/Core/Dummy.cpp
 532770,80,ZN6CDummyD0Ev,Game/Core/Dummy.cpp
-5327c0,16,sub_5327C0,Game/Core/Dummy.cpp
-5327d0,16,sub_5327D0,Game/Core/Dummy.cpp
+5327c0,16,sub_5327C0,Game/Core/Entity.cpp
+5327d0,16,sub_5327D0,Game/Core/Entity.cpp
 5327e0,16,sub_5327E0,Game/Core/Dummy.cpp
 5327f0,96,CRect__includePoint,Game/Core/Dummy.cpp
 532850,16,sub_532850,Game/Core/Dummy.cpp
@@ -5901,7 +5901,7 @@ address,size,name,unit
 532970,48,sub_532970,Game/Core/Dummy.cpp
 5329a0,32,CPtrNodeDouble__addToList,Game/Core/Dummy.cpp
 5329c0,48,sub_5329C0,Game/Core/Dummy.cpp
-5329f0,16,sub_5329F0,Game/Core/Dummy.cpp
+5329f0,16,sub_5329F0,Game/Core/Entity.cpp
 532a00,16,sub_532A00,Game/Core/Dummy.cpp
 532a10,16,sub_532A10,Game/Core/Dummy.cpp
 532a20,32,sub_532A20,Game/Core/Dummy.cpp
@@ -6039,7 +6039,7 @@ address,size,name,unit
 538ad0,32,sub_538ad0,Game/Core/FileMgr.cpp
 538af0,32,sub_538AF0,Game/Core/FileMgr.cpp
 538b10,16,sub_538B10,Game/Core/FileMgr.cpp
-538b20,16,sub_538B20,Game/Core/FileMgr.cpp
+538b20,16,sub_538B20,Game/Core/Fire.cpp
 538b30,112,ZN5CFire10InitialiseEv,Game/Core/Fire.cpp
 538ba0,16,ZN5CFireD2Ev,Game/Core/Fire.cpp
 538bb0,16,ZN12CFireManagerD2Ev,Game/Core/Fire.cpp
@@ -6129,7 +6129,7 @@ address,size,name,unit
 53d070,48,ZN12CLoadMonitor8EndTimerE9ELoadType,Game/Core/LoadMonitor.cpp
 53d0a0,16,ZN12CLoadMonitor6RenderEv,Game/Core/LoadMonitor.cpp
 53d0b0,976,ZN12CLoadMonitor8EndFrameEv,Game/Core/LoadMonitor.cpp
-53d480,16,sub_53D480,Game/Core/LoadMonitor.cpp
+53d480,16,sub_53D480,Game/Core/Main.cpp
 53d490,16,sub_53D490,Game/Core/LoadMonitor.cpp
 53d4a0,16,sub_53D4A0,Game/Core/LoadMonitor.cpp
 53d4b0,16,sub_53D4B0,Game/Core/LoadMonitor.cpp
@@ -6149,8 +6149,8 @@ address,size,name,unit
 53d590,16,sub_53D590,Game/Core/LoadMonitor.cpp
 53d5a0,16,sub_53D5A0,Game/Core/LoadMonitor.cpp
 53d5b0,32,ZN8CCredits6RenderEv,Game/Renderer/credits_overlay.cpp
-53d5d0,16,sub_53D5D0,Game/Renderer/credits_overlay.cpp
-53d5e0,16,sub_53D5E0,Game/Renderer/credits_overlay.cpp
+53d5d0,16,sub_53D5D0,Game/Core/Main.cpp
+53d5e0,16,sub_53D5E0,Game/Core/Main.cpp
 53d5f0,16,Z10IdleThreadPv,Game/Core/Main.cpp
 53d600,16,Z16CreateIdleThreadv,Game/Core/Main.cpp
 53d610,112,Z12RwGrabScreenP8RwCameraPc,Game/Core/Main.cpp
@@ -6416,8 +6416,8 @@ address,size,name,unit
 54dec0,240,ZN9CPhysical13TestCollisionEb,Game/Core/Physical.cpp
 54dfb0,2304,ZN9CPhysical16ProcessCollisionEv,Game/Core/Physical.cpp
 54e8b0,16,sub_54E8B0,Game/Core/Physical.cpp
-54e8c0,16,sub_54E8C0,Game/Core/Physical.cpp
-54e8d0,16,sub_54E8D0,Game/Core/Physical.cpp
+54e8c0,16,sub_54E8C0,Game/Core/Placeable.cpp
+54e8d0,16,sub_54E8D0,Game/Core/Placeable.cpp
 54e8e0,16,ZN11CMatrixLinkD2Ev,Game/Core/Placeable.cpp
 54e8f0,32,ZN11CMatrixLink6InsertEPS,Game/Core/Placeable.cpp
 54e910,32,ZN11CMatrixLink6RemoveEv,Game/Core/Placeable.cpp
@@ -6648,8 +6648,8 @@ address,size,name,unit
 553170,16,sub_553170,Game/Core/QuadTree.cpp
 553180,16,sub_553180,Game/Core/QuadTree.cpp
 553190,16,sub_553190,Game/Core/QuadTree.cpp
-5531a0,16,sub_5531A0,Game/Core/QuadTree.cpp
-5531b0,16,sub_5531B0,Game/Core/QuadTree.cpp
+5531a0,16,sub_5531A0,Game/Core/Renderer.cpp
+5531b0,16,sub_5531B0,Game/Core/Renderer.cpp
 5531c0,16,ZN9CRenderer4InitEv,Game/Core/Renderer.cpp
 5531d0,16,ZN9CRenderer8ShutdownEv,Game/Core/Renderer.cpp
 5531e0,64,ZN9CRenderer22RenderFadingInEntitiesEv,Game/Core/Renderer.cpp
@@ -6827,7 +6827,7 @@ address,size,name,unit
 55f2b0,368,ZN14SurfaceInfos_c21LoadSurfaceAudioInfosEv,Game/Core/SurfaceTable.cpp
 55f420,32,ZN14SurfaceInfos_c4InitEv,Game/Core/SurfaceTable.cpp
 55f440,16,sub_55F440,Game/Core/SurfaceTable.cpp
-55f450,16,sub_55F450,Game/Core/SurfaceTable.cpp
+55f450,16,sub_55F450,Game/Core/TimeCycle.cpp
 55f460,16,sub_55F460,Game/Core/SurfaceTable.cpp
 55f470,64,sub_55F470,Game/Core/SurfaceTable.cpp
 55f4b0,832,ZN10CColourSetC2Eii,Game/Core/TimeCycle.cpp
@@ -7140,7 +7140,7 @@ address,size,name,unit
 572d10,96,ZN9CTheZones6UpdateEv,Game/Core/zones.cpp
 572d70,16,sub_572D70,Game/Core/zones.cpp
 572d80,16,sub_572D80,Game/Core/zones.cpp
-572d90,16,sub_572D90,Game/Core/zones.cpp
+572d90,16,sub_572D90,Game/FrontEnd/Frontend.cpp
 572da0,16,sub_572DA0,Game/Core/zones.cpp
 572db0,32,ZN4CPad17GetEscapeJustDownEv,Game/Core/Pad.cpp
 572dd0,32,sub_572DD0,Game/Core/Pad.cpp
@@ -7150,7 +7150,7 @@ address,size,name,unit
 572e50,16,sub_572E50,Game/Core/Pad.cpp
 572e60,16,sub_572E60,Game/Core/Pad.cpp
 572e70,32,CPlayerControlData__isRMBJustPressed,Game/Core/Pad.cpp
-572e90,16,sub_572E90,Game/Core/Pad.cpp
+572e90,16,sub_572E90,Game/FrontEnd/Frontend.cpp
 572ea0,16,CSettings__SetDrawDistance,Game/Core/Pad.cpp
 572eb0,16,sub_572EB0,Game/Core/Pad.cpp
 572ec0,480,ZN12CMenuManager15LoadAllTexturesEv,Game/FrontEnd/Frontend.cpp
@@ -7326,9 +7326,9 @@ address,size,name,unit
 587d20,656,ZN6CRadar18SetupAirstripBlipsEv,Game/FrontEnd/Radar.cpp
 587fb0,160,ZN6CRadar10InitialiseEv,Game/FrontEnd/Radar.cpp
 588050,1968,ZN6CRadar9DrawBlipsEf,Game/FrontEnd/Radar.cpp
-588800,32,sub_588800,Game/FrontEnd/Radar.cpp
+588800,32,sub_588800,Game/FrontEnd/hud.cpp
 588820,16,sub_588820,Game/FrontEnd/Radar.cpp
-588830,16,sub_588830,Game/FrontEnd/Radar.cpp
+588830,16,sub_588830,Game/FrontEnd/hud.cpp
 588840,16,sub_588840,Game/FrontEnd/Radar.cpp
 588850,48,ZN4CHud8ShutdownEv,Game/FrontEnd/hud.cpp
 588880,464,ZN4CHud12ReInitialiseEv,Game/FrontEnd/hud.cpp
@@ -7648,7 +7648,7 @@ address,size,name,unit
 59f010,16,sub_59F010,Game/Objects/HandObject.cpp
 59f020,16,sub_59F020,Game/Objects/HandObject.cpp
 59f030,16,sub_59F030,Game/Objects/HandObject.cpp
-59f040,16,sub_59F040,Game/Objects/HandObject.cpp
+59f040,16,sub_59F040,Game/Objects/Object.cpp
 59f050,64,isCraneMagnet,Game/Objects/HandObject.cpp
 59f090,32,sub_59F090,Game/Objects/HandObject.cpp
 59f0b0,16,sub_59F0B0,Game/Objects/HandObject.cpp
@@ -7742,7 +7742,7 @@ address,size,name,unit
 5a40e0,16,ZN11CProjectileD2Ev,Game/Objects/Projectile.cpp
 5a40f0,32,ZN11CProjectileD0Ev,Game/Objects/Projectile.cpp
 5a4110,16,sub_5A4110,Game/Objects/Projectile.cpp
-5a4120,16,sub_5A4120,Game/Objects/Projectile.cpp
+5a4120,16,sub_5A4120,Game/Clothes/ClothesBuilder.cpp
 5a4130,16,sub_5A4130,Game/Objects/Projectile.cpp
 5a4140,16,sub_5A4140,Game/Objects/Projectile.cpp
 5a4150,64,Z11WriteRasterP8RwRasterPKc,Game/Clothes/ClothesBuilder.cpp
@@ -7898,7 +7898,7 @@ address,size,name,unit
 5b24d0,288,sub_5b24d0,Game/Objects/CutsceneObject.cpp
 5b25f0,1200,ZN4CCam13Process_FlyByERK7CVectorfff,Game/Core/cutscenecamera.cpp
 5b2aa0,16,sub_5B2AA0,Game/Core/cutscenecamera.cpp
-5b2ab0,16,sub_5B2AB0,Game/Core/cutscenecamera.cpp
+5b2ab0,16,sub_5B2AB0,Game/Collision/ColAccel.cpp
 5b2ac0,16,ZN9CColAccel14isCacheLoadingEv,Game/Collision/ColAccel.cpp
 5b2ad0,336,ZN9CColAccel8endCacheEv,Game/Collision/ColAccel.cpp
 5b2c20,160,ZN9CColAccel11addCacheColEiRK9CColModel,Game/Collision/ColAccel.cpp
@@ -8591,8 +8591,8 @@ address,size,name,unit
 5d8070,16,sub_5D8070,Game/Pipes/CustomBuildingRenderer.cpp
 5d8080,16,sub_5D8080,Game/Pipes/CustomBuildingRenderer.cpp
 5d8090,32,sub_5D8090,Game/Pipes/CustomBuildingRenderer.cpp
-5d80b0,16,sub_5D80B0,Game/Pipes/CustomBuildingRenderer.cpp
-5d80c0,16,sub_5D80C0,Game/Pipes/CustomBuildingRenderer.cpp
+5d80b0,16,sub_5D80B0,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
+5d80c0,16,sub_5D80C0,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
 5d80d0,960,sub_5D80D0,Game/Pipes/CustomBuildingRenderer.cpp
 5d8490,48,ZN24CCustomCarEnvMapPipeline20CustomPipeInstanceCBEPvP22RxD,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
 5d84c0,208,D3D9GetTransScaleVector,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
@@ -8679,8 +8679,8 @@ address,size,name,unit
 5daae0,16,sub_5DAAE0,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
 5daaf0,16,sub_5DAAF0,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
 5dab00,128,calculatePlanLocation,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
-5dab80,16,sub_5DAB80,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
-5dab90,16,nullsub_358,Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
+5dab80,16,sub_5DAB80,Game/Pipes/PC_GrassRenderer.cpp
+5dab90,16,nullsub_358,Game/Pipes/PC_GrassRenderer.cpp
 5daba0,16,ZN14CGrassRenderer8ShutdownEv,Game/Pipes/PC_GrassRenderer.cpp
 5dabb0,16,ZN14CGrassRenderer18SetCurrentScanCodeEt,Game/Pipes/PC_GrassRenderer.cpp
 5dabc0,32,ZN14CGrassRenderer18SetGlobalCameraPosERK7CVector,Game/Pipes/PC_GrassRenderer.cpp
@@ -8753,7 +8753,7 @@ address,size,name,unit
 5dd6c0,192,ZN17CPlantSurfPropMgr10InitialiseEv,Game/Pipes/PC_PlantsMgr_overlay.cpp
 5dd780,400,ZN9CPlantMgr12ReloadConfigEv,Game/Pipes/PC_PlantsMgr_overlay.cpp
 5dd910,592,ZN9CPlantMgr10InitialiseEv,Game/Pipes/PC_PlantsMgr_overlay.cpp
-5ddb60,16,sub_5DDB60,Game/Pipes/PC_PlantsMgr_overlay.cpp
+5ddb60,16,sub_5DDB60,Game/Peds/CivilianPed.cpp
 5ddb70,112,ZN12CCivilianPedC2E8ePedTypej,Game/Peds/CivilianPed.cpp
 5ddbe0,16,ZN12CCivilianPedD2Ev,Game/Peds/CivilianPed.cpp
 5ddbf0,64,ZN12CCivilianPed14ProcessControlEv,Game/Peds/CivilianPed.cpp
@@ -8770,7 +8770,7 @@ address,size,name,unit
 5de2e0,32,ZN9CDummyPedC2Ev,Game/Peds/DummyPed.cpp
 5de300,16,ZN9CDummyPedD2Ev,Game/Peds/DummyPed.cpp
 5de310,32,ZN9CDummyPedD0Ev,Game/Peds/DummyPed.cpp
-5de330,16,sub_5DE330,Game/Peds/DummyPed.cpp
+5de330,16,sub_5DE330,Game/Peds/EmergencyPed.cpp
 5de340,112,ZN13CEmergencyPedC2Ejj,Game/Peds/EmergencyPed.cpp
 5de3b0,16,ZN13CEmergencyPedD2Ev,Game/Peds/EmergencyPed.cpp
 5de3c0,16,ZN13CEmergencyPed7MedicAIEv,Game/Peds/EmergencyPed.cpp
@@ -9378,7 +9378,7 @@ address,size,name,unit
 5f0020,16,sub_5F0020,Game/Peds/PedComments.cpp
 5f0030,16,sub_5F0030,Game/Peds/PedComments.cpp
 5f0040,16,sub_5F0040,Game/Peds/PedComments.cpp
-5f0050,16,nullsub_388,Game/Peds/PedComments.cpp
+5f0050,16,nullsub_388,Game/Peds/PedFight.cpp
 5f0060,32,Z24SetPedAtomicVisibilityCBP8RwObjectPv,Game/Peds/PedFight.cpp
 5f0080,48,Z32RecurseFrameChildrenVisibilityCBP7RwFramePv,Game/Peds/PedFight.cpp
 5f00b0,64,Z20CloneAtomicToFrameCBP8RwObjectPv,Game/Peds/PedFight.cpp
@@ -9672,7 +9672,7 @@ address,size,name,unit
 5feb70,16,sub_5FEB70,Game/Peds/PedIK.cpp
 5feb80,16,nullsub_397,Game/Peds/PedIK.cpp
 5feb90,16,0Iostream_init__QAE_XZ_1,Game/Peds/PedIK.cpp
-5feba0,16,sub_5FEBA0,Game/Peds/PedIK.cpp
+5feba0,16,sub_5FEBA0,Game/Peds/PedIntelligence.cpp
 5febb0,16,sub_5FEBB0,Game/Peds/PedIK.cpp
 5febc0,16,nullsub_398,Game/Peds/PedIK.cpp
 5febd0,16,sub_5FEBD0,Game/Peds/PedIK.cpp
@@ -9682,7 +9682,7 @@ address,size,name,unit
 5fec30,16,nullsub_400,Game/Peds/PedIK.cpp
 5fec40,48,sub_5FEC40,Game/Peds/PedIK.cpp
 5fec70,16,nullsub_401,Game/Peds/PedIK.cpp
-5fec80,16,nullsub_402,Game/Peds/PedIK.cpp
+5fec80,16,nullsub_402,Game/Peds/PedIntelligence.cpp
 5fec90,16,sub_5FEC90,Game/Peds/PedIK.cpp
 5feca0,16,sub_5FECA0,Game/Peds/PedIK.cpp
 5fecb0,16,sub_5FECB0,Game/Peds/PedIK.cpp
@@ -10271,14 +10271,14 @@ address,size,name,unit
 618ff0,16,ZN19CGenericGameStorage24InitNewSettingsAfterLoadEv,Game/SaveLoad/GenericGameStorage.cpp
 619000,16,ZN19CGenericGameStorage19RestoreForStartLoadEv,Game/SaveLoad/GenericGameStorage.cpp
 619010,16,sub_619010,Game/SaveLoad/GenericGameStorage.cpp
-619020,16,sub_619020,Game/SaveLoad/GenericGameStorage.cpp
+619020,16,sub_619020,Game/SaveLoad/PCSave.cpp
 619030,16,ZN19CGenericGameStorage18GetNameOfSavedGameEi_0,Game/SaveLoad/GenericGameStorage_overlap.cpp
 619040,32,ZN8C_PcSave16SetSaveDirectoryEPKc,Game/SaveLoad/PCSave.cpp
 619060,64,ZN8C_PcSave8SaveSlotEa,Game/SaveLoad/PCSave.cpp
 6190a0,48,ZN8C_PcSave20GenerateGameFilenameEiPc,Game/SaveLoad/PCSave.cpp
 6190d0,112,ZN8C_PcSave10DeleteSlotEa,Game/SaveLoad/PCSave.cpp
 619140,672,ZN8C_PcSave16PopulateSlotInfoEv,Game/SaveLoad/PCSave.cpp
-6193e0,16,nullsub_415,Game/SaveLoad/PCSave.cpp
+6193e0,16,nullsub_415,Game/skeleton/skeleton.cpp
 6193f0,32,RsKeyFromScanCode,Game/skeleton/skeleton.cpp
 619410,16,Z7RsTimerv,Game/skeleton/skeleton.cpp
 619420,16,Z15RsWindowSetTextPKc,Game/skeleton/skeleton.cpp
@@ -10405,11 +10405,11 @@ address,size,name,unit
 61c120,32,sub_61C120,Game/Task/TaskAnims.cpp
 61c140,16,sub_61C140,Game/Task/TaskAnims.cpp
 61c150,32,dummy_61C150,Game/Task/TaskAnims.cpp
-61c170,16,sub_61C170,Game/Task/TaskAnims.cpp
+61c170,16,sub_61C170,Game/Task/TaskAttack.cpp
 61c180,32,sub_61C180,Game/Task/TaskAnims.cpp
 61c1a0,32,sub_61C1A0,Game/Task/TaskAnims.cpp
 61c1c0,32,sub_61C1C0,Game/Task/TaskAnims.cpp
-61c1e0,16,sub_61C1E0,Game/Task/TaskAnims.cpp
+61c1e0,16,sub_61C1E0,Game/Task/TaskAttack.cpp
 61c1f0,32,sub_61C1F0,Game/Task/TaskAnims.cpp
 61c210,16,sub_61C210,Game/Task/TaskAnims.cpp
 61c220,32,sub_61C220,Game/Task/TaskAnims.cpp
@@ -10421,7 +10421,7 @@ address,size,name,unit
 61c2a0,16,sub_61C2A0,Game/Task/TaskAnims.cpp
 61c2b0,16,sub_61C2B0,Game/Task/TaskAnims.cpp
 61c2c0,16,sub_61C2C0,Game/Task/TaskAnims.cpp
-61c2d0,16,sub_61C2D0,Game/Task/TaskAnims.cpp
+61c2d0,16,sub_61C2D0,Game/Task/TaskAttack.cpp
 61c2e0,48,CEventVehicleDamageWeapon__ctor,Game/Task/TaskAttack.cpp
 61c310,16,CEventVehicleDamageWeapon__dtor,Game/Task/TaskAttack.cpp
 61c320,16,CEventVehicleDamageWeapon__getId,Game/Task/TaskAttack.cpp
@@ -12380,7 +12380,7 @@ address,size,name,unit
 6666a0,224,ZN29CTaskComplexProstituteSolicit18CreateFirstSubTaskEP4CPe,Game/Task/TaskGangs.cpp
 666780,592,ZN29CTaskComplexProstituteSolicit17CreateNextSubTaskEP4CPed,Game/Task/TaskGangs.cpp
 6669d0,2336,ZN29CTaskComplexProstituteSolicit14ControlSubTaskEP4CPed,Game/Task/TaskGangs.cpp
-6672f0,32,sub_6672F0,Game/Task/TaskGangs.cpp
+6672f0,32,sub_6672F0,Game/Task/TaskGoTo.cpp
 667310,112,sub_667310,Game/Task/TaskGangs.cpp
 667380,16,sub_667380,Game/Task/TaskGangs.cpp
 667390,16,sub_667390,Game/Task/TaskGangs.cpp
@@ -12797,7 +12797,7 @@ address,size,name,unit
 677ec0,16,sub_677EC0,Game/Task/TaskInterior.cpp
 677ed0,16,sub_677ED0,Game/Task/TaskInterior.cpp
 677ee0,16,sub_677EE0,Game/Task/TaskInterior.cpp
-677ef0,32,sub_677EF0,Game/Task/TaskInterior.cpp
+677ef0,32,sub_677EF0,Game/Task/TaskJumpFall.cpp
 677f10,16,sub_677F10,Game/Task/TaskInterior.cpp
 677f20,32,sub_677F20,Game/Task/TaskInterior.cpp
 677f40,16,sub_677F40,Game/Task/TaskInterior.cpp
@@ -13060,7 +13060,7 @@ address,size,name,unit
 685680,112,CTask_8706CC__m20,Game/Task/TaskPartner.cpp
 6856f0,16,sub_6856F0,Game/Task/TaskPartner.cpp
 685700,32,sub_685700,Game/Task/TaskPartner.cpp
-685720,16,sub_685720,Game/Task/TaskPartner.cpp
+685720,16,sub_685720,Game/Task/TaskPlayer.cpp
 685730,16,sub_685730,Game/Task/TaskPartner.cpp
 685740,16,sub_685740,Game/Task/TaskPartner.cpp
 685750,112,ZN23CTaskSimplePlayerOnFootC2Ev,Game/Task/TaskPlayer.cpp
@@ -13515,7 +13515,7 @@ address,size,name,unit
 6a0540,48,sub_6A0540,Game/Vehicles/DamageMgr.cpp
 6a0570,16,sub_6A0570,Game/Vehicles/DamageMgr.cpp
 6a0580,16,sub_6A0580,Game/Vehicles/DamageMgr.cpp
-6a0590,16,sub_6A0590,Game/Vehicles/DamageMgr.cpp
+6a0590,16,sub_6A0590,Game/Vehicles/Automobile.cpp
 6a05a0,32,sub_6A05A0,Game/Vehicles/DamageMgr.cpp
 6a05c0,48,sub_6A05C0,Game/Vehicles/DamageMgr.cpp
 6a05f0,16,sub_6A05F0,Game/Vehicles/DamageMgr.cpp
@@ -13805,7 +13805,7 @@ address,size,name,unit
 6c83a0,1856,ZN13CMonsterTruck17ProcessSuspensionEv,Game/Vehicles/MonsterTruck.cpp
 6c8ae0,640,ZN13CMonsterTruck22ProcessEntityCollisionEP7CEntityP9CColPo,Game/Vehicles/MonsterTruck.cpp
 6c8d60,144,ZN13CMonsterTruckC2Eih,Game/Vehicles/MonsterTruck.cpp
-6c8df0,16,sub_6C8DF0,Game/Vehicles/MonsterTruck.cpp
+6c8df0,16,sub_6C8DF0,Game/Vehicles/Planes.cpp
 6c8e00,32,sub_6C8E00,Game/Vehicles/MonsterTruck.cpp
 6c8e20,800,ZN6CPlaneC2Eih,Game/Vehicles/Planes.cpp
 6c9140,16,ZN6CPlane18SetUpWheelColModelEP9CColModel,Game/Vehicles/Planes.cpp
@@ -13869,9 +13869,9 @@ address,size,name,unit
 6d09c0,16,sub_6D09C0,Game/Vehicles/Transmission.cpp
 6d09d0,16,sub_6D09D0,Game/Vehicles/Transmission.cpp
 6d09e0,32,sub_6D09E0,Game/Vehicles/Transmission.cpp
-6d0a00,16,nullsub_429,Game/Vehicles/Transmission.cpp
+6d0a00,16,nullsub_429,Game/Vehicles/Vehicle.cpp
 6d0a10,112,ZN21CAEVehicleAudioEntityD2Ev,Game/Audio/AEVehicleAudioEntity.cpp
-6d0a80,16,sub_6D0A80,Game/Audio/AEVehicleAudioEntity.cpp
+6d0a80,16,sub_6D0A80,Game/Vehicles/Vehicle.cpp
 6d0a90,16,sub_6D0A90,Game/Audio/AEVehicleAudioEntity.cpp
 6d0aa0,16,sub_6D0AA0,Game/Audio/AEVehicleAudioEntity.cpp
 6d0ab0,16,sub_6D0AB0,Game/Audio/AEVehicleAudioEntity.cpp
@@ -14196,7 +14196,7 @@ address,size,name,unit
 6f2940,704,ZN5CBoatC2Eih,Game/Vehicles/boat.cpp
 6f2c00,16,sub_6F2C00,Game/Vehicles/boat.cpp
 6f2c10,32,sub_6F2C10,Game/Vehicles/boat.cpp
-6f2c30,32,sub_6F2C30,Game/Vehicles/boat.cpp
+6f2c30,32,sub_6F2C30,Game/Vehicles/cargen.cpp
 6f2c50,32,sub_6F2C50,Game/Vehicles/boat.cpp
 6f2c70,32,sub_6F2C70,Game/Vehicles/boat.cpp
 6f2c90,32,sub_6F2C90,Game/Vehicles/boat.cpp
@@ -14506,9 +14506,9 @@ address,size,name,unit
 706ab0,240,ZN22CRealTimeShadowManager6UpdateEv,Game/Renderer/RealTimeShadow.cpp
 706ba0,112,ZN22CRealTimeShadowManager17DoShadowThisFrameEP9CPhysical,Game/Renderer/RealTimeShadow.cpp
 706c10,16,sub_706C10,Game/Renderer/RealTimeShadow.cpp
-706c20,16,sub_706C20,Game/Renderer/RealTimeShadow.cpp
-706c30,32,sub_706C30,Game/Renderer/RealTimeShadow.cpp
-706c50,32,sub_706C50,Game/Renderer/RealTimeShadow.cpp
+706c20,16,sub_706C20,Game/Renderer/Shadows.cpp
+706c30,32,sub_706C30,Game/Renderer/Shadows.cpp
+706c50,32,sub_706C50,Game/Renderer/Shadows.cpp
 706c70,16,sub_706C70,Game/Renderer/RealTimeShadow.cpp
 706c80,16,sub_706C80,Game/Renderer/RealTimeShadow.cpp
 706c90,16,sub_706C90,Game/Renderer/RealTimeShadow.cpp
@@ -14625,8 +14625,8 @@ address,size,name,unit
 712f50,16,sub_712F50,Game/Renderer/birds.cpp
 712f60,16,sub_712F60,Game/Renderer/birds.cpp
 712f70,16,sub_712F70,Game/Renderer/birds.cpp
-712f80,16,sub_712F80,Game/Renderer/birds.cpp
-712f90,16,sub_712F90,Game/Renderer/birds.cpp
+712f80,16,sub_712F80,Game/Renderer/clouds.cpp
+712f90,16,sub_712F90,Game/Renderer/clouds.cpp
 712fa0,80,ZN7CClouds8ShutdownEv,Game/Renderer/clouds.cpp
 712ff0,112,ZN7CClouds6UpdateEv,Game/Renderer/clouds.cpp
 713060,352,ZN7CClouds15SetUpOneSkyPolyE7CVectorS0_S0_S0_hhhhhh,Game/Renderer/clouds.cpp
@@ -14774,7 +14774,7 @@ address,size,name,unit
 71d720,16,ZN6CMBlur15MotionBlurCloseEv,Game/Renderer/mblur.cpp
 71d730,80,ZN6CMBlur12SetDrunkBlurEf,Game/Renderer/mblur.cpp
 71d780,32,ZN6CMBlur14ClearDrunkBlurEv,Game/Renderer/mblur.cpp
-71d7a0,16,nullsub_463,Game/Renderer/mblur.cpp
+71d7a0,16,nullsub_463,Game/Renderer/occlusion.cpp
 71d7b0,32,sub_71D7B0,Game/Renderer/mblur.cpp
 71d7d0,32,sub_71D7D0,Game/Renderer/mblur.cpp
 71d7f0,32,sub_71D7F0,Game/Renderer/mblur.cpp
@@ -14827,7 +14827,7 @@ address,size,name,unit
 720f60,16,dummy_720F60,Game/Renderer/skidmarks.cpp
 720f70,16,dummy_720F70,Game/Renderer/skidmarks.cpp
 720f80,16,sub_720F80,Game/Renderer/skidmarks.cpp
-720f90,16,sub_720F90,Game/Renderer/skidmarks.cpp
+720f90,16,sub_720F90,Game/Renderer/specialfx.cpp
 720fa0,16,sub_720FA0,Game/Renderer/skidmarks.cpp
 720fb0,32,ZN10C3dMarkers29User3dMarkerFindFirstFreeSlotEv,Game/Renderer/specialfx.cpp
 720fd0,192,ZN10C3dMarkers15User3dMarkerSetEfffi,Game/Renderer/specialfx.cpp
@@ -15015,9 +15015,9 @@ address,size,name,unit
 72e570,176,sub_72E570,Game/RwStuff/ClumpLoad.cpp
 72e620,224,sub_72e620,Game/RwStuff/ClumpLoad.cpp
 72e700,48,sub_72e700,Game/RwStuff/ClumpLoad.cpp
-72e730,16,sub_72E730,Game/RwStuff/ClumpLoad.cpp
+72e730,16,sub_72E730,Game/Animation/MemoryHeap.cpp
 72e740,16,sub_72E740,Game/Animation/MemoryHeap.cpp
-72e750,16,sub_72E750,Game/RwStuff/ClumpLoad.cpp
+72e750,16,sub_72E750,Game/Animation/MemoryHeap.cpp
 72e760,16,sub_72E760,Game/Animation/MemoryHeap.cpp
 72e770,32,sub_72E770,Game/Animation/MemoryHeap.cpp
 72e790,16,sub_72E790,Game/Animation/MemoryHeap.cpp
@@ -15054,9 +15054,9 @@ address,size,name,unit
 72f350,16,sub_72F350,Game/Animation/MemoryHeap.cpp
 72f360,16,sub_72F360,Game/Animation/MemoryHeap.cpp
 72f370,16,sub_72F370,Game/Animation/MemoryHeap.cpp
-72f380,16,fuckoff,Game/Animation/MemoryHeap.cpp
-72f390,16,nullsub_470,Game/Animation/MemoryHeap.cpp
-72f3a0,16,nullsub_471,Game/Animation/MemoryHeap.cpp
+72f380,16,fuckoff,Game/RwStuff/MemoryMgr.cpp
+72f390,16,nullsub_470,Game/RwStuff/MemoryMgr.cpp
+72f3a0,16,nullsub_471,Game/RwStuff/MemoryMgr.cpp
 72f3b0,16,ZN10CMemoryMgr4InitEv,Game/RwStuff/MemoryMgr.cpp
 72f3c0,16,nullsub_58,Game/RwStuff/MemoryMgr.cpp
 72f3d0,32,sub_72F3D0,Game/RwStuff/MemoryMgr.cpp
@@ -15482,7 +15482,7 @@ address,size,name,unit
 741c00,976,ZN7CWeapon17FireM16_1stPersonEP4CPed,Game/Weapons/Weapon.cpp
 741fd0,816,ZN8CVehicle18DoDriveByShootingsEv,Game/Weapons/Weapon.cpp
 742300,1920,ZN7CWeapon4FireEP7CEntityP7CVectorS3_S1_S3_S3,Game/Weapons/Weapon.cpp
-742a80,16,nullsub_479,Game/Weapons/Weapon.cpp
+742a80,16,nullsub_479,Game/Weapons/WeaponEffects.cpp
 742a90,16,ZN14CWeaponEffectsC2Ev,Game/Weapons/WeaponEffects.cpp
 742aa0,16,ZN14CWeaponEffectsD2Ev,Game/Weapons/WeaponEffects.cpp
 742ab0,208,ZN14CWeaponEffects4InitEv,Game/Weapons/WeaponEffects.cpp
@@ -15518,7 +15518,7 @@ address,size,name,unit
 744d50,64,CPad__isMenuKeyJustPressed,Game/win/osw.cpp
 744d90,32,CPad__IsTabJustPressed,Game/win/osw.cpp
 744db0,16,sub_744DB0,Game/Core/Pad.cpp
-744dc0,16,sub_744DC0,Game/Core/Pad.cpp
+744dc0,16,sub_744DC0,Game/win/osw.cpp
 744dd0,32,sub_744DD0,Game/Core/Pad.cpp
 744df0,176,sub_744DF0,Game/Core/Pad.cpp
 744ea0,64,sub_744EA0,Game/Core/Pad.cpp
@@ -22366,7 +22366,7 @@ address,size,name,unit
 84e0d0,32,sub_84e0d0,Game/Static initializers
 84e0f0,16,sub_84e0f0,Game/Static initializers
 84e100,16,sub_84e100,Game/Static initializers
-84e110,32,sub_84e110,Game/Static initializers
+84e110,32,sub_84e110,Game/Core/ModelIndices.cpp
 84e130,32,sub_84e130,Game/Static initializers
 84e150,32,sub_84e150,Game/Static initializers
 84e170,32,sub_84e170,Game/Static initializers
@@ -22559,12 +22559,12 @@ address,size,name,unit
 84f940,32,sub_84f940,Game/Static initializers
 84f960,32,sub_84f960,Game/Static initializers
 84f980,32,sub_84f980,Game/Static initializers
-84f9a0,32,sub_84f9a0,Game/Static initializers
-84f9c0,32,sub_84f9c0,Game/Static initializers
-84f9e0,32,sub_84f9e0,Game/Static initializers
-84fa00,32,sub_84fa00,Game/Static initializers
-84fa20,32,sub_84fa20,Game/Static initializers
-84fa40,32,sub_84fa40,Game/Static initializers
+84f9a0,32,sub_84f9a0,Game/Network/NetworkPC.cpp
+84f9c0,32,sub_84f9c0,Game/Network/NetworkPC.cpp
+84f9e0,32,sub_84f9e0,Game/Network/NetworkPC.cpp
+84fa00,32,sub_84fa00,Game/Network/NetworkPC.cpp
+84fa20,32,sub_84fa20,Game/Network/NetworkPC.cpp
+84fa40,32,sub_84fa40,Game/Network/NetworkPC.cpp
 84fa60,32,sub_84fa60,Game/Static initializers
 84fa80,32,breakMgr_init,Game/Static initializers
 84faa0,32,sub_84faa0,Game/Static initializers
@@ -23523,7 +23523,7 @@ address,size,name,unit
 856c40,32,sub_856c40,Game/Static initializers
 856c60,32,WeaponInfo_Dtor,Game/Static initializers
 856c80,16,nullsub_151,Game/Static initializers
-856c90,880,sub_856c90,Game/Static initializers
+856c90,880,sub_856c90,Libraries/C runtime
 857000,127,rwIntelx86AsmV3dTransformPoints,RenderWare/driver/d3d9
 85707f,112,rwIntelx86AsmV3dTransformVectors,RenderWare/driver/d3d9
 8570ef,113,rwIntelx86AsmV3dTransformPoint,RenderWare/driver/d3d9
