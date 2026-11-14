@@ -840,6 +840,8 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
 // original's order needs each pair to straddle a multiple of 8 (one more symbol ahead of the first sum and four more
 // between the two), or the argument numbered first, which is what the if/return GetPosition does. Named locals are all
 // numbered ahead of the temporaries, two each, so no declaration comes between the sums (docs/journal/2026-11-13-0804)
+// (solo30, 2026-11-14) Android's DWARF has tiltAngle declared on the line before its value (6898, 6899) and its other
+// lines and columns in this form; `float tiltAngle;` and the assignment as two statements changes nothing.
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
@@ -11213,20 +11215,34 @@ static inline void DisableControlsCamera(CPad *pPad)
 // left when the target button is up, there's no loop over both players' pads, a pending mode (unk_8cc824) is taken
 // once, aiming from FOLLOWPED only cuts when the ped faces away or is far off, and the mode button clicks at the end.
 // Draft: 0x376c bytes against 0x3790. What differs is mostly cl's choice of constant registers (the original keeps
-// 0x12, 2 and 6 in ebp, ebx and edi; ours 3 and 0), the car garage block (the original leaves pDoor1 and pDoor2
-// unset, which here puts a zero in edi everywhere, and stores the player's position only on the zone path), the start
+// 0x12, 2 and 6 in ebp, ebx and edi), the car garage block (the original stores the player's position only on the
+// zone path), the start
 // (unk_b6ec34 is extern here, so Cams[ActiveCam] is computed twice) and the order of DotProduct's products
 // (ch28, 2026-11-13) 87 hunks of 123 instructions in a sequence diff with stack offsets masked (scratchpad sd.py,
 // MASK=1), 84 of 119 now. The start is the original's with unk_b6ec34 a file static (its store no longer stops cl
 // reusing &Cams[ActiveCam], and it sinks below the locals' stores as the original's does) and the cull-zone call's
 // `test al, al; setne al` with CamCloseInForPlayer returning bool8. Measured and not kept: Android's switches on
 // iVehicleType (the frame grows to 0xe4) and m_nCarZoom (worse), its VehicleApperance local (no change), its
-// `PlayerPosition = ...; CenterOfGarage = PlayerPosition;` (the frame grows to 0xc0), and pDoor1/pDoor2 left unset
-// (the asm has no store of them: the zero register goes, but every register after it moves; 119 to 178).
+// `PlayerPosition = ...; CenterOfGarage = PlayerPosition;` (the frame grows to 0xc0).
 // Also measured, from Android's DWARF (2026-11-14, register-masked count 691): the train block's dead
 // NeedToRestoreCamera/TrainSpeed/ComingToAStopAStation, `int nMaxZoom = ZOOM_FOUR;` (PC's zoom cycle never reads it),
 // `const int N = CEntityScanner::MAX_NUM_ENTITIES;` for the arrest scan and the garage block's named
 // directionOfDoor1/2 copies: each alone changes nothing, and together or named copies give 696.
+// (solo30, 2026-11-14) The car garage block's pDoor1/pDoor2 are left unset now, as the asm has them: nothing in the
+// function stores to [esp+74h] or [esp+78h] before FindDoorsWithGarage, though the zone path reads them, and the zero
+// register goes (`test ecx, ecx` as the original has, not `cmp ecx, edi`). That's structure, so it stays though the
+// count goes from 84 hunks of 119 to 116 of 178 (73 of 78 with the registers masked too, from 58 of 68): every
+// difference it brings is which constants get registers. The original keeps 0x12 in ebp, 2 in ebx and 6 in edi
+// (reloaded together after SetCamPositionForFixedMode, and the pDoor2 arm's DoorWeAreUnder = 2 is ebx itself);
+// ours now 6 in ebx and 3 in edi, with 1 in ebp across the cull-zone count. What else is left is registers too:
+// PretendPlayerInAGarage stays in bl through the ped section's garage tests where the original reloads it from
+// [esp+11h] each time; CenterOfDoorOne.z rides the x87 stack across the first garage block's join where the
+// original stores 0 in each arm; and the zone path's player position is copied into CenterOfGarage ahead of the
+// branch where the original copies it in the zone arm only (its pointer is worked out ahead of the branch in both;
+// moving the assignment into the arm loses that, and Android's PlayerPosition form now gives the same code as
+// ours, with or without the pDoor fix). Android's DWARF
+// DistanceCarToDoorOne/Two (two zeroed floats, 8977-8978, between DoorWeAreUnder and CamDistanceAwayForGarage) are
+// declared as it has them: no change in the code.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
@@ -11243,6 +11259,8 @@ void CCamera::CamControl()
     CVector DoorFront;
     CVector TheCamPosition;
     int DoorWeAreUnder = 0;
+    float DistanceCarToDoorOne = 0.0f;
+    float DistanceCarToDoorTwo = 0.0f;
     float CamDistanceAwayForGarage = 13.0f;
 
     m_bObbeCinematicPedCamOn = false;
@@ -11345,7 +11363,7 @@ void CCamera::CamControl()
                     }
                     if (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
                     {
-                        CObject *pDoor1 = NULL, *pDoor2 = NULL;
+                        CObject *pDoor1, *pDoor2;
                         if ((!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer == true) ||
                             WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL)
                         {
