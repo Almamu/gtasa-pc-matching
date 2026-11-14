@@ -6498,6 +6498,11 @@ void CAutomobile::PreRender()
 // that is the whole difference. Unchanged (same 75 bytes, the result still in every address-taken variable's list):
 // GetSpeed's result discarded, copy-initialised into a local in the if, assigned to a local declared in the if or in
 // the loop body, or declared at the function's top.
+// (steam3, 2026-11-14) Steam's 6d6d70 is this function (`likely` pair: 802 instructions on both sides, the same body
+// slot for slot). VC10 is 17 off: Steam's mass ratio is Android's `m_fMass * 0.008f * 1.05f / m_fBuoyancyConstant`
+// (the re-release's text; here it costs cl 13 24 -> 28), a few x87 orders in CVector::operator*= (Steam's header), and
+// the unwind funclet of the first event names [ebp-0A0h] where VC10's names [ebp-0ACh], the slot the body uses in
+// both. No lead for the 12-byte slot difference below.
 // (gline, 2026-11-14) This is W7's rule: the GetSpeed result ($T, the last address-taken thing declared) gets the slot
 // just under the EH record (-24) and everything else is 12 bytes lower, at the original's frame size. Android's line
 // table has the dry loop's rows at 4819-4826 (for, if, IsWater, vecWheelPos, GetSpeed) and nothing from 4827 to the
