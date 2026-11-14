@@ -337,7 +337,8 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         return;
 
     int32 entityAreaCode;
-    if (FindPlayerPed(-1))
+    CEntity *pPlayer = FindPlayerPed(-1);
+    if (pPlayer)
         entityAreaCode = FindPlayerPed(-1)->GetAreaCode();
     else
         entityAreaCode = CGame::currArea;

@@ -26,7 +26,7 @@ void CAnimManager::Shutdown()
 {
     int32 i;
     for (i = 0; i < 180; i++)
-        CStreaming::RemoveModel(i + 25575);
+        CStreaming::RemoveAnimations(i);
 
     for (i = 0; i < ms_numAnimations; i++)
     {
@@ -162,13 +162,13 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, AssocGroupId 
 
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsMovement())
+    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT))
     {
         ListLink *pList = pAnimBlendClump->GetList();
         while ((pList = pList->pNext) != NULL)
         {
             pSyncAnim = ANIMBLENDASSOC_FROM_LINK(pList);
-            if (pSyncAnim->IsMovement())
+            if (pSyncAnim->IsFlagSet(ASSOC_MOVEMENT))
                 break;
         }
 
@@ -202,13 +202,13 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, CAnimBlendHie
 
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsMovement())
+    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT))
     {
         ListLink *pList = pAnimBlendClump->GetList();
         while ((pList = pList->pNext) != NULL)
         {
             pSyncAnim = ANIMBLENDASSOC_FROM_LINK(pList);
-            if (pSyncAnim->IsMovement())
+            if (pSyncAnim->IsFlagSet(ASSOC_MOVEMENT))
                 break;
         }
 
@@ -237,7 +237,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimationAndSync(RpClump *pClump, CAnimB
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsMovement() && pSyncAnim)
+    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT) && pSyncAnim)
     {
         pAssociation->SyncAnimation(pSyncAnim);
         pAssociation->SetFlag(ASSOC_RUNNING);
@@ -269,7 +269,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
         {
             pNewAnim = pAnim;
         }
-        else if (pAnim->IsPartial() == isPartial)
+        else if (pAnim->IsFlagSet(ASSOC_PARTIAL) == isPartial)
         {
             if (pAnim->GetBlendAmount() > 0.0f)
             {
@@ -334,14 +334,14 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
     {
         pAnim = ANIMBLENDASSOC_FROM_LINK(pList);
 
-        if (isSync && pAnim->IsMovement())
+        if (isSync && pAnim->IsFlagSet(ASSOC_MOVEMENT))
             pSyncAnim = pAnim;
 
         if (pAnim->GetAnimId() == animId && pAnim->GetAnimGrp() == groupId)
         {
             pNewAnim = pAnim;
         }
-        else if (pAnim->IsPartial() == isPartial)
+        else if (pAnim->IsFlagSet(ASSOC_PARTIAL) == isPartial)
         {
             bool8 blendOut = TRUE;
             if (isFacial)

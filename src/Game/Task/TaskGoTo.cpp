@@ -711,10 +711,7 @@ CTask *CTaskComplexGoToPointAiming::ControlSubTask(CPed *pPed)
                 CVector vecToTarget = m_vecMovePos - pPed->GetPosition();
                 CVector2D vecGunStrafe;
                 vecGunStrafe.x = DotProduct(vecToTarget, pPed->m_pMat->GetRight());
-                // multiplied by -1 after the sum (fmul), where a negation is fchs and -1.0f * DotProduct is spread
-                // over the sum's terms
-                vecGunStrafe.y = DotProduct(vecToTarget, pPed->m_pMat->GetForward());
-                vecGunStrafe.y *= -1.0f;
+                vecGunStrafe.y = -1.0f * DotProduct(vecToTarget, pPed->m_pMat->GetForward());
                 float fStrafeRange = vecGunStrafe.MagnitudeSqr();
                 if (fStrafeRange > m_fMoveTargetRadius * m_fMoveTargetRadius)
                     vecGunStrafe /= CMaths::Sqrt(fStrafeRange);
@@ -2718,8 +2715,8 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
             CVector entity_pos = accountedEntities[i]->GetPosition();
             entity_pos.z = 0.0f;
             vDiff.FromSubtract(entity_pos, vCentre);
-            const float r = accountedEntities[i]->GetBoundRadius();
-            const float f2 = vDiff.MagnitudeSqr() + r * r;
+            const float r2 = accountedEntities[i]->GetBoundRadius() * accountedEntities[i]->GetBoundRadius();
+            const float f2 = vDiff.MagnitudeSqr() + r2;
             if (f2 > fMaxRadius2)
                 fMaxRadius2 = f2;
         }

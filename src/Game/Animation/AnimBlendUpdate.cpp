@@ -18,7 +18,7 @@ void CAnimBlendAssociation::UpdateTimeStep(float fTimeStep, float oneOverTotalTi
     if (IsFlagSet(ASSOC_RUNNING))
     {
         float timeScale;
-        if (!IsMovement())
+        if (!IsFlagSet(ASSOC_MOVEMENT))
             timeScale = m_fSpeed;
         else
             timeScale = m_pAnimBlendHierarchy->GetTotalTime() * oneOverTotalTime;
@@ -151,7 +151,7 @@ void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOn
                 CAnimManager::UncompressAnimation(pAssociation->GetAnimHierarchy());
                 if (index < 11)
                     animBlendUpdateData.apAnimBlendNodeArrays[index++] = pAssociation->GetNode(0);
-                if (pAssociation->IsMovement())
+                if (pAssociation->IsFlagSet(ASSOC_MOVEMENT))
                 {
                     averageTime +=
                         pAssociation->GetTotalTime() / pAssociation->GetSpeed() * pAssociation->GetBlendAmount();
@@ -257,7 +257,7 @@ static void FrameUpdateCallBackSkinned(AnimBlendFrameData *pFrameData, void *pDa
         CAnimBlendNode **ppAnimBlendNode = pAnimBlendUpdateData->apAnimBlendNodeArrays;
         do
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         } while (*++ppAnimBlendNode);
     }
@@ -323,7 +323,7 @@ static void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData 
         {
             if ((*ppAnimBlendNode)->GetSequence())
             {
-                if ((*ppAnimBlendNode)->GetAssociation()->IsPartial() &&
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL) &&
                     !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL_NO_BLEND_WEIGHT))
                     partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
@@ -437,7 +437,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameDat
         {
             if ((*ppAnimBlendNode)->GetSequence())
             {
-                if ((*ppAnimBlendNode)->GetAssociation()->IsPartial() &&
+                if ((*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL) &&
                     !(*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL_NO_BLEND_WEIGHT))
                     partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
             }
@@ -527,7 +527,7 @@ static void FrameUpdateCallBackCompressedSkinned(AnimBlendFrameData *pFrameData,
         CAnimBlendNode **ppAnimBlendNode = pAnimBlendUpdateData->apAnimBlendNodeArrays;
         do
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         } while (*++ppAnimBlendNode);
     }
@@ -586,7 +586,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedSkinned(AnimBlend
         CAnimBlendNode **ppAnimBlendNode = pAnimBlendUpdateData->apAnimBlendNodeArrays;
         do
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         } while (*++ppAnimBlendNode);
     }
@@ -685,7 +685,7 @@ static void FrameUpdateCallBackNonSkinned(AnimBlendFrameData *pFrameData, void *
         for (ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays; *ppAnimBlendNode;
              ppAnimBlendNode++)
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         }
     }
@@ -746,7 +746,7 @@ static void FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameDa
         for (ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays; *ppAnimBlendNode;
              ppAnimBlendNode++)
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         }
     }
@@ -845,7 +845,7 @@ static void FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrame
         ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
         do
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         } while (*++ppAnimBlendNode);
     }
@@ -935,7 +935,7 @@ static void FrameUpdateCallBackCompressedNonSkinned(AnimBlendFrameData *pFrameDa
         for (ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays; *ppAnimBlendNode;
              ppAnimBlendNode++)
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         }
     }
@@ -996,7 +996,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
         ppAnimBlendNode = ((AnimBlendUpdateData *)pData)->apAnimBlendNodeArrays;
         do
         {
-            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsPartial())
+            if ((*ppAnimBlendNode)->GetSequence() && (*ppAnimBlendNode)->GetAssociation()->IsFlagSet(ASSOC_PARTIAL))
                 partialBlend += (*ppAnimBlendNode)->GetAssociation()->GetBlendAmount();
         } while (*++ppAnimBlendNode);
     }

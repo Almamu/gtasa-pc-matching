@@ -747,10 +747,13 @@ CTaskInteriorLieInBed::CTaskInteriorLieInBed(int32 duration, InteriorInfo_t *pIn
     m_doInstantly = doInstantly;
     m_pAnim = NULL;
     m_prevAnimId = (AnimationId)-1;
-    m_animOffset = rightHandSide ? ANIM_INT_BEDRM_BED_IN_R : ANIM_INT_BEDRM_BED_IN_L;
     m_taskFinished = false;
     m_updatePedPos = false;
     m_taskAborting = false;
+    if (rightHandSide)
+        m_animOffset = ANIM_INT_BEDRM_BED_IN_R;
+    else
+        m_animOffset = ANIM_INT_BEDRM_BED_IN_L;
 }
 
 CTaskInteriorLieInBed::~CTaskInteriorLieInBed()

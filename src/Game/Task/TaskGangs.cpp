@@ -1795,7 +1795,7 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
 
     CVector pedToTarget = m_targetPos - pPed->GetPosition();
     pedToTarget.z = 0.0f;
-    m_distToTargetSq = (pedToTarget.x * pedToTarget.x + pedToTarget.y * pedToTarget.y);
+    m_distToTargetSq = pedToTarget.MagnitudeSqr();
 }
 
 // The target blend ratio grows with the distance to the target: a fraction that is 0 up to IDLE_DIST, 0.5 at RUN_DIST

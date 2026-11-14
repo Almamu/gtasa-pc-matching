@@ -2659,9 +2659,7 @@ void CScriptedBrainTaskStore::Clear(CTask *pTask)
     {
         if (pTask == ms_entries[i].m_pTask)
         {
-            // PC reads the entry's task again here, where Android tests and deletes pTask
-            if (ms_entries[i].m_pTask)
-                delete ms_entries[i].m_pTask;
+            delete ms_entries[i].m_pTask;
             ms_entries[i].m_pTask = NULL;
             if (ms_entries[i].m_pPed)
             {
@@ -3826,6 +3824,9 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
         if (!CreateIKChain(pPed))
             return true;
         int32 currTime = CTimer::GetTimeInMilliseconds();
+        // FAKEMATCH (#2515): the original's rows for this test (TaskBasic.cpp:5207, columns 6 and 10) are those of
+        // Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;`, where this if/else gives one row at
+        // the condition; that form, and a ternary, are 243 bytes off, as cl stores m_endTime in each arm here
         if (m_time == -1)
             m_endTime = m_time;
         else

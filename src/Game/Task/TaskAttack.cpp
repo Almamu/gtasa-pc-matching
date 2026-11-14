@@ -206,9 +206,10 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
             pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
             if (pAnimBlock == NULL)
                 pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
+            blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
             if (pAnimBlock->m_loaded)
             {
-                CAnimManager::AddAnimBlockRef(pAnimBlock - CAnimManager::ms_aAnimBlocks);
+                CAnimManager::AddAnimBlockRef(blockIndex);
                 m_bAnimsReferenced = true;
             }
         }
@@ -283,13 +284,13 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
         if (pAnimRight)
             pAnimRight->SetBlendDelta(-8.0f);
         m_nComboSet = MCOMBO_IDLE;
-        m_nNextCommand = m_nLastCommand = MCOMMAND_IDLE;
+        m_nLastCommand = m_nNextCommand = MCOMMAND_IDLE;
         return;
     }
-    float fBlendScale = 1.0f / (CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.x) +
-                                CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y));
-    float fBlendX = fBlendScale * pPlayerPed->GetPlayerData()->m_vecFightMovement.x;
-    float fBlendY = fBlendScale * pPlayerPed->GetPlayerData()->m_vecFightMovement.y;
+    float fBlendLength = CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.x) +
+                         CMaths::Abs(pPlayerPed->GetPlayerData()->m_vecFightMovement.y);
+    float fBlendX = pPlayerPed->GetPlayerData()->m_vecFightMovement.x / fBlendLength;
+    float fBlendY = pPlayerPed->GetPlayerData()->m_vecFightMovement.y / fBlendLength;
     if (fBlendX > 0.0f)
     {
         if (pAnimLeft)
@@ -1953,16 +1954,15 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         {
             pAnimStance->SetBlendDelta(0.0f);
             pAnimStance->SetBlendAmount(
-                MAX(0.0f, pAnimStance->GetBlendAmount() - CTimer::GetTimeStep() * (8.0f / 50.0f)));
+                MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
         }
         fBlendAmountForMovement =
             1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +
-                                           CTimer::GetTimeStep() * pAnimStance->GetBlendDelta() * (1.0f / 50.0f)));
+                                           pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / 50.0f));
     }
 
-    float fBlendScale = 1.0f / fMoveLength;
-    float fBlendX = fBlendScale * m_vecMoveCommand.x * fBlendAmountForMovement;
-    float fBlendY = fBlendScale * m_vecMoveCommand.y * fBlendAmountForMovement;
+    float fBlendX = fBlendAmountForMovement * m_vecMoveCommand.x / fMoveLength;
+    float fBlendY = fBlendAmountForMovement * m_vecMoveCommand.y / fMoveLength;
 
     if (fBlendX > 0.0f)
     {
@@ -3183,7 +3183,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed *pPed)
                         m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
                     if (m_nButtonCounter > 533)
                         m_nButtonCounter = 533;
-                    pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * (50.0f / 1000.0f);
+                    pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * 50.0f / 1000.0f;
                 }
 
                 if (m_pTargetEntity)
