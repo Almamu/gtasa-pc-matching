@@ -2833,9 +2833,7 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed *pPed)
                 const CVector &vOtherPedPos = pOtherPed->GetPosition();
                 CVector vDiff;
                 vDiff.FromSubtract(vOtherPedPos, vPedPos);
-                // FAKEMATCH (#1766): one more C2 node than Android's text, for the GetTaskType() calls' order under
-                // CVector's out-of-class MagnitudeSqr; libGTASA has no row for the right side, so it can't show where
-                if (vDiff.MagnitudeSqr() < (ms_fChatRange * ms_fChatRange) &&
+                if (vDiff.MagnitudeSqr() < ms_fChatRange * ms_fChatRange &&
                     DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
                     DotProduct(vDiff, pOtherPed->GetMatrix().GetForward()) < 0.0f &&
                     CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))

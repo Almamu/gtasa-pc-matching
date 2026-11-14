@@ -168,7 +168,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50eb70,src/Game/Core/Camera.cpp,?Process_1rstPersonPedOnPC@CCam@@QAEXABVCVector@@MMM@Z,matching,2176,90,,,,
 50f3f0,src/Game/Core/Camera.cpp,?Process_Editor@CCam@@QAEXABVCVector@@MMM@Z,matching,1408,90,,,,
 50f970,src/Game/Core/Camera.cpp,?Process_FollowPedWithMouse@CCam@@QAEXABVCVector@@MMM@Z,matching,3152,90,,,,
-5105c0,src/Game/Core/Camera.cpp,?Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,nonmatching,5520,90,,,,
+5105c0,src/Game/Core/Camera.cpp,?Process_M16_1stPerson@CCam@@QAEXABVCVector@@MMM@Z,matching,5520,90,,,,
 511b50,src/Game/Core/Camera.cpp,?Process_Rocket@CCam@@QAEXABVCVector@@MMM_N@Z,matching,1472,90,,,,
 512110,src/Game/Core/Camera.cpp,?Process_WheelCam@CCam@@QAE_NABVCVector@@MMM@Z,matching,2560,90,,,,
 512b10,src/Game/Core/Camera.cpp,?Process_AttachedCam@CCam@@QAEXXZ,matching,992,90,,,,
