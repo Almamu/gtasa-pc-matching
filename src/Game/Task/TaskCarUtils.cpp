@@ -1213,6 +1213,13 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // (free3, 2026-11-13) The allocator log has pAnim (prio 30, order 132) coloured while only ebx is free and `this`
 // (prio -20) left with ebp; the original has them the other way round. Splitting the RF/RR door test into two arms
 // (S1, more `this` references) is worse: 359 -> 365 sequence-diff instructions.
+// (dl2, 2026-11-14) The DWARF's locals: besides the unused ones ddiff tried, the DWARF-only rS/rV/square/rW/cross and
+// rSclFrom/rSclTo/z/v/r are the RtQuatConvertToMatrix and RtQuatSlerp macros' own (the SDK's macros here too), and
+// the inlined CVehicleAnimGroupData::ComputeCriticalBlendTime(int, int) has Android's `const int animGroup =
+// GetAnimGroup(...)` (no change with it); the f/fMod/t constness matches the DWARF's at all four sites. The colour log
+// names the range that takes ebp first: tv1778, the inlined copy's &m_vehicleAnimGroups[group] (prio 30, order 410,
+// `lea ebp, [eax + m_vehicleAnimGroups]` at line 1386), coloured before pAnim (prio 30, order 132) at the tie, so pAnim
+// is left ebx; the original has that pointer in ebx and pAnim in ebp.
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;

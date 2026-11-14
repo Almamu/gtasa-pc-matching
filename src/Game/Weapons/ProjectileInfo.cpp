@@ -491,6 +491,10 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // still reads through gaProjectileInfo[i]: through pProjInfo cl reads [ebx+10h] and never stores the pointer, where
 // the original reads [i*9*4 + gaProjectileInfo.m_bProjectileActive]. Left at the top: the original scales i * 9 by 4
 // in both addresses, ours shifts it (lea eax, [ecx+ecx*8]; shl eax, 2).
+// (dl2, 2026-11-14) Read against the DWARF's locals: the only ones the draft lacks are Android's dropped block
+// `{ CVector vecTestPos = pProj->GetPosition() + pProj->m_vecMoveSpeed; ... }` round the type tests and the teargas
+// arm's unused `float fx = 0.0f, fy, fz`; each, and both, leave the code unchanged (2922 bytes, masked 167). No
+// inlined helper's local is missing (dconst/inl.py). The block is no `if` level, so it doesn't touch ch14's weight.
 void CProjectileInfo::Update()
 {
     if (CReplay::Mode == 1)

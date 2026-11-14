@@ -4147,6 +4147,10 @@ void CAutomobile::Render()
 }
 
 #ifdef NONMATCHING
+// (dl2, 2026-11-14) The DWARF's locals are ours one for one (HeightFound is one function-level float, so a separate
+// rear local isn't the original's), bar Android's unused pModelInfo, already tried. Statement order in the rear's
+// second test: HeightFound set after pEntityWeAreOnForVisibilityCheck gives masked 9 but 76 bytes (base 10, 50 bytes);
+// HeightFound last, the first test's `HeightFound` before `bHeightFound = true` and the test written `<` are no closer.
 // (x87d, 2026-11-13) The x87 move scan's pair here (6af6e4) belongs to the rear test's x87 stack use (the spill
 // split below), not to scheduling: the integer copy of HeightFound is simply absent from the original.
 // (free1, 2026-11-13) 12 instructions off by sequence diff, all in the rear's second test. The x87 log (#2107) has every
