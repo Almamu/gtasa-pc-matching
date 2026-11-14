@@ -255,7 +255,9 @@ public:
     CEffectUserList() { Flush(); }
     ~CEffectUserList() {}
     void Flush();
-    void AddUserByType(const int iPedTypeID)
+    // returns the bool where Android's is void: script9.cpp's copy (492cb0) keeps i in edx and bFoundSlot in al, as a
+    // void one doesn't (cl 13 and VC10 alike; VC10's matches Steam's 498640)
+    bool AddUserByType(const int iPedTypeID)
     {
         m_bUseList = true;
         int i = 0;
@@ -270,6 +272,7 @@ public:
             }
             i++;
         }
+        return bFoundSlot;
     }
     bool IsUserModel(const int iModelIndex)
     {
