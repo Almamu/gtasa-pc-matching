@@ -1326,6 +1326,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (gcols, 2026-11-14) The clamps ARE a macro: libGTASA's rows put each of them at a single column, the right-hand
+// side's first (skydive 513:20 and parachute 519:22 at three tabs, the air clamp 533:12 at two, the bike's MIN
+// 480:13), where an expression written out gets one column per operator under r15c (W3) - so the hand-written
+// ternaries below stand for a macro of the original's that isn't known yet (not PC's MIN/MAX, which thread, see below).
+// Mobile also clamps after the `if (pAnim)` (513 follows 510's test) where PC clamps inside it.
 // (solo16, 2026-11-14) The original's DWARF has bOnBike's location list going from 0 to 1 at the start of the
 // vehicle block's code (399ba0), so it is set true there (`bOnBike = true;`, then `if (bOnBike) { ... }`): compiles
 // the same 35 bytes. Mobile's clamp is MIN alone (480:13), so its line table doesn't show PC's lower bound.

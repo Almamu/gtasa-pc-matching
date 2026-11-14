@@ -4147,6 +4147,13 @@ void CAutomobile::Render()
 }
 
 #ifdef NONMATCHING
+// (gcols, 2026-11-14) libGTASA's line table gives both second tests' bodies (HeightFound, pEntityWeAreOn..., the two
+// tunnel flags) no rows at all: they are line 0 (front 12 instructions after 10914, rear likewise after 10959), where
+// this file compiled by r15c has a row per statement. So mobile's source has the body TWICE and clang merged the
+// copies (W2): Android's nested `if (bHeightFound) { if (Abs > Abs) {...} } else { bHeightFound = true; ... }`,
+// whose `if (bHeightFound)` (10893:7) and Abs test (10895) the rows also show. cl 13 doesn't merge them: that form for
+// both wheels is 0x57b bytes against the original's 0x4f0, so PC's source has ONE body (the `||` here) - a revision
+// difference, not a lead.
 // (dl2, 2026-11-14) The DWARF's locals are ours one for one (HeightFound is one function-level float, so a separate
 // rear local isn't the original's), bar Android's unused pModelInfo, already tried. Statement order in the rear's
 // second test: HeightFound set after pEntityWeAreOnForVisibilityCheck gives masked 9 but 76 bytes (base 10, 50 bytes);
