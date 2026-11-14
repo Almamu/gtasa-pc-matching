@@ -70,24 +70,6 @@ enum eFiringTasks
     FTASK_END,
 };
 
-// Android's PedIntelligence.h, as far as this file needs them (other files declare their own parts)
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        MAX_NUM_DECISION_MAKER_TYPES = 20,
-    };
-};
-
-class CDecisionMakerTypesFileLoader
-{
-public:
-    static void GetGrpDMName(const int index, char *pName);
-    static int LoadDecisionMaker(const char *pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
-    static void UnloadDecisionMaker(const int iDecisionMakerIndex);
-};
-
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
 // CEntitySeekPosCalculatorRadiusAngleOffset instance are the original's (see the comment on the class)
 template <typename T>

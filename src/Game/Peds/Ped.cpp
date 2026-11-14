@@ -86,17 +86,6 @@ inline void CEntity::SetTypePed()
     m_info.nType = ENTITY_TYPE_PED;
 }
 
-// Android's PedIntelligence.h declares it; no header here does yet
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        DEFAULT_DECISION_MAKER = -1,
-        PLAYER_DECISION_MAKER = -2
-    };
-};
-
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp

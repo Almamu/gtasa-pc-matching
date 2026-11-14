@@ -64,21 +64,6 @@ struct PedGroupPad26;
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
 
-// Android declares it in PedIntelligence.h; PC's PedIntelligence.cpp has its own, so only the values this file uses
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        DECISION_MAKER_GROUP_RANDOM_PASSIVE = 9,
-        MAX_NUM_DECISION_MAKER_TYPES = 20,
-    };
-    enum
-    {
-        DEFAULT_DECISION_MAKER = -1,
-    };
-};
-
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 

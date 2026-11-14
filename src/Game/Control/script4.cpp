@@ -66,19 +66,6 @@
 // Camera.cpp
 extern bool gPlayerPedVisible;
 
-// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        MAX_NUM_DECISION_MAKER_TYPES = 20,
-    };
-    static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-    static UInt16 ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-};
-
 // 0x4810C0: only Android's ped group case, as the original tests ArrayToUse against SCRIPT_THING_PED_GROUP alone
 int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
 {

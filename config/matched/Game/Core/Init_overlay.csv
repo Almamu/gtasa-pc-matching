@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ba850,src/Game/Core/Init_overlay.cpp,?Initialise@CHud@@SAXXZ,matching,112,90,,,,
 5ba8c0,src/Game/Core/Init_overlay.cpp,?Initialise@CTempColModels@@SAXXZ,matching,4048,90,,,,
 5bb890,src/Game/Core/Init_overlay.cpp,?LoadPedStats@CPedStats@@SAXXZ,matching,352,90,,,,
-5bb9f0,src/Game/Core/Init_overlay.cpp,?LoadEventIndices@CDecisionMakerTypes@@QAEXPAHPBD@Z,matching,208,90,,,,
+5bb9f0,src/Game/Core/Init_overlay.cpp,?LoadEventIndices@CDecisionMakerTypes@@AAEXPAHPBD@Z,matching,208,90,,,,
 5bbac0,src/Game/Core/Init_overlay.cpp,?Initialise@CTimeCycle@@SAX_N@Z,matching,1488,90,,,,
 5bc090,src/Game/Core/Init_overlay.cpp,?Initialise@CPopCycle@@SAXXZ,matching,1168,90,,,,
 5bc520,src/Game/Core/Init_overlay.cpp,?Init@CCamera@@QAEXXZ,matching,1008,90,,,,
