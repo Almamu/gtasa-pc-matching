@@ -1243,12 +1243,10 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
     if (entity.m_nFlags.bIsTempBuilding)
         return false;
 
-    // FAKEMATCH (#1684): Android has a reference to the forward vector, which adds the x components the other way
-    // round; the matrix local is what gives the original's load order
-    const CMatrix &mat = ped.GetMatrix();
     const CVector &v1 = ped.GetPosition();
+    const CVector &vDir = ped.GetMatrix().GetForward();
     CVector v2;
-    v2.FromAdd(v1, mat.GetForward());
+    v2.FromAdd(v1, vDir);
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
 

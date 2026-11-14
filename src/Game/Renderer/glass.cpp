@@ -248,10 +248,6 @@ void CGlass::FindWindowSectorList(CPtrList &list, float *pClosestDist, CEntity *
 {
     CPtrNode *pNode;
     float Distance;
-    // FAKEMATCH (#1270): three dead initialised locals (or 7, 11...), only there to move cl's local count: without them
-    // the x term subtracts its two GetPosition().x in the other order (8 bytes). An if/return CPlaceable::GetPosition()
-    // does the same, but breaks six matched functions elsewhere
-    Int32 nDead1 = 0, nDead2 = 0, nDead3 = 0;
 
     for (pNode = list.GetHeadPtr(); pNode;)
     {

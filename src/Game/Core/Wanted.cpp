@@ -544,12 +544,16 @@ void CWanted::UpdateCrimesQ()
 
 void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bPoliceDontReallyCare)
 {
+    float Multiplier;
     eWantedLevel OldWantedLevel = m_WantedLevel;
 
     if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
         return;
 
-    float Multiplier = CMaths::Max(0.0f, CDarkel::Status == 1 ? m_fMultiplier * 0.3f : m_fMultiplier);
+    if (CDarkel::Status == 1)
+        Multiplier = CMaths::Max(0.0f, m_fMultiplier * 0.3f);
+    else
+        Multiplier = CMaths::Max(0.0f, m_fMultiplier);
     if (CGangWars::GangWarFightingGoingOn())
         Multiplier = 0.0f;
 

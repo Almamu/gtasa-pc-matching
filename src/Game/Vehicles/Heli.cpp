@@ -110,8 +110,20 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
 
 // The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
 // original compares with a writable 0.15f in .data (8d33a4).
+// FAKEMATCH (#2518): five unused locals, each incremented (5 or 6 match; plain valued ones, 1 to 8, don't). Without
+// them the search light's m_SearchLightY sums its two products the other way round
 void CHeli::ProcessControl()
 {
+    Int32 nUnused0 = 0;
+    nUnused0++;
+    Int32 nUnused1 = 0;
+    nUnused1++;
+    Int32 nUnused2 = 0;
+    nUnused2++;
+    Int32 nUnused3 = 0;
+    nUnused3++;
+    Int32 nUnused4 = 0;
+    nUnused4++;
     CAutomobile::ProcessControl();
 
     if (!m_nVehicleFlags.bEngineOn)

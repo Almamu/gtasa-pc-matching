@@ -4283,9 +4283,8 @@ static float unk_8d1380 = 0.2f;
 static float unk_8d21f0 = 5.0f;
 
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
-// bleeds four frames in eight, and the rain splashes have no sniper distance: Android's bVisibleForCamera is gone, though
-// its three const locals stay (the valued locals' count decides which of the shadow distance's two camera copies is
-// subtracted first, in eights: their pointers' temporaries have to be C2's $1167 and $1168). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
+// bleeds four frames in eight, and the rain splashes have no sniper distance (Android's bVisibleForCamera and three
+// const locals stay, unread). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
 // if/else, which is what branches on the flag.
 // The splash's pos and vel are declared outside the loop and assigned in it, where Android declares them in the arm:
 // only a local that outlives the iteration has its stores kept ahead of the next member's load (x and y stored straight
@@ -4619,6 +4618,8 @@ void CPed::PreRenderAfterTest()
         const float CAM_DISTANCE_NOT_VISIBLE_SNIPER = 50.0f;
 
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
+
+        bool32 bVisibleForCamera = FALSE;
 
         if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
         {

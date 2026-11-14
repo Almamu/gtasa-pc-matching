@@ -64,19 +64,19 @@ void CDarkel::Update()
     {
     case 1:
     case 4:
-        TimeLeft = TimeLimit - (CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart);
+        TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
 
         if ((TimeLeft <= 0 && TimeLimit >= 0) || (Status == 4 && !CWorld::Players[1].pPed))
         {
             if (Status == 4)
             {
                 CGameLogic::GameState = 3;
-                CGameLogic::TimeOfLastEvent = CTimer::m_snTimeInMilliseconds;
+                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
             }
 
             Status = 3;
             CPopulation::m_AllRandomPedsThisType = -1;
-            TimeOfFrenzyStart = CTimer::m_snTimeInMilliseconds;
+            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
             DealWithWeaponChangeAtEndOfFrenzy();
         }
@@ -99,7 +99,7 @@ void CDarkel::Update()
             if (Status == 4)
             {
                 CGameLogic::GameState = 4;
-                CGameLogic::TimeOfLastEvent = CTimer::m_snTimeInMilliseconds;
+                CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
             }
 
             Status = 2;
@@ -107,7 +107,7 @@ void CDarkel::Update()
 
             if (bProperKillFrenzy)
                 CStats::IncrementStat(168, 1.0f);
-            TimeOfFrenzyStart = CTimer::m_snTimeInMilliseconds;
+            TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
             FindPlayerPed(-1)->SetWantedLevel(0);
 
             DealWithWeaponChangeAtEndOfFrenzy();
@@ -132,7 +132,7 @@ void CDarkel::DrawMessages()
     {
         if (bStandardSoundAndMessages)
         {
-            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
             if (TimeExpired >= 3000)
             {
                 if (TimeExpired < 11000 && pStartMessage)
@@ -141,7 +141,7 @@ void CDarkel::DrawMessages()
         }
         else
         {
-            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
             if (TimeExpired < 8000)
             {
                 if (pStartMessage)
@@ -171,7 +171,7 @@ void CDarkel::DrawMessages()
 
         if (TimeLimit >= 0)
         {
-            uint32 TimeLeft = TimeLimit - (CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart);
+            uint32 TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
             if (TimeLeft > 4000 || CTimer::m_FrameCounter & 1)
@@ -186,7 +186,7 @@ void CDarkel::DrawMessages()
     case 2:
         if (bStandardSoundAndMessages)
         {
-            TimeExpired = CTimer::m_snTimeInMilliseconds - TimeOfFrenzyStart;
+            TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
             if (TimeExpired < 5000)
                 CMessages::AddBigMessage(TheText.Get("KILLPA"), 3000, 0);
         }
@@ -217,7 +217,7 @@ void CDarkel::ResetOnPlayerDeath()
     {
         Status = 3;
         CPopulation::m_AllRandomPedsThisType = -1;
-        TimeOfFrenzyStart = CTimer::m_snTimeInMilliseconds;
+        TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
         DealWithWeaponChangeAtEndOfFrenzy();
     }
@@ -228,7 +228,7 @@ void CDarkel::FailKillFrenzy()
     if (Status == 4)
     {
         CGameLogic::GameState = 3;
-        CGameLogic::TimeOfLastEvent = CTimer::m_snTimeInMilliseconds;
+        CGameLogic::TimeOfLastEvent = CTimer::GetTimeInMilliseconds();
     }
 
     ResetOnPlayerDeath();
@@ -607,13 +607,13 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
 
     bStandardSoundAndMessages = ArgStandardSoundAndMessages;
     bNeedHeadShot = bArgNeedHeadShot;
-    TimeOfFrenzyStart = CTimer::m_snTimeInMilliseconds;
     TimeLimit = ArgTimeLimit;
+    TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
     PreviousTime = ArgTimeLimit / 1000;
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
     {
-        InterruptedWeaponTypeSelected = FindPlayerPed(-1)->GetWeapon()->m_eWeaponType;
+        InterruptedWeaponTypeSelected = FindPlayerPed(-1)->GetWeapon()->GetWeaponType();
         FindPlayerPed(-1)->RemoveWeaponAnims(InterruptedWeaponTypeSelected, -1000.0f);
         InterruptedWeaponType = FindPlayerPed(-1)
                                     ->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, 1)->m_nWeaponSlot]
