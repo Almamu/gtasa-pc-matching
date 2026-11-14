@@ -2666,6 +2666,13 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 // before multiplying in the object case, and clears m_bAlreadyHitByCar at the end. Tried for the store: a pointer
 // local assigned in that arm, at the player block's scope (dropped as dead). Not tried much past that: it's the
 // biggest function in the file, and the next step would be the event arguments' register choices.
+// (steam3, 2026-11-14) The player's last hit-speed arm now has the test both exes show, with a dead store for its
+// unknown body (see there): VC10 370 -> 86 instructions off Steam's 620a50 (the vehicle case is Steam's to the
+// instruction; what's left starts in the object case's damage block), cl 13 275 -> 226 masked and the original's
+// 0x114 frame. cl 13 drops the inner DotProduct test with a body it can see is dead, where 1.0 calls DotProduct out
+// of line and stores ebx (&pVehicle->m_vecMoveSpeed) to [esp+28h] (cornerAngle's slot): a dead store cl 13 kept, so
+// the original's target was probably something cl 13 couldn't prove dead. A pointer local (declared in the arm, at
+// the block's top, or NULL-initialised) doesn't keep it; vecHitOffset = m_vecMoveSpeed leaves code in VC10.
 void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
@@ -2724,9 +2731,14 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                         else
                         {
                             fHitSpeed = DotProduct(pVehicle->GetMatrix().GetRight(), pVehicle->m_vecMoveSpeed);
-                            // Android's dead read. PC tests fVehicleSpeedSqr > 0.1f * 0.1f, fHitSpeed < 0.1f and the
-                            // vehicle's right against the ped's forward here (see the comment above the function)
-                            pVehicle->m_vecMoveSpeed.MagnitudeSqr();
+                            // Both exes test these three; what the body did is unknown: Steam keeps the tests with
+                            // nothing after them, 1.0 stores &pVehicle->m_vecMoveSpeed to a dead slot. This dead store
+                            // stands in for it (VC10 then has Steam's tests; cl 13 still drops the inner one)
+                            if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f)
+                            {
+                                if (DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
+                                    cornerAngle = 0.0f;
+                            }
                         }
 
                         if (fHitSpeed > 0.1f)

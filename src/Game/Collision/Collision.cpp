@@ -1782,6 +1782,11 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (steam3, 2026-11-14) Steam's 414c50 is this function (`likely` pair: same calls and shape) and shows the code after
+// the switch's tests that no DWARF has: its three line-distance sums square fDistanceToPlane as a plain product
+// (`fmul st(0), st(0)`), not through CMaths::Sqr, which takes VC10 from 53 to 23 instructions off Steam with the same
+// instruction count (606); the term order doesn't matter to VC10. cl 13 is unchanged by it (30 masked, the split
+// members' numbers below). VC10's other 23 are x87 load orders in the axis dot products and edge tests.
 // (solo60, 2026-11-14) The first difference is the split members' numbers: the commute log has vec.y/z and
 // vecAxisA.y/z at $478/$608 and $474/$476 here, and $712/$714 and $704/$706 in ProcessSphereTriangle, whose same
 // text matches. Split members are numbered by the whole function (docs/decompiling.md#operand-order), so what moves
@@ -1873,7 +1878,7 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
             else
             {
                 float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
             }
         }
         else if (!bWithin2)
@@ -1888,7 +1893,7 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
             else
             {
                 float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
             }
         }
         else
@@ -1906,7 +1911,7 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
             {
                 float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
                                     CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
             }
         }
         break;
