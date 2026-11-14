@@ -119,6 +119,14 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (near8, 2026-11-14) No front-end symbol can make up swaps' 9 (below): with fDot as DotProduct, n.x ($22) and w.z ($16)
+// are first-pass numbers while n.z ($227) and w.x ($224) come from the later pass, so k symbols numbered ahead of w.z
+// add 3k to both sides of 2 w.z + n.z > w.x + 2 n.x, k between w.z and n.x add k to the left and 3k to the right, and
+// k after n.x add k to both; only later-pass numbers between w.x and n.z (10 of them; n.y and vv.y sit there now) would
+// do. Measured: 1-19 unused ints at the top give 4 or 15 bytes, 1-15 just ahead of fDot the same. That form (fDist as
+// `d + DotProduct(n, vPedPos)`) also sums fDist's products z, y, x where the original sums z, x, y. In the written-out
+// form here all six are first-pass (n 14/16/18, w 24/26/21), and y > z > x with n.z loaded first needs
+// 52 < n.z + 2 w.z < 58 with w.z < n.z = 18, which no shift of w.z alone gives.
 // (swaps, 2026-11-14) With fDot as DotProduct(n, w) and fDist as `d + DotProduct(n, vPedPos)` (or `... + d`), all
 // three of fDot's products load as the original's (n.z first) and only their sum order is off: y, x, z against y, z, x
 // (15 bytes). A product ranks as its higher operand plus twice the lower (+30h), so the original's order needs
