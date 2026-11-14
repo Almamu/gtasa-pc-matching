@@ -2146,7 +2146,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(1);
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
-        const int iEventType = pPed->GetPedIntelligence()->m_iHighestPriorityEventType;
+        const int iEventType = pPed->GetPedIntelligence()->GetHighestPriorityEventType();
         ScriptParams[0] = iEventType;
         StoreParameters(1);
         return 0;

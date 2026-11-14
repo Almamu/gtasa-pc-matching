@@ -16,7 +16,7 @@ name,label
 ?AddEntityToList@CMissionCleanup@@QAEXHE@Z,_ZN15CMissionCleanup15AddEntityToListEih
 ?AddScriptEffectSystem@CTheScripts@@SAHPAVFxSystem_c@@@Z,_ZN11CTheScripts21AddScriptEffectSystemEP10FxSystem_c
 ?AddScriptSearchLight@CTheScripts@@SAHMMMPAVCEntity@@MMMMM@Z,sub_493000
-?AddUserByType@CEffectUserList@@QAEXH@Z,sub_492cb0
+?AddUserByType@CEffectUserList@@QAE_NH@Z,sub_492cb0
 ?AttachPedToBike@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMMW4eWeaponType@@@Z,_ZN4CPed15AttachPedToBikeEP7CEntity7CVectortff11eWeaponType
 ?AttachPedToEntity@CPed@@QAEPAVCEntity@@PAV2@VCVector@@GMW4eWeaponType@@@Z,_ZN4CPed17AttachPedToEntityEP7CEntity7CVectortf11eWeaponType
 ?CleanUpOldReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity19CleanUpOldReferenceEPPS_

@@ -40,6 +40,7 @@ RwTexture *CVehicleModelInfo::ms_pLightsOnTexture;
 int8 CVehicleModelInfo::ms_compsUsed[2];
 uint8 CVehicleModelInfo::ms_currentCol[4];
 RwTexture *CVehicleModelInfo::ms_pRemapTexture;
+CVehicleModelInfo::CLinkedUpgradeList CVehicleModelInfo::ms_linkedUpgrades;
 
 RwTexture *gpWhiteTexture;
 

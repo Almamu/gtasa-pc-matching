@@ -4,6 +4,7 @@ label,base,offset
 ??1CEntitySeekPosCalculator@@QAE@XZ,__placed_f46a610,0
 ??1CTaskComplexClimb@@UAE@XZ,__placed_f46a6e0,0
 ??1CTaskComplexMoveSeekEntity@@UAE@XZ,__placed_f46ad70,0
+??1CTaskSimpleSetCharDecisionMaker@@UAE@XZ,__placed_f46af10,0
 ??_7CTaskComplexClimb@@UAEPAXI@Z,__placed_f46a6c0,0
 ??_GCTaskComplexMoveSeekEntity@@UAEPAXI@Z,__placed_f46ad50,0
 ??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z,__placed_f46aef0,0

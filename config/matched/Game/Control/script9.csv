@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 492c90,src/Game/Control/script9.cpp,?SetDisablePlayerSprint@CPlayerPed@@QAEXE@Z,matching,32,90,,,,
+492cb0,src/Game/Control/script9.cpp,?AddUserByType@CEffectUserList@@QAE_NH@Z,dual,64,90,,,,
 492cf0,src/Game/Control/script9.cpp,?SetFollowNodeThresholdDistance@CPedIntelligence@@QAEXM@Z,matching,16,90,,,,
 492d00,src/Game/Control/script9.cpp,?SetRepeatMode@CTaskComplexSequence@@QAEXH@Z,matching,16,90,,,,
 492d10,src/Game/Control/script9.cpp,??0CTaskSimpleTogglePedThreatScanner@@QAE@_N00@Z,matching,48,90,,,,

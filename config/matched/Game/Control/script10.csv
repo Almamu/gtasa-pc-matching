@@ -74,6 +74,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46ae40,src/Game/Control/script10.cpp,??4CAnimNameDescriptor@@QAEAAV0@ABV0@@Z,matching,64,90,,,,
 46ae80,src/Game/Control/script10.cpp,?Add@CPatrolRoute@@QAE_NABVCVector@@ABVCAnimNameDescriptor@@@Z,dual,112,90,,,,
 46aef0,src/Game/Control/script10.cpp,??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z,matching,32,90,,,,
+46af10,src/Game/Control/script10.cpp,??1CTaskSimpleSetCharDecisionMaker@@UAE@XZ,matching,16,90,,,,
 46af20,src/Game/Control/script10.cpp,?ComputeEntitySeekPos@CEntitySeekPosCalculatorStandard@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,matching,48,90,,,,
 46af50,src/Game/Control/script10.cpp,?ScriptTaskPickUpObject@CRunningScript@@QAEXH@Z,dual,592,90,837e70,48,cc,837e70
 46b1a0,src/Game/Control/script10.cpp,?AddToSuppressedCarModelArray@CTheScripts@@SAXH@Z,matching,96,90,,,,
