@@ -698,6 +698,14 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 // normalised
 // the original keeps i, which starts at 1, in ebx and tests m_bLastLosClear with it, while pNewSubTask stays on the stack;
 // a loop index declared here gets `mov ebx, 1`, but also a stack copy of it, and every register from there on differs
+// (solo7, 2026-11-14) Three forms the asm shows, 68 differing instructions to 20 (masked; 1087 bytes to 1127, as the
+// rest shifts): the loop's point goes through pos (the original copies it into pos's slot, esp+28h, which Add(pos)
+// pushes, then subtracts: `operator-` on two locals scores early=11 and inlines as the original's does, where
+// `Get(i) - lastpos` scores 14, one over inlS+5, and is called); Android's `GetSize() >= 2` (`cmp eax, 2; jl`); and
+// the end's CreateSubTask stored in pNewSubTask (the original stores it to pNewSubTask's slot and every return path
+// reads that slot). A loop-local `CVector point` instead of pos is the same code in other slots. Left: the original
+// has no slot for i (ebx from the top, the 1 pushed as `true` too) and loads pPed into ebp per block (and ebp is the
+// route in the loop), where cl keeps pPed in ebp throughout and i on the stack; Android's loop-local i loses the ebx 1.
 CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
@@ -778,7 +786,7 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                     d2 = diff.MagnitudeSqr();
                     if (d2 > ms_fTooCloseRadius * ms_fTooCloseRadius)
                     {
-                        if (m_PointRoute->GetSize() > 1)
+                        if (m_PointRoute->GetSize() >= 2)
                         {
                             last_but_one = m_PointRoute->Get(m_PointRoute->GetSize() - 2);
                             vec.FromSubtract(lastpos, last_but_one);
@@ -797,7 +805,8 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                 lastpos = m_PointRoute->Get(0);
                 for (; i < m_PointRoute->GetSize(); i++)
                 {
-                    diff = m_PointRoute->Get(i) - lastpos;
+                    pos = m_PointRoute->Get(i);
+                    diff = pos - lastpos;
                     total_length += diff.MagnitudeSqr();
                 }
                 total_length += (pPed->GetPosition() - m_pTargetPed->GetPosition()).MagnitudeSqr();
@@ -824,7 +833,7 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
     }
 
     if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-        return CreateSubTask(newTaskType, pPed);
+        pNewSubTask = CreateSubTask(newTaskType, pPed);
     return pNewSubTask;
 }
 #endif
