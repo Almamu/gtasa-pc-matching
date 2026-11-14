@@ -228,7 +228,8 @@ public:
     // Android's inline; defined in trafficlights.cpp, whose copy is the original's (49d210)
     static float GetLightsOnGroundBrightness();
     // FAKEMATCH (#973): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
-    // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green
+    // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green. Android's DWARF
+    // declares them Red, Green, Blue (TimeCycle.h 313-315) and its line table has the sum as a flat R + G + B
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();

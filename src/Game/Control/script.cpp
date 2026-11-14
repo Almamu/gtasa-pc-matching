@@ -3410,19 +3410,12 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
 }
 
 
-#ifdef NONMATCHING
-// (mrank, 2026-11-13) Register-masked sequence diff: 22 instructions, 21 of them the original's own UpdateCompareFlag
-// tails. IS_CHAR_IN_MODEL with a block-scope Bool8 of its own for the flag still has its tail merged (the copies are
-// compared as code, after the frame is packed), and `UpdateCompareFlag(pVehicle && ...)` is worse (45).
-// 0xadc bytes against the original's 0xb20, the same code but for registers and tails. STORE_CAR_CHAR_IS_IN's vehicle
-// and new index (ebp and ebx in the original) and CREATE_CHAR_INSIDE_CAR's vehicle and -1 (ebx and ebp) come out the
-// other way round, whatever variable or declaration order holds them. The original keeps its own copy of the
-// `mov [esp + 0x50]; push; call UpdateCompareFlag` tail in IS_CHAR_IN_CAR, IS_CHAR_IN_MODEL, IS_SCORE_GREATER,
-// IS_CHAR_DEAD and IS_CAR_DEAD, where cl merges them into other cases' tails, and IS_WANTED_LEVEL_GREATER and
-// IS_PLAYER_PRESSING_HORN store the flag and then push ecx without loading it (an if/else, an assignment and Android's
-// direct UpdateCompareFlag all reload it). ADD_SCORE goes through pPlayer, which Android declares and never uses. The
-// crack also rewrote the shared epilogue's `mov fs:[0], ecx` (469dc7). PC's LAUNCH_MISSION keeps no pointer to the
-// script, and SetVehicleCreatedBy takes one argument.
+// IS_CAR_DEAD sets its flag in each arm (`else LatestCmpFlagResult = TRUE;` twice), as the original stores the TRUE
+// after both tests: with Android's `LatestCmpFlagResult = TRUE;` ahead of the vehicle test, cross-jumping kept
+// IS_CAR_DEAD's UpdateCompareFlag tail and merged the other cases' flag tails into it (21 of 22 instructions); with a
+// store per arm it keeps IS_PLAYER_DEAD's, as the original does (blocks log `merge tail ... kept jmp@`, scr2). PC's
+// LAUNCH_MISSION keeps no pointer to the script, SetVehicleCreatedBy takes one argument, and ADD_SCORE goes through
+// pPlayer, which Android declares and never uses. The crack rewrote the shared epilogue's `mov fs:[0], ecx` (469dc7).
 Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -3726,13 +3719,16 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         return 0;
     case 281:  // COMMAND_IS_CAR_DEAD
         CollectParameters(1);
-        LatestCmpFlagResult = TRUE;
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         if (pVehicle)
         {
             if (pVehicle->GetStatus() != STATUS_WRECKED)
                 LatestCmpFlagResult = pVehicle->m_nVehicleFlags.bIsDrowning;
+            else
+                LatestCmpFlagResult = TRUE;
         }
+        else
+            LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case 290:  // COMMAND_IS_PLAYER_PRESSING_HORN
@@ -3775,7 +3771,6 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     }
     return -1;
 }
-#endif
 
 // Android's switch has three identical cases. As an if chain cl drops both compares and keeps one read of the type, as
 // the original does

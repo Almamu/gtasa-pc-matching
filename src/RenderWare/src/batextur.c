@@ -226,7 +226,8 @@ RwTexture *RwTextureCreate(RwRaster *raster)
         texture->name[0] = '\0';
         texture->mask[0] = '\0';
         texture->raster = raster;
-        /* FAKEMATCH (#1893): Android sets refCount after filterAddressing, which matches only the inlined copies */
+        /* FAKEMATCH (#1893): Android sets refCount after filterAddressing, which matches only the inlined copies.
+           Android's line table has refCount = 1 on line 1914 and filterAddressing = 0 on 1916: this order */
         texture->refCount = 1;
         texture->filterAddressing = 0;
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);

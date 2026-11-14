@@ -50,32 +50,17 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 
-// A draft, compiled outside NONMATCHING as it is what emits this file's copy of
-// CStreaming::SetMissionDoesntRequireAnimations (48b570). Its asm is still what's linked.
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
-// (scr2, 2026-11-13) The frame is the original's now: `frame-model.py original` put 1209's zero (in both arms) at
-// LatestCmpFlagResult's and NewX's offset and 1235's at NewZ's, so the original's temp_float was more than one
-// variable; holding 1209's zero in NewX gives every slot the original's (temp_float is then 1235's alone). Only 1289's
-// squaring is left (2 bytes): the commute log has x's square at hash 103.fcb0 ($1356) against y's 103.1270 ($1414),
-// and x needs 9 more symbol numbers ahead of it (9 unused valued ints give the original's order). Getter/member
-// swaps for the pools, Android's compare forms (all eight together move x by -32), 1289 without vecDiff2D or with
-// constructors, and the declaration order change nothing or too little.
-// (scr, 2026-11-13) Unused-locals screen: 10 or more unused valued ints at the top fix 1289's squaring (normalised
-// instructions 5 -> 0) but none of the slots below; Android's declarations are already all here.
 // Android's, with PC's changes: 1263 doesn't test the index for -1, 1283 records CurrCommand and clears space at
 // TempCoors without setting it in that case, 1298 and 1299 pass no label, and 1299 shows its help through sub_588e30.
-// It comes to the original's instructions except for two things. cl gives several locals and temporaries other frame
-// slots: NewY is at [esp + 0x2c] where the original has 0x38 (NewZ 0x44 for 0x40, Orientation 0x40 for 0x48), 1216's
-// first CVector and 1235's result are at 0x34 for 0x2c, the zero of 1209 and 1235 is at 0x2c for 0x10 and 0x40, and
-// 1272's floats trade places the same way; declaration order and 1216 without its float locals changed nothing. And in
-// 1289 the original squares y first and pops it (fld st(0); fmulp st(1)) where ours squares x first and keeps y
-// (fld st(1); fmul st(2) ... fstp st(1)), which makes it 2 bytes longer. In a test function with only 1289 and 1290 it
-// comes out as the original's.
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
+// 1209's zero is held in NewX (in both arms), which gives every frame slot the original's (`frame-model.py original`
+// put it at LatestCmpFlagResult's and NewX's offset, and 1235's at NewZ's), so the original's temp_float was more than
+// one variable. 1289's two squares are sorted by a hash of their C2 symbol numbers (commute log: x's $T+0 at 103.fcb0
+// against y's $T+4 at 103.1270); the original squares y first, which takes at least nine more symbols ahead of them
+// (9 to 14 unused valued ints all match, 8 doesn't). Android's declarations are all here; CMaths::Sqrt(MagnitudeSqr()),
+// a float for the result, the sum written out, 1289 without vecDiff2D, getter swaps and declaration order don't move it.
 Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -107,6 +92,9 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     CAnimBlock *pAnimBlock;
     int32 AnimBlockIndex;
     float fMinHeightAboveTerrain, fLowestFlightHeight;
+    // FAKEMATCH (#2351): nine more symbols turn 1289's two squares round (y's first, as in the original)
+    Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0;
+    Int32 nUnused7 = 0, nUnused8 = 0;
 
     switch (CurrCommand)
     {

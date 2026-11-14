@@ -44,6 +44,7 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GameState@CGameLogic@@2EA,_ZN10CGameLogic9GameStateE
 ?GetDecisionMakerTypes@CDecisionMakerTypes@@SAPAV1@XZ,?getInstance@CDecisionMakerMgr@@SAPAV1@@Z
+?GetIndex@?$CPool@VCObject@@VCCutsceneObject@@@@QAEHPAVCObject@@@Z,_CPool_CObject__handleOf
 ?GetIndex@?$CPool@VCPed@@VCCopPed@@@@QAEHPAVCPed@@@Z,_CPool_CPed__handleOf
 ?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,_CPool_CVehicle__handleOf
 ?GetIsStatic@CEntity@@QBE_NXZ,dummy_4633E0

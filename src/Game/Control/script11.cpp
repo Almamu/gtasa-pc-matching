@@ -544,30 +544,20 @@ void CTheScripts::InitialiseAllConnectLodObjects()
     }
 }
 
-#ifdef NONMATCHING
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: the original keeps free_index in
-// memory (weight 0 or less) and the loop in ebp; here the loop is coloured first, into ecx.
-// (gp3e, 2026-11-12) Statement generators (swap, else, lone brackets) and hand variants with combinations: free_index
-// initialised at its declaration (18 normalised against 21; free_index still in a register, not the original's stack
-// slot), Android's two loops (62), else-if for the free-slot test, int16 free_index or loop, a reference to the entry,
-// an early return when no slot is free, a while loop: none keeps free_index in memory.
-// the original keeps free_index on the stack (push ecx) and the loop counter in ebp, reading each Object1ID into ecx,
-// where cl keeps it in edx; its pool flag reads are [edi + edx] where cl's are [edx + edi], and its loop padding is a
-// 2-byte lea ebx, [ebx], both protection-rewritten
-// one loop on PC, where Android looks for the pair and for a free slot in two
-// dual.py --nonmatching (n4b): Steam's copy keeps both loop and free_index in memory ([ebp - 4], [ebp - 8]) where VC10
-// keeps them in registers, so something kept the two locals off registers in the original too
-// (md1, 2026-11-12) The allocator log has loop coloured before the loaded Object1ID and given ecx, where the original's
-// loop is in ebp with ecx, edx, esi and edi all taken; GetIndex read in the loop's tests (for cl to hoist) is 205 bytes.
+// one loop on PC, where Android looks for the pair and for a free slot in two. loop and free_index get their values
+// before the two indices are read (the original's stores come later only by scheduling): their live ranges then cross
+// the pool reads, so loop gets ebp and free_index stays in memory, where a `for (loop = 0; ...)` gives both registers
+// (colour log, scr2); Steam's VC10 copy stores loop first. Dual: the protection's bytes are [edx + edi] for cl's
+// [edi + edx] and a 2-byte lea ebx, [ebx] pad
 void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pObject2)
 {
-    int32 free_index, loop;
+    int32 loop = 0;
+    int32 free_index = -1;
 
     Int32 Obj1Id = CPools::GetObjectPool().GetIndex(pObject1);
     Int32 Obj2Id = CPools::GetObjectPool().GetIndex(pObject2);
 
-    free_index = -1;
-    for (loop = 0; loop < 10; loop++)
+    while (loop < 10)
     {
         if (ScriptConnectLodsObjects[loop].Object1ID == Obj1Id && ScriptConnectLodsObjects[loop].Object2ID == Obj2Id)
         {
@@ -577,6 +567,7 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
         {
             free_index = loop;
         }
+        loop++;
     }
 
     if (free_index != -1)
@@ -585,7 +576,6 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
         ScriptConnectLodsObjects[free_index].Object2ID = Obj2Id;
     }
 }
-#endif
 
 // cmp [edx + eax], cl where cl has [eax + edx]: a base and index the copy protection turned round
 // PC tests neither object and returns nothing, where Android returns whether both exist

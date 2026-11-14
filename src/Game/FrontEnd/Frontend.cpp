@@ -903,6 +903,11 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (tvscan, 2026-11-14) No natural -12: the function's only redundant float brackets are the two `(MAP_OFFSET_ - 140.0f)`
+// (-2, tv1548), the float locals (SECTION_SCALE, SECTION_BLANK_SCALE, xxx, yyy) are all read more than once, and
+// StretchX/StretchY without Android's new_size local go to 16 masked instructions. Unused ints inside the test's block,
+// just ahead of DrawRadarSectionMap, move the CRect's stretch temporaries (12: $T1029 -> $T1041, tvs unchanged, still 8
+// masked) but at 24 the tvs jump a pool (tv1550 -> tv1582) as well, so the stretch never catches up.
 // (v1tv, 2026-11-14) Masked diff: 8 instructions, one product in the section test (fstp/fxch/fmul [mem] where the
 // original has fst/fmul st(2)) and one in the CRect. Commute log: the CRect's last two products are tv1543 (81c0) against
 // `$T$1031` (80e0) and tv1550 (8380) against `$T$1029` (80a0); for the original's stretch-first order they need tv1539
