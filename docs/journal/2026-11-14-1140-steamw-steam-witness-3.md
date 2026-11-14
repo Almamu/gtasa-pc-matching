@@ -28,4 +28,3 @@
   them in VC10, with the wrong shift or schedule).
 - 4cc970: an expression that is a shift for cl 13 (`mov ah`) but that neither compiler folds into a byte test.
 - 4eccf0: the remaining case blocks against Steam's layout, case by case.
-- GenerateOneEmergencyServicesCar's draft may have the same one-clamp shape as 430050 had.
