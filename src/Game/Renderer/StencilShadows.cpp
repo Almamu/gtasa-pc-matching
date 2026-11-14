@@ -707,6 +707,9 @@ CVector *pointOut;
 // Also tried (n5a): 0 to 8 valued-local probes, a matrix reference instead of the pointer, the globals pointIn and
 // pointOut read directly (that gives the original's size, 0x7e0, but more registers differ), the two early tests
 // joined, the collision model through a reference, and the owner read at each use: none moves pEntity out of ebp
+// (solo27, 2026-11-14) someShittyCrash_afterCarBlownUp's EH alias is sub_70fae0's: {vecTip, vecOrigin, invMatrix} on all
+// 9 calls with one, and its frame is 0x150 against 0x144 the same way: freed of the vecFar* in the model, it's 312
+// bytes against the original's 324, as sub_70fae0's note has it
 // Android's CVector member; its copy (70f890) is at the head of this file's run
 inline void CVector::FromCross(const CVector &a, const CVector &b)
 {
@@ -757,6 +760,13 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 // loop had an i of its own (`for (Int32 i = 0; ...)` there alone leaves the bytes as they are, the frame being
 // dominated by vecOrigin/vecTip). In the model, that split plus vecOrigin/vecTip not live with vecFarA/B/C gives 21 of
 // the original's 27 slot groups; the 4-byte temporaries' groups still differ.
+// (solo27, 2026-11-14) `frame alias` log line: the EH alias on all 10 calls with one (the four before invMatrix, the
+// five after it and ~CMatrix; sub_70fa70's three have none) is {vecTip, vecOrigin, invMatrix}, all three function-scope
+// escaping locals, which every group has, so no later block can free them (docs/symptoms/2026-11-14-0602). The frame
+// model gives the original's two slots (vecOrigin with vecFarA, vecTip with vecFarC) when only the vecFar* conflicts
+// are taken off vecOrigin and vecTip, but that's still 12 bytes short (316 against 328), the same size as the block
+// form: the original has one more 12-byte slot, vecA's alone where this shares it with vec2. No source form found frees them from the else arm's vecFar* and not from the rest: scope (escaping locals are
+// live to the end of their scope) and ~CMatrix's alias (live to the end of the function) both cover the else arm.
 // (rgn2, 2026-11-13) Not a scheduler-region case: its one capped block (the triangle loop's vertex transforms) has
 // the original's instructions in the original's order. What differs is the frame, the vertex count's register, and the
 // order of four stores before the jle at 70fcca, which aren't in a capped block.
