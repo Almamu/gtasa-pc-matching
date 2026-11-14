@@ -629,26 +629,19 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with nine pad declarations to place it.
+// FAKEMATCH (#2103): declared here for its symbol number, with two pad declarations to place it.
 // Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's
 // number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
 // of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
 // accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. With 9 pads (and HandShakerPadN's ten ahead) it's at 13, with room for 6 fewer and 6 more symbols
+// the declarations above do now. With 2 pads (and HandShakerPadN's ten ahead) it's at 13, with room for 6 fewer and 6 more symbols
 // ahead of it (symptom 2026-11-13-0230; 30-37 match too)
 struct CameraPad1;
 struct CameraPad2;
-struct CameraPad3;
-struct CameraPad4;
-struct CameraPad5;
-struct CameraPad6;
-struct CameraPad7;
-struct CameraPad8;
-struct CameraPad9;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
-// FAKEMATCH (#2205): pad declarations (8 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
+// FAKEMATCH (#2205): pad declarations (12 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
 // latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
 // 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
 // 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
@@ -662,6 +655,10 @@ struct ArrestPad5;
 struct ArrestPad6;
 struct ArrestPad7;
 struct ArrestPad8;
+struct ArrestPad9;
+struct ArrestPad10;
+struct ArrestPad11;
+struct ArrestPad12;
 
 bool CCam::Using3rdPersonMouseCam()
 {

@@ -3,6 +3,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 446f80,src/Game/Control/garages.cpp,?EnableControlsGarages@CPad@@QAEXXZ,matching,16,90,,,,
 446fc0,src/Game/Control/garages.cpp,?GetPointer@cHandlingDataMgr@@QAEPAUtHandlingData@@E@Z,matching,32,90,,,,
 446ff0,src/Game/Control/garages.cpp,??0CAEAudioEntity@@QAE@XZ,matching,16,90,,,,
+447010,src/Game/Control/garages.cpp,?GetVehicleUpgradeArray@CVehicle@@QAEPAFXZ,matching,16,90,,,,
 447020,src/Game/Control/garages.cpp,?SetBodyDirtLevel@CVehicle@@QAEXM@Z,matching,16,90,,,,
 447060,src/Game/Control/garages.cpp,?SetState@CGarage@@QAEXE@Z,matching,16,90,,,,
 447070,src/Game/Control/garages.cpp,?GetState@CGarage@@QAEEXZ,matching,16,90,,,,

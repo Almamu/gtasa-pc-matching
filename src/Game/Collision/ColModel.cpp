@@ -269,16 +269,16 @@ void CCollisionData::CalculateTrianglePlanes()
 // the vectors are compressed here, 1/128 to a unit (CompressedFloat.h)
 void CCollisionData::GetTrianglePoint(CVector &pt, int32 index) const
 {
-    pt.x = m_pTriCompressedVectorArray[index].x / 128.0f;
-    pt.y = m_pTriCompressedVectorArray[index].y / 128.0f;
-    pt.z = m_pTriCompressedVectorArray[index].z / 128.0f;
+    pt.x = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].x);
+    pt.y = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].y);
+    pt.z = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].z);
 }
 
 void CCollisionData::GetShadTrianglePoint(CVector &pt, int32 index) const
 {
-    pt.x = m_pTriCompressedShadVectorArray[index].x / 128.0f;
-    pt.y = m_pTriCompressedShadVectorArray[index].y / 128.0f;
-    pt.z = m_pTriCompressedShadVectorArray[index].z / 128.0f;
+    pt.x = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].x);
+    pt.y = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].y);
+    pt.z = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].z);
 }
 
 void CCollisionData::RemoveTrianglePlanes()
