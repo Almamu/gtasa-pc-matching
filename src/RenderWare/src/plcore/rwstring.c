@@ -210,20 +210,11 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream)
     return string;
 }
 
-#ifdef NONMATCHING
-/* VC6 log (rwl2): not the inliner or the allocator. Both readers are inlined (sizes 179 and 213 against a budget of
-   1000, total 534), as in the original. The registers differ inside the readers (the original keeps length in ebp and
-   nativeString in baseString's slot; VC6 gives them ebx and edi), but the frame comes first. The original's
-   frame from the SDK object: length 0, bad-version RwError and the readers' baseString 4, version 0xc, the readers'
-   RwErrors 0x10, type 0x18, the readers' buffers 0x1c; VC6's frame has no log stage, so that and the bad-version
-   block's place are open (an inlined helper holding the chunk-find loop and its version check would put that error in
-   a helper's region, but nothing in Android has one).
-   Draft: the SDK's rwstring.obj has the game's bytes. Android's StringStreamRead and UnicodeStringStreamRead, which the
-   original inlines, with PC's version check: under VC6 that's the original's size (0x270), but its frame is one slot
-   short (0x98 against 0x9c). The original gives the bad version's error structure a slot of its own, shared with the
-   reader's baseString, and the readers' errors another; VC6 shares one between all three. It also places the
-   bad-version block straight after the loop, before the readers, where VC6 puts it last. Android's switch (sub, not
-   cmp), the version test with the arms the other way round and the three locals in any order didn't change that */
+/* Both readers are inlined into _rwStringStreamFindAndRead, their only caller, as in the original. libGTASA's DWARF
+ * and line table (the same SDK code) give their shape: baseString is the pointer that walks the string (`baseString +=
+ * bytesToRead` at its column) and nativeString, the start, is what they return and what UnicodeStringStreamRead frees.
+ * Walking nativeString and returning baseString, as Android's text does, gives the same code on armv7 but under VC6
+ * keeps the start in a register and the walker in memory, the other way round from the original (rwline2). */
 static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
 {
     char multiByteString[64];
@@ -257,13 +248,13 @@ static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32
 
         for (i = 0; i < bytesToRead; i++)
         {
-            nativeString[i] = multiByteString[i];
+            baseString[i] = multiByteString[i];
         }
 
-        nativeString += bytesToRead;
+        baseString += bytesToRead;
     }
 
-    return baseString;
+    return nativeString;
 }
 
 static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
@@ -297,7 +288,7 @@ static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, R
         {
             if (mallocced)
             {
-                RwFree(baseString);
+                RwFree(nativeString);
             }
             return NULL;
         }
@@ -307,25 +298,27 @@ static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, R
         CharCount = bytesToRead >> 1;
         for (i = 0; i < CharCount; i++)
         {
-            nativeString[i] = (RwChar)uniCodeString[i];
+            baseString[i] = (RwChar)uniCodeString[i];
         }
 
-        nativeString += CharCount;
+        baseString += CharCount;
     }
 
-    return baseString;
+    return nativeString;
 }
 
-/* (rw8) one result local in the caller with a break per case (235), an else-if chain (same), a switch on the type
-   (212), StringStreamRead's buffer test reordered (132) or the NULL test after the malloc arm (same), the helpers'
-   loop locals at function level and the caller's declarations split or reordered (all byte-identical) */
+/* The version test goes through a `valid` local, which libGTASA's DWARF lists (line 346, `const RwBool`, in the
+   loop's block): with the test written inline, VC6 placed the bad-version block after the readers and shared one
+   RwError slot between it and the readers' errors (rwline2) */
 RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream)
 {
     RwUInt32 type, length, version;
 
     while (_rwStreamReadChunkHeader(stream, &type, &length, &version, NULL))
     {
-        if (!(version >= rwLIBRARYBASEVERSION && version <= rwLIBRARYCURRENTVERSION))
+        const RwBool valid = (version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION);
+
+        if (!valid)
         {
             RWERRORCORE((E_RW_BADVERSION));
             return NULL;
@@ -349,4 +342,3 @@ RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream)
 
     return NULL;
 }
-#endif
