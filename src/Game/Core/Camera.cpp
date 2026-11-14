@@ -386,6 +386,52 @@ public:
     void Process(float degree);
 };
 
+// FAKEMATCH (#1980): 43 pad declarations put gHandShaker in Process_DW_CamManCam's window (19-61 of them match) since #2435's
+// Maths.h. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
+// at 32-34 and 39-51 of them and ArrestCamOne at 0-47, so 43 is the middle of the run all three share (39-47)
+struct HandShakerPad1;
+struct HandShakerPad2;
+struct HandShakerPad3;
+struct HandShakerPad4;
+struct HandShakerPad5;
+struct HandShakerPad6;
+struct HandShakerPad7;
+struct HandShakerPad8;
+struct HandShakerPad9;
+struct HandShakerPad10;
+struct HandShakerPad11;
+struct HandShakerPad12;
+struct HandShakerPad13;
+struct HandShakerPad14;
+struct HandShakerPad15;
+struct HandShakerPad16;
+struct HandShakerPad17;
+struct HandShakerPad18;
+struct HandShakerPad19;
+struct HandShakerPad20;
+struct HandShakerPad21;
+struct HandShakerPad22;
+struct HandShakerPad23;
+struct HandShakerPad24;
+struct HandShakerPad25;
+struct HandShakerPad26;
+struct HandShakerPad27;
+struct HandShakerPad28;
+struct HandShakerPad29;
+struct HandShakerPad30;
+struct HandShakerPad31;
+struct HandShakerPad32;
+struct HandShakerPad33;
+struct HandShakerPad34;
+struct HandShakerPad35;
+struct HandShakerPad36;
+struct HandShakerPad37;
+struct HandShakerPad38;
+struct HandShakerPad39;
+struct HandShakerPad40;
+struct HandShakerPad41;
+struct HandShakerPad42;
+struct HandShakerPad43;
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const
@@ -588,7 +634,7 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
 // of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
 // accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. With 19 pads it's at 13, with room for 6 fewer and 6 more symbols
+// the declarations above do now. With 9 pads (and HandShakerPadN's ten ahead) it's at 13, with room for 6 fewer and 6 more symbols
 // ahead of it (symptom 2026-11-13-0230; 30-37 match too)
 struct CameraPad1;
 struct CameraPad2;
@@ -599,16 +645,6 @@ struct CameraPad6;
 struct CameraPad7;
 struct CameraPad8;
 struct CameraPad9;
-struct CameraPad10;
-struct CameraPad11;
-struct CameraPad12;
-struct CameraPad13;
-struct CameraPad14;
-struct CameraPad15;
-struct CameraPad16;
-struct CameraPad17;
-struct CameraPad18;
-struct CameraPad19;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
