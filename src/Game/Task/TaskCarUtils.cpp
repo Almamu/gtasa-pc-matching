@@ -1194,6 +1194,15 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (col2, 2026-11-14) The GETOUT block's (blk67) referenced ranges are pVehicle (cost 2), pAnim (8), tv1778 (6),
+// tv1693 (4) and $T40949 (8); the anim id's edi and the second hierarchy load add none. A codeless extra name adds no
+// range either, so all of these leave the tie at 30/30 (order 410 against 132): `const int animId =
+// pAnim->GetAnimId();` passed in, `CAnimBlendAssociation *pAssoc = pAnim;` for the two time reads, `const int
+// animGroup = pVehicle->pHandling->AnimGroup;` passed in, an `(int)` cast on the anim id, f/fMod/t not const, and on
+// pAnim's side fSidePos through a `CVector vecDiff` or with DotProduct's arguments swapped. The line table has nothing
+// between f (2350), fMod (2352) and t (2354) but blank or code-less lines. So the extra range in the original has to
+// be one that carries code, and every instruction of this block is the original's but for the registers: the lead is
+// a block pAnim lives through unreferenced with one range fewer (any of them gives 31 > 30), not this block.
 // (idareg, 2026-11-14) At equal prio cl colours the higher `order` first (C2.DLL read, symptom 2026-11-14-1112), so
 // tv1778 (order 410) goes before pAnim (order 132). tv1778 lives in one block, with n=5 ranges referenced there and
 // cost 6: prio 5*6 = 30; pAnim gets 5*8 from that same block. One more range referenced in that block (probe

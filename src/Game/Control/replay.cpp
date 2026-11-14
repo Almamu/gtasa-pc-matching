@@ -1985,6 +1985,16 @@ void CReplay::Update()
 // expression the compiler could evaluate again. A `int32 VehicleIndex` local for m_VehiclePoolConversion[...] (used by
 // GetSlot and the new, or by the new only) makes VC10 save the unshifted index instead (357 and 1094 off). Steam and
 // 1.0 also load pAddress into two registers at the top (edi/ebx, ebx/ebp), where this loads it once.
+// (solo51, 2026-11-14) Read with C2's estimator (docs/symptoms/2026-11-14-1115-*, 1116): case 1's GetSlot calls at
+// weighted 38 (early 26) are at 0.24 of the top, the start of a case of the 20-target table (the `while` body's 9.5,
+// halved by the range test, a twentieth each), and case 5's ScaleAll is there too: it scores 111 at the start of case
+// 3 or case 6 as well. The difference is ScaleAll's loops: a callee with a loop is weighed from about twice its early
+// (ScaleAll alone at a function's top scores early 39, weighted 76; docs/symptoms/2026-11-14-1201-a-callee-with-*),
+// so here (6 * 76 + 76 / f) / 7 < 74 needs f over 1.2, hotter than the function's top, which no case of this switch
+// is (`for (;;)`, a do-while and the 8 test in the `while`'s condition give 110). So cl 13 can't have scored ScaleAll
+// at this site: the original's two inlined copies were __forceinline or written out there, or ScaleAll's body was
+// another, cheaper one that still compiles to 45af40 (the `i += 4` loop scores the same 76, each row's three
+// products written out in the loop 121).
 // Triage (tri3, 2026-11-13): inline, M. ScaleAll: go=0 early=39 weighted=111 (inlT 74). weighted = (early * 1e8 / freq
 // + 2 * early) / 3 puts the camera case's frequency near 1.5e7, against 4.2e7 at case 1's GetSlot sites (weighted 38),
 // and inlining needs it 1.8 times hotter. Moving case 5 to the top of the switch leaves it at 111, so it isn't the case

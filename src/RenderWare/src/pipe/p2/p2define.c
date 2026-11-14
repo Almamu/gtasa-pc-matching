@@ -790,6 +790,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rwinl, 2026-11-14) The call list's difference (23 calls against the SDK object's 21: one __rwerror/RwErrorSet pair
+   more) isn't an inline verdict: the exact replay gives the SDK object's calls. Ours has two blocks for error 0x24
+   (push 24h, at 1eb and 52a) where the SDK object has one. With every RwError in one slot ([esp+20h] in the SDK
+   object) the two blocks are identical and VC6 merges them, so the missing pair follows from the slot question
+   below. */
 /* (idavc6) Not the inliner: the exact replay of VC6's inliner (docs/symptoms/2026-11-14-1107-*) reproduces this
    function's log and gives rwcore.lib's calls. PipelineUnlockTopSort is the last call of the list (left=1), so whether
    it's charged (plain static: 292, and PipelineTallyInputs' 194 under it) or not (__forceinline: neither) changes no
