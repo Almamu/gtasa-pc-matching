@@ -3133,9 +3133,13 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // speed (a uint8 on PC) is read where it's used, as in Android; cl converts it once per point all the same, and the
 // speed's code now matches (masked 67 -> 40, 483 -> 476 bytes). The DWARF's other locals change nothing: its unused
 // fTimeWidthMult (declared, or holding the speed, or the time factor of either width) and the boat block's
-// `float fade = 1.0f;`. Left: the x87 log still sends vec2dDirA's loop range (ids 83/84, prio 4, order 299/301, the
-// highest order at prio 4) to the stack; its range before the loop is memory (weight 0), as the original's is
-// throughout, and the frame slots follow.
+// `float fade = 1.0f;`. With vec2dDirA copied FIRST at the loop's end (Android copies it last; its line table puts all
+// three copies at 4696:16, so it doesn't give their order) the x87 log no longer sends vec2dDirA's loop range to the
+// stack: it stays in memory and is copied with ecx/edx, as in the original (masked 16, 460 bytes). Left: the frame.
+// The original has the element count, the point's int, LoopBoats and fWaveZ at 0x28/0x2c/0x30/0x34, where ours has
+// fWaveZ first; tools/frame-model.py `whatif` gives exactly the original's order with fWaveZ one reference fewer
+// (fWaveZ:-1), but the original passes fWaveZ's slot twice too. Also one `fstp; fld` of vec2dDirB.y where the original
+// has `fst`. A `for` for LoopBoats changes nothing.
 // Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is read as Android does (a uint8 here); the wake
 // widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
 // product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first
@@ -3247,9 +3251,9 @@ void CWaterLevel::RenderBoatWakes()
                                       fWaveZ);
                 }
 
+                vec2dDirA = vec2dDirB;
                 fWakeWidthA = fWakeWidthB;
                 fWakeAlphaA = fWakeAlphaB;
-                vec2dDirA = vec2dDirB;
             }
         }
         LoopBoats++;
