@@ -252,7 +252,7 @@ void CWaterCannon::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
-// FAKEMATCH (#NNNN): one unused valued local; without it the squared distance's x term subtracts its two
+// FAKEMATCH (#2518): one unused valued local; without it the squared distance's x term subtracts its two
 // GetPosition().x the other way round (any count but a multiple of four matches; Android's vWaterSpeed/vWaterPos
 // references and its chained Min/Max assignments change the code)
 void CWaterCannon::PushPeds()

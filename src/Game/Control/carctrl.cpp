@@ -2464,7 +2464,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
 }
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
-// FAKEMATCH (#NNNN): one unused valued local. The text is Android's, and its locals are the DWARF's, but without it the
+// FAKEMATCH (#2518): one unused valued local. The text is Android's, and its locals are the DWARF's, but without it the
 // distance's x term subtracts its two GetPosition().x the other way round (any count but a multiple of four matches)
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 {

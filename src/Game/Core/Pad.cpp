@@ -1418,7 +1418,7 @@ CControllerState CPad::ReconcileTwoControllersInput(const CControllerState &From
     return ReconState;
 }
 
-// FAKEMATCH (#NNNN): one unused valued local (1 to 7 match); without it the squared distance's x term loads its
+// FAKEMATCH (#2518): one unused valued local (1 to 7 match); without it the squared distance's x term loads its
 // factors the other way round. PC only, so there's no Android text or DWARF for it
 void CPad::StartShake_Train(float X, float Y)
 {
