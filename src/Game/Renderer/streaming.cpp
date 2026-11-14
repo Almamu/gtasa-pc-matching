@@ -1385,34 +1385,17 @@ void CStreaming::ForceLayerToRead(int32 layer)
     gForcedLayer = layer;
 }
 
-// (solo5, 2026-11-14) Why the breaks' block sits after the anim test: the blocks log has `invert jcc@1475` (the anim
-// test's last `!= STREAMING_READING`) and `pull L36408@1494 after jmp@1479`, and the block can be pulled because nothing
-// falls into it. The `totalSize -= size; break;` exit still has i in edx from the `i > 0` test, so it jumps past the
-// fill block's `mov edx, [i]` reload, straight to its `cmp edx, 16`. The original reloads i into eax there (`mov eax,
-// [esp + 18h]` at 40cef8), so its sub block can't skip the load and falls into it, and the fill stays after the loop's
-// latch. So the layout follows the register of the fill's i. No change (439 bytes) from Android's outer `if (index !=
-// -1) { ... }` round everything, its unused pToLoad, txdIndex, bOnHardDrive and bCopyToHardDrive, or the fill as
-// `while (i < 16) ms_channel[ch].currentLoading[i++] = -1;`.
-// (free1, 2026-11-13) The colour log: the loop's index * 20 (tv417) is coloured while a range that can only take ebx
-// (tv431, &ms_aInfoForModel[index], prefer ebp:1) is still to come, so the pick scores ebx 3900 and gives tv417 ebp;
-// tv431 then takes ebx. The original has them the other way round, so in it tv431 isn't confined to ebx when tv417 is
-// picked (or tv431 goes first). (Most of the sequence diff's 101 is relocated `[reg + disp]` operands it doesn't
-// normalise; the real differences are this pair and the breaks' block placement.)
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: RemoveFromList moved above the loop's tests scores 27 against 91, and
-// currentLoading[i] set before them 32, but the first changes meaning and the original stores currentLoading[i] after
-// the tests.
-// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 91
-// normalised
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CStreamingInfo::GetNextModelOnCd (4070d0)
-// for this function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// written from the asm: the code is the original's up to the loop, but in the loop the original keeps index * 20 in ebx and
-// &ms_aInfoForModel[index] in ebp, where this swaps them, and it places the block the loop's breaks go to (the fill of the
-// unused slots and what follows) after the loop's end, where cl puts it after the anim block test. PC's code has checks
-// Android's doesn't (the TXD's sub_409a90 in the first loop, the model's TXD status, the aIndex stores), and
-// ms_streamingBufferSize is signed, as in Android
+// pToLoad is the DWARF's (a CStreamingInfo * with no location; Android's text declares it unused). Where the original
+// used it is a guess read off the registers: the original keeps &ms_aInfoForModel[index] in ebp only for the status
+// store, RemoveFromList's this and the ClearFlag store, and reads the rest through index * 20 in ebx, so pToLoad is set
+// just before SetStatus and used for those three (SetStatus and one of the other two through it match too; reading
+// IsFlagSet or GetNextModelOnCd through it, or setting it at the loop's top, doesn't). Without it cl swaps ebx and ebp, and the fill's reload of i then
+// moves the breaks' block after the anim test (solo5's and free1's readings). The original stores loadSize before
+// loadStart. PC's code has checks Android's doesn't (the TXD's sub_409a90 in the first loop, the model's TXD status,
+// the aIndex stores), and ms_streamingBufferSize is signed, as in Android
 void CStreaming::RequestModelStream(int32 ch)
 {
+    CStreamingInfo *pToLoad;
     uint32 startPosn;
     uint32 posn, size;
     int32 index;
@@ -1519,12 +1502,13 @@ void CStreaming::RequestModelStream(int32 ch)
                 bIsLoadingLargeFile = true;
         }
 
-        ms_aInfoForModel[index].SetStatus(STREAMING_READING);
-        ms_aInfoForModel[index].RemoveFromList();
+        pToLoad = &ms_aInfoForModel[index];
+        pToLoad->SetStatus(STREAMING_READING);
+        pToLoad->RemoveFromList();
         ms_numModelsRequested--;
         if (ms_aInfoForModel[index].IsFlagSet(STREAMING_PRIORITY_REQUEST))
         {
-            ms_aInfoForModel[index].ClearFlag(STREAMING_PRIORITY_REQUEST);
+            pToLoad->ClearFlag(STREAMING_PRIORITY_REQUEST);
             ms_numPriorityRequests--;
         }
 
@@ -1538,8 +1522,8 @@ void CStreaming::RequestModelStream(int32 ch)
 
     ms_channel[ch].status = STATUS_LOADING;
     ms_channel[ch].loadTime = 0;
-    ms_channel[ch].loadStart = startPosn;
     ms_channel[ch].loadSize = totalSize;
+    ms_channel[ch].loadStart = startPosn;
     ms_channel[ch].attempts = 0;
 
     if (gbForceLayerRead)

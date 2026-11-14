@@ -190,7 +190,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 40c450,src/Game/Renderer/streaming.cpp,?ProcessEntitiesInSectorList@CStreaming@@SAXAAVCPtrList@@I@Z,matching,208,90,,,,
 40c520,src/Game/Renderer/streaming.cpp,?AddLodsToRequestList@CStreaming@@SAXABVCVector@@I@Z,matching,400,90,,,,
 40c6b0,src/Game/Renderer/streaming.cpp,?ConvertBufferToObject@CStreaming@@SA_NPADHH@Z,nonmatching,1264,00,,,,
-40cba0,src/Game/Renderer/streaming.cpp,?RequestModelStream@CStreaming@@SAXH@Z,nonmatching,992,90,,,,
+40cba0,src/Game/Renderer/streaming.cpp,?RequestModelStream@CStreaming@@SAXH@Z,matching,992,90,,,,
 40cf80,src/Game/Renderer/streaming.cpp,?RemoveAllUnusedModels@CStreaming@@SAXXZ,dual,80,90,,,,
 40cfd0,src/Game/Renderer/streaming.cpp,?RemoveLeastUsedModel@CStreaming@@SA_NI@Z,matching,672,90,,,,
 40d270,src/Game/Renderer/streaming.cpp,?sub_40D270@CStreaming@@SA_NH@Z,matching,128,90,,,,
