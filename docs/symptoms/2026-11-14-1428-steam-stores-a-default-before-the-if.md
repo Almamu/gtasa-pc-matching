@@ -9,7 +9,8 @@ stores it before `if (bIsBoat)`, and lays the boat arm's `!GetWaterLevel` delete
 declaration initialisers also run in declaration order: its three bools are initialised bTopDown, bMadDriver,
 bNoPoliceChasing, the reverse of Android's declarations.
 
-**Try:** move the store above the if (the boat arm then overwrites it), turn the water test round so the then-arm is
-the delete, and declare the bools in Steam's order: cl 13 166 -> 40 -> 19 masked instructions. The same draft's bound
-radius, which Steam loads into a slot before GetPosition()'s test, is Android's `GetBoundRadius()` getter where the
-draft read `GetBoundSphere().m_fRadius` (40 -> 21).
+**Try:** move the store above the if (the boat arm then overwrites it), turn the water test round so the then-arm is the
+delete, and declare the bools in Steam's order: cl 13 166 -> 40 -> 19 masked instructions (9 with `DirX = DirY =
+0.707f;` as one chain and main's CVector). The same draft's bound radius, which Steam loads into a slot before
+GetPosition()'s test, is Android's `GetBoundRadius()` getter where the draft read `GetBoundSphere().m_fRadius` (40 ->
+21).
