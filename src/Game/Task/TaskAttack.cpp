@@ -5634,8 +5634,10 @@ CTask *CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed *pPed)
             (CCullZones::NoPolice() || (m_pTargetPed->m_pGroundPhysical != NULL) &&
                                            m_pTargetPed->m_pGroundPhysical != pPed->m_pGroundPhysical &&
                                            fDistanceToTarget < 5.0f) &&
-            // FAKEMATCH (#1731): Android tests pPlayerPed once; the second test (CreateNextSubTask's form, folded
-            // away) is what keeps CPedType::IsGangType a call (weighted 71 without it, inlT 74)
+            // the second pPlayerPed test is the original's (Android tests it once): in libGTASA.so's line table this
+            // line (TaskAttack.cpp:5354) starts at column 7, the m_bStoppedMoving read spans 21-65 and the `&&` after
+            // it is at 67, which leaves exactly `pPlayerPed && ` ahead of the read. cl folds it away, but it keeps
+            // CPedType::IsGangType a call (weighted 71 without it, inlT 74)
             pPlayerPed && pPlayerPed->GetPlayerData()->m_bStoppedMoving &&
             (CPedType::IsGangType(pPed->GetPedType()) || pPed->GetPedType() == PEDTYPE_COP) &&
             pPed->GetCharCreatedBy() != MISSION_CHAR)
