@@ -30,4 +30,9 @@ by `m_cameraMatrix` at 0x974), and `ResetKeyboardStatics` (PC's Init sets Rotati
 room for one more symbol ahead of gHCM, and D's nine DWARF-shown symbols can only come in with gHandShaker's `extern`
 moved too. The /DNONMATCHING result (all three match with no pad) still says the drafts' bodies are the rest.
 
+**On top of #2498** (asmonly's inline-copy accessors, open at the time; merged locally and not pushed): its inline
+`GetOldMatrix` replaces this change's declaration of it, and the pad's window becomes 34-39 (with none, HeliChaseCam is
+off by 4 bytes and ProcessArrestCamOne by 5). With 36 the whole build matches, PedGroup's pad included at #2498's count.
+So the pad comes back once #2498 is in: the header symbols it adds are more than this change's last one of room.
+
 **Next:** PedGroup's pad needs 26 (one fewer) on this tree. D waits for a reason to place gHandShaker elsewhere.
