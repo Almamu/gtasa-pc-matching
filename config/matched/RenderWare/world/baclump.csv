@@ -60,7 +60,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 74b000,src/RenderWare/world/baclump.c,_ClumpAtomicAddSize,matching,48,90,,,,
 74b030,src/RenderWare/world/baclump.c,_RpAtomicStreamRead,matching,48,90,,,,
 74b060,src/RenderWare/world/baclump.c,_ClumpAtomicStreamRead,matching,960,90,,,,
-74b420,src/RenderWare/world/baclump.c,_RpClumpStreamRead,nonmatching,2208,00,,,,
+74b420,src/RenderWare/world/baclump.c,_RpClumpStreamRead,matching,2208,90,,,,
 74bcc0,src/RenderWare/world/baclump.c,_DestroyClumpAtomic,matching,128,90,,,,
 74bd40,src/RenderWare/world/baclump.c,__rpClumpChunkInfoRead,matching,96,90,,,,
 74bda0,src/RenderWare/world/baclump.c,_RpAtomicRegisterPlugin,matching,48,90,,,,

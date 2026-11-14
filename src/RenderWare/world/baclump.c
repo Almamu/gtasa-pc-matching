@@ -1511,22 +1511,18 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
 }
 
 
-/* (rwl, read against the asm with VC6's inliner log) The original sets the clump's frame as soon as the frame list is
+/* Matches (rwline2). The shape is rwl's (below), and libGTASA's columns give the three reads tested through status:
+   `status = (NULL != _rwFrameListStreamRead(stream, &fl));` (the call at column 27), the same for the inlined
+   GeometryListStreamRead (its test a line below the call) and `status = (_rwPluginRegistryReadDataChunks(...) !=
+   NULL);` (column 19). Written `NULL != x`, the inlined GeometryListStreamRead's success value (&gl) stays tested, as in
+   the original (`lea eax, [esp + 28h]; test eax, eax; jne`), where VC6 folds `!x` and `x != NULL` away; and the extra
+   comparisons make RpClumpStreamRead's inliner size 1013, so the first GeometryListDeinitialize in
+   GeometryListStreamRead is inlined and the other two called, as in the original.
+   (rwl, read against the asm with VC6's inliner log) The original sets the clump's frame as soon as the frame list is
    read, destroys the frame list and the clump when the geometry list's chunk is missing, and its GeometryListStreamRead
-   counts numGeoms up as it reads and frees the list when a geometry fails (above). With those, its first ~300
-   instructions are the original's (aligned diff 492 -> 267 lines). The first difference left: after the inlined
-   GeometryListStreamRead the original still tests the returned &gl (`lea eax, [esp + 28h]; test eax, eax; jne`, with
-   the failure path after it), where VC6 folds it away; `== NULL`, the result in status or in a pointer local, and the
-   success return after the if don't keep it. The inliner: VC6 gives the inlined GeometryListStreamRead's calls (1984 -
-   3 * 191 - 312) / 13 = 84 each, and the original inlines the first GeometryListDeinitialize (87) and calls the other
-   two, so the original has 32 more to share there: RpClumpStreamRead 16 bigger (every test written out, `status ==
-   FALSE`, `== NULL`, gives 1012 and exactly the original's verdicts for all 16 calls), GeometryListStreamRead 32 smaller,
-   or one call fewer after it. */
-/* Draft, Android's code, not compared closely: the original inlines GeometryListStreamRead and RpClumpDestroy (three
-   times) and gives each failure its own RWERROR and epilogue in place. It's compiled in the matching build, with
-   GeometryListStreamRead above, though its asm is what's linked: it calls DestroyClumpLight and DestroyClumpCamera out of
-   line, as the original does, and the original's other such caller is the RpClumpClone draft. VC6 inlines both into
-   everything else and would drop them. */
+   counts numGeoms up as it reads and frees the list when a geometry fails (above). It's compiled in the matching
+   build with GeometryListStreamRead above, and calls DestroyClumpLight and DestroyClumpCamera out of line as the
+   original does (VC6 inlines both into everything else and would drop them). */
 RpClump *RpClumpStreamRead(RwStream *stream)
 {
     RwBool status;
@@ -1572,7 +1568,8 @@ RpClump *RpClumpStreamRead(RwStream *stream)
             return NULL;
         }
 
-        if (!_rwFrameListStreamRead(stream, &fl))
+        status = (NULL != _rwFrameListStreamRead(stream, &fl));
+        if (!status)
         {
             RpClumpDestroy(clump);
             RWERROR((E_RW_READ));
@@ -1590,7 +1587,8 @@ RpClump *RpClumpStreamRead(RwStream *stream)
             return NULL;
         }
 
-        if (!GeometryListStreamRead(stream, &gl))
+        status = (NULL != GeometryListStreamRead(stream, &gl));
+        if (!status)
         {
             _rwFrameListDeinitialize(&fl);
             RpClumpDestroy(clump);
@@ -1686,7 +1684,8 @@ RpClump *RpClumpStreamRead(RwStream *stream)
         GeometryListDeinitialize(&gl);
         _rwFrameListDeinitialize(&fl);
 
-        if (!_rwPluginRegistryReadDataChunks(&clumpTKList, stream, clump))
+        status = (_rwPluginRegistryReadDataChunks(&clumpTKList, stream, clump) != NULL);
+        if (!status)
         {
             RpClumpDestroy(clump);
             RWERROR((E_RW_READ));
