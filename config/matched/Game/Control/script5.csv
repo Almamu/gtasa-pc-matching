@@ -36,7 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 486300,src/Game/Control/script5.cpp,?CleanUpThisPed@CTheScripts@@SAXPAVCPed@@@Z,matching,880,90,838440,48,90,838440
 486670,src/Game/Control/script5.cpp,?CleanUpThisVehicle@CTheScripts@@SAXPAVCVehicle@@@Z,matching,80,90,,,,
 4866c0,src/Game/Control/script5.cpp,?CleanUpThisObject@CTheScripts@@SAXPAVCObject@@@Z,matching,96,90,,,,
-486720,src/Game/Control/script5.cpp,?ReadObjectNamesFromScript@CTheScripts@@SAXXZ,nonmatching,96,90,,,,
+486720,src/Game/Control/script5.cpp,?ReadObjectNamesFromScript@CTheScripts@@SAXXZ,dual,96,90,,,,
 486780,src/Game/Control/script5.cpp,?UpdateObjectIndices@CTheScripts@@SAXXZ,matching,64,90,,,,
 4867c0,src/Game/Control/script5.cpp,?ReadMultiScriptFileOffsetsFromScript@CTheScripts@@SAXXZ,dual,128,90,,,,
 486840,src/Game/Control/script5.cpp,?DrawDebugSquare@CTheScripts@@SAXMMMM@Z,matching,336,90,,,,
