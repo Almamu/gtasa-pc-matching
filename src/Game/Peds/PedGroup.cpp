@@ -1,6 +1,7 @@
-// FAKEMATCH (#1602): CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks reloads its locals in the original's order
-// only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
-// header change flips it
+// CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (5f8180) reloads its locals in the original's order only while
+// CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
+// (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
+// and the others, #2500; Camera.h, #2502). It's still count-fragile: after a header change, check it first
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
