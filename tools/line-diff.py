@@ -536,8 +536,9 @@ class Elf:
                 if target:
                     self._seqs.append((target[0], [(r[0] + target[1],) + r[1:] for r in rows[first:last]]))
 
-    def rows(self, name):
-        """[(address, file, line, column, is_stmt)] for function `name`, address order, last row per address."""
+    def rows(self, name, first=False):
+        """[(address, file, line, column, is_stmt)] for function `name`, address order, last row per address (the
+        first with `first`)."""
         start, size, shndx = self.funcs[name]
         stop = start + size
         if self.rel:
@@ -558,7 +559,8 @@ class Elf:
                 continue
             r = (addr, files.get(file, "?"), line, col, "is_stmt" in flags)
             if out and out[-1][0] == addr:
-                out[-1] = r
+                if not first:
+                    out[-1] = r
             else:
                 out.append(r)
         out.sort(key=lambda r: r[0])
@@ -649,13 +651,16 @@ def compile_unit(src_text, path, out):
 
 
 def symbol_at(elf, mainfile, lo, hi):
-    """The function symbol whose first main-file row is in [lo, hi]."""
+    """The function symbol whose prologue row is a main-file line in [lo, hi]; of several, the one with the most
+    main-file rows there."""
     best = None
     for name in elf.funcs:
-        allrows = [r for r in elf.rows(name) if r[2]]
-        rs = [r for r in allrows if r[1] == mainfile]
-        # the prologue's row is the definition's own line: a function that only inlines this one starts elsewhere
-        if rs and allrows[0][1] == mainfile and lo <= rs[0][2] <= hi:
+        rs = [r for r in elf.rows(name) if r[2] and r[1] == mainfile]
+        # the prologue's row is the definition's own line: a function that only inlines this one starts elsewhere.
+        # It's the first row at the function's address: where nothing comes before an inline's code (no push), the
+        # inline's row shares that address and is the last row there (50eae0's first row is Placeable.h's)
+        pro = [r for r in elf.rows(name, first=True) if r[2]][:1]
+        if rs and pro and pro[0][1] == mainfile and lo <= pro[0][2] <= hi:
             inside = sum(lo <= r[2] <= hi for r in rs)
             if best is None or inside > best[0]:
                 best = (inside, name)

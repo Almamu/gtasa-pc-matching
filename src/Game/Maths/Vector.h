@@ -21,21 +21,13 @@ public:
     }
 
     void Normalise();
-    void FromMultiply(const CMatrix &m, const CVector &v);
     float NormaliseAndMag();
-    void FromMultiply3X3(const class CMatrix &m, const CVector &v);
 
-    // The squared length goes into Sqrt in parentheses, as Sqrt(DotProduct(*this, *this)) with the bracketed DotProduct
-    // below gives it (that spelling compiles the same, but as an out-of-class definition it adds a declaration and
-    // flips count-fragile functions). With them Android's text matches in CPickups::CreatePickupCoorsCloseToCoors,
-    // CPhysical::ApplyFriction and CEscalator::Update, and lone (v.Magnitude()) brackets aren't needed
-    // (docs/symptoms, "a bracketed sum inside Magnitude"). The original's DWARF has Magnitude in the class (line 28)
-    // inlining MagnitudeSqr and Sqrt, so it's this body; brackets leave no row to check. It defines MagnitudeSqr after
-    // the class (176, the sum on 178), but that definition adds a symbol and flips count-fragile functions, and a
-    // bracketed return there instead of here breaks seven matched functions (docs/symptoms/2026-11-14-1034-*)
-    float Magnitude() const { return CMaths::Sqrt((MagnitudeSqr())); }
+    // The original's DWARF has Magnitude defined here (line 28), each of its 568 inlined copies inlining MagnitudeSqr
+    // and Sqrt, and MagnitudeSqr declared here (30) and defined after the class (176, its sum on 178)
+    float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    float MagnitudeSqr() const;
     float Magnitude2DSqr() const { return x * x + y * y; }
 
     // A friend in the class, where the original's DWARF has it (Vector.h:33, between Magnitude2DSqr and operator+=;
@@ -49,35 +41,17 @@ public:
         return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
     }
 
-    CVector &operator+=(const CVector &v)
-    {
-        x += v.x;
-        y += v.y;
-        z += v.z;
-        return *this;
-    }
-    CVector &operator-=(const CVector &v)
-    {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
-        return *this;
-    }
-    CVector &operator*=(float f)
-    {
-        x *= f;
-        y *= f;
-        z *= f;
-        return *this;
-    }
-    CVector &operator/=(float f)
-    {
-        float oof = 1.0f / f;
-        x *= oof;
-        y *= oof;
-        z *= oof;
-        return *this;
-    }
+    // The members are the original's, in its order: the DWARF's CVector lists both operator*= (lines 40 and 41),
+    // FromDivide (69), FromUnitCross (84), the two matrix products after them (95, 96) and Eq (105). The compound
+    // operators are declared here (38-42) and defined after the class, where their inlined copies' rows are (+= at 129,
+    // -= 138, *=(float) 147, /= 165; nothing is inlined from 156, the gap operator*=(const CVector &) fits). Under the
+    // DWARF's MagnitudeSqr (after the class) these members are what GetControllerSettingTextKeyBoard and
+    // CTaskSimpleFight::FightStrike need (docs/symptoms/2026-11-14-1226-*)
+    CVector &operator+=(const CVector &v);
+    CVector &operator-=(const CVector &v);
+    CVector &operator*=(const CVector &v);
+    CVector &operator*=(float f);
+    CVector &operator/=(float f);
 
     void FromAdd(const CVector &a, const CVector &b)
     {
@@ -97,7 +71,12 @@ public:
         y = a.y * f;
         z = a.z * f;
     }
+    // Declared only, as Android has them: nothing inlines them, so the DWARF has no body
+    void FromDivide(const CVector &a, const float f);
     void FromCross(const CVector &a, const CVector &b);  // inline on PC; defined in StencilShadows.cpp, where its copy is
+    void FromUnitCross(const CVector &a, const CVector &b);
+    void FromMultiply(const CMatrix &m, const CVector &v);
+    void FromMultiply3X3(const CMatrix &m, const CVector &v);
 
     void Set(const float xx, const float yy, const float zz)
     {
@@ -105,7 +84,49 @@ public:
         y = yy;
         z = zz;
     }
+    bool Eq(const CVector &v, const float f);
 };
+
+inline CVector &CVector::operator+=(const CVector &v)
+{
+    x += v.x;
+    y += v.y;
+    z += v.z;
+    return *this;
+}
+
+inline CVector &CVector::operator-=(const CVector &v)
+{
+    x -= v.x;
+    y -= v.y;
+    z -= v.z;
+    return *this;
+}
+
+inline CVector &CVector::operator*=(float f)
+{
+    x *= f;
+    y *= f;
+    z *= f;
+    return *this;
+}
+
+inline CVector &CVector::operator*=(const CVector &v)
+{
+    x *= v.x;
+    y *= v.y;
+    z *= v.z;
+    return *this;
+}
+
+inline CVector &CVector::operator/=(float f)
+{
+    float oof = 1.0f / f;
+    x *= oof;
+    y *= oof;
+    z *= oof;
+    return *this;
+}
 
 inline bool operator==(const CVector &v1, const CVector &v2)
 {
@@ -141,6 +162,13 @@ inline CVector operator*(const CVector &v, float f)
 inline CVector operator/(const CVector &v, float f)
 {
     return v * (1.0f / f);
+}
+
+// The sum is in parentheses: VC10 gives the Steam exe's Magnitude callers (4619c0) only with them here and none
+// round MagnitudeSqr() in Magnitude, and cl 13 gives 1.0's with them too (docs/symptoms/2026-11-14-1034-*)
+inline float CVector::MagnitudeSqr() const
+{
+    return (x * x + y * y + z * z);
 }
 
 CVector CrossProduct(const CVector &v1, const CVector &v2);

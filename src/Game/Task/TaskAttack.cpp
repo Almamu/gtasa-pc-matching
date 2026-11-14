@@ -661,16 +661,19 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         CVector sparkDir(boneMat->at);
         float sparkSpeed = 5.0f;
         g_fx.AddSparks(vecHitPoint, sparkDir, sparkSpeed, 32, vecMoveSpeed, true, 0.3f, 1.0f);
+        // The original's operands, in its order: libGTASA's rows for both calls (TaskAttack.cpp:1164 and 1168) are the
+        // columns of `.00075f * pHitCar->pHandling->fMass * fStrikeDamage` and `.01f * ...` at two tabs, the constant
+        // first; cl moves it last.
         // FAKEMATCH (#2055): the parentheses round the mass (here and below) put it first, as the original loads it;
-        // a bare member through a pointer always comes after the fStrikeDamage local
+        // a bare member through a pointer always comes after the fStrikeDamage local, the original's order included
         // (opx, 2026-11-13) The commute log shows it is the float lowering's swap (`mul lower [pHandling+4]
         // fStrikeDamage -> fStrikeDamage [...]`), which goes by kind, not by symbol number, so no numbering replaces the
         // brackets; Android's `fStrikeDamage * (fMass * 0.00075f)` folds the constant first (20 bytes off)
-        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.00075f, nColPieceType, pPed,
+        pHitCar->VehicleDamage(.00075f * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed,
                                &vecHitPoint, &vecDelta, WEAPONTYPE_CHAINSAW);
     }
     else
-        pHitCar->VehicleDamage(fStrikeDamage * (pHitCar->pHandling->fMass) * 0.01f, nColPieceType, pPed, &vecHitPoint,
+        pHitCar->VehicleDamage(.01f * (pHitCar->pHandling->fMass) * fStrikeDamage, nColPieceType, pPed, &vecHitPoint,
                                &vecDelta, weaponType);
     CCrime::ReportCrime(CRIME_DAMAGE_TO_PROPERTY, pHitCar, pPed);
     if (pHitCar->pDriver)

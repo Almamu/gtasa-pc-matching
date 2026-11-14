@@ -386,9 +386,9 @@ public:
     void Process(float degree);
 };
 
-// FAKEMATCH (#1980): 43 pad declarations put gHandShaker in Process_DW_CamManCam's window (19-61 of them match) since #2435's
-// Maths.h. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
-// at 32-34 and 39-51 of them and ArrestCamOne at 0-47, so 43 is the middle of the run all three share (39-47)
+// FAKEMATCH (#1980): 20 pad declarations put gHandShaker in Process_DW_CamManCam's window (0-38 of them match) since #2465's CVector
+// members. They move gHCM and the BUSTED string too: with CameraPadN at 9 and ArrestPadN at 8, HeliChaseCam matches
+// at 9-11, 16-28 and 39-46 of them and ArrestCamOne at 0-24, so 20 is the middle of the run all three share (16-24)
 struct HandShakerPad1;
 struct HandShakerPad2;
 struct HandShakerPad3;
@@ -409,29 +409,6 @@ struct HandShakerPad17;
 struct HandShakerPad18;
 struct HandShakerPad19;
 struct HandShakerPad20;
-struct HandShakerPad21;
-struct HandShakerPad22;
-struct HandShakerPad23;
-struct HandShakerPad24;
-struct HandShakerPad25;
-struct HandShakerPad26;
-struct HandShakerPad27;
-struct HandShakerPad28;
-struct HandShakerPad29;
-struct HandShakerPad30;
-struct HandShakerPad31;
-struct HandShakerPad32;
-struct HandShakerPad33;
-struct HandShakerPad34;
-struct HandShakerPad35;
-struct HandShakerPad36;
-struct HandShakerPad37;
-struct HandShakerPad38;
-struct HandShakerPad39;
-struct HandShakerPad40;
-struct HandShakerPad41;
-struct HandShakerPad42;
-struct HandShakerPad43;
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const
@@ -4989,8 +4966,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity *pTest, CVector *pVec)
     if (pTest->GetIsTypePed())
     {
         CPed *pPed = (CPed *)pTest;
-        bool bFemale = pPed->GetPedType() == PEDTYPE_PROSTITUTE || pPed->GetPedType() == PEDTYPE_CIVFEMALE;
-        if (bFemale)
+        if (CPedType::IsFemaleType(pPed->GetPedType()))
         {
             static float femalePartsOffset = 0.1f;
             pVec->z += femalePartsOffset;

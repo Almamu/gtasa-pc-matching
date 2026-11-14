@@ -55,6 +55,10 @@ class CReplay { public: static uint8 Mode; };
 #define LOD_DONT_RENDER_LIST_START 1024
 // PC's model fades over a fixed distance, where Android's has a setting. The name is ours.
 #define LOD_FADE_LENGTH 20.0f
+// A LOD sector's lower edge in world units. The original's line table has its int subtraction, conversion and multiply
+// at one column, a macro's, with the `+ 100.0f` after it at a column of its own. Name ours, not the original's
+// (unconfirmed).
+#define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
 
 CVector CRenderer::ms_vecCameraPosition;
 float CRenderer::ms_fCameraHeading;
@@ -1115,7 +1119,6 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-// The parentheses round x's product load pNode after the first fadd, as the original does
 void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
@@ -1126,9 +1129,8 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
         float distance;
         bool bPrioritySector = false;
 
-        // FAKEMATCH (#1766): the parentheses round x's product only change cl's evaluation order (y needs none)
-        float sectorCentreX = ((BlockX - 15) * 200.0f) + 100.0f;
-        float sectorCentreY = (BlockY - 15) * 200.0f + 100.0f;
+        float sectorCentreX = LOD_SECTOR_TO_WORLD(BlockX) + 100.0f;
+        float sectorCentreY = LOD_SECTOR_TO_WORLD(BlockY) + 100.0f;
         float diffX = sectorCentreX - ms_vecCameraPosition.x;
         float diffY = sectorCentreY - ms_vecCameraPosition.y;
         float distSqr = diffX * diffX + diffY * diffY;

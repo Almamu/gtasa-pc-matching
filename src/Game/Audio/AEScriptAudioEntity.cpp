@@ -421,19 +421,11 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosit
     ProcessMissionAudioEvent(Event, vPosition, NULL, 0.0f, 1.0f);
 }
 
-#ifdef NONMATCHING
-// (steamw, 2026-11-14) Steam's VC10 build (4f86d0, certain) as a witness: both exes lay out the mesh gate cases' 69
-// arm first (1.0 `test al, al; je` to the 70 arm), so the tests are `!= 0` with the arms the other way round, and
-// both put case 1131 ahead of 1145 (1.0 1131, 1145, 1101; Steam 1131, 1145, 1100, 1101), so it moved there: cl 13 433 ->
-// 367 masked. Steam's other differences are case blocks laid out or tail-merged in other orders (many calls share
-// their pushes), still to be read case by case against both layouts.
-// Triage (tri3, 2026-11-13): source, M. The AreSoundsOfThisEventPlayingForThisEntity(AndPhysical) calls of cases 104,
-// 1012, 1020 and 1147 pass Event now (the original pushes it from edi; 4947 -> 4108 bytes). Next: cases whose calls have
-// other arguments than the original's (at 4ed441 the original pushes 3, 1 where this pushes 2, 2), which cl then
-// tail-merges with another case's identical call: the original keeps each call with its own epilogue, 0x1b4 bytes more.
-// 0x1aa8 bytes against the original's 0x1c50. The original keeps most calls with their own arguments and return, where this
-// merges their tails with a jmp, and a few calls have other sounds or slots than Android's. Each call passes Event rather
-// than the case's constant, and 72 hunks differ. Not gone through yet.
+// The case order is the one both exes lay the cases out in (Steam's VC10 build 4f86d0, certain, and 1.0's compare tree,
+// read case by case: steam2, 2026-11-14): 1131 ahead of 1145, 1130 after 1101, 1128 and 1129 after 1189, 1108 ahead of
+// 1109, 1114/1119 ahead of 1028, and 1166 a case of its own after 1165 with a copy of 1036's body; the mesh gate tests
+// are `!= 0` with the 69 arm first, as both exes lay them out. Every call passes Event, 1140's, 1141's, 1164's and 1190's
+// too (the original pushes edi where Android's text has the constant).
 void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosition, CPhysical *pPhysical,
                                                     float fVolumeOffsetdB, float fFrequencyScaling)
 {
@@ -618,7 +610,6 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         break;
     case 1036:
     case 1154:
-    case 1166:
         if (pPhysical)
             m_DoorAudioEntity.AddAudioEvent(160, pPhysical->GetPosition(), 0.0f, 1.0f);
         else
@@ -661,6 +652,10 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
             PlayResidentSoundEvent(2, 39, 70, Event, vPosition, pPhysical, 0.0f, 1.0f, 25, 1.0f);
         m_nMeshGateTriggerCount = (m_nMeshGateTriggerCount + 1) % 2;
         break;
+    case 1130:
+        PlayResidentSoundEvent(5, 143, 58, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
+        PlayResidentSoundEvent(5, 143, 40, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
+        break;
     case 1135:
         PlayResidentSoundEvent(5, 143, 34, Event, vPosition, pPhysical, 5.0f, 1.0f, 0, 1.0f);
         PlayResidentSoundEvent(5, 143, 40, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
@@ -677,16 +672,16 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         if (CLocalisation::Blood() && pPhysical && pPhysical->GetIsTypePed())
             ((CPed *)pPhysical)->m_PedAudioEntity.AddAudioEvent(119, 0.0f, 1.0f, pPhysical, 0, 0, 0);
         break;
+    case 1128:
+        PlayMissionBankSound(Event, vPosition, pPhysical, 2, 2, false, 0.0f, 2.0f, 1.0f);
+        PlayMissionBankSound(Event, vPosition, pPhysical, 0, 2, false, 0.0f, 2.0f, 1.0f);
+        break;
     case 1129:
         if (pPhysical)
             AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(1128, this, pPhysical);
         else
             AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(1128, this);
         PlayMissionBankSound(Event, vPosition, pPhysical, 3, 2, false, 0.0f, 2.0f, 1.0f);
-        break;
-    case 1130:
-        PlayResidentSoundEvent(5, 143, 58, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
-        PlayResidentSoundEvent(5, 143, 40, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
         break;
     case 1161:
         PlayMissionBankSound(Event, vPosition, pPhysical, 1, 2, false, 0.0f, 2.0f, 1.0f);
@@ -740,6 +735,10 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
     case 1018:
         PlayMissionBankSound(Event, vPosition, pPhysical, 7, 3, false, 0.0f, 2.0f, 1.0f);
         break;
+    case 1108:
+        PlayMissionBankSound(Event, vPosition, pPhysical, 1, 2, false, 0.0f, 2.0f, 1.0f);
+        PlayMissionBankSound(Event, vPosition, pPhysical, 0, 2, false, 0.0f, 2.0f, 1.0f);
+        break;
     case 1109:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(1108, this);
         PlayMissionBankSound(Event, vPosition, pPhysical, 2, 2, false, 0.0f, 2.0f, 1.0f);
@@ -776,24 +775,26 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         else if (AEAudioHardware.IsSoundBankLoaded(345, 28))
             PlayMissionBankSound(Event, vPosition, pPhysical, 4, 2, false, 0.0f, 2.0f, 1.0f);
         break;
-    case 1108:
-        PlayMissionBankSound(Event, vPosition, pPhysical, 1, 2, false, 0.0f, 2.0f, 1.0f);
-        PlayMissionBankSound(Event, vPosition, pPhysical, 0, 2, false, 0.0f, 2.0f, 1.0f);
-        break;
     case 1039:
         PlayResidentSoundEvent(5, 143, 65, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
         break;
     case 1164:
         vSoundPosition = CVector(-1.0f, 0.0f, 0.0f);
-        PlayMissionBankSound(1164, vSoundPosition, NULL, 0, 3, false, 0.0f, 2.0f, 1.0f);
+        PlayMissionBankSound(Event, vSoundPosition, NULL, 0, 3, false, 0.0f, 2.0f, 1.0f);
         vSoundPosition = CVector(1.0f, 0.0f, 0.0f);
-        PlayMissionBankSound(1164, vSoundPosition, NULL, 1, 3, false, 0.0f, 2.0f, 1.0f);
+        PlayMissionBankSound(Event, vSoundPosition, NULL, 1, 3, false, 0.0f, 2.0f, 1.0f);
         break;
     case 1165:
         if (pPhysical)
             m_DoorAudioEntity.AddAudioEvent(159, pPhysical->GetPosition(), 0.0f, 0.79f);
         else
             m_DoorAudioEntity.AddAudioEvent(159, vPosition, 0.0f, 0.79f);
+        break;
+    case 1166:
+        if (pPhysical)
+            m_DoorAudioEntity.AddAudioEvent(160, pPhysical->GetPosition(), 0.0f, 1.0f);
+        else
+            m_DoorAudioEntity.AddAudioEvent(160, vPosition, 0.0f, 1.0f);
         break;
     case 1163:
         PlayResidentSoundEvent(41, 0, 0, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
@@ -865,6 +866,10 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         PlayMissionBankSound(Event, vPosition, pPhysical, 1, 3, true, -18.0f, 2.0f, 1.0f);
         m_fMissionSoundEnvelopePhase = 1.0f;
         break;
+    case 1114:
+    case 1119:
+        m_fMissionSoundEnvelopePhase = 2.0f;
+        break;
     case 1028:
         if (AEAudioHardware.IsSoundBankLoaded(242, 28))
             PlayMissionBankSound(Event, vPosition, pPhysical, 0, 2, false, 0.0f, 2.0f, 1.0f);
@@ -878,11 +883,11 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         PlayMissionBankSound(Event, vPosition, pPhysical, 2, 2, false, 0.0f, 2.0f, 1.0f);
         break;
     case 1140:
-        PlayResidentSoundEvent(2, 39, CAEAudioUtility::GetRandomNumberInRange(20, 28), 1140, vPosition, pPhysical, 0.0f,
+        PlayResidentSoundEvent(2, 39, CAEAudioUtility::GetRandomNumberInRange(20, 28), Event, vPosition, pPhysical, 0.0f,
                                1.0f, 0, 1.0f);
         break;
     case 1141:
-        PlayResidentSoundEvent(2, 39, CAEAudioUtility::GetRandomNumberInRange(20, 28), 1141, vPosition, pPhysical, 0.0f,
+        PlayResidentSoundEvent(2, 39, CAEAudioUtility::GetRandomNumberInRange(20, 28), Event, vPosition, pPhysical, 0.0f,
                                1.0f, 0, 1.0f);
         PlayResidentSoundEvent(2, 39, 65, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
         break;
@@ -914,10 +919,6 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
     case 1127:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(1126, this);
         PlayMissionBankSound(Event, vPosition, pPhysical, 2, 2, false, 0.0f, 2.0f, 1.0f);
-        break;
-    case 1128:
-        PlayMissionBankSound(Event, vPosition, pPhysical, 2, 2, false, 0.0f, 2.0f, 1.0f);
-        PlayMissionBankSound(Event, vPosition, pPhysical, 0, 2, false, 0.0f, 2.0f, 1.0f);
         break;
     case 1032:
         PlayMissionBankSound(Event, vPosition, pPhysical, 1, 3, false, 0.0f, 2.0f, 1.0f);
@@ -1043,20 +1044,15 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
     case 1149:
         AudioEngine.ReportFrontendAudioEvent(43, 0.0f, 1.0f);
         break;
-    case 1114:
-    case 1119:
-        m_fMissionSoundEnvelopePhase = 2.0f;
-        break;
     case 1150:
         AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
         break;
     case 1190:
-        PlayResidentSoundEvent(5, 143, CAEAudioUtility::GetRandomNumberInRange(78, 80), 1190, vPosition, pPhysical,
+        PlayResidentSoundEvent(5, 143, CAEAudioUtility::GetRandomNumberInRange(78, 80), Event, vPosition, pPhysical,
                                0.0f, 1.0f, 0, 1.0f);
         break;
     }
 }
-#endif
 
 void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CPhysical *pPhysical, float fVolumeOffsetdB,
                                                    float fFrequencyScaling)

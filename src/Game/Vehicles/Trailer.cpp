@@ -245,7 +245,7 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
     {
         ScanForTowLink();
     }
-    else if (GetStatus() == 10 && m_pTowingVehicle)
+    else if (GetStatus() == STATUS_TRAILER && m_pTowingVehicle)
     {
         if (m_fSupportExtension == -1000.0f)
         {
@@ -261,10 +261,8 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
                 fHeadingDiff += TWOPI;
             }
 
-            // FAKEMATCH (#2396): fSteer isn't in the DWARF. Android passes the difference straight in, which puts the
-            // original's `fstp st(0)` after `pop ebx`
-            float fSteer = fHeadingDiff - fThisHeading;
-            SetSteerAngle(fSteer);
+            fHeadingDiff -= fThisHeading;
+            SetSteerAngle(fHeadingDiff);
         }
         else
         {

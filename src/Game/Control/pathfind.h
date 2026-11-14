@@ -87,6 +87,12 @@ public:
     bool operator!=(const CLinkAddress &Other) { return Address != Other.Address; }
 };
 
+// a link's direction from its byte (placeholder name; the columns fit an 11-character name with the member as the
+// argument, in carctrl.cpp, Route.cpp and trafficlights.cpp alike). In libGTASA's rows the FindLinkPointer, the byte's
+// load and the multiply by 0.01f are all at one column, a macro's, and its own parentheses are the ones cl needs round
+// the product (docs/symptoms/2026-11-14-1418)
+#define UNK_MACRO_422760(d) ((d) * 0.01f)
+
 class CCarPathLink
 {
 public:
