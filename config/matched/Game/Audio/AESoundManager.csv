@@ -61,7 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ef880,src/Game/Audio/AESoundManager.cpp,?SetPosition@CAESound@@QAEXVCVector@@@Z,matching,400,90,,,,
 4efa10,src/Game/Audio/AESoundManager.cpp,?CalculateVolume@CAESound@@QAEXXZ,matching,144,90,,,,
 4efaa0,src/Game/Audio/AESoundManager.cpp,?Terminate@CAESoundManager@@QAEXXZ,matching,112,90,,,,
-4efb10,src/Game/Audio/AESoundManager.cpp,?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,equivalent,128,90,,,,
+4efb10,src/Game/Audio/AESoundManager.cpp,?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,dual,128,90,,,,
 4efb90,src/Game/Audio/AESoundManager.cpp,?CancelSoundsOfThisEventPlayingForThisEntity@CAESoundManager@@QAEXFPAVCAEAudioEntity@@@Z,matching,96,90,,,,
 4efbf0,src/Game/Audio/AESoundManager.cpp,?CancelSoundsOfThisEventPlayingForThisEntityAndPhysical@CAESoundManager@@QAEXFPAVCAEAudioEntity@@PAVCPhysical@@@Z,matching,112,90,,,,
 4efc60,src/Game/Audio/AESoundManager.cpp,?CancelSoundsInBankSlot@CAESoundManager@@QAEXFE@Z,matching,112,90,,,,

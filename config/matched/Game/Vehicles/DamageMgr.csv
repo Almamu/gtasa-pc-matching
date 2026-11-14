@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c21b0,src/Game/Vehicles/DamageMgr.cpp,?GetWheelStatus@CDamageManager@@QBEIH@Z,matching,16,90,,,,
 6c21c0,src/Game/Vehicles/DamageMgr.cpp,?SetDoorStatus@CDamageManager@@QAEXW4eDoors@@I@Z,matching,32,90,,,,
 6c21e0,src/Game/Vehicles/DamageMgr.cpp,?SetDoorStatus@CDamageManager@@QAEXHI@Z,matching,80,90,,,,
-6c2230,src/Game/Vehicles/DamageMgr.cpp,?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,equivalent,32,90,,,,
+6c2230,src/Game/Vehicles/DamageMgr.cpp,?GetDoorStatus@CDamageManager@@QBEIW4eDoors@@@Z,dual,32,90,,,,
 6c2250,src/Game/Vehicles/DamageMgr.cpp,?GetDoorStatus@CDamageManager@@QBEIH@Z,matching,80,90,,,,
 6c22a0,src/Game/Vehicles/DamageMgr.cpp,?SetEngineStatus@CDamageManager@@QAEXI@Z,matching,32,90,,,,
 6c22c0,src/Game/Vehicles/DamageMgr.cpp,?GetEngineStatus@CDamageManager@@QBEIXZ,matching,16,90,,,,

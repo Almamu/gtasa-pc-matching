@@ -97,7 +97,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 451350,src/Game/Control/pathfind.cpp,?FindLinkBetweenNodes@CPathFind@@QAE?AVCLinkAddress@@VCNodeAddress@@0@Z,dual,160,90,,,,
 4513f0,src/Game/Control/pathfind.cpp,?FindParkingNodeInArea@CPathFind@@QAE?AVCVector@@MMMMMM@Z,matching,480,90,,,,
 4515d0,src/Game/Control/pathfind.cpp,?DoPathSearch@CPathFind@@QAEXEVCVector@@VCNodeAddress@@0PAV3@PAFHPAMM2M_N155@Z,matching,1440,90,,,,
-451b70,src/Game/Control/pathfind.cpp,?FindNextNodeWandering@CPathFind@@QAEXEVCVector@@PAVCNodeAddress@@1EPAE@Z,equivalent,1168,90,,,,
+451b70,src/Game/Control/pathfind.cpp,?FindNextNodeWandering@CPathFind@@QAEXEVCVector@@PAVCNodeAddress@@1EPAE@Z,dual,1168,90,,,,
 452000,src/Game/Control/pathfind.cpp,?TestCoorsCloseness@CPathFind@@QAE_NVCVector@@E0@Z,matching,144,90,,,,
 452090,src/Game/Control/pathfind.cpp,?Find2NodesForCarCreation@CPathFind@@QAEXVCVector@@PAVCNodeAddress@@1_N@Z,dual,208,90,,,,
 452160,src/Game/Control/pathfind.cpp,?SwitchOffNodeAndNeighbours@CPathFind@@QAEXPAVCPathNode@@PAPAV2@1_N2@Z,dual,272,90,,,,

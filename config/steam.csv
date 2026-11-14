@@ -118,7 +118,7 @@ address,steam_address,steam_size,confidence
 42f870,4317b0,,light
 42fbc0,431b00,125,certain
 430050,431fb0,8562,certain
-436540,438c50,1255,likely
+436540,438c50,1255,certain
 43a7b0,43cd50,93,certain
 43aba0,43d1a0,158,certain
 43ac40,43d240,,light
@@ -172,7 +172,7 @@ address,steam_address,steam_size,confidence
 44d480,450d70,182,likely
 44d520,450e40,643,certain
 44d790,4510d0,180,likely
-44de00,451780,429,likely
+44de00,451780,429,certain
 44ded0,451980,92,likely
 44df60,451a10,71,certain
 44e000,451aa0,387,likely
@@ -183,6 +183,7 @@ address,steam_address,steam_size,confidence
 450560,454080,133,likely
 450950,4544d0,89,likely
 451350,454fc0,153,certain
+451b70,4557c0,1357,certain
 452090,455dc0,289,likely
 452160,455ef0,251,certain
 452820,4565b0,,light
@@ -202,13 +203,13 @@ address,steam_address,steam_size,confidence
 45ae80,45f3e0,185,certain
 45afb0,45f520,48,certain
 45b730,45fdc0,,light
-45c4b0,460b10,661,likely
+45c4b0,460b10,661,certain
 45cd10,461360,161,certain
 45cea0,461500,440,certain
 45d4b0,461a70,170,certain
 45d6c0,461eb0,150,certain
 45dde0,462670,113,certain
-45def0,462910,806,likely
+45def0,462910,806,certain
 45e2a0,462d80,,light
 45ebb0,4633e0,105,certain
 45ec20,463450,105,certain
@@ -317,6 +318,7 @@ address,steam_address,steam_size,confidence
 4dd4a0,4e8030,5997,certain
 4e13a0,4ec150,1075,certain
 4eccf0,4f86d0,6927,certain
+4efb10,4fba20,144,certain
 4f2cb0,4ff0e0,432,certain
 5072c0,513460,,light
 51a740,527df0,2601,likely
@@ -348,6 +350,7 @@ address,steam_address,steam_size,confidence
 563220,57c410,,light
 563280,57c480,,light
 566140,57f3f0,737,certain
+5674e0,5807f0,327,certain
 56e0d0,560da0,,light
 56e210,560ee0,,light
 56e230,560f00,,light
@@ -357,6 +360,9 @@ address,steam_address,steam_size,confidence
 583b40,5a0d20,144,likely
 587000,5a44b0,3502,certain
 588880,5948e0,535,likely
+5918e0,5a6d90,67,certain
+5922c0,5a7870,449,certain
+595250,5aae20,55,certain
 59b920,5b1b70,,light
 59c890,5b3320,,light
 5b5000,5cf6a0,,light
@@ -399,7 +405,7 @@ address,steam_address,steam_size,confidence
 63b8c0,65f0d0,,light
 63e990,662780,3872,certain
 650bb0,6771e0,1224,certain
-6513a0,677940,5129,likely
+6513a0,677940,5129,certain
 665760,68eae0,1871,certain
 673540,69e480,1871,certain
 673d00,69ece0,,light
@@ -417,11 +423,13 @@ address,steam_address,steam_size,confidence
 6aab50,6d8e40,9565,certain
 6af420,6ddb50,1298,certain
 6beeb0,6edb00,,light
+6c2230,6f5530,29,certain
 6c94a0,6fe1c0,5816,likely
 6d5d70,70ffe0,,light
 6d85f0,712740,10786,likely
 6de880,718b30,2808,certain
 6dfc50,719ed0,998,likely
+6f52d0,6f88f0,41,certain
 6f9de0,729660,33,likely
 70c750,74c090,526,certain
 72cae0,75f180,3072,likely

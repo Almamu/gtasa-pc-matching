@@ -99,6 +99,35 @@ differs; 70 differ on both sides, 12 are asm only and 1 matches already. No othe
 the 90 Steam addresses, and the window audit (the best other candidate between the neighbours, scored on the full
 bodies) found no closer rival for any.
 
+### Rows raised on 2026-11-14
+
+Thirteen function rows were made `certain` by hand (solo35), eight of them new rows for `patched` functions that were
+already `equivalent` on 2026-11-12, so st1 never made them. Each is between the Steam images of its `certain` (or
+unique-byte) neighbours, with the matcher's pick as the only candidate, and its callers agree: every 1.0 caller the
+matcher pairs goes to a Steam function that calls the pick, and back. `steam_size` is the bytes reachable from the
+entry, as for the others.
+
+| 1.0 | Steam | was | evidence |
+|---|---|---|---|
+| 44de00 | 451780 | likely | 15th of 18 functions between `certain` 44d520 and 44df60 on both sides, neighbours' sizes alike; its one caller `CStreaming::LoadScene` pairs; VC10 inlined `MarkRegionsForCoors` into it (350, -3000, 750) |
+| 45def0 | 462910 | likely | 2nd of 6 between `certain` 45dde0 and 45ebb0; all 4 callers pair (`StorePlayerInfoVariables` by unique bytes); VC10 gives Steam's bytes but for a byte member at 0x146 that Steam copies and 1.0 hasn't |
+| 451b70 | 4557c0 | none | 3rd of 5 between `certain` 451350 and 452160, sizes alike; its one caller `CTaskComplexWander::UpdatePathNodes` pairs; `FindNodeClosestToCoors` call shared |
+| 4efb10 | 4fba20 | none | between `certain` 4eccf0 and unique-byte 4f2040; 118 of 141 callers pair, all to callers of 4fba20, none against |
+| 5674e0 | 5807f0 | none | between `certain` 566140 and 587000; 58 callers pair to callers of it, 1 doesn't (`CExplosion::Update`, a 1,294 against 567 byte pick) |
+| 5918e0 | 5a6d90 | none | 6 of 7 callers pair (the one that doesn't is `AddGotoPt`, whose pick is 374 bytes against 275, so probably inlined there) |
+| 5922c0 | 5a7870 | none | recursive, its 3 self-calls and its caller `GetBoundingBox` pair |
+| 595250 | 5aae20 | none | the only start between its neighbours; Steam's 5aaf50 is 1.0's 595320 (its 6 and 1 calls, the 2 and 0 ones inlined, then a tail jump) |
+| 6f52d0 | 6f88f0 | none | all 4 callers pair (the CAutomobile, CBike and CBoat constructors and `CPlane::ProcessFlyingCarStuff`) |
+| 6c2230 | 6f5530 | none | 20 of 22 callers pair; the two that don't are `CShopping::StoreVehicleMods`, whose pick is 127 bytes against 312 |
+| 45c4b0 | 460b10 | likely | its one caller is 45def0 above, whose Steam function calls 460b10; VC10 gives the draft's 661 bytes exactly |
+| 436540 | 438c50 | likely | 19th of 111 between `certain` 430050 and 43a7b0, the three before it alike in size; all 3 callers pair |
+| 6513a0 | 677940 | likely | 3rd of 509 between `certain` 650bb0 and 665760, neighbours' sizes alike; 13 callers pair, none against |
+
+Left as they were: `52f590 SetMouseButtonAssociatedWithAction`, whose only Steam candidate (53d870, the only start between
+its neighbours) has no callers left and `CControllerConfigManager`'s members 8 bytes further on, so it can't be dual
+whatever the pair; `531f20 ReinitControls`, which Steam's callers of it don't call (inlined or changed); the other
+`likely` drafts and asm rows, whose callers pair only through the matcher's own picks.
+
 ## deps/vc10
 
 `bin/`, `include/` and `lib/` of the `VC` folder of Visual C++ 2010 Express RTM
