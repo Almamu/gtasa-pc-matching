@@ -1009,6 +1009,14 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
 // has a statement storing the criminal's model index, zero-extended (uint16, where CEntity's is read signed here) to a
 // 4-byte home. `volatile uint16` and `volatile int32` in that block don't give it in VC10 either: a word store or a
 // movsx, and a frame 0x18 bigger.
+// (solo41, 2026-11-14) No change in either compiler (VC10 43 masked instructions off Steam, cl 13 1405 bytes) from a
+// uint16 taken on the mad-driver path's return by an inline: `return f(mi)` with `CTask *f(uint16) { return NULL; }`,
+// `f(mi); return NULL;` with f empty taking uint16 or `const uint16 &`, a plain `uint16 mi` local, an inline switch
+// on it, or an address-taken Int32 or uint16 local passed under `if (bDebug)`, `if (0)` or to an empty inline. All
+// leave nothing. The line table's 1535 has `&&`s at 43 and 72 and loads at 59 and 75, which is the test written
+// positively, `if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
+// m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)` at two indents. With the random test inside it and an else
+// returning NULL it's the same bytes; with bProbabilityOfChase set in it and tested after, 47 and 1583 bytes.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;

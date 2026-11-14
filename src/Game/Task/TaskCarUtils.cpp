@@ -1194,6 +1194,11 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (solo41, 2026-11-14) VC10 against Steam's 677940 (certain): 169 instructions off with stack offsets masked. In the
+// GETIN case Steam keeps fMod in a slot of its own (`fst [ebp - 10h]; fcomp 10.0`) and compares it with t as `fld fMod;
+// fcom; test ah, 41h`, where VC10 keeps 10.0 on the x87 stack and tests `ah, 5`; and one block (the CloseDoor
+// models' blend) is laid out elsewhere. `fMod > t`, non-const fMod and t, t computed before the 10.0 test and
+// `!(fMod >= 10.0f)` give 169 to 187 in VC10 and nothing better in cl 13 (118 to 122 masked instructions).
 // (ddiff, 2026-11-13) Android's fCurrTime, fTimeStep and four bBlend flags change nothing. `CMatrix Matrix; Matrix =
 // pVehicle->GetMatrix();` (Android: `CMatrix Matrix(...)`) gives 81 -> 48 normalised instructions but more stack
 // offsets (355 -> 400): a count effect, like the 18-to-27-locals hit.

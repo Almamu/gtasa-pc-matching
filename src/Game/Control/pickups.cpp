@@ -1250,6 +1250,10 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (solo41, 2026-11-14) VC10 against Steam's 45baa0 (certain), 357 masked instructions off: its first difference is
+// the revenue pickup's `ObjectMessageAmount = CurrentValue * 0.2f`, which Steam divides by a double (`fdiv qword`)
+// where 1.0 multiplies by the float 0.2f (`fmul dword ptr [858cc4]`) and VC10 by a double: Steam's source changed
+// there, so this can't be dual. After it, VC10 has `this` and pObject's pointers in other registers, as cl 13 does.
 // (m1s1, 2026-11-13) S1 pass: all 64 splits of the seven-test `bPickedUp = false` chain (the 370 jetpack test is one
 // of them) into `else if` arms: 58 give this draft's bytes, 6 grow it to 0x1448 (still 3802 bytes off), none moves
 // `this`. Its range is split here (_this$ ids 10/15/31/21..1), so the allocator recolours after spilling, and one

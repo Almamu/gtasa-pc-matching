@@ -450,6 +450,13 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (solo41, 2026-11-14) VC10 against Steam's 56da80 (certain), stack offsets masked: 62 instructions off. One is
+// Maths.h: VC10 calls CMaths::Max out of line at the ped branch's `m_fWinchHeight = CMaths::Max(...)` where Steam
+// inlines it, and with Min and Max written as `if (v1 < v2) return v1; return v2;` (the 2026-11-14-0755 shape) VC10
+// inlines it and is 33 off; cl 13 stays at 58 bytes either way. Of the rest, one is Vector.h's bracketed Magnitude
+// (2026-11-14-0815), one a loop-alignment `lea ebx, [ebx]`, and three are x-term-only operand orders (the blend's
+// `* DampingFactor`, a subtraction and the weight's `GetMoveSpeed() + ...`), each only the x member of a vector
+// expression, so symbol numbering, not a source order. Nothing in this file's text left for VC10 to point at.
 // (clangcol, 2026-11-14) The original's DWARF and columns leave Diff's construction no other shape: line 690 is
 // `CVector Diff = pWeightPhys->GetPosition() - aCoors[0];` (operator- inlined there with v1 the position and v2
 // aCoors[0], Normalise at 691), so its members' numbering comes from elsewhere. They also settle #454's form: DotPr at

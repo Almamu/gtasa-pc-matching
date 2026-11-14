@@ -2635,6 +2635,13 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
+// (solo41, 2026-11-14) VC10 against Steam's 620a50 (certain): Steam has the missing test of the last fHitSpeed arm too,
+// and only two compares in it: fHitSpeed = DotProduct(right, m_vecMoveSpeed) out of line, then `0.01f <
+// fVehicleSpeedSqr` and `fHitSpeed` against the double 0.1, whose flags nothing reads (`fnstsw ax; jmp` to the
+// `fHitSpeed > 0.1f` test, which compares again). VC10 drops `if (fVehicleSpeedSqr > 0.1f * 0.1f && fHitSpeed < 0.1f)
+// {}` whole (no change, 262 masked instructions off; 253 with the if/return CMaths::Min/Max), so the arm's body wasn't
+// empty in the source, only empty once compiled. Steam also has a 4-byte bigger frame for a float local VC10 puts in
+// ped's argument slot.
 // (tri5, 2026-11-13: source) The 4-byte smaller frame and the first differences follow from the missing test below, not
 // from a back-end stage.
 // (andr, 2026-11-12) Android's own text scored 203 normalised instructions off (373 with stack offsets) against this

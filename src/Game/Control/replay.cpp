@@ -1979,6 +1979,12 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// (solo41, 2026-11-14) VC10 against Steam's 463c50 (certain): 260 instructions off with stack offsets masked. Steam
+// saves each placement new's argument after the shift (`shl eax, 8; push eax; push size; mov [ebp - 10h], eax`), as 1.0
+// does ([esp + 74h]), where VC10 saves pPacket and works the handle out again, so the original's argument wasn't an
+// expression the compiler could evaluate again. A `int32 VehicleIndex` local for m_VehiclePoolConversion[...] (used by
+// GetSlot and the new, or by the new only) makes VC10 save the unshifted index instead (357 and 1094 off). Steam and
+// 1.0 also load pAddress into two registers at the top (edi/ebx, ebx/ebp), where this loads it once.
 // Triage (tri3, 2026-11-13): inline, M. ScaleAll: go=0 early=39 weighted=111 (inlT 74). weighted = (early * 1e8 / freq
 // + 2 * early) / 3 puts the camera case's frequency near 1.5e7, against 4.2e7 at case 1's GetSlot sites (weighted 38),
 // and inlining needs it 1.8 times hotter. Moving case 5 to the top of the switch leaves it at 111, so it isn't the case

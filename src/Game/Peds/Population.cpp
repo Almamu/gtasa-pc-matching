@@ -1338,6 +1338,11 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (solo41, 2026-11-14) What VC10 if-converts: the two constant returns 8 apart (-1 and 7) become `sete; lea eax,
+// [eax*8 - 1]`. None of these keeps the branch in VC10 or cl 13: an empty inline call (`static inline void f(const
+// char *) {}`) in either arm, an empty `__asm {}` in the -1 arm, the if/else in a block of its own, a three-arm
+// switch (`case true`, `case false`, default), `if (*(volatile bool *)&bTest...)` (VC10 16 off, cl 13 30 bytes) and
+// a `volatile bool` parameter (43, 30). Steam's arms hold nothing but the two constants and the epilogues.
 // (solo37, 2026-11-14) VC10 against Steam's 630b50 (certain) says the end isn't a switch: with this one VC10 tests the
 // flag as `movzx eax; dec eax; je` and allocates the loops differently (Usage in ebx, 21 normalised instructions off),
 // where with any if-shaped end (`if (flag) return -1; return 7;`, either way round, an else, `?:`, a goto, `for (;;)`,
@@ -2467,6 +2472,13 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 #ifdef NONMATCHING
 #include "../Vehicles/WaterLevel.h"
 
+// (solo41, 2026-11-14) VC10 against Steam's 632500 (certain): Steam inlines PlaceCouple too, and VC10 turns it down
+// as cl 13 does. `inline` on its definition changes neither; __forceinline makes both inline it (VC10 against Steam
+// 525 -> 330 instructions off with stack offsets masked, cl 13 1058 -> 401), but 1.0 keeps an out-of-line copy nothing
+// calls, which an inline definition wouldn't leave. bMorePedsNeeded is now set in an if, as 1.0 (`fild
+// ms_nTotalPeds; fcom; jp; mov byte ptr [esp + 13h], 1`) and Steam (`mov byte ptr [ebp - 11h], 1`) both store it, where
+// the assigned comparison stored 1 and 0 (cl 13 1058 -> 1055, VC10 525 -> 528). VC10 also lays out the two first early
+// `return false`s apart from the others where Steam returns from the first one inline.
 // Triage (tri3, 2026-11-13): inline, M. PlaceCouple is turned down before scoring (early=-1, its size), and the original
 // has it inlined; nothing but __forceinline or its body written in place gets that, as the note below says.
 // Draft, 0xe0d bytes against the original's 0x1250. The original inlines PlaceCouple (613d60, whose out-of-line copy
@@ -2550,7 +2562,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
 
     MaxNumPeds *= PedDensityMultiplier * FindPedDensityMultiplierCullZone();
 
-    bMorePedsNeeded = MaxNumPeds > ms_nTotalPeds;
+    if (MaxNumPeds > ms_nTotalPeds)
+        bMorePedsNeeded = true;
 
     if (!bMoreCopsNeeded && !bMorePedsNeeded)
         return false;

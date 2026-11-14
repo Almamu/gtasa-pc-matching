@@ -1641,31 +1641,34 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
     ResetSettingOrder(Action);
 }
 
-#ifdef NONMATCHING
-// The original stores AsciiText[0] in an 8-byte frame and reloads it with mov ecx, [esp + 0] for character_code, where this
-// keeps it in eax with no frame. Taking its address in dead code or a volatile read keep it in memory, but a volatile read
-// zero-extends and a plain one gets push eax. The cracked exe has a jmp inside this function, so it's the rewritten code.
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change. The original reloads the char argument as a dword (`mov ecx, [esp+N]; push ecx`), so AsciiText really lives in the frame. AsciiText[1] = 0, char, sizes 2 and 8, and a (UInt8) cast change nothing.
-// (free3, 2026-11-13) Android's other forms change nothing either: its zeroing loop (`ActionText[0] = 0;` and a
-// for loop) compiles to the same rep stosd/stosw as memset (162 against 163 sequence-diff instructions, all of them
-// the 8-byte frame's offsets and `add esp, 8` at each return), and its `switch (AsciiText[0])` for '*' and ' ', with
-// or without `AsciiText[1] = 0;`, is worse (176).
+// (solo41, 2026-11-14) The original's DWARF has no local for the key: it reads it with
+// GetControllerKeyAssociatedWithAction each time. Line 3955's range test has its `&&` where the call's 58 characters put
+// it (70; r15c clang gives 71 for this form with tab indents, 77 for the member written out). A Key local, as this had,
+// lets both compilers fold `Key >= 0 && Key <= 255` into one unsigned compare and keeps AsciiText[0] out of the frame.
+// With the calls and the DWARF's `int i` zeroing loop (Android's; with memset the parameters' registers swap but for
+// some counts of declarations ahead, such as the draft-only ones in the headers: 3-5, 10, 20, 30, 40, 50, 52, 54 and
+// 56 more give the bytes, 0-2, 6, 8, 58 and 60 don't), cl 13 gives 1.0's bytes. VC10
+// gives Steam's 53e440 but for ConfigurationForAction's offset (0xb78 there: the re-release's class is 8 bytes longer
+// ahead of it), so it can't be dual.
 char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
                                                                     eControllerType ArrayToEnter)
 {
     static char ActionText[50];
     UInt8 AsciiText[5];
 
-    memset(ActionText, 0, sizeof(ActionText));
+    Int32 i;
 
-    Int32 Key = GetControllerKeyAssociatedWithAction(Action, ArrayToEnter);
-    if (Key != rsNULL)
+    ActionText[0] = 0;
+
+    for (i = 0; i < 50; i++)
+        ActionText[i] = 0;
+
+    if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) != rsNULL)
     {
-        if (Key >= 0 && Key <= 255)
+        if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) >= 0 &&
+            GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) <= 255)
         {
-            AsciiText[0] = Key;
+            AsciiText[0] = GetControllerKeyAssociatedWithAction(Action, ArrayToEnter);
 
             if (AsciiText[0] == '*')
                 return TheText.Get("FEC_AST");
@@ -1701,7 +1704,7 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
         {
             static char NewStringWithNumber[30];
 
-            switch (Key)
+            switch (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter))
             {
             case rsF1:
             case rsF2:
@@ -1716,7 +1719,7 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
             case rsF11:
             case rsF12:
                 CMessages::InsertNumberInString(TheText.Get("FEC_FNC"),
-                                                Key - rsESC, -1,
+                                                GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) - rsESC, -1,
                                                 -1, -1, -1, -1, NewStringWithNumber);
                 return NewStringWithNumber;
             case rsINS:
@@ -1820,7 +1823,6 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
     }
     return NULL;
 }
-#endif
 
 void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *pStringToFill, UInt16 MaximumLength)
 {
