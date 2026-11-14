@@ -194,6 +194,8 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // then a commuted lea and the corners' float order), but that body in Maths.h breaks matched functions elsewhere,
 // and the `?:`, swapped-operand, MIN/MAX-macro and reference-returning forms all make the conditional store. So the
 // original's update here is some other inline (a box-extending helper?) that nothing else in the binary shows yet.
+// (minmax, 2026-11-14) It's CMaths::Min/Max after all: libGTASA's rows show the original's Min and Max ARE that if
+// and two returns (FAKEMATCH #2426). With them in Maths.h this draft goes from 186 to 41 masked differences.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,

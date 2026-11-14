@@ -128,6 +128,9 @@ void CTimer::Update()
 }
 
 #ifdef NONMATCHING
+// (minmax, 2026-11-14) MATCHES as written once CMaths::Min is the original's if and two returns (FAKEMATCH #2426): the
+// if form leaves Min's result as one merged value, so cl no longer threads the 3.0f arm past SetTimeStep's test. It
+// stays a draft while Maths.h has the ternary, which other matched functions need for now.
 // (solo11, 2026-11-14) Written as the original's DWARF and line table have it: one local, millisecondsElapsed (370),
 // no clipped local (the clamp is part of 377's `+=`, its conversion at the right-hand side's first column), and
 // `SetTimeStep(CMaths::Min(...))` on 394 (Min and SetTimeStep are its two inlined calls). The clamp as MIN(300, x) gives

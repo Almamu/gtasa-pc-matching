@@ -41,6 +41,10 @@ public:
     static float Ceil(float f) { return ceilf(f); }
     static float Floor(float f) { return floorf(f); }
     static float Abs(float f) { return fabsf(f); }
+    // FAKEMATCH (#2426): the original's Min and Max are `if (v1 < v2) return v1; return v2;` on separate lines
+    // (libGTASA's rows sit at Maths.h:215:9/216:3 and 223:9/224:3, which only that shape gives under r15c). That
+    // form matches 5618d0 and brings 5f1fa0 much closer, but it breaks 8 matched functions that the ternary matches
+    // (docs/symptoms/2026-11-14-0755-*)
     static float Min(float v1, float v2) { return v1 < v2 ? v1 : v2; }
     static float Max(float v1, float v2) { return v1 > v2 ? v1 : v2; }
     static float Clamp(const float val, const float minval, const float maxval)
