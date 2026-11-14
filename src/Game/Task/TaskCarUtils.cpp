@@ -1194,6 +1194,12 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (idareg, 2026-11-14) At equal prio cl colours the higher `order` first (C2.DLL read, symptom 2026-11-14-1112), so
+// tv1778 (order 410) goes before pAnim (order 132). tv1778 lives in one block, with n=5 ranges referenced there and
+// cost 6: prio 5*6 = 30; pAnim gets 5*8 from that same block. One more range referenced in that block (probe
+// `gIdaProbe++;` after the fourth ComputeCriticalBlendTime) gives 36 against pAnim's 38, pAnim goes first and takes
+// ebp, as the original has it. A natural statement that references one more range in that block, or that takes one
+// off a block pAnim lives through unreferenced, is the lead (symptom 2026-11-14-1113 has the formula).
 // (solo41, 2026-11-14) VC10 against Steam's 677940 (certain): 169 instructions off with stack offsets masked. In the
 // GETIN case Steam keeps fMod in a slot of its own (`fst [ebp - 10h]; fcomp 10.0`) and compares it with t as `fld fMod;
 // fcom; test ah, 41h`, where VC10 keeps 10.0 on the x87 stack and tests `ah, 5`; and one block (the CloseDoor
