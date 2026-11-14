@@ -6244,6 +6244,11 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (steamw, 2026-11-14) Steam's VC10 build (431fb0, certain) clamps FractionBetweenLinks in each arm of the
+// `Fraction < FractionOfLinkBetweenNodes` test (two copies of the MIN/MAX code), where one clamp after the if/else
+// gives one: written in both arms cl 13 goes 466 -> 166 masked (0x1f34 bytes against 0x1f30) and gets the
+// original's 0x12c frame; the first difference is now a bool's slot ([esp+36h] against 3bh). VC10's own frame goes
+// 0x2d0 -> 0x2d8 against Steam's 0x2d0, and the rest of its differences are slots and registers.
 // (u45, 2026-11-13) Not the fourth pass's U3: no `xor r, r` before a 16-bit load in either listing. The first
 // difference is the frame: the original stores a 16-bit value from ax to [esp + 44h] right after the prologue where
 // this stores it to [esp + 20h], and every slot after it is 4 bytes on.
