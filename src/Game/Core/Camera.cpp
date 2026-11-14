@@ -59,7 +59,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 38, in the middle
+// 21-63 (symptom 2026-11-12-1240), and here it's at 47
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -563,19 +563,12 @@ extern int32 gDWLastModeForCineyCam;
 static float AvoidTheWallsFraction;
 static float AvoidTheWallsFractionSpeed;
 
-int BOAT_UNDERWATER_CAM_BLUR = 20;
-float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
-int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
-float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
-
-extern "C" bool gAllowScriptedFixedCameraCollision;
-
 // declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
 // its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
 // order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
-// the class is defined just ahead of gHCM, and with the top-of-file declarations above that puts gHCM at 13, the
-// middle of 7-19: 6 symbols of room each way. ProcessArrestCamOne (518500) needs the "BUSTED" string (52 here) at 8-62
-// or 0 while TheText is at 53, and TheText away from 63
+// the class is defined just ahead of gHCM, and with the top-of-file declarations above that puts gHCM at 17 of 7-19
+// (symptom 2026-11-14-2140 maps the three windows). ProcessArrestCamOne (518500) needs the "BUSTED" string (43 here) at
+// 8-62 or 0 while TheText is at 62, and TheText away from 63
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -709,6 +702,18 @@ void CCam::Init()
 
     TheCamera.m_bForceCinemaCam = false;
 }
+
+// FAKEMATCH (#2103): defined here, just ahead of Process_Fixed, their first function, where they were ahead of gHCM's
+// class: with CCam's bump statics and Pad.h's GetAmountWheelMoved in the matching build (#2522), gHCM was at 22, past
+// Process_DW_HeliChaseCam's 7-19, and these five symbols take it back to 17. The BOAT_ ones are defined next to their
+// function, as the top-of-file block's comment has the initialised ones, but Android declares
+// gAllowScriptedFixedCameraCollision with the top-of-file ones (its Camera.cpp:136): its place here is for the count
+int BOAT_UNDERWATER_CAM_BLUR = 20;
+float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
+int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
+float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
+
+extern "C" bool gAllowScriptedFixedCameraCollision;
 
 void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
@@ -1493,8 +1498,9 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // (padtune, 2026-11-14) Out of NONMATCHING. Its CCam bump statics (Android's place, after m_nCamBumpedTime) and Pad.h's
 // GetAmountWheelMoved move the headers' symbol counts. Two of WeaponInfo.h's invented getters (GetOnlyFreeAim,
 // GetFirstPerson, now Android's IsWeaponFlagSet) went to pay for them, and every count-fragile function still matches
-// with no pad (headroom in the journal entry 2026-11-14-1716). This block's own symbols come after gHandShaker and
-// gHCM, so they move only the "BUSTED" string, which still matches.
+// with no pad once Process_Fixed's five definitions moved below gHCM (#2103; journal entries 2026-11-14-1716 and
+// 2026-11-14-2300). This block's own symbols come after gHandShaker and gHCM, so they move only the "BUSTED" string,
+// which still matches.
 // PC's: the mouse or else the pad's sniper-mode look (as in Process_Rocket) where Android reads its touch, joypad and
 // mouse settings; with the mouse and no lock-on target the angles are kept on reset; two PC-only statics are cleared
 // with the others; the sniper FOV is clamped with ifs (to 3 or 15, both FOV and the target); the mouse wheel and zoom
