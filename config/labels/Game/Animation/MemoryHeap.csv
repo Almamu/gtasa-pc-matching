@@ -2,7 +2,9 @@ label,base,offset
 _ZN11CMemoryHeap4InitEPvjb,__placed_f72f180,0
 _ZNK11CMemoryHeap14IntegrityCheckEv,__placed_f72e8e0,0
 _ZNK11CMemoryHeap9ParseHeapEv,__placed_f72e9e0,0
+_sub_72E730,__placed_f72e730,0
 _sub_72E740,__placed_f72e740,0
+_sub_72E750,__placed_f72e750,0
 _sub_72E760,__placed_f72e760,0
 _sub_72E770,__placed_f72e770,0
 _sub_72E790,__placed_f72e790,0

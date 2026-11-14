@@ -9,4 +9,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 71d720,src/Game/Renderer/mblur.cpp,?MotionBlurClose@CMBlur@@SAHXZ,matching,16,90,,,,
 71d730,src/Game/Renderer/mblur.cpp,?SetDrunkBlur@CMBlur@@SAXM@Z,matching,80,90,,,,
 71d780,src/Game/Renderer/mblur.cpp,?ClearDrunkBlur@CMBlur@@SAXXZ,matching,32,90,,,,
+71d7a0,src/Game/Renderer/mblur.cpp,??1CMBlur@@QAE@XZ,matching,16,90,,,,
 854ff0,src/Game/Renderer/mblur.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

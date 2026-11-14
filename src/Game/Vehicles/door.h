@@ -109,6 +109,7 @@ public:
     }
     bool IsClosed() const;
     bool IsFullyOpen() const;
+    uint8 RetAxes() const { return m_nAxis; }
 };
 
 class CBouncingPanel
