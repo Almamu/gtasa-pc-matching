@@ -10083,6 +10083,11 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // the frame's quicksort doesn't keep in order), scanPos2's z product in targetForward's own slot, and two reloads near
 // the source's lerp from other slots. Android's `src.x = ...` member stores for the lerp, with the eased t written out
 // or named, are 0x34 bytes shorter and further off.
+// (camr, 2026-11-14) With stack offsets masked it's 8 instructions: the two arrays' offsets, one fld/fsub order near the
+// lerp, and two loop-alignment pads. But `tools/frame-model.py original` puts most of the other locals and temporaries
+// in other slots too, so it isn't only the arrays' quicksort tie. By `whatif`, one more reference to ppResults1 or one
+// fewer to ppResults2 swaps the two arrays. The DWARF's unused `CEntity *pFoundEntity[2];` (declared after the arrays)
+// changes nothing.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
