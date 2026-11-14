@@ -1104,6 +1104,10 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
 // joins it duplicates moves with unrelated cases (removing 1917 or 1952 keeps 1906 joined), as if over a budget for
 // the whole function. 1969 also differs: the original works out the beat window's index once (lea edi, [eax + 0xa] or
 // [eax + 9]) and shares one body for both signs, which only a goto between the two cases reproduced
+// (steam2, 2026-11-14) Steam (4708b0, certain) and 1.0 lay the cases out in this source's order (both jump tables read
+// case by case). Steam cross-jumps 1944's whole entity-type switch into 1931's after the getter call (`call; jmp
+// 47108c`), which VC10 from this source doesn't do (two full copies, 57 instructions); VC10 is 358 masked instructions
+// off Steam, mostly such tails.
 Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;

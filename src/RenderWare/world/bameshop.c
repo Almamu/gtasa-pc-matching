@@ -780,6 +780,13 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (solo73, 2026-11-14) libGTASA inlines this into TriStripMeshGenerate (lines 1050-1402 of the original's file), and its
+ * DWARF has this draft's locals (tri in the first arm's block, source abstract only) and its rows the same statements:
+ * each `>= 2 && >= 2` edge test on two lines (1174/1175, 1179/1180, 1184/1185), the else's comparisons on two lines
+ * (1191/1192), `switch (currentAttempt++)` at 1237, the two TriStripFollow arms (1286-1356, 1375-1385). preprocess
+ * is abstract only there, so the ?: has no rows. `bestSize = 0;` ahead of the ?: is the same 84. What's left is VC6's
+ * allocator: the original keeps currentAttempt and bestOffset in one slot ([esp+34h]) and currentAttempt in ebp
+ * through the attempts, where ours gives the ?: a slot of its own and copies it */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. Draft under VC6: 52 of 782 instructions off with
  * registers masked (63 before), 105 unmasked (205), with the original's frame (0x4c). Read off the original, where
  * it differs from Android's text:

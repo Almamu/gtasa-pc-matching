@@ -107,6 +107,13 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 }
 
 #ifdef NONMATCHING
+// (steam2, 2026-11-14) Steam's VC10 build (4ce530, certain) keeps both unfolded first NULL tests too (`cmp ecx, ebx`
+// with bnt_'s address in ecx; the second table's first prefix reloaded from its slot), keeps `this` only in [ebp-4], and
+// keeps the SECOND loop's index in a stack slot ([ebp-8], reloaded after each strncmp) where the first loop's is in esi;
+// its frame is 4 bytes bigger than VC10's from this source (0xc0 against 0xbc). VC10 from this source folds both first
+// tests and keeps both indexes in registers (81 masked instructions off). A separate `j` for the second loop, at its
+// for or at the top, changes neither compiler. So both compilers see something that stops constant folding of the
+// tables (as if their address escaped) and an extra 4-byte local for the second loop.
 // (solo3, 2026-11-13) Why `this` and pName live on the stack: the original keeps bnt_'s and chss_'s addresses in ecx and
 // ebp from the tables' stores to each loop's unfolded first NULL test, so with 0, 1, 2 and 12 in the other registers none
 // is left. In a scratch file with the same shape, cl 13 folds that first test for a table of literals, of `extern const

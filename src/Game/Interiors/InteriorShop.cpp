@@ -147,9 +147,7 @@ void Interior_c::Shop_PlaceFixedUnits()
 
     if (spaceR >= 6 && spaceL >= 6)
     {
-        // FAKEMATCH (#544): only this local puts the value in memory, as the original does
-        bool8 onLeft = CGeneral::GetRandomTrueFalse();
-        shopKeeperX = Shop_PlaceCounter(onLeft);
+        shopKeeperX = Shop_PlaceCounter(CGeneral::GetRandomTrueFalse());
     }
     else if (spaceR >= 6)
     {

@@ -113,16 +113,10 @@ static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMat
 static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix);
 static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix);
 
-/* FAKEMATCH (#2325): the second bracket pair round the up and at rows' products and the two more round each pos sum.
- * The products' own brackets set VC6's load order as in VectorMultVectors (#1937). Against rwcore.lib's own object
- * (rwsched) every x87 instruction was the original's and only the pointer steps and the count's dec were misplaced:
- * VC6 cuts the loop body into regions of 82 nodes (docs/decompiling.md#vc6s-scheduler), and the original's first
- * region ends at the last pos sum's store, 12 nodes (#611 parens) later than the macros' brackets give, so the steps
- * are scheduled in the last region, after it. Where those 12 go matters at the top: a second paren on imageX's first
- * product makes the next row's load wait for it (fld [ecx+4] after the scale copies, 2 off), so the right row stays
- * as it is; besides this form, the eight other products and the three pos sums one more pair each, plus a pair
- * more on pos.z's sum or imageY's first product, also match. The steps are pointsIn's first, as in Android (pointsOut's first swaps the two
- * adds). Earlier notes: t5 measured the 12 with dummy statements; rw3b-rw6a tried loop and sum forms. */
+/* The rows are libGTASA's (#1937): scale first in each product, and each increment written out as
+ * ((image) + ( (scale) * (member))), which gives the scheduler the original's region edge (rwsched: 12 #611 nodes more
+ * than the earlier `+=` forms). FAKEMATCH (#2325): the two more bracket pairs round each pos sum; libGTASA's rows (as
+ * VectorMultPoint's) have ((image) + (pos)), which is 130 bytes off here, and only the 4-pair form matches. */
 static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
@@ -133,19 +127,19 @@ static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 
         RwReal imageX, imageY, imageZ;
 
         scale = pointsIn->x;
-        imageX = ((matrix->right.x) * (scale));
-        imageY = ((matrix->right.y) * (scale));
-        imageZ = ((matrix->right.z) * (scale));
+        imageX = ((scale) * (matrix->right.x));
+        imageY = ((scale) * (matrix->right.y));
+        imageZ = ((scale) * (matrix->right.z));
 
         scale = pointsIn->y;
-        imageX += (((matrix->up.x) * (scale)));
-        imageY += (((matrix->up.y) * (scale)));
-        imageZ += (((matrix->up.z) * (scale)));
+        imageX = ((imageX) + ( (scale) * (matrix->up.x)));
+        imageY = ((imageY) + ( (scale) * (matrix->up.y)));
+        imageZ = ((imageZ) + ( (scale) * (matrix->up.z)));
 
         scale = pointsIn->z;
-        imageX += (((matrix->at.x) * (scale)));
-        imageY += (((matrix->at.y) * (scale)));
-        imageZ += (((matrix->at.z) * (scale)));
+        imageX = ((imageX) + ( (scale) * (matrix->at.x)));
+        imageY = ((imageY) + ( (scale) * (matrix->at.y)));
+        imageZ = ((imageZ) + ( (scale) * (matrix->at.z)));
 
         pointsOut->x = ((((imageX) + (matrix->pos.x))));
         pointsOut->y = ((((imageY) + (matrix->pos.y))));
@@ -158,8 +152,10 @@ static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 
     return cachedOut;
 }
 
-/* VectorMultPoint and VectorMultVector match under VC6 as VectorMultVectors does, each product written as the SDK
- * macros expand it, and VectorMultPoint's sums with pos as RwV3dAddMacro writes them, ((image) + (pos)) (FAKEMATCH #1937) */
+/* VectorMultPoint, VectorMultVectors and VectorMultVector are written as libGTASA's rows have them (#1937; every row of
+ * VectorMultPoint reproduced with Android's r15c): scale first in each bracketed product, each increment written out as
+ * ((image) + ( (scale) * (member))), VectorMultPoint's pos sums ((image) + (pos)) and the others' last rows
+ * ( ((scale) * (member) ) + (image)). */
 static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix)
 {
     RwReal scale;
@@ -168,22 +164,20 @@ static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMat
     RwReal imageZ;
 
     scale = pointIn->x;
-    /* FAKEMATCH (#1937): the SDK macros' brackets round each operand set VC6's load order */
-    imageX = ((matrix->right.x) * (scale));
-    imageY = ((matrix->right.y) * (scale));
-    imageZ = ((matrix->right.z) * (scale));
+    imageX = ((scale) * (matrix->right.x));
+    imageY = ((scale) * (matrix->right.y));
+    imageZ = ((scale) * (matrix->right.z));
 
     scale = pointIn->y;
-    imageX += ((matrix->up.x) * (scale));
-    imageY += ((matrix->up.y) * (scale));
-    imageZ += ((matrix->up.z) * (scale));
+    imageX = ((imageX) + ( (scale) * (matrix->up.x)));
+    imageY = ((imageY) + ( (scale) * (matrix->up.y)));
+    imageZ = ((imageZ) + ( (scale) * (matrix->up.z)));
 
     scale = pointIn->z;
-    imageX += ((matrix->at.x) * (scale));
-    imageY += ((matrix->at.y) * (scale));
-    imageZ += ((matrix->at.z) * (scale));
+    imageX = ((imageX) + ( (scale) * (matrix->at.x)));
+    imageY = ((imageY) + ( (scale) * (matrix->at.y)));
+    imageZ = ((imageZ) + ( (scale) * (matrix->at.z)));
 
-    /* FAKEMATCH (#1937): RwV3dAddMacro's brackets round each operand set VC6's load order */
     pointOut->x = ((imageX) + (matrix->pos.x));
     pointOut->y = ((imageY) + (matrix->pos.y));
     pointOut->z = ((imageZ) + (matrix->pos.z));
@@ -191,9 +185,6 @@ static RwV3d *VectorMultPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMat
     return pointOut;
 }
 
-/* VectorMultVectors matches under VC6 with the count decremented before its test and each product written as the SDK's
- * RwV3dScaleMacro/RwV3dIncrementScaledMacro expand it, ((member) * (scale)): VC6 then loads each member and multiplies
- * by scale on the FPU stack, as the original does (FAKEMATCH #1937) */
 static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
@@ -204,21 +195,20 @@ static RwV3d *VectorMultVectors(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32
         RwReal imageX, imageY, imageZ;
 
         scale = pointsIn->x;
-        /* FAKEMATCH (#1937): the SDK macros' brackets round each operand set VC6's load order */
-        imageX = ((matrix->right.x) * (scale));
-        imageY = ((matrix->right.y) * (scale));
-        imageZ = ((matrix->right.z) * (scale));
+        imageX = ((scale) * (matrix->right.x));
+        imageY = ((scale) * (matrix->right.y));
+        imageZ = ((scale) * (matrix->right.z));
 
         scale = pointsIn->y;
-        imageX += ((matrix->up.x) * (scale));
-        imageY += ((matrix->up.y) * (scale));
-        imageZ += ((matrix->up.z) * (scale));
+        imageX = ((imageX) + ( (scale) * (matrix->up.x)));
+        imageY = ((imageY) + ( (scale) * (matrix->up.y)));
+        imageZ = ((imageZ) + ( (scale) * (matrix->up.z)));
 
         scale = pointsIn->z;
 
-        pointsOut->x = imageX + ((matrix->at.x) * (scale));
-        pointsOut->y = imageY + ((matrix->at.y) * (scale));
-        pointsOut->z = imageZ + ((matrix->at.z) * (scale));
+        pointsOut->x = imageX + ((scale) * (matrix->at.x));
+        pointsOut->y = imageY + ((scale) * (matrix->at.y));
+        pointsOut->z = imageZ + ((scale) * (matrix->at.z));
 
         pointsIn++;
         pointsOut++;
@@ -235,21 +225,20 @@ static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMa
     RwReal imageZ;
 
     scale = pointIn->x;
-    /* FAKEMATCH (#1937): the SDK macros' brackets round each operand set VC6's load order */
-    imageX = ((matrix->right.x) * (scale));
-    imageY = ((matrix->right.y) * (scale));
-    imageZ = ((matrix->right.z) * (scale));
+    imageX = ((scale) * (matrix->right.x));
+    imageY = ((scale) * (matrix->right.y));
+    imageZ = ((scale) * (matrix->right.z));
 
     scale = pointIn->y;
-    imageX += ((matrix->up.x) * (scale));
-    imageY += ((matrix->up.y) * (scale));
-    imageZ += ((matrix->up.z) * (scale));
+    imageX = ((imageX) + ( (scale) * (matrix->up.x)));
+    imageY = ((imageY) + ( (scale) * (matrix->up.y)));
+    imageZ = ((imageZ) + ( (scale) * (matrix->up.z)));
 
     scale = pointIn->z;
 
-    pointOut->x = imageX + ((matrix->at.x) * (scale));
-    pointOut->y = imageY + ((matrix->at.y) * (scale));
-    pointOut->z = imageZ + ((matrix->at.z) * (scale));
+    pointOut->x = imageX + ((scale) * (matrix->at.x));
+    pointOut->y = imageY + ((scale) * (matrix->at.y));
+    pointOut->z = imageZ + ((scale) * (matrix->at.z));
 
     return pointOut;
 }

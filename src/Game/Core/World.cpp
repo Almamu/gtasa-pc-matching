@@ -2481,6 +2481,14 @@ void CWorld::RemoveStaticObjects()
 }
 
 #ifdef NONMATCHING
+// (solo65, 2026-11-14) A reader that cl drops late keeps the stores and also keeps the next pointer in esi: `while (0)
+// printf("%p %p", &posn, &posn2);` after posn2 (or the same as `for (k = 0; k < 0; k++)`) gives the original's copies
+// as integer moves, `mov ecx, esi` after the inner loop and 0x77 bytes, where a dead call (bDebug, DebugLog) forces
+// the reload. With `uint16 mi = pEntity->GetModelIndex();` and `&mi` in the same loop it's 0x7e bytes: the load is
+// hoisted (into si) but the store stays in the loop, and posn and posn2 keep a slot each. So the original's reader was
+// gone before the stores were looked at again, like a zero-trip loop's, but its text isn't known, and a `while (0)` is
+// not a form to keep. No better: a by-value position getter, volatile vectors (cl drops them too), an inline taking
+// the vectors by value or reference with the dead loop inside, `if (&posn == &posn2) {}`, a dead memcmp.
 // The comparison is compiled out: only the walk over the pairs is left. The original still stores each position (both
 // into one 12-byte slot) and, once per outer entity with a non-empty rest, its model index (zero-extended, into the dead
 // `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores

@@ -5878,7 +5878,9 @@ void CAutomobile::PreRender()
                 GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
             {
                 // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
-                // they skid). The original's location list has `=0` before `=1`
+                // they skid). The original's location list has `=0` before `=1`, and its line table has a row at the
+                // `||` of the test below, which r15c gives for `== false` and Android's `&& bDoFrontSkidSmoke` but not
+                // for `&& !bDoFrontSkidSmoke` (solo60: same bytes here, line-diff similarity 0.987 -> 0.998)
                 bool8 bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
                     bDoFrontSkidSmoke = true;
@@ -5892,7 +5894,7 @@ void CAutomobile::PreRender()
                 for (int32 i = 0; i < 4; i++)
                 {
                     nWheelParticleFlags = 0;
-                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && !bDoFrontSkidSmoke)
+                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && bDoFrontSkidSmoke == false)
                         nWheelParticleFlags |= 4;
 
                     if (bWheelBloody[i])
@@ -6481,6 +6483,15 @@ void CAutomobile::PreRender()
 #endif
 
 #ifdef NONMATCHING
+// (solo60, 2026-11-14) Read against the EH alias rule (docs/decompiling.md#exception-handlings-aliases, which replaced
+// the last-declared-local rule gline used): `frame-model.py original` puts GetSpeed's $T at the original's -204, in the
+// damage calculators' slot, and the heli's operator/ results ($T51939, $T51941) in a 12-byte slot of their own at -172.
+// That is exactly the packing with $T unmarked: it is live with the dry loop's other temporaries, so it refuses every
+// slot and makes a new one, and the calculators (20 bytes, packed after it) join that newest slot. Here the dry loop
+// body is the last group in source order (sym=143, on 26 calls outside any EH state), so $T is live with everything.
+// So the original had a later group, or no group for that block, and the DWARF has no local after line 4825 to give
+// one: its last locals are fTemp and radius (constant 0, declared before the loop) and lines 4827-4895 have no rows.
+// Not tried by compiling: any invented later block would be a FAKEMATCH.
 // (fsb, 2026-11-13) frame-model.py, with the diff realigned by instruction text (all 108 named stack operands line up):
 // unlinking the GetSpeed result ($T, 1 reference) from the two damage-response calculators alone gives every one of
 // the original's slots (11 of 11 groups, the heli suck-down temporaries and the events 12 bytes higher included), so
@@ -7715,8 +7726,9 @@ void CAutomobile::ProcessControl()
 
         m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
         m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-        if ((m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
-             m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+        // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
+        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
              GetDistanceTravelled() < fDistanceLimit &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
              !(m_nPhysicalFlags.bIsInWater && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)) ||

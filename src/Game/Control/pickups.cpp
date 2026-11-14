@@ -1144,6 +1144,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (solo65, 2026-11-14) A zero-trip loop that reads `&WeaponType` after the store (as in 563950's comment) keeps the
+// store's instructions, as u6scan's volatile did (33 -> 26 masked instructions), but in a slot of its own (a 0x14 frame
+// for 0x10) and with the same layout as volatile: the arm still comes last. So it isn't the original's form either.
 // (solo19, 2026-11-14) The original's line table has the function at pickups.cpp:2533-2785, with InsertNumberInString
 // at 2559 and SetProportional at 2771: about 210 lines between the string arm and the font calls compiled to nothing on
 // mobile, and the DWARF declares only Index, StringToPrint and pPickUpMsg (no WeaponType), so the dead store is what's

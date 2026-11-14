@@ -2915,9 +2915,13 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
         *pResultNode = StartNode;
     }
 
-    if (*pResultNode == OriginalNode && !OriginalNode.IsEmpty())
+    // The original's DWARF has IsEmpty and IsRegionLoaded inlined at one line (2518), inside the lexical block that
+    // holds pSourceNode, and its rows put that test at depth 2 (2518:7) and the for at depth 2 too (2524:3): one
+    // test with an early return, nested in the == test (2516:6). Android tests IsEmpty with the ==. Same code on both
+    // compilers
+    if (*pResultNode == OriginalNode)
     {
-        if (!IsRegionLoaded(OriginalNode))
+        if (OriginalNode.IsEmpty() || !IsRegionLoaded(OriginalNode))
             return;
 
         CPathNode *pSourceNode = FindNodePointer(OriginalNode);

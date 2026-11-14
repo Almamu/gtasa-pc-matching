@@ -1,7 +1,3 @@
-// FAKEMATCH (#1157): ComputePotentialPedCollideResponse (4c2610) loads its two task pointers in the original's order
-// only while its "CompPotPedCollResp" literal's symbol number is 0-54 mod 64, so re-tune the count when a header change
-// moves it (docs/symptoms/2026-11-12-1349-*). With these the literal is at 27
-struct EventHandlerPad0; struct EventHandlerPad1;
 #include "EventHandler.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/Timer.h"

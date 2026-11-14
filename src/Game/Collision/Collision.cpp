@@ -1782,6 +1782,12 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (solo60, 2026-11-14) The first difference is the split members' numbers: the commute log has vec.y/z and
+// vecAxisA.y/z at $478/$608 and $474/$476 here, and $712/$714 and $704/$706 in ProcessSphereTriangle, whose same
+// text matches. Split members are numbered by the whole function (docs/decompiling.md#operand-order), so what moves
+// them is the code after the switch, and libGTASA's TestSphereTriangle is another algorithm, so no DWARF says what
+// that code was. ProcessSphereTriangle's own switch, vecFinalPoint and its copies included, in place of this one:
+// 796 bytes. Anything else would be a count chosen to fit.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: commute. first difference is the first dot
 // product's term order (`fld [esp+44h]; fmul st(1)` against `fld st(1); fmul [esp+40h]`): the commute lines of its sums
 // [46/782]

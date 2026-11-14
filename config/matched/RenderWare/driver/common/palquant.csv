@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 80bca0,src/RenderWare/driver/common/palquant.c,_CalcNodeWeights,matching,448,90,,,,
 80be60,src/RenderWare/driver/common/palquant.c,_CountLeafs,matching,80,90,,,,
 80beb0,src/RenderWare/driver/common/palquant.c,_ExtractNodes,matching,112,90,,,,
-80bf20,src/RenderWare/driver/common/palquant.c,_RwPalQuantMatchImage,nonmatching,1296,90,,,,
+80bf20,src/RenderWare/driver/common/palquant.c,_RwPalQuantMatchImage,matching,1296,90,,,,
 80c430,src/RenderWare/driver/common/palquant.c,_GetIndex,matching,64,90,,,,
 80c470,src/RenderWare/driver/common/palquant.c,_RwPalQuantInit,matching,176,90,,,,
 80c520,src/RenderWare/driver/common/palquant.c,_RwPalQuantTerm,matching,128,90,,,,

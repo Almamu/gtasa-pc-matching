@@ -1353,8 +1353,8 @@ void CCarCtrl::ClipTargetOrientationToLink(CVehicle *pVehicle, CLinkAddress Link
 
     CCarPathLink *pLink = ThePaths.FindLinkPointer(Link);
 
-    float Dir1X = InvertDirLink * (pLink->DirXb * 0.01f);
-    float Dir1Y = InvertDirLink * (pLink->DirYb * 0.01f);
+    float Dir1X = UNK_MACRO_422760(pLink->DirXb) * InvertDirLink;
+    float Dir1Y = UNK_MACRO_422760(pLink->DirYb) * InvertDirLink;
 
     float LinkOrientation =
         CGeneral::GetATanOfXY(LinkCoorsX - pVehicle->GetPosition().x, LinkCoorsY - pVehicle->GetPosition().y);
@@ -4224,6 +4224,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 // store), which Android's text has no statement for (its `if (LanesToChooseFrom >= 0)` has no else) and an else after
 // the block puts at the block's end. 48 structural lines to 47; the rest is the registers and slots above. Unused
 // valued ints with this form: 2 to 5 give 111 aligned lines against 187, none of 0 to 19, 24, 28 or 32 matches.
+// (solo60, 2026-11-14) The DWARF's locals are exactly these declarations (StraightLineDistance and PathFindDist in
+// their block), and FindNodePointer, IsRegionLoaded, CPathNode::GetCoors and CNodeAddress's operators have no locals
+// of their own in it, so it has no local for the count leads above. line-diff.py's only hunk past spacing was the lane
+// change's written-out GetRandomTrueFalse (now the call; same bytes).
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
 {
     Int16 NeighLoop;
@@ -4353,13 +4357,17 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
     // PickNextNodeToFollowPath's (6149) does. GVN keeps that copy for the distance test, so OldLink's address comes
     // before NewLink's coordinates (arm64: `and x9, x9, #0x3ff` before `mov w14, #0xe`).
     OldDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     OldDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     NewDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
     NewDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
 
     if (LanesToChooseFrom < 0)
         pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane;
@@ -4388,9 +4396,9 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
                 if (pVehicle->AutoPilot.LaneChangeCounter == 0)
                 {
                     pVehicle->AutoPilot.LaneChangeCounter = (CGeneral::GetRandomNumber() & 3) + 4;
-                    // GetRandomTrueFalse() written out: with every draft compiled, cl calls an out-of-line copy the
-                    // game doesn't have
-                    if (CGeneral::GetRandomNumber() < RAND_MAX / 2)
+                    // GetRandomTrueFalse(), as libGTASA's row at the call's column shows (it was written out here
+                    // before, for an out-of-line copy an earlier compile called; it inlines now, the same bytes)
+                    if (CGeneral::GetRandomTrueFalse())
                         pVehicle->AutoPilot.NewLane++;
                     else
                         pVehicle->AutoPilot.NewLane--;
@@ -4497,13 +4505,17 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
     }
 
     OldDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     OldDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     NewDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
     NewDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
 
     if (LanesToChooseFrom >= 0)
     {
@@ -4548,10 +4560,13 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX, 0.0f),
             CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
                     ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX, 0.0f),
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink,
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink,
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink,
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+                pVehicle->AutoPilot.InvertDirOldLink,
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+                pVehicle->AutoPilot.InvertDirOldLink,
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+                pVehicle->AutoPilot.InvertDirNewLink,
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
                 pVehicle->AutoPilot.InvertDirNewLink) *
         (1000.0f / pVehicle->AutoPilot.ActualSpeed);
 
@@ -5624,6 +5639,12 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // FindSequenceElement's body as a result local, an early return or a `?:` matches on its own (421770) and leaves this
 // draft's bytes unchanged. (cam4's sd.py doesn't normalise a scaled index's displacement, `[ecx*4 + 0x804]`, so 29
 // of its 338 masked differences are relocations.)
+// (solo60, 2026-11-14) line-diff.py: libGTASA has the first loop's link test as two lines (Android's nested `if
+// (IsRegionLoaded(TempLink))` / `if (GetStatus() != STATUS_SIMPLE || !bSharpTurn)`): nested with the flag clears
+// where they are, the same bytes; with Android's clears inside the inner `if`, 2571 bytes against 2560. Its loops 2 and
+// 3 also have FindPathDirection rows (5157, 5192) that PC's code has no call for. Android's dead
+// bGoingIntoOneWayStreet stores in loops 2 and 3 leave an instruction (919 against 918) at a statement where the
+// original has no second lane test, so though they take the count from 292 to 284, they aren't the form.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5888,13 +5909,17 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     }
 
     OldDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     OldDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     NewDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
     NewDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
 
     if (LanesToChooseFrom >= 0)
     {
@@ -5948,13 +5973,13 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
                         ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX,
                         0.0f),
-                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+                UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
                     pVehicle->AutoPilot.InvertDirOldLink,
-                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+                UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
                     pVehicle->AutoPilot.InvertDirOldLink,
-                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+                UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
                     pVehicle->AutoPilot.InvertDirNewLink,
-                (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+                UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
                     pVehicle->AutoPilot.InvertDirNewLink) *
             (1000.0f / pVehicle->AutoPilot.ActualSpeed);
 
@@ -6246,6 +6271,16 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (steam2, 2026-11-14) Steam (431fb0) stores ClosestZ = 1.0e9f BEFORE `if (bIsBoat)` and lays out the water test's
+// delete-and-return arm first, so the test is `if (!GetWaterLevel(...)) { delete; return; } else ClosestZ = WaterZ;`;
+// Steam computes the bound radius into a slot before GetPosition()'s test (Android's GetBoundRadius() getter, not
+// GetBoundSphere().m_fRadius); and Steam initialises the three bools bTopDown, bMadDriver, bNoPoliceChasing in that
+// order (declared that way here); and `DirX = DirY = 0.707f;` is one chain, as Steam and 1.0 store DirY first. cl 13
+// 166 -> 9 masked (with main's CVector form A; the frame is right; left: the Density test's node loads, a `mov ecx,
+// ebp` one slot early and the Dist compare's slot), VC10 464 -> 422 against Steam. VC10's 422 is mostly its frame
+// (0x2d8 against Steam's 0x2d0), plus: VC10 calls CNodeAddress::operator!= in the link search where Steam inlines it,
+// and Steam divides by a double 170.0 where 1.0 multiplies by the float 1/170 (the re-release's own change). Writing
+// the Density test the other way round (`To > From`) takes cl 13 to 8 but VC10 away from Steam (445), so not it.
 // (steamw, 2026-11-14) Steam's VC10 build (431fb0, certain) clamps FractionBetweenLinks in each arm of the
 // `Fraction < FractionOfLinkBetweenNodes` test (two copies of the MIN/MAX code), where one clamp after the if/else
 // gives one: written in both arms cl 13 goes 466 -> 166 masked (0x1f34 bytes against 0x1f30) and gets the
@@ -6293,9 +6328,9 @@ void CCarCtrl::GenerateOneRandomCar()
     Int32 FractionMadDrivers;
     bool bRequiredInside;
     Int32 PlayerForGeneration;
-    bool bNoPoliceChasing = false;
-    bool bMadDriver = false;
     bool bTopDown = false;
+    bool bMadDriver = false;
+    bool bNoPoliceChasing = false;
 
     PlayerForGeneration = CWorld::PlayerInFocus;
     PlayerPos = FindPlayerCentreOfWorld(PlayerForGeneration);
@@ -6349,8 +6384,7 @@ void CCarCtrl::GenerateOneRandomCar()
     if (TheCamera.GetMatrix().GetForward().z < -0.9f)
     {
         bTopDown = true;
-        DirX = 0.707f;
-        DirY = 0.707f;
+        DirX = DirY = 0.707f;
         RequiredDotProduct = -1.0f;
         bRequiredInside = true;
     }
@@ -6840,22 +6874,22 @@ void CCarCtrl::GenerateOneRandomCar()
                     SetCoors.z = ThePaths.FindNodePointer(FromNode)->GetCoors().z * (1.0f - Fraction) +
                                  Fraction * ThePaths.FindNodePointer(ToNode)->GetCoors().z;
 
+                    ClosestZ = 1.0e9f;
                     if (bIsBoat)
                     {
                         float WaterZ;
-                        if (CWaterLevel::GetWaterLevel(SetCoors.x, SetCoors.y, SetCoors.z, &WaterZ, true, NULL))
-                        {
-                            ClosestZ = WaterZ;
-                        }
-                        else
+                        if (!CWaterLevel::GetWaterLevel(SetCoors.x, SetCoors.y, SetCoors.z, &WaterZ, true, NULL))
                         {
                             delete pNewVehicle;
                             return;
                         }
+                        else
+                        {
+                            ClosestZ = WaterZ;
+                        }
                     }
                     else
                     {
-                        ClosestZ = 1.0e9f;
                         if (CWorld::ProcessVerticalLine(SetCoors, 1000.0f, TestColPoint, TestEntity, true, false, false,
                                                         false, true, false, NULL))
                         {
@@ -6960,7 +6994,7 @@ void CCarCtrl::GenerateOneRandomCar()
 
                     CWorld::FindObjectsKindaColliding(
                         pNewVehicle->GetPosition(),
-                        CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundSphere().m_fRadius, true, &Num, 2,
+                        CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundRadius(), true, &Num, 2,
                         NULL, false, true, true, false, false);
                     if (Num != 0 || !(RelSpeed.x * RelCoors.x + RelSpeed.y * RelCoors.y < 0.0f))
                     {
@@ -7655,10 +7689,10 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
     float Link2X = pLink2->GetCoorsX();
     float Link2Y = pLink2->GetCoorsY();
 
-    float Dir1X = (pLink1->DirXb * 0.01f) * InvertDirLink1;
-    float Dir1Y = (pLink1->DirYb * 0.01f) * InvertDirLink1;
-    float Dir2X = (pLink2->DirXb * 0.01f) * InvertDirLink2;
-    float Dir2Y = (pLink2->DirYb * 0.01f) * InvertDirLink2;
+    float Dir1X = UNK_MACRO_422760(pLink1->DirXb) * InvertDirLink1;
+    float Dir1Y = UNK_MACRO_422760(pLink1->DirYb) * InvertDirLink1;
+    float Dir2X = UNK_MACRO_422760(pLink2->DirXb) * InvertDirLink2;
+    float Dir2Y = UNK_MACRO_422760(pLink2->DirYb) * InvertDirLink2;
 
     // how sharp is the bend?
     float Orientation1 =
@@ -8249,14 +8283,18 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
     }
 
     OldDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     OldDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
 
     NewDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
     NewDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
 
     OldLaneOffset =
         (pVehicle->AutoPilot.OldLane + ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->OneWayLaneOffset()) *
@@ -8374,16 +8412,16 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
         DistanceToLink = CMaths::Sqrt(dX * dX + dY * dY);
 
         OldDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirOldLink;
         OldDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
                 pVehicle->AutoPilot.InvertDirOldLink;
         NewDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirNewLink;
         NewDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
                 pVehicle->AutoPilot.InvertDirNewLink;
     }
 
@@ -8591,14 +8629,18 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
     }
 
     OldDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
     OldDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirOldLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirOldLink;
 
     NewDirX =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
     NewDirY =
-        (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) * pVehicle->AutoPilot.InvertDirNewLink;
+        UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
+            pVehicle->AutoPilot.InvertDirNewLink;
 
     // racing cars drive through the middle of the links
     OldLinkCoorsX = ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX();
@@ -8690,16 +8732,16 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         }
 
         OldDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirOldLink;
         OldDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
                 pVehicle->AutoPilot.InvertDirOldLink;
         NewDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirNewLink;
         NewDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
                 pVehicle->AutoPilot.InvertDirNewLink;
     }
 
@@ -8902,8 +8944,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
-// Unlike Android's: the time test is a 64-bit integer compare, and the wobble adds the link's whole 16-bit address (no
-// GetIndex() mask) to RandomSeed as a signed int (the cast stands for that: CLinkAddress's Address is private). Still
+// Unlike Android's: the time test is a 64-bit integer compare, and the wobble's y sums are signed (solo60's note
+// below; it used to add the whole 16-bit address through a cast, which is the same bytes once cl drops GetIndex()'s
+// mask). Before solo60 it still
 // differs (648 bytes, 47 instructions): the original works out the x and y wobble sums separately (cl merges ours),
 // stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
 // Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
@@ -8927,6 +8970,19 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
 // `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
 // `/ 8` and `% 8` add sign fixes.
+// (solo60, 2026-11-14) 648 -> 110 bytes (24 -> 13 masked). The wobble is GetIndex() (cl drops its 0x3ff mask, as
+// & 7 and >> 3 & 7 only read the low bits), and the y sums are cast to Int32 before the shift: the original's `sar` needs a signed sum, and
+// that signed add is a separate expression from the x line's unsigned one, so cl no longer shares it. libGTASA's rows
+// for 3062/3064 put the &, - and * at the columns of Android's text, so the cast sits where it adds no characters,
+// `(((Int32)(Seed + Link.GetIndex()) >> 3) & 7)` for Android's `(Int32)(((Seed + Link.GetIndex()) >> 3) & 7)`: with
+// it line-diff has no hunk on any wobble line. The DirVec1.x bracket is gone (it now costs 61 bytes). Still off:
+// (1) Interp's fstp issues before DirXb's movsx (x87c's note above); (2) DirVec2's sums take the link first (`lea edx,
+// [ecx+eax]`, `add ecx, eax`) where the original takes the seed first, and with that the z stores issue early. The
+// commute log ranks them by C2 temporaries, link2's tv1097 over the seed's tv1084 (hashes 1240h and f00h); the seed
+// first needs its number at 1011-1023 mod 1024 with link2's past the 1024 wrap, about 61-73 temporaries fewer ahead
+// of the wobble (two pools of 32?), and nothing natural found gives that. Android's unbracketed Dir lines and Interp
+// (the line table's form, like every bracketed Dir line in this file's matched functions) are 912 and 751, and every
+// subset of those five bracket pairs is worse than these.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;
@@ -8976,16 +9032,16 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
                  (float)pVehicle->AutoPilot.TimeToGetToNextLink);
 
         OldDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
                   pVehicle->AutoPilot.InvertDirOldLink;
         OldDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
                   pVehicle->AutoPilot.InvertDirOldLink;
         NewDirX =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
                   pVehicle->AutoPilot.InvertDirNewLink;
         NewDirY =
-            (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb * 0.01f) *
+            UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
                   pVehicle->AutoPilot.InvertDirNewLink;
 
         OldLaneOffset =
@@ -9003,12 +9059,12 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 
         {
             CVector DirVec1, DirVec2;
-            DirVec1.x = (((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) & 7) - 3) * 0.009f);
+            DirVec1.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec1.y =
-                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.OldLink) >> 3) & 7) - 3) * 0.009f;
-            DirVec2.x = ((Int32)((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) & 7) - 3) * 0.009f;
+                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
+            DirVec2.x = ((Int32)((pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * 0.009f;
             DirVec2.y =
-                ((Int32)(((pVehicle->RandomSeed + *(UInt16 *)&pVehicle->AutoPilot.NewLink) >> 3) & 7) - 3) * 0.009f;
+                ((((Int32)(pVehicle->RandomSeed + pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * 0.009f;
             DirVec1.x += OldDirX;
             DirVec1.y += OldDirY;
             DirVec2.x += NewDirX;

@@ -11,3 +11,12 @@ the 70 call first. Both exes also lay case 1131 out ahead of 1145, where Android
 both exes put it. Together: cl 13 433 -> 367 masked instructions, and VC10's layout of those cases becomes Steam's.
 When a draft is a SecuROM-rewritten function with a certain Steam pair, VC10's block order against Steam's tells the
 source's arm and case order where cl 13's cross-jumping hides it.
+
+**More (steam2, 2026-11-14-1428):** for a big switch, read where each case goes in both exes rather than block by
+block: Steam's jump table and 1.0's compare tree give a case -> block address map (`helpers/steamw/dispatch.py` follows
+`cmp`/`sub`/`dec`/`jcc`, byte index tables and jump tables for each value; `caseord.py` lists the cases the source has
+in another order than each map). In `ProcessMissionAudioEvent` (4eccf0) both maps agreed on five moves (1130 after 1101,
+1128 and 1129 after 1189, 1108 before 1109, 1114/1119 before 1028) and on 1166 having a block of its own after 1165
+where the source shared 1036's body (`case 1036: case 1154: case 1166:`): written as its own case with a copy of the
+body, and with Event passed where four calls had the case's literal, cl 13 went 367 -> 0 and the function matches.
+Cases merged in one exe's map but not the other's are tail merges, not order.

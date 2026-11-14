@@ -4,7 +4,8 @@
 C2 has a log behind its option -Fg<file> (cl: /d2Fg<file>), but only opens it for profile-guided modes, which need
 pogodb70.dll, and its messages are behind PGO-only paths. This opens that file in a normal compile, flushes after each
 message, lets the compiler's own eight inline legality reasons print ("ERR: Pogo wants to inline..."), and adds one line of
-our own, marked C2LOG, for each verdict of the non-PGO inline heuristic, which has no message. Without /d2Fg no log is written.
+our own, marked C2LOG, for each verdict of the non-PGO inline heuristic, which has no message, and after it a "site"
+line with the frequency of the call's block that its weight is worked out from. Without /d2Fg no log is written.
 
 It also logs the table behind the "symbol number mod 64" symptoms (docs/decompiling.md#symbol-numbers): before the
 register allocator, each constant and each global's address or memory operand that a function uses gets a temporary, kept
@@ -14,7 +15,9 @@ then let go bucket by bucket, from 0 to 63, and that order is what changes the f
 
 And the register allocator's choices (docs/decompiling.md#the-register-allocator): a "colour" line names the function,
 a "node" line gives each live range as it's taken off the list sorted by priority, with its free registers, and a "pick"
-line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here.
+line the score of each, and the one chosen, or a "memory", "none" or "later" line says why it got none here. A
+"dropped" line gives each range taken out of the list without a "node" line, its free registers all taken by ranges
+coloured since, when a pick hands back ranges to spill.
 
 In a section of its own (.c2x87), the x87 stack's allocator (docs/decompiling.md#the-x87-stack): an "x87 colour" line names
 the function, an "x87 memory" line gives each floating-point live range left in memory and an "x87 node" line each one
@@ -41,6 +44,11 @@ args" line what the first packing came to, a "frame again" line when it starts a
 its offset and the variables sharing it. Before the "frame" line, with exception handling, a "frame alias" line for
 each alias symbol of a call whose own list has __$EHRec$, with how many calls have it and its variables, a group's in
 brackets, each with its id (docs/symptoms/2026-11-14-0515: the one on most calls keeps its locals live throughout).
+
+In a fifth (.c2frq), the blocks' frequencies the inliner weighs a call by (docs/decompiling.md#cl-13s-inliner-weights):
+a "freq" line names each function the inliner looks for calls in (an expanded callee's copy too), and a "freq block"
+line gives each of its blocks with its first source line, how many times it runs per call of the function, its loop
+and its edges out, each with its frequency, and in.
 
 It takes VC6's C2.DLL (13.00.9044, RenderWare's) too, told apart by its hash: that copy logs the same constants and register
 allocator lines, behind /d2db<file> as it has no -Fg, and before the "node" lines a "block" line for each block's weight
@@ -87,6 +95,9 @@ CLASS = 0x10896ffc          # the class being coloured, after SCORES
 CLASS_ORDER = 0x10853194    # per class, the registers it can have, zero-ended, in the order ties go
 REG_SCORE = 0x1086e28c      # the score of each register for the live range being given one
 REG_NAME = 0x1085e920       # the name of each register
+COLOUR_DROPPED = 0x10722f3d # ecx = a live range still in the list, once a pick has handed back ranges to spill: it's
+                            # unlinked and spilled with no other line if its byte +5 has 2, its free registers all taken
+FREQUENCY_ONE = 100000000   # a block's frequency, a qword, for once per call of the function
 # the eight legality reasons' "if (mode == 2)" guards, all 2-byte jne
 REASON_GUARDS = [0x107ca499, 0x107ca4dc, 0x107ca55d, 0x107ca59b, 0x107ca5bb, 0x107ca63f, 0x107ca667, 0x107ca684]
 
@@ -145,7 +156,10 @@ def build(cave):
     fmt_verdict = c.string(" callee %s go=%d cost78=%d size68=%d flags64=%x final=%d early=%d weighted=%d inlS=%d inlT=%d\n")
     fmt_constants = c.string("C2LOG:\tconstants %s\n")
     fmt_constant = c.string("C2LOG:\tconstant bucket=%d id=%d refs=%d kind=%d key=%d %s\n")
+    fmt_site = c.string("C2LOG:\tsite freq=")
+    fmt_frequency = c.string("%I64u.%08u")
     empty = c.string("")
+    end = c.string("\n")
     while c.here() & 3:
         c.raw(0)
 
@@ -196,12 +210,47 @@ def build(cave):
     c.raw(0x8b, 0x0d); c.abs(INL_S)             # mov ecx, [inlS]
     c.jmp(0x10771a3f)
 
-    # the verdict on a call: eax = verdict, esi = call, ebp = caller
+    # ecx = a frequency, a qword in FREQUENCY_ONEs: prints it as a number of times per call, to eight places
+    site["frequency"] = c.here()
+    c.raw(0x56)                                 # push esi
+    c.raw(0xbe, *struct.pack("<I", FREQUENCY_ONE))  # mov esi, FREQUENCY_ONE
+    c.raw(0x8b, 0x41, 0x04)                     # mov eax, [ecx+4]
+    c.raw(0x33, 0xd2)                           # xor edx, edx
+    c.raw(0xf7, 0xf6)                           # div esi
+    c.raw(0x50)                                 # push eax              ; the whole part's high dword
+    c.raw(0x8b, 0x01)                           # mov eax, [ecx]
+    c.raw(0xf7, 0xf6)                           # div esi
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x52)                                 # push edx              ; the fraction
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x50)                                 # push eax
+    c.raw(0x68); c.abs(fmt_frequency)           # push fmt
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x10)                     # add esp, 10h
+    c.raw(0x5e)                                 # pop esi
+    c.raw(0xc3)                                 # ret
+
+    # ecx = a call site (inl_collect_sites' record: +4 the call, +10h its block's frequency): a "site" line
+    site["site"] = c.here()
+    c.raw(0x51)                                 # push ecx
+    c.raw(0x68); c.abs(fmt_site)                # push fmt
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x04)                     # add esp, 4
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x83, 0xc1, 0x10)                     # add ecx, 10h
+    c.call(site["frequency"])
+    c.raw(0x68); c.abs(end)                     # push "\n"
+    c.call(LOG)
+    c.raw(0x83, 0xc4, 0x04)                     # add esp, 4
+    c.raw(0xc3)                                 # ret
+
+    # the verdict on a call: eax = verdict, esi = call, ebp = caller, edi = the site
     site["verdict"] = c.here()
     c.raw(0x60)                                 # pushad
     c.raw(0x8b, 0x0d); c.abs(FILE)              # mov ecx, [file]
     c.raw(0x85, 0xc9)                           # test ecx, ecx
-    c.short_jump(0x74, "skip")                  # je skip
+    c.je(0)                                     # je skip, placed below
+    no_log = len(c.b)
     c.raw(0x8b, 0x46, 0x28)                     # mov eax, [esi+28h]
     c.raw(0x80, 0x78, 0x08, 0x04)               # cmp byte ptr [eax+8], 4
     c.short_jump(0x75, "skip")                  # jne skip
@@ -230,11 +279,14 @@ def build(cave):
     c.raw(0x68); c.abs(fmt_verdict)             # push fmt
     c.call(LOG)
     c.raw(0x83, 0xc4, 0x2c)                     # add esp, 2Ch
+    c.raw(0x8b, 0x0c, 0x24)                     # mov ecx, [esp]        ; pushad's edi, the site
+    c.call(site["site"])
     c.raw(0xb8, 0xff, 0xff, 0xff, 0xff)         # mov eax, -1
     c.raw(0xa3); c.abs(SCORES)
     c.raw(0xa3); c.abs(SCORES + 4)
     c.raw(0xa3); c.abs(SCORES + 8)
     c.label("skip")
+    struct.pack_into("<i", c.b, no_log - 4, len(c.b) - no_log)
     c.raw(0x61)                                 # popad
     c.raw(0x85, 0xc0)                           # test eax, eax
     c.je(0x107714e7)
@@ -308,7 +360,8 @@ def build(cave):
 def colour(c, site):
     """The register allocator's choices: a "colour" line names the function, a "node" line follows for each live range
     as it's taken off the list sorted by priority, and a "pick" line with the score of each free register, or a line
-    saying why it got none."""
+    saying why it got none. A "dropped" line gives each range taken out of the list, without a node of its own, as its
+    free registers have all gone to ranges coloured since."""
     fmt_colour = c.string("C2LOG:\tcolour %s\n")
     fmt_node = c.string("C2LOG:\tnode class=%d id=%d")
     fmt_name = c.string(" %s")
@@ -322,6 +375,8 @@ def colour(c, site):
     fmt_memory = c.string("C2LOG:\tmemory id=%d\n")
     fmt_none = c.string("C2LOG:\tnone id=%d\n")
     fmt_later = c.string("C2LOG:\tlater id=%d\n")
+    fmt_dropped = c.string("C2LOG:\tdropped id=%d")
+    fmt_dropped_numbers = c.string(" prio=%d order=%d weight=%d\n")
     newline = c.string("\n")
     while c.here() & 3:
         c.raw(0)
@@ -492,6 +547,29 @@ def colour(c, site):
     outcome("later", fmt_later)
     c.raw(0x8b, 0x3d); c.abs(0x1086e3c0)        # what was here: mov edi, [1086e3c0h]
     c.jmp(COLOUR_LATER + 6)
+
+    # ecx = a live range still in the list, after a pick handed back ranges to spill: if its free registers have all
+    # been taken (2 in its byte +5), C2 unlinks it and spills it, a constant going back to immediates
+    site["dropped"] = c.here()
+    c.raw(0x60)                                 # pushad
+    c.raw(0xf6, 0x41, 0x05, 0x02)               # test byte ptr [ecx+5], 2
+    c.short_jump(0x74, "no_dropped")            # je
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "no_dropped")            # je
+    c.raw(0xff, 0x71, 0x1c)                     # push [ecx+1Ch]        ; the live range's number
+    log(fmt_dropped, 1)
+    c.raw(0x8b, 0x44, 0x24, 0x18)               # mov eax, [esp+18h]    ; pushad's ecx
+    c.call(site["name"])
+    c.raw(0x8b, 0x4c, 0x24, 0x18)               # mov ecx, [esp+18h]
+    c.raw(0xff, 0x71, 0x40)                     # push [ecx+40h]        ; weight
+    c.raw(0xff, 0x71, 0x44)                     # push [ecx+44h]        ; order
+    c.raw(0xff, 0x71, 0x0c)                     # push [ecx+0Ch]        ; priority
+    log(fmt_dropped_numbers, 3)
+    c.label("no_dropped")
+    c.raw(0x61)                                 # popad
+    c.raw(0xf6, 0x41, 0x05, 0x02)               # what was here: test byte ptr [ecx+5], 2
+    c.raw(0x8b, 0x41, 0x14)                     # mov eax, [ecx+14h]    ; the next, and the jne after it reads the test
+    c.jmp(COLOUR_DROPPED + 7)
 
 
 # ---- the x87 stack and the scheduler (lgx87) ----------------------------------------------------------------------------
@@ -2919,6 +2997,220 @@ def patch_frame(image):
     return f"frame packing hooks {len(c.b):x} bytes at {va:x}"
 
 
+# ---- the blocks' frequencies (cl 13): its own section, after .c2frm --------------------------------------------------
+# For each function the inliner looks at (1076fc15, which then lists the call sites and scores them), 1076ff1a estimates
+# how often each block runs, in FREQUENCY_ONEs for once per call (freq_propagate, 10770099: a test splits what reaches
+# it equally between its exits, a loop's header has ten times what enters it, and, but for a loop C2 marks irreducible,
+# as every `for` with an increment is, its exits get back what entered it). A call site's weight is its cost over its
+# block's frequency (inl_score_site, 10771671).
+FREQUENCY_SIZE = 0x10000    # the section these hooks have, added after the image's last: the code, then from
+FREQUENCY_CODE = 0x1000     # here room for a function's name, undecorated, and from
+FREQUENCY_SCRATCH = 0x3000  # here for what undecorating it takes
+UNDNAME = 0x1084c11c        # IAT: __unDName(buffer, name, its length, alloc, free, flags), which SYM_NAME has
+UNDNAME_LENGTH = 0x101f     # undecorate a C++ name (1079cbfd), into a buffer of its own, with C2's pool 6 to allocate
+UNDNAME_FLAGS = 0x1800
+FREQUENCY_CALL = 0x1076fc85 # 1076fc15's call of the estimate, eax = edi = the function: [0] its symbol, [8] its blocks
+FREQUENCY = 0x1076ff1a
+# a block: +0 the next, +8 the edges in (+4 the next, +8 where from), +0Ch the edges out (+0 the next, +0Ch where to,
+# +18h the edge's frequency, a qword), +1Ch its first tuple (+0 the next, word +14h its line), +9Ch its loop, word
+# +0A4h its number, +0B8h its frequency, a qword. A loop: +8 the loop round it, +14h its first block, +18h its last,
+# +48h its flags, 1 if it's irreducible (its first block in the layout doesn't dominate a latch).
+
+
+def build_frequency(va, cave_site):
+    """A "freq" line names the function, and a "freq block" line follows for each block, in the layout's order, with
+    its first source line, its frequency, its loop's first and last block, flags and the loop round it, and its edges
+    out, each with its frequency, and in. frequency is the cave's, which prints a frequency."""
+    c = NearCode(va)
+    site = {}
+    fmt_function = c.string("C2LOG:\tfreq %s\n")
+    empty = c.string("")
+    fmt_block = c.string("C2LOG:\tfreq block=%d line=%d freq=")
+    fmt_loop = c.string(" loop=%d..%d flags=%x outer=%d")
+    fmt_out = c.string(" ->")
+    fmt_edge = c.string(" %d:")
+    fmt_in = c.string(" <-")
+    fmt_from = c.string(" %d")
+    newline = c.string("\n")
+    while c.here() & 3:
+        c.raw(0)
+    scratch_next = c.here()                     # where __unDName's next allocation goes
+    c.raw(0, 0, 0, 0)
+    buffer, scratch = va + FREQUENCY_CODE, va + FREQUENCY_SCRATCH
+    while c.here() & 15:
+        c.raw(0)
+
+    def log(fmt, arguments):
+        c.raw(0x68); c.abs(fmt)                 # push fmt
+        c.call(LOG)
+        c.raw(0x83, 0xc4, 4 * arguments + 4)    # add esp, ...
+
+    # __unDName's allocator, cdecl, [esp+4] = the size: from the scratch room, which each name starts again, or 0
+    site["alloc"] = c.here()
+    c.raw(0x8b, 0x44, 0x24, 0x04)               # mov eax, [esp+4]
+    c.raw(0x83, 0xc0, 0x03)                     # add eax, 3
+    c.raw(0x83, 0xe0, 0xfc)                     # and eax, -4
+    c.raw(0x8b, 0x0d); c.abs(scratch_next)      # mov ecx, [next]
+    c.raw(0x03, 0xc1)                           # add eax, ecx
+    c.raw(0x3d); c.abs(va + FREQUENCY_SIZE)     # cmp eax, the section's end
+    c.short_jump(0x77, "alloc_none")            # ja
+    c.raw(0xa3); c.abs(scratch_next)            # mov [next], eax
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.raw(0xc3)                                 # ret
+    c.label("alloc_none")
+    c.raw(0x33, 0xc0)                           # xor eax, eax
+    site["free"] = c.here()                     # and its free, which leaves it all to the next name
+    c.raw(0xc3)                                 # ret
+
+    def number(at):
+        """eax = the number of the block at [eax + at]"""
+        c.raw(0x8b, 0x40, at)                   # mov eax, [eax+at]
+        c.raw(0x0f, 0xbf, 0x80, 0xa4, 0, 0, 0)  # movsx eax, word ptr [eax+0A4h]
+
+    site["frequency"] = c.here()
+    c.call(FREQUENCY)
+    c.raw(0x60)                                 # pushad
+    c.raw(0x83, 0x3d); c.abs(FILE); c.raw(0x00) # cmp [file], 0
+    c.short_jump(0x74, "done")                  # je
+    # the name as SYM_NAME gives it, but a C++ name is undecorated here with room of this section's: in C2's pool, as
+    # SYM_NAME has it, it would move what's allocated after it, and the addresses some lines print (a float
+    # constant's in a "commute" line)
+    c.raw(0x8b, 0x07)                           # mov eax, [edi]        ; the function's symbol
+    c.raw(0x8b, 0x48, 0x04)                     # mov ecx, [eax+4]      ; its name
+    c.raw(0x85, 0xc9)                           # test ecx, ecx
+    c.short_jump(0x74, "unnamed")               # je
+    c.raw(0x80, 0x39, 0x3f)                     # cmp byte ptr [ecx], '?'
+    c.short_jump(0x74, "decorated")             # je
+    c.raw(0x6a, 0x00)                           # push 0
+    c.call(SYM_NAME)                            # which a C name costs nothing
+    c.short_jump(0xeb, "named")
+    c.label("unnamed")
+    c.raw(0xb8); c.abs(empty)                   # mov eax, ""
+    c.short_jump(0xeb, "named")
+    c.label("decorated")
+    c.raw(0x51)                                 # push ecx
+    c.raw(0xc7, 0x05); c.abs(scratch_next); c.abs(scratch)  # mov [next], scratch
+    c.raw(0x68, *struct.pack("<I", UNDNAME_FLAGS))  # push flags
+    c.raw(0x68); c.abs(site["free"])            # push free
+    c.raw(0x68); c.abs(site["alloc"])           # push alloc
+    c.raw(0x68, *struct.pack("<I", UNDNAME_LENGTH))  # push length
+    c.raw(0x51)                                 # push ecx              ; the name
+    c.raw(0x68); c.abs(buffer)                  # push buffer
+    c.raw(0xff, 0x15); c.abs(UNDNAME)           # call [__unDName]
+    c.raw(0x83, 0xc4, 0x18)                     # add esp, 18h
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "decorated_only")        # je
+    c.raw(0x80, 0x38, 0x00)                     # cmp byte ptr [eax], 0
+    c.short_jump(0x75, "named")                 # jne
+    c.label("decorated_only")
+    c.raw(0x8b, 0xc1)                           # mov eax, ecx
+    c.label("named")
+    c.raw(0x50)                                 # push eax
+    log(fmt_function, 1)
+    c.raw(0x8b, 0x3c, 0x24)                     # mov edi, [esp]        ; pushad's
+    c.raw(0x8b, 0x47, 0x08)                     # mov eax, [edi+8]
+    c.raw(0x8b, 0x30)                           # mov esi, [eax]        ; its first block
+    c.label("block")
+    c.raw(0x85, 0xf6)                           # test esi, esi
+    c.short_jump(0x74, "done")                  # je
+    # the line of the first of its first 16 tuples that has one, as the line in its file
+    c.raw(0x33, 0xd2)                           # xor edx, edx
+    c.raw(0x8b, 0x46, 0x1c)                     # mov eax, [esi+1Ch]
+    c.raw(0xb9, 16, 0, 0, 0)                    # mov ecx, 16
+    c.label("line")
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "line_done")             # je
+    c.raw(0x0f, 0xb7, 0x50, 0x14)               # movzx edx, word ptr [eax+14h]
+    c.raw(0x85, 0xd2)                           # test edx, edx
+    c.short_jump(0x75, "line_found")            # jne
+    c.raw(0x8b, 0x00)                           # mov eax, [eax]
+    c.raw(0x49)                                 # dec ecx
+    c.short_jump(0x75, "line")                  # jne
+    c.short_jump(0xeb, "line_done")
+    c.label("line_found")
+    c.raw(0x50)                                 # push eax              ; room for the file
+    c.raw(0x8b, 0xc4)                           # mov eax, esp
+    c.call(SOURCE_LINE)
+    c.raw(0x59)                                 # pop ecx
+    c.raw(0x8b, 0xd0)                           # mov edx, eax
+    c.label("line_done")
+    c.raw(0x52)                                 # push edx
+    c.raw(0x0f, 0xbf, 0x86, 0xa4, 0, 0, 0)      # movsx eax, word ptr [esi+0A4h]
+    c.raw(0x50)                                 # push eax
+    log(fmt_block, 2)
+    c.raw(0x8d, 0x8e, 0xb8, 0, 0, 0)            # lea ecx, [esi+0B8h]
+    c.call(cave_site["frequency"])
+    # its loop, if it's in one
+    c.raw(0x8b, 0x9e, 0x9c, 0, 0, 0)            # mov ebx, [esi+9Ch]
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "no_loop")               # je
+    c.raw(0x83, 0xc9, 0xff)                     # or ecx, -1
+    c.raw(0x8b, 0x43, 0x08)                     # mov eax, [ebx+8]      ; the loop round it
+    c.raw(0x85, 0xc0)                           # test eax, eax
+    c.short_jump(0x74, "outermost")             # je
+    number(0x14)
+    c.raw(0x8b, 0xc8)                           # mov ecx, eax
+    c.label("outermost")
+    c.raw(0x51)                                 # push ecx
+    c.raw(0xff, 0x73, 0x48)                     # push [ebx+48h]        ; flags
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    number(0x18)
+    c.raw(0x50)                                 # push eax              ; its last block
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    number(0x14)
+    c.raw(0x50)                                 # push eax              ; its first
+    log(fmt_loop, 4)
+    c.label("no_loop")
+    log(fmt_out, 0)
+    c.raw(0x8b, 0x5e, 0x0c)                     # mov ebx, [esi+0Ch]
+    c.label("out")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "out_done")              # je
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    number(0x0c)
+    c.raw(0x50)                                 # push eax
+    log(fmt_edge, 1)
+    c.raw(0x8d, 0x4b, 0x18)                     # lea ecx, [ebx+18h]
+    c.call(cave_site["frequency"])
+    c.raw(0x8b, 0x1b)                           # mov ebx, [ebx]
+    c.short_jump(0xeb, "out")
+    c.label("out_done")
+    log(fmt_in, 0)
+    c.raw(0x8b, 0x5e, 0x08)                     # mov ebx, [esi+8]
+    c.label("in")
+    c.raw(0x85, 0xdb)                           # test ebx, ebx
+    c.short_jump(0x74, "in_done")               # je
+    c.raw(0x8b, 0xc3)                           # mov eax, ebx
+    number(0x08)
+    c.raw(0x50)                                 # push eax
+    log(fmt_from, 1)
+    c.raw(0x8b, 0x5b, 0x04)                     # mov ebx, [ebx+4]
+    c.short_jump(0xeb, "in")
+    c.label("in_done")
+    log(newline, 0)
+    c.raw(0x8b, 0x36)                           # mov esi, [esi]
+    c.short_jump(0xeb, "block")
+    c.label("done")
+    c.raw(0x61)                                 # popad
+    c.raw(0xc3)                                 # ret
+    c.finish()
+    return c, site
+
+
+def patch_frequency(image, cave_site):
+    """The blocks' frequencies' hook, in a section of its own (.c2frq): says where."""
+    va = add_section(image, b".c2frq", FREQUENCY_SIZE)
+    c, site = build_frequency(va, cave_site)
+    if len(c.b) > FREQUENCY_CODE:
+        sys.exit("the block frequency hooks don't fit")
+    o = image.offset(va)
+    image.data[o:o + len(c.b)] = c.b
+    image.jump(FREQUENCY_CALL, 0xe8, site["frequency"], b"\xe8" + struct.pack("<i", FREQUENCY - FREQUENCY_CALL - 5))
+    image.add_relocations(c.fix)
+    return f"block frequency hooks {len(c.b):x} bytes at {va:x}"
+
+
 class Image:
     """A DLL being patched: its sections, and its relocations, which a patched instruction's operands lose and the
     added code needs."""
@@ -3016,6 +3308,7 @@ def patch_vc7(data):
     jump(COLOUR_MEMORY, 0xe9, site["memory"], b"\x8b\x44\x24\x24\x53")
     jump(COLOUR_NONE, 0xe9, site["none"], b"\x8b\xc3\x8b\xcd\xe8" + struct.pack("<i", NO_FREE - COLOUR_NONE - 9))
     jump(COLOUR_LATER, 0xe9, site["later"], b"\x8b\x3d" + le(0x1086e3c0))
+    jump(COLOUR_DROPPED, 0xe9, site["dropped"], b"\xf6\x41\x05\x02\x8b\x41\x14")
     for va in REASON_GUARDS:
         o = va - BASE
         if data[o] != 0x75:
@@ -3034,7 +3327,8 @@ def patch_vc7(data):
     blocks_done = patch_blocks(image)
     order_done = patch_order(image)
     frame_done = patch_frame(image)
-    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}, {order_done}, {frame_done}"
+    frequency_done = patch_frequency(image, site)
+    return f"cave ends at {cave.here():x}, {x87_done}, {blocks_done}, {order_done}, {frame_done}, {frequency_done}"
 
 
 # ---- VC6's operand order: its own section, after .c2log -------------------------------------------------------------
