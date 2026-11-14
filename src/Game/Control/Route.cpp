@@ -52,7 +52,8 @@ void CNodeRoute::operator delete(void *pVoid)
 #define LANEWIDTH 5.4f
 
 // As in the original, FindLinkPointer is called again for each OneWayLaneOffset. Unlike Android, each DirXb * 0.01f
-// is bracketed: without the brackets cl multiplies by the Int8 before the 0.01f
+// goes through pathfind.h's link-direction macro, whose brackets cl needs (without them it multiplies by the Int8
+// before the 0.01f): libGTASA's rows put the whole product at the macro's one column
 void CAutoPilot::ModifySpeed(float NewSpeed)
 {
     float Interp;
@@ -72,10 +73,10 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     CCarPathLink *pOldLink = ThePaths.FindLinkPointer(OldLink);
     CCarPathLink *pNewLink = ThePaths.FindLinkPointer(NewLink);
 
-    OldDirX = (pOldLink->DirXb * 0.01f) * InvertDirOldLink;
-    OldDirY = (pOldLink->DirYb * 0.01f) * InvertDirOldLink;
-    NewDirX = (pNewLink->DirXb * 0.01f) * InvertDirNewLink;
-    NewDirY = (pNewLink->DirYb * 0.01f) * InvertDirNewLink;
+    OldDirX = UNK_MACRO_422760(pOldLink->DirXb) * InvertDirOldLink;
+    OldDirY = UNK_MACRO_422760(pOldLink->DirYb) * InvertDirOldLink;
+    NewDirX = UNK_MACRO_422760(pNewLink->DirXb) * InvertDirNewLink;
+    NewDirY = UNK_MACRO_422760(pNewLink->DirYb) * InvertDirNewLink;
 
     float OldLaneOffset = (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset()) * LANEWIDTH;
     float NewLaneOffset = (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset()) * LANEWIDTH;
@@ -86,8 +87,10 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
                                       pOldLink->GetCoorsY() - OldLaneOffset * OldDirX, 0.0f),
                               CVector(pNewLink->GetCoorsX() + NewLaneOffset * NewDirY,
                                       pNewLink->GetCoorsY() - NewLaneOffset * NewDirX, 0.0f),
-                              (pOldLink->DirXb * 0.01f) * InvertDirOldLink, (pOldLink->DirYb * 0.01f) * InvertDirOldLink,
-                              (pNewLink->DirXb * 0.01f) * InvertDirNewLink, (pNewLink->DirYb * 0.01f) * InvertDirNewLink);
+                              UNK_MACRO_422760(pOldLink->DirXb) * InvertDirOldLink,
+                              UNK_MACRO_422760(pOldLink->DirYb) * InvertDirOldLink,
+                              UNK_MACRO_422760(pNewLink->DirXb) * InvertDirNewLink,
+                              UNK_MACRO_422760(pNewLink->DirYb) * InvertDirNewLink);
 
     TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
 }

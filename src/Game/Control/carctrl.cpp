@@ -62,11 +62,6 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/ProjectileInfo.h"
 
-// a link's direction from its byte (placeholder name; the columns fit an 11-character name). In libGTASA's rows the
-// FindLinkPointer, the byte's load and the multiply by 0.01f are all at one column, a macro's, with the Invert factor
-// after it, and its own parentheses are the ones cl needs round the product (docs/symptoms/2026-11-14-1418)
-#define UNK_MACRO_422760(d) ((d) * 0.01f)
-
 float CCarCtrl::CarDensityMultiplier = 1.0f;
 int32 CCarCtrl::NumRandomCars;
 Int32 CCarCtrl::NumLawEnforcerCars;

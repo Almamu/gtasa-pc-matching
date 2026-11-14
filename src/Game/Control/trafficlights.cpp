@@ -71,8 +71,8 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                     (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
                     return false;
 
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * (pLink->DirXb * 0.01f) +
-                         (pCar->GetPosition().y - pLink->GetCoorsY()) * (pLink->DirYb * 0.01f);
+                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * UNK_MACRO_422760(pLink->DirXb) +
+                         (pCar->GetPosition().y - pLink->GetCoorsY()) * UNK_MACRO_422760(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirOldLink == -1)
                 {
                     if (Offset > 0.0f && Offset < 12.0f)
@@ -100,8 +100,8 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                     (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
                     return false;
 
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * (pLink->DirXb * 0.01f) +
-                         (pCar->GetPosition().y - pLink->GetCoorsY()) * (pLink->DirYb * 0.01f);
+                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * UNK_MACRO_422760(pLink->DirXb) +
+                         (pCar->GetPosition().y - pLink->GetCoorsY()) * UNK_MACRO_422760(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirNewLink == -1)
                 {
                     if (Offset > 0.0f && Offset < 12.0f)
@@ -129,8 +129,8 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                     (pLink->TrafficLightsCycle != DIR_WEST_EAST || LightForCars2() == LIGHT_GREEN))
                     return false;
 
-                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * (pLink->DirXb * 0.01f) +
-                         (pCar->GetPosition().y - pLink->GetCoorsY()) * (pLink->DirYb * 0.01f);
+                Offset = (pCar->GetPosition().x - pLink->GetCoorsX()) * UNK_MACRO_422760(pLink->DirXb) +
+                         (pCar->GetPosition().y - pLink->GetCoorsY()) * UNK_MACRO_422760(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirVeryOldLink == -1)
                 {
                     if (Offset > 0.0f && Offset < 6.0f)
