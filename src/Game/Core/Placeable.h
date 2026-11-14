@@ -35,6 +35,7 @@ public:
     CVector GetRight() const { return CVector(CMaths::Cos(m_heading), CMaths::Sin(m_heading), 0.0f); }
     void Invert(const CSimpleTransform &orig);
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
+    CVector GetUp() const { return CVector(0.0f, 0.0f, 1.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
@@ -84,7 +85,7 @@ public:
     {
         if (m_pMat)
             return m_pMat->GetUp();
-        return CVector(0.0f, 0.0f, 1.0f);
+        return m_transform.GetUp();
     }
     // inline as in Android: the large script handlers and CTaskUtilityLineUpPedWithCar::ProcessPed call its copy at
     // 439a80, and the other callers inline it
