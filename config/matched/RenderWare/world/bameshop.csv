@@ -13,7 +13,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75a900,src/RenderWare/world/bameshop.c,_RpBuildMeshGeneratePreprocessTriStrip,matching,32,90,,,,
 75a920,src/RenderWare/world/bameshop.c,_RpBuildMeshGeneratePreprocessIgnoreWindingTriStrip,matching,32,90,,,,
 75a940,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateExhaustiveTriStrip,matching,32,90,,,,
-75a960,src/RenderWare/world/bameshop.c,_BuildMeshGenerateExhaustiveTriStrip,nonmatching,2944,90,,,,
+75a960,src/RenderWare/world/bameshop.c,_BuildMeshGenerateExhaustiveTriStrip,matching,2944,90,,,,
 75b4e0,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateExhaustiveIgnoreWindingTriStrip,matching,32,90,,,,
 75b500,src/RenderWare/world/bameshop.c,_RpTriStripDefaultCost,matching,640,90,,,,
 75b780,src/RenderWare/world/bameshop.c,_RpTriStripMeshTunnel,nonmatching,928,90,,,,

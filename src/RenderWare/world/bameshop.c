@@ -2194,9 +2194,14 @@ RpMeshHeader *RpBuildMeshGeneratePreprocessIgnoreWindingTriStrip(RpBuildMesh *bu
     return TriStripMeshGenerate(buildMesh, TRUE, FALSE);
 }
 
-/* inlined into drafts only, in the SDK's object as here */
-/* __forceinline: the SDK's object has it inlined, so a call left by cl has nowhere to go in a non-matching build */
-static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList)
+/* Inlined into BuildMeshGenerateExhaustiveTriStrip, its only caller, in the SDK's object as here (VC6 does so by itself).
+ * Each trial strip counts from a copy of trisUsed, as libGTASA's DWARF and columns give it (rwline2): startTrisUsed
+ * (line 1512 of its source, beside source), `trisUsed = startTrisUsed + 1 +` with TriStripFollow on the next line
+ * (column 33), and the score written out over three lines, `length =`, `(trisUsed - startTrisUsed) -` (columns 43 and
+ * 60) and `(buildStrip->stripLen - (trisUsed - startTrisUsed));` (stripLen at 46). That keeps the original's
+ * uncancelled `lea eax, [eax + ecx + 1]; sub eax, ecx` and its frame; bestTri is set before bestLength, and bestLength
+ * before bestTri and offset when a trial wins, for the order of the original's stores. */
+static RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList)
 {
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip, *buildStrip, *revBuildStrip;
@@ -2273,9 +2278,10 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
         else
         {
             RpBuildMeshTriangle *source;
+            RwInt32 startTrisUsed = trisUsed;
 
-            bestLength = -0x7FFFFFFF - 1;
             bestTri = NULL;
+            bestLength = -0x7FFFFFFF - 1;
             for (i = 1; i < 4; i++)
             {
                 TriBinEntry *entry = binListArray[i].head;
@@ -2320,14 +2326,17 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
                             buildStrip->stripLen = 3;
 
                             TriStripMarkTriUsed(entry, binListArray, 1);
-                            length = TriStripFollow(buildStrip, nextEdge, binListArray, triList, 1);
-                            length = (length + 1) - (buildStrip->stripLen - (length + 1));
+                            trisUsed = startTrisUsed + 1 +
+                                TriStripFollow(buildStrip, nextEdge, binListArray, triList, 1);
+                            length =
+                                (trisUsed - startTrisUsed) -
+                                (buildStrip->stripLen - (trisUsed - startTrisUsed));
 
                             if (length > bestLength)
                             {
+                                bestLength = length;
                                 bestTri = entry;
                                 offset = j;
-                                bestLength = length;
                             }
                         }
                     }
@@ -2360,7 +2369,7 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
             buildStrip->stripLen = 3;
 
             TriStripMarkTriUsed(bestTri, binListArray, 4);
-            trisUsed++;
+            trisUsed = startTrisUsed + 1;
             trisUsed += TriStripFollow(buildStrip, nextEdge, binListArray, triList, 4);
 
             if (EDGEAVAIL(firstEdge))
@@ -2422,23 +2431,10 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
     return TRUE;
 }
 
-/* (rwl) The original keeps (F + start + 1) - start uncancelled (lea eax, [eax + ecx + 1]; sub eax, ecx) with start
-   in a slot of its own; VC6 cancels it in every form tried, and the copy of trisUsed with it: startTrisUsed (RwUInt32 or
-   RwInt32, set before or after bestLength) with `trisUsed = startTrisUsed + 1; trisUsed += F;`, `trisUsed =
-   startTrisUsed; trisUsed++; trisUsed += F;` or `trisUsed = startTrisUsed + F + 1;` in the trial and the real strip,
-   then length = trisUsed - startTrisUsed (12 variants, all the same code). Not a logged stage. */
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls.
- * (rw5a) Closer with TriStripMeshGenerate's fixes (`>= 2`, lastMat set before numMats++, meshEl stepped before the
- * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score
- * is worked out as `lea eax, [eax + ecx + 1]; sub eax, ecx; add eax, eax` with ecx a stack local, which suggests a
- * variable added and taken away again (Android declares an unused `startTrisUsed` in that block); writing the score
- * through trisUsed or a startTrisUsed (block or function level) gives that arithmetic but moves other slots.
- * (rw26) The original's else arm starts by copying trisUsed into a slot of its own ([esp+48h], Android's unused
- * startTrisUsed) and reuses trisUsed's slot for bestTri; the trial's score is (F + start + 1 - start) * 2 - stripLen
- * with F TriStripFollow's result, and the real strip sets trisUsed = F + start + 1. trisUsed reset from startTrisUsed
- * before each trial and before the real strip (or startTrisUsed + 1 written out) gives the last but folds the trial's
- * subtraction (inc, add, sub) and keeps startTrisUsed in trisUsed's slot; restoring it after each trial grows the frame
- * to 0x74. */
+/* Matches against rpworld.lib's bameshop.obj (the game's bytes) with TriStripStripTrisExhaustive's trials counted from
+   startTrisUsed (see there; rwline2). Before: rw5a's TriStripMeshGenerate fixes (`>= 2`, lastMat set before numMats++,
+   meshEl stepped before the RwFree) and rw26's and rwl's reading of the trial's score, which the original keeps
+   uncancelled with startTrisUsed in a slot of its own. */
 static RpMeshHeader *BuildMeshGenerateExhaustiveTriStrip(RpBuildMesh *buildMesh, void *data, RwBool maintainWinding)
 {
     RpMeshHeader *result;
