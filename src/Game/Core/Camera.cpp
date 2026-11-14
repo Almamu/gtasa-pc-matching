@@ -386,23 +386,6 @@ public:
     void Process(float degree);
 };
 
-// FAKEMATCH (#2482): 62 pad declarations put gHandShaker in Process_DW_CamManCam's window (33-75 of them match) since the
-// inline-copy accessors' header symbols (asmonly). They move gHCM and the BUSTED string too: with CameraPadN at 2 and
-// ArrestPadN at 12, HeliChaseCam matches at 53-55, 60-72 and 76-83 of them and ArrestCamOne at 54-64 and 66, so 62 is the
-// middle of the run all three share (60-64); only the count mod 64 matters
-struct HandShakerPad1; struct HandShakerPad2; struct HandShakerPad3; struct HandShakerPad4; struct HandShakerPad5;
-struct HandShakerPad6; struct HandShakerPad7; struct HandShakerPad8; struct HandShakerPad9; struct HandShakerPad10;
-struct HandShakerPad11; struct HandShakerPad12; struct HandShakerPad13; struct HandShakerPad14; struct HandShakerPad15;
-struct HandShakerPad16; struct HandShakerPad17; struct HandShakerPad18; struct HandShakerPad19; struct HandShakerPad20;
-struct HandShakerPad21; struct HandShakerPad22; struct HandShakerPad23; struct HandShakerPad24; struct HandShakerPad25;
-struct HandShakerPad26; struct HandShakerPad27; struct HandShakerPad28; struct HandShakerPad29; struct HandShakerPad30;
-struct HandShakerPad31; struct HandShakerPad32; struct HandShakerPad33; struct HandShakerPad34; struct HandShakerPad35;
-struct HandShakerPad36; struct HandShakerPad37; struct HandShakerPad38; struct HandShakerPad39; struct HandShakerPad40;
-struct HandShakerPad41; struct HandShakerPad42; struct HandShakerPad43; struct HandShakerPad44; struct HandShakerPad45;
-struct HandShakerPad46; struct HandShakerPad47; struct HandShakerPad48; struct HandShakerPad49; struct HandShakerPad50;
-struct HandShakerPad51; struct HandShakerPad52; struct HandShakerPad53; struct HandShakerPad54; struct HandShakerPad55;
-struct HandShakerPad56; struct HandShakerPad57; struct HandShakerPad58; struct HandShakerPad59; struct HandShakerPad60;
-struct HandShakerPad61; struct HandShakerPad62;
 extern CHandShaker gHandShaker[6];
 
 inline float CEntity::GetBoundRadius() const
@@ -600,36 +583,46 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with two pad declarations to place it.
-// Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's
-// number is 0-2 or 7-19 mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead
-// of every function with statics and of every draft, so that accepting a Camera.cpp draft no longer moves it (each
-// accept's statics did: Process_DW_PlaneCam1's 24 symbols, Process_DW_PlaneCam2's 12): only the headers' symbols and
-// the declarations above do now. With 2 pads (and HandShakerPadN's ten ahead) it's at 13, with room for 6 fewer and 6 more symbols
-// ahead of it (symptom 2026-11-13-0230; 30-37 match too)
+// FAKEMATCH (#2103): declared here for its symbol number, with 30 pad declarations to place it. Process_DW_HeliChaseCam
+// (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
+// window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
+// function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
+// this is Camera.cpp's only pad: with 24-36 of them HeliChaseCam matches, and Process_DW_CamManCam (51b120) and
+// ProcessArrestCamOne (518500), which had pads of their own (#2482, #2205), match at nearly every count. Under
+// /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols (CamControl's above all;
+// symptom 2026-11-14-1624)
 struct CameraPad1;
 struct CameraPad2;
+struct CameraPad3;
+struct CameraPad4;
+struct CameraPad5;
+struct CameraPad6;
+struct CameraPad7;
+struct CameraPad8;
+struct CameraPad9;
+struct CameraPad10;
+struct CameraPad11;
+struct CameraPad12;
+struct CameraPad13;
+struct CameraPad14;
+struct CameraPad15;
+struct CameraPad16;
+struct CameraPad17;
+struct CameraPad18;
+struct CameraPad19;
+struct CameraPad20;
+struct CameraPad21;
+struct CameraPad22;
+struct CameraPad23;
+struct CameraPad24;
+struct CameraPad25;
+struct CameraPad26;
+struct CameraPad27;
+struct CameraPad28;
+struct CameraPad29;
+struct CameraPad30;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
-
-// FAKEMATCH (#2205): pad declarations (12 now) for ProcessArrestCamOne (518500), which swaps two loads at its loop's
-// latch with the symbol numbers of TheText and of its "BUSTED" string, mod 64 (symptoms 2026-11-12-1920 and
-// 2026-11-13-0054). The string's number counts every declaration ahead of the function in this file, and it matches at
-// 0 and 7-62 only; these are after gHCM's extern so that they move the string and neither gHCM nor gHandShaker
-// (the string is at 0 with them, the only number that matches with TheText at 7, since #2410). Accepting a draft that sits ahead of the function in this file moves the string
-// too (Process_Editor's took it down by 11): re-count these then
-struct ArrestPad1;
-struct ArrestPad2;
-struct ArrestPad3;
-struct ArrestPad4;
-struct ArrestPad5;
-struct ArrestPad6;
-struct ArrestPad7;
-struct ArrestPad8;
-struct ArrestPad9;
-struct ArrestPad10;
-struct ArrestPad11;
-struct ArrestPad12;
 
 bool CCam::Using3rdPersonMouseCam()
 {
