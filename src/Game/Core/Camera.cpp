@@ -11284,6 +11284,11 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (idareg, 2026-11-14) C2.DLL read (symptoms 2026-11-14-1113/1114): here 0x12, 2 and 6 go into the sorted list at
+// prio -2190, -2127 and -1493 (weights 2, 8, 2): each spans from the block dominating its uses to its last uses and
+// pays `-n` for every block in between, so all three are dropped once their free registers are gone. The original
+// loads all three twice (`mov ebp, 12h; mov ebx, 2; mov edi, 6`, again after SetCamPositionForFixedMode), i.e. its
+// constants were split and the pieces after each reload won their registers; ours never get that far.
 // PC's differences from Android's: the car and ped zooms cycle on the camera-mode buttons (with the cinema camera as
 // ZOOM_FIVE), a ped can be put in first person on foot (field_1f, until he moves or 2.85s pass), the weapon modes are
 // left when the target button is up, there's no loop over both players' pads, a pending mode (unk_8cc824) is taken

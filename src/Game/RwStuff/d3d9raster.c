@@ -2716,7 +2716,15 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
    wants a cleanup issue if this ever matches: the mipmap flag is the sign bit of a 16-bit format. The same cast, a
    16-bit local, == 0 and unsigned casts leave the palette test in memory. Earlier: next read after the raster and its
    extension (swp), statement-level batches (gp3a).
-   It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv maps it to 4d6a60 */
+   It's in config/rewritten.csv (SecuROM patched 4cc973-4cc978), and config/steam.csv maps it to 4d6a60 (certain).
+   Steam's witness (steamw, 2026-11-14, dual.py --nonmatching --diff): Steam's VC10 build keeps the shifted format in a
+   register for BOTH tests too (`movzx; shl eax, 8; test eax, 6000h`, and `movzx; shl edi, 8; shr edi, 0Fh`), where VC10
+   folds this source's into `test byte ptr [esi + 23h], 60h` and `shr edi, 7` (the RwInt16 cast gives `shl di, 8`).
+   With `raster->cFormat * 256` in both tests VC10 gives Steam's 4d6a60 exactly, every other byte included, so this
+   is the source but for those two expressions. cl 13 compiles the multiply as `movzx; shl` where 1.0 has its shift
+   idiom `xor eax, eax; mov ah`, though (palette test 2 masked off, mip test 70), so the original shifted and neither
+   compiler folded it. Not folded by: a local per case or one before the switch (hoisted), an inlined static helper
+   returning the format, RwInt32/RwInt8/RwUInt16/RwInt16 casts, `>> 8` on both sides, == 0, two single-bit tests. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)

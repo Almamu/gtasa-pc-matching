@@ -705,11 +705,16 @@ C2LOG:	memory id=1
 ```
 
 - Names are the listing's: `_i$` is a local or parameter, `$T<n>` a front-end temporary, `tv<n>` one of C2's own.
-- The order is `prio`, highest first, and a tie goes to the lower `order` (the place of the range's last reference, counted
-  in instructions). `prio` is the sum, over the blocks where the range is referenced, of the block's weight times its
-  references (a read and a write each count), less the weight of each block it's live through without a reference. Block
-  weights grow with loop depth (8 in a simple loop against 1 to 4 outside), so a reference in a loop counts several times one
-  outside, and a parameter or a `this` that's only used late, after many tests, can end up negative.
+- The order is `prio`, highest first, and a tie goes to the HIGHER `order` (the place of the range's last reference,
+  counted in instructions); of two ranges equal on both, the higher-numbered goes first on a first colouring
+  ([11-14-1112](symptoms/2026-11-14-1112-at-equal-priority-the-allocator-colours-the-higher-order-first.md)). `prio` is
+  the sum, over the blocks where the range is referenced, of the block's weight times the number of the class's ranges
+  referenced in that block times the cost of the range's references there (2 for each definition or use of a variable;
+  0 or 1 for a constant's use, 1 only when its other operand is in memory), less the block's weight times that number for
+  each block it's live through without a reference
+  ([11-14-1113](symptoms/2026-11-14-1113-a-register-priority-is-block-weight-times-ranges-in-the-block-times-cost.md)).
+  A block's weight is 1 shifted left by its loop depth, so a reference in a loop counts twice one outside, and a parameter
+  or a `this` that's only used late, after many tests, can end up negative.
 - `free` is what's left of the class's registers once the ranges it interferes with have theirs, in the class's order:
   `eax ecx edx esi edi ebx ebp` for class 0. A range that lives across a call has no `eax ecx edx`.
 - The scores start at 0. `prefer` lowers them: copies to or from a fixed register, like `this` arriving in `ecx` or a value
@@ -718,6 +723,9 @@ C2LOG:	memory id=1
   which is why, with nothing else in play, the first range across calls gets `esi`, the next `edi`, then `ebx` and `ebp`.
 - `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
   splits or spills it and colours the function again); `later` that it went back into the list.
+  A range still in the list whose free registers have all been taken meanwhile is dropped with no line at all, when the
+  next pick hands back ranges to spill: a constant goes back to immediates, a variable is split and its pieces re-sorted
+  ([11-14-1114](symptoms/2026-11-14-1114-a-constant-with-no-colour-node-was-dropped-when-its-last-free-register-went.md)).
 
 So two registers swapped between two ranges is two ranges taken off in the other order: compare their `prio` and `order`.
 What moves `prio` is a reference in another block, or one fewer: the same instructions can come from IL with more or fewer

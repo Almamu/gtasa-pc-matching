@@ -422,6 +422,11 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector &vPosit
 }
 
 #ifdef NONMATCHING
+// (steamw, 2026-11-14) Steam's VC10 build (4f86d0, certain) as a witness: both exes lay out the mesh gate cases' 69
+// arm first (1.0 `test al, al; je` to the 70 arm), so the tests are `!= 0` with the arms the other way round, and
+// both put case 1131 ahead of 1145 (1.0 1131, 1145, 1101; Steam 1131, 1145, 1100, 1101), so it moved there: cl 13 433 ->
+// 367 masked. Steam's other differences are case blocks laid out or tail-merged in other orders (many calls share
+// their pushes), still to be read case by case against both layouts.
 // Triage (tri3, 2026-11-13): source, M. The AreSoundsOfThisEventPlayingForThisEntity(AndPhysical) calls of cases 104,
 // 1012, 1020 and 1147 pass Event now (the original pushes it from edi; 4947 -> 4108 bytes). Next: cases whose calls have
 // other arguments than the original's (at 4ed441 the original pushes 3, 1 where this pushes 2, 2), which cl then
@@ -635,26 +640,26 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         else
             m_ExplosionAudioEntity.AddAudioEvent(129, vPosition, 0.0f);
         break;
+    case 1131:
+        PlayResidentSoundEvent(2, 39, 33, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
+        PlayResidentSoundEvent(2, 39, 50, Event, vPosition, pPhysical, 0.0f, 0.79f, 22, 1.0f);
+        break;
     case 1145:
         PlayResidentSoundEvent(2, 39, 19, Event, vPosition, pPhysical, 0.0f, 1.0f, 65, 1.0f);
         break;
     case 1100:
-        if (m_nMeshGateTriggerCount == 0)
-            PlayResidentSoundEvent(2, 39, 70, Event, vPosition, pPhysical, 0.0f, 1.0f, 62, 1.0f);
-        else
+        if (m_nMeshGateTriggerCount != 0)
             PlayResidentSoundEvent(2, 39, 69, Event, vPosition, pPhysical, 0.0f, 1.0f, 63, 1.0f);
+        else
+            PlayResidentSoundEvent(2, 39, 70, Event, vPosition, pPhysical, 0.0f, 1.0f, 62, 1.0f);
         m_nMeshGateTriggerCount = (m_nMeshGateTriggerCount + 1) % 2;
         break;
     case 1101:
-        if (m_nMeshGateTriggerCount == 0)
-            PlayResidentSoundEvent(2, 39, 70, Event, vPosition, pPhysical, 0.0f, 1.0f, 25, 1.0f);
-        else
+        if (m_nMeshGateTriggerCount != 0)
             PlayResidentSoundEvent(2, 39, 69, Event, vPosition, pPhysical, 0.0f, 0.94f, 33, 1.0f);
+        else
+            PlayResidentSoundEvent(2, 39, 70, Event, vPosition, pPhysical, 0.0f, 1.0f, 25, 1.0f);
         m_nMeshGateTriggerCount = (m_nMeshGateTriggerCount + 1) % 2;
-        break;
-    case 1131:
-        PlayResidentSoundEvent(2, 39, 33, Event, vPosition, pPhysical, 0.0f, 1.0f, 0, 1.0f);
-        PlayResidentSoundEvent(2, 39, 50, Event, vPosition, pPhysical, 0.0f, 0.79f, 22, 1.0f);
         break;
     case 1135:
         PlayResidentSoundEvent(5, 143, 34, Event, vPosition, pPhysical, 5.0f, 1.0f, 0, 1.0f);
