@@ -14,6 +14,12 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (idajmp, 2026-11-14) sunk (1075353a) matches the two regions from their ends in any order; a region runs back from
+// the jmp and from its label to the previous jcc (or 30 instructions), through labels and unconditional jmps. So the
+// i == iHighestY arm's jmp, first in the walk, takes `fld; fsub` with the rest whenever the end label's region ends in
+// the minus arm; a `?:` or a local for the Floor argument still gives n=9, and with the plain arm falling in instead
+// the two `fld; fsub; jmp` copies tail-merge (the arm's copy is after the loop's exit jmp, so it's always the one
+// deleted). The original's layout needs the L side to end at `sub esp, 8` when that jump's sunk runs: not found.
 // (w8g, 2026-11-14) The original's tail (72d376-72d3a8): the i == iHighestY copy keeps `fld; fsub; jmp 72d395`, then
 // the outer else's `<` arm is `fld; jmp 72d395` and its other arm falls through (`fld; fsub; 72d395: sub esp, 8; ...`),
 // so that arm took the plain arm's tail first. Y5e's arm orders, none of which gets there: the outer else as `if

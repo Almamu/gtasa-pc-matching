@@ -1143,6 +1143,13 @@ The rules of the jump lists, as they've come up:
 
 - A tail copy that starts after an unconditional jump (or a table's) is always deleted; one that's fallen into is
   merged only once its cost and what's already merged come to more than 20 at `/O2` ([11-13-1204](symptoms/2026-11-13-1204-cross-jumping-always-merges-a-copy-that-starts-after-a-jump-and-others-only-above-a-cost-of-20.md)).
+- The exact pair rule, read in `10779cff` and checked with a probe ([11-14-2316](symptoms/2026-11-14-2316-which-tail-copy-cross-jumping-keeps-the-exact-rule-with-byte-costs.md)):
+  the cost is the fallen-into copy's encoded size in bytes, its 5-byte `jmp` included, summed from its first
+  instruction only until it reaches 20 (so exactly 20 never merges); a copy right after a switch's table jump merges as
+  the later jump of a pair at any cost but isn't "after a jump" as the earlier one, so it's kept then; and an `if` arm
+  whose `jcc` skips just past its `jmp` counts as after a jump when that `jmp` runs straight to the function's exit.
+  Each label's pairs are all done when the optimiser's forward walk reaches the label, and `sunk` when it reaches the
+  `jmp`, so the merges happen in instruction order.
 - Separate `if (...) return X;` statements ending in a top-level `return` keep the *last* copy; the same tail inside an
   `else` that ends the function keeps the *first*, as its jumps are moved onto the statement's end label one at a time,
   which turns the list round; with `||` tests or a final return that falls into the epilogue, `sunk` keeps the copy

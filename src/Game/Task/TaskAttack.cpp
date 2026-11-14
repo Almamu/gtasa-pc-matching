@@ -6660,6 +6660,12 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 // LAST copy of its constant in layout (FIXED_LHS on the side test's `mov al, 1` at 627972, FIXED_FWD on its `xor al,
 // al` at 6279a2, FIXED_BAK on the forward/back arm's `mov al, 2`), so FIXED_RHS would land on the LR arm's `mov al, 3`
 // (627969); the original keeps a copy of its own instead.
+// (idajmp, 2026-11-14) By the cross-jump rule read in C2 (docs/symptoms/2026-11-14-2316-*): a copy right after the
+// table jump survives only as P, the jump ahead in the end label's list, against fallen-into copies; as Q it merges at
+// any cost. So FIXED_RHS's `jmp` has to be ahead of START_FROM_RHS's and AI_SIDE's `mov al, 3` copies, which a direct
+// break never is (breaks sit in reverse source order, AI_SIDE's `else if` arm is threaded in front of all of them).
+// Written after AI_SIDE, with that arm's own break, its `jmp` is ahead, but it's laid out after AI_SIDE's last `jmp`
+// and swapped away (and the `== 3` arm becomes the constant). 15 orders/forms tried, none.
 // (x8g, 2026-11-14) Two of the original's forms, neither of which moves a byte (still the 2 of FIXED_RHS's copy): the
 // DWARF inlines CPed::GetHealth at the ped's health test (8211), so it's `GetHealth()` (line-diff's Ped.h hunk is gone);
 // the vehicle's test reads m_nHealth (no inline at 8212). And the second switch's anims are if/else, not `?:`: the
