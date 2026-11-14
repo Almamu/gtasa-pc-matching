@@ -3530,7 +3530,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
     {
         uint32 iTimeInMs = CTimer::GetTimeInMilliseconds();
 
-        if (*(int *)((uint8 *)&TheCamera + 0xb0) == 1)
+        if (TheCamera.WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL)
         {
             m_iLastTimeCarMoving = iTimeInMs;
             m_bWaitAfterEnteringCar = true;
