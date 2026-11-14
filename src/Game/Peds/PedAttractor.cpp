@@ -119,6 +119,18 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (clangcol, 2026-11-14) The original's DWARF and line columns give its text (r15c clang on candidates gives the
+// same rows): `float d = -DotProduct(n, vv);` (the negation folds into fDist's subtract; PC's fchs/fadd show it),
+// `const float fDist = DotProduct(n,vPedPos) + d;` (its one operator at 1765:44, after the call), `const float fDot =
+// DotProduct(w, n);` (that inline's v1 has a location, r0 = &w, which r15c gives only for (w, n): n lives in
+// registers) and `CPedGeometryAnalyser::WANDER_PATH_CLEAR == CPedGeometryAnalyser::IsWanderPathClear(...)` (the call's
+// row at 1775:57, after the constant). Written so, fDot sums as the original (y, z, x) and only fDist's sum is off
+// (z, y, x against z, x, y): 15 bytes. Its x product needs to rank above its y one, [$T+0] + 2 n.x > [tv334+0] + 2 n.y
+// (the GetPosition temporary $21 ranks a008, tv334 8008): one or two more front-end symbols ahead of fDist (unused
+// ints anywhere before it) or two more C2 temporaries (brackets round fDist's and d's right-hand sides) give that, but
+// then fDot's x and z products swap (4 bytes), an order set after the commute (whose fDot lines read y, x, z in
+// every case). 96 combinations of those brackets, the compare's order and 0-2 extra symbols give only 15 or 4 bytes.
+// The written-out form below stays the closest.
 // (near8, 2026-11-14) No front-end symbol can make up swaps' 9 (below): with fDot as DotProduct, n.x ($22) and w.z ($16)
 // are first-pass numbers while n.z ($227) and w.x ($224) come from the later pass, so k symbols numbered ahead of w.z
 // add 3k to both sides of 2 w.z + n.z > w.x + 2 n.x, k between w.z and n.x add k to the left and 3k to the right, and
