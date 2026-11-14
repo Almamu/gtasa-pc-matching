@@ -345,11 +345,12 @@ RwBool sub_5D80D0(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         if (!RwD3D9CreateVertexDeclaration(declaration, &resEntryHeader->vertexDeclaration))
             return FALSE;
 
-        // FAKEMATCH (#687): a local only to keep &vertexStream->offset in a register for the loop below
-        RwUInt32 size = vertexStream->stride * resEntryHeader->totalNumVertex;
+        // the SDK's own instance code (nodeD3D9WorldSectorAllInOne.c) works out vbSize ahead of `managed` the same way,
+        // and the local keeps &vertexStream->offset in a register for the loop below (#687, as DNInstance's #800)
+        RwUInt32 vbSize = vertexStream->stride * resEntryHeader->totalNumVertex;
         vertexStream->managed = TRUE;
 
-        if (!RwD3D9CreateVertexBuffer(vertexStream->stride, size, &vertexStream->vertexBuffer, &vertexStream->offset))
+        if (!RwD3D9CreateVertexBuffer(vertexStream->stride, vbSize, &vertexStream->vertexBuffer, &vertexStream->offset))
             return FALSE;
 
         resEntryHeader->useOffsets = FALSE;
