@@ -596,6 +596,18 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (solo65, 2026-11-14) The DWARF has no vecPos: both arms inline CVector(const RwV3d &) on the store's line (1340,
+// 1371), Android's `= CVector(pMatrix->pos)`. Written so, cl forwards the members straight into the store and drops
+// the copy the original makes at [esp+48h]/[esp+50h] (count 40 -> 73), so the named vecPos stays, and why the
+// original's temporary got a home is open. libGTASA keeps the same dead copy in both arms (vldr/ldr from pos, then
+// stores to [sp+0x50..0x58] at Vector.h:23:42 before the real store), where r15c on `s->p[i] = CVector(m->pos);`
+// with any of our ctor's forms stores nothing: so the original's temporary had a memory home under both compilers. The first difference is the frame: frame-model.py `original` has
+// pParentWheelAtomic at -76 (as here), then pMatrix (the upgrade arm's) sharing -72 with tv884 (the second loop's
+// offset copy), tv557 (the first loop's) at -68 and pParentCloneAtomic at -64; here pParentCloneAtomic (refs=4) is at
+// -72 and pMatrix, tv557/tv884 follow. `whatif` gives the original's slots only with pParentCloneAtomic one reference
+// fewer and pMatrix and tv884 one more each (1:-1,2:+1,4:+1), or pMatrix +2, tv557 +1, tv884 +2: no single statement
+// of these does that. The original's line table writes the second loop's test `if(assoc.pObject == NULL)` (rows at
+// columns 6 and 12, the same code) and the last test flag first (& at 43, then 69), as this has it.
 // (dlocals, 2026-11-14) The DWARF's locals that this lacks, pAtomic1/pAtomic2 (1379-1380), are Android's LOD pair
 // (m_pXtraAtomicLOD) in the extra-atomic arm, which PC's single-atomic arm doesn't have; nothing for the zero in ebp.
 // (u45, 2026-11-13) Fourth pass's U5 on the second loop: the original zeroes ebp right after the FindFrameFromIdCB

@@ -903,6 +903,9 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (solo65, 2026-11-14) Still 8 masked instructions. Same 8: LimitRadarPoint after ScreenPos's declaration,
+// `status == false`, `m_field78 != false` on the second test. Worse: the zoom tests as separate ifs (20, other code),
+// the 70.0f floor as MAX (147), xxx/yyy computed after the status block (31: the CRect's stretch order is no closer).
 // (dlocals, 2026-11-14) No DWARF local to add: Android's PrintMap is empty, and the DWARF of its descendant
 // Menu_MapRender (MobileMenuMap.cpp) lists nothing ahead of the section loop that this lacks (SECTION_SCALE,
 // SECTION_BLANK_SCALE, max_n/s/w/e, `i, j` declared before xxx/yyy, status and MapTimeUpdater, AreaName; the legend's

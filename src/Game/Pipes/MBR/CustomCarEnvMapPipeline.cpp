@@ -508,6 +508,20 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // (an if/else-if of `>=` and `<=` gives `test ah, 1` and `jp`, the other way round for NaN). 24 -> 21 instructions;
 // the frame and the fstp/fld of the inverses are what's left. Each sector product as `MapPos.y * fInvDepth`, or
 // MapPos as a CVector, changes nothing.
+// (solo65, 2026-11-14) 60 -> 38 masked instructions (443 -> 36 bytes, the original's size), and with the frame's
+// offsets masked (`rank-drafts.py --stack`) none: only stack slots differ. What the asm showed: the original keeps
+// each inverse on the x87 stack (`fdiv; fst [inv]; fmul [MapPos.y]`) and reuses it from that slot, which is C2's
+// temporary for `(1.0f / DEPTH_OF_SECTOR)` written at each use (the named fInvDepth/fInvWidth were stored, reloaded
+// and multiplied the other way round); the `-=` arm's `fsubr [fOffsetU]` is a float Abs (CMaths::Abs here; fabsf and
+// a cast of the double fabs give the same), as with the double fabs cl loads fOffsetU first; vecForward is copied
+// whole through `lea ecx, [ebp+10h]`, CVector(const RwV3d &); and the sectors of the two passes are four variables
+// (frame-model.py `original` had one nSectorX at two of the original's offsets), which puts WIDTH_OF_SECTOR and
+// DEPTH_OF_SECTOR in the original's slots. Left: the original packs nSectorX with nPrevSectorY, nSectorY with
+// nPrevSectorX and fPrevDist, fDist with the TransScl conversions, and has MapPos below vecMove; here fPrevDist shares
+// DEPTH_OF_SECTOR's slot and vecMove is below MapPos (both 11 references, vecMove reaching them first). `whatif`
+// gets the 4-byte slots with nSectorY one reference more than nSectorX (9:-1,10:+1); the stores after the bBackwards
+// test written in both arms aren't merged (745 bytes); vecMove built by its constructor, and the move test as
+// Magnitude2DSqr, MagnitudeSqr or DotProduct, change nothing.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -531,16 +545,14 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
     {
         pEnvMatData->nCurrentRenderFrame = nFrame;
 
-        float fInvDepth = 1.0f / DEPTH_OF_SECTOR;
-        int32 nSectorY = fInvDepth * MapPos.y;
-        float fInvWidth = 1.0f / WIDTH_OF_SECTOR;
-        int32 nSectorX = fInvWidth * MapPos.x;
+        int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
+        int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
 
-        float fU = fabs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * fInvWidth);
+        float fU = CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
         if (!(nSectorX & 1))
             fU = 1.0f - fU;
 
-        float fV = fabs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * fInvDepth);
+        float fV = CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
         if (!(nSectorY & 1))
             fV = 1.0f - fV;
 
@@ -549,15 +561,15 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         float fPrevX = pAtomicData->fPrevMapPosX;
         float fPrevY = pAtomicData->fPrevMapPosY;
 
-        nSectorY = fInvDepth * fPrevY;
-        nSectorX = fInvWidth * fPrevX;
+        int32 nPrevSectorY = (1.0f / DEPTH_OF_SECTOR) * fPrevY;
+        int32 nPrevSectorX = (1.0f / WIDTH_OF_SECTOR) * fPrevX;
 
-        fU = fabs((nSectorX * WIDTH_OF_SECTOR - fPrevX) * fInvWidth);
-        if (!(nSectorX & 1))
+        fU = CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
+        if (!(nPrevSectorX & 1))
             fU = 1.0f - fU;
 
-        fV = fabs((nSectorY * DEPTH_OF_SECTOR - fPrevY) * fInvDepth);
-        if (!(nSectorY & 1))
+        fV = CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
+        if (!(nPrevSectorY & 1))
             fV = 1.0f - fV;
 
         float fPrevDist = fV + fU;
@@ -570,10 +582,7 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         bool bBackwards = false;
         if (vecMove.x * vecMove.x + vecMove.y * vecMove.y > 0.0f)
         {
-            CVector vecForward;
-            vecForward.x = atomicLtm->up.x;
-            vecForward.y = atomicLtm->up.y;
-            vecForward.z = atomicLtm->up.z;
+            CVector vecForward(atomicLtm->up);
 
             vecMove.Normalise();
             vecForward.Normalise();
@@ -584,13 +593,13 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
 
         if (bBackwards)
         {
-            fOffsetU -= fabs(fPrevDist - fDist);
+            fOffsetU -= CMaths::Abs(fPrevDist - fDist);
             if (fOffsetU < 0.0f)
                 fOffsetU += 1.0f;
         }
         else
         {
-            fOffsetU += fabs(fPrevDist - fDist);
+            fOffsetU += CMaths::Abs(fPrevDist - fDist);
             if (fOffsetU >= 1.0f)
                 fOffsetU -= 1.0f;
         }
