@@ -55,6 +55,7 @@ name,label
 ?CameraConeCastVsWorldCollision@CCollision@@SA_NPAVCColSphere@@0PAMM@Z,sub_41b000
 ?CheckPeds@CCollision@@SA_NPAVCVector@@0PAM@Z,sub_4154a0
 ?ConeCastCollisionResolve@CCamera@@QAE_NPAVCVector@@00MMPAM@Z,sub_51a5d0
+?ControlsManager@@3VCControllerConfigManager@@A,ControlsManager
 ?CopyCameraMatrixToRWCam@CCamera@@QAEX_N@Z,sub_50afa0
 ?DEADCAM_HEIGHT_RATE@@3MA,unk_8cc808
 ?DEADCAM_HEIGHT_START@@3MA,unk_8cc804
@@ -607,6 +608,7 @@ __real@3b03126f,unk_858f44
 __real@3b124925,unk_859524
 __real@3b6bedfa,unk_8630e4
 __real@3ba3d70a,unk_858b4c
+__real@3c000000,unk_858b88
 __real@3c0ef921,unk_8631d8
 __real@3c0efa35,unk_8631d4
 __real@3c23d70a,unk_858c58
@@ -619,6 +621,7 @@ __real@3cf5c28f,unk_858b10
 __real@3cf5c290,unk_85a6ec
 __real@3d0c6f2d,unk_8631c0
 __real@3d0efa35,unk_8630dc
+__real@3d23d70a,unk_858cec
 __real@3d23d70b,unk_863244
 __real@3d2f8af9,unk_8631ac
 __real@3d4ccccd,g_blendDistInv_
@@ -637,6 +640,7 @@ __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3e99999a,unk_858c24
 __real@3eb2b8c0,unk_8630e0
+__real@3eb2b8c3,unk_8631b4
 __real@3eb33333,unk_858f9c
 __real@3ecccccd,unk_858ee8
 __real@3ee66666,unk_8631d0
@@ -646,6 +650,7 @@ __real@3f060a92,unk_858f20
 __real@3f0e38e4,unk_863258
 __real@3f170a3d,unk_863104
 __real@3f19999a,unk_858cc8
+__real@3f1c61aa,unk_8631b8
 __real@3f1eb852,unk_8631ec
 __real@3f22f983,unk_858fb8
 __real@3f266666,unk_858f50

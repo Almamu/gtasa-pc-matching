@@ -271,6 +271,10 @@ public:
     float m_fCamBumpedHorz;  // 0x118
     float m_fCamBumpedVert;  // 0x11c
     Int32 m_nCamBumpedTime;  // 0x120
+    static Int32 CAM_BUMPED_SWING_PERIOD;
+    static Int32 CAM_BUMPED_END_TIME;
+    static float CAM_BUMPED_DAMP_RATE;
+    static float CAM_BUMPED_MOVE_MULT;
     CVector m_cvecSourceSpeedOverOneFrame;  // 0x124
     CVector m_cvecTargetSpeedOverOneFrame;  // 0x130
     CVector m_cvecUpOverOneFrame;  // 0x13c
@@ -353,19 +357,9 @@ public:
                            float SpeedVarDesired);
     void Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                     float SpeedVarDesired);
-#ifdef NONMATCHING
-    // only drafts use these: declarations change the symbol counts other files' register and slot orders depend on
-    // (#1259), so they stay out of the matching build until their functions match
-    static Int32 CAM_BUMPED_END_TIME;
-    static float CAM_BUMPED_DAMP_RATE;
-    static float CAM_BUMPED_MOVE_MULT;
-#endif
-    // drafts (5105c0, 519810), declared here with one of the bump statics: the declaration count keeps
-    // CEventHandler::ComputePotentialPedCollideResponse (4c27d4) and CStats::ConstructStatLine in their registers
     void Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                float SpeedVarDesired);
     void Process_Cam_TwoPlayer_InCarAndShooting();
-    static Int32 CAM_BUMPED_SWING_PERIOD;
     void ProcessPedsDeadBaby();
     void Process_Cam_TwoPlayer();
     void Process_Cam_TwoPlayer_Separate_Cars();

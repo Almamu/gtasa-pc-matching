@@ -1640,9 +1640,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
     if (m_bIgnoreEventsBehindPlayer)
     {
         float fPlaneDist = -DotProduct(m_ViewVec, vCameraOrigin);
-        // FAKEMATCH (#2387): vPos isn't in the DWARF; GetPosition() passed straight differs
-        const CVector &vPos = pEntity->GetPosition();
-        float fPlanarDist = DotProduct(m_ViewVec, vPos) + fPlaneDist;
+        float fPlanarDist = DotProduct(pEntity->GetPosition(), m_ViewVec) + fPlaneDist;
         if (fPlanarDist < 0.0f)
             return;
     }

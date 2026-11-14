@@ -354,6 +354,8 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (idasched, 2026-11-14) Not the scheduler's: a jump ends its region and is in it (C2 1075f2df), so nothing crosses
+// the `je`; the store's block is decided before scheduling (ch21's spill below).
 // (x8g, 2026-11-14) The matrix copy is RwMatrixCopy: the original's row for it (195) is one column at the statement's
 // start, a macro's (W3), where `tempNodeMatrx = *RwFrameGetMatrix(...)` has two; same code, still 25 bytes. X7(c) has
 // nothing to move here: tempNodeMatrx, the block's one escaping local, is declared first (190), ahead of pFrame (191)
