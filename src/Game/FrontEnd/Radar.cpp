@@ -87,11 +87,15 @@ void CRadar::LoadTextures()
 
 int32 CRadar::GetNewUniqueBlipIndex(int32 ArrayIndex)
 {
+    int32 UniqueId;
+
     if (ms_RadarTrace[ArrayIndex].ReferenceIndex < 0xfffe)
         ms_RadarTrace[ArrayIndex].ReferenceIndex++;
     else
         ms_RadarTrace[ArrayIndex].ReferenceIndex = 1;
-    return ArrayIndex | (ms_RadarTrace[ArrayIndex].ReferenceIndex << 16);
+
+    UniqueId = ArrayIndex | (ms_RadarTrace[ArrayIndex].ReferenceIndex << 16);
+    return UniqueId;
 }
 
 int32 CRadar::GetActualBlipArrayIndex(int32 Index)
@@ -122,11 +126,7 @@ float CRadar::LimitRadarPoint(CVector2D &radarPt)
     {
         float dist = radarPt.Magnitude();
         if (dist > 1.0f)
-        {
-            float recip = 1.0f / dist;
-            radarPt.x *= recip;
-            radarPt.y *= recip;
-        }
+            radarPt /= dist;
         return dist;
     }
 }
@@ -204,6 +204,8 @@ void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVecto
     texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
+    // FAKEMATCH (#2503): the DWARF has `texCoord /= 500.0f;` (operator/=), which DrawRadarSection's inlined copy
+    // doesn't match
     texCoord.x /= 500.0f;
     texCoord.y /= 500.0f;
 }
@@ -267,14 +269,14 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
             ms_RadarTrace[Index].nColour = 7;
         else
             ms_RadarTrace[Index].nColour = 1;
-        ms_RadarTrace[Index].PoolIndex = IndexInPool;
         ms_RadarTrace[Index].bBright = true;
         ms_RadarTrace[Index].bTrackingBlip = true;
         ms_RadarTrace[Index].bShortRange = false;
         ms_RadarTrace[Index].bFriendly = false;
-        ms_RadarTrace[Index].fBlipMarkerScale = 1.0f;
         ms_RadarTrace[Index].bBlipRemain = false;
         ms_RadarTrace[Index].bBlipFade = false;
+        ms_RadarTrace[Index].fBlipMarkerScale = 1.0f;
+        ms_RadarTrace[Index].PoolIndex = IndexInPool;
         ms_RadarTrace[Index].nBlipScale = 1;
         ms_RadarTrace[Index].nBlipDisplayFlag = DispFlag;
         ms_RadarTrace[Index].nBlipSprite = 0;
@@ -521,12 +523,14 @@ void CRadar::SetupRadarRect(int32 x, int32 y)
 {
     int32 tx, ty;
 
+    // FAKEMATCH (#2504): the original has `ty = 11 - y` and subtracts 3000 on each side, as Android does (86 bytes off),
+    // so the 3000 is folded into tx and ty here
     tx = x - 6;
     ty = 5 - y;
 
-    m_radarRect.left = tx * 500 - 500;
+    m_radarRect.left = (tx - 1) * 500;
     m_radarRect.right = (tx + 2) * 500;
-    m_radarRect.bottom = ty * 500 - 500;
+    m_radarRect.bottom = (ty - 1) * 500;
     m_radarRect.top = (ty + 2) * 500;
 }
 
@@ -615,6 +619,8 @@ void GetTextureCorners(int32 x, int32 y, CVector2D *pVerts)
 {
     int32 tx, ty;
 
+    // FAKEMATCH (#2504): the original has `ty = 11 - y` (Radar.cpp:3294's rsb) and subtracts 3000 at each corner, as
+    // Android does; that form is 107 bytes off, so the 3000 is folded into tx and ty here
     tx = x - 6;
     ty = 5 - y;
 
@@ -874,6 +880,7 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
     // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
     // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
+    // FAKEMATCH (#2503): the DWARF has y and x in each block, two unused CVectors and result = CVector2D(...) per block
     float y, x;
     float fFinalRatio = 1.0f;
     int32 rt = -1;
@@ -991,6 +998,8 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                             }
                         }
                     }
+                    // FAKEMATCH (#2503): the DWARF has one CVector2D temp in this block (and no clip local in the
+                    // search loop)
                     float x = pClipVerts[num].x;
                     float y = pClipVerts[num].y;
                     for (j = prevClip; j != afterClip; j = (j + 1) & 3)
@@ -1090,8 +1099,8 @@ void CRadar::DrawRadarMask()
         TransformRadarPointToScreenSpace(screenPt[0], radarPt);
         for (j = 0; j < 7; j++)
         {
-            radarPt.x = CMaths::Cos(j * (HALFPI / 6.0f)) * radarCorners[i].x;
-            radarPt.y = CMaths::Sin(j * (HALFPI / 6.0f)) * radarCorners[i].y;
+            radarPt.x = CMaths::Cos(j * HALFPI / 6.0f) * radarCorners[i].x;
+            radarPt.y = CMaths::Sin(j * HALFPI / 6.0f) * radarCorners[i].y;
             TransformRadarPointToScreenSpace(screenPt[j + 1], radarPt);
         }
         CSprite2d::SetMaskVertices(8, (float *)screenPt, CSprite2d::NearScreenZ);
@@ -1570,7 +1579,7 @@ void CRadar::DrawMap()
             if (speed < 0.3f)
                 m_radarRange = 340.0f;
             else if (speed < 0.9f)
-                m_radarRange = (speed - 0.3f) * (10.0f / (0.9f - 0.3f)) + 340.0f;
+                m_radarRange = (speed - 0.3f) * 10.0f / (0.9f - 0.3f) + 340.0f;
             else
                 m_radarRange = 350.0f;
         }
@@ -1580,7 +1589,7 @@ void CRadar::DrawMap()
             if (speed < 0.3f)
                 m_radarRange = 180.0f;
             else if (speed < 0.9f)
-                m_radarRange = (speed - 0.3f) * (170.0f / (0.9f - 0.3f)) + 180.0f;
+                m_radarRange = (speed - 0.3f) * 170.0f / (0.9f - 0.3f) + 180.0f;
             else
                 m_radarRange = 350.0f;
         }
@@ -2516,8 +2525,8 @@ void CRadar::SetMapCentreToPlayerCoords()
 
         FrontEndMenuManager.m_field70 = playerPosn.x;
         FrontEndMenuManager.m_field74 = playerPosn.y;
-        FrontEndMenuManager.DisplayingMap = false;
         FrontEndMenuManager.MAP_OFFSET_X = x;
         FrontEndMenuManager.MAP_OFFSET_Y = y;
+        FrontEndMenuManager.DisplayingMap = false;
     }
 }

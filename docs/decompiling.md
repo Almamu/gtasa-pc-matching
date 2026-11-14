@@ -1304,7 +1304,12 @@ The numbers come from C2's symbol tables, made again for each function in pools 
 parameters (the last one first), locals and the front end's temporaries from 1 to 31, in the order the IL first refers to
 them (a split local's members when it's split), globals and statics from 32 to 63 in the same order, C2's own temporaries
 from 64 to 95, and the pools needed after those from 128 up, in the order they're needed. A symbol C2 lets go keeps its
-number, and the next one it makes takes it. That's #2054's rule seen from inside:
+number, and the next one it makes takes it. A class opens its next pool only when its pool is full and its free list
+is empty, and the pool takes the next 32 numbers of a counter all classes share, so a number moves by exactly 32 when
+any class crosses a multiple of 32 ahead of it. The `tv`s of the commute lines that decide the code are a fifth class,
+made late, after the early passes' temporaries (about one per IL node of the whole function, few freed) and the
+locals class (inlined calls' parameters too) have opened theirs ([11-14-2001](symptoms/2026-11-14-2001-c2-opens-a-pool-of-32-numbers-when-a-symbol-class-runs-out.md)).
+That's #2054's rule seen from inside:
 
 - Of two locals, or two globals, the one first referred to later has the higher number and comes first. Unless one has
   a number freed earlier: `IsApproachable` (5ea220)'s `w.z` is `$21` against `n.z`'s `$18`, so cl loads `w.z` first,
@@ -1330,7 +1335,8 @@ straight-line temporaries in source order, so only earlier code moves them, and 
 after every straight-line one, so a node anywhere in the function moves those. An operator, a conversion, a member's
 address and load, a compare, a `paren` and a named float local's value are a node each: `use(g1)` and `g1 = k` add 0,
 `g1 * k` 1, `(g1 * k) * g2` 3, `m_fA * k` 4, `float t = g1 * k; use(t);` 2, `if (m_fA > k) use(g1);` 4. A float getter
-is one more than the member, and an unbracketed `return m_fA;` opens a pool of 32 for every later temporary; a
+is one more than the member in the late numbering and about 5 early temporaries, which open a pool of 32 for every
+later temporary when the early temporaries' pool has fewer free, bracketed return or not (11-14-2001); a
 reference getter adds nothing. `* 2.0f` against `a + a`, `/ 2.0f` against `* 0.5f`, `+=` against `= a +` and operand
 order change nothing. So:
 

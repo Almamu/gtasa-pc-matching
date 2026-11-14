@@ -524,7 +524,7 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
         for (j = 0; j < 4; j++)
             m_probs[iEmptySlot][j] = (uint8)pProbs[j];
         for (j = 0; j < 2; j++)
-            m_bools[iEmptySlot][j] = pBools[j] != 0;
+            m_bools[iEmptySlot][j] = pBools[j];
     }
 }
 
@@ -964,7 +964,7 @@ void CPedIntelligence::SetTaskDuckSecondary(uint16 nTime)
     if (GetTaskDuck(true) && GetTaskDuck(true)->GetControlType() == DUCK_SCRIPT_CONTROLLED)
         return;
 
-    m_taskManager.SetTaskSecondary(new CTaskSimpleDuck(DUCK_TASK_CONTROLLED, nTime, -1), TASK_SECONDARY_DUCK);
+    AddTaskSecondaryDuck(new CTaskSimpleDuck(DUCK_TASK_CONTROLLED, nTime, -1));
     if (GetTaskUseGun())
         GetTaskUseGun()->ClearAnim(m_pPed);
     ((CTaskSimple *)GetTaskSecondaryDuck())->ProcessPed(m_pPed);
@@ -1069,7 +1069,7 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
         }
     }
 
-    pTask = m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX);
+    pTask = GetTaskSecondaryFacialComplex();
     CTask *pTaskFacial = NULL;
     if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FACIAL)
     {
@@ -1103,12 +1103,12 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
             ((CObject *)((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld())->ObjectCreatedBy = objCreatedBy;
             ((CTaskSimpleHoldEntity *)pTaskHold)->GetEntityBeingHeld()->m_nFlags.bIsVisible = bVisible;
         }
-        m_taskManager.SetTaskSecondary(pTaskHold, TASK_SECONDARY_PARTIAL_ANIM);
+        AddTaskSecondaryPartialAnim(pTaskHold);
         ((CTaskSimple *)pTaskHold)->ProcessPed(m_pPed);
     }
 
     if (pTaskFacial)
-        m_taskManager.SetTaskSecondary(pTaskFacial, TASK_SECONDARY_FACIAL_COMPLEX);
+        AddTaskSecondaryFacialComplex(pTaskFacial);
 
     if (bRestartDefaultTasks)
     {
@@ -1183,7 +1183,7 @@ void CPedIntelligence::ProcessAfterPreRender()
         ((CTaskSimple *)GetTaskUseGun())->SetPedPosition(m_pPed);
 
     CWeapon *pWeapon = m_pPed->GetWeapon();
-    if (pWeapon->m_eWeaponType == WEAPONTYPE_MOLOTOV)
+    if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV)
     {
         if (pWeapon->m_pWeaponFxSys)
         {
@@ -2005,6 +2005,9 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
     if (!ped.IsAlive())
         return false;
 
+    // FAKEMATCH (#2515): the original has Android's shape (PedIntelligence.cpp:2100 and 2103 are two nested ifs, and
+    // 2142-2152 return false twice and then FindRespectedFriendInInformRange()'s result), with bIsPermitted set to true
+    // at its declaration; that is 159 bytes off, and the tail alone 47
     bool bIsPermitted;
 
     if (ped.GetCharCreatedBy() == MISSION_CHAR && !m_bActivatedEverywhere)

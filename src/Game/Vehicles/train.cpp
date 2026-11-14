@@ -304,6 +304,11 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
     return ClosestNode;
 }
 
+// (idapool, 2026-11-14) The static-frame test brackets each MagnitudeSqr() read, as CAutomobile's and CBike's do:
+// libGTASA's row 1428 has its multiply at column 77, which only `(m_vecAverageTurnSpeed.MagnitudeSqr()) <=` gives (75
+// without), and 1427's 79 is the same one-character excess CAutomobile's first line has. Same bytes here; under the
+// if/return GetPosition the two paren nodes open the C2 temporary pool that numbers the bend's and the end's split
+// members past 2048, so the function matches there too (docs/symptoms/2026-11-14-2001-*).
 // (solo38, 2026-11-14) Matches in the DWARF's form, with CMaths::Min/Max the original's if/else (Maths.h): DerailSpeed
 // and BendyLimit are statics declared in the function where the DWARF has them (lines 1052 and 1072, no location), the
 // bend test is the DWARF's inlined DotProduct, and the three reference locals FAKEMATCH #2323 had are gone. Under the
@@ -803,8 +808,8 @@ void CTrain::ProcessControl()
 
             m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
             m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-            if (m_vecAverageMoveSpeed.MagnitudeSqr() <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
-                m_vecAverageTurnSpeed.MagnitudeSqr() <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
+            if ((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
+                (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
                 GetDistanceTravelled() < fDistanceLimit &&
                 !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()))
             {

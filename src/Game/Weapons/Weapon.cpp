@@ -2106,8 +2106,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
     CEntity *pResult = NULL;
     float TestDist = RsGlobal.screenWidth / 15.0f, ScaleX, ScaleY, Distance;
 
-    ScreenX = (ScreenX + 1.0f) * RsGlobal.screenWidth * 0.5f;
-    ScreenY = (ScreenY + 1.0f) * RsGlobal.screenHeight * 0.5f;
+    ScreenX = (ScreenX + 1.0f) * 0.5f * RsGlobal.screenWidth;
+    ScreenY = (ScreenY + 1.0f) * 0.5f * RsGlobal.screenHeight;
 
     CPedPool &PedPool = CPools::GetPedPool();
     CPed *pPed;
@@ -2981,7 +2981,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
 
     if (m_bFirstPersonWeaponModeSelected)
     {
-        float fShotHeading = pEntity->GetHeading() * RADTODEG;
+        float fShotHeading = pEntity->GetHeading() * 180.0f / PI;
         pStartPosn->x -= sinf(fShotHeading * 0.017453216f) * 0.15f;
         pStartPosn->y += cosf(fShotHeading * 0.017453216f) * 0.15f;
     }
@@ -3067,6 +3067,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         {
             CVector vecDiff = *pTargetPosn - pEntity->GetPosition();
             float fForce = (vecDiff.Magnitude() - 10.0f) * 0.1f;
+            // FAKEMATCH (#2505): the original has fForce = MAX(fForce, 0.2f); and then the if (2 bytes off here)
             if (fForce < 0.2f)
                 fForce = 0.2f;
             else if (fForce > 1.0f)
