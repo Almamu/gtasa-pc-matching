@@ -583,11 +583,13 @@ float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
 
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-// FAKEMATCH (#2103): declared here for its symbol number, with 30 pad declarations to place it. Process_DW_HeliChaseCam
+// FAKEMATCH (#2103): declared here for its symbol number, with 7 pad declarations to place it. Process_DW_HeliChaseCam
 // (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in a
 // window mod 64; just ahead of the function, where Android defines it, it doesn't match. It's here, ahead of every
 // function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move it. Since #2491 (solo74)
-// this is Camera.cpp's only pad: with 24-36 of them HeliChaseCam matches, and Process_DW_CamManCam (51b120) and
+// this is Camera.cpp's only pad. With the inline-copy accessors' header symbols (asmonly) HeliChaseCam matches with 55-57
+// and 62-74 (62, 63, 0-10 mod 64) of them and ProcessArrestCamOne with 4-14 and 16; 7 is the middle of the shared 4-10. Before them,
+// with 24-36 of them HeliChaseCam matched, and Process_DW_CamManCam (51b120) and
 // ProcessArrestCamOne (518500), which had pads of their own (#2482, #2205), match at nearly every count. Under
 // /DNONMATCHING all three match with no pad, so it stands in for the drafts' symbols (CamControl's above all;
 // symptom 2026-11-14-1624)
@@ -598,29 +600,6 @@ struct CameraPad4;
 struct CameraPad5;
 struct CameraPad6;
 struct CameraPad7;
-struct CameraPad8;
-struct CameraPad9;
-struct CameraPad10;
-struct CameraPad11;
-struct CameraPad12;
-struct CameraPad13;
-struct CameraPad14;
-struct CameraPad15;
-struct CameraPad16;
-struct CameraPad17;
-struct CameraPad18;
-struct CameraPad19;
-struct CameraPad20;
-struct CameraPad21;
-struct CameraPad22;
-struct CameraPad23;
-struct CameraPad24;
-struct CameraPad25;
-struct CameraPad26;
-struct CameraPad27;
-struct CameraPad28;
-struct CameraPad29;
-struct CameraPad30;
 class CHeliCamSettings;
 extern CHeliCamSettings gHCM[1];
 
