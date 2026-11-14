@@ -153,6 +153,7 @@ public:
     static bool m_bSpeedFXUserFlagCurrentFrame;
     static bool m_bSpeedFXTestMode;
     static float m_fSpeedFXManualSpeedCurrentFrame;
+    static void SpeedFXDisableForThisFrame() { m_bSpeedFXUserFlagCurrentFrame = false; }
     // PC's is out of line (700be0) and clamps to 1 as well
     static void SpeedFXManualSpeedForThisFrame(float fSpeed);
     static RwRGBA m_NightVisionMainCol;

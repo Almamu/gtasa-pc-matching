@@ -2912,7 +2912,7 @@ bool CCam::GetBoatLook_L_R_HeightOffset(float &HeightOffset)
 bool CCam::GetWeaponFirstPersonOn()
 {
     if (CamTargetEntity && CamTargetEntity->GetIsTypePed())
-        return ((CPed *)CamTargetEntity)->GetWeapon()->m_bFirstPersonWeaponModeSelected;
+        return ((CPed *)CamTargetEntity)->GetWeapon()->GetFirstPersonWeaponMode();
     return false;
 }
 
@@ -4756,7 +4756,7 @@ void CCamera::DrawBordersForWideScreen()
     CRect screenRect;
     GetScreenRect(screenRect);
 
-    if (m_BlurType == 0 || m_BlurType == 2)
+    if (GetBlurType() == 0 || GetBlurType() == 2)
         SetMotionBlurAlpha(80);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
@@ -4777,11 +4777,11 @@ bool CIdleCam::IsItTimeForIdleCam()
 void CIdleCam::IdleCamGeneralProcess()
 {
     if (!IsItTimeForIdleCam())
-        g_InterestingEvents.m_bIsActive = false;
+        g_InterestingEvents.SetActive(false);
 
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FOLLOWPED)
     {
-        g_InterestingEvents.m_bIsActive = false;
+        g_InterestingEvents.SetActive(false);
         gIdleCam.idleTickerFrames = 0;
     }
 }
@@ -4825,7 +4825,7 @@ bool CIdleCam::Process()
         pCam = &TheCamera.Cams[TheCamera.ActiveCam];
         if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
         {
-            g_InterestingEvents.m_bIsActive = true;
+            g_InterestingEvents.SetActive(true);
             Reset(false);
             timeIdleCamStarted = time;
             SetTargetPlayer();
@@ -12988,7 +12988,7 @@ void CCamera::Process()
     m_cameraMatrix.ty += CurrentShakeForce * (((Random & 0xF0) >> 4) - 7);
     m_cameraMatrix.tz += CurrentShakeForce * (((Random & 0xF00) >> 8) - 7);
 
-    if (CurrentShakeForce > 0.0f && m_BlurType != 1)
+    if (CurrentShakeForce > 0.0f && GetBlurType() != 1)
     {
         int32 alpha = 25 - (int32)(blur_delta * -255.0f);
         if (alpha > 150)
@@ -13025,7 +13025,7 @@ void CCamera::Process()
     else
         LODDistMultiplier = 70.0f / CDraw::GetFOV();
     GenerationDistMultiplier = LODDistMultiplier;
-    LODDistMultiplier *= CRenderer::ms_lodDistScale;
+    LODDistMultiplier *= CRenderer::GetLodDistanceScale();
 
     float farclip = Scene.camera->farPlane;
     farclip *= 100.0f;
@@ -13594,7 +13594,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (pPad->ForceCameraBehindPlayer() && pPad->AimWeaponLeftRight(NULL))
     {
-        float fHeadingDiff = Beta - (pPed->m_fCurrentHeading - HALFPI);
+        float fHeadingDiff = Beta - (pPed->GetCurrentHeading() - HALFPI);
 
         if (fHeadingDiff > PI)
             fHeadingDiff -= TWOPI;
@@ -13864,7 +13864,7 @@ void CCam::Process()
     if (Mode != MODE_BEHINDCAR && Mode != MODE_CAM_ON_A_STRING && Mode != MODE_BEHINDBOAT && Mode != MODE_1STPERSON &&
         Mode != MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
     {
-        CPostEffects::m_bSpeedFXUserFlagCurrentFrame = false;
+        CPostEffects::SpeedFXDisableForThisFrame();
     }
 
     gbFirstPersonRunThisFrame = false;

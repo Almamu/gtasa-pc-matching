@@ -28,6 +28,7 @@ public:
     static bool ms_bRenderTunnels;
     static float ms_lodDistScale;
     static void SetLodDistanceScale(float scale) { ms_lodDistScale = scale; }
+    static float GetLodDistanceScale() { return ms_lodDistScale; }
 protected:
     static int32 ms_nNoOfVisibleEntities;
     static int32 ms_nNoOfVisibleLods;

@@ -444,6 +444,7 @@ public:
     void InvalidateNonVisibleEvents();
     void Add(CInterestingEvents::EType eType, CEntity *pEntity);
     bool IsActive() { return m_bIsActive; }
+    void SetActive(bool b) { m_bIsActive = b; }
     static const uint32 ms_iScanFrequency;
 };
 
