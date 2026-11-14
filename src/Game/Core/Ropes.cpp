@@ -500,6 +500,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 // squares its distance z, y, x keeping the three differences on the stack (tried Android's Dist local, a Diff local,
 // the vector the other way round, brackets round it, PickUpCoors assigned apart). pg2.py over the whole function found
 // nothing else. Android's flags and pickup code otherwise carry over.
+// (steam3, 2026-11-14) Steam's 56da80 (certain): VC10 is 28 instructions off, all x87 operand orders (the damped
+// speed blend, the move-speed sum in SetMoveSpeed) and slot names; writing those statements' operands the other way
+// round leaves VC10 at 26-28 and cl 13 at 10, so they're Steam's CVector operators, not this text. No lead.
 // (na13, 2026-11-12) Not the function-wide count of docs/symptoms/2026-11-12-1543: one or two stores to distinct globals
 // after the loop leave all four spots as they are (88 and 89 bytes, the stores' own), and three or four move the frame.
 // In `DotPr * Diff` the original loads DotPr first for z and y but Diff first for x, so it isn't one operand order.
