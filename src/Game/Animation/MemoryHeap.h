@@ -87,7 +87,13 @@ public:
     static int32 GetBlockId(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->refId; }
 
 private:
+    // the DWARF's (Android's header has neither): their copies are MemoryHeap.cpp's 72e730 and 72e750
+    static HeapBlockDesc *GetHeapBlockFromMemPtr(void *pMem) { return (HeapBlockDesc *)pMem - 1; }
     static void *GetMemPtrFromHeapBlock(HeapBlockDesc *p) { return p + 1; }
+    static HeapFreeBlockDesc *GetHeapFreeBlockFromMemPtr(void *pMem)
+    {
+        return (HeapFreeBlockDesc *)((HeapBlockDesc *)pMem - 1);
+    }
     static HeapBlockDesc *GetNextHeapBlock(HeapBlockDesc *pB)
     {
         return (HeapBlockDesc *)((uint8 *)pB + pB->blockSize + sizeof(HeapBlockDesc));

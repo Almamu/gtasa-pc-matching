@@ -237,7 +237,7 @@ void CMemoryHeap::Free(void *pMem)
     if (pMem == NULL)
         return;
 
-    HeapFreeBlockDesc *pDesc = (HeapFreeBlockDesc *)((HeapBlockDesc *)pMem - 1);
+    HeapFreeBlockDesc *pDesc = GetHeapFreeBlockFromMemPtr(pMem);
 
     RegisterFree(pDesc);
     pDesc->hb.isAllocated = false;
@@ -260,7 +260,7 @@ void *CMemoryHeap::Realloc(void *pMem, size_t size)
     if (pMem == NULL)
         return Malloc(size);
 
-    HeapBlockDesc *pDesc = (HeapBlockDesc *)pMem - 1;
+    HeapBlockDesc *pDesc = GetHeapBlockFromMemPtr(pMem);
 
     if (size & 0xf)
         size = (size & ~0xf) + 16;
@@ -471,13 +471,13 @@ void CMemoryHeap::RegisterFree(HeapFreeBlockDesc *pBlock)
 
 void CMemoryHeap::SetDebugInfo(void *pMem, uint32 info)
 {
-    HeapBlockDesc *pDesc = (HeapBlockDesc *)pMem - 1;
+    HeapBlockDesc *pDesc = GetHeapBlockFromMemPtr(pMem);
     pDesc->m_debugInfo = info;
 }
 
 uint32 CMemoryHeap::GetDebugInfo(void *pMem)
 {
-    HeapBlockDesc *pDesc = (HeapBlockDesc *)pMem - 1;
+    HeapBlockDesc *pDesc = GetHeapBlockFromMemPtr(pMem);
     return pDesc->m_debugInfo;
 }
 
@@ -505,7 +505,7 @@ char *CMemoryHeap::MoveHeapBlock(HeapFreeBlockDesc *pNewBlock, HeapBlockDesc *pO
 
 HeapFreeBlockDesc *CMemoryHeap::WhereShouldMemoryMove(void *pMem)
 {
-    HeapBlockDesc *pBlock = (HeapBlockDesc *)pMem - 1;
+    HeapBlockDesc *pBlock = GetHeapBlockFromMemPtr(pMem);
     HeapBlockDesc *pNextBlock;
     HeapFreeBlockDesc *pNewBlock;
     int32 totalSize = (int32)pBlock->blockSize;
@@ -534,7 +534,7 @@ void *CMemoryHeap::MoveMemory(void *pMem)
 {
     HeapFreeBlockDesc *pNewBlock = WhereShouldMemoryMove(pMem);
     if (pNewBlock)
-        return MoveHeapBlock(pNewBlock, (HeapBlockDesc *)pMem - 1);
+        return MoveHeapBlock(pNewBlock, GetHeapBlockFromMemPtr(pMem));
     return pMem;
 }
 
@@ -545,7 +545,7 @@ void *CMemoryHeap::MoveMemory(void *pMem, void **ppMemAlign, int32 align)
     HeapFreeBlockDesc *pNewBlock = WhereShouldMemoryMove(pMem);
     if (pNewBlock)
     {
-        HeapBlockDesc *pBlock = (HeapBlockDesc *)pMem - 1;
+        HeapBlockDesc *pBlock = GetHeapBlockFromMemPtr(pMem);
         int32 unalignedSize = (uint8 *)pMemAlign - (uint8 *)pMem;
         int32 alignedSize = (uint8 *)pMem - (uint8 *)pMemAlign + pBlock->blockSize;
         uint8 *pNewMem = (uint8 *)GetMemPtrFromHeapBlock(&pNewBlock->hb);
