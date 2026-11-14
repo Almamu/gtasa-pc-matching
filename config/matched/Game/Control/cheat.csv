@@ -4,6 +4,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4383b0,src/Game/Control/cheat.cpp,?Translate@CMatrix@@QAEXMMM@Z,matching,48,90,,,,
 4383e0,src/Game/Control/cheat.cpp,?GetTimeScale@CTimer@@SAMXZ,matching,16,90,,,,
 4383f0,src/Game/Control/cheat.cpp,?SetTimeScale@CTimer@@SAXM@Z,matching,16,90,,,,
+438400,src/Game/Control/cheat.cpp,?SetCarDoorLocks@CVehicle@@QAEXW4eCarLockState@@@Z,matching,16,90,,,,
 438410,src/Game/Control/cheat.cpp,?GetPlayerData@CPed@@QBEPAVCPlayerPedData@@XZ,matching,16,90,,,,
 438420,src/Game/Control/cheat.cpp,?SetDamageCalculated@CPedDamageResponse@@QAEXXZ,matching,16,90,,,,
 438430,src/Game/Control/cheat.cpp,?GetDamageResponseData@CEventDamage@@QAEAAVCPedDamageResponse@@XZ,matching,16,90,,,,
