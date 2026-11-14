@@ -124,6 +124,74 @@ GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_
     }
 }
 
+/* DXT1's copy of GetColorBlockColors (the name is ours: an inlined helper leaves no symbol), whose transparent colour
+   is black and which says whether the block has four colours: the original stores col_3 as four zero bytes where
+   DXT3's is 00 ff ff 00, and tests the colours once, which VC6 gives from the returned constant on each path */
+static __inline RwBool
+GetColorBlockColorsDXT1(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2,
+                        Color8888 *col_3, RwUInt16 *wrd)
+{
+    const Color565 *pCol;
+
+    pCol = (const Color565 *)&pBlock->col0;
+    col_0->a = 0xff;
+    col_0->r = (RwUInt8)pCol->nRed;
+    col_0->r <<= 3;
+    col_0->g = (RwUInt8)pCol->nGreen;
+    col_0->g <<= 2;
+    col_0->b = (RwUInt8)pCol->nBlue;
+    col_0->b <<= 3;
+
+    pCol = (const Color565 *)&pBlock->col1;
+    col_1->a = 0xff;
+    col_1->r = (RwUInt8)pCol->nRed;
+    col_1->r <<= 3;
+    col_1->g = (RwUInt8)pCol->nGreen;
+    col_1->g <<= 2;
+    col_1->b = (RwUInt8)pCol->nBlue;
+    col_1->b <<= 3;
+
+    if (pBlock->col0 > pBlock->col1)
+    {
+        /* Four colours: two interpolated */
+        *wrd = (RwUInt16)(((RwUInt16)col_0->r * 2 + (RwUInt16)col_1->r) / 3);
+        col_2->r = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->g * 2 + (RwUInt16)col_1->g) / 3);
+        col_2->g = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->b * 2 + (RwUInt16)col_1->b) / 3);
+        col_2->b = (RwUInt8)*wrd;
+        col_2->a = 0xff;
+
+        *wrd = (RwUInt16)(((RwUInt16)col_0->r + (RwUInt16)col_1->r * 2) / 3);
+        col_3->r = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->g + (RwUInt16)col_1->g * 2) / 3);
+        col_3->g = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->b + (RwUInt16)col_1->b * 2) / 3);
+        col_3->b = (RwUInt8)*wrd;
+        col_3->a = 0xff;
+
+        return TRUE;
+    }
+    else
+    {
+        /* Three colours and transparent */
+        *wrd = (RwUInt16)(((RwUInt16)col_0->r + (RwUInt16)col_1->r) / 2);
+        col_2->r = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->g + (RwUInt16)col_1->g) / 2);
+        col_2->g = (RwUInt8)*wrd;
+        *wrd = (RwUInt16)(((RwUInt16)col_0->b + (RwUInt16)col_1->b) / 2);
+        col_2->b = (RwUInt8)*wrd;
+        col_2->a = 0xff;
+
+        col_3->r = 0x00;
+        col_3->g = 0x00;
+        col_3->b = 0x00;
+        col_3->a = 0x00;
+    }
+
+    return FALSE;
+}
+
 static __inline void
 DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width,
                  const RwUInt32 *col_0, const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
@@ -191,27 +259,25 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
 
 /* (sdk) The SDK object's d3d9dxttex.c is a later revision than the game's (rcsid #7 against #5, both in the
    binaries), but this function and DXT3/DXT5 are the same in both; RwD3D9RasterStreamReadDDS isn't (825 of ~1800
-   instructions differ), so for it the SDK object is only a hint. Against the SDK object this draft is 227
-   instructions off, 199 with registers masked (ours 274, the SDK object 264): its frame is 0x34 (ours 0x38), it keeps
-   srcPixels in ebx from the start and reads each block through it (ours: esi, stored to three slots), and it
-   unpacks the two colours' bytes in another order. DXT3 against its SDK object is register-only (0 masked) */
-/* (free5, 2026-11-13) The SDK's own rwcore.lib d3d9dxttex.obj (48 build 9044, the compiler the build uses) has the original's
-   instructions exactly (248 of 248, relocations aside), so the game has the SDK's code as built and the gap is in this
-   source (213 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
-   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
-/* (rw27, VC6) hasAlpha set after the two divides, where the original zeroes edx (`xor edx, edx` between the second
-   `add eax, edx` and the shifts), gives the original's first 20 instructions (272 diff lines to 260). Still 0x374
-   bytes against 0x350, with a 0x38 frame against 0x34; the DXT3-style address sums for pBlock and pImPos compile the
-   same */
-/* The frame: the original keeps col_2, col_3 and the block's first texel in the slots of the dead destPixels, height
-   and srcPixels arguments (0x34 bytes of locals against cl's 0x40); cl doesn't put a local whose address is taken in
-   an argument slot, so it spills the texel pointer in the four-colour loop, and its registers differ throughout. The
-   shape is the original's: one loop per kind of block, the three-colour one noting the transparent texels */
+   instructions differ), so for it the SDK object is only a hint. rwcore.lib's d3d9dxttex.obj has the original's 248
+   instructions exactly (free5) */
+/* (solo93, 2026-11-15) Draft, 31 lines off (248 instructions, as the original): the colours through a DXT1 copy of
+   GetColorBlockColors, the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do, and the
+   three-colour ones walking a copy of the block's texel pointer (as DecodeColorBlock walks its parameter), which
+   gives the original's frame and its texel pointer in eax in both loops (161 lines off before). What's left is the
+   row counter r: the original has it in esi in both loops, and the texel down-counter (edi, ebp) and usedAlpha (edi)
+   after it, where VC6 colours both down-counters first (tv266 prio 16, tv181 -16) and gives r edi (-24, -48), the
+   DXT3 case of na15's note there, and the three-colour block goes after the four-colour loop's, not before. The
+   declaration order, a usedAlpha initialised later and the shift before the step don't move it */
 RwBool
 _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
 {
     RwInt32 xblocks, yblocks;
-    RwInt32 i, j, r, n;
+    RwInt32 i, j;
+    const DXTColBlock *pBlock;
+    RwUInt32 *pImPos;
+    Color8888 col_0, col_1, col_2, col_3;
+    RwUInt16 wrd;
     RwBool hasAlpha;
 
     xblocks = width / 4;
@@ -220,84 +286,25 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
     for (j = 0; j < yblocks; j++)
     {
-        const DXTColBlock *pBlock = (const DXTColBlock *)srcPixels + j * xblocks;
-        RwUInt32 *destRow = destPixels + j * 4 * width;
+        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 8);
 
         for (i = 0; i < xblocks; i++, pBlock++)
         {
-            Color8888 col_0, col_1, col_2, col_3;
-            const Color565 *pCol;
-            RwUInt32 *pImPos = destRow + i * 4;
-            RwUInt32 bits;
+            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
 
-            pCol = (const Color565 *)&pBlock->col0;
-            col_0.r = (RwUInt8)(pCol->nRed << 3);
-            col_0.g = (RwUInt8)(pCol->nGreen << 2);
-            col_0.b = (RwUInt8)(pCol->nBlue << 3);
-            col_0.a = 0xff;
-
-            pCol = (const Color565 *)&pBlock->col1;
-            col_1.r = (RwUInt8)(pCol->nRed << 3);
-            col_1.g = (RwUInt8)(pCol->nGreen << 2);
-            col_1.b = (RwUInt8)(pCol->nBlue << 3);
-            col_1.a = 0xff;
-
-            if (pBlock->col0 > pBlock->col1)
+            if (GetColorBlockColorsDXT1(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
             {
-                col_2.r = (RwUInt8)((2 * col_0.r + col_1.r) / 3);
-                col_2.g = (RwUInt8)((2 * col_0.g + col_1.g) / 3);
-                col_2.b = (RwUInt8)((2 * col_0.b + col_1.b) / 3);
-                col_2.a = 0xff;
-
-                col_3.r = (RwUInt8)((col_0.r + 2 * col_1.r) / 3);
-                col_3.g = (RwUInt8)((col_0.g + 2 * col_1.g) / 3);
-                col_3.b = (RwUInt8)((col_0.b + 2 * col_1.b) / 3);
-                col_3.a = 0xff;
-
-                for (r = 0; r < 4; r++)
-                {
-                    bits = pBlock->row[r];
-
-                    for (n = 0; n < 4; n++)
-                    {
-                        switch (bits & 0x3)
-                        {
-                            case 0:
-                                *(Color8888 *)pImPos = col_0;
-                                break;
-                            case 1:
-                                *(Color8888 *)pImPos = col_1;
-                                break;
-                            case 2:
-                                *(Color8888 *)pImPos = col_2;
-                                break;
-                            case 3:
-                                *(Color8888 *)pImPos = col_3;
-                                break;
-                        }
-
-                        pImPos++;
-                        bits >>= 2;
-                    }
-
-                    pImPos += width - 4;
-                }
+                DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
+                                 (RwUInt32 *)&col_3);
             }
             else
             {
+                RwUInt32 *pTexel = pImPos;
                 RwBool usedAlpha = FALSE;
+                RwInt32 r, n;
+                RwUInt32 bits;
 
-                col_2.r = (RwUInt8)((col_0.r + col_1.r) / 2);
-                col_2.g = (RwUInt8)((col_0.g + col_1.g) / 2);
-                col_2.b = (RwUInt8)((col_0.b + col_1.b) / 2);
-                col_2.a = 0xff;
-
-                col_3.r = 0;
-                col_3.g = 0;
-                col_3.b = 0;
-                col_3.a = 0;
-
-                for (r = 0; r < 4; r++)
+                for (r = 0; r < 4; r++, pTexel += width - 4)
                 {
                     bits = pBlock->row[r];
 
@@ -306,25 +313,23 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
                         switch (bits & 0x3)
                         {
                             case 0:
-                                *(Color8888 *)pImPos = col_0;
+                                *pTexel = *(RwUInt32 *)&col_0;
                                 break;
                             case 1:
-                                *(Color8888 *)pImPos = col_1;
+                                *pTexel = *(RwUInt32 *)&col_1;
                                 break;
                             case 2:
-                                *(Color8888 *)pImPos = col_2;
+                                *pTexel = *(RwUInt32 *)&col_2;
                                 break;
                             case 3:
-                                *(Color8888 *)pImPos = col_3;
+                                *pTexel = *(RwUInt32 *)&col_3;
                                 usedAlpha = TRUE;
                                 break;
                         }
 
-                        pImPos++;
+                        pTexel++;
                         bits >>= 2;
                     }
-
-                    pImPos += width - 4;
                 }
 
                 hasAlpha |= usedAlpha;

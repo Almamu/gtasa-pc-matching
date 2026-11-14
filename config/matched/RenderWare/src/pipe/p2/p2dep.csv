@@ -1,5 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-80f0d0,src/RenderWare/src/pipe/p2/p2dep.c,__rxChaseDependencies,nonmatching,912,90,,,,
+80f0d0,src/RenderWare/src/pipe/p2/p2dep.c,__rxChaseDependencies,matching,912,90,,,,
 80f460,src/RenderWare/src/pipe/p2/p2dep.c,__ReqCreate,matching,80,90,,,,
 80f4b0,src/RenderWare/src/pipe/p2/p2dep.c,__ReqAddEntry,matching,144,90,,,,
 80f540,src/RenderWare/src/pipe/p2/p2dep.c,__IoSpecSearch4Cluster,matching,48,90,,,,
