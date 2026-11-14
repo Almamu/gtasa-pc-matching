@@ -2,6 +2,32 @@
 // only with this many symbols (mod 64) declared ahead of CTaskComplexSequence's constructor, so re-tune the count when a
 // header change flips it
 struct PedGroupPad0;
+struct PedGroupPad1;
+struct PedGroupPad2;
+struct PedGroupPad3;
+struct PedGroupPad4;
+struct PedGroupPad5;
+struct PedGroupPad6;
+struct PedGroupPad7;
+struct PedGroupPad8;
+struct PedGroupPad9;
+struct PedGroupPad10;
+struct PedGroupPad11;
+struct PedGroupPad12;
+struct PedGroupPad13;
+struct PedGroupPad14;
+struct PedGroupPad15;
+struct PedGroupPad16;
+struct PedGroupPad17;
+struct PedGroupPad18;
+struct PedGroupPad19;
+struct PedGroupPad20;
+struct PedGroupPad21;
+struct PedGroupPad22;
+struct PedGroupPad23;
+struct PedGroupPad24;
+struct PedGroupPad25;
+struct PedGroupPad26;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
