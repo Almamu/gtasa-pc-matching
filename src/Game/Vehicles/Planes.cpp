@@ -748,8 +748,9 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         fDestroyThreshhold *= m_fMass / PLANE_DAMAGE_SCALE_MASS;
 
         pVecDamagePos = &m_vecDamagePos;
-        // the original reads the damage entity before the impulse test (mov ecx, [esi+0DCh] ahead of its jnp), and cl
-        // never moves a load into an earlier block: Android's two reads at the ped test make one copy after the tests
+        // FAKEMATCH (#2397): pEntity isn't in the DWARF. The original reads the damage entity before the impulse test
+        // (mov ecx, [esi+0DCh] ahead of its jnp), and cl never moves a load into an earlier block: Android's two reads
+        // at the ped test make one copy after the tests
         CEntity *pEntity = GetDamageEntity();
 
         if (fImpulse <= 0.0f)

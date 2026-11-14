@@ -164,7 +164,8 @@ void CMenuManager::CentreMousePointer()
         ClientToScreen((HWND)PSGLOBAL(m_field0), &Point);
         SetCursorPos(Point.x, Point.y);
 
-        // the halves through a second POINT, whose slots the original converts them from
+        // the original's own second POINT: it converts the halves from slots of their own (written straight into
+        // lastMousePos is 35 bytes off, through Point 8). The DWARF can't say: Android's build has no body here
         POINT HalfScreen;
         HalfScreen.x = RsGlobal.screenWidth / 2;
         HalfScreen.y = RsGlobal.screenHeight / 2;

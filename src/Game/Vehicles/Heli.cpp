@@ -943,13 +943,15 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     if ((Coors - CVector(-2322.0f, -1653.0f, 0.0f)).Magnitude2D() < 350.0f)
     {
         Coors = pTargetPed->GetPosition();
-        // Android assigns Coors.z from the Max, which stores in each of the inlined Max's arms (an immediate for 560);
-        // the original stores once after the arms join, from a value of its own, and cl adds no store the source lacks
+        // FAKEMATCH (#2396): t isn't in the DWARF. Android assigns Coors.z from the Max, which stores in each of the
+        // inlined Max's arms (an immediate for 560); the original stores once after the arms join, as cl does only for
+        // a named float local
         float t = CMaths::Max(Coors.z + 200.0f, 560.0f);
         Coors.z = t;
     }
 
-    // Android assigns Coors.z; the original keeps this in a slot of its own, not Coors.z's, so it's another variable
+    // FAKEMATCH (#2396): z isn't in the DWARF. Android assigns Coors.z and passes Coors; the original keeps this in a
+    // slot of its own, not Coors.z's
     float z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
     pNewHeli->m_pMat->SetTranslate(Coors.x, Coors.y, z);
 

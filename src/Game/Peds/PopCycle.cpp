@@ -273,8 +273,8 @@ void CPopCycle::UpdatePercentages()
     case 14:
     case 16:
     {
-        // a named float local: the original selects the value on the x87 stack and stores it with fstp in both
-        // arms (no `mov [m], imm`, no dropped self-assignment), which cl does only for a float local (#616)
+        // FAKEMATCH (#2396): PercCops isn't in the DWARF. The original selects the value on the x87 stack and stores
+        // it with fstp in both arms (no `mov [m], imm`, no dropped self-assignment), which cl does only for a float local
         float PercCops = CMaths::Max(m_fPercCops, 0.1f);
         m_fPercCops = PercCops;
         break;

@@ -1334,12 +1334,10 @@ bool CGangWars::MakePlayerGainInfluenceInZone(float Perc)
 void CGangWars::StartOffensiveGangWar()
 {
     CoorsOfPlayerAtStartOfWar = FindPlayerCoors(-1);
-    // a local here, where Android uses the static throughout: the loop reads the zone through the register
-    CZoneInfo *pZoneInfo = CTheZones::GetZoneInfo(&CoorsOfPlayerAtStartOfWar, &pZoneToFightOver);
-    pZoneInfoToFightOver = pZoneInfo;
+    pZoneInfoToFightOver = CTheZones::GetZoneInfo(&CoorsOfPlayerAtStartOfWar, &pZoneToFightOver);
     Difficulty = TerritoryUnderControlPercentage;
 
-    if (CanPlayerStartAGangWarHere(pZoneInfo))
+    if (CanPlayerStartAGangWarHere(pZoneInfoToFightOver))
     {
         Int32 TotalEnemyGangStrength = 0;
         Int32 HighestGangStrength = 0, SecondHighestGangStrength = 0;
@@ -1347,17 +1345,17 @@ void CGangWars::StartOffensiveGangWar()
         {
             if (Gang != 1)
             {
-                TotalEnemyGangStrength += pZoneInfo->aGangStrengths[Gang];
-                if (pZoneInfo->aGangStrengths[Gang] > HighestGangStrength)
+                TotalEnemyGangStrength += pZoneInfoToFightOver->aGangStrengths[Gang];
+                if (pZoneInfoToFightOver->aGangStrengths[Gang] > HighestGangStrength)
                 {
                     Gang2 = Gang1;
                     SecondHighestGangStrength = HighestGangStrength;
                     Gang1 = Gang;
-                    HighestGangStrength = pZoneInfo->aGangStrengths[Gang];
+                    HighestGangStrength = pZoneInfoToFightOver->aGangStrengths[Gang];
                 }
-                else if (pZoneInfo->aGangStrengths[Gang] > SecondHighestGangStrength)
+                else if (pZoneInfoToFightOver->aGangStrengths[Gang] > SecondHighestGangStrength)
                 {
-                    SecondHighestGangStrength = pZoneInfo->aGangStrengths[Gang];
+                    SecondHighestGangStrength = pZoneInfoToFightOver->aGangStrengths[Gang];
                     Gang2 = Gang;
                 }
             }
