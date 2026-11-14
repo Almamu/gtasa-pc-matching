@@ -722,6 +722,14 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
    bound is read at column 42 and j++ at 65 (ours 33 and 56: nine characters more before `numClustersOfInterest`, as
    a `(RwInt32)` cast would give), and the cluster's read at columns 35/57 (four more than `cluster = iospec->...` at
    the j loop's body indentation). Not resolved, and no change tried under VC6 moved the registers. */
+/* (rwnull, 2026-11-14) libGTASA's rows for that loop: iospec's nodeDef load at 523:35 (`RxIoSpec *iospec =
+   &node->nodeDef->io;`, as here), the bound at 527:42 and j++ at 527:65 with the `for` at 527:9, cluster declared on
+   529 (DWARF) and read on 530 at 35/57, then `if (cluster == NULL)` at 531:17. Line 530's columns are those of
+   `cluster = iospec->clustersOfInterest[j].clusterDef;` indented 16, four more than the test after it, so the read is
+   a statement of its own after the declaration (or a continuation). Under VC6 against rwcore.lib's object (151 off):
+   a `(RwInt32)` cast on the bound (the nine columns) and the read as its own statement change nothing; the bound and
+   the read through `node->nodeDef->io.` give 146 and 131, with more instructions (330/336 against 323), as the
+   original reads clustersOfInterest through nodeDef but keeps iospec in a stack slot. */
 /* A draft, compiled in the matching build too (see the top of the file) */
 /* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller

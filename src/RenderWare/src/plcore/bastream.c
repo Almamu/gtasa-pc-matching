@@ -166,8 +166,11 @@ static RwStream *StreamCustomInitialize(RwStream *stream, const void *pData)
 RwStream *_rwStreamInitialize(RwStream *stream, RwBool rwOwned, RwStreamType type, RwStreamAccessType accessType,
                               const void *pData)
 {
-    /* FAKEMATCH (#438): Android sets it to NULL in the default case instead. Under VC6 Android's forms of this and of
-       the two helpers above (one result local each, a return from the bad access type) still don't match */
+    /* Android's text sets it to NULL in the default case instead, which doesn't match under VC6. libGTASA's line
+       table has this form: the cases' calls are on lines 403, 407, 411 and 415 and the default's RWERROR on 419
+       (`case:`, the call, `break;` and a blank line each), the function's closing brace on 424, so the default has
+       only the error and its break, with the switch's brace and a blank line before the return. The DWARF also gives
+       each helper its own result local (rwnull) */
     RwStream *result = NULL;
 
     if (!stream)

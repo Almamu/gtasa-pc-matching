@@ -722,7 +722,13 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
    calls RpMatFXMaterialSetDualBlendModes, which needs this function's inliner size to be 515 to 527 (sim.py over the
    logged inliner): Android's form is 488, with braces round every single-statement `if` body (here and in
    MatFXGetData/MatFXGetConstData) 510, and with the comparisons 520. The PC revision takes bumpMapData at the top of
-   the bump map case (the SDK object computes it before reading the coefficient), which made the rest match. */
+   the bump map case (the SDK object computes it before reading the coefficient), which made the rest match.
+   (rwnull) libGTASA's rows back the braces: the bump map arm's `if (texture)` is on 1085 and its RwTextureDestroy on
+   1088, and MatFXGetData returns two lines under its test. Each texture is NULL where it's
+   declared (the zero stores sit at the declarations, 1065:37, 1142:37 and 1183:37), as here, which changes nothing
+   under VC6. The texture tests' rows load the texture at the condition's first column (1097:21, 1117:26, 1164:21,
+   1199:21), which rules out `NULL != texture` (r15c gives that load the right operand's column) but can't tell
+   `if (texture)` from `texture != NULL`. RWRETURN's bracketed, cast returns add nothing to the size (510). */
 static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                          RwInt32 sizeInObject)
 {
@@ -762,14 +768,11 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
         case rpMATFXEFFECTBUMPMAP:
         {
             RwReal coef;
-            RwTexture *texture;
-            RwTexture *bumpTexture;
+            RwTexture *texture = NULL;
+            RwTexture *bumpTexture = NULL;
             MatFXBumpMapData *bumpMapData;
 
             bumpMapData = &materialData->data[pass].data.bumpMap;
-
-            texture = NULL;
-            bumpTexture = NULL;
 
             if (!RwStreamReadReal(stream, &coef, sizeof(RwReal)))
             {
@@ -825,9 +828,7 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
         {
             RwReal coef;
             RwBool useFrameBufferAlpha;
-            RwTexture *texture;
-
-            texture = NULL;
+            RwTexture *texture = NULL;
 
             if (!RwStreamReadReal(stream, &coef, sizeof(RwReal)))
             {
@@ -857,9 +858,7 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
         case rpMATFXEFFECTDUAL:
         {
             RwBlendFunction blendFuncs[2];
-            RwTexture *texture;
-
-            texture = NULL;
+            RwTexture *texture = NULL;
 
             if (!RwStreamReadInt32(stream, (RwInt32 *)blendFuncs, sizeof(blendFuncs)))
             {

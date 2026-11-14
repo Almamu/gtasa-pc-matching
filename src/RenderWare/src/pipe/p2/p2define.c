@@ -800,6 +800,13 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
    NULL arm comes first in the original. libGTASA has both helpers as inlined functions (a later revision?), so this
    form is a lead, not kept. Its columns also give the parameter test as `((RxPipeline *)NULL != pipeline) &&` /
    `(FALSE != pipeline->locked)` (both at column 29), which changes nothing here. */
+/* (rwnull, 2026-11-14) No inline marking or size of the helper gives the shared slot. Scratch tests under VC6 (a helper
+   with two or three RWERRORCORE blocks after one in the caller): plain static, `__inline`, the errors in an else
+   chain, through a result local, in loops, each in a block of its own, or split into two nested helpers with one
+   block each all leave the helper's second and later blocks a slot of their own (its first shares the caller's; with
+   no error in the caller none share). All of those helpers are far under 175, so the limit isn't it either. The one
+   inlined form that shares is a single `RwError` declared at the helper's top for all its errors, which RWERROR's
+   own block local doesn't give; the body written in the function is still the only RWERROR form found. */
 /* VC6 log (rwl2): neither the inliner nor the allocator comes first. The inliner makes the original's calls: the four
    size/sort helpers and PipelineTallyInputs inlined (1784 of a 2436 budget), ReallocAndFixupSuperBlock, PipelineTopSort
    and _rxChaseDependencies called. The first difference is the frame (no VC6 log stage), the RwError slots as below.

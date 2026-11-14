@@ -1835,6 +1835,9 @@ static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
    *)RpAtomicGetFrame(atomic);` or rwObjectGetParent), RpAtomicSetFrame one level deeper (frame->root at column 44), so
    `if (frame) { RpAtomicSetFrame(...); } else { RpAtomicDestroy(...); RWERROR(...); return NULL; }`. Unchanged under VC6
    (2). */
+/* (rwnull, 2026-11-14) Neither of #2411's VC6 rules applies: rpworld.lib's baclump.obj has no test of a local's address
+   here (the exe's RW range has none outside the three functions #2411 matched), and the inlined callback has one
+   RWERROR block, in the slot the SDK object uses. Still 2 off. */
 /* (rwline2, 2026-11-14) The callback's tests written `NULL == newAtomic` / `NULL == frame` (or `NULL != frame` in the
    if/else form), the forms that kept other drafts' tests (RpClumpStreamRead, MatFXMaterialCopy, RpSkinCreate), leave
    the same 2. */
