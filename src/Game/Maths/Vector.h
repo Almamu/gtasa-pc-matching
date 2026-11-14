@@ -23,17 +23,11 @@ public:
     void Normalise();
     float NormaliseAndMag();
 
-    // The squared length goes into Sqrt in parentheses, as Sqrt(DotProduct(*this, *this)) with the bracketed DotProduct
-    // below gives it (that spelling compiles the same, but as an out-of-class definition it adds a declaration and
-    // flips count-fragile functions). With them Android's text matches in CPickups::CreatePickupCoorsCloseToCoors,
-    // CPhysical::ApplyFriction and CEscalator::Update, and lone (v.Magnitude()) brackets aren't needed
-    // (docs/symptoms, "a bracketed sum inside Magnitude"). The original's DWARF has Magnitude in the class (line 28)
-    // inlining MagnitudeSqr and Sqrt, so it's this body; brackets leave no row to check. It defines MagnitudeSqr after
-    // the class (176, the sum on 178), but that definition adds a symbol and flips count-fragile functions, and a
-    // bracketed return there instead of here breaks seven matched functions (docs/symptoms/2026-11-14-1034-*)
-    float Magnitude() const { return CMaths::Sqrt((MagnitudeSqr())); }
+    // The original's DWARF has Magnitude defined here (line 28), each of its 568 inlined copies inlining MagnitudeSqr
+    // and Sqrt, and MagnitudeSqr declared here (30) and defined after the class (176, its sum on 178)
+    float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
-    float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    float MagnitudeSqr() const;
     float Magnitude2DSqr() const { return x * x + y * y; }
 
     // A friend in the class, where the original's DWARF has it (Vector.h:33, between Magnitude2DSqr and operator+=;
@@ -168,6 +162,13 @@ inline CVector operator*(const CVector &v, float f)
 inline CVector operator/(const CVector &v, float f)
 {
     return v * (1.0f / f);
+}
+
+// The sum is in parentheses: VC10 gives the Steam exe's Magnitude callers (4619c0) only with them here and none
+// round MagnitudeSqr() in Magnitude, and cl 13 gives 1.0's with them too (docs/symptoms/2026-11-14-1034-*)
+inline float CVector::MagnitudeSqr() const
+{
+    return (x * x + y * y + z * z);
 }
 
 CVector CrossProduct(const CVector &v1, const CVector &v2);

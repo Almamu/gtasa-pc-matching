@@ -3022,11 +3022,12 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         Va = DotProduct(vecSpeedA, colPoint.GetNormal());
         Vb = DotProduct(vecSpeedB, colPoint.GetNormal());
 
-        TurnMassA = CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass);
-        Ma = 1.0f / (1.0f / (MassMultA * m_fMass) + TurnMassA);
-        TurnMassB = CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
-                    (MassMultB * pPhysical->m_fTurnMass);
-        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) + TurnMassB);
+        Ma = 1.0f /
+             (1.0f / (MassMultA * m_fMass) +
+              CrossProduct(vecOffsetA - vecCOMa, colPoint.GetNormal()).MagnitudeSqr() / (MassMultA * m_fTurnMass));
+        Mb = 1.0f / (1.0f / (MassMultB * pPhysical->m_fMass) +
+                     CrossProduct(vecOffsetB - vecCOMb, colPoint.GetNormal()).MagnitudeSqr() /
+                         (MassMultB * pPhysical->m_fTurnMass));
 
         Vcog = (Ma * Va + Mb * Vb) / (Ma + Mb);
 

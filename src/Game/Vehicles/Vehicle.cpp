@@ -1358,7 +1358,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / ((1.0f / m_fMass) + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
+            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fSpeedAlongNormal * fMassRot;
@@ -6303,7 +6303,7 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     CVector vecDeltaVDirn = vecDeltaV;
     vecDeltaVDirn.Normalise();
     float fMass =
-        (1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass));
+        1.0f / (1.0f / m_fMass + CrossProduct(vecTowBarPos - vecCOM, vecDeltaVDirn).MagnitudeSqr() / m_fTurnMass);
     ApplyForce(vecDeltaV * fMass, vecTowBarPos, true);
 
     m_nNoOfStaticFrames = 0;
@@ -6747,7 +6747,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
         float fMass = m_fMass;
         float fMassRot =
-            1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass));
+            1.0f / (1.0f / m_fMass + CrossProduct(vecOffset, vecNormalisedRotSpeed).MagnitudeSqr() / m_fTurnMass);
 
         float fImpulseMagnitude = fSpeedAlongNormal * fMass;
         float fImpulseMagnitudeRot = fRotSpeedAlongNormal * fMassRot;
