@@ -86,10 +86,12 @@ void CCutsceneObject::SetModelIndex(uint32 index)
     CModelInfo::GetModelInfo(index)->SetAlpha(255);
 }
 
-// The CMatrix locals here and in PreRender are named, where Android has temporaries: with a temporary cl passes the
-// constructor's eax on to operator= (`push eax`), and the original loads the object's address again (`lea`), as for a
-// named one. The first one's destructor runs before SetWasPostponed(false), so its scope ends there (the block); without
-// the block the destructor comes after the flag's store
+// Android assigns `CMatrix(m, false)` temporaries here and in PreRender. Written so, cl passes the constructor's eax on to
+// operator= (`push eax`), where the original loads the temporary's address again (`lea`): the original's are implicit
+// conversions through matrix.h's `CMatrix(RwMatrix *, bool = false)`, whose temporaries cl pushes with `lea`, and the
+// first one's destructor runs before SetWasPostponed(false), at the end of its statement
+// (docs/symptoms/2026-11-14-0158-an-implicit-conversions-temporary-is-pushed-with-lea.md). Named locals did the same,
+// the first only in a block of its own.
 void CCutsceneObject::ProcessControl()
 {
     if (m_boneIndex && m_pObj && !GetWasPostponed())
@@ -106,16 +108,12 @@ void CCutsceneObject::ProcessControl()
         {
             m_pObj->UpdateRpHAnim();
             RpHAnimHierarchy *pHier = GetAnimHierarchyFromClump((RpClump *)m_pObj->GetRwObject());
-            {
-                CMatrix mat(&RpHAnimHierarchyGetMatrixArray(pHier)[m_boneIndex], false);
-                *m_pMat = mat;
-            }
+            *m_pMat = &RpHAnimHierarchyGetMatrixArray(pHier)[m_boneIndex];
             SetWasPostponed(false);
         }
         else
         {
-            CMatrix mat(RwFrameGetLTM(m_pFrame), false);
-            *m_pMat = mat;
+            *m_pMat = RwFrameGetLTM(m_pFrame);
         }
     }
     else
@@ -148,13 +146,11 @@ void CCutsceneObject::PreRender()
         {
             RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromClump((RpClump *)m_pObj->GetRwObject());
             RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-            CMatrix mat(pMatrix, false);
-            *m_pMat = mat;
+            *m_pMat = pMatrix;
         }
         else
         {
-            CMatrix mat(RwFrameGetLTM(m_pFrame), false);
-            *m_pMat = mat;
+            *m_pMat = RwFrameGetLTM(m_pFrame);
         }
 
         if (RwObjectGetType(m_pRwObject) == rpCLUMP)
