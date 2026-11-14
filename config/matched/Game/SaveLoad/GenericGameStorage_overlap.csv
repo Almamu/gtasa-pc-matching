@@ -15,7 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5d1270,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?SaveDataToWorkBuffer@CGenericGameStorage@@SA_NPAXH@Z,matching,144,90,,,,
 5d1300,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?_LoadDataFromWorkBuffer@CGenericGameStorage@@CA_NPAXH@Z,matching,128,90,,,,
 5d1380,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?CheckSlotDataValid@CGenericGameStorage@@SA_NH@Z,matching,96,90,,,,
-5d13e0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?GenericSave@CGenericGameStorage@@SA_NH@Z,nonmatching,976,90,,,,
+5d13e0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?GenericSave@CGenericGameStorage@@SA_NH@Z,matching,976,90,,,,
 5d17b0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,?GenericLoad@CGenericGameStorage@@SA_NAA_N@Z,matching,960,90,,,,
 850620,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 850640,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
