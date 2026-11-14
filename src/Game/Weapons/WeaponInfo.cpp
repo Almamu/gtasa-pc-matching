@@ -98,6 +98,7 @@ int32 CWeaponInfo::GetWeaponReloadTime()
     if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
         return 1000;
 
+    // FAKEMATCH (#2387): Time isn't in the DWARF, where Android returns from each test; that form differs
     Int32 Time = 400;
 
     if (GetReloadSampleTimeA(false) + 100 > Time)

@@ -179,13 +179,12 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
     {
         CVector vecArrestedPedTorsoPosn;
         if (m_pArrestedPed)
-            m_pArrestedPed->GetBonePosition(vecArrestedPedTorsoPosn, 3, false);
+            m_pArrestedPed->GetBonePosition(vecArrestedPedTorsoPosn, BONETAG_SPINE1, false);
 
-        const float fHeading = CGeneral::GetRadianAngleBetweenPoints(
+        pPed->m_fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(
             vecArrestedPedTorsoPosn.x, vecArrestedPedTorsoPosn.y, pPed->GetPosition().x, pPed->GetPosition().y);
-        pPed->m_fDesiredHeading = fHeading;
-        pPed->m_fCurrentHeading = fHeading;
-        pPed->SetOrientation(0.0f, 0.0f, fHeading);
+        pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
+        pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
 
         pPed->m_ik.PointGunAtPosition(vecArrestedPedTorsoPosn, m_pAnim->GetBlendAmount());
     }

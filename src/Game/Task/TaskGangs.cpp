@@ -1784,13 +1784,13 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
 
     if (m_pEntity->GetIsTypeVehicle())
     {
-        CPhysical *pVehicle = (CPhysical *)m_pEntity;
+        CVehicle *pVehicle = (CVehicle *)m_pEntity;
         m_targetPos += pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
     }
     else if (m_pEntity->GetIsTypePed())
     {
-        CPhysical *pTargetPed = (CPhysical *)m_pEntity;
-        m_targetPos += pTargetPed->m_vecMoveSpeed * CTimer::GetTimeStep();
+        CPed *pPed = (CPed *)m_pEntity;
+        m_targetPos += pPed->m_vecMoveSpeed * CTimer::GetTimeStep();
     }
 
     CVector pedToTarget = m_targetPos - pPed->GetPosition();

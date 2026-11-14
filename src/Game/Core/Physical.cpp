@@ -803,9 +803,8 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     float fMass = 1.0f / (1.0f / m_fMass + CrossProduct(vecOffset - vecCOM, vecDirection).MagnitudeSqr() / m_fTurnMass);
 
     fImpulseMagnitude *= fMass;
-    float fLimit = CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE;
-    if (fImpulseMagnitude > fLimit)
-        fImpulseMagnitude = fLimit;
+    if (fImpulseMagnitude > CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE)
+        fImpulseMagnitude = CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE;
 
     ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
     return true;

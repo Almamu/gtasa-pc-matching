@@ -399,17 +399,16 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent *pEvent, CTask *pTaskActiv
 
 void CEventHandler::ComputeInteriorUseInfoResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    CEventInteriorUseInfo *pEventInteriorUseInfo = (CEventInteriorUseInfo *)pEvent;
-    m_pTaskEventResponse =
-        new CTaskInteriorUseInfo(pEventInteriorUseInfo->m_pInteriorInfo, pEventInteriorUseInfo->m_pInterior,
-                                 pEventInteriorUseInfo->m_duration, pEventInteriorUseInfo->m_doInstantly);
+    m_pTaskEventResponse = new CTaskInteriorUseInfo(
+        ((CEventInteriorUseInfo *)pEvent)->m_pInteriorInfo, ((CEventInteriorUseInfo *)pEvent)->m_pInterior,
+        ((CEventInteriorUseInfo *)pEvent)->m_duration, ((CEventInteriorUseInfo *)pEvent)->m_doInstantly);
 }
 
 void CEventHandler::ComputeSignalAtPedResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
-    CEventSignalAtPed *pEventSignalAtPed = (CEventSignalAtPed *)pEvent;
-    m_pTaskEventResponse = new CTaskComplexSignalAtPed(pEventSignalAtPed->m_pPed, pEventSignalAtPed->m_initialPause,
-                                                       pEventSignalAtPed->m_playAnimAtEnd);
+    m_pTaskEventResponse = new CTaskComplexSignalAtPed(((CEventSignalAtPed *)pEvent)->m_pPed,
+                                                       ((CEventSignalAtPed *)pEvent)->m_initialPause,
+                                                       ((CEventSignalAtPed *)pEvent)->m_playAnimAtEnd);
 }
 
 void CEventHandler::ComputePlayerWantedLevelResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)

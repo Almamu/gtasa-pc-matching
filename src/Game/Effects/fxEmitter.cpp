@@ -373,6 +373,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             if (renderInfo.trailId == 2)
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector *)&camMat->pos;
+                // FAKEMATCH (#2387): vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs
                 CVector vecPos = prtPtr->m_pos;
                 CVector vecPrevOffset = vecPos - CTimer::GetTimeStepInSeconds() * CVector(prtPtr->m_vel);
                 vecPrevOffset -= TheCamera.m_cameraMatrixOld.GetTranslate();

@@ -898,6 +898,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
         if (ControllerActionText)
         {
+            // FAKEMATCH (#2387): ComboColour isn't in the DWARF; SetColor(CRGBA(200, 50, 50, 255)) differs
             CRGBA ComboColour(200, 50, 50, 255);
 
             CFont::SetColor(ComboColour);

@@ -85,6 +85,7 @@ void CQuadBike::ProcessControl()
 
             if ((m_aWheelRatios[1] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
             {
+                // FAKEMATCH (#2387): fTemp isn't in the DWARF; the product in the MIN differs
                 float fTemp = 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z);
                 TurnResistance.x -= MIN(0.07f, fTemp);
             }

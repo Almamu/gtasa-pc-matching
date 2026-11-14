@@ -1374,6 +1374,7 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     CVector wInitial;
     wInitial.FromSubtract(vStart, vClearTarget);
     wInitial.Normalise();
+    // FAKEMATCH (#2387): fRadius isn't in the DWARF; `wInitial *= ms_fPedNominalRadius` differs
     const float fRadius = ms_fPedNominalRadius;
     wInitial *= fRadius;
     int nCountLoops = 0;

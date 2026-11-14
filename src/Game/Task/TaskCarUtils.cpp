@@ -765,72 +765,71 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle()
     if (ms_bPedOffsetsCalculated)
         return;
 
-    int iHouseBlock = CAnimManager::GetAnimationBlockIndex("int_house");
-    int iOfficeBlock = CAnimManager::GetAnimationBlockIndex("int_office");
-    CStreaming::RequestAnimations(iOfficeBlock, 8);
-    CStreaming::RequestAnimations(iHouseBlock, 8);
+    int32 intHouseIndex = CAnimManager::GetAnimationBlockIndex("int_house");
+    int32 intOfficeIndex = CAnimManager::GetAnimationBlockIndex("int_office");
+    CStreaming::RequestAnimations(intOfficeIndex, STRFLAG_FORCE_LOAD);
+    CStreaming::RequestAnimations(intHouseIndex, STRFLAG_FORCE_LOAD);
     CStreaming::LoadAllRequestedModels(false);
-    CAnimManager::AddAnimBlockRef(iOfficeBlock);
-    CAnimManager::AddAnimBlockRef(iHouseBlock);
+    CAnimManager::AddAnimBlockRef(intOfficeIndex);
+    CAnimManager::AddAnimBlockRef(intHouseIndex);
 
-    {
-        CAnimBlendHierarchy *pHier =
-            CAnimManager::GetAnimAssociation(ANIM_STD_PED, ANIM_STD_GET_UP)->GetAnimHierarchy();
-        CAnimBlendSequence *pSeq = pHier->GetAnimSequences();
-        CAnimManager::UncompressAnimation(pHier);
-        if (pSeq->GetNumKeyFrames() > 0)
-            ms_vecPedGetUpAnimOffset = pSeq->GetKeyFrame(0).m_vecTranslation;
-    }
+    // each offset is how far the animation moves the ped: its last key frame's translation less its first's
+    CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(ANIM_STD_PED, ANIM_STD_GET_UP);
+    CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimBlendKeyFrame *pKF;
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
+        ms_vecPedGetUpAnimOffset = pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
 
     ms_vecPedQuickDraggedOutCarAnimOffset = CVector(-1.841797f, -0.3261719f, -0.01269531f);
 
+    pAnim = CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_BEDRM_BED_IN_L);
+    pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
     {
-        CAnimBlendHierarchy *pHier =
-            CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_BEDRM_BED_IN_L)->GetAnimHierarchy();
-        CAnimBlendSequence *pSeq = pHier->GetAnimSequences();
-        CAnimManager::UncompressAnimation(pHier);
-        if (pSeq->GetNumKeyFrames() > 0)
-        {
-            ms_vecPedBedLAnimOffset = pSeq->GetKeyFrame(pSeq->GetNumKeyFrames() - 1).m_vecTranslation;
-            ms_vecPedBedLAnimOffset -= pSeq->GetKeyFrame(0).m_vecTranslation;
-        }
-    }
-    {
-        CAnimBlendHierarchy *pHier =
-            CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_BEDRM_BED_IN_R)->GetAnimHierarchy();
-        CAnimBlendSequence *pSeq = pHier->GetAnimSequences();
-        CAnimManager::UncompressAnimation(pHier);
-        if (pSeq->GetNumKeyFrames() > 0)
-        {
-            ms_vecPedBedRAnimOffset = pSeq->GetKeyFrame(pSeq->GetNumKeyFrames() - 1).m_vecTranslation;
-            ms_vecPedBedRAnimOffset -= pSeq->GetKeyFrame(0).m_vecTranslation;
-        }
-    }
-    {
-        CAnimBlendHierarchy *pHier =
-            CAnimManager::GetAnimAssociation(ANIM_INT_OFFICE_PED, ANIM_INT_OFFICE_DESK_IN)->GetAnimHierarchy();
-        CAnimBlendSequence *pSeq = pHier->GetAnimSequences();
-        CAnimManager::UncompressAnimation(pHier);
-        if (pSeq->GetNumKeyFrames() > 0)
-        {
-            ms_vecPedDeskAnimOffset = pSeq->GetKeyFrame(pSeq->GetNumKeyFrames() - 1).m_vecTranslation;
-            ms_vecPedDeskAnimOffset -= pSeq->GetKeyFrame(0).m_vecTranslation;
-        }
-    }
-    {
-        CAnimBlendHierarchy *pHier =
-            CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_LOUNGE_CHAIR_IN)->GetAnimHierarchy();
-        CAnimBlendSequence *pSeq = pHier->GetAnimSequences();
-        CAnimManager::UncompressAnimation(pHier);
-        if (pSeq->GetNumKeyFrames() > 0)
-        {
-            ms_vecPedChairAnimOffset = pSeq->GetKeyFrame(pSeq->GetNumKeyFrames() - 1).m_vecTranslation;
-            ms_vecPedChairAnimOffset -= pSeq->GetKeyFrame(0).m_vecTranslation;
-        }
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        ms_vecPedBedLAnimOffset = pKF->m_vecTranslation;
+        ms_vecPedBedLAnimOffset -= pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
     }
 
-    CAnimManager::RemoveAnimBlockRef(iHouseBlock);
-    CAnimManager::RemoveAnimBlockRef(iOfficeBlock);
+    pAnim = CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_BEDRM_BED_IN_R);
+    pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
+    {
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        ms_vecPedBedRAnimOffset = pKF->m_vecTranslation;
+        ms_vecPedBedRAnimOffset -= pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
+    }
+
+    pAnim = CAnimManager::GetAnimAssociation(ANIM_INT_OFFICE_PED, ANIM_INT_OFFICE_DESK_IN);
+    pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
+    {
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        ms_vecPedDeskAnimOffset = pKF->m_vecTranslation;
+        ms_vecPedDeskAnimOffset -= pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
+    }
+
+    pAnim = CAnimManager::GetAnimAssociation(ANIM_INT_HOUSE_PED, ANIM_INT_LOUNGE_CHAIR_IN);
+    pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
+    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
+    {
+        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
+        ms_vecPedChairAnimOffset = pKF->m_vecTranslation;
+        ms_vecPedChairAnimOffset -= pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
+    }
+
+    CAnimManager::RemoveAnimBlockRef(intHouseIndex);
+    CAnimManager::RemoveAnimBlockRef(intOfficeIndex);
     ms_bPedOffsetsCalculated = true;
 }
 
@@ -1056,23 +1055,23 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
         task.SetIsWarpingPedIntoCar();
         task.ProcessPed(pPed);
 
-        CTaskComplexCarDriveWander *pTask = new CTaskComplexCarDriveWander(pVehicle, pVehicle->AutoPilot.DrivingMode,
-                                                                           (float)pVehicle->AutoPilot.CruiseSpeed);
-        pTask->SetAsDriver(true);
-        pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
+        CTaskComplexCarDrive *p = new CTaskComplexCarDriveWander(pVehicle, pVehicle->AutoPilot.DrivingMode,
+                                                                 (float)pVehicle->AutoPilot.CruiseSpeed);
+        p->SetAsDriver(true);
+        pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
     }
     else
     {
-        const int iPassengerIndex = ComputePassengerIndexFromCarDoor(*pVehicle, iTargetDoor);
+        const int passengerIndex = ComputePassengerIndexFromCarDoor(*pVehicle, iTargetDoor);
         CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
         task.SetIsWarpingPedIntoCar();
         task.ProcessPed(pPed);
 
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
-            CTaskComplexCarDrive *pTask = new CTaskComplexCarDrive(pVehicle);
-            pTask->SetAsDriver(false);
-            pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
+            CTaskComplexCarDrive *p = new CTaskComplexCarDrive(pVehicle);
+            p->SetAsDriver(false);
+            pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
         }
 
         if (pVehicle->pDriver && pPed->GetCharCreatedBy() != MISSION_CHAR)
@@ -1082,7 +1081,7 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
             pVehicle->pDriver->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
                                                                  CPedType::GetPedFlag(pPed->GetPedType()));
 
-        for (int i = 0; i < iPassengerIndex; i++)
+        for (int i = 0; i < passengerIndex; i++)
         {
             CPed *pPassenger = pVehicle->pPassengers[i];
             if (pPassenger)

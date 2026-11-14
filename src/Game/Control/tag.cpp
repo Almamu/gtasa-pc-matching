@@ -70,10 +70,7 @@ uint8 CTagManager::GetAlpha(RpAtomic *pAtomic)
 void CTagManager::ResetAlpha(CEntity *pEntity)
 {
     if (pEntity->GetRwObject())
-    {
-        TagDesc *pTag = FindTagDesc(pEntity);
-        SetAlpha((RpAtomic *)pEntity->GetRwObject(), pTag->m_alpha);
-    }
+        SetAlpha((RpAtomic *)pEntity->GetRwObject(), FindTagDesc(pEntity)->m_alpha);
 }
 
 int CTagManager::GetPercentageTagged()

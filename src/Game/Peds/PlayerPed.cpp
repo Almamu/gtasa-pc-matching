@@ -942,8 +942,7 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon;
     GetPlayerData()->m_fAttackButtonCounter = 0.0f;
 
-    eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(weaponType, GetWeaponSkill());
+    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
     GetWeapon()->m_nAmmoInClip = MIN(GetWeapon()->m_nAmmoTotal, (int32)pWeaponInfo->GetWeaponAmmo());
 
     if (!pWeaponInfo->GetCanAim())
@@ -1621,13 +1620,13 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
         return true;
 
     float fRangeMult = CWeapon::TargetWeaponRangeMultiplier(pTargetEnt, this);
-    CVector vecDiff = pTargetEnt->GetPosition() - GetPosition();
-    eWeaponType weaponType = pWeapon->m_eWeaponType;
-    if (vecDiff.Magnitude() >
-        fRangeMult * CWeaponInfo::GetWeaponInfo(weaponType, GetWeaponSkill(weaponType))->GetTargetRange())
+    float fLength = (pTargetEnt->GetPosition() - GetPosition()).Magnitude();
+    if (fLength >
+        fRangeMult * CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
+                         ->GetTargetRange())
         return true;
 
-    if (pWeapon->m_eWeaponType == WEAPONTYPE_SPRAYCAN && pTargetEnt->GetIsTypeBuilding() &&
+    if (pWeapon->GetWeaponType() == WEAPONTYPE_SPRAYCAN && pTargetEnt->GetIsTypeBuilding() &&
         CTagManager::IsTag(pTargetEnt) && CTagManager::GetAlpha(pTargetEnt) == 255)
         return true;
 

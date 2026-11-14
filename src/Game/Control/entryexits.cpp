@@ -1051,6 +1051,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
         if (pGroupMembership->IsLeader(pPed))
         {
             CVector posn;
+            CVector2D vOffset;
             int iOffset = 0;
 
             for (int32 i = 0; i < 7; i++)
@@ -1061,7 +1062,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
                 {
                     bool bCanWarp = false;
 
-                    const CVector2D &vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                    vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
                     posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
                     iOffset++;
                     if (IsTeleportPointValid(pPed->GetPosition(), posn))
@@ -1070,8 +1071,8 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
                     }
                     else if (iOffset < 8)
                     {
-                        const CVector2D &vOffset2 = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
-                        posn = pPed->GetPosition() + CVector(vOffset2.x, vOffset2.y, 0.0f);
+                        vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                        posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
                         iOffset++;
                         if (IsTeleportPointValid(pPed->GetPosition(), posn))
                         {
@@ -1079,9 +1080,8 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
                         }
                         else if (iOffset < 8)
                         {
-                            const CVector2D &vOffset3 =
-                                CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
-                            posn = pPed->GetPosition() + CVector(vOffset3.x, vOffset3.y, 0.0f);
+                            vOffset = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(iOffset);
+                            posn = pPed->GetPosition() + CVector(vOffset.x, vOffset.y, 0.0f);
                             iOffset++;
                             if (IsTeleportPointValid(pPed->GetPosition(), posn))
                                 bCanWarp = true;

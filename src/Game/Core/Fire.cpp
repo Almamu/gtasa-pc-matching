@@ -115,17 +115,16 @@ CFire *CFireManager::GetNextFreeFire(Bool8 bCanOverwriteAnExistingFire)
 
 UInt16 CFireManager::GetNumOfNonScriptFires()
 {
-    UInt16 numFires = 0;
-    CFire *pFire = m_Fires;
+    UInt16 loop;
+    UInt16 TotalNonScriptFires = 0;
 
-    for (UInt16 i = 0; i < 60; i++)
+    for (loop = 0; loop < 60; loop++)
     {
-        if (pFire->m_bActive && !pFire->m_bCreatedByScript)
-            numFires++;
-        pFire++;
+        if (m_Fires[loop].m_bActive && !m_Fires[loop].m_bCreatedByScript)
+            TotalNonScriptFires++;
     }
 
-    return numFires;
+    return TotalNonScriptFires;
 }
 
 CFire *CFireManager::FindNearestFire(const CVector &vSearchPosition, const bool bRequireUnattendedFire,
