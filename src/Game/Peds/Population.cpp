@@ -1338,6 +1338,15 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (idasw, 2026-11-14) Read off C2.DLL (docs/symptoms/2026-11-14-1103-*, -1104-*): no switch on the bool gives the
+// original's `test al, al; jne`. C2 writes a one-case `case true` as a chain of subtractions (`dec al`), which it
+// chooses whenever a case is 1 or 2 past the one before it, counting from 0. That chain is never if-converted. Without
+// `case true`, the compare is a plain `test`, and the if-converter turns it into sete/lea. The original's end is
+// exactly what cl makes of `if (!bTestForUsedOccupations) return 7; return -1;` when neither of its if-conversion
+// stages fires (the select node after the optimiser, and the jump optimiser's `over` rule after register allocation):
+// checked in a logging C2 with both turned off. Both stages need the arms next to each other with one jump to each,
+// one assignment each; in this draft they always are, and no tried text of the end changes that. The switch stays,
+// 3 bytes off.
 // (solo41, 2026-11-14) What VC10 if-converts: the two constant returns 8 apart (-1 and 7) become `sete; lea eax,
 // [eax*8 - 1]`. None of these keeps the branch in VC10 or cl 13: an empty inline call (`static inline void f(const
 // char *) {}`) in either arm, an empty `__asm {}` in the -1 arm, the if/else in a block of its own, a three-arm
