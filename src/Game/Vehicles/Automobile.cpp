@@ -4146,43 +4146,11 @@ void CAutomobile::Render()
     }
 }
 
-#ifdef NONMATCHING
-// (gcols, 2026-11-14) libGTASA's line table gives both second tests' bodies (HeightFound, pEntityWeAreOn..., the two
-// tunnel flags) no rows at all: they are line 0 (front 12 instructions after 10914, rear likewise after 10959), where
-// this file compiled by r15c has a row per statement. So mobile's source has the body TWICE and clang merged the
-// copies (W2): Android's nested `if (bHeightFound) { if (Abs > Abs) {...} } else { bHeightFound = true; ... }`,
-// whose `if (bHeightFound)` (10893:7) and Abs test (10895) the rows also show. cl 13 doesn't merge them: that form for
-// both wheels is 0x57b bytes against the original's 0x4f0, so PC's source has ONE body (the `||` here) - a revision
-// difference, not a lead.
-// (dl2, 2026-11-14) The DWARF's locals are ours one for one (HeightFound is one function-level float, so a separate
-// rear local isn't the original's), bar Android's unused pModelInfo, already tried. Statement order in the rear's
-// second test: HeightFound set after pEntityWeAreOnForVisibilityCheck gives masked 9 but 76 bytes (base 10, 50 bytes);
-// HeightFound last, the first test's `HeightFound` before `bHeightFound = true` and the test written `<` are no closer.
-// (x87d, 2026-11-13) The x87 move scan's pair here (6af6e4) belongs to the rear test's x87 stack use (the spill
-// split below), not to scheduling: the integer copy of HeightFound is simply absent from the original.
-// (free1, 2026-11-13) 12 instructions off by sequence diff, all in the rear's second test. The x87 log (#2107) has every
-// HeightFound range as `memory` (ids 66, 42 and 23 at weight 0, id 13 at -2), so none reaches the stack allocator. The
-// original's code is a SPILL split: the rear's first test still copies HeightFound into its slot with integer moves,
-// the second test reloads it (`fld [esp+8]`) and keeps it, the new height is an `fld` onto the stack (no store), and
-// the first-test-only path reloads it at the join (`fld [esp+8]`) before the one `fstp` into RearPoint.z. So the
-// original's rear range has a POSITIVE x87 weight where ours is <= 0. Look for what raises it (another float use of
-// HeightFound in the rear, or a block-frequency change round the second test), not for operand order.
-// (tinyV, 2026-11-12) What the original does: in the rear's second test it loads HeightFound onto the x87 stack first
-// (`fld [HeightFound]; fld RearPoint.z; fsub st(1)`) and, when the new height wins, pops it and loads the new z (`fld`)
-// without storing HeightFound, so RearPoint.z is stored from the x87 stack where the three paths join; ours copies the
-// new z into HeightFound's slot with integer moves and reloads it. The front's test compiles through memory in both.
-// The statement generators (all but swap/move) and #2019's bracketed Magnitude: no change.
-// exact up to the rear wheels' second test: the original keeps HeightFound on the x87 stack there and stores RearPoint.z
-// from it, where ours copies it through memory as for the front wheels. A separate local for the rear (or the front, or
-// in a block), Android's if/else in place of the merged test, an initialised HeightFound, the locals' order, the
-// lighting stored first, the second test's operands either way round and the new height in a named local don't change it,
-// nor do Android's nested if/else for the rear, fabsf, the old height's Abs in a local, 1 to 7 extra valued locals or an
-// if/return CPlaceable::GetPosition(), Android's unused pModelInfo, or /Ob2, /G6 and /Ox
-// Also tried (2026-11-12): a separate HeightFound (and bHeightFound) for the rear declared there, `bHeightFound ==
-// true`, brackets round every call of each inline in turn, a parentheses search with product terms (nr2/pg3.py), and
-// (*m_pMat) for GetMatrix() at each one or two of the 14 sites: no change.
-// (rgn, 2026-11-13) Not a scheduler region: the only capped region is the matrix's block at the end, which matches; the
-// rear test's block (18 sched nodes) differs in its x87 stack use.
+// Each second test has Android's two bodies (gcols: libGTASA's line table has them at line 0, merged by clang), with
+// bHeightFound set after the if/else rather than in the else: the two bodies are then the same and both compilers
+// merge them, the else's copy loading the new height itself where the Abs test's keeps it on the x87 stack. Steam's
+// VC10 build showed it (steamw, 2026-11-14): with one `!bHeightFound || ...` body VC10 hoisted that load above the
+// bHeightFound test, where Steam loads it on each path. Earlier drafts' notes (#2386, #2420 and before) are obsolete.
 void CAutomobile::PlaceOnRoadProperly()
 {
     CVector FrontPoint, RearPoint;
@@ -4223,8 +4191,18 @@ void CAutomobile::PlaceOnRoadProperly()
     if (CWorld::ProcessVerticalLine(FrontPoint, FrontPoint.z - 5.0f, TestColPoint, TestEntity, true, false, false,
                                     false, false, false, NULL))
     {
-        if (!bHeightFound ||
-            CMaths::Abs(FrontPoint.z - HeightFound) > CMaths::Abs(FrontPoint.z - TestColPoint.GetPosition().z))
+        if (bHeightFound)
+        {
+            if (CMaths::Abs(FrontPoint.z - HeightFound) > CMaths::Abs(FrontPoint.z - TestColPoint.GetPosition().z))
+            {
+                HeightFound = TestColPoint.GetPosition().z;
+                pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+                m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            }
+        }
+        else
         {
             HeightFound = TestColPoint.GetPosition().z;
             pEntityWeAreOnForVisibilityCheck = TestEntity;
@@ -4258,8 +4236,18 @@ void CAutomobile::PlaceOnRoadProperly()
     if (CWorld::ProcessVerticalLine(RearPoint, RearPoint.z - 5.0f, TestColPoint, TestEntity, true, false, false, false,
                                     false, false, NULL))
     {
-        if (!bHeightFound ||
-            CMaths::Abs(RearPoint.z - HeightFound) > CMaths::Abs(RearPoint.z - TestColPoint.GetPosition().z))
+        if (bHeightFound)
+        {
+            if (CMaths::Abs(RearPoint.z - HeightFound) > CMaths::Abs(RearPoint.z - TestColPoint.GetPosition().z))
+            {
+                HeightFound = TestColPoint.GetPosition().z;
+                pEntityWeAreOnForVisibilityCheck = TestEntity;
+
+                m_nFlags.bTunnel = TestEntity->m_nFlags.bTunnel;
+                m_nFlags.bTunnelTransition = TestEntity->m_nFlags.bTunnelTransition;
+            }
+        }
+        else
         {
             HeightFound = TestColPoint.GetPosition().z;
             pEntityWeAreOnForVisibilityCheck = TestEntity;
@@ -4304,7 +4292,6 @@ void CAutomobile::PlaceOnRoadProperly()
             CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
     }
 }
-#endif
 
 void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
 {
@@ -5790,6 +5777,12 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// (steamw, 2026-11-14) Steam's VC10 build (6d8e40, certain) as a witness: both gas tests are `CMaths::Abs(GetGasPedal())
+// > 0.0f` (both exes `fabs; fcomp`, 1.0 against fZero; cl 13 444 -> 438 masked, VC10 727 -> 709). Both exes then load
+// the time step and multiply it by the constant in each arm (Steam with double constants, (double)0.5f and
+// (double)0.3f); `GetTimeStep() * (Abs(...) > 0.0f ? 0.5f : 0.3f)` changes neither compiler's code. Steam keeps the
+// siren colours in registers with two shared tails as 1.0 does, and copies each siren position from a temporary per
+// case; the rest is block order and slots.
 // Triage (tri3, 2026-11-13): slots (frame sort), L. The first difference is pColData (edi, GetColModel()->m_pColData) at
 // [esp+90h] against the original's [esp+70h]; the frame is over 128 bytes, so its slots are sorted by references per
 // byte, and frame-model.py original lines up only 68 of 583 named operands (matrix alone sits in 12 of the original's
@@ -6281,7 +6274,7 @@ void CAutomobile::PreRender()
     case 424:
     {
         float fRotSpeed = 0.0f;
-        if (GetGasPedal() != 0.0f)
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = 0.5f;
         else
             fRotSpeed = 0.3f;
@@ -6451,7 +6444,7 @@ void CAutomobile::PreRender()
         }
 
         float fRotSpeed = 0.0f;
-        if (GetGasPedal() != 0.0f)
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = 0.5f;
         else
             fRotSpeed = 0.3f;

@@ -43,49 +43,10 @@ void CCover::Init()
     }
 }
 
-#ifdef NONMATCHING
-// (solo33, 2026-11-14) The original's DWARF lists no GetMoveSpeed or GetUp inline in this function, but those two
-// return references and add no C2 temporary: m_vecMoveSpeed for case 2's and the vehicles' speed and `.zz` for case
-// 1's up test leave tv679/683/687 where they are. The squares need 4 to 8 more temporaries ahead of the vehicle loop
-// (docs/symptoms/2026-11-14-0716-*: an IL node each, such as a float getter in place of a member read).
-// (x87d, 2026-11-13) The x87 move scan's pair here (699916, `fld st(2)` two places early) is the square order
-// below, not scheduling: no sched-node lever applies.
-// (mtx, 2026-11-13) Now 13 bytes (12 instructions) on main, the same square order. Unchanged or worse, as getter/member
-// swaps (one symbol each): case 2's speed as m_vecMoveSpeed (12), CPlaceable::GetUp() for either up test or both
-// (58-86 instructions).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, line 125): `add
-// (mul tv679) fd70 (mul tv687) 0370 (mul tv683) 0070`: a square's hash is 3*n*64 mod 65536, which wraps between tv682
-// and tv683, so z (tv679) sorts first. With 4 or more C2 temporaries ahead of line 125 all three wrap and it's x, y, z:
-// four `* 1.0f` bracket pairs in case 1's GetUp().z test MATCH (5 too; 1-2 don't). The original had 4+ more temporaries
-// before the vehicle loop; Android's single `if`, a float local for the speed and `Int32 i;` at the top don't add any.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 6 bytes.
-// 6 bytes differ: the vehicle loop's Magnitude sums its squares y, z, x where the original sums x, y, z, though the same
-// inline in the switch above matches. Nesting the tests, a copy or a reference to the speed, a float for the magnitude,
-// CMaths::Sqrt of MagnitudeSqr, moving i and pVeh, and 0 to 63 declarations ahead of the file don't change it. The node is
-// written out because CPtrListDoubleLink::Add has a `new`, so the logging compiler has no line for it and it stays a call
-// where the original inlines it. Also tried (2026-11-11): the parentheses search, 1-8 valued-local probes, the squares
-// written out in all six orders (cl gives the same code for each), Android's single `if`, m_vecMoveSpeed directly, and
-// the 2D distance as a local, FromSubtract or CVector2D: still 6 bytes
-// Also tried (p2c, 2026-11-12): each subset of the three Magnitude/Magnitude2D calls bracketed, `0.005f > ...`, a
-// double 0.005, m_vecMoveSpeed, a CPhysical cast, a CVector copy: still 6 bytes.
-// (na6, 2026-11-12) It is the valued-locals count, as a threshold: with N `int zzN = 0;` lines at the top of the body
-// it is 6 bytes for N = 0 to 25 and matches for every N from 26 to 70 (docs/symptoms/2026-11-12-1540). So the original
-// has at least 26 more valued locals somewhere, which no single local explains: look at whole inlines, such as the
-// CPtrListDoubleLink::Add the original inlines and this writes out. A `__forceinline` copy of Add here gives other code
-// (27 bytes, the function 0x28 shorter); Android's CMaths::Floor and ternary clamps are 382 bytes or more.
-// (na11, 2026-11-12) Not the inlined Add: Android's `m_ListOfProcessedBuildings.Add(pBuilding)` stays a call, even
-// `__forceinline`, as a callee with a `new` is only scored when the caller has EH (the original has none). Forced in
-// with a test local with an out-of-line destructor it inlines, and the threshold is 22 probes with it and without it.
-// It's C2's temporary numbering: the listing's tv numbers start at 819 for 0 to 25 probes, 851 for 26 to 57, 883 for
-// 58 to 89 (a step every 32), and only the 819 band gives y, z, x; without the object loop they start at 670 and it's
-// x, y, z. So the original has 6 or more symbols more (or enough fewer). Probes count anywhere in the body, and inside
-// an inline's body; an empty inline's parameters, Android's `Int32 i;` and its single `if` don't move it
-// (docs/symptoms/2026-11-12-1622).
-// (lscan, 2026-11-14) Android's line table (columns = indent): the sector scan is one indent inside a
-// `!FindPlayerVehicle(-1, false)` test (its `!` at column 7, the Y loop at 4) rather than after an early return, and the
-// object block is one indent shallower than here (AddCoverPoint at 6: `pObject && z > 0.95f` in one test). Either or
-// both: the same 13 bytes.
+// (x8g, 2026-11-14) The sector scan's floors are CMaths::Floor, as the original's DWARF inlines it at all four
+// (lines 206-209), not the C library's floor: Floor's unbracketed `return floorf(f);` opens another pool of C2
+// temporaries, which puts the vehicle loop's Magnitude squares in the original's x, y, z order (the 6-byte difference
+// every earlier probe of 26-57 extra symbols or 4-5 extra temporaries stood in for).
 void CCover::Update()
 {
     if (CReplay::Mode == 1)
@@ -198,10 +159,10 @@ void CCover::Update()
         float MaxX = FindPlayerCoors(-1).x + 30.0f;
         float MaxY = FindPlayerCoors(-1).y + 30.0f;
 
-        Int32 MinSectorX = MAX((Int32)floor(MinX / 50.0f + 60.0f), 0);
-        Int32 MinSectorY = MAX((Int32)floor(MinY / 50.0f + 60.0f), 0);
-        Int32 MaxSectorX = MIN((Int32)floor(MaxX / 50.0f + 60.0f), 119);
-        Int32 MaxSectorY = MIN((Int32)floor(MaxY / 50.0f + 60.0f), 119);
+        Int32 MinSectorX = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+        Int32 MinSectorY = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+        Int32 MaxSectorX = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
+        Int32 MaxSectorY = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
 
         CWorld::AdvanceCurrentScanCode();
 
@@ -233,7 +194,6 @@ void CCover::Update()
         }
     }
 }
-#endif
 
 void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 Usage, UInt8 CoverDir)
 {

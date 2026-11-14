@@ -252,10 +252,12 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     nRight = MIN((Int32)CMaths::Floor(BottomRightPoint.x / 50.0f + 60.0f), 119);
     nBottom = MIN((Int32)CMaths::Floor(BottomRightPoint.y / 50.0f + 60.0f), 119);
 
-    // FAKEMATCH (#2181): `while` loops here and for aDistList below, where Android has `for`s: after a `for` with an
-    // increment cl's inliner takes everything for part of that loop, and inlines PossiblyAddThisNode. Android's line
-    // table says the original has Android's three `for`s (each increment on its header line), so something else
-    // kept its eight calls out of line
+    // FAKEMATCH (#2181): `while` loops here and for aDistList below, where Android has `for`s: C2 takes a `for` with an
+    // increment for an irreducible loop, so code after it gets 5x the flow ahead of it, and the eight calls' blocks go
+    // from 1.46 (weighted 74) to 22 (56). Android's line table says the original has Android's three `for`s (each
+    // increment or test on its header line), and with them no form of the search gets the calls under 1.48 without
+    // four more tests ahead of them (docs/symptoms/2026-11-14-*-cl-13s-block-frequency-*), so something else kept
+    // its eight calls out of line
     if (Flag != PPFLG_CANJUMPCARS)
     {
         LoopY = nTop;

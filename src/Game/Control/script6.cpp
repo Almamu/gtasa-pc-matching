@@ -569,22 +569,10 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     return -1;
 }
 
-// (scr2, 2026-11-13) The original reads GetCoors's result through eax, so it subtracts straight from the call's
-// temporary as Android does (`vecDiff = aPickUps[i].GetCoors() - vecFirst;`), but with that form cl turns operator-
-// down here (inliner log: early=14 against 11 with the named local, weighted=200 against inlT 74) and calls it. A
-// const or plain reference to the result, `CVector(...GetCoors())`, brackets, `CVector(NewX, NewY, NewZ)` for vecFirst
-// and `vecDiff = GetCoors(); vecDiff -= vecFirst;` don't help: the call site needs to look about 3x hotter.
-// (scr2, 2026-11-14) It misses by one point: /O2 inlines at early < inlS + 5 = 14, so a form whose early is 13 would do.
-// `CVector vecDiff = ...` inside the if and a const reference to the call's result are far worse (2901, 2749 bytes).
-// The rest of the masked diff is only this case's vectors and the two -1 stores' relocation masking.
-// (tri5, 2026-11-13: source) The first difference is IS_ANY_PICKUP_AT_COORDS's subtraction, as below: not a back-end
-// stage.
-// A draft, compiled outside NONMATCHING as it is what emits this file's copy of CEntityScanner::GetEntitiesInRange
-// (4893d0). Its asm is still what's linked.
-// Android's, the same size as the original's. IS_ANY_PICKUP_AT_COORDS only inlines operator- with the pickup's
-// position in a local, so it subtracts from the stack where the original reads through GetCoors's pointer (fld [eax])
-// and puts its vectors one slot higher. ATTACH_CHAR_TO_CAR pushes the weapon type before storing the vector's x, not
-// after, and the loop padding after both moves with them
+// IS_ANY_PICKUP_AT_COORDS subtracts straight from GetCoors's result as Android does, which costs operator- early 14
+// (one over what inlines whatever the weight; an argument is worth 5, 2 or 0, so no form gives 13), so it inlines only
+// by weight: its block has to be hotter than 0.0323 of the function's entry, which only a loop C2 doesn't take for an
+// irreducible one gives it (docs/symptoms/2026-11-14-*-cl-13s-block-frequency-*)
 Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -937,15 +925,18 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
 
         bPickupFound = FALSE;
         LatestCmpFlagResult = FALSE;
-        for (PickupIndex = 0; PickupIndex < NUMPICKUPS && !bPickupFound; PickupIndex++)
+        // FAKEMATCH (#2448): Android's line table has a `for` here; as one, C2 takes the loop for an irreducible one and
+        // weighs operator- below at 200, a call, where the `while` gives 64 and inlines it as the original does
+        PickupIndex = 0;
+        while (PickupIndex < NUMPICKUPS && !bPickupFound)
         {
             if (CPickups::aPickUps[PickupIndex].Type != PICKUP_NONE)
             {
-                CVector Coors = CPickups::aPickUps[PickupIndex].GetCoors();
-                vecDiff = Coors - vecFirst;
+                vecDiff = CPickups::aPickUps[PickupIndex].GetCoors() - vecFirst;
                 if (vecDiff.Magnitude() < 0.5f)
                     bPickupFound = TRUE;
             }
+            PickupIndex++;
         }
         if (bPickupFound)
             LatestCmpFlagResult = TRUE;

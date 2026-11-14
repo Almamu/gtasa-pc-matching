@@ -6641,6 +6641,13 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (x8g, 2026-11-14) Two of the original's forms, neither of which moves a byte (still the 2 of FIXED_RHS's copy): the
+// DWARF inlines CPed::GetHealth at the ped's health test (8211), so it's `GetHealth()` (line-diff's Ped.h hunk is gone);
+// the vehicle's test reads m_nHealth (no inline at 8212). And the second switch's anims are if/else, not `?:`: the
+// original's rows have the m_bSeatRHS test alone at column 7 (8324) and the range test five lines on (8329), which
+// line-diff now pairs one to one. The original's jump table sends FIXED_LHS, FIXED_FWD and FIXED_BAK into the side
+// tests' `mov al, 1`, `mov al, 2` and `xor al, al` arms, while only FIXED_RHS keeps a copy of its own (62793c), first
+// after the table jump; the `== 3` side arm loads `mov al, dl`, not the constant.
 // (gline, 2026-11-14) Android's line table has no line-0 row that points at a statement written twice: its fixed-style
 // cases merge into the START_FROM_* copies, which are phi constants (W2's caveat). The first switch's line (8249) is
 // 17 lines above START_FROM_LHS's test (8266), and AI_SIDE's side test (8289) is only 8 lines above AI_FWD_BAK's
@@ -6699,7 +6706,7 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
         return;
     }
     if (m_pTargetEntity &&
-        ((m_pTargetEntity->GetIsTypePed() && ((CPed *)m_pTargetEntity)->m_nHealth <= 0.0f) ||
+        ((m_pTargetEntity->GetIsTypePed() && ((CPed *)m_pTargetEntity)->GetHealth() <= 0.0f) ||
          (m_pTargetEntity->GetIsTypeVehicle() && ((CVehicle *)m_pTargetEntity)->m_nHealth <= 0.0f)))
     {
         m_nNextCommand = GCOMMAND_END_NOW;
@@ -6792,23 +6799,35 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
     switch (nChosenFireDirection)
     {
     case 0:
-        m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_FWD_RHS : ANIM_GANGDB_FWD_LHS;
+        if (m_bSeatRHS)
+            m_nRequiredAnim = ANIM_GANGDB_FWD_RHS;
+        else
+            m_nRequiredAnim = ANIM_GANGDB_FWD_LHS;
         if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= -PI / 4.0f && fAngleToTarget <= PI / 4.0f)
             m_bInRangeToShoot = true;
         break;
     case 1:
-        m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_ROOF_RHS : ANIM_GANGDB_WINDOW_LHS;
+        if (m_bSeatRHS)
+            m_nRequiredAnim = ANIM_GANGDB_ROOF_RHS;
+        else
+            m_nRequiredAnim = ANIM_GANGDB_WINDOW_LHS;
         if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= PI / 4.0f && fAngleToTarget <= 3.0f * PI / 4.0f)
             m_bInRangeToShoot = true;
         break;
     case 2:
-        m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_BAK_RHS : ANIM_GANGDB_BAK_LHS;
+        if (m_bSeatRHS)
+            m_nRequiredAnim = ANIM_GANGDB_BAK_RHS;
+        else
+            m_nRequiredAnim = ANIM_GANGDB_BAK_LHS;
         if (fRangeToTarget < GANG_DRIVEBY_RANGE &&
             (fAngleToTarget >= -3.0f * PI / 4.0f || fAngleToTarget <= 3.0f * PI / 4.0f))
             m_bInRangeToShoot = true;
         break;
     case 3:
-        m_nRequiredAnim = m_bSeatRHS ? ANIM_GANGDB_WINDOW_RHS : ANIM_GANGDB_ROOF_LHS;
+        if (m_bSeatRHS)
+            m_nRequiredAnim = ANIM_GANGDB_WINDOW_RHS;
+        else
+            m_nRequiredAnim = ANIM_GANGDB_ROOF_LHS;
         if (fRangeToTarget < GANG_DRIVEBY_RANGE && fAngleToTarget >= -3.0f * PI / 4.0f && fAngleToTarget <= -PI / 4.0f)
             m_bInRangeToShoot = true;
         break;

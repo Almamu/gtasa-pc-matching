@@ -1033,11 +1033,13 @@ void CRoadBlocks::GenerateRoadBlocks()
 
     if (aScriptRoadBlocks[ScriptRoadBlock].bActive)
     {
-        // Distance, with no Center local: the DWARF has none, and its line 312 has the compare at column 7 and the
-        // constant at 16, which is `if (Distance < 90.0f)` two tabs in
-        Distance = ((aScriptRoadBlocks[ScriptRoadBlock].Coors1 + aScriptRoadBlocks[ScriptRoadBlock].Coors2) * 0.5f -
-                    FindPlayerCoors(-1))
-                       .Magnitude();
+        // the DWARF's Center (307, no location) assigned on a line of its own (308: Coors2 at column 92), then Distance
+        // with FindPlayerCoors at 310:24 and the compare at 312:7, `if (Distance < 90.0f)` two tabs in
+        CVector Center;
+
+        Center = (aScriptRoadBlocks[ScriptRoadBlock].Coors1 + aScriptRoadBlocks[ScriptRoadBlock].Coors2) * 0.5f;
+
+        Distance = (Center - FindPlayerCoors(-1)).Magnitude();
 
         if (Distance < 90.0f)
         {

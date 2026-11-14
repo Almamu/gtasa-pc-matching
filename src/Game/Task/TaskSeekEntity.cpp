@@ -689,6 +689,14 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (idareg, 2026-11-14) Why the 1 has no colour node (C2.DLL read, symptom 2026-11-14-1114): it is in the sorted
+// list at prio -107 (weight 1, only ebx left to it), above the whole pNewSubTask (-140); when tv763 takes ebp,
+// pNewSubTask is split, its last piece comes back at -99, takes ebx, and the 1 is dropped without a log line. Its prio
+// is almost all `-n` for each block it spans from the entry block (which dominates its uses) to its last uses, as its
+// uses cost 0 or 1: `i = 2` ends it before the loop (-92), MakeAbortable's 2 ends it before the join (-85), both win.
+// So the draft needs the 1 nine points up (fewer ranges referenced in the blocks it spans, or a shorter span) or
+// pNewSubTask's last piece nine down. Android's `return CreateSubTask(...)`, the negated MakeAbortable test,
+// `return pNewSubTask` for m_pSubTask in the seek case and Android's loop body all leave it at -107 against -97..-99.
 // (last3, 2026-11-14) The original's ebx is the constant 1's temporary (C2's per-constant `tv0`, docs/decompiling.md
 // "Why mod 64"): `mov ebx, 1` at the top, then every 1 is ebx (the `true` pushes, `and al, bl`, both `test [esi+1Eh],
 // bl`, the `GetSize() > 1` and the loop guard's `cmp [eax], ebx`, ABORT_PRIORITY_URGENT's push), and the loop's i

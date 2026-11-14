@@ -1418,6 +1418,17 @@ rwD3D9RenderStateCullMode(RwCullMode cullMode)
 }
 
 #ifdef NONMATCHING
+/* (idavc6) With the exact replay of VC6's inliner and the front end's node costs (docs/symptoms/2026-11-14-1107-*):
+   RwD3D9SetRenderState must stay 76 (any other size changes a verdict elsewhere in this file), so the four fog type
+   expansions, TextureAddress, U, V, SrcBlend and DestBlend charge 787 (macro without do/while) and the budget left
+   after DestBlend must be 0 to 71 for ShadeMode to be called. The budget is never under 1000, so the original charged
+   at least 142 more nodes before ShadeMode than the form below, which charges nothing else (and is 901, budget 1802):
+   something like rwsdk2's three fog statics. With them (287) this function must be 537 to 572 against 637. A node of
+   the body is 2 of the budget, a node moved from the body into one of the statics -3, a node added to a static or to
+   one of the expanded setters -1. The body's spellings that make no code give at most -14 (the enum casts at the
+   setter calls -12, `default: break;` -2), and the alpha test case (100 nodes) can't be a static: it comes after
+   ShadeMode, with under 72 left, so it would be called. So the rest has to be in the sizes of the statics and the
+   expanded setters (129 to 200 more between them, with this body), not in this function's text. */
 /* (rwsdk2) Inliner arithmetic against rwcore.lib's object, with sizes from the logging VC6: the fog enable, colour and
    density cases as static setters of their own (`static RwBool rwD3D9RenderStateFogEnable(RwBool)`, ...FogColor,
    ...FogDensity(const RwReal *), each `return TRUE;`, defined above this function; sizes 136, 72 and 79) and

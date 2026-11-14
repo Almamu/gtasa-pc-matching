@@ -1051,6 +1051,13 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 
 
 #ifdef NONMATCHING
+// (solo48, 2026-11-14) The block log says where it goes: branch 2's join (`ThirdIndex = Vtx2`) is copied into its
+// then-arm's jump (`copy L23588@1111 for jmp@1106 ... copied`), so both arms move eax. Branch 3's join (`ThirdIndex =
+// Vtx1`) gets no copy line at all. It is laid out right before the stores and falls into them, so the copy rule never
+// looks at it. The two arms then share one `mov eax, esi`. In the original it was copied: both of branch 3's arms move
+// eax, the else arm in the order First, Third, Second, and branch 1's then-arm cross-jumps into its last `mov edx,
+// edi`. ThirdIndex set in each arm of branch 3 (in that order) gives the same code, as the optimiser sinks it back
+// into the join. The line table has two statements in each inner arm (959/964, 974/979, 990/995), so it isn't there.
 // (lines, 2026-11-14) Android's line table (libGTASA.so, lines 957-1027) settles the statement order but not the
 // layout: in the first two branches the inner X test sits two lines after the outer test (957/959, 972/974), so
 // ThirdIndex is assigned after the inner if/else there, as here, not first as Android's text has it; the third branch

@@ -88,6 +88,12 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// (solo48, 2026-11-14) In ours edi is already saved late, after the third test, as in the original. Only ebx and ebp
+// are saved at entry. At `order regs` the first three returns go to the end (L80054@241), and the in-line copy comes
+// later (`copy L80054@241 for jmp@123`). The allocator gives a constant temporary with no code, `tv0 weight=1 free:
+// ebx ebp`, ebx. Comparing GameState with a variable instead of 2 still leaves such a tv0 in ebx and the saves at
+// entry (48 instructions). Lines 200-206 hold the first test, more than an `if` and a return, so it has lines no row
+// shows.
 // (solo16, 2026-11-14) The original's DWARF has no CurrentContext local (only FreeSlot, PedTypeSpecificSpeechContext,
 // SoundVariation and RelativePosition), but Android's three-read ternary in its place is far worse (45 instructions,
 // 689 bytes). Line 274's pain test reuses line 246's subtraction (no inlined IsGlobalContextPain there).

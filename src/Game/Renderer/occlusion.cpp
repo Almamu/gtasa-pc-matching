@@ -326,6 +326,12 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
     return true;
 }
 
+// (x8g, 2026-11-14) solo40's lead measured: the twelve face tests as Android's `a != b && ProcessLineSegment(...)`
+// leave line-diff with no hunk of ours (the `^` form has a `col` hunk on each of the twelve: the original's rows are
+// [7 30 56], one per operand and the call), but on PC `!=` compiles to `cmp bl, [mem]` where the original has
+// `mov r, [mem]; xor r, bl` (155 masked against 13). So libGTASA's text has `!=` and the PC original's code is cl's
+// xor; the PC's spelling or the array's type differs from the mobile one. Every float getter the DWARF inlines
+// (GetCenterX/Y/Z, GetLength/Width/Height, GetRotX/Y/Z) is already called.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of COccluder::GetRotX, GetRotY and GetRotZ
 // (71d930-71d970) for this function, so the matching build compiles it. Its asm is still what's linked
 // (2026-11-11-1551).

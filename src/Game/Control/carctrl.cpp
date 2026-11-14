@@ -6244,6 +6244,11 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (steamw, 2026-11-14) Steam's VC10 build (431fb0, certain) clamps FractionBetweenLinks in each arm of the
+// `Fraction < FractionOfLinkBetweenNodes` test (two copies of the MIN/MAX code), where one clamp after the if/else
+// gives one: written in both arms cl 13 goes 466 -> 166 masked (0x1f34 bytes against 0x1f30) and gets the
+// original's 0x12c frame; the first difference is now a bool's slot ([esp+36h] against 3bh). VC10's own frame goes
+// 0x2d0 -> 0x2d8 against Steam's 0x2d0, and the rest of its differences are slots and registers.
 // (u45, 2026-11-13) Not the fourth pass's U3: no `xor r, r` before a 16-bit load in either listing. The first
 // difference is the frame: the original stores a 16-bit value from ax to [esp + 44h] right after the prologue where
 // this stores it to [esp + 20h], and every slot after it is 4 bytes on.
@@ -6738,6 +6743,7 @@ void CCarCtrl::GenerateOneRandomCar()
                                 .Magnitude2D();
                         FractionBetweenLinks =
                             (OurDistToOldNode + DistOldLinkToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                        FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
                     }
                     else
                     {
@@ -6753,8 +6759,8 @@ void CCarCtrl::GenerateOneRandomCar()
                                 .Magnitude2D();
                         FractionBetweenLinks =
                             (DistOldLinkToOldNode - OurDistToOldNode) / (DistNewLinkToOldNode + DistOldLinkToOldNode);
+                        FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
                     }
-                    FractionBetweenLinks = MIN(1.0f, MAX(0.0f, FractionBetweenLinks));
 
                     OldDirX = pNewVehicle->AutoPilot.InvertDirOldLink *
                               (ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->DirXb * 0.01f);
@@ -8912,6 +8918,13 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // (after the switch, so the stuck/brake cases return), and everything from Interp to SetMoveSpeed at two, inside the
 // status test (`if (GetStatus() != STATUS_PHYSICS) { ... }`, its `!=` at column 28) rather than after an early return.
 // Written either way, or both: the same 648 bytes.
+// (steamw, 2026-11-14) Steam's VC10 build (438c50, certain) is this source's VC10 code instruction for instruction but
+// for the wobble sums, so the stores, the z order and the link registers above are cl 13's own: Steam keeps RandomSeed
+// in one register for both links but adds it to each link TWICE (`lea edx, [eax + ecx]` for x, `add ecx, eax; sar ecx,
+// 3` for y), where VC10 shares one sum as cl 13 does. So the two sums differ as expressions in the original. The link
+// written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
+// `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
+// `/ 8` and `% 8` add sign fixes.
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;

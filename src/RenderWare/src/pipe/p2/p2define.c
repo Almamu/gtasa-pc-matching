@@ -790,6 +790,10 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (idavc6) Not the inliner: the exact replay of VC6's inliner (docs/symptoms/2026-11-14-1107-*) reproduces this
+   function's log and gives rwcore.lib's calls. PipelineUnlockTopSort is the last call of the list (left=1), so whether
+   it's charged (plain static: 292, and PipelineTallyInputs' 194 under it) or not (__forceinline: neither) changes no
+   verdict. The RwError slots are given when the frame is laid out, after the copy is spliced in. */
 /* (rwline2, 2026-11-14) The shared RwError slot: under VC6 the RWERROR blocks of an inlined helper never share a slot
    with each other (one of them can share the caller's), while the same blocks written in the caller all share one
    (scratch tests: plain static, __inline and __forceinline helpers, errors in or out of loops, one exit or several).

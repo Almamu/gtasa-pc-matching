@@ -197,6 +197,13 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // (minmax, 2026-11-14) It's CMaths::Min/Max after all: libGTASA's rows show the original's Min and Max ARE that if
 // and two returns (FAKEMATCH #2426). With them in Maths.h this draft goes from 186 to 41 masked differences.
 // (solo38, 2026-11-14) Maths.h has them now: 2265 bytes to 411.
+// (x8g, 2026-11-14) line-diff (line-diff-fixup's text) has only spacing left: every line pairs with the original's in
+// order with the same columns, and the DWARF's inlines (GetMatrix, GetColModel, GetModelIndex, GetCollisionData,
+// GetType, the twelve CMaths::Min/Max, the CVector operators) are all called here, so no missing getter or node. The
+// 29 masked hunks: two `lea`/`fld` SIB swaps (5f2213, 5f230d: SecuROM's, the function is rewritten), bbmax's
+// `fld [G]; fadd [local]` operand order, a `lea ecx, [esp + 60h]` and two stores' places, MainVecPerp's
+// `fld; fchs; fstp` scheduled ahead of the corners' loads in the original, and two float slots ([esp + 14h] and
+// [esp + 18h]) read the other way round in the corners.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
