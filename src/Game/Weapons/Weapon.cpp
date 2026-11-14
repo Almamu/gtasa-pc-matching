@@ -1382,6 +1382,7 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
+// FAKEMATCH (#2378): the original's DWARF has a separate vBulletPath and Temp unused; here they're one variable.
 // The vector the hit ped's position is copied into and the bullet's path are ONE address-taken variable (Android's
 // otherwise unused Temp, declared in the hit block): the original stores the position's y before it loads its z, a
 // store-before-load edge cl 13 only adds for a local whose address escapes (here to CVector::Normalise), both share
