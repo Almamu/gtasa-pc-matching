@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 5a4110,src/Game/Clothes/ClothesBuilder.cpp,?GetStreamingBuffer@CStreaming@@SAPADXZ,matching,16,90,,,,
+5a4120,src/Game/Clothes/ClothesBuilder.cpp,?GetStreamingBufferSize@CStreaming@@SAHXZ,matching,16,90,,,,
 5a4130,src/Game/Clothes/ClothesBuilder.cpp,?IncludeAlpha@COctTreeBase@@QAEXXZ,matching,16,90,,,,
 5a4140,src/Game/Clothes/ClothesBuilder.cpp,??1COctTreeBase@@QAE@XZ,matching,16,90,,,,
 5a4150,src/Game/Clothes/ClothesBuilder.cpp,?WriteRaster@@YAXPAURwRaster@@PBD@Z,matching,64,90,,,,

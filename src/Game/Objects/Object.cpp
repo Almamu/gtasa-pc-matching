@@ -571,14 +571,14 @@ void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 void CObject::AddToControlCodeList()
 {
     m_pControlListNode = new CPtrNodeDoubleLink(this);
-    m_pControlListNode->Add(CWorld::ms_listObjectsWithControlCode);
+    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
 }
 
 void CObject::RemoveFromControlCodeList()
 {
     if (m_pControlListNode)
     {
-        m_pControlListNode->Remove(CWorld::ms_listObjectsWithControlCode);
+        m_pControlListNode->Remove(CWorld::GetObjectsWithControlCodePtrList());
         delete m_pControlListNode;
         m_pControlListNode = NULL;
     }

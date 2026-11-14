@@ -514,11 +514,11 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     if (nClipSize > 1 && nClipSize < 1000)
     {
         if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-            sprintf(gString, "%d-%d", MIN(9999, (nAmmo - pPed->GetWeapon()->m_nAmmoInClip) / 10),
-                    pPed->GetWeapon()->m_nAmmoInClip / 10);
+            sprintf(gString, "%d-%d", MIN(9999, (nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) / 10),
+                    pPed->GetWeapon()->GetWeaponAmmoInClip() / 10);
         else
-            sprintf(gString, "%d-%d", MIN(9999, nAmmo - pPed->GetWeapon()->m_nAmmoInClip),
-                    pPed->GetWeapon()->m_nAmmoInClip);
+            sprintf(gString, "%d-%d", MIN(9999, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()),
+                    pPed->GetWeapon()->GetWeaponAmmoInClip());
     }
     else
     {
@@ -537,7 +537,7 @@ void CHud::DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha)
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
 
     // no count for infinite ammo (9999 or more), in a frenzy, or for weapons without ammo
-    if (CMaths::Min(9999.0f, nAmmo - pPed->GetWeapon()->m_nAmmoInClip) != 9999.0f && !CDarkel::FrenzyOnGoing() &&
+    if (CMaths::Min(9999.0f, nAmmo - pPed->GetWeapon()->GetWeaponAmmoInClip()) != 9999.0f && !CDarkel::FrenzyOnGoing() &&
         pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED &&
         pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_DETONATOR &&
         (pPed->GetWeapon()->m_eWeaponType < WEAPONTYPE_DILDO1 ||
