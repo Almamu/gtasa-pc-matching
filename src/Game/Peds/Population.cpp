@@ -1338,6 +1338,25 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (ifconv, 2026-11-14) Only the first stage has to be refused, and the original's arms are 7 first, -1 in a block:
+// with stage 1 off alone (no `over` patch), `if (!bTestForUsedOccupations) return 7; return -1;` and `if (!bTest...)
+// { return 7; } else { return -1; }` already give the original's end exactly: the jump optimiser's `over` rule never
+// fires with the 7 arm first. With the -1 arm first (`if (bTest...) { return -1; } return 7;`) it does fire (`retarget
+// over`, `mov eax, -1; jne; mov eax, 7`), and with both stages off that form branches the other way (`je` to the 7
+// epilogue). r15c's rows (tools/line-diff.py --text) put the select's five instructions on the -1 return's line in
+// every if form; libGTASA has them at depth 2 (2522:3), which `return -1;` inside a block gives (the 7-first if/else:
+// no hunk at all) and a top-level `return -1;` doesn't (shift). So the original's end is most likely `if
+// (!bTestForUsedOccupations) { ... return 7; } else { return -1; }`, with something in it that stopped C2's
+// IfConvert_branch (1072f76f). Read off C2, that pass refuses only when: the compare isn't the tuple right before the
+// jump, another jump goes to the taken arm's label, a label sits inside either arm, an arm is more than one
+// assignment (609 to one variable in both, or 626 return value in both), the arms' values are volatile, the type is a
+// float or class, both compare operands are constants, the select costs too much, or the branch tuple carries a
+// flag bit (byte 9, bit 8). None of these forms got there: a dead store in an arm (to MaxUsage, Usage, the flag),
+// `MI = 7; return MI;`, `MI = -1; return MI;`, an empty loop in or between the arms, an unreferenced label, an inline
+// returning 7, the flag tested twice (`!b || !b`, `if (b) ...; if (!b) ...`), unreachable `return`s after the if/else:
+// cl's optimiser removes all of them before the pass. A side-effect-free search loop with a `break` survives, but to
+// the end (it's in the code), so it isn't what the original had. A `goto found` into the loop's `return MI` does stop
+// it, but gives MI in esi.
 // (idasw, 2026-11-14) Read off C2.DLL (docs/symptoms/2026-11-14-1103-*, -1104-*): no switch on the bool gives the
 // original's `test al, al; jne`. C2 writes a one-case `case true` as a chain of subtractions (`dec al`), which it
 // chooses whenever a case is 1 or 2 past the one before it, counting from 0. That chain is never if-converted. Without
