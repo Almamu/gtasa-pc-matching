@@ -699,6 +699,8 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
 // Equivalent: moved in the cracked exe, and differs only in rewritten bytes (base and index swapped in GetSlot's flag
 // read at 45ced0, a 5-byte push 0 at 45cefd, a near jmp at 45cf8f). With the flag set after SetStatus, the ped flags'
 // or takes ecx as the original's does. Kept above CreatePlayerPed, which only matches with this compiled above it.
+// Not dual (solo32, 2026-11-14): Steam's 461500 tests the pool index's sign (`test eax, eax; js`) before GetSlot's
+// flag read, a test 1.0 has nowhere, so Steam's pool getter isn't 1.0's (docs/symptoms/2026-11-14-0645).
 CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacketPlayerClothes *pClothes)
 {
     CPed *pPed = CPools::GetPedPool().GetSlot(m_PedPoolConversion[pPacket->field_1]);
@@ -947,6 +949,8 @@ void CReplay::MarkEverythingAsNew()
 
 // Equivalent: the only difference is the padding before the loop, three nops where cl has lea ecx, [ecx] (45d4bd). The
 // function is moved in the cracked exe, so those are rewritten bytes (docs/decompiling.md, moved functions).
+// Not dual (solo32, 2026-11-14): in Steam's 461a70 the inlined FindSizeOfPacket has 0x5c where 1.0 has 0x58, and its
+// blocks in another order, so Steam's FindSizeOfPacket isn't 1.0's (docs/symptoms/2026-11-14-0645).
 void CReplay::StreamAllNecessaryCarsAndPeds()
 {
     for (int32 i = 0; i < 8; i++)
@@ -1042,6 +1046,8 @@ int32 CReplay::NumberFramesAvailableToPlay()
 // Equivalent: copied component by component, the vector is read at [edx + ecx + 4c] for each word as in the
 // original (a CVector copy takes its address with a lea first). What's left is base and index swapped in the type
 // read and 2-byte padding, rewritten bytes in a function that's moved in the cracked exe.
+// Not dual (solo32, 2026-11-14): Steam's 461eb0 inlines a FindSizeOfPacket that isn't 1.0's, as at
+// StreamAllNecessaryCarsAndPeds.
 void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 {
     *pCoors = CVector(0.0f, 0.0f, 0.0f);
@@ -1209,6 +1215,8 @@ void CReplay::ProcessLookAroundCam()
 
 // Equivalent: the only difference is base and index swapped in the index read ([ecx + edx + 1], 45de08), in a function
 // that's moved in the cracked exe, so rewritten bytes.
+// Not dual (solo32, 2026-11-14): Steam's 462670 inlines a FindSizeOfPacket that isn't 1.0's, as at
+// StreamAllNecessaryCarsAndPeds.
 bool CReplay::IsThisPedUsedInRecording(int32 Index)
 {
     for (int32 i = 0; i < 8; i++)
@@ -1815,6 +1823,8 @@ void CReplay::PlayBackThisFrame()
 // Equivalent: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
 // and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
 // cracked exe, so these are rewritten bytes.
+// Not dual (solo32, 2026-11-14): Steam's 464970 calls 75a5f0 straight after sub_721d30's counterpart (74e180), a call
+// 1.0 doesn't have; the rest is VC10's instruction for instruction (docs/symptoms/2026-11-12-1223).
 void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
 {
     if (Mode != 0)

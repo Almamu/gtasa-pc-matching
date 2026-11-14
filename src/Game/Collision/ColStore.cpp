@@ -234,6 +234,11 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 
 // the crack moved it: the original reaches the CVector2D at esp + 0 with no displacement, cl with a zero one, so it's
 // recorded as equivalent
+// Not dual yet (solo32, 2026-11-14): Steam's 41b250 pushes the callback and the CVector2D's address in each branch and
+// builds the CVector2D once after them, before one shared call, and threads the no-player path (areaCode is currArea)
+// straight to SetIfCollisionIsRequired. VC10 builds it above the test with two calls, as cl 13 does, with this source,
+// with posn passed for the CVector2D, a CVector2D local in each branch, the test inverted or made on entityAreaCode;
+// a ?: for the callback or a function pointer local gives one call but cl 13 loses the original's bytes.
 void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
