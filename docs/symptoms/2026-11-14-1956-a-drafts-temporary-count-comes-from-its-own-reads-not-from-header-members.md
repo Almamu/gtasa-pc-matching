@@ -12,9 +12,10 @@ numbers are per function, so only the function's own trees move them.
 
 **Try:** measure with a `/FI` sweep before adding header members for a draft. If nothing moves, look in the
 function for a read the original makes another way. In 430050 it was `TestColPoint.m_vecPosition.z` where the draft
-called `TestColPoint.GetPosition().z` (three times): Android's text reads the member, and libGTASA's DWARF lists no
-CColPoint accessor among the function's inlined calls (`../gtasa-android/tools/locals.py`, `inlined` lines). With
-the member read (ColPoint.h makes CCarCtrl a friend, as Android's does) the Density loads and both
-`FindNodePointer(FromNode)` sums are the original's, the same as near4's probe: 9 masked to 1 instruction. Compare
-the DWARF's inlined-call list with the draft's getters before counting symbols. File-scope members still matter for
+called `TestColPoint.GetPosition().z` (three times): Android's text reads the member. With the member read
+(ColPoint.h makes `m_vecPosition` public, as #2520 does; a `friend class CCarCtrl;` adds a name to every unit and
+flips CShopping::LoadStats) the Density loads and both `FindNodePointer(FromNode)` sums are the original's, the same
+as near4's probe: 9 masked to 1 instruction. Compare Android's text with the draft's getters before counting
+symbols. The DWARF's inlined-call list doesn't settle it: a getter that only returns a member reference compiles to
+nothing and is never listed (#2520), so a missing entry proves nothing. File-scope members still matter for
 the count-fragile functions whose windows are front-end symbol numbers (string literals, globals; 2026-11-12-1349).

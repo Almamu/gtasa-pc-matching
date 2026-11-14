@@ -6270,8 +6270,9 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 
 #ifdef NONMATCHING
 // (y2m, 2026-11-14) 9 masked -> 1 instruction: the three ClosestZ lines read `TestColPoint.m_vecPosition.z` where
-// they called GetPosition(), as Android's text does and as libGTASA's DWARF shows (no CColPoint accessor among this
-// function's inlined calls; ColPoint.h makes CCarCtrl a friend, as Android's does). That is the "one more symbol" the
+// they called GetPosition(), as Android's text does (ColPoint.h makes m_vecPosition public, the same edit as #2520; a
+// friend line flips CShopping::LoadStats). The DWARF's inlined-call list can't confirm it: a getter that only returns a
+// member reference leaves no code, so it is never listed (#2520). That is the "one more symbol" the
 // near4 probe stood in for: the Density loads and both FindNodePointer(FromNode) sums are the original's. Measured:
 // declarations at file scope ahead of the unit (0-5 externs, statics, structs with members, inlines, through /FI) leave
 // this function's code exactly as it is, so header members the DWARF declares can't supply its numbers; only what the

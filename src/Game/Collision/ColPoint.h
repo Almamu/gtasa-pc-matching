@@ -33,9 +33,12 @@ enum
 
 class CColPoint
 {
-    // CCarCtrl::GenerateOneRandomCar reads m_vecPosition directly (no inlined accessor in libGTASA's DWARF for it)
-    friend class CCarCtrl;
+public:
+    // public: CPointLights::RenderFogEffect reads it directly (no CColPoint accessor among its inlined calls in
+    // libGTASA's DWARF). A friend declaration here would be a name more in every unit including this (#2512's
+    // CShopping::LoadStats fails at it)
     CVector m_vecPosition;
+private:
     float pad;
     CVector m_vecNormal;
     float pad2;
