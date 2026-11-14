@@ -23,6 +23,8 @@ public:
         m_owner = false;
     }
     CMatrix(const CMatrix &);
+    // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix: an implicit conversion's temporary is
+    // pushed with `lea` after its constructor, as the original's are, where `CMatrix(m, false)` pushes the constructor's eax
     CMatrix(RwMatrix *, bool = false);
     explicit CMatrix(float s)
     {

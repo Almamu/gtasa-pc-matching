@@ -1053,6 +1053,24 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
+// (tails, 2026-11-14) Same size now, 162 bytes (from 0x60 longer, 3921 bytes), the first difference at +4ab. What did
+// it, from the blocks log's `merge tail`/`twin` lines:
+// - 1988 and 1990 pass their CMatrix by an IMPLICIT conversion, `pObj->SetMatrix(&temp_matrix);`, with matrix.h's
+//   `CMatrix(RwMatrix *, bool = false)`. Only an implicit conversion's temporary is pushed with `lea` after the
+//   constructor (`CMatrix(&temp_matrix, false)` pushes the constructor's eax, whatever else is tried); a named local
+//   in a block also gives `lea` but packs both matrices into one slot (frame 72 bytes short), where the original has
+//   two. With it 1988's tail cross-jumps into 1990's destructor call as in the original, and 1990's `return 0` becomes
+//   the copy every early `return 0` goes to (L@1990 kept), which put back 1906's, 1935's and 1957's
+//   GivePedScriptedTask joins and 1985 into 1903 with no change to those cases. CCutsceneObject::ProcessControl also
+//   matches written `*m_pMat = RwFrameGetLTM(m_pFrame);` with the default argument (no block), the same shape.
+// - 1900 stores inside `if (ZoneIndex >= 0)` (Android's line table, below): its failure jump is then `twin`-retargeted
+//   into 1990's copy (`jl 46c921`); as an early `return 0;` it merged into the 1997/empty-case copy.
+// - 1969 sets the window index into ActualIndex in each sign's arm (`ActualIndex = ScriptParams[0] + 10;`, then
+//   BeatWindow[ActualIndex]), so both arms' bodies merge after `lea edi`; the test is `> 0` (jle) and the abs
+//   comparison `abs(TimeTillNextBeat) > abs(TimeSinceLastBeat)` (cmp eax, ebp; jle).
+// - 1958 returns from each arm, so its two StoreParameters(3) aren't sunk into one (`push 3` before `mov ecx, esi`).
+// Left: temp_float shares LatestCmpFlagResult's slot ([esp+10h], 1920) where the original gives it [esp+14h]; from 1923
+// (GetExtraInfo) the scratch registers of a few small cases rotate (1936, 1938, 1940s: eax/ecx/edx), as before.
 // (lines, 2026-11-14) Android's line table (libGTASA.so) for 1900: the failure test at 4186 and the store at 4204 one
 // indent deeper (column 5), so the store is inside a positive `if (ZoneIndex >= 0)`-style test, which compiles the
 // same here as the other spellings (see s24 below). The cases run in Android's source order. Not taken further: the
