@@ -7,7 +7,7 @@ struct EventHandlerPad10; struct EventHandlerPad11; struct EventHandlerPad12; st
 struct EventHandlerPad15; struct EventHandlerPad16; struct EventHandlerPad17; struct EventHandlerPad18; struct EventHandlerPad19;
 struct EventHandlerPad20; struct EventHandlerPad21; struct EventHandlerPad22; struct EventHandlerPad23; struct EventHandlerPad24;
 struct EventHandlerPad25; struct EventHandlerPad26; struct EventHandlerPad27; struct EventHandlerPad28; struct EventHandlerPad29;
-struct EventHandlerPad30; struct EventHandlerPad31; struct EventHandlerPad32; struct EventHandlerPad33;
+struct EventHandlerPad30;
 #include "EventHandler.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/Timer.h"

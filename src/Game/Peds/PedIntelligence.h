@@ -500,6 +500,9 @@ public:
     int GetStaticCounter() const { return m_iStaticCounter; }
     class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
     float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
+    // not in Android's (the DWARF has its script commands read the member): script11.cpp's copy (470090) is this, a
+    // byte load; the name is ours (unconfirmed)
+    uint8 GetHighestPriorityEventType() const { return m_iHighestPriorityEventType; }
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
