@@ -780,6 +780,12 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (zcmp, 2026-11-14) The zero-compare hunks: the SDK object's zero (ecx) lives from the store to bestSize down to
+ * the first EDGEAVAIL count only, and isn't in a register in the first arm (`test eax, eax` and an immediate store
+ * for `head->prev = NULL`), where ours (ebp) covers the whole pass. The SDK compares the cached `tri1` (a CSE temp
+ * it keeps for the second else-if) with it, so a temp that's used again is admitted like a named variable; ours ends
+ * the zero before the counts and tests them. The statements are libGTASA's (see below), so it's the zero's split and
+ * not a local to add */
 /* (solo73, 2026-11-14) libGTASA inlines this into TriStripMeshGenerate (lines 1050-1402 of the original's file), and its
  * DWARF has this draft's locals (tri in the first arm's block, source abstract only) and its rows the same statements:
  * each `>= 2 && >= 2` edge test on two lines (1174/1175, 1179/1180, 1184/1185), the else's comparisons on two lines

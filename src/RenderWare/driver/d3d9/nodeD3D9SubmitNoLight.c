@@ -229,6 +229,10 @@ RwBool _rwD3D9Im3DRenderOpen(void)
     }
 
 #ifdef NONMATCHING
+/* (zcmp, 2026-11-14) The one zero-compare hunk against the SDK object (`indices != NULL`: `cmp ebp, ebx` there,
+   `test ebp, ebp` here) isn't the rule's admission: indices is a variable read again in the loops, so both admit it.
+   The SDK's zero is in ebx through that test; ours is in ebp, which indices takes, so the zero's range has already
+   ended. Every other compare with 0 agrees, so it follows from the zero's register (the entry piece below) */
 /* VC6 log (rwl2): allocator. The index-expanding loops are for loops again: VC6 doesn't unroll them (the old do-while
    note was cl 13's), and they give the original's test before each loop and `i = 0` hoisted above the useTexCoords
    test (252 -> 248 differing lines by nd.py). What's left starts at the entry: VC6 splits vertices, and its entry piece

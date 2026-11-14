@@ -567,6 +567,12 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+/* (zcmp, 2026-11-14) The zero-compare hunks: here the destroy loop's zero (eax) lives on through the
+   `skin == NULL || useVertexShader || !hasHierarchy` test (`cmp ecx, eax`, `cmp [ecx+20h], eax`, `cmp [esp+0c8h],
+   eax`) and the second skin test makes another zero (`xor ecx, ecx; cmp eax, ecx`), where the SDK object loads each
+   operand and tests it. hasHierarchy is a parameter and skin a variable in both, so it isn't the rule's admission: in
+   the SDK the zero's range ends at the destroy loop (usageFlags takes eax), the constant 1 gets edx and numStreams
+   stays in memory, the allocation the notes below describe */
 /* (tri4, 2026-11-13, VC6 logs) Allocator: the log colours numStreams (id=9, prio -7, weight 38) into edi, while the
    original keeps it in memory, which VC6 does only for a range whose weight isn't positive; resEntryHeader and the
    flags are split into several ranges (edi, ebx, eax, memory). No source lever found in the time given.

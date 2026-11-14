@@ -619,6 +619,9 @@ RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels
 void _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 
+/* (zcmp, 2026-11-14) The zero-compare scan's hunk against the SDK object (`cmp esi, ebx` there) sits in code the
+   SDK's revision has and this one doesn't (2040 instructions against 1784), so it says nothing here: compare with
+   the exe instead, as the note below does */
 /* (rwinl, 2026-11-14) Inline verdicts: against the exe (the SDK object is a later revision), 73 calls each, the same
    named callees, only the vtable calls' registers differ (70 instructions off with registers masked). */
 /* Rockstar's version of the SDK's function: the SDK object's has palettised (P8) textures, more luminance formats and

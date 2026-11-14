@@ -551,6 +551,12 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 }
 
 #ifdef NONMATCHING
+/* (zcmp, 2026-11-14) The zero-compare hunk (the inlined Destroy's two tests are `cmp eax, edx` in the SDK object and
+   `test eax, eax` here) isn't the rule's admission: its loop variable is assigned twice either way, and the standalone
+   Destroy gives `cmp eax, edx` in both. It's the zero's piece in that region going to memory here (tv0 prio <= 6),
+   one more effect of vertexSize holding ebp. The SDK's not-found path shares one `xor esi, esi; mov ebx, edi` with
+   the no-caps arm (the caps test jumps straight to it): a `goto` into the else arm gives that flow (masked 31 -> 29)
+   but not the registers (90 -> 96 unmasked), so it isn't kept */
 /* VC6 log (rwl2): allocator. The original holds CurrentDynamicVertexBufferManager in ebp from the entry (loaded before
    the caps test) through the loop to the Create call, and vertexSize stays in memory. In VC6's log vertexSize takes ebp
    (prio 57, weight 20) and the global never forms one web: it's split into pieces of prio 45, 13 and 8, so the loop reads
