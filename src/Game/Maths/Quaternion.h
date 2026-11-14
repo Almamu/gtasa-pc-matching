@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwplcore.h>
+#include <rtquat.h>
 #include "Maths.h"
 
 typedef struct
@@ -18,9 +19,14 @@ public:
     float w;
 
     CQuaternion() {}
-    ~CQuaternion() {}
+    CQuaternion(const RtQuat &);
+    CQuaternion(const RwMatrix &);
+    CQuaternion(float, float, float);
     CQuaternion(float ax, float ay, float az, float aw) { Set(ax, ay, az, aw); }
+    explicit CQuaternion(const RwV3d &);
+    CQuaternion(const CQuaternion &);
     CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
+    ~CQuaternion() {}
 
     void Set(const RwMatrix &mat);
     void Set(float ax, float ay, float az);
@@ -31,9 +37,11 @@ public:
         z = az;
         w = aw;
     }
+    void Set(const RwV3d &);
     void Set(RwV3d *pVec, float fRotation);
     void Get(RwMatrix *pmat) const;
     void Get(float *pax, float *pay, float *paz) const;
+    void Get(RwV3d *) const;
     void Get(RwV3d *pVec, float *fRotation) const;
 
     float GetLengthSquared() { return x * x + y * y + z * z + w * w; }
@@ -43,6 +51,8 @@ public:
         y = -y;
         z = -z;
     }
+    void Add(const CQuaternion &, const CQuaternion &);
+    void Subtract(const CQuaternion &, const CQuaternion &);
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {
@@ -99,6 +109,8 @@ public:
         w -= q.w;
         return *this;
     }
+    CQuaternion &operator*=(const float);
+    CQuaternion &operator/=(const float);
 };
 
 inline float DotProduct(const CQuaternion &quat1, const CQuaternion &quat2)

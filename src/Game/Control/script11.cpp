@@ -65,14 +65,6 @@
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
-class CDecisionMakerTypes
-{
-public:
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-    int CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission);
-};
-
 // handlingMgr.h's in Android; handlingMgr.cpp has its own
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 

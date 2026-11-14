@@ -67,18 +67,6 @@ inline bool CPed::IsWearingGoggles()
     return m_pGogglesClump != NULL;
 }
 
-// Android declares it in PedIntelligence.h with GetDecisionMakerTypes inline; PC calls it out of line (004684f0)
-class CDecisionMakerTypes
-{
-public:
-    enum
-    {
-        MAX_NUM_DECISION_MAKER_TYPES = 20,
-    };
-    static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-    static CDecisionMakerTypes *GetDecisionMakerTypes();
-};
-
 // Android's TaskPlayer.h: only what's used here
 class CTaskSimpleSwim : public CTaskSimple
 {
