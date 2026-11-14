@@ -743,6 +743,10 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // first in the sum, and the call (or the whole sum) through a file-local inline that keeps the result in a local of its
 // own (the lever that matched 470750, where an inline's local stayed a live range): each comes to the sort as `add (sub
 // nGroupChoice #54) (call)`, and the call ranks first.
+// (tvscan, 2026-11-14) Not a count: a commute rank is major.minor, and the call's major (803, 8 registers) beats the
+// sub's (102) before any symbol or C2 temporary number is looked at, so no unused local, bracket or declaration order
+// can turn it. Android's text (nGroupChoice initialised, no last else: 778 bytes, its allocation) and the sum written on
+// the call itself (call first, no local) reach the same sort.
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;
