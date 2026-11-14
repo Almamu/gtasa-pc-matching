@@ -401,19 +401,16 @@ void _rpWorldPipelineClose(void)
     _rpDestroyPlatformMaterialPipelines();
 }
 
-#ifdef NONMATCHING
-/* (tri4, 2026-11-13, VC6 log) Allocator: the constant 0's range (tv0, refs 9) covers only the block of stores here
-   (prio 9, weight 8), so it's coloured eax, and each test is `test eax, eax`; the original's range runs on through the
-   three tests (`cmp eax, esi`), so it lives across the calls and takes esi. The source has to refer to that 0 in the
-   tests in a form VC6 keeps: `!= (RwBool)NULL` and the tests turned round (`!a || !b || !c` with the close first) are
-   still `test eax, eax`. */
-/* (rw29) Nor a return of FALSE after each create or `== FALSE` tests. */
-/* (rw3a, VC6) Also no change: Android's success local, nested ifs, a success flag set to FALSE first, `!= FALSE` on
-   each create. The original also loads RwEngineInstance before the offset for the last store only. */
-/* The SDK's object (48 build 9044) keeps the 0 it stores in esi and tests each create's result against it
- * (cmp eax, esi); cl 13 stores eax and tests with test eax, eax. */
+/* (rwline, 2026-11-14) Matches. libGTASA's line table (the same SDK code built as C++) has a `success` local and
+   one row per create: the first create assigned at column 15, then two lines each with a test at column 9 and its
+   create further right, and the final test on its own line before the close. Written as a success flag carried
+   through one `if (success) success = ...;` per create, VC6 keeps the stores' 0 in esi through the tests
+   (`cmp eax, esi`), as rwcore's bapipew.obj does: the flag's tests compare against the same 0. (Android's create
+   calls sit at column 37, 9 further right than this spelling puts them; what fills those 9 columns is not known.) */
 RwBool _rpWorldPipelineOpen(void)
 {
+    RwBool success;
+
     RXPIPELINEGLOBAL(currentAtomicPipeline) = NULL;
     RXPIPELINEGLOBAL(currentWorldSectorPipeline) = NULL;
     RXPIPELINEGLOBAL(currentMaterialPipeline) = NULL;
@@ -424,8 +421,11 @@ RwBool _rpWorldPipelineOpen(void)
     RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
     RXPIPELINEGLOBAL(platformMaterialPipeline) = NULL;
 
-    if (_rpCreatePlatformMaterialPipelines() && _rpCreatePlatformAtomicPipelines() &&
-        _rpCreatePlatformWorldSectorPipelines())
+    success = _rpCreatePlatformMaterialPipelines();
+    if (success) success = _rpCreatePlatformAtomicPipelines();
+    if (success) success = _rpCreatePlatformWorldSectorPipelines();
+
+    if (success)
     {
         return TRUE;
     }
@@ -433,7 +433,6 @@ RwBool _rpWorldPipelineOpen(void)
     _rpWorldPipelineClose();
     return FALSE;
 }
-#endif
 
 RwBool _rpWorldPipeAttach(void)
 {
