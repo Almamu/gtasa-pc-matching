@@ -1962,6 +1962,9 @@ void CBrightLights::Render()
 
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
+// (y2m, 2026-11-14) Header members can't give the numbers below: 1 to 32 declarations at file scope ahead of the unit
+// (structs with a static data member and a method, through /FI) leave this function's code exactly as it is, as the
+// camera rows' and temporaries' numbers are per function.
 // (solo63, 2026-11-14) line-diff.py: the two dB lines are `20.0f * CMaths::Log10(...)` in the original (its multiply's
 // row is 31 characters after the indentation, `fVolumeScalingFactorDB = 20.0f * `; Android's text has the constant last
 // too), so they're written so here: same code, still 36 bytes. Every other line's rows are the original's but for

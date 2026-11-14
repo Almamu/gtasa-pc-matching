@@ -6269,6 +6269,15 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (y2m, 2026-11-14) 9 masked -> 1 instruction: the three ClosestZ lines read `TestColPoint.m_vecPosition.z` where
+// they called GetPosition(), as Android's text does and as libGTASA's DWARF shows (no CColPoint accessor among this
+// function's inlined calls; ColPoint.h makes CCarCtrl a friend, as Android's does). That is the "one more symbol" the
+// near4 probe stood in for: the Density loads and both FindNodePointer(FromNode) sums are the original's. Measured:
+// declarations at file scope ahead of the unit (0-5 externs, statics, structs with members, inlines, through /FI) leave
+// this function's code exactly as it is, so header members the DWARF declares can't supply its numbers; only what the
+// function itself reads can. Left: SetCoors.z's `mov ecx, ebp` comes before the first product's `fmul; fstp` where the
+// original has it after them (libGTASA's columns 69/77/79/89/138 fit this text exactly; 1-8 initialised locals on top,
+// every term order, and brackets on the pull-back line don't move it).
 // (near4, 2026-11-14) The onscreen Dist test is `Dist > (CMaths::Max(170.0f, (float)ExtendedRemovalRange) * GDM) ||`:
 // libGTASA's row 1606 has its `*`, GenerationDistMultiplier and `||` at 85/97/123, which fit this text at the depth's
 // offset (-14, as rows 1559/1561 next to it) and Android's (-6, -6, -5) don't: one more character between the `*` and
@@ -6911,14 +6920,14 @@ void CCarCtrl::GenerateOneRandomCar()
                         if (CWorld::ProcessVerticalLine(SetCoors, 1000.0f, TestColPoint, TestEntity, true, false, false,
                                                         false, true, false, NULL))
                         {
-                            ClosestZ = TestColPoint.GetPosition().z;
+                            ClosestZ = TestColPoint.m_vecPosition.z;
                         }
                         if (CWorld::ProcessVerticalLine(SetCoors, -1000.0f, TestColPoint, TestEntity, true, false,
                                                         false, false, true, false, NULL))
                         {
-                            if (ABS(TestColPoint.GetPosition().z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
+                            if (ABS(TestColPoint.m_vecPosition.z - SetCoors.z) < ABS(ClosestZ - SetCoors.z))
                             {
-                                ClosestZ = TestColPoint.GetPosition().z;
+                                ClosestZ = TestColPoint.m_vecPosition.z;
                             }
                         }
                     }

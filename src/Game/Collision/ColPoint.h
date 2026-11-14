@@ -33,6 +33,8 @@ enum
 
 class CColPoint
 {
+    // CCarCtrl::GenerateOneRandomCar reads m_vecPosition directly (no inlined accessor in libGTASA's DWARF for it)
+    friend class CCarCtrl;
     CVector m_vecPosition;
     float pad;
     CVector m_vecNormal;
