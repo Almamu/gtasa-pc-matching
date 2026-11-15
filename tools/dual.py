@@ -52,6 +52,9 @@ STEAM_SHA256 = "15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb
 STEAM_MAP = os.path.join(build.ROOT, "config", "steam.csv")
 # a row only for checking references by: the whole-exe matcher's pair, which a dual function's reference agreed with
 LIGHT = "light"
+CERTAIN = "certain"
+# cl 13's verdict for one that's equivalent but for the code where the crack nopped a check, which a certain pair vouches for
+NOPPED = "equivalent but for the crack's nops"
 OBJ = os.path.join(build.BUILD, "vc10")
 # the game's flags, as VC10 spells /GX, without the stack checks and frame pointer omission it does by default
 # (docs/decompiling.md, Dual matches, has how they were found)
@@ -345,10 +348,14 @@ class Checker:
         for job, (path, _) in compile_sources([(source, False) for source in sources]).items():
             self.objects[job[0]] = path
 
-    def check(self, source, symbol, address, names):
-        """What's wrong with a function's VC10 side, given where cl 13's references go."""
+    def check(self, source, symbol, address, names, certain=False):
+        """What's wrong with a function's VC10 side, given where cl 13's references go. certain asks for a certain Steam
+        pair, as a function whose cl 13 side has code the crack nopped has only this side to vouch for it."""
         if self.steam_map.get(address, (0, 0, LIGHT))[2] == LIGHT:
             return [f"config/steam.csv has no Steam address for {address:x}, other than for references"]
+        if certain and self.steam_map[address][2] != CERTAIN:
+            return [f"config/steam.csv's pair for {address:x} is {self.steam_map[address][2]}, and the crack's nops need a "
+                    f"{CERTAIN} one"]
         if source not in self.objects:
             self.objects[source] = compile_source(os.path.join(build.ROOT, source))[0]
         if not self.objects[source]:
@@ -372,8 +379,9 @@ def try_func():
     return module
 
 
-def cl13_side(tf, original, rewritten, obj, symbol, address):
-    """try-func.py's comparison, the --equivalent way where the crack rewrote it. Returns (verdict, problems, names)."""
+def cl13_side(tf, original, rewritten, obj, symbol, address, nopped=None):
+    """try-func.py's comparison, the --equivalent way where the crack rewrote it, and with what the crack nopped left out
+    where nopped says it did (try-func.read_nopped). Returns (verdict, problems, names)."""
     names = {}
     if symbol not in obj.functions():
         return "DIFFERS", [f"{symbol} isn't in cl 13's object"], names
@@ -384,6 +392,10 @@ def cl13_side(tf, original, rewritten, obj, symbol, address):
         return "DIFFERS", problems, names
     names = {}
     problems = tf.compare(obj, symbol, address, original, names, rewritten[address])
+    if problems and address in (nopped or {}):
+        names = {}
+        problems = tf.compare(obj, symbol, address, original, names, rewritten[address], nopped[address])
+        return ("DIFFERS" if problems else NOPPED), problems, names
     return ("DIFFERS" if problems else "equivalent"), problems, names
 
 
@@ -407,7 +419,8 @@ def one(options):
     if not path:
         sys.exit(f"{source} didn't compile with cl 13")
     original = tf.Original()
-    verdict, problems, names = cl13_side(tf, original, tf.read_rewritten(), coff.Object(path), symbol, address)
+    verdict, problems, names = cl13_side(tf, original, tf.read_rewritten(), coff.Object(path), symbol, address,
+                                         tf.read_nopped())
     name = original.sizes.get(address, (0, "?"))[1]
     print(f"{address:08x} {name}: cl 13 {verdict}")
     for problem in problems:
@@ -427,6 +440,8 @@ def one(options):
         print(f"  {problem}")
     if unchecked:
         print(f"  unchecked: {described(unchecked)}")
+    if verdict == NOPPED and confidence != CERTAIN:
+        steam_problems.append(f"the pair is {confidence}, and the crack's nops need a {CERTAIN} one")
     both = verdict != "DIFFERS" and not steam_problems
     print("dual" if both else "not dual")
     sys.exit(0 if both else 1)
@@ -442,6 +457,7 @@ def mapped(options):
     rows = {int(r["address"], 16): r for r in build.read_rows(build.MATCHED)}
     original = tf.Original()
     rewritten = tf.read_rewritten()
+    nopped = tf.read_nopped()
     steam = Steam()
     functions = {a: pair for a, pair in sorted(steam_map.items()) if pair[2] != LIGHT}
     jobs = sorted({(rows[a]["source"], rows[a]["status"] == tf.NONMATCHING) for a in functions if a in rows})
@@ -459,7 +475,7 @@ def mapped(options):
         if not cl13[job]:
             results.append((address, name, "cl 13 didn't compile", status, []))
             continue
-        verdict, problems, names = cl13_side(tf, original, rewritten, coff.Object(cl13[job]), row["symbol"], address)
+        verdict, problems, names = cl13_side(tf, original, rewritten, coff.Object(cl13[job]), row["symbol"], address, nopped)
         path, said = ours[job]
         if not path:
             results.append((address, name, "VC10 didn't compile", status, [said.strip().splitlines()[-1] if said else ""]))
@@ -471,8 +487,10 @@ def mapped(options):
         steam_problems, unchecked = compare(obj, row["symbol"], steam_address, steam, names, steam_map, size)
         if verdict == "matches":
             result = "matches already"
-        elif verdict == "equivalent":
+        elif verdict == "equivalent" or verdict == NOPPED and confidence == CERTAIN:
             result = "VC10 differs" if steam_problems else "dual"
+        elif verdict == NOPPED:
+            result = "nopped, pair not certain"
         else:
             result = "both differ" if steam_problems else "cl 13 differs"
         details = [f"cl 13: {p}" for p in problems[:3]] + [f"VC10: {p}" for p in steam_problems[:3]]

@@ -103,6 +103,11 @@ _rpD3D9VertexShaderCachePurge(void)
 }
 
 #ifdef NONMATCHING
+/* (idavc6r, 2026-11-14) With the allocator's rule read from VC6's C2.DLL (symptom 2026-11-14-2301): low is 74 (order
+   39) and index 72 (order 67), from the per-block sums in the log; at equal priority index goes first on its order, so
+   the original has index at least 2 higher or low at least 2 lower. The search's last-element arm (n=2 there) and the
+   count test's block (n=5, with the constants 0, 1 and -1) are where one range more or less moves them; `index > -1`
+   for the second test makes index 76 and gives the search's registers, but breaks the shared tail (28 off) */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 3 is relocation addends only); against it this
    is 22 lines off, 2 with registers masked (the prologue's early *desc load), i.e. the esi/edi swap alone. The cache
    miss handled inside the search's if (index < 0 returns from there, no index = 0 at the top, which would shorten
@@ -1399,6 +1404,14 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
 }
 
 #ifdef NONMATCHING
+/* (zcmp, 2026-11-14) The SDK object's spot loop entry `test ecx, ecx` (where this had `cmp eax, ebx` against n's
+   zero) comes from the loop's shape, not the zero-compare rule: numRadius is tested, then incremented after the
+   if (`test al, 3; jne; ...; inc eax`, so not `numRadius++ & 3`), and one uninitialised radius serves both loops (the
+   SDK loads it from its slot once ahead of the point lights and the spot loop finds it in ebp). 210 -> 197 lines off
+   the SDK object (98 -> 85 masked). Left: the zero is in ebx from the start where the SDK's is edx, so `light` and
+   `normals` (both variables, so both admitted) get `test` here and `cmp reg, edx` there - an allocation difference;
+   and the SDK pushes shaderConstantPtr after the RwFrameGetLTM call in every light loop (`call; add eax, 20h; push
+   esi; push eax`): an `ltm` local gives that order, but each added local moves the light lists in the frame (231) */
 /* (rw27, VC6) The spot cone's test is the spot-or-narrow case first, `== rpLIGHTSPOT || cosAngle >= 0.999f`: the
    original tests C0 alone (`and eax, 100h; je`), so a NaN takes the invRange arm, where `!= rpLIGHTSPOT && cosAngle <
    0.999f` gives `test ah, 5; jp`. The two -cosAngle products: the original negates first (`fchs; fmul`), VC6 here
@@ -1666,6 +1679,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         if (lighting)
         {
             RwUInt32 n;
+            RwReal *radius;
 
             /* Directional lights: the direction, then the color */
             if (directional.numLights)
@@ -1692,7 +1706,6 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
             /* Point lights: a vector of four inverse radii for every four lights, then the position and the color */
             if (point.numLights)
             {
-                RwReal *radius = (RwReal *)shaderConstantPtr;
 
                 for (n = 0; n < point.numLights; n++)
                 {
@@ -1726,7 +1739,6 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
             /* Spot lights: the inverse radii, then the position, the direction, the cone and the color */
             if (spot.numLights)
             {
-                RwReal *radius;
                 RwUInt32 numRadius = 0;
 
                 for (n = 0; n < spot.numLights; n++)
@@ -1734,11 +1746,12 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     const RpLight *light = spot.lights[n];
                     RwReal cosAngle;
 
-                    if ((numRadius++ & 3) == 0)
+                    if ((numRadius & 3) == 0)
                     {
                         radius = (RwReal *)shaderConstantPtr;
                         shaderConstantPtr++;
                     }
+                    numRadius++;
 
                     _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
                                                   (RwV3d *)shaderConstantPtr);

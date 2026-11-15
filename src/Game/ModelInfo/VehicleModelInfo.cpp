@@ -646,6 +646,12 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // a `gProbe = 0;` store ahead of the assoc test, after it or ahead of the wheel block leaves it where it is (stored as
 // an immediate), as do `!assoc.pObject`, assoc declared after the first `continue`, pAtomics zeroed member by member
 // and RpAtomicSetRenderCallBack written out.
+// (solo94, 2026-11-14) By the zero-compare admission (docs/symptoms/2026-11-14-2300-*), the original's `xor ebp, ebp;
+// cmp eax, ebp` after the FindFrameFromIdCB search means the compared value was a variable, which assoc.pObject (its
+// address goes to the call) isn't. `pFrame = (RwFrame *)assoc.pObject; if (pFrame == NULL) continue;` alone is the
+// same code (pFrame folded into the load), and with pFrame for one later use of assoc.pObject (each of the nine
+// tried) or for all of them it stays `test eax, eax` (40 masked at best, 128 with all), so the second loop's text
+// still has something this lacks; the DWARF has no local for it.
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];

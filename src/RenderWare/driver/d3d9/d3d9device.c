@@ -1823,44 +1823,19 @@ RwD3D9EngineSetSoftwareVertexProcessing(RwBool enable)
     EnableSoftwareVertexProcessing = enable;
 }
 
-#ifdef NONMATCHING
-/* (solo73, 2026-11-14) The first Reset's test written with the zero first (`D3D_OK <= Reset(...)`) is the same 13
-   bytes. In the original the restore's own `SUCCEEDED(hr)` after the light loop is `test eax, eax` right after a
-   `xor edi, edi`, so the zero in a register isn't what makes a compare `cmp eax, edi`: the first Reset's test is a
-   reference of the zero constant (id 1 in the VC6 log's constants, 25 refs) there, and ours is only live across it */
-/* (rwsdk3, 2026-11-13) rwcore.lib's d3d9device.obj equals the exe here (triage's sdk-vs-exe of 11 is relocation
-   operands and the jump table after the code), and this is 5 lines off it, all at the first Reset's test: the SDK
-   object clears edi there and compares (xor edi, edi / cmp eax, edi), so the zero's range starts at that test, where
-   ours tests eax and clears edi after the jump. Everything else, both inlined restores included, is the SDK object's.
-   The Reset's result in an hr local, for the first Reset alone or for both, is unchanged. In the SDK object the
-   restore's own test of the loop's hr is still test eax, eax (after a second xor edi, edi), so the cmp form is not
-   just "a variable is compared" */
-/* (rwl, VC6 log) The stage is the constant temporaries, not a priority: the original's edi is the zero that becomes
-   the inlined light loop's offset (tv462, prio 88), and its range already starts at the first Reset's test, which then
-   compares with it (cmp eax, edi); here the zero's first reference is after the jump (GetRenderTarget's index), so the
-   test of the call's result is test eax, eax. */
-/* (rw27, VC6) D3D9RestoreVideoMemory's result FALSE at its declaration, with the else dropped, is far worse (594
-   bytes); its hr initialised at the top, the same 13 */
-/* (rw6b) Also unchanged: result = SUCCEEDED(Reset), result = D3D9RestoreVideoMemory() with the release under
-   `if (!result)`, an else setting it FALSE, a FAILED arm first with result set in each arm, the restore in the
-   condition (`&& !(result = ...)`), the Reset compared with result or an hr = D3D_OK local (VC6 propagates the 0 and
-   still tests), and every swap of neighbouring statements. In the original edi (the light loop's offset, 0) is live
-   before the Reset's test; here it's cleared after the jump */
-/* 13 bytes off under VC6: the original clears edi before testing the first Reset's result and compares with it (xor edi,
-   edi / cmp eax, edi), where VC6 tests eax and clears edi after the jump. The way back to the old mode tested through
-   result, with the window changes last, gives the original's block order; written with the window changes in the
-   restore's success arm, VC6 lays them out first. Both SetWindowPos calls pass rect.bottom as y, as the original does
-   (SWP_NOMOVE ignores it). Tried without a change: result initialised apart from its declaration, set FALSE in each
-   failing arm, set from D3D9RestoreVideoMemory's value, tested as == FALSE or != TRUE, or TRUE at first; the Reset's
-   result in an hr local, or tested as !FAILED, >= D3D_OK; the window changes under if (result); oldPresent copied apart
-   from its declaration; the restore __inline or __forceinline, with its hr initialised apart or at its top */
+/* The first Reset's result is a local that the failed restore sets to E_FAIL, and one FAILED(hr) test takes both
+   failures back to the old mode (VC6 threads the restore's failure straight there). VC6's constant temporaries admit a
+   compare with 0 only when its other operand is a variable: a call's result tested directly isn't one, and a local
+   with one assignment and one test is folded into the call's result, but one with two assignments reaching the test
+   stays a variable. So the test is `cmp eax, edi` against the zero the inlined light loop keeps in edi, which then
+   starts before it, as in the original (written with a result flag, it was `test eax, eax` and 13 bytes off) */
 RwBool
 RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 {
     if (SystemStarted && modeIndex >= 0 && modeIndex < NumDisplayModes && _RwD3D9CurrentModeIndex != modeIndex)
     {
         D3DPRESENT_PARAMETERS oldPresent = Present;
-        RwBool result = FALSE;
+        HRESULT hr;
         RECT rect;
 
         D3D9DeviceReleaseVideoMemory();
@@ -1870,19 +1845,19 @@ RwD3D9ChangeVideoMode(RwInt32 modeIndex)
         D3D9SetPresentParameters(&DisplayModes[modeIndex].mode, DisplayModes[modeIndex].flags,
                                  DesktopDisplayMode.Format);
 
-        if (SUCCEEDED(IDirect3DDevice9_Reset(_RwD3DDevice, &Present)))
+        hr = IDirect3DDevice9_Reset(_RwD3DDevice, &Present);
+
+        if (SUCCEEDED(hr))
         {
-            if (D3D9RestoreVideoMemory())
-            {
-                result = TRUE;
-            }
-            else
+            if (!D3D9RestoreVideoMemory())
             {
                 D3D9DeviceReleaseVideoMemory();
+
+                hr = E_FAIL;
             }
         }
 
-        if (!result)
+        if (FAILED(hr))
         {
             /* Back to the mode it had */
             Present = oldPresent;
@@ -1940,7 +1915,6 @@ RwD3D9ChangeVideoMode(RwInt32 modeIndex)
 
     return TRUE;
 }
-#endif
 
 RwBool
 RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)

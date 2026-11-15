@@ -4,8 +4,8 @@
 
 #include <string.h>
 
-/* The helpers are static, as in Android and in the SDK's p2dep.obj. _rxChaseDependencies, the draft that calls them
- * out of line, is compiled in the matching build too, though not linked, so VC6 emits them; it inlines _ReqAddEntry,
+/* The helpers are static, as in Android and in the SDK's p2dep.obj. _rxChaseDependencies calls them
+ * out of line, so VC6 emits them; it inlines _ReqAddEntry,
  * _IoSpecSearch4Cluster and _PropDownElimPath everywhere else, as the original does (#822) */
 
 /* PC's code returns NULL once, at the end, where Android returns it after each failed allocation: the SDK's p2dep.obj
@@ -217,7 +217,6 @@ static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTra
     }
 }
 
-/* A draft, compiled in the matching build too (see the top of the file) */
 /* inlined into _rxChaseDependencies, its only caller */
 static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 {
@@ -234,7 +233,10 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 
         for (j = 0; j < iospec->numClustersOfInterest; j++)
         {
-            RxClusterDefinition *cluster = iospec->clustersOfInterest[j].clusterDef;
+            /* FAKEMATCH (#2538): the clusters read through node->nodeDef->io, where Android (and libGTASA's DWARF
+               columns) read them through iospec, and cluster2 named in the duplicate error: both take references off
+               iospec and cluster, so VC6 colours node first and leaves those two in their slots, as the original */
+            RxClusterDefinition *cluster = node->nodeDef->io.clustersOfInterest[j].clusterDef;
 
             if (cluster == NULL)
             {
@@ -244,11 +246,11 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 
             for (k = j + 1; k < iospec->numClustersOfInterest; k++)
             {
-                RxClusterDefinition *cluster2 = iospec->clustersOfInterest[k].clusterDef;
+                RxClusterDefinition *cluster2 = node->nodeDef->io.clustersOfInterest[k].clusterDef;
 
                 if (cluster == cluster2)
                 {
-                    RWERRORCORE((E_RX_DEP_DUPLICATECLUSTERDEFS, node->nodeDef->name, cluster->name));
+                    RWERRORCORE((E_RX_DEP_DUPLICATECLUSTERDEFS, node->nodeDef->name, cluster2->name));
                     return E_RX_DEP_DUPLICATECLUSTERDEFS;
                 }
             }
@@ -718,32 +720,13 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
     return 0;
 }
 
-/* (rwline2, 2026-11-14) libGTASA's columns in the propagation's first loop don't fit Android's text: the j loop's
-   bound is read at column 42 and j++ at 65 (ours 33 and 56: nine characters more before `numClustersOfInterest`, as
-   a `(RwInt32)` cast would give), and the cluster's read at columns 35/57 (four more than `cluster = iospec->...` at
-   the j loop's body indentation). Not resolved, and no change tried under VC6 moved the registers. */
-/* (rwnull, 2026-11-14) libGTASA's rows for that loop: iospec's nodeDef load at 523:35 (`RxIoSpec *iospec =
-   &node->nodeDef->io;`, as here), the bound at 527:42 and j++ at 527:65 with the `for` at 527:9, cluster declared on
-   529 (DWARF) and read on 530 at 35/57, then `if (cluster == NULL)` at 531:17. Line 530's columns are those of
-   `cluster = iospec->clustersOfInterest[j].clusterDef;` indented 16, four more than the test after it, so the read is
-   a statement of its own after the declaration (or a continuation). Under VC6 against rwcore.lib's object (151 off):
-   a `(RwInt32)` cast on the bound (the nine columns) and the read as its own statement change nothing; the bound and
-   the read through `node->nodeDef->io.` give 146 and 131, with more instructions (330/336 against 323), as the
-   original reads clustersOfInterest through nodeDef but keeps iospec in a stack slot. */
-/* (solo75, 2026-11-14) Line 530's four extra columns fit an aligned `=`: `cluster     = iospec->...` at the j loop's
-   indentation puts clustersOfInterest at 35 and clusterDef at 57, and `cluster2    = iospec->...` (541) puts clusterDef
-   at 61. Both `=` are 13 columns in, so both are assignments of their own after declarations on 529 and 540. Under VC6
-   that's the same code (721 bytes), alone or with the `(RwInt32)` bound. VC6's colour log gives an iospec range (prio 80) ebx,
-   a node range (56) ebp and cluster (34) edi. The original has node in ebx and keeps iospec and cluster in stack slots,
-   with nodeDef in edx for the clustersOfInterest read ([edx+24h]). */
-/* A draft, compiled in the matching build too (see the top of the file) */
-/* Draft: the original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
+/* The original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller
- * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields. Under VC6 (the propagation plain static: 0x3ff bytes
- * against 0x390 with the helpers external), with the #822 helpers static as in the SDK too, it's the original's size and
- * calls what the original calls, but 721 bytes differ in registers from the propagation's first loop on (the original
- * keeps node in ebx and the cluster in memory, VC6 node in ebp and the cluster in edi); the declarations' order,
- * Android's presinout ternary, the duplicate test without cluster2 or the other way round, and !cluster didn't move it. */
+ * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields (the #822 helpers static, as in the SDK). It matches with
+ * the propagation's first loop reading the clusters through node->nodeDef->io (FAKEMATCH #2538): libGTASA's DWARF
+ * columns for that loop (bound at 527:42, j++ at 527:65, the cluster read at 530:35/57, cluster2's at 541:61) fit
+ * `iospec->` reads with aligned `=`s and a `(RwInt32)` bound, which under VC6 give node ebp and iospec ebx where the
+ * original has node in ebx and iospec and cluster in their slots (solo93, 2026-11-15) */
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline)
 {
     RwScopeTrace *sthead = NULL;

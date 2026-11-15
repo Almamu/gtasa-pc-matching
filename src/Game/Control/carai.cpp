@@ -628,6 +628,22 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
+// (top9, 2026-11-14) Since the GetPosition switch (#2520): 14 masked instructions, 8 bytes, every Sqrt pairing but
+// two is the original's. Left: MISSION_APPROACHPLAYER_CLOSE (41f137) and the ESCORT close cases (41f788), where the
+// first two GetPosition() pointers trade slots ([esp+1c]/[esp+14]): the x term's two `(sub ...)` trees are ranked
+// by their GetPosition() return temporaries' C2 numbers mod 4 (the top two bits of the commute rank; 80a.bb32 for
+// 3838, 80a.fb34 for 3839), so the higher number goes first unless the pair wraps (3 against 0, as 3607/3608 at line
+// 1028 already do here). Ours numbers those two 3838/3839 and 4198/4199 (c1 pools 3808 and 4192, ida/pool kit
+// hk.py log); the original needs the first one at 3 mod 4. ONE more kept c1 symbol anywhere in pool 3808 ahead of
+// APPROACHPLAYER_CLOSE (or three fewer) does both sites at once: it pushes the second pointer into the next c1 pool
+// and every later c1 number one place on, ESCORT's included (RAM/BLOCK close pairs don't care: 2652/2653 and
+// 2985/2986 keep their order shifted by one). What keeps a c1 number in this function: each GetPosition()'s return
+// temporary, CMaths::Sqrt's parameter, and GetPosition()'s `this` when it's a member load
+// (pVehicle->AutoPilot.pTargetEntity: 3810, 3813, ... in KILLPED_FARAWAY/CLOSE); pVehicle as an argument is freed
+// again (FindSwitchDistanceClose, GetPosition on pVehicle). A dead call (`CMaths::Sqrt(x);`, a dead store of it) is
+// turned down by the inliner and keeps nothing; Android's ternary fStaticTimeToGetOut gives 13 bytes, its `&` 4288;
+// a named local anywhere is numbered at the function's start and moves every site (248 bytes). Next: a KILLPED or
+// APPROACHPLAYER_FARAWAY form with one more (or three fewer) kept inline parameters.
 // (ddiff, 2026-11-13) Android declares the same locals (it only leaves StuckDur and DesiredMultiplier uninitialised,
 // the same code for scalars), and no same-file helper inlined here differs, so the 7-unused-locals hit (48 -> 22
 // normalised instructions) has no Android cause. `CVector TargetCoors; TargetCoors = ...;` gives 42 but more stack

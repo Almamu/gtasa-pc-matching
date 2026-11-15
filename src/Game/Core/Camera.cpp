@@ -13015,6 +13015,11 @@ void CCamera::Process()
 // defined last: its dynamic initialiser would renumber the guards ($S) of the function statics above
 CIdleCam gIdleCam;
 
+// Android defines it right after gIdleCam; its bare `ret` (509a20) follows ~CIdleCam's copy (509a10)
+void CheckValidCam()
+{
+}
+
 // defined last too, for the same reason
 CHeliCamSettings gHCM[1];
 CHandShaker gHandShaker[6];

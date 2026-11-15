@@ -2741,6 +2741,12 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (idajmp, 2026-11-14) The empty case's copy follows a jmp, so it merges into the first identical `xor eax, eax; jmp`
+// in the epilogue's jump list (docs/symptoms/2026-11-14-2316-*), and that list holds the returns in reverse source
+// order: WM_CLOSE's would have to be written after every other `return 0`, or be threaded there late. WM_CLOSE falling
+// into the empty case keeps one shared copy only while it stays after WM_CLOSE's body, but cl lays the 0x200 table's
+// dispatch right in front of it (0x20a's target), so it starts after a table jump and merges anyway (2 bytes, as do
+// both label orders and the case placed before WM_CLOSE; WM_CLOSE last is 43).
 // (solo77, 2026-11-14) 150 -> 2 bytes. Every register difference was one step of the eax/ecx/edx rotation, starting
 // in WM_SIZING: with plain int width and height locals (either order, or the call written inline) `window` is loaded
 // into eax, one pick behind the original, and every later case follows (LBUTTONDOWN, MOUSEMOVE, the unit mask's
