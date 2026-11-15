@@ -16,3 +16,8 @@ right but compares value first, 18 bytes).
 
 **Try:** nothing known yet. Note it when a draft's threading changes after an unrelated statement gets a constant
 operand that cl folds.
+
+**Correction (thread, 2026-11-15):** this is wrong. The three later `jnp`s go to the retest with or without the divide,
+with `fRatio = fForwardSpeed;` too, and with the bike clamp removed (logging compiler and try-func). The earlier
+"35 bytes / 5 masked" numbers hid the same 3 displacement bytes. The cause is the retest's IL condition. See
+2026-11-15-2040-cl-13-threads-a-float-test-only-into-one-with-the-same-condition.md.

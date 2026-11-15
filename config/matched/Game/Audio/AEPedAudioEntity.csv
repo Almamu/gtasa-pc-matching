@@ -17,7 +17,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e2a70,src/Game/Audio/AEPedAudioEntity.cpp,?TurnOffJetPack@CAEPedAudioEntity@@QAEXXZ,matching,32,90,,,,
 4e2a90,src/Game/Audio/AEPedAudioEntity.cpp,?PlayShirtFlap@CAEPedAudioEntity@@AAEXMM@Z,matching,288,90,83bfb0,32,cc,83bfb0
 4e2bb0,src/Game/Audio/AEPedAudioEntity.cpp,?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,matching,816,90,83bfd0,32,cc,83bfd0
-4e2ee0,src/Game/Audio/AEPedAudioEntity.cpp,?Service@CAEPedAudioEntity@@QAEXXZ,nonmatching,1104,90,,,,
+4e2ee0,src/Game/Audio/AEPedAudioEntity.cpp,?Service@CAEPedAudioEntity@@QAEXXZ,matching,1104,90,,,,
 84c6c0,src/Game/Audio/AEPedAudioEntity.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84c6e0,src/Game/Audio/AEPedAudioEntity.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 84c700,src/Game/Audio/AEPedAudioEntity.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
