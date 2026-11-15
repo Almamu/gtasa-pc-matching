@@ -46,7 +46,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45c460,src/Game/Control/replay.cpp,?sub_45C460@@YAHH@Z,matching,16,90,,,,
 45c470,src/Game/Control/replay.cpp,?sub_45C470@@YA_NH@Z,matching,32,90,,,,
 45c490,src/Game/Control/replay.cpp,?sub_45C490@@YA_NH@Z,matching,32,90,,,,
-45c4b0,src/Game/Control/replay.cpp,??4CPlayerPedData@@QAEAAV0@ABV0@@Z,nonmatching,672,90,,,,
+45c4b0,src/Game/Control/replay.cpp,??4CPlayerPedData@@QAEAAV0@ABV0@@Z,dual,672,90,,,,
 45c750,src/Game/Control/replay.cpp,?sub_45c750@@YAXPAVCPedClothesDesc@@PAVCPacketPlayerClothes@@@Z,matching,128,90,,,,
 45c7d0,src/Game/Control/replay.cpp,?sub_45c7d0@@YAXPAVCPedClothesDesc@@PAVCPacketPlayerClothes@@@Z,matching,128,90,,,,
 45c850,src/Game/Control/replay.cpp,?FindSizeOfPacket@CReplay@@SAIE@Z,matching,176,90,,,,

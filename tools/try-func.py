@@ -48,7 +48,9 @@ but padding between is taken for cl's cmp r2, imm, as SecuROM put one for the ot
 equivalent, and the build still links its asm.
 
 A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
-how that's compared). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
+how that's compared). Where the crack nopped one of SecuROM's checks (config/crack-nops.csv, find-rewritten.py), a dual
+function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam pair
+has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
 The build links a dual function from src/, by way of a patch to the compact exe: recording one runs make-patch.py, which
 writes the patch again, or says why it couldn't and fails, as build.py does then until it's run.
 """
@@ -90,6 +92,8 @@ NONMATCHING = "nonmatching"
 # right but for bytes the crack reassembled, so the asm is what's linked (find-rewritten.py)
 EQUIVALENT = "equivalent"
 REWRITTEN = os.path.join(build.ROOT, "config", "rewritten.csv")
+# where the crack nopped one of SecuROM's checks, which only a dual function may differ by (find-rewritten.py)
+NOPPED = os.path.join(build.ROOT, "config", "crack-nops.csv")
 # equivalent, and VC10's code for it is the Steam exe's byte for byte (dual.py)
 DUAL = "dual"
 FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
@@ -532,9 +536,58 @@ def original_code_end(want, address, end):
     return min(table_starts, default=end)
 
 
-def compare_equivalent(obj, index, address, size, rewritten, original, targets, homes, problems):
+def read_nopped():
+    """Where the crack nopped one of SecuROM's checks in a moved function, and our base's maker then dropped the nops
+    (find-rewritten.py): {function: the compact exe's address of the instruction the nops stood before}."""
+    if not os.path.exists(NOPPED):
+        return {}
+    with open(NOPPED) as f:
+        return {int(row["address"], 16): int(row["at"], 16) for row in csv.DictReader(f)}
+
+
+def cut_nopped(ours_real, ours_where, theirs_real, theirs_where, at, fields, start, code_end_, end, problems):
+    """cl's real instructions with the run SecuROM's check took the place of left out: what the crack nopped, and the
+    compact exe doesn't have at all. It's where the nops were, at, and as long as it takes for what follows to line up
+    with the original's again. Only plain code may go: no relocation, no branch, and nothing anywhere refers into it,
+    its first instruction included. Gives (real, where) as real_instructions does, or None with why in problems."""
+    k0 = theirs_where.get(at)
+    if k0 is None or k0 >= len(theirs_real) or theirs_real[k0][1].address != at:
+        problems.append(f"the crack's nops were before {at:x}, where the original has no instruction")
+        return None
+    # the shortest run after which the next instructions are the original's again, as same_operands has it
+    found = None
+    for n in range(1, len(ours_real) - k0):
+        after = list(zip(ours_real[k0 + n:], theirs_real[k0:]))[:16]
+        if after and all(same_operands(a, b, fields.get(m, {}), {}, {}, start, end) or local_target(a, start, code_end_) is not None
+                         for (m, a), (_, b) in after):
+            found = n
+            break
+    if found is None:
+        problems.append(f"nothing after cl's +{ours_real[k0][1].address - start:x} lines up with the original at {at:x}")
+        return None
+    gap = ours_real[k0:k0 + found]
+    first, last = gap[0][1].address, gap[-1][1].address + gap[-1][1].size
+    for m, i in gap:
+        if m in fields or local_target(i, start, code_end_) is not None or i.group(CS_GRP_BRANCH_RELATIVE):
+            problems.append(f"+{i.address - start:x}: {i.mnemonic} {i.op_str} is in what the crack nopped, and only plain code can be")
+            return None
+    where = {}
+    for a, j in ours_where.items():
+        if first <= a < last:
+            # a reference into it, or to it, has nothing in the original to go to
+            where[a] = None
+        else:
+            where[a] = j if j < k0 or (j == k0 and a < first) else j - found
+    print(f"  the crack's nopped check at {at:x} stands for cl's +{first - start:x} to +{last - start:x}, "
+          f"{found} instructions, which only the VC10 side checks")
+    return ours_real[:k0] + ours_real[k0 + found:], where
+
+
+def compare_equivalent(obj, index, address, size, rewritten, original, targets, homes, problems, nopped=None):
     """compare_section for a function the crack rewrote: instruction by instruction, where the rewritten ones only have
-    to do what cl's do, and padding doesn't count. Everything the crack didn't touch has to be the same bytes."""
+    to do what cl's do, and padding doesn't count. Everything the crack didn't touch has to be the same bytes. nopped is
+    where the crack nopped one of SecuROM's checks (read_nopped), only for a dual function: cl's code that the check took
+    the place of has no counterpart, and is left out (cut_nopped)."""
     kind, ranges = rewritten
     section = obj.sections[index]
     data = section["data"][:obj.code_size(index)]
@@ -574,6 +627,12 @@ def compare_equivalent(obj, index, address, size, rewritten, original, targets, 
     def loose(i):
         return kind == "moved" or any(i.address < e and i.address + i.size > s for s, e in ranges)
 
+    if nopped is not None:
+        cut = cut_nopped(ours_real, ours_where, theirs_real, theirs_where, nopped, fields, address, address + len(code),
+                         end, problems)
+        if cut is None:
+            return
+        ours_real, ours_where = cut
     theirs_real, theirs_where, folded = fold_compares(ours_real, theirs, theirs_real, theirs_where, fields, loose)
     tables = []
     for k, ((n, a), (_, b)) in enumerate(zip(ours_real, theirs_real)):
@@ -652,9 +711,9 @@ def funclet_range(original, address):
     return starts[0], sum(original.sizes[start][0] for start in starts), starts
 
 
-def compare(obj, symbol, address, original, targets, rewritten=None):
+def compare(obj, symbol, address, original, targets, rewritten=None, nopped=None):
     """Returns what's wrong with the function, which is nothing if it matches, or if it's equivalent when the crack's
-    rewriting of it is given."""
+    rewriting of it is given. nopped, for a dual function only, is where the crack nopped a check (read_nopped)."""
     if address not in original.sizes:
         return [f"nothing starts at {address:x}"]
     index = obj.functions()[symbol]
@@ -667,7 +726,8 @@ def compare(obj, symbol, address, original, targets, rewritten=None):
     elif funclets is not None:
         homes[funclets] = known[0]
     if rewritten:
-        compare_equivalent(obj, index, address, original.sizes[address][0], rewritten, original, targets, homes, problems)
+        compare_equivalent(obj, index, address, original.sizes[address][0], rewritten, original, targets, homes, problems,
+                           nopped)
     else:
         compare_section(obj, index, address, original.sizes[address][0], original, targets, homes, problems)
     if funclets is not None and known:
@@ -907,6 +967,7 @@ def main():
     original = Original()
     matched = build.read_rows(build.MATCHED)
     rewritten = read_rewritten()
+    nopped = read_nopped()
     targets = {}
     if options.all:
         sources = sorted({row["source"] for row in matched})
@@ -959,19 +1020,22 @@ def main():
                 failed += 1
                 continue
             targets_now = {}
+            gap = None
             if status in (EQUIVALENT, DUAL):
                 if address not in rewritten:
                     problems = ["the crack didn't rewrite it (config/rewritten.csv), so it has to match"]
                 elif (options.equivalent or options.dual) and not compare(obj, symbol, address, original, {}):
                     problems = ["it matches byte for byte: --accept it instead"]
                 else:
-                    problems = compare(obj, symbol, address, original, targets_now, rewritten[address])
+                    # what the crack nopped has nothing to compare cl's code with, so only VC10's side vouches for it
+                    gap = nopped.get(address) if status == DUAL else None
+                    problems = compare(obj, symbol, address, original, targets_now, rewritten[address], gap)
             else:
                 problems = compare(obj, symbol, address, original, targets_now)
             side = ""
             if status == DUAL and not problems:
                 if checker:
-                    problems = checker.check(source, symbol, address, targets_now)
+                    problems = checker.check(source, symbol, address, targets_now, certain=gap is not None)
                 elif options.dual:
                     problems = [f"its VC10 side can't be compared: {dual.missing()}"]
                 else:

@@ -160,7 +160,8 @@ in the cracked exe's copy too, so it's cl's, an unsigned `n <= 0` ([11-13-1719](
 
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
 gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
-replaced, as `--equivalent` checks. It counts as matched and complete in `report.py`, as no source can get closer to
+replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)).
+It counts as matched and complete in `report.py`, as no source can get closer to
 a function whose 1.0 bytes are gone, and the default build links it from `src/` by way of a patch
 ([patching dual functions in](#patching-dual-functions-in)). Steam's exe was built from the same source,
 with VC10's spelling of the game's flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching
@@ -213,6 +214,39 @@ what it's shown so far:
   Steam inlines it is Maths.h's ternary ([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)).
 - VC10 keeps some values in memory in source order where cl 13 schedules them, which shows which statement came
   first ([11-14-0104](symptoms/2026-11-14-0104-a-value-set-before-other-code-has-a-live-range-across-it.md)).
+
+#### The crack's nopped check
+
+Where HOODLUM nopped a SecuROM check, the compact exe has no code at all for what the check stood for: in
+`CPlayerPedData::operator=` (45c4b0), the `.HOODLUM` copy (1561cf0) has `push esi`, 10 nops and `push edi` where cl's
+code has the first nine bit copies of the flags word at 0x34 (46 instructions, cl's +5c to +db). Our base's maker then
+dropped the nops, so the compact exe's copy reads an `esi` it never sets. No source gives that, and `--equivalent`
+rightly refuses it.
+
+A dual function may leave that code out, and only there:
+
+- **Where it is comes from the cracked exe.** `tools/find-rewritten.py` writes `config/crack-nops.csv`: a run of more
+  than three nops in a moved function's `.HOODLUM` copy, as SecuROM's own padding is one nop or three (in all 500
+  copies there's one longer run, this one). A run is listed only if our base's copy is the `.HOODLUM` copy with the nops
+  dropped and nothing else changed, each instruction the same bytes and each branch to the same instruction. Its row
+  says where the nops were in the compact exe (`at`, the instruction they stood before), as `config/rewritten.csv` is
+  kept for those without the cracked exe.
+- **cl 13's side** is the `--equivalent` comparison with one run of cl's instructions left out at `at`: the shortest after
+  which the next instructions are the original's again, which then has to compare as everything else does. The run
+  can't have a relocation or a branch, and nothing may refer into it, its first instruction included. So cl's code is the
+  `.HOODLUM` form, under SecuROM's re-encodings (`--equivalent`'s rules), but for the check, and the compact exe is that
+  form with the nops dropped.
+- **VC10's side** is what vouches for the code left out, so it has to be a `certain` Steam pair, and it's held to
+  Steam's bytes as any dual function's is (`try-func.py --dual`, and `dual.py`, which says
+  `equivalent but for the crack's nops`). Without VC10 and the Steam exe, `--all` compares cl 13's side only, as for
+  any dual function.
+- `--equivalent` never leaves anything out.
+
+The function is recorded as `dual` like any other, and patched in, which puts the nine bit copies back in the patched
+exe. Checked 2026-11-15 that it rejects wrong sources: with two of the bits made one 2-bit field (only code in the run
+changes) cl 13 differs after the run, where `esi` and `edx` alternate the other way, and VC10 differs at +65; with
+`m_LastHSMissileLOSTime` a bit narrower (outside the run) both sides differ. No other function has a row, so nothing
+else can use it.
 
 ### Patching dual functions in
 
