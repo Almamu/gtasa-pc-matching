@@ -16,12 +16,12 @@
   `DotProduct` are left; declaration pads ahead of it (1 to 34) change nothing.
 - PedGroup.cpp (#56): `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) is a draft that compares clean
   with the drafts' header declarations, and its copy of `CTaskComplexSequence::Clone` (5f6710) matches from PedGroup.cpp
-  once it does ([symptom](../symptoms/2026-11-11-0241-a-reload-order-that-only-the-drafts-header-declarations-give.md)).
+  once it does ([symptom](../decompiling.md#registers-locals-and-the-stack-frame-locals)).
 
 **Learned.**
 
 - `x / 16.0f * 255.0f` folds into one multiply by 15.9375; `255.0f * (x / 16.0f)` keeps the original's two, as with
-  [a divide then a multiply](../symptoms/2026-11-07-2342-a-divide-then-multiply-by-constants-folds.md).
+  [a divide then a multiply](../decompiling.md#floats-floats).
 - `CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowX * 0.08f`, written out in each of the four statements, gives the
   original's shared `TimeStep * FlowX * speed` kept on the x87 stack; the factors in the asm's order swap the loads.
 - A function in `config/rewritten.csv` as `patched` can still match byte for byte (RenderWater): try `--accept` first.

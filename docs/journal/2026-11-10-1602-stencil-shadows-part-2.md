@@ -17,9 +17,9 @@
 
 ## Learned
 
-- [One call of an inlined function stays a call](../symptoms/2026-11-10-1602-one-call-of-an-inlined-function-stays-a-call.md).
-- [A value multiplied in twice wants two compound assignments](../symptoms/2026-11-10-1602-a-value-multiplied-in-twice-wants-two-compound-assignments.md).
-- [A global read at an offset accepts with the wrong label](../symptoms/2026-11-10-1602-a-global-read-at-an-offset-accepts-with-the-wrong-label.md):
+- [One call of an inlined function stays a call](../decompiling.md#calls-and-inlining-calls).
+- [A value multiplied in twice wants two compound assignments](../decompiling.md#floats-floats).
+- [A global read at an offset accepts with the wrong label](../decompiling.md#the-build-the-tools-and-the-toolchain-tools):
   only `try-func.py --all` caught it.
 - `ListEntities` needed an if/else round the clean-up pass and nested ifs for the free-list checks. With early
   `return true`s, cl shrink-wrapped the clean-up pass to save `esi` alone.

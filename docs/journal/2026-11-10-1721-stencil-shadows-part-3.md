@@ -14,9 +14,9 @@
 
 ## Learned
 
-- [A new member in a shared class moves another file's registers](../symptoms/2026-11-10-1721-a-new-member-in-a-shared-class-moves-another-files-registers.md):
+- [A new member in a shared class moves another file's registers](../decompiling.md#classes-vtables-and-exception-handling-classes):
   `CVector::FromCross` stays in asm (70f890), and the drafts use a file-local helper.
-- [A product written out in each sum](../symptoms/2026-11-10-1721-a-product-written-out-in-each-sum.md).
+- [A product written out in each sum](../decompiling.md#floats-floats).
 - The early `return false` came out inline after the check (`xor al, al / jmp`) only as two `if`s, the null check and
   then the count.
 - The vertex stores wanted a pointer walked through them (`*pVertices++ = ...`). Indexing reloads the count and

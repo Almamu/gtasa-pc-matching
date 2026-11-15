@@ -4,7 +4,7 @@
 `MeleeAttackJustDown` now calls as the original does.
 
 **Learned:** the brake and accelerator clamps match with the expression written twice and no local
-([a-clamp-written-twice-keeps-the-int](../symptoms/2026-11-10-2020-a-clamp-written-twice-keeps-the-int.md)).
+([a-clamp-written-twice-keeps-the-int](../decompiling.md#registers-locals-and-the-stack-frame-locals)).
 `MeleeAttackJustDown` written with the inline helpers (`CircleJustDown()`, `ButtonCrossJustDown()`,
 `if (ButtonTriangleJustDown()) return 4;`) inlines the first two and calls the third, which the draft's `? 4 : 0` didn't; it
 only failed the name check on `CPad__TriangleJustDown` until 53ef40 was accepted first.

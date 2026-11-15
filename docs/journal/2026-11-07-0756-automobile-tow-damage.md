@@ -22,7 +22,7 @@ one `DotProduct`, and `GetTowBarPos`, where the shape
 of the code is right and the block order isn't.
 
 FAKEMATCH: #898, the key time in `NitrousControl`. The `x * c + c` finding is in
-[symptoms](../symptoms/2026-11-07-0756-cl-factors-a-constant-out-of-x-times-c-plus-c.md).
+[symptoms](../decompiling.md#floats-floats).
 
 Next: `VehicleDamage`, which brings the `CEventVehicleDamageCollision` functions with it, and
 the big ones.

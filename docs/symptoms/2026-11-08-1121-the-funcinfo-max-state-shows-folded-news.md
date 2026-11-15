@@ -8,7 +8,7 @@ entries have no action. The two stack events are states 5 and 6 in the original,
 `cl` keeps in a register, ours also had an extra `xor ebx, ebx` that moved registers around. Seen in
 `CTaskComplexFleeAnyMeans::ControlSubTask` (65d780, #258), whose `CreateSubTask` has five `new`s.
 
-**Try:** a constant `CreateSubTask` that folds away, as in [the CreateSubTask symptom](2026-11-07-1833-createsubtask-inlined-at-constant-call-sites.md):
+**Try:** a constant `CreateSubTask` that folds away, as in [the CreateSubTask symptom](../decompiling.md#calls-and-inlining-calls):
 Android's `if (MakeAbortable(...)) return NULL;` as `return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);`. The five
 empty states come first. With that, `newTaskType` set at the top of its block and the two `== true`s dropped, the
 function matched. Count the empty entries in the

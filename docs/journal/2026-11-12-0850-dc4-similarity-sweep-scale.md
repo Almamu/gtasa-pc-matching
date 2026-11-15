@@ -8,7 +8,7 @@ has no pad, besides the #1259 and #1602 pads, so it was backed out of #1955 at t
 of about its length, by `difflib` ratio from 0.75 to just under 1, and again from 0.6 against the symbols nothing has
 matched) finds few near misses now: most hits are another getter of the same shape at another offset. The real ones were
 `Scale`, `CDoor::Init` and `SinTabel`/`CosTabel`
-([symptom](../symptoms/2026-11-12-0850-a-conversion-moved-into-an-inline-reorders-a-later-product.md)). A header change
+([symptom](../decompiling.md#floats-floats)). A header change
 has to be checked against a full build for padless flips, not only `try-func.py`.
 
 **Decided:** left

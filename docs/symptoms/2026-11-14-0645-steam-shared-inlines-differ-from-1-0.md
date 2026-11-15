@@ -18,5 +18,5 @@ pair only inside an inline every caller shares, with a value or a test that 1.0'
 **Try:** nothing on these: their 1.0 source can't give Steam's bytes, so they stay `equivalent`. When a VC10 diff is
 inside an inline, check the other Steam callers of that inline first: if they all have the same change, it's the
 rebuild's header, not the function. A Steam caller of `FindSizeOfPacket` or of the pool getters can't be dual with
-1.0's inline. Related: [2026-11-12-1223](2026-11-12-1223-steam-has-other-source-for-some-functions.md) for whole
+1.0's inline. Related: [2026-11-12-1223](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) for whole
 functions.

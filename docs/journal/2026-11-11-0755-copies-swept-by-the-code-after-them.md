@@ -5,7 +5,7 @@ build's objects, and tied to the file of the first `NODUPLICATES` function after
 compiled name's, that file emits the name, no file before it in `.text` emits it, and no other asm address claims it.
 
 **Learned:** COMDAT selection in an object separates a file's own functions from its copies
-([symptoms](../symptoms/2026-11-11-0755-comdat-selection-tells-a-files-own-functions-from-its-copies.md)), and the rule
+([symptoms](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)), and the rule
 agrees with 96% of the copies already recorded.
 
 **Decided:** only copies whose bytes one name has. About 250 more pass every test but have bytes that several classes'

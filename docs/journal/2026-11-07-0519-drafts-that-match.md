@@ -8,7 +8,7 @@ The label on 4ebf60 is now `GetMissionAudioLoadingStatus`'s decorated name, in `
 until that went. `config/functions.csv` still has `CAudioManager__isWavLoaded`, which only shows in `try-func.py`'s output.
 
 **Learned:** five of the eight only matched as the `--draft` compile had something the matching one didn't, so that had to leave its
-`#ifdef` while staying a draft: [symptoms](../symptoms/2026-11-07-0519-a-clean-draft-can-need-another-drafts-code.md).
+`#ifdef` while staying a draft: [symptoms](../decompiling.md#the-build-the-tools-and-the-toolchain-tools).
 
 **Decided:** `FindSplinePathPositionFloat`, `EulerToQuat`, `CColModel::operator delete`, `_rwFramePurgeClone`, `RwEngineInit`,
 `CorePluginAttach` and `MallocWrapper` are out of their `#ifdef`s but still drafts, so none is linked in the matching build, and each

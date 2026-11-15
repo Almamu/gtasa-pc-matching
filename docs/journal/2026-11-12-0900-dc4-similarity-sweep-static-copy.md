@@ -7,7 +7,7 @@
   CustomBuildingPipeline.cpp's already are. As `inline` it read its argument from the stack, where the original reads it
   from `eax`. Nothing refers to the copy, and `SetFxEnvTexture` still inlines it.
 
-**Learned:** see [the symptom](../symptoms/2026-11-12-0900-a-sweep-that-skips-matched-names-misses-a-files-own-static-copy.md):
+**Learned:** see [the symptom](../decompiling.md#the-build-the-tools-and-the-toolchain-tools):
 earlier sweeps passed over this one because its name was already matched in other files.
 
 **Decided:** left the rest of that sweep's single-name hits: copies of header inlines whose name is matched elsewhere

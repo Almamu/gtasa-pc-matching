@@ -17,8 +17,8 @@
 ## Learned
 
 - Merging asm files can change their length: see
-  [the cs: prefix](../symptoms/2026-11-11-1744-merging-asm-files-gives-own-labels-a-cs-prefix.md).
-- [The `and eax` float tests](../symptoms/2026-11-11-1744-and-eax-forms-of-a-float-test-against-zero.md) in
+  [the cs: prefix](../decompiling.md#the-build-the-tools-and-the-toolchain-tools).
+- [The `and eax` float tests](../decompiling.md#conditions-switches-and-branch-layout-flow) in
   MatrixOrthoNormalize.
 
 ## Next

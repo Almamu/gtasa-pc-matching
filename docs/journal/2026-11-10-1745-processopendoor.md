@@ -7,7 +7,7 @@
   (in TaskCar.cpp's range, reading `m_vehicleAnimGroups[group]`'s start and stop times), which cl calls here on its own;
 - the pull-out case is a switch on the anim group (a byte table), and the jump-out and rolling-close cases set their
   door times in a switch on the group (STD, LOW, TRK, RUSTLER, COACH, CONVERTIBLE, MTRUCK, STD_HIGH, BFINJ), leaving them
-  unset for any other group ([symptom](../symptoms/2026-11-10-1745-a-switch-with-no-default-leaves-its-variable-unset.md));
+  unset for any other group ([symptom](../decompiling.md#what-the-code-does-game));
 - the jacked and fall-out ratios multiply by `1.0f / 0.3f` (the constant is 3.3333333, at 859f60), and the jacked case
   comes right after the get-out one;
 - the rolling close door's ratio has an end time of its own (0.2, where Android's divides by 0.15).

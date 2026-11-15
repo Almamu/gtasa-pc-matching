@@ -13,7 +13,7 @@ replay playback. `DoLineCheckWithinObject` needs its dot products as z + (x + y)
 
 **Decided:** `sub_69BB30` is `mov eax, [ecx]; ret` with no references, so there's no evidence which class's getter it is. It stays
 in asm, as the rule says. The `TaskAllocatorPool` label became `_ZN6CPools21ms_pTaskAllocatorPoolE`, and `CTaskSimpleLookAbout`'s two
-virtuals got second labels, as the checks need the real names ([symptom](../symptoms/2026-11-07-0818-a-wrong-label-needs-a-second-label.md)).
+virtuals got second labels, as the checks need the real names ([symptom](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 `CTaskSimpleLookAbout` and `CTaskComplexBeInGroup` are declared in `taskallocator.cpp` for now, as `TaskAnims.h` and `TaskBasic.h`
 don't have them.
 

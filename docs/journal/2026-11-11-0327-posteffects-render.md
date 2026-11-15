@@ -10,7 +10,7 @@
   reads and `SpeedFXManualSpeedForThisFrame` are declared in PostEffects.h, and TimeCycle.h gains `GetPostFx1Alpha`, `GetPostFx2Alpha` and
   `GetHighLightMinIntensity`.
 - asm: `setBlurLevel`, `blurLevel` and `forceBlur` got Android's names as second labels, and the two infrared colours'
-  labels were swapped to the data they hold ([symptom](../symptoms/2026-11-11-0327-postfx-labels-blur-and-infrared.md)).
+  labels were swapped to the data they hold ([symptom](../decompiling.md#what-the-code-does-game)).
 
 **Learned.**
 

@@ -12,7 +12,7 @@ one spot of scheduling in `ApplyForce`'s arguments.
   were uniformly 2-3x low, which pointed at something before all of them.
 - The arms of the hit test share their tails in the original. Setting `nHitType` before the common audio call, and not
   setting it where it keeps its declared value, gave that
-  ([symptom](../symptoms/2026-11-10-1711-a-statement-after-a-shared-tail-keeps-the-arms-apart.md)).
+  ([symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 - Smaller ones, each from the asm: `pVehicle == FindPlayerVehicle(...)` (`cmp edi, eax`), `rand() & 255` (`and eax,
   0xff`), `AffectsPed(this)` without `== true`, the bike's scale as an `if`, and a separate local for the rise distance,
   which the middle arm copies `fVehicleFront` into (its name is a placeholder).

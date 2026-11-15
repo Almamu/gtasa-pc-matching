@@ -14,7 +14,7 @@ operand first.
 safe yet: the if/return form moves `CGameLogic::Update` (442ad0), `InteriorGroup_c::SetupPaths` (595590) and
 Camera.cpp's run from 420da0 (plus the Stats.cpp and PedGroup.cpp pads), and the local form entryexits.cpp's run from
 43ee60, Update and SetupPaths. So the body form is a lever on every caller at once
-([2026-11-11-2133](2026-11-11-2133-header-parentheses-act-on-every-call-site.md)): look at what those three need under
+([2026-11-11-2133](../decompiling.md#floats-floats)): look at what those three need under
 it before taking it.
 
 **Update (2026-11-12, fm12):** on current main the if/return and bool-local forms move different functions: both break

@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
 
 Family: order
 
-**Symptom:** the one in [2026-11-08-1213](2026-11-08-1213-the-x-term-of-a-squared-distance-loads-its-factors-swapped.md):
+**Symptom:** the one in [2026-11-08-1213](../decompiling.md#statement-and-expression-order-order):
 `(A - p->GetPosition().x) * (A - p->GetPosition().x) + (B - ...y) * (B - ...y)` loads the x term's two `GetPosition()`
 pointers the other way round (2 bytes). Rewriting the expression doesn't reach it, but things elsewhere in the function do.
 In `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop` (428990, #27) an unused `int32 zzz = 0; zzz++;` added

@@ -17,7 +17,7 @@ of the diff our shorter output covers. What's left in them is the 9044 compiler'
 
 - `_rwD3D9ImageFindFormat` (`7ffff0`), 581 bytes to 385: the palette search sets a flag instead of having its index
   tested after the loop, so cl no longer unrolls the 16-entry loop by 8
-  ([2026-11-11-2054](../symptoms/2026-11-11-2054-a-search-loop-that-sets-a-flag-isnt-unrolled.md)). The rest is
+  ([2026-11-11-2054](../decompiling.md#loops-loops)). The rest is
   register allocation (image in ebx, depth in ebp and a 12-byte frame in the original) and the last return, which cl
   makes branchless; written as two returns it's 392 or 397.
 - `D3D9System` (`7f5f70`), 1565 to 1564: `behaviorFlags = 0;` before `if (EnableMultithreadSafe)`, as in

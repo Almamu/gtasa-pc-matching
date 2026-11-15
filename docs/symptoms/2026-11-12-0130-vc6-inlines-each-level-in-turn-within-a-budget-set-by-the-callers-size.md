@@ -22,7 +22,7 @@ original calls `D3D9SelectConvertFn` twice though it is small.
 So a call the original leaves out of line between two inlined copies of the same callee is a call inside an inlined
 helper. It's a second-level call, looked at once the first level has used up the budget. In `_rwD3D9RasterSetFromImage`
 the two `D3D9SelectConvertFn` calls sit in the inlined 16-bit helper
-([2026-11-12-0119](2026-11-12-0119-vc6-a-single-call-static-is-kept-once-the-caller-has-inlined-enough.md)). In
+([2026-11-12-0119](../decompiling.md#calls-and-inlining-calls)). In
 `D3D9System`, `rwDEVICESYSTEMOPEN` and `rwDEVICESYSTEMSTART` (whose `D3D9ClearCacheShaders` and `D3D9ClearCacheMatrix`
 the original calls, while it inlines the smaller `D3D9ClearCacheLights` after them) look like inlined helpers. The
 SDK's object has `D3D9DeviceSystemStop` and `D3D9DeviceSystemStandards` out of line, which would fit that pattern. With

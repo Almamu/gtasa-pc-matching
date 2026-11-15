@@ -9,8 +9,8 @@ source was already there but unrecorded, match too, with three copies other file
 
 **Learned:** Android's `||` in a `return false` test puts the shared failure block last, where the original has it in
 line: one `if` per test fixed four functions
-([symptom](../symptoms/2026-11-09-1914-an-or-in-a-return-false-moves-the-block-last.md)). Labels written
+([symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)). Labels written
 `Class__Method` or cut short aren't read by `c++filt`, which hid these copies from earlier scans
-([symptom](../symptoms/2026-11-09-1914-labels-c-plus-plus-filt-cant-read.md)).
+([symptom](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 **Left:** the rest of #36, as before. The two drafts say what differs.

@@ -29,7 +29,7 @@ argument's form and nesting the exit as an `if (!x) { ... }` changed nothing. Th
 to the same bytes there, and with it the call is no longer inlined and the frame is the original's: the function went
 from 833 bytes off to 76.
 
-This is [the `while` of 2026-11-11-0425](2026-11-11-0425-a-while-loop-before-a-call-keeps-it-a-call-where-a-for-inlines-it.md)
+This is [the `while` of 2026-11-11-0425](../decompiling.md#calls-and-inlining-calls)
 again, but there the loop came straight before the call, and here it's the first statement of the function, with three
 loops, a switch and a dozen tests between it and the call.
 

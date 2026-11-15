@@ -21,7 +21,7 @@
 - cl 13 inlines a callee defined further down the file (it compiles the callee first), so moving a definition below
   its caller doesn't stop an inline (see also #1895).
 - cl 13's inline cost rises once a caller has grown a lot
-  ([symptom](../symptoms/2026-11-12-0331-cl-13-raises-an-inline-s-cost-once-the-caller-has-grown.md)).
+  ([symptom](../decompiling.md#calls-and-inlining-calls)).
 
 **Left (leads)**
 - The original calls, ours inlines: `CEntity::PreRender` (535fa0) calls `operator*(const CVector &, float)` (40fec0)

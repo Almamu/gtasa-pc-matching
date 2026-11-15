@@ -20,7 +20,7 @@
 ## Learned
 
 - `sub_70F950` needed the `!` of `!GetIsVisible()` inside an inline of its own, and the object flags read through
-  inlines too ([extended symptom](../symptoms/2026-11-08-0329-a-bool-accessor-reads-its-bit-with-shr.md)).
+  inlines too ([extended symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 - `Process` passes `ListEntities` a flag through a `push 0` / `push 1` branch. `x != 0` and both ternaries gave `setne`,
   and only an if/else of two calls matched.
 

@@ -17,7 +17,7 @@ functions matched in `bageomet.c`. A `static` one can only come back once its ca
 compiled in the matching build if VC6 then keeps the call (the `RpClumpStreamRead` draft does for `DestroyClumpLight`
 and `DestroyClumpCamera`, and baclump.c compiles it for them now). `CountLight` came back with no extra compiled draft:
 once `RpClumpForAll*` had their real bodies, `RpClumpStreamWrite` matched and keeps the call itself
-([2026-11-12-0030](2026-11-12-0030-vc6-list-walk-returns-from-inside-the-loop.md)).
+([2026-11-12-0030](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 
 **More (2026-11-12, FAKEMATCH cleanup b):** compiling the callers' drafts in the matching build brought back as statics
 `ReallocAndFixupSuperBlock`, `PipelineTopSort` and `_NodeCreate` (p2define.c), `MatrixInvertGeneric` and

@@ -9,7 +9,7 @@ Worked up rw11's list (2026-11-11-1938) from the smallest difference, reading ea
   `if (!ok) return NULL; return arg;` branchless; `if (!ok) arg = NULL; return arg;`, the form the SDK's `HAnimOpen` and
   `UVAnimOpen` already have, gives the original's test and jump. FAKEMATCH #1811, as Android's own source for these
   three returns NULL. Written up in
-  [2026-11-11-2007](../symptoms/2026-11-11-2007-a-pointer-or-null-return-branches-when-the-argument-is-cleared.md).
+  [2026-11-11-2007](../decompiling.md#conditions-switches-and-branch-layout-flow).
 
 ## Changed, still a draft
 

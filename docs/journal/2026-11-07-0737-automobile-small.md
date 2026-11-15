@@ -11,7 +11,7 @@ functions, with four drafts.
   `unk_870fd0`, where `ProcessControlCollisionCheck` writes the wheel ratios. The floats from `870fc0` on are this file's
   `static const` values, so the rest of the unit can name them as it goes.
 - `FixPanel` loops over 4 panels and there are 3, the same bug Android's `SetBumperDamage` has a comment for.
-- `pOldMatTexture` has to be a file static ([symptom](../symptoms/2026-11-07-0737-a-file-static-store-can-sink-past-other-memory.md)).
+- `pOldMatTexture` has to be a file static ([symptom](../decompiling.md#globals-and-constants-data)).
 - `BoostJumpControl` here tests `m_aWheelRatios[0]` four times, and tests the horn rather than the jump. That's for the next part.
 
 Left as drafts: `GetDooorAngleOpenRatio(uint32)`, `IsDoorFullyOpen(uint32)` and `IsDoorClosed(uint32)`, which set their

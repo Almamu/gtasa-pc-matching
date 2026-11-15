@@ -14,7 +14,7 @@
 - `writeSaUtraxDat`, the folder walk, is a draft 9 bytes off, all in the shortcut part.
 - The asm's `riid` and `rclsid` are `IID_IShellLinkA` and `CLSID_ShellLink` now, and `writeSaUtraxDat` has a second
   label with its class in it, for the name check
-  ([a label that disagrees with the real name](../symptoms/2026-11-07-0818-a-wrong-label-needs-a-second-label.md)).
+  ([a label that disagrees with the real name](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 ## Learned
 
@@ -26,7 +26,7 @@
   front of the switch goes.
 - `getAudioFileTypeByName`'s loop counter is unsigned (`jb`).
 - A new inline getter in `FileMgr.h` didn't move anything else, unlike a new `CVector` member
-  ([a new member in a shared class moves another file's registers](../symptoms/2026-11-10-1721-a-new-member-in-a-shared-class-moves-another-files-registers.md)).
+  ([a new member in a shared class moves another file's registers](../decompiling.md#classes-vtables-and-exception-handling-classes)).
   Check with `build.py` either way.
 
 ## Left

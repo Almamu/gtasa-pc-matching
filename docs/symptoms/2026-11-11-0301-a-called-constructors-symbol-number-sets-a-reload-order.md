@@ -6,7 +6,7 @@ Family: locals
 
 **Symptom:** two reloads come out in the other order and nothing in the function moves them, but switching on unrelated
 header declarations does: `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, #56), as in
-[the drafts' header declarations](2026-11-11-0241-a-reload-order-that-only-the-drafts-header-declarations-give.md). It
+[the drafts' header declarations](../decompiling.md#registers-locals-and-the-stack-frame-locals). It
 builds an array of `CTaskComplexSequence`, so `__vector_constructor` gets the constructor's address, `0x40` and 8.
 
 **Seen:** compiling PedGroup.cpp straight with `CL.EXE` and comparing just that function's COMDAT bytes (8 compiles at a

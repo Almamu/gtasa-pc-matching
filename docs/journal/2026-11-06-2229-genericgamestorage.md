@@ -10,7 +10,7 @@ bytes, `CWorld::Players[2]` reaching `ms_aSectors`) went into `player.h` with `p
 `ResetSprintEnergy` and `SetWantedLevel`, and `Stats.h` Android's integer stat indices up to `TIMES_SAVED` (136). `Ped.h` and `player.h` are copied from #493
 (`chunk-231-copped`), which has `m_nHealth` at 0x540 as well, so the two stay identical where they overlap.
 
-**Learned:** PC's save slots are 8 rows of one-byte characters ([symptom](../symptoms/2026-11-06-2229-pcs-save-slots-are-eight-byte-strings.md)).
+**Learned:** PC's save slots are 8 rows of one-byte characters ([symptom](../decompiling.md#what-the-code-does-game)).
 `DoGameSpecificStuffBeforeSave` differs from Android in one place: PC clamps the health it gives the player,
 `MIN(CWorld::Players[0].MaxHealth, 200)`, where Android assigns `MaxHealth` as it is.
 

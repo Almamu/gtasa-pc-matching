@@ -6,7 +6,7 @@ whose bytes are the game's, each in its own file under `src/RenderWare/driver/d3
 38 match, 9 are drafts each saying what differs, and four big ones are still in asm (`D3D9AtomicDefaultInstanceCallback`,
 `_rxD3D9VertexShaderAtomicAllInOneNode`, `D3D9WorldSectorDefaultInstanceCallback`, `_rxD3D9VertexShaderWorldSectorAllInOneNode`).
 
-**Learned:** mapping the rest of #341 by masked bytes ([symptoms](../symptoms/2026-11-07-2056-rpworlds-d3d9-objects-in-the-game.md))
+**Learned:** mapping the rest of #341 by masked bytes ([symptoms](../decompiling.md#what-the-code-does-game))
 showed most of it is SDK code from rpworld, rpskin, rpmatfx and rwcore objects. Two new symptoms: the 9044 compiler's
 zero extension inside a loop and its `je` for a for loop's first test. The drafts are register allocation, a `push` placed
 before a test, merged `return FALSE` tails and the 9044 compiler keeping locals in dead argument slots.

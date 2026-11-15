@@ -5,7 +5,7 @@ the headers with `AudioEngine` declared on the file's first line, which is a FAK
 
 **Learned:** scanning `struct Dn;` lines added to the preprocessed file gives a period of exactly 64 and a window of 15, which
 only follows the lines ahead of AudioEngine's declaration, and whose start moves with the constant of the call that uses it.
-[The symptom](../symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md) has the numbers. Why the
+[The symptom](../decompiling.md#registers-locals-and-the-stack-frame-locals) has the numbers. Why the
 order of those two swaps the two loads later on is still unknown, as nothing traces the register allocator.
 
 **Decided:** no form of the function was looked for beyond that: the window depends on the symbol's number and a constant the

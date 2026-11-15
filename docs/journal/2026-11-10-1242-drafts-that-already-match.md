@@ -13,7 +13,7 @@
 ## Learned
 
 - `--all` compiles a draft with the file's other drafts. One that only matches that way needs a draft callee's body in the
-  file ([symptom](../symptoms/2026-11-10-1242-a-draft-that-try-func-all-calls-a-match.md)).
+  file ([symptom](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 ## Left
 

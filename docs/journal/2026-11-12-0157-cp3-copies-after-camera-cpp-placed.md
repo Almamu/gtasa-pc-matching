@@ -6,7 +6,7 @@
 relocations masked, in the run of the first file in `.text` that emits it, with no reference of the name landing
 elsewhere. cp2's sweep was re-run on main, with one change: Camera.cpp's out-of-line `CCamera::IsSphereVisible` (420c40)
 no longer counts as where Camera.cpp's code starts, since it sits in carctrl.cpp's run
-([symptom](../symptoms/2026-11-12-0157-a-real-function-inside-another-files-run-is-a-header-inline-so-skip-it-for-the-files-place.md)).
+([symptom](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 - carctrl.cpp's run (8): `4208a0` `CBoundingBox::GetBoundBoxMax`, `4209d0`/`4209f0` `CLinkAddress::operator==`/`!=`
   (one name each), `420ae0` `CGeneral::SetRandomSeed` (its `srand` call ties it among 168 names), `420af0`

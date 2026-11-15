@@ -8,7 +8,7 @@
   indexes (DARKBLUE_FRONTEND 12 and GREY 8, not Android's 13 and 9). Brackets round `16 * scale` and the SetScale height,
   and the first product as one term, gave the original's x87 order.
 - `CAERadioTrackManager::ChooseDJBanterIndex` (4ea2d0) matches: one shared call per banter group
-  ([symptom](../symptoms/2026-11-12-0457-one-call-per-group-of-arms-is-a-result-test-after-them.md)).
+  ([symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 - `SkinGeometryRead`, `SkinAtomicRead`, `SkinCreateSkinData`, `SkinFindNumUsedBones` (rpskin.c): matched here with
   SkinCreate a plain static and the old layout's arm first, but #1922 landed the same change first; main's side kept.
 

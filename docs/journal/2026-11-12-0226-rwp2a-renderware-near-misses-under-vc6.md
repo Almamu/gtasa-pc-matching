@@ -11,17 +11,17 @@ Matching (12, plus one matched the same way in #1903 at the same time):
 - `RwMatrixQueryRotate` (7f2720, bamatrix.c): the `MatrixInvertGeneric` draft (7f2160) is compiled above it now (still a
   draft), with `MatrixQueryRotate` out of `#ifdef NONMATCHING`.
 - `_rxD3D9VertexShaderWorldSectorAllInOneNode` (75ea00) and `_rpGeometryNativeRead` (763a80): block-scope locals declared
-  at the top ([symptom](../symptoms/2026-11-12-0226-vc6-lays-out-the-frame-by-the-block-a-local-is-declared-in.md)).
+  at the top ([symptom](../decompiling.md#registers-locals-and-the-stack-frame-locals)).
   D3D9pipe.h's vertex-shader node data and the two shader-constant externs are no longer behind `NONMATCHING`.
 - `RwImageAllocatePixels` (8027a0): the palette flag on its own and the size as `?:`
-  ([symptom](../symptoms/2026-11-12-0226-a-flag-and-a-ternary-move-an-if-arm-out-of-line.md)).
+  ([symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 - `_rpTriListMeshGenerate` (75d530): `numTriangles >= 2`
-  ([symptom](../symptoms/2026-11-12-0226-vc6-folds-n-greater-than-1-into-the-loops-first-test-but-not-n-ge-2.md)); rw21
+  ([symptom](../decompiling.md#loops-loops)); rw21
   landed the same fix in #1903 meanwhile, so the merge took main's text.
 - `RwD3D9GetCurrentD3DDevice` (7f9d50, d3d9device.c, now on VC6): the four render targets cleared in a `for` loop, whose
   zero the inlined stream loop then counts from (Android's unrolled stores keep the zero in another register).
 - `RpHAnimKeyFrameInterpolate` (7c5ca0) and `RpHAnimKeyFrameBlend` (7c60c0): the near-zero test written in the `if`
-  ([symptom](../symptoms/2026-11-12-0226-vc6-sets-a-register-for-a-float-flag-tested-later.md)).
+  ([symptom](../decompiling.md#conditions-switches-and-branch-layout-flow)).
 - `_rwD3D9Im2DRenderIndexedPrimitive` (7fbd30): each branch tests `bufferMem != NULL` and returns its own
   `SUCCEEDED(hr)`, with one `return FALSE` at the end (the original's three epilogues), `bufferMem` declared before
   `raster`, and the index buffer locked through `bufferMem` too (a pointer of its own gets a slot of its own).

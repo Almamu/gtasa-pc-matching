@@ -23,7 +23,7 @@
 - `GetHitFallFlagSet`'s copy is `? true : false` (the `!= 0` gave `neg`/`sbb`). `GetNoHitFallFlagSet` as an inline is
   inlined into ComputeDamageAnim's draft in either form, where the original calls it, so it stays declared only.
 - `TreatAsPlayerForCollisions`'s copy (541f70) needs a byte-wide bool that `ProcessCollisionSectorList`'s inlined use
-  doesn't allow ([symptom](../symptoms/2026-11-11-0158-a-byte-wide-bool-copy-against-its-inlined-uses.md)).
+  doesn't allow ([symptom](../decompiling.md#calls-and-inlining-calls)).
 - `CVector`'s constructor has two copies (404350 and 735fc0, the second recorded in lights.cpp), so the first can't be
   recorded under the same name: the link fails with a multiple definition.
 - `CMatrix::Scale(float, float, float)`'s copy (5a2e60) is a loop; Android's body unrolls fully, so it stays in asm.

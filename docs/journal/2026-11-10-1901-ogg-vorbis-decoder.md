@@ -12,7 +12,7 @@
 - `Initialise` is a draft 10 bytes off.
 - The vtable's label is `_ZTV16CAEVorbisDecoder` now, like the others, and `Initialise`, `FillBuffer` and `SetCursor`
   have second labels with their names in them, for the name check
-  ([a label that disagrees with the real name](../symptoms/2026-11-07-0818-a-wrong-label-needs-a-second-label.md)).
+  ([a label that disagrees with the real name](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 ## Learned
 

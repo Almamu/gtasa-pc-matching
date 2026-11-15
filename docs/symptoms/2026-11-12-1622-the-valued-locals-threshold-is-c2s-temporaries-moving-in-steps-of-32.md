@@ -33,7 +33,7 @@ What moves it, measured on the whole function (threshold in probes at the top of
 
 **Inlining a callee with a `new`:** `m_ListOfProcessedBuildings.Add(pBuilding)` gets no `C2LOG:` line and stays a call
 in a caller with no EH, even when Add is `__forceinline`. That's the rule
-[2026-11-12-0229](2026-11-12-0229-a-big-callee-is-turned-down-before-scoring-whatever-its-eh.md) found. With an EH local
+[2026-11-12-0229](../decompiling.md#calls-and-inlining-calls) found. With an EH local
 in the caller it's scored (`cost78=54 early=46 weighted=36`, `go=1`). The original's Update has no EH and has the node
 written out, so the written-out `new CPtrNodeDoubleLink(p)` plus the node's `Add` is the form that gives its bytes.
 

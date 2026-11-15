@@ -16,7 +16,7 @@
   last one it calls, in the SDK's order.
 - The vtable's label is `_ZTV13CAEWMADecoder`, and the seven slots with `CAudioFileWindowsMedia__` labels have
   second labels with their names in them, for the name check
-  ([a label that disagrees with the real name](../symptoms/2026-11-07-0818-a-wrong-label-needs-a-second-label.md)).
+  ([a label that disagrees with the real name](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 ## Learned
 

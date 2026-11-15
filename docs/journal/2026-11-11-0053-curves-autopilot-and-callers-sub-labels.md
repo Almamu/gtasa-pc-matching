@@ -18,13 +18,13 @@ Android's source (or from this binary, for the PC-only ones):
 
 - `CalcSpeedScaleFactor` and `CalcCurvePoint` store their zeros to `StraightDist1` and `StraightDist2` only in the arm
   that has no straight parts: Android's initialisation at the declaration put the stores ahead of the branch (the same
-  family as [a constant at a join](../symptoms/2026-11-08-1745-a-constant-at-a-join-is-an-assignment-in-that-branch.md)).
+  family as [a constant at a join](../decompiling.md#registers-locals-and-the-stack-frame-locals)).
   In `CalcCurvePoint` the stores come at the end of that arm, and only there did the frame come out the original's size.
 - `CalcCorrectedDist` works out `*pInterPol` before `CorrectedDist`, with `Total / TWOPI` as one factor.
 - A condition that tests one value again after a failed `&&` is an `if`/`else` assigning the comparisons
   ([symptom](../symptoms/2026-11-11-0053-a-value-tested-again-after-a-failed-and-is-an-if-else.md)).
 - In `ModifySpeed` parentheses round `DirXb * 0.01f` keep cl from multiplying by the `Int8` first, as with other
-  [parenthesised products](../symptoms/2026-11-07-1814-parenthesise-a-product-to-keep-its-factors.md). What's left is the
+  [parenthesised products](../decompiling.md#floats-floats). What's left is the
   scheduling of one integer load.
 - In `CColTrianglePlane::Set` the original reads the normal back from its compressed form before working out the plane's
   offset and principal axis.

@@ -5,7 +5,7 @@ run of copies, and `404350` matches as `CVector::CVector()` from IplStore.cpp. l
 `735fc0` is gone, and `735fc0` is back in asm.
 
 **Learned:** a file's copies come before its code, so the code after a copy says whose it is
-([symptoms](../symptoms/2026-11-11-0741-a-run-of-copies-belongs-to-the-code-after-it.md)).
+([symptoms](../decompiling.md#the-build-the-tools-and-the-toolchain-tools)).
 
 **Decided:** `404350` is `CVector()` because its callers construct 12-byte `CVector` arrays with it. `735fc0` has the same
 bytes, no callers and no class to go by, so it stays in asm under its placeholder. Copies whose following code is

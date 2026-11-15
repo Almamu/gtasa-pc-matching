@@ -5,7 +5,7 @@ Population.cpp in its own `#ifdef NONMATCHING` block, from Android's with PC's d
 one alias by hand for the non-matching link, `CPedGroupPlacer::ComputeRandomisedGangSize` (`dummy_610DB0`).
 
 **Learned:** the original inlines all of `PlaceCouple` here, and cl won't
-([the symptom](../symptoms/2026-11-10-2000-an-inlined-function-with-eh-is-turned-down-before-scoring.md)). PC has no
+([the symptom](../decompiling.md#calls-and-inlining-calls)). PC has no
 look-ahead along the player's car's speed, no mobile visuals setting and no hospital multiplier; it tests the wanted
 level as `> 2`, sets `bMoreCopsNeeded` and `pFirstPed` where they're declared, and lets an out-of-hours sunbather clear
 `bGoAhead` rather than return. The cop checks are inlined `HasModelLoaded`s of 285-287 and the weapons' models, and

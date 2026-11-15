@@ -6,7 +6,7 @@ Family: calls
 (or calls one where this build inlines it), and it looks as if the original ran out of an inlining budget part-way
 through, as VC6 does in RenderWare
 ([2026-11-12-0130](2026-11-12-0130-vc6-inlines-each-level-in-turn-within-a-budget-set-by-the-callers-size.md),
-[0735](2026-11-12-0735-vc6-an-inline-budget-the-original-runs-out-of.md)).
+[0735](../decompiling.md#calls-and-inlining-calls)).
 
 **Seen** (measured with `tools/logging-cl.py` and the game's flags on generated files, `src/Game/Maths/Vector.h`'s inlines,
 scripts in the agent's `build/rinl/`):
@@ -32,7 +32,7 @@ scripts in the agent's `build/rinl/`):
 - **Earlier inlined code doesn't move later weights:** a site under three nested `if`s scored the same after 20 inlined
   clamps (with their own branches) as after 20 calls, or nothing.
 - **What does move a site:** its own block's weight
-  ([2026-11-11-1538](2026-11-11-1538-branch-probability-moves-inline-weights.md),
+  ([2026-11-11-1538](../decompiling.md#calls-and-inlining-calls),
   [1540](2026-11-11-1540-a-calls-inline-weight-follows-the-loops-and-branches-ahead-of-it.md)), and its arguments: `g[0]`
   costs 3 less than `g[5]`, a constant float argument less than a variable, an argument that is itself a call 3 more. In
   a `switch` the cases' weights follow how many labels it has: in `CCam::Process_M16_1stPerson` (5105c0) each attach
