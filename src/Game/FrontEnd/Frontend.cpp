@@ -904,6 +904,11 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (probeacc, 2026-11-15) Tagged-pad search on tvapply's 2d + k rule, nothing exact: with the two brackets dropped
+// (d = 2), 1 to 16 unused Int32s at the top give the base for 1-3, 573 bytes for 4-6, 864 for 7-13 and 2412 for 14-16;
+// the same with `m_field5a && !m_field5b` as nested ifs, the Z test as two ifs with a goto or with `!= 0`, and the
+// first DrawRect's sizes cast to float (byte-neutral, no change). The zoom's `ScreenPos.x - MAP_OFFSET_X - 140.0f`,
+// MAX for the 70.0f floor and PlayerPos built straight from the call change the code. So d = 4 isn't found yet.
 // (tvapply, 2026-11-15) With #2579's late-temp log: the late temps start at tv1440 and tv1528 is the 89th, all made by
 // the function VN walk ahead of the section test (6 for the Z key test, 2 per member store, 23 for the zoom block, 12
 // for max_n..max_e, 6 for xxx/yyy, 8 for `m_field5a && !m_field5b`, 2 parens in the first DrawRect's CRect). With k

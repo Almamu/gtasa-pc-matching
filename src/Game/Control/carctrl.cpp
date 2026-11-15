@@ -4196,6 +4196,10 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
 }
 
 #ifdef NONMATCHING
+// (probeacc, 2026-11-15) Tagged-pad search, nothing exact (normalised/masked counts of a sequence diff, base 211/123):
+// 1 to 40 unused valued Int32s and an increment at the top (#2104's form) give 138/89 at best (2-5 and 25), 146/97 for
+// most counts and the base at 33-40. ClosestNeighbour volatile (211/121) or its address taken in a dead `if (0)` after
+// its -1 (146/97), with 2 unused ints 135/81: the -1 then goes to memory, but the rest of the registers stay.
 // CURRENT (stalecom, 2026-11-15): 1560 bytes, 118 masked instructions off (rank-drafts on 0233fa941). The code and its
 // order are the original's; registers and frame slots differ from the orientation loop's set-up on (the original
 // keeps ClosestNeighbour in memory and stores its -1 as a word, zeroes the loop's other two slots from `xor ebx, ebx`,
@@ -8959,6 +8963,11 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (probeacc, 2026-11-15) asm4's 95 dead statements reproduced (110 -> 19 bytes; 93, 94, 96 and 97 leave 110-111), as
+// a tagged pad it would still leave Interp's fstp: the original issues `fstp Interp; fild InvertDirOldLink` before
+// OldLink's DirXb movsx, this the movsx first. Not moved by Interp without its outer brackets (751 bytes), without the
+// divisor's cast (19), with both casts bracketed (989), by one to eight more dead member stores or `Interp = 0.0f`
+// in the block (19), or by the block after Interp with a late-folded reader of Interp (94 statements: 19).
 // (asm4, 2026-11-15) MEASURED: DirVec2's operand order is only the late temporaries' count. A false flag's dead block,
 // `bool bDebug = false; if (bDebug) { pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f)); ... }`, leaves every byte as
 // it is (13 masked, 110 bytes, for 1 to 4 statements) but its IL still numbers C2's temporaries: the wobble's seed,

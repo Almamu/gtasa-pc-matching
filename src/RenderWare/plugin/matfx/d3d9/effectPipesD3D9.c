@@ -2738,6 +2738,13 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (probeacc, 2026-11-15) Tagged-accept search, nothing exact. rwtag's ?: (dispatch or dispatchArg as the condition)
+   reproduced at 4 (0 masked); on top of it a second identical-arms ?: in uvAnim's or dualData's assignment, or in the
+   dispatch argument, stays 4 or gets worse (27 to 1548). No-op argument forms (`+ 0`, `&m[0]`, `uvAnim[0].`, casts
+   through RwUInt32, comma expressions), identical-arms ?: on the dispatch argument alone (nine conditions),
+   do-while(0) round the call or the arm, a goto past it and dead `if (0)` blocks leave 6. Taking an address in a dead
+   `if (0)` (passed to RwD3D9SetTexture) changes the code: dispatchArg's gives 51 bytes (3 masked), the others 11-62
+   masked. */
 /* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), still 6: a ?: with identical arms anywhere in the UV call
    (`(c) ? uvAnim->baseTransform : uvAnim->baseTransform` with c = dispatch, dispatchArg or `dispatch == NULL`) turns
    the call's dispatch into a coloured range and gives 4 (0 masked): desc and the base raster then take the SDK
