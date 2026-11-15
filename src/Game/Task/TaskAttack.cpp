@@ -488,7 +488,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
     if (m_nNextAttackTime == 0)
     {
         float fAttackTimeMult =
-            CGeneral::GetRandomNumberInRange(0.25f, 1.25f) / (0.7f * (fShootRate * m_fAttackFreq / 40.0f) + 0.3f);
+            CGeneral::GetRandomNumberInRange(0.25f, 1.25f) / (0.3f + 0.7f * (fShootRate * m_fAttackFreq / 40.0f));
         m_nNextAttackTime = DEFAULT_FIGHT_ATTACK_PERIOD;
         m_nNextAttackTime *= fAttackTimeMult;
         m_nNextAttackTime += CTimer::GetTimeInMilliseconds();
@@ -6410,7 +6410,7 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPe
         }
         else
         {
-            fRadius = (fTimeLapsed - fMinTime) * (fMinRadius - fMaxRadius) / (fMaxTime - fMinTime) + fMaxRadius;
+            fRadius = fMaxRadius + (fMinRadius - fMaxRadius) * (fTimeLapsed - fMinTime) / (fMaxTime - fMinTime);
             pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fRadius,
                                                           TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
                                                           TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
