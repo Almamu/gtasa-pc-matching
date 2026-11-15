@@ -95,6 +95,7 @@ name,label
 ?MapLegendList@CRadar@@2PAFA,_ZN6CRadar13MapLegendListE
 ?NavigationZoneArray@CTheZones@@2PAVCZone@@A,_ZN9CTheZones19NavigationZoneArrayE
 ?NearScreenZ@CSprite2d@@2MA,_ZN9CSprite2d11NearScreenZE
+?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
 ?RadarBlipSpriteFilenames@@3PAUsFilename@@A,RadarBlipSpriteFilenames

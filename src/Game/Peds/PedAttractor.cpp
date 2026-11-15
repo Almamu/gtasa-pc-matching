@@ -118,90 +118,10 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
     }
 }
 
-#ifdef NONMATCHING
-// (fresh2, 2026-11-15) With tonight's rank rule (#2605: equal Sethi-Ullman counts, so the symbol numbers' hash decides;
-// the higher rank is the fld operand), the commute log of line 220 (fDot) reads `(mul w.y$26 n.y$16) (mul w.z$21
-// n.z$18) (mul w.x$24 n.x$14)`, and the sum order y, z, x is the original's. The one difference left is the z product:
-// w.z ($21, 0x2a0) outranks n.z ($18, 0x240), so ours loads w.z first, and the original loads n.z. That needs n.z
-// numbered above w.z while w.x and w.y stay above n.x and n.y. A count shift can't do it, as it moves every later
-// number together. The split order has to change instead: w's members are numbered z, x, y (21, 24, 26) after n's x, y,
-// z (14, 16, 18). Tried without a change (2-3 masked): fDot as DotProduct(w, n) or DotProduct(n, w), the flat products
-// with w first, and w built member by member (x, y, then z = 0, or z first). line-diff shows nothing new here: the
-// DotProduct and constant-first forms clangcol recorded below.
-// (x8g, 2026-11-14) No getter for X8's nodes: everything the DWARF inlines ahead of fDist is a reference getter
-// (GetPosition), the effect helpers with CVector(const RwV3d &) and DotProduct, all as written here. With the
-// original's text (#2394: `-DotProduct(n, vv)`, `DotProduct(n, vPedPos) + d`, `DotProduct(w, n)`, constant-first
-// compare) it's 15 bytes; d as `-(DotProduct(n, vv))`, `(-DotProduct(n, vv))` or `0.0f - DotProduct(n, vv)` the same,
-// `-DotProduct(vv, n)` 21.
-// (clangcol, 2026-11-14) The original's DWARF and line columns give its text (r15c clang on candidates gives the
-// same rows): `float d = -DotProduct(n, vv);` (the negation folds into fDist's subtract; PC's fchs/fadd show it),
-// `const float fDist = DotProduct(n,vPedPos) + d;` (its one operator at 1765:44, after the call), `const float fDot =
-// DotProduct(w, n);` (that inline's v1 has a location, r0 = &w, which r15c gives only for (w, n): n lives in
-// registers) and `CPedGeometryAnalyser::WANDER_PATH_CLEAR == CPedGeometryAnalyser::IsWanderPathClear(...)` (the call's
-// row at 1775:57, after the constant). Written so, fDot sums as the original (y, z, x) and only fDist's sum is off
-// (z, y, x against z, x, y): 15 bytes. Its x product needs to rank above its y one, [$T+0] + 2 n.x > [tv334+0] + 2 n.y
-// (the GetPosition temporary $21 ranks a008, tv334 8008): one or two more front-end symbols ahead of fDist (unused
-// ints anywhere before it) or two more C2 temporaries (brackets round fDist's and d's right-hand sides) give that, but
-// then fDot's x and z products swap (4 bytes), an order set after the commute (whose fDot lines read y, x, z in
-// every case). 96 combinations of those brackets, the compare's order and 0-2 extra symbols give only 15 or 4 bytes.
-// The written-out form below stays the closest.
-// (near8, 2026-11-14) No front-end symbol can make up swaps' 9 (below): with fDot as DotProduct, n.x ($22) and w.z ($16)
-// are first-pass numbers while n.z ($227) and w.x ($224) come from the later pass, so k symbols numbered ahead of w.z
-// add 3k to both sides of 2 w.z + n.z > w.x + 2 n.x, k between w.z and n.x add k to the left and 3k to the right, and
-// k after n.x add k to both; only later-pass numbers between w.x and n.z (10 of them; n.y and vv.y sit there now) would
-// do. Measured: 1-19 unused ints at the top give 4 or 15 bytes, 1-15 just ahead of fDot the same. That form (fDist as
-// `d + DotProduct(n, vPedPos)`) also sums fDist's products z, y, x where the original sums z, x, y. In the written-out
-// form here all six are first-pass (n 14/16/18, w 24/26/21), and y > z > x with n.z loaded first needs
-// 52 < n.z + 2 w.z < 58 with w.z < n.z = 18, which no shift of w.z alone gives.
-// (swaps, 2026-11-14) With fDot as DotProduct(n, w) and fDist as `d + DotProduct(n, vPedPos)` (or `... + d`), all
-// three of fDot's products load as the original's (n.z first) and only their sum order is off: y, x, z against y, z, x
-// (15 bytes). A product ranks as its higher operand plus twice the lower (+30h), so the original's order needs
-// 2 w.z + n.z > w.x + 2 n.x in symbol numbers; here w.z is $16 and n.x $22 (first pass), n.z $227 and w.x $224 (later
-// pass), 9 short. Still 15 bytes with fDot, fDist or d const or not and w by its constructor; w built from its three
-// values is 8, member by member 19-42, `CVector w = vPedPos; w -= vv;` 154, a reference to the ped's position in the
-// shelter branch 4.
-// (opx, 2026-11-13) The commute log: n is $14/$16/$18 (x/y/z), w $24/$26/$21, vv $30/$27/$195, and the z product puts
-// w.z ($21, rank 02a0) before n.z ($18, 0240). The original needs w.z below n.z with the sum still y, z, x (with ranks
-// 32n, wy + 2ny > nz + 2wz > wx + 2nx), e.g. w.z 13-17. Of 2592 combinations of the shelter branch's local, the
-// declarations, vPedPos (reference or copy), d, fDist, w and fDot forms, only `CVector w; w = vPedPos - vv;` with fDist
-// through DotProduct sorts fDot as the original does, and it adds a frame slot (149 bytes). Android's text gets the three
-// products right (w.z $16) but sums y, x, z. w filled member by member in each of the six store orders, with every d,
-// fDist and fDot form (216), doesn't either: w is always numbered after n.
-// (x87a, 2026-11-12) By #2054's rule (docs/symptoms/2026-11-12-1732-*) this pair can't come from reference order: n and
-// w are both stack locals and n is always referenced first (ComputeEffectForwardDir), so w loads first in all three
-// products, while the original loads n.z first in the z one. Also no change: brackets round n.z, w.z, both, or every n
-// component (2-4 bytes), DotProduct(n, w) or (w, n), w built by its constructor or component by component with w.z
-// first (13-15). Brackets don't move a stack local (only a member read through two pointers, see FightHitCar).
-// (tiny6, 2026-11-12) No change: 0 to 63 declarations inserted just ahead of the function (moves only its own params'
-// and locals' symbol numbers) all keep the 2 bytes, and the logging compiler lists only 2.0f (bucket 0) and 1 (bucket
-// 1) as unused constant temporaries, whose spellings (2, 2.0, false, 0 for 0.0f, 1 for true) fold to the same; every
-// combination of fDist's forms (current, Android's `DotProduct(n, vPedPos) - d`, `+ d`, `d +`), fDot's (written out,
-// DotProduct(n, w), DotProduct(w, n)), an early `return false` on fDist, one `&&` for the two tests, `CVector n, vv;`
-// and `CVector w; w = ...;` (192 compiled, none below 2); gen.py's generators and call brackets.
-// 2 bytes: the last dot product's z term loads w.z and multiplies by n.z, where the original loads n.z first (fld
-// [esp + 0xc]; fmul [esp + 0x18]), whichever way round it's written. Android's (d = DotProduct(n, vv), fDist =
-// DotProduct(n, vPedPos) - d, fDot = DotProduct(n, w)) is 15 bytes off: the original negates d and adds it, and its
-// second dot product sums x, z, y; the written-out sums here are the closest of the term orders and DotProduct forms
-// tried (#454 has the same family)
-// Also tried (#235, 2026-11-11): the call-argument parentheses search, parentheses round the dot product's terms, its
-// terms in other orders, w through FromSubtract (with DotProduct either way round), w built from its three values, and
-// 1 to 6 extra valued locals.
-// Also tried (pass 2, 2026-11-11): every operand order of fDot's three products (cl normalises them), fDot through a
-// reference to n or to w, w built component by component or declared at the top, fDist's forms (const or not, in
-// the if, bracketed -DotProduct, DotProduct(vv, n)) and nr2's pg3 parentheses search: still 2 bytes.
-// Also tried (p3a, 2026-11-12): the dot product written in the if (DotProduct either way round, bracketed),
-// `ms_fInfluenceCosTheta < fDot`, fDot not const, a reference to w, w by `-=` or assigned after its declaration: no
-// better.
-// (na6, 2026-11-12) The original's fDot is w.y*n.y, n.z*w.z, w.x*n.x: the y and x products load w first and the z one
-// n first. That is the valued-locals family (docs/symptoms/2026-11-09-1505), but no count reaches it: 0 to 40 `int
-// zzN = 0;` probes at the top of the body give 2, 4, 6, 13 or 17 bytes, and 0 to 63 just before fDot repeat 2, 4, 8 and
-// 15 with a period of 8. Android's plane form (`d + DotProduct(n, vPedPos)` or `DotProduct(n, vPedPos) + d`) keeps fDist
-// right, but with DotProduct for fDot the fDist terms move (15 bytes), and 0 to 40 probes on that form give 4, 11 or
-// 15. vPedPos declared ahead of n or of vv changes the frame (232 bytes or more). In a cut-down copy (scratch) DotProduct(n, w)
-// with the plane form gives exactly the original's fDot at +7 to +9 valued locals, so the term order is the count's.
-// (mclose, 2026-11-13) Masked diff: 2 instructions, the z product's load order only. Reference locals don't reach it
-// either: 1 to 9 `const CVector &` to n just before fDot give 2, 6, 12 or 6 masked instructions, and Android's text
-// (8) with the same references stays at 8 to 14.
+// The DWARF's text (clangcol, 2026-11-14): the plane distance as `DotProduct(n, vPedPos) + d`, fDot as `DotProduct(w,
+// n)` and the constant first in the wander-path compare. It matches, and VC10 compiles it to the Steam exe's 606ff0
+// byte for byte, where the written-out sums this draft had were 169 bytes off there (Steam keeps d in a slot of its
+// own; steamdr, 2026-11-15).
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)
@@ -218,24 +138,23 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
     ComputeEffectPos(pEffect, mat, vv);
     float d = -DotProduct(n, vv);
     const CVector &vPedPos = pPed->GetPosition();
-    const float fDist = d + (n.x * vPedPos.x + n.y * vPedPos.y + n.z * vPedPos.z);
+    const float fDist = DotProduct(n, vPedPos) + d;
     if (fDist > 0.0f)
     {
         CVector w = vPedPos - vv;
         w.z = 0.0f;
         w.Normalise();
-        const float fDot = n.x * w.x + n.y * w.y + n.z * w.z;
+        const float fDot = DotProduct(w, n);
         // Android compares with 0.25f; this build reads the constant at the end of the file's own
         if (fDot > ms_fInfluenceCosTheta)
         {
-            if (CPedGeometryAnalyser::IsWanderPathClear(vPedPos, vv, 2.0f, 0) ==
-                CPedGeometryAnalyser::WANDER_PATH_CLEAR)
+            if (CPedGeometryAnalyser::WANDER_PATH_CLEAR ==
+                CPedGeometryAnalyser::IsWanderPathClear(vPedPos, vv, 2.0f, 0))
                 return true;
         }
     }
     return false;
 }
-#endif
 
 std::vector<CVector> CPedShelterAttractor::ms_displacements;
 

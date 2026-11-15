@@ -2617,7 +2617,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
 
             if (!unk_c278e0)
             {
-            if (XLoop != 0 && YLoop != 0)
+            if (YLoop != 0 && XLoop != 0)
             {
                 TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
