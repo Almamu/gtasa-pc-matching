@@ -80,6 +80,9 @@
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
 
+// Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 // CEntity's inline (Android's Entity.h), defined where its copy is (5de750)
 inline void CEntity::SetTypePed()
 {
@@ -1007,9 +1010,8 @@ bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
 {
     float fViewAngle, fHeadingAngle, AngleDiff;
 
-    fViewAngle = CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y, GetPosition().x,
-                                                 GetPosition().y) *
-                 PI / 180.0f;
+    fViewAngle = DEGTORAD(CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y,
+                                                          GetPosition().x, GetPosition().y));
     if (fViewAngle > TWOPI)
     {
         fViewAngle -= TWOPI;
@@ -1617,10 +1619,8 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
     if (doWobble)
     {
         m_wobble = TWOPI;
-        m_wobbleSpeed =
-            (m_vecCurrentVelocity.x * m_vecCurrentVelocity.x + m_vecCurrentVelocity.y * m_vecCurrentVelocity.y) *
-                20.0f +
-            0.4f;
+        m_wobbleSpeed = 0.4f + 20.0f * (m_vecCurrentVelocity.x * m_vecCurrentVelocity.x +
+                                        m_vecCurrentVelocity.y * m_vecCurrentVelocity.y);
     }
 
     if (m_nPhysicalFlags.bIsInWater)
@@ -2932,7 +2932,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         if (m_nPedFlags.bCheckColAboveHead)
         {
             float fDistGroundToCol =
-                pColData->m_pSphereArray[0].m_vecCentre.z - pColData->m_pSphereArray[0].m_fRadius + 1.0f;
+                1.0f + (pColData->m_pSphereArray[0].m_vecCentre.z - pColData->m_pSphereArray[0].m_fRadius);
 
             pColData->m_pLineArray[1].m_vecStart.z = fTopOfCol;
             pColData->m_pLineArray[1].m_vecStart.z -= fDistGroundToCol;
@@ -3104,8 +3104,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 }
 
                 float fHitGroundHorz =
-                    CMaths::Max(0.0f, fHitGround - fHorzThreshHold) * FALL_HURT_MULT_H;
-                fHitGround = fHitGroundHorz + CMaths::Max(0.0f, fVertThreshHold - vecLandSpeed.z) * FALL_HURT_MULT_V;
+                    FALL_HURT_MULT_H * CMaths::Max(0.0f, fHitGround - fHorzThreshHold);
+                fHitGround = fHitGroundHorz + FALL_HURT_MULT_V * CMaths::Max(0.0f, fVertThreshHold - vecLandSpeed.z);
 
                 if (vecLandSpeed.z < FALL_HURT_SPEED_DIE)
                     fHitGround = 500.0f;

@@ -798,9 +798,10 @@ void CBike::ProcessControl()
                     0.075f * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BIKE_BALANCE_DAMPING);
                 float fWheelieDampingMult = 0.25f * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BIKE_BALANCE_DAMPING);
                 if (GetMatrix().GetForward().z < 0.0f)
-                    TurnResistance.x *= 0.9f + MIN(fMinWheelieDampingMod,
-                                                   fWheelieDampingMult * CMaths::Abs(pBikeHandling->fStoppieBalancePoint -
-                                                                                     GetMatrix().GetForward().z));
+                    TurnResistance.x *=
+                        0.9f + MIN(fMinWheelieDampingMod,
+                                   fWheelieDampingMult *
+                                       CMaths::Abs(pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z));
             }
         }
 
