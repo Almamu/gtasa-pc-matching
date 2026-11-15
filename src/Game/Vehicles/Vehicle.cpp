@@ -1134,7 +1134,7 @@ void CVehicle::ResetAfterRender()
 void CVehicle::Render()
 {
     CCarFXRenderer::RemapDirt((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()),
-                              (UInt32)nBodyDirtLevel & 15);
+                              GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }
 
