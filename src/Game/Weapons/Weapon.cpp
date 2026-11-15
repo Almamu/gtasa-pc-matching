@@ -1462,6 +1462,13 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
     }
 }
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so). libGTASA puts the
+// asin's negation, the multiply and the divide of DoBulletImpact's two fAngleOfIncidence lines at the right-hand
+// side's first column, so the original wrote them through a macro, and its outer brackets are the scheduler node that
+// puts the fmul ahead of the argument's push ecx. FireAreaEffect above uses Maths.h's constant of the same name.
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 // (solo23, 2026-11-14) With exception handling, every call refers to an alias built from the last block that declares
 // a local whose address is taken, which keeps that block's escaping locals live from the first call to the last
 // (docs/symptoms/2026-11-14-0515-with-exception-handling-the-last-block-with-an-address-taken-local-decides-what-every-call-keeps-live.md).
@@ -1570,8 +1577,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1762,8 +1768,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }

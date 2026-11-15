@@ -991,8 +991,8 @@ void CWaterLevel::SyncWater()
 
 bool CWaterLevel::IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue)
 {
-    const int32 nSectorX = CMaths::Floor(pos.x / 50.0f + 60.0f);
-    const int32 nSectorY = CMaths::Floor(pos.y / 50.0f + 60.0f);
+    const int32 nSectorX = SECTOR_FROM_COORD(pos.x);
+    const int32 nSectorY = SECTOR_FROM_COORD(pos.y);
 
     if (nSectorX < nBorderValue || nSectorX >= 120 - nBorderValue)
     {

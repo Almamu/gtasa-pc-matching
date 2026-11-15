@@ -72,12 +72,7 @@ class CReplay { public: static uint8 Mode; };
 // at one column, a macro's, with the `+ 100.0f` after it at a column of its own. Name ours, not the original's
 // (unconfirmed).
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
-// A world coordinate in sectors and in LOD sectors (the frustum triangles CWorldScan::ScanWorld takes): libGTASA's
-// line table has each frustumTri line's load, divide and add at the one column of the right-hand side's start, a macro's,
-// in ScanWorld, GetObjectsInFrustum and RequestObjectsInFrustum. Names ours. The body's brackets are its #615 scheduler
-// nodes: ScanWorld's last block needs them to put its second CWorldScan::ScanWorld's pushes among the first stores.
-#define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)
-#define WORLD_TO_LOD_SECTOR(x) (((x) / 200.0f) + 15.0f)
+// WORLD_TO_SECTOR and WORLD_TO_LOD_SECTOR, the frustum triangles' conversions, are in World.h.
 
 CVector CRenderer::ms_vecCameraPosition;
 float CRenderer::ms_fCameraHeading;
