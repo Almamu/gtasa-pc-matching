@@ -1,5 +1,7 @@
 # A value set in an if and tested after it raises every later call's inline weight
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a big function inlines small helpers all through it that the original calls (`CVector::MagnitudeSqr`,

@@ -1,5 +1,7 @@
 # A last test the original shares with an earlier path is an `if` and a `return true`, not a returned compare
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a `bool` function whose last test is a float compare, and the original's code for it is one block that two

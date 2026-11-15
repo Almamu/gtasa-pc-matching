@@ -1,5 +1,7 @@
 # A test before a switch keeps its zero case, and changes what's inlined
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch on a byte starts with `test al, al; je end` and only then `movzx eax, al; dec eax; je ...`, where

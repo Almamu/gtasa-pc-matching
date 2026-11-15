@@ -1,5 +1,7 @@
 # A header's extra declarations flip which of two reloads comes first
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: order
 
 **Symptom:** a function that matched stops matching after merging `main`, though nothing it uses changed: two loads from

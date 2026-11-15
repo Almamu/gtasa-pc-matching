@@ -1,5 +1,7 @@
 # The first initialiser that divides by an integer global folds its value, the next one loads it
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a static initialiser that divides a float by a global integer compiles to `fld x; fmul [__real@1/n]` (the

@@ -1,5 +1,7 @@
 # ProcessArrestCamOne follows two symbols' buckets, and its windows aren't single crossings
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** `CCam::ProcessArrestCamOne` (518500) swaps `mov eax, nUsingWhichCamera` and `mov esi, [esp + 1Ch]` at its

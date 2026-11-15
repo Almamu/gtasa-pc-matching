@@ -1,5 +1,7 @@
 # An enum added to a shared header moved another file's locals
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** after adding Android's three-value `GROUP_COMMAND_*` enum to `CEventPlayerCommandToGroup` in Events.h, the

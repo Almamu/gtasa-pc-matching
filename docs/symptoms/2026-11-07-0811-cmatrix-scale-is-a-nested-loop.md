@@ -1,5 +1,7 @@
 # CMatrix::Scale is a loop in a loop, which keeps the outer one from unrolling
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a scale of a CMatrix's three axes comes out fully unrolled (nine `fmul`s), where the original keeps a loop of three

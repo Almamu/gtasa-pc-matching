@@ -1,5 +1,7 @@
 # A commutative load order follows the memory accesses ahead of an operand's first use
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: floats
 
 **Symptom:** `fld a / fadd b` where the original has `fld b / fadd a` (or a product's two inlined copies paired the other

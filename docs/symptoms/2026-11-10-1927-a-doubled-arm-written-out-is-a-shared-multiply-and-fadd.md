@@ -1,5 +1,7 @@
 # A conditional doubling is an else-if arm with `* 2.0f`
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original loads `CTimer::ms_fTimeStep` before a test and multiplies it by a constant in each arm, and one

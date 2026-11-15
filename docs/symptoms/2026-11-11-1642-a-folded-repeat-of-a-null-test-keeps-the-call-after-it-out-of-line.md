@@ -1,5 +1,7 @@
 # A folded repeat of a null test keeps the call after it out of line
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a small inline in an `&&` chain is inlined where the original calls its out-of-line copy, and the logging

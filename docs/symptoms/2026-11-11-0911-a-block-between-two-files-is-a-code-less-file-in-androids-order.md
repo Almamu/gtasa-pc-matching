@@ -1,5 +1,7 @@
 # A header-constant block between two files is a file with no code, where Android's file order puts one
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Seen:** four initialiser blocks sat between two recorded files' blocks with no file of this binary's `.text` between

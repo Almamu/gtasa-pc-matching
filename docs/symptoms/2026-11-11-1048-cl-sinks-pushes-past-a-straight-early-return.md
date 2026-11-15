@@ -1,5 +1,7 @@
 # cl sinks callee-saved pushes past an early return that the RenderWare original saves on entry
 
+Folded into docs/decompiling.md#callee-saved-saves on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a RenderWare function is the original's byte for byte except its prologue: the original pushes `ebp` and

@@ -1,5 +1,7 @@
 # A bool kept on the stack is set, and the loop left
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original stores a `false` byte to the stack before a loop (`mov byte ptr [esp + 13h], 0`) and returns it

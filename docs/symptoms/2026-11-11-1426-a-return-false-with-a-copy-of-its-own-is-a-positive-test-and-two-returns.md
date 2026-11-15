@@ -1,5 +1,7 @@
 # A `return 0` that keeps its own copy, beside merged ones, is a positive test and two returns
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** several `return 0`s of a function merge into one block, but one of them keeps a copy of its own, and none of

@@ -1,5 +1,7 @@
 # An `else` round the rest of a function keeps the first return's copy of a shared return
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** several early returns of the same value (`return false;`, `return NULL;`) are merged into one block, and

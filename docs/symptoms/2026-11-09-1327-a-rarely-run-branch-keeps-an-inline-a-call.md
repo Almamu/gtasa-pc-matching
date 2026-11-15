@@ -1,5 +1,7 @@
 # A rarely run branch keeps an inline a call
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an inline (`CPlaceable::GetMatrix`) is a call in one arm of an `if` and inlined in its `else`, where the

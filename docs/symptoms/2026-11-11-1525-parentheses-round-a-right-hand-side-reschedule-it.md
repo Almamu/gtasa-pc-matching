@@ -1,5 +1,7 @@
 # Parentheses round an assignment's right-hand side, or round a term, reschedule it
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the same instructions as the original, but a commutative x87 load order (`fld [ecx + 4]; fadd [ecx + 0xc]`

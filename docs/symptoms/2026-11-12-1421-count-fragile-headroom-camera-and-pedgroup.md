@@ -1,5 +1,7 @@
 # Count-fragile windows: Camera.cpp's two are wide or centred, PedGroup's is one bucket
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** measured with 0-64 `void zzPad<k>();` lines at line 1 of the unit (cntfrag's nsweep.py, symptoms

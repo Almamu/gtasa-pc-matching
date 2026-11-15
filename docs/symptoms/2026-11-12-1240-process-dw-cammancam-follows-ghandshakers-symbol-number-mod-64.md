@@ -1,5 +1,7 @@
 # Process_DW_CamManCam's stack slots follow gHandShaker's symbol number mod 64
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** `CCam::Process_DW_CamManCam` (`51b120`) differs by 109 bytes, all stack offsets: `this`, two `tv` temporaries,

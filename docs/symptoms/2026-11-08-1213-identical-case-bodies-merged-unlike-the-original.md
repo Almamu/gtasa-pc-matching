@@ -1,5 +1,7 @@
 # Identical case bodies merged although written apart, where the original keeps them with other registers
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch comes out shorter than the original by about one case body: the original has two copies of the same

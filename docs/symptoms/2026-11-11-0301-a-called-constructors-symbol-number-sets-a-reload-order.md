@@ -1,5 +1,7 @@
 # A called constructor's symbol number sets a reload order, in a window one value wide
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two reloads come out in the other order and nothing in the function moves them, but switching on unrelated

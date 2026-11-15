@@ -1,5 +1,7 @@
 # A call's inline weight follows the loops and branches ahead of it, before they're folded
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** cl inlines a small function where the original calls it, and the logging compiler shows `early` above

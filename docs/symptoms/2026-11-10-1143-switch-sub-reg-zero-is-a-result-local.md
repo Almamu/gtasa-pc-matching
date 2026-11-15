@@ -1,5 +1,7 @@
 # `xor edx, edx` then `sub ecx, edx` ahead of a switch is a result local set to 0
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch on cases 0 and 1 starts with `xor edx, edx` / `sub ecx, edx` where ours has `sub ecx, 0`, and the

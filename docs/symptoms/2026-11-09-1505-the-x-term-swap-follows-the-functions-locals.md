@@ -1,5 +1,7 @@
 # The swapped x term of a squared distance follows the function's locals, not the expression
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** the one in [2026-11-08-1213](2026-11-08-1213-the-x-term-of-a-squared-distance-loads-its-factors-swapped.md):

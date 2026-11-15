@@ -1,5 +1,7 @@
 # A file's header constants start its `.rdata`, so what follows them says whose they are
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Seen:** in every placed file checked, the three `.rdata` constants of a header-constant block (`MAX_HORIZ_MOUSE_ACCEL`

@@ -1,5 +1,7 @@
 # A search loop unrolled with `add eax, N` stubs is a `break` and a test after the loop
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a 16-entry search loop that the original unrolls by 8, with a block per copy after it (`inc eax`,

@@ -1,5 +1,7 @@
 # A value tested again after a failed `&&` is an `if`/`else`, not one condition
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original tests the same value twice on one path: a chain of `&&` tests whose failures all jump to a block

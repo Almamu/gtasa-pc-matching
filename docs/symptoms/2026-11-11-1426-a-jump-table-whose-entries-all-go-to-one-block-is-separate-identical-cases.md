@@ -1,5 +1,7 @@
 # A jump table whose entries all go to one block is several cases with identical bodies
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original switches through a jump table whose entries all point at the same block (`CFont::SetScaleLang`,

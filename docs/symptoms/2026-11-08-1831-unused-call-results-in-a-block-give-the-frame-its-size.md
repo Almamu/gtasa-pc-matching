@@ -1,5 +1,7 @@
 # Out-parameters nobody reads again sit in a block of their own
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a function that passes a dozen locals' addresses to one call and uses only some of them afterwards has a

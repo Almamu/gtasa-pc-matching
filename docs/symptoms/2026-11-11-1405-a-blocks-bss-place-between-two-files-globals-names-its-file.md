@@ -1,5 +1,7 @@
 # A header-constant block's place between two files' `.bss` globals says whose it is
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Seen:** [plain globals come before a file's header block](2026-11-11-0730-plain-globals-come-before-a-files-header-block-in-bss.md)

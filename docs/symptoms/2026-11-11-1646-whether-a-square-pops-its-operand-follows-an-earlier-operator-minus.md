@@ -1,5 +1,7 @@
 # Whether a 2D distance pops its y follows an earlier inlined operator-, not the code around it
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** `(CVector(...) - Center).Magnitude2D()`, with x left in the temporary's slot and y on the x87 stack, comes

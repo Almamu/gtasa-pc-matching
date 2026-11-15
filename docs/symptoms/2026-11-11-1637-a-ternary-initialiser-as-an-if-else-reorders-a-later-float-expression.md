@@ -1,5 +1,7 @@
 # A ternary initialiser written as an if/else reorders a float expression further down
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a function that's the original's code but for one x87 expression, where the original computes one factor

@@ -1,5 +1,7 @@
 # A float set again with each fallback lookup stays on the x87 stack
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** after each of three `RpAnimBlendClumpGetAssociation` calls the original loads a constant (`fld [0.5]`,

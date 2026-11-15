@@ -1,5 +1,7 @@
 # A product chain keeps its order as one statement per factor, or fully parenthesised
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a chain of seven factors, two on the x87 stack and five in memory, where the original multiplies them in

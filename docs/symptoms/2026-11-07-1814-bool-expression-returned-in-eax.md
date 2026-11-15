@@ -1,5 +1,7 @@
 # A bool returned as one expression sets eax
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a `bool` function ends in `mov eax, 1 / ret` and a single `xor eax, eax / ret` that every failed test jumps

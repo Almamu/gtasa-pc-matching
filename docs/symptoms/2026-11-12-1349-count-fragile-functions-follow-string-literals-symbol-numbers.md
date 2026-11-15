@@ -1,5 +1,7 @@
 # Count-fragile functions follow their string literals' symbol numbers mod 64
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the other pad-tuned functions behave as `Process_DW_CamManCam` does (2026-11-12-1240): each keeps the

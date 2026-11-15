@@ -1,5 +1,7 @@
 # A header constant followed by padding fails its initialiser's data check
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Symptom:** a header-constant block's initialiser compiles to the asm's bytes, but `try-func` refuses it with `data at

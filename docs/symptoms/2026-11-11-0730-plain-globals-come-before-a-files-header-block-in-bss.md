@@ -1,5 +1,7 @@
 # A file's plain globals come before its header constants in `.bss`, and its function statics in sections of their own
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Seen:** compiled with `cl` 13 (`/O2 /Gy /GX /MT`) from a scratch file that includes the six header constants of

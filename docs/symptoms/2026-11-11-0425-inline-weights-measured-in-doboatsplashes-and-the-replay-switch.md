@@ -1,5 +1,7 @@
 # Inline weights measured in DoBoatSplashes and PlayBackThisFrameInterpolation, and what didn't move them
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** two drafts that hang on inlining, the opposite way round: `CVehicle::DoBoatSplashes` (6dd130) inlines

@@ -1,5 +1,7 @@
 # An `fild` / `fabs` of a 0 or 1 is `Abs` of a comparison
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: game
 
 **Symptom:** where a test should be `fabs(a - b) > c`, the original computes the comparison first, as an integer, then

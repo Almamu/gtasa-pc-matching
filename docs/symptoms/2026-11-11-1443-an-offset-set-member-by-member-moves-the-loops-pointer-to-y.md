@@ -1,5 +1,7 @@
 # An offset set member by member moves a loop's array pointer to the member it reads second
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: locals
 
 **Symptom:** in a loop over an array of structs, the original steps a pointer to the element's `vecPosition.y` and reads

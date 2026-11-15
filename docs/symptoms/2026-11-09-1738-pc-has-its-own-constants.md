@@ -1,5 +1,7 @@
 # Check Android's constants against the original's data
 
+Folded into docs/decompiling.md#constants-and-data on 2026-11-15.
+
 Family: data
 
 **Symptom:** the code matches but try-func reports `data at X differs: A against B` for a float constant: the instruction

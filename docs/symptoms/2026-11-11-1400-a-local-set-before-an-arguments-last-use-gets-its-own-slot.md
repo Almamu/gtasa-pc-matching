@@ -1,5 +1,7 @@
 # A local set before an argument's last use gets a slot of its own, set after it the argument's home
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original has a slot of its own for a local (a `push ecx` for it in the prologue), where yours keeps the

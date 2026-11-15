@@ -1,5 +1,7 @@
 # Task header additions move ComputePotentialPedCollideResponse's registers
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** after adding a declaration to a task header, `build.py` ends in 4 bytes differing at `4c27d4`:

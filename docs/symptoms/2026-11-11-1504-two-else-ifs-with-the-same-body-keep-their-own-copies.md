@@ -1,5 +1,7 @@
 # Two else-ifs with the same body keep their own copies of it; one merged condition shares them differently
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: branches
 
 **Symptom:** a long `if`/`else if` chain where several branches set the same flag (`bSkipTestEntirely = true;`), and

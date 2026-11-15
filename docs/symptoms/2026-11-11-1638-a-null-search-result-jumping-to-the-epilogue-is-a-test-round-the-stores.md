@@ -1,5 +1,7 @@
 # A failed search that jumps to the epilogue returning the pointer is a test round the stores
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a function that searches for a slot in several fallbacks, then fills it in and returns it. When the last

@@ -1,5 +1,7 @@
 # Two switch cases with the same body test each value
 
+Folded into docs/decompiling.md#tests-and-branches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch on a result with two cases doing the same thing is tested value by value in the original (`movsx

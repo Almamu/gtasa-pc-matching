@@ -1,5 +1,7 @@
 # Two identical if-arms written out keep a float parameter on the x87 stack
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original keeps a float parameter on the x87 stack for most of the function (`fld [param]; fcom [0.0]`

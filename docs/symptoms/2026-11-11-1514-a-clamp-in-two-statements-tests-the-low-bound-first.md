@@ -1,5 +1,7 @@
 # A clamp in two statements tests the low bound first and jumps into the next loop
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a clamp before two wrapping loops loads the low bound and compares it with the value (`fld [-25.0]; fcomp

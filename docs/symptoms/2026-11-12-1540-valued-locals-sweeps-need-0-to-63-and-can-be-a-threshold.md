@@ -1,5 +1,7 @@
 # Valued-locals sweeps need 0 to 63 probes, and the count can be a threshold
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a float sum's terms, or a product's operands, come out in another order and no spelling of the expression

@@ -81,7 +81,8 @@ bytes that don't match, so the link stops at what's missing: add those to the so
 A draft's strings and floats don't stop it, though: with no row they read address 0 at run time. `--draft` gives each `??_C@` and `__real@`
 of the draft its row, with the label of the one address its asm reads that holds the same bytes, unless another file has a
 row for it already. One it can't place it prints as `has no row`, with why: write that row by hand, or if the asm reads no
-such bytes, the draft is off.
+such bytes, the draft is off. (Before `--draft` did this, 313 such references in 45 files read address 0, and
+5dd220's `sprintf` faulted on New Game; [11-07-0838](symptoms/2026-11-07-0838-a-drafts-constant-with-no-alias-is-zero.md).)
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
@@ -557,6 +558,36 @@ hint that something had a name:
   ([11-13-0437](symptoms/2026-11-13-0437-an-if-written-the-other-way-round-keeps-the-else-loops-entry-test.md)); read the original's `cmp`/`jcc` for the operator before keeping a flip found by a sweep
   ([11-13-1445](symptoms/2026-11-13-1445-a-comparison-flip-kept-for-its-count-was-wrong-read-the-entry-tests-of-both-arms.md)).
 
+Found earlier (2026-11-07 to 2026-11-12), each from a function that then matched:
+
+- **Returns.** A `bool` ending in `mov eax, 1` and one shared `xor eax, eax` is the whole test as one returned
+  expression (632140, [11-07-1814](symptoms/2026-11-07-1814-bool-expression-returned-in-eax.md)). One `return false;`
+  after both arms, the `if` arm falling through to it, shares one EH epilogue (660940,
+  [11-10-1946](symptoms/2026-11-10-1946-one-trailing-return-false-shares-its-epilogue.md)). A last test the original
+  shares with an earlier path is `if (x > c) return false; return true;`, the same way round as the earlier path, not a
+  returned compare (6d1f30; and 5db650's `||` as two tests,
+  [11-11-1316](symptoms/2026-11-11-1316-a-shared-last-test-is-an-if-returning-false-and-a-return-true.md)). An `else`
+  round everything after the first early return keeps that return's copy of a shared return: a sweep of 133 drafts
+  matched four ([11-11-1230](symptoms/2026-11-11-1230-an-else-after-the-first-return-keeps-its-copy-of-the-shared-return.md)).
+  A `return 0` that keeps its own copy beside merged ones is a positive test with both returns, with the `else` too
+  (4c89b0, [11-11-1426](symptoms/2026-11-11-1426-a-return-false-with-a-copy-of-its-own-is-a-positive-test-and-two-returns.md)).
+  A failed search that jumps to the epilogue returning the null pointer is a test round the stores and one `return`
+  at the end (722c40, 173 to 2 bytes, [11-11-1638](symptoms/2026-11-11-1638-a-null-search-result-jumping-to-the-epilogue-is-a-test-round-the-stores.md)).
+- **Switches.** `test al, al; je end` before the `dec` chain is an `if (x != 0)` round the switch, not a case 0
+  (4652d0, 4654b0, [11-08-1553](symptoms/2026-11-08-1553-a-test-before-a-switch-keeps-its-zero-case.md)); two values
+  tested one by one where shared labels give a range test are two cases with their own copies of the body
+  ([11-09-1614](symptoms/2026-11-09-1614-two-switch-cases-with-the-same-body-test-each-value.md)), and a jump table whose
+  entries all go to one block is several such cases, written as changes to a value stored after the switch (7193a0,
+  [11-11-1426](symptoms/2026-11-11-1426-a-jump-table-whose-entries-all-go-to-one-block-is-separate-identical-cases.md));
+  `xor edx, edx; sub ecx, edx` ahead of a switch is a result local set to 0 just before it, assigned in each case and
+  returned once (49ade0, [11-10-1143](symptoms/2026-11-10-1143-switch-sub-reg-zero-is-a-result-local.md)).
+- **Conditions.** A value tested again after a failed `&&` is an if/else whose arms each assign a comparison (4b8ce0,
+  [11-11-0053](symptoms/2026-11-11-0053-a-value-tested-again-after-a-failed-and-is-an-if-else.md)); two else-ifs with the
+  same body keep their own copies, where one merged condition shares them differently (59fee0,
+  [11-11-1504](symptoms/2026-11-11-1504-two-else-ifs-with-the-same-body-keep-their-own-copies.md)).
+- **A bug in PC's source**: `fild`/`fabs` of a 0 or 1 is `CMaths::Abs(a - b > c)`, the bracket after the comparison
+  (691d50, commented, not a FAKEMATCH; [11-11-1415](symptoms/2026-11-11-1415-an-fild-fabs-of-a-zero-or-one-is-abs-of-a-comparison.md)).
+
 ### Reads, arguments and copies
 
 - cl evaluates arguments right to left, and an inline getter in an argument is read before a later argument's call,
@@ -613,6 +644,25 @@ hint that something had a name:
   match with Android's text; the `+ k` has to be folded in before the use, as a loop bound `j <= n` keeps `lea ebp,
   [eax + 1]` ([11-15-0459](symptoms/2026-11-15-0459-k-minus-ftol-of-a-negated-constant-is-cl-own-form-of-k-plus-ftol.md)).
 
+- Found earlier: two `if` arms that give the same value written out separately, which cl merges into the original's
+  shared `fdiv` and keeps a parameter on the x87 stack (6d73b0, 1473 to 14 bytes,
+  [11-10-1849](symptoms/2026-11-10-1849-identical-arms-written-out-keep-a-parameter-on-the-x87-stack.md)), and a
+  doubling as its own else-if arm with `* 2.0f` (6c1470, [11-10-1927](symptoms/2026-11-10-1927-a-doubled-arm-written-out-is-a-shared-multiply-and-fadd.md));
+  a float set again after each fallback lookup, the same value included (6637c0,
+  [11-10-1938](symptoms/2026-11-10-1938-a-value-set-with-each-fallback-stays-on-the-x87-stack.md)); a product chain kept
+  in the source's order as one compound statement per factor, or fully bracketed (6d05e0,
+  [11-11-1503](symptoms/2026-11-11-1503-a-product-chain-keeps-its-order-as-one-statement-per-factor.md)); a clamp as two
+  statements, `x = MAX(-25.0f, x); x = MIN(25.0f, x);` (53cb50,
+  [11-11-1514](symptoms/2026-11-11-1514-a-clamp-in-two-statements-tests-the-low-bound-first.md)). Brackets that change
+  nothing in C++ reschedule and reorder far from where they are, as they're `paren` nodes and renumber C2's
+  temporaries ([the scheduler](#the-scheduler), [operand order](#where-the-numbers-come-from)): Collision.cpp's sites and a
+  greedy one-line search ([11-11-1525](symptoms/2026-11-11-1525-parentheses-round-a-right-hand-side-reschedule-it.md));
+  round a whole single call they're a FAKEMATCH (#1692), round a sum, difference or quotient ordinary style. The same
+  goes for how a value was set further up: a ternary initialiser as an if/else reordered 583350's later clamp
+  (FAKEMATCH #1730, [11-11-1637](symptoms/2026-11-11-1637-a-ternary-initialiser-as-an-if-else-reorders-a-later-float-expression.md)),
+  and an earlier inlined `operator-` decides whether a 2D distance pops its y (6f7900, open,
+  [11-11-1646](symptoms/2026-11-11-1646-whether-a-square-pops-its-operand-follows-an-earlier-operator-minus.md)).
+
 ### Loops and 16-bit values
 
 - A loop index cl can't scale: pointers per array stepped by the element size, the index in a register as well and a
@@ -655,6 +705,14 @@ hint that something had a name:
   list walk that restarts when something is found is an endless loop with the walk inside (75b780, 69 to 0;
   [11-15-0319](symptoms/2026-11-15-0319-vc6-found-arm-jumps-to-the-loop-top.md)).
 
+- Found earlier: `CMatrix::Scale` is a loop in a loop, the inner one unrolled and the outer kept (459350;
+  [11-07-0811](symptoms/2026-11-07-0811-cmatrix-scale-is-a-nested-loop.md)); a 16-entry search unrolled by 8 with
+  `add eax, N` stubs is a `break` and a test of the index after the loop (4594c0, 459660, 45a280;
+  [11-10-1150](symptoms/2026-11-10-1150-search-loop-break-then-test.md)); a loop's array pointer on the member it reads
+  second is the offset set member by member, `vecOffset.x = ...; vecOffset.y = ...;` (4542d0, 454010; and
+  `x++; return x - 1;` for `inc; lea eax, [edx - 1]`,
+  [11-11-1443](symptoms/2026-11-11-1443-an-offset-set-member-by-member-moves-the-loops-pointer-to-y.md)).
+
 ### Constants and data
 
 - `try-func.py`'s "is at both" and "isn't data" lines only count once the code lengths agree, and only where both
@@ -671,6 +729,22 @@ hint that something had a name:
 - An inline copy's `lea` pushed again after the constructor is an implicit conversion, not `T(x)`
   ([11-14-0158](symptoms/2026-11-14-0158-an-implicit-conversions-temporary-is-pushed-with-lea.md)); three `lea`s of one slot (constructor, operator, destructor) are a named object in
   a block of its own ([11-13-1348](symptoms/2026-11-13-1348-a-named-object-passed-by-lea-has-one-more-frame-reference-than-a-temporary.md)).
+
+- Read the value at the original's address before trusting Android's constant: PC adds 1.0 where Android adds 2.0
+  (6f34d0, [11-09-1738](symptoms/2026-11-09-1738-pc-has-its-own-constants.md)). Of two static initialisers dividing by
+  one integer global, only the first folds it into a reciprocal and the next loads it (84cfc0,
+  [11-09-0343](symptoms/2026-11-09-0343-the-first-initialiser-dividing-by-a-global-folds-it.md)).
+- **Header-constant blocks** (Camera.h's `MIN_HORIZONTAL_ACCEL`, handlingMgr.h's five): their three constants
+  (0.005, 3.6, 50) start their file's `.rdata`, so what follows them says whose they are
+  ([11-11-0614](symptoms/2026-11-11-0614-header-constants-start-their-files-rdata.md)); a file's plain globals come before
+  the block in `.bss`, an object with a constructor after it, function statics in sections of their own, so a plain
+  global right after a block isn't its file's (84e3e0 is PtrList.cpp's, 84e220 Physical.cpp's;
+  [11-11-0730](symptoms/2026-11-11-0730-plain-globals-come-before-a-files-header-block-in-bss.md),
+  [11-11-1405](symptoms/2026-11-11-1405-a-blocks-bss-place-between-two-files-globals-names-its-file.md)); a block with
+  nothing of its own between two files is a code-less file Android's order puts there (scriptdebug.cpp, stunts.cpp,
+  pager.cpp, PedRoutes.cpp, [11-11-0911](symptoms/2026-11-11-0911-a-block-between-two-files-is-a-code-less-file-in-androids-order.md));
+  and a last constant followed by padding fails the data check until the item the original has next is defined (84ee60's
+  `unk_865588`, [11-09-0502](symptoms/2026-11-09-0502-a-header-constant-followed-by-padding-fails-the-data-check.md)).
 
 ## The logging compiler
 
@@ -838,6 +912,19 @@ under 1 are too high (one `if` is 0.5, two 0.25): read the `freq` lines instead.
   member still keeps its out-of-line copy while a compiled caller expands it, so add the keyword once the caller
   matches (614720 and 613d60 together;
   [11-14-2304](symptoms/2026-11-14-2304-a-forceinline-callee-keeps-its-out-of-line-copy-once-a-compiled-caller-expands-it.md)).
+
+- **Measured earlier**, each a weight the shape of the code ahead moved: a call behind `a && b` weighs more than one
+  in its `else` (454340's `GetMatrix`, a flag set under the `&&` inlined it, FAKEMATCH #1224;
+  [11-09-1327](symptoms/2026-11-09-1327-a-rarely-run-branch-keeps-an-inline-a-call.md)); a value set in an `if` and
+  tested after it, with an initial value, raised every later call's weight two to three times in 5f0360
+  ([11-10-1710](symptoms/2026-11-10-1710-a-value-tested-after-its-if-raises-every-later-inline-weight.md)); a `for`
+  70 lines earlier as a `while` stopped 6f7900's inline (833 to 76 bytes), and folded tests count before they're folded
+  ([11-11-1540](symptoms/2026-11-11-1540-a-calls-inline-weight-follows-the-loops-and-branches-ahead-of-it.md)), so a
+  repeated null test cl folds away kept 62b490's call out of line (FAKEMATCH #1731; 5e0820 needed two, #2303;
+  [11-11-1642](symptoms/2026-11-11-1642-a-folded-repeat-of-a-null-test-keeps-the-call-after-it-out-of-line.md)); and
+  6dd130's and 45f380's weights, which no shape moved
+  ([11-11-0425](symptoms/2026-11-11-0425-inline-weights-measured-in-doboatsplashes-and-the-replay-switch.md); 45f380's is
+  the callee's loop term above).
 
 ### VC6's inliner
 
@@ -1289,6 +1376,11 @@ nest, so a register first used later is pushed with one used earlier when both e
 a C++ exception frame or an aligned frame: every save is at the entry. In practice an `if (a || b) return` has a block
 that the reverse postorder lays out last, falling into the exit, which pulls a later register's restore into the exit
 and its save to the entry; two `if`s keep the save late, and matched 4e6550.
+
+Seen before this was read, from RenderWare under cl 13: 74a5e0's original pushes `ebp` and `esi` on entry where cl sank
+them past a straight early return, and no flag kept both that and the returns in place (the nesting that moved the
+pushes merged the returns; [11-11-1048](symptoms/2026-11-11-1048-cl-sinks-pushes-past-a-straight-early-return.md)).
+RenderWare is VC6's now, so check its saves before following that.
 
 ### The x87 stack
 
@@ -1799,6 +1891,10 @@ jump's label (the arm laid out last before the join), and `tail` keeps the first
 attached last, which for direct `return`s and `break`s is the last in source order, not layout (11-15-2022). Look at
 where the arms' `jcc`s and table entries land, not at the jumps.
 
+When cl merges identical case bodies the original keeps apart (with rotated registers), put the cases in the order of
+the original's bodies, read from the jump table's targets sorted by address: 436a90 kept all four bodies apart that way,
+where Android's case order merged them ([11-08-1213](symptoms/2026-11-08-1213-identical-case-bodies-merged-unlike-the-original.md)).
+
 #### VC6's block layout
 
 RenderWare's VC6 lays blocks out with the same rules, and its log has the same `blocks` lines, in the same formats.
@@ -2080,6 +2176,14 @@ guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log ever
   ([11-13-0756](symptoms/2026-11-13-0756-a-compares-two-calls-are-ordered-by-cl.md), open); a block-scope reference to
   the object called first, just before the test, matched 4e50e0 (FAKEMATCH #2335,
   [11-13-2343](symptoms/2026-11-13-2343-a-reference-to-one-calls-object-makes-cl-call-it-first.md)).
+
+- **Before the numbering was read**, the same effects were measured from outside: a commutative load order follows the
+  memory accesses ahead of an operand's first use, not the expression, with a store-only statement flipping it every
+  time and a direct copy every second (the first-reference numbering above;
+  [11-11-0000](symptoms/2026-11-11-0000-commutative-load-order-follows-the-accesses-before-an-operands-first-use.md));
+  and a squared distance's swapped x term follows the function's valued locals: dropping a local Android keeps but the
+  asm never stores matched four carctrl functions, two more needed exactly two more locals (FAKEMATCH #1328), and an
+  extra inline level counts like a local ([11-09-1505](symptoms/2026-11-09-1505-the-x-term-swap-follows-the-functions-locals.md)).
 
 #### VC6's operand order
 
@@ -2387,6 +2491,13 @@ More read off frames since, the same way:
   passed directly, all its address-taken locals conflict (805f40, 0x20 to the SDK's 0x14;
   [11-15-1124](symptoms/2026-11-15-1124-vc6-an-inlined-functions-rwerror-locals-share-a-slot-only-when-its-value-goes-straight-into-a-local.md)).
 
+- **Found earlier**: out-parameters nobody reads after the call sit in a block of their own with it (51d100's frame
+  0xf0 to 0xd4, [11-08-1831](symptoms/2026-11-08-1831-unused-call-results-in-a-block-give-the-frame-its-size.md)); a
+  local set before an argument's last use gets a slot of its own, set after it the argument's home (6f5ba0,
+  [11-11-1400](symptoms/2026-11-11-1400-a-local-set-before-an-arguments-last-use-gets-its-own-slot.md)); a bool kept on
+  the stack and returned after a loop is a `bAccept` set and the loop left by `break`, which the DWARF lists with no
+  location (4b38d0, [11-09-2123](symptoms/2026-11-09-2123-a-bool-kept-on-the-stack-is-set-and-the-loop-left.md)).
+
 #### Dead stores and copies
 
 Two passes of cl 13's global optimiser decide whether a store or a copy the source makes reaches the listing (C2.DLL;
@@ -2531,6 +2642,27 @@ include, or an accept above them in their file, can flip them. What's been learn
 - Camera.cpp has four pinned symbols (`TheText`, the `BUSTED` string, `gHCM`, `gHandShaker`), each moved by a different
   set of declarations: after any change above them check all four ([11-13-0946](symptoms/2026-11-13-0946-camera-cpps-three-pins-measured-jointly-the-busted-string-has-a-window-of-its-own.md), [11-13-0054](symptoms/2026-11-13-0054-camera-cpp-windows-after-the-inline-issphere-visible-text-h-at-androids-neighbour.md),
   [11-14-0544](symptoms/2026-11-14-0544-build-py-offsets-are-file-offsets-the-camera-h-flip-was-arrestcamone.md)). New Camera.h declarations also flip the Stats and PedGroup pads.
+- The first flips seen, before the windows were understood, all count shifts: EventHandler's 4c27d4 on task header,
+  WeaponInfo.h and Camera.h declarations, where declaring one more of the class's Android functions put it back
+  ([11-08-1845](symptoms/2026-11-08-1845-task-header-additions-move-computepotentialpedcollideresponse.md)); an enum in
+  Events.h moving train.cpp's frame ([11-09-0704](symptoms/2026-11-09-0704-an-enum-in-a-shared-header-moved-another-files-locals.md));
+  two reloads in 5bd830, 4c2610 and 55a780 flipped by unrelated headers, where a no-code change to the locals
+  (`int veh;` for `int veh = 0;`) or moving a header's bodies into the one file that emits them helped
+  ([11-09-1440](symptoms/2026-11-09-1440-a-header-flips-two-reloads.md)); and 5f8180's window one value wide, on
+  `CTaskComplexSequence`'s constructor (FAKEMATCH #1602; [11-11-0301](symptoms/2026-11-11-0301-a-called-constructors-symbol-number-sets-a-reload-order.md)).
+
+The first readings of 2026-11-12, which the rules above grew out of: the windows are the order C2 lets its unused
+constant temporaries go (a copy of C2 with the bucket hash rotated moved 51b120's layout; the numbers are the front
+end's, in the `_CL_<id>gl` and `sy` files a patched `CL.EXE` leaves in TEMP, which `il-dump.py` reads;
+[11-12-1507](symptoms/2026-11-12-1507-symbol-number-windows-are-cls-constant-temporaries-order.md)); the critical
+symbol is often a string literal first used in the function, born where the code uses it, so only a pad or the
+declarations ahead of that statement move it (4c2610's `"CompPotPedCollResp"`, 5bd830's `"DATA"`, 518500's `"BUSTED"`;
+[11-12-1349](symptoms/2026-11-12-1349-count-fragile-functions-follow-string-literals-symbol-numbers.md)); a function can
+follow two symbols at once, and within a bucket the newer temporary goes first, so a wrap from 63 to 0 isn't the same
+order ([11-12-1920](symptoms/2026-11-12-1920-process-arrest-cam-one-follows-two-symbols-buckets-and-the-windows-arent-crossings.md));
+and 51b120's `gHandShaker` window and 5f8180's single bucket were mapped first in
+[11-12-1240](symptoms/2026-11-12-1240-process-dw-cammancam-follows-ghandshakers-symbol-number-mod-64.md) and
+[11-12-1421](symptoms/2026-11-12-1421-count-fragile-headroom-camera-and-pedgroup.md) (the current windows are 11-15-0845's).
 
 The **locals count** is another kind: a draft whose last difference is an x87 operand order or a register tie that
 moves with N unused `int nUnusedN = 0;` locals. It's the function's own count, inlined copies' locals included and
@@ -2543,6 +2675,14 @@ so they're a measurement ([11-13-1359](symptoms/2026-11-13-1359-a-count-probe-ne
 look in the DWARF and in Android's declarations, then at the inlines the function expands many times, where one
 local counts once per copy ([11-13-0207](symptoms/2026-11-13-0207-an-unused-locals-hit-is-often-an-android-local-the-pc-draft-dropped.md), [the original's debug info](#the-originals-debug-info)). A pad that
 matches with nothing behind it is a FAKEMATCH.
+
+The count can be a threshold rather than a window: 6997e0 matched from 26 probes on and never below, as each 32 symbols
+the function gains move C2's temporaries up a pool (tv819, 851, 883) and only the 819 band is wrong; so read the
+listing's first `tv` at the counts either side, and look for whole locals or inline bodies with locals, not one local
+([11-12-1622](symptoms/2026-11-12-1622-the-valued-locals-threshold-is-c2s-temporaries-moving-in-steps-of-32.md),
+[11-12-1540](symptoms/2026-11-12-1540-valued-locals-sweeps-need-0-to-63-and-can-be-a-threshold.md); 6997e0's 26 turned out
+to be a C library `floor` for `CMaths::Floor`, [operand order](#where-the-numbers-come-from)). What counts: valued
+locals, dead ones before the expression; not declared-only locals, local types, calls, file-level declarations.
 
 ## Workarounds
 
