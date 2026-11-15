@@ -2008,6 +2008,8 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// (pullsweep, 2026-11-15) The original's packet loop isn't rotated: every case jumps back to the top test (27
+// backward jumps), and ours is (helpers/rotate/rot.py logs `S`). Every case's `break` as `continue` changes nothing.
 // (solo41, 2026-11-14) VC10 against Steam's 463c50 (certain): 260 instructions off with stack offsets masked. Steam
 // saves each placement new's argument after the shift (`shl eax, 8; push eax; push size; mov [ebp - 10h], eax`), as 1.0
 // does ([esp + 74h]), where VC10 saves pPacket and works the handle out again, so the original's argument wasn't an
