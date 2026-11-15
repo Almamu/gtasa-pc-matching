@@ -1326,6 +1326,15 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (x87ks, 2026-11-15) Computed with the #2481 verdict on the hooked log: no x87 weight or verdict gives the original.
+// fForwardSpeed (prio 2) is kept with no check at all (nothing kept is live across it), and every fRatio web is
+// "x87 memory weight=0" in ours as in the original (constant stores with mov imm, compares from memory). What differs
+// is the IL the allocator is handed: the clamp's two compares (op 93) read fForwardSpeed's range, not fRatio's, so its
+// last read is the second compare (`fst; fcomp st(1)`). The original keeps the same range but its last read is the
+// fRatio store (`fstp`), so its compares read fRatio. A refused fForwardSpeed would be stored at its def (the
+// Magnitude/ABS, ahead of the BMX test), not at the clamp, so the original didn't spill it either. Requirement: the
+// copy `fRatio = fForwardSpeed` must not be propagated into the clamp (the optimizer's copy propagation, before C2's
+// x87 stage), with fForwardSpeed still a kept range that dies at the store.
 // (w8g, 2026-11-14) Not an inline (Y6f's inverse): CMaths::Clamp(fForwardSpeed, 0.0f, 1.0f), Clamp on fRatio after
 // `fRatio = fForwardSpeed;`, CMaths::Min(1.0f, CMaths::Max(0.0f, x)) and Max(0.0f, Min(1.0f, x)), on fForwardSpeed or
 // on fRatio, are all 26 masked instructions (5 here); MIN(1.0f, MAX(0.0f, fForwardSpeed)) is 12. libGTASA's DWARF lists

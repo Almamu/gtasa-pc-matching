@@ -652,8 +652,8 @@ CTask *CTaskComplexPartnerChat::GetPartnerSequence()
     float ratio1 = perc / 128.0f;
     float ratio2 = 1.0f - ratio1;
 
-    int32 chatTime1 = (int32)(ratio1 * 3000.0f + 3500.0f);
-    int32 chatTime2 = (int32)(ratio2 * 3000.0f + 3500.0f);
+    int32 chatTime1 = (int32)(3500.0f + ratio1 * 3000.0f);
+    int32 chatTime2 = (int32)(3500.0f + ratio2 * 3000.0f);
 
     if (!m_isLeader)
     {

@@ -27,7 +27,6 @@ protected:
     CCopPed *m_pPartner;  // 0x7a8
     CPed *m_aCriminalsImAfter[5];  // 0x7ac
     bool m_bIAmDriver;  // 0x7c0
-    uint8 _pad7c1[0x3];
 
 public:
     CCopPed(eCopType);

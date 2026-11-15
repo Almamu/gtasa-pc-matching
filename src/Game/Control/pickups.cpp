@@ -1256,6 +1256,18 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (shape, 2026-11-15) The backward `jne 0x457bde` (457cbd) #2583's sweep counted as a loop isn't one, and no helper
+// or inline is missing: 457bde is the `if (bPickedUp)` test after the weapon block (J), and the jump comes from the
+// empty-slot arm (T: the 1500 ms test and PlayerCanPickUpThisWeaponTypeAtThisMoment, Android's then-arm
+// `PlayersWeaponInSlot == WEAPONTYPE_UNARMED || ...`), which the original lays out after J's code up to the bribe
+// test's `jmp 0x457cd4`. At `order regs` ours has the arms where RPO puts them (the ammo arm, T, J, the same with
+// Android's arm order and `||` condition: 3823 bytes against 3805), and so would the original. What moves T is the
+// layout pass's `pull`: the ammo arm ends in `jmp J`, and when J isn't fallen into, the pass deletes that jmp and
+// pulls J's code up behind it, so T goes down after the next unconditional jmp, as in the original. Ours can't pull:
+// T's jump to J goes through a register edge block (`mov ebx, [esp+14h]`, L52911@1575 in the log) that falls into
+// J, because `this` is in another register on the two sides. The original's T jumps straight to J. So this gap is
+// the allocation gap below (`this` in ebx from the prologue), not a structure difference: get the registers and
+// the layout should follow.
 // (solo41, 2026-11-14) VC10 against Steam's 45baa0 (certain), 357 masked instructions off: its first difference is
 // the revenue pickup's `ObjectMessageAmount = CurrentValue * 0.2f`, which Steam divides by a double (`fdiv qword`)
 // where 1.0 multiplies by the float 0.2f (`fmul dword ptr [858cc4]`) and VC10 by a double: Steam's source changed
