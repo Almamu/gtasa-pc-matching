@@ -346,12 +346,12 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
             bool8 blendOut = TRUE;
             if (isFacial)
             {
-                if (!pAnim->IsFacial())
+                if (!pAnim->IsFlagSet(ABA_FLAG_FACIAL))
                     blendOut = FALSE;
             }
             else
             {
-                if (pAnim->IsFacial())
+                if (pAnim->IsFlagSet(ABA_FLAG_FACIAL))
                     blendOut = FALSE;
             }
             if (blendOut)
