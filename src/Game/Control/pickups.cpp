@@ -1144,6 +1144,9 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 #ifdef NONMATCHING
+// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): a zero-trip loop or `if (0)` taking the address
+// makes WeaponType escape, and an escaped local always gets a slot of its own, so it can't share the conversion slot
+// as the original's store does: that store is of the `volatile` / late-folded-reader kind, not an escape.
 // (solo65, 2026-11-14) A zero-trip loop that reads `&WeaponType` after the store (as in 563950's comment) keeps the
 // store's instructions, as u6scan's volatile did (33 -> 26 masked instructions), but in a slot of its own (a 0x14 frame
 // for 0x10) and with the same layout as volatile: the arm still comes last. So it isn't the original's form either.

@@ -2481,6 +2481,11 @@ void CWorld::RemoveStaticObjects()
 }
 
 #ifdef NONMATCHING
+// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store is never hoisted and
+// gets a slot of its own, so the index stored once in the preheader into `list`'s slot and two positions sharing one
+// slot aren't escape stores. A reader killed by a false local flag (`bool bDebug = false; if (bDebug) ...`) is folded
+// after hoisting and keeps its live-in values as stores in free slots with no reload, as here, but cl forwards the
+// copies first and stores pEntity/pEntity2 instead (0x34 bytes), by value, by address, compared or read twice.
 // (solo65, 2026-11-14) A reader that cl drops late keeps the stores and also keeps the next pointer in esi: `while (0)
 // printf("%p %p", &posn, &posn2);` after posn2 (or the same as `for (k = 0; k < 0; k++)`) gives the original's copies
 // as integer moves, `mov ecx, esi` after the inner loop and 0x77 bytes, where a dead call (bDebug, DebugLog) forces
