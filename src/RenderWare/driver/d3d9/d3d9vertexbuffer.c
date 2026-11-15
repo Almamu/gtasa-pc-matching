@@ -550,44 +550,19 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
     }
 }
 
-#ifdef NONMATCHING
-/* (rwz2, 2026-11-15) #2542's helper-parameter rule doesn't reach vertexSize: with the alignment
-   `((x + vertexSize - 1) / vertexSize) * vertexSize` in a static __inline helper (taking the offset or the manager's
-   index, used at both sites, only in the loop, or only at the first), VC6 substitutes a plain variable argument for
-   the parameter (no $T range), and the code is byte-identical (90, 31 masked). In the SDK object vertexSize gets no
-   register because all five callee-saved choices are taken (offset esi, n ecx, lockSize edi, newOffset ebx,
-   CurrentDynamicVertexBufferManager ebp); the entry `mov ecx, [esp+4]` is a load reused in the first block and the
-   loop reloads it into ebx. So the gap is still the global's web (prio 45/13/8 pieces against vertexSize's 57). A local
-   copy of the index used up to the size test, written back to the global at each change, goes to memory (89, 32
-   masked); using it through the Destroy too is worse (114). */
-/* (zcmp, 2026-11-14) The zero-compare hunk (the inlined Destroy's two tests are `cmp eax, edx` in the SDK object and
-   `test eax, eax` here) isn't the rule's admission: its loop variable is assigned twice either way, and the standalone
-   Destroy gives `cmp eax, edx` in both. It's the zero's piece in that region going to memory here (tv0 prio <= 6),
-   one more effect of vertexSize holding ebp. The SDK's not-found path shares one `xor esi, esi; mov ebx, edi` with
-   the no-caps arm (the caps test jumps straight to it): a `goto` into the else arm gives that flow (masked 31 -> 29)
-   but not the registers (90 -> 96 unmasked), so it isn't kept */
-/* VC6 log (rwl2): allocator. The original holds CurrentDynamicVertexBufferManager in ebp from the entry (loaded before
-   the caps test) through the loop to the Create call, and vertexSize stays in memory. In VC6's log vertexSize takes ebp
-   (prio 57, weight 20) and the global never forms one web: it's split into pieces of prio 45, 13 and 8, so the loop reads
-   it from memory. Storing the index inside the loop's break arm, as here, gives the original's block for it (store, then
-   the n < 4 test that jump-threading leaves); 71 -> 66 differing lines by nd.py. Not found: what keeps the global's web
-   whole (inlined Destroy's stores and the Create call are where the original reloads it).
-   Registers: the original loads CurrentDynamicVertexBufferManager into ebp on entry and vertexSize into ecx, and keeps
-   them, where cl keeps vertexSize in ebp and reloads the manager's index where it's used, so the registers and the
-   order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
-   the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
-   and lockSize assigned apart change nothing */
-/* (rwsweep, 2026-11-15) COLOURING (90 off, 31 masked): the first difference is the entry, where the SDK object loads
-   vertexSize into ecx before `push ebx` and keeps CurrentDynamicVertexBufferManager in ebp (ours: the manager in
-   ecx, vertexSize in ebp). It is the global's web (pieces prio 45/13/8) against vertexSize's 57, as rwz2's note
-   says. Requirement: CurrentDynamicVertexBufferManager's web coloured ebp ahead of vertexSize */
+/* (rwcol2, 2026-11-15) Matches the SDK object (0 off). The gap was the global's priority, not vertexSize's: in
+   VC6's first colouring pass CurrentDynamicVertexBufferManager's web was 47 against vertexSize's 57, so vertexSize
+   took ebp and the global failed and was split. Each lock passes the manager's buffer straight to the D3D macro, which
+   names its pointer twice (`(p)->lpVtbl->Lock(p, ...)`), so the global is read in both arms and its web outranks
+   vertexSize. With it in ebp from the entry, the inlined Destroy's argument and the zero get registers ahead of its
+   loop, as in the SDK object. A `vertexBuffer` local for the two locks has the same code in C but not these bytes;
+   the form rests on the SDK object's bytes only (the D3D9 driver has no Android or libGTASA counterpart) */
 RwBool
 RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **vertexBufferOut,
                               void **vertexDataOut, RwUInt32 *baseIndexOut)
 {
     RwUInt32 lockSize = vertexSize * numVertex;
     RwUInt32 offset, newOffset;
-    LPDIRECT3DVERTEXBUFFER9 vertexBuffer;
     HRESULT hr;
 
     if (_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
@@ -646,12 +621,10 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
                                         (void **)&DynamicVertexBufferManager[CurrentDynamicVertexBufferManager]);
     }
 
-    vertexBuffer = DynamicVertexBufferManager[CurrentDynamicVertexBufferManager];
-
     if (offset == 0)
     {
-        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, 0, lockSize, vertexDataOut,
-                                         D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+        hr = IDirect3DVertexBuffer9_Lock(DynamicVertexBufferManager[CurrentDynamicVertexBufferManager], 0, lockSize,
+                                         vertexDataOut, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 
         OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = lockSize;
 
@@ -659,8 +632,8 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
     }
     else
     {
-        hr = IDirect3DVertexBuffer9_Lock(vertexBuffer, offset, lockSize, vertexDataOut,
-                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
+        hr = IDirect3DVertexBuffer9_Lock(DynamicVertexBufferManager[CurrentDynamicVertexBufferManager], offset,
+                                         lockSize, vertexDataOut, D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
 
         OffSetDynamicVertexBufferManager[CurrentDynamicVertexBufferManager] = newOffset;
 
@@ -671,7 +644,6 @@ RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **ve
 
     return SUCCEEDED(hr);
 }
-#endif
 
 RwBool
 RwD3D9DynamicVertexBufferUnlock(void *vertexBuffer)

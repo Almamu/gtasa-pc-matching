@@ -8,7 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7f5940,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_D3D9DynamicVertexBufferManagerCreate,matching,192,90,,,,
 7f5a00,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_RwD3D9DynamicVertexBufferCreate,matching,224,90,,,,
 7f5ae0,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_RwD3D9DynamicVertexBufferDestroy,matching,48,90,,,,
-7f5b10,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_RwD3D9DynamicVertexBufferLock,nonmatching,384,90,,,,
+7f5b10,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_RwD3D9DynamicVertexBufferLock,matching,384,90,,,,
 7f5c90,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_RwD3D9DynamicVertexBufferUnlock,matching,32,90,,,,
 7f5cb0,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,__rwD3D9VertexBufferManagerOpen,matching,112,90,,,,
 7f5d20,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,__rwD3D9VertexBufferManagerClose,matching,464,90,,,,
