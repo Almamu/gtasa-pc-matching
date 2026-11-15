@@ -89,8 +89,7 @@ void CIplStore::Shutdown()
 
 // Equivalent: bytes cl doesn't give: the strcpy loop has `lea esp, [esp]` in 3 bytes as padding, [ecx + esi] and `cmp dl, bl`
 // as 38 da, and the function ends in junk after the ret (docs/symptoms/*some-of-the-original-isnt-what-cl-emits*). loaded and
-// required are cleared ahead of bb, as the original stores them ahead of left and bottom. CRect's constructor (404a10) may
-// come from this file too, though nothing here emits it
+// required are cleared ahead of bb, as the original stores them ahead of left and bottom
 int32 CIplStore::AddIplSlot(const char *pName)
 {
     IplDef *pIplDef = ms_pPool->New();
@@ -266,9 +265,13 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
     return true;
 }
 
+// rect is unused, but libGTASA's DWARF has it (IplStore.cpp:425, between pIplDef and pEntity), and it is what makes this
+// file emit CRect's default constructor: the copy at 404a10, the first in link order, after the CPool<IplDef> copies. So
+// ColAccel.obj's two copies (5b3160, 5b3180) are IplDef's and CColDefAccelItem's implicit constructors, not CRect's
 bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
 {
     IplDef *pIplDef = ms_pPool->GetSlot(index);
+    CRect rect;
     CEntity *pEntity;
     char *pLine;
     CEntity **pEntityArray = NULL;

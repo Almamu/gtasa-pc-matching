@@ -57,6 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 404970,src/Game/Buildings/IplStore.cpp,?SetIsFree@?$CPool@UIplDef@@U1@@@IAEXH_N@Z,matching,48,90,,,,
 4049a0,src/Game/Buildings/IplStore.cpp,?SetReference@?$CPool@UIplDef@@U1@@@IAEXHH@Z,matching,32,90,,,,
 4049c0,src/Game/Buildings/IplStore.cpp,?Flush@?$CPool@UIplDef@@U1@@@QAEXXZ,matching,80,90,,,,
+404a10,src/Game/Buildings/IplStore.cpp,??0CRect@@QAE@XZ,matching,32,90,,,,
 404a30,src/Game/Buildings/IplStore.cpp,?IsValidSlot@CIplStore@@SA_NH@Z,matching,48,90,,,,
 404a60,src/Game/Buildings/IplStore.cpp,?GetIplName@CIplStore@@SAPBDH@Z,matching,48,90,,,,
 404a90,src/Game/Buildings/IplStore.cpp,?SetIsInterior@CIplStore@@SAXH_N@Z,matching,48,90,,,,

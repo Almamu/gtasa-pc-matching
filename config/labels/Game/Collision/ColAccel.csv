@@ -1,6 +1,6 @@
 label,base,offset
-_??0CRect@@QAE@XZ,__placed_f5b3160,0
-_??0IplDef@@QAE@XZ,__placed_f5b3180,0
+_??0CColDefAccelItem@@QAE@XZ,__placed_f5b3180,0
+_??0IplDef@@QAE@XZ,__placed_f5b3160,0
 _?GetSize@?$CPool@VCColModel@@V1@@@QAEHXZ,__placed_f5b3150,0
 _?addCacheCol@CColAccel@@SAXHABVCColModel@@@Z,__placed_f5b2c20,0
 _?addColDef@CColAccel@@SAXUColDef@@@Z,__placed_f5b2dd0,0
