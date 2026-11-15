@@ -446,6 +446,15 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 }
 
 #ifdef NONMATCHING
+// (ivsr, 2026-11-15) Not a loop-optimiser gap: this loop spans more than 100 blocks, and C2 runs no loop optimisation
+// (no strength reduction, no counter replacement) on a loop over its -Loop# limit (100, loop_opt_walk_loops 1074b10b),
+// in the original as here. The i * 9 scaled by 4 in both addresses is the shape cl gives when the active test reads
+// through the element pointer (Android's `pProjInfo->m_bProjectileActive`): the pointer's sum is folded into both
+// addresses and only i * 9 is a temporary (tiny cases t3 V3/V4). Reading `gaProjectileInfo[i]` makes i * 36 a shared
+// temporary (lea; shl 2), as here. With Android's test in this function the top is the original's shape and i is in
+// eax, but pProjInfo then lives in ebx with no stack slot (the original stores it to [esp+30h] before the je), the
+// frame is 4 bytes smaller and the read happens through ebx after the lea: 15 -> 211 masked. So the requirement is
+// Android's test plus pProjInfo spilled to its own slot at its definition.
 // (tg738, 2026-11-15) 22 -> 18 masked (rank-drafts; 2818 -> 2756 bytes, 3395 -> 3369 against 3379): the teargas arm's
 // body is in an `if (1) { ... }`, so GetRandomNumberInRange(0, 100) is called, as in the original (its hunks at
 // 738c17/738c1c are gone). Logging cl 13: early 43, weighted 56 -> 76 against inlT 74 (one more halving, f 0.3125 ->
