@@ -1792,6 +1792,11 @@ include, or an accept above them in their file, can flip them. What's been learn
   ([11-14-0741](symptoms/2026-11-14-0741-an-if-in-a-header-inline-adds-a-front-end-symbol-an-else-another.md)).
 - A tie that moves at one count out of 64 can be placed from the unused constant's key rather than swept
   ([11-13-0710](symptoms/2026-11-13-0710-a-frame-tie-follows-two-reloads-order-which-follows-a-constants-bucket.md)).
+  The link is the allocator's live-range ids: each unused constant's range goes back on a free list with its id, in
+  bucket order, and the next ranges take those ids last-freed first. So the window is the run of buckets between the
+  two unused constants the symbol has to fall between, and the function's own code fixes it: 5f8180's is one bucket
+  wide for any source that gives its bytes
+  ([11-15-1541](symptoms/2026-11-15-1541-unused-constants-hand-their-live-range-ids-to-the-next-ranges-in-reverse-bucket-order.md)).
 - Camera.cpp has four pinned symbols (`TheText`, the `BUSTED` string, `gHCM`, `gHandShaker`), each moved by a different
   set of declarations: after any change above them check all four ([11-13-0946](symptoms/2026-11-13-0946-camera-cpps-three-pins-measured-jointly-the-busted-string-has-a-window-of-its-own.md), [11-13-0054](symptoms/2026-11-13-0054-camera-cpp-windows-after-the-inline-issphere-visible-text-h-at-androids-neighbour.md),
   [11-14-0544](symptoms/2026-11-14-0544-build-py-offsets-are-file-offsets-the-camera-h-flip-was-arrestcamone.md)). New Camera.h declarations also flip the Stats and PedGroup pads.
