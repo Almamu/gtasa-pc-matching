@@ -429,22 +429,22 @@ bool CWaterLevel::TestQuadToGetWaterLevel(CWaterQuad *pQuad, float x, float y, f
         if (AlongX + AlongY <= 1.0f)
         {
             *pWaterZ = m_aVertices[pQuad->Index1].m_P.m_Z +
-                       AlongX * (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) +
-                       AlongY * (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z);
+                       (m_aVertices[pQuad->Index2].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongX +
+                       (m_aVertices[pQuad->Index3].m_P.m_Z - m_aVertices[pQuad->Index1].m_P.m_Z) * AlongY;
 
             if (pBigWaves)
             {
                 *pBigWaves =
                     m_aVertices[pQuad->Index1].m_P.GetBigWaves() +
-                    AlongX *
-                        (m_aVertices[pQuad->Index2].m_P.GetBigWaves() - m_aVertices[pQuad->Index1].m_P.GetBigWaves()) +
-                    AlongY *
-                        (m_aVertices[pQuad->Index3].m_P.GetBigWaves() - m_aVertices[pQuad->Index1].m_P.GetBigWaves());
+                    (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
+                     m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongX +
+                    (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
+                     m_aVertices[pQuad->Index1].m_P.GetBigWaves()) * AlongY;
                 *pSmallWaves = m_aVertices[pQuad->Index1].m_P.GetSmallWaves() +
-                               AlongX * (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
-                                         m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) +
-                               AlongY * (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
-                                         m_aVertices[pQuad->Index1].m_P.GetSmallWaves());
+                               (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
+                                m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongX +
+                               (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
+                                m_aVertices[pQuad->Index1].m_P.GetSmallWaves()) * AlongY;
                 if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
                     return false;
                 if (*pWaterZ + 20.0f < z)
@@ -461,15 +461,15 @@ bool CWaterLevel::TestQuadToGetWaterLevel(CWaterQuad *pQuad, float x, float y, f
             {
                 *pBigWaves =
                     m_aVertices[pQuad->Index4].m_P.GetBigWaves() +
-                    (1.0f - AlongX) *
-                        (m_aVertices[pQuad->Index3].m_P.GetBigWaves() - m_aVertices[pQuad->Index4].m_P.GetBigWaves()) +
-                    (1.0f - AlongY) *
-                        (m_aVertices[pQuad->Index2].m_P.GetBigWaves() - m_aVertices[pQuad->Index4].m_P.GetBigWaves());
+                    (m_aVertices[pQuad->Index3].m_P.GetBigWaves() -
+                     m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongX) +
+                    (m_aVertices[pQuad->Index2].m_P.GetBigWaves() -
+                     m_aVertices[pQuad->Index4].m_P.GetBigWaves()) * (1.0f - AlongY);
                 *pSmallWaves = m_aVertices[pQuad->Index4].m_P.GetSmallWaves() +
-                               (1.0f - AlongX) * (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
-                                                  m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) +
-                               (1.0f - AlongY) * (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
-                                                  m_aVertices[pQuad->Index4].m_P.GetSmallWaves());
+                               (m_aVertices[pQuad->Index3].m_P.GetSmallWaves() -
+                                m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongX) +
+                               (m_aVertices[pQuad->Index2].m_P.GetSmallWaves() -
+                                m_aVertices[pQuad->Index4].m_P.GetSmallWaves()) * (1.0f - AlongY);
                 if (*pWaterZ - 6.0f > z && pQuad->bLimitedDepth)
                     return false;
                 if (*pWaterZ + 20.0f < z)
@@ -513,21 +513,21 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
                 {
                     *pWaterZ =
                         m_aVertices[pTriangle->Index1].m_P.m_Z +
-                        AlongX * (m_aVertices[pTriangle->Index2].m_P.m_Z - m_aVertices[pTriangle->Index1].m_P.m_Z) +
-                        AlongY * (m_aVertices[pTriangle->Index3].m_P.m_Z - m_aVertices[pTriangle->Index1].m_P.m_Z);
+                        (m_aVertices[pTriangle->Index2].m_P.m_Z - m_aVertices[pTriangle->Index1].m_P.m_Z) * AlongX +
+                        (m_aVertices[pTriangle->Index3].m_P.m_Z - m_aVertices[pTriangle->Index1].m_P.m_Z) * AlongY;
 
                     if (pBigWaves)
                     {
                         *pBigWaves = m_aVertices[pTriangle->Index1].m_P.GetBigWaves() +
-                                     AlongX * (m_aVertices[pTriangle->Index2].m_P.GetBigWaves() -
-                                               m_aVertices[pTriangle->Index1].m_P.GetBigWaves()) +
-                                     AlongY * (m_aVertices[pTriangle->Index3].m_P.GetBigWaves() -
-                                               m_aVertices[pTriangle->Index1].m_P.GetBigWaves());
+                                     (m_aVertices[pTriangle->Index2].m_P.GetBigWaves() -
+                                      m_aVertices[pTriangle->Index1].m_P.GetBigWaves()) * AlongX +
+                                     (m_aVertices[pTriangle->Index3].m_P.GetBigWaves() -
+                                      m_aVertices[pTriangle->Index1].m_P.GetBigWaves()) * AlongY;
                         *pSmallWaves = m_aVertices[pTriangle->Index1].m_P.GetSmallWaves() +
-                                       AlongX * (m_aVertices[pTriangle->Index2].m_P.GetSmallWaves() -
-                                                 m_aVertices[pTriangle->Index1].m_P.GetSmallWaves()) +
-                                       AlongY * (m_aVertices[pTriangle->Index3].m_P.GetSmallWaves() -
-                                                 m_aVertices[pTriangle->Index1].m_P.GetSmallWaves());
+                                       (m_aVertices[pTriangle->Index2].m_P.GetSmallWaves() -
+                                        m_aVertices[pTriangle->Index1].m_P.GetSmallWaves()) * AlongX +
+                                       (m_aVertices[pTriangle->Index3].m_P.GetSmallWaves() -
+                                        m_aVertices[pTriangle->Index1].m_P.GetSmallWaves()) * AlongY;
                     }
                 }
                 else
@@ -539,28 +539,30 @@ bool CWaterLevel::TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x
             {
                 if (AlongX >= AlongY)
                 {
-                    // FAKEMATCH (#2503): Android writes (1.0f - AlongX) in place, and the DWARF has no such local. The original computes it first and multiplies it in
-                    // deep on the x87 stack (`fmul st(2)`, after the AlongY term), which is a named float local
-                    // (PR #2084's rule); the waves below keep Android's text and reuse the same register
+                    // FAKEMATCH (#2503): libGTASA's columns (1521: `*` at 91, the `-` of `1.0f - AlongX` at 99) put
+                    // `(1.0f - AlongX)` in place, after the difference, and the DWARF has no such local. The original
+                    // computes it first and multiplies it in deep on the x87 stack (`fmul st(2)`, after the AlongY
+                    // term), which only a named float local gives here (PR #2084's rule; in place it's 76 bytes off,
+                    // with Android's early returns and a tail in each arm 90); the waves below reuse the same register
                     float OneMinusAlongX = 1.0f - AlongX;
                     *pWaterZ =
                         m_aVertices[pTriangle->Index2].m_P.m_Z +
-                        OneMinusAlongX *
-                            (m_aVertices[pTriangle->Index1].m_P.m_Z - m_aVertices[pTriangle->Index2].m_P.m_Z) +
-                        AlongY * (m_aVertices[pTriangle->Index3].m_P.m_Z - m_aVertices[pTriangle->Index2].m_P.m_Z);
+                        (m_aVertices[pTriangle->Index1].m_P.m_Z -
+                         m_aVertices[pTriangle->Index2].m_P.m_Z) * OneMinusAlongX +
+                        (m_aVertices[pTriangle->Index3].m_P.m_Z - m_aVertices[pTriangle->Index2].m_P.m_Z) * AlongY;
 
                     if (pBigWaves)
                     {
                         *pBigWaves = m_aVertices[pTriangle->Index2].m_P.GetBigWaves() +
-                                     (1.0f - AlongX) * (m_aVertices[pTriangle->Index1].m_P.GetBigWaves() -
-                                                        m_aVertices[pTriangle->Index2].m_P.GetBigWaves()) +
-                                     AlongY * (m_aVertices[pTriangle->Index3].m_P.GetBigWaves() -
-                                               m_aVertices[pTriangle->Index2].m_P.GetBigWaves());
+                                     (m_aVertices[pTriangle->Index1].m_P.GetBigWaves() -
+                                      m_aVertices[pTriangle->Index2].m_P.GetBigWaves()) * (1.0f - AlongX) +
+                                     (m_aVertices[pTriangle->Index3].m_P.GetBigWaves() -
+                                      m_aVertices[pTriangle->Index2].m_P.GetBigWaves()) * AlongY;
                         *pSmallWaves = m_aVertices[pTriangle->Index2].m_P.GetSmallWaves() +
-                                       (1.0f - AlongX) * (m_aVertices[pTriangle->Index1].m_P.GetSmallWaves() -
-                                                          m_aVertices[pTriangle->Index2].m_P.GetSmallWaves()) +
-                                       AlongY * (m_aVertices[pTriangle->Index3].m_P.GetSmallWaves() -
-                                                 m_aVertices[pTriangle->Index2].m_P.GetSmallWaves());
+                                       (m_aVertices[pTriangle->Index1].m_P.GetSmallWaves() -
+                                        m_aVertices[pTriangle->Index2].m_P.GetSmallWaves()) * (1.0f - AlongX) +
+                                       (m_aVertices[pTriangle->Index3].m_P.GetSmallWaves() -
+                                        m_aVertices[pTriangle->Index2].m_P.GetSmallWaves()) * AlongY;
                     }
                 }
                 else
