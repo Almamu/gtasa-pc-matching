@@ -263,6 +263,13 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
+// (tails2, 2026-11-14) The two `return false` copies, read with #2539's jump-list hook: the epilogue label's list is
+// [the post-loop check's jmp, the loop's jmp] (the later source return is attached last, so it's in front), the pair
+// is Q = the loop's copy, P = the check's, and Q's copy is an if-arm running straight to the exit, so it is deleted
+// with no cost test (`i=1 stop=k18 ... merge tail ... kept jmp@` the check's). The original keeps the loop's copy,
+// so there the loop's jump was P, in front of the check's: a direct `return false` in the loop never is (it is
+// attached first), and a fallen-into final `return false` is kept by `sunk` instead. So the loop's exit reached the
+// epilogue through a later-attached (threaded or retargeted) jump; no natural form of that found here.
 // (solo16, 2026-11-14) The original's line table (libGTASA.so) has the free-slot test as `else if (iEmptySlot == -1)`
 // (463:11) with the m_pEvent test nested a few lines down (467), and timeToWait's block (477) starts right after the
 // `iEmptySlot == -1` exit; that nesting with the rest inside `if (iEmptySlot != -1) { ... return true; } return false;`

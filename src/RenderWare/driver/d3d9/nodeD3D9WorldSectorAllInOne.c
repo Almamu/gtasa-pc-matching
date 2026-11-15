@@ -154,6 +154,16 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 }
 
 #ifdef NONMATCHING
+/* (rwcol, 2026-11-14) Per block (prio.py): vbSize 81 = +72 in the creation block (n=9, 8 refs: load, imul, push) +24
+   in the Lock's block (n=12) -15 live through the base index loop; &vertexStream->offset (tv730) 75 = +36 in the
+   creation block (4 refs: lea, push) +20 in the loop (n=5) +24 in the Lock's block -5. vbSize's order (137) beats the
+   offset's (135) at a tie, so the offset needs 7 more than vbSize. Each range fewer in the creation block gives the
+   offset +4 against vbSize (it has half vbSize's refs there), each range more in the loop body +6: two fewer in the
+   creation block (e.g. the terminator stores and CreateVertexDeclaration in a block of their own) or two more in the
+   loop would do it. Unchanged: the quotient or minVert in a local of its own (folded), the quotient's operands turned
+   round, the count's step as a statement, the Lock and the loop reading through resEntryHeader->vertexStream[0] (the
+   loop's form takes the offset out of the loop: 160 off), useOffsets after the mesh count, the address parameters
+   bracketed */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object is the exe's code; against it 79 lines off, 25 with registers masked (the
    ebx/ebp pair only, plus the pushes' order it brings). Taking a reference off vbSize (the size written out in the Lock,
    as the atomic callback writes it, 165; or in the create, 136), the base index loop through

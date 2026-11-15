@@ -102,34 +102,12 @@ _rpD3D9VertexShaderCachePurge(void)
     LastVertexShaderDesc = &VertexShaderCache[0];
 }
 
-#ifdef NONMATCHING
-/* (idavc6r, 2026-11-14) With the allocator's rule read from VC6's C2.DLL (symptom 2026-11-14-2301): low is 74 (order
-   39) and index 72 (order 67), from the per-block sums in the log; at equal priority index goes first on its order, so
-   the original has index at least 2 higher or low at least 2 lower. The search's last-element arm (n=2 there) and the
-   count test's block (n=5, with the constants 0, 1 and -1) are where one range more or less moves them; `index > -1`
-   for the second test makes index 76 and gives the search's registers, but breaks the shared tail (28 off) */
-/* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 3 is relocation addends only); against it this
-   is 22 lines off, 2 with registers masked (the prologue's early *desc load), i.e. the esi/edi swap alone. The cache
-   miss handled inside the search's if (index < 0 returns from there, no index = 0 at the top, which would shorten
-   index's range and raise its priority) lays the blocks out differently: 87 off */
-/* (sdkreg, 2026-11-13) The SDK object's FPO record has an 18-byte prologue against our 15 (*desc loaded into esi
-   before the last push), the same frame and registers. Unchanged: the last arm's `-2 - low`, `-(low + 1)` forms, an
-   else round the last return, position as `-(index + 1)`; stepping low and breaking is worse (43 instructions). */
-/* (free1, 2026-11-13) VC6's colour log: low (prio 74) is coloured before index (72, prefer esi:1) and takes esi, so
-   index and *desc get edi; the original needs index coloured first (index and *desc in esi, low in edi, position in
-   edi), i.e. index 3 above low or low 3 below. position written as `-1 - index` at each use (worse, 63 instructions),
-   index reused for the position (`index = -1 - index;`) and the test alone written as `-1 - index` don't move it. */
-/* (rw5b) The search written out in _rpD3D9GetVertexShader with low, high and count as its own function-level locals
-   (no helper) keeps the same swap and is worse (48 instructions); the generic sweep (block locals hoisted, locals
-   initialised at their declarations) changes nothing */
-/* Not matching, 24 bytes under VC6: the SDK's d3d9vertexshader.obj (48 build 9044) has the game's bytes, which keep the
-   descriptor in esi and the search's low bound in edi, where VC6 swaps the two. The high bound is worked out after the
-   count's first test, as in the original, only with that test written ahead of a do-while (29 bytes with a while loop
-   and high set at the top; rw3b). The found arm falls into the shared tail as in the original once the tail is under a
-   test of index after the search (index = 0 when the last shader is the one asked for). Declaration and assignment
-   orders in the search (also initialised at the declarations, rw3b), the descriptor in a local, the helper taking the
-   descriptor, a const parameter, `static __inline`, index set in an else and swapped comparison sides don't move the
-   registers */
+/* (rwcol, 2026-11-14) _rpD3D9GetVertexShader matches with the cache hit as an early return of its own, its three
+   statements repeated in the found arm, where the draft had both arms fall into one tail under a test of index (index
+   = 0 for a hit). VC6 allocates registers before it cross-jumps the two identical tails into one, so before the merge
+   the found arm's block (`&VertexShaderCache[index]`) also holds the tail's LastVertexShaderDesc load (n 2 -> 3, +4):
+   index rises from 72 to 76, above the search's low bound (74), is coloured first and takes esi as the original's
+   does. The code after the merge is the old draft's apart from those registers. */
 /* Where desc is in the cache, or -1 - where it would go */
 static RwInt32
 D3D9VertexShaderCacheFind(RwUInt32 desc)
@@ -189,27 +167,27 @@ D3D9VertexShaderCacheFind(RwUInt32 desc)
     return -1 - low;
 }
 
-/* (rw8) D3D9VertexShaderCacheFind's last-element arm as if/else-if/else returns (same), or stepping low and breaking
-   to the shared -1 - low return (worse, 30/42); the cached arm setting shader and one return at the end (same);
-   *desc read into a local at the top (same; used for every store, 87) */
 void *
 _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
-    RwInt32 index = 0;
+    RwInt32 index;
     void *shader;
 
-    if (LastVertexShaderDesc->desc != *(const RwUInt32 *)desc)
+    if (LastVertexShaderDesc->desc == *(const RwUInt32 *)desc)
     {
-        index = D3D9VertexShaderCacheFind(*(const RwUInt32 *)desc);
+        LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
 
-        if (index >= 0)
-        {
-            LastVertexShaderDesc = &VertexShaderCache[index];
-        }
+        *dispatch = LastVertexShaderDesc->dispatch;
+
+        return LastVertexShaderDesc->shader;
     }
+
+    index = D3D9VertexShaderCacheFind(*(const RwUInt32 *)desc);
 
     if (index >= 0)
     {
+        LastVertexShaderDesc = &VertexShaderCache[index];
+
         LastVertexShaderDesc->lastUsed = RWSRCGLOBAL(renderFrame);
 
         *dispatch = LastVertexShaderDesc->dispatch;
@@ -267,7 +245,6 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 
     return shader;
 }
-#endif
 
 #ifdef NONMATCHING
 /* D3DX's shader assembler, for the draft below only */
@@ -1404,6 +1381,14 @@ _rxD3D9VertexShaderDefaultMeshRenderCallBack(RxD3D9ResEntryHeader *resEntryHeade
 }
 
 #ifdef NONMATCHING
+/* (zcmp, 2026-11-14) The SDK object's spot loop entry `test ecx, ecx` (where this had `cmp eax, ebx` against n's
+   zero) comes from the loop's shape, not the zero-compare rule: numRadius is tested, then incremented after the
+   if (`test al, 3; jne; ...; inc eax`, so not `numRadius++ & 3`), and one uninitialised radius serves both loops (the
+   SDK loads it from its slot once ahead of the point lights and the spot loop finds it in ebp). 210 -> 197 lines off
+   the SDK object (98 -> 85 masked). Left: the zero is in ebx from the start where the SDK's is edx, so `light` and
+   `normals` (both variables, so both admitted) get `test` here and `cmp reg, edx` there - an allocation difference;
+   and the SDK pushes shaderConstantPtr after the RwFrameGetLTM call in every light loop (`call; add eax, 20h; push
+   esi; push eax`): an `ltm` local gives that order, but each added local moves the light lists in the frame (231) */
 /* (rw27, VC6) The spot cone's test is the spot-or-narrow case first, `== rpLIGHTSPOT || cosAngle >= 0.999f`: the
    original tests C0 alone (`and eax, 100h; je`), so a NaN takes the invRange arm, where `!= rpLIGHTSPOT && cosAngle <
    0.999f` gives `test ah, 5; jp`. The two -cosAngle products: the original negates first (`fchs; fmul`), VC6 here
@@ -1671,6 +1656,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         if (lighting)
         {
             RwUInt32 n;
+            RwReal *radius;
 
             /* Directional lights: the direction, then the color */
             if (directional.numLights)
@@ -1697,7 +1683,6 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
             /* Point lights: a vector of four inverse radii for every four lights, then the position and the color */
             if (point.numLights)
             {
-                RwReal *radius = (RwReal *)shaderConstantPtr;
 
                 for (n = 0; n < point.numLights; n++)
                 {
@@ -1731,7 +1716,6 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
             /* Spot lights: the inverse radii, then the position, the direction, the cone and the color */
             if (spot.numLights)
             {
-                RwReal *radius;
                 RwUInt32 numRadius = 0;
 
                 for (n = 0; n < spot.numLights; n++)
@@ -1739,11 +1723,12 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     const RpLight *light = spot.lights[n];
                     RwReal cosAngle;
 
-                    if ((numRadius++ & 3) == 0)
+                    if ((numRadius & 3) == 0)
                     {
                         radius = (RwReal *)shaderConstantPtr;
                         shaderConstantPtr++;
                     }
+                    numRadius++;
 
                     _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
                                                   (RwV3d *)shaderConstantPtr);

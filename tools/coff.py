@@ -216,3 +216,151 @@ class Object:
         struct.pack_into("<I", self.data, self.strings, length + len(self.extra))
         with open(path, "wb") as f:
             f.write(self.data[:end] + self.extra + self.data[end:])
+
+
+# cl's names for what ML's segments are, by their flags, so that hand-written asm is readied as cl's code is
+CL_NAMES = ((EXECUTE, ".text"), (UNINITIALIZED, ".bss"), (WRITE, ".data"), (0, ".rdata"))
+KEPT = (".debug$S", ".drectve")
+DIR32 = 6
+
+
+def split_functions(path, output):
+    """Writes what ML made of hand-written asm with each function in a section of its own, as cl's /Gy gives them, so
+    that the script can place them one by one: ML puts all of a segment's code in one section. A function is a public
+    symbol of a code section, and runs to the next one or to the section's end. Sections get cl's names (CL_NAMES).
+    Returns what's wrong, and writes nothing if anything is: code before a section's first function, a relocation that
+    straddles two, a relative one to the section itself, and above all a branch from one function to another, which ML
+    fills in itself within a segment and would go wrong once they're placed apart."""
+    from capstone import CS_ARCH_X86, CS_GRP_BRANCH_RELATIVE, CS_MODE_32, Cs
+    from capstone.x86 import X86_OP_IMM
+
+    obj = Object(path)
+    problems = []
+    pieces = []
+    for index, section in enumerate(obj.sections):
+        starts = sorted({s["value"] for s in obj.symbols.values() if s["section"] == index + 1 and s["storage"] == EXTERNAL})
+        if not section["flags"] & EXECUTE or not starts:
+            starts = [0]
+        elif starts[0]:
+            problems.append(f"{section['name']} has {starts[0]:#x} bytes before its first public label")
+        pieces.append(list(zip(starts, starts[1:] + [len(section["data"])])))
+    # new section numbers, 0-based, by (section, piece)
+    numbers = {}
+    for index, spans in enumerate(pieces):
+        for k in range(len(spans)):
+            numbers[index, k] = len(numbers)
+
+    def piece_of(index, offset, end_too=True):
+        for k, (start, end) in enumerate(pieces[index]):
+            if start <= offset < end or (end_too and offset == end and k == len(pieces[index]) - 1):
+                return k
+        return None
+
+    def section_symbol(i):
+        s = obj.symbols[i]
+        return (s["storage"] == STATIC and s["section"] > 0 and s["value"] == 0
+                and s["name"] == obj.sections[s["section"] - 1]["name"])
+
+    def cl_name(section):
+        if section["name"] in KEPT:
+            return section["name"]
+        return next(name for flag, name in CL_NAMES if section["flags"] & flag or not flag)
+
+    sections = [
+        {"name": cl_name(section), "flags": section["flags"], "data": bytearray(section["data"][start:end]), "relocations": []}
+        for index, section in enumerate(obj.sections) for start, end in pieces[index]
+    ]
+
+    def raw(i):
+        return bytearray(obj.data[obj.table + i * SYMBOL_SIZE : obj.table + (i + 1) * SYMBOL_SIZE])
+
+    # the symbol table again, aux records included, with a section symbol for each piece
+    records = []
+    renumbered = {}
+    piece_symbols = {}
+    for i, s in obj.symbols.items():
+        aux = obj.data[obj.table + i * SYMBOL_SIZE + 17]
+        renumbered[i] = len(records)
+        if section_symbol(i):
+            index = s["section"] - 1
+            for k in range(len(pieces[index])):
+                number = numbers[index, k]
+                piece_symbols[number] = len(records)
+                record = raw(i)
+                record[:8] = sections[number]["name"].encode().ljust(8, b"\0")
+                struct.pack_into("<IhHBB", record, 8, 0, number + 1, 0, STATIC, 1)
+                detail = bytearray(SYMBOL_SIZE)
+                struct.pack_into("<IH", detail, 0, len(sections[number]["data"]), 0)
+                records += [record, detail]
+            continue
+        record = raw(i)
+        if s["section"] > 0:
+            index = s["section"] - 1
+            k = piece_of(index, s["value"])
+            if k is None:
+                problems.append(f"{s['name']} is past the end of {obj.sections[index]['name']}")
+                k = 0
+            start = pieces[index][k][0]
+            function = s["storage"] == EXTERNAL and obj.sections[index]["flags"] & EXECUTE and s["value"] == start
+            struct.pack_into("<IhH", record, 8, s["value"] - start, numbers[index, k] + 1, FUNCTION_TYPE if function else s["type"])
+        records.append(record)
+        records += [raw(i + 1 + j) for j in range(aux)]
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+    for index, section in enumerate(obj.sections):
+        for offset, symbol, kind in section["relocations"]:
+            k = piece_of(index, offset, False)
+            if k is None or offset + 4 > pieces[index][k][1]:
+                problems.append(f"{section['name']}+{offset:x}: a relocation across two functions")
+                continue
+            start = pieces[index][k][0]
+            new = sections[numbers[index, k]]
+            target = obj.symbols[symbol]["section"] - 1
+            if section_symbol(symbol) and len(pieces[target]) > 1:
+                # to a split section itself, by the addend in the field: to whichever piece that lands in now
+                addend = struct.unpack_from("<I", new["data"], offset - start)[0]
+                q = piece_of(target, addend)
+                if kind != DIR32 or q is None:
+                    problems.append(f"{section['name']}+{offset:x}: a reference to its own section that can't move")
+                    continue
+                struct.pack_into("<I", new["data"], offset - start, addend - pieces[target][q][0])
+                new["relocations"].append((offset - start, piece_symbols[numbers[target, q]], kind))
+            else:
+                new["relocations"].append((offset - start, renumbered[symbol], kind))
+        if not section["flags"] & EXECUTE:
+            continue
+        for start, end in pieces[index]:
+            relocated = {offset for offset, _, _ in section["relocations"] if start <= offset < end}
+            for i in md.disasm(section["data"][start:end], start):
+                if not i.group(CS_GRP_BRANCH_RELATIVE) or i.address + i.size - 4 in relocated:
+                    continue
+                target = next((op.imm for op in i.operands if op.type == X86_OP_IMM), None)
+                if target is not None and not start <= target < end:
+                    problems.append(f"{section['name']}+{i.address:x}: {i.mnemonic} {i.op_str} goes to another function "
+                                    "of its segment without a relocation, which breaks once they're placed apart")
+    if problems:
+        return problems
+    for number, section in enumerate(sections):
+        detail = records[piece_symbols[number] + 1] if number in piece_symbols else None
+        if detail is not None:
+            struct.pack_into("<IH", detail, 0, len(section["data"]), len(section["relocations"]))
+    # the file: header, section headers, each section's data and relocations, the symbols, and the strings as they were
+    length = struct.unpack_from("<I", obj.data, obj.strings)[0]
+    strings = bytes(obj.data[obj.strings : obj.strings + length])
+    body = bytearray()
+    headers = bytearray()
+    at = HEADER_SIZE + SECTION_SIZE * len(sections)
+    for section in sections:
+        data = b"" if section["flags"] & UNINITIALIZED else bytes(section["data"])
+        relocations = b"".join(struct.pack("<IIH", *r) for r in section["relocations"])
+        raw_at = at + len(body) if data else 0
+        body += data
+        reloc_at = at + len(body) if relocations else 0
+        body += relocations
+        headers += section["name"].encode().ljust(8, b"\0") + struct.pack(
+            "<IIIIIIHHI", 0, 0, len(section["data"]), raw_at, reloc_at, 0, len(section["relocations"]), 0, section["flags"])
+    machine, _, stamp = struct.unpack_from("<HHI", obj.data, 0)
+    header = struct.pack("<HHIIIHH", machine, len(sections), stamp, at + len(body), len(records), 0, 0)
+    with open(output, "wb") as f:
+        f.write(header + headers + body + b"".join(records) + strings)
+    return []

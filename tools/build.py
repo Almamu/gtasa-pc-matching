@@ -5,7 +5,9 @@ usage: build.py [--link-only] [--original] [--nonmatching]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
-it's given is the same either way: the code generation is all ML's and cl's.
+it's given is the same either way: the code generation is all ML's and cl's. A .asm file of src/ is hand-written asm, for
+the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
+section of its own (coff.split_functions), after which it's placed as cl's code is.
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
@@ -82,6 +84,8 @@ RENDERWARE_FLAGS = ["/G5", "/Ob2"]
 # (docs/symptoms/2026-11-12-2252-*)
 GAME_FLAGS = ["/J"]
 RENDERWARE = "RenderWare"
+# hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
+ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
@@ -327,6 +331,8 @@ def compile_source(source, nonmatching=False, extra=(), output=None):
     output = output or (DRAFT_OBJ if nonmatching else SRC_OBJ)
     os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+    if source.endswith(ASM):
+        return assemble_source(source, stem, output, nonmatching, extra)
     toolchain, flags = compiler(source)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
@@ -354,6 +360,29 @@ def compile_source(source, nonmatching=False, extra=(), output=None):
     shutil.copyfile(path, partial)
     os.replace(partial, cached)
     return path
+
+
+def assemble_source(source, stem, output, nonmatching=False, extra=()):
+    """Hand-written asm of src/, for a function whose original was assembly: assembled by ML as asm/ is, and then each
+    function given a section of its own (coff.split_functions), so that it's placed and compared as cl's code is."""
+    flags = vc7.ML_FLAGS + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    path = os.path.join(output, stem + ".obj")
+    assembled = os.path.join(output, stem + ".ml.obj")
+    for old in (path, assembled):
+        if os.path.exists(old):
+            os.remove(old)
+    for _ in range(LAUNCH_ATTEMPTS):
+        result = vc7.run("ML.EXE", flags + [f"/Fo{stem}.ml.obj", vc7.winpath(source)], output)
+        if LAUNCH_FAILURE not in result.stdout + result.stderr:
+            break
+    print(result.stdout[-2000:], end="")
+    if result.returncode or not os.path.exists(assembled):
+        return None
+    problems = coff.split_functions(assembled, path)
+    os.remove(assembled)
+    for problem in problems:
+        print(f"{os.path.relpath(source, ROOT)}: {problem}")
+    return None if problems else path
 
 
 def keyed_object(source, path, nonmatching=False, extra=()):
@@ -500,13 +529,16 @@ def script_lines(files, placed, readies, fixed, padded, aliases):
     for name, address, prefixes, inputs in SECTIONS:
         at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
         lines.append(f"  {name}{at} : {{")
-        for path in files:
-            if not path.startswith(tuple(prefixes)):
-                continue
+        here = [path for path in files if path.startswith(tuple(prefixes))]
+        for path in here:
             start = int(os.path.basename(path)[:8], 16)
             if start in placed:
                 row = placed[start]
-                lines += placement(readies[row["source"]], section_name(start), int(row["size"]) * padded, row["fill"])
+                # zeros at a section's end are left to the section's own, as the file only has those up to its file
+                # alignment and the rest is virtual (_rwProcessorForceSinglePrecision's slot runs to 858000, the file's
+                # _rwcseg to 857600)
+                size = 0 if path == here[-1] and int(row["fill"], 16) == 0 else int(row["size"]) * padded
+                lines += placement(readies[row["source"]], section_name(start), size, row["fill"])
             elif start in funclet_starts:
                 row = funclet_starts[start]
                 name = funclet_name(int(row["address"], 16))
