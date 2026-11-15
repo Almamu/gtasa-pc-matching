@@ -179,8 +179,7 @@ CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
     pLinkedToBackward = NULL;
 
     SetStatus(STATUS_TRAIN_MOVING);
-    AutoPilot.ActualSpeed = 0.0f;
-    AutoPilot.CruiseSpeed = 0;
+    AutoPilot.CruiseSpeed = AutoPilot.ActualSpeed = 0;
 
     m_VehicleAudioEntity.Initialise(this);
 }
@@ -285,7 +284,7 @@ Int32 CTrain::FindClosestTrackNode(CVector Coors, Int32 *pTrackType)
     Int32 TestNode, ClosestNode;
     float ClosestDist = 99999.9f, Dist;
 
-    for (Int32 TrackType = 0; TrackType < 4; TrackType++)
+    for (Int32 TrackType = 0; TrackType < TTYPE_NUMBEROFTHEM; TrackType++)
     {
         for (TestNode = 0; TestNode < NumTrackNodes[TrackType]; TestNode++)
         {
@@ -731,7 +730,8 @@ void CTrain::ProcessControl()
         // give these lines another shape; every two-line form tried is about 2,140 bytes off (#2517)
         float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
         WheelHeight = -WheelHeight;
-        GetMatrix().tz += WheelHeight + pHandling->fSuspensionLowerLimit;
+        WheelHeight += pHandling->fSuspensionLowerLimit;
+        GetMatrix().tz += WheelHeight;
 
         TempFront = CVector(FrontX - RearX, FrontY - RearY, FrontZ - RearZ);
         TempFront.Normalise();

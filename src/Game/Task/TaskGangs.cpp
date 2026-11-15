@@ -870,7 +870,7 @@ AnimationId CTaskComplexGangLeader::GetRandomGangAmbientAnim(CPed *pPed, CEntity
 {
     if (objectBeingHeld)
     {
-        if (objectBeingHeld->GetModelIndex() == MI_GANG_DRINK)
+        if (objectBeingHeld->m_nModelIndex == MI_GANG_DRINK)
         {
             if (CGeneral::GetRandomTrueFalse())
                 return GetDrinkAnim(pPed);
@@ -880,7 +880,7 @@ AnimationId CTaskComplexGangLeader::GetRandomGangAmbientAnim(CPed *pPed, CEntity
                 return (AnimationId)(ANIM_GANG_TALK_A + randNum);
             }
         }
-        else if (objectBeingHeld->GetModelIndex() == MI_GANG_SMOKE)
+        else if (objectBeingHeld->m_nModelIndex == MI_GANG_SMOKE)
         {
             if (CGeneral::GetRandomTrueFalse())
                 return GetSmokeAnim(pPed);

@@ -112,7 +112,7 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
 int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
 {
     int32 w, d;
-    Furniture_c *pCheckout = g_furnitureMan.GetFurniture(0, 12, -1, m_box->m_status);
+    Furniture_c *pCheckout = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_CHECKOUTS, -1, m_box->m_status);
     Furniture_c *pBasket = g_furnitureMan.GetFurniture(0, 13, -1, m_box->m_status);
     int32 dir = CGeneral::GetRandomNumberInRange(0, 4);
 

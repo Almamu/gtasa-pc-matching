@@ -142,7 +142,7 @@ void CGarages::Shutdown()
 
 void CGarages::Init_AfterRestart()
 {
-    for (UInt32 Garage = 0; Garage < NumGarages; Garage++)
+    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
     {
         aGarages[Garage].Type = aGarages[Garage].OriginalType;
         aGarages[Garage].InitDoorsAtStart();
@@ -972,8 +972,11 @@ bool CGarages::IsModelIndexADoor(Int32 MI)
     if (MI >= 0)
     {
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
-        if (pModelInfo && pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetIsGarageDoor())
-            return true;
+        if (pModelInfo)
+        {
+            if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetIsGarageDoor())
+                return true;
+        }
     }
     return false;
 }

@@ -2991,7 +2991,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
 
                 if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_PLANE ||
                     m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_HELICOPTOR)
-                    VolumeAdjustment = AE_AIRCRAFT_SKID_VOLUME_ADJUSTMENT + VolumeAdjustment;
+                    VolumeAdjustment += AE_AIRCRAFT_SKID_VOLUME_ADJUSTMENT;
             }
         }
     }
@@ -5621,7 +5621,14 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehiclePar
             NewState = fRatio < AE_ENGINE_UPPER_IDLE ? AE_STATE_DUMMY_ID : AE_STATE_DUMMY_CRZ;
             break;
         case AE_STATE_DUMMY_CRZ:
-            NewState = fRatio < AE_ENGINE_LOWER_REV ? AE_STATE_DUMMY_ID : AE_STATE_DUMMY_CRZ;
+            if (fRatio < AE_ENGINE_LOWER_REV)
+            {
+                NewState = AE_STATE_DUMMY_ID;
+            }
+            else
+            {
+                NewState = AE_STATE_DUMMY_CRZ;
+            }
             break;
         default:
             NewState = AE_STATE_CAR_OFF;
@@ -5998,7 +6005,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     else
         TargetFreq = AE_BOAT_FREQ_RANGE_OUT_OF_WATER * fScaledEngineSpeed + 0.6f;
 
-    TargetFreq += AE_BOAT_ANGLE_FREQ_FACTOR * fAngle;
+    TargetFreq += fAngle * AE_BOAT_ANGLE_FREQ_FACTOR;
 
     TargetVol = -3.0f + (fScaledEngineSpeed * 3.0f);
 

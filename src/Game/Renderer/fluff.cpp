@@ -424,11 +424,11 @@ void CEscalator::Update()
             if (pSteps[C])
             {
                 Coors = Point3 - Diff * (((float)C - StepShift + 1.0f) * 0.4f);
-                *pSteps[C]->m_pMat = StepMatrix;
-                pSteps[C]->m_pMat->tx = Coors.x;
+                pSteps[C]->GetMatrix() = StepMatrix;
+                pSteps[C]->GetMatrix().tx = Coors.x;
                 pSteps[C]->m_pMat->ty = Coors.y;
                 pSteps[C]->m_pMat->tz = Coors.z;
-                pSteps[C]->m_vecMoveSpeed = MoveSpeed;
+                pSteps[C]->SetMoveSpeed(MoveSpeed);
                 pSteps[C]->UpdateRwMatrix();
                 pSteps[C]->UpdateRwFrame();
                 pSteps[C]->RemoveAndAdd();
@@ -448,11 +448,11 @@ void CEscalator::Update()
             if (pSteps[StepC])
             {
                 Coors = Point1 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
-                *pSteps[StepC]->m_pMat = StepMatrix;
-                pSteps[StepC]->m_pMat->tx = Coors.x;
+                pSteps[StepC]->GetMatrix() = StepMatrix;
+                pSteps[StepC]->GetMatrix().tx = Coors.x;
                 pSteps[StepC]->m_pMat->ty = Coors.y;
                 pSteps[StepC]->m_pMat->tz = Coors.z;
-                pSteps[StepC]->m_vecMoveSpeed = MoveSpeed;
+                pSteps[StepC]->SetMoveSpeed(MoveSpeed);
                 pSteps[StepC]->UpdateRwMatrix();
                 pSteps[StepC]->UpdateRwFrame();
                 pSteps[StepC]->RemoveAndAdd();
@@ -472,11 +472,11 @@ void CEscalator::Update()
             if (pSteps[StepC])
             {
                 Coors = Point3 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
-                *pSteps[StepC]->m_pMat = StepMatrix;
-                pSteps[StepC]->m_pMat->tx = Coors.x;
+                pSteps[StepC]->GetMatrix() = StepMatrix;
+                pSteps[StepC]->GetMatrix().tx = Coors.x;
                 pSteps[StepC]->m_pMat->ty = Coors.y;
                 pSteps[StepC]->m_pMat->tz = Coors.z;
-                pSteps[StepC]->m_vecMoveSpeed = MoveSpeed;
+                pSteps[StepC]->SetMoveSpeed(MoveSpeed);
                 pSteps[StepC]->UpdateRwMatrix();
                 pSteps[StepC]->UpdateRwFrame();
                 pSteps[StepC]->RemoveAndAdd();

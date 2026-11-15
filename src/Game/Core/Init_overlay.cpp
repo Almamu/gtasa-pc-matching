@@ -431,7 +431,7 @@ void ReadPlayerCoordsFile()
         pLine = CFileLoader::LoadLine(fid);
         if (sscanf(pLine, "%f%f%f", &posn.x, &posn.y, &posn.z) == 3)
         {
-            CPlayerPed *pPlayer = CWorld::Players[0].pPed;
+            CPed *pPlayer = CWorld::Players[0].pPed;
             if (pPlayer)
             {
                 CStreaming::LoadScene(posn);
@@ -877,7 +877,7 @@ void cHandlingDataMgr::Initialise()
     m_fWheelFriction = 0.9f;
     m_aResistanceTable[0] = 1.0f;
     m_aResistanceTable[1] = 0.8f;
-    m_aResistanceTable[2] = 0.98f;
+    m_aResistanceTable[RT_ROLLING] = 0.98f;
 }
 
 // PC's tests the first character with an if chain where Android has a switch, and builds the anim group's flags with

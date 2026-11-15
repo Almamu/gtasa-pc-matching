@@ -577,7 +577,7 @@ void SetIfIplIsRequired(const CVector2D &posn, void *data)
 
     if (pIplDef->interior)
     {
-        if (entityAreaCode != 0 && pIplDef->bb.DoesIntersect(posn, -140.0f))
+        if (entityAreaCode != AREA_MAIN_MAP && pIplDef->bb.DoesIntersect(posn, -140.0f))
             pIplDef->required = true;
     }
     else

@@ -762,7 +762,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
-        if (m_PhysicallyPlayingSoundList[i].GetSoundReference() != -1)
+        if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
         {
             for (j = 0; j < m_AllocatedPhysicalChannels; j++)
             {
@@ -791,7 +791,7 @@ void CAESoundManager::Service()
         {
             for (; NextPotentialPhysicalSlot < m_AllocatedPhysicalChannels; NextPotentialPhysicalSlot++)
             {
-                if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].GetSoundReference() == -1)
+                if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].m_SoundReference == -1)
                 {
                     m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].SetSoundReference(
                         m_PrioritisedSoundList[i]);
@@ -829,7 +829,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
-        if (m_PhysicallyPlayingSoundList[i].GetSoundReference() != -1)
+        if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
         {
             if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetCurrentlyInUse())
             {
@@ -1067,7 +1067,7 @@ tSoundReference CAESoundManager::GetVirtualChannelForPhysicalChannel(tSoundRefer
     PhysicalChannel -= m_AudioHardwareHandle;
 
     if (PhysicalChannel >= 0 && PhysicalChannel < m_AllocatedPhysicalChannels)
-        return m_PhysicallyPlayingSoundList[PhysicalChannel].GetSoundReference();
+        return m_PhysicallyPlayingSoundList[PhysicalChannel].m_SoundReference;
 
     return -1;
 }

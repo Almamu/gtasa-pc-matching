@@ -129,11 +129,11 @@ float GetDayNightBalance()
 
     if (minutes < 360.0f)
         return 1.0f;
-    if (minutes < 420.0f)
+    else if (minutes < 420.0f)
         return (420.0f - minutes) / 60.0f;
-    if (minutes < 1200.0f)
+    else if (minutes < 1200.0f)
         return 0.0f;
-    if (minutes < 1260.0f)
+    else if (minutes < 1260.0f)
         return 1.0f - (1260.0f - minutes) / 60.0f;
     return 1.0f;
 }
@@ -502,8 +502,8 @@ void CCoronas::RenderReflections()
                     if (CWorld::ProcessVerticalLine(Coordinates, -1000.0f, TestColPoint, TestEntity, true, false, false,
                                                     false, true, false, NULL))
                     {
-                        aCoronas[Index].bHasValidHeightAboveGround = true;
                         aCoronas[Index].HeightAboveGround = Coordinates.z - TestColPoint.GetPosition().z;
+                        aCoronas[Index].bHasValidHeightAboveGround = true;
                     }
                 }
 

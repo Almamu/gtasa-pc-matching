@@ -940,17 +940,17 @@ void CTheScripts::ProcessAllSearchLights()
                     float fRotX = CMaths::ATan2(vecDiff.z, vecDiff.Magnitude2D());
 
                     // PC reads m_pMat without GetMatrix()'s allocation, here and below
-                    vecTranslation = pSearchLight->pSearchLightBulb->m_pMat->GetTranslate();
+                    vecTranslation = pSearchLight->pSearchLightBulb->GetMatrix().GetTranslate();
 
-                    pSearchLight->pSearchLightBulb->m_pMat->SetRotateX(fRotX);
-                    pSearchLight->pSearchLightBulb->m_pMat->RotateZ(fRotZ);
-                    pSearchLight->pSearchLightBulb->m_pMat->Translate(vecTranslation);
+                    pSearchLight->pSearchLightBulb->GetMatrix().SetRotateX(fRotX);
+                    pSearchLight->pSearchLightBulb->GetMatrix().RotateZ(fRotZ);
+                    pSearchLight->pSearchLightBulb->GetMatrix().Translate(vecTranslation);
                     pSearchLight->pSearchLightBulb->UpdateRwMatrix();
                     pSearchLight->pSearchLightBulb->UpdateRwFrame();
 
-                    pSearchLight->pSearchLightHousing->m_pMat->SetRotateX(fRotX);
-                    pSearchLight->pSearchLightHousing->m_pMat->RotateZ(fRotZ);
-                    pSearchLight->pSearchLightHousing->m_pMat->Translate(vecTranslation);
+                    pSearchLight->pSearchLightHousing->GetMatrix().SetRotateX(fRotX);
+                    pSearchLight->pSearchLightHousing->GetMatrix().RotateZ(fRotZ);
+                    pSearchLight->pSearchLightHousing->GetMatrix().Translate(vecTranslation);
                     pSearchLight->pSearchLightHousing->UpdateRwMatrix();
                     pSearchLight->pSearchLightHousing->UpdateRwFrame();
                 }

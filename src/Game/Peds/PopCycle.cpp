@@ -84,19 +84,25 @@ void CPopCycle::Update()
     {
     case 0:
     case 7:
-        m_nCurrentTimeOfWeek = 1;
+        m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
         break;
     case 1:
-        m_nCurrentTimeOfWeek = CClock::GetGameClockHours() < 20 ? 1 : 0;
+        if (CClock::GetGameClockHours() < 20)
+            m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
+        else
+            m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-        m_nCurrentTimeOfWeek = 0;
+        m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
         break;
     case 6:
-        m_nCurrentTimeOfWeek = CClock::GetGameClockHours() >= 20 ? 1 : 0;
+        if (CClock::GetGameClockHours() >= 20)
+            m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
+        else
+            m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
         break;
     }
 
@@ -399,7 +405,7 @@ bool CPopCycle::IsPedAppropriateForCurrentZone(Int32 PedMI)
     if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
         return false;
 
-    for (Int32 TypeGroup = 0; TypeGroup < 18; TypeGroup++)
+    for (Int32 TypeGroup = 0; TypeGroup < POPCYCLE_TYPEGROUPS; TypeGroup++)
     {
         if (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType]
                             [TypeGroup] > 0)

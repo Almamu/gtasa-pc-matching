@@ -425,7 +425,7 @@ bool CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &spher
     CVector vec = sphere.m_vecCentre - line.m_vecStart;
     float b = -DotProduct(vecDirection, vec);
     float c = vec.MagnitudeSqr() - CMaths::Sqr(sphere.m_fRadius);
-    float d = CMaths::Sqr(b) - c * fMagnitudeSqr;
+    float d = CMaths::Sqr(b) - fMagnitudeSqr * c;
 
     if (d < 0.0f)
         return false;

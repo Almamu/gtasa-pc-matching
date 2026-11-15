@@ -2176,7 +2176,7 @@ Bool8 CRunningScript::Process()
     {
         if (CCutsceneMgr::IsCutsceneSkipButtonBeingPressed())
         {
-            CHud::m_BigMessage[1][0] = 0;
+            CHud::m_BigMessage[BIG_MESSAGE_TITLE][0] = 0;
             UpdatePC(EndOfScriptedCutscenePC);
             EndOfScriptedCutscenePC = 0;
             ActivateTime = 0;

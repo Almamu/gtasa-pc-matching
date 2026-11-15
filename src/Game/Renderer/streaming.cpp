@@ -3290,7 +3290,7 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
     if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT))
         return CPopulation::IsCarInCarGroup(33, MI);
 
-    for (Int32 PopGroup = 0; PopGroup < 18; PopGroup++)
+    for (Int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
     {
         if (CPopCycle::m_nPercTypeGroup[CPopCycle::m_nCurrentTimeIndex][CPopCycle::m_nCurrentTimeOfWeek]
                                        [CPopCycle::m_pCurrZoneInfo->ZonePopulationType][PopGroup] > 0 &&

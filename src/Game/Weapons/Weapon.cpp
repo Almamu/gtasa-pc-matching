@@ -133,8 +133,9 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
     }
     if (id2 != -1)
     {
+        // the original looks the model up again and leaves pModelInfo unused (no location in the DWARF)
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(id2);
-        pModelInfo->AddRef();
+        CModelInfo::GetModelInfo(id2)->AddRef();
     }
 
     m_pWeaponFxSys = NULL;
@@ -242,7 +243,7 @@ bool CWeapon::HasWeaponAmmoToBeUsed()
 
 void CWeapon::StopWeaponEffect()
 {
-    if (m_pWeaponFxSys && m_eWeaponType != WEAPONTYPE_MOLOTOV)
+    if (m_pWeaponFxSys && GetWeaponType() != WEAPONTYPE_MOLOTOV)
     {
         m_pWeaponFxSys->Kill();
         m_pWeaponFxSys = NULL;

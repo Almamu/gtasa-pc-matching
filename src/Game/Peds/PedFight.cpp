@@ -116,7 +116,7 @@ uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
 
     if (m_nPedState == PED_FALL || colPoint.GetPosition().z < vec.z)
         return 1;
-    if (vec.z + 0.2f > colPoint.GetPosition().z)
+    else if (colPoint.GetPosition().z < vec.z + 0.2f)
         return 2;
     return 0;
 }

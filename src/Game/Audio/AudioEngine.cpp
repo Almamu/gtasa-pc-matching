@@ -484,7 +484,7 @@ void CAudioEngine::StopCutsceneTrack(Bool8 bWaitForFinish)
 
         if (m_nActiveRadioStationBeforeCutscene >= 0)
         {
-            if (IsVehicleRadioActive())
+            if (AERadioTrackManager.IsVehicleRadioActive())
                 AERadioTrackManager.StartRadio(m_nActiveRadioStationBeforeCutscene, 0, 0.0f, false);
             m_nActiveRadioStationBeforeCutscene = -1;
         }

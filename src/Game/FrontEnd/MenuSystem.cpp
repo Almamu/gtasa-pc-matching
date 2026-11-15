@@ -793,7 +793,7 @@ void CMenuSystem::FillGridWithCarColours(uint8 id)
 
     while (num < 64)
     {
-        RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[colour_count];
+        RwRGBA col = CVehicleModelInfo::GetVehicleColour(colour_count);
         uint8 temp_col_num = colour_count;
         CRGBA temp_col(col.red, col.green, col.blue, 255);
 

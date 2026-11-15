@@ -885,7 +885,7 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
     FoundNode:
         pToDoList = pSearchNode;
         pToDoList->SetNext(NULL);
-        pToDoList->Group = CurrentColour;
+        pSearchNode->Group = CurrentColour;
 
         while (pToDoList)
         {

@@ -2571,7 +2571,7 @@ bool CEventKnockOffBike::AffectsPed(CPed *pPed) const
         return false;
     if (m_pVehicle && m_pVehicle->GetStatus() == 12)  // the status's name isn't in the DWARF
         return false;
-    if (pPed->m_nPedFlags.CantBeKnockedOffBike == 1 && !m_bForce)
+    if (pPed->m_nPedFlags.CantBeKnockedOffBike == KNOCKOFFBIKE_NEVER && !m_bForce)
         return false;
     if (m_pVehicle && (m_pVehicle->pDriver == pPed || m_pVehicle->pPassengers[0] == pPed ||
                        m_pVehicle->pPassengers[1] == pPed || m_pVehicle->pPassengers[2] == pPed))

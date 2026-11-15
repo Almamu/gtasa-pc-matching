@@ -1821,7 +1821,7 @@ CTask *CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(const int iTaskType, C
         break;
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
     {
-        CVector vForward = m_pTargetVehicle->m_pMat->GetForward();
+        CVector vForward = m_pTargetVehicle->GetMatrix().GetForward();
         CVector vRight = m_pTargetVehicle->m_pMat->GetRight();
         float fForward = CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
         fForward *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f) > 0.5f ? 1.0f : -1.0f;
@@ -2823,7 +2823,7 @@ CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
         if (m_pTargetVehicle->CanPedStepOutCar(false) || m_pTargetVehicle->CanPedJumpOutCar(pPed))
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE, pPed);
         pReturnTask = m_pSubTask;
-        pPed->Say(347, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_PAIN_PANIC
+        pPed->Say(CONTEXT_GLOBAL_PAIN_PANIC, 0, 1.0f, false, false, false);
         return pReturnTask;
     }
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)

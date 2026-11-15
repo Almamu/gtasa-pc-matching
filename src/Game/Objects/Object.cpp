@@ -109,7 +109,7 @@ CObject::CObject(CDummyObject *pDummy)
 {
     SetModelIndexNoCreate(pDummy->GetModelIndex());
 
-    if (pDummy->GetRwObject())
+    if (pDummy->m_pRwObject)
         AttachToRwObject(pDummy->GetRwObject(), true);
     else
         SetMatrix(pDummy->GetMatrix());
@@ -475,11 +475,14 @@ void CObject::TryToFreeUpTempObjects(int32 num)
             return;
 
         pObj = pObjPool.GetSlot(i);
-        if (pObj && pObj->ObjectCreatedBy == TEMP_OBJECT && !pObj->IsVisible())
+        if (pObj)
         {
-            CWorld::Remove(pObj);
-            delete pObj;
-            num--;
+            if (pObj->ObjectCreatedBy == TEMP_OBJECT && !pObj->IsVisible())
+            {
+                CWorld::Remove(pObj);
+                delete pObj;
+                num--;
+            }
         }
     }
 }

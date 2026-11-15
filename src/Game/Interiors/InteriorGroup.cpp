@@ -286,7 +286,7 @@ void InteriorGroup_c::Setup()
 {
     if (ContainsInteriorType(2))
         m_groupType = 0;
-    else if (ContainsInteriorType(0) || ContainsInteriorType(6))
+    else if (ContainsInteriorType(IT_SHOP) || ContainsInteriorType(IT_OFFLICENSE))
         m_groupType = 1;
     else if (ContainsInteriorType(1))
         m_groupType = 2;

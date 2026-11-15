@@ -333,7 +333,7 @@ void SkinGetBonePositions(RpClump *pClump)
     BoneTranslations[0].offset.z = 0.0f;
     BoneTranslations[0].parent = -1;
 
-    const RwInt32 numBones = RpSkinGetNumBones(pSkin);
+    const int32 numBones = RpSkinGetNumBones(pSkin);
 
     for (RwInt32 currentIndex = 1; currentIndex < numBones; currentIndex++)
     {
@@ -392,7 +392,7 @@ void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
     TransTable[0].y = 0.0f;
     TransTable[0].z = 0.0f;
 
-    RwInt32 numBones = RpSkinGetNumBones(pSkin);
+    int32 numBones = RpSkinGetNumBones(pSkin);
 
     for (RwInt32 currentIndex = 1; currentIndex < numBones; currentIndex++)
     {
@@ -553,7 +553,7 @@ bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMateri
     RpMesh *pMesh = (RpMesh *)(pGeometry->mesh + 1);
     bool retval = false;
 
-    const RwInt32 numMeshes = pGeometry->mesh->numMeshes;
+    const int32 numMeshes = pGeometry->mesh->numMeshes;
     for (RwInt32 i = 0; i < numMeshes; i++, pMesh++)
     {
         if (pMesh->material == pOldMaterial)

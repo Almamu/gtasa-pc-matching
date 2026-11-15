@@ -838,7 +838,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         {
             if (nClosestComponent == 16 && CGeneral::GetRandomNumber() & 1)
             {
-                if (m_aCarNodes[17] && CGeneral::GetRandomNumber() & 1)
+                if (m_aCarNodes[PLANE_ELEVATOR_L] && CGeneral::GetRandomNumber() & 1)
                     nClosestComponent = 17;
                 else if (m_aCarNodes[18])
                     nClosestComponent = 18;

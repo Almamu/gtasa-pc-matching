@@ -34,12 +34,12 @@ void Interior_c::FurnishKitchen()
     AddGotoPt(right, bottom + 1, 0.0f, 0.0f);
     AddGotoPt(right, top, 0.0f, 0.0f);
 
-    m_style = g_furnitureMan.GetRandomId(4, 0, m_box->m_status);
+    m_style = g_furnitureMan.GetRandomId(IT_KITCHEN, KITCHEN_UNIT_L, m_box->m_status);
 
     Kitchen_FurnishEdges();
 
     int32 w, d;
-    Furniture_c *pFurn = g_furnitureMan.GetFurniture(8, 1, -1, m_box->m_status);
+    Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_LIGHTS, -1, m_box->m_status);
     float lightX = m_box->m_width * 0.5f - pFurn->m_width * 0.5f;
     float lightY = m_box->m_depth * 0.5f - pFurn->m_depth * 0.5f;
 
@@ -57,7 +57,7 @@ void Interior_c::Kitchen_FurnishEdges()
     int32 w, d;
     bool8 topLeftCornerUnitValid = false;
     bool8 topRightCornerUnitValid = false;
-    Furniture_c *pFurn = g_furnitureMan.GetFurniture(4, 7, m_style, m_box->m_status);
+    Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_CORNERS, m_style, m_box->m_status);
     if (PlaceFurniture(pFurn, left, top, 0.0f, 1, 1, &w, &d, false))
     {
         topLeftCornerUnitValid = true;
@@ -103,10 +103,10 @@ void Interior_c::Kitchen_FurnishEdges()
     if (rightMin > 0)
         SetTilesStatus(right, bottom, 1, rightMin, 2, false);
 
-    pFurn = g_furnitureMan.GetFurniture(4, 0, m_style, m_box->m_status);
+    pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_L, m_style, m_box->m_status);
     PlaceFurniture(pFurn, left, leftMin, 0.0f, 1, 1, &w, &d, false);
 
-    pFurn = g_furnitureMan.GetFurniture(4, 2, m_style, m_box->m_status);
+    pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_R, m_style, m_box->m_status);
     PlaceFurniture(pFurn, right, rightMin, 0.0f, 1, 3, &w, &d, false);
 
     int32 sinkPos = -1;
@@ -125,7 +125,7 @@ void Interior_c::Kitchen_FurnishEdges()
     PlaceFurnitureOnWall(4, 6, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
 
     int32 currX, currY;
-    pFurn = g_furnitureMan.GetFurniture(4, 1, m_style, m_box->m_status);
+    pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_M, m_style, m_box->m_status);
 
     int32 numUnitInfos;
     float unitInfoX[32];
@@ -226,13 +226,13 @@ void Interior_c::Kitchen_FurnishEdges()
 
         if (microwaveId != -1)
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(4, 8, -1, m_box->m_status);
+            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_MICROWAVES, -1, m_box->m_status);
             PlaceObject(true, pFurn, unitInfoX[microwaveId], unitInfoY[microwaveId], 1.05f, unitInfoR[microwaveId]);
         }
 
         if (toasterId != -1)
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(4, 9, -1, m_box->m_status);
+            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_TOASTERS, -1, m_box->m_status);
             PlaceObject(true, pFurn, unitInfoX[toasterId], unitInfoY[toasterId], 1.05f, unitInfoR[toasterId]);
         }
     }

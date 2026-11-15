@@ -119,7 +119,7 @@ FurnitureEntity_c *Interior_c::GetFurnitureEntity(CEntity *pEntity)
 
 bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *pCorner)
 {
-    if (m_box->m_type == 0 || m_box->m_type == 1 || m_box->m_type == 6)
+    if (m_box->m_type == IT_SHOP || m_box->m_type == IT_OFFICE || m_box->m_type == IT_OFFLICENSE)
     {
         int32 tileX = pFurnitureEntity->m_tileX;
         int32 tileY = pFurnitureEntity->m_tileY;

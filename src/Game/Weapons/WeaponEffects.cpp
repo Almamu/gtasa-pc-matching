@@ -73,7 +73,7 @@ void CWeaponEffects::MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, ui
 
 void CWeaponEffects::ClearCrossHair(int32 Index)
 {
-    gCrossHair[Index].clearTargetTimer = CTimer::m_snTimeInMilliseconds + 400;
+    gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() + 400;
 }
 
 void CWeaponEffects::ClearCrossHairs()
@@ -84,7 +84,7 @@ void CWeaponEffects::ClearCrossHairs()
 
 void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
 {
-    gCrossHair[Index].clearTargetTimer = CTimer::m_snTimeInMilliseconds - 100;
+    gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() - 100;
     gCrossHair[Index].m_bRender = false;
 }
 

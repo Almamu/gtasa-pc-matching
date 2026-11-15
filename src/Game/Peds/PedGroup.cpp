@@ -2812,7 +2812,7 @@ float CPedGroup::FindDistanceToFurthestMember()
     CPed *pLeader = m_membership.GetLeader();
     if (pLeader)
     {
-        for (Int32 M = 0; M < 7; M++)
+        for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
         {
             CPed *pPed = m_membership.GetMember(M);
             if (pPed)
@@ -2831,7 +2831,7 @@ float CPedGroup::FindDistanceToNearestMember(CPed **ppNearestPed)
     CPed *pLeader = m_membership.GetLeader();
     if (pLeader)
     {
-        for (Int32 M = 0; M < 7; M++)
+        for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
         {
             CPed *pPed = m_membership.GetMember(M);
             if (pPed)
@@ -2981,7 +2981,7 @@ CPedGroup *CPedGroups::GetPedsGroup(const CPed *pPed)
     {
         if (ms_activeGroups[i])
         {
-            CPedGroupMembership *pGroupMembership = ms_groups[i].GetGroupMembership();
+            const CPedGroupMembership *const pGroupMembership = ms_groups[i].GetGroupMembership();
             if (pGroupMembership->IsMember(pPed))
             {
                 return &ms_groups[i];

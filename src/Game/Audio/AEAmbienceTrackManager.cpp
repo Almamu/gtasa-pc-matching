@@ -270,7 +270,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
         if (CGame::currArea == 0 && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
         {
             NewAmbienceTrackID = AUDIO_TRACK_AMBIENCE_SANDSTORM;
-            fMaxAudioZoneVolume = -6.0f + (20.0f * CMaths::Log10(CWeather::Sandstorm));
+            fMaxAudioZoneVolume = fMaxAudioZoneVolume + (20.0f * CMaths::Log10(CWeather::Sandstorm));
         }
         bFadeOut = true;
     }
