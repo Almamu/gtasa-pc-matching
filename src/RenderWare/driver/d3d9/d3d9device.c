@@ -598,8 +598,8 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         {
             RwUInt32 mxcsr;
 
-            /* Flush to zero. FAKEMATCH (#993): as in D3D9DeviceSystemStop, the intrinsics give a byte or (or ah, 80h)
-               where the original's is a dword one, under VC6 too */
+            /* Flush to zero, in inline asm as in D3D9DeviceSystemStop: VC6 narrows any C or of 8000h to `or ah, 80h`,
+               so the original's dword `or eax, 8000h` can only be the assembler's (#993) */
             __asm
             {
                 stmxcsr mxcsr
@@ -778,10 +778,10 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     {
         RwUInt32 mxcsr;
 
-        /* Flush to zero off. FAKEMATCH (#993): the SDK probably has _mm_setcsr(_mm_getcsr() & ~0x8000), or inline asm
-           like this. VC6 makes the C and a byte one (and ch, 7Fh, or and ah, 7Fh between two one-line __asm statements),
-           with the mask written either way or the value signed, where the original's is a dword one (a volatile local
-           doesn't match either) */
+        /* Flush to zero off, in inline asm (#993). VC6 narrows every C and of this mask to a byte one: `and ah, 7Fh`
+           on a local between two __asm statements, written `&= ~0x8000` or `& 0xFFFF7FFF`, through a copy, on a
+           parameter or on a global alike (and ch, 7Fh with the mask signed; a volatile local doesn't help), so the
+           original's dword `and eax, 0FFFF7FFFh` is the assembler's, not the code generator's */
         __asm
         {
             stmxcsr mxcsr
