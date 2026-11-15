@@ -16,10 +16,7 @@
 #include "../Text/messages.h"
 // the original's file works out Camera.h's constants at startup (854d80, #383)
 #include "../Core/Camera.h"
-#ifdef NONMATCHING
-// for ProcessCurrentString, a draft
 #include "../Core/Debug.h"
-#endif
 
 class CSprite
 {
@@ -416,76 +413,23 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
-#ifdef NONMATCHING
-// (near3, 2026-11-15) Still 3. The three tests are the original's guard (with fCurrentY's store), a second test in the
-// block that saves edi (so inside edi's shrink-wrap region, its je going to the `pop edi`), and the bottom test, which
-// jumps past the second one. What doesn't give two separate loads: an `if` round the loop with its test as
-// `*(signed char *)p`, `NewStringChars[0]`, or a store to the escaped PreviousColourTokenUsed between the two (all
-// share one `mov al, [esi]`, 5); `while (*p != '\0' || bDone)` with a false local (#2583: not rotated) is 18-25 off.
-// With rotation switched off in a patched logging C2 the guard and the loop's header do keep two `cmp byte ptr [esi], 0`,
-// but the latch is then a jmp back to the header, so an unrotated loop isn't the original's shape either.
-// libGTASA: the loop is line 1561 with rows [9 41~], the load at column 9 (`\twhile (`) but the compare and branch at
-// 41, where r15c puts a while's branch on the keyword (column 2) for every form tried (while, for, do, &&, ||, a folded
-// flag, a negation or a cast in the test). So the original's line 1561 is longer than Android's `while`, with something
-// at column 41 that isn't found. Lines 1558-1560 have no rows, so nothing backs a guard `if` (clang would fold its
-// test into the loop's anyway). The colour2 forms below stay asm-only, as colour2 said.
-// (colour2, 2026-11-15) 45 -> 3 masked instructions; FirstWord now takes bl. The original puts every store after the
-// branch it follows (cl moves no store across a branch), and that's what this text does:
-// - the newline arm's LineCharStart/NumberSpaces/LastWordEndx/FirstWord resets come AFTER the fCurrentX if/else (the
-//   original's `mov ebp, esi; ...; mov bl, 1` sit in its join). This is the colour lever: Details.Centre's range no
-//   longer reaches the resets' block (n=7), so it drops from -38 to -58 and FirstWord (-52) is coloured first;
-// - TempCoorx = x in the else arm of `if (!Details.RightJustify)` in both arms that set it (the original's store of x
-//   comes after the test, laid out first), and fCurrentX's 0 at the top in an else arm (`jmp; mov [fCurrentX], 0`);
-// - FirstWord, PreviousColourTokenUsed and LastWordEndx set ahead of the fCurrentX test (the original's `mov bl, 1;
-//   mov byte [..], 0; mov dword [..], 0` before its jne), and LastWordEndx before FirstWord in both arms (scheduling).
-// What's left is the original's second `cmp byte ptr [esi], 0; je` on the way into the loop (after its guard, around
-// `push edi`). An `if (*pNewStringChars != '\0')` round the loop gives the two tests but loads *pNewStringChars into
-// al once for both (5 masked, against 3), as the guard copy is folded into the if's load; *NewStringChars and
-// NewStringChars[0] fold the same way.
-// (colgap, 2026-11-15) Exact numbers from the per-block hook (#2451): FirstWord needs 22 points, not 23 - at a tie
-// FirstWord's higher order (285 > 188) colours it first, so -38 is enough (or Centre's range at -60). FirstWord is
-// referenced in blk3 (+10), blk13 (+8), blk48 (+28), blk65 (+8) and blk69 (+12), and is NOT live through the newline
-// arm (blk15-47), so it only loses where Centre's range (blk7-59) loses too, plus blk4-6 (-18) and blk60-73 (-36).
-// The original's five FirstWord instructions are ours, so the 22 must come from a reference that leaves no code or
-// from n: one more FirstWord def/use in a w=2 block it lives through with n >= 3 and Centre isn't in (blk5/blk6: +22
-// exactly, blk64: +34), or blk52 (+28, Centre -2), or blk57 in the w=4 inner loop (+44, Centre -4); or Centre one
-// reference block fewer (blk48: -28 and more). `bool8 FirstWord = true;` at the declaration, or FirstWord and
-// LastWordEndx set ahead of the fCurrentX test: -54 (+6). fCurrentX by if/else, `FirstWord == false` in either test,
-// the last two statements swapped: -60.
-// (fresh, 2026-11-15) Still 45 masked. Colour log (#2451) on current main: in the first pass the split range of
-// Details.Centre's byte (`?Details@CFont@@...A`, id 28, prio -38, order 188) is the last one coloured and takes ebx
-// (`mov bl, [Details+19h]` at the loop's first test, kept across the calls), then FirstWord (id 17, prio -60, order
-// 285) is dropped; its second-pass piece (prio -26, only ecx/edx free) goes to memory. The original's order is the
-// other way round (FirstWord in bl, Centre reloaded into cl after each call), so there FirstWord's range out-scores
-// Centre's: FirstWord needs 23 or more points over Centre (or Centre 23 fewer): one more reference of FirstWord in a
-// loop block (w 2, cost 2 per def/use, times that block's n), or fewer loop blocks it lives through unreferenced
-// (-2n each; it is live through the whole loop), or one fewer Centre test in the loop. The loop is a plain loop
-// (freq 10, no irreducible flag), so the weights aren't the cause. Not measured further (the per-block hook of
-// helpers/idareg isn't in the official logging compiler).
-// (solo5, 2026-11-14) The space after a word is PC's own: the original pushes 0 for GetCharacterSize and steps past the
-// space with no test (`push 0; call 719750; ...; inc esi`), as GetNextSpace only stops at ' ', '\0' or '~' and those
-// two are tested first, where Android's `*pNewStringChars - ' '` and `if (*pNewStringChars == ' ')` (for its Japanese
-// arm) compiled to a sub and a test here. 766 -> 756 bytes, 34 -> 33 masked instructions. What's left is FirstWord:
-// the original keeps it in bl, and Details.Centre in cl, reloaded after each call; here the allocator log has
-// FirstWord at weight 0 (prio -26, only ecx and edx free) and the Centre range (prio -38, free: ebx) coloured first,
-// so Centre takes ebx across the calls and FirstWord stays in memory. Not moved by: bool for FirstWord, FirstWord and
-// LastWordEndx set ahead of the fCurrentX test (755), or an `if (*pNewStringChars != '\0')` round the loop for the
-// original's two tests on the way in (716 bytes, but both tests come before the pushes).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + slots. the original pushes ebx at
-// entry and its locals sit 4 higher; ours never uses ebx [60/766]
+// FAKEMATCH (#2647): two forms rest on the original's asm, not on any source.
+// - The loop's second term, `&& *pNewStringChars`, is redundant, and it gives the original's second `cmp byte ptr
+//   [esi], 0; je` on the way into the loop, with its own load. libGTASA's loop line (1561) has rows [9 41~]: the load at
+//   column 9 and the compare and branch at 41. r15c puts that branch on an `&&` column only when the `&&`'s
+//   right-hand term is one LLVM folds away (an always-true flag, a repeated test); with one test it's on the keyword.
+//   So the original's condition has a folded second term, but its text isn't known: this text's `&&` is at column
+//   34, so the original's first term is 7 characters longer, and a folded term leaves no rows. cl 13 folds a
+//   constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before it makes any code, so on
+//   PC the term is a real second read. An `if` round the loop shares one load with the loop's test instead.
+// - colour2's (#2632) store placement: every store comes after the branch it follows (cl moves no store across a
+//   branch). The newline arm's LineCharStart/NumberSpaces/LastWordEndx/FirstWord resets come after the fCurrentX
+//   if/else; TempCoorx = x and fCurrentX's 0 are in else arms; FirstWord, PreviousColourTokenUsed and LastWordEndx are
+//   set ahead of the fCurrentX test. That's what keeps FirstWord in bl (Details.Centre's range drops from -38 to -58).
 // PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
-// line is always copied into NewTempChars ahead of the rest of the string. A draft, 0x3c1 bytes against 0x3c0: the
-// original keeps FirstWord in bl from the start and tests the loop's `*pNewStringChars` twice on the way in, where cl
-// keeps FirstWord in a frame slot, uses ebx for 0, and jumps into the loop. bool, UInt8, an extra local, and Int32 or
-// declaration-time zeroes for NumberLines and NumberSpaces (the original zeroes both first) didn't change that. The
-// original sets fCurrentX in an if/else (a store of 0 in the else); that form alone takes 94 to 92 instructions. 1 to 6
-// valued locals: no change (n3c2)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (gp3d, statement-level batch variants) 76 -> 61 differing instructions (nd.py): LineCharStart set before the fCurrentX
-// test, LastCharOfLine set in an if/else on NewLine, and GetNextSpace called after the width is added. Moving
-// LastWordEndx's zeroing out of the function's top also helps (to 48) but changes its meaning, so it isn't kept.
+// line is always copied into NewTempChars ahead of the rest of the string. The space after a word is PC's own: the
+// original pushes 0 for GetCharacterSize and steps past the space with no test (GetNextSpace only stops at ' ', '\0'
+// or '~', and the other two are tested first).
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
@@ -514,7 +458,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
     float fCurrentY = y;
 
-    while (*pNewStringChars != '\0')
+    while (*pNewStringChars != '\0' && *pNewStringChars)
     {
         PS2Symbol = 0;
 
@@ -647,7 +591,6 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
     return NumberLines;
 }
-#endif
 
 void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
 {
