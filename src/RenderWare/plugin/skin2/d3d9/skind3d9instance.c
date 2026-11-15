@@ -325,6 +325,14 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
    and esi in the SDK object (and resEntryHeader's pointer in edi here, ebx there), and the slots differ at once
    (0x2c->0x10 x3, 0x30->0x24, 0x20->0x30). Not rotation (both are callee-saved coloured ranges). Requirement:
    geometry's range ahead of the one that takes esi here, and the SDK's slot order; neither has a backed form yet */
+/* (rwcol2, 2026-11-15) The three swapped callee-saved registers are one colouring ORDER: the SDK object colours
+   geometry first (esi), then numStreams (edi), then resEntryHeader (ebx). Here VC6 runs about ten colouring passes,
+   and each split piece takes the first free of esi/edi/ebx in turn: resEntryHeader's long piece (id 49, prio 12,
+   weight 26) in the 4th pass, numStreams' (id 10, prio 15) in the 5th, and geometry's (id 69, prio 32, live from the
+   entry through the stream loops) in the 6th, when only ebx is left. So the gap is which ranges fail and get split
+   in the earlier passes, not their final priorities. It isn't an entry overlap: geometry's load is the first
+   instruction after the pushes in both objects. Requirement: geometry's range coloured in a pass ahead of
+   resEntryHeader's and numStreams' pieces */
 void
 _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RpHAnimHierarchy *hierarchy,
                               RwUInt32 lockedSinceLastInst)
@@ -611,6 +619,13 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
    5 -> 7 or 8 references and n 3 -> 0 give (fsim.py). Both are memory references after register allocation: the
    original keeps numStreams in memory where VC6 here colours it into edi (the notes above), and its destroy loop
    walks the streams with a pointer, so n has no slot. The frame follows the colouring */
+/* (rwcol2, 2026-11-15) After the stream-count if/else the SDK object keeps numStreams in edx, not a callee-saved
+   register. In the one-stream arm the constant 1 is materialised once (`mov edx, 1`), stored to numStreams' slot and
+   used as managed's byte (`mov [ebp+0eh], dl`). The two-stream arm stores 2 to the slot and reloads it into edx
+   after the _rpD3D9AddDynamicGeometry call. Each `numStreams - 1` is then `lea eax, [edx-1]`. That frees edi for the
+   constant 4 (`mov edi, 4`, `add esi, edi`, `or word ptr [eax+0ch], di`) and esi for declarationIndex's 1. Here
+   numStreams' range takes edi and the 4s stay immediates. Requirement as vc6frame2's: numStreams' main range gets no
+   register (split, with edx pieces at its uses), and the frame order follows */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {

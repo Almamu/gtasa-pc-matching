@@ -248,6 +248,17 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    for the zero, while ours loads it into ebx first and keeps the zero in ebp. The second is the primitive-conversion
    load order at the draw (ImmPool first in the SDK). Requirement as rwl2's note: vertices' entry piece (prio -68)
    must take eax, i.e. be coloured after the pool pointer dies, leaving ebx to the zero's first range */
+/* (rwcol2, 2026-11-15) Not a hidden overlap: in the scheduler's input the stash's `lea edi, [eax+12]` already comes
+   before the vertices load, so the pool pointer dies at that load as in the SDK object. VC6 splits vertices into two
+   pieces. Piece 84 is the entry def, live through b1-b20 and b76-b100 (the render-state calls and the paths after the
+   indexed one) and read at three of those paths' uses. Piece 83 is the indexed path. Piece 84 has weight 4, so it is
+   coloured. It crosses calls, so only ebx is free, and it takes ebx as the last node of the fourth pass. The zero's
+   entry range (tv0 id 23, prio 1) only comes up in the next pass, with ebp left. The SDK object reloads vertices from
+   its slot at those later reads and keeps 0 in ebx, so there piece 84 gets NO register. Its
+   entry load is then a scratch pick: round-robin at eax, which is free once the pool pointer dies. Requirement: the
+   zero's entry range holds ebx before piece 84 is coloured (or piece 84 isn't formed). Lowering 84's prio does nothing,
+   since it is already its pass's lowest. Beyond that, the SDK object gives primCount esi in the indexed path (a store
+   to its slot in each case) and switches on a copy of primType, which it keeps in ecx */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;

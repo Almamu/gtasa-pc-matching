@@ -384,6 +384,12 @@ static int D3D9VertexElementSortCB(const void *pA, const void *pB);
    numTexCoords 5 -> 6 give (fsim.py; nothing with fewer changes does). The frame counts MEMORY references, after
    register allocation, so numStreams' ten are the ones the original reads from ebx (the colouring note above): the
    frame follows the colouring, and there's no source lever for it on its own */
+/* (rwcol2, 2026-11-15) Where numStreams' ebx goes: in the SDK object geometry's ebx piece ends at the
+   numMorphTargets tests (`mov ecx, [ebx+18h]`), and the dynamic arm reloads geometry from its slot for the
+   _rpD3D9AddDynamicGeometry argument (`mov ecx, [esp+14h]; push ecx`). That leaves ebx free for numStreams from its
+   two defs (`mov ebx, 2` / `mov ebx, 1`, each also stored to its slot). Here geometry keeps ebx up to that call
+   (`push ebx`), which is the 400 cost rwl2's note gives numStreams' pieces on ebx. Requirement: geometry's first
+   piece ends before the dynamic/static if. No source form found */
 static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

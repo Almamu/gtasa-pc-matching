@@ -1428,6 +1428,14 @@ typedef struct D3D9VSLightList
    the pointer in the same register. The zero's tv0 pieces in our colour log all go to memory or eax, so
    the ebx zero isn't one of them (not traced further). Requirement: the entry zero held in edx, as the SDK object
    has it */
+/* (rwcol2, 2026-11-15) The zero's register follows from `lighting`. In the SDK object lighting is a register variable
+   from its `= FALSE` in the atomic arm (`xor ebx, ebx`, then `mov ebx, 1` at each TRUE). Here it lives in [esp+18h]
+   (stores of the zero and of 1, a reload later). In our log lighting is one range of prio -58 in the first pass (it
+   is live through every light loop). It isn't coloured until the 5th pass, and then only a piece (id 16, prio -4,
+   free: ebx). The zero's entry range (tv0 id 33, b0-b21, prio 3, weight 4) comes in the 7th pass with edx and ebx
+   free and `prefer: ebx:2` from the copy into lighting, so it takes ebx. With lighting's whole range in ebx across the
+   zero's, as the SDK object has it, ebx conflicts and edx (the first free) is the zero's, which is the SDK's
+   `xor edx, edx`. Requirement: lighting coloured as one range ahead of the zero's entry range */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
