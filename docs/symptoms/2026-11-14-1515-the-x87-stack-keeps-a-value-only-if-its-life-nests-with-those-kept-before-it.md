@@ -1,5 +1,7 @@
 # The x87 stack keeps a value only if its life nests with those kept before it
 
+Folded into docs/decompiling.md#the-x87-stack on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original stores a float temporary to a stack slot and loads it back (`fst [esp+60h]; fstp member;

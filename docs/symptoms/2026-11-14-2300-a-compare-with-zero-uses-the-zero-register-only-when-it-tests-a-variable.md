@@ -1,5 +1,7 @@
 # A compare with zero uses the zero register only when it tests a variable
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original compares a call's result with a register that holds 0 (`xor edi, edi` / `cmp eax, edi`),

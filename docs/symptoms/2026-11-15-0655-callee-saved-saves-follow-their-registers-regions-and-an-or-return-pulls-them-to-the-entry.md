@@ -1,5 +1,7 @@
 # Callee-saved saves follow each register's region, and an early `||` return can pull them to the entry
 
+Folded into docs/decompiling.md#callee-saved-saves on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the body is the original's, register for register, but a callee-saved register is pushed in another

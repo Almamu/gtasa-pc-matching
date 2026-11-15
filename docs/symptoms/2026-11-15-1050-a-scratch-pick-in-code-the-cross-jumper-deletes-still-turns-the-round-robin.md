@@ -1,5 +1,7 @@
 # A scratch pick in code the cross-jumper deletes still turns the round robin
 
+Folded into docs/decompiling.md#scratch-registers on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the scratch registers are one turn of eax/ecx/edx off from some instruction on, every instruction ahead

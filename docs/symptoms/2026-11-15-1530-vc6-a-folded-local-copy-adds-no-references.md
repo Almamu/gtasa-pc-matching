@@ -1,5 +1,7 @@
 # VC6: a local copy that VC6 folds adds or removes no references
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** you try #2648's lever (symptom 2026-11-15-1404) the other way round, dropping a local copy to change a

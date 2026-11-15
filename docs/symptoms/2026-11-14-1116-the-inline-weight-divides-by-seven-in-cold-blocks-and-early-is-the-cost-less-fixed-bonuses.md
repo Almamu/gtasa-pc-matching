@@ -1,5 +1,7 @@
 # The inline weight divides by seven in cold blocks, and `early` is the cost less fixed bonuses
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** decompiling.md's `weighted = (early * 1e8 / frequency + 2 * early) / 3` gives the wrong frequency for a

@@ -1,5 +1,7 @@
 # Parallel try-func runs poison the compile cache, and source lines move no window
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a `/FI` shift map changes after a header edit that `il-dump.py` shows moving no symbol, such as comment lines

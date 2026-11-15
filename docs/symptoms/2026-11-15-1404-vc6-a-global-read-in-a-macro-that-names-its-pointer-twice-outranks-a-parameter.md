@@ -1,5 +1,7 @@
 # VC6: a global read inside a macro that names its pointer twice outranks a parameter
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, a global the function reads and writes many times (here `CurrentDynamicVertexBufferManager`) is

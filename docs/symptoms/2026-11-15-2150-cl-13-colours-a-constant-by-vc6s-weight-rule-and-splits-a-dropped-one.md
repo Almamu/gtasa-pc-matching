@@ -1,5 +1,7 @@
 # cl 13 colours a constant by VC6's weight rule, and splits a dropped one like a variable
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a constant the original keeps in a register is an immediate in ours (or the reverse), and its `tv0` has

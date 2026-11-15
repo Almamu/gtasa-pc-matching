@@ -1,5 +1,7 @@
 # A constant with no colour node was dropped when its last free register went to another range
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 Corrected 2026-11-15 (constreg): a dropped constant is split like a variable, not turned into immediates at once, and

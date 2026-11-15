@@ -1,5 +1,7 @@
 # A register priority is block weight times the ranges in the block times the cost of the references
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a colour log `prio` that a reference more or less doesn't move as expected, or that moves when a statement

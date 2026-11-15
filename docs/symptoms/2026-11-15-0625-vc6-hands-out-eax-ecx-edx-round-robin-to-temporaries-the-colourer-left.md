@@ -1,5 +1,7 @@
 # VC6 hands out eax, ecx and edx round-robin to the temporaries the colourer left
 
+Folded into docs/decompiling.md#scratch-registers on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a RenderWare draft (VC6) has the original's instructions, but from one point on its short-lived loads take

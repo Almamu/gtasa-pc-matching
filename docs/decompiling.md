@@ -927,6 +927,18 @@ What the source changes in it, each seen on a function that then matched:
   test or per case label ([11-13-1204](symptoms/2026-11-13-1204-a-register-priority-thats-short-can-be-an-arm-written-twice-that-cross-jumping-merged.md), [11-13-1303](symptoms/2026-11-13-1303-registers-permuted-round-a-switch-can-be-one-body-per-case-label.md)); VC6 does the same
   ([11-13-1501](symptoms/2026-11-13-1501-vc6-also-allocates-registers-before-it-merges-copies.md)). To find which block a range is short in, put a probe store (`gProbe = x;`) in one block
   at a time ([11-13-1303](symptoms/2026-11-13-1303-a-probe-store-in-each-block-says-where-a-priority-is-short.md)).
+  The lever that follows: where the original's code has one shared tail several paths jump into (a return sequence, a
+  pointer step after a switch), write it out in each path. Each copy is a block of its own when the colourer runs, so a
+  range referenced in it gains `w * n * cost` there and one only live through it loses `w * n` in each. 75eed0's cache
+  hit as its own early return took `index` from 72 to 76 against `low`'s 74; `*pImPos++ = *col_n;` in each case of
+  81ea70/81edc0 (and `default: pImPos++; break;`, as the original's `ja` lands on the merged step) dropped the texel
+  counter from 16 to -144 against the row counter's -88. Check the jump target of every path into the merged tail
+  ([11-15-0045](symptoms/2026-11-15-0045-registers-are-allocated-before-identical-tails-are-merged.md)). So does a
+  store of a value the variable already holds, written as its own arm: `} else iTime = 0;` in 4b7cd0 took `iTime` from
+  17 to 21, so it was coloured first and took `ebx`
+  ([11-15-0942](symptoms/2026-11-15-0942-a-store-the-other-arm-already-holds-raises-a-variables-colour-priority.md)).
+  A name for a value the block already computes adds no range (the copies are folded before the priorities), so the
+  range a tie needs must carry code ([11-14-1202](symptoms/2026-11-14-1202-a-codeless-local-adds-no-range-to-a-blocks-n-and-a-loop-guard-follows-the-constants-register.md)).
 - **Constants.** cl gives a register to the constant used most, so one assignment fewer of a constant frees its
   register for another ([11-13-2133](symptoms/2026-11-13-2133-one-assignment-fewer-of-a-constant-frees-its-register-for-another.md)). A use joins a constant's temporary only when an earlier use dominates
   it: one `found = true` is an immediate, two make a temporary that lives across the calls between them and takes
@@ -935,6 +947,18 @@ What the source changes in it, each seen on a function that then matched:
   probe store of a zero says whether the range is exactly one reference short, as its `tv0` goes from `weight=0` to
   `weight=1` on the last colouring ([11-13-0551](symptoms/2026-11-13-0551-a-probe-store-says-whether-a-missing-zero-register-is-one-reference-short.md)). A pointer's `NULL` as an `else` keeps the zero live at
   the tests ahead of it ([11-13-1505](symptoms/2026-11-13-1505-a-pointers-null-as-an-else-keeps-the-zero-register-live-at-the-tests-ahead-of-it.md)).
+  A compare with 0 becomes a reference of the zero's temporary (`cmp eax, edi`) only when its other operand is a
+  variable: a call's result tested at once isn't, nor a local assigned once and tested once (folded into the result);
+  a local used again, or reached by two assignments, is. Both compilers (VC6's `1072e863`); `RwD3D9ChangeVideoMode`
+  (7f8640) matched with `hr` assigned again (`hr = E_FAIL`) before the `FAILED(hr)` test
+  ([11-14-2300](symptoms/2026-11-14-2300-a-compare-with-zero-uses-the-zero-register-only-when-it-tests-a-variable.md)).
+  But in nine drafts with such a hunk the tested operand was a variable on both sides already, and what differed was
+  where the zero's range ran: check that, and the other side's `xor`, before adding a local
+  ([11-14-2356](symptoms/2026-11-14-2356-a-zero-compare-hunk-is-usually-the-zeros-register-not-its-admission.md)).
+  A constant can stay out of colouring because of one use: in 695090 taking away either the loop's `i = 1` or the 1
+  passed where paths join brought the 1 in as a `tv0` node that took `ebx` (open: no natural source keeps both,
+  [11-14-0447](symptoms/2026-11-14-0447-a-loops-constant-init-keeps-the-constant-out-of-colouring.md)); a loop guard
+  reads the size as `cmp dword ptr [eax], ebx` by itself once the 1 has a register (11-14-1202).
 - **Live ranges the source makes.** An inline getter's result is a range of its own and lifts its block's weight, where
   a direct read leaves none ([11-13-0922](symptoms/2026-11-13-0922-an-inline-getters-result-is-a-live-range-that-lifts-its-blocks-weight.md), [11-14-0030](symptoms/2026-11-14-0030-an-inline-readers-return-local-is-a-live-range-a-direct-read-isnt.md)); so is a `?:` passed to an inline setter
   ([11-13-2309](symptoms/2026-11-13-2309-a-ternary-argument-to-an-inline-setter-turns-a-later-lea-s-register.md)) and a value cl shares in a temporary, where a `-=` written back to the variable's own slot has
@@ -950,8 +974,8 @@ What the source changes in it, each seen on a function that then matched:
   first, at whether it keeps the argument across a call ([11-13-0345](symptoms/2026-11-13-0345-a-static-functions-register-argument-is-where-the-callee-keeps-it.md)), or reads it late enough to take
   it in `eax` ([11-13-1135](symptoms/2026-11-13-1135-a-statics-argument-comes-in-eax-when-its-last-use-is-early.md)). A value ours keeps in `ecx` or `edx` across a same-file call that the
   original doesn't is a callee declared `inline` ([11-13-1511](symptoms/2026-11-13-1511-a-constant-kept-in-a-scratch-register-across-a-call-the-original-doesnt-keep-is-an-inline-callee.md)).
-- **Scratch registers** (`eax`, `ecx`, `edx` for copies) aren't the allocator's: cl hands them out in turn as it writes
-  the code, and the turn carries over from block to block in source order. Identical case bodies then come out in up
+- **Scratch registers** (`eax`, `ecx`, `edx` for copies) aren't the allocator's: a round robin after colouring hands
+  them out ([below](#scratch-registers)), and the turn carries over from block to block. Identical case bodies then come out in up
   to three forms, and only those that agree merge ([11-13-0350](symptoms/2026-11-13-0350-identical-case-bodies-get-rotating-scratch-registers-so-count-the-cases.md)). A turn one off from a call's arguments on is
   an inline getter where the original read the member ([11-13-1012](symptoms/2026-11-13-1012-scratch-registers-one-turn-behind-from-a-calls-argument-on-are-an-inline-getter-where-the-original-read-the-member.md)), or under VC6 a pointer read more
   than once ([11-13-1243](symptoms/2026-11-13-1243-vc6-an-offset-added-ahead-of-a-load-is-a-pointer-read-more-than-once-and-it-turns-the-scratch-registers.md)). A pointer local assigned just before the stores and used only for them and the
@@ -983,6 +1007,147 @@ weighs 6, `frame`'s `refs=12` there give it 72 of its 75, and it's coloured befo
 `frame` at 59 (the allocator patched, in a scratch copy) the end takes `edi`, `frame` `ebp`, and the function is the
 original's byte for byte. Every source form tried (twenty-five) gave the same blocks and numbers, as the optimiser has made
 them one by then.
+
+VC6 uses cl 13's arithmetic line for line (`10708a6e` breaks an exact tie by putting the range inserted later in
+front, so the higher-numbered goes first), with no x87 allocator and no `dropped` line: it unlinks those ranges when it
+colours again ([11-14-2301](symptoms/2026-11-14-2301-vc6s-register-allocator-is-cl-13s.md)). Under VC6:
+
+- A global read and written many times outranks a parameter for a callee-saved register only with enough references:
+  passing the expression itself to a COM macro, which names its pointer twice (`IDirect3DVertexBuffer9_Lock(Manager[
+  Current], ...)` in each arm), took 7f5b10 from 90 lines off its SDK object to 0
+  ([11-15-1404](symptoms/2026-11-15-1404-vc6-a-global-read-in-a-macro-that-names-its-pointer-twice-outranks-a-parameter.md)).
+  The other way round does nothing for a copy of a parameter, or of an address worked out from one with no call or
+  store between: VC6 propagates it before counting, so it's never a range of its own. Check that a local has a register
+  or slot of its own in the log before counting what dropping it would change
+  ([11-15-1530](symptoms/2026-11-15-1530-vc6-a-folded-local-copy-adds-no-references.md)).
+- A read through `*(volatile T *)&x` becomes a plain scratch load without making `x` address-taken, so the rest of the
+  range shrinks: RpGeometryCreate (74ca90) split `numVerts` as the original does, and volatile byte reads gave 752320's
+  `mov al, [ecx]; sub bl, al` order. VC6 won't fold a volatile read into a memory operand, and within one expression
+  volatile reads don't order a float sum. FAKEMATCHes #2666 and #2668
+  ([11-15-1939](symptoms/2026-11-15-1939-vc6-volatile-read-splits-a-range-or-keeps-a-byte-order.md)).
+
+Two more of cl 13's: for `NumSectors = (Size >> 11) + 2;` the shift and add temporaries coalesce with `Size` when
+`Size` dies at that statement and with `NumSectors` when `Size` is used after it, so which register the chain runs in
+(`mov esi, ecx; shr esi, 0Bh` or `shr eax, 0Bh; ...; mov edi, eax`) is where the source's next use of `Size` is, and the
+colour log shows it as which range carries the chain's cost (4dfe30: 336 against 168;
+[11-15-0557](symptoms/2026-11-15-0557-a-value-still-live-at-a-copy-sends-the-two-address-chain-to-the-copy.md)). And in a
+function with exception handling, an inlined call's `bool` parameter given an argument that reads memory (a global, an
+address-taken local, a member, not a plain parameter) keeps a front-end `$T`, a byte range that takes `al` without a
+scratch turn; constant arguments need none, so `if (f) p->SetCompressed(true); else p->SetCompressed(false);` (one line
+in libGTASA, the call line the later arm's) matched 4d47f0 in full where `p->SetCompressed(f & 1)` was a turn behind
+([11-15-0704](symptoms/2026-11-15-0704-an-inlines-bool-argument-in-an-eh-function-is-a-byte-range-that-takes-al.md)).
+
+#### Spilled and dropped ranges
+
+Whether a range gets a register at all isn't its `prio`, which only orders the colouring: it's its weight and its free
+set ([11-15-2027](symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-when-its-last-free-register-goes-or-its-weight-is-not-positive.md), read in VC6, and
+11-15-2150 for cl 13, the same rule):
+
+- The weight is 2 per def or use of a variable times the block's loop factor, minus 2 per reload from or store to its
+  home a split put there; a constant's use counts 1 only against a memory operand and its load -1. A parameter's range
+  starts with a reload at its first use, so a parameter read once weighs 0.
+- A range of weight > 0 is coloured if it still has a free register. One of weight <= 0 goes to the end of the list
+  once (a `memory` line, then a second `node` line), and at its second turn is cut into pieces or left in memory.
+- When a range takes a register, every neighbour left with none is dropped at once, before its turn, with no `node`
+  line. So a range of positive weight ends with no register only when ranges coloured before it took its last free one:
+  find that neighbour (80e270: one more use of the zero against memory gave its piece weight 1, it took `ebx` first, and
+  the entry became the SDK object's), or give the range weight <= 0 (one more reload or store on its edges, or one read
+  fewer). A read through a register adds the same 2 to every range it touches, and moves nothing.
+
+**Cutting a dropped range** (cl 13's `1074d99c`, [11-15-2210](symptoms/2026-11-15-2210-cl-13-cuts-a-dropped-constant-only-where-a-kill-is-on-every-path.md); VC6's is the same dataflow).
+Each block gets the range's liveness and availability (available at entry when live there and available at the end of
+*some* predecessor). Kill points take it out: a call with more ranges live across it than registers, an instruction
+where as many ranges are live as there are registers, and the kills C2 adds after each pick at the edges of the blocks
+the dropped ranges are live in. Pieces join over every edge where the value is available on both sides, so a kill on
+one path doesn't cut (the piece runs through the join, with a load on the killed path): only a kill on *every* path
+between two reads does. Then each block is walked forward: a read with a piece in a register uses it, a read that's the
+last before the next kill becomes an immediate (a constant) or a memory operand (a variable), and any other read starts
+a new piece with a reload. A constant has no def, so its first piece runs from its load to its last read: in CamControl
+(527fa0) 0x12, 2, 6 and 3 each stay one piece over 600-950 blocks until passes 4-7. A constant read as a byte can only
+be in `eax`, `ecx`, `edx` or `ebx` (across calls only `ebx`), and when a pick leaves it none, C2 (`107794c1`) turns all
+its byte reads into immediates at once: CamControl's tail bool takes `ebx` in pass 3 while 2's piece still reaches the
+tail, so the train test is `cmp cl, 2` where the original has `cmp cl, bl`. So read which pick drops the constant first
+(a `cs byteimm` or `dropped` line right after a `pick`): the cause is often a range far from its reads.
+
+**Where the spill store goes** (`1074e05d`, [11-15-0847](symptoms/2026-11-15-0847-a-spilled-ranges-store-follows-its-last-def-and-a-copy-of-a-walking-pointer-moves-it.md)).
+Right after a definition, never elsewhere: a block wants the slot at its end when a block below reads it before the
+range is defined again, and walking each block bottom-up, the first definition met whose slot is wanted below gets the
+store. So it sits in the definition's block even when only one arm reads the slot; to get it into the `if`, the value
+has to be *defined* there. A local initialised from a value already in a register is copy-propagated into the test's
+value, but a copy of a local that's assigned again later survives: `RwFrame *pFrame = m_aCarNodes[20]; RwFrame
+*pParentFrame = pFrame;` with `pFrame` walking the parents matched 6cf1a0 (libGTASA has the two declarations on lines
+191 and 192).
+
+**The order of reloads at a split edge** (VC6, `10744286`; [11-15-0910](symptoms/2026-11-15-0910-vc6-split-reloads-come-in-range-number-order-set-by-freed-constants.md), [11-15-1939](symptoms/2026-11-15-1939-vc6-first-reference-sets-a-locals-range-number.md)).
+Two reloads at a join after a loop, equal in the scheduler, come in the order of their pieces' range numbers, and those
+keep the order of the old ranges' numbers. The old numbers come off a free list, newest first, that holds the constant
+temporaries no code used, let go bucket by bucket from 0 to 63 ([symbol numbers](#symbol-numbers)), and the tracked
+variables pop them in symbol-number order: the first gets the number of the *last* constant let go. VC6's front end
+numbers a local at its first reference. So the levers are the symbol numbers of the globals and functions involved, mod
+64 (749f70 matched with 5 to 20 unused declarations after `_rpClumpLightExtOffset`, or its two TKList externs swapped,
+FAKEMATCH #2663), or a codeless first reference, `(void)height;`, ahead of the other locals' first uses (7ffff0,
+FAKEMATCH #2667).
+
+#### Scratch registers
+
+Short-lived temporaries (a call argument's `lea`, a load for a memory operand, a value loaded and stored) never
+appear in the colour log: after colouring, a local assigner walks the function's instructions in order (cl 13's walk
+`1075a204` and picker `1075b5ed`; VC6's `1070a291` and `1070c32b`, the same design). At each instruction it frees the
+registers of temporaries whose last use is there, then gives each temporary defined there and still without a register
+one, trying in turn:
+
+1. its preferred register, if free and not in conflict: a copy into a hard register (a return value into `eax`, `this`
+   into `ecx`) prefers it, a copy of a register prefers its source, an `lea` of a bare base register prefers the base;
+2. the round robin: from the pointer, the first of `eax`, `ecx`, `edx` that's free, can hold a byte if it must, and
+   isn't written while the temporary lives (a call's `eax`, a thiscall's `ecx`). The pointer then moves to the register
+   after the one taken. **This is the only thing that moves it**;
+3. the first free register in `eax ecx edx esi edi ebx ebp` order, then a spill.
+
+The pointer is reset to `eax` only at each function's start (and at one marker op in debug builds), never at labels,
+calls or blocks, and it runs through the blocks in the order the walk sees them (VC6: as laid out, a block's
+instructions in IL order, a call's arguments last to first). Coloured ranges, split pieces, the front end's `$T`s, hard
+registers (`fnstsw ax`, a call's result), preference picks and a byte test's `mov al, [m]; test al, imm` (made later)
+take no turn. A hooked C2 logged 1164 picks over osw.cpp, PlayerPed.cpp and tiny cases: 1046 were round-robin picks as
+rule 2 predicts, 114 left the pointer alone, 4 skipped a free register as rule 2's conflict test allows
+([11-15-0912](symptoms/2026-11-15-0912-cl-13-hands-out-scratch-registers-round-robin-from-one-pointer-reset-per-function.md), [11-15-0625](symptoms/2026-11-15-0625-vc6-hands-out-eax-ecx-edx-round-robin-to-temporaries-the-colourer-left.md)).
+The round robin runs before cross-jumping, the late layout pass and the peepholes, so a pick in an arm later replaced by
+a jump into an identical copy still turned the pointer, and each copy of code written in both arms takes its own turns
+([11-15-1050](symptoms/2026-11-15-1050-a-scratch-pick-in-code-the-cross-jumper-deletes-still-turns-the-round-robin.md)).
+
+So a run of scratch registers one turn off (ours `eax, ecx, edx` where the original has `ecx, edx, eax`) is one
+round-robin pick more or fewer between the last pick that agrees and the first that doesn't. A pick made with the other
+two busy takes the same register from any start and hides where the turn starts. One more coloured range doesn't do
+it, nor a copy whose source dies there (it takes its preference). Seen:
+
+- To lose a turn, make the value a coloured variable or a preference copy: `CVector vecForward = GetMatrix().GetForward();`
+  in 60dc50 made the copy's address an `lea` off the matrix pointer that takes its register by preference (126 -> 93
+  bytes, every scratch span fixed).
+- To gain one, find an integer move the original has just ahead of where the turn starts: `Accel = A;` written before
+  the call in 738b20 is stored to its slot at once through the next scratch register (158 -> 17 masked lines;
+  [11-15-0342](symptoms/2026-11-15-0342-a-static-copied-into-a-float-local-before-a-call-turns-the-scratch-registers.md)),
+  or a statement whose code the cross-jumper deletes (63e990's extra pick sits in the bike path's merged
+  `CreateNextSubTask_AfterSimpleCarAlign` call, 11-15-1050).
+- A masked flag the original computes as a dword in the next register (`mov ecx, [m]; and ecx, 1; test cl, cl`) is
+  a turn only as a compiler temporary local to its block: an int local kept alive by a late-folded reader is coloured
+  (no turn), a bool conversion of it gets a stack home (a turn, then a store), a byte local a slot. So the narrowing to
+  a byte test has to be blocked inside one block; 745920 is still open
+  ([11-15-1425](symptoms/2026-11-15-1425-a-masked-local-is-coloured-or-stored-only-a-temp-takes-a-round-robin-turn.md)).
+- A turn that comes from a colouring difference (a value coloured into `ebp` in the original, a scratch load here, as in
+  4c8e60) only goes with that colouring.
+
+#### Callee-saved saves
+
+(cl 13 at `/O2`, `sw_place_saves` `1077a3fe`, [11-15-0655](symptoms/2026-11-15-0655-callee-saved-saves-follow-their-registers-regions-and-an-or-return-pulls-them-to-the-entry.md).)
+Where a callee-saved register is pushed follows its region: the blocks with a use of it on some path from the entry to
+them and on some path from them to the exit. The save goes where the region is entered and the restore where it's left.
+Several save points move the save to a block that dominates them all. Several restore points are gathered in front of
+the block that post-dominates them (usually the exit) when the instruction laid out before that block's label is a jump
+or a return, or the block laid out before it is a restore point; otherwise the region grows into it and its outside
+predecessors become save points, which sends the save up to the dominator. Regions that overlap partly are made to
+nest, so a register first used later is pushed with one used earlier when both end at the same exit. Nothing moves with
+a C++ exception frame or an aligned frame: every save is at the entry. In practice an `if (a || b) return` has a block
+that the reverse postorder lays out last, falling into the exit, which pulls a later register's restore into the exit
+and its save to the entry; two `if`s keep the save late, and matched 4e6550.
 
 ### The x87 stack
 

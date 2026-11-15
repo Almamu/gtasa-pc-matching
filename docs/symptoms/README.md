@@ -35,8 +35,9 @@ Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
 
 ## Folded by hand
 
-The findings of 2026-11-13 and 2026-11-14 were folded into the sections of `decompiling.md` they belong to by hand,
-as prose rather than table rows, and their files were kept: each has a `Folded into docs/decompiling.md#<section>` line
+The findings of 2026-11-13 and 2026-11-14, and the long write-ups of the compiler's passes since (fold1, 2026-11-15),
+were folded into the sections of `decompiling.md` they belong to by hand, as prose rather than table rows, and their
+files were kept: each has a `Folded into docs/decompiling.md#<section>` line
 (or `Superseded by ...`) under its title. Files without that line weren't folded, as they're open, unconfirmed or one
 function's (the list is in [the journal](../journal/2026-11-14-0918-solo42-fold-symptoms.md)). `foldsymptoms.py` leaves out
 a file with that line as the first under its title, and keeps it.

@@ -1,5 +1,7 @@
 # A spilled range's store follows its last def, and a copy of a walking pointer moves it
 
+Folded into docs/decompiling.md#spilled-and-dropped-ranges on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the code is the original's register for register, but a store of a register to a stack slot (a spilled

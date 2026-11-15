@@ -1,5 +1,7 @@
 # cl 13 cuts a dropped constant only where a kill is on every path, and drops its byte reads with its last byte register
 
+Folded into docs/decompiling.md#spilled-and-dropped-ranges on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a constant the original keeps in a register over one stretch and reloads further down (`mov ebx, 2` twice)

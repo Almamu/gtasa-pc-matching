@@ -1,5 +1,7 @@
 # Unused constants hand their live-range ids to the next ranges, in reverse bucket order
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a function matches at one symbol count out of 64 and no other, and what flips is a tie between two ranges

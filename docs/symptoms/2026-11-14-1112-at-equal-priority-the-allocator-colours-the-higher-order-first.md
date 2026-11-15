@@ -1,5 +1,7 @@
 # At equal priority the allocator colours the higher `order` first
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two ranges in the colour log have the same `prio` and the one with the larger `order` is taken off first,

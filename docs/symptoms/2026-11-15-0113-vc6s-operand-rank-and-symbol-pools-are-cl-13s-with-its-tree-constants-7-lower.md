@@ -1,5 +1,7 @@
 # VC6's operand rank and symbol pools are cl 13's, with its tree constants 7 lower
 
+Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-15.
+
 Family: order
 
 **Symptom:** a RenderWare draft (VC6) has a commutative operation's operands the other way round from the SDK object
