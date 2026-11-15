@@ -3061,7 +3061,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
     CWeaponInfo *pWeaponInfo =
         CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), pPlayerPed->GetWeaponSkill());
 
-    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_INSTANT_HIT && pWeaponInfo->GetAimWithArm() &&
+    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_INSTANT_HIT && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) &&
         pPlayerPed->GetPedIntelligence()->GetTaskDefault() &&
         pPlayerPed->GetPedIntelligence()->GetTaskDefault()->GetTaskType() == CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT)
         ((CTaskSimplePlayerOnFoot *)pPlayerPed->GetPedIntelligence()->GetTaskDefault())

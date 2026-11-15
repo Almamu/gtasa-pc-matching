@@ -840,6 +840,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
  * for its scheduling), and the original's register allocation differs from the start: it keeps a zero in edi for the
  * tests and stores, and pipeline->numNodes in esi, through the whole size computation, where cl uses memory operands
  * and other registers. */
+/* (rwsweep, 2026-11-15) FRAME LAYOUT: 211 off rwcore.lib's p2define.obj, 76 masked, and the first difference is the
+   frame, 0x20 here against 0x14 (three 4-byte RwError slots fewer in the SDK object), which shifts every slot
+   (0x34->0x28 x17, 0x20->0x1c x5) and the branch targets after it (12 instructions fewer). Requirement: the RwError
+   blocks of the caller and the inlined helpers sharing slots as the SDK's do (see the rwnull rules); registers are
+   not the gap */
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
 {
     if (pipeline != NULL && pipeline->locked)

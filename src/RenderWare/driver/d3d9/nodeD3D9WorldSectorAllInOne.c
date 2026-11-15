@@ -181,6 +181,11 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
    offset for the instancing and setting managed first didn't change it. Under VC6 the same pairs are swapped, and
    declaration orders, sector read through object, a while loop, the instancing data set before the count, and
    managed or vbSize set in the other order don't change them either */
+/* (rwsweep, 2026-11-15) COLOURING PRIORITY (confirmed, 79 off, 25 masked): the first difference is the ebx/ebp pair
+   at the vertex buffer's creation (vbSize ebx here, ebp in the SDK object; &vertexStream->offset the other way) and
+   the pushes' order that follows. Not rotation (both are coloured ranges) and not scheduling. Requirement as rwcol's
+   note below: tv730 (the offset's address) must outrank vbSize by 7 (two ranges fewer in the creation block or two
+   more in the loop) */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

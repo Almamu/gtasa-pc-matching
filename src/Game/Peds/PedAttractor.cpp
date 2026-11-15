@@ -119,6 +119,15 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) With tonight's rank rule (#2605: equal Sethi-Ullman counts, so the symbol numbers' hash decides;
+// the higher rank is the fld operand), the commute log of line 220 (fDot) reads `(mul w.y$26 n.y$16) (mul w.z$21
+// n.z$18) (mul w.x$24 n.x$14)`, and the sum order y, z, x is the original's. The one difference left is the z product:
+// w.z ($21, 0x2a0) outranks n.z ($18, 0x240), so ours loads w.z first, and the original loads n.z. That needs n.z
+// numbered above w.z while w.x and w.y stay above n.x and n.y. A count shift can't do it, as it moves every later
+// number together. The split order has to change instead: w's members are numbered z, x, y (21, 24, 26) after n's x, y,
+// z (14, 16, 18). Tried without a change (2-3 masked): fDot as DotProduct(w, n) or DotProduct(n, w), the flat products
+// with w first, and w built member by member (x, y, then z = 0, or z first). line-diff shows nothing new here: the
+// DotProduct and constant-first forms clangcol recorded below.
 // (x8g, 2026-11-14) No getter for X8's nodes: everything the DWARF inlines ahead of fDist is a reference getter
 // (GetPosition), the effect helpers with CVector(const RwV3d &) and DotProduct, all as written here. With the
 // original's text (#2394: `-DotProduct(n, vv)`, `DotProduct(n, vPedPos) + d`, `DotProduct(w, n)`, constant-first

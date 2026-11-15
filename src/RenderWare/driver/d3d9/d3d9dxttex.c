@@ -636,6 +636,10 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    the other way round (the original's first arm jumps into the second's), the original keeps level in a slot of its
    own above ddsh where VC6 puts it with numLevels, the pitch path computes the size in ecx before moving it to esi
    (so it isn't shared with the FOURCC path's imul), and the skip path loads _RwD3D9RasterExtOffset later */
+/* (rwsweep, 2026-11-15) STRUCTURE: d3d9dxttex.obj is a later revision (#2312: 1214 off it, 2040 instructions against
+   our 1784, and its calls differ: it calls _rwD3D9ImageFindFormat and _rwD3D9FindCorrectRasterFormat where ours has
+   eight _rwD3D9CheckValidTextureFormat calls), so only the exe is a target; nothing here is a register or scheduling
+   gap */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {

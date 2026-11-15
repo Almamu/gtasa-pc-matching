@@ -550,6 +550,12 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (fresh2, 2026-11-15) Checked against #2305's memory-edge rule for the extra dependence edges idasched found missing.
+// Reading CSprite::m_f2DNearScreenZ and m_fRecipNearClipPlane at each use, so that each global load gets an edge from
+// every earlier store through maVertices, gives 22 masked: it adds reloads, and the size grows to 293. So the original
+// copies them into locals as the DWARF's const floats say, and the edges have to come from somewhere else. The DWARF's
+// `pv` with `&pv[n]` gives the same 7. line-diff shows only the two declarations' widths (`const float`, the first one
+// two characters wider than `const float fScreenZ = `), which don't change code.
 // (idasched, 2026-11-14) Replayed with C2's own pick rule (symptom 2026-11-14-2251): not a tie. At the first
 // difference `fst [eax+12]` (n15, 128001) and `xor edx, edx` (n19, 130048) issue in one cycle (one x87 and one integer
 // node), in priority order; the original's order needs n15's height + succs >= n19's (2 more than now). No region end
@@ -624,6 +630,9 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (fresh2, 2026-11-15) As 70e1c0: line-diff shows only the two declarations' widths (`const float`), and none of
+// tonight's exact rules other than the scheduler's (#2528, already replayed by idasched) applies. The stores' order is
+// fixed by priorities and dependence edges inside one 81-instruction region.
 // (idasched, 2026-11-14) Not a tie either (symptom 2026-11-14-2251): the original issues the y store (n10) and the
 // BottomLeftrgba load (n18) ahead of x's fld/fstp and the `xor edx`, which needs other readiness, not only other
 // priorities; no single-node priority change gets past the 6th instruction.

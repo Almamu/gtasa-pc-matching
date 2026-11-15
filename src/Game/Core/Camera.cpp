@@ -552,6 +552,8 @@ static uint32 gLastTime2PlayerCameraCollided;
 // come up was chosen to centre gHCM in Process_DW_HeliChaseCam's window: hoisting the initialised ones too pushes gHCM
 // past 19 (#2508)
 CVector gTargetCoordsForLookingBehind;
+// the DWARF's Camera.cpp:171 (Android's 136)
+extern "C" bool gAllowScriptedFixedCameraCollision;
 static bool bDidWeProcessAnyCinemaCam;
 
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
@@ -703,17 +705,12 @@ void CCam::Init()
     TheCamera.m_bForceCinemaCam = false;
 }
 
-// FAKEMATCH (#2103): defined here, just ahead of Process_Fixed, their first function, where they were ahead of gHCM's
-// class: with CCam's bump statics and Pad.h's GetAmountWheelMoved in the matching build (#2522), gHCM was at 22, past
-// Process_DW_HeliChaseCam's 7-19, and these five symbols take it back to 17. The BOAT_ ones are defined next to their
-// function, as the top-of-file block's comment has the initialised ones, but Android declares
-// gAllowScriptedFixedCameraCollision with the top-of-file ones (its Camera.cpp:136): its place here is for the count
+// defined next to their function, as the top-of-file block's comment has the initialised ones (they were ahead of gHCM's
+// class until #2522)
 int BOAT_UNDERWATER_CAM_BLUR = 20;
 float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
 int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
 float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
-
-extern "C" bool gAllowScriptedFixedCameraCollision;
 
 void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
@@ -8760,7 +8757,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     MOVED_Z = vecTargetCoords.z - MOVED_Z;
 
     float fSide = 0.2f;
-    if (!pWeaponInfo->GetAimWithArm() && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
     else if (FOV < 70.0f)
         fSide = CMaths::Min(1.0f, (70.0f - FOV) / (70.0f - AIMWEAPON_RIFLE2_ZOOM)) * 0.1f + 0.2f;
@@ -8958,7 +8955,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             else
                 fTargetBeta = ACQUIRED_FREEAIM_PEDHEADING;
 
-            if (!pWeaponInfo->GetAimWithArm() && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
+            if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
             {
                 pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = ACQUIRED_FREEAIM_PEDHEADING + HALFPI;
                 pPed->SetHeading(pPed->m_fCurrentHeading);
@@ -9083,7 +9080,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     GetVectorsReadyForRW();
 
-    if ((!pWeaponInfo->GetAimWithArm() || pPed->m_nPedFlags.bIsDucking) &&
+    if ((!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
         pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE && !pPed->m_nPedFlags.bInVehicle)
     {
         float CamDirection = -101.0f;
@@ -13362,7 +13359,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (pPed->GetPedIntelligence()->GetTaskUseGun() && pPed->GetPedIntelligence()->GetTaskUseGun()->GetIsFiring() &&
         pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
-        !pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+        !pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
         if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > CMaths::Abs(StickBetaOffset))
             StickBetaOffset = -pPad->GetPedWalkLeftRight();
