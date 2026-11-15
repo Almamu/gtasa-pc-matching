@@ -54,6 +54,40 @@ bool8 C3dMarkers::IgnoreRenderLimit;
 CCheckpoint CCheckpoints::m_aCheckPtArray[32];
 int32 CCheckpoints::NumActiveCPts;
 
+// Android's CLightFxs (specialfx.h:335-372; libGTASA's specialfx.cpp defines m_aLightFxArray here, after
+// NumActiveCPts). PC has none of its functions, but its .bss keeps the array: the 0xa00 bytes (32 * 80) at
+// c7f858-c80258, between m_aCheckPtArray and ms_user3dMarkers, which no code reads (the only immediates in it are
+// m_aCheckPtArray's loop ends). Defining it emits CLightFx's implicit constructor's copy (its CVectors' empty
+// constructors) at 720f90, between CCheckpoint's and user3dMarkers'. Kept to this file and to the data members, as
+// nothing else on PC uses them.
+class CLightFx
+{
+public:
+    CVector Coors;
+    CVector Up;
+    CVector Side;
+    CVector Front;
+    float DistToCam;
+    UInt8 Red;
+    UInt8 Green;
+    UInt8 Blue;
+    UInt8 Alpha;
+    float intensityMin;
+    float intensityMax;
+    float sizeXMin;
+    float sizeXMax;
+    float sizeYMin;
+    float sizeYMax;
+};
+
+class CLightFxs
+{
+public:
+    static CLightFx m_aLightFxArray[32];
+};
+
+CLightFx CLightFxs::m_aLightFxArray[32];
+
 static RwIm3DVertex StreakVertices[4];
 
 RwTexture *gpFinishFlagTex;

@@ -111,6 +111,7 @@ _RpClumpRender,_Z13RpClumpRenderP7RpClump
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 __local_src_Game_Renderer_specialfx_?$S32@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,unk_c80430
+__local_src_Game_Renderer_specialfx_?$S34@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,unk_c80430
 __local_src_Game_Renderer_specialfx_?AmbientL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,color
 __local_src_Game_Renderer_specialfx_?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,unk_c80434
 __local_src_Game_Renderer_specialfx_?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,unk_c803e8
