@@ -1251,6 +1251,17 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 }
 
 #ifdef NONMATCHING
+// (fresh3, 2026-11-15) The text now follows libGTASA's rows everywhere (line-diff: no hunk of ours alone, same code):
+// pVw is `RwCameraGetViewWindow(TheCamera.m_pRwCamera)`, as row 1275's one column (a macro, W3) and the missing
+// Camera.h row (no RwCamera * operator) show, and each frustumTri block with its ScanWorld call is in braces (one tab
+// deeper, as lscan read). The gap is still only the gbCameraStill DotProduct's term order, which is PC-only code (no
+// rows, no Android text), so nothing backs a form there. Exact requirement from the commute log: each product
+// (mul TheCamera.forward.c oldCameraView.c) ranks 32a + 64b + 30h (a the camera member's number, b oldCameraView's), so
+// in units of 32 ours has y 1024 + 2*62 = z 1026 + 2*61 > x 1027 + 2*48 and keeps y, z, x; the original's z, x, y
+// needs b.y <= 49 < b.z (or a.x 28 above a.y). oldCameraView.x is 48 because the whole static is numbered in pass 1;
+// its .y and .z are split later from the globals pool's free list (62, 61). Tried, no change: a reference or CVector
+// local for the forward vector, the two old-camera stores turned round, the test as one assignment, the statics
+// declared the other way round; TheCamera.GetForward() and `gbCameraStill = false; if (...) = true;` are far worse.
 // (sched, 2026-11-15) Every code byte is the original's now: libGTASA's columns put each frustumTri line's whole
 // right-hand side at one column (1362-1371, 1389-1398; GetObjectsInFrustum's 2641-2646 too), so the original used a
 // macro there, and WORLD_TO_SECTOR/WORLD_TO_LOD_SECTOR in LOD_SECTOR_TO_WORLD's bracket style give the last block the
@@ -1291,7 +1302,7 @@ void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;
     static CVector oldCameraView;
-    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    const RwV2d *pVw = RwCameraGetViewWindow(TheCamera.m_pRwCamera);
     float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
     RwV3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
@@ -1340,31 +1351,35 @@ void CRenderer::ScanWorld()
 
     m_loadingPriority = false;
 
-    frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
-    frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
-    frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[5].x);
-    frustumTri[1].y = WORLD_TO_SECTOR(frustumPoints[5].y);
-    frustumTri[2].x = WORLD_TO_SECTOR(frustumPoints[6].x);
-    frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[6].y);
-    frustumTri[3].x = WORLD_TO_SECTOR(frustumPoints[9].x);
-    frustumTri[3].y = WORLD_TO_SECTOR(frustumPoints[9].y);
-    frustumTri[4].x = WORLD_TO_SECTOR(frustumPoints[10].x);
-    frustumTri[4].y = WORLD_TO_SECTOR(frustumPoints[10].y);
+    {
+        frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
+        frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
+        frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[5].x);
+        frustumTri[1].y = WORLD_TO_SECTOR(frustumPoints[5].y);
+        frustumTri[2].x = WORLD_TO_SECTOR(frustumPoints[6].x);
+        frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[6].y);
+        frustumTri[3].x = WORLD_TO_SECTOR(frustumPoints[9].x);
+        frustumTri[3].y = WORLD_TO_SECTOR(frustumPoints[9].y);
+        frustumTri[4].x = WORLD_TO_SECTOR(frustumPoints[10].x);
+        frustumTri[4].y = WORLD_TO_SECTOR(frustumPoints[10].y);
 
-    CWorldScan::ScanWorld(frustumTri, 5, ScanSectorList);
+        CWorldScan::ScanWorld(frustumTri, 5, ScanSectorList);
+    }
 
-    frustumTri[0].x = WORLD_TO_LOD_SECTOR(frustumPoints[0].x);
-    frustumTri[0].y = WORLD_TO_LOD_SECTOR(frustumPoints[0].y);
-    frustumTri[1].x = WORLD_TO_LOD_SECTOR(frustumPoints[1].x);
-    frustumTri[1].y = WORLD_TO_LOD_SECTOR(frustumPoints[1].y);
-    frustumTri[2].x = WORLD_TO_LOD_SECTOR(frustumPoints[2].x);
-    frustumTri[2].y = WORLD_TO_LOD_SECTOR(frustumPoints[2].y);
-    frustumTri[3].x = WORLD_TO_LOD_SECTOR(frustumPoints[3].x);
-    frustumTri[3].y = WORLD_TO_LOD_SECTOR(frustumPoints[3].y);
-    frustumTri[4].x = WORLD_TO_LOD_SECTOR(frustumPoints[4].x);
-    frustumTri[4].y = WORLD_TO_LOD_SECTOR(frustumPoints[4].y);
+    {
+        frustumTri[0].x = WORLD_TO_LOD_SECTOR(frustumPoints[0].x);
+        frustumTri[0].y = WORLD_TO_LOD_SECTOR(frustumPoints[0].y);
+        frustumTri[1].x = WORLD_TO_LOD_SECTOR(frustumPoints[1].x);
+        frustumTri[1].y = WORLD_TO_LOD_SECTOR(frustumPoints[1].y);
+        frustumTri[2].x = WORLD_TO_LOD_SECTOR(frustumPoints[2].x);
+        frustumTri[2].y = WORLD_TO_LOD_SECTOR(frustumPoints[2].y);
+        frustumTri[3].x = WORLD_TO_LOD_SECTOR(frustumPoints[3].x);
+        frustumTri[3].y = WORLD_TO_LOD_SECTOR(frustumPoints[3].y);
+        frustumTri[4].x = WORLD_TO_LOD_SECTOR(frustumPoints[4].x);
+        frustumTri[4].y = WORLD_TO_LOD_SECTOR(frustumPoints[4].y);
 
-    CWorldScan::ScanWorld(frustumTri, 5, ScanBigBuildingList);
+        CWorldScan::ScanWorld(frustumTri, 5, ScanBigBuildingList);
+    }
 }
 #endif
 

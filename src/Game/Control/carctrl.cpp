@@ -8933,6 +8933,12 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (fresh3, 2026-11-15) The time test is `((Int64)CTimer::GetTimeInMilliseconds()) >= (TimeToLeaveLink +
+// TimeToGetToNextLink)`: one cast in brackets on the timer, the sum widened implicitly. libGTASA's row 3024 has the
+// same column gaps (33, 57, 73) as Android's `((double)...)` spelling, where ours with two casts had 32, 63, 79; PC's
+// asm needs the 64-bit integer compare, which the double form doesn't give under cl 13 (1099 bytes). Same code
+// (110 bytes). The other hunks of ours alone are UNK_MACRO_422760's name, five characters longer than the original's
+// (Android's DIRB_TO_FLT is its own unconfirmed name), so the gap is still the two pools of temporaries below.
 // (idac1, 2026-11-15) By the inliner's rule (docs/symptoms/2026-11-15-0217-*) the 20 FindLinkPointer symbols are
 // kept because the CLinkAddress argument is a member read that FindLinkPointer reads twice (region and index); only a
 // local argument would free them, which changes the code, and libGTASA's DWARF has the parameter by value. The CVector
@@ -9038,8 +9044,8 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
     default:
         SlowCarOnRailsDownForTrafficAndLights(pVehicle);
 
-        if ((Int64)CTimer::GetTimeInMilliseconds() >=
-            (Int64)(pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
+        if (((Int64)CTimer::GetTimeInMilliseconds()) >=
+            (pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
         {
             PickNextNodeAccordingStrategy(pVehicle);
         }
