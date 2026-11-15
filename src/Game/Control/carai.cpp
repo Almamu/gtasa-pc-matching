@@ -628,6 +628,23 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
+// (c1num, 2026-11-14) One held c1 number is NOT enough: measured with a probe that holds exactly one c1 number and
+// adds no code (`template <class T> inline T KeepIt(T x) { return x; }` round a call result or a member load; nested
+// copies don't stack, separate ones do, and four of them are the same as none), the three sites each want their own
+// shift mod 4. +1 anywhere from SLOWLY_DRIVE_TOWARDS_PLAYER_2's tests to APPROACHPLAYER_FARAWAY fixes 41f137 and
+// 41f788 but turns DO_DRIVEBY_CLOSE's y term round (41f63a, 19 bytes): DO_DRIVEBY_CLOSE only takes a net shift of 0
+// (1, 2 and 3 all break it). +1 between DO_DRIVEBY_CLOSE's Sqrt and ESCORT's alone fixes 41f788 (4 bytes left). The
+// probes match the whole function with +1 there (APPROACHPLAYER_FARAWAY), +3 (= -1) between APPROACHPLAYER_CLOSE's
+// Sqrt and DO_DRIVEBY_CLOSE's (its body, DO_DRIVEBY_FARAWAY) and +1 at ESCORT's `AISwitchToStraightLineDistance < 240`
+// test. So the original holds one c1 number more ahead of APPROACHPLAYER_CLOSE's x term, one fewer again by
+// DO_DRIVEBY_CLOSE, and one more ahead of ESCORT's: a held symbol that comes BEFORE the Sqrt's GetPosition()
+// temporaries in the two FindPlayerCoors close cases and after them here (both cases end in
+// JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(-1), ...); its FindPlayerCoors temporary, like every
+// FindPlayerCoors temporary, is numbered in the front end's first pass at the function's start, not by the
+// inliner). Tried without effect: CWanted::GetWantedLevel() in MellowOutChaseSpeedBoat (called, not inlined, here),
+// CMaths::Max / Android's MAX order for BLOCKPLAYER_FORWARDANDBACK's Length (thousands of bytes), direct
+// m_pPedIntelligence / m_vecMoveSpeed reads in APPROACHPLAYER_CLOSE's body (code changes). A float result passed
+// through the probe keeps no number.
 // (top9, 2026-11-14) Since the GetPosition switch (#2520): 14 masked instructions, 8 bytes, every Sqrt pairing but
 // two is the original's. Left: MISSION_APPROACHPLAYER_CLOSE (41f137) and the ESCORT close cases (41f788), where the
 // first two GetPosition() pointers trade slots ([esp+1c]/[esp+14]): the x term's two `(sub ...)` trees are ranked

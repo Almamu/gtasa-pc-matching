@@ -8970,6 +8970,15 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (c1num, 2026-11-14) What the locals class holds at its peak (ida/pool kit's sym/free hooks, a compile cut after
+// this function): 92 live at the end of the split pass, 86 before the first late temporary, against the 64 that
+// would leave out its third pool (544). 20 of them are the ten FindLinkPointer calls' Link parameter and its split
+// member (a member-load argument, so both are kept), 4 the x/y parameters of CalcCurvePoint's two CVector
+// constructors, 16 the two SetMoveSpeed(CVector(0, 0, 0)) statements (the temporary, two more symbols and five split
+// members each) and most of the rest split members of DirVec1/2, ThingyCoors/Speed and CalcCurvePoint's
+// temporaries. #2532's rule the other way round doesn't reach it: OldLink/NewLink copied into two locals and passed
+// to every FindLinkPointer drops one pool of C2 temporaries (late tvs from 896) but the locals' peak deficit grows
+// to 24, and the code changes (986 bytes), as cl then keeps each link in a register.
 // (idapool, 2026-11-14) In C2's pool terms (docs/symptoms/2026-11-14-2001-*): the wobble's tv's are the late pass's
 // (kind 15), numbered from 928 = 32 x the pools opened before that pass (23 extra pools of C2 temporaries, two extra of
 // locals and inlined parameters). Two fewer needs 34 fewer early C2 temporaries in the whole function (the temporaries'
