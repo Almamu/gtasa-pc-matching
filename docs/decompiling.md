@@ -1777,7 +1777,11 @@ include, or an accept above them in their file, can flip them. What's been learn
   draft. Under `/DNONMATCHING` the drafts above a symbol declare theirs too, so a draft can match in its own compile and
   fail on `--accept`: compare it without the define before counting it done.
 - Sweep without editing the file with `try-func.py ... --flags '/FI<a file of N declarations>'`, which moves everything
-  by N + 1, and never after a build that didn't match, as try-func then compares against that build.
+  by N + 1, and never after a build that didn't match, as try-func then compares against that build. Run one at a
+  time per worktree, with a `/FI` path of its own for each contents: runs of one source share `build/src/<stem>.obj`,
+  and a run that read another's object leaves it in the shared compile cache under its own key
+  ([11-15-0251](symptoms/2026-11-15-0251-parallel-try-func-runs-poison-the-compile-cache-and-source-lines-move-no-window.md)).
+  Source line numbers don't move windows: blank and comment lines changed no map.
 - Freed numbers wrap mod 64, so a header removal can leave less room than before: sweep the reserve in the header
   itself (`nsweep.py --file ... --before ... --decl ...`) and choose a count where every fragile function matches
   ([11-13-0108](symptoms/2026-11-13-0108-freed-symbols-wrap-mod-64-so-aim-for-a-window.md)). An in-class getter is 3 symbols; an `if` in a header inline's body is one, an `else` another
