@@ -11245,6 +11245,15 @@ static inline void DisableControlsCamera(CPad *pPad)
 // zoom block's `cmp eax, edi` / `mov [esi+0C8h], edi`, where the original has a local `mov di, 3` and immediates),
 // and 0x12: weight 0, no preferred register (memory). The uses of each constant are the same in both; what differs
 // is how the split cuts them into pieces, so the gap isn't a constant use missing from or added to the source.
+// (constsplit, 2026-11-15) How the pieces come about (symptom 2026-11-15-2300): the split only cuts a dropped range
+// at kill points, and a constant has no def, so its first piece spans everything from its load block to its last
+// reads. Here the first pass's only kill of 0x12/2/6/3 is one pressure point (all four lists' single k28), and 6 and
+// 2 then shrink by ~44 blocks a pass and break up only in passes 4-7, once the pressure-point and post-pick kills of
+// the ranges coloured in between reach them: 6's reads at the train test and the car arm's test become one piece
+// (weight 1, ebx) in pass 4; 2's train and garage-mode reads are rewritten outside the split between passes 3 and 4
+// (they're immediates in ours), and its remaining pieces come out at weight -4..-1 (memory). So the cut follows from
+// the whole colouring order of every range that crosses these blocks, not from the constant's own uses: no single
+// statement near 5280a8 decides it, and no form was found.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
