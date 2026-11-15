@@ -302,6 +302,13 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
    D3D9SKINBLENDPOINT/NORMAL (what matched _rwD3D9MatrixMultiplyTranspose) and a per-line search of term orders and
    bracket shapes take this and the other one-bone blend from 71 + 64 to 78 bytes together, but not the argument
    registers (vertices in esi where the original has edx) */
+/* (rwsweep, 2026-11-15) All four blends (this, 1Weight, 2Weights, the general blend) are OPERAND RANK (commute)
+   gaps, not store order: their fstp stores already come in the SDK object's order and offsets (point x, y, z, then
+   normal x, y, z), and what differs is each sum's term order and each product's first operand. So #2618's stepped
+   pointer (stores through one pointer get no dependence edges) has nothing to order here. Measured anyway with a
+   stepped RwReal pointer in D3D9SKINBLENDPOINT/NORMAL: this one 42 -> 36 (it renumbers the temporaries), 1Weight
+   45 -> 51, 2Weights 136 -> 164, the general blend 578 -> 593; nothing backs the form, so it isn't kept. Requirement:
+   VC6's [tv<n>+0] ranks per sum (n mod 4), as the notes below say */
 void
 _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matrix, RwUInt8 *vertices,
                                      const RwV3d *originalVertices, RwUInt8 *normals, const RwV3d *originalNormals,

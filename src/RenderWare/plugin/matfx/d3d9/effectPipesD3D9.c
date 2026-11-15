@@ -1243,6 +1243,10 @@ struct _rpMatFXD3D9BumpVertex
    first store; and the scalars' stack slots differ throughout. One counter, i, its address passed to
    GetDeclaration, is what keeps the original's imul by the loop index at each read (a counter of its own per loop is
    strength-reduced, 0x1397 bytes) */
+/* (rwsweep, 2026-11-15) FRAME LAYOUT (321 off, 314 masked, so registers are not the gap): the first difference is
+   the scale's slot ([esp+68h] here, [esp+64h] there), and nearly every masked line is a slot offset (0x9c->0x94,
+   0x5c->0x60, 0x48->0x54, 0x6c->0x7c ...). The calls are the SDK's. Requirement: the SDK's frame order of the bump
+   loop's vectors and scalars (our frame: scale -432 shares with processed/tangentType, lightVector/normal -492) */
 RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                              RwUInt8 *vertexData)
 {

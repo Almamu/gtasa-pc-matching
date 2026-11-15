@@ -371,6 +371,12 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
    addressing there */
 static int D3D9VertexElementSortCB(const void *pA, const void *pB);
 
+/* (rwsweep, 2026-11-15) FRAME LAYOUT, then BLOCK LAYOUT: 253 lines off nodeD3D9AtomicAllInOne.obj (90 masked). The
+   first difference is the frame: the SDK object stores geometry 8 bytes lower ([esp+18h] against our [esp+20h]) and
+   the usage flags 8 bytes higher ([esp+24h] against [esp+1ch]); from there most masked lines are slot offsets
+   (0x14->0x10 x9, 0x20->0x1c x7, 0x1c->0x14 x7). The first branch target differs by 4 instructions (jne @332 here,
+   @328 there), the block layout of the managed-buffer path. Registers are not the gap. Requirement: the SDK's slot
+   order for geometry and usageFlags (our frame: geometry -196, usageFlags -200), which no VC6 kit covers yet */
 static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

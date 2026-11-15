@@ -544,6 +544,13 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
  * flags' `mov edx, 1` (VC6: ecx). Android's flags expression (from format), gsize initialised where declared and
  * `<= 65535` are worse. (cl 13 needed format copied to a local, as in FAKEMATCH #563; VC6 gives the same code
  * without the copy.) */
+/* (rwsweep, 2026-11-15) COLOURING, not rotation or scheduling: 36 lines off rpworld.lib's bageomet.obj, 2 with
+   registers masked. The first difference is the entry load of numVerts, eax in the SDK object and edx here, and
+   every later swap follows it; the differing registers are callee-saved or coloured ranges (rwworld's log). The masked 2 are
+   the SDK object's `mov reg, [esp+1ch]; imul reg, reg` where ours has `imul reg, [esp+1ch]`. Requirement: the
+   constant 1's range must be coloured (weight > 0, taking edx as the SDK's `mov edx, 1` shows), so numVerts' later
+   range is left eax; here the 1's piece is dropped to memory at weight <= 0. No backed form found for the extra use
+   of 1 */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
     RpGeometry *geometry;
