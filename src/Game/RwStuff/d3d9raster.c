@@ -1198,50 +1198,11 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
-/* (wl12b, 2026-11-15) Three levers measured together, none applied (still not exact). Counts are ours-side lines of
-   try-func --diff's sequence diff, unmasked: 75 now.
-   (c) `return result` as `if (result) { goto done; } return FALSE;` with `done:` on the zbuffer case's `return TRUE`
-   gives the original's tail exactly: `test edi, edi; jne` to that TRUE exit, the FALSE exit right after the unlock and
-   the default case's `ja` into it (68). `if (result) break; return FALSE;` jumps to the switch's own `return TRUE`
-   instead, and `if (!result) return FALSE;` inverts the pair.
-   (b) x and y declared in each depth branch plus ONE more local ahead of topRaster (an unused `RwInt32 nDummy = 0;`)
-   gives `[eax + ecx + 4]`, topRaster added first (67); x and y alone don't.
-   (a) a volatile read of pixels at the unlock, `_rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), ...)`, keeps
-   pixels in its slot, read each row from [esp + 28h] as in the original, and gives the frame (32). Volatile reads in
-   the row loops as well give the same 32. What's left is the target: ours puts it in ebx and reloads it from the
-   global after each inner loop (a pointer store kills a global's piece) and across the palette search, where the
-   original keeps it in ebp, never reloaded but once after the palette search (`mov ebp, [_RwD3D9CurrentRasterTarget]`
-   at 4cb30a), and starts topRaster's walk from ebp. A `raster` local copied after the lock is close in code but adds a
-   slot (frame 0x54) as it's spilled across the palette search; with the 8-bit branch and the unlock on the global it's
-   34. So the original's target behaves like a register local in the 32/16 loops and like the global in the 8-bit
-   branch. */
-/* (wl11, 2026-11-15) The palette's RASTEREXTFROMRASTER: topRaster is $29 here, and palette $30 and i $31 fill the
-   locals' first pool, while the camera texture and zbuffer cases' topRasters ($270, $273) are already in a later pool
-   and already add topRaster first. So the 8-bit branch's topRaster needs 3 more locals-class symbols first used ahead
-   of it (it then opens the next pool and outranks the offset's $36). x and y declared in each depth branch give +2
-   (topRaster $31) with identical code; the colour's components as named locals change the palette loop (360). */
-/* (num2, 2026-11-15) No source can back those 3 symbols: libGTASA has no D3D9 driver (no symbol, no DWARF), Android
-   has no source for it, and the SDK's release rwcore.lib keeps no local names (no topRaster string), so no local or
-   declaration order can be shown to be the original's. Left as it is. */
-/* (solo101, 2026-11-15) 105 -> 39 masked instructions (--stack), the frame now 0x50 as the original's. The original
-   has three d3dColors, in three slots (camera [esp+28h], texture [esp+20h], camera texture [esp+24h]), and pixels
-   shares the surfaces' slot, so the cases declare their own locals, as here. The texture case's ColorFill tail is the
-   copy cross-jumping keeps and the camera texture case jumps into it (at its `mov ebx, [esi + 4]`), which needs that
-   case's exit attached after the camera texture's return: it leaves the switch with a break to a `return TRUE` after
-   it (docs/symptoms/2026-11-14-2316). The palette search's pointer is entries + 6 in the original (entry 1's blue, so
-   the four copies read -6 to +9), which `entry = &palette[i]` gives where palette[i] gave entries + 2. Left: the
-   original keeps _RwD3D9CurrentRasterTarget in ebp from the lock to the unlock (reloading it after the palette
-   search) and reads pixels from its slot each row, where cl keeps pixels in ebp and the target in memory (the
-   target's range is coloured `memory`, weight -4); the palette's RASTEREXTFROMRASTER adds topRaster first in the
-   original (`[eax + ecx + 4]`), where its C2 number (29) is below the ext offset's (36) here; and `return result`
-   is `test edi, edi; jne` to the zbuffer case's TRUE exit, with the FALSE exit after it, where cl returns edi. */
-/* (ddiff, 2026-11-13) No Android source for the D3D9 driver to diff locals against. The frame is 0x5c bytes against
-   the original's 0x50, so the original has fewer stack slots, not more: the 5-or-more unused locals hit of #2105's
-   screen (375 -> 371 normalised instructions) is a count effect, not missing locals. */
-/* A draft, not linked, but compiled: _rwD3D9RasterClearRect and _rwD3D9RasterClear (matching) need its convention
-   (the rectangle in esi). Most of it differs in registers and block order: the original unrolls the palette search
-   by four, as cl does, but keeps the target in ebp and shares the ColorFill tail between the texture and camera
-   texture cases */
+/* Matched with five invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
+   driver, so only 1.0's bytes stand behind them. The original keeps the target in ebp from the lock to the unlock and
+   reloads it from the global once, after the palette search; a local with its own range (weight 2 per reference) is
+   coloured through the 32/16 loops where the global's own constant-like range (weight -4) is deferred and cut at the
+   inner loops' pressure kills. */
 static RwBool
 D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 {
@@ -1284,7 +1245,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         D3DSURFACE_DESC desc;
         RwUInt8 *pixels;
         RwBool result;
-        RwInt32 x, y;
+        RwRaster *raster;
 
         rasExt = RASTEREXTFROMRASTER(_RwD3D9CurrentRasterTarget->parent);
 
@@ -1335,11 +1296,15 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             return FALSE;
         }
 
-        if (_RwD3D9CurrentRasterTarget->depth == 32)
+        raster = _RwD3D9CurrentRasterTarget;
+
+        if (raster->depth == 32)
         {
+            RwInt32 x, y;
+
             for (y = 0; y < rect->h; y++)
             {
-                RwUInt32 *pixel = (RwUInt32 *)(pixels + (rect->y + y) * _RwD3D9CurrentRasterTarget->stride) +
+                RwUInt32 *pixel = (RwUInt32 *)(pixels + (rect->y + y) * raster->stride) +
                                   rect->x;
 
                 for (x = 0; x < rect->w; x++)
@@ -1350,11 +1315,13 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
             result = TRUE;
         }
-        else if (_RwD3D9CurrentRasterTarget->depth == 16)
+        else if (raster->depth == 16)
         {
+            RwInt32 x, y;
+
             for (y = 0; y < rect->h; y++)
             {
-                RwUInt16 *pixel = (RwUInt16 *)(pixels + (rect->y + y) * _RwD3D9CurrentRasterTarget->stride) +
+                RwUInt16 *pixel = (RwUInt16 *)(pixels + (rect->y + y) * raster->stride) +
                                   rect->x;
 
                 for (x = 0; x < rect->w; x++)
@@ -1365,16 +1332,21 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
             result = TRUE;
         }
-        else if (_RwD3D9CurrentRasterTarget->depth == 8)
+        else if (raster->depth == 8)
         {
             RwRaster *topRaster;
             const RwRGBA *palette;
             const RwRGBA *packed = (const RwRGBA *)&packedColor;
-            RwUInt32 minDistance = 0xFFFFFFFF;
-            RwUInt8 index = 0;
+            RwUInt32 minDistance;
+            RwUInt8 index;
             RwUInt32 i;
+            RwInt32 x, y;
+            /* FAKEMATCH (#2726): a pad that puts topRaster's C2 number above the ext offset's, for
+               RASTEREXTFROMRASTER's `[eax + ecx + 4]`; 2 to 4 match, 0 and 1 don't */
+            RwInt32 nDummy0 = 0;
+            RwInt32 nDummy1 = 0;
 
-            topRaster = _RwD3D9CurrentRasterTarget;
+            topRaster = raster;
             do
             {
                 topRaster = topRaster->parent;
@@ -1382,6 +1354,10 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             while (topRaster != topRaster->parent);
 
             palette = (const RwRGBA *)RASTEREXTFROMRASTER(topRaster)->palette->entries;
+
+            /* FAKEMATCH (#2726): set after the walk, where the original sets them */
+            minDistance = 0xFFFFFFFF;
+            index = 0;
 
             /* The palette's entry nearest to the colour */
             for (i = 0; i < 256; i++)
@@ -1405,9 +1381,12 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
                 }
             }
 
+            /* FAKEMATCH (#2726): read again, so raster isn't kept across the palette search */
+            raster = _RwD3D9CurrentRasterTarget;
+
             for (y = 0; y < rect->h; y++)
             {
-                RwUInt8 *pixel = pixels + (rect->y + y) * _RwD3D9CurrentRasterTarget->stride + rect->x;
+                RwUInt8 *pixel = pixels + (rect->y + y) * raster->stride + rect->x;
 
                 for (x = 0; x < rect->w; x++)
                 {
@@ -1418,9 +1397,16 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             result = TRUE;
         }
 
-        _rwD3D9RasterUnlock(pixels, _RwD3D9CurrentRasterTarget, rwRASTERLOCKWRITE);
+        /* FAKEMATCH (#2726): the volatile read keeps pixels in its slot, read each row */
+        _rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), raster, rwRASTERLOCKWRITE);
 
-        return result;
+        /* FAKEMATCH (#2726): `return result` as a goto to the zbuffer case's TRUE exit */
+        if (result)
+        {
+            goto done;
+        }
+
+        return FALSE;
     }
 
     case rwRASTERTYPECAMERATEXTURE:
@@ -1494,6 +1480,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
         _rwD3D9SetDepthStencilSurface(_RwD3D9DepthStencilSurface);
 
+    done:
         return TRUE;
     }
 
