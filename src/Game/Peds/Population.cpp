@@ -1403,6 +1403,8 @@ void CPopulation::ManagePopulation()
 // TRUE`, a `break` and a return after the switch, or MI set in the cases are the same 2, a cast of the flag to int32 or
 // uint8 is 3, a switch on `!flag` or `flag == false` is 6. The row is at column 3 (two indents), so the original's
 // switch may sit inside a block the line table doesn't show; the eleven rowless lines to the brace fit its cases.
+// (pullsweep, 2026-11-15) `case false: return 7;` first, a lone `case false` with `return -1` after the switch, and both
+// cases written out all if-convert the end (34 bytes or more against 3).
 // (lines, 2026-11-14) Android's line table doesn't settle the end: the 7/-1 choice is one select at line 2522,
 // column 3 (two indents, where a test at one indent would put its condition at column 6), and the closing brace is at
 // 2533, eleven lines later. So the original's end is not a plain one-indent `if` after the loops; what sits at two

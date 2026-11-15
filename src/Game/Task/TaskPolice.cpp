@@ -969,6 +969,11 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (pullsweep, 2026-11-15) In the original the store block falls into the shared `return NULL`, right after the partner
+// loop, so the late layout pass can't pull that return behind the eventHate return's `jmp` (it jumps back to it). With
+// the store kept (`volatile uint16`, after the positive test with an else, or after the negated one), the store block
+// lands after the random test at order regs and the return is pulled (`pull L47791 after jmp@1062/1065`). An empty
+// block jumping to the store block, placed right after the partner loop, would give the original's pull.
 // (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store right before the return is
 // always deleted (with or without an EH frame), so this store isn't one; a reader killed by a false local flag in the
 // not-mad-driver arm leaves nothing either (the load goes with the dead block). Only `volatile` gives it so far.

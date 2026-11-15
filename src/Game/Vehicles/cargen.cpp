@@ -524,8 +524,6 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
     return false;
 }
 
-// Everything after the height test's `return false` is in an `else`, which gives the original's layout (104 bytes
-// without it)
 Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 {
     float XDiff, YDiff, ZDiff;
@@ -559,9 +557,11 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         if (bWaitUntilFarFromPlayer)
             return false;
 
-        // two lines in the original (rows 705, 706)
-        if ((GetZ() >= 950.0f && CGame::currArea == AREA_MAIN_MAP) ||
-            (GetZ() < 950.0f && CGame::currArea != AREA_MAIN_MAP))
+        // one `||` test on two lines (rows 705, 706): 705's columns (30, 33) are this text's, and 706's `&&` sits 3
+        // columns left of where a second `if` written like the first puts it, as a continuation line can; Android's
+        // two ifs lay the first return out inline (79 bytes off), where the original's falls into the shared return
+        if (GetZ() >= 950.0f && CGame::currArea == AREA_MAIN_MAP ||
+            GetZ() < 950.0f && CGame::currArea != AREA_MAIN_MAP)
             return false;
 
         if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)

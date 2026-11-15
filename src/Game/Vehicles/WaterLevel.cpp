@@ -2465,6 +2465,12 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 
 
 #ifdef NONMATCHING
+// (copyprop, 2026-11-15) C2's copy propagation (symptom 1057) keeps a copy only when a call or pointer store between
+// it and a use may write the local or its source. The original propagates P1.m_Z and P4.m_Z, so P1 and P4 don't escape,
+// and it keeps the four Start*Waves copies, so those four locals escape (their addresses passed to a call or stored),
+// even if only in code a constant condition removes later. `if (0)` passing their four addresses gives the original's
+// frame and copies, 61 bytes off (one scheduling window in the P4 block). Neither Android's text nor the DWARF shows
+// such code, so it isn't written here.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0xb4 against 0xc4:
 // ours is 16 bytes smaller (four fewer 4-byte slots or one vector temporary), and the first statements' operands differ
 // after Lead: frame-model `original` once the first statements line up; missed-techniques #9 float forms. [54/1361]
@@ -2474,6 +2480,12 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
+// (frame2, 2026-11-15) The 16 bytes are StartBigWaves_1, StartSmallWaves_1, StartBigWaves_2 and StartSmallWaves_2:
+// the original copies each from P1/P4 into a slot of its own (integer moves) and reads that slot in the loop, while
+// P1.m_Z and P4.m_Z are read from the parameters there in both builds, so P1 and P4 don't escape. `volatile` on the
+// four gives the original's frame (0xc4) and 97 bytes (operand order and two slot pairs), so the four are real memory
+// locals. Still propagated (1361 bytes, 0xb4): non-const, the members read directly, a `CRenPar` copy, a `CRenPar *`,
+// a `const float &` to the member. DWARF has nothing beyond Android's text (bSkipThis, the RW macros' temporaries).
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,

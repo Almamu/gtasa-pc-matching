@@ -243,6 +243,11 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    in ebx and 0 in ebp, and the original reuses primType's slot for the unindexed path's locked vertices once primType
    is in ebp. Static in the SDK's object; external while it's a draft, so that the
    node definition below can refer to its asm */
+/* (rwsweep, 2026-11-15) COLOURING (226 off; the masked count, 448, is inflated by block shifts): the first
+   difference is the entry, where the SDK object loads the pool's [+4] into eax after the `lea edi` and clears ebx
+   for the zero, while ours loads it into ebx first and keeps the zero in ebp. The second is the primitive-conversion
+   load order at the draw (ImmPool first in the SDK). Requirement as rwl2's note: vertices' entry piece (prio -68)
+   must take eax, i.e. be coloured after the pool pointer dies, leaving ebx to the zero's first range */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;

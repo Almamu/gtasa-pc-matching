@@ -1326,6 +1326,11 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (copyprop, 2026-11-15) C2's copy propagation (symptom 1057): a use reached only by `fRatio = fForwardSpeed` reads
+// fForwardSpeed unless something between them may write either. There's no call between the copy and the clamp, so
+// making either escape changes nothing (`if (0)` passing &fRatio or &fForwardSpeed: the compares still use st(1), 857 and
+// 746 bytes). The original needs a second definition of fRatio that reaches the clamp, or a live redefinition of
+// fForwardSpeed before it.
 // (x87ks, 2026-11-15) Computed with the #2481 verdict on the hooked log: no x87 weight or verdict gives the original.
 // fForwardSpeed (prio 2) is kept with no check at all (nothing kept is live across it), and every fRatio web is
 // "x87 memory weight=0" in ours as in the original (constant stores with mov imm, compares from memory). What differs

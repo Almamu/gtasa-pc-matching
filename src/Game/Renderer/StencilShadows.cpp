@@ -689,29 +689,6 @@ CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
 
-// (free5, 2026-11-13) someShittyCrash_afterCarBlownUp's pEntity/pColData registers, from the allocator log: pColData's
-// range across the GetMatrix and Invert calls has weight 6 here, so it takes ebx (the only register left) and
-// pEntity is pushed to ebp by the 600 that leaves on ebx. In the original that range stays in memory (pColData is
-// reloaded from its slot for the vertex count, as sub_70fae0's is in both builds), so pEntity gets ebx and ebp is pushed only before Invert. The dot product also differs where sub_70fae0's
-// doesn't: the original multiplies the cross product's last component while it's still on the x87 stack, where
-// this stores all three and reloads them. No change from: a `float fExtrude = 60.0f;` local (initialised or
-// assigned) used in the six products, the two early tests joined or as else-if, the matrix through a reference, and
-// pEntity read after the collision checks.
-// sub_70fae0 and someShittyCrash_afterCarBlownUp are drafts, but outside #ifdef NONMATCHING: sub_70fa70 is a static
-// that cl only compiles (with its first two arguments in ecx and edx, as the original has them) while a caller in this
-// file is compiled. Their own asm is still what's linked.
-// sub_70fae0 has the original's instructions, 0x83c bytes against 0x830: its frame is 12 bytes bigger, so the stack
-// offsets differ, and the triangle loop adds 3 to the vertex count in edi where the original uses eax. The two
-// copies (vecOrigin, vecTip), the pointer walked through the stores, vecLight * fExtrude written out in each sum and
-// numEdges as the edge loop's bound (otherwise cl unrolls it four times) all got it there.
-// someShittyCrash_afterCarBlownUp is the same code for type 1 shadows, 0x7fd bytes against 0x7e0: it keeps pEntity
-// in ebp where the original has ebx, and pColData in a register where the original keeps it on the stack
-// Also tried (n5a): 0 to 8 valued-local probes, a matrix reference instead of the pointer, the globals pointIn and
-// pointOut read directly (that gives the original's size, 0x7e0, but more registers differ), the two early tests
-// joined, the collision model through a reference, and the owner read at each use: none moves pEntity out of ebp
-// (solo27, 2026-11-14) someShittyCrash_afterCarBlownUp's EH alias is sub_70fae0's: {vecTip, vecOrigin, invMatrix} on all
-// 9 calls with one, and its frame is 0x150 against 0x144 the same way: freed of the vecFar* in the model, it's 312
-// bytes against the original's 324, as sub_70fae0's note has it
 // Android's CVector member; its copy (70f890) is at the head of this file's run
 inline void CVector::FromCross(const CVector &a, const CVector &b)
 {
@@ -745,33 +722,15 @@ static void sub_70fa70(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, UInt16 a, 
 
 /* Builds a vehicle's shadow volume from its collision model's shadow mesh: the triangles facing the light as they are,
    the others pushed away from it, and the silhouette's edges joining the two */
-// Tried (n4a): dropping the vecA/B/C, vecWorldA/B/C or vec1/vec2 copies, vecOrigin and vecTip initialised from the
-// products, and declaring vecLocalLight, vecFar* or vecAB/AC apart from their values: the frame stays 12 bytes bigger,
-// or worse.
-// (frm, 2026-11-13) Frame log (main's `frame var` lines, tools/frame-model.py): the extra 12 bytes come from vecOrigin
-// and vecTip. Their addresses go to operator*, so each is live with everything in its block, the whole function, and
-// both get slots of their own; the original has vecOrigin at -300 sharing with vecFarA and vecTip at -288 with
-// vecFarB/vecFarC (offsets from the original's [esp+38h]/[esp+44h] just after Invert's pushes). In a block of their
-// own (`CVector vecLocalLight; { ...; vecLocalLight = vecTip - vecOrigin; }`) they share with vecA/vec2 and vecWorldA
-// instead and the frame comes out 12 bytes SMALLER than the original's (0x13c, 1254 bytes off against 1705), so the
-// original's lifetimes are in between: live with the loop body's vectors but not the else arm's vecFar*. Also no
-// better: only one of the two in the block (1666, 1675), `invMatrix * CVector(0.0f, 0.0f, 0.0f)` for vecOrigin
-// (1683, 1660 assigned), both through a CVector temporary (1381).
-// (fsb, 2026-11-13) frame-model.py original on a diff realigned by instruction text (243 of 247 operands): the
-// original has two loop indices, the points loop's i at one slot and the triangle loop's at another, so the points
-// loop had an i of its own (`for (Int32 i = 0; ...)` there alone leaves the bytes as they are, the frame being
-// dominated by vecOrigin/vecTip). In the model, that split plus vecOrigin/vecTip not live with vecFarA/B/C gives 21 of
-// the original's 27 slot groups; the 4-byte temporaries' groups still differ.
-// (solo27, 2026-11-14) `frame alias` log line: the EH alias on all 10 calls with one (the four before invMatrix, the
-// five after it and ~CMatrix; sub_70fa70's three have none) is {vecTip, vecOrigin, invMatrix}, all three function-scope
-// escaping locals, which every group has, so no later block can free them (docs/symptoms/2026-11-14-0602). The frame
-// model gives the original's two slots (vecOrigin with vecFarA, vecTip with vecFarC) when only the vecFar* conflicts
-// are taken off vecOrigin and vecTip, but that's still 12 bytes short (316 against 328), the same size as the block
-// form: the original has one more 12-byte slot, vecA's alone where this shares it with vec2. No source form found frees them from the else arm's vecFar* and not from the rest: scope (escaping locals are
-// live to the end of their scope) and ~CMatrix's alias (live to the end of the function) both cover the else arm.
-// (rgn2, 2026-11-13) Not a scheduler-region case: its one capped block (the triangle loop's vertex transforms) has
-// the original's instructions in the original's order. What differs is the frame, the vertex count's register, and the
-// order of four stores before the jle at 70fcca, which aren't in a capped block.
+// (frame2, 2026-11-15) The original's frame, read slot by slot with frame-model.py original, is sorted by
+// references per byte only if the triangle's three points are one object (vecC alone, 500, sits below vecWorldA's 750)
+// and the edge loop's two points share its slot as one 48-byte object (38 references over 48 bytes, 791, between the
+// key-1000 slots and vecWorld's 750): the arrays below. The rest: vecOrigin and vecTip in a block of their own (not EH
+// alias-live, so they share with vecFarA/vecFarC), each loop with its own index (two slots in the original), the far
+// points computed A, B, C (the original's slots by computation order) and stored A, C, B, numTriangles before pEdges
+// and the point pointers before numPoints (the order of their four stores), and the vertex count's `+= 3` in both
+// arms (the jump optimiser merges the tails, so the add isn't scheduled into the loop test).
+// FAKEMATCH (#2611): the 48-byte object is proven, its shape isn't: only vec[0] and vec[1] are used.
 bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
     CEntity *pEntity = pObject->m_pOwner;
@@ -803,42 +762,47 @@ bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
     Invert(*pMatrix, invMatrix);
 
     CVector vecLight = vecStencilShadowLightDirection;
-    CVector vecOrigin(0.0f, 0.0f, 0.0f);
-    CVector vecTip = vecStencilShadowLightDirection;
+    CVector vecLocalLight;
+    {
+        CVector vecOrigin(0.0f, 0.0f, 0.0f);
+        CVector vecTip = vecStencilShadowLightDirection;
 
-    vecOrigin = invMatrix * vecOrigin;
-    vecTip = invMatrix * vecTip;
+        vecOrigin = invMatrix * vecOrigin;
+        vecTip = invMatrix * vecTip;
 
-    CVector vecLocalLight = vecTip - vecOrigin;
-    CStencilShadowEdge *pEdges = pStencilShadowEdges;
+        vecLocalLight = vecTip - vecOrigin;
+    }
     Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    CStencilShadowEdge *pEdges = pStencilShadowEdges;
     UInt16 numEdges;
-    Int32 i;
 
     pObject->m_nNumVertices = 0;
     numEdges = 0;
-    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
     CVector *pPointsIn = pointIn;
     CVector *pPointsOut = pointOut;
+    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
 
-    for (i = 0; i < numPoints; i++)
+    for (Int32 i = 0; i < numPoints; i++)
         pColData->GetShadTrianglePoint(pPointsIn[i], i);
     TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
 
-    for (i = 0; i < numTriangles; i++)
+    for (Int32 i = 0; i < numTriangles; i++)
     {
         CColTriangle &triangle = pColData->m_pShadTriangleArray[i];
         UInt16 a = triangle.m_nIndex1;
         UInt16 b = triangle.m_nIndex2;
         UInt16 c = triangle.m_nIndex3;
-        CVector vecA = pPointsIn[a];
-        CVector vecB = pPointsIn[b];
-        CVector vecC = pPointsIn[c];
-        CVector vecWorldA = pPointsOut[a];
-        CVector vecWorldB = pPointsOut[b];
-        CVector vecWorldC = pPointsOut[c];
-        CVector vecAB = vecB - vecA;
-        CVector vecAC = vecC - vecA;
+        CVector vecIn[3];
+        CVector vecWorld[3];
+
+        vecIn[0] = pPointsIn[a];
+        vecIn[1] = pPointsIn[b];
+        vecIn[2] = pPointsIn[c];
+        vecWorld[0] = pPointsOut[a];
+        vecWorld[1] = pPointsOut[b];
+        vecWorld[2] = pPointsOut[c];
+        CVector vecAB = vecIn[1] - vecIn[0];
+        CVector vecAC = vecIn[2] - vecIn[0];
         CVector vecNormal;
 
         vecNormal.FromCross(vecAB, vecAC);
@@ -852,15 +816,16 @@ bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
                 break;
             CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
 
-            *pVertices++ = vecWorldA;
-            *pVertices++ = vecWorldC;
-            *pVertices = vecWorldB;
+            *pVertices++ = vecWorld[0];
+            *pVertices++ = vecWorld[2];
+            *pVertices = vecWorld[1];
+            pObject->m_nNumVertices += 3;
         }
         else
         {
-            CVector vecFarA = vecWorldA + vecLight * fExtrude;
-            CVector vecFarC = vecWorldC + vecLight * fExtrude;
-            CVector vecFarB = vecWorldB + vecLight * fExtrude;
+            CVector vecFarA = vecWorld[0] + vecLight * fExtrude;
+            CVector vecFarB = vecWorld[1] + vecLight * fExtrude;
+            CVector vecFarC = vecWorld[2] + vecLight * fExtrude;
 
             if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
                 break;
@@ -869,27 +834,29 @@ bool sub_70fae0(CStencilShadowObject *pObject, const CVector &vecCentre)
             *pVertices++ = vecFarA;
             *pVertices++ = vecFarC;
             *pVertices = vecFarB;
+            pObject->m_nNumVertices += 3;
         }
-        pObject->m_nNumVertices += 3;
     }
 
-    for (i = 0; i < numEdges; i++)
+    for (Int32 i = 0; i < numEdges; i++)
     {
         UInt16 vertex1 = pEdges[i].m_nVertex1;
         UInt16 vertex2 = pEdges[i].m_nVertex2;
-        CVector vec1 = pPointsOut[vertex1];
-        CVector vec2 = pPointsOut[vertex2];
-        CVector vecFar1 = vec1 + vecLight * fExtrude;
-        CVector vecFar2 = vec2 + vecLight * fExtrude;
+        CVector vec[4]; // FAKEMATCH (#2611): a 48-byte object holds the edge's points
+
+        vec[0] = pPointsOut[vertex1];
+        vec[1] = pPointsOut[vertex2];
+        CVector vecFar1 = vec[0] + vecLight * fExtrude;
+        CVector vecFar2 = vec[1] + vecLight * fExtrude;
 
         if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
             break;
         CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
 
-        *pVertices++ = vec1;
-        *pVertices++ = vec2;
+        *pVertices++ = vec[0];
+        *pVertices++ = vec[1];
         *pVertices++ = vecFar1;
-        *pVertices++ = vec2;
+        *pVertices++ = vec[1];
         *pVertices++ = vecFar2;
         *pVertices = vecFar1;
         pObject->m_nNumVertices += 6;
@@ -916,42 +883,47 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     Invert(*pMatrix, invMatrix);
 
     CVector vecLight = vecStencilShadowLightDirection;
-    CVector vecOrigin(0.0f, 0.0f, 0.0f);
-    CVector vecTip = vecStencilShadowLightDirection;
+    CVector vecLocalLight;
+    {
+        CVector vecOrigin(0.0f, 0.0f, 0.0f);
+        CVector vecTip = vecStencilShadowLightDirection;
 
-    vecOrigin = invMatrix * vecOrigin;
-    vecTip = invMatrix * vecTip;
+        vecOrigin = invMatrix * vecOrigin;
+        vecTip = invMatrix * vecTip;
 
-    CVector vecLocalLight = vecTip - vecOrigin;
-    CStencilShadowEdge *pEdges = pStencilShadowEdges;
+        vecLocalLight = vecTip - vecOrigin;
+    }
     Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    CStencilShadowEdge *pEdges = pStencilShadowEdges;
     UInt16 numEdges;
-    Int32 i;
 
     pObject->m_nNumVertices = 0;
     numEdges = 0;
-    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
     CVector *pPointsIn = pointIn;
     CVector *pPointsOut = pointOut;
+    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
 
-    for (i = 0; i < numPoints; i++)
+    for (Int32 i = 0; i < numPoints; i++)
         pColData->GetShadTrianglePoint(pPointsIn[i], i);
     TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
 
-    for (i = 0; i < numTriangles; i++)
+    for (Int32 i = 0; i < numTriangles; i++)
     {
         CColTriangle &triangle = pColData->m_pShadTriangleArray[i];
         UInt16 a = triangle.m_nIndex1;
         UInt16 b = triangle.m_nIndex2;
         UInt16 c = triangle.m_nIndex3;
-        CVector vecA = pPointsIn[a];
-        CVector vecB = pPointsIn[b];
-        CVector vecC = pPointsIn[c];
-        CVector vecWorldA = pPointsOut[a];
-        CVector vecWorldB = pPointsOut[b];
-        CVector vecWorldC = pPointsOut[c];
-        CVector vecAB = vecB - vecA;
-        CVector vecAC = vecC - vecA;
+        CVector vecIn[3];
+        CVector vecWorld[3];
+
+        vecIn[0] = pPointsIn[a];
+        vecIn[1] = pPointsIn[b];
+        vecIn[2] = pPointsIn[c];
+        vecWorld[0] = pPointsOut[a];
+        vecWorld[1] = pPointsOut[b];
+        vecWorld[2] = pPointsOut[c];
+        CVector vecAB = vecIn[1] - vecIn[0];
+        CVector vecAC = vecIn[2] - vecIn[0];
         CVector vecNormal;
 
         vecNormal.FromCross(vecAB, vecAC);
@@ -965,15 +937,16 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
                 break;
             CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
 
-            *pVertices++ = vecWorldA;
-            *pVertices++ = vecWorldC;
-            *pVertices = vecWorldB;
+            *pVertices++ = vecWorld[0];
+            *pVertices++ = vecWorld[2];
+            *pVertices = vecWorld[1];
+            pObject->m_nNumVertices += 3;
         }
         else
         {
-            CVector vecFarA = vecWorldA + vecLight * 60.0f;
-            CVector vecFarC = vecWorldC + vecLight * 60.0f;
-            CVector vecFarB = vecWorldB + vecLight * 60.0f;
+            CVector vecFarA = vecWorld[0] + vecLight * 60.0f;
+            CVector vecFarB = vecWorld[1] + vecLight * 60.0f;
+            CVector vecFarC = vecWorld[2] + vecLight * 60.0f;
 
             if (pObject->m_nNumVertices + 3 >= pObject->m_nMaxVertices)
                 break;
@@ -982,27 +955,29 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
             *pVertices++ = vecFarA;
             *pVertices++ = vecFarC;
             *pVertices = vecFarB;
+            pObject->m_nNumVertices += 3;
         }
-        pObject->m_nNumVertices += 3;
     }
 
-    for (i = 0; i < numEdges; i++)
+    for (Int32 i = 0; i < numEdges; i++)
     {
         UInt16 vertex1 = pEdges[i].m_nVertex1;
         UInt16 vertex2 = pEdges[i].m_nVertex2;
-        CVector vec1 = pPointsOut[vertex1];
-        CVector vec2 = pPointsOut[vertex2];
-        CVector vecFar1 = vec1 + vecLight * 60.0f;
-        CVector vecFar2 = vec2 + vecLight * 60.0f;
+        CVector vec[4]; // FAKEMATCH (#2611): a 48-byte object holds the edge's points
+
+        vec[0] = pPointsOut[vertex1];
+        vec[1] = pPointsOut[vertex2];
+        CVector vecFar1 = vec[0] + vecLight * 60.0f;
+        CVector vecFar2 = vec[1] + vecLight * 60.0f;
 
         if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
             break;
         CVector *pVertices = &pObject->m_pVertices[pObject->m_nNumVertices];
 
-        *pVertices++ = vec1;
-        *pVertices++ = vec2;
+        *pVertices++ = vec[0];
+        *pVertices++ = vec[1];
         *pVertices++ = vecFar1;
-        *pVertices++ = vec2;
+        *pVertices++ = vec[1];
         *pVertices++ = vecFar2;
         *pVertices = vecFar1;
         pObject->m_nNumVertices += 6;

@@ -594,7 +594,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b7ba0,src/Game/Event/Events.cpp,?Clone@CEventAreaCodes@@UBEPAVCEvent@@XZ,matching,112,90,83a790,32,cc,83a790
 4b7c10,src/Game/Event/Events.cpp,?CloneEditable@CEventDanger@@UBEPAVCEvent@@XZ,matching,112,90,83a7b0,32,cc,83a7b0
 4b7c80,src/Game/Event/Events.cpp,??_GCEvent@@UAEPAXI@Z,matching,80,90,,,,
-4b7cd0,src/Game/Event/Events.cpp,?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,nonmatching,288,90,,,,
+4b7cd0,src/Game/Event/Events.cpp,?Add@CInformGroupEventQueue@@SA_NPAVCPed@@PAVCPedGroup@@PAVCEvent@@@Z,matching,288,90,,,,
 4b7df0,src/Game/Event/Events.cpp,?InformGroup@CEventEditableResponse@@QBE_NPAVCPed@@@Z,matching,96,90,,,,
 84b970,src/Game/Event/Events.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84b990,src/Game/Event/Events.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

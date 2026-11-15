@@ -321,6 +321,10 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
 /* The frame: the original has an ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
    locals), where cl gives it a plain esp frame of 0x1b4 bytes, so every slot and register differs. The flow and the
    calls are the original's */
+/* (rwsweep, 2026-11-15) COLOURING and FRAME LAYOUT from the first block (252 off, 85 masked): geometry in ebx here
+   and esi in the SDK object (and resEntryHeader's pointer in edi here, ebx there), and the slots differ at once
+   (0x2c->0x10 x3, 0x30->0x24, 0x20->0x30). Not rotation (both are callee-saved coloured ranges). Requirement:
+   geometry's range ahead of the one that takes esi here, and the SDK's slot order; neither has a backed form yet */
 void
 _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RpHAnimHierarchy *hierarchy,
                               RwUInt32 lockedSinceLastInst)
@@ -598,6 +602,10 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 /* Registers and slots: the original walks the old vertex streams with a pointer to their stride, keeps the resource
    entry header in edi and loads each stream's offset before testing managed; cl uses a pointer to the stream and ebp.
    The flow and the calls are the original's (0x727 bytes against 0x720) */
+/* (rwsweep, 2026-11-15) FRAME LAYOUT first (246 off, 113 masked): registers agree through the first 15 instructions;
+   the first difference is the slot of geometry->numVertices ([esp+18h] here, [esp+20h] there), then the usage flags
+   (0x18->0x14) and the morph-target count (0x1c->0x20). Requirement: the SDK's slot order for those three, before
+   anything else */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {

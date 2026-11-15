@@ -510,6 +510,20 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (rotsweep, 2026-11-15) cl 13's picker log (#2612's rothook): every pick up to the ALIGN case's vtable load (63ed39)
+// is the original's, the last being the door-not-ready FINISHED arm's pPed load (ecx, which leaves the round-robin
+// pointer at edx). The vtable load is the next pick in the walk; it can't take ecx (the thiscall's `mov ecx, esi` lands
+// while it lives), so from edx it takes edx where the original has eax, and from there every round-robin pick is one
+// turn further round in the original (OPEN_LOCKED_DOOR's pPed load ecx for our eax, and so on) up to the slow drag's
+// CEventDraggedOutCar `event` lea, where eax is busy and both take ecx, and the picks agree again from there. So the
+// original makes exactly ONE more round-robin pick, taking edx, between that FINISHED arm's pPed load (an arm the
+// cross-jumper replaces by the `je` into the ecx FINISHED stub) and the vtable load in walk order (no block lies
+// between them in ours), and that instruction is gone from its final code (both layouts are the same instruction for
+// instruction there). A pick of that kind: the bike path given its own `pNextSubTask =
+// CreateNextSubTask_AfterSimpleCarAlign(pPed); break;` makes its vtable load (edx) right there, the cross-jumper
+// deletes it, and the ALIGN case's load takes the original's eax; but pPed then leaves ebx in the ready arm (2666
+// bytes), and libGTASA's rows (line-diff) have no line for a second call there, so it isn't the source either. No
+// backed form found.
 // (dupetail, 2026-11-15) At 63ed39 (AfterSimpleCarAlign's vtable load) the original is one turn further round
 // (eax for our edx) with every instruction ahead of it the same, so the original generated one more scratch use (or
 // four) that a merge took away. Not from these written-out forms: the bike path's own AfterSimpleCarAlign copy
