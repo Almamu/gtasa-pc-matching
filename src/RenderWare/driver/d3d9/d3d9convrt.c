@@ -931,6 +931,9 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    (image first). Unchanged: 1 to 67 unused declarations in the function, in the helper (bare or initialised) or at
    file scope (the count that moves the same swap in _rwD3D9RasterSetFromImage), the helper's image const or passed as a
    void *, depth read inside the helper, the outer function's unused height dropped */
+/* (rwtag, 2026-11-15) MATCHES (0 against rwcore.lib's d3d9convrt.obj) with `(void)height;` at the top and height
+   passed into the helper (FAKEMATCH #2667): height's first reference now comes before the true-colour arm's locals,
+   so its range number is below the image's and its reload comes first. */
 /* (vc6sched, 2026-11-15) The same mechanism as RpClumpClone's: the two reloads' order is the split pass's, ascending by
    range number (image's range is created before height's: image is the first tracked symbol and takes the top of the
    freed-constant list, height the 11th, a fresh number), so image always loads first here. Height first needs height's
@@ -945,9 +948,9 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */
 static __inline RwInt32
-sub_7ffff0_inline(RwImage *image, RwInt32 depth)
+sub_7ffff0_inline(RwImage *image, RwInt32 depth, RwInt32 height)
 {
-    RwInt32 width, height, x, y;
+    RwInt32 width, x, y;
     RwRGBA *palette;
     RwUInt8 *pixels;
     RwBool paletteHasAlpha = FALSE;
@@ -955,7 +958,6 @@ sub_7ffff0_inline(RwImage *image, RwInt32 depth)
 
     width = image->width;
     palette = image->palette;
-    height = image->height;
     pixels = image->cpPixels;
 
     if (depth == 4)
@@ -1013,6 +1015,10 @@ _rwD3D9ImageFindFormat(RwImage *image)
 {
     RwInt32 depth = image->depth;
     RwInt32 width, height, x, y;
+
+    /* FAKEMATCH (#2667): a reference that gives height an early symbol number, so its range number is below the
+       image's and the pixel row loop's exit reloads height first (#2606) */
+    (void)height;
 
     if (depth != 4 && depth != 8)
     {
@@ -1078,7 +1084,9 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
     else
     {
-        return sub_7ffff0_inline(image, depth);
+        /* FAKEMATCH (#2667): height read here and passed in, so the helper uses the outer variable */
+        height = image->height;
+        return sub_7ffff0_inline(image, depth, height);
     }
 }
 
