@@ -2738,6 +2738,12 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), still 6: a ?: with identical arms anywhere in the UV call
+   (`(c) ? uvAnim->baseTransform : uvAnim->baseTransform` with c = dispatch, dispatchArg or `dispatch == NULL`) turns
+   the call's dispatch into a coloured range and gives 4 (0 masked): desc and the base raster then take the SDK
+   object's edx and eax, and only the call's two loads are left (dispatch ecx, matrix eax, against the SDK's edx and
+   ecx). Other conditions (uvAnim, desc, matFXData, dualData, baseTexture) give 6 to 119; the dispatch argument as the
+   ?: gives 8; volatile reads of the matrix, dispatchArg or desc and unreachable statements change nothing. */
 /* (rwheld, 2026-11-15) AA1 (a call's argument named in a local) doesn't move it: the matrix, the dispatch or both
    (either order) in locals ahead of the UV call, the matrix declared at the top, an aggregate local for it,
    `uvAnim[0].baseTransform`, a cast, `if (uvAnim)` / `NULL != uvAnim`, the UV call after the if/else, uvAnim set

@@ -154,6 +154,9 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
 }
 
 #ifdef NONMATCHING
+/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy): a ?: with identical arms in vbSize, the
+   CreateVertexDeclaration argument or the managed store, meant to split the creation block, adds code here (126 to
+   194 lines); an empty `if` after the declaration call changes nothing (79). */
 /* (rwcol, 2026-11-14) Per block (prio.py): vbSize 81 = +72 in the creation block (n=9, 8 refs: load, imul, push) +24
    in the Lock's block (n=12) -15 live through the base index loop; &vertexStream->offset (tv730) 75 = +36 in the
    creation block (4 refs: lea, push) +20 in the loop (n=5) +24 in the Lock's block -5. vbSize's order (137) beats the
