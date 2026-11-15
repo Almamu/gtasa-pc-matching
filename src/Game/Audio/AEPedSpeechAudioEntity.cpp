@@ -87,7 +87,8 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 // 3.0f: a global here, where Android has the constant (its name isn't known)
 extern float unk_8c80e8;
 
-// The probability and event tests are two ifs, not Android's ||: the || return's block is laid out last, just before
+// FAKEMATCH (#2598): the probability and event tests are two ifs, where libGTASA's line 235 has Android's one ||. The
+// || return's block is laid out last, just before
 // the exit, and as it falls into the exit outside ebx's region, the save placement pulls ebx's restore into the exit
 // and its save up to the entry (ebp follows). As two ifs, the last block before the exit is a return inside the region,
 // and ebx, ebp and edi are all saved after the first three returns, as in the original (docs/symptoms/2026-11-15-0655-*).
