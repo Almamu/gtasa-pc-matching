@@ -780,6 +780,12 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (rwworld, 2026-11-15) 432 instructions off rpworld.lib's object (69 masked). The first hunk is loop-invariant
+ * hoisting: VC6 computes `preprocess ? 0 : 3` once ahead of the pass loop into a slot of its own and copies it into
+ * currentAttempt's slot each pass, where the SDK object reads preprocess and computes it (neg/sbb/and/add) in ebp at
+ * the top of EVERY pass, after the zero for bestSize (ecx). So in the original something stops VC6 hoisting that
+ * expression. `currentAttempt = 3; if (preprocess) currentAttempt = 0;` keeps it in the loop and gives the SDK's zero
+ * in ecx with `cmp eax, ecx` (176 off, but 91 masked: not if-converted); if/else forms 301 (96). */
 /* (zcmp, 2026-11-14) The zero-compare hunks: the SDK object's zero (ecx) lives from the store to bestSize down to
  * the first EDGEAVAIL count only, and isn't in a register in the first arm (`test eax, eax` and an immediate store
  * for `head->prev = NULL`), where ours (ebp) covers the whole pass. The SDK compares the cached `tri1` (a CSE temp
