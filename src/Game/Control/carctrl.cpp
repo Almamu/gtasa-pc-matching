@@ -8962,7 +8962,12 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
     *pHandBrake = false;
 }
 
-#ifdef NONMATCHING
+// (close2, 2026-11-15) MATCHES with two FAKEMATCH (#2730) parts, the dead block after the status test and Interp's
+// bracket round the numerator's cast (the notes below are the history). The scheduler simulator on the region's log
+// (#2528's kit) shows that Interp's old outer bracket put a #615 node between the fidiv and the fstp: it shares unit 0
+// with DirXb's movsx at a lower priority, so the movsx went first. Without that node the order is the original's.
+// Android's unbracketed Interp, with the block, folds the second lane offset's link pointer differently (750 bytes
+// for 92-99 statements), so the bracket stays on the numerator.
 // (probeacc, 2026-11-15) asm4's 95 dead statements reproduced (110 -> 19 bytes; 93, 94, 96 and 97 leave 110-111), as
 // a tagged pad it would still leave Interp's fstp: the original issues `fstp Interp; fild InvertDirOldLink` before
 // OldLink's DirXb movsx, this the movsx first. Not moved by Interp without its outer brackets (751 bytes), without the
@@ -9100,8 +9105,37 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
             return;
         }
 
-        Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink) /
-                 (float)pVehicle->AutoPilot.TimeToGetToNextLink);
+        // FAKEMATCH (#2730): an invented debug flag's dead block, no code; its IL numbers C2's late temporaries so
+        // DirVec2's wobble sums take the seed first, as the original does
+        bool bDebug = false;
+        if (bDebug)
+        {
+            OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
+            OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
+            OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
+            OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
+            OldDirX = UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) +
+                      UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
+        }
+
+        // FAKEMATCH (#2730): Android has no bracket here; round the numerator's cast it leaves no #615 node between
+        // the fidiv and the fstp, and gives the block above its temporary count
+        Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink)) /
+                 (float)pVehicle->AutoPilot.TimeToGetToNextLink;
 
         OldDirX =
             UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
@@ -9168,7 +9202,6 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
         break;
     }
 }
-#endif
 
 // Unlike Android's: the reverse-first test compares the mission with MISSION_STOP_FOREVER before MISSION_NONE, the
 // wait branch clears the steering and gas in one statement, and the steer angle is set before the handbrake

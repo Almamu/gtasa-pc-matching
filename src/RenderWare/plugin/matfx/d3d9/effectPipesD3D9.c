@@ -2738,6 +2738,14 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (close2, 2026-11-15) Still 4 (0 masked) at best, no form with a pick that leaves no instruction found. On top of the
+   matrix ?: (rwtag's), a ?: on the pointer (`(dispatch ? uvAnim : uvAnim)->baseTransform`, also with uvAnim as the
+   condition) or with the matrix as its own condition gives 6; nested identical-arms ?: in either or both arms, or one
+   on the dispatch argument with uvAnim as the condition, stay 4; the call written in both arms of `if (dispatch)`
+   gives 1237. Conditions secondPass, instancedData, `dispatch == dispatchArg` give 6, instancedData->material 7,
+   dualTexture 186, resEntryHeader 1440, `dispatch && uvAnim` and `dispatch != NULL` 4. Requirement unchanged: one
+   more round-robin pick ahead of the matrix load whose instruction a later pass deletes (or uvAnim's eax kept busy
+   through the matrix load). */
 /* (probeacc, 2026-11-15) Tagged-accept search, nothing exact. rwtag's ?: (dispatch or dispatchArg as the condition)
    reproduced at 4 (0 masked); on top of it a second identical-arms ?: in uvAnim's or dualData's assignment, or in the
    dispatch argument, stays 4 or gets worse (27 to 1548). No-op argument forms (`+ 0`, `&m[0]`, `uvAnim[0].`, casts
