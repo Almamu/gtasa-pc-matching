@@ -446,6 +446,16 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 }
 
 #ifdef NONMATCHING
+// (wl10, 2026-11-15) 158 -> 15 masked lines (mrank). The super missiles' `Accel = A;` comes BEFORE D's Pow call: the
+// original copies the static A into Accel's slot through edx ahead of the call (7395c7) and loads the slot after it;
+// with the assignment after the call cl loads A straight into the x87. That one edx is what turned every scratch
+// register after it (the matrix's VisualForward stores and the heat seeker's collision test were "a turn of eax, ecx,
+// edx off"): with it, those, the ebx/ebp target and matrix, the flare's loads and moveVec's x, z, y Magnitude all come
+// out as the original's. The molotov's distance test is `!(... < 2.0f)` (test ah, 5; jnp, symptom 2026-11-08-1940).
+// Left: the loop's top (the original keeps i * 9 in ebx and scales it by 4 in both addresses, i in eax), the inlined
+// GetRandomNumberInRange(0, 100) (called in the original; see ch14/solo51 below) and the two alignment pads and i's
+// reload position at the loop's end that follow from the sizes. Retried and worse: Android's `bool bCollided; if
+// (!flag) {...} else bCollided = true;` in both rocket copies (37). The notes below are from before this change.
 // (ddiff, 2026-11-13) Android's vecTestPos, fx/fy/fz and bCollided (unused here, as in Android) change nothing or make
 // it worse (239 -> 241); its Dist doesn't fit the draft's code. Class-type locals split or joined change nothing.
 // Draft: the same logic and calls as the original, 0xda3 bytes against its 0xd40 (0xd2f with the collision test
@@ -651,7 +661,7 @@ void CProjectileInfo::Update()
                 pProj->SetUsesCollision(false);
 
                 if (!pProjInfo->m_pEntProjectileOwner ||
-                    (pProjInfo->OldCoors - pProjInfo->m_pEntProjectileOwner->GetPosition()).MagnitudeSqr() >= 2.0f)
+                    !((pProjInfo->OldCoors - pProjInfo->m_pEntProjectileOwner->GetPosition()).MagnitudeSqr() < 2.0f))
                 {
                     if (pProj->m_nPhysicalFlags.bCollidedThisFrame ||
                         !CWorld::GetIsLineOfSightClear(pProjInfo->OldCoors, Temp, true, true, true, true, false, false,
@@ -748,8 +758,8 @@ void CProjectileInfo::Update()
                         // statics in .data (unk_8d6108 and unk_8d6104, last declared first), Android's unused A and D
                         static float A = 0.15f;
                         static float D = 0.95f;
-                        Friction = CMaths::Pow(D, CTimer::GetTimeStep());
                         Accel = A;
+                        Friction = CMaths::Pow(D, CTimer::GetTimeStep());
                     }
 
                     pProj->m_vecMoveSpeed *= Friction;
