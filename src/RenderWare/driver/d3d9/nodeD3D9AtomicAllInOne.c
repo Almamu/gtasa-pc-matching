@@ -389,7 +389,10 @@ static int D3D9VertexElementSortCB(const void *pA, const void *pB);
    _rpD3D9AddDynamicGeometry argument (`mov ecx, [esp+14h]; push ecx`). That leaves ebx free for numStreams from its
    two defs (`mov ebx, 2` / `mov ebx, 1`, each also stored to its slot). Here geometry keeps ebx up to that call
    (`push ebx`), which is the 400 cost rwl2's note gives numStreams' pieces on ebx. Requirement: geometry's first
-   piece ends before the dynamic/static if. No source form found */
+   piece ends before the dynamic/static if. Calling _rpD3D9AddDynamicGeometry first in the arm, ahead of
+   `dynamic = TRUE; numStreams = 2;`, gives numStreams ebx (`mov ebx, 2` / `mov ebx, 1`; 253 -> 224 lines off). But
+   the call then still pushes geometry from ebx, and the two stores come after the call where the SDK object has
+   them before it, so it isn't kept */
 static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
