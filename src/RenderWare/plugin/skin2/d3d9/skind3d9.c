@@ -531,6 +531,9 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
+/* (solo98, 2026-11-15) The offset's assignment between the two RLE reads (numRLE declared bare, or both assigned as
+   statements, matrixCache first or after startRLE), with n before or after rle: 16 or 18 lines (meshRLECount in esi);
+   both reads as `*meshRLECount++` moves the size (0x547) */
 /* (rwsdk3, 2026-11-13) Two states only, by which of rle and n VC6 numbers first (first use, #2314): rle first (as
    here, or declared bare and assigned rle then n) gives these 15 lines (2 masked); n first (`RwUInt32 n = numRLE;`
    above rle, or assigned first, or rle as `meshRLE + startRLE * 2`) gives meshRLECount the SDK object's edx and the

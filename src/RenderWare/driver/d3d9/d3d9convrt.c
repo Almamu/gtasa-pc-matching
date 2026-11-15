@@ -927,6 +927,10 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    into the loop test and kept no frame. Left: at the pixel row loop's exit the original reloads height (edx) before
    the image (ebx), VC6 the image first; the assignments' order (all 24), the parameters' order, the true-colour arm
    as a helper too, while loops, the found return as an if and the declarations initialised don't change it */
+/* (solo98, 2026-11-15) The two reloads are a scheduler region of their own at equal priority, issued as inserted
+   (image first). Unchanged: 1 to 67 unused declarations in the function, in the helper (bare or initialised) or at
+   file scope (the count that moves the same swap in _rwD3D9RasterSetFromImage), the helper's image const or passed as a
+   void *, depth read inside the helper, the outer function's unused height dropped */
 /* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */
@@ -1240,7 +1244,9 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
    VC6 stores it to its slot once after the join, as the original does, where assigning it ahead of the test stored it
    at its load too; the palette format is tested as `format & (PAL4 | PAL8)` in both tests, which VC6 works out in a
    copy of format and keeps in a slot; and the palette loop of D3D9Raster16LinearSetFromImage steps the source pointer
-   before the destination, as the other loops do. Notes from the drafts before: the compressed flag is read through
+   before the destination, as the other loops do. Count-fragile: the A4R4G4B4 loop's two reloads at its exit (y, then
+   image) swap when the caller has 1 to 4 (mod 64) more locals ahead of the inlined helper's (symptom 2026-11-15-0134-
+   vc6-two-reloads-*), which an unused `palettised` was. Notes from the drafts before: the compressed flag is read through
    RASTEREXTFROMRASTER(raster) itself while the rest use rasExt (VC6 keeps rasExt in edi), the two lock flags are
    initialised first (zeroed ahead of the offset's load), and `raster != raster->parent` gives cmp esi, eax (rwnum,
    rwsdk2); the four 16-bit conversions written out in the loops give the SDK object's inline verdicts (rwinl, sdk) */
