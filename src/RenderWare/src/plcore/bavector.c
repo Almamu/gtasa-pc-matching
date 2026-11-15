@@ -115,8 +115,11 @@ static RwV3d *VectorMultVector(RwV3d *pointOut, const RwV3d *pointIn, const RwMa
 
 /* The rows are libGTASA's (#1937): scale first in each product, and each increment written out as
  * ((image) + ( (scale) * (member))), which gives the scheduler the original's region edge (rwsched: 12 #611 nodes more
- * than the earlier `+=` forms). FAKEMATCH (#2325): the two more bracket pairs round each pos sum; libGTASA's rows (as
- * VectorMultPoint's) have ((image) + (pos)), which is 130 bytes off here, and only the 4-pair form matches. */
+ * than the earlier `+=` forms). The pos sums need two more float brackets each than VectorMultPoint's
+ * ((image) + (pos)) (130 bytes off; with 1, 3 or 5 brackets in all it doesn't match either), and libGTASA's columns for
+ * them ([22 34 49]: the `=`, the `+` and pos.x) leave room for brackets only in the two places that would otherwise
+ * be spaces, after the `=` and after the `+` (#2325): any other place moves a column, as the earlier
+ * `((((image) + (pos))))` did (the `+` at 36). */
 static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints, const RwMatrix *matrix)
 {
     RwV3d *cachedOut = pointsOut;
@@ -141,9 +144,9 @@ static RwV3d *VectorMultPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 
         imageY = ((imageY) + ( (scale) * (matrix->at.y)));
         imageZ = ((imageZ) + ( (scale) * (matrix->at.z)));
 
-        pointsOut->x = ((((imageX) + (matrix->pos.x))));
-        pointsOut->y = ((((imageY) + (matrix->pos.y))));
-        pointsOut->z = ((((imageZ) + (matrix->pos.z))));
+        pointsOut->x =(((imageX) +((matrix->pos.x))));
+        pointsOut->y =(((imageY) +((matrix->pos.y))));
+        pointsOut->z =(((imageZ) +((matrix->pos.z))));
 
         pointsIn++;
         pointsOut++;
