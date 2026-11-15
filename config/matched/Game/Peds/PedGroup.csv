@@ -115,7 +115,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f8780,src/Game/Peds/PedGroup.cpp,?ReportAllBarScriptTasksFinished@CPedGroupIntelligence@@QAEXXZ,matching,32,90,,,,
 5f87a0,src/Game/Peds/PedGroup.cpp,?ProcessIgnorePlayerGroup@CPedGroupIntelligence@@QAEXXZ,matching,304,90,,,,
 5f88d0,src/Game/Peds/PedGroup.cpp,?ComputeDefaultTasks@CPedGroupIntelligence@@QAEXPAVCPed@@@Z,matching,48,90,,,,
-5f8900,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderEnteredCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,nonmatching,1952,90,83e0a0,160,cc,83e0a0
+5f8900,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderEnteredCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,1952,90,83e0a0,160,cc,83e0a0
 5f90a0,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderExitedCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,1168,90,83e140,160,cc,83e140
 5f9530,src/Game/Peds/PedGroup.cpp,?ComputeResponsLeaderQuitEnteringCar@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,480,90,83e1e0,48,cc,83e1e0
 5f9710,src/Game/Peds/PedGroup.cpp,?ComputeResponseLeaderEnterExit@CGroupEventHandler@@KAPAVCTaskAllocator@@ABVCEvent@@PAVCPedGroup@@PAVCPed@@@Z,matching,304,90,83e210,32,cc,83e210
