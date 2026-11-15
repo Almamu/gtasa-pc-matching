@@ -2044,6 +2044,22 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // $479 to a fresh $580, above gTransformCos $524, which turns that copy's two products round (10 bytes). So the
 // original has extra locals-class symbols that leave temp.x's low number free: two coupled conditions (y in
 // $683-$1132 with x near $450, and the first copy's temp.x below $524).
+// (num2, 2026-11-15) EXACT, with ida/pool's sym/free hooks: pass 1 numbers 33 locals-class symbols (0-31 and 448); the
+// inliner fills 449-479, and the first INLINED TransformRealWorldPointToRadarSpace (the "you are here" one; the north
+// and cursor copies are calls) takes temp at 477, a split at 478 and temp.x at 479, the pool's LAST slot (fresh, not
+// reused), then opens 576 for temp.y. radarPt.x is split while operator= is inlined ($450), but radarPt.y only in the
+// split batch after inlining (586, 602, 603, then y $604). So the requirement is: NO extra symbol held anywhere ahead
+// of that temp.x (its slack is 0: any pass-1 local, $T or held inline symbol ahead of it sends it to 576 or later,
+// above gTransformCos $524), and 4 or more locals-class symbols HELD between that temp.x and the post-inline split
+// (y then opens the next locals pool at $736; 96 x 736 + 48 wraps to 1430h, below x's a8f0h). Checked with 1-6
+// `screenPt /= 1.0f;` probes (operator/= holds its oof) after FindPlayerHeading: 1-3 give y $605-$607, 4 give $736 and
+// move the first difference from +46e into the probe's own code, with temp.x still $479. The window's inline sites
+// are the rest of that copy (oof, dist, oof), DrawYouAreHereSprite, and the players' loop (GetVehicleType,
+// GetModelIndex, CVector2D(CVector), the transform, LimitRadarPoint, the colour's two CRGBA::operator=). The DWARF's
+// locals and inlines there are ours one for one (playerPosn; Player, PlayerCoors, PlayerBlipColour; the same
+// inlines), Android's colour select changes the code, and Android's constant `DisplayThisBlip(RADAR_SPRITE_WAYPOINT,
+// ...)` (the DWARF's nIndex = const 41) is AHEAD of temp.x and changes the code too (613 bytes). So the four symbols
+// would have to come from PC-only code (the colour's assignment, the sprites' sizes), where there's no evidence.
 // 8 bytes off (24 before ch21's note below), in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
 // original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
 // st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing

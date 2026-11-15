@@ -1195,6 +1195,12 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (num2, 2026-11-15) The triangle test is Android's `CMaths::Abs(pColData->m_pTrianglePlaneArray[Tri].GetNormalZ())`
+// now: the DWARF's Tri block declares only Tri and tri (no plane reference) and inlines CColTrianglePlane::GetNormalZ
+// at its line 2674. It gives the same 19 masked instructions as nbix's plane reference did. line-diff pairs every line
+// of the three edges and the closing cuts with Android's text at libGTASA's columns ('=' throughout), so no operand
+// order or bracket in them has backing; the relative list x / list y shift the rank model below asks for is still
+// without a backed source.
 // (wl11, 2026-11-15) The tv shift is not enough. tvhook: each edge's loop pointers are strength-reduction temps
 // (list x tv6203/6212, list y tv6193/6202, texture tv6186-6208; second edge tv6738-6765, third tv7283-7308), and
 // (1 - Interp) is tv3705 (function VN). A list x sum turns round for a shift of 1 or 2 (mod 4) of its pair, but a
@@ -1229,7 +1235,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 // fxch more; the loop paddings after them then differ. Writing the terms the other way round, either factor first, or
 // the list lines before the texture ones changed nothing. With Android's InOrOut-first test in the third edge it comes
 // out the original's size, but that block then sits after the loop instead of inside it.
-// (nbix) Reading the plane through a reference, as the triangle is, took it from 2084 bytes to 488 (the first and
+// (nbix; num2 replaced the reference with Android's GetNormalZ read, same result) Reading the plane through a
+// reference, as the triangle is, took it from 2084 bytes to 488 (the first and
 // second edges' interpolation now match, and the size is the original's). Left: a local 4 bytes lower than the
 // original's in several slots (TempListX at esp+40h against 4ch), the third edge's interpolation, the x line of the
 // world transform (the original multiplies pToList[C].x read from memory, not TempListX), and two base/index orders:
@@ -1323,8 +1330,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
         {
             for (int32 Tri = StartTri; Tri < EndTri; Tri++)
             {
-                CColTrianglePlane &plane = pColData->m_pTrianglePlaneArray[Tri];
-                if (CMaths::Abs(DecompressNormalFloat(plane.m_compressedNormal.z)) > 0.1f)
+                if (CMaths::Abs(pColData->m_pTrianglePlaneArray[Tri].GetNormalZ()) > 0.1f)
                 {
                     CColTriangle &tri = pColData->m_pTriangleArray[Tri];
                     pColData->GetTrianglePoint(Vtx1, tri.m_nIndex1);
