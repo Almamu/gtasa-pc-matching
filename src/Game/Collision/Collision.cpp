@@ -2079,7 +2079,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             else
             {
                 float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
                 vecFinalPoint = vec1 + (vec2 - vec1) * fOnAxis;
             }
         }
@@ -2101,7 +2101,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             else
             {
                 float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
                 vecFinalPoint = vec1 + (vec3 - vec1) * fOnAxis;
             }
         }
@@ -2126,7 +2126,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
             {
                 float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
                                     CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(CMaths::Sqr(fDistanceToPlane) + fToLineDist * fToLineDist);
+                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
                 vecFinalPoint = vec2 + (vec3 - vec2) * fOnAxis;
             }
         }
