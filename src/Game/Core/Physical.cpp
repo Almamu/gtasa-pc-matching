@@ -2086,7 +2086,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (1.0f + MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f);
         else if (!pPhysical->m_nPhysicalFlags.bDoorPhysics)
             MassMultB = 10.0f;
 
@@ -2680,7 +2680,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (1.0f + MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f);
         else
             MassMultB = 10.0f;
 
@@ -4446,7 +4446,7 @@ void CPhysical::ProcessCollision()
 
     for (uint16 i = 1; i < nNumChecks; i++)
     {
-        CTimer::SetTimeStep(fStepTime * i);
+        CTimer::SetTimeStep(i * fStepTime);
 
         ApplySpeed();
 
