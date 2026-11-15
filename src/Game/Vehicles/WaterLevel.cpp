@@ -3011,7 +3011,8 @@ extern "C"
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
-#ifdef NONMATCHING
+// Draft, but outside #ifdef NONMATCHING: RenderBoatWakes (6ed9a0) only matches with this body in the file, since
+// cl then knows it never reads fWidthA, so the caller's unset fTimeWidthMult needs no stores (#2173).
 // (solo16, 2026-11-14) In the original's DWARF the Mins are called from 4895/4897 and the Floors from 4896/4898, so
 // it floors in a statement of its own (`fMinU = CMaths::Floor(fMinU);`), and its subtractions are two to a line
 // (4900-4903, `-=` at 10 and 27): the split Floor compiles the same here (377 bytes).
@@ -3136,61 +3137,11 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         TempBufferIndicesStored += 6;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// (idalayout, 2026-11-15) The frame now matches: the width argument RenderWakeSegment ignores is the DWARF's
-// fTimeWidthMult, never set, not fWaveZ. With no direct load or store it is live with nothing, packs into fWaveZ's slot
-// (so the call still passes that slot twice), and fWaveZ keeps two references, which puts it after LoopBoats as in the
-// original. No block order could do it: at `order regs` blocks are in reverse postorder (C2.DLL 10735cd3, symptom
-// 2026-11-15-0209-*), so the call's block, whose only successor is the inner latch, always comes before both latches.
-// Left: one `fstp; fld` of vec2dDirB.y where the original has `fst` (the x87 allocator; the sum's operand order,
-// MagnitudeSqr() and the sum in a statement of its own change nothing).
-// (idax87, 2026-11-14) Unchanged. The four 4-byte slots all have 3 references, so their order is the order each one
-// reaches its third in the frame walk (blocks in `order regs` order): fWaveZ reaches it at RenderWakeSegment's pushes,
-// ahead of the inner loop's test block (the count's and the point's int temporaries, tv601/tv602) and the outer
-// latch (LoopBoats). The original's order needs fWaveZ's third reference after LoopBoats' (or only two), so the
-// original's call block is walked later than ours or one of its references was merged away earlier; a `while` for the
-// wake points changes the code (722 bytes). vec2dDirA's floats: the x87 allocator only sees ranges of positive weight,
-// and a copy into a range (`vec2dDirA = vec2dDirB` at the latch) costs it weight, so the copies' order decides
-// whether vec2dDirA is a candidate at all (docs/decompiling.md, "The x87 stack").
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _vec2dDirA$ (ids 83/84)
-// prio=4 -> stack`: cl keeps vec2dDirA's floats on the x87 stack round the wake loop; the original copies them with
-// ecx/edx (`vec2dDirA = vec2dDirB` as integer moves), so its vec2dDirA wasn't an x87 candidate (memory, weight <= 0, or
-// its members not split) [28/483]
-// (dl2, 2026-11-14) Read against the DWARF's locals: it has no speed local (the draft had `float fSpeed`), so the
-// speed (a uint8 on PC) is read where it's used, as in Android; cl converts it once per point all the same, and the
-// speed's code now matches (masked 67 -> 40, 483 -> 476 bytes). The DWARF's other locals change nothing: its unused
-// fTimeWidthMult (declared, or holding the speed, or the time factor of either width) and the boat block's
-// `float fade = 1.0f;`. With vec2dDirA copied FIRST at the loop's end (Android copies it last; its line table puts all
-// three copies at 4696:16, so it doesn't give their order) the x87 log no longer sends vec2dDirA's loop range to the
-// stack: it stays in memory and is copied with ecx/edx, as in the original (masked 16, 460 bytes). Left: the frame.
-// The original has the element count, the point's int, LoopBoats and fWaveZ at 0x28/0x2c/0x30/0x34, where ours has
-// fWaveZ first; tools/frame-model.py `whatif` gives exactly the original's order with fWaveZ one reference fewer
-// (fWaveZ:-1), but the original passes fWaveZ's slot twice too. Also one `fstp; fld` of vec2dDirB.y where the original
-// has `fst`. A `for` for LoopBoats changes nothing.
-// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is read as Android does (a uint8 here); the wake
-// widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
-// product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first
-// point's alpha is speed * 0.01f times 0.0f, with no 0.15f; and the wake segment gets fWaveZ for the width it doesn't
-// use. Still different (10 bytes short): cl keeps vec2dDirA's two floats on the x87 stack through the wake loop,
-// where the original copies them through ecx and edx and keeps only fWakeWidthA there, and the registers of the
-// render buffer's calls follow. These changed nothing or moved more: the vector copied member by member, built from
-// the forward vector's x and y, or declared in the boat's block; the loop variable declared at the top, as an int32,
-// or in a while; the count cast to int32 or int16, or compared the other way round
-// (nvh2) A parentheses search found nothing that lowers the differing instructions (31).
-// (n3a) The first wake points' fade is `alpha * n / 3.0f`: the original multiplies by the point number and then by the
-// constant, as this does (`*= n / 3.0f` loads the point first). Still 31 instructions: vec2dDirA stays on the x87 stack.
-// GetMatrix() for m_pMat, a member-wise dirA copy, 1-4 valued dummy locals and the parentheses search changed nothing.
-// (idaframe, 2026-11-15) The frame list's walk is C2's block list, which is the `blocks ... order regs` instruction
-// order (checked with a hook marking each block in the `frame refs` line). The four 3-reference slots go by the walk
-// position at which each variable reaches 3: fWaveZ at the call (its second lea), tv601/tv602 in the inner latch,
-// LoopBoats in the outer one (ida/frame kit/order.py). The original has fWaveZ last, so it reached 3 after LoopBoats:
-// its call was walked after the outer latch, or fWaveZ had only 2 counted references. Other counts give other slots
-// (tv601, tv602 or LoopBoats with a fourth joins an older slot). No change to the four from: fWaveZ assigned at the top
-// of either loop (cl hoists the store to the start), declared in the outer body, the inner body or the if, a `float &`
-// to it passed for both, a `for` outer loop (with and without a `break` for the NULL boat), `if (!bRenderSegment) {}
-// else`, `== true`.
+// The order of the copies at the loop's end (vec2dDirA first) keeps vec2dDirA's floats off the x87 stack (dl2); the
+// width argument RenderWakeSegment ignores is the DWARF's never-set fTimeWidthMult, which shares fWaveZ's slot
+// (idalayout). bRenderSegment is reset at the top of the loop body: set between vec2dDirB.y's store and the length
+// sum (Android's place), it keeps the store and the reload apart, and cl writes `fstp; fld` where the original has `fst`.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -3240,10 +3191,10 @@ void CWaterLevel::RenderBoatWakes()
 
             for (int16 nWakePoint = 1; nWakePoint < pBoat->m_nNumWakeCoords; nWakePoint++)
             {
+                bRenderSegment = true;
                 vec2dDirB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - pBoat->m_vecWakeCoords[nWakePoint].x;
                 vec2dDirB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - pBoat->m_vecWakeCoords[nWakePoint].y;
 
-                bRenderSegment = true;
                 if ((fDirnLengthTemp = vec2dDirB.x * vec2dDirB.x + vec2dDirB.y * vec2dDirB.y) > 9.0f)
                 {
                     fDirnLengthTemp = CMaths::Sqrt(fDirnLengthTemp);
@@ -3300,4 +3251,3 @@ void CWaterLevel::RenderBoatWakes()
 
     RenderAndEmptyRenderBuffer();
 }
-#endif
