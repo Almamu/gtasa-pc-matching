@@ -15,3 +15,10 @@ Camera.cpp matches at 0, 2, 47-49 and 54-63; Init_overlay.cpp at 0 and 16-62; St
 17, 19, 21, 23, 37-40 and 43-46, 50-52; EventHandler.cpp's 4c2610 at 43-51; shopping.cpp's LoadStats (49b6a0) at 62
 and 63 (one or two symbols fewer than main). A header edit isn't always the same as a top shift (symptom
 2026-11-15-0106), so confirm the final tree with try-func on each unit and a full build.
+
+**Refinement (2026-11-15, #2559 after #2544):** a top-of-file window isn't a header edit's window either. A header
+edit leaves the numbers of every symbol declared ahead of it alone (in Camera.cpp `TheCamera` and CTimer's statics
+stayed put while everything from Frontend.h on moved -5), so the -1..-10 window measured from the top didn't hold:
+518500 matched at only two top shifts, the ones that put every symbol back on the old base or +2. Insert the pads at the line of the edit instead (pads after Camera.cpp's
+`#include "../Audio/AudioEngine.h"` or `"../Vehicles/Bike.h"` gave +2..+11 and +13), and sweep each unit the edit
+reaches at that place.

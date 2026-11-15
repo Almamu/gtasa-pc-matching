@@ -121,6 +121,7 @@ public:
     void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
     CPed *KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, bool bBeingJacked);
     void SetRemoveAnimFlags(CPed *pPed);
+    void RemoveOnBikeAnims(CPed *);  // Android's and the DWARF's declaration (Bike.h:131), with no body there either
     void ReduceHornCounter();
     void ResetSuspension();
     Bool8 GetAllWheelsOffGround();

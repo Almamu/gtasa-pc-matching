@@ -32,3 +32,13 @@ window, it is one line in door.h and `orien[Door[...].RetAxes()]` in Automobile.
 **Next:** with #2544 (Camera.cpp -5, Init_overlay.cpp -7) this branch's Camera.cpp -6 makes -11, outside -1..-10:
 whichever lands second needs Camera.cpp moved by +1..+6 or -4..-6. Ped.h, Vehicle.h and autopilot.h have no
 alignment pads left; copped.h's two (Camera.cpp and PedGroup.cpp only) are unused.
+
+**Update (after #2544 landed, merged origin/main 01b494a0e rather than rebasing):** #2544's Frontend.h (-9) and
+VehicleModelInfo.h (IncreaseNumTimesUsed's body +3, GetClump -4, SetFlag/ClearFlag +4) flipped two units here:
+Camera.cpp's 518500 (symbols from Frontend.h on -5 against this branch, -11 against the old base) and Stats.cpp's
+55a780 (+5 after VehicleModelInfo.h, onto 63, a bad count). Measured with pads inserted at the change's place, not at
+the top (`sweepat.py`): Camera.cpp then matches at +2..+11 and +13 (+1 fails 518500, 0 fails 518500 and 51a740),
+Stats.cpp at +1, +2, +4, +6, +7, +10..+12 and +14. Bike.h is read by Camera.cpp, Stats.cpp and EventHandler.cpp among
+the fragile units, and the DWARF (and Android, Bike.h:131) declare `void RemoveOnBikeAnims(CPed *);`, which our CBike
+lacked: that one declaration is +2 in all three, and every count-fragile function matches. Headroom left: Camera.cpp
+0 down / 9 up, Stats.cpp 0 up / 1 down.
