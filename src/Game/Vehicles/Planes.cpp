@@ -894,6 +894,10 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     }
 }
 
+// (tvapply, 2026-11-15) The original's text per libGTASA's rows (fAngle on a line of its own at the three quat.Set
+// sites, the propeller as `fRotationDirn * 2.0f * m_fPropellerAngle`) is 2285 bytes off with any count of 0-20 unused
+// ints: the first difference is the frame (a call result at [esp+18h] for 10h), so the fAngle splits are a
+// frame-packing question before they're a temporary count.
 // (near8, 2026-11-14) MATCHES with FAKEMATCH #2371. The hydraulics test's load order isn't a scheduler tie at heart:
 // the two loads tie (prio 40960) and the first in the block wins, but the block order comes from the compare's
 // operand ranks. m_nSuspensionHydraulics is read for fNozzleAngle first, so cl keeps its address in a CSE temporary

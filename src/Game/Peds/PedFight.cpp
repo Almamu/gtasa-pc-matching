@@ -145,7 +145,7 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
         if (pAnim)
         {
             pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
-            if (pAnim->IsPartial())
+            if (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                 pAnim->SetBlendDelta(fBlendDelta);
             else
                 bFoundNonPartial = true;

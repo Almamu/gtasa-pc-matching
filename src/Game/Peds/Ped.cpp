@@ -144,7 +144,7 @@ void CPed::StopNonPartialAnims()
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
     while (pAnim)
     {
-        if (!pAnim->IsPartial())
+        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
             pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
         pAnim = RpAnimBlendGetNextAssociation(pAnim);
     }
@@ -155,7 +155,7 @@ void CPed::RestartNonPartialAnims()
     CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)m_pRwObject);
     while (pAnim)
     {
-        if (!pAnim->IsPartial())
+        if (!pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
             pAnim->SetFlag(ABA_FLAG_ISPLAYING);
         pAnim = RpAnimBlendGetNextAssociation(pAnim);
     }

@@ -3340,10 +3340,11 @@ void CVehicle::AddWaterSplashParticles()
 
         CVector p12 = p2 - p1;
         CVector p23 = p3 - p2;
-        // FAKEMATCH (#1163): Android counts j from 0 to Rain * 2 inclusive; the original works out 1 - ftol(Rain * -2) as
-        // the count, which only this form gives
-        int32 splashCount = CWeather::Rain * -2.0f;
-        for (int32 j = 0; j < 1 - splashCount; j++)
+        // The count includes the 1 (cl 13 turns `1 + ftol(Rain * 2)` into the original's `1 - ftol(Rain * -2)`), where
+        // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
+        // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
+        int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
+        for (int32 j = 0; j < splashCount; j++)
         {
             float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
             float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);

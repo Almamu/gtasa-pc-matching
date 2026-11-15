@@ -205,28 +205,9 @@ CAEWMADecoder::~CAEWMADecoder()
     }
 }
 
-#ifdef NONMATCHING
-// (gp3e, 2026-11-12) Statement generators found nothing (84 normalised). Hand variants, up to three at a time: total as
-// long, total += size / += m_nBufferedBytes in the arms, the two buffered-bytes tests nested in one if, a for loop, the
-// arm's two stores swapped, size > total, the minimum in a local n, m_nBufferedBytes -= total: 83 at best, the second
-// arm still laid out after the loop.
-// With left computed before GetBufferAndLength the prologue and the loop's registers are the original's, but where the
-// second branch sets total = size cl skips the loop and returns size at once, and lays that branch out after the
-// loop; the original goes through the loop test (the total stays on the stack) and shares the m_nBufferedBytes store
-// between the two branches. Tried: for (;;) with a break, the branches' statement orders, total's type and place,
-// testing m_nBufferedBytes without > 0 (n5a)
-// (blkord, 2026-11-15, #2564's block-order rule) The rule isn't what moves the second arm: in the reverse postorder an
-// arm that reaches the loop comes before it, as the original's does. Ours goes after the loop only because the `ifc`
-// pass already has `total = size` jumping straight to the exit (known retarget), so the arm reaches nothing but the
-// return. That follows from the loop being rotated by then (opt dump: the `total < size` test at the top as a guard and
-// again at the bottom), so the arms enter a guard nothing else reaches. The original's loop is NOT rotated: one test at
-// 502880, the latch jumping back to it (through the 502877 reload of total), `continue` straight to it. Read in C2
-// (loop_rotate 10784177): no rotation if the latch doesn't end in a plain jmp to the header, if the header's exit isn't
-// at the parent level, if 107847ec vetoes the header (tuple kind 19 op 222, or kind 22 op 670), or, in 1078478d, when
-// no tuple of the latch has flag 0x100 at +9 AND (every block between the header and the latch ends in a plain jmp, or
-// the body is one block, or the block before the latch ends in a jcc leaving the loop). So the original's source
-// should meet one of those. Not it: the loop as `while (total < size && SUCCEEDED(GetNextSample(...)))`, or the stream
-// test as `if (m_wAudioStreamNum == wStreamNum) { ... }` round the body (both the same bytes as here).
+// The loop tests hr first: cl rotates that test and then threads both copies away (hr is known at each of them), so
+// `total < size` stays one test at the loop's top and the arm that sets total = size goes through it
+// (docs/symptoms/2026-11-15-0431-a-loop-whose-first-test-is-known-keeps-its-second-test-at-the-top.md)
 long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 {
     INSSBuffer *pSample = NULL;
@@ -236,6 +217,7 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
     DWORD cbSample = 0;
     unsigned long total = 0;
     BYTE *pSampleData = NULL;
+    HRESULT hr = S_OK;
 
     if (m_nBufferedBytes > 0 && m_nBufferedBytes < size)
     {
@@ -251,32 +233,30 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
         m_nBufferedBytes -= size;
     }
 
-    while (total < size)
+    while (SUCCEEDED(hr) && total < size)
     {
-        if (FAILED(m_pReader->GetNextSample(m_wAudioStreamNum, &pSample, &m_cnsSampleTime, &m_cnsSampleDuration,
-                                            &dwFlags, &dwOutputNum, &wStreamNum)))
-            break;
-        if (m_wAudioStreamNum != wStreamNum)
-            continue;
-
-        unsigned long left = size - total;
-        pSample->GetBufferAndLength(&pSampleData, &cbSample);
-        memcpy((uint8 *)pBuffer + total, pSampleData, cbSample < left ? cbSample : left);
-        if (cbSample > left)
+        hr = m_pReader->GetNextSample(m_wAudioStreamNum, &pSample, &m_cnsSampleTime, &m_cnsSampleDuration, &dwFlags,
+                                      &dwOutputNum, &wStreamNum);
+        if (SUCCEEDED(hr) && m_wAudioStreamNum == wStreamNum)
         {
-            m_nBufferedBytes = cbSample - left;
-            if (m_nBufferedBytes > sizeof(m_Buffer))
-                m_nBufferedBytes = sizeof(m_Buffer);
-            memcpy(m_Buffer, &pSampleData[left], m_nBufferedBytes);
+            unsigned long left = size - total;
+            pSample->GetBufferAndLength(&pSampleData, &cbSample);
+            memcpy((uint8 *)pBuffer + total, pSampleData, cbSample < left ? cbSample : left);
+            if (cbSample > left)
+            {
+                m_nBufferedBytes = cbSample - left;
+                if (m_nBufferedBytes > sizeof(m_Buffer))
+                    m_nBufferedBytes = sizeof(m_Buffer);
+                memcpy(m_Buffer, &pSampleData[left], m_nBufferedBytes);
+            }
+            else
+                m_nBufferedBytes = 0;
+            total += cbSample < left ? cbSample : left;
+            pSample->Release();
         }
-        else
-            m_nBufferedBytes = 0;
-        total += cbSample < left ? cbSample : left;
-        pSample->Release();
     }
     return total;
 }
-#endif
 
 // the SDK's samples' GetStreamNumbers, for the audio stream alone
 HRESULT CAEWMADecoder::GetAudioStreamNumber(IWMProfile *pProfile)
