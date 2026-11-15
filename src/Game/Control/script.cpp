@@ -74,6 +74,8 @@
 #include "../Vehicles/Vehicle.h"
 #include <stdio.h>
 #include <string.h>
+// SET_CAR_HEADING's conversion has its operations at one column (1789), a macro
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -833,7 +835,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords
     if (NumberOfEnts == 0)
     {
         CCarCtrl::SetCoordsOfScriptCar(pVehicle, NewCoords.x, NewCoords.y, NewCoords.z, true, true);
-        pVehicle->SetHeading(NewHeading * PI / 180.0f);
+        pVehicle->SetHeading(DEGTORAD(NewHeading));
         return true;
     }
     return false;

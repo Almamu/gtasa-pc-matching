@@ -2188,9 +2188,9 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         TempCoors.x = *(float *)&ScriptParams[2];
         TempCoors.y = *(float *)&ScriptParams[3];
         TempCoors.z = *(float *)&ScriptParams[4];
-        TempVec.x = *(float *)&ScriptParams[5] * PI / 180.0f;
-        TempVec.y = *(float *)&ScriptParams[6] * PI / 180.0f;
-        TempVec.z = *(float *)&ScriptParams[7] * PI / 180.0f;
+        TempVec.x = DEGTORAD(*(float *)&ScriptParams[5]);
+        TempVec.y = DEGTORAD(*(float *)&ScriptParams[6]);
+        TempVec.z = DEGTORAD(*(float *)&ScriptParams[7]);
         // an x offset of -1000: attach where the car already is (no offset or rotation)
         if (TempCoors.x <= -999.9f)
         {
