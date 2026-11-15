@@ -502,6 +502,11 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
     return TRUE;
 }
 
+// (tagacc, 2026-11-15) MATCHES with the move test as `vecMove.Magnitude2DSqr() > 0.0f`: through the inline,
+// vecMove's fields are first read in the late pool, after DotProduct reads vecForward's, which turns the dot product's
+// x term (near3's requirement below). `vecMove.MagnitudeSqr()` matches too; the written-out sum is 2 bytes off. The
+// function is PC only and Steam's copy is changed code, so its forms rest on 1.0's asm alone: the choices made only
+// for the bytes are tagged FAKEMATCH (#2659).
 // (steamdr, 2026-11-15) Steam's VC10 copy is 5f40a0 (by hand). It's 632 bytes (230 masked instructions) off VC10's code
 // for this text, and not by form: Steam divides each sector difference by the sector size in each arm (`fsub; fdiv`),
 // where 1.0's asm and this text multiply by a reciprocal computed once, and its frame is 0x38 against 0x3c. So the
@@ -584,6 +589,8 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
         int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
 
+        // FAKEMATCH (#2659): each fraction written in both arms, so the shared Abs counts its frame references twice
+        // before cl hoists it, which gives the original's slots (one-arm forms are 36 bytes off)
         float fU;
         if (nSectorX & 1)
             fU = CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
@@ -616,10 +623,12 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
 
         float fPrevDist = fV + fU;
 
+        // FAKEMATCH (#2659): vecMove by its constructor and the test through Magnitude2DSqr, so its fields are numbered
+        // after vecForward's (the dot product's x term); the written-out sum is 2 bytes off
         CVector vecMove(MapPos.x - fPrevX, MapPos.y - fPrevY, 0.0f);
 
         bool bBackwards = false;
-        if (vecMove.y * vecMove.y + vecMove.x * vecMove.x > 0.0f)
+        if (vecMove.Magnitude2DSqr() > 0.0f)
         {
             CVector vecForward(atomicLtm->up);
 
