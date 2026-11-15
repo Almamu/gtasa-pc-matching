@@ -1433,7 +1433,9 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
 {
     CVector vDiff;
     vDiff.FromSubtract(vPos, entity.GetPosition());
-    const float f2 = vDiff.MagnitudeSqr();
+    // FAKEMATCH (#454): Android has vDiff.MagnitudeSqr(), which cl sums z, x, y here; written out (the same sum as the
+    // inline's body) it sums z, y, x as the original does
+    const float f2 = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
     const float fRadius = entity.GetBoundRadius();
     if (f2 < fRadius * fRadius)
     {
@@ -1465,7 +1467,10 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
     for (int s = 0; s < 4; s++)
     {
-        dot = DotProduct(normals[s], pos) + dists[s];
+        // FAKEMATCH (#454): Android has DotProduct(normals[s], pos) + dists[s]; only the sum written out (in any order)
+        // gives the original's operand order here and in vDiff.Magnitude2D() above
+        dot = normals[s].x * pos.x + normals[s].y * pos.y + normals[s].z * pos.z;
+        dot += dists[s];
         if (obscVal + dot > 0.0f)
             return false;
     }
