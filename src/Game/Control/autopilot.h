@@ -156,7 +156,6 @@ public:
     float MaxSpeedBuffer;  // 0x3c
     UInt8 CruiseSpeed;  // 0x40
     Int8 SpeedFromNodes;  // 0x41
-    uint8 _pad42[0x2];  // 0x42: not declared yet
     float SpeedMultiplier;  // 0x44
     UInt8 HooverDistFromTarget;  // 0x48
     Int8 SpeedCheat;  // 0x49
@@ -184,7 +183,6 @@ public:
     CEntity *pObstructingEntity;  // 0x90
     Int8 RecordingNumber;  // 0x94
     Int8 Diversion;  // 0x95
-    uint8 _pad96[0x2];  // 0x96: not declared yet
     // out of line at 6d5e20, which CVehicle's constructor calls on its AutoPilot
     CAutoPilot()
     {

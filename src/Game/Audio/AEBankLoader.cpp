@@ -149,6 +149,15 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (sweep10, 2026-11-15) The original stores NumBytes straight after Size (`mov [ebx-12h], ecx` comes before
+// BankOffset's reload `mov edx, [eax]`, which that store forces as it may alias). Written so (`pRequest->NumBytes =
+// Size;` after Size, or NumBytes assigned the difference) the colour log has pSound's priority 104 -> 160 from the
+// second read, but Size (336) is coloured first and takes eax on an all-zero tie, NextOffset (216) follows it into
+// eax by preference and pSound gets ecx (264 bytes: one byte of size moves every branch). The original has Size and
+// NextOffset in ecx, pSound in eax and NumSectors in esi by a copy (`mov esi, ecx`) where cl computes it in Size's
+// register: Size, the first of them coloured, has to prefer ecx (a negative ecx entry in its pick line, which only a
+// copy to or from an ecx range gives) for the rest to follow (#2451); no statement order of the three tried gives it
+// one.
 // (free1, 2026-11-13) Still 19 instructions off (sequence diff). The colour log shows why: NextOffset (prio 216) is
 // coloured long before pSound (prio 104) and takes eax on an all-zero tie, so pSound gets ecx; the original needs
 // pSound coloured first (or NextOffset kept out of eax). No change from: Size assigned in each arm and `Size -=

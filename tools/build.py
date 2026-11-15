@@ -20,6 +20,7 @@ build/gta_sa_original.exe, to config/gta_sa.sha256, the compact exe itself: it's
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
 to compare against.
 """
+import atexit
 import collections
 import csv
 import glob
@@ -30,7 +31,9 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
@@ -61,6 +64,16 @@ SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
 UNOPTIMISED_OBJ = os.path.join(BUILD, "src-od")
+# build.py's own link is the only thing that compiles into the three above. Every other run, try-func.py's, il-dump.py's,
+# make-patch.py's, compiles into a folder of its process's own under this, removed when it ends: runs of one source at
+# once in a worktree would otherwise read each other's objects, and cache them under their own keys
+# (docs/symptoms/2026-11-15-0251-*)
+TEMP = os.path.join(BUILD, "tmp")
+# a folder of TEMP that old, left by a run that was killed, is removed by the next one
+TEMP_AGE = 24 * 3600
+SHARED = False
+_private = {}
+_private_lock = threading.Lock()
 # one file per source file, so that work on different ones can't conflict
 # objects by what they were assembled from, shared between builds. Pipelines have one, as almost no file changes per run
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
@@ -68,6 +81,9 @@ CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 DOESNT_MATCH = os.path.join(BUILD, "doesnt-match")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
+# what in extra flags names a file or folder that decides the object: a forced include, and an include folder
+FORCED_INCLUDE = ("/FI", "-FI")
+INCLUDE_FOLDER = ("/I", "-I")
 # a listing's frame line: _name$ or _name$<n> for a local, $T<n> for a front end temporary and tv<n> for one of C2's
 FRAME_SLOT = re.compile(r"^(\S+\$\S*|\$T\d+|tv\d+)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
@@ -113,6 +129,59 @@ def object_path(path):
     return os.path.join(OBJ, os.path.basename(path)[:-4] + ".obj")
 
 
+def running(pid):
+    """Whether a process of that id is there, as far as this can tell."""
+    try:
+        os.kill(int(pid), 0)
+    except (ValueError, ProcessLookupError):
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def private_folder(kind):
+    """A folder of TEMP for this process alone, removed when it ends, with a subfolder per kind of compile."""
+    with _private_lock:
+        if "root" not in _private:
+            os.makedirs(TEMP, exist_ok=True)
+            for old in os.listdir(TEMP):
+                if not vc7.WINDOWS and running(old.split("-")[0]):
+                    continue
+                old = os.path.join(TEMP, old)
+                try:
+                    if time.time() - os.path.getmtime(old) > TEMP_AGE:
+                        shutil.rmtree(old, ignore_errors=True)
+                except OSError:
+                    pass
+            _private["root"] = tempfile.mkdtemp(prefix=f"{os.getpid()}-", dir=TEMP)
+            atexit.register(shutil.rmtree, _private["root"], True)
+        path = os.path.join(_private["root"], kind)
+        os.makedirs(path, exist_ok=True)
+        return path
+
+
+def store_in_cache(path, cached):
+    """Copies an object into a cache under a name of its own first, then renames it, as other builds may be reading it
+    and other threads writing it. On Windows a file another process has open can't be replaced: the one there is then
+    kept, as it was made from the same key."""
+    os.makedirs(os.path.dirname(cached), exist_ok=True)
+    handle, partial = tempfile.mkstemp(prefix=os.path.basename(cached) + ".", suffix=".partial", dir=os.path.dirname(cached))
+    try:
+        with os.fdopen(handle, "wb") as f, open(path, "rb") as source:
+            shutil.copyfileobj(source, f)
+        try:
+            os.replace(partial, cached)
+        except PermissionError:
+            if not os.path.exists(cached):
+                raise
+            os.remove(partial)
+    except BaseException:
+        if os.path.exists(partial):
+            os.remove(partial)
+        raise
+
+
 def sources():
     with open(os.path.join(ROOT, "config", "link.txt")) as f:
         return [line.strip() for line in f if line.strip()]
@@ -133,11 +202,7 @@ def store_objects(files):
     for path in files:
         cached = cached_object(path)
         if not os.path.exists(cached):
-            os.makedirs(os.path.dirname(cached), exist_ok=True)
-            # other builds may be reading it
-            partial = f"{cached}.{os.getpid()}"
-            shutil.copyfile(object_path(path), partial)
-            os.replace(partial, cached)
+            store_in_cache(object_path(path), cached)
 
 
 def assemble(files):
@@ -294,27 +359,122 @@ def patched_original():
     return patched
 
 
-def inputs_digest(source):
-    """What a compile depends on of src/: the file and the headers it reaches, as the SDKs' don't change."""
-    digest = hashlib.sha256()
+def flag_value(flags, i, prefixes):
+    """The value of flags[i] if it's one of the options prefixes names, written as /FIpath or as /FI path, with how many
+    flags it took, or (None, 1)."""
+    for prefix in prefixes:
+        if flags[i].startswith(prefix):
+            value = flags[i][len(prefix):]
+            if value:
+                return value, 1
+            if i + 1 < len(flags):
+                return flags[i + 1], 2
+    return None, 1
+
+
+def local_file(path):
+    """A path cl was given, as this side reads it: a Z: path under wine is the Unix one."""
+    if not vc7.WINDOWS and re.match(r"^[zZ]:[\\/]", path):
+        return path[2:].replace("\\", "/")
+    return path
+
+
+def resolve_flags(extra):
+    """Extra flags with each /FI file and /I folder that's there from where the tool was run given as cl's absolute path:
+    cl runs in a folder of its own and would look for a relative one there, and under wine takes /FI/tmp/x.h for
+    /FI with no argument."""
+    flags = list(extra)
+    i = 0
+    while i < len(flags):
+        for prefixes in (FORCED_INCLUDE, INCLUDE_FOLDER):
+            value, taken = flag_value(flags, i, prefixes)
+            if value is not None and local_file(value) == value and os.path.exists(value):
+                flags[i:i + taken] = [flags[i][:len(prefixes[0])] + vc7.winpath(os.path.abspath(value))]
+                taken = 1
+            if value is not None:
+                break
+        i += taken
+    return flags
+
+
+def flag_inputs(extra):
+    """The files extra flags force in (/FI) and the folders they add to the search (/I), as this side reads them."""
+    forced, folders = [], []
+    i = 0
+    while i < len(extra):
+        value, taken = flag_value(extra, i, INCLUDE_FOLDER)
+        if value is not None:
+            folders.append(os.path.abspath(local_file(value)))
+        else:
+            value, taken = flag_value(extra, i, FORCED_INCLUDE)
+            if value is not None:
+                forced.append(local_file(value))
+        i += taken
+    return forced, folders
+
+
+def include_tree(source, extra=()):
+    """What a compile reads of src/, in a fixed order: the file and the headers it reaches, as the SDKs' don't change, and
+    with extra flags each file they force in and the headers it and the folders they add reach. A header is looked for
+    as cl looks for one in quotes: next to the file that includes it, next to each file that included that one, in the
+    flags' folders and in src/. One that isn't anywhere is left out, as the SDKs' are. Gives (path, contents) for each,
+    and (name, None) for a forced file that isn't anywhere."""
+    forced, folders = flag_inputs(extra)
+    search = tuple(folders) + (INCLUDES[0],)
     seen = set()
-    pending = [os.path.abspath(source)]
+    pending = [(os.path.abspath(source), ())]
+    for name in reversed(forced):
+        # as cl finds a /FI file: where it's given, else in the include folders
+        found = [os.path.normpath(os.path.join(folder, name)) for folder in (os.getcwd(),) + search + tuple(INCLUDES[1:])]
+        found = next((path for path in found if os.path.isfile(path)), None)
+        if found is None:
+            yield name, None
+        else:
+            pending.insert(0, (found, ()))
     while pending:
-        path = pending.pop()
+        path, chain = pending.pop()
         if path in seen:
             continue
         seen.add(path)
         with open(path, "rb") as f:
             text = f.read()
-        digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + hashlib.sha256(text).digest())
+        yield path, text
+        chain = (os.path.dirname(path),) + chain
         for name in INCLUDE_LINE.findall(text):
             name = name.decode("utf-8", "replace")
-            for folder in (os.path.dirname(path), INCLUDES[0]):
+            for folder in chain + search:
                 found = os.path.normpath(os.path.join(folder, name))
                 if os.path.isfile(found):
-                    pending.append(found)
+                    pending.append((found, chain))
                     break
+
+
+def inputs_digest(source, extra=()):
+    """A digest of what a compile reads of src/ (include_tree). Without extra flags that name files, it's what it was
+    before those were looked for, so the cache's keys stay (docs/symptoms/2026-11-15-0251-*)."""
+    digest = hashlib.sha256()
+    for path, text in include_tree(source, extra):
+        if text is None:
+            digest.update(b"missing\0" + path.encode() + b"\0")
+        else:
+            digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + hashlib.sha256(text).digest())
     return digest.digest()
+
+
+def compile_key(source, nonmatching=False, extra=()):
+    """What compile_source compiles a file with, extra flags made absolute (resolve_flags): (toolchain, flags, stem, the
+    compile cache's file for it). The cache's name for an object covers the toolchain, the flags, the object's stem and
+    everything of src/ the compile reads (inputs_digest), the files extra flags name included."""
+    stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+    extra = resolve_flags(extra)
+    toolchain, flags = compiler(source)
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
+    key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(flags).encode(), stem.encode(), inputs_digest(source, extra)])
+    return toolchain, flags, stem, cached_path(hashlib.sha256(key).hexdigest())
+
+
+def cached_path(key):
+    return os.path.join(COMPILE_CACHE, key[:2], key + ".obj")
 
 
 def compiler(source):
@@ -325,40 +485,43 @@ def compiler(source):
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
 
 
-def compile_source(source, nonmatching=False, extra=(), output=None):
-    """Compiles a file of src/ into build/src, with its drafts if nonmatching and any extra flags, or into output. Returns
-    its object's path, or None if it didn't compile."""
-    output = output or (DRAFT_OBJ if nonmatching else SRC_OBJ)
+def compile_folder(kind):
+    """Where a compile of this kind goes: build/<kind> for build.py's own link, a folder of this process's own for
+    anything else (private_folder)."""
+    return os.path.join(BUILD, kind) if SHARED else private_folder(kind)
+
+
+def compile_source(source, nonmatching=False, extra=(), output=None, cache=True):
+    """Compiles a file of src/, with its drafts if nonmatching and any extra flags, into output, else into build/src for
+    build.py's link and a folder of the process's own for anything else (compile_folder). Returns its object's path, or
+    None if it didn't compile. Without cache, cl compiles it whatever the cache has, and nothing is stored."""
+    output = output or compile_folder("src-nonmatching" if nonmatching else "src")
     os.makedirs(output, exist_ok=True)
-    stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     if source.endswith(ASM):
-        return assemble_source(source, stem, output, nonmatching, extra)
-    toolchain, flags = compiler(source)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+        stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+        return assemble_source(source, stem, output, nonmatching, resolve_flags(extra))
+    toolchain, flags, stem, cached = compile_key(source, nonmatching, extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
-    key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(flags).encode(), stem.encode(), inputs_digest(source)])
-    key = hashlib.sha256(key).hexdigest()
-    cached = os.path.join(COMPILE_CACHE, key[:2], key + ".obj")
-    if os.path.exists(cached):
+    if cache and os.path.exists(cached):
         shutil.copyfile(cached, path)
         return path
+    # what's stored is what this compile made, never an object from before it
+    if os.path.exists(path):
+        os.remove(path)
     # wine can fail to start it right as another of its programs is ending
     for _ in range(LAUNCH_ATTEMPTS):
         result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output, toolchain)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
     print(result.stdout[-2000:], end="")
-    if result.returncode:
+    if result.returncode or not os.path.exists(path):
         # an old object would pass for this one
         if os.path.exists(path):
             os.remove(path)
         return None
-    os.makedirs(os.path.dirname(cached), exist_ok=True)
-    # other builds may be reading it, and other threads of this one writing it
-    partial = f"{cached}.{os.getpid()}.{threading.get_ident()}"
-    shutil.copyfile(path, partial)
-    os.replace(partial, cached)
+    if cache:
+        store_in_cache(path, cached)
     return path
 
 
@@ -390,21 +553,29 @@ def keyed_object(source, path, nonmatching=False, extra=()):
     (coff.Object.keyless), from the file compiled again at /Od."""
     obj = coff.Object(path)
     if obj.keyless():
-        unoptimised = compile_source(source, nonmatching, list(extra) + ["/Od"], UNOPTIMISED_OBJ)
+        output = UNOPTIMISED_OBJ if SHARED else private_folder("src-od-nonmatching" if nonmatching else "src-od")
+        unoptimised = compile_source(source, nonmatching, list(extra) + ["/Od"], output)
         if unoptimised:
             obj.borrow_keys(coff.Object(unoptimised))
     return obj
 
 
-def frame_table(source, symbol, nonmatching=False, extra=()):
-    """A function's stack frame from cl's listing: (offset, name) lowest first, as locals are negative and arguments aren't."""
-    os.makedirs(SRC_OBJ, exist_ok=True)
+def frame_table(source, symbol, nonmatching=False, extra=(), output=None):
+    """A function's stack frame from cl's listing: (offset, name) lowest first, as locals are negative and arguments aren't.
+    The listing is made in output, else in a folder of the process's own."""
+    output = output or private_folder("frame")
+    os.makedirs(output, exist_ok=True)
     toolchain, flags = compiler(source)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + resolve_flags(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-    vc7.run("CL.EXE", flags + includes + ["/FAs", "/Faframe.asm", "/Foframe.obj", vc7.winpath(source)], SRC_OBJ, toolchain)
+    listing = os.path.join(output, "frame.asm")
+    if os.path.exists(listing):
+        os.remove(listing)
+    vc7.run("CL.EXE", flags + includes + ["/FAs", "/Faframe.asm", "/Foframe.obj", vc7.winpath(source)], output, toolchain)
+    if not os.path.exists(listing):
+        return []
     frame = []
-    with open(os.path.join(SRC_OBJ, "frame.asm"), errors="replace") as f:
+    with open(listing, errors="replace") as f:
         for line in f:
             slot = FRAME_SLOT.match(line)
             if slot:
@@ -670,6 +841,9 @@ def compare(output, target, expected):
 
 
 def main():
+    global SHARED
+    # the link reads build/src and its siblings, which only this compiles into
+    SHARED = True
     nonmatching = "--nonmatching" in sys.argv
     files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:

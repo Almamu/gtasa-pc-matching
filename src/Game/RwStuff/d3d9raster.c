@@ -1194,6 +1194,18 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
+/* (solo101, 2026-11-15) 105 -> 39 masked instructions (--stack), the frame now 0x50 as the original's. The original
+   has three d3dColors, in three slots (camera [esp+28h], texture [esp+20h], camera texture [esp+24h]), and pixels
+   shares the surfaces' slot, so the cases declare their own locals, as here. The texture case's ColorFill tail is the
+   copy cross-jumping keeps and the camera texture case jumps into it (at its `mov ebx, [esi + 4]`), which needs that
+   case's exit attached after the camera texture's return: it leaves the switch with a break to a `return TRUE` after
+   it (docs/symptoms/2026-11-14-2316). The palette search's pointer is entries + 6 in the original (entry 1's blue, so
+   the four copies read -6 to +9), which `entry = &palette[i]` gives where palette[i] gave entries + 2. Left: the
+   original keeps _RwD3D9CurrentRasterTarget in ebp from the lock to the unlock (reloading it after the palette
+   search) and reads pixels from its slot each row, where cl keeps pixels in ebp and the target in memory (the
+   target's range is coloured `memory`, weight -4); the palette's RASTEREXTFROMRASTER adds topRaster first in the
+   original (`[eax + ecx + 4]`), where its C2 number (29) is below the ext offset's (36) here; and `return result`
+   is `test edi, edi; jne` to the zbuffer case's TRUE exit, with the FALSE exit after it, where cl returns edi. */
 /* (ddiff, 2026-11-13) No Android source for the D3D9 driver to diff locals against. The frame is 0x5c bytes against
    the original's 0x50, so the original has fewer stack slots, not more: the 5-or-more unused locals hit of #2105's
    screen (375 -> 371 normalised instructions) is a count effect, not missing locals. */
@@ -1204,20 +1216,15 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
 static RwBool
 D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 {
-    RwRaster *topRaster;
-    _rwD3D9RasterExt *rasExt;
-    RwRGBA color;
-    RwUInt32 d3dColor;
-    LPDIRECT3DSURFACE9 surface;
-    D3DSURFACE_DESC desc;
     D3DRECT rectClear;
-    RwUInt8 *pixels;
-    RwBool result;
-    RwInt32 x, y;
 
     switch (_RwD3D9CurrentRasterTarget->cType)
     {
     case rwRASTERTYPECAMERA:
+    {
+        RwRGBA color;
+        RwUInt32 d3dColor;
+
         if (_RwD3D9CurrentRasterTarget->depth != 32)
         {
             _rwD3D9PixelToRGB(&color, &packedColor, _RwD3D9CurrentRasterTarget->cFormat << 8);
@@ -1239,9 +1246,17 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         IDirect3DDevice9_Clear(_RwD3DDevice, 1, &rectClear, D3DCLEAR_TARGET, d3dColor, 1.0f, 0);
 
         return TRUE;
+    }
 
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
+    {
+        _rwD3D9RasterExt *rasExt;
+        D3DSURFACE_DESC desc;
+        RwUInt8 *pixels;
+        RwBool result;
+        RwInt32 x, y;
+
         rasExt = RASTEREXTFROMRASTER(_RwD3D9CurrentRasterTarget->parent);
 
         if (rasExt->cube)
@@ -1255,6 +1270,10 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
         if (desc.Pool == D3DPOOL_DEFAULT)
         {
+            RwRGBA color;
+            RwUInt32 d3dColor;
+            LPDIRECT3DSURFACE9 surface;
+
             _rwD3D9PixelToRGB(&color, &packedColor, _RwD3D9CurrentRasterTarget->cFormat << 8);
             _rwD3D9RGBToPixel(&d3dColor, &color, rwRASTERFORMAT8888);
 
@@ -1277,7 +1296,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
             IDirect3DSurface9_Release(surface);
 
-            return TRUE;
+            break;
         }
 
         result = FALSE;
@@ -1319,6 +1338,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         }
         else if (_RwD3D9CurrentRasterTarget->depth == 8)
         {
+            RwRaster *topRaster;
             const RwRGBA *palette;
             const RwRGBA *packed = (const RwRGBA *)&packedColor;
             RwUInt32 minDistance = 0xFFFFFFFF;
@@ -1337,10 +1357,11 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             /* The palette's entry nearest to the colour */
             for (i = 0; i < 256; i++)
             {
-                RwInt32 dr = palette[i].red - packed->red;
-                RwInt32 dg = palette[i].green - packed->green;
-                RwInt32 db = palette[i].blue - packed->blue;
-                RwInt32 da = palette[i].alpha - packed->alpha;
+                const RwRGBA *entry = &palette[i];
+                RwInt32 dr = entry->red - packed->red;
+                RwInt32 dg = entry->green - packed->green;
+                RwInt32 db = entry->blue - packed->blue;
+                RwInt32 da = entry->alpha - packed->alpha;
                 RwUInt32 distance = dr * dr + dg * dg + db * db + da * da;
 
                 if (distance < minDistance)
@@ -1371,8 +1392,16 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         _rwD3D9RasterUnlock(pixels, _RwD3D9CurrentRasterTarget, rwRASTERLOCKWRITE);
 
         return result;
+    }
 
     case rwRASTERTYPECAMERATEXTURE:
+    {
+        RwRGBA color;
+        RwUInt32 d3dColor;
+        RwRaster *topRaster;
+        _rwD3D9RasterExt *rasExt;
+        LPDIRECT3DSURFACE9 surface;
+
         if (_RwD3D9CurrentRasterTarget->depth != 32)
         {
             _rwD3D9PixelToRGB(&color, &packedColor, _RwD3D9CurrentRasterTarget->cFormat << 8);
@@ -1412,8 +1441,12 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         IDirect3DSurface9_Release(surface);
 
         return TRUE;
+    }
 
     case rwRASTERTYPEZBUFFER:
+    {
+        RwRaster *topRaster;
+
         topRaster = _RwD3D9CurrentRasterTarget;
         do
         {
@@ -1435,7 +1468,11 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         return TRUE;
     }
 
-    return FALSE;
+    default:
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 RwBool

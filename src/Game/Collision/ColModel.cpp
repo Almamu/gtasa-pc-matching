@@ -9,6 +9,16 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// FAKEMATCH (#2103): a CollisionFloat, 1/128 to a unit as the vectors' components. This
+// file emits PC's copy (40ef90) and ColStore.cpp the copy of its CompressTranslationFloat twin (411580); nothing on
+// Android has either, and the names are ours, after AnimBlendSequence.h's CompressAnimTranslationFloat pair. Their place
+// is CompressedFloat.h, but the two bodies there cost six symbols in every count-fragile file, so each is defined in the
+// file that uses it (copies13)
+inline float DecompressTranslationFloat(const CollisionFloat i)
+{
+    return i / 128.0f;
+}
+
 CCollisionData::CCollisionData()
     : m_nNoOfSpheres(0),
       m_pSphereArray(NULL),
@@ -269,16 +279,16 @@ void CCollisionData::CalculateTrianglePlanes()
 // the vectors are compressed here, 1/128 to a unit (CompressedFloat.h)
 void CCollisionData::GetTrianglePoint(CVector &pt, int32 index) const
 {
-    pt.x = m_pTriCompressedVectorArray[index].x / 128.0f;
-    pt.y = m_pTriCompressedVectorArray[index].y / 128.0f;
-    pt.z = m_pTriCompressedVectorArray[index].z / 128.0f;
+    pt.x = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].x);
+    pt.y = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].y);
+    pt.z = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].z);
 }
 
 void CCollisionData::GetShadTrianglePoint(CVector &pt, int32 index) const
 {
-    pt.x = m_pTriCompressedShadVectorArray[index].x / 128.0f;
-    pt.y = m_pTriCompressedShadVectorArray[index].y / 128.0f;
-    pt.z = m_pTriCompressedShadVectorArray[index].z / 128.0f;
+    pt.x = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].x);
+    pt.y = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].y);
+    pt.z = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].z);
 }
 
 void CCollisionData::RemoveTrianglePlanes()
