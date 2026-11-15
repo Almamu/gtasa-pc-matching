@@ -87,35 +87,11 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 // 3.0f: a global here, where Android has the constant (its name isn't known)
 extern float unk_8c80e8;
 
-#ifdef NONMATCHING
-// (blkord, 2026-11-15, #2564's block-order rule) The block order isn't the gap: at `order regs` each early return is
-// its own in-line block (`@123 jmp L88695`, the reverse postorder taking each test's skip target first), the `||`
-// returns' blocks late as the rule says, and edi's save already lands after the third test. ebx is saved at entry
-// because the recolouring round gives constant 2's temporary (constants id=3, key 2, refs=5; `node id=3 tv0 prio=-17
-// weight=1 free: ebx ebp -> ebx`) a register, and a constant's range starts at the entry; ebp is pushed with it.
-// The original has no register for that constant, so it's #2451's colouring (the tv0 has to be unlinked: its free
-// registers all taken when it comes up), not layout.
-// (solo48, 2026-11-14) In ours edi is already saved late, after the third test, as in the original. Only ebx and ebp
-// are saved at entry. At `order regs` the first three returns go to the end (L80054@241), and the in-line copy comes
-// later (`copy L80054@241 for jmp@123`). The allocator gives a constant temporary with no code, `tv0 weight=1 free:
-// ebx ebp`, ebx. Comparing GameState with a variable instead of 2 still leaves such a tv0 in ebx and the saves at
-// entry (48 instructions). Lines 200-206 hold the first test, more than an `if` and a return, so it has lines no row
-// shows.
-// (solo16, 2026-11-14) The original's DWARF has no CurrentContext local (only FreeSlot, PedTypeSpecificSpeechContext,
-// SoundVariation and RelativePosition), but Android's three-read ternary in its place is far worse (45 instructions,
-// 689 bytes). Line 274's pain test reuses line 246's subtraction (no inlined IsGlobalContextPain there).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump (save placement). the original pushes
-// esi only, then ebx/ebp/edi after the first three early returns; ours saves ebx/ebp at entry. Per symptom 0404 the
-// late save needs the return block in line after the tests at `order regs` and moved later Lead: statement-by-statement
-// read (missed-techniques #1). [32/691]
-// Also tried (gp3b, 2026-11-12, batch variants, ~630 compiled): every gen.py generator (two greedy rounds: else forms,
-// arm flips, sinks/hoists, tail merges, swaps, call brackets, 1-8 valued-locals probes) and every statement moved to
-// every position within 40 statements (566 variants, StartTimeDelay's += included): the prologue still pushes ebx and
-// ebp at the start (27-28 normalised instructions at best).
-// The same instructions and registers but for the prologue: the original pushes only esi at the start and ebx, ebp and
-// edi together after the first three early returns, where this pushes ebx and ebp at the start and edi there, so every
-// return block's pops and stack offsets differ. Tried the three tests in one if, the whole body inside one if, a local
-// for IsGlobalContextPain's result (cl gives the same code), and Int32 for FreeSlot
+// The probability and event tests are two ifs, not Android's ||: the || return's block is laid out last, just before
+// the exit, and as it falls into the exit outside ebx's region, the save placement pulls ebx's restore into the exit
+// and its save up to the entry (ebp follows). As two ifs, the last block before the exit is a return inside the region,
+// and ebx, ebp and edi are all saved after the first three returns, as in the original (docs/symptoms/
+// 2026-11-15-*-callee-saved-saves-*).
 Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay,
                                            float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
                                            Bool8 bFrontEnd)
@@ -148,7 +124,10 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     if (GlobalSpeechContext == CONTEXT_GLOBAL_PAIN_CJ_DROWNING && CWeather::UnderWaterness < 0.5f)
         return -1;
 
-    if (!CAEAudioUtility::ResolveProbability(Probability) || AudioEvent != AUDIO_EVENT_SPEECH_PED)
+    if (!CAEAudioUtility::ResolveProbability(Probability))
+        return -1;
+
+    if (AudioEvent != AUDIO_EVENT_SPEECH_PED)
         return -1;
 
     if (m_bSpeechDisabled && !OverideSilence)
@@ -252,7 +231,6 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
 
     return SoundVariation;
 }
-#endif
 
 void CAEPedSpeechAudioEntity::AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, Bool8 OverideSilence,
                                                 Bool8 bForceAudible, Bool8 bFrontEnd)
