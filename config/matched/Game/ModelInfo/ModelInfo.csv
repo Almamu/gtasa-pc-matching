@@ -41,6 +41,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c58c0,src/Game/ModelInfo/ModelInfo.cpp,??1?$CStore@VCLodTimeModelInfo@@$00@@QAE@XZ,matching,32,90,,,,
 4c58e0,src/Game/ModelInfo/ModelInfo.cpp,??1?$CStore@VCWeaponModelInfo@@$0DD@@@QAE@XZ,matching,32,90,,,,
 4c5900,src/Game/ModelInfo/ModelInfo.cpp,??1?$CStore@VCClumpModelInfo@@$0FM@@@QAE@XZ,matching,32,90,,,,
+4c5930,src/Game/ModelInfo/ModelInfo.cpp,?PrintModelInfoStoreUsage@CModelInfo@@SAXXZ,matching,16,90,,,,
 4c5940,src/Game/ModelInfo/ModelInfo.cpp,?GetModelInfo@CModelInfo@@SAPAVCBaseModelInfo@@PBDPAH@Z,matching,112,90,,,,
 4c59b0,src/Game/ModelInfo/ModelInfo.cpp,?GetModelInfoFromHashKey@CModelInfo@@SAPAVCBaseModelInfo@@IPAH@Z,matching,64,90,,,,
 4c59f0,src/Game/ModelInfo/ModelInfo.cpp,?GetModelInfoUInt16@CModelInfo@@SAPAVCBaseModelInfo@@PBDPAG@Z,matching,48,90,,,,
