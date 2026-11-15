@@ -89,7 +89,11 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    had cl fold the size to a constant */
 /* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
    D3DCOLOR and UBYTE4N remainders (FAKEMATCH #2668), which keep the subtraction order; rwsdk3's probe bracket round
-   `src->y * 255.0f` isn't needed with them. */
+   `src->y * 255.0f` isn't needed with them. (rwnat, 2026-11-15) UBYTE4N's volatile read is not needed and is gone;
+   D3DCOLOR's two remain. There the SDK object loads dst[1] and dst[0] into al and subtracts the register, where VC6
+   folds each plain load into `sub bl, [mem]` (FoldLoadIntoUse: a temp with a def and one use that can take memory).
+   Unchanged (36 lines): casts of the sum or each byte to RwUInt8/RwUInt32/RwInt32, 255, 0xff - (a + b + c), the
+   remainder as `-=` statements (c4: 37) */
 /* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstV3d, each loop walks a copy of mem, dst */
 /* (rwsweep, 2026-11-15) OPERAND RANK (commute), not scheduling or allocation: still 4 lines off
    d3d9vertexdeclaration.obj, all in D3DCOLOR's `0xff - ...` remainder, where the SDK object subtracts dst[0] ([ecx])
@@ -233,8 +237,9 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                 dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                 dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                /* FAKEMATCH (#2668): as D3DCOLOR's */
-                dst[0] = 0xff - dst[2] - dst[3] - *(volatile RwUInt8 *)&dst[1];
+                /* (rwnat, 2026-11-15) plain reads: with D3DCOLOR's volatile reads this remainder keeps the SDK
+                   object's order by itself (both plain: 40 lines off; only D3DCOLOR's plain: 36) */
+                dst[0] = 0xff - dst[2] - dst[3] - dst[1];
             }
 
             src++;

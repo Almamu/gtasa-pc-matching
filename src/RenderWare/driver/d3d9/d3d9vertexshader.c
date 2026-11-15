@@ -1442,6 +1442,10 @@ typedef struct D3D9VSLightList
    the priorities. In the SDK object lighting is not one range either: the atomic arm keeps it in ebx, the sector arm
    in edi (with 15 in ebx), and each arm ends `mov eax, ebx` / `mov eax, edi` into the `if (lighting)` test, i.e. VC6
    split it per arm. The two arms as static helpers returning lighting (inlined) are worse (216 off) */
+/* (rwnat, 2026-11-15) Where the light-loop links are declared doesn't matter (VC6 builds ranges from def-use webs):
+   the atomic arm walking its lights with cur/end, or curLight/endLight or curSector/endSector declared with cur/end,
+   give the same object (197 off, 85 masked). One `lighting = FALSE;` ahead of the type test instead of one per arm is
+   worse (245): the SDK object's per-arm ranges need the per-arm assignments */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)

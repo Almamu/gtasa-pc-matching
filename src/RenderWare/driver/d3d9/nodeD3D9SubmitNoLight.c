@@ -259,6 +259,13 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    zero's entry range holds ebx before piece 84 is coloured (or piece 84 isn't formed). Lowering 84's prio does nothing,
    since it is already its pass's lowest. Beyond that, the SDK object gives primCount esi in the indexed path (a store
    to its slot in each case) and switches on a copy of primType, which it keeps in ecx */
+/* (rwnat, 2026-11-15) Natural zero stores, checked against rwcore.lib's nodeD3D9SubmitNoLight.obj (226 off now):
+   `RwUInt32 primCount = 0;` gives 182 (96 masked) and the SDK object's length (585), with the zero in ebx and
+   vertices' pieces in memory as there, and `void *lockedVertices = NULL;` 197 (91 masked), but each keeps its own
+   store of 0 at the entry (`mov [esp+10h], ebx`), which the SDK object doesn't have, so neither is its form: they are
+   the "one more memory use of 0" the zero's piece needs (#2677), paid for with an extra instruction. `hr = D3D_OK`,
+   `numIndices = 0`, `vertexDecl = NULL` and a zero primType are folded (226); useTexCoords = FALSE at its declaration
+   with only the TRUE arm assigning gives 215 */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
