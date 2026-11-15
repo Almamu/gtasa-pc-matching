@@ -232,16 +232,14 @@ bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
 {
     CRect rect = GetBoundRect();
 
-    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
 
-    // FAKEMATCH (#1766): the bracket round each midpoint (57 bytes off without). The original's rows for these two lines
-    // are all at column 19, where the right-hand side starts, so it called a macro whose expansion brackets its
-    // argument; its name isn't in the DWARF
-    int32 nMiddleX = CMaths::Floor(((rect.left + rect.right) * 0.5f) / 50.0f + 60.0f);
-    int32 nMiddleY = CMaths::Floor(((rect.bottom + rect.top) * 0.5f) / 50.0f + 60.0f);
+    // the macro's bracket round each midpoint is what cl needs (57 bytes off without)
+    int32 nMiddleX = SECTOR_FROM_COORD((rect.left + rect.right) * 0.5f);
+    int32 nMiddleY = SECTOR_FROM_COORD((rect.bottom + rect.top) * 0.5f);
 
     return x == nMiddleX && y == nMiddleY;
 }
@@ -418,8 +416,13 @@ CEntity::~CEntity()
     ResolveReferences();
 }
 
-// The headings in degrees are bracketed as Android's RADTODEG(x) macro writes them: without, cl 13 adds the rotations
-// right after the fmuls instead of just before each is stored
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant). libGTASA has both operations of each heading conversion in CreateEffects at one column, a macro's, and its
+// outer brackets are what cl 13 needs: without them it adds the rotations right after the fmuls instead of just before
+// each is stored
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 void CEntity::CreateEffects()
 {
     m_nFlags.bHasRoadsignText = false;
@@ -500,8 +503,8 @@ void CEntity::CreateEffects()
             }
 
             int32 eeIndex = CEntryExitManager::AddOne(
-                posn.x, posn.y, posn.z, ee.prot + (GetHeading() * 180.0f / PI), ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
-                spawn.z, ee.spawnrot + (GetHeading() * 180.0f / PI), ee.areacode, ee.flags + (ee.extraFlags << 8),
+                posn.x, posn.y, posn.z, ee.prot + RADTODEG(GetHeading()), ee.wx, ee.wy, 0.0f, spawn.x, spawn.y,
+                spawn.z, ee.spawnrot + RADTODEG(GetHeading()), ee.areacode, ee.flags + (ee.extraFlags << 8),
                 ee.extracol, ee.openTime, ee.shutTime, 0, ee.cTitle);
 
             if (eeIndex != -1)
@@ -1196,10 +1199,10 @@ void CEntity::Add(const CRect &unclippedRect)
 
     if (m_nFlags.bIsBIGBuilding)
     {
-        int32 nLeft = clippedRect.left / 200.0f + 15.0f;
-        int32 nBottom = clippedRect.bottom / 200.0f + 15.0f;
-        int32 nRight = clippedRect.right / 200.0f + 15.0f;
-        int32 nTop = clippedRect.top / 200.0f + 15.0f;
+        int32 nLeft = WORLD_TO_LOD_SECTOR(clippedRect.left);
+        int32 nBottom = WORLD_TO_LOD_SECTOR(clippedRect.bottom);
+        int32 nRight = WORLD_TO_LOD_SECTOR(clippedRect.right);
+        int32 nTop = WORLD_TO_LOD_SECTOR(clippedRect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {
@@ -1212,10 +1215,10 @@ void CEntity::Add(const CRect &unclippedRect)
     }
     else
     {
-        int32 nLeft = CMaths::Floor(clippedRect.left / 50.0f + 60.0f);
-        int32 nBottom = CMaths::Floor(clippedRect.bottom / 50.0f + 60.0f);
-        int32 nRight = CMaths::Floor(clippedRect.right / 50.0f + 60.0f);
-        int32 nTop = CMaths::Floor(clippedRect.top / 50.0f + 60.0f);
+        int32 nLeft = SECTOR_FROM_COORD(clippedRect.left);
+        int32 nBottom = SECTOR_FROM_COORD(clippedRect.bottom);
+        int32 nRight = SECTOR_FROM_COORD(clippedRect.right);
+        int32 nTop = SECTOR_FROM_COORD(clippedRect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {
@@ -1264,10 +1267,10 @@ void CEntity::Remove()
 
     if (m_nFlags.bIsBIGBuilding)
     {
-        int32 nLeft = clippedRect.left / 200.0f + 15.0f;
-        int32 nBottom = clippedRect.bottom / 200.0f + 15.0f;
-        int32 nRight = clippedRect.right / 200.0f + 15.0f;
-        int32 nTop = clippedRect.top / 200.0f + 15.0f;
+        int32 nLeft = WORLD_TO_LOD_SECTOR(clippedRect.left);
+        int32 nBottom = WORLD_TO_LOD_SECTOR(clippedRect.bottom);
+        int32 nRight = WORLD_TO_LOD_SECTOR(clippedRect.right);
+        int32 nTop = WORLD_TO_LOD_SECTOR(clippedRect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {
@@ -1280,10 +1283,10 @@ void CEntity::Remove()
     }
     else
     {
-        int32 nLeft = CMaths::Floor(clippedRect.left / 50.0f + 60.0f);
-        int32 nBottom = CMaths::Floor(clippedRect.bottom / 50.0f + 60.0f);
-        int32 nRight = CMaths::Floor(clippedRect.right / 50.0f + 60.0f);
-        int32 nTop = CMaths::Floor(clippedRect.top / 50.0f + 60.0f);
+        int32 nLeft = SECTOR_FROM_COORD(clippedRect.left);
+        int32 nBottom = SECTOR_FROM_COORD(clippedRect.bottom);
+        int32 nRight = SECTOR_FROM_COORD(clippedRect.right);
+        int32 nTop = SECTOR_FROM_COORD(clippedRect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {

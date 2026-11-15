@@ -3021,7 +3021,7 @@ void CObject::ProcessGarageDoorBehaviour()
 
         if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
         {
-            GetMatrix().tz = BaseCoors.z + DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f;
+            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * 0.48f + BaseCoors.z;
 
             float Angle = CGarages::aGarages[m_Garage].Openness;
             if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
@@ -3040,7 +3040,7 @@ void CObject::ProcessGarageDoorBehaviour()
             }
             else
             {
-                GetMatrix().tz = BaseCoors.z + DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f;
+                GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / 1.1f + BaseCoors.z;
             }
         }
 

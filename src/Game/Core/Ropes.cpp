@@ -451,6 +451,10 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (wl11, 2026-11-15) Not #2579's rank rule: the commute lines of `WeightSpeed -= DotPr * Diff` (and of
+// `WeightSpeed += RopeBaseSpeed`) have no `[tvN+0]` address temporary, only front-end symbols (DotPr $396, Diff's
+// split members y $400, x $402, z $406), so no late-temp shift turns one component; the gap stays the split members'
+// numbering (Diff.y and Diff.z below DotPr's rank, Diff.x above it).
 // (solo47, 2026-11-14) The winch's `m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f`: libGTASA's
 // columns put the time step ahead of PadPosition (as Android's text has it), and the bytes are the same either way;
 // the `fsubr` and the positive 0.00001f (858c14) say `-=`, where Android has `+= ... * -0.00001f`.

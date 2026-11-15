@@ -969,50 +969,9 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
     return bFoundPoint;
 }
 
-#ifdef NONMATCHING
-// (gz1, 2026-11-15) Not a Z1 shape (#2531): libGTASA's DWARF has the same blocks as this text (the loop's, fDot's and
-// t's), and the 16 masked instructions are all the dot products' term order.
-// (steam3, 2026-11-14) Steam's 610fd0 is this function (`likely` pair; 324 instructions on both sides, same calls):
-// VC10 is 34 instructions off it, all x87 operand order in the dot products (Steam loads w/v1's member first) plus
-// Steam's fabs. Swapping DotProduct's arguments for fDot or for f1/f2 leaves VC10 at 34 (and cl 13 at 16), so the
-// order is the compilers' or Steam's own Vector.h, not this text: no lead.
-// (clangcol, 2026-11-14) The original's columns, checked against r15c clang on candidate lines, give the shape here:
-// f1 and f2 are `DotProduct(v1,normals[i]) + ds[i]` (DotProduct's own rows, then the add at 1451:46 and 1452:46),
-// normals[i] is DotProduct's v2 (its loads sit at v2's columns), and t recomputes the dot product, as here: its
-// negation and divide are at 1490:22 and :58, which `-(DotProduct(v1,normals[i]) + ds[i]) / fDot` gives and `-f1 / fDot`
-// can't. The tail's Magnitude is one level deeper (1528:25, inside an if) as here. No sum is a macro or written out,
-// so the x, y, z sums aren't a matter of form.
-// (swaps, 2026-11-14) One float bracket ahead of the dot products (round f1's or f2's sum, or round -fTolerance in
-// their tests) moves the loop's pointer tvs, but gives 36-44 bytes, never the original's x, y, z sums: the normals read
-// through the pointer rank only 0, 4000h, 8000h or C000h (+8) by the tv's number mod 4, which no single value turns
-// into x, y, z with w's members at x $203, y $222, z $388.
-// (u45, 2026-11-13) Fourth pass's U4 (a natural reference local as the missing symbol): `const CVector &normal =
-// normals[i];` for the two plane products changes nothing (16 bytes); `const CVector &vPedPos = ped.GetPosition();`
-// copied into v1 is 38, and also read for the planes' height 741; a reference for vTarget 38.
-// (mtx, 2026-11-13) Still 16 bytes with Android's never-read bStartIsInside/bEndIsInside given dead `= false` stores
-// (in the iSide > 0 arms, or with iSide = 1, each or both): cl drops them without moving any number. v1.z or v2.z for
-// the planes' height names the member early but reads the stack copy, not the ped's matrix (727 bytes).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: operand order (commute log, lines
-// 982/983/1005): each term's rank is 8038h + 64 * the vector member's number, v1 x$202 y$384 z$390, v2 x$201 y$223
-// z$389, w x$203 y$222 z$388, so z, y, x. y and z are numbered in C2's later pass; v1/v2 built member by member (any
-// order) is 775+ bytes, declared-then-assigned or the other way round no change.
-// 16 bytes: the original sums every dot product in the loop x, y, z; the inline DotProduct gives z, y, x for f1 and f2
-// and y, x, z for fDot. Written out, z + (y + x) fixes f1 and f2, but then no order of fDot's terms keeps them (the 36
-// orders of both written out are 38 to 56 bytes off). Recomputing t from the dot product, as Android does, rather
-// than from f1 is what keeps f1 on the FPU stack and gives f2 its stack slot
-// Also tried (2026-11-11): parenthesis searches, valued-locals probes at the top and in the loop, DotProduct's operands
-// swapped, ds[i] first, non-const locals, v1/v2 assigned after declaration: all 16 bytes; the products written out
-// (any grouping) are now 610+ bytes off
-// Also unchanged (p2d): every DotProduct call bracketed (all, each, f1 and f2's sums), a reference for normals[i], 9-24
-// valued dummy locals, the dead bStartIsInside/bEndIsInside and fTolerance/fStartLength dropped (any mix), wt hoisted.
-// Also tried (p3b): v1/v2 assigned whole after declaration or member by member, w as `v2 - v1` (16 bytes or worse).
-// Can't be dual: Steam's 610fd0 is another source, comparing fabs of the plane dot product with 0.001 (`fld st(0)`,
-// `fabs`), where 1.0 compares the dot product itself (du4, 2026-11-12).
-// (na3, 2026-11-12) #1988's parentheses round DotProduct's return took this to 50 bytes: every dot product then sums
-// z, y, x. The two fDot calls in parentheses of their own bring it back to the 16 above (f1 and f2 still z, y, x
-// against the original's x, y, z); swapping or bracketing f1, f2 or t's calls, or f1 and f2 written out in three
-// orders with fDot in five forms (610+), are no better.
-// (na6, 2026-11-12) Not the valued-locals count: 0 to 63 `int zzN = 0;` probes at the top of the body all stay 16 bytes.
+// The dot products' terms are summed by their address temporaries' numbers mod 4 (#2579): with Android's
+// unbracketed fDot = DotProduct(normals[i], w), the normals' x and z temporaries are 3 mod 4 and y's 1, which gives
+// the original's x, y, z in every sum (the bracketed fDot calls kept for #1988 left all three at 2 mod 4: z, y, x).
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
                                                  float &fIntersectionLength)
 {
@@ -1064,7 +1023,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
 
         if (iSide1 > 0)
         {
-            const float fDot = (DotProduct(normals[i], w));
+            const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -1075,7 +1034,7 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         }
         else if (iSide2 > 0)
         {
-            const float fDot = (DotProduct(normals[i], w));
+            const float fDot = DotProduct(normals[i], w);
             if (fDot > 0.001f)
             {
                 const float t = -(DotProduct(v1, normals[i]) + ds[i]) / fDot;
@@ -1093,7 +1052,6 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
     }
     return !bIntersection;
 }
-#endif
 
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
 {

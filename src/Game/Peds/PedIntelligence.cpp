@@ -2491,6 +2491,10 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 // of line and stores ebx (&pVehicle->m_vecMoveSpeed) to [esp+28h] (cornerAngle's slot): a dead store cl 13 kept, so
 // the original's target was probably something cl 13 couldn't prove dead. A pointer local (declared in the arm, at
 // the block's top, or NULL-initialised) doesn't keep it; vecHitOffset = m_vecMoveSpeed leaves code in VC10.
+// (pullsweep, 2026-11-15) fMinVel is an if/else: the original stores each value in its own arm with a `jmp` over the
+// default (`je; mov ecx, [trailer]; mov [esp + 14h], ecx; jmp; mov edx, [min]; ...`), where Android's default-first
+// form stores the default, then overrides it. 2713 -> 2118 bytes (888 -> 740 differing lines); a ternary gives the
+// same. The rest is the dead store below (one byte short from here on) and the four-byte slot shifts.
 void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
@@ -2503,9 +2507,11 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
             {
                 CVehicle *pVehicle = (CVehicle *)ped.GetDamageEntity();
                 float fVehicleSpeedSqr = pVehicle->m_vecMoveSpeed.MagnitudeSqr();
-                float fMinVel = ms_fMinVelToDamagePedSqr;
+                float fMinVel;
                 if (pVehicle->m_pTowingVehicle)
                     fMinVel = ms_fTrailerMinVelToDamagePedSqr;
+                else
+                    fMinVel = ms_fMinVelToDamagePedSqr;
 
                 if (pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN && pVehicle->m_nPhysicalFlags.bInfiniteMass &&
                     ped.GetIsStuck() && ped.GetIsStanding() && !ped.m_pGroundPhysical && fVehicleSpeedSqr > 0.0001f)

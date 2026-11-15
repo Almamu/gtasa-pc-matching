@@ -261,6 +261,9 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    -1 offsets between its pushes), the skinning loops' mul and mad arms share their tail calls in the original, and
    the effect switch's arms and the normal map path's colour outputs are laid out differently; in that path the
    original also tests a slot that holds effect - 1 where this has normalizeNormals, which is worth checking */
+/* (rwsweep, 2026-11-15) STRUCTURE: rpworld.lib's object is a later revision (2425 lines off it, its first block
+   clears five locals ours doesn't have), so only the exe is a target. Against the exe the calls differ by one device
+   vtable call ([reg+0f0h], 212 against 213): a missing statement, not allocation, scheduling or inlining */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
@@ -1419,6 +1422,12 @@ typedef struct D3D9VSLightList
     const RpLight *lights[D3D9MAXLIGHTS];
 } D3D9VSLightList;
 
+/* (rwsweep, 2026-11-15) COLOURING (197 off, 85 masked): the first difference is the zero, `xor edx, edx` ahead of
+   the pushes in the SDK object against `xor ebx, ebx` here. The next hunk (the SDK's single `mov eax, [ecx+8]` after
+   the type test's join, ours one per arm) follows from it: VC6 cross-jumps the flags read only when both arms leave
+   the pointer in the same register. The zero's tv0 pieces in our colour log all go to memory or eax, so
+   the ebx zero isn't one of them (not traced further). Requirement: the entry zero held in edx, as the SDK object
+   has it */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)

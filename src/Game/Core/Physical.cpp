@@ -219,10 +219,10 @@ void CPhysical::RemoveAndAdd()
 
     CRect rect = GetBoundRect();
 
-    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
@@ -1103,10 +1103,10 @@ void CPhysical::Add()
 
     CRect rect = GetBoundRect();
 
-    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
@@ -2086,7 +2086,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (1.0f + MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f);
         else if (!pPhysical->m_nPhysicalFlags.bDoorPhysics)
             MassMultB = 10.0f;
 
@@ -2680,7 +2680,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
         if (GetIsTypePed() && ((CPed *)this)->IsPlayer() && pPhysical->GetIsTypeVehicle() &&
             (pPhysical->GetStatus() == STATUS_ABANDONED || pPhysical->GetStatus() == STATUS_WRECKED ||
              m_nFlags.bHasHitWall))
-            MassMultB = 1.0f / (MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f + 1.0f);
+            MassMultB = 1.0f / (1.0f + MAX(0.0f, pPhysical->m_fMass - 2000.0f) * 0.0002f);
         else
             MassMultB = 10.0f;
 
@@ -4230,10 +4230,10 @@ void CPhysical::ProcessShift()
     if (GetIsTypeVehicle())
         m_nPhysicalFlags.bHalfSpeedCollision = true;
 
-    nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-    nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-    nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-    nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+    nLeft = SECTOR_FROM_COORD(rect.left);
+    nBottom = SECTOR_FROM_COORD(rect.bottom);
+    nRight = SECTOR_FROM_COORD(rect.right);
+    nTop = SECTOR_FROM_COORD(rect.top);
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
@@ -4250,10 +4250,10 @@ void CPhysical::ProcessShift()
     {
         CWorld::AdvanceCurrentScanCode();
         bool bReturnLater = false;
-        int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-        int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-        int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-        int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+        int32 nLeft = SECTOR_FROM_COORD(rect.left);
+        int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+        int32 nRight = SECTOR_FROM_COORD(rect.right);
+        int32 nTop = SECTOR_FROM_COORD(rect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {
@@ -4446,7 +4446,7 @@ void CPhysical::ProcessCollision()
 
     for (uint16 i = 1; i < nNumChecks; i++)
     {
-        CTimer::SetTimeStep(fStepTime * i);
+        CTimer::SetTimeStep(i * fStepTime);
 
         ApplySpeed();
 
@@ -4582,10 +4582,10 @@ bool CPhysical::CheckCollision()
     CWorld::AdvanceCurrentScanCode();
 
     CRect rect = GetBoundRect();
-    int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);
-    int32 nBottom = CMaths::Floor(rect.bottom / 50.0f + 60.0f);
-    int32 nRight = CMaths::Floor(rect.right / 50.0f + 60.0f);
-    int32 nTop = CMaths::Floor(rect.top / 50.0f + 60.0f);
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
 
     for (int32 y = nBottom; y <= nTop; y++)
     {

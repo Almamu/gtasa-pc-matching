@@ -357,6 +357,9 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 // Kept out of the headers: a new declaration there moves Stats.cpp's #1259 pad and Init_overlay.cpp's #1600 pad.
 // TheCamera's byte at 0x20 (_pad1f[1]) is unnamed for the same reason
 #define ANIM_STEALTH_READY ((AnimationId)347)
+// Android's DEGTORAD (its PedIK.cpp and TaskJumpFall.cpp define it so): libGTASA has ProcessSwimAnims' dive-angle
+// conversion at one column, a macro's
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 // Android's CWeapon::ms_fExtinguisherAimAngle
 extern "C" float unk_8d610c;
 
@@ -1972,7 +1975,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                 if (m_fDiveSurfaceSpeed <= -2.0f)
                     m_fDiveAngle = 80.0f * PI / 180.0f;
                 else
-                    m_fDiveAngle = SWIM_DIVE_UNDER_ANGLE * PI / 180.0f;
+                    m_fDiveAngle = DEGTORAD(SWIM_DIVE_UNDER_ANGLE);
                 m_fDiveSurfaceSpeed = 0.0f;
             }
         }

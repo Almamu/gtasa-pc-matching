@@ -3161,13 +3161,17 @@ void CMenuManager::ProcessFileActions()
     }
 }
 
+// Android's SCREEN_SCALE_X (its PostEffects.cpp), in PostEffects.cpp's PC operand order: libGTASA has the conversion,
+// divide and multiply of each `10.0f` margin in DrawWindowedText at one column, a macro's
+#define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
+
 void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header, char *Body, uint8 align)
 {
     CRect TextBox;
 
-    CFont::SetWrapx(x + width - 10.0f * (RsGlobal.screenWidth / 640.0f));
-    CFont::SetRightJustifyWrap(x - width + 10.0f * (RsGlobal.screenWidth / 640.0f));
-    CFont::SetCentreSize(width - 2.0f * (10.0f * (RsGlobal.screenWidth / 640.0f)));
+    CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
+    CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
+    CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
     CFont::SetOrientation(align);
     CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
@@ -3189,9 +3193,9 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header,
 
     if (Body && Body[0])
     {
-        CFont::SetWrapx(x + width - 10.0f * (RsGlobal.screenWidth / 640.0f));
-        CFont::SetRightJustifyWrap(x - width + 10.0f * (RsGlobal.screenWidth / 640.0f));
-        CFont::SetCentreSize(width - 2.0f * (10.0f * (RsGlobal.screenWidth / 640.0f)));
+        CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
+        CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
+        CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetOrientation(align);
         CFont::SetScale(StretchX(0.7f), StretchY(1.0f));

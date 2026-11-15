@@ -1965,6 +1965,11 @@ void CBrightLights::Render()
 
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
+// (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
+// is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
+// the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z
+// $418-$526), so tvhook has nothing to count. ch22's requirement still holds, shifted: the overflow pool has to open
+// 16 to 24 pools later (the up row's x at $1204-$1493 where it is $677), i.e. 500+ more symbols ahead of it.
 // (y2m, 2026-11-14) Header members can't give the numbers below: 1 to 32 declarations at file scope ahead of the unit
 // (structs with a static data member and a method, through /FI) leave this function's code exactly as it is, as the
 // camera rows' and temporaries' numbers are per function.

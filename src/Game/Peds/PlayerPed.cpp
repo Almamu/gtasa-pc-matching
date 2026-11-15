@@ -2227,6 +2227,14 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // instruction for instruction (x87 and those selects only), so no integer move is missing ahead of the turn: the copy's
 // pointer comes in already turned (eax in the original, ecx here). `CVector vecForward(...)`, `CVector vecForward;
 // vecForward = ...;`, and vecForward declared ahead of the cone test and assigned in it give the same bytes.
+// (scratch13, 2026-11-15) cl 13's scratch picker (docs/symptoms/2026-11-15-0912-*) showed the original takes one
+// round-robin pick fewer from the pool's flags load to the copy: the flags load takes eax with ecx and edx busy from
+// any start, so the copy itself had to have one turn fewer. `GetMatrix().GetForward()` (Android's accessor, also used
+// for fOrientationOfPlayer as Android does) gives the copy's address an `lea` off the matrix pointer, which takes that
+// pointer's register by preference with no turn: the copy, the CVector calls and TargetWeaponRangeMultiplier's and
+// EvaluateTarget's arguments are now the original's (126 -> 93 bytes). Left: FindObjectsInRange's `false`s from esi
+// (above), and the loop latch's two reloads (pool and the slot offset), split pieces the colourer gives edx/ecx where
+// the original has ecx/edx, which no scratch pick touches.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
@@ -2245,7 +2253,7 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 
     CEntity *pTargetEntity = NULL;
     float fTargetValue = -10000.0f;
-    float fOrientationOfPlayer = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+    float fOrientationOfPlayer = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
 
     CPad *pPad;
     if (GetPedType() == PEDTYPE_PLAYER1)
@@ -2320,7 +2328,7 @@ bool CPlayerPed::FindWeaponLockOnTarget()
                 fAngle += TWOPI;
             if (ABS(fAngle) < WiderTargetAngleCone * (PI / 360.0f))
             {
-                CVector vecForward = m_pMat->GetForward();
+                CVector vecForward = GetMatrix().GetForward();
                 vecForward.Normalise();
                 CVector vecConePos = GetPosition() - vecForward * ConeShift;
                 fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - vecConePos.x,
