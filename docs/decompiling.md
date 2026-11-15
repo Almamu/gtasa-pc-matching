@@ -1225,9 +1225,15 @@ C2LOG:	blocks CRadar::DisplayThisBlip order final: L83307@318 L83308@345 L83311@
 - `pull L<n> after jmp@<line>`: the jump is deleted and the block at the label, which is later in the function and not
   fallen into, is laid out right after it (the blocks in between move down). `move` is the same from the second loop,
   for a block that isn't fallen into wherever it is.
-- `copy L<n> for jmp@<line> cost=<c> limit=<l> call=<0|1> -> copied|kept`: a block that ends the function soon (a
-  return) is copied in place of a jump to it if its cost, in C2's units (1 or 2 per instruction), is at most the limit,
-  20 at `/O2`, and nothing in it stops it (`call=1`); the count stops once it's over the limit.
+- `copy L<n> for jmp@<line> cost=<c> limit=<l> call=<0|1> -> copied|kept`: a block that ends in a `jmp` or a return
+  (a join inside the function as well as the function's end) is copied in place of a jump to it if its cost is at most
+  the limit, 20 at `/O2`; the count stops once it's over the limit. The cost is the block's encoded bytes, a `jmp`
+  counted as 5. Calls don't stop it: `call=` stayed 0 for plain, `__stdcall`, pointer and EH-frame calls, and a
+  two-call tail of 18 bytes was copied into both other arms
+  ([11-15-2022](symptoms/2026-11-15-2022-the-late-layout-pass-copies-short-merged-tails-back-so-the-kept-copy-only-shows-where-whole-blocks-went.md),
+  which corrects "the copy refuses calls"). A join one over the limit stays shared: 522d40's mouse arm join costs 21, as
+  its zero store is `mov [m], 0` where the original's `mov [m], ecx` is one less (open,
+  [11-13-1344](symptoms/2026-11-13-1344-the-layout-pass-copies-a-join-into-each-arm-at-a-cost-of-20-and-an-immediate-store-costs-one-more.md)).
 
 Which copy a cross-jump keeps is decided by the order of the pair in the label's list of jumps (a jump C2 gives a label
 goes to the front of it), so a change that only reorders cases or returns can move which copy is kept, with the same
@@ -1299,6 +1305,125 @@ What the layout says the source was:
   with its own copy of a store is an inlined callee's early return (VC6, [11-13-1202](symptoms/2026-11-13-1202-vc6-a-failing-path-after-the-return-with-its-own-copy-of-a-store-is-an-inlined-callees-early-return.md)).
 - **EH states** are numbered in source order, so the branch whose `new` has state 0 came first, whatever the layout
   ([11-13-0657](symptoms/2026-11-13-0657-eh-states-give-the-source-order-of-two-branches-cl-laid-out-the-other-way-round.md)).
+- **A shared block in two pieces**, its head after one branch and its tail after another with jumps both ways, was
+  two copies merged from both ends: write the block in both branches, as Android does (738b20; copies only merge once
+  their registers agree, so one copy a turn off says the difference left is ahead of it,
+  [11-13-0707](symptoms/2026-11-13-0707-a-shared-block-in-two-pieces-was-two-copies-merged-from-both-ends.md)). The
+  same for an address worked out ahead of a test and read at fixed offsets in both arms: the arms' identical address is
+  `merge hoisted` above the test, so write the statement reading the element in both arms (4e0450, 37 to 16 masked,
+  [11-15-0434](symptoms/2026-11-15-0434-an-address-worked-out-ahead-of-a-test-is-a-shared-head-of-both-arms.md)). But a
+  tail the original reaches through `mov edi, k; jmp tail` from several arms had one variable there: written out, each
+  copy gets its constant propagated and never merges back
+  ([11-15-0202](symptoms/2026-11-15-0202-a-written-out-tail-fed-by-a-per-path-constant-never-merges-back.md), 695090).
+- **Early returns.** An `if (A() || B) return false;` the original has in place, not before the epilogue, was two `if`s
+  (614720, 88 to 61 masked,
+  [11-14-2304](symptoms/2026-11-14-2304-an-early-return-false-laid-out-at-the-end-was-two-ifs.md)); an early return
+  after a loop that the original merges into the end block was a test whose failure edge goes there straight, one `if`
+  round the body or a term of the `||` chain (5ddeb0, open,
+  [11-13-1214](symptoms/2026-11-13-1214-an-early-return-after-a-loop-isnt-merged-into-the-moved-end-block.md)).
+  `if ((a[i] ^ a[j]) && f()) return false;` was `if (a[i] ^ a[j]) if (f()) return false;` (71e5d0,
+  [11-15-0141](symptoms/2026-11-15-0141-an-and-test-with-a-call-was-an-if-nested-in-an-if.md)).
+- **A select stored early.** `g = (t == A || t == B) ? X : Y;` stores `Y` ahead of the second test (`retarget over`);
+  the original's two stores and `jmp` are the `||` evaluated as a bool value and tested, here the game's own
+  `CPedType::IsFemaleType(...)`, which libGTASA's columns spell (4e3a00; the DWARF lists no inline, as clang's selects
+  took the caller's line,
+  [11-14-1105](symptoms/2026-11-14-1105-a-ternary-on-an-or-is-stored-early-where-a-tested-bool-keeps-the-jmp.md)).
+- **Tests clang drops.** A loop condition tested again inside the body, or latch tests that are always false, aren't in
+  libGTASA as clang propagates the range; cl 13 has no range propagation and keeps them, so write them in (614720,
+  60 to 29 masked, [11-14-2304](symptoms/2026-11-14-2304-a-test-repeated-inside-a-loop-that-clang-drops-is-in-the-originals-text.md)).
+
+#### Block order, the late layout pass and if-conversion
+
+What happens to the blocks between the front end and the listing, in order (cl 13; each step read in C2 and checked on
+tiny cases or with tuple dumps):
+
+1. **The order at `order regs` is a reverse postorder** ([11-15-0209](symptoms/2026-11-15-0209-order-regs-is-reverse-postorder-with-the-jump-target-visited-first.md),
+   1026 functions of four files exact). The front end's order is the source's (a `for` is `init; jmp test; incr; test:
+   jcc exit; body; jmp incr`, a `while` `test: jcc exit; body; jmp test`); `10735cd3` relinks it in reverse postorder of
+   a depth-first walk from the entry that takes a conditional jump's target first and its fall-through second, a jump
+   table's `default` first and then the cases in reverse source order, and a compare-chain switch's cases in ascending
+   value order, then the `default`; the exit goes last. So after a `jcc` the blocks only the fall-through reaches come
+   first: an `if (a || b)`'s `else` ahead of its `then`, a `for`'s increment after its body, a table's `default` after
+   every case, a small switch's cases in descending value order whatever the source order, a block that leaves a loop
+   after the loop. The loop pass then moves blocks inside a loop's span that aren't in the loop out to just after it,
+   and rotates a loop whose last block jumps back to a header that tests. Nothing else moves a block before `order
+   regs`: threading only relabels, and register allocation adds empty edge blocks before each edge's target. A block
+   whose only successor is a later block X always comes before X (6ed9a0's frame order came from an argument, not the
+   layout).
+2. **Threading** (`retarget known`, `107043ad`; [11-15-2040](symptoms/2026-11-15-2040-cl-13-threads-a-float-test-only-into-one-with-the-same-condition.md)).
+   For each block A ending in a `jcc` and each successor S whose first real code (after at most one assignment, through
+   jumps and fall-throughs) is a compare and a `jcc` on the same operands (in either order, the condition swapped with
+   them), S's outcome on that edge is known when S has the *same* condition code; the inverse works only for integer
+   compares, or for a float one when A's condition is `!=`. S mustn't come before A, and must be in A's EH region. The
+   conditions are C1's: `c ? a : b` and `if` jump to the else arm on `!c`, and a bare `!` at the top of a `?:` condition
+   is dropped by swapping the arms, so `!(1.0f < x) ? x : 1.0f` is `1.0f < x ? 1.0f : x`. Spellings that keep the inverse
+   at the top: `!(1.0f < x) == 0`, `!= 0`, `== false`, `< 1`. 4e2ee0's retest matched as `!(1.0f < x) == 0 ? 1.0f : x`
+   (FAKEMATCH #2678). This retracts 11-15-1636's "a folded `/ 1.0f` stops later clamps threading": they were never
+   threaded, and the masked count hid the 3 displacement bytes. Known values are kept per variable, so a conversion
+   between a select and the test after it (a double `3.0` in `MIN`) stops it; every float-only form of 5618d0's clamp
+   threads the constant arm ([11-13-1316](symptoms/2026-11-13-1316-a-conversion-between-a-select-and-the-test-after-it-stops-the-jump-threading.md),
+   open). A header inline's `?:` is threaded through where the original's `if (...) return NULL; return ...;` keeps the
+   select: `CPool::GetSlot` as libGTASA's if/return (Pool.h:349:5 and 352) matched 5ef710 and took FAKEMATCH #2503 out;
+   defined after the class, as the DWARF has it, it costs two symbols per template member, which flips three
+   count-fragile functions ([11-15-0029](symptoms/2026-11-15-0029-an-inlines-ternary-select-gets-jump-threaded-where-the-originals-if-return-does-not.md)).
+3. **If-conversion**, in two stages that both have to refuse for a select between two constants to keep its branch
+   and both epilogues ([11-14-1104](symptoms/2026-11-14-1104-two-stages-if-convert-a-constant-select-and-the-original-escaped-both.md),
+   [11-14-1156](symptoms/2026-11-14-1156-a-select-with-the-first-arms-value-first-only-needs-stage-one-refused.md),
+   [11-15-2048](symptoms/2026-11-15-2048-if-conversion-visits-the-outer-test-before-an-inner-diamond.md)). Stage 1
+   (`1072ed9b`, which calls `1072f76f` per conditional jump, one pass forward after a cleanup to a fixed point) turns a
+   diamond into a select (`setcc` plus `lea`/`and`) when: the compare is the tuple before the jump; nothing else jumps
+   to the target label; the fall-through side is one assignment and a `goto` right before that label; the target side
+   one assignment to the same place, then the join or a `goto` to it; the type is an integer of 4 bytes or less, not a
+   pointer or float; not both compare operands constants; neither value a load through a pointer or volatile; and the
+   cost under the table at `10865c48` (12 with our flags). Stage 2, after register allocation, is the jump optimiser's
+   `over` rule (`10753a67`): `jcc L1; X; jmp L2; L1: Y; L2:` becomes `X; jcc' L2; Y`, and it only fired in 612f90 with
+   the -1 arm written first, so the original wrote the 7 arm first. Stage 1 reaches an outer test before a diamond inside
+   its arm, so code there that folds away later (`if (x) return -1; return -1;` after the first `return`) refuses the
+   outer test and leaves no code: any such compare gives 612f90's bytes, so the condition can't be recovered (FAKEMATCH
+   #2679). A one-armed `if` (`r = -1; if (!b) r = 7;`) is no diamond and keeps a branch into one shared epilogue.
+4. **Switch lowering** ([11-14-1103](symptoms/2026-11-14-1103-cl13-lowers-a-small-switch-as-a-sub-chain-only-when-a-delta-is-1-or-2.md),
+   `1078a0e9`). C2, not the front end, narrows a bool's switch back to the byte, drops the cases that go to the default,
+   merges neighbouring values into ranges, and with fewer than 4 ranges at `/O2` writes a compare chain (4 or more a
+   table). It writes the chain of subtractions (`sub` by the gap, `dec` for 1) only on an operand of 4 bytes or less,
+   with single upward non-negative values, and at least one gap of 1 or 2 counting from 0 (or a value outside a signed
+   char whose gap fits one); otherwise plain `cmp x, v; je` (`test` for 0), which the if-converter can turn into
+   `sete`/`lea`. The chain is expanded after if-conversion, so never converted. So `case true` alone gives `dec al` and
+   keeps its branch, `case false` alone is if-converted, and no switch on a bool gives `test al, al; jne` with both
+   branches kept.
+5. **The jump optimiser's cross-jumps** (the rules above). `merge sunk` is tried at each `jmp` in instruction order,
+   each walk going back through labels (it stops at instruction kinds 23, 24, 26, 16, at some calls, or after 30
+   instructions), so an earlier jump merges first and takes a whole copy; for it to share only the tail, the later pair
+   has to merge first ([11-14-1747](symptoms/2026-11-14-1747-sunk-cross-jumps-run-in-instruction-order-and-walk-through-labels.md), 72cae0).
+   A `then` arm whose `jmp` goes to an inner if's join first is tried against that join and only then retargeted, so a
+   later branch's `sunk` runs first; writing the join's assignment in each arm of the inner `if` matched 6e7d40
+   ([11-15-0034](symptoms/2026-11-15-0034-a-shared-join-after-an-inner-if-delays-its-arms-sunk.md)). A case left by a
+   `goto` to a label just ahead of another case's `break` goes through that case's join and comes out ahead of its arms'
+   jumps (627600, with the case written first, FAKEMATCH #2686,
+   [11-15-2119](symptoms/2026-11-15-2119-a-case-left-by-a-goto-is-threaded-with-the-arms-it-joins-and-goes-ahead-of-their-jumps.md)).
+6. **The late layout pass** (`10761e35`, after the jump optimiser in the same driver `10756ee4`;
+   [11-15-0711](symptoms/2026-11-15-0711-the-late-layout-pass-pulls-a-forward-jumps-target-only-when-nothing-falls-into-it.md)).
+   Its first loop walks the list once: at `jcc L1; jmp L2` it tries L2, then L1 inverting the pair; at a lone `jmp L` it
+   tries L. L is pulled up behind the jump J when the next item after J is another label, L is further down, the last
+   real instruction before L is a `jmp` or return (nothing falls into L), and the code from L runs to a `jmp` or return
+   E: J goes, L..E comes after J's block, and what lay between goes after E; pulls chain, with no size limit. The second
+   loop deletes jumps to the next instruction, `move`s, and `copy`s (above). So a join is pulled up behind one arm's
+   `jmp` exactly when the block before it ends in a jump. In reverse postorder the `jcc`'s target arm lands right before
+   the join and falls into it, so the pull needs a block between them or that arm's fall-through threaded elsewhere:
+   45d760's clamp as `Min` then `Max` (Max's test reads the global Min's 15.0 path just stored, so that path is
+   threaded past it), or 455000's NULL test after its else-if chain, whose own arm keeps a place between the last arm
+   and the join (FAKEMATCH #2610 keeps its store with `volatile`;
+   [11-15-1000](symptoms/2026-11-15-1000-a-null-test-after-an-else-if-chain-puts-its-arm-between-the-arms-and-the-join-so-the-join-is-pulled.md)).
+   A register edge block that falls into the join blocks the pull: work on the register difference, not the shape
+   ([11-15-0630](symptoms/2026-11-15-0630-a-register-edge-block-falling-into-a-join-stops-the-layout-pass-pulling-it.md), 457410).
+
+So for a short tail (20 or less) a `sunk` or a fallen-into `tail` merge that leaves a `jmp` behind is undone by the
+copy, and every arm ends with its own copy; the only trace of the merge is the instruction order inside each copy
+(sunk moves the matched instructions to the end, and the copy is taken from the kept one). Which copy was kept shows
+only where a whole block was deleted: a copy that started after a `jmp`, a `ret` or the table jump, whose label or
+table entry moves into the kept copy, so no `jmp` is left to copy back. `sunk` keeps the copy that falls into the
+jump's label (the arm laid out last before the join), and `tail` keeps the first live jump in the label's list, the one
+attached last, which for direct `return`s and `break`s is the last in source order, not layout (11-15-2022). Look at
+where the arms' `jcc`s and table entries land, not at the jumps.
 
 #### VC6's block layout
 

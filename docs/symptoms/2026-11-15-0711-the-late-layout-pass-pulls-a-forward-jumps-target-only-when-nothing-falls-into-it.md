@@ -1,5 +1,7 @@
 # The late layout pass pulls a forward jump's target up only when nothing falls into it
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original has an arm laid out after the join and the join's code up to the next unconditional

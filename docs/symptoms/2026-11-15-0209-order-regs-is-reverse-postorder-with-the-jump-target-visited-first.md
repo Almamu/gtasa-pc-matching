@@ -1,5 +1,7 @@
 # The block order at `order regs` is a reverse postorder with the jump's target visited first
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the `blocks ... order regs` line (and so the frame walk's ties and the register allocator's per-block walk,

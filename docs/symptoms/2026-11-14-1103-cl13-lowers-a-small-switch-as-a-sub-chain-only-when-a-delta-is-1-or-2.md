@@ -1,5 +1,7 @@
 # cl 13 lowers a small switch as a chain of subtractions only when a case is 1 or 2 past the one before it
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch with few cases compiles to `dec al; je` or `sub eax, N; je` in one function and to `cmp`/`test`

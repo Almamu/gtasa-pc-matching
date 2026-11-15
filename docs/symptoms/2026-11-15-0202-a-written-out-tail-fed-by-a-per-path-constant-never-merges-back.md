@@ -1,5 +1,7 @@
 # A written-out tail fed by a per-path constant never merges back
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original reaches one shared tail from several arms that each load a different value into the same

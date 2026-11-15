@@ -1,5 +1,7 @@
 # cl 13 threads a float test only into a later test with the same condition
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a float clamp, a MIN or a MAX, tests the same compare (say `1.0 < x`) twice, and one path should jump

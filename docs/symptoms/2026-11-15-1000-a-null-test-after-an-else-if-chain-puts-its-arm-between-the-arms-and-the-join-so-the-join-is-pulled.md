@@ -1,5 +1,7 @@
 # A NULL test after an else-if chain puts its arm between the arms and the join, so the join is pulled
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** one arm of an if/else-if chain is laid out first and falls into its copy of a shared tail and the code

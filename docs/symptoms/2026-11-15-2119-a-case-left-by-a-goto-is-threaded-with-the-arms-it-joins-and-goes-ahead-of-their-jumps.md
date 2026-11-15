@@ -1,5 +1,7 @@
 # A case left by a goto to another case's end is threaded with that case's arms and goes ahead of their jumps
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a switch case's short tail (`mov al, 3; jmp`) that the original keeps right after the table jump is

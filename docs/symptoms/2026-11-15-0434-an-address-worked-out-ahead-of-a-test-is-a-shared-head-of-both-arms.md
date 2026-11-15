@@ -1,5 +1,7 @@
 # An address worked out ahead of a test, read at fixed offsets in both arms, is a statement written in both arms
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original computes `slot + i * 12 + base` into a register before a compare and its jump, then reads

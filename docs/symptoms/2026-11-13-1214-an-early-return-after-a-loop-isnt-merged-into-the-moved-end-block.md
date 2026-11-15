@@ -1,5 +1,7 @@
 # An early return after a loop isn't merged into the end block
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** every `return -1` in the original goes to one `or eax, -1` just before the epilogue. With Android's run of

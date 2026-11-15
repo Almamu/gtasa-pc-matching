@@ -1,5 +1,7 @@
 # An early `return false` the draft lays out at the end was two ifs
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original's first early return is in place, `test al, al; jne L; mov al, [flag]; test al, al; je next;

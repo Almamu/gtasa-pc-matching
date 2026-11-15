@@ -1,5 +1,7 @@
 # A conversion between a float select and the test after it stops the jump threading
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a clamp between two constants, `MAX(MIN(x, 3.0f), 0.00001f)`: the original joins MIN's two arms on the x87

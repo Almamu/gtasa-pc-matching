@@ -1,5 +1,7 @@
 # `merge sunk` cross-jumps run in instruction order and walk through labels
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** three copies of one tail (two arms of an `if`/`else` and an arm further up that jumps to the same end

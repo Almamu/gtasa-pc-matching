@@ -1,5 +1,7 @@
 # A `(a ^ b) && call()` early return was an if nested in an if
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a run of `if ((a[i] ^ a[j]) && f(...)) return false;` tests over a small bool array has the original's

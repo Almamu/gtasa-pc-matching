@@ -1,5 +1,7 @@
 # A header inline's ternary select is jump-threaded where the original's if/return isn't, and moving a template member after its class costs two symbols
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a loop over a pool (`p = Pool.GetSlot(i); if (p) switch (p->GetType()) ...`) where the original works
