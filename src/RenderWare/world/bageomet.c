@@ -509,7 +509,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
     return geometry;
 }
 
-#ifdef NONMATCHING
+/* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's bageomet.obj) with the two volatile reads tagged FAKEMATCH #2666:
+   the tests read numVerts through a volatile copy, which ends its register range there (the SDK object's split). */
 /* (rwworld, 2026-11-15) VC6 colour log (#2535's kit): numVerts' range over the tests and the sizes (pass 2, prio -14:
    +4 and +2 for the two tests, -26 live through b2-b12, +4 and +6 for the two size uses) is coloured in edx, the only
    register free across it. The SDK object instead splits it (eax for the tests, memory for the sizes), which happens
@@ -567,11 +568,14 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     RwUInt32 gsize;
     RwUInt32 numTexCoordSets;
     RwInt32 flags;
+    /* FAKEMATCH (#2666): the tests read numVerts once through a volatile copy, so its register range ends at the
+       tests and the sizes read it from its slot (the SDK object's split) */
+    RwInt32 nv = *(volatile RwInt32 *)&numVerts;
 
     /* triangles index their vertices with 16 bits */
-    if (numVerts >= 0)
+    if (nv >= 0)
     {
-        if (numVerts < 65536)
+        if (nv < 65536)
         {
             if (numTriangles >= 0)
             {
@@ -597,7 +601,8 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
                         gsize += numVerts * numTexCoordSets * sizeof(RwTexCoords);
                     }
 
-                    gsize += numTriangles * sizeof(RpTriangle);
+                    /* FAKEMATCH (#2666): read through volatile, a scratch load as in the SDK object */
+                    gsize += *(volatile RwInt32 *)&numTriangles * sizeof(RpTriangle);
                 }
 
                 geometry = (RpGeometry *)RwMalloc(gsize, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
@@ -682,7 +687,6 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
 
     return NULL;
 }
-#endif
 
 const RpGeometry *RpGeometryTriangleSetVertexIndices(const RpGeometry *geometry, RpTriangle *triangle, RwUInt16 vert1,
                                                      RwUInt16 vert2, RwUInt16 vert3)
