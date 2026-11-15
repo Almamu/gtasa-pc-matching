@@ -1031,7 +1031,7 @@ int CTaskComplexFollowPointRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
         float dot = DotProduct(vec_to_current, vec_to_next);
         if (dot < 0.707f)
         {
-            float amt = (dot + 1.0f) / -1.707f + 1.0f;
+            float amt = 1.0f + (dot + 1.0f) / -1.707f;
             if (amt < 0.0f)
                 amt = 0.0f;
             else if (amt > 1.0f)
@@ -1447,7 +1447,7 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed *pPed, int iSubTaskType)
         float dot = DotProduct(vec_to_current, vec_to_next);
         if (dot < 0.707f)
         {
-            float amt = (dot + 1.0f) / -1.707f + 1.0f;
+            float amt = 1.0f + (dot + 1.0f) / -1.707f;
             if (amt < 0.0f)
                 amt = 0.0f;
             else if (amt > 1.0f)

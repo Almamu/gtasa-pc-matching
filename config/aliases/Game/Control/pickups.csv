@@ -58,6 +58,7 @@ name,label
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?Remove@CPickup@@QAEXXZ,_ZN7CPickup6RemoveEv
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
+?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?SetOrientation@CPlaceable@@QAEXMMM@Z,_ZN10CPlaceable14SetOrientationEfff
 ?SetPosition@CPlaceable@@QAEXABVCVector@@@Z,CPlaceable__SetPositionVector
 ?StaticCamCoors@CPickups@@2VCVector@@A,unk_97d660
@@ -74,6 +75,7 @@ name,label
 ?aPickUpsCollected@CPickups@@2PAHA,_ZN8CPickups17aPickUpsCollectedE
 ?bPickUpcamActivated@CPickups@@2_NA,unk_978620
 ?f2PlayerStartHeading@CGameLogic@@2MA,_ZN10CGameLogic20f2PlayerStartHeadingE
+?gString@@3PADA,gString
 ?gpShadowExplosionTex@@3PAURwTexture@@A,gpShadowExplosionTex
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_Wants_To_Draw_Hud@CHud@@2_NA,_ZN4CHud19m_Wants_To_Draw_HudE
@@ -147,3 +149,4 @@ __real@c2480000,unk_859b60
 __real@c4cf4000,unk_859b04
 __stricmp,strcasecmp
 _gGxtString,gGxtString
+_sprintf,sprintf

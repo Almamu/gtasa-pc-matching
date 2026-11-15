@@ -935,6 +935,12 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    range number (image's range is created before height's: image is the first tracked symbol and takes the top of the
    freed-constant list, height the 11th, a fresh number), so image always loads first here. Height first needs height's
    range number below image's, which only a different set of freed constants or tracked symbols ahead of height gives. */
+/* (rwext, 2026-11-15) No declaration order reaches this pair. Every constant the function frees is an integer literal
+   (9728, 17920, 17664, -8192, 1024, 512, 1280, 21, 22 and 26; their bucket is the value mod 64), none is a symbol, so
+   file-scope declarations can't reorder them. The range log has image (C2 symbol 1) take the last one freed, range 10,
+   and height (symbol 14, the eleventh tracked) the fresh 19 after the ten freed numbers. Height loads first only with
+   a range below 10, i.e. as the third or fourth tracked symbol (8 or 9). The helper's locals reordered (height first,
+   the pointers first, i and the flag first, x and y first) leave the same 2. */
 /* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */

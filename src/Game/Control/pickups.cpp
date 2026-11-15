@@ -1143,58 +1143,25 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
     pEntity->GetMatrix().GetUp().z = 1.0f;
 }
 
-#ifdef NONMATCHING
-// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): a zero-trip loop or `if (0)` taking the address
-// makes WeaponType escape, and an escaped local always gets a slot of its own, so it can't share the conversion slot
-// as the original's store does: that store is of the `volatile` / late-folded-reader kind, not an escape.
-// (solo65, 2026-11-14) A zero-trip loop that reads `&WeaponType` after the store (as in 563950's comment) keeps the
-// store's instructions, as u6scan's volatile did (33 -> 26 masked instructions), but in a slot of its own (a 0x14 frame
-// for 0x10) and with the same layout as volatile: the arm still comes last. So it isn't the original's form either.
-// (solo19, 2026-11-14) The original's line table has the function at pickups.cpp:2533-2785, with InsertNumberInString
-// at 2559 and SetProportional at 2771: about 210 lines between the string arm and the font calls compiled to nothing on
-// mobile, and the DWARF declares only Index, StringToPrint and pPickUpMsg (no WeaponType), so the dead store is what's
-// left of a long PC block that can't be read back. Not it: a switch on aMessages[Index].WeaponType with empty cases, or
-// the value stored into a local array (both dropped, 271 bytes).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the original keeps
-// an index (xor ecx, ecx) and a pointer to the array (0x97869c); ours walks one pointer (0x1c offset); plus the count
-// in dx/cx [60/271]
-// (gp3c batch) the string arm as if/else (InsertNumberInString on pGxtString, the plain pointer in the else, either arm
-// first), Android's bare `else continue;`, combinations, plus generators (sink/hoist/tail/swap/lone/probe): 50
-// normalised at best, as here (sinking the pGxtString read into the insert arm alone gives 46 but leaves StringToPrint
-// unset on the other path)
-// Two differences. When a message has neither an amount nor a string, the original stores aMessages[Index].WeaponType
-// to a stack slot nobody reads (the slot the scale's int-to-float conversion uses) unless MessageNumber is set, and goes
-// on to the next message; cl drops that store here, so ecx doesn't keep Index. And the original lays the string path
-// out after the start of the shared code (A, shared head, B, C, shared tail), where ours keeps source order. The scale
-// computed into a variable shared with that store, as an int or a float, didn't keep it
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// Also tried (na9, 2026-11-12): WeaponType initialised at its declaration (as eWeaponType or Int32), declared in the
-// else's block, its address passed to an empty inline (so it has a memory home), and one float shared with the scale:
-// cl still drops the store.
-// (solo2, 2026-11-13) Read with TestForBuildingsOnTopOfEachOther (563950), the other draft whose original keeps stores
-// nothing reads: there too the dead values land in a slot another variable owns (the `list` argument's), as a value
-// with no reads has no lifetime for the packer to keep apart. Neither a dead int-to-float conversion nor dead locals
-// nor by-value uses under `if (bDebug)` bring such a store back in 563950 (see its comment), so not compiled here.
-// (u6scan, 2026-11-13) U7: `volatile eWeaponType WeaponType;` gives the original's instructions for the dead store
-// (lea eax, [ecx + ecx*8]; mov ecx, [eax*4 + ...]; mov [esp + 0Ch], ecx, in the scale's conversion slot) and keeps
-// Index in ecx: 54 -> 51 differing instructions, 0x1b6 bytes. What's left is the block layout: the original puts the
-// string arm and the dead-store arm after the first MIN's `jmp` (A, head, B, C, tail), this puts the store arm last;
-// `else if (!MessageNumber) { ...; continue; } else continue;` lays it out the same. As in 68dc60, a volatile gives the
-// instructions but not the layout, so it isn't kept.
+// FAKEMATCH (#2610): `volatile` keeps the original's dead WeaponType store (in the scale conversion's slot, the kind a
+// late-folded reader leaves: docs/symptoms/2026-11-15-0143-*), and Android's `else continue;` is a NULL test on
+// StringToPrint. Jump threading turns that test into the original's branches, which puts the store arm between the
+// insert arm and the Amount arm at order regs, so the late layout pass pulls the shared gGxtString copy and the font
+// calls up behind the Amount arm as the original has them (docs/symptoms/2026-11-15-0711-*). With the store dropped the
+// arm is a bare `continue` and nothing is pulled. The increments are swapped for the latch's `add esi, 24h` order.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;
     char *StringToPrint;
     CPickupMessage *pPickUpMsg;
-    eWeaponType WeaponType;
+    volatile eWeaponType WeaponType;
 
     if (NumMessages >= 1)
     {
         pPickUpMsg = aMessages;
-        for (Index = 0; Index < NumMessages; Index++, pPickUpMsg++)
+        for (Index = 0; Index < NumMessages; pPickUpMsg++, Index++)
         {
+            StringToPrint = NULL;
             if (pPickUpMsg->Amount)
             {
                 sprintf(gString, "$%d", pPickUpMsg->Amount);
@@ -1210,7 +1177,7 @@ void CPickups::RenderPickUpText()
                     StringToPrint = gGxtString;
                 }
             }
-            else
+            if (!StringToPrint)
             {
                 if (!pPickUpMsg->MessageNumber)
                     WeaponType = aMessages[Index].WeaponType;
@@ -1231,7 +1198,6 @@ void CPickups::RenderPickUpText()
         NumMessages = 0;
     }
 }
-#endif
 
 void ModifyStringLabelForControlSetting(char *pTextLabel)
 {

@@ -284,6 +284,7 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
     float fTimeToBeginCloseDoor;
     float fTimeToEndCloseDoor;
     float fTimeRatio;
+    float fDurationCloseDoor;
 
     switch (nAnimId)
     {
@@ -312,7 +313,8 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
                                                        fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
         if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
         {
-            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            fDurationCloseDoor = fTimeToEndCloseDoor - fTimeToBeginCloseDoor;
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / fDurationCloseDoor;
             if (GetDooorAngleOpenRatio(DoorId) > fTimeRatio)
                 OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
         }
@@ -358,7 +360,8 @@ void CVehicle::ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, ui
                                                        fTimeToBeginCloseDoor, fTimeToEndCloseDoor);
         if (fCurrTime > fTimeToBeginCloseDoor && fCurrTime < fTimeToEndCloseDoor)
         {
-            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / (fTimeToEndCloseDoor - fTimeToBeginCloseDoor);
+            fDurationCloseDoor = fTimeToEndCloseDoor - fTimeToBeginCloseDoor;
+            fTimeRatio = 1.0f - (fCurrTime - fTimeToBeginCloseDoor) / fDurationCloseDoor;
             OpenDoor(pPed, nDoor, DoorId, fTimeRatio, true);
         }
         else if (fCurrTime > fTimeToEndCloseDoor)
@@ -1886,8 +1889,8 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
     float lightWidth = lightPosFront.x * 4.0f, lightDepth = lightWidth * 2.0f, lightShift = lightDepth + 1.0f;
     RwTexture *pTexture = gpShadowHeadLightsTex;
 
-    groundPos.x += frontX * (lightPosFront.y + lightShift);
-    groundPos.y += frontY * (lightPosFront.y + lightShift);
+    groundPos.x += (lightPosFront.y + lightShift) * frontX;
+    groundPos.y += (lightPosFront.y + lightShift) * frontY;
     groundPos.z += 2.0f;
 
     CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
@@ -1923,7 +1926,7 @@ void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float
     matrix.Attach(RwFrameGetMatrix(pFrame), false);
     posn = matrix.GetTranslate();
 
-    float fAveWheelZ = 0.5f * (fHeightLeft + fHeightRight);
+    float fAveWheelZ = (fHeightLeft + fHeightRight) * 0.5f;
     float fDiffWheelZ = fHeightLeft - fHeightRight;
 
     float fAngX = -CMaths::ATan2(fAveWheelZ - vecWheelPos.z, posn.y - vecWheelPos.y);
@@ -3211,8 +3214,8 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
     lightDepth = lightWidth * 2.0f;
     lightShift = lightDepth + 1.0f;
 
-    groundPos.x += frontX * (lightPos.y + lightShift);
-    groundPos.y += frontY * (lightPos.y + lightShift);
+    groundPos.x += (lightPos.y + lightShift) * frontX;
+    groundPos.y += (lightPos.y + lightShift) * frontY;
     groundPos.z += 2.0f;
     groundPos.x += lightPos.x * rightX;
     groundPos.y += lightPos.x * rightY;
@@ -3560,7 +3563,7 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
         fWaterResistance *= fSeaPlaneWaterResistance;
 
     float fDragDv = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
-    fDragDv = fWaterResistance * (fDragDv * fDragDv + 0.05f);
+    fDragDv = (fDragDv * fDragDv + 0.05f) * fWaterResistance;
 
     fDragDv = 1.0f / ABS(1.0f + fDragDv);
 
@@ -3572,7 +3575,7 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     m_vecMoveSpeed.x *= vecDeltaV.x;
     m_vecMoveSpeed.y *= vecDeltaV.y;
     m_vecMoveSpeed.z *= vecDeltaV.z;
-    fDragDv = (vecDeltaV.y - 1.0f) * m_vecMoveSpeed.y;
+    fDragDv = m_vecMoveSpeed.y * (vecDeltaV.y - 1.0f);
     m_vecMoveSpeed = Multiply3x3(GetMatrix(), m_vecMoveSpeed);
 
     ApplyTurnForce(fDragDv * m_fMass * GetMatrix().GetForward(), -1.0f * GetMatrix().GetUp());
@@ -3582,7 +3585,7 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     else
     {
         float fTemp = 1.0f - vecDeltaV.z;
-        m_vecMoveSpeed.z *= fTemp * 0.5 + vecDeltaV.z;
+        m_vecMoveSpeed.z *= vecDeltaV.z + fTemp * 0.5;
     }
 }
 
@@ -3918,7 +3921,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
-            if (pBoatHandling->fWaveAudioMult * nWaveHit > 200.0f)
+            if (nWaveHit * pBoatHandling->fWaveAudioMult > 200.0f)
                 m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BOAT_HIT_WAVE, pBoatHandling->fWaveAudioMult * nWaveHit);
 
             if (nWaveHit > 200)
@@ -4174,7 +4177,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     if (!forcedOff && dotProd > 0.0f &&
         !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle(-1, false)))
     {
-        float lightIntensity = dotProd * 0.5f + 0.2f;
+        float lightIntensity = 0.2f + dotProd * 0.5f;
         static float lightSizeMult = 0.2f;
         float lightSize = (1.0f - lightToCamDist / 150.0f) * lightSizeMult * dotProd;
         if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
@@ -4250,7 +4253,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
                                      15.0f, false, false);
         }
 
-        float lightIntensity = dotProd * 0.5f + 0.3f;
+        float lightIntensity = 0.3f + dotProd * 0.5f;
         static float lightSizeMult = 0.4f;
         float lightSize = (1.0f - lightToCamDist / 150.0f) * lightSizeMult * dotProd;
         if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != 449)
@@ -5950,7 +5953,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 
-    uint8 col = (1.0f - CMaths::Abs(dotProd)) * 32.0f;
+    uint8 col = 32.0f * (1.0f - CMaths::Abs(dotProd));
 
     float tilt = 0.15f;
     if (GetModelIndex() == 530)
@@ -6546,7 +6549,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 uint8 alpha = mult * 128.0f;
                 alpha = MIN(alpha, 64);
                 float size = mult * 10.0f + 0.75f;
-                float life = mult * 2.0f + 0.3f;
+                float life = 0.3f + mult * 2.0f;
                 life *= CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
 
                 if (distToBoat > 50.0f)
@@ -7155,7 +7158,7 @@ void CVehicle::DoSunGlare()
                     CVector CenterCoors =
                         (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
                     Length =
-                        MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y)) * 1.4f;
+                        1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
                     if (Length > 0.6f)
                     {
                         // FAKEMATCH (#2524): the DWARF inlines operator*(float, CVector) here (5696), Android's

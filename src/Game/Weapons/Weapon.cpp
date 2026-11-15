@@ -2143,8 +2143,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
 
                         if (pTargetScreenX)
                         {
-                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
                         }
                     }
                 }
@@ -2175,8 +2175,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
 
                         if (pTargetScreenX)
                         {
-                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
                         }
                     }
                 }
@@ -2676,8 +2676,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
         if (FindPlayerPed(-1)->m_nPedFlags.bIsDucking || FindPlayerPed(-1)->m_pAttachToEntity)
             fCameraShakeMult *= 0.3f;
 
-        TheCamera.Cams[TheCamera.ActiveCam].Beta += fCameraShakeMult * ((CGeneral::GetRandomNumber() & 127) - 64);
-        TheCamera.Cams[TheCamera.ActiveCam].Alpha += fCameraShakeMult * ((CGeneral::GetRandomNumber() & 127) - 64);
+        TheCamera.Cams[TheCamera.ActiveCam].Beta += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
+        TheCamera.Cams[TheCamera.ActiveCam].Alpha += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
 
         uint8 nFreq = 130 + MIN(1.0, MAX(0.0, (20.0 - pWeaponInfo->GetWeaponFiringRate()) / 80.0)) * 80.0;
         uint16 nLength = CTimer::GetTimeStep() * 20000.0f / nFreq;
@@ -2794,7 +2794,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 
                 if (VerticalDist * 1.5f < HorizontalDist && !bIgnore)
                 {
-                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
+                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;
@@ -2874,7 +2874,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
                 if (CCollision::DistToLine(&FlatOrigin, &FlatTarget, &FlatPoint) <
                     ppResults[i]->GetBoundRadius() * 3.0f)
                 {
-                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
+                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;

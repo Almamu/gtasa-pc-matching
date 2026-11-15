@@ -1194,6 +1194,11 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
+/* (wl11, 2026-11-15) The palette's RASTEREXTFROMRASTER: topRaster is $29 here, and palette $30 and i $31 fill the
+   locals' first pool, while the camera texture and zbuffer cases' topRasters ($270, $273) are already in a later pool
+   and already add topRaster first. So the 8-bit branch's topRaster needs 3 more locals-class symbols first used ahead
+   of it (it then opens the next pool and outranks the offset's $36). x and y declared in each depth branch give +2
+   (topRaster $31) with identical code; the colour's components as named locals change the palette loop (360). */
 /* (solo101, 2026-11-15) 105 -> 39 masked instructions (--stack), the frame now 0x50 as the original's. The original
    has three d3dColors, in three slots (camera [esp+28h], texture [esp+20h], camera texture [esp+24h]), and pixels
    shares the surfaces' slot, so the cases declare their own locals, as here. The texture case's ColorFill tail is the
