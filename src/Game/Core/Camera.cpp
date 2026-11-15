@@ -8757,6 +8757,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     MOVED_Z = vecTargetCoords.z - MOVED_Z;
 
     float fSide = 0.2f;
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
     else if (FOV < 70.0f)
@@ -8955,6 +8957,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             else
                 fTargetBeta = ACQUIRED_FREEAIM_PEDHEADING;
 
+            // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no
+            // WeaponInfo.h row), but PC's shr/test needs a bool, and that form tests the dword
             if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
             {
                 pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = ACQUIRED_FREEAIM_PEDHEADING + HALFPI;
@@ -9080,6 +9084,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     GetVectorsReadyForRW();
 
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
     if ((!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
         pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE && !pPed->m_nPedFlags.bInVehicle)
     {
