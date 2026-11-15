@@ -786,6 +786,16 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
  * the top of EVERY pass, after the zero for bestSize (ecx). So in the original something stops VC6 hoisting that
  * expression. `currentAttempt = 3; if (preprocess) currentAttempt = 0;` keeps it in the loop and gives the SDK's zero
  * in ecx with `cmp eax, ecx` (176 off, but 91 masked: not if-converted); if/else forms 301 (96). */
+/* (vc6licm, 2026-11-15) Why VC6 hoists the ?: (the rule is in docs/symptoms/2026-11-15-0420-*). VC6's
+ * invariant hoisting has no cost or select test. The ?: is the loop body's first statement, so its block dominates
+ * the loop's only exit, and preprocess is a parameter whose address is never taken and which is never assigned, so
+ * nothing in the loop can change it. Hoisting is stopped by an if/else, which is if-converted to the same
+ * neg/sbb/and/add only after the hoisting pass, or by anything that makes preprocess changeable (a volatile probe).
+ * Either one gives the original's per-pass select in ebp stored to [esp+34h], but then the constant 0 loses its
+ * register at the top (`mov [esp+28h], 0` and `test eax, eax` against the SDK's `xor ecx, ecx` and `cmp eax, ecx`).
+ * Masked: if/else 96, `currentAttempt = 3; if (preprocess) currentAttempt = 0;` 91, volatile 96. With the select
+ * or the select and bestSize moved into the else arm it is 108/109. `!preprocess ? 3 : 0` is still hoisted (69). So
+ * the select needs one of those forms, and something else gives the original's zero its range back */
 /* (zcmp, 2026-11-14) The zero-compare hunks: the SDK object's zero (ecx) lives from the store to bestSize down to
  * the first EDGEAVAIL count only, and isn't in a register in the first arm (`test eax, eax` and an immediate store
  * for `head->prev = NULL`), where ours (ebp) covers the whole pass. The SDK compares the cached `tri1` (a CSE temp

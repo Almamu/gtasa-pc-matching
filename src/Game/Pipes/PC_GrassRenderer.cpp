@@ -121,6 +121,14 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (fresh, 2026-11-15) 127 -> 79 masked instructions (642 -> 424 bytes): the outer loop as a `while` with TriIdx stepped
+// in the body after the three pointers (Android's v1-v3 through pCurrTriPlant), so the front end doesn't lay it out
+// increment-first and loop_find doesn't flag it (#2460). The fade, alpha and colour code and the whole inner loop now
+// line up but for slots/registers. Stepping TriIdx in `&triPlants[TriIdx++]` or right after pCurrTriPlant gives 106,
+// and before the far test 81; a `for (...; ...;)` with the step in the body 106. Left (the loop end): cl still makes
+// ONE induction pointer (at V3, +18h) and counts the trip down (`dec tv416`), where the original keeps three pointers
+// set up ahead of the loop (triPlants, +0Ch, +18h; esi and two slots), steps each by 5Ch and keeps TriIdx counting up
+// against numTriPlants (`inc ebx; mov eax, ebx; cmp eax, [numTriPlants]`), so its loop's index is never replaced.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the statics setMatColourAndTextureCB and
 // SetMaterialColourAndTexture (5dac10, 5dac40) for this function, which is all that uses them, so the matching build
 // compiles it. Its asm is still what's linked (2026-11-11-1551).
@@ -147,13 +155,15 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 {
     int32 TriIdx;
 
-    for (TriIdx = 0; TriIdx < numTriPlants; TriIdx++)
+    TriIdx = 0;
+    while (TriIdx < numTriPlants)
     {
         PPTriPlant *pCurrTriPlant = &triPlants[TriIdx];
 
-        const CVector *v1 = &triPlants[TriIdx].V1;
-        const CVector *v2 = &triPlants[TriIdx].V2;
-        const CVector *v3 = &triPlants[TriIdx].V3;
+        const CVector *v1 = &pCurrTriPlant->V1;
+        const CVector *v2 = &pCurrTriPlant->V2;
+        const CVector *v3 = &pCurrTriPlant->V3;
+        TriIdx++;
 
         CVector diff = pCurrTriPlant->center - m_vecCameraPos;
         const float dist = diff.Magnitude();

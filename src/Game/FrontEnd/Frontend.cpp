@@ -903,6 +903,16 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (symnum, 2026-11-15) Redone with #2565's rule and the sym/free hooks. The `$T`s in the products are the inlined
+// StretchX/StretchY return temporaries (two returns, so kept): each site holds two c1 numbers (new_size and the return
+// temporary, which reuses the freed `this`), so the section test's are $939/$953/$957/$1025 and the CRect's
+// $1035/$1033/$1031/$1029. Named locals get their numbers in pass 1, before the inliner, so wherever they're declared
+// they shift every site alike (that's why tvscan's ints "ahead of DrawRadarSectionMap" moved the test's $T too). The
+// products share their tvs (1528, 1536, 1543, 1550) between test and CRect, and a $T goes first when $T > 2 * tv - 2048.
+// The original has the tv first in all four test products and the $T first in all four CRect ones, so with these $Ts
+// the tvs must be EXACTLY 12 or 13 lower (14 would turn the test's $1025 round, 11 leaves the CRect's $1029), or the
+// CRect's $Ts at least 24 above the test's last, which c1's slack (16) can't take without a pool that moves the tvs by 32.
+// Hoisting StretchX/StretchY(SECTION_SCALE) into two locals in the j loop is 626 masked (the code changes).
 // (solo65, 2026-11-14) Still 8 masked instructions. Same 8: LimitRadarPoint after ScreenPos's declaration,
 // `status == false`, `m_field78 != false` on the second test. Worse: the zoom tests as separate ifs (20, other code),
 // the 70.0f floor as MAX (147), xxx/yyy computed after the status block (31: the CRect's stretch order is no closer).

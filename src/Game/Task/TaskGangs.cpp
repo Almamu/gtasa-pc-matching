@@ -3449,6 +3449,13 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (fresh, 2026-11-15) Still 64 masked. Frame read from the original's operands (frame 0x30, locals from [esp+10h]):
+// fRand -44, the turn force's y difference -36 and x difference -32 (each a 4-byte slot of its own), vVehiclePos -24,
+// vPedPos -12; ours has no slot for either difference (both stay on the x87 stack, and pWanted/fRand share -36), which
+// is the 4 bytes. So the frame gap is the x87 keep-or-spill verdict (#2481) on the two differences, not a missing
+// local: the original stores y where it is defined (fstp right after its fsub, before x's select) and keeps Max's
+// result on the stack until the force's fmul at the push. Named-argument forms (AA1) measured on current main: fX then
+// fY as locals 80, fY alone 78, Android's CVector `?:` with .x/.y 65, the two selects as named floats 65.
 // The code is the original's but for one call: the original calls CPedIntelligence::GetNearbyPeds out of line (its copy
 // is at 4893e0, in script5.cpp's range) before the scan loop and keeps the pointer on the stack, with the index in ebp and
 // a frame 4 bytes bigger. cl inlines this accessor here (C2LOG: early=-6) and walks the array in ebp, which moves every

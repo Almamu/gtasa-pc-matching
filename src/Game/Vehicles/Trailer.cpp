@@ -40,12 +40,12 @@ float CTrailer::m_fTrailerDampingForce = 0.1f;
 CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
+    m_vehicleType = VEHICLE_TYPE_TRAILER;
+
     m_aSupportRatios[0] = 1.0f;
     m_aSupportRatios[1] = 1.0f;
     m_fSupportExtension = 1.0f;
     m_fSupportMinRatio = 1.0f;
-
-    m_vehicleType = VEHICLE_TYPE_TRAILER;
 
     if (GetModelIndex() == 606 || GetModelIndex() == 607)
     {
@@ -635,7 +635,7 @@ void CTrailer::PreRender()
             posn.z = m_fSupportStartZ;
         }
 
-        matrix.SetTranslate(posn.x, posn.y, posn.z);
+        matrix.SetTranslate(posn);
         matrix.UpdateRW();
     }
 

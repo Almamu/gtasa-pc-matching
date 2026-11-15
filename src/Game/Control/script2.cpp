@@ -32,6 +32,9 @@
 #include "../Vehicles/cargen.h"
 #include "../Weapons/WeaponInfo.h"
 #include <string.h>
+// the heading commands: each conversion's operations sit at one column (1975, 1994, 2036), a macro
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+#define RADTODEG(x) ((x) * 180.0f / PI)
 
 Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
 {
@@ -327,9 +330,9 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             pVehicle = NULL;
         if (!pVehicle)
         {
-            pPed->m_fCurrentHeading = NewHeading * PI / 180.0f;
-            pPed->m_fDesiredHeading = NewHeading * PI / 180.0f;
-            pPed->SetHeading(NewHeading * PI / 180.0f);
+            pPed->m_fCurrentHeading = DEGTORAD(NewHeading);
+            pPed->m_fDesiredHeading = DEGTORAD(NewHeading);
+            pPed->SetHeading(DEGTORAD(NewHeading));
             pPed->UpdateRwMatrix();
         }
         return 0;
@@ -337,7 +340,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         fHeading = pVehicle->GetHeading();
-        fHeading = fHeading * 180.0f / PI;
+        fHeading = RADTODEG(fHeading);
         if (fHeading < 0.0f)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
@@ -353,14 +356,14 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             NewHeading += 360.0f;
         if (NewHeading > 360.0f)
             NewHeading -= 360.0f;
-        pVehicle->SetHeading(NewHeading * PI / 180.0f);
+        pVehicle->SetHeading(DEGTORAD(NewHeading));
         pVehicle->UpdateRwMatrix();
         return 0;
     case 374:  // COMMAND_GET_OBJECT_HEADING
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         fHeading = pObj->GetHeading();
-        fHeading = fHeading * 180.0f / PI;
+        fHeading = RADTODEG(fHeading);
         if (fHeading < 0.0f)
             fHeading += 360.0f;
         if (fHeading > 360.0f)
@@ -377,7 +380,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
             NewHeading += 360.0f;
         if (NewHeading > 360.0f)
             NewHeading -= 360.0f;
-        pObj->SetHeading(NewHeading * PI / 180.0f);
+        pObj->SetHeading(DEGTORAD(NewHeading));
         pObj->UpdateRwMatrix();
         pObj->UpdateRwFrame();
         CWorld::Add(pObj);

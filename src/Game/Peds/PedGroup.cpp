@@ -1058,7 +1058,8 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 
 // The resync loop is written out member by member: as an 8-pass `for`, which cl unrolls into the same stores, the
 // last pass sets bResync and falls into its test (`mov al, 1`) where the original jumps straight to the true side
-// (fin, 2026-11-13; as AdditionalOptionInput's loops, symptom 2026-11-13-0356)
+// (fin, 2026-11-13; as AdditionalOptionInput's loops, symptom 2026-11-13-0356). libGTASA's rows are Android's loop
+// (1497-1502); Android's text with `int i;` ahead of it, a Bool8 or MAX_NUM_MEMBERS as the bound is still 2 bytes off
 void CPedGroupIntelligence::Process()
 {
     ProcessIgnorePlayerGroup();

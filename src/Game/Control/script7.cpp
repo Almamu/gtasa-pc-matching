@@ -49,6 +49,8 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
+// each conversion's operations sit at one column (1038, 1697), a macro
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
 void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
@@ -303,7 +305,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         Orientation = *(float *)&ScriptParams[1];
         Orientation = Orientation + 90.0f;
-        Orientation = Orientation * PI / 180.0f;
+        Orientation = DEGTORAD(Orientation);
         while (Orientation < 0.0f)
             Orientation += TWOPI;
         while (Orientation > TWOPI)
@@ -511,7 +513,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[1]);
         NewCoors = CVector(*(float *)&ScriptParams[2], *(float *)&ScriptParams[3], *(float *)&ScriptParams[4]);
-        HeadingLimit = *(float *)&ScriptParams[6] * PI / 180.0f;
+        HeadingLimit = DEGTORAD(*(float *)&ScriptParams[6]);
         pPed->AttachPedToEntity(pObj, NewCoors, ScriptParams[5], HeadingLimit, (eWeaponType)ScriptParams[7]);
         return 0;
     case 1269:  // COMMAND_SET_CHAR_AS_PLAYER_FRIEND

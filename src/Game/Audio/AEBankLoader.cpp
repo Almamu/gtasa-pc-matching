@@ -304,6 +304,16 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (fresh, 2026-11-15) 37 -> 16 masked instructions: Android's SoundBytes local set by an if/else whose two arms each
+// subtract the sound's own BankOffset (NumBytes - Sounds[c].BankOffset, Sounds[c + 1].BankOffset - Sounds[c].BankOffset).
+// The block log shows the jump optimiser's `merge hoisted` taking the arms' identical address of Sounds[c] (slot +
+// sound * 12 + base) ahead of the test and `merge sunk` their identical load-and-subtract tails after it, so the
+// value is read as [+20h]/[+14h]/[+1Ch] as the original does (a ternary with the subtraction in both arms gives the
+// same code). Left (the commute log): the address
+// is summed (base + sound * 12) + slot where the original sums (slot + sound * 12) + base, so the CSE'd base load
+// (tv303) and slot offset (tv301) are the other way round in the late commute: the original numbers the base's temporary
+// below the slot offset's (symbol numbers, not source order: line 339's front-end order is slot, sound, base in both);
+// the end's `lea edx, [edi+edi]` and the two stores' registers follow.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour. dx/cx, edi/edx, bx/di swaps from
 // the second test on: two ranges taken off in the other order [50/193]
 // (gp3e, 2026-11-12) Statement generators found nothing (42 normalised).
@@ -334,29 +344,31 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
 
                     if (curSound < NumSounds || NumSounds < 0)
                     {
-                        Int16 Length = CAEAudioUtility::ConvertFromBytesToMS(
-                            (curSound == NumSounds - 1 ? m_pBankLookupData[Bank].NumBytes
-                                                       : m_pBankSlotData[curBankSlot].Sounds[curSound + 1].BankOffset) -
-                                m_pBankSlotData[curBankSlot].Sounds[curSound].BankOffset,
+                        int SoundBytes;
+                        if (curSound == NumSounds - 1)
+                            SoundBytes = m_pBankLookupData[Bank].NumBytes - m_pBankSlotData[curBankSlot].Sounds[curSound].BankOffset;
+                        else
+                            SoundBytes = m_pBankSlotData[curBankSlot].Sounds[curSound + 1].BankOffset - m_pBankSlotData[curBankSlot].Sounds[curSound].BankOffset;
+                        Int16 SoundLength = CAEAudioUtility::ConvertFromBytesToMS(SoundBytes,
                             m_pBankSlotData[curBankSlot].Sounds[curSound].Frequency, 1);
-                        Int16 LoopTime;
+                        Int16 LoopStartTime;
 
-                        int LoopOffset = m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
+                        int LoopStartOffset = m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
                                              .Sounds[pSettings->SoundIDs[VirtualChannel]]
                                              .LoopStartOffset;
 
-                        if (LoopOffset == -1)
-                            LoopTime = -1;
+                        if (LoopStartOffset == -1)
+                            LoopStartTime = -1;
                         else
-                            LoopTime = CAEAudioUtility::ConvertFromBytesToMS(
-                                LoopOffset * 2,
+                            LoopStartTime = CAEAudioUtility::ConvertFromBytesToMS(
+                                LoopStartOffset * 2,
                                 m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
                                     .Sounds[pSettings->SoundIDs[VirtualChannel]]
                                     .Frequency,
                                 1);
 
-                        pSoundLengths[VirtualChannel] = Length;
-                        pLoopTimes[VirtualChannel] = LoopTime;
+                        pSoundLengths[VirtualChannel] = SoundLength;
+                        pLoopTimes[VirtualChannel] = LoopStartTime;
                         continue;
                     }
                 }
