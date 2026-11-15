@@ -1091,14 +1091,21 @@ CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed
     return pPed;
 }
 
+// GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant)
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 float CAutomobile::GetCarRoll()
 {
+    float fRoll;
+
     float fMag = GetMatrix().GetRight().Magnitude2D();
 
     if (GetMatrix().GetUp().z < 0.0f)
         fMag *= -1.0f;
 
-    return CMaths::ATan2(GetMatrix().GetRight().z, fMag) * RADTODEG;
+    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fMag));
+
+    return fRoll;
 }
 
 float CAutomobile::GetCarPitch()
