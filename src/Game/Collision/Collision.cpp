@@ -1802,6 +1802,9 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (wl12a, 2026-11-15) MATCHED (equivalent: the crack patched 4165b0-4165b6) with the two dead debug blocks below
+// (FAKEMATCH #2721): the gap was C2 numbering only, the split y/z members (solo60's note) and, in the last edge, the
+// fOnAxis/fToLineDist subtractions' late temporaries, which must rank above fDeltaA/fDeltaB (tv number mod 1024 > 117).
 // (wl11, 2026-11-15) Not #2579's rank rule: the first dot products' commute lines (fCoorVec2A/B) have no `[tvN+0]`
 // address temporary, only vec's $T31176 members (x $460, y $614, z $616) and the axes' split members, so no late-temp
 // shift reaches them; it stays the split members' numbering (solo60's note below).
@@ -1822,7 +1825,6 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: commute. first difference is the first dot
 // product's term order (`fld [esp+44h]; fmul st(1)` against `fld st(1); fmul [esp+40h]`): the commute lines of its sums
 // [46/782]
-// Draft, compiled in the matching build: ProcessColModels only matches with its body compiled (#17)
 // Android's TestSphereTriangle is another algorithm: this is ProcessSphereTriangle's (Android's), with no colpoint,
 // which is what the asm does (835 bytes differ). The original pushes CrossProduct's arguments before the square root
 // of the magnitude, and sums the dot products with the axes y, x, z; writing them that way got from 908 to 884 bytes
@@ -1926,6 +1928,18 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         {
             float fDeltaA = fCoorVec2A - fCoorVec1A;
             float fDeltaB = fCoorVec2B - fCoorVec1B;
+            // FAKEMATCH (#2721): a dead debug block, folded away with no code; its nodes only raise the numbers of the
+            // temporaries C2 makes after it (the fOnAxis/fToLineDist subtractions' tv numbers, which set their products'
+            // operand order) and of the split members after the switch
+            bool bDebugEdges = false;
+            if (bDebugEdges)
+            {
+                fFinalDistance = (vec1 - vec2).Magnitude();
+                fFinalDistance = (vec1 - vec3).Magnitude();
+                fFinalDistance = (vec2 - vec3).Magnitude();
+                fFinalDistance = (vec2 - vec1).Magnitude();
+                fFinalDistance = (vec3 - vec1).Magnitude();
+            }
             float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
             float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
 
@@ -1953,6 +1967,13 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         return false;
     }
 
+    // FAKEMATCH (#2721): with the block above, a dead debug block that numbers vec's and the axes' split y/z members
+    // late enough for their dot products to sum x, z, y as ProcessSphereTriangle's do; no code
+    bool bDebug = false;
+    if (bDebug)
+    {
+        fFinalDistance = (vec1 - vec2).Magnitude();
+    }
     if (fFinalDistance < sphere.m_fRadius)
         return true;
     return false;
