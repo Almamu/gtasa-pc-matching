@@ -210,7 +210,7 @@ void CAutomobile::TellPlaneToGoToCoors(float TargetX, float TargetY, float Targe
     AutoPilot.TargetCoors.z = TargetZ;
     AutoPilot.CruiseSpeed = 0;
     ((CPlane *)this)->m_MinHeightAboveTerrain = MinHeightAboveTerrain;
-    ((CPlane *)this)->m_LowestFlightHeight = CMaths::Max(LowestFlightHeight, TargetZ);
+    ((CPlane *)this)->m_LowestFlightHeight = MAX(LowestFlightHeight, TargetZ);
     SetStatus(STATUS_PHYSICS);
 
     if (ZRot == 0.0f)
