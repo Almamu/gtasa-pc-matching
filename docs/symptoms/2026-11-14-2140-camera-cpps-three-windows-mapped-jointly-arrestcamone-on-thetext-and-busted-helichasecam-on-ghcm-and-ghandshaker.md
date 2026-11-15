@@ -1,5 +1,7 @@
 # Camera.cpp's three count-fragile functions, mapped jointly: ArrestCamOne on TheText and BUSTED, HeliChaseCam on gHCM and gHandShaker
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** after a header change, one of `CCam::ProcessArrestCamOne` (518500), `Process_DW_HeliChaseCam` (51a740) and

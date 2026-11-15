@@ -1,5 +1,7 @@
 # Camera.cpp's three pads stand in for its drafts' symbols
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** with `HandShakerPadN`, `CameraPadN` and `ArrestPadN` all taken out (main at 8a2129a77), the matching build

@@ -473,6 +473,52 @@ llvm-dwarfdump --debug-line t.o
   flags and loop shapes (`helpers/rwline/fn.sh`), but Android's RW revision can be later: check the call list first
   ([11-14-0414](symptoms/2026-11-14-0414-libgtasa-rows-give-the-rw-sdks-guards-flags-and-loop-shapes.md)).
 
+- **Macros in the columns.** A right-hand side whose rows all sit at its start column was a macro: written out, each
+  operator has its own. Android's names: `SECTOR_FROM_COORD` (Floor included), `RADTODEG`, `DEGTORAD`,
+  `SCREEN_SCALE_X`, and our `WORLD_TO_LOD_SECTOR`; 164 lines in 45 matched functions go through them, and their brackets
+  were the natural source of two FAKEMATCH #1766 sites ([11-15-0912](symptoms/2026-11-15-0912-sector-conversions-and-angle-conversions-are-macros-in-the-columns.md)).
+  Fully bracketed, in the file's own `LOD_SECTOR_TO_WORLD` style, they gave 554fe0's 24 scheduler nodes, 147 to 0
+  bytes ([11-15-0647](symptoms/2026-11-15-0647-a-whole-right-hand-side-at-one-column-is-a-macro-whose-brackets-are-scheduler-nodes.md));
+  a bracket cl needs where the row has one column for it is a macro's own parentheses (carctrl.cpp's
+  `((d) * 0.01f)`, five matched functions, [11-14-1418](symptoms/2026-11-14-1418-a-bracket-cl-needs-where-libgtasa-has-one-column-is-a-macros-body.md)).
+  A clamp whose argument calls functions twice on PC is `MIN`, whatever libGTASA's inlined `CMaths::Min` says (4ea010,
+  [11-14-1522](symptoms/2026-11-14-1522-a-clamp-that-calls-its-argument-twice-is-the-macro-whatever-libgtasa-has.md)).
+- **Columns as lengths and brackets.** Gaps between a line's columns solve for an operand's length, and the DWARF
+  gives the name (68dc60's 11-character `pDriverTask`, [11-14-1002](symptoms/2026-11-14-1002-line-table-columns-give-a-locals-name-length.md));
+  a `shift` hunk's offset is what stood before the operator in place of a local the DWARF lacks, often a compound
+  assignment or a member read back (6cf590's `fHeadingDiff -= fThisHeading;`, 442060;
+  [11-14-1227](symptoms/2026-11-14-1227-a-local-the-dwarf-lacks-can-be-a-compound-assignment-or-a-member-read-back.md)).
+  An extra `(` shifts a line like one more tab, so read the indentation off lines starting with a conversion row
+  (6e52d0's bracketed arguments, [11-15-0646](symptoms/2026-11-15-0646-brackets-round-an-argument-show-in-the-columns-only-through-the-indentation.md));
+  and the columns can't tell a bracket from a space, so under VC6 try each free character both ways (7f12f0's RW `( (`
+  spacing, 7ed670, [11-15-1338](symptoms/2026-11-15-1338-libgtasas-columns-cant-tell-a-bracket-from-a-space-so-check-both-under-vc6.md)).
+  An index row on our line the original lacks is an inline getter it called (6b9250's `GetLine(i)`,
+  [11-14-1056](symptoms/2026-11-14-1056-an-index-row-on-the-line-is-an-inline-getter-the-original-called.md)).
+- **Lines with no rows.** A constant store kept in a register has no row on ARM either, so it sits in a gap; the
+  scheduler orders only inside a block, so find the block (425b30's `ReturnVal = 1.0f;` ahead of the loop;
+  [11-15-0327](symptoms/2026-11-15-0327-a-statement-placed-by-its-block-and-libgtasas-code-less-lines.md)). A test clang
+  proves false leaves none either (6144b0's `if (C < 0) continue;`), but neither does a comment, so such a form stays
+  tagged ([11-14-1326](symptoms/2026-11-14-1326-row-less-lines-between-two-rows-can-hold-a-test-clang-proves-false.md)).
+  A function-level local with no location followed by row-less lines marks a block mobile compiled out: there a local
+  missing from the DWARF is no evidence, and the binary decides (57d8d0's `CRGBA ComboColour(...)`, #2387;
+  [11-15-1121](symptoms/2026-11-15-1121-a-local-missing-from-the-dwarf-in-pc-only-code-is-no-evidence.md)).
+- **Location lists** settle an initialiser (a `DW_OP_constu` range from the declaration's offset comes only from `T x =
+  c;`) and a flag never set (one `DW_AT_const_value`), but not a dead aggregate, which has no location whatever it's
+  initialised with: compile Android's file with r15c per candidate and compare
+  ([11-15-1519](symptoms/2026-11-15-1519-what-libgtasas-location-lists-settle-and-what-they-dont.md)).
+- **Declarations.** The DWARF keeps every member's and method's `decl_line`, so a class's order inside is known too
+  (TaskBasic.h's `CTaskComplexSequence` data after its methods, -6 symbols; [11-14-1649](symptoms/2026-11-14-1649-the-dwarfs-member-lines-say-which-members-a-symbol-has-ahead.md)),
+  and a header chain can be compared with the DWARF's through clang's AST (PedGroup.cpp's headers lack about 634 of
+  the original's member symbols, so a one-value window can't be filled in;
+  [11-14-1705](symptoms/2026-11-14-1705-a-headers-whole-member-list-can-be-compared-with-the-dwarfs-through-clangs-ast.md)).
+  It declares accessors Android's text never calls, with an inlined instance naming the caller (618cf0's
+  `GetSlotSaveDatePC`, [11-15-2038](symptoms/2026-11-15-2038-libgtasas-dwarf-declares-the-accessors-androids-text-never-calls.md)).
+  A reference getter compiles to nothing and leaves no inlined entry, so a missing entry proves nothing (5f0360;
+  `friend` is a name in every unit, `public:` none; [11-14-2039](symptoms/2026-11-14-2039-a-reference-getter-leaves-no-inlined-entry-in-libgtasas-dwarf.md)).
+- **Mobile's order can lose.** A `moved` hunk where Android's arm or case order makes cl worse may be a block the PC
+  source orders differently: keep the bytes' order for that block (6513a0, 46b460;
+  [11-14-1002](symptoms/2026-11-14-1002-mobile-line-table-arm-order-can-lose-to-cls-cross-jumps.md)).
+
 **Our text against it.** r15c gives a statement written the original's way the original's rows, so the rows of our
 text, compiled the same way, can be diffed against libGTASA's. `python3 tools/line-diff.py ADDRESS` (in this repository) compiles our text of a game function with r15c in place of Android's
 definition in Android's file of the unit, and diffs its rows against libGTASA's for that function: `split`, `merge`,
@@ -2416,6 +2462,43 @@ include, or an accept above them in their file, can flip them. What's been learn
   set of declarations: after any change above them check all four ([11-13-0946](symptoms/2026-11-13-0946-camera-cpps-three-pins-measured-jointly-the-busted-string-has-a-window-of-its-own.md), [11-13-0054](symptoms/2026-11-13-0054-camera-cpp-windows-after-the-inline-issphere-visible-text-h-at-androids-neighbour.md),
   [11-14-0544](symptoms/2026-11-14-0544-build-py-offsets-are-file-offsets-the-camera-h-flip-was-arrestcamone.md)). New Camera.h declarations also flip the Stats and PedGroup pads.
 
+- **A literal-heavy function's window is set by its own body**: its `refs=0` constant temporaries are mostly the
+  string literals first seen in it, and every declaration ahead moves them together, so the window's width is fixed
+  and only where the function sits in it moves. 49b6a0's three consecutive literals fail only at the 2 counts where
+  the wrap falls between them; 52fe10's 60-odd switch literals give runs of 19, 12, 2 and 3; 5bd830's four depend on
+  what the file defines between `ValidateVersion` (where `"rb"` is first seen) and it
+  ([11-14-1955](symptoms/2026-11-14-1955-a-literal-heavy-functions-window-is-fixed-by-its-body-only-its-place-moves.md)).
+  So before sizing a pad, put the file's functions in Android's DWARF order: 5bd830 and 55a780 then matched with no
+  pad, and #1600's 31-declaration and #1259's 17-declaration pads went
+  ([11-14-1623](symptoms/2026-11-14-1623-a-pad-can-stand-in-for-the-definition-order.md)).
+- **A header edit isn't a top-of-file shift**: it leaves every symbol declared ahead of it alone, so sweep with pads at
+  the edit's own line, in each unit it reaches. 518500 reads symbols on both sides of Placeable.h:202 to text.h's
+  `class CText` and needs the later group's shift less the earlier group's in -1..+8. The maps of every count-fragile
+  function on ab0136e52 (after `verify-cache.py`, period 64; the tight ones PedGroup 5f8180 at 0 only, Init_overlay
+  5bd830 at 0 and +16..+62, Stats 55a780 at 0 and +1, and carctrl 430050 new to the list) are in
+  [11-15-0845](symptoms/2026-11-15-0845-count-fragile-windows-on-ab0136e52-and-430050-is-one-of-them.md). Its fresh
+  compiles retract [11-15-0141](symptoms/2026-11-15-0141-a-force-included-pad-file-isnt-a-uniform-shift-top-of-file-pads-are.md)'s
+  "an `/FI` pad file isn't a uniform shift" and [11-15-0106](symptoms/2026-11-15-0106-header-lines-and-an-inline-bodys-constant-move-count-window-edges.md)'s
+  "comment lines move window edges": both came from the stale compile cache, so an `/FI` file of N declarations is a
+  shift of N + 1, and comments move nothing.
+- **What a declaration costs** ([11-15-0134](symptoms/2026-11-15-0134-header-symbols-that-pay-for-new-declarations.md)):
+  an in-class inline 3, a body-less member with one unnamed parameter 2, an extern or an enum constant 1, an
+  alignment-only `_pad` member 1, a derived class's own copy of its base's inline 4 in the units calling it. A header
+  after a unit's key symbol in include order costs that unit nothing, so removals of what the original lacks can pay for
+  what it has.
+- **Camera.cpp**, mapped jointly over 4,096 compiles ([11-14-2140](symptoms/2026-11-14-2140-camera-cpps-three-windows-mapped-jointly-arrestcamone-on-thetext-and-busted-helichasecam-on-ghcm-and-ghandshaker.md)):
+  CamMan (51b120) needs `gHandShaker` S at 21-63; Heli (51a740) `gHCM` H at 0-2 or 7-19 while S is 25 or more (S - 1 at
+  the top with S at 8-24); Arrest (518500) `TheText` T and `"BUSTED"` B together (T 45-62: B at 0 or 8-62; T 8-44: B at
+  0 or 45-62; T 63: B 0 or 63; T 0: B 1-63; T 1-7: B 0). Headers move all four, Camera.cpp's top block H and B, nothing
+  in Camera.cpp moves S. The room came from the original's own declarations: `gHandShaker` and
+  `gbFirstPersonRunThisFrame` right after the includes (Camera.cpp:153, 155 in the DWARF), `class CHeliCamSettings`
+  just ahead of `gHCM` (17533, 17637), and the uninitialised top-of-file globals in the top block
+  ([11-14-1947](symptoms/2026-11-14-1947-camera-cpps-pins-centred-with-the-originals-top-of-file-declarations.md)), and
+  Camera.h completed from the DWARF replaced `CameraPadN`
+  ([11-14-1805](symptoms/2026-11-14-1805-camera-h-completed-from-the-dwarf-replaces-camerapadn.md)). Under `/DNONMATCHING`
+  all three match with no pad at all, so the pads stand in, at least in part, for what the drafts declare: say so by
+  each pad, and expect it to go as they match ([11-14-1624](symptoms/2026-11-14-1624-camera-cpps-pads-stand-in-for-its-drafts-symbols.md)).
+
 The **locals count** is another kind: a draft whose last difference is an x87 operand order or a register tie that
 moves with N unused `int nUnusedN = 0;` locals. It's the function's own count, inlined copies' locals included and
 wherever in the body the locals sit, not the file's symbol numbering: the constants don't move, the allocator's
@@ -2563,6 +2646,13 @@ name or key, whatever its label. A made-up label (`font_cpp_dtor`) still fails u
 
 A second set of a header constant's initialisers belongs to the file whose code lies between the two sets in `.text`
 and whose `.bss` holds the stores ([11-14-0438](symptoms/2026-11-14-0438-a-header-constant-set-between-two-sets-is-the-file-between.md)).
+Where a block before a file's vtable fits that file or the previous, data-less one, compare the candidates' compile
+units in libGTASA (the game headers in each unit's `DW_AT_decl_file`s) with the units whose blocks are accepted: 84d330
+is AEWaterCannonAudioEntity.cpp's; code-less units list no headers, so this doesn't settle those
+([11-15-1859](symptoms/2026-11-15-1859-libgtasas-header-lists-settle-which-file-a-header-constant-block-is.md)). For
+those, the Steam exe links its files in case-insensitive order and keeps each object's constants, so a lowercase file
+moves there and an uppercase one doesn't: 84f9a0-84fa40 are network.cpp's, not netload.cpp's
+([11-15-2054](symptoms/2026-11-15-2054-the-steam-exes-case-blind-file-order-names-a-lowercase-code-less-file.md)).
 
 ## Inline copies and function order
 

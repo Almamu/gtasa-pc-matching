@@ -1,5 +1,7 @@
 # A header chain's member lists can be compared with the DWARF's through clang's AST
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a count-fragile function (#1602: `??0CTaskComplexSequence@@QAE@XZ` must be 7 mod 64 for

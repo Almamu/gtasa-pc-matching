@@ -1,5 +1,7 @@
 # An array index's row on the line is an inline getter the original called
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: calls
 
 **Symptom:** line-diff.py's `col` hunk shows one more column on our line than the original's, at an array index

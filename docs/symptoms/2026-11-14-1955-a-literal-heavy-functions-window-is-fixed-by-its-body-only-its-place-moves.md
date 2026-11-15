@@ -1,5 +1,7 @@
 # A literal-heavy function's window is fixed by its own body: only where it sits in it moves
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a count-fragile function with no pad flips when a header ahead of it gains declarations, and putting its

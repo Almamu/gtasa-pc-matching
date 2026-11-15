@@ -1,5 +1,7 @@
 # Header symbols that can pay for new declarations without a pad
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a change needs header declarations the original has, and they move a count-fragile function in another

@@ -1,5 +1,7 @@
 # A force-included pad file isn't a uniform count shift; pads at the top of the unit are
 
+Superseded by docs/symptoms/2026-11-15-0845-count-fragile-windows-on-ab0136e52-and-430050-is-one-of-them.md, which retracts its `/FI` claim (decompiling.md#count-fragile-functions notes the retraction and keeps its header-edit refinement).
+
 Family: tools
 
 **Corrected** (2026-11-15-0845-*): the claim that a `/FI` pad file isn't a uniform shift is **RETRACTED**. Before #2572

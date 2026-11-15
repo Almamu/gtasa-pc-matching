@@ -1,5 +1,7 @@
 # Sector and angle conversions whose rows sit at one column are Android's macros
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: order
 
 **Symptom:** libGTASA has every row of `int32 nLeft = CMaths::Floor(rect.left / 50.0f + 60.0f);` (the member load, the

@@ -1,5 +1,7 @@
 # Header comment lines and an inline body's constant move count windows' edges
 
+Superseded by docs/symptoms/2026-11-15-0251-parallel-try-func-runs-poison-the-compile-cache-and-source-lines-move-no-window.md, which retracts it (decompiling.md#count-fragile-functions notes the retraction).
+
 Family: locals
 
 **Retracted** (2026-11-15-0251-*): compiled fresh, the maps are the same with and without the comment lines and the

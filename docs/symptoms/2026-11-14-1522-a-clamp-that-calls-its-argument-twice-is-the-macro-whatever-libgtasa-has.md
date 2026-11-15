@@ -1,5 +1,7 @@
 # A clamp that calls its argument's functions twice is the macro, whatever libGTASA has
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: calls
 
 **Symptom:** libGTASA's DWARF has an inlined `CMaths::Min` (or `Max`) at a statement, but on PC that statement's

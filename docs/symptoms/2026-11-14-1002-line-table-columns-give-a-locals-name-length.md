@@ -1,5 +1,7 @@
 # Line-table columns give a local's name length, and the DWARF its name
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: tools
 
 **Symptom:** tools/line-diff.py pairs a condition of ours with the original's line, with the same number of columns but

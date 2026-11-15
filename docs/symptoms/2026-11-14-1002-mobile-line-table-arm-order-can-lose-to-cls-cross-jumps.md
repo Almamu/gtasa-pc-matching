@@ -1,5 +1,7 @@
 # The mobile line table's arm or case order can lose to cl's layout
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: flow
 
 **Symptom:** tools/line-diff.py reports a `moved` statement in a switch case or an if's arm, Android's text has the

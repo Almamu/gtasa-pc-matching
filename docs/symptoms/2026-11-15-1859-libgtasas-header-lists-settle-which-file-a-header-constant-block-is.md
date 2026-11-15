@@ -1,5 +1,7 @@
 # libGTASA's header lists settle which of two files a header-constant block is
 
+Folded into docs/decompiling.md#static-initialisers on 2026-11-15.
+
 Family: data
 
 **Symptom:** a header-constant initialiser (`fld [0.005]; fmul [1/16]; fstp [x]`, Camera.h's MIN_HORIZONTAL_ACCEL, or

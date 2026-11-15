@@ -1,5 +1,7 @@
 # The Steam exe's case-blind file order names a lowercase code-less file
 
+Folded into docs/decompiling.md#static-initialisers on 2026-11-15.
+
 Family: data
 
 **Symptom:** a header-constant block (Camera.h's `MIN_HORIZONTAL_ACCEL` and handlingMgr.h's five) in "Game/Static
