@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+40ef90,src/Game/Collision/ColModel.cpp,?DecompressTranslationFloat@@YAMF@Z,matching,32,90,,,,
 40efb0,src/Game/Collision/ColModel.cpp,?GetBoundSphere@CBoundingBox@@QBEABVCSphere@@XZ,matching,16,90,,,,
 40efc0,src/Game/Collision/ColModel.cpp,?GetBoundSphere@CBoundingBox@@QAEAAVCSphere@@XZ,matching,16,90,,,,
 40efd0,src/Game/Collision/ColModel.cpp,?GetBoundBox@CBoundingBox@@QBEABVCBox@@XZ,matching,16,90,,,,

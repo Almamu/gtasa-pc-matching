@@ -1433,6 +1433,14 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (dupetail, 2026-11-15) Per-block breakdown with currentCombo declared first (kit pb.py): tv1182 lives in two
+// islands, the SWING blocks (97: +32, n=8; the two UNARMED_2 tests -3, -2; 100: +14) and the end's target/mouse arms
+// (127-138), and pPed is referenced or spanned in every one of those with the same sign, so a written-out join in
+// the end arms moves both alike (ch20's end forms: 44/48). The 3 points have to come from the 101-126 stretch or
+// ahead of blk97, where pPed lives unreferenced and tv1182 is dead: one more range in a block there lowers pPed
+// only, but the zero constant spans the same blocks. No join there has a natural written-out form
+// with the original's code (the BLOCK arm's `if (m_nNextCommand == MCOMMAND_BLOCK)` tail drops a test if written
+// into the arms).
 // (orret, 2026-11-12) Unchanged at 58 normalised instructions by: the `!m_bIsInControl && (...)` early return nested
 // and split; GetAvailableComboSet's `&&`/`||` early returns nested or split (command range, idle-flag return, the
 // extra-combo test), every combination, which leave both its own copy and this one as they are; and greedy rounds of

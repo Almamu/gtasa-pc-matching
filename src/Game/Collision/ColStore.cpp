@@ -26,6 +26,13 @@
 
 #include <string.h>
 
+// FAKEMATCH (#2103): ColModel.cpp's DecompressTranslationFloat's twin (411580): see there
+// (copies13)
+inline CollisionFloat CompressTranslationFloat(const float f)
+{
+    return f * 128.0f;
+}
+
 #define strcasecmp _stricmp
 #define strncasecmp _strnicmp
 
@@ -488,7 +495,7 @@ void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
     m_compressedNormal.z = CompressNormalFloat(normal.z);
     GetNormal(normal);
     normalOffset = DotProduct(vec1, normal);
-    m_compressedNormalOffset = normalOffset * 128.0f;
+    m_compressedNormalOffset = CompressTranslationFloat(normalOffset);
 
     if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
     {

@@ -83,6 +83,16 @@ void cTransmission::DisplayGearRatios()
 }
 
 #ifdef NONMATCHING
+// (sweep10, 2026-11-15) x87 model (#2481) on the log: fMult (one range, defs at the declaration, in the third branch
+// and for the nitros) has weight 4, below fScale's 6, so fScale is kept and fMult refused and split: the
+// declaration's def is stored where it is, ahead of the gear test, and reloaded at the first two branches' ends.
+// Written first in each of the first two branches (with or without Android's gear fraction in fMult, DWARF #2521,
+// and its `fMult = 1.0f;` after the chain) fMult's weight rises to 7 and fScale is the one spilled (its 1.0f/4.5f
+// stored with mov imm: 495-506 bytes); all three branches ending in `fMult = 1.0f;` sink into one `fld` at the join.
+// The original's per-branch `mov [esp+30h], imm; fld [esp+30h]` is the stored def and edge reload of a refused fMult
+// whose def sits in a block only the first two branches reach (a small block the post-allocation copy duplicates
+// into both), with its weight still under fScale's; `if (gears == 1 || gear < 1) {...; fMult = 1.0f;} else {...}`
+// builds that block but lays the third branch out first (506), so the original's text is still unknown.
 // (mrank, 2026-11-13) Register-masked sequence diff (helpers/mrank): 7 instructions, all fMult's 1.0f loads. No better:
 // Android's arm order (`else if (nCurrentGear)` with 4.5f last, 13), `fMult = 1.0f;` at the end of each gear arm with
 // none after the chain (7), or ahead of fCheat's (7).

@@ -14,8 +14,12 @@ class CVehicle;
 class CPedList
 {
 public:
+    enum
+    {
+        MAX_NUM_PEDS = 30,
+    };
     Int32 m_nMembers;
-    CPed *m_aMembers[30];
+    CPed *m_aMembers[MAX_NUM_PEDS];
     // inline: the static initialiser of CFormation's lists inlines Empty
     CPedList() { Empty(); }
     ~CPedList() {}
@@ -33,9 +37,13 @@ public:
 class CPointList
 {
 public:
+    enum
+    {
+        MAX_NUM_POINTS = 24,
+    };
     Int32 m_nPoints;
-    CVector m_aPoints[24];
-    bool m_aPointHasBeenClaimed[24];
+    CVector m_aPoints[MAX_NUM_POINTS];
+    bool m_aPointHasBeenClaimed[MAX_NUM_POINTS];
     // inline at formation.h:58 (CCover::FindCoordinatesCoverPoint calls Empty in its place)
     CPointList() { Empty(); }
     ~CPointList() {}
