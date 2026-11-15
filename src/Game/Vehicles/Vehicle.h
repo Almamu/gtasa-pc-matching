@@ -532,8 +532,6 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
-    // the & 0xF is the inline's own: Vehicle.obj's copy (6d0a80) has it, and libGTASA's inlined range in Render ends
-    // after its `and`; Render masks it again, as Android's text does
     uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel & 0xF; }
     float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
