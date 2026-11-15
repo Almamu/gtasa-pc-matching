@@ -3293,6 +3293,21 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
+// (inl606, 2026-11-15) The two verdicts in numbers (logging cl, `site freq=`): CloneEditable's site has f = 0.5 and
+// early 99 = cost 108 - 1 - 8 (four copied values, 2 each), weighted 113; this one f = 1/48 and early 50 = 108 - 1 - 17
+// (this and the temporary's address and the -1, 5 each; pPed 2) - 40, the 40 being C2's constant-argument bonus
+// (inl_arg_bonus 10771831 -> 107746dd: cost * the share of the callee a test of a parameter against a constant removes).
+// Inlined here and called there needs early <= 13 here (or c <= 9 at 1/48) and c >= 65 there, so a bonus >= cost - 31
+// (77 at cost 108). Every `if` form measured gives 40-50 (Android's; the test on the parameter; if/else either way round;
+// two ifs; an empty else; time-only 70/11, which inlines in CloneEditable too). Two ternaries,
+// `m_iTimeSpotted = iTimeSpotted == -1 ? GetTime : iTimeSpotted;` and the same for the position, give 66: early 8 here
+// (inlined) and 83 there (weighted 94, called), the original's split, but they drop the copy of the zero vector the
+// original stores before the position (606ba0 0x2b4 against 0x2d0) and break the out-of-line copy (5ff250 0x5c against
+// 0x70); a ternary for the time with the copy and an if for the position gives 20. libGTASA's line table has Android's
+// form (both parameters stored at 1565/1566, the test at 1572, time 1574, position 1576). The one lever left unread is
+// a caller-level flag (bit 0x40000000 of the caller's record +84h) that adds cost * the callee's share of stores through
+// a pointer parameter to the bonus; it is off for every site here (the constructor without its test: early 37 =
+// 55 - 1 - 17). Symptom 2026-11-15-0218.
 // (gz1, 2026-11-15) Z1a (#2531's __forceinline) doesn't carry over: CloneEditable (5ff2e0, matching) calls this
 // constructor out of line in the original, and with it __forceinline cl expands it there too (124 bytes), whether it's
 // defined in the class, in this file ahead of AddAcquaintanceEvent or after it. With it __forceinline as an experiment,
