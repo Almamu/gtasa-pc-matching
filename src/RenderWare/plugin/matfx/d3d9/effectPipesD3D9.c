@@ -2721,6 +2721,12 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (vc6rot, 2026-11-15) VC6's scratch-register picker (symptom 2026-11-15-0625) gives this function 62 round-robin
+   picks. The 6 instructions off are picks 5, 6 and 7 (the matrix, desc and the base raster: eax, ecx and edx here, the
+   SDK's ecx, edx and eax); pick 8 is the same in both, as eax is busy there. So the SDK object needs one more
+   round-robin pick of eax after `mov edx, dispatch` and before the matrix load in IL order, or eax not freed by that
+   load. A copy (its source's register is preferred) or another coloured range doesn't do it, and the uvAnim test
+   after the if/else gives the same picks. */
 /* (rwz2, 2026-11-15) #2542's helper-parameter rule: the UV animation call (`if (uvAnim != NULL)
    _rpD3DVertexShaderSetUVAnimMatrix(uvAnim->baseTransform, dispatch);`) in a static __inline helper taking (uvAnim,
    dispatch), or the palette test in one taking (baseTexture, dualTexture), is inlined (sizes 34 and 69) and leaves
