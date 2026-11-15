@@ -1,5 +1,7 @@
 # An unrolled loop's pointer bias one element off is an element pointer local
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a loop cl unrolls by four reads the same fields in the same order as the original, but with every

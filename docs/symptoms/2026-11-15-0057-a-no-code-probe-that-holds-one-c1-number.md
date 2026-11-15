@@ -1,5 +1,7 @@
 # A no-code probe that holds exactly one locals-class number, to measure each site's shift
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a draft whose last differences are operand-order swaps decided by C2 numbers mod 4 (#2499, #2513,

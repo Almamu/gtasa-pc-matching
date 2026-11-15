@@ -1,5 +1,7 @@
 # A reference local for a pointer member is the extra temporary an lea's base wants
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: order
 
 **Symptom:** an address `lea r, [a + b + k]` has base and index the other way round, the `commute` line shows a value

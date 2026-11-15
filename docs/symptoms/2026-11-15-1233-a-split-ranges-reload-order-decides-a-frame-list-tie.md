@@ -1,5 +1,7 @@
 # A split range's reload order decides a frame-list tie
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two spilled variables of the same size and reference count sit in each other's frame-list places, and

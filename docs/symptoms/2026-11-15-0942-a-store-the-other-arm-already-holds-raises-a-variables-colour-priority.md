@@ -1,5 +1,7 @@
 # A store the other path already holds raises a variable's colour priority
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two variables of a function swap callee-saved registers (here ebx and ebp), and the original runs a store

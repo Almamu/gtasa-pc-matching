@@ -1,5 +1,7 @@
 # A sum with the constant first, or an int literal in float arithmetic, gives the same code; the columns tell them apart
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a matched float statement whose operations libGTASA's line table puts in another order than our text, where

@@ -1,5 +1,7 @@
 # A value still live at its copy sends a two-address chain into the copy's range
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original copies a value first and then shifts or adds in the copy (`mov esi, ecx; shr esi, 0Bh; add

@@ -1,5 +1,7 @@
 # C2 opens a pool of 32 numbers when one of its five symbol classes runs out, and every later number moves by 32
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: order
 
 **Symptom:** the `tv` or `$` numbers that rank a sum's terms (decompiling.md#operand-order) are 32 too few or too many,

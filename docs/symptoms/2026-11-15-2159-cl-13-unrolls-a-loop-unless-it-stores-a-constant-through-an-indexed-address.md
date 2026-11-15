@@ -1,5 +1,7 @@
 # cl 13 unrolls a loop unless it stores a constant through an indexed address (when cl 13 unrolls)
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** ours copies a loop body four (or 5 to 10) times, with a `cmp count, 4; jl` ahead of it and a leftover

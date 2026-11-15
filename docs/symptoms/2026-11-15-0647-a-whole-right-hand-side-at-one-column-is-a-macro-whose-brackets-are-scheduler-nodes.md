@@ -1,5 +1,7 @@
 # A whole right-hand side at one column is a macro, and its brackets are scheduler nodes
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: order
 
 **Symptom:** a block that hits the 81-instruction scheduler region limit needs a set number of extra nodes ahead of

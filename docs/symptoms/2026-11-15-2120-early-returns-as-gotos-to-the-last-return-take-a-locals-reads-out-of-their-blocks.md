@@ -1,5 +1,7 @@
 # Early returns written as gotos to the last return take a local's reads out of their blocks
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a function returns a local (`return pNewSubTask;`) from several places, and the original keeps that local

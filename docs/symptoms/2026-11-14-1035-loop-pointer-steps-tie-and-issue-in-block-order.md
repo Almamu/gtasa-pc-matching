@@ -1,5 +1,7 @@
 # Loop pointer steps tie and issue in block order
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: loops
 
 **Symptom:** at the end of a loop body that walks several arrays, the `add reg, stride` steps of cl's loop pointers come

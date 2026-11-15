@@ -1,5 +1,7 @@
 # Two loads the other way round at a region's start can be decided by where the block ends
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** in a capped block (more than 82 scheduler nodes) the first two instructions of the second region are two

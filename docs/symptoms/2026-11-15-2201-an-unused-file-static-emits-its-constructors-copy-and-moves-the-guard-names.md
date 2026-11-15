@@ -1,5 +1,7 @@
 # An unused file static of a class emits its constructor's copy, and moves the file's guard names by two
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an unreferenced copy of a constructor (`mov eax, ecx; mov dword ptr [eax + 328h], 0; ret` at 411e10, or a

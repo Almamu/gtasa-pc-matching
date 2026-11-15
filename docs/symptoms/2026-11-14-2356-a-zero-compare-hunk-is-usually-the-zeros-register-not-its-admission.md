@@ -1,5 +1,7 @@
 # A zero-compare hunk is usually the zero's register, not its admission
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** one side compares with a register holding 0 (`cmp eax, edx`, `cmp [esi+18h], ecx`) where the other has

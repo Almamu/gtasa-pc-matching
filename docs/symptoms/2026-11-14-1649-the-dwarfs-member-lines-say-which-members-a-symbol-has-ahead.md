@@ -1,5 +1,7 @@
 # The DWARF's member lines say which members sit ahead of a pinned symbol
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a count-fragile function decided by a member function's symbol number (#1602: `CTaskComplexSequence`'s

@@ -1,5 +1,7 @@
 # `k - ftol(x * -c)` is how cl 13 compiles `(int)(x * c) + k`
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original converts a float product with a negated constant and subtracts the result from a small

@@ -1,5 +1,7 @@
 # Row-less lines between two rows can hold a test clang proves false
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: control flow
 
 **Symptom:** PC's `CPopulation::PickRiotRoadBlockCar` (6144b0, #1082) tests each loop's index (`test edx, edx; jl` to

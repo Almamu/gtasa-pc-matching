@@ -1,5 +1,7 @@
 # A draft's temporary count comes from what it reads, not from header members ahead of it
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Corrected** (2026-11-15-0845-*): the `/FI` measurement below came from sweeps that wrote other declaration kinds to

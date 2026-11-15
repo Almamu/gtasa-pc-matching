@@ -832,10 +832,8 @@ public:
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     bool IsFriendlyWith(const CPed &otherPed) const;
     bool IsThreatenedBy(const CPed &otherPed) const;
-    // inline in Android; defined in the files that use them (Events.cpp, TaskJumpFall.cpp), as bodies here move the
-    // count-fragile functions (symptom 2026-11-12-2152)
-    uint16 IsPedStuckInAir();
-    void ClearPedStuckInAir();
+    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
+    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
     bool IsPedGoingForCarDoor();
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -894,7 +892,7 @@ public:
     CTask *GetTaskPrimarySimplest() const;
     CTask *GetTaskDefaultSimplest() const;
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
-    CTask *GetTaskSecondarySay() const;
+    CTask *GetTaskSecondarySay() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY); }
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;

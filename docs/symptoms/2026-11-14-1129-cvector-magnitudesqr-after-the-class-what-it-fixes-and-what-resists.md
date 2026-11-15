@@ -1,5 +1,7 @@
 # CVector::MagnitudeSqr after the class: what it fixes and what resists
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** with Vector.h in the original's DWARF layout (form A of 2026-11-14-1034: Magnitude in the class as

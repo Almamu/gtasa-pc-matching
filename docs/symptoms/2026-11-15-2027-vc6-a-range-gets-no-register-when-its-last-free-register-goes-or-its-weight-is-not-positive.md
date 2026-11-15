@@ -1,5 +1,7 @@
 # VC6: a range gets no register when its last free register goes to a neighbour, or its weight isn't positive
 
+Folded into docs/decompiling.md#spilled-and-dropped-ranges on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6 a RenderWare draft keeps a variable (or a piece of one) in a register where the SDK object

@@ -1,5 +1,7 @@
 # A reference with no code moves a local's symbol number, and so its reload order
 
+Folded into docs/decompiling.md#spilled-and-dropped-ranges on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, two reloads at a loop exit or a join come out in the wrong order, with equal priority in a

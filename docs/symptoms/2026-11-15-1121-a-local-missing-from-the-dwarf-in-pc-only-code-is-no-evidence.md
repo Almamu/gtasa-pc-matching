@@ -1,5 +1,7 @@
 # A local missing from the DWARF in PC-only code is no evidence
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a FAKEMATCH tag says a local "isn't in the DWARF", but the code round it has no counterpart in libGTASA:

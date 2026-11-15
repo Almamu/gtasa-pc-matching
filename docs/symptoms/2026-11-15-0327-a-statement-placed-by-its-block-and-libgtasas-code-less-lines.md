@@ -1,6 +1,8 @@
 # A constant store is placed by its block, and libGTASA's code-less lines say where the block can be
 
-Family: control
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
+Family: flow
 
 **Symptom:** a constant assignment (`ReturnVal = 1.0f;`, a clamp's `fForce = 0.2f;`) that Android writes at a
 declaration or inside an `else if` lands one block early or with the wrong compare sense, and the tag moved it to a

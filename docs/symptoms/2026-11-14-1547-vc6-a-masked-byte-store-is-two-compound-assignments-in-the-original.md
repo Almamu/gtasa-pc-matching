@@ -1,5 +1,7 @@
 # VC6: a nibble store that reloads the byte in its else is two compound assignments, `&=` then `|=`
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: order
 
 **Symptom:** a RenderWare store of a nibble into a byte (`*p = (*p & 0xf0) | (n & 0x0f)`, the high one `(*p & 0x0f) |

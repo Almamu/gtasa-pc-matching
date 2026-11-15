@@ -1,5 +1,7 @@
 # VC6: a sorted frame out of order by many references is the colouring, not the source
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a RenderWare function under VC6 whose frame is over 128 bytes (so its slots are sorted by references per

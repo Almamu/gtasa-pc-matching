@@ -1,5 +1,7 @@
 # An inline's bool argument in a function with EH is a byte range that takes al
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a byte temporary (a masked flag stored through an inline setter, `mov al, byte ptr [flags]; and al, 1;

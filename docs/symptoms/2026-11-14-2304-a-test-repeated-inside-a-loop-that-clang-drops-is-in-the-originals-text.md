@@ -1,5 +1,7 @@
 # A test repeated inside a loop that libGTASA drops is still in the original's text
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original tests a loop's own condition again inside the body (`cmp ebx, eax; jge` round a call, with

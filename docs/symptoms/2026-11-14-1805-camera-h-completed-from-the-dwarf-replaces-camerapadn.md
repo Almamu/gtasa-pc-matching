@@ -1,5 +1,7 @@
 # Camera.h completed from the DWARF replaces Camera.cpp's CameraPadN
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** `Process_DW_HeliChaseCam` (51a740) needed 30 `struct CameraPadN;` ahead of `extern CHeliCamSettings

@@ -1,5 +1,7 @@
 # A loop's operand tie between two late temps counts the late temps created between them
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: floats
 
 **Symptom:** inside a loop, one product's operands are both read through C2 late temporaries, the loop's walking

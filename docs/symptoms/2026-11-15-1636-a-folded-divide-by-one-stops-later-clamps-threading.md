@@ -1,5 +1,7 @@
 # A folded `/ 1.0f` in one statement stops the jump threading of later clamps
 
+Superseded by docs/symptoms/2026-11-15-2040-cl-13-threads-a-float-test-only-into-one-with-the-same-condition.md, which retracts it (decompiling.md#block-order-the-late-layout-pass-and-if-conversion notes the retraction).
+
 Family: flow
 
 **Symptom:** in `CAEPedAudioEntity::Service` (4e2ee0) three hand-spelled clamps later in the function

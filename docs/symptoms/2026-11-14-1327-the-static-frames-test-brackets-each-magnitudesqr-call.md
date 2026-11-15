@@ -1,5 +1,7 @@
 # The static-frames test brackets each MagnitudeSqr() call: the columns and CAutomobile::ProcessControl agree
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** under CVector's form A (2026-11-14-1129, 1226: MagnitudeSqr defined after the class with

@@ -1,5 +1,7 @@
 # Brackets round an argument show in libGTASA's columns only through the indentation
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: order
 
 **Symptom:** one integer instruction is scheduled a cycle or two early, and the scheduler simulator (#2528) says another

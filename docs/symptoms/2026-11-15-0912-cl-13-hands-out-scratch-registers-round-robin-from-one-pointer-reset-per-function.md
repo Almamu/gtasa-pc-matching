@@ -1,5 +1,7 @@
 # cl 13 hands out scratch registers round robin from one pointer, reset per function
 
+Folded into docs/decompiling.md#scratch-registers on 2026-11-15.
+
 Family: locals
 
 **Symptom:** from some point on, the short-lived scratch registers (a call argument's `lea`, a load for a memory

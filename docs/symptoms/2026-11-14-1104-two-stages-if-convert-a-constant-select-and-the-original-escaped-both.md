@@ -1,5 +1,7 @@
 # Two stages of cl 13 if-convert a select between two constants, and 612f90's original escaped both
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original tests a flag with `test al, al; jcc` and returns one constant from each side, each with its

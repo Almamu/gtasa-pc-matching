@@ -1,5 +1,7 @@
 # A volatile read moves one use of a variable out of VC6's register allocation
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6 (RenderWare), a variable takes the one free register over its whole range where the original

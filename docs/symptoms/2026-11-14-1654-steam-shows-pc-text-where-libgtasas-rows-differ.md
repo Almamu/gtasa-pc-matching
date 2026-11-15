@@ -1,5 +1,7 @@
 # Steam's build shows PC's text where libGTASA's rows say otherwise
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: order
 
 **Symptom:** a draft written to libGTASA's line table (Android's text, which line-diff.py confirms) keeps a whole

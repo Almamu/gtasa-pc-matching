@@ -1,5 +1,7 @@
 # VC6: a call's argument read into a named local turns the scratch registers back by one
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, every scratch register in a loop body (and in the loops after it) is one turn ahead of the

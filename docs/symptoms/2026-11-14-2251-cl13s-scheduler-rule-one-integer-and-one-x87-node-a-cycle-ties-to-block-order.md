@@ -1,5 +1,7 @@
 # cl 13's scheduler, exactly: one integer and one x87 node a cycle, priority first, ties to block order
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** two instructions come out the other way round from the original, and the `sched` log seems to show a

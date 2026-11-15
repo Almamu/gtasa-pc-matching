@@ -1,5 +1,7 @@
 # A member zeroed before a vector scale is stored twice, and moves the frame
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: order
 
 **Symptom:** `mov [v.z], 0` twice, once before a test and once inside the block it guards, next to `v.x *= 0.5f; v.y *=

@@ -1,5 +1,7 @@
 # A masked local is coloured or stored; only a compiler temp takes a round-robin turn
 
+Folded into docs/decompiling.md#scratch-registers on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original computes a flag as a dword in the NEXT scratch register (`mov ecx, [m]; and ecx, 1; test cl,

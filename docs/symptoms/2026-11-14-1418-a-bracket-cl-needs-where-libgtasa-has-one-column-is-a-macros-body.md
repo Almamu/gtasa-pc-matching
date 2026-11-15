@@ -1,5 +1,7 @@
 # A bracket cl needs, where libGTASA's row has one column for the whole bracket, is a macro's own parentheses
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a product only matches with brackets that change nothing in C++, `(pLink->DirXb * 0.01f) * Invert`, and

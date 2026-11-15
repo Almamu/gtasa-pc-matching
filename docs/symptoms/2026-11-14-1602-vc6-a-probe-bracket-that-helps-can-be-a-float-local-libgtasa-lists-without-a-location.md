@@ -1,5 +1,7 @@
 # VC6: a probe bracket that helps can stand in for a float local libGTASA lists with no location
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a RenderWare draft whose float operand orders (VC6's `[tv<n>+0]` ranks) come closer with a bracket

@@ -1,5 +1,7 @@
 # An inverse kept with `fst` and reused from its slot is the division written at each use
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original divides once and keeps the quotient on the x87 stack for its first product, storing it on

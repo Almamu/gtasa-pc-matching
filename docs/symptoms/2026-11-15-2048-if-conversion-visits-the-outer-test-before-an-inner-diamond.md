@@ -1,5 +1,7 @@
 # If-conversion reaches an outer test before the diamond inside its arm, so code that folds away later keeps the branch
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original keeps `test al, al; jcc` between two constant returns, each with its own epilogue. Every

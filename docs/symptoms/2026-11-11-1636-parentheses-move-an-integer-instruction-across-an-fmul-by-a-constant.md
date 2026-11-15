@@ -1,5 +1,7 @@
 # Parentheses move an integer instruction across an `fmul` by a constant
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** the drafts of docs/symptoms/2026-11-11-1230-an-integer-instruction-ahead-of-an-x87-one-isnt-moved-by-pads-or-flags.md:

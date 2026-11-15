@@ -1,5 +1,7 @@
 # A statement shared after an inner if/else delays that if's `sunk`, so a later arm's merge goes first
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a chain of `if / else if / else` branches, each holding an inner `if/else`, ends in shared code. The

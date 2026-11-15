@@ -1,5 +1,7 @@
 # A dead `xor r, r; mov r16, [m]; mov [esp+N], r` is a 16-bit value with a 4-byte home, not an int
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original stores a zero-extended 16-bit member into a stack slot nothing reads, with `xor edx, edx;

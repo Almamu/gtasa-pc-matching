@@ -1,5 +1,7 @@
 # The original's CPlaceable::GetPosition is an if/return defined after the class
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: order
 
 **Symptom:** libGTASA's DWARF has both `CPlaceable::GetPosition` overloads declared in the class (Placeable.h:75 and

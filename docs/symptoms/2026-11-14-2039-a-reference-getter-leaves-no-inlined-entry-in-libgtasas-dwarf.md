@@ -1,5 +1,7 @@
 # A reference getter leaves no inlined entry in libGTASA's DWARF, and a friend declaration is a name in every unit
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a count-fragile function matches only with an unused local, and libGTASA's DWARF (`locals.py`'s `inlined`

@@ -1,5 +1,7 @@
 # An unused local of a class emits its default constructor's copy, and only the first file in link order keeps it
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an unreferenced copy byte-identical to copies other files emit under different names (404a10, the same 32

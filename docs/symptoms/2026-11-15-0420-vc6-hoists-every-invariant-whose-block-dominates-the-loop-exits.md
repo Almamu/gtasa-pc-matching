@@ -1,5 +1,7 @@
 # VC6 hoists every invariant expression whose block dominates the loop's exits, a `?:` included
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a RenderWare draft computes an invariant expression (for example a `?:` with constant arms, which VC6

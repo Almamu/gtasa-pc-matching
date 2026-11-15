@@ -1,5 +1,7 @@
 # A `sar` where Android's sum is unsigned is a cast on the sum, and it keeps the sum apart from an unsigned twin
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: order
 
 **Symptom:** a shift the original does with `sar`, and the same sum worked out a second time in the original (`lea

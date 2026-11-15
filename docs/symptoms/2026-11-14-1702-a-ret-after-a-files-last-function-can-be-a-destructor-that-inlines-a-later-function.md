@@ -1,5 +1,7 @@
 # A bare `ret` after a file's last function can be a destructor that inlines a function defined below it
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an unreferenced `ret` sits right after the last function of a file (71d7a0, after mblur.cpp's code,

@@ -1,5 +1,7 @@
 # `__forceinline` also expands the function where the original still calls it
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original expands an inline constructor in one function (beyond cl's scoring) and calls it out of

@@ -1,5 +1,7 @@
 # A callee with a loop is weighed at about twice its `early`
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an inline callee's `weighted` at a call in the caller's first block, where the block frequency is 1 and

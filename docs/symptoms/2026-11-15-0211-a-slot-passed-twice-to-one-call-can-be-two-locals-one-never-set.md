@@ -1,5 +1,7 @@
 # A slot passed twice to one call can be two locals, one never set
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a call passes the same stack slot by reference twice (`lea ecx, [esp + 34h]` for two of its arguments),

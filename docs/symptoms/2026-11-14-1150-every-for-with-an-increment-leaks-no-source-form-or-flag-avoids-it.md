@@ -1,5 +1,7 @@
 # Every `for` with an increment leaks; no source form or flag avoids it
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a call after (or inside) a `for (init; cond; inc)` gets the inline weight of a hot block, as symptom

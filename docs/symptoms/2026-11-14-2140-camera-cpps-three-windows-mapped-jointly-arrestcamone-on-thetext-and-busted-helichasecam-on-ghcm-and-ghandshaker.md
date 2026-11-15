@@ -1,5 +1,7 @@
 # Camera.cpp's three count-fragile functions, mapped jointly: ArrestCamOne on TheText and BUSTED, HeliChaseCam on gHCM and gHandShaker
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** after a header change, one of `CCam::ProcessArrestCamOne` (518500), `Process_DW_HeliChaseCam` (51a740) and
@@ -19,3 +21,14 @@ where the DWARF puts it (Camera.cpp:155). On bb0cf1269, B is H - 1, so Arrest an
 is 45-62, and at 1 only while T is 8-44. A header change of more than 9 symbols (T 53 to 63) or more than 25 (S past 63)
 can't be fixed from inside Camera.cpp. hud.h's `sFilename` (+9) is: T goes to 62, and moving 5 of the top block's
 declarations from ahead of `gHCM` to behind it puts H at 17 (all three match).
+
+**Update (hdrpad, 2026-11-15):** the Arrest map above no longer holds on its own. With the PedIntelligence.h, Pool.h and
+Camera.h items in, T is 8, B 57 and S 58. 518500 then fails at the T/B pair that the uniform `/FI` sweep on main passes
+(main shifted by 12 gives the same T and B). The items move header symbols ahead of T by 4 or 10 instead of 12, so some
+earlier symbol counts too. Holding T and that earlier symbol fixed, 518500 follows B alone. A pad just ahead of
+`ProcessArrestCamOne`, which moves only B and the function's own locals, matches at +2..+5 and +7 (B at 59-62 or 0).
+A pad after the includes, which also moves S and H, gives the same. Moving the top block from ahead of `gHCM` to
+behind it moves H by -13 and leaves B. Hoisting `fRangePlayerRadius` and `fCloseNearClipLimit` (Android's place, ahead of
+`PLAYERPED_LEVEL_SMOOTHING_CONST_INV`) from line ~9140 into the block moves B by +2. Together they give H 16 and B 59,
+and all three match. **Try:** after a header change that isn't a uniform shift, sweep a pad at the edited function itself
+(possweep in helpers/hdrpad) before trusting the T/B map.

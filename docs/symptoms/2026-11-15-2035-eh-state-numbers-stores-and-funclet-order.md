@@ -1,5 +1,7 @@
 # EH state numbers, state stores and funclet order
 
+Folded into docs/decompiling.md#exception-handling on 2026-11-15.
+
 Family: classes
 
 **Symptom:** a function with exception handling (a local with a destructor, or any `new`) differs in its

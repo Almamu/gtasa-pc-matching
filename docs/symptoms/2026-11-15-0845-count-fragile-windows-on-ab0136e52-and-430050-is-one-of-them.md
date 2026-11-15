@@ -1,5 +1,7 @@
 # Count-fragile windows on ab0136e52, and 430050 is one of them
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** you need to know how many symbols a header or source change may add or remove before a count-fragile

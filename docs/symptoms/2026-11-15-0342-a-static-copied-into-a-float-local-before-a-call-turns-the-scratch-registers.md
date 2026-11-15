@@ -1,6 +1,8 @@
 # A float local set from a static BEFORE a call takes an integer register and turns every scratch register after it
 
-Family: registers
+Folded into docs/decompiling.md#scratch-registers on 2026-11-15.
+
+Family: locals
 
 **Symptom:** the original copies a static float into a stack slot with an integer register just ahead of a call
 (`mov edx, [static]` ... `mov [esp+50h], edx`, then `call`), and loads the slot after it. Ours loads the static

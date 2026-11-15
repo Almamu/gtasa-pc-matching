@@ -1,5 +1,7 @@
 # What libGTASA's location lists settle, and what they don't
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a FAKEMATCH tag rests on an initialiser, a constant flag or a dead local that Android's text doesn't have,

@@ -1,5 +1,7 @@
 # A C library floor where the original inlines CMaths::Floor is a pool of C2 temporaries short
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a draft is off only by the order of a sum's terms (or a product's factors) in one place, the commute log

@@ -1,5 +1,7 @@
 # `fsubr [x]` after an `fabs` is a float abs, not the double `fabs`
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** for `x -= abs(a - b)`, the original computes the absolute value first and subtracts it from the local in

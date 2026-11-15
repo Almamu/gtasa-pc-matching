@@ -1,5 +1,7 @@
 # A reload at each test is a spilled local, not an escaping one
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original reads a local flag from its stack slot at every test (`mov al, [esp+11h]; test al, al`), even

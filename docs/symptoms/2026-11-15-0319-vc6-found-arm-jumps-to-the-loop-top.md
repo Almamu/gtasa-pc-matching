@@ -1,5 +1,7 @@
 # VC6: a found arm that jumps to the loop's top and a re-tested list end
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a list walk that restarts when something is found: the original re-tests `curr != end` right after the

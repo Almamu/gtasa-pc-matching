@@ -449,6 +449,7 @@ void CAESound::UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChan
 
 void CAESound::CalculateVolume()
 {
+    float Distance;
     float NormalisedDistance;
     CVector RelativePosition;
 
@@ -459,7 +460,12 @@ void CAESound::CalculateVolume()
     else
     {
         GetRelativePosition(&RelativePosition);
-        NormalisedDistance = RelativePosition.Magnitude() / m_RollOffFactor;
+        Distance = RelativePosition.Magnitude();
+        // FAKEMATCH (#2713): Android (and libGTASA's row 742) divide by GetRollOffFactor() in one statement, but then
+        // cl 13 keeps the inlined getter's result in an x87 register and loads it ahead of the fsqrt (73 bytes off).
+        // Read into a local first, the getter is copy-propagated back to the member, as the original's fdiv does.
+        NormalisedDistance = GetRollOffFactor();
+        NormalisedDistance = Distance / NormalisedDistance;
         m_ListenerVolume = CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
                            CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition) + m_EmittedVolume;
     }

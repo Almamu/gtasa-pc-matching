@@ -1,5 +1,7 @@
 # A conditional byte store between a member's update and its reads makes cl reload it
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original updates a float member with `fst` and compares the value still on the x87 stack (`fcom

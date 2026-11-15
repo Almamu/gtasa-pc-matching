@@ -1,5 +1,7 @@
 # An integer instruction the original schedules ahead of an x87 one isn't moved by pads, flags or the constant's form
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** the same instructions, but one integer instruction that the original puts between an `fld` and the `fmul`

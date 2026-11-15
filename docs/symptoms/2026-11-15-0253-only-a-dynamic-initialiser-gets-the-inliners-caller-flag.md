@@ -1,5 +1,7 @@
 # Only a dynamic initialiser gets the inliner's caller-side store bonus
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an inline callee's `early` at one site is lower than its cost, argument bonuses and constant-argument

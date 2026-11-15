@@ -1,5 +1,7 @@
 # rank-drafts.py's counts are lower than sd.py's, and --stack can hide a swap
 
+Folded into docs/decompiling.md#closing-a-near-miss on 2026-11-15.
+
 Family: tools
 
 **Symptom:** `tools/rank-drafts.py` gives a draft a smaller count than the scratch `sd.py` did (7086b0 13 against 134,

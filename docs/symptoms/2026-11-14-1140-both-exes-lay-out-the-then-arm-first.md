@@ -1,5 +1,7 @@
 # Both exes lay out an if's then-arm first
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** an `if (x == 0) A; else B;` compiles with A first in ours, and both 1.0 (`test al, al; je` to A) and

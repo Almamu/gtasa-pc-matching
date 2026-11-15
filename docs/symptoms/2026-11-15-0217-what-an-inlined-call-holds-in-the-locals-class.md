@@ -1,5 +1,7 @@
 # What an inlined call holds in the locals class, and for how long
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: calls
 
 **Symptom:** two inlined copies (GetPosition() return temporaries, a Sqrt's argument) are ranked the other way round

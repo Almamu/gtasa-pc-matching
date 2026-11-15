@@ -1,5 +1,7 @@
 # Resets written before an if/else that the original has after it keep a global byte in a callee-saved register
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a local the original keeps in a callee-saved byte register (`mov bl, 1` ... `test bl, bl`) stays in

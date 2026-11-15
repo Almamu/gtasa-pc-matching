@@ -1,5 +1,7 @@
 # VC6: an inlined function's RwError locals share a slot only when its value goes straight into a local
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a RenderWare function under VC6 with a frame bigger than the SDK object's, where the extra slots are the

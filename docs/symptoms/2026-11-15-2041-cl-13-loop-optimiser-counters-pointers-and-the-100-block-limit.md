@@ -1,5 +1,7 @@
 # cl 13's loop optimiser: counters, pointers and the 100-block limit
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a loop's top or end differs only in how it walks its arrays: ours counts down (`dec`) where the original

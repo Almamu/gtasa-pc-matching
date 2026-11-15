@@ -1,5 +1,7 @@
 # The Steam re-release as a witness for a FAKEMATCH's text
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a function matches under cl 13 only with a form tagged FAKEMATCH because no source backs it (Android's

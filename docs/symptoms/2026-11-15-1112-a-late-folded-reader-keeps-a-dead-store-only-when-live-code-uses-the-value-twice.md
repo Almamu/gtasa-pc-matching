@@ -1,5 +1,7 @@
 # A reader cl folds late keeps a dead store only when live code uses the value twice
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original stores a value it never reads, in a slot it SHARES with other locals or a dead argument

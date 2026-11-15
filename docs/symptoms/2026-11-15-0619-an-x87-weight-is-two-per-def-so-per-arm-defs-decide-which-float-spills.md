@@ -1,5 +1,7 @@
 # An x87 weight is two per def, so per-arm defs decide which float spills
 
+Folded into docs/decompiling.md#the-x87-stack on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original spills one float of a pair where ours keeps it and spills the other (or keeps both), and

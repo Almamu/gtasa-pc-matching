@@ -1,5 +1,7 @@
 # cl 13 drops a movzx only when its one narrow use is in the same block
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original widens a byte or word with `movzx eax, al` (or `movzx eax, ax`) and then masks it with

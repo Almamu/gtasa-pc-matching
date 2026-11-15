@@ -1,5 +1,7 @@
 # Registers are allocated before identical tails are merged: a duplicated tail moves priorities, not code
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: registers
 
 **Symptom (VC6, the same in cl 13):** a register-only draft where the per-block priorities (`ida/vc6r/kit/prio.py`)

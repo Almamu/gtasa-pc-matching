@@ -1,5 +1,7 @@
 # cl 13 gives back a callee-saved register whose constants are worth two or less
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the colour log has a `node` and a `pick` for a constant's `tv0` (`pick id=2 ebx=0 ebp=0 -> ebx`), but the

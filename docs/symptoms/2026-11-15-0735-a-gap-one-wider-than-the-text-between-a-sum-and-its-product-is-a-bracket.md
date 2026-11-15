@@ -1,5 +1,7 @@
 # A gap one column wider than the text between a sum and its product is a bracket round the product, and cl 13 can need it
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a matched float statement `C + x * k` (or ours `x * k + C`) whose libGTASA row puts the `+` and the `*`

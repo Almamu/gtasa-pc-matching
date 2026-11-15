@@ -1,5 +1,7 @@
 # VC6: a variable set in both arms of a test is stored once after the join
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, a variable that lives in memory and is conditionally replaced (`image = imageIn;` early, then

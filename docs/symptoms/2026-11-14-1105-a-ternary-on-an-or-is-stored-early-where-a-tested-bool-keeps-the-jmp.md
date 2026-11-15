@@ -1,5 +1,7 @@
 # A ternary on an `||` is stored early, where a bool helper's result keeps both stores and the `jmp`
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a value chosen by a two-test `||` and stored to one place, `g = (t == A || t == B) ? X : Y;`, where the

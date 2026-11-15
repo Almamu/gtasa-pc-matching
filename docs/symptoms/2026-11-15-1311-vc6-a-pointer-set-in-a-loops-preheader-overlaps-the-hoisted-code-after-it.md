@@ -1,5 +1,7 @@
 # VC6: a pointer set in a loop's preheader overlaps the code hoisted to its end
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, two short ranges before a loop have their registers the other way round from the original

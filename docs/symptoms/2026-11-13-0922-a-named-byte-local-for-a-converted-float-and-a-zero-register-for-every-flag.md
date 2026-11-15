@@ -1,5 +1,7 @@
 # A zero register compared with every flag is a named byte local taking the place of a conversion cl shares itself
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** cl keeps 0 in ebx for the whole function and tests every byte flag with `cmp byte ptr [x], bl`; the original

@@ -1,5 +1,7 @@
 # VC6's reloads at a split edge come in range-number order, which the freed constants set
 
+Folded into docs/decompiling.md#spilled-and-dropped-ranges on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a RenderWare draft (VC6) has every instruction of the original, but two reloads from stack slots

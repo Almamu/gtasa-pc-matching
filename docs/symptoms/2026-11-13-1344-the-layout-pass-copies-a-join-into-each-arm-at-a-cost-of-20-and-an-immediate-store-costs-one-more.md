@@ -1,5 +1,7 @@
 # The layout pass's `copy` also applies to a small join inside a function, and a store of an immediate can be the one too many
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** an if/else-if chain's arms each end in a copy of the two or three instructions that follow the chain

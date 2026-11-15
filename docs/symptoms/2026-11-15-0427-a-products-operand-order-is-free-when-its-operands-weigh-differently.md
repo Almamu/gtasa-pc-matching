@@ -1,5 +1,7 @@
 # A product's operand order is free when its operands weigh differently; libGTASA's columns give the original's
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a matched sum of products such as `Z1 + AlongX * (Z2 - Z1) + AlongY * (Z3 - Z1)`, where libGTASA's rows put

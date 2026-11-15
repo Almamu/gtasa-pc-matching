@@ -1,5 +1,7 @@
 # VC6 inlines a one-caller static the original calls: it sat deeper in Android's call tree
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare static with one caller (offered by VC6 whatever its size) is expanded into its caller, where

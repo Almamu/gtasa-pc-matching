@@ -1,5 +1,7 @@
 # Calls in a flat sum rank by their callees' declaration order, one step each
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a flat sum of three static getter calls (`R() + G() + B()`) is called in an order that no operand order,

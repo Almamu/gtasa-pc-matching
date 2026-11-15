@@ -1,5 +1,7 @@
 # A local the DWARF lacks can be a compound assignment on a variable it has, or a member read back
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a float result only matches through a named local that libGTASA's DWARF doesn't list (#2396's shape:

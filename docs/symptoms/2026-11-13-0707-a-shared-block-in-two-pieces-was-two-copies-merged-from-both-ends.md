@@ -1,5 +1,7 @@
 # A shared block in two pieces, each after a different branch, was two copies merged from both ends
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** two branches of an if chain run the same code after their own, and the original has that code once but

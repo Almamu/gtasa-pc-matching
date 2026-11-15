@@ -1,5 +1,7 @@
 # A declaration pad can stand in for the original's definition order
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a count-fragile function whose window is set by string literals it uses (2026-11-12-1349) needs a pad, but its

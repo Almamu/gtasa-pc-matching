@@ -1,5 +1,7 @@
 # A statement after an if/else, written in both arms, stays out of the loop test
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: order
 
 **Symptom:** at the end of a loop body, the original finishes `p->m_nCount += 3;` (load, add, store) and only then

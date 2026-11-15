@@ -1,5 +1,7 @@
 # VC6's /G5 scheduler pairs like a Pentium and folds pointer steps
 
+Folded into docs/decompiling.md#vc6s-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** in a RenderWare draft (VC6, `/G5`) an integer instruction sits one place off among x87 ones, a memory

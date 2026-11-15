@@ -1,5 +1,7 @@
 # VC6: a function's inline size is its front end's node count, and the budget replays exactly
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: inlining
 
 **Symptom:** RenderWare (VC6): a draft expands a callee the original calls, or calls one the original expands, and the

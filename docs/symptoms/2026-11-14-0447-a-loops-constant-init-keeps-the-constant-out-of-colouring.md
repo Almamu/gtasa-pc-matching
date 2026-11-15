@@ -1,5 +1,7 @@
 # A loop index's constant initialiser can keep that constant out of the register allocator
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original keeps a small constant in a callee-saved register for the whole function (`mov ebx, 1` at

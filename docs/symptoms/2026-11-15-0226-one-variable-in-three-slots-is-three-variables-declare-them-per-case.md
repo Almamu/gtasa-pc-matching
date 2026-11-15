@@ -1,5 +1,7 @@
 # One variable in three slots is three variables: declare them per case
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a draft's frame is bigger than the original's (0x5c against 0x50 in `D3D9RasterClearGeneric`, 4caea0), and

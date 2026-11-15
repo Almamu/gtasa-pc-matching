@@ -1,5 +1,7 @@
 # A constant select whose fall-through arm comes first only needs the first if-conversion stage refused
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original keeps `test al, al; jne` between two constant returns, each with its own epilogue, and cl

@@ -1,5 +1,7 @@
 # A copy whose only user was a draft appears once the draft matches
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an unreferenced inline copy is still in asm, filed as "only drafts use it": its unit's object doesn't emit

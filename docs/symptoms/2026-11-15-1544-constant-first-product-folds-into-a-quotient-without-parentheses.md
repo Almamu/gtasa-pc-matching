@@ -1,5 +1,7 @@
 # A constant-first product folds into a quotient only without parentheses
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** the original multiplies a variable by one folded constant (`fmul 5.0f`, the value of `1.5f / 0.3f`) where

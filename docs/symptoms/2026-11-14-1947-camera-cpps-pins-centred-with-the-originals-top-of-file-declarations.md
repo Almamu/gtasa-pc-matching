@@ -1,5 +1,7 @@
 # Camera.cpp's three pins centred with the original's own top-of-file declarations
 
+Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
+
 Family: locals
 
 **Symptom:** on main at 2acb37659, Camera.cpp's pinned symbols sat near their windows' edges: `gHandShaker` at 58 (needs

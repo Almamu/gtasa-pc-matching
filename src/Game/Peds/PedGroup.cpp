@@ -2,6 +2,21 @@
 // CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
 // (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
 // and the others, #2500; Camera.h, #2502). It's still count-fragile: after a header change, check it first
+// FAKEMATCH (#2719): 52 declarations that stand for nothing in the original. The PedIntelligence.h bodies of
+// IsPedStuckInAir/ClearPedStuckInAir (+4) and GetTaskSecondarySay (+2), Pool.h's after-class GetSlot (+2) and Camera.h's
+// PED_MAX_ZOOM_IN/OUT (+4) put 12 more symbols ahead of the constructor; these take it on to 64, which is 0 mod 64.
+// Re-tune the count when a header change flips 5f8180
+struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
+struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
+struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
+struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
+struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
+struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
+struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
+struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
+struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
+struct PedGroupPad50; struct PedGroupPad51;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -1318,35 +1333,14 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
-// (turn, 2026-11-15) Scratch-register scan (#2578's lever): only two renamed registers (the taskSequence vtable's
-// load in edx where this has eax), both inside the followers' two-call compare, so no integer move is missing ahead of
-// a turn; the call order is all of it. `CTask *pTask = p[i].m_pTask;` ahead of the test in SetTask(CPed *) (the
-// pointer the original keeps in edi) is worse here (221 -> 1263 bytes) and breaks its out-of-line copy (5f7540).
-// (gline, 2026-11-14) Android calls SetTask(CPed *) out of line, so its rows say nothing about the inlined copy's call
-// order (and there's no reload row to read, W5). Its own rows (1040, 1042 at columns 12, 20, 31, 49, 71, 7) are what
-// r15c gives (W1) for the form here, the test and its body inside the loop's `if` with a `return;`, not Android's
-// `break` and test after the loop, and with a bracket round the compare: `(bForce || (p[i].m_pTask->GetTaskType() !=
-// Task.GetTaskType()))`. That bracket compiles to the same code here (m_pTask's call still first), so it isn't kept.
-// (frm, 2026-11-13) Frame log (#2170): both bForceFront locals had 5 references where the original's slots need 4:
-// `bForceFront = a && b;` stores a 0 on the false path that `merge sunk` deletes later, but it still counts. The `if`
-// that sets it to true gives every slot of the original (251 -> 221 bytes, nearly all of them call targets). What's
-// left is ONE instruction-level difference: in the followers' inlined SetDefaultTask -> SetTask, the original calls
-// Task.GetTaskType() (taskSequence, [esp+68h]) before p[i].m_pTask->GetTaskType(), keeping m_pTask in edi and the
-// first result in ebx; ours calls m_pTask's first (as the leader's copy does in both). Writing the `!=` the other way
-// round in SetTask only turns a `cmp` round in another copy, not the call order, and 1-8 unused locals change nothing:
-// cl picks the order of a compare's two calls itself (no logged stage shows it). Look for what makes the two inlined
-// copies differ (the follower's copy reuses GetTaskDefault's m_defaultPedTaskPairs pointer, the leader's doesn't).
-// (ch24, 2026-11-13) The followers' copy is the only place SetTask(CPed *) is inlined with the compare: the leader's
-// SetDefaultTask calls it (5f7540) in both. 1 to 48 initialised int locals ahead of everything (a count probe) change
-// nothing. SetTask(CPed *) in Android's form (the loop with a `break`, `if (i == 8) return;`, then the body) is 1291
-// bytes off here, and as a loop that calls SetTask(i, ...) 1410, with 21 other functions of the file broken.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots (iSequenceTaskID/pLeader), then
-// the inlined SetDefaultTask's registers follow.
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
-// CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580), which only it emits. Its own asm stays linked.
-// the code is the original's, but cl gives the locals other stack slots (iSequenceTaskID and pLeader swap, pVehicle
-// moves), and the inlined SetDefaultTask picks other registers; reordering the declarations made it worse
-// Also tried (2026-11-11): parenthesis searches and valued-locals probes: no change
+// (wl12b, 2026-11-15) Matches with a dead debug-flag block ahead of the followers' SetDefaultTask (FAKEMATCH #2707):
+// it numbers the inlined SetTask's temporaries so its compare calls Task.GetTaskType() first, as the original does,
+// where the out-of-line copy (5f7540) calls m_pTask's first. KeepIt round either call or m_pTask, the `!=` written the
+// other way round, a task pointer local and 1-48 unused locals didn't; the other notes are in #2707.
+// (frm, 2026-11-13) Both bForceFront locals are set to true in an `if`, not as `a && b` (whose false-path store of
+// 0 counts a fifth frame reference), which gives the original's stack slots.
+// The matching build also compiles it for CPedGroupIntelligence::GetGroupSequenceTaskID's out-of-line copy (5f6580),
+// which only it emits.
 CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent &rEvent, CPedGroup *pPedGroup,
                                                                     CPed *pOriginatorPed)
 {
@@ -1475,6 +1469,13 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseLeaderEnteredCar(const CEvent
                         if (pTaskDefault)
                         {
                             taskSequence.AddTask(pTaskDefault->Clone());
+                        }
+                        // FAKEMATCH (#2707): an invented debug flag's dead block, no code; it numbers the inlined
+                        // SetTask's temporaries so its compare calls Task.GetTaskType() first, as the original does
+                        bool bDebug = false;
+                        if (bDebug)
+                        {
+                            pFollower->m_nPedFlags.bHasGroupDriveTask = false;
                         }
                         pIntelligence->SetDefaultTask(pFollower, taskSequence);
                     }

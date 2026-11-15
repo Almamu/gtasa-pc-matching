@@ -1,5 +1,7 @@
 # VC6 leaves stores through one pointer unordered; a pointer stepped per store chains them in address order
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: order
 
 **Symptom:** a RenderWare draft (VC6) has every instruction and register of the original, but in a run of stores

@@ -1,7 +1,0 @@
-# PedGeometryAnalyser.cpp's inline copies sit in PedFight's range, and PedGroup.cpp's in its own
-
-Family: game
-
-**Symptom:** `functions.csv` files `5f1320` to `5f1450` under `PedFight.cpp` and `5f6150` to `5f6330` under `PedGeometryAnalyser.cpp`, but neither run is that file's. `5f13f0` is `CPedGeometryAnalyser::ComputePedShotSide` (Android's first function of the file) and `5f1450` `ComputeEntityHitSide(pos, normals, ds)`; before them come this file's inline copies: `CVector::FromMultiply(const CVector &, float)` (`5f1320`), `CPedIntelligence::GetTaskSecondaryDuck` (`5f1370`), and the copies only its drafts use (`5f1350` `GetNearbyVehicles`, `5f1380`/`5f1390`/`5f13a0` `CPointRoute`'s `Get`, `GetSize` and `Remove`). `5f6190` to `5f6300` are `CEventCreatePartnerTask`'s (event type 70, `EVENT_CREATE_PARTNER_TASK`), called from `CGroupEventHandler::ComputeGreetResponse` (`5fa550`), `sub_5fa290` and the gang task at `65e200`, as Android's three `CEventCreatePartnerTask` users in `PedGroup.cpp` and `TaskGangs.cpp`: they're the next file's (`PedGroup.cpp`) copies.
-
-**Try:** accept a copy from the file whose code uses it: #238 accepted `5f13f0`, `5f1450`, `5f1320` and `5f1370` from `PedGeometryAnalyser.cpp`. `Events.h`'s `CEventCreatePartnerTask` compiles to all seven of `5f6190`-`5f6300` byte for byte (checked from a scratch file), so whoever writes `ComputeGreetResponse` or the gang task can accept them from that file; their labels now have the Itanium names.

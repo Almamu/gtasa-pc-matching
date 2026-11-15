@@ -1,5 +1,7 @@
 # A register edge block that falls into a join stops the layout pass pulling it up
 
+Folded into docs/decompiling.md#block-order-the-late-layout-pass-and-if-conversion on 2026-11-15.
+
 Family: flow
 
 **Symptom:** the original has one arm of an `if`/`else` laid out after the join and the join's code up to the next

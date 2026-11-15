@@ -146,6 +146,14 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 // (tri5, 2026-11-13: colour/constants) The logging compiler has one temporary for 0 (refs=246), but the allocator gives
 // ebx only to three short tv0 ranges (weight 1). The original keeps 0 in ebx for the whole function, so its zero was
 // one function-long range. No source lever is known for that.
+// (constsplit, 2026-11-15; symptom 2026-11-15-2210) How the zero is lost: it has byte reads, so its only possible
+// register across the calls is ebx, and its prio is far below every local constant's (its pushes cost 0 and it's live
+// through every case). In pass 1 the 50 case's constant (weight 1, prio 18, free: ebx) takes ebx, which leaves the
+// zero no byte register: C2 (107794c1) turns its byte reads into immediates and drops it. Its split leaves one piece
+// over almost the whole switch (weight 5), which in pass 2 loses ebx the same way to the 16 case's constant and is
+// then cut per case into weight -1 pieces (immediates). The original has the same local constants in ebx (10h, 21h,
+// 32h) and its zero keeps ebx everywhere else, so there the zero's pieces were cut away from those cases before
+// their constants took ebx (or the constants came later). No form found.
 // Instruction for instruction the original's, but the original keeps 0 in ebx for the whole function (`xor ebx, ebx`
 // in the prologue, then `push ebx` for each 0 argument, `cmp word ptr [esi + 124h], bx`, `mov [esi + 80h], bx`), and
 // ebx only takes 10h, 21h or 32h in cases that no longer need the zero. This zeroes eax in the prologue and pushes

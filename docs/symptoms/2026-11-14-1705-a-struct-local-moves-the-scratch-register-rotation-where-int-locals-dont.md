@@ -1,5 +1,7 @@
 # A struct local moves the scratch-register rotation where int locals don't
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a `switch` matches up to one case, and from there every case's spill reloads and short temporaries

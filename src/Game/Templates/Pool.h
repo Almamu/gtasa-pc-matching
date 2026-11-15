@@ -162,17 +162,7 @@ public:
     void StoreInMem(UInt8 **, UInt8 **);
     void CopyBackFromMem(UInt8 **, UInt8 **);
     void RemoveTempMem(UInt8 **, UInt8 **);
-    // The original's GetSlot is an if/return (libGTASA's rows Pool.h:349 col 5 and 352, no inlined call in it), which
-    // CPedAttractorManager::RestoreStuffFromMem needs; the ternary's NULL was jump-threaded. The original defines it
-    // after the class (DWARF line 347), as it does New, Delete, GetAt, GetIndex and eleven more, but moving it there
-    // adds two symbols to every unit from Pool.h on (il-dump), which flips the count-fragile 55a780, 5bd830 and 5f8180
-    // (docs/symptoms/2026-11-15-0029-*)
-    T *GetSlot(int32 index)
-    {
-        if (m_aFlags[index] & 0x80)
-            return NULL;
-        return (T *)&m_aStorage[index];
-    }
+    T *GetSlot(int32 index);
     // the original has mov al, [flags + index]; shr al, 7 in every pool
     bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
     int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
@@ -202,3 +192,14 @@ protected:
         m_aFlags[index] = (m_aFlags[index] & 0x80) | (nReference & 0x7f);
     }
 };
+
+// The original's GetSlot is an if/return (libGTASA's rows Pool.h:349 col 5 and 352, no inlined call in it), which
+// CPedAttractorManager::RestoreStuffFromMem needs; the ternary's NULL was jump-threaded. It's defined after the class,
+// as the DWARF has it (line 347)
+template <typename T, typename S>
+inline T *CPool<T, S>::GetSlot(int32 index)
+{
+    if (m_aFlags[index] & 0x80)
+        return NULL;
+    return (T *)&m_aStorage[index];
+}

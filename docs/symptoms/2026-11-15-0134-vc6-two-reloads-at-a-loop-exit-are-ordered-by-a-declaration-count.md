@@ -1,5 +1,7 @@
 # VC6: two reloads at an inner loop's exit can swap with the declaration count
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, the block at an inner loop's exit reloads two values the loop's body clobbered, and the two

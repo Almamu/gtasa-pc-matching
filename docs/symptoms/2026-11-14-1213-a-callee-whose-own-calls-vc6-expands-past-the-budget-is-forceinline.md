@@ -1,5 +1,7 @@
 # A callee whose own calls VC6 expands past what the budget allows is a __forceinline call
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** in a VC6 original, an inlined static's own callees are expanded too, although the exact replay (#2450)

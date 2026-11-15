@@ -1,5 +1,7 @@
 # libGTASA's columns can't tell a bracket from a space: under VC6 try both
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a RenderWare function matches only with brackets found by search (MatrixMultiply 7f12f0, #2275) or with more

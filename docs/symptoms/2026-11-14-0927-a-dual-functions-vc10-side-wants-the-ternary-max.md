@@ -1,5 +1,7 @@
 # A dual function's VC10 side matches Steam only with a ternary CMaths::Max
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: tools
 
 **Symptom:** `CPathFind::FindNextNodeWandering` (451b70, dual) stays `equivalent` on cl 13's side with CMaths::Max as

@@ -1,5 +1,7 @@
 # Frame ties follow the order-regs block order, and a later address-taken block frees a call result's slot
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a draft's frame has the original's slots but in another order among variables of one size and one

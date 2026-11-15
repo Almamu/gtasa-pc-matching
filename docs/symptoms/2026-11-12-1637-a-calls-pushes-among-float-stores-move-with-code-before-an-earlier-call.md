@@ -1,5 +1,7 @@
 # How far a call's pushes rise among the float stores before it moves with code ahead of an earlier call
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** a block of independent float stores (`fld; fmul; fadd; fstp` each) ends in a call with constant arguments,

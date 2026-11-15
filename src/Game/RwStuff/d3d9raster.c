@@ -1198,6 +1198,23 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
+/* (wl12b, 2026-11-15) Three levers measured together, none applied (still not exact). Counts are ours-side lines of
+   try-func --diff's sequence diff, unmasked: 75 now.
+   (c) `return result` as `if (result) { goto done; } return FALSE;` with `done:` on the zbuffer case's `return TRUE`
+   gives the original's tail exactly: `test edi, edi; jne` to that TRUE exit, the FALSE exit right after the unlock and
+   the default case's `ja` into it (68). `if (result) break; return FALSE;` jumps to the switch's own `return TRUE`
+   instead, and `if (!result) return FALSE;` inverts the pair.
+   (b) x and y declared in each depth branch plus ONE more local ahead of topRaster (an unused `RwInt32 nDummy = 0;`)
+   gives `[eax + ecx + 4]`, topRaster added first (67); x and y alone don't.
+   (a) a volatile read of pixels at the unlock, `_rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), ...)`, keeps
+   pixels in its slot, read each row from [esp + 28h] as in the original, and gives the frame (32). Volatile reads in
+   the row loops as well give the same 32. What's left is the target: ours puts it in ebx and reloads it from the
+   global after each inner loop (a pointer store kills a global's piece) and across the palette search, where the
+   original keeps it in ebp, never reloaded but once after the palette search (`mov ebp, [_RwD3D9CurrentRasterTarget]`
+   at 4cb30a), and starts topRaster's walk from ebp. A `raster` local copied after the lock is close in code but adds a
+   slot (frame 0x54) as it's spilled across the palette search; with the 8-bit branch and the unlock on the global it's
+   34. So the original's target behaves like a register local in the 32/16 loops and like the global in the 8-bit
+   branch. */
 /* (wl11, 2026-11-15) The palette's RASTEREXTFROMRASTER: topRaster is $29 here, and palette $30 and i $31 fill the
    locals' first pool, while the camera texture and zbuffer cases' topRasters ($270, $273) are already in a later pool
    and already add topRaster first. So the 8-bit branch's topRaster needs 3 more locals-class symbols first used ahead

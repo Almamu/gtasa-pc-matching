@@ -1,5 +1,7 @@
 # A late `push` of a saved register follows where the early return is at register allocation
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original saves a callee-saved register (`push edi`) only after the early-exit tests, and those tests

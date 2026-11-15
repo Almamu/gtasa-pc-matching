@@ -1,5 +1,7 @@
 # Steam stores before the if what Android sets in one arm
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: order
 
 **Symptom:** a store that Android's text makes inside one arm of an if/else is, in Steam's VC10 build, a store before

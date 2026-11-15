@@ -1,5 +1,7 @@
 # Steam's build shows code written in both arms
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a value one `||` body (or one statement after an if/else) uses is loaded once ahead of the test in our

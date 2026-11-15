@@ -1,5 +1,7 @@
 # libGTASA's DWARF declares the accessors Android's text never calls
 
+Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
+
 Family: calls
 
 **Symptom:** an unreferenced getter copy still in asm (`mov eax, [esp+4]; imul eax, 46h; add eax, offset array; ret`,

@@ -1,5 +1,7 @@
 # cl 13 keeps a store nothing reads only for an escaped local, or when the reader is folded away late
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original stores a value to the stack and never reads it (`mov [esp+N], reg`, or for a 16-bit value

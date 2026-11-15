@@ -1,5 +1,7 @@
 # A codeless local adds no range to a block's n, and a loop guard follows the constant's register
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a colour-log tie (symptom 1113's formula) needs one more int range referenced in a block, and the block's

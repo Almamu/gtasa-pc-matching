@@ -1,5 +1,7 @@
 # Maths.h defines Sqrt, RecipSqrt(n, d), Abs, Min, Max, Clamp and Eq after the class
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-15.
+
 Family: calls
 
 **Symptom:** with CMaths::Min/Max as the original's if/else, count-fragile functions with no pad flip on which inlines

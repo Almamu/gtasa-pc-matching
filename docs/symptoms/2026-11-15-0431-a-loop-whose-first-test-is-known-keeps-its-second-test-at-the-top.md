@@ -1,5 +1,7 @@
 # A loop whose first test is known keeps its second test as one test at the top
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** the original's loop has ONE test at its top and the latch jumps back to it; ours has a guard test before

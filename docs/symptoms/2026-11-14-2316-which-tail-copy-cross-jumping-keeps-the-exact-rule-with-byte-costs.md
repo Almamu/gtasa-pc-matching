@@ -1,5 +1,7 @@
 # Which tail copy cross-jumping keeps: the exact rule, with byte costs
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a draft's block layout differs only in which of several identical tails (`mov al, 3; jmp`, `xor eax, eax;

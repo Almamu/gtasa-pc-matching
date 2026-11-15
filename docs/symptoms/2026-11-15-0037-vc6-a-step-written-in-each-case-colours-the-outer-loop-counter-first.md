@@ -1,5 +1,7 @@
 # VC6: a pointer step written in each case colours the outer loop's counter first
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** under VC6, two nested loops whose inner body is a `switch` with a pointer step after it (`switch (bits &

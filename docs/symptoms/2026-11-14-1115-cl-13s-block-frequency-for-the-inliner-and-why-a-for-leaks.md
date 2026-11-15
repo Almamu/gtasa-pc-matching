@@ -1,5 +1,7 @@
 # cl 13's block frequency for the inliner, and why a `for` leaks
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a call's inline `weighted` moves with the loops and tests ahead of it, a `for` with an increment makes

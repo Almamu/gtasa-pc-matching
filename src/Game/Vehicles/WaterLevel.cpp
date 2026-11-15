@@ -2464,34 +2464,13 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 }
 
 
-#ifdef NONMATCHING
-// (steamdr, 2026-11-15) Steam's VC10 copy is 7237b0 (by hand: the only close Steam function). VC10 gives Steam's frame
-// (0xd8) from this source, so in Steam's build the four Start*Waves locals are NOT memory locals: `if (0)` passing
-// their addresses (cl 13 7 masked, 61 bytes) puts VC10 939 bytes off Steam, and `volatile` (cl 13 11, 97 bytes) 1237,
-// so Steam is evidence against both. VC10 was 4 bytes off: the index test's order (YLoop first in Steam and in 1.0's
-// asm, `[esp+34h]` being the outer loop's counter, where Android's text tests XLoop first) and the Magnitude2D's two
-// loads. With `YLoop != 0 && XLoop != 0` VC10 is 2 bytes off and cl 13 103 masked (from 106).
-// (copyprop, 2026-11-15) C2's copy propagation (symptom 1057) keeps a copy only when a call or pointer store between
-// it and a use may write the local or its source. The original propagates P1.m_Z and P4.m_Z, so P1 and P4 don't escape,
-// and it keeps the four Start*Waves copies, so those four locals escape (their addresses passed to a call or stored),
-// even if only in code a constant condition removes later. `if (0)` passing their four addresses gives the original's
-// frame and copies, 61 bytes off (one scheduling window in the P4 block). Neither Android's text nor the DWARF shows
-// such code, so it isn't written here.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots (frame). frame 0xb4 against 0xc4:
-// ours is 16 bytes smaller (four fewer 4-byte slots or one vector temporary), and the first statements' operands differ
-// after Lead: frame-model `original` once the first statements line up; missed-techniques #9 float forms. [54/1361]
-// the original keeps P1's and P4's big and small waves (StartBigWaves_1 and the rest) in locals of their own, where
-// cl reads the parameters in the loop (and its frame is 0x10 bytes smaller); taking the getters out or the consts off
-// changes nothing
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// (frame2, 2026-11-15) The 16 bytes are StartBigWaves_1, StartSmallWaves_1, StartBigWaves_2 and StartSmallWaves_2:
-// the original copies each from P1/P4 into a slot of its own (integer moves) and reads that slot in the loop, while
-// P1.m_Z and P4.m_Z are read from the parameters there in both builds, so P1 and P4 don't escape. `volatile` on the
-// four gives the original's frame (0xc4) and 97 bytes (operand order and two slot pairs), so the four are real memory
-// locals. Still propagated (1361 bytes, 0xb4): non-const, the members read directly, a `CRenPar` copy, a `CRenPar *`,
-// a `const float &` to the member. DWARF has nothing beyond Android's text (bSkipThis, the RW macros' temporaries).
+// (w12c, 2026-11-15) Matches with one invented part, the dead block ahead of CamPos (FAKEMATCH #2712). The original
+// keeps its four Start*Waves copies in slots of their own (integer moves) and reads those in the loop, while P1.m_Z and
+// P4.m_Z are read from the parameters: by cl 13's copy propagation (#2623) the four locals must escape and P1/P4 must
+// not. `volatile` on them is 97 bytes off and every natural form propagates them (nslot, frame2, copyprop). With the
+// escape, the last 59 bytes were one scheduling window in the P4 block: the bracket ours had round `1.0f /
+// XSizeInPolys` (not Android's) made a #615 node that ended the first 81-instruction region one node early.
+// Steam's VC10 copy (7237b0) is evidence AGAINST the escape: VC10 gives Steam's frame without it (steamdr).
 void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
                                                           CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
                                                           Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
@@ -2505,7 +2484,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
     const int32 Corner1CoorsY = Y1;
     const float Corner1CoorsZ = P1.m_Z;
 
-    const float invXSizeInPolys = (1.0f / XSizeInPolys);
+    const float invXSizeInPolys = 1.0f / XSizeInPolys;
     const float invYSizeInPolys = 1.0f / YSizeInPolys;
 
     const int32 DeltaCoorsXDir1X = (MaxX - MinX) / XSizeInPolys;
@@ -2555,6 +2534,14 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
         break;
+    }
+
+    // FAKEMATCH (#2712): a stand-in for dead code that took the four Start*Waves locals' addresses, so that they escape
+    // and cl 13 keeps their copies (libGTASA's rows jump from 3495 to 3573 here, with no local declared in between).
+    if (0)
+    {
+        extern void EscapeWaveLocals(const float *, const float *, const float *, const float *);
+        EscapeWaveLocals(&StartBigWaves_1, &StartSmallWaves_1, &StartBigWaves_2, &StartSmallWaves_2);
     }
 
     const CVector CamPos = TheCamera.GetPosition();
@@ -2623,24 +2610,23 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
 
             if (!unk_c278e0)
             {
-            if (YLoop != 0 && XLoop != 0)
-            {
-                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                TempBufferIndicesStored += 3;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
-                TempBufferIndicesStored += 3;
-            }
+                if (YLoop != 0 && XLoop != 0)
+                {
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored - XSizeInPolys - 2;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - XSizeInPolys - 1;
+                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored - 1;
+                    TempBufferIndicesStored += 3;
+                }
 
-            TempBufferVerticesStored++;
+                TempBufferVerticesStored++;
             }
         }
     }
 }
-#endif
 
 extern "C"
 {

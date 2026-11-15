@@ -1,5 +1,7 @@
 # VC6's register allocator is cl 13's, and a `memory` line can be a deferral
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** reading a VC6 colour log with cl 13's rules in mind, and wondering which of them carry over. Read from VC6's

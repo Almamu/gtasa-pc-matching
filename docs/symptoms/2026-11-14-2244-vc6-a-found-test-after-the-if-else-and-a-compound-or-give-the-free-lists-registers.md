@@ -1,5 +1,7 @@
 # VC6: a found test after the if/else and a compound `|=` give a search loop's registers
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a search over a bitmap (`_rwFreeListAllocReal`, 801c30) where everything is the original's but the

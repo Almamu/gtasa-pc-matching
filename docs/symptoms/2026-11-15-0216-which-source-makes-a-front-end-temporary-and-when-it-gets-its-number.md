@@ -1,5 +1,7 @@
 # Which source makes a front-end temporary ($T), and when it gets its number
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a draft is one locals-class (c1) number off at some site (#2513's pools, #2532, #2553), and you want to know
