@@ -1403,6 +1403,11 @@ void CPopulation::ManagePopulation()
 // TRUE`, a `break` and a return after the switch, or MI set in the cases are the same 2, a cast of the flag to int32 or
 // uint8 is 3, a switch on `!flag` or `flag == false` is 6. The row is at column 3 (two indents), so the original's
 // switch may sit inside a block the line table doesn't show; the eleven rowless lines to the brace fit its cases.
+// (misc3, 2026-11-15) Per stage 1's checks (docs/symptoms/2026-11-14-1156-*: labels aren't skipped, the taken label
+// must have no other jump), the original's branch needs a second jump INTO the 7 arm or to the -1 arm's label at stage
+// 1. A statement, a call or a store would show in the original's arms, which hold only the constants and the
+// epilogues, and its only other jump near the end is the outer loop's guard (`jle` to the flag test itself, not into an
+// arm). So that second jump is one cl removed after stage 1.
 // (pullsweep, 2026-11-15) `case false: return 7;` first, a lone `case false` with `return -1` after the switch, and both
 // cases written out all if-convert the end (34 bytes or more against 3).
 // (lines, 2026-11-14) Android's line table doesn't settle the end: the 7/-1 choice is one select at line 2522,

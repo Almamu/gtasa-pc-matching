@@ -2486,6 +2486,19 @@ void CWorld::RemoveStaticObjects()
 }
 
 #ifdef NONMATCHING
+// (deadst, 2026-11-15) MATCHES (and the whole file with it, 566510 then calling it as the original does) with a reader
+// cl folds late whose live code uses each stored value twice, in a test and an arm (docs/symptoms/2026-11-15-1112-*):
+// with `bool bDebug = false;` after pCompare, the inner loop after posn2 is
+//     float d; int32 s;
+//     if (posn.x > posn2.x) d = posn.x - posn2.x; else d = posn2.x - posn.x;
+//     if ((uint16)pEntity->m_nModelIndex) s = (int32)CModelInfo::GetModelInfo((uint16)pEntity->m_nModelIndex);
+//     else s = 0;
+//     if (bDebug) printf("%f %d", d, s);
+// Both positions then go to one 12-byte slot with integer moves, the model index is zero-extended once in the inner
+// loop's preheader into `list`'s slot, and esi keeps the next pointer (`mov ecx, esi`). Not applied: the text is
+// invented. libGTASA has no rows for World.cpp 4740-4749 (the inner loop's ~10 lines between posn2 and GetNextPtr), so
+// the original's reader was there, but the DWARF names no local besides pEntity/posn/pEntity2/posn2 (locals in a
+// nested block with no code would be dropped, so that doesn't rule this out either).
 // (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store is never hoisted and
 // gets a slot of its own, so the index stored once in the preheader into `list`'s slot and two positions sharing one
 // slot aren't escape stores. A reader killed by a false local flag (`bool bDebug = false; if (bDebug) ...`) is folded
