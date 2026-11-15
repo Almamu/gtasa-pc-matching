@@ -461,7 +461,7 @@ void CAESound::CalculateVolume()
     {
         GetRelativePosition(&RelativePosition);
         Distance = RelativePosition.Magnitude();
-        // FAKEMATCH (#XXRO): Android (and libGTASA's row 742) divide by GetRollOffFactor() in one statement, but then
+        // FAKEMATCH (#2713): Android (and libGTASA's row 742) divide by GetRollOffFactor() in one statement, but then
         // cl 13 keeps the inlined getter's result in an x87 register and loads it ahead of the fsqrt (73 bytes off).
         // Read into a local first, the getter is copy-propagated back to the member, as the original's fdiv does.
         NormalisedDistance = GetRollOffFactor();
