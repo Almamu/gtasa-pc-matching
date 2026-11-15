@@ -2008,6 +2008,18 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// (misc3, 2026-11-15) Why ours is rotated, read in C2 (loop_rotate_latch_ok 1078478d, loop_rotate_header_exits
+// 10784680; docs/symptoms/2026-11-15-0323-*): a `while` whose body ends in a switch gets an EMPTY latch (a label and a
+// jmp, logged by helpers/rotate/rot.py), and an empty latch stops rotation only when it is the header's next block,
+// when every block between the header and it ends in a plain jmp, or when the block just before it ends in a
+// conditional jump whose other successor leaves the loop. The jump table's block and case 0's tail rule out all three,
+// and header_exits needs only the header's taken edge to leave the loop, which any `if` with an exit arm gives. Also
+// rotated: `while ((pPacket = ...)[0] != 8)`, the exit tail inside the loop (`if (pPacket[0] == 8) { ...; return
+// false; }`), case 0 first, case 0 turned round (`if (... != 2) { ...; break; }` or `continue;`, then FinishPlayback),
+// and every case `continue` with or without `default: continue;`. With loop_rotate switched off in a logging C2 (`xor
+// eax, eax; ret 8` at 10784177) this text gives the original's loop head (one top test, every case back to it), but
+// the function only goes from 309 to 304 normalised instructions off: rotation is a small part of the 2550 bytes, and
+// ScaleAll's inlining, edi's -1 and the pool handle's save (below) are the rest.
 // (pullsweep, 2026-11-15) The original's packet loop isn't rotated: every case jumps back to the top test (27
 // backward jumps), and ours is (helpers/rotate/rot.py logs `S`). Every case's `break` as `continue` changes nothing.
 // (solo41, 2026-11-14) VC10 against Steam's 463c50 (certain): 260 instructions off with stack offsets masked. Steam

@@ -149,6 +149,9 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
+    // the DWARF's declarations; nothing here calls them
+    CPed *GetTargetPed();
+    CVehicle *GetCopVehicle();
     void SetArrivedAtDestination() { m_bArrivedAtDestination = true; }
 private:
     CTask *CreateSubTask(const int iSubTaskType, CPed *pPed) const;

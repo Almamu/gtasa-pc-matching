@@ -643,10 +643,12 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
     if (bInCar)
         return false;
 
-    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written
+    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. FAKEMATCH (#2625):
+    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` both times, and libGTASA's rows agree (no WeaponInfo.h row), but
+    // PC's shr/test needs a bool, and that form tests the dword
     if (GetPedIntelligence()->GetTaskJetPack() && m_nCurrentWeapon == slot &&
-        CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->GetAimWithArm() &&
-        !CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->GetAimWithArm())
+        CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) &&
+        !CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         return false;
 
     if ((GetPedState() == PED_ATTACK || GetPedState() == PED_AIMGUN) && slot == m_nCurrentWeapon)
@@ -945,7 +947,7 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
     GetWeapon()->m_nAmmoInClip = MIN(GetWeapon()->m_nAmmoTotal, (int32)pWeaponInfo->GetWeaponAmmo());
 
-    if (!pWeaponInfo->GetCanAim())
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         ClearWeaponTarget();
 
     // IsWeaponFlagSet as Android's TaskPlayer.cpp writes it: Android's `!(m_nFlags & ...)` here swaps two registers above
@@ -1008,8 +1010,10 @@ void CPlayerPed::CheatWantedLevel(Int32 NewLevel)
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
-             ->GetAimWithArm())
+             ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
         float FlatDist =
             CMaths::Sqrt((Target.x - GetMatrix().GetTranslate().x) * (Target.x - GetMatrix().GetTranslate().x) +

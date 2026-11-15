@@ -127,6 +127,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d5400,src/Game/Vehicles/Vehicle.cpp,?CanBeDriven@CVehicle@@QBE_NXZ,matching,144,90,,,,
 6d5490,src/Game/Vehicles/Vehicle.cpp,?ReactToVehicleDamage@CVehicle@@QAEXPAVCPed@@@Z,matching,304,90,,,,
 6d55c0,src/Game/Vehicles/Vehicle.cpp,?GetVehicleLightsStatus@CVehicle@@QAEEXZ,matching,224,90,,,,
+6d56a0,src/Game/Vehicles/Vehicle.cpp,?DoReverseLightEffect@CVehicle@@QAEXHAAVCMatrix@@EEIE@Z,matching,16,90,,,,
 6d56b0,src/Game/Vehicles/Vehicle.cpp,?GetDooorAngleOpenRatio@CVehicle@@UBEMW4eDoors@@@Z,matching,16,90,,,,
 6d56c0,src/Game/Vehicles/Vehicle.cpp,?ProcessOpenDoor@CVehicle@@UAEXPAVCPed@@IIIM@Z,matching,1584,90,,,,
 6d5cf0,src/Game/Vehicles/Vehicle.cpp,?CanPedLeanOut@CVehicle@@QBE_NPAVCPed@@@Z,matching,128,90,,,,

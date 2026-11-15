@@ -552,6 +552,8 @@ static uint32 gLastTime2PlayerCameraCollided;
 // come up was chosen to centre gHCM in Process_DW_HeliChaseCam's window: hoisting the initialised ones too pushes gHCM
 // past 19 (#2508)
 CVector gTargetCoordsForLookingBehind;
+// the DWARF's Camera.cpp:171 (Android's 136)
+extern "C" bool gAllowScriptedFixedCameraCollision;
 static bool bDidWeProcessAnyCinemaCam;
 
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
@@ -703,17 +705,12 @@ void CCam::Init()
     TheCamera.m_bForceCinemaCam = false;
 }
 
-// FAKEMATCH (#2103): defined here, just ahead of Process_Fixed, their first function, where they were ahead of gHCM's
-// class: with CCam's bump statics and Pad.h's GetAmountWheelMoved in the matching build (#2522), gHCM was at 22, past
-// Process_DW_HeliChaseCam's 7-19, and these five symbols take it back to 17. The BOAT_ ones are defined next to their
-// function, as the top-of-file block's comment has the initialised ones, but Android declares
-// gAllowScriptedFixedCameraCollision with the top-of-file ones (its Camera.cpp:136): its place here is for the count
+// defined next to their function, as the top-of-file block's comment has the initialised ones (they were ahead of gHCM's
+// class until #2522)
 int BOAT_UNDERWATER_CAM_BLUR = 20;
 float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
 int BOAT_UNDERWATER_CAM_ALPHA_LIMIT = 200;
 float BOAT_UNDERWATER_CAM_DEPTH_SCALE = 1.0f;
-
-extern "C" bool gAllowScriptedFixedCameraCollision;
 
 void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {
@@ -1093,9 +1090,9 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         Y_Targetting += fDiff;
     }
 
-    // FAKEMATCH (#2239): zeroed here, where Android's `float RotateCam = 0.0f;` zeroes it at the top (738 bytes there,
-    // from the frame on). The original's DWARF declares it at the top (Camera.cpp:8074, before p2ndPad), so only the
-    // zero's place is in doubt: the store leaves no row
+    // Declared at the top as the original's DWARF has it (Camera.cpp:8074), zeroed here: the original stores the zero
+    // in this block (519be7), and cl 13 keeps a local's store in the block of its assignment (#2607); Android's
+    // `float RotateCam = 0.0f;` stores it in the entry block instead
     RotateCam = 0.0f;
     if (X_Targetting > 0.9f)
     {
@@ -8760,7 +8757,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     MOVED_Z = vecTargetCoords.z - MOVED_Z;
 
     float fSide = 0.2f;
-    if (!pWeaponInfo->GetAimWithArm() && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
+    if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
     else if (FOV < 70.0f)
         fSide = CMaths::Min(1.0f, (70.0f - FOV) / (70.0f - AIMWEAPON_RIFLE2_ZOOM)) * 0.1f + 0.2f;
@@ -8958,7 +8957,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             else
                 fTargetBeta = ACQUIRED_FREEAIM_PEDHEADING;
 
-            if (!pWeaponInfo->GetAimWithArm() && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
+            // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no
+            // WeaponInfo.h row), but PC's shr/test needs a bool, and that form tests the dword
+            if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
             {
                 pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = ACQUIRED_FREEAIM_PEDHEADING + HALFPI;
                 pPed->SetHeading(pPed->m_fCurrentHeading);
@@ -9083,7 +9084,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     GetVectorsReadyForRW();
 
-    if ((!pWeaponInfo->GetAimWithArm() || pPed->m_nPedFlags.bIsDucking) &&
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
+    if ((!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
         pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE && !pPed->m_nPedFlags.bInVehicle)
     {
         float CamDirection = -101.0f;
@@ -9923,6 +9926,19 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 }
 
 #ifdef NONMATCHING
+// (camdr, 2026-11-15) EXACT REQUIREMENT, from the frame log and frame-model.py's packing (helpers' realign.py pairing of
+// every named stack operand with the original's): the whole original frame, the 12-byte groups, `this` alone at 0xa8,
+// curTime in tv1609's slot and the two arrays' order included, comes out of OUR frame list with exactly three changes:
+// 1. scanPos1 not live with $T(targetForward * range1 * dist1) (the x member cl stores and reloads in scanPos1's
+//    initialiser), and scanPos2 not live with $T(targetForward * range1) (its z member). Both are the if-block's
+//    escaping locals, live from the block's start, so in the original the alias group holding each scan position
+//    starts after those temporaries die. Each search in a `{}` block of its own, a declaration then an assignment, and
+//    the positions declared at function scope all change the code (154, 159 instructions off; 95 now).
+// 2. `this` ahead of curTime in the list, i.e. this's reload after the lamp-post block inserted before curTime's (the
+//    original's `mov edi, [this]; mov esi, [curTime]` order at 51bf8f). Both are dropped ranges split by the
+//    colourer: ours colours curTime (prio -293) before this (-402), so curTime's reload range gets the lower number
+//    (113 against 114). The original needs this's prio above curTime's.
+// Android's `(float)` on the t divisor gives the same code.
 // The code is right but for the frame: the original keeps ppResults1 below ppResults2 and its other locals in other
 // slots (this at 0xa8, curTime at 0x1c), zeroes nNumLamp1 after the second search, and schedules one subtraction of
 // scanPos2 and of the source lerp differently. Declaring the arrays in either order changed nothing; nNumLamp2 declared
@@ -11150,6 +11166,12 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (camdr, 2026-11-15) The first difference (the bool flags' bytes at 527fef) is the frame, and it follows from the
+// registers: the original's 1-byte slots are NeedToDoAJumpCutForGameCam, PretendPlayerInAGarage, CanTryObbeCam with
+// TargetDyingOrDead, then bJustNotArrested, bFirstPersonWeaponActive and both GroundFounds, all below every other slot.
+// That needs PretendPlayerInAGarage's slot key at least CanTryObbeCam's (ours 10 references against 11), which the
+// original has because it reloads the flag from memory at each garage test (ours keeps it in bl). So this draft's
+// first gap is the colouring one below, not a frame form.
 // (idareg, 2026-11-14) C2.DLL read (symptoms 2026-11-14-1113/1114): here 0x12, 2 and 6 go into the sorted list at
 // prio -2190, -2127 and -1493 (weights 2, 8, 2): each spans from the block dominating its uses to its last uses and
 // pays `-n` for every block in between, so all three are dropped once their free registers are gone. The original
@@ -13362,7 +13384,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (pPed->GetPedIntelligence()->GetTaskUseGun() && pPed->GetPedIntelligence()->GetTaskUseGun()->GetIsFiring() &&
         pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
-        !pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+        !pPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
         if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > CMaths::Abs(StickBetaOffset))
             StickBetaOffset = -pPad->GetPedWalkLeftRight();

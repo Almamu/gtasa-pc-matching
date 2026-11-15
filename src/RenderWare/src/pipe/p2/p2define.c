@@ -87,9 +87,7 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
     return numUniqueClusters;
 }
 
-/* The drafts here (RxLockedPipeUnlock and its inlined helpers, RxLockedPipeAddFragment) are compiled in the
- * matching build too, though not linked: the static helpers are only kept out of line, as in the original, while all
- * their callers are compiled */
+/* The static helpers below are kept out of line, as in the original, only while all their callers are compiled */
 static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
 {
     void *oldBlock, *newBlock;
@@ -593,9 +591,8 @@ static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
     return (RwUInt32)-1;
 }
 
-/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it. __forceinline, as cl scores it early=106 against a
- * limit of 105 at /d2inlS100 and keeps a call, and a static that isn't in the original has nowhere to go */
-static __forceinline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
+/* Inlined into RxLockedPipeUnlock, its only caller, so it goes with it */
+static RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline)
 {
     RwUInt32 i;
     TopSortData data;
@@ -790,61 +787,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
-/* (rwz2, 2026-11-15) #2542's result-variable rule: libGTASA's DWARF lists no result local in RxLockedPipeUnlock or
-   in the inlined PipelineUnlockTopSort (only data, i and the three RWERROR blocks), and the gap is still the RwError
-   slots (frame 0x20 against 0x14), which the inliner's parameters don't touch. Unchanged (211, 76 masked). */
-/* (rwinl, 2026-11-14) The call list's difference (23 calls against the SDK object's 21: one __rwerror/RwErrorSet pair
-   more) isn't an inline verdict: the exact replay gives the SDK object's calls. Ours has two blocks for error 0x24
-   (push 24h, at 1eb and 52a) where the SDK object has one. With every RwError in one slot ([esp+20h] in the SDK
-   object) the two blocks are identical and VC6 merges them, so the missing pair follows from the slot question
-   below. */
-/* (idavc6) Not the inliner: the exact replay of VC6's inliner (docs/symptoms/2026-11-14-1107-*) reproduces this
-   function's log and gives rwcore.lib's calls. PipelineUnlockTopSort is the last call of the list (left=1), so whether
-   it's charged (plain static: 292, and PipelineTallyInputs' 194 under it) or not (__forceinline: neither) changes no
-   verdict. The RwError slots are given when the frame is laid out, after the copy is spliced in. */
-/* (rwline2, 2026-11-14) The shared RwError slot: under VC6 the RWERROR blocks of an inlined helper never share a slot
-   with each other (one of them can share the caller's), while the same blocks written in the caller all share one
-   (scratch tests: plain static, __inline and __forceinline helpers, errors in or out of loops, one exit or several).
-   With PipelineUnlockTopSort's body (and PipelineTallyInputs', which VC6 then calls unless it's also written in place)
-   written into RxLockedPipeUnlock in a block, the frame is the original's 0x14 and the diff against rwcore.lib's object
-   drops from 211 to 98 (45 with registers masked); left: the entry point error isn't cross-jumped into the
-   fragmented one's tail, the zero register (edi) doesn't last to `pipeline->entryPoint = 0`, and the outputs loop's
-   NULL arm comes first in the original. libGTASA has both helpers as inlined functions (a later revision?), so this
-   form is a lead, not kept. Its columns also give the parameter test as `((RxPipeline *)NULL != pipeline) &&` /
-   `(FALSE != pipeline->locked)` (both at column 29), which changes nothing here. */
-/* (rwnull, 2026-11-14) No inline marking or size of the helper gives the shared slot. Scratch tests under VC6 (a helper
-   with two or three RWERRORCORE blocks after one in the caller): plain static, `__inline`, the errors in an else
-   chain, through a result local, in loops, each in a block of its own, or split into two nested helpers with one
-   block each all leave the helper's second and later blocks a slot of their own (its first shares the caller's; with
-   no error in the caller none share). All of those helpers are far under 175, so the limit isn't it either. The one
-   inlined form that shares is a single `RwError` declared at the helper's top for all its errors, which RWERROR's
-   own block local doesn't give; the body written in the function is still the only RWERROR form found. */
-/* VC6 log (rwl2): neither the inliner nor the allocator comes first. The inliner makes the original's calls: the four
-   size/sort helpers and PipelineTallyInputs inlined (1784 of a 2436 budget), ReallocAndFixupSuperBlock, PipelineTopSort
-   and _rxChaseDependencies called. The first difference is the frame (no VC6 log stage), the RwError slots as below.
-   The same shape is in _rwStringStreamFindAndRead (rwstring.c): the original shares RwError slots across the caller's
-   and inlined helpers' error blocks in a way VC6's block scopes don't give us. */
-/* (rw29) 886 bytes from 1287, with totalOutputs = 0 at its declaration (the original's zero store into its slot
-   ahead of the entry point test) and CalcUnlockPersistentMemSize's two forms above: the code is the original's
-   through the size computation, the realloc and the clean-up of the outputs, but for the frame (0x20 against 0x14).
-   VC6 gives each RWERRORCORE inlined from PipelineUnlockTopSort its own RwError slot, where the original puts every
-   RwError of the function in one slot (overlapping its other short-lived locals, as it does TopSortData with the
-   unique-cluster count's loop counter), and so can cross-jump the entry point error into the cyclic one (push 24h;
-   jmp); the stack offsets differ from there on. */
-/* (rw8) PipelineUnlockTopSort plain static or static __inline (it was __forceinline), error/doneNodes assigned
-   before the entry point test or after it instead of at their declarations: byte-identical (210) */
-/* (rw7) 210 instructions off: the original's frame is 0x14 against VC6's 0x20, and it stores a zero local before the
-   entry point test. Hoisting every declaration to the top, without or with initialisers, and nodeDef/node declared once
-   for the three loops give byte-identical code */
-/* The SDK's p2define.obj (48 build 9044) has the game's bytes. It inlines PipelineCalcNumUniqueClusters (itself a draft
- * for its scheduling), and the original's register allocation differs from the start: it keeps a zero in edi for the
- * tests and stores, and pipeline->numNodes in esi, through the whole size computation, where cl uses memory operands
- * and other registers. */
-/* (rwsweep, 2026-11-15) FRAME LAYOUT: 211 off rwcore.lib's p2define.obj, 76 masked, and the first difference is the
-   frame, 0x20 here against 0x14 (three 4-byte RwError slots fewer in the SDK object), which shifts every slot
-   (0x34->0x28 x17, 0x20->0x1c x5) and the branch targets after it (12 instructions fewer). Requirement: the RwError
-   blocks of the caller and the inlined helpers sharing slots as the SDK's do (see the rwnull rules); registers are
-   not the gap */
+/* (vc6frame, 2026-11-15) Matches rwcore.lib's object. The frame (0x14) comes from PipelineUnlockTopSort's result going
+   straight into a local (pipeline): VC6 gives an inlined function's address-taken locals (the three RwErrors and data)
+   slots that conflict with each other when the call's value is used any other way (tested, returned, an argument),
+   which made the frame 0x20 (docs/symptoms/2026-11-15-1124-*). topSortBlockSize is computed first and the outputs
+   loop tests numOutputs == 0 first, as the object's instruction order and its NULL store (the tested register) show. */
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
 {
     if (pipeline != NULL && pipeline->locked)
@@ -873,10 +820,10 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
 
             numUniqueClusters = PipelineCalcNumUniqueClusters(pipeline);
 
-            depChaseBlockSize = RXPIPELINEGLOBAL(maxNodesPerPipe) * sizeof(RxPipelineNodeTopSortData);
             topSortBlockSize =
                 RXPIPELINEGLOBAL(maxNodesPerPipe) *
                 (sizeof(RxPipelineNode) + RXNODEMAXOUTPUTS * sizeof(RwUInt32) + sizeof(RxPipelineNodeTopSortData));
+            depChaseBlockSize = RXPIPELINEGLOBAL(maxNodesPerPipe) * sizeof(RxPipelineNodeTopSortData);
 
             depChaseBlockSize += CalcNodesOutputsCompactedMemSize(pipeline);
             depChaseBlockSize += pipeline->numNodes * sizeof(rxReq);
@@ -901,7 +848,8 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
             gMemoryLimits.StalacTiteBase = (RwUInt8 *)pipeline->superBlock + unlockStartBlockSize;
             gMemoryLimits.StalacMiteBase = NULL;
 
-            if (!PipelineUnlockTopSort(pipeline))
+            pipeline = PipelineUnlockTopSort(pipeline);
+            if (pipeline == NULL)
             {
                 return NULL;
             }
@@ -927,14 +875,14 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
             newOutputs = (RwUInt32 *)&pipeline->nodes[pipeline->numNodes];
             for (i = 0; (RwUInt32)i < pipeline->numNodes; i++)
             {
-                if (pipeline->nodes[i].numOutputs != 0)
+                if (pipeline->nodes[i].numOutputs == 0)
                 {
-                    memcpy(newOutputs, outputs, pipeline->nodes[i].numOutputs * sizeof(RwUInt32));
-                    pipeline->nodes[i].outputs = newOutputs;
+                    pipeline->nodes[i].outputs = NULL;
                 }
                 else
                 {
-                    pipeline->nodes[i].outputs = NULL;
+                    memcpy(newOutputs, outputs, pipeline->nodes[i].numOutputs * sizeof(RwUInt32));
+                    pipeline->nodes[i].outputs = newOutputs;
                 }
 
                 outputs += RXNODEMAXOUTPUTS;

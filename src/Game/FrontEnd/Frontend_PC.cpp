@@ -893,17 +893,22 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
         CurrentYPos += NewLineSize;
     }
 
+    // the DWARF's ErrText (line 992, function level, no location): mobile compiles this PC-only block out, so its
+    // locals aren't in the DWARF
+    char *ErrText;
+
     if (m_field1ae8)
     {
-        ControllerActionText = ControlsManager.GetButtonComboText((e_ControllerAction)CurrentOption);
+        ErrText = ControlsManager.GetButtonComboText((e_ControllerAction)CurrentOption);
 
-        if (ControllerActionText)
+        if (ErrText)
         {
-            // FAKEMATCH (#2387): ComboColour isn't in the DWARF; SetColor(CRGBA(200, 50, 50, 255)) differs
+            // a named colour: the original copies it from its stack slot after the constructor, where the two
+            // SetColor(CRGBA(...)) temporaries above read it through the constructor's eax
             CRGBA ComboColour(200, 50, 50, 255);
 
             CFont::SetColor(ComboColour);
-            CFont::PrintString(x_pos, StretchY(CurrentYPos + 10), ControllerActionText);
+            CFont::PrintString(x_pos, StretchY(CurrentYPos + 10), ErrText);
         }
     }
 }

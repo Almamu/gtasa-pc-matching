@@ -296,6 +296,23 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (movzx, 2026-11-15) C2's demanded-bits pass (1072C8AB) widens a 16-bit def to `mov r32, imm32` only when its dest is a
+// variable, and constant propagation (10734D48) leaves the constant a variable only when a SECOND def reaches its
+// return. invalidTrack is in eax, so that def was one of the eax call results: the original's invalidTrack shared its
+// return with the FSpGetFInfo and OpenMovieFile failures, not with NewMovieFromFile's err (esi). Nesting those two
+// calls in `if (err == noErr) { ... }` blocks that fall through to one final `return err;`, with `if (!track) err =
+// invalidTrack; else { ...; return err; }`, gives the exact `mov eax, 0FFFFF827h; pop esi; add esp; ret` path and the
+// rest of the body, but the shared return pulls esi's save to the entry (66 bytes; to just after FSpGetFInfo's test,
+// 32 bytes, when only OpenMovieFile's failure shares it). Left: the early returns must share that return yet leave
+// after the esi restore (f2598's sw_merge_restores condition). The `goto bail;` form and `if (track) {...}` first are
+// no better.
+// (fresh2, 2026-11-15) Checked against tonight's exact C2 rules. The invalidTrack path's own `pop esi; add esp; ret` is
+// the late layout pass's `copy` of the function-ending block (#2602, loop 2: cost 20 at most, no call), in ours as in
+// the original, so block layout isn't the gap. By #2612 the original's `mov eax, 0FFFFF827h` is the return value's copy
+// into eax, taken by preference (no turn). So when registers were picked, invalidTrack was still a VARIABLE's value
+// reaching its own return op: no fold by the global optimiser or copy propagation, and no second def merged into the
+// web (sweep10's reading). By #2568, a constant returned directly costs 0 and is folded into `mov ax, imm16` before
+// colouring. None of the forms listed below keeps it a variable on that path alone.
 // (sweep10, 2026-11-15) The colour log builds err's ranges per def-use web: the FSpGetFInfo and OpenMovieFile early
 // returns are webs of their own in eax, NewMovieFromFile's result and invalidMedia one web in esi (`mov esi,
 // 0FFFFF828h`, a register variable's 32-bit def). The original's `mov eax, 0FFFFF827h; pop esi` is therefore a web
