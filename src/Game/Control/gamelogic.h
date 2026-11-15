@@ -92,8 +92,4 @@ public:
 };
 
 extern bool gbLARiots;
-#ifdef NONMATCHING
-// only GenerateOneRandomCar's draft uses it: declared here in the matching build, it (with cheat.h's MADDRIVERS_CHEAT)
-// moves CStats::ConstructStatLine (55a780) by 3 bytes
 extern bool gbLARiots_NoPoliceCars;
-#endif

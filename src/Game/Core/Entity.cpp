@@ -64,7 +64,7 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 CEntity::CEntity()

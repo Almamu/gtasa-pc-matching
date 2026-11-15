@@ -144,9 +144,14 @@ inline CVector2D operator/(const CVector2D &v, float f)
     return v * (1.0f / f);
 }
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount

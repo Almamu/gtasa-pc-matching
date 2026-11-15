@@ -172,7 +172,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 42fbc0,src/Game/Control/carctrl.cpp,?ScriptGenerateOneEmergencyServicesCar@CCarCtrl@@SA_NIVCVector@@@Z,dual,128,90,,,,
 42fc40,src/Game/Control/carctrl.cpp,?ReconsiderRoute@CCarCtrl@@SAXPAVCVehicle@@@Z,matching,1008,90,,,,
 430030,src/Game/Control/carctrl.cpp,?GetNoOfFreeSpaces@?$CPool@VCVehicle@@VCHeli@@@@QAEHXZ,matching,32,90,,,,
-430050,src/Game/Control/carctrl.cpp,?GenerateOneRandomCar@CCarCtrl@@SAXXZ,nonmatching,7984,90,,,,
+430050,src/Game/Control/carctrl.cpp,?GenerateOneRandomCar@CCarCtrl@@SAXXZ,matching,7984,90,,,,
 431f80,src/Game/Control/carctrl.cpp,?CreateCarForScript@CCarCtrl@@SAPAVCVehicle@@HVCVector@@E@Z,matching,816,90,8374b0,32,cc,8374b0
 4322b0,src/Game/Control/carctrl.cpp,?RemoveCarsIfThePoolGetsFull@CCarCtrl@@SAXXZ,matching,368,90,,,,
 432420,src/Game/Control/carctrl.cpp,?SlowCarDownForCarsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAMM@Z,matching,416,90,,,,

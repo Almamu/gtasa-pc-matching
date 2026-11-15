@@ -551,6 +551,15 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
 }
 
 #ifdef NONMATCHING
+/* (rwz2, 2026-11-15) #2542's helper-parameter rule doesn't reach vertexSize: with the alignment
+   `((x + vertexSize - 1) / vertexSize) * vertexSize` in a static __inline helper (taking the offset or the manager's
+   index, used at both sites, only in the loop, or only at the first), VC6 substitutes a plain variable argument for
+   the parameter (no $T range), and the code is byte-identical (90, 31 masked). In the SDK object vertexSize gets no
+   register because all five callee-saved choices are taken (offset esi, n ecx, lockSize edi, newOffset ebx,
+   CurrentDynamicVertexBufferManager ebp); the entry `mov ecx, [esp+4]` is a load reused in the first block and the
+   loop reloads it into ebx. So the gap is still the global's web (prio 45/13/8 pieces against vertexSize's 57). A local
+   copy of the index used up to the size test, written back to the global at each change, goes to memory (89, 32
+   masked); using it through the Destroy too is worse (114). */
 /* (zcmp, 2026-11-14) The zero-compare hunk (the inlined Destroy's two tests are `cmp eax, edx` in the SDK object and
    `test eax, eax` here) isn't the rule's admission: its loop variable is assigned twice either way, and the standalone
    Destroy gives `cmp eax, edx` in both. It's the zero's piece in that region going to memory here (tv0 prio <= 6),

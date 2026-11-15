@@ -26,7 +26,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7ffee0,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvL16ToR8G8B8A8,matching,32,90,,,,
 7fff00,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9ImageFindRasterFormat,matching,240,90,,,,
 7ffff0,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9ImageFindFormat,nonmatching,496,90,,,,
-8001e0,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9RasterSetFromImage,nonmatching,1584,90,,,,
+8001e0,src/RenderWare/driver/d3d9/d3d9convrt.c,__rwD3D9RasterSetFromImage,matching,1584,90,,,,
 800810,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9SelectConvertFn,matching,288,90,,,,
 800930,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR8G8B8A8ToR5G5B5,matching,48,90,,,,
 800960,src/RenderWare/driver/d3d9/d3d9convrt.c,_D3D9ConvR8G8B8A8ToR5G6B5,matching,48,90,,,,

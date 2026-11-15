@@ -10,9 +10,14 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a0a0-84a140, #383)
 #include "../Vehicles/handlingMgr.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // Android has these three as inlines after CalcPedRoute. PC has an out-of-line copy of each at the front of the file

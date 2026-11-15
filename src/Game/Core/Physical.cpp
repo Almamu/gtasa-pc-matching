@@ -79,9 +79,14 @@ static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
 static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
 static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 CPhysical::CPhysical()
@@ -3117,11 +3122,6 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 // test's SetDamagedPieceRecord written in both arms, `nDone > 0` and `this == FindPlayerPed(-1)`. The two bounding
 // boxes are read through CModelInfo::GetBoundingBox(index): with Android's GetModelInfo(index)->GetBoundingBox(), the
 // reciprocal of nDone and the fAdhesiveLimit products are scheduled differently (two bytes long)
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
 bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 {
     static CColPoint aColPoints[32];

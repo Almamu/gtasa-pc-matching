@@ -46,6 +46,8 @@
 #include "../Weapons/WeaponInfo.h"
 
 #define DEGTORAD(x) ((x) * PI / 180.0f)
+// Android's, as this file defines it (Maths.h's is a constant): libGTASA puts both of its operations at one column
+#define RADTODEG(x) ((x) * 180.0f / PI)
 
 extern bool gbLARiots;
 
@@ -263,7 +265,7 @@ void CGameLogic::Update()
             if (IsCoopGameGoingOn())
             {
                 Temp = vec2PlayerStartLocation;
-                NewHeading = f2PlayerStartHeading * RADTODEG;
+                NewHeading = RADTODEG(f2PlayerStartHeading);
                 RestorePedsWeapons(FindPlayerPed(0));
             }
             Remove2ndPlayerIfPresent();
@@ -413,7 +415,7 @@ void CGameLogic::Update()
             if (IsCoopGameGoingOn())
             {
                 Temp = vec2PlayerStartLocation;
-                NewHeading = f2PlayerStartHeading * RADTODEG;
+                NewHeading = RADTODEG(f2PlayerStartHeading);
                 RestorePedsWeapons(FindPlayerPed(0));
             }
             Remove2ndPlayerIfPresent();
@@ -501,7 +503,7 @@ void CGameLogic::Update()
             if (IsCoopGameGoingOn())
             {
                 Temp = vec2PlayerStartLocation;
-                NewHeading = f2PlayerStartHeading * RADTODEG;
+                NewHeading = RADTODEG(f2PlayerStartHeading);
                 RestorePedsWeapons(FindPlayerPed(0));
             }
             Remove2ndPlayerIfPresent();
@@ -1177,7 +1179,7 @@ void CGameLogic::ResetStuffUponResurrection()
     CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
     PassTime(720);
     RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(),
-                                         pPlayerInfo->pPed->m_fCurrentHeading * RADTODEG);
+                                         RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
     SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
     TheCamera.ResetCamShakeForce();
     TheCamera.SetMotionBlur(0, 0, 0, 0, 0);

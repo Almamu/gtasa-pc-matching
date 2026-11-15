@@ -1782,6 +1782,9 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (gz1, 2026-11-15) Z1's return forms (#2531) don't move it (30 masked): `return fFinalDistance < sphere.m_fRadius;`
+// 38, the test turned round 41, a bool result 43, an else on the last return 30, `default:` for case 0 150, the
+// plane test as two ifs 157.
 // (steam3, 2026-11-14) Steam's 414c50 is this function (`likely` pair: same calls and shape) and shows the code after
 // the switch's tests that no DWARF has: its three line-distance sums square fDistanceToPlane as a plain product
 // (`fmul st(0), st(0)`), not through CMaths::Sqr, which takes VC10 from 53 to 23 instructions off Steam with the same

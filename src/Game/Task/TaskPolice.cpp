@@ -969,6 +969,9 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store right before the return is
+// always deleted (with or without an EH frame), so this store isn't one; a reader killed by a false local flag in the
+// not-mad-driver arm leaves nothing either (the load goes with the dead block). Only `volatile` gives it so far.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (dead store). the original keeps a
 // dead `mov [esp+58h], edx` (model index into pPed's slot); per #2173 a callee that only stores through a pointer
 // parameter lets a caller drop such stores, so look at how the inlined/called helper uses its pointer parameter Lead:
