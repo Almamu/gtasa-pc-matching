@@ -1,5 +1,7 @@
 # `try-func.py` says `matches` for a getter of any field of the same global, so read where the reference went
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: tools
 
 **Seen:** `53d4a0` is `mov ax, word ptr ds:[unk_b7c4c4]; ret`, a copy Main.cpp emits. Main.cpp has nine `CTimeCycle`

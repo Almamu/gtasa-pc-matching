@@ -1,5 +1,7 @@
 # A second copy of a float literal in the file's constants is a named constant
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: float
 
 **Symptom:** in `CEventHandler::ComputeVehiclePotentialCollisionResponse` (4c0bd0) the scared-speed path loads its

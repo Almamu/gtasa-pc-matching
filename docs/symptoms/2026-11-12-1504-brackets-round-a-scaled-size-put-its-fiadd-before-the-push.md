@@ -1,5 +1,7 @@
 # Brackets round a scaled size put its sum's fiadd ahead of the argument pushes
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: floats
 
 **Symptom:** in `half + k * (screen / 448.0f)`, with `half` an `int` (`RsGlobal.screenHeight / 2`), the original does

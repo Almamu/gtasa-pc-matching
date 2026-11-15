@@ -1,5 +1,7 @@
 # An argument loaded into eax and taken with lea is the 9044 compiler's
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: registers
 
 **Symptom:** a RenderWare function loads an argument into one register and takes the value it keeps with a `lea`

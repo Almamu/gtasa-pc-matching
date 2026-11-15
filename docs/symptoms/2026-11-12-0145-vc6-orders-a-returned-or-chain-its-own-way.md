@@ -1,5 +1,7 @@
 # VC6 orders a returned chain of ORs its own way, and an assigned one in source order
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: expressions
 
 **Symptom:** a small function returns several masked and shifted bytes ORed together. Under VC6 `/O2 /G5 /Ob2` its loads

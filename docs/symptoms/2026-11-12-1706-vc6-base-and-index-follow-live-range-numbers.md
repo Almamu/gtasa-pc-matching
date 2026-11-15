@@ -1,5 +1,7 @@
 # VC6: an address's base and index registers follow their live ranges' numbers
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the same registers, the same instructions, one byte different: `mov eax, [eax + ecx]` where the original

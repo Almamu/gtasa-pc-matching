@@ -1,5 +1,7 @@
 # How a store or read is addressed says which name the source used
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a function only matches with one field read or written through a pointer local and another through the

@@ -1,5 +1,7 @@
 # An `||` early return moves which arm keeps a shared tail
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** two arms end with the same statements (here `SetEnvironment(4); SetRollOffFactor(2.5f); SetDoppler(...);

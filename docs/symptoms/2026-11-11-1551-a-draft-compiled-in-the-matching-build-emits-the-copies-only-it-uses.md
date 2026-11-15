@@ -1,5 +1,7 @@
 # A draft compiled in the matching build emits the inline copies only it uses
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: tools
 
 **Symptom:** inline copies in a file's run (an event class's constructor, `Clone`, destructors and `GetEventType`, or a

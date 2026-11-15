@@ -1,5 +1,7 @@
 # VC6: which register a kept plugin-globals sum loads its two halves into follows pushed globals' symbol numbers
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: data
 
 **Symptom:** a RenderWare `RWxxxGLOBAL(...)` sum (`RwEngineInstance` plus the module's `globalsOffset`) that VC6 keeps in

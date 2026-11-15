@@ -1,5 +1,7 @@
 # Each `for` ahead of a call that's written as a `while` multiplies its inline weight again
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** small packet writers called from one case each of a `switch` in a loop are inlined where the original

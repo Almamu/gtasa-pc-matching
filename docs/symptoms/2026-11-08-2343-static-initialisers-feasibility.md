@@ -1,5 +1,7 @@
 # Static initialisers can be matched and accepted as `_$E<n>`, but the number isn't stable
 
+Folded into docs/decompiling.md#static-initialisers on 2026-11-15.
+
 Family: tools
 
 **Symptom:** the "Game/Static initializers" chunks (#383, `849580`-`854bf0`, and #384, `854bf0`-`857000`) look like they

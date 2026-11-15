@@ -1,5 +1,7 @@
 # A workaround that waited on a header or another function can go once that lands
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a FAKEMATCH tag, or its issue, says the natural form needs something that wasn't there at the time: a

@@ -1,5 +1,7 @@
 # A dword compare loop with a counter is an inlined helper, not memcmp
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare draft compares two blocks with `memcmp(a, b, size) == 0`, and VC6 gives `repe cmpsd` (or

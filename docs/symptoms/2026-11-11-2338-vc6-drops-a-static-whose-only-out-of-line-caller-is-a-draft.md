@@ -1,5 +1,7 @@
 # VC6 drops a static helper whose only out-of-line caller is a draft
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** `try-func.py` says a matched static helper "isn't in" a RenderWare file built with VC6 ("cl drops a static

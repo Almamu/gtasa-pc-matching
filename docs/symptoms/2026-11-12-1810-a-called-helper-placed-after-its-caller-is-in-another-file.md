@@ -1,5 +1,7 @@
 # A small helper the original calls, placed after its caller, came from another source file
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original calls a small function out of line where our build inlines it whatever form the call takes,

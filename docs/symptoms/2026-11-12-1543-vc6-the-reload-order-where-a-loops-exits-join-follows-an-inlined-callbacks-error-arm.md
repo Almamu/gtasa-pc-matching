@@ -1,5 +1,7 @@
 # VC6: the reload order where a loop's exits join follows what an inlined callback's error arm does
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two values kept in registers ahead of a loop, whose registers the loop reuses, are reloaded where the

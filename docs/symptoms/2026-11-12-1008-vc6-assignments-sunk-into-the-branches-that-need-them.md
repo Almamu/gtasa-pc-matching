@@ -1,5 +1,7 @@
 # VC6: an assignment sunk into the branches that use it, and arms turned round
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: order
 
 **Symptom:** a RenderWare draft where the original jumps from several arms straight into one shared block (a flag VC6

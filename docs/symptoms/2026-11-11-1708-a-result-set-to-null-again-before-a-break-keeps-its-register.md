@@ -1,5 +1,7 @@
 # A result set to NULL again before a `break` keeps its register while the cases return directly
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a `CreateNextSubTask` or `CreateSubTask` with `CTask *pNextSubTask = NULL;`, a switch and `return

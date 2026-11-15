@@ -1,5 +1,7 @@
 # cl 13 and VC10 disagree on `z += c - m`
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: float
 
 **Symptom:** in `CRoadBlocks::CreateRoadBlockBetween2Points` (4619c0) the cars' height is adjusted in an if/else:

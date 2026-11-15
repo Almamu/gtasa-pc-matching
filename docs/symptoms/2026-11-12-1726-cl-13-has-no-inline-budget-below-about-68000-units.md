@@ -1,5 +1,7 @@
 # cl 13 has no inline budget in game-sized functions: each call site is scored on its own
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original calls an inline's out-of-line copy at some sites of a big function and inlines it at others

@@ -1,5 +1,7 @@
 # A bool getter's copy that works in `al` wants `? true : false`; a byte getter's copy that extends returns `int32`
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: inlining
 
 **Symptom:** an untried copy in an object's run that the object emits one instruction or two off, in the width of the result:

@@ -1,5 +1,7 @@
 # Rects drawn from CRect temporaries, not one rect assigned field by field
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** in `Render2dStuff` (53e230) the sniper and camera borders are four `CSprite2d::DrawRect` calls. Written

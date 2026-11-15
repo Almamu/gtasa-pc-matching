@@ -1,5 +1,7 @@
 # `/J` adds 10 symbols through XUTILITY, which moves count-fragile functions in files that read a C++ library header
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: tools
 
 **Symptom:** with `/J` on the game's files, the build differs in 4 bytes at file offset 0xc1bd4 (4c27d3, inside

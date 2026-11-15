@@ -1,5 +1,7 @@
 # A by-value parameter of a class with a destructor keeps a call out of line
 
+Folded into docs/decompiling.md#the-logging-compiler on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original calls a small `static` helper of the same file that cl inlines, and the logging compiler

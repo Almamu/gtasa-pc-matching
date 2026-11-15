@@ -147,6 +147,12 @@ form as the rest is compiled, and every tool that reads `config/matched/` (the b
 `make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them. The
 `.asm` of the source says how they were made.
 
+Not all asm-looking code is RenderWare's: the 77 functions at 401000-403d5f, filed under `Game/Unknown` as they come
+before the first game object, are Aladdin's HASP dongle API, one third-party object linked first and never called (its
+data is `_TEXT_HA` alone, its strings name it, its entry has `hasp()`'s nine arguments, and neither compiler made its
+unaligned, hand-written code). They belong in a `Libraries/HASP` unit, out of the progress count, in asm
+([11-12-2053](symptoms/2026-11-12-2053-units-for-game-unknown.md)).
+
 ## Equivalent functions
 
 SecuROM moved 500 functions and patched single instructions in 707 more, and our base has them put back reassembled,
@@ -599,6 +605,11 @@ for the next header like it:
   139:5 (`\tif(m_pMat)`), the `GetTranslate`s two lines lower, no `else`. The switch from Android's in-class ternary
   flipped 24 functions, and the FAKEMATCH counts and Android locals that had compensated for the ternary came back
   ([11-14-1704](symptoms/2026-11-14-1704-the-originals-getposition-is-an-if-return-after-the-class.md)).
+- Before form A, Magnitude's squared length bracketed inside the root (`CMaths::Sqrt((MagnitudeSqr()))`, #2019) was
+  what took the lone-call and sum brackets out of several functions, and the bracket round the whole result is not the
+  same ([11-12-1640](symptoms/2026-11-12-1640-a-bracketed-sum-inside-magnitude.md),
+  [11-12-2235](symptoms/2026-11-12-2235-2019s-magnitude-matches-two-more-drafts.md)); form A gives that `paren` through
+  `MagnitudeSqr`'s bracketed return instead.
 
 ## Statements the asm shows
 
@@ -683,6 +694,31 @@ hint that something had a name:
   as libGTASA's two rows per arm show (80bf20, [11-14-1547](symptoms/2026-11-14-1547-vc6-a-masked-byte-store-is-two-compound-assignments-in-the-original.md));
   a probe bracket that helps can be a float local libGTASA lists with no location (7ee740's `scale`, 5 to 0;
   [11-14-1602](symptoms/2026-11-14-1602-vc6-a-probe-bracket-that-helps-can-be-a-float-local-libgtasa-lists-without-a-location.md)).
+- How a store or read is addressed says which name the source used: a fixed address in one arm is a store through the
+  array (cl folds `arr[i]` when the arm's test fixes `i`), a read scheduled above a store was through the store's own
+  name, and two loads of one field are two names (5dd780, 7205c0; a pointer kept as a value shows a pointer, not that
+  it was a local, [11-12-2021](symptoms/2026-11-12-2021-how-a-store-or-read-is-addressed-says-which-name-the-source-used.md)).
+- Rects that store all four fields again before each call, each in a slot of its own, are `CRect(...)` temporaries
+  (53e230; [11-12-1418](symptoms/2026-11-12-1418-rects-drawn-from-crect-temporaries.md)), and the screen-scaled sizes in
+  them go through the file's `HUD_X`/`HUD_Y` macro, whose brackets put the `fiadd` before the pushes
+  ([11-12-1504](symptoms/2026-11-12-1504-brackets-round-a-scaled-size-put-its-fiadd-before-the-push.md)). A matrix's rows
+  set member by member, not through `CVector` temporaries, gave both cl 13's and VC10's frames for 4619c0
+  ([11-12-1301](symptoms/2026-11-12-1301-a-cvector-temporary-assigned-to-a-matrix-row-costs-frame-on-both-compilers.md));
+  its `z += 0.3f - m`, where the two compilers disagree, has no form that gives both (open,
+  [11-12-1302](symptoms/2026-11-12-1302-cl13-and-vc10-disagree-on-a-plus-equals-of-a-difference.md)).
+- A compound assignment that matches only as `x = x * (a / b)` is `x *= (a / b)`: the same code, the `*=` at the
+  column libGTASA's rows have, the bracket natural round arithmetic (6a47f0;
+  [11-15-1326](symptoms/2026-11-15-1326-a-compound-assignments-bracketed-right-hand-side-is-other-code.md)).
+- A second copy of a float literal among the file's named constants is a `static const float`, which cl loads from
+  memory and doesn't fold a compare of (4c0bd0; [11-12-1329](symptoms/2026-11-12-1329-a-second-copy-of-a-float-literal-is-a-named-constant.md)).
+  A formula a file repeats can be one function-like macro whose own brackets one call needs (6e6d10,
+  [11-11-1941](symptoms/2026-11-11-1941-a-formula-repeated-through-a-file-can-be-a-macro-whose-parentheses-a-call-needs.md)),
+  and an inline written with `if` and two returns instead of `?:` turns a float sum round at its callers (73ec40;
+  [11-12-1513](symptoms/2026-11-12-1513-an-inline-written-with-if-and-returns-turns-a-float-sum-round.md)). A bool
+  getter's copy that works in `al` wants `? true : false`; a byte getter's copy that extends returns `int32` (541f70,
+  553110; [11-12-0907](symptoms/2026-11-12-0907-a-bool-getters-copy-that-sets-al-alone-wants-a-ternary-and-a-byte-getter-that-extends-returns-int.md)).
+  A workaround that waited on a header or another function can go once that lands: retry each tag's Android form on
+  current main ([11-11-2331](symptoms/2026-11-11-2331-a-workaround-that-waited-on-a-header-can-go-once-the-header-has-it.md)).
 
 ### Floats
 
@@ -843,7 +879,10 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
   two callers disagree.
 - `__forceinline` skips the scoring, so its scores stay `-1`.
 - `/d2inlS<n>` and `/d2inlT<n>` move the limits, so a `C2LOG:` line says how far a call is from the other outcome.
-- No line at all means it was turned down before scoring, as with SEH, classes passed by value and varargs.
+- No line at all means it was turned down before scoring, as with SEH, classes passed by value and varargs. With
+  `/GX`, a by-value parameter of a class with a destructor is enough: `CRGBA color` for `RwRGBA color` kept 5dd220's
+  call to its static helper, the copy's bytes unchanged
+  ([11-12-0330](symptoms/2026-11-12-0330-a-class-parameter-with-a-destructor-keeps-a-call-out-of-line.md)).
 - `go=1` doesn't promise it was inlined: a later step can still refuse, and an `ERR:` line can say so. Check the asm.
 - A nested inline can show up several times, as it's looked at again. The field names are ours, worked out from behaviour.
 
@@ -907,6 +946,19 @@ under 1 are too high (one `if` is 0.5, two 0.25): read the `freq` lines instead.
 | after `if (c) { for ... }` | 2.7 |
 | at a case's start in a five-label `switch` / under an `if` in it / in that `if`'s `else if` | 0.18 / 0.09 / 0.047 |
 | in an `else if` of the `default:` case | 0.29 |
+
+cl 13 has no inline budget in game-sized functions: every site is scored on its own until the caller passes about
+68,000 `size68` units (one statement is ~23), far bigger than any game function, so a function whose sites split
+differently from the original's has its sites' own weights or arguments to look at, not a running-out budget (535fa0's
+`TheCamera.GetMatrix()` for `m_cameraMatrix` gave `early=14` and the call, 2487 bytes to 17;
+[11-12-1726](symptoms/2026-11-12-1726-cl-13-has-no-inline-budget-below-about-68000-units.md)). When a FAKEMATCH writes
+an inline's body out by hand, make it the inline and score every call site: `IsSphereVisible`'s eight workarounds came
+down to one site, `CSkidmarks::RegisterOne`'s ([11-12-0115](symptoms/2026-11-12-0115-an-inline-most-callers-call-score-every-call-site.md)).
+Each `for` ahead of a call written as a `while` multiplies its weight again (45e300, FAKEMATCH as nothing tells a `for`
+from a `while`; [11-11-2038](symptoms/2026-11-11-2038-whiles-ahead-of-a-call-compound-its-inline-weight.md)), and a
+small helper the original calls, placed after its caller and the caller file's other functions, came from another
+source file, as cl emits a function only after every callee it can see the body of
+([11-12-1810](symptoms/2026-11-12-1810-a-called-helper-placed-after-its-caller-is-in-another-file.md)).
 
 - Each `if` level or early exit ahead of a call is worth about 0.63 whatever it tests: `if (1)` for an enclosing test
   leaves the weight where it was. A range check stating both bounds adds a level although it's folded away
@@ -1082,6 +1134,19 @@ both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-
   takes its share of the budget first, so RtBMPImageWrite -> BMPEncode -> the three writers -> BMPWriteRow, with
   Android's statements, leaves BMPWriteRow 337 against its 342
   ([11-15-1338](symptoms/2026-11-15-1338-vc6-a-static-it-inlines-where-the-original-calls-sits-deeper-in-androids-call-tree.md)).
+- Found before the replay: VC6 inlines one level at a time, the caller's own calls in source order and then the calls
+  the first level brought in, in reverse source order, so a call left out of line between two inlined copies of one
+  callee sits inside an inlined helper ([11-12-0130](symptoms/2026-11-12-0130-vc6-inlines-each-level-in-turn-within-a-budget-set-by-the-callers-size.md));
+  a helper inlined where the original calls it can be a few statements bigger in the source with the same bytes
+  (`min->x = src->x; ...` for `*min = *src`, [11-12-0018](symptoms/2026-11-12-0018-vc6-inlines-a-helper-whose-body-is-a-few-statements-smaller.md));
+  a helper made `__forceinline` for cl 13 spends the budget the original had left, so make it a plain `static` (749f70,
+  809d10; [11-12-1111](symptoms/2026-11-12-1111-vc6-a-cl13-forceinline-helper-spends-the-inline-budget-the-original-had-left.md));
+  a result local in an inlined callee changes what else is inlined though the callee's own copy doesn't change (74d190,
+  810d20; [11-12-1243](symptoms/2026-11-12-1243-vc6-a-result-local-in-an-inlined-callee-changes-what-else-is-inlined.md));
+  a dword compare loop with a counter is an inlined static helper returning FALSE from inside the loop, not `memcmp`
+  (7fa390, 7fa520, 7faa30; [11-12-0320](symptoms/2026-11-12-0320-vc6-a-dword-compare-loop-is-an-inlined-helper-not-memcmp.md));
+  and a static whose only out-of-line caller is a draft is dropped, as VC6 emits it after its first caller and inlines
+  it into the matching ones ([11-11-2338](symptoms/2026-11-11-2338-vc6-drops-a-static-whose-only-out-of-line-caller-is-a-draft.md)).
 - A value read once and kept across calls, or a fresh copy of a pointer at a loop's start, is an inlined helper's
   parameter: VC6 copies an expression argument into a `$T` of its own (80af60, 233 to 27 lines, with Android's helper
   names; 81e720, 161 to 31;
@@ -1241,6 +1306,15 @@ What the source changes in it, each seen on a function that then matched:
     follows where the early return's block is at `order regs` (62e540, open,
     [11-13-0404](symptoms/2026-11-13-0404-a-late-register-save-follows-the-early-returns-place.md); the rule is
     [callee-saved saves](#callee-saved-saves)).
+  - A result set to NULL again before a `break` keeps its register while the cases return directly (6301e0, 632940,
+    638d30, FAKEMATCH #1751; and 4abac0's `else iEventSourceType = EVENT_SOURCE_UNDEFINED;`,
+    [11-11-1708](symptoms/2026-11-11-1708-a-result-set-to-null-again-before-a-break-keeps-its-register.md)).
+  - A global read for several locals is loaded into the register of the one initialised from it last (730660, counter
+    last inside the `if`; [11-12-1603](symptoms/2026-11-12-1603-a-global-read-for-several-locals-loads-into-the-last-ones-register.md)).
+  - A zero store goes where its statement is, initialiser or not, and a find-or-append stores at the search's index when
+    the original indexes with the search counter ([11-12-1325](symptoms/2026-11-12-1325-cl13-a-zero-store-goes-where-its-statement-is-not-where-it-is-declared.md)).
+  - A pointer to the current packet outranks the buffer and its offset in 45de40 in every form tried (open; read the
+    `node` lines and work out which ranges must swap, [11-12-1610](symptoms/2026-11-12-1610-a-pointer-into-a-buffer-outranks-the-buffer-and-its-offset.md)).
 
 VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
 list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
@@ -1468,6 +1542,12 @@ followed by a load of the same place becomes `fst` only when nothing comes betwe
 integer statement the scheduler later moves away (`mov bl, 1`) included: 6ed9a0's `bRenderSegment = true;` set at the
 top of the loop body gave the original's `fst` and matched
 ([11-15-0317](symptoms/2026-11-15-0317-fst-needs-the-reload-right-after-the-store.md)).
+
+Measured before this was read, in 6f7900: whether an inlined `Magnitude2D` keeps its y difference on the stack to the
+root or pops it first goes site by site in source order, like a budget of the whole function: one more `CVector`
+temporary anywhere turns the next kept site into a popped one, and code after a site never moves it (open;
+[11-11-1723](symptoms/2026-11-11-1723-a-squares-kept-operand-is-a-function-wide-budget-spent-in-source-order.md),
+[11-12-1609](symptoms/2026-11-12-1609-a-magnitude2d-keeps-y-on-the-x87-stack-by-how-much-cvector-work-the-function-has.md)).
 
 What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
 (`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory
@@ -1822,6 +1902,15 @@ What the layout says the source was:
 - **Tests clang drops.** A loop condition tested again inside the body, or latch tests that are always false, aren't in
   libGTASA as clang propagates the range; cl 13 has no range propagation and keeps them, so write them in (614720,
   60 to 29 masked, [11-14-2304](symptoms/2026-11-14-2304-a-test-repeated-inside-a-loop-that-clang-drops-is-in-the-originals-text.md)).
+- **Found earlier**: arms laid out after the join's epilogue, each jumping back, are a second test of the first arm's
+  condition through a flag, `if (!flag) { ... }` after it (4f2550, 102 to 0;
+  [11-12-1913](symptoms/2026-11-12-1913-arms-after-the-epilogue-are-a-second-test.md)); a tail copied into every arm with
+  the same registers is a call written once after the arms, with the pointer it uses assigned in every arm (50bab0;
+  [11-12-1628](symptoms/2026-11-12-1628-a-call-after-the-arms-is-copied-into-each-with-one-allocation.md)); an `||` early
+  return as two `if`s moved which arm keeps a shared tail (4f99d0;
+  [11-12-1615](symptoms/2026-11-12-1615-an-or-early-return-moves-which-arm-keeps-a-shared-tail.md)); and a switch with no
+  `default` leaves its local unset, which cl reloads from the argument's slot (743cd0;
+  [11-12-1608](symptoms/2026-11-12-1608-a-switch-with-no-default-reloads-the-argument-for-the-unset-value.md)).
 
 #### Block order, the late layout pass and if-conversion
 
@@ -2114,6 +2203,15 @@ member read stays a variable, not a `paren` ([11-13-1344](symptoms/2026-11-13-13
 **Macros.** `RwV3dDotProduct` brackets `(x*x + y*y) + z*z`, so a sum of squares in another order may be written out
 without it ([11-13-0645](symptoms/2026-11-13-0645-a-dot-product-macros-brackets-order-its-squares.md)). A RenderWare 3x3 inverse by cofactors is `rwMat03Inv` from rwplcore.h, whose
 brackets order every product ([11-13-0308](symptoms/2026-11-13-0308-a-renderware-matrix-inverse-is-rwmat03inv.md)).
+
+These rules were first measured from outside, as what orders a commutative x87 op's operands: by class (a global or
+static before a stack local, before a parameter, before anything through a pointer, a constant last), then within a
+class the operand first referenced later is loaded first, with pointer counts cycling mod 4 and a "valued locals"
+parity; the file's own correction says which of those are the pools and hashes above
+([11-12-1732](symptoms/2026-11-12-1732-cl13-what-orders-a-commutative-x87-ops-operands.md),
+[11-12-1543](symptoms/2026-11-12-1543-cl13-a-commutative-x87-loads-order-follows-a-function-wide-count-period-4.md)).
+Code-neutral single-use float locals moved 7229c0's three adds as much as stores do, and a subset of them matched it
+(FAKEMATCH #2038; [11-12-1612](symptoms/2026-11-12-1612-cl13-named-float-temporaries-move-the-x87-add-order-count.md)).
 
 #### Where the numbers come from
 
@@ -2761,7 +2859,9 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
   as Android wrote them. RenderWare's own files, which VC6 builds, don't have it: 11 of its functions differ at `/J`.
 - `/J` defines `_CHAR_UNSIGNED`, so the headers declare a little more: XUTILITY's `lexicographical_compare` for
   `const char *` (10 symbols, in any file that reads a C++ library header), and LOCALE.H's `_charmax` and `__dummy`.
-  Symbol numbers after them move by that much (docs/symptoms/2026-11-12-2326-*).
+  Symbol numbers after them move by that much: `/J`'s 10 moved 4c2610's `"CompPotPedCollResp"` across its window, until
+  EventHandler.cpp included `GlobalSpeechContexts.h` as Android's does
+  ([11-12-2326](symptoms/2026-11-12-2326-j-adds-ten-symbols-through-xutility.md)).
 - RenderWare's compiler is the one that built the SDK's libraries: its objects are stamped `@comp.id` 48 build 9044 (49 for
   C++), which is VC6 SP5's `cl` 12.00.8804 in front of the Processor Pack's `C2.DLL` 13.00.9044, and `rwplcore.h` defines
   `RW_MSC_VER` as 1200. Nearly all of the game's RenderWare is those objects unchanged: 1,618 of the 1,678 functions found
@@ -2781,6 +2881,39 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
 - cl 13's preprocessor takes a macro parameter named `f` in a float literal's suffix (`50.0f`) for the parameter, so
   Android's `SECTOR_FROM_COORD(f)` doesn't compile until the parameter is renamed; the original couldn't have had it
   either, so a macro parameter's name is no evidence ([11-15-0911](symptoms/2026-11-15-0911-cl13s-preprocessor-replaces-a-macro-parameter-named-f-inside-a-float-suffix.md)).
+- **What cl 13 needed that VC6 doesn't**: with RenderWare on VC6 (#1832), argument copies to free a slot, `do`/`while`
+  for unrolled `for`s (a two-iteration `for` stays a loop), `extern` file statics, external callbacks and some
+  `__forceinline`s all went back to the plain form; a few stayed
+  ([11-11-2330](symptoms/2026-11-11-2330-vc6-needs-no-argument-copies-do-whiles-or-extern-file-statics.md),
+  [11-11-2325](symptoms/2026-11-11-2325-vc6-keeps-a-two-iteration-for-loop.md)). The old "the 9044 compiler does X"
+  notes were VC6 all along, and the source returns elsewhere: callback loops returning from inside, `default:` storing
+  NULL, nested positive tests with one `return NULL` (#1832,
+  [11-12-0024](symptoms/2026-11-12-0024-vc6-epilogues-follow-where-the-source-returns.md)). An argument loaded into one
+  register and taken with `lea` into another is the 9044 compiler's own pattern, 44 times in 27 RenderWare drafts and
+  never in cl 13's code: from cl 13's era, so check it under VC6
+  ([11-11-1906](symptoms/2026-11-11-1906-an-argument-loaded-into-eax-and-taken-with-lea-is-the-9044-compilers.md)).
+- **VC6 forms that matched RenderWare drafts**: small ones (unsigned counts `> 0` for `jbe`, a `memcpy` for a structure
+  copy, a store in each arm; [11-12-0254](symptoms/2026-11-12-0254-vc6-small-forms-that-matched-renderware-drafts.md));
+  pointer locals for a structure's arrays and `*(const RwInt32 *)&v.x >> 31` for a sign test
+  ([11-12-0341](symptoms/2026-11-12-0341-vc6-reaches-a-structures-arrays-through-locals-the-source-had.md)); a field read
+  again into a local at an arm's start, which the asm shows the source had (7575f0;
+  [11-12-0426](symptoms/2026-11-12-0426-vc6-a-field-the-original-loads-at-an-arms-start-is-read-into-a-local-there.md));
+  a pointer worked out again into its slot is a reassignment in the source (7c8d60;
+  [11-12-1215](symptoms/2026-11-12-1215-vc6-a-pointer-worked-out-again-into-its-slot-is-a-reassignment-in-the-source.md));
+  assignments sunk into the branches that use them and arms turned round (7c51d0, 7f56a0, 7cd8d0;
+  [11-12-1008](symptoms/2026-11-12-1008-vc6-assignments-sunk-into-the-branches-that-need-them.md)); a zero stored ahead of
+  the first test is a counter initialised at its declaration, and a flag TRUE there with an early return keeps its
+  register ([11-12-1334](symptoms/2026-11-12-1334-vc6-a-zero-stored-ahead-of-the-first-test-and-a-flag-set-true-at-its-declaration.md));
+  an OR chain returned is reassociated where an unsigned one keeps its order (FAKEMATCH #1891's casts;
+  [11-12-0145](symptoms/2026-11-12-0145-vc6-orders-a-returned-or-chain-its-own-way.md)). VC6's registers and shared slots
+  follow the code's weights, not declarations: fix the code first (81f360;
+  [11-12-0911](symptoms/2026-11-12-0911-vc6-register-and-slot-choice-ignore-declarations.md)); an address's base and index
+  follow their live ranges' numbers (7f7730, open; [11-12-1706](symptoms/2026-11-12-1706-vc6-base-and-index-follow-live-range-numbers.md));
+  a kept plugin-globals sum's registers follow the pushed free lists' symbol numbers (7f3ea0, FAKEMATCH #2045;
+  [11-12-1657](symptoms/2026-11-12-1657-vc6-a-kept-plugin-offset-sums-registers-follow-pushed-globals-symbol-numbers.md));
+  and the reload order where a loop's exits join follows an inlined callback's error arm (749f70;
+  [11-12-1543](symptoms/2026-11-12-1543-vc6-the-reload-order-where-a-loops-exits-join-follows-an-inlined-callbacks-error-arm.md);
+  the mechanism is [the reload order](#spilled-and-dropped-ranges)).
 
 ## Declarations
 
@@ -2826,7 +2959,9 @@ The states ([11-15-2035](symptoms/2026-11-15-2035-eh-state-numbers-stores-and-fu
   slots, and a named local gives the `$T`'s code (45f380 got the original's funclets with `PedRef`'s form).
 
 Of the 15 game drafts with EH, every one has the original's state numbers and stores; only 45f380's funclets differed,
-and they now match.
+and they now match. A FuncInfo with more states than ours, their unwind entries empty, counts `new`s that were folded
+away: a constant `CreateSubTask` that folds (65d780's five), or a dead `new` after the last one, which the bytes can't
+name (4be7d0, FAKEMATCH #1233; [11-08-1121](symptoms/2026-11-08-1121-the-funcinfo-max-state-shows-folded-news.md)).
 
 ## Globals
 
@@ -2862,6 +2997,9 @@ python3 tools/try-func.py src/Game/Core/TimeCycle.cpp     # lists them by key
 python3 tools/try-func.py src/Game/Core/TimeCycle.cpp 84e7b0 --symbol '_$E[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A]' --accept
 ```
 
+(The keys exist because `_$E<n>` renumbered every row after a header gained an initialiser; 87% of the first
+initialiser chunk is one block of six header `const float`s that 285 files repeat, Camera.h's `MIN_HORIZONTAL_ACCEL` and
+handlingMgr.h's five, [11-08-2343](symptoms/2026-11-08-2343-static-initialisers-feasibility.md).)
 `--symbol` takes the `_$E<n>` from `llvm-objdump -t` too, and `--accept` writes the key either way, as it does for the
 `__local_` alias of an `atexit` function that compiled code refers to. A key that names no function in the file, or more
 than one, stops `build.py` and `try-func.py` with the key, the unit and what it found. More than one takes two
@@ -2901,7 +3039,10 @@ function is in and which inlines its header has:
   ([count-fragile functions](#count-fragile-functions)).
 - Which form a header inline's body has decides its callers' code: `GetRandomTrueFalse` as an `if` stores its bool
   through `al`, as a ternary straight to memory ([11-13-0230](symptoms/2026-11-13-0230-getrandomtruefalse-as-if-else-stores-its-bool-through-al.md), FAKEMATCH #2103 for the callers that
-  then want an `if`).
+  then want an `if`). Of sixteen bodies tried, every form that fixed 59a030's and 6c6890's call sites broke the
+  ternaries `GetRandomTrueFalse() ? 433 : 432` of 421980 and 5965e0, and `return ... ? true : false;` kept those and
+  inlined 53af00's use, so General.h has the ternary
+  ([11-11-2347](symptoms/2026-11-11-2347-a-bool-inlines-return-form-decides-whether-its-result-goes-through-memory.md)).
 - A scan of the build's objects against the addresses still unplaced, relocations masked, finds copies nobody accepted
   ([11-13-1432](symptoms/2026-11-13-1432-compiled-objects-can-already-emit-copies-nobody-accepted.md)).
 
@@ -2924,6 +3065,22 @@ function is in and which inlines its header has:
   (`~CMBlur() { MotionBlurClose(); }` at 71d7a0, [11-14-1702](symptoms/2026-11-14-1702-a-ret-after-a-files-last-function-can-be-a-destructor-that-inlines-a-later-function.md)).
 - After a draft matches, scan for copies again: 421120 and 509870 only had a draft as their user, and matched with no
   source change ([11-15-0509](symptoms/2026-11-15-0509-a-copy-whose-user-was-a-draft-appears-once-the-draft-matches.md)).
+- How the unreferenced copies were placed: compare every function the build's objects emit, relocations masked, with
+  the still-asm slots of the same rounded size, keeping one name per address, the name at no other address, an emitter
+  nearby, and `try-func.py`'s own check ([11-11-0641](symptoms/2026-11-11-0641-unreferenced-copies-found-by-their-bytes.md));
+  a copy belongs to the run of the first file in `.text` order that emits it, which settled 84 copies whose bytes
+  several names share ([11-11-2121](symptoms/2026-11-11-2121-a-copy-belongs-to-the-run-of-the-first-file-that-emits-it.md));
+  byte-identical template copies are named by their callers first, then by the header's element-type order
+  ([11-07-1509](symptoms/2026-11-07-1509-identical-template-copies-named-by-their-callers.md)); a draft compiled in the
+  matching build (out of its `#ifdef`, its row still `nonmatching`) emits the copies only it uses
+  ([11-11-1551](symptoms/2026-11-11-1551-a-draft-compiled-in-the-matching-build-emits-the-copies-only-it-uses.md)). And
+  `try-func.py` says `matches` for a getter of any field of the same global, as it works the symbol's address out from
+  the field: keep the name whose every reference lands on the aliased label with no `+ n`
+  ([11-11-0907](symptoms/2026-11-11-0907-try-func-matches-a-getter-of-any-field-of-the-same-global.md)).
+- A `const &` passed to a callee cl can see the body of, which passes nothing on, isn't taken as escaping: Camera.cpp's
+  out-of-line `IsSphereVisible(const CVector &, float, const CMatrix *)` made every caller reload its vector, where
+  Android's is a Camera.h inline whose copy is in carctrl.cpp's run (465680 matched with it; it flips 518500, which waits
+  for room; [11-12-1651](symptoms/2026-11-12-1651-a-vector-given-to-issphere-visible-stays-unescaped-as-its-body-is-a-header-inline.md)).
 
 VC6 emits an unreferenced static after its first caller, depth first in definition order, so compare the object's
 symbol order with the binary's, not the source's ([11-13-1535](symptoms/2026-11-13-1535-vc6-emits-a-static-after-its-first-caller-so-compare-the-objects-order.md)); and a same-file callee defined above its

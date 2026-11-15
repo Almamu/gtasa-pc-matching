@@ -1,5 +1,7 @@
 # VC6 reaches a structure's arrays through locals the source had, and reads a stored float's bits only through an RwInt32
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: locals
 
 **Symptom 1:** a RenderWare draft is the original's code but much bigger (0x150 to 0x185 bytes). The original works

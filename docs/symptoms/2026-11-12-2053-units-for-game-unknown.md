@@ -1,5 +1,7 @@
 # Game/Unknown's 77 functions at 401000–403d5f are a dongle library, not game code
 
+Folded into docs/decompiling.md#hand-written-assembly on 2026-11-15.
+
 Family: game
 
 **Symptom:** `config/functions.csv` files the 77 functions from `MD5Init` (401000) to `sub_403D07` (403d07, ending at

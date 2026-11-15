@@ -1,5 +1,7 @@
 # VC6: a pointer the original works out again into its own slot is a reassignment in the source
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: registers
 
 **Symptom:** a RenderWare function whose header pointer (`resEntryHeader = (RxD3D9ResEntryHeader *)(resEntry + 1)`)

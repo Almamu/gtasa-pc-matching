@@ -1,5 +1,7 @@
 # VC6 keeps a two-iteration `for` loop that cl 13 unrolls
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: loops
 
 **Symptom:** code written for cl 13 has `j = 0; do { ... } while (++j < 2);` where Android has `for (j = 0; j < 2; j++)`,

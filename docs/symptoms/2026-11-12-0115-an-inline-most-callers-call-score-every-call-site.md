@@ -1,5 +1,7 @@
 # An inline that most callers call and a few take: score every call site before writing it out
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a header function's body is written out by hand at several call sites (as two calls of a helper, a

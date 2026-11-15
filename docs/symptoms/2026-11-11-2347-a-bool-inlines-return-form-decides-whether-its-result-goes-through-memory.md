@@ -1,5 +1,7 @@
 # A bool inline's return form decides whether its result goes through a register or memory at the call site
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a call site of `CGeneral::GetRandomTrueFalse()` needs a local to come out right: the original stores the

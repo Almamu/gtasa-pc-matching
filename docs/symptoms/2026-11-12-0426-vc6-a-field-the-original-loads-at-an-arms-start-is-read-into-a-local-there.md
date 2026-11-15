@@ -1,5 +1,7 @@
 # A field the original loads at an arm's start, for a call at its end, is read into a local there
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: registers
 
 **Symptom:** a VC6 draft is the original's code with esi and edi swapped all through, and one spot where the original

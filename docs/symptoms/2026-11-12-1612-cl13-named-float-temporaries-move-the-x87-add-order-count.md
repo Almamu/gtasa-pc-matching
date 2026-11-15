@@ -1,5 +1,7 @@
 # cl 13: float locals that compile to nothing move the function-wide count behind a commutative x87 add's load order
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a commutative x87 add with both operands in memory loads them the other way round from the original

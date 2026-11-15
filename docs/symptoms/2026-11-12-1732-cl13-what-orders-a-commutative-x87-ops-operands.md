@@ -1,5 +1,7 @@
 # cl 13: what orders a commutative x87 op's operands
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: floats
 
 **Symptom:** `fld a; fadd b` (or `fmul`) where the original has `fld b; fadd a`, a product's two memory operands the other

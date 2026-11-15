@@ -1,5 +1,7 @@
 # VC6's register and shared-slot choices ignore declarations; the code moves them
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: registers
 
 **Symptom:** a large RenderWare draft under VC6 has the original's instructions in the original's order, but esi, edi

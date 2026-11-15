@@ -1,5 +1,7 @@
 # A vector given to IsSphereVisible stays unescaped, as its three-argument form is a header inline
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: calls
 
 **Symptom:** after `TheCamera.IsSphereVisible(Coors, ...)`, the original reads Coors back from the value it was copied

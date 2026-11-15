@@ -1,5 +1,7 @@
 # Small source forms that matched RenderWare drafts under VC6
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a VC6 RenderWare draft is close but one of these shows: `test reg, reg` / `jbe` in the original where VC6

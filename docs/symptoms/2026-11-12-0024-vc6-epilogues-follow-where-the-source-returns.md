@@ -1,5 +1,7 @@
 # Under VC6, RenderWare's epilogues follow where the source returns
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a RenderWare draft (built with VC6 since #1832) differs only in its returns: the original reloads an

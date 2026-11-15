@@ -1,5 +1,7 @@
 # VC6: a helper made `__forceinline` for cl 13 spends the budget the original still had for its caller's other calls
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare draft much bigger than the original (0x309 bytes against 0x250, 0x42c against 0x3a0,

@@ -1,5 +1,7 @@
 # A Magnitude2D keeps y on the x87 stack or pops it by how much CVector work the whole function has
 
+Folded into docs/decompiling.md#the-x87-stack on 2026-11-15.
+
 Family: floats
 
 **Symptom:** `(CVector(...) - Center).Magnitude2D()`, with the difference's x spilled to its temporary and y on the

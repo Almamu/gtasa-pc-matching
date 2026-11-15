@@ -1,5 +1,7 @@
 # Arms placed after the join's epilogue are a second test of the first arm's condition
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** an `if / else if` chain whose arms all end at a shared block (here a buffer refill that ends the

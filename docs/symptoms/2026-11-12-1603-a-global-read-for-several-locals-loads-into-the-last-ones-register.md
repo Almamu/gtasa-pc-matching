@@ -1,5 +1,7 @@
 # A global read for several locals is loaded into the register of the one initialised from it last
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a loop over a global count has the original's instructions with two callee-saved registers swapped: the

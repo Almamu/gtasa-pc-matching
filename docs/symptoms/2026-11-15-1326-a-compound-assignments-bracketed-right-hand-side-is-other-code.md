@@ -1,5 +1,7 @@
 # A compound assignment's bracketed right-hand side is other code
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a statement that libGTASA's rows and Android write as `x *= a / b;` (the operator's column right after `x`)

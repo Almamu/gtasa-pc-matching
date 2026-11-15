@@ -1,5 +1,7 @@
 # A call after an if-chain's arms is copied into each arm, with the same registers in every copy
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** an if-chain whose arms each set a member and a pointer, followed by a call on that pointer and the end of

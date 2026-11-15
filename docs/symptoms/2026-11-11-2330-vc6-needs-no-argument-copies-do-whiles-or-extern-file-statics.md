@@ -1,5 +1,7 @@
 # VC6 needs no argument copies, do-whiles or external file statics
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a matched function in a RenderWare file built with VC6 (#1832) carries a FAKEMATCH for one of cl 13's

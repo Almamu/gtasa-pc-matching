@@ -1,5 +1,7 @@
 # #2019's bracketed Magnitude matches two more drafts
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a `.Magnitude()` whose `fsqrt` the original schedules one instruction earlier than cl

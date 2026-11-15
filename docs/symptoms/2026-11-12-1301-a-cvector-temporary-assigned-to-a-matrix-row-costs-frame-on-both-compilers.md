@@ -1,5 +1,7 @@
 # A CVector temporary assigned to a matrix row costs frame on both compilers
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** `CRoadBlocks::CreateRoadBlockBetween2Points` (4619c0) had a frame 0x18 bytes larger than the compact exe's

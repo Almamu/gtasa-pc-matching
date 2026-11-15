@@ -1,5 +1,7 @@
 # A formula repeated through a file can be a macro whose parentheses one call needs
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: floats
 
 **Symptom:** one use of a formula the file writes many times needs redundant parentheses to match (its neighbours'

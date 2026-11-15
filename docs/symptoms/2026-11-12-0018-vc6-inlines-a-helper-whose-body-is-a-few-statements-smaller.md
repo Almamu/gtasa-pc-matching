@@ -1,5 +1,7 @@
 # VC6 inlines a helper the original calls when our body is a few statements smaller
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** under VC6 `/O2 /G5 /Ob2` a function of the file inlines a helper (or a static is inlined into every caller

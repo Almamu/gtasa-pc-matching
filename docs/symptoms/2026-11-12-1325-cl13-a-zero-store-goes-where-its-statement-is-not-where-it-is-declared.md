@@ -1,5 +1,7 @@
 # cl 13: a zero store goes where its statement is, declaration or not, and a find-or-append's index register follows the source
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: order
 
 **Symptom:** the original zeroes a register (`xor ebp, ebp`) ahead of a test or call, long before the loop that uses it,

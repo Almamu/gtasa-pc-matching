@@ -1,5 +1,7 @@
 # Whether a 2D distance keeps its y on the x87 stack is a function-wide budget, spent in source order
 
+Folded into docs/decompiling.md#the-x87-stack on 2026-11-15.
+
 Family: floats
 
 **Symptom:** as in

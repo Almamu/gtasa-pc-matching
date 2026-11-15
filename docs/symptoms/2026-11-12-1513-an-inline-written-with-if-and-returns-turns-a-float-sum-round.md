@@ -1,5 +1,7 @@
 # An inline getter written with an if and two returns, not a ?:, turns a float sum round
 
+Folded into docs/decompiling.md#reads-arguments-and-copies on 2026-11-15.
+
 Family: floats
 
 **Symptom:** in `a.y + b.y`, with `a` a reference returned by an inline whose body picks one of two members and `b` a

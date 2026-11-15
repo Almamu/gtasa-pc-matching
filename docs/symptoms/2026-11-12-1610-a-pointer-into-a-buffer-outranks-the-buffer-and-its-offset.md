@@ -1,5 +1,7 @@
 # A pointer to the current packet outranks the buffer and its offset in the allocator
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** `CReplay::IsThisVehicleUsedInRecording` (45de40) has every instruction of the original with the registers

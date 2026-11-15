@@ -1,5 +1,7 @@
 # A switch with no default leaves the local unset, and cl reloads an argument for it
 
+Folded into docs/decompiling.md#the-block-layout on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a `switch` on an argument, dispatched with `sub eax, n; je; dec eax; jne`, has a block of its own for the

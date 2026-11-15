@@ -1,5 +1,7 @@
 # A copy belongs to the run of the first file that emits it, so its only slot there is its address
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: tools
 
 **Symptom:** an unreferenced inline copy whose bytes several names share, or whose name has the same bytes at another

@@ -1,5 +1,7 @@
 # Byte-identical template copies: their callers name them, then the order
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a run of tiny placeholders that are the out-of-line copies of `std::vector` members for several element types

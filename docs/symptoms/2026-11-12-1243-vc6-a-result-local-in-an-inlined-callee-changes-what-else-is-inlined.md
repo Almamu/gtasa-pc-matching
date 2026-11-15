@@ -1,5 +1,7 @@
 # VC6: a result local in an inlined callee changes what else gets inlined, though the callee's own copy doesn't change
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare draft that inlines a same-file function (static or not) which itself calls a helper, where

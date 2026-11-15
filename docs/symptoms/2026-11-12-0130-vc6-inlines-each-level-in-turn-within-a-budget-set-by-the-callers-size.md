@@ -1,5 +1,7 @@
 # VC6 inlines one level at a time, within a budget set by the caller's size
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** under VC6 `/O2 /G5 /Ob2` a helper is inlined at some of its call sites in a function and called at

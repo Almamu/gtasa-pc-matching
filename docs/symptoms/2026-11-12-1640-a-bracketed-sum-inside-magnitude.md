@@ -1,5 +1,7 @@
 # A bracketed sum inside Magnitude
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a matched function needs redundant parentheses round a lone `v.Magnitude()` call

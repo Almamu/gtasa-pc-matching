@@ -1,5 +1,7 @@
 # The FuncInfo's state count shows news that were folded away
 
+Folded into docs/decompiling.md#exception-handling on 2026-11-15.
+
 Family: classes
 
 **Symptom:** `try-func` reports the function's table differing, `data at 89c668 differs: 20059319020000... against

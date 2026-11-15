@@ -1,5 +1,7 @@
 # Unreferenced inline copies, found by comparing the build's objects with the asm byte for byte
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: tools
 
 **Symptom:** small placeholders (`sub_4044F0`, `dummy_...`) that nothing in `asm/` refers to, in code or data, and that no

@@ -1,5 +1,7 @@
 # VC6: a zero stored ahead of the first test is a counter set at its declaration; a flag TRUE there, with an early return, keeps it in a register
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: locals
 
 **Symptom 1:** a large RenderWare function whose original stores a zero register into a stack slot right after its

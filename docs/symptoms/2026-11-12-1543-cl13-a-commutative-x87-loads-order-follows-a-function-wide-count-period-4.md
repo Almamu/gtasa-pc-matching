@@ -1,5 +1,7 @@
 # cl 13: a commutative x87 add's load order follows a function-wide count, with a period of 4
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: floats
 
 **Symptom:** `fld a; fadd b` where the original has `fld b; fadd a`, both operands in memory, in a function whose other
