@@ -49,6 +49,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4113d0,src/Game/Collision/ColStore.cpp,?LoadAllBoundingBoxes@CColStore@@SAXXZ,matching,32,90,,,,
 4113f0,src/Game/Collision/ColStore.cpp,?Initialise@CColStore@@SAXXZ,matching,224,90,837190,32,90,837190
 4114d0,src/Game/Collision/ColStore.cpp,?Shutdown@CColStore@@SAXXZ,matching,176,90,,,,
+411580,src/Game/Collision/ColStore.cpp,?CompressTranslationFloat@@YAFM@Z,matching,16,90,,,,
 4115e0,src/Game/Collision/ColStore.cpp,?CompressNormalFloat@@YAFM@Z,matching,16,90,,,,
 411660,src/Game/Collision/ColStore.cpp,?Set@CColTrianglePlane@@QAEXPBUCompressedVector@@AAVCColTriangle@@@Z,matching,816,90,,,,
 849210,src/Game/Collision/ColStore.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

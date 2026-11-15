@@ -43,6 +43,8 @@ public:
     static Bool8 InsertAtomicIntoReallyDrawLastList(RpAtomic *pAtomic, float dist);
     static Bool8 InsertEntityIntoReallyDrawLastList(CEntity *pEntity, float dist);
     static Bool8 InsertObjectIntoSortedList(void *pObj, float dist, CVisibilityPlugins::RenderFunction fn);
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaList();
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> &GetAlphaUnderwaterList();
     static void SetModelInfoIndex(RpAtomic *pAtomic, int32 index);
     static int32 GetModelInfoIndex(RpAtomic *pAtomic);
     static CBaseModelInfo *GetModelInfo(RpAtomic *pAtomic);

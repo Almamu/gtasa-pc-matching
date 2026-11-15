@@ -274,7 +274,6 @@ public:
 protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
-    uint8 _pad485[0x3];  // 0x485: not declared yet
 public:
     AnimBlendFrameData *m_aPedFrames[19];  // 0x488
     AssocGroupId m_motionAnimGroup;  // 0x4d4
@@ -328,7 +327,6 @@ public:
     int8 m_nCurrentWeapon;  // 0x718
     uint8 m_nShootRate;  // 0x719
     uint8 m_nShootingAccuracy;  // 0x71a
-    uint8 _pad71b;  // 0x71b: not declared yet
     CEntity *m_pEntLockOnTarget;  // 0x71c
     CVector m_vecWeaponPrevPos;  // 0x720
     uint8 m_nWeaponSkill;  // 0x72c
@@ -345,7 +343,6 @@ public:
     uint32 m_nAttackTimer;  // 0x74c
     UInt32 m_nTimeOfDeath;  // 0x750
     int8 m_nLimbRemoveIndex;  // 0x754
-    uint8 _pad755;  // 0x755: not declared yet
     UInt16 m_MoneyCarried;  // 0x756
     float m_wobble;  // 0x758
     float m_wobbleSpeed;  // 0x75c
@@ -356,7 +353,6 @@ public:
     UInt32 LastDamagedTime;  // 0x768
     CVector m_vecAttachOffset;  // 0x76c
     uint16 m_nAttachLookDirn;  // 0x778
-    uint8 _pad77a[0x2];  // 0x77a: not declared yet
     float m_fAttachHeadingLimit;  // 0x77c
     float m_fAttachVerticalLimit;  // 0x780
     int32 m_nOriginalWeaponAmmo;  // 0x784

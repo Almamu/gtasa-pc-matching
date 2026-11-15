@@ -48,6 +48,14 @@
 #include "../Vehicles/train.h"
 #include "../Vehicles/WaterCreatures.h"
 
+// FAKEMATCH (#2103): Android declares it in World.h without a body, and this file emits PC's copy
+// (59f040); the body is here, behind the declaration, as an in-class body costs more header symbols in the
+// count-fragile files that read World.h (copies13)
+inline CPtrListDoubleLink &CWorld::GetObjectsWithControlCodePtrList()
+{
+    return ms_listObjectsWithControlCode;
+}
+
 class CGarages
 {
 public:
@@ -575,14 +583,14 @@ void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 void CObject::AddToControlCodeList()
 {
     m_pControlListNode = new CPtrNodeDoubleLink(this);
-    m_pControlListNode->Add(CWorld::ms_listObjectsWithControlCode);
+    m_pControlListNode->Add(CWorld::GetObjectsWithControlCodePtrList());
 }
 
 void CObject::RemoveFromControlCodeList()
 {
     if (m_pControlListNode)
     {
-        m_pControlListNode->Remove(CWorld::ms_listObjectsWithControlCode);
+        m_pControlListNode->Remove(CWorld::GetObjectsWithControlCodePtrList());
         delete m_pControlListNode;
         m_pControlListNode = NULL;
     }

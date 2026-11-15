@@ -14,6 +14,14 @@
 #include <math.h>
 #include <stdlib.h>
 
+// FAKEMATCH (#2103): Android declares it in Camera.h without a body, and this file emits PC's
+// copy (4a13a0, with CMatrix::GetTranslate const's at 4a1390 through it); a body in Camera.h costs two header symbols
+// in every count-fragile file, Camera.cpp's among them, so it's here (copies13)
+inline const CMatrix &CCamera::GetOldMatrix() const
+{
+    return m_cameraMatrixOld;
+}
+
 #define RADTOTABLE(x) ((x) * (SIN_TABLE_SIZE / TWOPI))
 
 RwRaster *g_pRaster;
@@ -376,7 +384,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
                 // FAKEMATCH (#2387): vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs
                 CVector vecPos = prtPtr->m_pos;
                 CVector vecPrevOffset = vecPos - CTimer::GetTimeStepInSeconds() * CVector(prtPtr->m_vel);
-                vecPrevOffset -= TheCamera.m_cameraMatrixOld.GetTranslate();
+                vecPrevOffset -= TheCamera.GetOldMatrix().GetTranslate();
 
                 prevToCurrVec = (vecCurrOffset - vecPrevOffset) * renderInfo.trailTime;
             }

@@ -684,6 +684,13 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (dupetail, 2026-11-15) #2551's lever (the shared tail written out in each path) does move the 1: the MakeAbortable
+// tail written into the FINISHED arm alone gives it -98 and ebx, into the STAND_STILL, SEEK_ENTITY and GO_TO_POINT
+// arms -85 and ebx (single other arms +1 to +4). But cl propagates each path's newTaskType into its copy (`push 0CBh`
+// where the shared tail has `push edi`), so the copies never become identical and don't merge back: 46 and 55
+// masked against 23, and with the FINISHED copy the 1's range starts after the first tests (`mov ebx, 1` before
+// `test bl, ch`, where the original has `test ah, 1` and `mov ebx, 1` at the top). The original's `mov edi, X; jmp`
+// into one tail shows one shared MakeAbortable(..., newTaskType) in the source, so this lever doesn't apply here.
 // (col2, 2026-11-14) Where the 9 points are, block by block (kit's blk hook): the 1's -107 is +4 from the two `test
 // [esi+1Eh], 1` (cost 1, n=2 each) and -111 from the 47 blocks it spans unreferenced; its other uses (the `true`
 // pushes and `and al, 1` in the LOS block, n=7; the loop's `i = 1`; `GetSize() > 1`; MakeAbortable's 1) cost 0. The

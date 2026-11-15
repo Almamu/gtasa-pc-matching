@@ -34,6 +34,19 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 
+// FAKEMATCH (#2103): Android declares both in VisibilityPlugins.h without a body, and this file
+// emits PC's copies (5531a0, 5531b0); the bodies are here, behind the declarations, as in-class bodies cost more header
+// symbols in the count-fragile files that read VisibilityPlugins.h (PedGroup.cpp, Init_overlay.cpp) (copies13)
+inline CLinkList<CVisibilityPlugins::AlphaObjectInfo> &CVisibilityPlugins::GetAlphaList()
+{
+    return m_alphaEntityList;
+}
+
+inline CLinkList<CVisibilityPlugins::AlphaObjectInfo> &CVisibilityPlugins::GetAlphaUnderwaterList()
+{
+    return m_alphaUnderwaterEntityList;
+}
+
 // Renderer.cpp.h
 struct EntityInfo
 {
@@ -496,8 +509,8 @@ void CRenderer::PreRender()
 
     CLink<CVisibilityPlugins::AlphaObjectInfo> *pLink;
 
-    for (pLink = CVisibilityPlugins::m_alphaEntityList.GetFirst()->GetNext();
-         pLink != CVisibilityPlugins::m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    for (pLink = CVisibilityPlugins::GetAlphaList().GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::GetAlphaList().GetLast(); pLink = pLink->GetNext())
     {
         if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
         {
@@ -506,8 +519,8 @@ void CRenderer::PreRender()
         }
     }
 
-    for (pLink = CVisibilityPlugins::m_alphaUnderwaterEntityList.GetFirst()->GetNext();
-         pLink != CVisibilityPlugins::m_alphaUnderwaterEntityList.GetLast(); pLink = pLink->GetNext())
+    for (pLink = CVisibilityPlugins::GetAlphaUnderwaterList().GetFirst()->GetNext();
+         pLink != CVisibilityPlugins::GetAlphaUnderwaterList().GetLast(); pLink = pLink->GetNext())
     {
         if (pLink->item.RenderFn == CVisibilityPlugins::RenderEntity)
         {
