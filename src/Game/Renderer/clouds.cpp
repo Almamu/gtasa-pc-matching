@@ -1502,66 +1502,18 @@ void CClouds::RenderHorizon()
     unk_c02cb0.Attenuation2 = 0.0f;
 }
 
-#ifdef NONMATCHING
-// (movzx, 2026-11-15) The movzx is folded by C2's demanded-bits pass (1072C8AB): a widening whose ONE use needs only its
-// low byte becomes a copy when that use is in the same block or one visited earlier, and each block is visited once.
-// So the original's `& 1` was in a later block than the widening at that pass, behind a join whose other edge died
-// later (a join with one way in is merged first). The whole function MATCHES with this else arm:
-// `RwBool r = (bool8)(pCaps->ShadeCaps >> 9); bool bDebug = false; if (bDebug) r = 0; return r & 1;` (an empty
-// `for (i = 0; i < 0; i++)` loop works too, `if (0)` doesn't). Nothing backs that text (no libGTASA function), so it
-// isn't applied (#2626's late-folded reader family).
-// (fresh2, 2026-11-15) Checked against tonight's exact C2 rules. None of them reaches the movzx. The logging compile
-// shows the original's layout already: the block order (#2564), `retarget known` on the blend test, the two `merge
-// tail`s and the late layout pass (#2602), whose only action is a `copy` of the one-instruction epilogue (cost 1).
-// ebx's save and restore inside the blend test is #2597's shrink-wrapping, and we match it. The IL of the last line
-// already is `and (cvt (cvt (shr [ShadeCaps] 9))) 1`, so both conversions reach code selection. The original keeps the
-// widening `movzx eax, al` ahead of the `and eax, 1`, and ours folds it away after the last logged stage. So the
-// difference isn't in block layout, colouring, the scratch picker (#2612: a byte that is only tested takes al with no
-// turn, as the three flags do here) or scheduling.
-// (solo46, 2026-11-14) Also the movzx-first shape spelled with a byte of its own before the `& 1`: a fourth struct
-// member, a UInt8 or char local, `ok` or `f.a` reused for it (assigned in the last arm, `return x & 1;`), and
-// `(UInt8)((x >> 9) & 1)`: cl folds the movzx in all of them (1 instruction), and the member set in the first arm is 9.
-// (solo19, 2026-11-14) Still 4 bytes, the movzx: cl folds it for the shade bit through the `ok` flag, a struct member
-// assigned in the last arm, an inline taking a UInt8 or returning UInt8/bool8, Int8/char/UInt16 casts, `!= 0`, and
-// `?:` forms (17 spellings).
-// (s24, 2026-11-13) 23 -> 4 bytes, the block layout now the original's: the blend test sets a flag the next test reads
-// (`ok`, FALSE unless the blend test passes, then the texture-count flag), so cl threads the blend test's failure
-// straight to the count test's `return FALSE` (`retarget known`), which is laid out in place as in the original; with
-// the c and b tests as separate ifs and the last return in an `else`, cross-jumping keeps that FIRST copy and the other
-// two jump back to it. Every if/else/nesting layout without the flag (32 shapes) stays at 23. Left: the original's
-// `movzx eax, al` ahead of `and eax, 1` on the shade bit; cl folds it for every form tried (UInt8/bool8/bool casts and
-// locals, `& 1` after the cast, a 1-bit bitfield, a fourth struct member, the byte read through a UInt8 pointer).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: xjump. unchanged since blk2: `merge tail`
-// keeps the last (or with an else the first) of the four `return FALSE` copies, the original the second; plus the movzx
-// the made-up struct can't keep [7/23]
-// (blk2, 2026-11-13, block-layout log) The original keeps the SECOND of the four `return FALSE` copies (the texture-
-// count test's, laid out where it falls), and the blend test jumps forward to it, the last two tests back. The log shows
-// cl never keeps a middle copy: with separate `if (...) return FALSE;` the copies are cross-jumped by `merge tail` in
-// the order of the epilogue label's jump list, which keeps the LAST copy when the function ends in a top-level
-// `return` (`lines 23-23 ... kept jmp@25`) and the FIRST, the blend test's, when the tail sits in an `else`
-// (`... kept jmp@17`, 9 instructions off); with `||` or a final `return FALSE` the copy before the epilogue label
-// keeps them all (`merge sunk`, 19 off). 84 combinations of the blend test (early return, nested, else), the
-// texture-count test (return, nested, else either way) and the last two (||, &&, separate, ternary, if/else, nested,
-// else-if chains), a threaded flag (`retarget known` made a new block but `sunk` still took the last copy), a result
-// local and a switch: none keeps the second copy.
-// (brt, 2026-11-12) The original's one `return FALSE` sits right after the texture-count test, and the other two tests
-// jump back to it; cl keeps it at the end for every layout tried: nested ifs, a positive && test, one test per if, an
-// else-if chain, a ternary, a result local (67-70 bytes), the flags worked out before the blend test (56). Folding the
-// tests into one flag first (`f.a = f.a && f.c && f.b;` or `if (f.a) f.a = f.c && f.b;`, then `if (!f.a) return FALSE;`)
-// brings the return in line, but after the LAST test (18 bytes, the movzx still missing). A bool flag the count test sets
-// and a second test of it (four forms, which moved CAEStreamingChannel::Service's arms) changes nothing here.
-// Draft, 23 bytes off: the original works out the three tests of the caps into byte registers before testing any of them
-// (cmp, sbb, inc for the texture count). Plain bool8 locals get folded into the tests (48 bytes off); the made-up struct
-// below stops that and gives the original's first 0x33 bytes exactly. Still different: the original puts its return 0
-// straight after the first test (jne over it) and returns the last flag as movzx eax, al; and eax, 1, where cl here jumps
-// forward to a shared return 0 and gives a plain and eax, 1. Not tried: the three flags as an inlined helper's arguments.
-// Also tried (n3c2): the tests as separate ifs, one && chain, nested; the last flag as (UInt8)/(bool) casts, `!= 0`, a fourth
-// struct member or a UInt8 local: cl folds the movzx every time
-// (p2f) The last flag as (UInt8)(ShadeCaps >> 9) & 1 or through a bool8 local, `(ShadeCaps & 0x200) != 0` with plain
-// bool locals (42 bytes), the && test positive around the flag's return: no change
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change. Also the three flags as an in-function helper's UInt8/bool8/bool/RwBool arguments (21-32), as 1-bit bitfields, and the last test positive around the return: all 6 or worse.
+// The original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb, inc
+// for the texture count). Plain bool8 locals get folded into the tests; the made-up struct stops that and gives the
+// original's first 0x33 bytes. The blend test sets a flag the count test reads (`ok`), so cl threads its failure
+// straight to the count test's `return FALSE` (`retarget known`), laid out in place as in the original; with the last
+// return in an `else`, cross-jumping keeps that copy and the other two jump back to it. Every other layout tried (84
+// shapes, see the git history of this comment) keeps a different copy.
+// FAKEMATCH (#2637): the original returns the shade bit as `movzx eax, al; and eax, 1`. C2's demanded-bits pass
+// (1072C8AB, #2636) folds a byte widening whose one narrow use is in the same block or an earlier one, so the
+// original's mask sat in a later block or the value had two uses. Android has no such function (it's PC only, no
+// libGTASA rows), so nothing says what that was. bDebug's dead second def stands in: the join it makes keeps the mask
+// in a later block until the flag folds, after that pass. Every byte-level spelling of the last line folds the movzx
+// (about 30 tried).
 RwBool IsEnvirinmentMappingSupprted()
 {
     const D3DCAPS9 *pCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
@@ -1582,6 +1534,11 @@ RwBool IsEnvirinmentMappingSupprted()
     if (!f.b)
         return FALSE;
     else
-        return (bool8)(pCaps->ShadeCaps >> 9) & 1;
+    {
+        RwBool r = (bool8)(pCaps->ShadeCaps >> 9);
+        bool bDebug = false;
+        if (bDebug)
+            r = FALSE;
+        return r & 1;
+    }
 }
-#endif
