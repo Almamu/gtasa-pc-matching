@@ -1326,6 +1326,12 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (tagacc, 2026-11-15) No exact form found, even invented: best is still 3 bytes. The bike's `/ 1.0f` (or `* 1.0f`,
+// `/ 1`, `/ 1.0`) is what takes the threading of the later clamps' first jnp away: `fRatio = fForwardSpeed;` or
+// `- 0.0f` alone keep it (35 bytes, all in the bike clamp), and so does no bike clamp at all. 1-8 valued-local probes
+// change nothing. The later clamps respelled: `0.0f > (1.0f < x ? 1.0f : x) ? 0.0f : (x > 1.0f ? 1.0f : x)` threads
+// the first jnp as the original does but retests value first (18 bytes), and `1.0 < x` in the retest 21. MIN/MAX and
+// both tests spelled `1.0f < x` thread both edges (335), and `1.0f < x ? 1.0f : (0.0f > x ? ...)` is 417.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 4edce0 (by hand: the only close Steam function). Its bike clamp starts
 // `fldz; fsub st(1), st(0)`: the original subtracts 0 from the speed before clamping, as the walking path's `(fRatio -
 // unk_8ae69c) / unk_b613cc` does with its tuning values. `fRatio = (fForwardSpeed - 0.0f) / 1.0f;` gives Steam's whole

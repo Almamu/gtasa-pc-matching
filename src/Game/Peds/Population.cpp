@@ -1396,6 +1396,9 @@ void CPopulation::ManagePopulation()
 // tried: `switch (flag & 1)` (44), `flag ^ 1` (30), `flag - 1` (33), `-flag` (36), `flag ? 1 : 0`, `!!flag`, `flag ==
 // true`, `flag != 0` (46), casts to char, signed char, Int16, UInt32, UInt8 (7), and the select as a loop
 // (`while (flag) return -1;`, `for (; !flag;) return 7;`, 34, if-converted).
+// (tagacc, 2026-11-15) No exact form found, even invented: gotos to either constant return (from an if, an else or
+// a `case`), a `case false: break;` switch, a `while (flag) return -1;` and a dead `case 2:` are 3 bytes (the case
+// forms, still `dec al; je`) or 34-44 (if-converted).
 // (gline, 2026-11-14) The end is a `switch` on the flag. Android's row for the 7/-1 select (2522:3) carries the flag's
 // load and compare at a statement keyword's column, and r15c (W1) only puts a compare there for a `switch` (or a loop
 // header): every if/else, `?:` and early-return form puts it at the condition's column. With `switch
