@@ -8933,6 +8933,15 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) MEASURED: DirVec2's operand order is only the late temporaries' count. A false flag's dead block,
+// `bool bDebug = false; if (bDebug) { pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f)); ... }`, leaves every byte as
+// it is (13 masked, 110 bytes, for 1 to 4 statements) but its IL still numbers C2's temporaries: the wobble's seed,
+// tv1085 here, moves +4 for one statement, +37 for two, +289 for 30. With 95 of them right after the status test the
+// seed is tv2047 and link2 tv2060 (past the 1024 wrap), both DirVec2 sums take the seed first, and the function is 2
+// masked instructions (19 bytes) off: only Interp's fstp, which the original issues before DirXb's movsx (ours readies
+// the movsx at cycle 50 from the imul at 40, the fstp at 53). The same block at the function's top also turns the
+// time test's sum. So the original's text has about 62 fewer temporaries ahead of the wobble (seed at 1011-1023);
+// 95 dead statements are a measurement, not a form.
 // (fresh3, 2026-11-15) The time test is `((Int64)CTimer::GetTimeInMilliseconds()) >= (TimeToLeaveLink +
 // TimeToGetToNextLink)`: one cast in brackets on the timer, the sum widened implicitly. libGTASA's row 3024 has the
 // same column gaps (33, 57, 73) as Android's `((double)...)` spelling, where ours with two casts had 32, 63, 79; PC's

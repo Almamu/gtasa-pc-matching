@@ -597,6 +597,8 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) KeepIt round the second loop's `assoc.pObject` test (as void * or RwFrame *) keeps no variable
+// for the zero-compare admission: no change (40 masked); a volatile read of it is 54.
 // (solo65, 2026-11-14) The DWARF has no vecPos: both arms inline CVector(const RwV3d &) on the store's line (1340,
 // 1371), Android's `= CVector(pMatrix->pos)`. Written so, cl forwards the members straight into the store and drops
 // the copy the original makes at [esp+48h]/[esp+50h] (count 40 -> 73), so the named vecPos stays, and why the
