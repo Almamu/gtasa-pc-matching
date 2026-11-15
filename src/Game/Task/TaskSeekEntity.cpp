@@ -684,6 +684,12 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) libGTASA's rows and the DWARF's inlined CTimer::GetTimeInMilliseconds sites (lines 1084, 1129
+// and 1138) give the two timer statements. The LOS test is `if (CTimer::GetTimeInMilliseconds() - m_LastLosTime >
+// ms_iLosFreq)` with the store reading the timer again (1084: the call at column 6, the `-` at 38). newtime is set just
+// before `deltatime = newtime - m_LastTime;` (1138/1139: 20 characters before the `-`). Written so now: the rows agree,
+// and the code is the same as before (cl's value numbering makes one load of each pair), so those lines aren't the
+// constant 1's missing 9 points (col2's reading below still holds).
 // (dupetail, 2026-11-15) #2551's lever (the shared tail written out in each path) does move the 1: the MakeAbortable
 // tail written into the FINISHED arm alone gives it -98 and ebx, into the STAND_STILL, SEEK_ENTITY and GO_TO_POINT
 // arms -85 and ebx (single other arms +1 to +4). But cl propagates each path's newTaskType into its copy (`push 0CBh`
@@ -775,11 +781,9 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
         float d2, d2d, total_length;
         uint32 newtime, deltatime;
 
-        newtime = CTimer::GetTimeInMilliseconds();
-        deltatime = newtime - m_LastLosTime;
-        if (deltatime > ms_iLosFreq)
+        if (CTimer::GetTimeInMilliseconds() - m_LastLosTime > ms_iLosFreq)
         {
-            m_LastLosTime = newtime;
+            m_LastLosTime = CTimer::GetTimeInMilliseconds();
             m_bLastLosClear = CWorld::GetIsLineOfSightClear(pPed->GetPosition(), m_pTargetPed->GetPosition(), true,
                                                             false, false, true, false, false, false);
         }
@@ -816,7 +820,8 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                         ->SetTarget(m_pTargetPed->GetPosition(), CTaskSimpleGoTo::ms_fTargetRadius, false);
             }
 
-            deltatime = CTimer::GetTimeInMilliseconds() - m_LastTime;
+            newtime = CTimer::GetTimeInMilliseconds();
+            deltatime = newtime - m_LastTime;
             if (deltatime >= ms_iMsecsInterval && m_PointRoute->GetSize() < 8)
             {
                 m_LastTime = CTimer::GetTimeInMilliseconds();

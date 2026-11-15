@@ -296,6 +296,13 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) Checked against tonight's exact C2 rules. The invalidTrack path's own `pop esi; add esp; ret` is
+// the late layout pass's `copy` of the function-ending block (#2602, loop 2: cost 20 at most, no call), in ours as in
+// the original, so block layout isn't the gap. By #2612 the original's `mov eax, 0FFFFF827h` is the return value's copy
+// into eax, taken by preference (no turn). So when registers were picked, invalidTrack was still a VARIABLE's value
+// reaching its own return op: no fold by the global optimiser or copy propagation, and no second def merged into the
+// web (sweep10's reading). By #2568, a constant returned directly costs 0 and is folded into `mov ax, imm16` before
+// colouring. None of the forms listed below keeps it a variable on that path alone.
 // (sweep10, 2026-11-15) The colour log builds err's ranges per def-use web: the FSpGetFInfo and OpenMovieFile early
 // returns are webs of their own in eax, NewMovieFromFile's result and invalidMedia one web in esi (`mov esi,
 // 0FFFFF828h`, a register variable's 32-bit def). The original's `mov eax, 0FFFFF827h; pop esi` is therefore a web

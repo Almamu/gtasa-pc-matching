@@ -1503,6 +1503,14 @@ void CClouds::RenderHorizon()
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) Checked against tonight's exact C2 rules. None of them reaches the movzx. The logging compile
+// shows the original's layout already: the block order (#2564), `retarget known` on the blend test, the two `merge
+// tail`s and the late layout pass (#2602), whose only action is a `copy` of the one-instruction epilogue (cost 1).
+// ebx's save and restore inside the blend test is #2597's shrink-wrapping, and we match it. The IL of the last line
+// already is `and (cvt (cvt (shr [ShadeCaps] 9))) 1`, so both conversions reach code selection. The original keeps the
+// widening `movzx eax, al` ahead of the `and eax, 1`, and ours folds it away after the last logged stage. So the
+// difference isn't in block layout, colouring, the scratch picker (#2612: a byte that is only tested takes al with no
+// turn, as the three flags do here) or scheduling.
 // (solo46, 2026-11-14) Also the movzx-first shape spelled with a byte of its own before the `& 1`: a fourth struct
 // member, a UInt8 or char local, `ok` or `f.a` reused for it (assigned in the last arm, `return x & 1;`), and
 // `(UInt8)((x >> 9) & 1)`: cl folds the movzx in all of them (1 instruction), and the member set in the first arm is 9.
