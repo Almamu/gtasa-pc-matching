@@ -453,9 +453,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
 
             if (pTargetPed && pPad->GetTarget() && pPlayerPed->GetPlayerData()->m_moveBlendRatio < 1.9f &&
                 pPlayerPed->GetMoveState() != PEDMOVE_SPRINT &&
-                !pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() && pWeaponInfo->GetAnimGroup() &&
-                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetAnimGroup())->GetAnimBlock() &&
-                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetAnimGroup())->GetAnimBlock()->m_loaded &&
+                !pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() && pWeaponInfo->GetStealthAnimGroup() &&
+                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetStealthAnimGroup())->GetAnimBlock() &&
+                CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetStealthAnimGroup())->GetAnimBlock()->m_loaded &&
                 pPlayerPed->GetPedIntelligence()->TestForStealthKill(pTargetPed, false))
             {
                 if (pPlayerPed->m_nPedFlags.bIsDucking)
@@ -464,12 +464,14 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                         pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
                         pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPlayerPed->GetRwObject());
                     else
-                        pStealthReadyAnim = CAnimManager::BlendAnimation(
-                            (RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+                        pStealthReadyAnim =
+                            CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject,
+                                                         pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
                 }
                 else
-                    pStealthReadyAnim = CAnimManager::BlendAnimation(
-                        (RpClump *)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+                    pStealthReadyAnim =
+                        CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject,
+                                                     pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
             }
             else
             {
@@ -512,7 +514,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         {
             if (nAttackCombo == MCOMMAND_STEALTH_KILL)
             {
-                CTask *pTaskKill = new CTaskSimpleStealthKill(true, pTargetPed, pWeaponInfo->GetAnimGroup());
+                CTask *pTaskKill = new CTaskSimpleStealthKill(true, pTargetPed, pWeaponInfo->GetStealthAnimGroup());
                 pPlayerPed->GetPedIntelligence()->AddTaskPrimary(pTaskKill, false);
 
                 CPedDamageResponseCalculator damageResponseCalculator(
