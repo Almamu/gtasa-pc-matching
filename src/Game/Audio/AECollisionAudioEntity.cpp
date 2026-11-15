@@ -412,7 +412,7 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
 float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(UInt8 Surface)
 {
-    return CMaths::Log10(gCollisionLookup[Surface][AE_COLLISION_SURFACE_HARDNESS] / 100.0f) * 20.0f;
+    return 20.0f * CMaths::Log10(gCollisionLookup[Surface][AE_COLLISION_SURFACE_HARDNESS] / 100.0f);
 }
 
 void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity *pEntityA, CEntity *pEntityB, UInt8 SurfaceA,
@@ -474,7 +474,8 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity *pEntityA, CEnti
         if (SoundID == -1)
             continue;
 
-        fSurfaceImpulseMagnitude = gCollisionLookup[OtherSurface][AE_COLLISION_SURFACE_HARDNESS] * fImpulseMagnitude / 100.0f;
+        fSurfaceImpulseMagnitude = fImpulseMagnitude *
+                                   gCollisionLookup[OtherSurface][AE_COLLISION_SURFACE_HARDNESS] / 100.0f;
         if (Surface == AE_SURFACE_TYPE_BMX && OtherSurface == SURFACE_TYPE_PED)
             fSurfaceImpulseMagnitude *= 10.0f;
 
@@ -485,9 +486,8 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity *pEntityA, CEnti
         fVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_COLLISION] - 3.0f;
         if (PlayPercentage > gCollisionLookup[Surface][AE_COLLISION_SURFACE_MAX_START_PERCENTAGE])
         {
-            fVolume += CMaths::Log10((float)(100 - PlayPercentage) /
-                                     (100 - gCollisionLookup[Surface][AE_COLLISION_SURFACE_MAX_START_PERCENTAGE])) *
-                       20.0f;
+            fVolume += 20.0f * CMaths::Log10((float)(100 - PlayPercentage) /
+                                             (100 - gCollisionLookup[Surface][AE_COLLISION_SURFACE_MAX_START_PERCENTAGE]));
             PlayPercentage = gCollisionLookup[Surface][AE_COLLISION_SURFACE_MAX_START_PERCENTAGE];
         }
 
@@ -985,8 +985,8 @@ void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound *pSound, CEnt
     if (bForceLooping)
         fScalingFactor /= 6.0f;
 
-    fVolume =
-        m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_COLLISION] + CMaths::Log10(MIN(fScalingFactor / 0.75f, 1.0f)) * 20.0f;
+    fVolume = m_pAudioEventVolumes[AUDIO_EVENT_GENERAL_COLLISION] +
+              20.0f * CMaths::Log10(MIN(fScalingFactor / 0.75f, 1.0f));
     fRelativeFrequency = MAX(fScalingFactor, 0.75f) * 0.8f;
 
     fCurrentVolume = pSound->GetEmittedVolume();
