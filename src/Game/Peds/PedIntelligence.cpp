@@ -52,9 +52,14 @@
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // Android declares it; its copy (5feca0) sits in this file's run, so PC's MakeDecision reads the member through it

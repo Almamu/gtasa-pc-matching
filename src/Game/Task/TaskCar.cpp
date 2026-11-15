@@ -53,9 +53,14 @@
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // how the camera turns while the player gets in (m_nCamMovementChoice): slowly, to the front (braking), behind

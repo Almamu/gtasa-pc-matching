@@ -78,9 +78,14 @@ UInt8 CCarCtrl::CountDownToCarsAtStart;
 bool CCarCtrl::bCarsGeneratedAroundCamera;
 bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // Android also tests IsSet(), which PC's IsOutOfTime() does already: the copy tests m_bIsActive once

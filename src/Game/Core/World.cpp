@@ -86,9 +86,14 @@ public:
 
 extern uint8 gCurCamColVars;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 void CWorld::CheckBlockListIntegrity()

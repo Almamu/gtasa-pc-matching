@@ -28,9 +28,14 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8510f0-851190, #383)
 #include "../Vehicles/handlingMgr.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 class CCollision

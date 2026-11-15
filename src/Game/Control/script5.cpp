@@ -35,9 +35,14 @@
 // Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
 extern "C" UInt16 DbgLineColour;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),

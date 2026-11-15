@@ -698,9 +698,14 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
     return -1;
 }
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)

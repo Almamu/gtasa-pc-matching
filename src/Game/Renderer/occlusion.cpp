@@ -34,9 +34,14 @@ float gMinYInOccluder;
 float gMaxYInOccluder;
 
 // Android defines it after CEntity in Entity.h, which can't include CModelInfo here yet
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetColModel(m_nModelIndex).GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 bool CalcScreenCoors(const COccVector &In, COccVector *pResult, float *pScaleX, float *pScaleY)
