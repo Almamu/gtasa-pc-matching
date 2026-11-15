@@ -417,6 +417,19 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (colour2, 2026-11-15) 45 -> 3 masked instructions; FirstWord now takes bl. The original puts every store after the
+// branch it follows (cl moves no store across a branch), and that's what this text does:
+// - the newline arm's LineCharStart/NumberSpaces/LastWordEndx/FirstWord resets come AFTER the fCurrentX if/else (the
+//   original's `mov ebp, esi; ...; mov bl, 1` sit in its join). This is the colour lever: Details.Centre's range no
+//   longer reaches the resets' block (n=7), so it drops from -38 to -58 and FirstWord (-52) is coloured first;
+// - TempCoorx = x in the else arm of `if (!Details.RightJustify)` in both arms that set it (the original's store of x
+//   comes after the test, laid out first), and fCurrentX's 0 at the top in an else arm (`jmp; mov [fCurrentX], 0`);
+// - FirstWord, PreviousColourTokenUsed and LastWordEndx set ahead of the fCurrentX test (the original's `mov bl, 1;
+//   mov byte [..], 0; mov dword [..], 0` before its jne), and LastWordEndx before FirstWord in both arms (scheduling).
+// What's left is the original's second `cmp byte ptr [esi], 0; je` on the way into the loop (after its guard, around
+// `push edi`). An `if (*pNewStringChars != '\0')` round the loop gives the two tests but loads *pNewStringChars into
+// al once for both (5 masked, against 3), as the guard copy is folded into the if's load; *NewStringChars and
+// NewStringChars[0] fold the same way.
 // (colgap, 2026-11-15) Exact numbers from the per-block hook (#2451): FirstWord needs 22 points, not 23 - at a tie
 // FirstWord's higher order (285 > 188) colours it first, so -38 is enough (or Centre's range at -60). FirstWord is
 // referenced in blk3 (+10), blk13 (+8), blk48 (+28), blk65 (+8) and blk69 (+12), and is NOT live through the newline
@@ -472,19 +485,22 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     float TempLengthTest;
     float TempCoorx;
     Int16 NumberLines = 0;
-    char PreviousColourTokenUsed = 0;
+    char PreviousColourTokenUsed;
 
     CRGBA original_colour = Details.Color;
 
-    float fCurrentX = 0.0f;
+    FirstWord = true;
+    PreviousColourTokenUsed = 0;
+    LastWordEndx = 0.0f;
+
+    float fCurrentX;
     LineCharStart = pNewStringChars;
     if (!Details.Centre && !Details.RightJustify)
         fCurrentX = x;
+    else
+        fCurrentX = 0.0f;
 
     float fCurrentY = y;
-
-    FirstWord = true;
-    LastWordEndx = 0.0f;
 
     while (*pNewStringChars != '\0')
     {
@@ -526,8 +542,9 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
             if (!Details.Centre)
             {
-                TempCoorx = x;
-                if (Details.RightJustify)
+                if (!Details.RightJustify)
+                    TempCoorx = x;
+                else
                 {
                     fCurrentX -= GetCharacterSize(0);
                     TempCoorx = x - fCurrentX;
@@ -555,19 +572,19 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
                 PreviousColourTokenUsed = 0;
             }
 
-            LineCharStart = pNewStringChars;
             NewLine = false;
 
             fCurrentY += GetHeight();
-
-            NumberSpaces = 0;
-            FirstWord = true;
-            LastWordEndx = 0.0f;
 
             if (Details.Centre || Details.RightJustify)
                 fCurrentX = 0.0f;
             else
                 fCurrentX = x;
+
+            LineCharStart = pNewStringChars;
+            NumberSpaces = 0;
+            LastWordEndx = 0.0f;
+            FirstWord = true;
         }
         else
         {
@@ -578,8 +595,9 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
             {
                 if (!Details.Centre)
                 {
-                    TempCoorx = x;
-                    if (Details.RightJustify)
+                    if (!Details.RightJustify)
+                        TempCoorx = x;
+                    else
                         TempCoorx = x - fCurrentX;
                 }
                 else
@@ -603,8 +621,8 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
                     pNewStringChars++;
                 }
 
-                FirstWord = false;
                 LastWordEndx = fCurrentX;
+                FirstWord = false;
             }
         }
 
