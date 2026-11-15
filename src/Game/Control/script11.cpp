@@ -695,8 +695,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         CollectParameters(4);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         CWorld::Remove(pPed);
-        pPed->SetOrientation(*(float *)&ScriptParams[1] * (PI / 180.0f), *(float *)&ScriptParams[2] * (PI / 180.0f),
-                             *(float *)&ScriptParams[3] * (PI / 180.0f));
+        pPed->SetOrientation(DEGTORAD(*(float *)&ScriptParams[1]), DEGTORAD(*(float *)&ScriptParams[2]),
+                             DEGTORAD(*(float *)&ScriptParams[3]));
         CWorld::Add(pPed);
         return 0;
     case 2111:  // COMMAND_GET_CAR_UPRIGHT_VALUE
@@ -887,8 +887,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case 2136:  // COMMAND_SET_HEADING_FOR_ATTACHED_PLAYER
         CollectParameters(3);
-        CTheScripts::fCameraHeadingWhenPlayerIsAttached = *(float *)&ScriptParams[1] * (PI / 180.0f);
-        CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = *(float *)&ScriptParams[2] * (PI / 180.0f);
+        CTheScripts::fCameraHeadingWhenPlayerIsAttached = DEGTORAD(*(float *)&ScriptParams[1]);
+        CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = DEGTORAD(*(float *)&ScriptParams[2]);
         return 0;
     case 2137:  // COMMAND_TASK_WALK_ALONGSIDE_CHAR
         CollectParameters(2);
@@ -1274,7 +1274,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         temp_float = *(float *)&ScriptParams[2];
         pPed->m_nAttachLookDirn = ScriptParams[1];
-        pPed->m_fAttachHeadingLimit = temp_float * (PI / 180.0f);
+        pPed->m_fAttachHeadingLimit = DEGTORAD(temp_float);
         return 0;
     case 2184:  // COMMAND_ADD_BLIP_FOR_DEAD_CHAR
     {

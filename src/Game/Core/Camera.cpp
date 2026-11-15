@@ -12854,7 +12854,7 @@ void CCamera::Process()
     {
         float drunk;
         drunk = CMBlur::Drunkness * -0.02f;
-        float angle = DrunkRotation * (PI / 180.0f);
+        float angle = DEGTORAD(DrunkRotation);
         float CosAngle = CMaths::Cos(angle);
         FinalSource.x += CosAngle * drunk;
         float SinAngle = CMaths::Sin(angle);
