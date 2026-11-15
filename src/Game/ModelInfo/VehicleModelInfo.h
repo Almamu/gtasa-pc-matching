@@ -285,7 +285,7 @@ public:
     bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
     static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
-    RpClump *GetClump() { return (RpClump *)m_pRwObject; }
+    // GetClump is CClumpModelInfo's only, as in Android and the DWARF (4c73a0 is its copy, in this unit's range)
     bool IsCompDamageModelAvailable(uint32 nCompIndex)
     {
         return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);
@@ -312,6 +312,9 @@ public:
     void SetVehicleList(int32 id) { m_inList = id; }
     void SetVehicleFreq(int32 freq) { m_freq = freq; }
     void SetFlags(int32 flags) { m_flags = flags; }
+    // Android's declarations (VehicleModelInfo.h:298), with no body there either
+    void SetFlag(int32);
+    void ClearFlag(int32);
     void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
     void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
     void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
