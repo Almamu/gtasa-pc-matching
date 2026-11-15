@@ -64,6 +64,14 @@ public:
 class CConversations
 {
 public:
+    // the DWARF's anonymous enum in CConversations (conversations.h:96), m_AwkwardSayStatus's values
+    enum
+    {
+        AWKWARDSAY_INACTIVE,
+        AWKWARDSAY_LOADING,
+        AWKWARDSAY_PLAYING,
+    };
+
     static CConversationNode m_aNodes[50];
     static CTempConversationNode m_aTempNodes[12];
     static CConversationForPed m_aConversations[14];

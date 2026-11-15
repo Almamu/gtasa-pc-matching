@@ -9,6 +9,16 @@ class CVehicle;
 class CDarkel
 {
 public:
+    // the DWARF's anonymous enum in CDarkel (darkel.h:31), Status's values
+    enum
+    {
+        DARKSTAT_INITIALLY,
+        DARKSTAT_FRENZYONGOING,
+        DARKSTAT_FRENZYPASSED,
+        DARKSTAT_FRENZYFAILED,
+        DARKSTAT_2PFRENZYONGOING,
+    };
+
     static UInt16 Status;
     static eWeaponType WeaponType;
     static int32 ModelToKill;
