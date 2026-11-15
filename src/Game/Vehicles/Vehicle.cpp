@@ -4204,6 +4204,12 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return isLightOn && !forcedOff;
 }
 
+// empty, as Android's; nothing calls it (6d56a0)
+void CVehicle::DoReverseLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff,
+                                    uint32 nLightFlags, bool8 lightsOn)
+{
+}
+
 bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff)
 {
     CVector lightPosLcl = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))

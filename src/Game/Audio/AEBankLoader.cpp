@@ -316,6 +316,11 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (rotsweep, 2026-11-15) cl 13's picker log (#2612): the scratch renames all follow from the address sum's order
+// below, not from a turn of their own. Summing (slot + sound * 12) first, as the original does, frees the slot
+// offset's eax at that lea while the base holds edx, so the round-robin pick from edx wraps to eax; replaying the
+// picks from there gives the original's registers in the SoundBytes arm (lea edx / load eax) and at the two stores
+// (edx, ecx). Fix the commute and the renames go with it.
 // (fresh, 2026-11-15) 37 -> 16 masked instructions: Android's SoundBytes local set by an if/else whose two arms each
 // subtract the sound's own BankOffset (NumBytes - Sounds[c].BankOffset, Sounds[c + 1].BankOffset - Sounds[c].BankOffset).
 // The block log shows the jump optimiser's `merge hoisted` taking the arms' identical address of Sounds[c] (slot +

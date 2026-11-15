@@ -14,6 +14,14 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) line-diff (libGTASA rows) has the four nested `if (delta test) { if (temp test) ... }` blocks
+// (the two before the loop and the two after each edge's walk) as one `if (delta test && temp test)` line each, as
+// Android writes them. They now are, and the code is the same (4 masked). The last difference is still the order of the
+// two `merge sunk`s, and the late layout pass (#2602) does nothing in ours (no pull, move or copy line). #2550's lever
+// (a shared statement after an inner if/else delays that arm's `sunk` by a pass) is the only known way to swap two sunk
+// merges, so the i == iHighestY branch's `sunk` would have to wait for the outer else's. A dead statement there
+// (`difference = 0.0f;`, `left = left;`) leaves no block and changes nothing, and the branch has no natural shared
+// statement. Kept as before: the `i == Floor(...)` loop tests (Android's `Floor(...) == i` is 5-6 masked).
 // (idajmp, 2026-11-14) sunk (1075353a) matches the two regions from their ends in any order; a region runs back from
 // the jmp and from its label to the previous jcc (or 30 instructions), through labels and unconditional jmps. So the
 // i == iHighestY arm's jmp, first in the walk, takes `fld; fsub` with the rest whenever the end label's region ends in
@@ -226,16 +234,10 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
 
     if (i != iHighestY)
     {
-        if (leftDelta < 0.0f)
-        {
-            if (tempLeftValue > (int32)CMaths::Floor(leftValue))
-                tempLeftValue = CMaths::Floor(leftValue);
-        }
-        if (rightDelta >= 0.0f)
-        {
-            if (tempRightValue < (int32)CMaths::Floor(rightValue))
-                tempRightValue = CMaths::Floor(rightValue);
-        }
+        if (leftDelta < 0.0f && tempLeftValue > (int32)CMaths::Floor(leftValue))
+            tempLeftValue = CMaths::Floor(leftValue);
+        if (rightDelta >= 0.0f && tempRightValue < (int32)CMaths::Floor(rightValue))
+            tempRightValue = CMaths::Floor(rightValue);
     }
 
     while (i <= iHighestY)
@@ -287,11 +289,8 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
                 difference = CMaths::Ceil(HullPoints[left].y) - HullPoints[left].y;
                 leftValue += difference * leftDelta;
 
-                if (leftDelta < 0.0f)
-                {
-                    if (tempLeftValue > (int32)CMaths::Floor(leftValue))
-                        tempLeftValue = CMaths::Floor(leftValue);
-                }
+                if (leftDelta < 0.0f && tempLeftValue > (int32)CMaths::Floor(leftValue))
+                    tempLeftValue = CMaths::Floor(leftValue);
             }
             else
             {
@@ -344,11 +343,8 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
                 difference = CMaths::Ceil(HullPoints[right].y) - HullPoints[right].y;
                 rightValue += difference * rightDelta;
 
-                if (rightDelta >= 0.0f)
-                {
-                    if (tempRightValue < (int32)CMaths::Floor(rightValue))
-                        tempRightValue = CMaths::Floor(rightValue);
-                }
+                if (rightDelta >= 0.0f && tempRightValue < (int32)CMaths::Floor(rightValue))
+                    tempRightValue = CMaths::Floor(rightValue);
             }
             else
             {

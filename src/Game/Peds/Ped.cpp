@@ -3087,11 +3087,11 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
-            // FAKEMATCH (#2163): Android calls Magnitude2D() here and again for the damage. The original keeps the
-            // first in fHitGround's stack slot, and fHitGround only has the references that put it there if it's the
-            // variable that holds it
+            // libGTASA's 3865 has its `>` 14 columns right of Android's text (at 71, the `&&` and the flag at 86 and
+            // 90), the width of this assignment with the `&&` unbracketed inside the `||`, and its 3877 subtracts the
+            // value the `>` compared; the original's slot holds both values, which only one variable gives (#2603)
             if (!GetWasStanding() &&
-                (((fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar) ||
+                ((fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar ||
                  vecLandSpeed.z < fHurtSpdVert) &&
                 m_pNOCollisionVehicle != pEntity && m_pMyVehicle != pEntity)
             {

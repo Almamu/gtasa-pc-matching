@@ -969,6 +969,15 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (deadst, 2026-11-15) The store itself comes from a reader cl folds late, not volatile: in the not-mad-driver arm,
+// `uint16 mi = m_pCriminal->m_nModelIndex; int32 s; if (mi) s = (int32)CModelInfo::GetModelInfo(mi); else s = 0;
+// if (bDebug) printf("%d", s); return NULL;` (bool bDebug = false in the m_bRandomise block) gives the original's
+// `xor edx, edx; mov dx, [eax + 22h]; mov [esp + 58h], edx` in pPed's slot, right before the return. The value has to
+// be used twice by live code that dies only with the flag (a test and an index); one use (`if (bDebug) printf(mi)`,
+// a switch on it, a test with constant arms) is forwarded to m_pCriminal and leaves nothing. Not kept: the text is
+// invented (libGTASA has no rows for 1531-1534 or 1539-1556, so something there was compiled out, but not what), and
+// the store block still lands after the random test (1689 bytes; the same with Android's bProbabilityOfChase if/else,
+// the flag at the top, the test either way round or a branching dead block). See docs/symptoms/2026-11-15-1112-*.
 // (pullsweep, 2026-11-15) In the original the store block falls into the shared `return NULL`, right after the partner
 // loop, so the late layout pass can't pull that return behind the eventHate return's `jmp` (it jumps back to it). With
 // the store kept (`volatile uint16`, after the positive test with an else, or after the negated one), the store block

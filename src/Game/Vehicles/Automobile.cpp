@@ -1099,7 +1099,8 @@ CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed
     return pPed;
 }
 
-// GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant)
+// GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant). Its DWARF has
+// one local, fRoll, declared at 11791 with the inlined Magnitude2D call, so fRoll holds the magnitude first
 #define RADTODEG(x) ((x) * 180.0f / PI)
 // unconfirmed: where the original defines it; the form PedIK.cpp has. ProcessControlInputs' and ProcessControl's
 // steering lock conversions have both operations at one column (8538, 5622), a macro's
@@ -1107,14 +1108,12 @@ CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed
 
 float CAutomobile::GetCarRoll()
 {
-    float fRoll;
-
-    float fMag = GetMatrix().GetRight().Magnitude2D();
+    float fRoll = GetMatrix().GetRight().Magnitude2D();
 
     if (GetMatrix().GetUp().z < 0.0f)
-        fMag *= -1.0f;
+        fRoll *= -1.0f;
 
-    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fMag));
+    fRoll = RADTODEG(CMaths::ATan2(GetMatrix().GetRight().z, fRoll));
 
     return fRoll;
 }

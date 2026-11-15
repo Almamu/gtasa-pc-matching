@@ -1446,6 +1446,15 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) The 7 masked instructions are one source difference. The original works out currentCombo (`movsx
+// edi, byte [esi+24h]; sub edi, 4; imul edi, 88h; add edi, m_aComboData`) in the SAME block as the chainsaw test's
+// weapon-type load, and reads m_nComboSet again for `cmp byte [esi+24h], 4` after the audio call. cl never moves a load
+// above a call, so the original's reference was assigned BEFORE the chainsaw `if`. The DWARF's currentCombo is a block
+// local of the BLOCK arm (line 383), so this is PC's own text. Declared there, it gives that shape. But by #2451's
+// colouring the zero register's ebp moves away, and the inlined GetAvailableComboSet's layout changes (97 masked). The
+// colour log shows why: pPed's prio rises from 31 to 44 (with currentCombo referenced in the chainsaw block, n goes up
+// in pPed's blocks), so pPed is coloured ahead of tv1182 (41), takes ebp, and leaves ebx to tv1182. The original has
+// pPed in ebx, so there its prio stays at 41 or below with currentCombo assigned that early.
 // (dupetail, 2026-11-15) Per-block breakdown with currentCombo declared first (kit pb.py): tv1182 lives in two
 // islands, the SWING blocks (97: +32, n=8; the two UNARMED_2 tests -3, -2; 100: +14) and the end's target/mouse arms
 // (127-138), and pPed is referenced or spanned in every one of those with the same sign, so a written-out join in
@@ -6681,6 +6690,15 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (fresh2, 2026-11-15) libGTASA's line table settles the first switch's case order. The original has 8 lines between
+// AI_SIDE's `else if (nChooseSide == 1)` (8289) and AI_FWD_BAK's anim test (8297), so FIXED_FWD and FIXED_BAK aren't
+// there; the switch's first 17 lines (8249-8266) hold them with FIXED_LHS and FIXED_RHS. Moving FIXED_FWD/FIXED_BAK
+// ahead of, between or after FIXED_LHS/FIXED_RHS changes nothing (2 masked: FIXED_RHS's own `mov al, 3; jmp`). The
+// blocks log shows `merge tail n=1 lines 6799 at@6800 -> L56436@6821 kept jmp@6823`: FIXED_RHS's copy is the Q deleted
+// after the table jump. In the original all three `mov al, 3; jmp` copies survive (FIXED_RHS, START_FROM_RHS, the LR
+// test), so no pair of them was ever merged. Another reading, by #2602: if FIXED_RHS's case had stayed a bare `jmp` to
+// the kept copy until the late layout pass, loop 2 would copy `mov al, 3; jmp` (cost under 20, no call) back in place
+// of it. In ours that jmp is threaded into the table first.
 // (w8g, 2026-11-14) Y3b's tested bool doesn't apply: the AI_SIDE side test as `else if ((nChooseSide == 1 ||
 // nChooseSide == 3) == true)` or as a plain `||` is 11 masked instructions (it loses the `== 1` arm's own `mov al, 1;
 // jmp`, which FIXED_LHS's table entry lands on). The pattern of the other fixed cases: each table entry lands on the

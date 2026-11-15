@@ -1149,6 +1149,13 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 // insert arm and the Amount arm at order regs, so the late layout pass pulls the shared gGxtString copy and the font
 // calls up behind the Amount arm as the original has them (docs/symptoms/2026-11-15-0711-*). With the store dropped the
 // arm is a bare `continue` and nothing is pulled. The increments are swapped for the latch's `add esi, 24h` order.
+// (deadst, 2026-11-15) Not an escape: `&WeaponType` in `if (0)` or under a false flag keeps the store but gives the
+// local a slot of its own (`sub esp, 14h`, 4 bytes off). A late-folded reader whose LIVE code uses the value twice
+// matches with no volatile: `bool bDebug = false;` and, after the load, `if (WeaponType) s = aMessages[WeaponType].Amount;
+// else s = NumMessages; if (bDebug) printf("%d", s);` (docs/symptoms/2026-11-15-1112-*). A reader that uses it once
+// (`if (bDebug) printf("%d", WeaponType)`, before or after the loop, or a `?:` in the dead block) leaves nothing.
+// libGTASA has no rows for pickups.cpp 2560-2770, the else arm, so the original had ~210 lines there that clang
+// compiled to nothing; their text isn't known, and no extra local is in the DWARF, so volatile stays.
 void CPickups::RenderPickUpText()
 {
     Int16 Index;

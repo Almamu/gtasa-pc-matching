@@ -571,6 +571,14 @@ static RwV4d _rpD3D9SkinVertexShaderConstants[128];
    run lengths: the original loads the bone matrices' offset (eax) between startRLE (ecx, then esi) and numRLE (ecx) and
    stores numRLE inside the if; with the offset's statement between the two reads VC6 keeps meshRLECount in esi and
    startRLE in ecx, and with it ahead of or behind both it loads it first or last. A `for` over numRLE moves the frame. */
+/* (rwsweep, 2026-11-15) COLOURING, read with rothook: 15 lines off skind3d9.obj, 2 masked. The first difference is
+   at the RLE loop's entry, meshRLECount in eax here and edx in the SDK object, then _rpSkinGlobals' matrix cache in
+   edx here and eax there. The cache load is a round-robin pick (pick 37) that takes the register meshRLECount
+   leaves, so rotation agrees once the colours do. Our colour log: meshRLECount's first range (prio -19) goes to
+   memory and its split piece (id 91, prio 56) has only eax free; dispatch's byte range (id 52, prio 64, order 274)
+   has only edx. Requirement: dispatch's range must find eax free (its eax neighbour coloured elsewhere) so
+   meshRLECount's piece takes edx. The masked 2 are one store ([esp+58h]) scheduled after the count's store, which
+   follows the registers */
 void
 _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShaderNode, RpAtomic *atomic,
                                     RpGeometry *geometry, RpSkin *skin, RpHAnimHierarchy *hierarchy)

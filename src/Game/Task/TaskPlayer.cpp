@@ -386,7 +386,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         CWeaponEffects::ClearCrossHair(pPlayerPed->GetPedType());
     }
 
-    if (pWeaponInfo->GetCanAim())
+    if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         pPlayerPed->SetShootingAccuracy(95);
     else
         pPlayerPed->SetShootingAccuracy(100);
@@ -501,7 +501,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 nAttackCombo = MCOMMAND_ATTACK_1;
 
             if (nAttackCombo == MCOMMAND_ATTACK_2 &&
-                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy())
+                CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY))
                 nAttackCombo = MCOMMAND_ATTACK_1;
         }
         else
@@ -699,7 +699,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         (pPlayerPed->GetMoveState() != PEDMOVE_SPRINT || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE) &&
         !TheCamera.Using1stPersonWeaponMode())
     {
-        if (pWeaponInfo->GetCanAim() && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
+        if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) && !pPlayerPed->GetPlayerData()->m_bFreeAiming)
         {
             if (!pPlayerPed->GetWeaponLockOnTarget())
             {
@@ -728,7 +728,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                     (!pPlayerPed->m_nPedFlags.bCanPointGunAtTarget &&
                      !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(),
                                                  pPlayerPed->GetWeaponSkill())
-                          ->GetCanAim()))
+                          ->IsWeaponFlagSet(WEAPONINFO_CANAIM)))
                 {
                     pPlayerPed->ClearWeaponTarget();
                     pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
@@ -777,7 +777,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             if (!pPlayerPed->GetWeaponLockOnTarget())
                 pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
         }
-        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->GetCanAim() &&
+        else if (pPlayerPed->GetPlayerData()->m_bFreeAiming && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM) &&
                  (pPad->ShiftTargetLeftJustDown() || pPad->ShiftTargetRightJustDown()) &&
                  !CCamera::m_bUseMouse3rdPerson)
         {
@@ -865,7 +865,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             else
                 pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->PlayerPassiveControlGun();
 
-            if (!pWeaponInfo->GetAimWithArm() && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+            if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
                 pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x,
                                                               TheCamera.Cams[TheCamera.ActiveCam].Front.y);
 
@@ -890,7 +890,7 @@ LOOK_AT:
 
     if (currTarget && ((pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE &&
                         (!pPlayerPed->GetPedIntelligence()->GetTaskFighting() || targetOnGround)) ||
-                       (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->GetAimWithArm())))
+                       (!pPlayerPed->m_nPedFlags.bIsDucking && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))))
     {
         CVector playerToTarget = currTarget->GetPosition() - pPlayerPed->GetPosition();
         if (DotProduct(playerToTarget, pPlayerPed->GetForward()) > 0.0f)
@@ -1275,7 +1275,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
         pPlayerPed->GetPedIntelligence()->ClearTaskDuckSecondary();
         float TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED = 1.5f;
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
-            !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+            !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         {
             if (moveBlendRatio > 0.5f)
             {
@@ -1392,7 +1392,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     else
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
 
-    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+    if (!CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
         !(pPlayerPed->m_pGroundPhysical && pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMass &&
           !pPlayerPed->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed) &&
         !(pPlayerPed->GetPedIntelligence()->GetTaskHold(false) &&
@@ -1420,7 +1420,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
 
     if (!bMoveOnly && !pPlayerPed->m_nPedFlags.bIsInTheAir &&
-        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetHeavy() &&
+        !CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
         pPad->JumpJustDown() && !pPad->GetTarget() && !pPlayerPed->m_pAttachToEntity)
     {
         if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
@@ -1460,7 +1460,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed *pPed)
             PlayerControlFighter(pPlayerPed);
         else if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
                  pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
-                 !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->GetAimWithArm())
+                 !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
             PlayerControlZeldaWeapon(pPlayerPed);
         else
             PlayerControlZelda(pPlayerPed, false);

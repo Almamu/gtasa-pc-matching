@@ -88,6 +88,11 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    RwFastRealToUInt32 in the dead argument slots and a 16-byte frame, where cl gives them a 32-byte frame of their own;
    the loops and the D3DCOLOR and UBYTE4N cases' constants also take other registers. Each case returning on its own
    had cl fold the size to a constant */
+/* (rwsweep, 2026-11-15) OPERAND RANK (commute), not scheduling or allocation: still 4 lines off
+   d3d9vertexdeclaration.obj, all in D3DCOLOR's `0xff - ...` remainder, where the SDK object subtracts dst[0] ([ecx])
+   before dst[-1] and every register is already the SDK's. The requirement is rwcom's below: dst+1's temporary at 1
+   mod 4 and dst[0]'s at 0, with UBYTE4N's kept, which no count of the known bracket classes reaches. #2618's stepped
+   pointer doesn't apply: the remainder's operands are loads, and the stores are already in the SDK's order */
 RwUInt32
 _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *src, RwInt32 numVerts, RwUInt32 stride)
 {
@@ -1467,6 +1472,12 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
    tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its
    frame is 0x50 against cl's 0x48 */
+/* (rwsweep, 2026-11-15) FRAME LAYOUT first, then COLOURING: 265 lines off d3d9vertexdeclaration.obj (163 masked).
+   The SDK object's frame is 0x50 against our 0x4c and nearly every slot is 4 bytes higher there (0x2c->0x30,
+   0x24->0x28, 0x40->0x50 ...), so the original has one more 4-byte local or temporary at the bottom of the frame;
+   and it loads meshHeader into ebp after `push ebp` (ebx here, loaded before it), with the allocation buffer then in
+   ebx (ebp here). Requirement: the extra slot first (most masked lines are slot offsets), then meshHeader coloured
+   ebp */
 RwUInt32
 _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *pos, const RwTexCoords *texCoord,
                                     RxD3D9ResEntryHeader *meshHeader, RwUInt32 stride)
