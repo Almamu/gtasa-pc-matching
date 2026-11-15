@@ -2,6 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 446fe0,src/Game/Audio/AESoundManager.cpp,??0CAESound@@QAE@XZ,matching,16,90,,,,
 4eef20,src/Game/Audio/AESoundManager.cpp,?GetSoundID@CAESound@@QAEFXZ,matching,16,90,,,,
 4eef30,src/Game/Audio/AESoundManager.cpp,?GetpAudioEntity@CAESound@@QAEPAVCAEAudioEntity@@XZ,matching,16,90,,,,
+4eef40,src/Game/Audio/AESoundManager.cpp,?GetRollOffFactor@CAESound@@QAEMXZ,matching,16,90,,,,
 4eef50,src/Game/Audio/AESoundManager.cpp,?GetDistanceFromCamera@CAESound@@QAEMXZ,matching,16,90,,,,
 4eef60,src/Game/Audio/AESoundManager.cpp,?GetDistanceFromCameraLastFrame@CAESound@@QAEMXZ,matching,16,90,,,,
 4eef70,src/Game/Audio/AESoundManager.cpp,?GetDoppler@CAESound@@QAEMXZ,matching,16,90,,,,
