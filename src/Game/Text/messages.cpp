@@ -22,7 +22,7 @@ public:
 extern CControllerConfigManager ControlsManager;
 extern "C" float BigMessageInUse[8];
 
-CQueuedMessage CMessages::BIGMessages[7][4];
+CQueuedMessage CMessages::BIGMessages[7][MAX_NUM_BIG_MESSAGES];
 CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
 CPreviousMessage CMessages::PreviousBriefs[20];
 

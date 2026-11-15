@@ -41,11 +41,6 @@
 #include <stdio.h>
 #include <string.h>
 
-inline void CMousePointerStateHelper::SetUpAndDownInverted(bool InvertedOrNot)
-{
-    m_bUpAndDownInverted = InvertedOrNot;
-}
-
 // defined in Game.cpp (PC only: no names)
 void sub_7305e0(int32);
 void sub_730740(int32);

@@ -50,7 +50,11 @@ public:
     {
         MAX_NUM_BRIEF_MESSAGES = 8
     };
-    static CQueuedMessage BIGMessages[7][4];
+    enum
+    {
+        MAX_NUM_BIG_MESSAGES = 4
+    };
+    static CQueuedMessage BIGMessages[7][MAX_NUM_BIG_MESSAGES];
     static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
     static CPreviousMessage PreviousBriefs[20];
 

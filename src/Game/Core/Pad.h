@@ -32,12 +32,12 @@ public:
     bool m_bUpAndDownInverted;
     uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
     CMouseControllerState GetMouseSetUp();
-    // Android's declarations (it also has Init and SetLeftAndRightInverted, which nothing here uses). They're inline:
-    // Pad.cpp has the getters' copies (53ed40, 53ed50) and Frontend.cpp the setter's (572da0), so each is defined there;
-    // as header inlines they move the count-fragile CCam::ProcessArrestCamOne (518500) and CStats::ConstructStatLine
+    // Android's declarations (it also has Init and SetLeftAndRightInverted, which nothing here uses). The getters are
+    // inline, with no body in Android's header: Pad.cpp has their copies (53ed40, 53ed50) and defines them. The setter
+    // has Android's body here; Frontend.cpp emits its copy (572da0)
     bool GetLeftAndRightInverted();
     bool GetUpAndDownInverted();
-    void SetUpAndDownInverted(bool InvertedOrNot);
+    void SetUpAndDownInverted(bool InvertedOrNot) { m_bUpAndDownInverted = InvertedOrNot; }
 };
 
 extern CMousePointerStateHelper MousePointerStateHelper;

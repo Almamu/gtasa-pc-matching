@@ -2,6 +2,12 @@
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "../Renderer/watercannon.h"
+// The original works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84d330, #383): its initialiser sits between
+// AEVehicleAudioEntity.cpp's and AEWeaponAudioEntity.cpp's, its 0.005 at 862de4 between AEWMADecoder.cpp's .rdata and
+// CAEWaveDecoder's vtable, and its store, b6badc, between their .bss. That fits this file or AEWaveDecoder.cpp; in
+// libGTASA's DWARF this file's headers are AEDoorAudioEntity.cpp's (which has the same lone initialiser) and the other
+// entities', while AEWaveDecoder.cpp's are the decoders', none of which has one.
+#include "../Core/Camera.h"
 
 // The sounds' settings: Android has them as constants, and this build as data
 extern "C" float unk_8cc278, unk_8cc27c, unk_8cc280, unk_8cc284, unk_8cc288, unk_8cc28c, unk_8cc290, unk_8cc294, unk_8cc298;
