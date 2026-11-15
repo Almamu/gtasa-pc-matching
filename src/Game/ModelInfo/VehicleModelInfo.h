@@ -316,11 +316,6 @@ public:
     void SetVehicleList(int32 id) { m_inList = id; }
     void SetVehicleFreq(int32 freq) { m_freq = freq; }
     void SetFlags(int32 flags) { m_flags = flags; }
-    // FAKEMATCH (#2103): the DWARF declares SetFlag(int32) and ClearFlag(int32) here; SetFlag alone is declared for the
-    // count: with VisibilityPlugins.h's GetAlphaList pair declared and autopilot.h's two alignment pads gone, these two
-    // symbols keep shopping.cpp's LoadStats (49b6a0), Camera.cpp, Stats.cpp and EventHandler.cpp on main's numbers,
-    // and ClearFlag too would move Camera.cpp and Stats.cpp's (copies13)
-    void SetFlag(int32);
     void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
     void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
     void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
