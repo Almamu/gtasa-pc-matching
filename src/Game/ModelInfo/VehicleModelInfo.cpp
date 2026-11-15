@@ -652,6 +652,8 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // same code (pFrame folded into the load), and with pFrame for one later use of assoc.pObject (each of the nine
 // tried) or for all of them it stays `test eax, eax` (40 masked at best, 128 with all), so the second loop's text
 // still has something this lacks; the DWARF has no local for it.
+// (asm2, 2026-11-15) A dead second def reaching the second loop's NULL test (`pFrame = assoc.pObject` then `if (bDebug)
+// pFrame = NULL;` or an empty for loop, or the same dead store into assoc.pObject): no change (40 masked).
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];

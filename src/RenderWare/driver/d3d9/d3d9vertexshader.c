@@ -1442,6 +1442,11 @@ typedef struct D3D9VSLightList
    the priorities. In the SDK object lighting is not one range either: the atomic arm keeps it in ebx, the sector arm
    in edi (with 15 in ebx), and each arm ends `mov eax, ebx` / `mov eax, edi` into the `if (lighting)` test, i.e. VC6
    split it per arm. The two arms as static helpers returning lighting (inlined) are worse (216 off) */
+/* (vc6spill, 2026-11-15) Where lighting loses its register: in the 4th colouring pass lighting (one range over both
+   arms, prio -58, weight 38) has only ebx left, and curLight (prio -28) takes ebx, so lighting is dropped at that
+   pick and cut into pieces; its piece 16 gets ebx in the next pass. In the SDK object lighting is ebx in the atomic
+   arm and edi in the sector arm. Requirement: lighting keeps a free register past curLight's pick (a neighbour that
+   takes edi or ebp now must not overlap it), or it is cut per arm before curLight is coloured */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)

@@ -1,5 +1,6 @@
 label,base,offset
 _Z23GetSavedGameDateAndTimei,__placed_f618d00,0
+_Z23GetSavedGameDateAndTimei_0,__placed_f618cf0,0
 _ZN19CGenericGameStorage19RestoreForStartLoadEv,__placed_f619000,0
 _ZN19CGenericGameStorage24InitNewSettingsAfterLoadEv,__placed_f618ff0,0
 _ZN19CGenericGameStorage28GetSavedRadioStationPositionEi,__placed_f618e80,0

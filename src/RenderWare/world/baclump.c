@@ -87,6 +87,22 @@ extern RwInt32 _rpClumpFreeListPreallocBlocks;
 static RwInt32 _rpClumpCameraExtOffset;
 static RwInt32 _rpClumpLightExtOffset;
 
+/* FAKEMATCH (#2663): unused declarations standing in for the ones the SDK's internal headers put here. They move
+   DestroyClumpCamera's symbol number (mod 64) below atomicTKList's, which sets the order of RpClumpClone's two reloads
+   where its atomic loop's exits join (#2606); 5 to 20 of them give 0, 12 is the middle of that window */
+extern RwInt32 _rpClumpPad0;
+extern RwInt32 _rpClumpPad1;
+extern RwInt32 _rpClumpPad2;
+extern RwInt32 _rpClumpPad3;
+extern RwInt32 _rpClumpPad4;
+extern RwInt32 _rpClumpPad5;
+extern RwInt32 _rpClumpPad6;
+extern RwInt32 _rpClumpPad7;
+extern RwInt32 _rpClumpPad8;
+extern RwInt32 _rpClumpPad9;
+extern RwInt32 _rpClumpPad10;
+extern RwInt32 _rpClumpPad11;
+
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;
 
@@ -1788,7 +1804,7 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
     return clump;
 }
 
-#ifdef NONMATCHING
+/* (rwtag, 2026-11-15) MATCHES with the declaration pad above (FAKEMATCH #2663), 0 against rpworld.lib's baclump.obj. */
 /* (rwext, 2026-11-15) The evidence on the original's declarations is AGAINST swapping the TKLists: rpworld.lib's
    baclump.obj has atomicTKList at .data+0 and clumpTKList at +18h, and lists its initialised statics in exactly reverse
    source order (clump then atomic free-list parameters, the light and camera extension offsets, clumpTKList,
@@ -1944,4 +1960,3 @@ RpClump *RpClumpClone(RpClump *clump)
 
     return clumpCloneStatus.newClump;
 }
-#endif

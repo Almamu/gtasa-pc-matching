@@ -250,6 +250,11 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwtag, 2026-11-15) Each product's FIRST-loaded operand read through `*(volatile const RwReal *)&...` (both
+   macros written out here, the SDK object's operand per product) gives every product the SDK's operand order:
+   42 -> 28. What's left is the terms' order in each sum, and that doesn't follow the source at all (all six orders of
+   each line give the same 28): volatile reads in one expression have no sequence point between them, so VC6 still
+   sorts the terms by rank. */
 /* (rwheld, 2026-11-15) AA1's sibling locals, under VC6 against rpskin.lib's object: local copies of the pointer
    parameters renumber their symbols and so turn products round (each product's operands and terms sort by the
    symbols' hashes), but no combination is the original's. Of 126 forms (copies of matrix, originalVertices and

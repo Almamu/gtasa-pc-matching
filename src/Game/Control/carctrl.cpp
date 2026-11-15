@@ -9010,6 +9010,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // of the wobble (two pools of 32?), and nothing natural found gives that. Android's unbracketed Dir lines and Interp
 // (the line table's form, like every bracketed Dir line in this file's matched functions) are 912 and 751, and every
 // subset of those five bracket pairs is worse than these.
+// (asm2, 2026-11-15) The float SetMoveSpeed(0.0f, 0.0f, 0.0f) for either or both CVector(0, 0, 0) calls: no change (13).
 void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
 {
     float OldDirX, OldDirY, NewDirX, NewDirY, Interp;

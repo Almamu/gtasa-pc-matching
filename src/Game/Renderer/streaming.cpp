@@ -895,6 +895,8 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 // as here, and size's code on memInfo.length's line (columns at its `=` and 7 later: `memInfo.length = size = ...`'s
 // inner `=` or `memInfo.length = size * 2048`'s `*`); `memInfo.length = size = ms_aInfoForModel[index].GetCdSize() *
 // 2048;` gives cl 13 the same code and picks as this.
+// (b, 2026-11-15) The order the five locals are declared in makes no difference: pStream, size, memInfo, rt or
+// pModelInfo first, or pStream and pModelInfo last, all give the same 885 bytes off.
 // (free5, 2026-11-13) Allocator log (tools/logging-cl.py): the edi/ebp swap is two ranges coloured in the other order.
 // Here size (prio 138) is coloured before pStream (82) and takes edi, then pStream gets ebp and pModelInfo/txd share
 // size's edi. The original's registers follow if pStream is coloured first (edi, as ebx is held for tv512) and size

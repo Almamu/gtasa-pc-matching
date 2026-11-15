@@ -327,6 +327,8 @@ OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 // ax, si`, and NewMovieFromFile's failure no longer shares it (95-96 bytes, either arm order). So invalidTrack's web
 // must reach a return op of its own with no second def, which the optimiser folds into `mov ax, imm` (free2): the
 // constant isn't a colouring range either (`constant ... key=-2009 refs=0`: a returned constant costs 0).
+// (asm2, 2026-11-15) A dead second def in the track arm (`err = invalidTrack;` then `if (bDebug) err = noErr;` or
+// an empty `for (i = 0; i < 0; i++)` loop, then `return err;`) is folded before the return is coloured: still `mov ax`.
 // (solo48, 2026-11-14) No DWARF: QuickTime is PC only, so libGTASA has no GetMovieMedia. The label is a placeholder, so
 // the short return is ours, but CAudioFileQT::Initialise matches testing `ax` and the last path's `mov ax, si` is a
 // 16-bit return. In scratch compiles a short constant reaches `mov eax, imm` only through a register variable (`mov

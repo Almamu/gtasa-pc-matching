@@ -259,6 +259,14 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    zero's entry range holds ebx before piece 84 is coloured (or piece 84 isn't formed). Lowering 84's prio does nothing,
    since it is already its pass's lowest. Beyond that, the SDK object gives primCount esi in the indexed path (a store
    to its slot in each case) and switches on a copy of primType, which it keeps in ecx */
+/* (vc6spill, 2026-11-15) Why piece 84 is coloured: VC6 colours any range of positive WEIGHT that still has a free
+   register, and the zero's piece over the render-state calls (id 21, 35 references, prio -40, free: ebx) has weight 0,
+   so it is put back to the list's end and 84 (weight 4, prio -68) takes ebx first. Probe: one more zero use against
+   memory in that block (a store of 0 to a global) makes 21's weight 1; it then takes ebx, 84 loses its last free
+   register and is dropped, its reads become memory operands and the entry is the SDK object's (226 -> 187 off,
+   the probe's own store included). The SDK object has the same zero uses there, so the requirement is that piece 21
+   has weight >= 1: one more zero use against memory inside it (taken from a neighbouring zero piece, as boundaries
+   set upstream allow) or one reload fewer. After that: vertices' slot 14h (SDK 18h) and the PrimConv load order */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;

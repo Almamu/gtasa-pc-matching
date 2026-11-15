@@ -74,8 +74,13 @@ public:
     // inline (GenericGameStorage.h:140): by value, as Android's; Frontend.cpp's out-of-line copy is 572eb0 (PCSave.cpp's
     // 619020 returns &ms_Slots[i] and is another accessor, not this one)
     static int GetSlot(int32 i) { return ms_Slots[i]; }
+    // inline (GenericGameStorage.h:202, int32 *); PCSave.cpp's out-of-line copy is 619020
+    static int32 *GetSlotPC(int slotNum) { return &ms_Slots[slotNum]; }
     // inline (GenericGameStorage.h:203)
     static char *GetSlotFileNamePC(int slotNum) { return ms_SlotFileName[slotNum]; }
+    // inline (GenericGameStorage.h:204): libGTASA's GetSavedGameDateAndTime inlines it (GenericGameStorage.cpp:109),
+    // and GenericGameStorage.cpp's out-of-line copy is 618cf0
+    static char *GetSlotSaveDatePC(int slotNum) { return ms_SlotSaveDate[slotNum]; }
     static bool RestoreForStartLoad();
     static void InitNewSettingsAfterLoad();
     static void DoGameSpecificStuffBeforeSave();
