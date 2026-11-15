@@ -469,6 +469,11 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
+/* (vc6sched, 2026-11-15) rothook: the `lea reg, &version` and flags pushes are round-robin picks (arm 1: lea eax,
+   flags ecx; arm 2: lea edx, flags eax). The SDK's are eax/edx in both arms, so each arm has ONE more round-robin turn
+   between its `&version` lea and its flags load (an ecx pick whose instruction a later pass deleted, or one coloured
+   here). With both leas in eax VC6 can hoist the shared pushes as the original does. RWERROR in each arm (in place of
+   goto badversion) puts its pick after the flags load, as the error block is walked later: 77. */
 /* VC6 log (rwl2) for PlaneSectorStreamRead: neither the inliner nor the allocator. Every allocator node gets the
    original's register (planeSector esi, stream ebx, memory edi, world ebp, version eax). The scratch register of each
    arm's `lea reg, &version` is the code generator's own pick, not an allocator node, so the log doesn't show why the
