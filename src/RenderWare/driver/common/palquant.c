@@ -90,16 +90,15 @@ static RwInt32 CountLeafs(_rwPalQuantOctNode *root, RwInt32 depth)
         }
         else
         {
-            return 1;
+            n = 1;
         }
     }
 
     return n;
 }
 
-/* The helpers are all static, as in the SDK's object. Their callers' drafts (RwPalQuantResolvePalette,
-   RwPalQuantMatchImage) are compiled in the matching build too, though not linked, so that VC6 emits the statics only
-   they call (#1649); FindBestCut also needs addvolume's body ahead of it, see there */
+/* The helpers are all static, as in the SDK's object (#1649); FindBestCut also needs addvolume's body ahead of it, see
+   there */
 static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth, _rwPalQuantRGBABox *region,
                _rwPalQuantLeafNode *volume);
 static void StatsAdd(_rwPalQuantLeafNode *dst, _rwPalQuantLeafNode *a, _rwPalQuantLeafNode *b);
@@ -535,23 +534,66 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
     return nodeIndex;
 }
 
+/* RwPalQuantResolvePalette's two helpers, inlined into it, so the SDK's object has no symbol for them: Android's
+   palquant (a later revision, another algorithm) has nVol and nCut for the same jobs, so their names. A box's volume:
+   the sums of the leaves inside it */
+static __inline void
+nVol(_rwPalQuantLeafNode *volume, _rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube)
+{
+    RwInt32 origin[4] = {0, 0, 0, 0};
+
+    InitLeaf(volume);
+    addvolume(root, origin, QuantDepth, cube, volume);
+}
+
+/* Cuts set1 in two along the channel whose best cut leaves the least variance, if that's less than the whole box's,
+   the other half going to set2. The parameter order is the binary's: of the 24, only those with whole ahead of set1
+   give root's and the boxes' registers (solo93, 2026-11-15) */
+static __inline RwBool
+nCut(_rwPalQuantOctNode *root, _rwPalQuantLeafNode *whole, _rwPalQuantRGBABox *set1, _rwPalQuantRGBABox *set2)
+{
+    RwReal cutvar[4];
+    RwInt32 cut[4];
+    RwInt32 dir, k;
+
+    cutvar[0] = FindBestCut(root, set1, 0, cut, whole);
+    cutvar[1] = FindBestCut(root, set1, 1, cut, whole);
+    cutvar[2] = FindBestCut(root, set1, 2, cut, whole);
+    cutvar[3] = FindBestCut(root, set1, 3, cut, whole);
+
+    dir = 0;
+    for (k = 0; k < 4; k++)
+    {
+        if (cutvar[k] < cutvar[dir])
+        {
+            dir = k;
+        }
+    }
+
+    if (cutvar[dir] < whole->var)
+    {
+        *set2 = *set1;
+        set1->col1[dir] = set2->col0[dir] = (RwUInt8)cut[dir];
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 /* (rword, 2026-11-13) Not the function order (#2285). VC6 emits a static only after its first caller, depth first in
    definition order (docs/symptoms/2026-11-13-1535-*), so the object comes out in the binary's order with
    LeafAddPixel defined ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after
    CalcNodeWeights. In that order every matched function still matches and the four drafts are unchanged (1110, 2,
    398 and 919 bytes) */
-/* A draft, compiled in the matching build for the statics only it calls (#1649) */
 /* (solo73, 2026-11-14) libGTASA's _rwPalQuantResolvePalette is another algorithm (nVar, nCut, nVol and nAssign inlined,
    uniquecols and next locals), so its rows and DWARF don't apply here */
-/* (rw4) Under VC6: 370 of 386 instructions off, frame 0x5c against the original's 0x68; not tried further */
 /* Picks at most maxcols colours: every leaf's, if there are few enough, or else the means of maxcols boxes cut out of
    the colour space, each cut taken from the box with the most variance, along the channel that leaves the least.
-   Returns the number of colours.
-   Draft (0x55d bytes against 0x530): the shape is the original's, with CountLeafs and ExtractNodes inlined one level
-   and the palette cleared from palette + 2 as the original does, but the original reloads QuantDepth after every call
-   and store (the 9044 compiler's file statics, 2026-11-07-1253) where cl keeps it in ebp, and it walks Mcube[i],
-   Mvv[i], Mvol[i] and Mvol[i].var as four pointers in the frame, stepping them back with i when a box can't be cut,
-   where cl indexes. Not tried further */
+   Returns the number of colours. Matches under VC6 (solo93, 2026-11-15) with the cut and the volumes in inlined
+   helpers (their parameter copies are the root the original keeps across the four FindBestCut calls and the boxes'
+   pointers), CountLeafs with one return (its count is the variable the caller's numcols copies) and one return of
+   numcols here, set to maxcols ahead of the last loop, whose compare then leaves it in eax */
 RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *pq)
 {
     RwRGBA rootOrigin;
@@ -576,12 +618,9 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
     if (numcols <= maxcols)
     {
         ExtractNodes(pq->root, palette, 0, QuantDepth);
-
-        return numcols;
     }
-
+    else
     {
-        RwInt32 origin[4] = {0, 0, 0, 0};
         RwInt32 k;
 
         pq->Mcube[0].col0[0] = 0;
@@ -593,17 +632,13 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
         pq->Mcube[0].col1[2] = 1 << QuantDepth;
         pq->Mcube[0].col1[3] = 1 << QuantDepth;
 
-        InitLeaf(&pq->Mvol[0]);
-        addvolume(pq->root, origin, QuantDepth, &pq->Mcube[0], &pq->Mvol[0]);
+        nVol(&pq->Mvol[0], pq->root, &pq->Mcube[0]);
         pq->Mvv[0] = pq->Mvol[0].var;
 
         for (i = 1; i < maxcols; i++)
         {
             RwReal maxvar = 0.0f;
             RwInt32 which = -1;
-            RwReal cutvar[4];
-            RwInt32 cut[4];
-            RwInt32 dir;
 
             for (k = 0; k < i; k++)
             {
@@ -619,37 +654,10 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
                 break;
             }
 
-            cutvar[0] = FindBestCut(pq->root, &pq->Mcube[which], 0, cut, &pq->Mvol[which]);
-            cutvar[1] = FindBestCut(pq->root, &pq->Mcube[which], 1, cut, &pq->Mvol[which]);
-            cutvar[2] = FindBestCut(pq->root, &pq->Mcube[which], 2, cut, &pq->Mvol[which]);
-            cutvar[3] = FindBestCut(pq->root, &pq->Mcube[which], 3, cut, &pq->Mvol[which]);
-
-            dir = 0;
-            for (k = 0; k < 4; k++)
+            if (nCut(pq->root, &pq->Mvol[which], &pq->Mcube[which], &pq->Mcube[i]))
             {
-                if (cutvar[k] < cutvar[dir])
-                {
-                    dir = k;
-                }
-            }
-
-            if (cutvar[dir] < pq->Mvol[which].var)
-            {
-                RwInt32 subOrigin[4] = {0, 0, 0, 0};
-
-                pq->Mcube[i] = pq->Mcube[which];
-                pq->Mcube[i].col0[dir] = pq->Mcube[which].col1[dir] = (RwUInt8)cut[dir];
-
-                InitLeaf(&pq->Mvol[which]);
-                addvolume(pq->root, subOrigin, QuantDepth, &pq->Mcube[which], &pq->Mvol[which]);
-
-                InitLeaf(&pq->Mvol[i]);
-                {
-                    RwInt32 subOrigin2[4] = {0, 0, 0, 0};
-
-                    addvolume(pq->root, subOrigin2, QuantDepth, &pq->Mcube[i], &pq->Mvol[i]);
-                }
-
+                nVol(&pq->Mvol[which], pq->root, &pq->Mcube[which]);
+                nVol(&pq->Mvol[i], pq->root, &pq->Mcube[i]);
                 pq->Mvv[which] = pq->Mvol[which].var;
                 pq->Mvv[i] = pq->Mvol[i].var;
             }
@@ -660,17 +668,19 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
                 i--;
             }
         }
+
+        numcols = maxcols;
+
+        for (i = 0; i < maxcols; i++)
+        {
+            RwInt32 origin[4] = {0, 0, 0, 0};
+
+            assignindex(pq->root, origin, QuantDepth, &pq->Mcube[i], i);
+            RepresentativeColor(&palette[i], &pq->Mvol[i]);
+        }
     }
 
-    for (i = 0; i < maxcols; i++)
-    {
-        RwInt32 origin[4] = {0, 0, 0, 0};
-
-        assignindex(pq->root, origin, QuantDepth, &pq->Mcube[i], i);
-        RepresentativeColor(&palette[i], &pq->Mvol[i]);
-    }
-
-    return maxcols;
+    return numcols;
 }
 
 /* RepresentativeColor matches under VC6 with the scale applied by RwRGBARealScale (the SDK macro's brackets make VC6 load

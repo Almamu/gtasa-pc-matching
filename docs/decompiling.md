@@ -11,7 +11,8 @@ leaves one function at a time and the build is the proof. ML and `cl` are the or
 was, and only the linker isn't. It has to be `ld`: Microsoft's has no way to place one function or to give it another name.
 
 Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is
-`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
+`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C. The few functions that were assembly in the original are `.asm`
+files ([hand-written assembly](#hand-written-assembly)).
 
 - **Matching** functions are linked into both builds.
 - **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`. Only `build.py --nonmatching` and
@@ -85,6 +86,66 @@ such bytes, the draft is off.
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
 to take for pointers in `build/false-pointers.txt`.
+
+## Hand-written assembly
+
+A few functions were assembly in the original, and no compiler gives them: RenderWare's nine in `_rwcseg`
+(857000-857432) are the SDK's `x86matvc.asm`, `x86matml.asm` and `baprocfp.asm`. Those go in `src/` as `.asm` files,
+which `build.py` assembles with ML as it does `asm/`, and they're placed, compared and accepted like compiled code, as
+`matching`:
+
+```sh
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm             # lists its functions
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm 857404 --symbol __rwProcessorInitialize --accept
+```
+
+**Only where the original was assembly, with the evidence.** Writing a function in asm because cl won't give it is a
+workaround: `__asm` and FAKEMATCH are for that, and a draft is the honest form of a function that doesn't match. The
+evidence is what the bytes can't have come from cl or VC6: a register saved that the calling convention doesn't need
+(`push eax`), a prologue no `/O2` gives, `fnstcw`/`fldcw` on data of a segment of its own (`_rwdseg`), and best of all
+the SDK's own objects. `rwcore.lib` has `x86matvc.obj`, `x86matml.obj` and `baprocfp.obj` with a `.file` of
+`C:/daily/rwsdk/driver/common/*.asm`, stamped `@comp.id` 2a2263h (ML 6.15, build 8803, VC6 SP5's and the Processor Pack's)
+where VC6's have 48 or 49, and their `_rwcseg` sections are the game's 857000-857451 byte for byte, with the
+linker's `0CCh` between them. `rwplcore.h` declares
+`rwMatrixMultFn` `RWASMCALL`, too. Say which of these the file has in its first comment.
+
+**How to write it.** One file per original object, named and placed as the original's (`.file` says), with the
+original's segments: these are `_rwcseg SEGMENT DWORD PUBLIC USE32 'CODE'` and `_rwdseg ... 'DATA'`, as the library's
+section flags say (4-byte alignment).
+
+- `.686p`, `.model flat` and `option casemap:none`. With `.model flat`, data of another segment can be named without
+  an `ASSUME`.
+- Each function is a public `PROC` (MASM makes a `PROC` public), named as C calls it: `_rwProcessorInitialize PROC C`
+  gives `__rwProcessorInitialize`, as RenderWare's C does. A function runs from its public label to the next one, so
+  anything else public in the code would split it: loop labels inside a `PROC` are local to it, so give them names
+  (`nextPoint:`), not `loc_857013`.
+- Parameters by name: `PROC C pointsOut:PTR RwV3d, ...` with `option prologue:none` and `option epilogue:none` gives
+  `[ebp + 8]` for `pointsOut` and leaves the `push ebp; mov ebp, esp` and the `ret` as written. A function with no frame
+  says in a comment what each `[esp + n]` is.
+- Structures as `STRUCT`s from the SDK headers' declarations (`rwplcore.h`'s `RwMatrixTag`), so that a field reads
+  `[ebx].RwMatrix.pos.x` and not `[ebx + 030h]`; flags and masks as `equ`s (`PRECISION_CONTROL equ 0300h`).
+- Names from Android, the SDK headers' declarations or the library's symbol table (`_rwX86AsmMatMul`, `_rwFPUCtrl`),
+  never a placeholder.
+- Data of the file is its own, as a C file's statics are: `_rwFPUCtrl dd 0` in `_rwdseg`. What's linked is still the
+  asm's, at its address, and `--accept` gives it an alias (`__local_<file>_<name>`), as for a C global, after comparing its
+  initial value.
+- No `include`: the build only knows a C file's headers changed, and nothing of these needs one.
+- Padding the original's linker added between objects (`0CCh`) isn't written: it's the slot's fill.
+
+**What the build does with it.** ML puts a segment's procedures in one section, so the object is rewritten with a
+section per function before anything else sees it, as cl's `/Gy` gives them (`coff.split_functions`), with cl's section
+names. A branch from one function to another is resolved by ML within a segment without a relocation, and would go wrong
+once they're placed apart, so it stops the build (`jmp ... goes to another function of its segment`), as do bytes before
+the first function and a reference to the segment's own code that isn't absolute. From there it's what a compiled
+function is: `--accept` compares the bytes and references and takes the asm away, and the build places it by
+`config/link.txt` and the script. Zeros a slot ends in at a section's end are left to the section's own, as the file
+only has them up to its file alignment: `_rwProcessorForceSinglePrecision`'s slot runs to 858000 in `functions.csv`, and
+the file's `_rwcseg` to 857600.
+
+They're `matching` rather than a status of their own: what they are is the original's code, assembled from its source
+form as the rest is compiled, and every tool that reads `config/matched/` (the build, `try-func.py --all`, `report.py`,
+`make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them. The
+`.asm` of the source says how they were made.
 
 ## Equivalent functions
 
@@ -160,7 +221,8 @@ in the cracked exe's copy too, so it's cl's, an unsigned `n <= 0` ([11-13-1719](
 
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
 gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
-replaced, as `--equivalent` checks. It counts as matched and complete in `report.py`, as no source can get closer to
+replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)).
+It counts as matched and complete in `report.py`, as no source can get closer to
 a function whose 1.0 bytes are gone, and the default build links it from `src/` by way of a patch
 ([patching dual functions in](#patching-dual-functions-in)). Steam's exe was built from the same source,
 with VC10's spelling of the game's flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching
@@ -213,6 +275,39 @@ what it's shown so far:
   Steam inlines it is Maths.h's ternary ([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)).
 - VC10 keeps some values in memory in source order where cl 13 schedules them, which shows which statement came
   first ([11-14-0104](symptoms/2026-11-14-0104-a-value-set-before-other-code-has-a-live-range-across-it.md)).
+
+#### The crack's nopped check
+
+Where HOODLUM nopped a SecuROM check, the compact exe has no code at all for what the check stood for: in
+`CPlayerPedData::operator=` (45c4b0), the `.HOODLUM` copy (1561cf0) has `push esi`, 10 nops and `push edi` where cl's
+code has the first nine bit copies of the flags word at 0x34 (46 instructions, cl's +5c to +db). Our base's maker then
+dropped the nops, so the compact exe's copy reads an `esi` it never sets. No source gives that, and `--equivalent`
+rightly refuses it.
+
+A dual function may leave that code out, and only there:
+
+- **Where it is comes from the cracked exe.** `tools/find-rewritten.py` writes `config/crack-nops.csv`: a run of more
+  than three nops in a moved function's `.HOODLUM` copy, as SecuROM's own padding is one nop or three (in all 500
+  copies there's one longer run, this one). A run is listed only if our base's copy is the `.HOODLUM` copy with the nops
+  dropped and nothing else changed, each instruction the same bytes and each branch to the same instruction. Its row
+  says where the nops were in the compact exe (`at`, the instruction they stood before), as `config/rewritten.csv` is
+  kept for those without the cracked exe.
+- **cl 13's side** is the `--equivalent` comparison with one run of cl's instructions left out at `at`: the shortest after
+  which the next instructions are the original's again, which then has to compare as everything else does. The run
+  can't have a relocation or a branch, and nothing may refer into it, its first instruction included. So cl's code is the
+  `.HOODLUM` form, under SecuROM's re-encodings (`--equivalent`'s rules), but for the check, and the compact exe is that
+  form with the nops dropped.
+- **VC10's side** is what vouches for the code left out, so it has to be a `certain` Steam pair, and it's held to
+  Steam's bytes as any dual function's is (`try-func.py --dual`, and `dual.py`, which says
+  `equivalent but for the crack's nops`). Without VC10 and the Steam exe, `--all` compares cl 13's side only, as for
+  any dual function.
+- `--equivalent` never leaves anything out.
+
+The function is recorded as `dual` like any other, and patched in, which puts the nine bit copies back in the patched
+exe. Checked 2026-11-15 that it rejects wrong sources: with two of the bits made one 2-bit field (only code in the run
+changes) cl 13 differs after the run, where `esi` and `edx` alternate the other way, and VC10 differs at +65; with
+`m_LastHSMissileLOSTime` a bit narrower (outside the run) both sides differ. No other function has a row, so nothing
+else can use it.
 
 ### Patching dual functions in
 

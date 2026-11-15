@@ -147,6 +147,13 @@ void CSkidmarks::Update()
 // made in another order. Not moved by: any order of the second vertex's four statements (23), of the first's (23,
 // 2 at best), or `vert` declared ahead of Brightness. The DWARF's tempRGBA and tempV3d block locals are the mobile
 // RW macros' (Android's OpenGL headers), not PC's.
+// (solo94, 2026-11-14) By #2528's pick rule the three steps (n41-43: prio 5120, height 4, one successor each) are a
+// true tie, so block order decides, and the original's `add eax, 48h` ahead of `add edx, 0Ch`, with the last fstp
+// after it as [eax - 24h], needs the vertex pointer's step emitted before aPoints' by the loop optimiser, or that
+// fstp's anti edge folded away (the folds the log doesn't mark). Neither follows the statements: all 24 orders of the
+// first vertex's four statements, the sums' operands swapped (x, y or both), `m_3d[2 * Point]` and `m_3d + Point * 2`
+// keep esi, edx, eax (5 bytes or worse), and 1 to 4 `* 1.0f` probes ahead of the loop (C2's later temporaries
+// renumbered) don't move them.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
