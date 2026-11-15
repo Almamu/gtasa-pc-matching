@@ -6693,6 +6693,9 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (asm3, 2026-11-15) Invented forms: FIXED_RHS as `if (nChooseSide == -1) nChosenFireDirection = 3;` keeps its own copy
+// (fallen into, cost 7) but leaves the cmp/jne (391 bytes); a goto to a label after the switch or to a `break;` as the
+// switch's last statement, and `if (nChosenFireDirection == -1)` (folded early), stay at 393.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 6481d0 (by hand: the only close Steam function). VC10 is 2 bytes off it:
 // AI_FWD_BAK's `nChooseSide == 2` arm is `mov al, dl` in Steam (as in 1.0) and `mov al, 2` in VC10 from this text.
 // FIXED_FWD/FIXED_BAK moved to the switch's top (after FIXED_RHS, between, or first), as libGTASA's rows put them: VC10

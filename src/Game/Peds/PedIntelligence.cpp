@@ -3316,6 +3316,8 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
+// (asm3, 2026-11-15) Matches with the BadlyLit arm in two do-while(0) loops (the estimator's x10 each: 0.021 -> 2.1),
+// tagged FAKEMATCH #2672; one loop (0.21) still calls the constructor.
 // (inl606, 2026-11-15) The two verdicts in numbers (logging cl, `site freq=`): CloneEditable's site has f = 0.5 and
 // early 99 = cost 108 - 1 - 8 (four copied values, 2 each), weighted 113; this one f = 1/48 and early 50 = 108 - 1 - 17
 // (this and the temporary's address and the -1, 5 each; pPed 2) - 40, the 40 being C2's constant-argument bonus
@@ -3430,8 +3432,16 @@ bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iA
         }
         else if (fLightLevel < 0.0f)
         {
-            CEventAcquaintancePedHateBadlyLit event(pAcquaintancePed, -1, CVector(0.0f, 0.0f, 0.0f));
-            bAdded = ped.GetPedIntelligence()->AddEvent(event, false) != NULL;
+            // FAKEMATCH (#2672): two loops that run once, so that C2's frequency estimate of the site (ten times per
+            // loop) lets it inline BadlyLit's constructor, as the original does
+            do
+            {
+                do
+                {
+                    CEventAcquaintancePedHateBadlyLit event(pAcquaintancePed, -1, CVector(0.0f, 0.0f, 0.0f));
+                    bAdded = ped.GetPedIntelligence()->AddEvent(event, false) != NULL;
+                } while (0);
+            } while (0);
         }
         break;
     }

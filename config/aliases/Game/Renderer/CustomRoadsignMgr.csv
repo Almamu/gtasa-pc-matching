@@ -11,9 +11,15 @@ _RwTextureRead,_Z13RwTextureReadPKcS0_
 _RwTextureSetName,_Z16RwTextureSetNameP9RwTexturePKc
 __local_src_Game_Renderer_CustomRoadsignMgr__pLockedCharsetRaster,_rasterRoadsignfont
 __local_src_Game_Renderer_CustomRoadsignMgr__unk_c3ef8c,unk_c3ef8c
+__real@00000000,fZero
 __real@3687150f,unk_8725a8
+__real@3f000000,unk_858b8c
+__real@3f733333,unk_858ef0
 __real@437e0000,unk_86be90
 __real@44c80000,unk_859600
 __real@48742400,unk_8725ac
+__real@bf000000,unk_858f40
+__real@bf800000,fMinusOne
 __real@bff8000000000000,unk_8725a0
+__real@c0000000,unk_858b18
 _strncpy,strncpy

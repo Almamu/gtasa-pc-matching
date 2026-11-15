@@ -550,6 +550,8 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (asm3, 2026-11-15) The colour members read through `const volatile CRGBA &` casts, for the dependence edges idasched
+// found missing: 108 bytes (from 54), the loads pinned in the wrong places.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 754ff0 (by hand: the only close Steam function; 70e2d0's is 755120). VC10
 // is 6 bytes off it, one swap of the same kind as cl 13's gap: Steam stores vertex 1's colour before loading
 // TopRightrgba, VC10 loads the pointer first. No form tested.
