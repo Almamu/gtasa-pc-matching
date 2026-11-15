@@ -468,6 +468,9 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // - moveVec's Magnitude sums x, z, y in the original and z, y, x here (the split vector's numbering, symptom
 //   2026-11-13-0440), and the original copies the static A into a stack slot before D's Pow call where ours reads it
 //   after.
+//   (symnum, 2026-11-15) On current main the commute log already sums x, z, y, the original's order: x is $639 (given
+//   at its first use in pass 1, #2565), y and z $1293/$1295 (split later), ranks efd0, e5d0, e510. Only the static A's
+//   copy is left of this point.
 // With GetRandomNumberInRange(0, 100) forced out of line (`true &&`, not kept) and these, the mnemonics differ in
 // about 100 lines where they did in 146. Its weight is the same 56 with the loop's body in an `if` for the continue,
 // with the replay test wrapping the loop, and with both.
