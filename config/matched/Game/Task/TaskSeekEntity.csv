@@ -22,7 +22,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 694ed0,src/Game/Task/TaskSeekEntity.cpp,?MakeAbortable@CTaskComplexFollowPedFootsteps@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,16,90,,,,
 694ee0,src/Game/Task/TaskSeekEntity.cpp,?CreateNextSubTask@CTaskComplexFollowPedFootsteps@@UAEPAVCTask@@PAVCPed@@@Z,matching,288,90,,,,
 695000,src/Game/Task/TaskSeekEntity.cpp,?CreateFirstSubTask@CTaskComplexFollowPedFootsteps@@UAEPAVCTask@@PAVCPed@@@Z,matching,144,90,,,,
-695090,src/Game/Task/TaskSeekEntity.cpp,?ControlSubTask@CTaskComplexFollowPedFootsteps@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,1344,90,,,,
+695090,src/Game/Task/TaskSeekEntity.cpp,?ControlSubTask@CTaskComplexFollowPedFootsteps@@UAEPAVCTask@@PAVCPed@@@Z,matching,1344,90,,,,
 6955d0,src/Game/Task/TaskSeekEntity.cpp,?SetTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@QAEXM@Z,matching,48,90,,,,
 695600,src/Game/Task/TaskSeekEntity.cpp,??0?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@QAE@PAVCEntity@@HM@Z,matching,144,90,847610,32,cc,847610
 695690,src/Game/Task/TaskSeekEntity.cpp,?GetTaskType@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@UBEHXZ,matching,16,90,,,,
