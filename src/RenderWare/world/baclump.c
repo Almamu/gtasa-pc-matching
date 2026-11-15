@@ -1789,6 +1789,19 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 }
 
 #ifdef NONMATCHING
+/* (rwext, 2026-11-15) The evidence on the original's declarations is AGAINST swapping the TKLists: rpworld.lib's
+   baclump.obj has atomicTKList at .data+0 and clumpTKList at +18h, and lists its initialised statics in exactly reverse
+   source order (clump then atomic free-list parameters, the light and camera extension offsets, clumpTKList,
+   atomicTKList); libGTASA's DWARF declares atomicTKList on line 183 and clumpTKList on 191; the exe's .data has
+   _atomicTKList first. The SDK headers in deps/ declare neither (rpworld.h only has sectorTKList and worldTKList). The
+   one SDK declaration the object has that this file lacks is `rcsid` (the exe holds baclump.c#1's), ahead of the first
+   function, which moves every symbol of the file alike. The whole file put in the DWARF's order (the TKLists, extension
+   offsets and clumpModule as initialised statics at the top, then every function at its DWARF line, the free-list
+   statics beside their setters) keeps every other function at 0 against the object and leaves this one at 2:
+   atomicTKList is then symbol 8017, clumpTKList 8022 and DestroyClumpCamera 8358, and a sweep of 0 to 63 declarations
+   ahead of the TKLists gives 0 only for 26 to 41 (DestroyClumpCamera's bucket wrapped below atomicTKList's while
+   clumpTKList's hasn't, 16 offsets in 64). So in the original's layout the pair depends on how many declarations the
+   SDK's own headers put ahead of the file, which nothing on disk records. Not applied. */
 /* (vc6sched, 2026-11-15) Not the scheduler: the two reloads have equal priority (81920) in a region of their own, so
    they issue in the order they were inserted. VC6's split pass (C2 10744286) inserts each edge's loads in ascending
    order of the NEW range numbers, and those keep the order of the OLD range numbers, which here come from the free list

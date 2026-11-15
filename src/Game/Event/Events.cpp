@@ -263,30 +263,11 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
-// (tails2, 2026-11-14) The two `return false` copies, read with #2539's jump-list hook: the epilogue label's list is
-// [the post-loop check's jmp, the loop's jmp] (the later source return is attached last, so it's in front), the pair
-// is Q = the loop's copy, P = the check's, and Q's copy is an if-arm running straight to the exit, so it is deleted
-// with no cost test (`i=1 stop=k18 ... merge tail ... kept jmp@` the check's). The original keeps the loop's copy,
-// so there the loop's jump was P, in front of the check's: a direct `return false` in the loop never is (it is
-// attached first), and a fallen-into final `return false` is kept by `sunk` instead. So the loop's exit reached the
-// epilogue through a later-attached (threaded or retargeted) jump; no natural form of that found here.
-// (solo16, 2026-11-14) The original's line table (libGTASA.so) has the free-slot test as `else if (iEmptySlot == -1)`
-// (463:11) with the m_pEvent test nested a few lines down (467), and timeToWait's block (477) starts right after the
-// `iEmptySlot == -1` exit; that nesting with the rest inside `if (iEmptySlot != -1) { ... return true; } return false;`
-// is worse here (82 sequence-diff instructions, 0x133 bytes).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser) + colour. the
-// original walks the queue with an absolute pointer (`mov esi, 0A9B020h`) and keeps -1 in ebp; ours walks an offset (8)
-// and keeps -1 in ebx [81/257]
-// (gp3e, 2026-11-12) Generators and hand variants (with combinations): iTime declared at the top with no 'else iTime =
-// 0' is 63 normalised against 72 (not kept: the original stores the zero in the else); also a break out of the loop,
-// the free-slot tests nested, == NULL, the pPedWhoInformed test turned round, the rest inside if (iFreeSlot != -1).
-// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
-// CEventAcquaintancePed::GetAcquaintancePed's copy (4abd00), which only this function uses here.
-// The original keeps the slot in ebp, pPedWhoInformed on the stack and iTime in ebx, with `return false` left in the
-// loop and the check after it jumping back there. This keeps pPedWhoInformed in ebp and the slot in ebx, with the check
-// falling into `return false`. Moving iTime's declaration to the top didn't change that.
-// Also tried (n4b): Android's text (block-scoped time, i outside the loop), the type compare turned round, the free
-// slot test first, the rest inside if (iFreeSlot != -1), 1 to 6 valued locals: no change
+// The original's line table (libGTASA.so) has the rest of the body nested under the free-slot test, with
+// `return false` after it, and the zero for timeToWait at line 0 (clang merged two copies: the inner else's and
+// the outer one's). cl 13 gives the original's layout only with the nesting (the loop keeps its own `return false`
+// copy), and the original's registers (slot in ebp, iTime in ebx) only with the outer `else iTime = 0;`: its block
+// raises iTime's priority from 17 to 21 and lowers the slot's from 19 to 17, so iTime is coloured first.
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iFreeSlot = -1;
@@ -300,27 +281,32 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
         else if (iFreeSlot == -1 && !ms_informGroupEvents[i].m_pEvent)
             iFreeSlot = i;
     }
-    if (iFreeSlot == -1)
-        return false;
-    int iTime = 0;
-    if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
-        pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE)
+    if (iFreeSlot != -1)
     {
-        CEventAcquaintancePed *pAcquaintanceEvent = (CEventAcquaintancePed *)pEvent;
-        pAcquaintanceEvent->ComputeResponseTaskType(pPedGroup);
-        if (!CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
-                pPedWhoInformed))
+        int iTime = 0;
+        if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
+            pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE)
         {
-            if (pPedWhoInformed->GetCharCreatedBy() != 2 &&
-                pAcquaintanceEvent->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
-                pAcquaintanceEvent->GetResponseTaskType() != CTaskTypes::TASK_NONE)
-                iTime = 5000;
+            CEventAcquaintancePed *pAcquaintanceEvent = (CEventAcquaintancePed *)pEvent;
+            pAcquaintanceEvent->ComputeResponseTaskType(pPedGroup);
+            if (!CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+                     .GetGroupMembership()
+                     ->IsMember(pPedWhoInformed))
+            {
+                if (pPedWhoInformed->GetCharCreatedBy() != 2 &&
+                    pAcquaintanceEvent->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
+                    pAcquaintanceEvent->GetResponseTaskType() != CTaskTypes::TASK_NONE)
+                    iTime = 5000;
+                else
+                    iTime = 0;
+            }
             else
                 iTime = 0;
         }
+        ms_informGroupEvents[iFreeSlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
+        return true;
     }
-    ms_informGroupEvents[iFreeSlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
-    return true;
+    return false;
 }
 
 void CInformGroupEventQueue::Flush()

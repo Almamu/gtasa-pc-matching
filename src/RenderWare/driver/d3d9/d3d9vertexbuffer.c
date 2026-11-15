@@ -577,6 +577,10 @@ RwD3D9DynamicVertexBufferDestroy(void *vertexBuffer)
    order differ throughout. Under VC6 it's the same (62 instructions of 118 off by nd.py); the discard case first gives
    the original's branch order (88 off the other way round). A non-static index, n declared at the top, a while loop
    and lockSize assigned apart change nothing */
+/* (rwsweep, 2026-11-15) COLOURING (90 off, 31 masked): the first difference is the entry, where the SDK object loads
+   vertexSize into ecx before `push ebx` and keeps CurrentDynamicVertexBufferManager in ebp (ours: the manager in
+   ecx, vertexSize in ebp). It is the global's web (pieces prio 45/13/8) against vertexSize's 57, as rwz2's note
+   says. Requirement: CurrentDynamicVertexBufferManager's web coloured ebp ahead of vertexSize */
 RwBool
 RwD3D9DynamicVertexBufferLock(RwUInt32 vertexSize, RwUInt32 numVertex, void **vertexBufferOut,
                               void **vertexDataOut, RwUInt32 *baseIndexOut)

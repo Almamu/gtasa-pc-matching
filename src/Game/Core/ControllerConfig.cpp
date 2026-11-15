@@ -8,6 +8,7 @@
 #include "../skeleton/skeleton.h"
 #include "../Text/text.h"
 #include "../Text/messages.h"
+#include "../win/win.h"
 #include "../Renderer/font.h"
 #include "Camera.h"
 #include "player.h"
@@ -16,31 +17,9 @@
 #include "../Vehicles/handlingMgr.h"
 #include <string.h>
 
-struct JoyStruct
-{
-    UINT wDeviceID;
-    bool bJoyAttachedToPort;
-    bool bZAxisPresent;
-    bool bZRotPresent;
-    DWORD wVendorID;
-    DWORD wProductID;
-};
-
-class CJoySticks
-{
-public:
-    JoyStruct JoyStickNum[2];
-};
-
 extern CJoySticks AllValidWinJoys;
 // PCSave.cpp's
 extern char TopLineEmptyFile[27];
-
-struct psGlobalType
-{
-    uint8 _pad00[0x20];  // 0x00: not declared yet
-    IDirectInputDevice8 *m_pJoyDevice;  // 0x20: the name isn't known, and Android's has no such member
-};
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);
 
@@ -172,7 +151,7 @@ void CControllerConfigManager::ReinitControls()
     {
         DIDEVCAPS devCaps;
         devCaps.dwSize = sizeof(DIDEVCAPS);
-        ((psGlobalType *)RsGlobal.ps)->m_pJoyDevice->GetCapabilities(&devCaps);
+        ((IDirectInputDevice8 *)PSGLOBAL(m_field20))->GetCapabilities(&devCaps);
         ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
     }
 }

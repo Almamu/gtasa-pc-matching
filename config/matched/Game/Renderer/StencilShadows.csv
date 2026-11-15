@@ -9,8 +9,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 70f9b0,src/Game/Renderer/StencilShadows.cpp,?sub_70f9b0@@YA_NXZ,matching,48,90,,,,
 70f9e0,src/Game/Renderer/StencilShadows.cpp,?InitUnknownRenderingSubsystem@@YA_NXZ,matching,144,90,,,,
 70fa70,src/Game/Renderer/StencilShadows.cpp,?sub_70fa70@@YAXPAUCStencilShadowEdge@@PAGGG@Z,matching,112,90,,,,
-70fae0,src/Game/Renderer/StencilShadows.cpp,?sub_70fae0@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,nonmatching,2096,90,848bb0,32,cc,848bb0
-710310,src/Game/Renderer/StencilShadows.cpp,?someShittyCrash_afterCarBlownUp@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,nonmatching,2016,90,848bd0,32,cc,848bd0
+70fae0,src/Game/Renderer/StencilShadows.cpp,?sub_70fae0@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,matching,2096,90,848bb0,32,cc,848bb0
+710310,src/Game/Renderer/StencilShadows.cpp,?someShittyCrash_afterCarBlownUp@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,matching,2016,90,848bd0,32,cc,848bd0
 710af0,src/Game/Renderer/StencilShadows.cpp,?sub_710AF0@@YA_NPAURpLight@@@Z,matching,96,90,,,,
 710b50,src/Game/Renderer/StencilShadows.cpp,?sub_710b50@@YA_NABVCVector@@@Z,matching,80,90,,,,
 710ba0,src/Game/Renderer/StencilShadows.cpp,?sub_710ba0@@YAPAVCStencilShadowObject@@PAVCEntity@@@Z,matching,32,90,,,,

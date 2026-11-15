@@ -3645,8 +3645,8 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
         {
             if (pColData->m_nNoOfBoxes == 1)
             {
-                vecBestPos.x = (pColData->m_pBoxArray[0].m_vecMin.x + pColData->m_pBoxArray[0].m_vecMax.x) * 0.5f;
-                vecBestPos.y = (pColData->m_pBoxArray[0].m_vecMin.y + pColData->m_pBoxArray[0].m_vecMax.y) * 0.5f;
+                vecBestPos.x = 0.5f * (pColData->m_pBoxArray[0].m_vecMin.x + pColData->m_pBoxArray[0].m_vecMax.x);
+                vecBestPos.y = 0.5f * (pColData->m_pBoxArray[0].m_vecMin.y + pColData->m_pBoxArray[0].m_vecMax.y);
                 vecBestPos.z = pColData->m_pBoxArray[0].m_vecMin.z;
                 vecBestPos = pEntity->GetMatrix() * vecBestPos;
             }

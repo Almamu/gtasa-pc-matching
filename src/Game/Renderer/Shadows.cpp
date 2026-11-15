@@ -1195,6 +1195,14 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (wl11, 2026-11-15) The tv shift is not enough. tvhook: each edge's loop pointers are strength-reduction temps
+// (list x tv6203/6212, list y tv6193/6202, texture tv6186-6208; second edge tv6738-6765, third tv7283-7308), and
+// (1 - Interp) is tv3705 (function VN). A list x sum turns round for a shift of 1 or 2 (mod 4) of its pair, but a
+// whole-edge shift turns that edge's list y or texture sums too: one whole-right-hand-side bracket moves its edge's
+// temps alike (+9 in its own edge, +3 or +11 in the others; +1 everywhere before the loops, +12 after them), and none
+// of the 76 single brackets lowers the masked count (19). A rank model, checked against those logs,
+// says the original needs, inside the first and third edges, the list x pair moved 1 or 2 past the list y pair (an
+// extra strength-reduced temp between them), with the second edge's net shift 0 mod 4. No natural form found.
 // (solo101, 2026-11-15) 41 -> 19 instructions (the frame's slots all the original's now): the world transform's x line
 // reads pToList[C].x, not TempListX, as libGTASA's columns have it (3040: the first `*` 15 columns after the `=`, 12
 // characters of operand, where 3041's y line has TempListX's), and as the original's asm does; TempListX's third
