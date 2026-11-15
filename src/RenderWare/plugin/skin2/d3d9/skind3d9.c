@@ -506,7 +506,6 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* Uploads the bone matrices a run of used bones at a time: to their own constants (byBone), or packed one after
    another */
 #define D3D9SKINUPLOADUSEDBONES(_byBone)                                                                               \
@@ -537,48 +536,13 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
-/* (solo98, 2026-11-15) The offset's assignment between the two RLE reads (numRLE declared bare, or both assigned as
-   statements, matrixCache first or after startRLE), with n before or after rle: 16 or 18 lines (meshRLECount in esi);
-   both reads as `*meshRLECount++` moves the size (0x547) */
-/* (rwsdk3, 2026-11-13) Two states only, by which of rle and n VC6 numbers first (first use, #2314): rle first (as
-   here, or declared bare and assigned rle then n) gives these 15 lines (2 masked); n first (`RwUInt32 n = numRLE;`
-   above rle, or assigned first, or rle as `meshRLE + startRLE * 2`) gives meshRLECount the SDK object's edx and the
-   matrix cache eax, but turns numRLE and the offset's byte (eax/ecx) round and stores n ahead of the widened offset
-   (10 lines, 9 masked). `meshRLECount != NULL` and the three block locals declared bare and assigned after change
-   nothing */
-/* (rwnum, 2026-11-13) 2 instructions off rpskin.lib's skind3d9.obj with registers masked, 15 unmasked (from 49 and 11).
-   (a) is fixed by the sum written in one statement, `numConstants = _rpD3D9GetNumConstantsUsed(&desc) + bones * 3;`:
-   in VC6's operand sort a call outranks the product (7 more registers), so the call's result comes first and the
-   product is worked out on its own (lea ecx, [ecx+ecx*2]; add eax, ecx), where `numConstants += ...` puts the product
-   first and folds it into lea [eax+ecx*2]. The byte initialisers in the order material colour, bone matrices, fog range
-   give the original's order of their stores. (b): the original stores numRLE to the loop's counter only inside the if,
-   a copy, so the loop counts a second variable (n). Left: meshRLECount's and the bone offset's scratch registers
-   (eax/edx) are swapped at the test and up to the counter's store; without n (numRLE counted down itself) they are the
-   original's but the store comes ahead of the test (10 lines off). Neither the RLE statements' order (startRLE,
-   numRLE, the offset, the pointer step, matrixCache in any place) nor the bytes' declaration order fixes both. */
-/* Draft, under VC6 (rw4, 2026-11-13): 59 instructions of 452 off, from 350, with the original's frame and blocks.
-   Read off the original's code: the resource entry in a local with the header's offset added once after the two arms;
-   the bone matrices' offset taken from lastOffsetBoneMatrices in the three uploads (the original widens it once ahead
-   of each loop and keeps it in geometry's dead argument slot, which it can't do with dispatch's member, as the calls
-   may change it); the hierarchy's test the other way round, `numNodes <= maxNumBones` first and unsigned (ja), with
-   the packed upload in its else (it's the last block); numUsedBones read ahead of usedBoneList in the uploads (the
-   original loads it ahead of the test's jump, for both arms); and `numRLE > 0` (jbe).
-   Left: (a) the constants' sum: the original has `mov ecx, [bones]; lea ecx, [ecx+ecx*2]; add eax, ecx;
-   mov ecx, [max]; cmp eax, ecx`, where VC6 gives `lea edx, [eax+ecx*2]; mov eax, [max]; add ecx, edx` with the count
-   in a local as here, and moves the call's result to ecx first with the sum written in the test (either operand order,
-   `3 *` first, the comparison turned round, a signed local, a local for the bones' constants: no change); the scratch
-   registers are one turn off from there to the lights' callback (dl for cl in the bitfield decrements). (b) the mesh's
-   run lengths: the original loads the bone matrices' offset (eax) between startRLE (ecx, then esi) and numRLE (ecx) and
-   stores numRLE inside the if; with the offset's statement between the two reads VC6 keeps meshRLECount in esi and
-   startRLE in ecx, and with it ahead of or behind both it loads it first or last. A `for` over numRLE moves the frame. */
-/* (rwsweep, 2026-11-15) COLOURING, read with rothook: 15 lines off skind3d9.obj, 2 masked. The first difference is
-   at the RLE loop's entry, meshRLECount in eax here and edx in the SDK object, then _rpSkinGlobals' matrix cache in
-   edx here and eax there. The cache load is a round-robin pick (pick 37) that takes the register meshRLECount
-   leaves, so rotation agrees once the colours do. Our colour log: meshRLECount's first range (prio -19) goes to
-   memory and its split piece (id 91, prio 56) has only eax free; dispatch's byte range (id 52, prio 64, order 274)
-   has only edx. Requirement: dispatch's range must find eax free (its eax neighbour coloured elsewhere) so
-   meshRLECount's piece takes edx. The masked 2 are one store ([esp+58h]) scheduled after the count's store, which
-   follows the registers */
+/* (rwcol2, 2026-11-15) Matches skind3d9.obj. The gap was an interference, not a priority: with `rle` set once ahead
+   of a do/while over a copy of numRLE, rle's range (prio 120, eax) began in the loop's preheader ahead of the hoisted
+   widening of lastOffsetBoneMatrices, so it overlapped dispatch's byte range (prio 64), which was left only edx, and
+   meshRLECount's split piece (prio 56) took eax. Stepping the runs with a counter and taking each run's pointer inside
+   the loop leaves the preheader with the widening alone: dispatch takes eax and meshRLECount edx, the object's colours,
+   and the matrix cache's round-robin pick follows. Without the `numRLE > 0` test round the loop (one guard either way)
+   the remap read's base and index come out the other way round. */
 void
 _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShaderNode, RpAtomic *atomic,
                                     RpGeometry *geometry, RpSkin *skin, RpHAnimHierarchy *hierarchy)
@@ -736,17 +700,16 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
             const RwV4d *matrixCache = (const RwV4d *)_rpSkinGlobals.matrixCache.aligned;
             RwUInt32 startRLE = meshRLECount[0];
             RwUInt32 numRLE = meshRLECount[1];
+            RwUInt32 i;
 
             lastOffsetBoneMatrices = dispatch.offsetBoneMatrices;
             meshRLECount += 2;
 
             if (numRLE > 0)
             {
-                const RwUInt8 *rle = &meshRLE[startRLE * 2];
-                RwUInt32 n = numRLE;
-
-                do
+                for (i = 0; i < numRLE; i++)
                 {
+                    const RwUInt8 *rle = &meshRLE[(startRLE + i) * 2];
                     RwUInt32 bone = rle[0];
                     RwUInt32 numBones = rle[1];
                     const RwV4d *matrix = &matrixCache[bone * 3];
@@ -761,10 +724,7 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                         matrix += 3;
                     }
                     while (--numBones);
-
-                    rle += 2;
                 }
-                while (--n);
             }
         }
         else if (lastOffsetBoneMatrices != dispatch.offsetBoneMatrices)
@@ -800,7 +760,6 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
     vertexShaderNode->endCallback(atomic, rpATOMIC, &desc);
 }
-#endif
 
 void _rpD3D9SkinFFPAtomicRender(_rxD3D9SkinInstanceNodeData *privateData, RwResEntry *resEntry, RpAtomic *atomic,
                                  RwUInt32 flags)

@@ -791,7 +791,11 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
    straight into a local (pipeline): VC6 gives an inlined function's address-taken locals (the three RwErrors and data)
    slots that conflict with each other when the call's value is used any other way (tested, returned, an argument),
    which made the frame 0x20 (docs/symptoms/2026-11-15-1124-*). topSortBlockSize is computed first and the outputs
-   loop tests numOutputs == 0 first, as the object's instruction order and its NULL store (the tested register) show. */
+   loop tests numOutputs == 0 first, as the object's instruction order and its NULL store (the tested register) show.
+   (audit2) libGTASA's rows back both: 1761's one column (32) is `topSortBlockSize = ` at three tabs (clang puts both
+   products on the first statement's line, and Android's depChaseBlockSize first gives 33), and the memcpy is at 1844,
+   six lines after the test (1838) as with the NULL arm first. 1838's second column (45) is `if (0 == ` exactly. The
+   assignment to pipeline leaves no row, and its location list is the same either way. */
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
 {
     if (pipeline != NULL && pipeline->locked)
@@ -875,7 +879,7 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
             newOutputs = (RwUInt32 *)&pipeline->nodes[pipeline->numNodes];
             for (i = 0; (RwUInt32)i < pipeline->numNodes; i++)
             {
-                if (pipeline->nodes[i].numOutputs == 0)
+                if (0 == pipeline->nodes[i].numOutputs)
                 {
                     pipeline->nodes[i].outputs = NULL;
                 }
