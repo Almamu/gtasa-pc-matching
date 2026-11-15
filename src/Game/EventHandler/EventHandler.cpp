@@ -60,11 +60,6 @@ inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
     return m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
 }
 
-inline CTask *CPedIntelligence::GetTaskSecondarySay() const
-{
-    return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY);
-}
-
 CEventHandlerHistory::~CEventHandlerHistory()
 {
     Flush();

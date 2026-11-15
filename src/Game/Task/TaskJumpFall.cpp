@@ -119,17 +119,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
-// CPedIntelligence's inlines (Android's PedIntelligence.h), defined in the files that use them
-inline uint16 CPedIntelligence::IsPedStuckInAir()
-{
-    return m_stuckChecker.IsPedStuck();
-}
-
-inline void CPedIntelligence::ClearPedStuckInAir()
-{
-    m_stuckChecker.ClearPedStuck();
-}
-
 // Android has these in Vector2D.h; only ProcessControlInput uses them
 inline CVector2D operator*(float f, const CVector2D &v)
 {

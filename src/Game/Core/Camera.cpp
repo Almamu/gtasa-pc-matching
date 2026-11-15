@@ -59,7 +59,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 47
+// 21-63 (symptom 2026-11-12-1240), and here it's at 58
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -547,30 +547,15 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
-// FAKEMATCH (#2103): the original's top-of-file declarations (its DWARF's lines 169-377) that have no initialiser;
-// those with one are still defined where their functions are. Every symbol here is the original's, but which of them
-// come up was chosen to centre gHCM in Process_DW_HeliChaseCam's window: hoisting the initialised ones too pushes gHCM
-// past 19 (#2508)
-CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision;
-static bool bDidWeProcessAnyCinemaCam;
-
-float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
-float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
-float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
-static float DrunkRotation;
-extern int8 gCinematicModeSwitchDir;
-extern int32 gDWLastModeForCineyCam;
-static float AvoidTheWallsFraction;
-static float AvoidTheWallsFractionSpeed;
 
 // declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
 // its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
 // order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
-// the class is defined just ahead of gHCM, and with the top-of-file declarations above that puts gHCM at 17 of 7-19
-// (symptom 2026-11-14-2140 maps the three windows). ProcessArrestCamOne (518500) needs the "BUSTED" string (43 here) at
-// 8-62 or 0 while TheText is at 62, and TheText away from 63
+// the class is defined just ahead of gHCM, which puts gHCM at 16 of 7-19 (symptom 2026-11-14-2140 maps the three
+// windows). ProcessArrestCamOne (518500) follows the "BUSTED" string's number (59 here), which the top-of-file
+// declarations below gHCM set
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -616,6 +601,27 @@ public:
     void RandomiseABit();
 };
 extern CHeliCamSettings gHCM[1];
+
+// FAKEMATCH (#2103): the original's top-of-file declarations (its DWARF's lines 169-377, in Android's order), written
+// behind gHCM where the original has them ahead of it. Every symbol here is the original's, but where they go and which
+// come up are chosen for the count-fragile functions: ahead of gHCM they put it at 29, past Process_DW_HeliChaseCam's
+// 7-19, and here it's at 16. fRangePlayerRadius and fCloseNearClipLimit (Android's place, between bDidWeProcessAnyCinemaCam
+// and PLAYERPED_LEVEL_SMOOTHING_CONST_INV) were defined next to their function; up here they put ProcessArrestCamOne's
+// "BUSTED" string at 59, in its 59-62 and 0 (from 57, which fails). The initialised ones that still come later are
+// defined next to their functions
+CVector gTargetCoordsForLookingBehind;
+static bool bDidWeProcessAnyCinemaCam;
+
+float fRangePlayerRadius = 0.5f;
+float fCloseNearClipLimit = 0.15f;
+float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
+float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
+float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
+static float DrunkRotation;
+extern int8 gCinematicModeSwitchDir;
+extern int32 gDWLastModeForCineyCam;
+static float AvoidTheWallsFraction;
+static float AvoidTheWallsFractionSpeed;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -9133,8 +9139,6 @@ static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
 static TweakFloat JETPACK_CAM_ALPHA_FORCE = 3.0f;
 static TweakFloat JETPACK_CAM_ALPHA_EXTRA = -0.34906587f;
 
-float fRangePlayerRadius = 0.5f;
-float fCloseNearClipLimit = 0.15f;
 float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
 bool bAvoidTest1;
