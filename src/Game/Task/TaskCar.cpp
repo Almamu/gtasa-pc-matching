@@ -510,6 +510,8 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (steamdr, 2026-11-15) VC10 against Steam's 662780 from this text: 2607 bytes (42 masked instructions), same frame. No
+// form tested.
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612's rothook): every pick up to the ALIGN case's vtable load (63ed39)
 // is the original's, the last being the door-not-ready FINISHED arm's pPed load (ecx, which leaves the round-robin
 // pointer at edx). The vtable load is the next pick in the walk; it can't take ecx (the thiscall's `mov ecx, esi` lands

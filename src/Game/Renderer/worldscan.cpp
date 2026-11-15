@@ -14,6 +14,8 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) VC10 against Steam's 75f180 (a likely pair) from this text: 1 byte, after the edge copies Steam
+// loads the local ([ebp-28h]) before the global, VC10 the other way round. No form tested.
 // (fresh2, 2026-11-15) line-diff (libGTASA rows) has the four nested `if (delta test) { if (temp test) ... }` blocks
 // (the two before the loop and the two after each edge's walk) as one `if (delta test && temp test)` line each, as
 // Android writes them. They now are, and the code is the same (4 masked). The last difference is still the order of the

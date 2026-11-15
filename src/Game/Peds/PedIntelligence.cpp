@@ -2466,6 +2466,8 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
+// (steamdr, 2026-11-15) VC10 against Steam's 620a50 from this text: 1376 bytes (86 masked instructions; steam2 had 370
+// before #2617's fMinVel if/else), same frame. No form tested.
 // (solo41, 2026-11-14) VC10 against Steam's 620a50 (certain): Steam has the missing test of the last fHitSpeed arm too,
 // and only two compares in it: fHitSpeed = DotProduct(right, m_vecMoveSpeed) out of line, then `0.01f <
 // fVehicleSpeedSqr` and `fHitSpeed` against the double 0.1, whose flags nothing reads (`fnstsw ax; jmp` to the

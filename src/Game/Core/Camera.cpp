@@ -9926,6 +9926,8 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 528f70 (by hand: the only close Steam function). VC10 is 1419 bytes (205
+// masked instructions) off it, at the same frame (0x8f4); no form tested.
 // (camdr, 2026-11-15) EXACT REQUIREMENT, from the frame log and frame-model.py's packing (helpers' realign.py pairing of
 // every named stack operand with the original's): the whole original frame, the 12-byte groups, `this` alone at 0xa8,
 // curTime in tv1609's slot and the two arrays' order included, comes out of OUR frame list with exactly three changes:
@@ -11166,6 +11168,8 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (steamdr, 2026-11-15) Steam's VC10 copy is 536010 (config/steam.csv, certain). VC10 is 11416 bytes (1168 masked
+// instructions) off it, at the same frame; no form tested.
 // (camdr, 2026-11-15) The first difference (the bool flags' bytes at 527fef) is the frame, and it follows from the
 // registers: the original's 1-byte slots are NeedToDoAJumpCutForGameCam, PretendPlayerInAGarage, CanTryObbeCam with
 // TargetDyingOrDead, then bJustNotArrested, bFirstPersonWeaponActive and both GroundFounds, all below every other slot.

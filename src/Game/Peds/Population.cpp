@@ -1343,6 +1343,9 @@ void CPopulation::ManagePopulation()
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) VC10 against Steam's 630b50 from this text: 287 bytes (21 masked instructions). Steam's frame
+// has one more dword: it keeps Usage in a stack slot ([ebp-8]) and compatibleWithThisPedStat in ebx, where VC10 keeps
+// Usage in ebx. No form tested.
 // (ifconv, 2026-11-14) Only the first stage has to be refused, and the original's arms are 7 first, -1 in a block:
 // with stage 1 off alone (no `over` patch), `if (!bTestForUsedOccupations) return 7; return -1;` and `if (!bTest...)
 // { return 7; } else { return -1; }` already give the original's end exactly: the jump optimiser's `over` rule never

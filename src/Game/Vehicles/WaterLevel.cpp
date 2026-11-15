@@ -2465,6 +2465,12 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 7237b0 (by hand: the only close Steam function). VC10 gives Steam's frame
+// (0xd8) from this source, so in Steam's build the four Start*Waves locals are NOT memory locals: `if (0)` passing
+// their addresses (cl 13 7 masked, 61 bytes) puts VC10 939 bytes off Steam, and `volatile` (cl 13 11, 97 bytes) 1237,
+// so Steam is evidence against both. VC10 was 4 bytes off: the index test's order (YLoop first in Steam and in 1.0's
+// asm, `[esp+34h]` being the outer loop's counter, where Android's text tests XLoop first) and the Magnitude2D's two
+// loads. With `YLoop != 0 && XLoop != 0` VC10 is 2 bytes off and cl 13 103 masked (from 106).
 // (copyprop, 2026-11-15) C2's copy propagation (symptom 1057) keeps a copy only when a call or pointer store between
 // it and a use may write the local or its source. The original propagates P1.m_Z and P4.m_Z, so P1 and P4 don't escape,
 // and it keeps the four Start*Waves copies, so those four locals escape (their addresses passed to a call or stored),

@@ -1251,6 +1251,9 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 56b1d0 (by hand: the only close Steam function). VC10 compiles this text
+// to it byte for byte, so Steam backs the text as it is; the DotProduct's term order left is cl 13's symbol numbering
+// only, which VC10 doesn't share.
 // (fresh3, 2026-11-15) The text now follows libGTASA's rows everywhere (line-diff: no hunk of ours alone, same code):
 // pVw is `RwCameraGetViewWindow(TheCamera.m_pRwCamera)`, as row 1275's one column (a macro, W3) and the missing
 // Camera.h row (no RwCamera * operator) show, and each frustumTri block with its ScanWorld call is in braces (one tab

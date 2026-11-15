@@ -684,6 +684,9 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 6c3810 (by hand: the only close Steam function). VC10 is 11 bytes off it,
+// only two stack slots swapped (the m_pSubTask copy at [ebp-8] in Steam, [ebp-4] here, and a float the other way).
+// pNewSubTask declared ahead of newTaskType, or d2d ahead of d2: no change in either compiler.
 // (fresh2, 2026-11-15) libGTASA's rows and the DWARF's inlined CTimer::GetTimeInMilliseconds sites (lines 1084, 1129
 // and 1138) give the two timer statements. The LOS test is `if (CTimer::GetTimeInMilliseconds() - m_LastLosTime >
 // ms_iLosFreq)` with the store reading the timer again (1084: the call at column 6, the `-` at 38). newtime is set just

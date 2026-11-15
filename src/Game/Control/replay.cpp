@@ -2008,6 +2008,8 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// (steamdr, 2026-11-15) VC10 against Steam's 463c50 from this text: 2205 bytes (251 masked instructions), same frame;
+// Steam's replay code differs (steam2). No form tested.
 // (misc3, 2026-11-15) Why ours is rotated, read in C2 (loop_rotate_latch_ok 1078478d, loop_rotate_header_exits
 // 10784680; docs/symptoms/2026-11-15-0323-*): a `while` whose body ends in a switch gets an EMPTY latch (a label and a
 // jmp, logged by helpers/rotate/rot.py), and an empty latch stops rotation only when it is the header's next block,

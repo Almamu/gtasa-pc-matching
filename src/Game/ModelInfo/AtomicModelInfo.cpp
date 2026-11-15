@@ -139,6 +139,8 @@ struct UpgradePrefix
     int32 id;
 };
 
+// (steamdr, 2026-11-15) VC10 against Steam's 4ce530 from this text: 350 bytes (81 masked instructions), frame 0xbc
+// against Steam's 0xc0, as steam2 found. No form tested.
 // the prefix tables are locals here, built on the stack after the upgrade test, where Android's are static
 void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
 {

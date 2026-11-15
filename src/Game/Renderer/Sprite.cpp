@@ -550,6 +550,9 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+// (steamdr, 2026-11-15) Steam's VC10 copy is 754ff0 (by hand: the only close Steam function; 70e2d0's is 755120). VC10
+// is 6 bytes off it, one swap of the same kind as cl 13's gap: Steam stores vertex 1's colour before loading
+// TopRightrgba, VC10 loads the pointer first. No form tested.
 // (fresh2, 2026-11-15) Checked against #2305's memory-edge rule for the extra dependence edges idasched found missing.
 // Reading CSprite::m_f2DNearScreenZ and m_fRecipNearClipPlane at each use, so that each global load gets an edge from
 // every earlier store through maVertices, gives 22 masked: it adds reloads, and the size grows to 293. So the original
@@ -630,6 +633,8 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (steamdr, 2026-11-15) Steam's VC10 copy is 755120 (by hand: the closest Steam function). VC10 is 88 bytes (37 masked
+// instructions) off it; no form tested.
 // (fresh2, 2026-11-15) As 70e1c0: line-diff shows only the two declarations' widths (`const float`), and none of
 // tonight's exact rules other than the scheduler's (#2528, already replayed by idasched) applies. The stores' order is
 // fixed by priorities and dependence edges inside one 81-instruction region.

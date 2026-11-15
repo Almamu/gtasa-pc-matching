@@ -296,6 +296,11 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 4f2c60 (by hand: the only close Steam function). VC10 compiles this text
+// to it byte for byte, `mov eax, 0FFFFF827h` included, and every other form recorded below takes VC10 off Steam: the
+// nested `if (err == noErr)` blocks (cl 13 9 masked, 66 bytes; VC10 70 bytes), a merged `long` result (cl 13 7, 96;
+// VC10 76), `err = invalidTrack;` with the rest in an else and one `return err;` (cl 13 2, 63; VC10 45). So Steam backs
+// the early returns and `return invalidTrack;` as written.
 // (movzx, 2026-11-15) C2's demanded-bits pass (1072C8AB) widens a 16-bit def to `mov r32, imm32` only when its dest is a
 // variable, and constant propagation (10734D48) leaves the constant a variable only when a SECOND def reaches its
 // return. invalidTrack is in eax, so that def was one of the eax call results: the original's invalidTrack shared its

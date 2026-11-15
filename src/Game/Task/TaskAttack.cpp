@@ -1446,6 +1446,9 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 64ab10 (by hand). VC10 is 1494 bytes (123 masked instructions) off it,
+// largely where Steam leaves the function for code elsewhere (`jmp 64b265`) and drops a call this text makes, so the
+// re-release changed this code; no form tested.
 // (fresh2, 2026-11-15) The 7 masked instructions are one source difference. The original works out currentCombo (`movsx
 // edi, byte [esi+24h]; sub edi, 4; imul edi, 88h; add edi, m_aComboData`) in the SAME block as the chainsaw test's
 // weapon-type load, and reads m_nComboSet again for `cmp byte [esi+24h], 4` after the audio call. cl never moves a load
@@ -6690,6 +6693,10 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 6481d0 (by hand: the only close Steam function). VC10 is 2 bytes off it:
+// AI_FWD_BAK's `nChooseSide == 2` arm is `mov al, dl` in Steam (as in 1.0) and `mov al, 2` in VC10 from this text.
+// FIXED_FWD/FIXED_BAK moved to the switch's top (after FIXED_RHS, between, or first), as libGTASA's rows put them: VC10
+// 2 to 4 bytes, cl 13 unchanged at 2 masked. No other form tried.
 // (fresh2, 2026-11-15) libGTASA's line table settles the first switch's case order. The original has 8 lines between
 // AI_SIDE's `else if (nChooseSide == 1)` (8289) and AI_FWD_BAK's anim test (8297), so FIXED_FWD and FIXED_BAK aren't
 // there; the switch's first 17 lines (8249-8266) hold them with FIXED_LHS and FIXED_RHS. Moving FIXED_FWD/FIXED_BAK

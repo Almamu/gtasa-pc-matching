@@ -1326,6 +1326,14 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 }
 
 #ifdef NONMATCHING
+// (steamdr, 2026-11-15) Steam's VC10 copy is 4edce0 (by hand: the only close Steam function). Its bike clamp starts
+// `fldz; fsub st(1), st(0)`: the original subtracts 0 from the speed before clamping, as the walking path's `(fRatio -
+// unk_8ae69c) / unk_b613cc` does with its tuning values. `fRatio = (fForwardSpeed - 0.0f) / 1.0f;` gives Steam's whole
+// bike clamp in VC10 (529 bytes off elsewhere, from 683; 163 masked instructions from 179) and cl 13 0 masked
+// instructions (from 5), 3 bytes: the three later clamps' first `jnp` now goes to the second test where the original's
+// goes straight to the store of 1.0. `- 0.0f` alone is 5 masked (35 bytes); `* 1.0f` or `/ (1.0f - 0.0f)` are the same
+// as `/ 1.0f`, which VC10 folds, so the divisor rests on cl 13 only. MAX(0.0f, MIN(1.0f, x)) for the other clamps
+// brings VC10 to 131 but cl 13 to 15 masked.
 // (copyprop, 2026-11-15) C2's copy propagation (symptom 1057): a use reached only by `fRatio = fForwardSpeed` reads
 // fForwardSpeed unless something between them may write either. There's no call between the copy and the clamp, so
 // making either escape changes nothing (`if (0)` passing &fRatio or &fForwardSpeed: the compares still use st(1), 857 and
@@ -1426,7 +1434,7 @@ void CAEPedAudioEntity::Service()
             else
                 fShirtFlapMaxVol = unk_8ae650;
 
-            fRatio = fForwardSpeed;
+            fRatio = (fForwardSpeed - 0.0f) / 1.0f;
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
             fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 

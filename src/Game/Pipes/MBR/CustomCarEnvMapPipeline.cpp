@@ -502,6 +502,10 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
     return TRUE;
 }
 
+// (steamdr, 2026-11-15) Steam's VC10 copy is 5f40a0 (by hand). It's 632 bytes (230 masked instructions) off VC10's code
+// for this text, and not by form: Steam divides each sector difference by the sector size in each arm (`fsub; fdiv`),
+// where 1.0's asm and this text multiply by a reciprocal computed once, and its frame is 0x38 against 0x3c. So the
+// re-release changed this code, and Steam can't settle the dot product's x term.
 // A draft, compiled as CustomPipeRenderCB calls it. The code lines up, but for its frame: the original keeps the sizes and their
 // inverses in other slots, and fst where this has fstp
 // 0x5D8590: not in Android's source, which only has one environment map pass, so it keeps its placeholder. Slides the second

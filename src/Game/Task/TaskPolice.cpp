@@ -969,6 +969,8 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (steamdr, 2026-11-15) VC10 against Steam's 6badf0 from this text: 1444 bytes (37 masked instructions), same frame. No
+// form tested.
 // (deadst, 2026-11-15) The store itself comes from a reader cl folds late, not volatile: in the not-mad-driver arm,
 // `uint16 mi = m_pCriminal->m_nModelIndex; int32 s; if (mi) s = (int32)CModelInfo::GetModelInfo(mi); else s = 0;
 // if (bDebug) printf("%d", s); return NULL;` (bool bDebug = false in the m_bRandomise block) gives the original's

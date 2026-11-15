@@ -352,6 +352,11 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
                                 winRect.bottom - winRect.top, 0);
 }
 
+// (steamdr, 2026-11-15) Steam's VC10 copy is 779990 (by hand: the only Steam function close to VC10's code for this
+// source, same opening). It's a changed source, so it can't back a form here: Steam's aspect list is 0.75 for
+// FULLSCREEN and 0.6, 0.625, 0.5625 for WIDESCREEN, and its format string has capital Xs (16 masked instructions, 190
+// bytes off). One hint: Steam tests the flag dword-wide (`test dword ptr [vm.flags], 1`), where VC10 narrows this
+// source and `!= 0`, `== rwVIDEOMODEEXCLUSIVE` and an RwBool local alike to `test byte ptr`.
 // Not accepted, and not in NONMATCHING as sub_745cc0 and sub_745dc0 need its register argument: the original reads the
 // flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
 // Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
