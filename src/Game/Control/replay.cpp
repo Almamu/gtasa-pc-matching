@@ -831,6 +831,8 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // the test goes) are all straightened before the scheduler runs (the log has `merge`, `pull` and `copy` ahead of
 // `sched`; only `order final` after it), and a frame local's load never depends on stores through pMatrix, so Right
 // can't gain successors (its address stored in a static pointer changes nothing).
+// (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
+// whole case (it differs from +44 on).
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
@@ -1141,6 +1143,8 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 // other way round, an else-if chain and a ternary into the local didn't move it. The second clamp's lower test is
 // `!(x > 3.0f)` (the original's `je`), not `x <= 3.0f`. Offset assigned from a CVector or member by member, and Cos
 // written out at each use, changed nothing that's left.
+// (asm2, 2026-11-15) `CVector CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;` (the target first) is
+// 91 masked instructions against 8.
 void CReplay::ProcessLookAroundCam()
 {
     if (bAllowLookAroundCam)
@@ -2051,13 +2055,16 @@ void CReplay::Update()
 // calls. What differs: the original inlines CMatrix::ScaleAll's two calls in the camera packet (5), where cl calls the
 // out-of-line copy (the logging compiler scores them weighted=111 against inlT=74; ScaleAll's other callers call it
 // in the original too), so everything after is 0x5c bytes on; the original keeps the EH state's -1 in edi across the
-// loop, where cl keeps Interpolation there; and the original saves each placement new's pool handle for its unwind
-// funclet ([esp + 0x74]), where cl saves the packet pointer and works the handle out again.
+// loop, where cl keeps Interpolation there. The placement news take the pool handle from a variable, as
+// DealWithNewPedPacket's PedRef does: the front end saves a placement argument for the unwind funclet only when it's a
+// variable or has a call in it, and works a plain expression out again inside the funclet
+// (docs/symptoms/2026-11-15-2035-eh-state-numbers-stores-and-funclet-order.md). With it the funclets are the original's.
 // FAKEMATCH (#1062): the packets that have no class are read by offset, as RecordThisFrame writes them
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, float Interpolation,
                                              uint32 *pTimeAdvanced)
 {
     CVehicle *pVehicle;
+    int32 VehicleRef;
     CBulletTraces::Init();
     while (true)
     {
@@ -2076,27 +2083,33 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     switch (pUpdate->field_30)
                     {
                     case VEHICLE_TYPE_TRAIN:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CTrain(pUpdate->field_1a, MISSION_VEHICLE);
                         break;
                     case VEHICLE_TYPE_BOAT:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CBoat(pUpdate->field_1a, MISSION_VEHICLE);
                         break;
                     case VEHICLE_TYPE_CAR:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CAutomobile(pUpdate->field_1a, MISSION_VEHICLE, true);
                         break;
                     case VEHICLE_TYPE_TRAILER:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CTrailer(pUpdate->field_1a, MISSION_VEHICLE);
                         break;
                     case VEHICLE_TYPE_QUADBIKE:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CQuadBike(pUpdate->field_1a, MISSION_VEHICLE);
                         break;
                     case VEHICLE_TYPE_MONSTERTRUCK:
-                        pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                        VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                        pVehicle = new (VehicleRef)
                             CMonsterTruck(pUpdate->field_1a, MISSION_VEHICLE);
                         break;
                     }
@@ -2126,7 +2139,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
                 {
-                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                    VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                    pVehicle = new (VehicleRef)
                         CHeli(pUpdate->field_1a, MISSION_VEHICLE);
                     pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
                     pVehicle->m_nVehicleFlags.bUnknown59 = true;
@@ -2152,7 +2166,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
                 {
-                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                    VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                    pVehicle = new (VehicleRef)
                         CBike(pUpdate->field_1a, MISSION_VEHICLE);
                     pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
                     pVehicle->m_nVehicleFlags.bUnknown59 = true;
@@ -2178,7 +2193,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
                 {
-                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                    VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                    pVehicle = new (VehicleRef)
                         CBmx(pUpdate->field_1a, MISSION_VEHICLE);
                     pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
                     pVehicle->m_nVehicleFlags.bUnknown59 = true;
@@ -2204,7 +2220,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
                 {
-                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                    VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                    pVehicle = new (VehicleRef)
                         CPlane(pUpdate->field_1a, MISSION_VEHICLE);
                     pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
                     pVehicle->m_nVehicleFlags.bUnknown59 = true;
@@ -2230,7 +2247,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
                 {
-                    pVehicle = new (m_VehiclePoolConversion[pUpdate->field_1] << 8)
+                    VehicleRef = m_VehiclePoolConversion[pUpdate->field_1] << 8;
+                    pVehicle = new (VehicleRef)
                         CTrain(pUpdate->field_1a, MISSION_VEHICLE);
                     pVehicle->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
                     pVehicle->m_nVehicleFlags.bUnknown59 = true;

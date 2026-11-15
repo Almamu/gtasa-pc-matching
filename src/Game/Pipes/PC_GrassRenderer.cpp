@@ -121,6 +121,16 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (ivsr, 2026-11-15) What the original's loop end needs, from tiny cases of the loop optimiser (t1-t6): cl keeps a
+// counter that counts up and compares it with the limit re-read from memory only when the counter is still needed
+// (as a value, or as a scaled index of an array of 1-, 2-, 4- or 8-byte elements) or the limit isn't provably
+// invariant (a global, or a parameter whose address is taken); otherwise it counts the trip down (`dec`). And it gives
+// all addresses with the same stride from the same counter ONE pointer (offsets as leas or displacements), even for
+// separate arrays (the second as a difference from the first) or separate `&t[k].V1`-style expressions; three pointer
+// variables stepped by hand also share one (a second group, not merged with the counter's). Neither applies to
+// Android's text, and no tested form gave three pointers with the same stride: the original's v1-v3 are three
+// unmerged induction pointers (C2's pairing in 10742b27 refuses for a different basic induction variable, step or
+// type, or when both candidates are flagged), which no natural source shape tried here produces.
 // (fresh, 2026-11-15) 127 -> 79 masked instructions (642 -> 424 bytes): the outer loop as a `while` with TriIdx stepped
 // in the body after the three pointers (Android's v1-v3 through pCurrTriPlant), so the front end doesn't lay it out
 // increment-first and loop_find doesn't flag it (#2460). The fade, alpha and colour code and the whole inner loop now

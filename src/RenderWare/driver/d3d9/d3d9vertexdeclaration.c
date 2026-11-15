@@ -53,7 +53,6 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
     return stride;
 }
 
-#ifdef NONMATCHING
 /* (rwcom, 2026-11-13) Why the last 4 lines can't come from the bracket classes found so far: read the four temporaries'
    numbers mod 4 off the last `commute` lines of the D3DCOLOR (line of dst[2]) and UBYTE4N (dst[0]) remainders, one
    compile per class. Each class adds a fixed vector to (D3DCOLOR dst+1, D3DCOLOR dst[0], UBYTE4N dst[2],
@@ -88,6 +87,10 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    RwFastRealToUInt32 in the dead argument slots and a 16-byte frame, where cl gives them a 32-byte frame of their own;
    the loops and the D3DCOLOR and UBYTE4N cases' constants also take other registers. Each case returning on its own
    had cl fold the size to a constant */
+/* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
+   D3DCOLOR and UBYTE4N remainders (FAKEMATCH #2668), which keep the subtraction order; rwsdk3's probe bracket round
+   `src->y * 255.0f` isn't needed with them. */
+/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstV3d, each loop walks a copy of mem, dst */
 /* (rwsweep, 2026-11-15) OPERAND RANK (commute), not scheduling or allocation: still 4 lines off
    d3d9vertexdeclaration.obj, all in D3DCOLOR's `0xff - ...` remainder, where the SDK object subtracts dst[0] ([ecx])
    before dst[-1] and every register is already the SDK's. The requirement is rwcom's below: dst+1's temporary at 1
@@ -162,10 +165,11 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
             }
             else
             {
-                dst[1] = (RwUInt8)RwFastRealToUInt32((src->y * 255.0f));
+                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                 dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                dst[2] = 0xff - dst[3] - dst[1] - dst[0];
+                /* FAKEMATCH (#2668): volatile reads keep the SDK object's subtraction order */
+                dst[2] = 0xff - dst[3] - *(volatile RwUInt8 *)&dst[1] - *(volatile RwUInt8 *)&dst[0];
             }
 
             src++;
@@ -229,7 +233,8 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                 dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                 dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                dst[0] = 0xff - dst[2] - dst[3] - dst[1];
+                /* FAKEMATCH (#2668): as D3DCOLOR's */
+                dst[0] = 0xff - dst[2] - dst[3] - *(volatile RwUInt8 *)&dst[1];
             }
 
             src++;
@@ -342,7 +347,6 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
 
     return D3D9VertexTypeSize[type];
 }
-#endif
 
 /* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
    VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */

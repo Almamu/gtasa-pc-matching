@@ -969,6 +969,9 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
+// (asm3, 2026-11-15) The `volatile uint16` store in a dead `if (0) { KeepModel: ...; return NULL; }` block right after
+// the partner loop, reached by a goto from the mad-driver test (one `||` goto or three ifs): the optimiser lays the
+// block out right after its goto before register allocation, so the layout and the pull stay (1689-1695 bytes).
 // (steamdr, 2026-11-15) VC10 against Steam's 6badf0 from this text: 1444 bytes (37 masked instructions), same frame. No
 // form tested.
 // (deadst, 2026-11-15) The store itself comes from a reader cl folds late, not volatile: in the not-mad-driver arm,

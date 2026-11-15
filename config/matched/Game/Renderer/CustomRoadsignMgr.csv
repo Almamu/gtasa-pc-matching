@@ -10,6 +10,6 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6feb70,src/Game/Renderer/CustomRoadsignMgr.cpp,?drawPlateTextEE@@YAEPADHPAURwRaster@@PAG1@Z,matching,304,90,,,,
 6feca0,src/Game/Renderer/CustomRoadsignMgr.cpp,?CreateRoadsignTexture@CCustomRoadsignMgr@@CAPAURwTexture@@PADH@Z,matching,192,90,,,,
 6fed60,src/Game/Renderer/CustomRoadsignMgr.cpp,?SetupRoadsignAtomic@CCustomRoadsignMgr@@CAPAURpAtomic@@PAU2@PADH@Z,matching,64,90,,,,
-6feda0,src/Game/Renderer/CustomRoadsignMgr.cpp,?CreateRoadsignAtomicA@CCustomRoadsignMgr@@CAPAURpAtomic@@MMHPAD000HE@Z,nonmatching,1328,90,,,,
+6feda0,src/Game/Renderer/CustomRoadsignMgr.cpp,?CreateRoadsignAtomicA@CCustomRoadsignMgr@@CAPAURpAtomic@@MMHPAD000HE@Z,matching,1328,90,,,,
 6ff2d0,src/Game/Renderer/CustomRoadsignMgr.cpp,?CreateRoadsignAtomic@CCustomRoadsignMgr@@SAPAURpAtomic@@MMHPAD000HE@Z,matching,128,90,,,,
 6ff350,src/Game/Renderer/CustomRoadsignMgr.cpp,?RenderRoadsignAtomic@CCustomRoadsignMgr@@SAPAURpAtomic@@PAU2@ABVCVector@@@Z,matching,192,90,,,,

@@ -141,6 +141,8 @@ struct UpgradePrefix
 
 // (steamdr, 2026-11-15) VC10 against Steam's 4ce530 from this text: 350 bytes (81 masked instructions), frame 0xbc
 // against Steam's 0xc0, as steam2 found. No form tested.
+// (asm2, 2026-11-15) An invented debug flag's dead stores of NULL into both first prefixes, a dead second def of i
+// ahead of the first loop and a separate j for the second: no change (43 masked), the first NULL test still folds.
 // the prefix tables are locals here, built on the stack after the upgrade test, where Android's are static
 void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
 {

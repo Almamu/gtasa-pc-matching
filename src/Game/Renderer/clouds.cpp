@@ -346,6 +346,9 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
+// (asm3, 2026-11-15) ch5's `* 1.0f` node probes after each vertex argument's `* 30.0f`, 0-12 per argument, greedy in
+// argument order: six on the first poly's last vertex and six on the second's first move the first difference from +30e
+// to +537, and no count on any later argument moves it further, so the second poly needs another kind of node.
 // Triage (tri3, 2026-11-13): region, M. As ch5's note below: the first difference (+30e) is the first poly's region
 // break, 6 nodes later in the original; the missing #615 nodes are what's left to find.
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green

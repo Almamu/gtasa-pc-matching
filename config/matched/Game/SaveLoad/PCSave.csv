@@ -1,5 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 619010,src/Game/SaveLoad/PCSave.cpp,??0C_PcSave@@QAE@XZ,matching,16,90,,,,
+619020,src/Game/SaveLoad/PCSave.cpp,?GetSlotPC@CGenericGameStorage@@SAPAHH@Z,matching,16,90,,,,
 619030,src/Game/SaveLoad/PCSave.cpp,?GetSlotFileNamePC@CGenericGameStorage@@SAPADH@Z,matching,16,90,,,,
 619040,src/Game/SaveLoad/PCSave.cpp,?SetSaveDirectory@C_PcSave@@SAXPBD@Z,matching,32,90,,,,
 619060,src/Game/SaveLoad/PCSave.cpp,?SaveSlot@C_PcSave@@QAECC@Z,matching,64,90,,,,

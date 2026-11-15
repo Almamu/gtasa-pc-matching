@@ -985,6 +985,8 @@ void CMenuManager::PrintStats()
 // shaded, the blips, the place under the cursor and the legend. Z hides the menu
 // Also tried (p2c, 2026-11-12): the section loop's products, sums, right-hand sides and CRect arguments bracketed at
 // all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
+// (asm2, 2026-11-15) 1 to 24 identity inline probes (KeepIt(m_field78) or KeepIt(true)) at the end of the section test
+// change the code (13 to 178 masked).
 void CMenuManager::PrintMap()
 {
     static bool8 status;

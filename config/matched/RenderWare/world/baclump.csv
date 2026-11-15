@@ -31,7 +31,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 749e40,src/RenderWare/world/baclump.c,_RpLightGetClump,matching,16,90,,,,
 749e50,src/RenderWare/world/baclump.c,_RwCameraGetClump,matching,16,90,,,,
 749e60,src/RenderWare/world/baclump.c,_RpAtomicClone,matching,272,90,,,,
-749f70,src/RenderWare/world/baclump.c,_RpClumpClone,nonmatching,592,90,,,,
+749f70,src/RenderWare/world/baclump.c,_RpClumpClone,matching,592,90,,,,
 74a1c0,src/RenderWare/world/baclump.c,_DestroyClumpLight,matching,64,90,,,,
 74a200,src/RenderWare/world/baclump.c,_DestroyClumpCamera,matching,64,90,,,,
 74a240,src/RenderWare/world/baclump.c,_RpClumpSetCallBack,matching,32,90,,,,

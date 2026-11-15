@@ -469,6 +469,10 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
+/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), all still 71 (47 masked): the version read once through
+   a volatile copy in each arm, an RWERROR in each arm (77), the version test as an empty then-arm, a ?: with identical
+   arms on the flags argument (either call or both), a volatile flags read, and unreachable statements after the
+   `goto` (C2 drops them before the scratch walk, so they take no turn). */
 /* (vc6sched, 2026-11-15) rothook: the `lea reg, &version` and flags pushes are round-robin picks (arm 1: lea eax,
    flags ecx; arm 2: lea edx, flags eax). The SDK's are eax/edx in both arms, so each arm has ONE more round-robin turn
    between its `&version` lea and its flags load (an ecx pick whose instruction a later pass deleted, or one coloured
