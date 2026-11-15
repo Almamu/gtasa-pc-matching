@@ -542,6 +542,10 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // Left, 8 bytes, operand order only: the original computes vecMove's x*x before y*y and loads vecMove.x first in the
 // dot product's x term (here y*y first, vecForward.x first). Assigning vecMove.y first fixes the first two (17 bytes:
 // the stores then go y first), the constructor, Magnitude*, DotProduct's argument order and Normalise order don't.
+// (frame2, 2026-11-15) 8 -> 4 bytes: a bracket round the move test's x*x (#1706) puts it first, as the original has
+// it (brackets round y*y, round both, the whole sum, or the sum swapped don't). Left: the dot product's x term,
+// vecMove.x loaded first in the original. Not moved by DotProduct's argument order, the sum written out in either
+// order with or without a bracket round its x term, or the two Normalise calls swapped (6).
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -606,7 +610,7 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         vecMove.z = 0.0f;
 
         bool bBackwards = false;
-        if (vecMove.x * vecMove.x + vecMove.y * vecMove.y > 0.0f)
+        if ((vecMove.x * vecMove.x) + vecMove.y * vecMove.y > 0.0f)
         {
             CVector vecForward(atomicLtm->up);
 
