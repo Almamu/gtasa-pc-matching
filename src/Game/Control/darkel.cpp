@@ -636,11 +636,9 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
         if (FindPlayerVehicle(-1, false))
         {
             FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
-            FindPlayerPed(-1)->GetWeapon()->m_nAmmoInClip =
-                FindPlayerPed(-1)->GetWeapon()->m_nAmmoTotal <
-                        CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), 1)->m_nAmmo
-                    ? FindPlayerPed(-1)->GetWeapon()->m_nAmmoTotal
-                    : CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), 1)->m_nAmmo;
+            FindPlayerPed(-1)->GetWeapon()->m_nAmmoInClip = MIN(
+                FindPlayerPed(-1)->GetWeapon()->m_nAmmoTotal,
+                CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), 1)->m_nAmmo);
             FindPlayerPed(-1)->ClearWeaponTarget();
         }
     }
