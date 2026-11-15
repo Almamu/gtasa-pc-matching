@@ -11245,15 +11245,16 @@ static inline void DisableControlsCamera(CPad *pPad)
 // zoom block's `cmp eax, edi` / `mov [esi+0C8h], edi`, where the original has a local `mov di, 3` and immediates),
 // and 0x12: weight 0, no preferred register (memory). The uses of each constant are the same in both; what differs
 // is how the split cuts them into pieces, so the gap isn't a constant use missing from or added to the source.
-// (constsplit, 2026-11-15) How the pieces come about (symptom 2026-11-15-2300): the split only cuts a dropped range
-// at kill points, and a constant has no def, so its first piece spans everything from its load block to its last
-// reads. Here the first pass's only kill of 0x12/2/6/3 is one pressure point (all four lists' single k28), and 6 and
-// 2 then shrink by ~44 blocks a pass and break up only in passes 4-7, once the pressure-point and post-pick kills of
-// the ranges coloured in between reach them: 6's reads at the train test and the car arm's test become one piece
-// (weight 1, ebx) in pass 4; 2's train and garage-mode reads are rewritten outside the split between passes 3 and 4
-// (they're immediates in ours), and its remaining pieces come out at weight -4..-1 (memory). So the cut follows from
-// the whole colouring order of every range that crosses these blocks, not from the constant's own uses: no single
-// statement near 5280a8 decides it, and no form was found.
+// (constsplit, 2026-11-15) How the pieces come about (symptom 2026-11-15-2210): the split cuts a dropped range only
+// where a kill point lies on EVERY path between two reads, and a constant has no def, so its first piece runs from its
+// load block to its last read. Here the first pass's only kill of 0x12/2/6/3 is one pressure point, on one path only
+// (so no cut: the pieces run on through it, with a reload on that path), and 6 and 2 stay single pieces through passes 1-3. In pass 3
+// the bool JustGoneOutOfObbeCam (the tail; a byte live across calls, so ebx only) takes ebx while 2's piece still
+// reaches the tail: 2 has a byte read (the train test's `cmp cl, 2`), so it's left with no byte register and C2
+// (107794c1) turns its byte reads into immediates at once. The original keeps that read as `cmp cl, bl`, so its 2
+// piece there was cut off from the tail (or coloured) before any byte range took ebx. Probes: Android's nested
+// `if (!CanTryObbeCam) { if (... == OBBE_CAM_CONTROL) ... }` gives identical code; an `int` JustGoneOutOfObbeCam (not
+// a form) still leaves `cmp cl, 2`, since other byte ranges take ebx too. No backed form found.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
