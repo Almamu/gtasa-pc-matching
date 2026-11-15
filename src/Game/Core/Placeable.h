@@ -199,6 +199,7 @@ public:
     void Insert(CMatrixLink *pLink);
     void Remove();
     CMatrixLink *GetPrevious() const { return m_pPrev; }
+    CMatrixLink *GetNext() const;
 };
 
 class CMatrixLinkList
@@ -219,6 +220,7 @@ public:
     void MoveToFreeList(CMatrixLink *pLink);
     void MoveToList1(CMatrixLink *pLink);
     void MoveToList2(CMatrixLink *pLink);
+    CMatrixLink *GetLastInList1();
     int32 GetNumFree();
     int32 GetNumUsed1();
     int32 GetNumUsed2();

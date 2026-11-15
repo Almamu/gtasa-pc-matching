@@ -8925,6 +8925,12 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 }
 
 #ifdef NONMATCHING
+// (idac1, 2026-11-15) By the inliner's rule (docs/symptoms/2026-11-15-0217-*) the 20 FindLinkPointer symbols are
+// kept because the CLinkAddress argument is a member read that FindLinkPointer reads twice (region and index); only a
+// local argument would free them, which changes the code, and libGTASA's DWARF has the parameter by value. The CVector
+// constructors' x/y are kept as they're sums with member reads. SetMoveSpeed(0.0f, 0.0f, 0.0f) is no cheaper (its body
+// builds its own CVector temporary: deficit still 22), and dropping the unused Result saves 2 (20). Nothing natural
+// reaches 22.
 // (c1num, 2026-11-14) What the locals class holds at its peak (ida/pool kit's sym/free hooks, a compile cut after
 // this function): 92 live at the end of the split pass, 86 before the first late temporary, against the 64 that
 // would leave out its third pool (544). 20 of them are the ten FindLinkPointer calls' Link parameter and its split

@@ -1195,6 +1195,13 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (solo101, 2026-11-15) 41 -> 19 instructions (the frame's slots all the original's now): the world transform's x line
+// reads pToList[C].x, not TempListX, as libGTASA's columns have it (3040: the first `*` 15 columns after the `=`, 12
+// characters of operand, where 3041's y line has TempListX's), and as the original's asm does; TempListX's third
+// reference was what put it a slot below EndTri and NumSect. Left: the four Point-first list x sums (708f23, 708fd8,
+// 7094a5, 70955e) are C2's second commute of the sum, ranked by its two address temporaries (line 1391: the
+// (1 - Interp) product over tv6203 at 103.fcb8 goes before Interp's over tv6212 at 103.3a20), so it's their numbers,
+// not the text; the second edge's fxch pair, the plane's [edx + eax] and the bunch copy's lea are operand order too.
 // (s24, 2026-11-13) S4 (macro vs CMaths::Min/Max) doesn't apply: the twelve CMaths::Min/Max calls are Android's and
 // their code already matches; a sequence diff leaves only the slot pair, the plane's [eax + edx] and the world
 // transform's fld st(1)/st(0) choice. Unchanged.
@@ -1674,7 +1681,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                 {
                                                     const float TempListX = pToList[C].x;
-                                                    pToList[C].x = TempListX * pEntity->GetMatrix().GetRight().x +
+                                                    pToList[C].x = pToList[C].x * pEntity->GetMatrix().GetRight().x +
                                                                    pToList[C].y * pEntity->GetMatrix().GetForward().x +
                                                                    pEntity->GetPosition().x;
                                                     pToList[C].y = TempListX * pEntity->GetMatrix().GetRight().y +
