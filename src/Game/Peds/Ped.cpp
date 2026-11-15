@@ -1874,18 +1874,20 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
     {
         float fStepDist = m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep();
 
-        // PC multiplies by one constant each, where Android divides by 0.3f
-        // FAKEMATCH (#2504): the original's columns are a multiply and a divide with the constant first, as Android's
-        // `(1.5f * fStepDist) / 0.3f`, which cl doesn't fold
+        // Android's text (the two GetPlayerData() arms as Android writes them), and the third without Android's
+        // parentheses round `1.5f * fStepDist`: with them cl 13 multiplies by 1.5f and divides, without them it folds
+        // the chain into one multiply by 5.0f, as the original does. VC10 gives the Steam re-release's bytes (5ffbd0)
+        // for this text, and also with the parentheses; the earlier `fStepDist * (2.0f / 0.3f)` form is 71 masked
+        // instructions off Steam's (#2504)
         if (GetPlayerData())
         {
             if (m_pGroundPhysical)
-                nNumChecks = MAX(4.0f, CMaths::Ceil(fStepDist * (2.0f / 0.3f)));
+                nNumChecks = MAX(4.0f, CMaths::Ceil(2.0f * fStepDist / 0.3f));
             else
-                nNumChecks = MAX(2.0f, CMaths::Ceil(fStepDist * (1.0f / 0.3f)));
+                nNumChecks = MAX(2.0f, CMaths::Ceil(fStepDist / 0.3f));
         }
         else
-            nNumChecks = (uint8)CMaths::Ceil(fStepDist * (1.5f / 0.3f));
+            nNumChecks = (uint8)CMaths::Ceil(1.5f * fStepDist / 0.3f);
 
         if (!GetPlayerData())
             m_fElasticity *= 2.0f;
