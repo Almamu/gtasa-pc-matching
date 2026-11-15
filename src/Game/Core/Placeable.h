@@ -199,7 +199,7 @@ public:
     void Insert(CMatrixLink *pLink);
     void Remove();
     CMatrixLink *GetPrevious() const { return m_pPrev; }
-    CMatrixLink *GetNext() const;
+    CMatrixLink *GetNext() const { return m_pNext; }
 };
 
 class CMatrixLinkList

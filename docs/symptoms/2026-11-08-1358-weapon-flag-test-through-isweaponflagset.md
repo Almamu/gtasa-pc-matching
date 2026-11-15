@@ -8,3 +8,8 @@ a bit-field, or `(m_nFlags >> 8) & 1`) gives `test ch, 1`. Seen in `ProcessComma
 
 **Try:** `->IsWeaponFlagSet(WEAPONINFO_THROW)`. The inline's `(m_nFlags & flag) != 0` compiles to the shift and test, and
 the function came out at the original's size at once.
+
+The same holds where Android's text has `m_nFlags & WEAPONINFO_AIMWITHARM` (Camera.cpp's 8763/8961/9086,
+`CPlayerPed::DoesPlayerWantNewWeapon`, `CanIKReachThisTarget` and the jet pack's `ProcessControlInput`) and where our
+own `GetAimWithArm()` read the bit-field: only `IsWeaponFlagSet` gives the original's bytes at every one of those sites
+(cntblk, 2026-11-15).

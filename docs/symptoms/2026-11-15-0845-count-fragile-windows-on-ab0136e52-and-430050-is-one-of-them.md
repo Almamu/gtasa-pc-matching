@@ -46,3 +46,10 @@ window is at +2..+3 and +20..+22, as the drafts above declare 16 more symbols.
 
 None of the drafts in these units matches at any shift from 0 to 84: Camera 51b850 and 527fa0, ControllerConfig 52f590
 and 531f20, PedGroup 5f8900, shopping 49ae70, 49af10 and 49b010, carctrl's six, and specialfx 723750.
+
+518500's two groups, pinned with pads (cntblk, 2026-11-15): the earlier symbol sits between Placeable.h's `CMatrixLink`
+(line 202) and WeaponInfo.h's getters (line 239), and the later one after text.h's `class CText` line (`CText::Get` or
+`TheText`): pads anywhere from Ped.h's `class CPed` down to text.h's `class CText` move it, pads after Camera.cpp's last
+`#include` don't. The later group's shift less the earlier group's must stay in -1..+8. An edit that changes both groups
+by different amounts (a +2 in Placeable.h with a +7 / -9 pair further down) fails at -2 and is fixed by any +1..+9 that
+only Camera.cpp reads between the two, such as TaskPolice.h's DWARF declarations.
