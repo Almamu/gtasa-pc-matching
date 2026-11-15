@@ -1263,7 +1263,7 @@ void CPlane::PreRender()
     }
     else if (GetModelIndex() == 520)
     {
-        float fNozzleAngle = m_nSuspensionHydraulics * HALFPI / HARRIER_NOZZLE_ROTATE_LIMIT;
+        float fNozzleAngle = HALFPI * m_nSuspensionHydraulics / HARRIER_NOZZLE_ROTATE_LIMIT;
 
         // the Harrier's nozzles are its middle-wheel frames
         SetComponentRotation(m_aCarNodes[CAR_WHEEL_LM], ROT_AXIS_X, fNozzleAngle, true);

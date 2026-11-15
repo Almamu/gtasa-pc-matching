@@ -1782,7 +1782,7 @@ void CBulletTraces::Render()
             float lifeRatio = (float)lifeTime / (float)aTraces[i].LifeTime;
             float invLifeRatio = 1.0f - lifeRatio;
 
-            float traceAlpha = invLifeRatio * aTraces[i].Opaqueness;
+            float traceAlpha = aTraces[i].Opaqueness * invLifeRatio;
             RwIm3DVertexSetRGBA(&traceVertices[0], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[1], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[2], 255, 255, 128, 0);

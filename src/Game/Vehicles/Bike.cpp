@@ -1627,7 +1627,7 @@ void CBike::ProcessControl()
 
         if (m_aWheelRatios[i] < 1.0f && GetStatus() == STATUS_PLAYER)
         {
-            float fShake = g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB()) * 0.1f;
+            float fShake = 0.1f * g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB());
             fSurfaceShakePad = CMaths::Max(fSurfaceShakePad, fShake);
         }
 
@@ -3280,7 +3280,7 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
             }
         }
         else if (pVehicle->GetGasPedal() < 0.0f &&
-                 fForwardSpeed > pVehicle->pHandling->Transmission.m_fMaxReverseVelocity * 1.5)
+                 fForwardSpeed > 1.5 * pVehicle->pHandling->Transmission.m_fMaxReverseVelocity)
         {
             if (pAnimWalkBack == NULL ||
                 (pAnimWalkBack->GetBlendAmount() < 1.0f && pAnimWalkBack->GetBlendDelta() <= 0.0f))
@@ -3289,7 +3289,7 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
         }
         else
         {
-            if (bIsPlayer && fForwardSpeed < pVehicle->pHandling->Transmission.m_fMaxReverseVelocity * 1.5)
+            if (bIsPlayer && fForwardSpeed < 1.5 * pVehicle->pHandling->Transmission.m_fMaxReverseVelocity)
                 fReqLeanFwd = -1.0f;
 
             if (pAnimStop && pAnimStop->GetBlendDelta() >= 0.0f)

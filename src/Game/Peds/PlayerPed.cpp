@@ -1657,7 +1657,7 @@ void CPlayerPed::EvaluateTarget(CEntity *pTarget, CEntity **ppOldTarget, float *
             if (fPedDistance > 1.0f)
                 fTestTargetValue = fTestTargetValue / CMaths::Sqrt(CMaths::Sqrt(fPedDistance));
 
-            fTestTargetValue = FindTargetPriority(pTarget) * fTestTargetValue;
+            fTestTargetValue *= FindTargetPriority(pTarget);
 
             if (fTestTargetValue > *pOldTargetValue)
             {
@@ -2729,7 +2729,7 @@ void CPlayerPed::ProcessControl()
                 }
 
                 SetLookFlag(fCamHeading, true, false);
-                SetLookTimer(CTimer::GetTimeElapsedInMilliseconds() * 5.0f);
+                SetLookTimer(5.0f * CTimer::GetTimeElapsedInMilliseconds());
             }
             else
                 ClearLookFlag();
