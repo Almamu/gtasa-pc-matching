@@ -520,8 +520,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fRolloffFactor = 1.6f;
         WeaponPlaneFrequencyIndex = (m_nLastWeaponPlaneFrequencyIndex + 1) % 2;
         m_nLastWeaponPlaneFrequencyIndex = WeaponPlaneFrequencyIndex;
-        fPrimaryFrequencyScalingFactor =
-            fPrimaryFrequencyScalingFactor * gfWeaponPlaneFrequencyVariations[WeaponPlaneFrequencyIndex] * 0.7937f;
+        fPrimaryFrequencyScalingFactor *= gfWeaponPlaneFrequencyVariations[WeaponPlaneFrequencyIndex] * 0.7937f;
     }
     else if (AudioEvent == 152)
     {
@@ -561,7 +560,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         if (fNormalisedDistance <= fNearDistance)
         {
             float fNearVolume = fEventVolume - 3.0f;
-            fStereoShotVolume = CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance) + fNearVolume;
+            fStereoShotVolume = fNearVolume + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);
             fMonoShotVolume = fNearVolume;
         }
         else
@@ -580,7 +579,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
                 fStereoShotVolume = CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance) +
                                     20.0f * CMaths::Log10(fStereoVolumeRatio) + fEventVolume;
                 fMonoShotVolume =
-                    20.0f * CMaths::Log10((1.0f - fDistanceRatio) * (1.0f - 0.7071f) + 0.7071f) + fEventVolume;
+                    fEventVolume + 20.0f * CMaths::Log10((1.0f - fDistanceRatio) * (1.0f - 0.7071f) + 0.7071f);
             }
         }
     }
@@ -591,7 +590,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
     }
 
     fShotFrequencyScalingFactor =
-        fPrimaryFrequencyScalingFactor * (CAEAudioUtility::GetRandomNumberInRange(-0.02f, 0.02f) + 1.0f);
+        fPrimaryFrequencyScalingFactor * (1.0f + CAEAudioUtility::GetRandomNumberInRange(-0.02f, 0.02f));
 
     if (MainLeftID != -1)
     {

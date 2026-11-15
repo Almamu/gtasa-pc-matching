@@ -16,6 +16,12 @@
 #include <stdio.h>
 #include <string.h>
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant): libGTASA has every operation of the heading conversions in FindNodePairClosestToCoors,
+// FindNodeOrientationForCarPlacement and FindNodeCoorsForScript at one column, a macro's
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 CPathFind ThePaths;
 
 Int32 NumTempExternalNodes;
@@ -1621,7 +1627,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         Diff = pNodeClosest->GetCoors() - pNodeClosestOther->GetCoors();
         Diff.z = 0.0f;
         Diff.Normalise();
-        *pOrientation = (CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI);
+        *pOrientation = RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
     }
     else
     {
@@ -1675,7 +1681,7 @@ float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
     Diff.z = 0.0f;
     Diff.Normalise();
 
-    return CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI;
+    return RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
 }
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
@@ -1787,9 +1793,8 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
     CPathNode *pCurrentNode = FindNodePointer(CurrentNode);
     CPathNode *pNewNode = FindNodePointer(NewNode);
 
-    *pOrientation = (CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
-                                   pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
-                     180.0f / PI);
+    *pOrientation = RADTODEG(CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
+                                           pNewNode->GetCoors().y - pCurrentNode->GetCoors().y));
 
     if (pCurrentNode->Width == 0)
     {

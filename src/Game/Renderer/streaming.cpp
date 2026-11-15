@@ -513,8 +513,8 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
 
     int32 visAreaSector = radius / 50.0f;
 
-    nMiddleX = CMaths::Floor(posn.x / 50.0f + 60.0f);
-    nMiddleY = CMaths::Floor(posn.y / 50.0f + 60.0f);
+    nMiddleX = SECTOR_FROM_COORD(posn.x);
+    nMiddleY = SECTOR_FROM_COORD(posn.y);
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
@@ -680,8 +680,8 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     MinY = posn.y - radius;
     MaxY = posn.y + radius;
 
-    nMiddleX = CMaths::Floor(posn.x / 50.0f + 60.0f);
-    nMiddleY = CMaths::Floor(posn.y / 50.0f + 60.0f);
+    nMiddleX = SECTOR_FROM_COORD(posn.x);
+    nMiddleY = SECTOR_FROM_COORD(posn.y);
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
     nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
@@ -1839,8 +1839,8 @@ void CStreaming::DeleteRwObjectsAfterDeath(const CVector &posn)
     int32 nLeft, nBottom, nRight, nTop;
     int32 i;
 
-    posnSectorX = CMaths::Floor(posn.x / 50.0f + 60.0f);
-    posnSectorY = CMaths::Floor(posn.y / 50.0f + 60.0f);
+    posnSectorX = SECTOR_FROM_COORD(posn.x);
+    posnSectorY = SECTOR_FROM_COORD(posn.y);
 
     for (i = 0; i < 120; i++)
     {
@@ -2228,8 +2228,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     if (ms_memoryUsed < memory)
         return;
 
-    posnSectorX = CMaths::Floor(TheCamera.GetPosition().x / 50.0f + 60.0f);
-    posnSectorY = CMaths::Floor(TheCamera.GetPosition().y / 50.0f + 60.0f);
+    posnSectorX = SECTOR_FROM_COORD(TheCamera.GetPosition().x);
+    posnSectorY = SECTOR_FROM_COORD(TheCamera.GetPosition().y);
 
     dirX = TheCamera.GetMatrix().GetForward().x;
     dirY = TheCamera.GetMatrix().GetForward().y;

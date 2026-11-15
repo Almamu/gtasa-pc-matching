@@ -2034,6 +2034,16 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CVector2D's operator+ (582780) for this
 // function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
+// (small, 2026-11-15) The squares' order can't come from the source text: both are (mul m m) of the same kind, so
+// their Sethi-Ullman counts are equal and the hash of radarPt's split-member numbers decides (x $450, y $604); source
+// order would only count if the counts differed. libGTASA's rows (Vector2D.h:29, `*` at col 50, `+` 54, `*` 58)
+// show the original's Magnitude written `x * x + y * y`, as ours is. radarPt.y is numbered after the WHOLE function's
+// locals-class symbols, so one no-code `{ CVector2D zz = CVector2D(1.0f, 2.0f); zz.x = zz.y; }` anywhere (top,
+// before or after the blip loops, the end) takes y to $705-$737 (wrapped: the squares then come out in the
+// original's order), but it also moves the first copy's TransformRealWorldPointToRadarSpace temp.x from a reused
+// $479 to a fresh $580, above gTransformCos $524, which turns that copy's two products round (10 bytes). So the
+// original has extra locals-class symbols that leave temp.x's low number free: two coupled conditions (y in
+// $683-$1132 with x near $450, and the first copy's temp.x below $524).
 // 8 bytes off (24 before ch21's note below), in the two copies of LimitRadarPoint inlined for the "you are here" sprite and the players' arrows: the
 // original squares x before y for the magnitude, and keeps the reciprocal on the x87 stack after scaling y (`fld y; fmul
 // st(1)`, popped where the branches meet), where this squares y first and scales y with `fmul` from memory. Writing

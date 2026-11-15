@@ -2749,6 +2749,9 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (small, 2026-11-15) Cases leaving by `break` to one shared `return 0;` at the end, with `default:` and the old
+// `break` cases each returning DefWindowProcA: 1212-1258 bytes off from +5 (all ten `return 0`s, all but WM_CLOSE's,
+// only those after WM_CLOSE with or without WM_TIMER's), as the DefWindowProcA cases then get calls of their own.
 // (idajmp, 2026-11-14) The empty case's copy follows a jmp, so it merges into the first identical `xor eax, eax; jmp`
 // in the epilogue's jump list (docs/symptoms/2026-11-14-2316-*), and that list holds the returns in reverse source
 // order: WM_CLOSE's would have to be written after every other `return 0`, or be threaded there late. WM_CLOSE falling

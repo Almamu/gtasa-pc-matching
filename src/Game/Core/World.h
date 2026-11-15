@@ -7,6 +7,20 @@
 #include "Sector.h"
 #include "../Maths/Vector.h"
 
+// A world coordinate in sectors and in LOD sectors (the frustum triangles CWorldScan::ScanWorld takes): libGTASA's
+// line table has each frustumTri line's load, divide and add at the one column of the right-hand side's start, a macro's,
+// in ScanWorld, GetObjectsInFrustum and RequestObjectsInFrustum. Names ours (#2596; Android has none). The body's
+// brackets are its #615 scheduler nodes: ScanWorld's last block needs them to put its second CWorldScan::ScanWorld's
+// pushes among the first stores. CEntity::Add and Remove convert a big building's rect with WORLD_TO_LOD_SECTOR too.
+#define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)
+#define WORLD_TO_LOD_SECTOR(x) (((x) / 200.0f) + 15.0f)
+// The sector a world coordinate is in, before clamping. Android's (its Entity.cpp, where the name is marked as its own,
+// unconfirmed): wherever the original wrote `CMaths::Floor(x / 50.0f + 60.0f)` into an int, libGTASA has the load,
+// divide, add and conversion all at the column where the right-hand side starts, so the line went through a macro.
+// Android's parameter is `f`, which cl 13's preprocessor also replaces inside `50.0f` and `60.0f` (C2059 'bad suffix on
+// number'), so the parameter is `x` here.
+#define SECTOR_FROM_COORD(x) CMaths::Floor((x) / 50.0f + 60.0f)
+
 class CBox;
 class CColLine;
 class CColPoint;

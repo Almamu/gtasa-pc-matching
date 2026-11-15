@@ -963,6 +963,15 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // left (masked diff) is the hydraulics test's load order: the original loads the member (`movzx eax`) before the
 // fadd and the limit after, this the limit first; the Yoda test, `!(<)`, int32 casts and thrust as `(1 + t) * 0.5`,
 // `0.5 * (t + 1)` or `/ 2.0f` all keep the 8 bytes at 10 and 18 ints, and 1-3 unused floats lose the blends.
+// (frame, 2026-11-15) The rudder's and ailerons' angles are NOT fAngle in this build, whatever libGTASA's lines say: cl
+// passes a named float local to a call through its slot (`fstp [fAngle]; mov ecx, [fAngle]; push ecx`, as both
+// elevators here do, and as each libGTASA split does at its site), and the original pushes these three with `push ecx;
+// ...; fstp [esp]`, the code of an expression argument. Written as fAngle, each gives fAngle stores and reloads there,
+// which put it in a slot of its own with fSecondRetractAngleL (the original packs it with fExtendFlapAngle and
+// fRotationDirn, live apart), and that repacks every 4-byte slot (1071-1537 bytes each, 2285 all three). So those
+// three lines are this build's text, and libGTASA's separate fAngle lines are mobile's. The propeller as libGTASA
+// writes it, `fRotationDirn * 2.0f * m_fPropellerAngle`, keeps the frame and is 8 bytes off: the hydraulics test's
+// load order only (a temporary count, not the frame).
 void CPlane::PreRender()
 {
     int32 alpha = 255;
@@ -1056,7 +1065,7 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
-            // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
+            // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
             quat.Set((RwV3d *)&vecDirn, m_fYawControl * (PLANE_RUDDER_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
 
@@ -1091,7 +1100,7 @@ void CPlane::PreRender()
                 vecDirn.Normalise();
             }
 
-            // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
+            // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
             quat.Set((RwV3d *)&vecDirn, fExtendFlapAngle + m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f));
             quat.Get(matrix.GetRwMatrix());
             if (fExtendFlapsMult > 1.0f)
@@ -1114,7 +1123,7 @@ void CPlane::PreRender()
 
                 vecDirn.x *= -1.0f;
 
-                // FAKEMATCH (#2371): the original sets fAngle on a line of its own first, as Android does (1071-2285 bytes off)
+                // the angle is the argument itself, not fAngle (#2371): see the note above PreRender
                 quat.Set((RwV3d *)&vecDirn, m_fRollControl * (PLANE_AILERON_ANGLE * PI / 180.0f) - fExtendFlapAngle);
                 quat.Get(matrix.GetRwMatrix());
                 if (fExtendFlapsMult > 1.0f)
