@@ -192,6 +192,9 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
    the SDK object has no code there. Unchanged or worse: vertexStream set again ahead of the size (79), the base index
    loop as a `for` over an index (133), as `while (numMeshes--)` (129), or reading a stream pointer of its own in the
    loop (160) */
+/* (rwcol3, 2026-11-15) The Lock's buffer or the create's &vertexBuffer read through resEntryHeader->vertexStream[0]
+   give the same bytes (vertexStream is a folded copy, so the macro's second naming adds nothing); the stride read
+   that way in the create or in vbSize is worse (83). tv730 needs +7 on vbSize and no textual form found gives it */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

@@ -393,6 +393,11 @@ static int D3D9VertexElementSortCB(const void *pA, const void *pB);
    `dynamic = TRUE; numStreams = 2;`, gives numStreams ebx (`mov ebx, 2` / `mov ebx, 1`; 253 -> 224 lines off). But
    the call then still pushes geometry from ebx, and the two stores come after the call where the SDK object has
    them before it, so it isn't kept */
+/* (rwcol3, 2026-11-15) The requirement above checked with a probe: passing RpAtomicGetGeometry(atomic) to
+   _rpD3D9AddDynamicGeometry ends geometry's first piece at the numMorphTargets tests, and numStreams then takes ebx
+   from its two defs as in the SDK object (`mov ebx, 2` / `mov ebx, 1`; 90 -> 75 masked), but the argument is then
+   atomic->geometry, not the SDK's reload of geometry from its slot (253 -> 263 unmasked), so it isn't kept.
+   RpGeometryGetNumMorphTargets for the two tests and the empty-stream loop through vertexStreams change nothing */
 static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
