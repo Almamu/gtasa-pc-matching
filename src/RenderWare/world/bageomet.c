@@ -551,6 +551,15 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
    constant 1's range must be coloured (weight > 0, taking edx as the SDK's `mov edx, 1` shows), so numVerts' later
    range is left eax; here the 1's piece is dropped to memory at weight <= 0. No backed form found for the extra use
    of 1 */
+/* (rwcol2, 2026-11-15) The model's numbers. The 1's piece over the flags' tests is range 24 (prio 0, weight -3, free
+   ecx edx; changing the tests' 1 to 3 removes it). A use of 1 against memory there adds 1 to its weight (a probe
+   store of 1 to a global after the flags gave prio 5, weight -2), so it needs four such uses (+4) to be coloured, and
+   ecx must be gone as well: with ecx free it would still pick ecx, as numVerts' range (28, prio -14, weight 6) has
+   edx as its only free register and adds 100 x 6 to edx's score. The SDK object's `mov edx, 1` can then also be a
+   round-robin scratch pick (its later scratch loads run edx, eax, ecx, edx, eax), which only needs numVerts' range
+   28 left without a register: weight <= 0 (6 now: 2 for each of its four uses less 2), or edx taken by a range
+   coloured ahead of it that overlaps b0-b15. The function's code is the SDK object's everywhere else, so no statement
+   with code of its own fits; none found */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
     RpGeometry *geometry;
