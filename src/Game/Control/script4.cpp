@@ -62,6 +62,8 @@
 #include "../Weapons/explosion.h"
 #include <string.h>
 #define DEGTORAD(x) ((x) * PI / 180.0f)
+// GET_OBJECT_HEADING's conversion has its operations at one column (1333), a macro (Maths.h's is a constant)
+#define RADTODEG(x) ((x) * 180.0f / PI)
 
 // Camera.cpp
 extern bool gPlayerPedVisible;
@@ -522,7 +524,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     case 845:  // COMMAND_ROTATE_OBJECT
         CollectParameters(4);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        fHeading = pObj->GetHeading() * RADTODEG;
+        fHeading = RADTODEG(pObj->GetHeading());
         if (fHeading < 0.0f)
             fHeading += 360.0f;
         TargetRotation = *(float *)&ScriptParams[1];
