@@ -9926,6 +9926,10 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 }
 
 #ifdef NONMATCHING
+// (wl12b, 2026-11-15) Requirement 2's cheap levers fail: the three `gbExitCam[camId] = true; return false;` exits
+// as gotos to one shared tail (each alone or all three) give byte-identical code, and a volatile read of curTime at
+// the t division, the start time's store, the end time's sum or both stores (and GetTimeInMilliseconds() read again
+// there) all make it worse (sequence diff 160 -> 168..246 lines). So curTime's prio isn't set by its own reads' blocks.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 528f70 (by hand: the only close Steam function). VC10 is 1419 bytes (205
 // masked instructions) off it, at the same frame (0x8f4); no form tested.
 // (camdr, 2026-11-15) EXACT REQUIREMENT, from the frame log and frame-model.py's packing (helpers' realign.py pairing of
