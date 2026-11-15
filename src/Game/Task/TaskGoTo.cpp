@@ -199,8 +199,9 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed *pPed)
         CVector2D vDir;
         vDiff.FromSubtract(vTarget, vPedPos);
         const float dz = CMaths::Abs(vPedPos.z - vTarget.z);
-        vDir.x = vDiff.x;
-        vDir.y = vDiff.y;
+        // one assignment through CVector2D::operator=(const CVector &) where Android sets x and y: PC's copy of that
+        // operator (6672f0) starts this file's run, and no other file here emits it
+        vDir = vDiff;
         const float fDistSqr = vDir.MagnitudeSqr();
         vDir.Normalise();
         if (pPed->GetPedIntelligence()->GetTaskDuck(false))

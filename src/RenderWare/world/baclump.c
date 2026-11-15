@@ -1789,6 +1789,10 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 }
 
 #ifdef NONMATCHING
+/* (rwheld, 2026-11-15) Not the declaration count that turned 8001e0's pair (AA3, a window of 4 in every 64): 1 to 67
+   unused `RwInt32` declarations after this function's locals, ahead of them, in the inlined callback, in
+   RpClumpForAllAtomics, and 1 to 67 file-scope statics ahead of the callback, all leave the same 2 (a 64 window would
+   have shown in each sweep). */
 /* (rwz2, 2026-11-15) #2542's rules don't apply: libGTASA's DWARF has no result variable in RpClumpClone (only
    clumpCloneStatus and clone) and every value read once is already the inlined RpClumpForAllAtomics' or callback's
    parameter. In VC6's scheduler log the two reloads sit in a block of their own with equal priority (81920, height

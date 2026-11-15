@@ -145,6 +145,7 @@ public:
         y = y & 15;
         return ms_aRepeatSectors[x + y * 16];
     }
+    static CPtrListDoubleLink &GetMovingEntityPtrList();
     static CPtrListDoubleLink &GetObjectsWithControlCodePtrList();
     // the increment first, as every copy in this binary has it (cmp 0xffff; jae to the clear)
     static void AdvanceCurrentScanCode()

@@ -46,8 +46,12 @@ enum
 class CMessages
 {
 public:
+    enum
+    {
+        MAX_NUM_BRIEF_MESSAGES = 8
+    };
     static CQueuedMessage BIGMessages[7][4];
-    static CQueuedMessage BriefMessages[8];
+    static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
     static CPreviousMessage PreviousBriefs[20];
 
     static void Init();

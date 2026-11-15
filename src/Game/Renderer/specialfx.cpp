@@ -869,8 +869,8 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
         {
             CVector *pVec = &m_aCheckPtArray[i].m_pointDir;
 
-            pVec->x = cos(fHeading * PI / 180.0f);
-            pVec->y = sin(fHeading * PI / 180.0f);
+            pVec->x = cos(DEGTORAD(fHeading));
+            pVec->y = sin(DEGTORAD(fHeading));
             pVec->Normalise();
 
             return;
@@ -1194,7 +1194,7 @@ void C3dMarkers::User3dMarkersDraw()
             RwV3d pos = ms_user3dMarkers[i].pos;
             RwFrame *pFrame = RpClumpGetFrame(pClump);
 
-            pos.z += CMaths::Sin(m_angleDiamond * PI / 180.0f) * 0.25f;
+            pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
 
             RwFrameSetIdentity(pFrame);
             RwFrameTranslate(pFrame, &pos, rwCOMBINEREPLACE);
@@ -1782,7 +1782,7 @@ void CBulletTraces::Render()
             float lifeRatio = (float)lifeTime / (float)aTraces[i].LifeTime;
             float invLifeRatio = 1.0f - lifeRatio;
 
-            float traceAlpha = invLifeRatio * aTraces[i].Opaqueness;
+            float traceAlpha = aTraces[i].Opaqueness * invLifeRatio;
             RwIm3DVertexSetRGBA(&traceVertices[0], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[1], 255, 255, 128, 0);
             RwIm3DVertexSetRGBA(&traceVertices[2], 255, 255, 128, 0);
@@ -1880,7 +1880,7 @@ void CBrightLights::Render()
         if (aBrightLights[CurrentLight].DistToCam < 45.0f)
             Alpha = 255;
         else
-            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f)) * 255.0f;
+            Alpha = 255 * (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f));
 
         switch (CurrentType)
         {
@@ -2157,7 +2157,7 @@ void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
     case 2:
     case 3:
         Slide = TimeVal + (TimeValSmall / 1000.0f);
-        BuildCamMatrix(pCamMatrix, CVector(Slide * 6.0f - 1249.3f, -224.5f, 1064.2f),
+        BuildCamMatrix(pCamMatrix, CVector(-1249.3f + Slide * 6.0f, -224.5f, 1064.2f),
                        CVector(-1265.4f, -207.5f, 1053.2f));
         break;
     case 10:
@@ -2172,7 +2172,7 @@ void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
     case 25:
         Slide = TimeVal - 22 + (TimeValSmall / 1000.0f);
         BuildCamMatrix(pCamMatrix, CVector(-1479.0f, -290.5f, 1099.54f),
-                       CVector(-1428.0f, -256.7f, Slide * 3.0f + 1057.3f));
+                       CVector(-1428.0f, -256.7f, 1057.3f + Slide * 3.0f));
         break;
     default:
         pCamMatrix->SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 16383) * (TWOPI / 16384.0f));
@@ -2507,7 +2507,7 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
             if (fCamRange < fSize + 12.0f)
             {
                 if (fCamRange > fSize + 1.0f)
-                    pMarker->rwColour.alpha = a * (1.0f - (fSize + 12.0f - fCamRange) * (1.0f - 0.65f) / 11.0f);
+                    pMarker->rwColour.alpha = a * (1.0f - (1.0f - 0.65f) * (fSize + 12.0f - fCamRange) / 11.0f);
                 else
                     pMarker->rwColour.alpha = a * 0.65f;
             }
@@ -2624,7 +2624,7 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
             if (fCamRange < fSize + 12.0f)
             {
                 if (fCamRange > fSize + 1.0f)
-                    pMarker->rwColour.alpha = a * (1.0f - (fSize + 12.0f - fCamRange) * (1.0f - 0.65f) / 11.0f);
+                    pMarker->rwColour.alpha = a * (1.0f - (1.0f - 0.65f) * (fSize + 12.0f - fCamRange) / 11.0f);
                 else
                     pMarker->rwColour.alpha = a * 0.65f;
             }

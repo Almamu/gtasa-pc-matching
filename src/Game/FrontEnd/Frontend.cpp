@@ -903,6 +903,13 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (tvapply, 2026-11-15) With #2579's late-temp log: the late temps start at tv1440 and tv1528 is the 89th, all made by
+// the function VN walk ahead of the section test (6 for the Z key test, 2 per member store, 23 for the zoom block, 12
+// for max_n..max_e, 6 for xxx/yyy, 8 for `m_field5a && !m_field5b`, 2 parens in the first DrawRect's CRect). With k
+// more c1 symbols ahead of the loop's $Ts and d fewer late temps ahead of tv1550, the test (tv first against $1025) and
+// the CRect ($T first against $1029) both hold only for 2d + k = 24, 25 or 26, and k can't pass c1's slack of 16. The
+// only byte-neutral removals are the two `(MAP_OFFSET_ - 140.0f)` brackets (d = 2); max_n..yyy declared first and then
+// assigned keeps every $T. So no natural form found.
 // (symnum, 2026-11-15) Redone with #2565's rule and the sym/free hooks. The `$T`s in the products are the inlined
 // StretchX/StretchY return temporaries (two returns, so kept): each site holds two c1 numbers (new_size and the return
 // temporary, which reuses the freed `this`), so the section test's are $939/$953/$957/$1025 and the CRect's

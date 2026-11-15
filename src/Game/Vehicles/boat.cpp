@@ -30,6 +30,9 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 
+// Android's DEGTORAD: libGTASA has each conversion's operations at one column (boat.cpp:782)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
 extern "C" RwRaster *unk_c228a8;  // the water's raster: Android gets it from gpWaterTex
@@ -169,7 +172,7 @@ void CBoat::PreRender()
     SetComponentRotation(m_aBoatNodes[6], 2, -m_fSteerAngle, true);
     SetComponentRotation(m_aBoatNodes[7], 2, -m_fSteerAngle, true);
 
-    int nPropAlpha = (1.0f - MIN(1.0f, 2.0f * m_fEngineSpeed / (PI / 8.0f))) * 255.0f;
+    int nPropAlpha = 255.0f * (1.0f - MIN(1.0f, 2.0f * m_fEngineSpeed / (PI / 8.0f)));
     int32 nCompStatic = 8;
     int32 nCompMoving = 9;
     float fRotationDirn = 1.0f;
@@ -785,7 +788,7 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
     fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
     float fSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
-    SetSteerAngle(fSteerSquared * (pHandling->fSteeringLock * PI / 180.0f));
+    SetSteerAngle(fSteerSquared * DEGTORAD(pHandling->fSteeringLock));
 }
 
 void CBoat::DebugCode()
