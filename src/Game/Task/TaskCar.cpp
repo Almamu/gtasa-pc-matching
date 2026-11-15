@@ -510,6 +510,12 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (dupetail, 2026-11-15) At 63ed39 (AfterSimpleCarAlign's vtable load) the original is one turn further round
+// (eax for our edx) with every instruction ahead of it the same, so the original generated one more scratch use (or
+// four) that a merge took away. Not from these written-out forms: the bike path's own AfterSimpleCarAlign copy
+// (`else pNextSubTask = CreateNextSubTask_AfterSimpleCarAlign(pPed);` with the FINISHED arm and one `break`, as the
+// WAIT_FOR_DOOR case is written, or a copy and `break` after the ALIGN `if`) is 10 sequence lines worse, and `return
+// CreateSubTask(...)` for the ALIGN, door-not-ready FINISHED, !HasAchievedDoor or WAIT_FOR_DOOR arm is ~175 worse.
 // (steam2, 2026-11-14) The second switch's cases are laid out in this source's order in Steam (662780) and 1.0 (both
 // tables read case by case); Steam's only out-of-order target is SET_PED_IN_AS_PASSENGER's, the FINISHED stub right
 // after GO_TO_CAR_DOOR's code, i.e. the tail merging described below, not a case moved.

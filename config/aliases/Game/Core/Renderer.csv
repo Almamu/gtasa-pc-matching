@@ -45,7 +45,9 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gbFirstPersonRunThisFrame@@3_NA,unk_b6ec20
 ?m_CurrentColours@CTimeCycle@@2VCColourSet@@A,_ZN10CTimeCycle16m_CurrentColoursE
+?m_alphaEntityList@CVisibilityPlugins@@0V?$CLinkList@UAlphaObjectInfo@CVisibilityPlugins@@@@A,_ZN18CVisibilityPlugins17m_alphaEntityListE
 ?m_alphaEntityList@CVisibilityPlugins@@2V?$CLinkList@UAlphaObjectInfo@CVisibilityPlugins@@@@A,_ZN18CVisibilityPlugins17m_alphaEntityListE
+?m_alphaUnderwaterEntityList@CVisibilityPlugins@@0V?$CLinkList@UAlphaObjectInfo@CVisibilityPlugins@@@@A,_ZN18CVisibilityPlugins27m_alphaUnderwaterEntityListE
 ?m_alphaUnderwaterEntityList@CVisibilityPlugins@@2V?$CLinkList@UAlphaObjectInfo@CVisibilityPlugins@@@@A,_ZN18CVisibilityPlugins27m_alphaUnderwaterEntityListE
 ?m_bInfraredVision@CPostEffects@@2_NA,_ZN12CPostEffects17m_bInfraredVisionE
 ?m_bNightVision@CPostEffects@@2_NA,_ZN12CPostEffects14m_bNightVisionE

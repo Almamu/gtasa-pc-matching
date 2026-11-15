@@ -13,6 +13,7 @@ _ZN14CGrassRenderer8ShutdownEv,__placed_f5daba0,0
 _ZN17CPPTriPlantBuffer5FlushEv,__placed_f5db0c0,0
 _sub_5DAAE0,__placed_f5daae0,0
 _sub_5DAAF0,__placed_f5daaf0,0
+_sub_5DAB80,__placed_f5dab80,0
 _sub_5DAC40,__placed_f5dac40,0
 _sub_5DAC60,__placed_f5dac60,0
 _sub_5DAC80,__placed_f5dac80,0
@@ -55,6 +56,7 @@ loc_5db1f0,__placed_f5db1d0,32
 loc_5db205,__placed_f5db1d0,53
 loc_5db245,__placed_f5db1d0,117
 nullsub_130,__placed_f856700,0
+nullsub_358,__placed_f5dab90,0
 nullsub_359,__placed_f5dac70,0
 pushTriPlant_,__placed_f5db1d0,0
 sub_850800,__placed_f850800,0

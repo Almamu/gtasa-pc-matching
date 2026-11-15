@@ -2,6 +2,9 @@
 
 Family: locals
 
+**Retracted** (2026-11-15-0251-*): compiled fresh, the maps are the same with and without the comment lines and the
+`& 0xF`. The edges here came from objects that parallel `try-func` runs had left in the compile cache.
+
 **Symptom:** a header change that `il-dump.py --function` shows adding no symbol ahead of a count-fragile function (every
 number it refers to the same) still moves that function's window under uniform `/FI` shifts. On 97f43e295, Vehicle.h's
 `GetBodyDirtLevelUInt8` given `& 0xF` (no new symbol, Camera.cpp doesn't use it) left `ProcessArrestCamOne` (518500) and

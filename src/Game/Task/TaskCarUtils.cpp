@@ -1194,6 +1194,16 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (dupetail, 2026-11-15) #2551's lever (cl colours before it merges tails) read against the tie: pAnim's range runs
+// from `if (pAnim)` to GetLocalPositionToOpenCarDoor's argument and pays -n in about 110 blocks it spans
+// unreferenced, tv1778 lives in blk67 alone, so any change has to take ranges off pAnim's spanned blocks. Writing a
+// join out goes the wrong way: `m_fGroundZCoord = vecRoadHeight.z;` in each water/boat/else arm 30 -> 27 (each copy
+// is a `this` reference in a block pAnim spans), `vecOffset = m_nZFlag == 2 ? ... : ...;` 27. The one pair the
+// source writes out where pAnim is live and the original's code is one merged copy is the two `vecOffset.z =
+// m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);` (sunk n=6 at 1507, one `this` range each), and
+// sharing them would give pAnim +1 (31 > 30), but no source joins them without testing m_fGroundZCoord again. Still
+// 30/30: Android's `if (fMod >= 10.0f)` in ALIGN (order 407), Android's `fBlendDelta = 0.0f` initialiser,
+// `return false;` in each of the last three arms, OPEN_OUTSIDE's 577 test folded into its `if`.
 // (col2, 2026-11-14) The GETOUT block's (blk67) referenced ranges are pVehicle (cost 2), pAnim (8), tv1778 (6),
 // tv1693 (4) and $T40949 (8); the anim id's edi and the second hierarchy load add none. A codeless extra name adds no
 // range either, so all of these leave the tie at 30/30 (order 410 against 132): `const int animId =

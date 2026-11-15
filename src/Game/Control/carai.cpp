@@ -628,6 +628,19 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
+// (idac1, 2026-11-15) What can hold those numbers (docs/symptoms/2026-11-15-0216-*, -0217-*): the front end's
+// temporaries (every FindPlayerCoors(-1) copy, the Join argument's) and the named locals are numbered before inlining,
+// at their first use, so they move all three sites alike; only the inline calls between the sites move one site. In
+// this order the original holds one more from SLOWLY_DRIVE_TOWARDS_PLAYER_2's tests to APPROACHPLAYER_FARAWAY, none by
+// DO_DRIVEBY_CLOSE and one more again by ESCORT's test, so it differs in the inline calls of three windows, not in a
+// declaration or a temporary. The inline calls in them that keep a number: each GetPosition()'s return temporary, its
+// `this` when that's pTargetEntity, each Sqrt's argument, GetMoveSpeed's `this` (a FindPlayerVehicle() result),
+// GetPedIntelligence()'s return temporary and GetTaskPrimary's GetTask; FindSwitchDistanceClose, GetModelIndex (it
+// widens an int16) and GetIsLawEnforcer keep none. Their natural other forms change the code: m_pPedIntelligence
+// (98 bytes), m_vecMoveSpeed (3380), FindSwitchDistanceClose for the 240 test (3315). A number held only during
+// APPROACHPLAYER_CLOSE's GetPosition() copies and given back before its Sqrt's argument (+1 there, 0 after) would need
+// the copies inside another inline callee's body, which libGTASA's DWARF rules out (Sqrt and the four GetPosition()
+// are inlined straight into lines 758-759). No natural form found.
 // (c1num, 2026-11-14) One held c1 number is NOT enough: measured with a probe that holds exactly one c1 number and
 // adds no code (`template <class T> inline T KeepIt(T x) { return x; }` round a call result or a member load; nested
 // copies don't stack, separate ones do, and four of them are the same as none), the three sites each want their own

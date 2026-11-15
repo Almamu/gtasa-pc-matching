@@ -510,6 +510,11 @@ typedef struct
 // Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CQuaternion::Invert (4d37d0) and
 // CAnimBlendHierarchy::SetNumSequences, SetCompressed and SetRunCompressed (4d3800-4d3840) for this function, so the
 // matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
+// (dupetail, 2026-11-15) The turn is not one a written-out copy can supply: every instruction up to the ANP3 reads is
+// the original's, register for register (`lea edx` for iAllocSize's read, `lea eax` for iFlags'), and the original
+// carries on round (cl for iFlags, edx for iAllocSize) where ours goes back to al/ecx, i.e. `iFlags & 1` takes al
+// out of turn here. Writing `pAnimBlock->m_loaded = true;` out in each pAnimBlock arm (with an else) changes
+// nothing there; Android's `if (pAnimBlock) { if (...) } else { ... }` order is worse.
 // (w8g, 2026-11-14) Y6e (an aggregate local moves the scratch rotation) has no aggregate to use here: the DWARF has
 // iAllocSize and iFlags as int32s (1092, 1093), and as an `int32 info[2]` probe they take 8 more bytes of frame (315
 // masked). No change either from animIndex read before m_loaded's store (45 masked) or from `ms_numAnimBlocks++` and
