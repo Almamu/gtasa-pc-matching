@@ -426,8 +426,8 @@ void CEscalator::Update()
                 Coors = Point3 - Diff * (((float)C - StepShift + 1.0f) * 0.4f);
                 pSteps[C]->GetMatrix() = StepMatrix;
                 pSteps[C]->GetMatrix().tx = Coors.x;
-                pSteps[C]->m_pMat->ty = Coors.y;
-                pSteps[C]->m_pMat->tz = Coors.z;
+                pSteps[C]->GetMatrix().ty = Coors.y;
+                pSteps[C]->GetMatrix().tz = Coors.z;
                 pSteps[C]->SetMoveSpeed(MoveSpeed);
                 pSteps[C]->UpdateRwMatrix();
                 pSteps[C]->UpdateRwFrame();
@@ -450,8 +450,8 @@ void CEscalator::Update()
                 Coors = Point1 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
                 pSteps[StepC]->GetMatrix() = StepMatrix;
                 pSteps[StepC]->GetMatrix().tx = Coors.x;
-                pSteps[StepC]->m_pMat->ty = Coors.y;
-                pSteps[StepC]->m_pMat->tz = Coors.z;
+                pSteps[StepC]->GetMatrix().ty = Coors.y;
+                pSteps[StepC]->GetMatrix().tz = Coors.z;
                 pSteps[StepC]->SetMoveSpeed(MoveSpeed);
                 pSteps[StepC]->UpdateRwMatrix();
                 pSteps[StepC]->UpdateRwFrame();
@@ -474,8 +474,8 @@ void CEscalator::Update()
                 Coors = Point3 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
                 pSteps[StepC]->GetMatrix() = StepMatrix;
                 pSteps[StepC]->GetMatrix().tx = Coors.x;
-                pSteps[StepC]->m_pMat->ty = Coors.y;
-                pSteps[StepC]->m_pMat->tz = Coors.z;
+                pSteps[StepC]->GetMatrix().ty = Coors.y;
+                pSteps[StepC]->GetMatrix().tz = Coors.z;
                 pSteps[StepC]->SetMoveSpeed(MoveSpeed);
                 pSteps[StepC]->UpdateRwMatrix();
                 pSteps[StepC]->UpdateRwFrame();
