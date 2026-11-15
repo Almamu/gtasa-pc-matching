@@ -47,7 +47,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6e9940,src/Game/Vehicles/WaterLevel.cpp,?RenderFlatWaterRectangle_OneLayer@CWaterLevel@@SAXHHHHVCRenPar@@000H@Z,matching,832,90,,,,
 6e9c80,src/Game/Vehicles/WaterLevel.cpp,?SetCameraRange@CWaterLevel@@SAXXZ,matching,240,90,,,,
 6e9d70,src/Game/Vehicles/WaterLevel.cpp,?FindNearestWaterAndItsFlow@CWaterLevel@@SAXXZ,matching,1264,90,,,,
-6ea260,src/Game/Vehicles/WaterLevel.cpp,?RenderWakeSegment@CWaterLevel@@SAXAAVCVector2D@@000AAM1111@Z,nonmatching,1600,90,,,,
+6ea260,src/Game/Vehicles/WaterLevel.cpp,?RenderWakeSegment@CWaterLevel@@SAXAAVCVector2D@@000AAM1111@Z,matching,1600,90,,,,
 6ea8a0,src/Game/Vehicles/WaterLevel.cpp,?GetGroundLevel@CWaterLevel@@SA_NABVCVector@@PAMPAUColData@@M@Z,matching,128,90,,,,
 6ea920,src/Game/Vehicles/WaterLevel.cpp,?GetGroundLevel_WS@CWaterLevel@@SA_NABVCVector@@PAMPAUColData@@M@Z,matching,64,90,,,,
 6ea960,src/Game/Vehicles/WaterLevel.cpp,?GetWaterDepth@CWaterLevel@@SA_NABVCVector@@PAM11@Z,matching,144,90,,,,

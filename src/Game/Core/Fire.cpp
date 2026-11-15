@@ -886,9 +886,7 @@ void CFire::ProcessFire()
 
     if (m_fxSysPtr)
     {
-        float fireLevel = m_Strength - (Int32)m_Strength < (m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) / 3500.0f
-                              ? m_Strength - (Int32)m_Strength
-                              : (m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) / 3500.0f;
+        float fireLevel = MIN(m_Strength - (Int32)m_Strength, (m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) / 3500.0f);
         m_fxSysPtr->SetConstTime(true, fireLevel);
     }
 

@@ -3013,25 +3013,17 @@ extern "C"
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
-// Draft, but outside #ifdef NONMATCHING: RenderBoatWakes (6ed9a0) only matches with this body in the file, since
-// cl then knows it never reads fWidthA, so the caller's unset fTimeWidthMult needs no stores (#2173).
-// (solo16, 2026-11-14) In the original's DWARF the Mins are called from 4895/4897 and the Floors from 4896/4898, so
-// it floors in a statement of its own (`fMinU = CMaths::Floor(fMinU);`), and its subtractions are two to a line
-// (4900-4903, `-=` at 10 and 27): the split Floor compiles the same here (377 bytes).
-// (scr2, 2026-11-13) `frame-model.py original`: the original's first slot holds fTexUA with the Min inlines' $T and
-// tv1169-style temporaries, the second tv789/fMinU with the tv1179-style ones, the third TimeAngle; ours packs
-// tv789/fMinU first and the temporaries into fTexVC/fTexUD/fTexVD's slots, so in the original the temporaries were
-// packed before fTexVA..fTexVD. No single or paired +/-1 reference change in the walk (best 8 of 12 groups) and no
-// added live pair (7 of 12) gives that; the subtractions written inside the SetU/SetV calls compile the same.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: slots. TimeAngle/fTexUA/fMinU and three $T
-// vectors in other slots; the fTexV*/fTexU[B-D] slots agree [77/377]
-// the same instructions, with RenderAndEmptyRenderBuffer inlined as in the original, but the original keeps TimeAngle
-// in another stack slot and loads fAlphaA before aAlphaFade[nCurrentSlice + 1] for the second vertex; swapping the
-// product's operands or the declarations changes nothing
-// (p2f) A parentheses search over assignments, comparisons, product terms and call arguments found nothing
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// RenderBoatWakes (6ed9a0) only matches with this body in the file, since cl then knows it never reads fWidthA, so the
+// caller's unset fTimeWidthMult needs no stores (#2173).
+// (frame, 2026-11-15) Matched. Each local position is two statements, `fLocalX = (...) / 32.0f; fLocalX -=
+// CMaths::Floor(fLocalX);`, kept on one line as libGTASA has one line per coordinate (4916/4917): the original stores
+// the quotient and the fraction in ONE slot (`fst [s]; call floor; fsubr [s]; fstp [s]`), which is one variable updated.
+// Android's one expression lets cl carry fLocalX's subtraction into fArg1's sum past fLocalY's floor call, which kept
+// the quotient and the floor in temporaries of their own (a $T for each X floor). The original's frame list
+// (frame-model.py): fLocalX 20 references and fLocalY 12 come first, then 1 - fCurrentWakeFractionA, fMinU and
+// TimeAngle (5 each), fTexUA..fTexVD (4), nCurrentSlice (3), vecSegA..D (8 bytes, 8 each); packed lowest first as
+// fLocalX+fTexUA | fLocalY+(1 - fraction A)+fMinU | TimeAngle | fTexVA | ... | fTexVD+nCurrentSlice | vecSegA..D.
+// The wake heights are Android's text, without the brackets the first two had.
 void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
                                     float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ)
 {
@@ -3101,28 +3093,28 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], fTexUD);
         RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], fTexVD);
 
-        fLocalX = (vecSegA.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegA.x + fLocalXAdd) / 32.0f);
-        fLocalY = (vecSegA.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegA.y + fLocalYAdd) / 32.0f);
+        fLocalX = (vecSegA.x + fLocalXAdd) / 32.0f; fLocalX -= CMaths::Floor(fLocalX);
+        fLocalY = (vecSegA.y + fLocalYAdd) / 32.0f; fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         // the wind factor before the sine (arm64 loads it before the call): the columns of the first copy put the
         // factor's `+` at 34 and the wind at 41, `0.4f*CWeather::WindClipped` unspaced
-        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], vecSegA.x, vecSegA.y, fCurrentWakeZ);
 
-        fLocalX = (vecSegB.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegB.x + fLocalXAdd) / 32.0f);
-        fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegB.y + fLocalYAdd) / 32.0f);
+        fLocalX = (vecSegB.x + fLocalXAdd) / 32.0f; fLocalX -= CMaths::Floor(fLocalX);
+        fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f; fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = (fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1));
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], vecSegB.x, vecSegB.y, fCurrentWakeZ);
 
-        fLocalX = (vecSegC.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegC.x + fLocalXAdd) / 32.0f);
-        fLocalY = (vecSegC.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegC.y + fLocalYAdd) / 32.0f);
+        fLocalX = (vecSegC.x + fLocalXAdd) / 32.0f; fLocalX -= CMaths::Floor(fLocalX);
+        fLocalY = (vecSegC.y + fLocalYAdd) / 32.0f; fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], vecSegC.x, vecSegC.y, fCurrentWakeZ);
 
-        fLocalX = (vecSegD.x + fLocalXAdd) / 32.0f - CMaths::Floor((vecSegD.x + fLocalXAdd) / 32.0f);
-        fLocalY = (vecSegD.y + fLocalYAdd) / 32.0f - CMaths::Floor((vecSegD.y + fLocalYAdd) / 32.0f);
+        fLocalX = (vecSegD.x + fLocalXAdd) / 32.0f; fLocalX -= CMaths::Floor(fLocalX);
+        fLocalY = (vecSegD.y + fLocalYAdd) / 32.0f; fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
         fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], vecSegD.x, vecSegD.y, fCurrentWakeZ);

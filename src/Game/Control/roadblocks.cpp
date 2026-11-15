@@ -885,6 +885,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // break; ...}`, and `pNode->Width != 0`. The blocks log shows our loop test L37086@877 falling into a separate jump
 // block (L39683@877) ahead of the else arm, which ends the block the first loop pulls to the top; the original's pull
 // must have ended after the chain instead.
+// (pull, 2026-11-15) Read against the late layout pass's rule (docs/symptoms/2026-11-15-0711-*): the pass only
+// brings up the target of an unconditional `jmp` (pull: jmp L, or jcc L1 + jmp L2), never a jcc's target. Right
+// before the pass (tuple dump at C2 10756f31) the moved chain's head, `bGenerateDynamicRoadBlocks = false`
+// (L50145), and the script road block after it (L50146) are reached only by jccs (the outer test, the loop's exit
+// test) and sit last, after the loop's increment, so nothing can pull them, and the pass's one pull here is the
+// paired search's `if` (L50125@995). In the original the chain sits right after the Width arm and the paired search
+// comes after the chain, so at that point the original had an unconditional jump to the chain's head behind the
+// Width arm's code, or the paired search's range went down behind the chain's `jmp` to the end; neither shows in
+// ours' list. Not solved.
 // (simsched, 2026-11-14) Not the scheduler: rank-drafts counts it as order only, but what moves is a chain of whole
 // blocks with their jumps, and a jcc or jmp ends a scheduler region (#2528), so no priority or region cut can move it.
 #ifdef NONMATCHING

@@ -530,6 +530,18 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // gets the 4-byte slots with nSectorY one reference more than nSectorX (9:-1,10:+1); the stores after the bBackwards
 // test written in both arms aren't merged (745 bytes); vecMove built by its constructor, and the move test as
 // Magnitude2DSqr, MagnitudeSqr or DotProduct, change nothing.
+// (frame, 2026-11-15) The FRAME MATCHES now (36 -> 8 bytes): each sector's fraction is written in both arms of an
+// if/else on the sector's low bit, as cl hoists the shared Abs(...) ahead of the test and keeps only the `1.0f -` in
+// one arm, but counts the frame references before that. The original's list, computed with frame-model.py and the
+// #2554 packing rule (size, references, who reached the count first; size 4 then 12): fOffsetU 8, 1/WIDTH 7,
+// 1/DEPTH 7, WIDTH 6, DEPTH 6, nSectorX 3, nSectorY 3, nPrevSectorX 3, nPrevSectorY 3, fPrevDist 3, fDist 3, the two
+// TransScl conversions 2 each; MapPos 13, vecMove 11, vecForward 7, vecAt 6. Packed: fOffsetU | 1/WIDTH | 1/DEPTH |
+// WIDTH | DEPTH | nSectorX+nPrevSectorY | nSectorY+nPrevSectorX+fPrevDist | fDist+conversions | MapPos | vecMove |
+// vecForward+vecAt (esp+4 up), which is every one of the original's slots. With one-arm ifs every sector had 2
+// references, so fPrevDist and fDist (3) came first and fPrevDist took DEPTH's slot, and MapPos tied vecMove at 11.
+// Left, 8 bytes, operand order only: the original computes vecMove's x*x before y*y and loads vecMove.x first in the
+// dot product's x term (here y*y first, vecForward.x first). Assigning vecMove.y first fixes the first two (17 bytes:
+// the stores then go y first), the constructor, Magnitude*, DotProduct's argument order and Normalise order don't.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -556,13 +568,17 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
         int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
 
-        float fU = CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
-        if (!(nSectorX & 1))
-            fU = 1.0f - fU;
+        float fU;
+        if (nSectorX & 1)
+            fU = CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
+        else
+            fU = 1.0f - CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
 
-        float fV = CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
-        if (!(nSectorY & 1))
-            fV = 1.0f - fV;
+        float fV;
+        if (nSectorY & 1)
+            fV = CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
+        else
+            fV = 1.0f - CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
 
         float fDist = fV + fU;
 
@@ -572,13 +588,15 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         int32 nPrevSectorY = (1.0f / DEPTH_OF_SECTOR) * fPrevY;
         int32 nPrevSectorX = (1.0f / WIDTH_OF_SECTOR) * fPrevX;
 
-        fU = CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
-        if (!(nPrevSectorX & 1))
-            fU = 1.0f - fU;
+        if (nPrevSectorX & 1)
+            fU = CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
+        else
+            fU = 1.0f - CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
 
-        fV = CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
-        if (!(nPrevSectorY & 1))
-            fV = 1.0f - fV;
+        if (nPrevSectorY & 1)
+            fV = CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
+        else
+            fV = 1.0f - CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
 
         float fPrevDist = fV + fU;
 
