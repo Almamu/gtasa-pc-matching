@@ -626,6 +626,8 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
    constant 4 (`mov edi, 4`, `add esi, edi`, `or word ptr [eax+0ch], di`) and esi for declarationIndex's 1. Here
    numStreams' range takes edi and the 4s stay immediates. Requirement as vc6frame2's: numStreams' main range gets no
    register (split, with edx pieces at its uses), and the frame order follows */
+/* (rwcol3, 2026-11-15) Neither RpAtomicGetGeometry(atomic) for _rpD3D9AddDynamicGeometry's argument (252) nor the
+   one-stream arm's managed store through resEntryHeader (605) moves numStreams out of edi */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {

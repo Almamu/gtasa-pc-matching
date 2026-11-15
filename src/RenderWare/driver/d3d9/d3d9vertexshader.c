@@ -1436,6 +1436,12 @@ typedef struct D3D9VSLightList
    free and `prefer: ebx:2` from the copy into lighting, so it takes ebx. With lighting's whole range in ebx across the
    zero's, as the SDK object has it, ebx conflicts and edx (the first free) is the zero's, which is the SDK's
    `xor edx, edx`. Requirement: lighting coloured as one range ahead of the zero's entry range */
+/* (rwcol3, 2026-11-15) #2648's lever doesn't reach this one. Dropping the atomic, world, sector, tie or lightTie
+   locals (each expression written at its uses) gives the same object byte for byte: VC6 folds a copy of a parameter
+   or of an address worked out with no call in between before it counts references, so those copies add nothing to
+   the priorities. In the SDK object lighting is not one range either: the atomic arm keeps it in ebx, the sector arm
+   in edi (with 15 in ebx), and each arm ends `mov eax, ebx` / `mov eax, edi` into the `if (lighting)` test, i.e. VC6
+   split it per arm. The two arms as static helpers returning lighting (inlined) are worse (216 off) */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
