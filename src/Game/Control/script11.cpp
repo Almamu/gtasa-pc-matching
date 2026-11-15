@@ -68,6 +68,14 @@
 // handlingMgr.h's in Android; handlingMgr.cpp has its own
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
+// declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
+// out-of-line copy is this file's (470090), from COMMAND_GET_CHAR_HIGHEST_PRIORITY_EVENT. The body is here, not in
+// the header, as the header's two more symbols flip PedGroup.cpp's AllocateDefaultTasks (5f8180)
+inline uint8 CPedIntelligence::GetRecordedEventForScript() const
+{
+    return m_iHighestPriorityEventType;
+}
+
 // From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
 // NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
 void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
@@ -2138,7 +2146,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(1);
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
-        const int iEventType = pPed->GetPedIntelligence()->m_iHighestPriorityEventType;
+        const int iEventType = pPed->GetPedIntelligence()->GetRecordedEventForScript();
         ScriptParams[0] = iEventType;
         StoreParameters(1);
         return 0;

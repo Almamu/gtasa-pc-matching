@@ -62,10 +62,9 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
     return true;
 }
 
-// the file's out-of-line copy of GetSlotFileNamePC (619030) shows it used it, but not where: it's used here for every
-// ms_SlotFileName access, which compiles the same as the array. The copy before it (619020) returns &ms_Slots[i], an
-// accessor Android doesn't have (its GetSlot returns the value; that's Frontend.cpp's copy, 572eb0), so it stays in asm
-// and the slots are written here directly
+// the file's out-of-line copies of GetSlotPC (619020) and GetSlotFileNamePC (619030) show it used them, but not where:
+// they're used here for every ms_Slots write and ms_SlotFileName access, which compile the same as the arrays.
+// GetSlotPC is libGTASA's (GenericGameStorage.h:202, returning int32 *), which Android's text never calls
 void C_PcSave::PopulateSlotInfo()
 {
     char FileToOpen[260];
@@ -80,7 +79,7 @@ void C_PcSave::PopulateSlotInfo()
 
     for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
     {
-        CGenericGameStorage::ms_Slots[SlotIndex] = SLOT_FREE;
+        *CGenericGameStorage::GetSlotPC(SlotIndex) = SLOT_FREE;
         CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[0] = 0;
         CGenericGameStorage::ms_SlotSaveDate[SlotIndex][0] = 0;
     }
@@ -98,7 +97,7 @@ void C_PcSave::PopulateSlotInfo()
             CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData));
             if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, 26) != 0)
             {
-                CGenericGameStorage::ms_Slots[SlotIndex] = SLOT_FILLED;
+                *CGenericGameStorage::GetSlotPC(SlotIndex) = SLOT_FILLED;
                 memcpy(CGenericGameStorage::GetSlotFileNamePC(SlotIndex), slotData.m_MissionName, 24 * sizeof(GxtChar));
                 CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[24] = 0;
             }
