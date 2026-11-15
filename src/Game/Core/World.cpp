@@ -3273,6 +3273,15 @@ void CWorld::PrintCarChanges()
 }
 
 // Empty in Android; here it walks every sector's lists
+// (shape, 2026-11-15) The two list walks #2583's sweep saw in this function come from the draft of
+// TestForBuildingsOnTopOfEachOther(CPtrList &) (563950): in a build with NONMATCHING the inliner takes it at both
+// calls (`caller ... callee CWorld::TestForBuildingsOnTopOfEachOther go=1 early=43 weighted=53 inlT=74`), so each
+// call turns into the draft's two loops, where the original calls 563950. In the matching build 563950 is the asm's,
+// so this one matches. That's a test for 563950's form: the original's source cost the inliner enough to give
+// weighted >= 74 at these calls, about 20 more than the draft's 43 (TestForUnusedModels(list, counts), early 51
+// weighted 64, is inlined into 566510, as the original has it). So whatever left 563950's dead position and model
+// index stores was code the inliner counted and the optimiser removed later; a candidate that keeps the stores
+// but still inlines here isn't the original's.
 void CWorld::TestForBuildingsOnTopOfEachOther()
 {
     for (int32 y = 0; y < 120; y++)

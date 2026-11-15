@@ -74,6 +74,14 @@ inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
     return *m_pColModel;
 }
 
+// FAKEMATCH (#2103): Android declares it in door.h without a body, and this file emits PC's copy (6a0590); the body
+// is here, behind the declaration, as an in-class body costs more header symbols in the count-fragile files that
+// read door.h (Stats.cpp, shopping.cpp, Init_overlay.cpp) (copies2)
+inline uint8 CDoor::RetAxes() const
+{
+    return m_nAxis;
+}
+
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
@@ -1534,7 +1542,7 @@ void CAutomobile::PopBoot()
         CVector posn = matrix.GetTranslate();
         float orien[3] = {0.0f, 0.0f, 0.0f};
 
-        orien[Door[BOOT].m_nAxis] = Door[BOOT].RetDoorAngle();
+        orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
 
         matrix.SetRotate(orien[0], orien[1], orien[2]);
         matrix.Translate(posn);
@@ -1552,7 +1560,7 @@ void CAutomobile::CloseBoot()
     CVector posn = matrix.GetTranslate();
     float orien[3] = {0.0f, 0.0f, 0.0f};
 
-    orien[Door[BOOT].m_nAxis] = Door[BOOT].RetDoorAngle();
+    orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
 
     matrix.SetRotate(orien[0], orien[1], orien[2]);
     matrix.Translate(posn);
@@ -2634,7 +2642,7 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
                 m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)(DoorID + 84), 0.0f);
             }
 
-            orien[Door[DoorID].m_nAxis] = Door[DoorID].RetDoorAngle();
+            orien[Door[DoorID].RetAxes()] = Door[DoorID].RetDoorAngle();
             matrix.SetRotate(orien[0], orien[1], orien[2]);
             matrix.Translate(posn);
             matrix.UpdateRW();
@@ -2777,7 +2785,7 @@ void CAutomobile::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRat
         }
     }
 
-    orien[Door[DoorID].m_nAxis] = Door[DoorID].RetDoorAngle();
+    orien[Door[DoorID].RetAxes()] = Door[DoorID].RetDoorAngle();
     matrix.SetRotate(orien[0], orien[1], orien[2]);
     matrix.Translate(posn);
     matrix.UpdateRW();
@@ -6263,7 +6271,7 @@ void CAutomobile::PreRender()
             float orien[3] = {0.0f, 0.0f, 0.0f};
             CVector vecDoorOffset = Multiply3x3(GetMatrix(), posn);
             ChassisDoor.Process(this, m_vecOldMoveSpeed, m_vecOldTurnSpeed, vecDoorOffset);
-            orien[ChassisDoor.m_nAxis] = ChassisDoor.RetDoorAngle();
+            orien[ChassisDoor.RetAxes()] = ChassisDoor.RetDoorAngle();
 
             matrix.SetRotate(orien[0], orien[1], orien[2]);
 

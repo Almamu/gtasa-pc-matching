@@ -617,7 +617,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed *pPed)
             DoorId = REAR_RIGHT_DOOR;
             break;
         }
-        const float fRatio = (1.0f - fCurrTime / fTimeToBeginOpenDoor) * m_fDoorStartRatio;
+        const float fRatio = m_fDoorStartRatio * (1 - fCurrTime / fTimeToBeginOpenDoor);
         m_pTargetVehicle->OpenDoor(pPed, m_iTargetDoor, DoorId, fRatio, false);
     }
     else

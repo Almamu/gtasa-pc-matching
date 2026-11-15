@@ -149,6 +149,18 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (colgap, 2026-11-15) Computed with #2451's model (per-block hook). Written Size; NumSectors; `pRequest->NumBytes =
+// Size;`; Offset; Sector, the case-2 tail is the original's shape: Size still live at NumSectors' copy, so the shift
+// chain goes to NumSectors (`mov esi, eax; ...; shr esi; add esi, 2`), and the store before the Offset update forces
+// the BankOffset reload. Its colour log: NumSectors 336 esi, Sector 280 edi, then NextOffset 216 (order 197) -> eax,
+// Size 168 follows it by preference, pSound 160 (order 202) -> ecx: the original's registers swapped. All three are
+// in the join block (w 2, n 14, 56 points per def/use); NextOffset costs 6 there (the sub's temporary is coalesced
+// into it: sub def+use and the copy to Size), pSound 4 (two BankOffset reads); both get the same 20 + 28 in the arms.
+// So pSound needs ONE more def/use in the join block (160 -> 216, a tie it wins on order 202 > 197), or NextOffset one
+// fewer. A probe store of pSound there confirmed it (pSound eax, NextOffset ecx, Size ecx), but the original has
+// exactly two pSound reads there, and Size computed in each arm (248 vs 148), pSound set before the if (77) or Size
+// assigned in the arms and `Size -= ...` (256 vs 152) are further off. That form is 65 masked against this one's 19
+// (the swap carries into later temporaries), so it isn't kept.
 // (sweep10, 2026-11-15) The original stores NumBytes straight after Size (`mov [ebx-12h], ecx` comes before
 // BankOffset's reload `mov edx, [eax]`, which that store forces as it may alias). Written so (`pRequest->NumBytes =
 // Size;` after Size, or NumBytes assigned the difference) the colour log has pSound's priority 104 -> 160 from the

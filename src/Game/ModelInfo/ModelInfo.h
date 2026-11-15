@@ -53,6 +53,7 @@ public:
     static CClumpModelInfo *AddClumpModel(int32 index);
     static CVehicleModelInfo *AddVehicleModel(int32 index);
     static CPedModelInfo *AddPedModel(int32 index);
+    static void PrintModelInfoStoreUsage();
     static void SetModelInfo(int32 index, CBaseModelInfo *pModelInfo) { ms_modelInfoPtrs[index] = pModelInfo; }
     static Bool8 IsCarModel(int32 index);
     static Bool8 IsHeliModel(int32 index);
