@@ -2495,6 +2495,12 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 // default (`je; mov ecx, [trailer]; mov [esp + 14h], ecx; jmp; mov edx, [min]; ...`), where Android's default-first
 // form stores the default, then overrides it. 2713 -> 2118 bytes (888 -> 740 differing lines); a ternary gives the
 // same. The rest is the dead store below (one byte short from here on) and the four-byte slot shifts.
+// (misc3, 2026-11-15) libGTASA has no row for fMinVel at all (both statics are 0.05f * 0.05f, so clang folds the
+// select), so only PC's asm says if/else. The dead store is `mov [esp + 28h], ebx`, ebx being
+// &pVehicle->m_vecMoveSpeed (`lea ebx, [edi + 44h]` at the vehicle case's top), into the temporaries' area that
+// cornerAngle shares, just before the jmp to the `fHitSpeed > 0.1f` test. Because it's kept, the inner
+// DotProduct(right, ped's forward) test stays, out of line. Not it: an empty body (2118 bytes, as now),
+// `vecHitOffset = pVehicle->m_vecMoveSpeed;` (2262), a `const CVector &` bound to m_vecMoveSpeed in a block (2118).
 void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)

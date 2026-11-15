@@ -26,3 +26,12 @@ against `if (FAILED(f())) break;`, and `if (x == y) { body }` against `if (x != 
 
 **Resolved (2026-11-15, rotate):** the original's loop is rotated too, but on an `hr` test that comes first in the
 condition and is then threaded away, leaving `total < size` as one test at the top: docs/symptoms/2026-11-15-0431-*.
+
+**Also seen (2026-11-15, misc3):** a loop whose body ends in a `switch` always gets an EMPTY latch (a label and a
+jump, `27/705 18/656 26/706` in rot.py's log), with `break` or `continue` in the cases, with or without
+`default: continue;`. The empty latch then needs one of the three shapes above to stop rotation, and the switch's
+jump-table block between header and latch rules out "every block ends in a plain jmp". `loop_rotate_header_exits`
+only asks that the header's taken edge leave the loop, and an `if` whose arm leaves the loop (`if (x) { ...; return
+false; }` inside it) is turned round so its taken edge does. So `CReplay::PlayBackThisFrameInterpolation` (45f380) is
+rotated in every form tried; with rotation switched off (`xor eax, eax; ret 8` at 10784177) its loop head becomes the
+original's, but the function gets only 5 of 309 normalised instructions closer, so its gap lies elsewhere.
