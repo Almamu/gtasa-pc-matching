@@ -2319,7 +2319,14 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // are compiled matters too: without ProcessSphereTriangle's the first disk loop's y and z flip, and without
 // TestSphereTriangle's the frame is 12 bytes bigger (the line and final loops' temporaries get a slot of their own).
 // The guard's bits 1, 2 and 4 are the two sphere arrays and the line array, which is why CColSphere has a constructor
-// here
+// here.
+// (tvapply, 2026-11-15) #2579's late-temp log gives both tags' conditions: the B-spheres z sum needs the radius pointer
+// P (an unroller induction expression, tv3371) at 3 mod 4, its members being P+49, P+50 and P+55; the second disk
+// loop's `[base + index]` needs 64 * (T mod 1024) above X's (X mod 4) * 4000h, X = tv2428 (made by the function walk at
+// the matAB line) and T = tv3844 (an induction expression). Android's text (no brackets, `i` for k) gives P = 3357,
+// X = 2395, T = 3830, so it needs +2 (mod 4) late temps ahead of P with T at least 11 higher, or a shift ahead of X
+// that takes it off 3 mod 4 plus one between X and P that puts P back on 3. Android's two dead locals, its nested
+// `nNoOfCollisions < 31` test and `> 598` caps move nothing; pPlanesB moves T only (+4)
 static const float WHEEL_LIFT_LIMIT = 0.35f;
 
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
