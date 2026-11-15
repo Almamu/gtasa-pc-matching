@@ -53,9 +53,7 @@ struct RwBmpHeader
 #define BMPMAGIC 0x4d42      /* "BM", read as a little-endian word */
 
 static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
-/* FAKEMATCH (#457): BMPWriteRow is static in Android and in the SDK's rtbmp.obj. External for cl 13's register
- * convention; under VC6 (#1832) a static BMPWriteRow is inlined into RtBMPImageWrite's draft, where the original calls it */
-RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
+static RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 
 /* The SDK's rtbmp.obj (48 build 9044) has the game's bytes. The header is read field by field, not with Android's
  * memcpy: the original copies only the fields it uses. Two more places differ from Android's, as the code shows
@@ -509,7 +507,7 @@ static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt3
  * palette, which Android's toolkit doesn't), a local for each field. VC6 inlines both into RtBMPImageWrite, gives the
  * second one's first locals the first one's slots, and keeps 'B', 'M', the palette pointer and one palette entry in the
  * arguments' slots, as the original does. */
-static void BMPWriteFileHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
+static RwInt32 BMPWriteFileHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
 {
     RwUInt8 typeB;
     RwUInt8 typeM;
@@ -531,9 +529,11 @@ static void BMPWriteFileHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
     RwStreamWriteInt16(stream, &reserved2, sizeof(reserved2));
     offBits = BMPFILEHEADERSIZE + BMPINFOHEADERSIZE + BMPLENPALETTE(depth);
     RwStreamWriteInt32(stream, (RwInt32 *)&offBits, sizeof(offBits));
+
+    return 0;
 }
 
-static void BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
+static RwInt32 BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
 {
     RwUInt8 quad[4];
     RwUInt32 headerSize;
@@ -597,6 +597,47 @@ static void BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 depth)
         noClrImportant = 0;
         RwStreamWriteInt32(stream, (RwInt32 *)&noClrImportant, sizeof(noClrImportant));
     }
+
+    return 0;
+}
+
+/* Android's call tree, RtBMPImageWrite -> BMPEncode -> header writers and BMPWriteBits -> BMPWriteRow, all static as in
+ * Android and the SDK's rtbmp.obj (whose only copies are RtBMPImageWrite and BMPWriteRow). VC6 expands BMPEncode, the
+ * header writers and BMPWriteBits into RtBMPImageWrite, and BMPWriteRow (342 nodes) is left to a budget of
+ * (1000 - BMPEncode - the header writers - BMPWriteBits) / 1, so it stays a call as in the original only with all of
+ * Android's statements in those four (their `return 0;`s and the nbyte locals: 337 left, where BMPWriteRow needs 342) */
+static RwInt32 BMPWriteBits(RwStream *stream, RwImage *image, RwUInt32 depth)
+{
+    RwInt32 y;
+    RwInt32 nbyte;
+    RwUInt8 *buffer;
+
+    nbyte = 0;
+    /* the rows, bottom-up */
+    buffer = (RwUInt8 *)RwMalloc(image->width * 3, rwMEMHINTDUR_FUNCTION);
+
+    for (y = image->height - 1; y >= 0; y--)
+    {
+        RwInt32 rc; /* unused, as in Android (the DWARF gives it no value) */
+
+        BMPWriteRow(stream, image, y, depth, buffer);
+    }
+
+    RwFree(buffer);
+
+    return 0;
+}
+
+static void BMPEncode(RwStream *stream, RwImage *image, RwUInt32 depth)
+{
+    RwUInt32 nbyte = 0;
+
+    BMPWriteFileHeader(stream, image, depth);
+    BMPWriteInfoHeader(stream, image, depth);
+    /* the bytes written so far, which nothing reads (Android's, after libGTASA's DWARF: nbyte 0, then 54) */
+    nbyte += BMPFILEHEADERSIZE + BMPINFOHEADERSIZE;
+
+    BMPWriteBits(stream, image, depth);
 }
 
 RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
@@ -607,26 +648,13 @@ RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
     if (stream)
     {
         RwUInt32 depth = 24;
-        RwInt32 y;
-        RwUInt8 *buffer;
 
         if (image->palette)
         {
             depth = image->depth;
         }
 
-        BMPWriteFileHeader(stream, image, depth);
-        BMPWriteInfoHeader(stream, image, depth);
-
-        /* the rows, bottom-up */
-        buffer = (RwUInt8 *)RwMalloc(image->width * 3, rwMEMHINTDUR_FUNCTION);
-
-        for (y = image->height - 1; y >= 0; y--)
-        {
-            BMPWriteRow(stream, image, y, depth, buffer);
-        }
-
-        RwFree(buffer);
+        BMPEncode(stream, image, depth);
 
         RwStreamClose(stream, NULL);
 
@@ -636,7 +664,7 @@ RwImage *RtBMPImageWrite(RwImage *image, const RwChar *imageName)
     return NULL;
 }
 
-RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer)
+static RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer)
 {
     RwInt32 nbyte;
     RwInt32 x;
