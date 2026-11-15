@@ -118,6 +118,17 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (unroll, 2026-11-15) Why the pointer forms unroll (symptom 2026-11-15-2159-*): cl's unroller keeps a loop rolled
+// when it stores a constant through an address computed straight from the counter. Here that is only the second
+// vertex's `RwIm3DVertexSetU(&m_3d[Point * 2 + 1], 1.0f)`; stores through `vert`, `vert + 1` or a second pointer local
+// don't count, and the loop's 11 memory loads against 12 stores don't stop it either. So the original needs that
+// constant store (or the first vertex's 0.0f) addressed by index AND the vertex address computed before the second
+// SetPos reads aPoints. Measured: `vert = &m_3d[Point * 2 + 1];` reassigned ahead of the second vertex, with the
+// second SetU kept as Android's, is 34 bytes (the schedule is the original's; only the latch order and the 1.0f
+// store's place differ, since that store is now the vertex's last address); the first SetU by index with the second
+// vertex as `vert + 1`, `&vert[1]` or a second local stays rolled with the original's step order but reschedules the
+// second vertex (178-182 bytes); in the reassigned form, the second SetU moved ahead of its SetPos is 152. The DWARF has one `vert`
+// (line 506), so none of these is backed.
 // (latch, 2026-11-15) The steps follow each stride's LAST address computation in the body (symptom
 // 2026-11-15-2130-*): Android's `&m_3d[Point * 2 + 1]` computes the vertex address last, in the final SetV, after the
 // second SetPos reads aPoints, so the vertex steps last. The original's SidesX, vertex, aPoints needs the second

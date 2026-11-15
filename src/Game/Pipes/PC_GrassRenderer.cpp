@@ -121,6 +121,11 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (unroll, 2026-11-15) Partial, for the pair refusal: the C824 set is filled by the loop optimiser's
+// induction-variable rewrite (C2 1074650f, which older notes call loop_unroll; it isn't the unroller), which adds two
+// symbols per rewrite at 10747f70; it starts empty for each function, and inner loops are optimised first, so an
+// inner loop's rewrite could put the outer loop's candidates in it (untested). The +21h&10h flag is bit 1000h of the flags word at
+// +14h of the candidate's defining source operand, a bit the colouring also reads; its meaning wasn't decoded.
 // (latch, 2026-11-15) A hook on C2's pairing routine (10742b27) shows ours has three same-stride candidates with
 // one stride temporary, the same operation and block, none in the C824 set and all carrying the +21h&10h flag, so
 // they merge into one pointer (symptom 2026-11-15-2130-*). Keeping three needs each pair refused: different stride
