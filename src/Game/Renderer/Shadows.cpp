@@ -1195,6 +1195,16 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 #ifdef NONMATCHING
+// (wl12a, 2026-11-15) 19 -> 2 masked instructions with two invented parts (would need a FAKEMATCH tag): a `bool bDebug
+// = false;` local and, at the top of the FIRST edge's loop, `if (bDebug) Distance = pFromList[Point].z;`, a dead read
+// that C2 strength-reduces and then folds away, so it adds SR temporaries ahead of the list pairs (wl11's rank model:
+// the list x pair at 0 and 1 mod 4, the list y pair at 0/3; P3a in build/w12/sh.py). The same read placed just before
+// either list line, or other reads there (Point - 1, the texture, pToList), gives 43. All four list x sums and the second
+// edge's fxch pair are the original's with it. Left: two base/index orders. The plane read's
+// `movsx eax, [edx + eax + 4]` needs the array pointer ([tv3629+0], rank 4008h) ranked above Tri*10 (tv3632, 8c00h);
+// dead Vtx arithmetic ahead of the Tri loop doesn't move those temps. The bunch copy's `lea ecx, [esi + ebx]` needs
+// C*12's temp (tv8227, rank 64*N mod 10000h = 08c0h) above pOurBunch ($477, 3ba0h), so N mod 1024 > 238: about 7 more
+// pools of 32 ahead of that loop, or a lower number for pOurBunch. Not accepted: not exact.
 // (num2, 2026-11-15) The triangle test is Android's `CMaths::Abs(pColData->m_pTrianglePlaneArray[Tri].GetNormalZ())`
 // now: the DWARF's Tri block declares only Tri and tri (no plane reference) and inlines CColTrianglePlane::GetNormalZ
 // at its line 2674. It gives the same 19 masked instructions as nbix's plane reference did. line-diff pairs every line
@@ -1259,6 +1269,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
     Int32 i, PointsOnToList, PointsOnFromList;
     float DeltaX, DeltaY, Distance, OldDistance, Interp;
     Int16 InOrOut, ToList, FromList;
+    bool bDebug = false; // (wl12a) probe, see the notes above: not backed
     // InOrOut's values: the DWARF's anonymous enum, declared in this function (Shadows.cpp:2579)
     enum
     {
@@ -1378,6 +1389,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                             {
                                                 DeltaX = Vtx2.x - Vtx1.x;
                                                 DeltaY = Vtx2.y - Vtx1.y;
+                                                if (bDebug) // (wl12a) probe: a dead read of a Point-indexed member, no code
+                                                    Distance = pFromList[Point].z;
                                                 Distance = (pFromList[Point].x - Vtx1.x) * DeltaY -
                                                            (pFromList[Point].y - Vtx1.y) * DeltaX;
                                                 if (Distance > 0.0f)

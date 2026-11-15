@@ -451,6 +451,16 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (wl12a, 2026-11-15) 10 -> 2 masked instructions with two dead flag blocks (invented: they would need a FAKEMATCH
+// tag). The first, after Diff.Normalise(), reads WeightSpeed.y, .x, Diff.y, WeightSpeed.z, Diff.z: split members are
+// numbered at their first read (#2643), so Diff.z/y and WeightSpeed.z/y now come below DotPr and Diff.x above it, which
+// gives `DotPr * Diff`'s loads and keeps the DotPr sum's z, x, y order (the mul rank is 2*first + 4*second operand,
+// in units of 16). The second, eight dead SetMoveSpeed calls just before the `Remove()` test, raises RopeBaseSpeed.y/z's
+// late numbers past the 2048 wrap ($2441 -> $2473: they must be at least 2048 + WeightSpeed.y/z + 1) while the
+// pickup distance's x member stays below 2048 (8 to 11 calls work; 12 or more, or the calls ahead of the matrix blend
+// or of `WeightSpeed += RopeBaseSpeed`, break that or the DotPr sum). Left: the blend's `lea ecx, [esp + 0xa4]` one
+// line early (dead calls or reads inside the blend at any of its ten lines don't move it) and GapZ's slot (esp+2ch,
+// WeightSpeed.z's, in the original; 70h here), a frame-packing question. Variants: build/w12/rope*.py.
 // (wl11, 2026-11-15) Not #2579's rank rule: the commute lines of `WeightSpeed -= DotPr * Diff` (and of
 // `WeightSpeed += RopeBaseSpeed`) have no `[tvN+0]` address temporary, only front-end symbols (DotPr $396, Diff's
 // split members y $400, x $402, z $406), so no late-temp shift turns one component; the gap stays the split members'
@@ -643,6 +653,9 @@ void CRope::Update()
                     WeightSpeed -= RopeBaseSpeed;
                     CVector Diff = pWeightPhys->GetPosition() - aCoors[0];
                     Diff.Normalise();
+                    bool bDebug = false; // (wl12a) probe, see the notes above: not backed
+                    if (bDebug)
+                        DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;
                     // FAKEMATCH (#454): DotProduct(WeightSpeed, Diff) written out with the y term first, as in
                     // CColSphere::IntersectRay
                     float DotPr = WeightSpeed.y * Diff.y + WeightSpeed.x * Diff.x + WeightSpeed.z * Diff.z;
@@ -942,6 +955,18 @@ void CRope::Update()
                 }
             }
         }
+            bool bDebug2 = false; // (wl12a) probe, see the notes above: not backed
+            if (bDebug2)
+            {
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+                pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+            }
         if (!bUpdatedThisFrame && aCoors[0].z < -50.0f)
             Remove();
         bUpdatedThisFrame = false;
