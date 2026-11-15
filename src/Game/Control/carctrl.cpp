@@ -5650,6 +5650,14 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // 3 also have FindPathDirection rows (5157, 5192) that PC's code has no call for. Android's dead
 // bGoingIntoOneWayStreet stores in loops 2 and 3 leave an instruction (919 against 918) at a statement where the
 // original has no second lane test, so though they take the count from 292 to 284, they aren't the form.
+// (turn, 2026-11-15) Scratch-register scan (#2578's lever): the turn starts at the first loop's inlined
+// FindSequenceElement, after the original's `xor ecx, ecx` / `mov [esp+14h], ecx` and its load of Loop at the loop's
+// top. Passed as `(Int16)Loop` or `(UInt8)Loop` (a probe: it adds a movsx/movzx), the argument becomes a temporary
+// loaded once at the top, as the original's is, and the scratch registers from there to the second loop are the
+// original's (by a sequence diff, 107 renamed instructions to 92, 271 others to 257). A plain copy isn't kept: an
+// (UInt32) or (long) cast, a block-scope counter for the loop, FindSequenceElement assigning Element in each arm, or
+// changing it before one `%` (which also breaks 421770), and Loop's address taken leave the bytes or make them worse.
+// The original's second loop has no such load (`mov [esp+14h], 0` and a reload in each arm), as this has.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;

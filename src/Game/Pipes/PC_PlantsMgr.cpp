@@ -164,7 +164,6 @@ bool8 CPlantMgr::Update(const CVector &cameraPos)
 
 void CPlantMgr::UpdateAmbientColor()
 {
-    uint16 ambientColorRed, ambientColorGreen, ambientColorBlue;
     CVector vecAmbientColor;
 
     vecAmbientColor.x = CTimeCycle::GetAmbientRed();
@@ -172,10 +171,10 @@ void CPlantMgr::UpdateAmbientColor()
     vecAmbientColor.z = CTimeCycle::GetAmbientBlue();
     vecAmbientColor *= 2.5f;
 
-    // FAKEMATCH (#878): the original multiplies by -255.0f and subtracts that from 64, where Android adds 64 to x * 255.0f
-    ambientColorRed = 64 - (uint16)(vecAmbientColor.x * -255.0f);
-    ambientColorGreen = 64 - (uint16)(vecAmbientColor.y * -255.0f);
-    ambientColorBlue = 64 - (uint16)(vecAmbientColor.z * -255.0f);
+    // Android's sums: cl 13 compiles each `(uint16)(c * 255.0f) + 64` to the original's `64 - ftol(c * -255.0f)`
+    uint16 ambientColorRed = (uint16)(vecAmbientColor.x * 255.0f) + 64;
+    uint16 ambientColorGreen = (uint16)(vecAmbientColor.y * 255.0f) + 64;
+    uint16 ambientColorBlue = (uint16)(vecAmbientColor.z * 255.0f) + 64;
 
     if (ambientColorRed > 255)
         ambientColorRed = 255;

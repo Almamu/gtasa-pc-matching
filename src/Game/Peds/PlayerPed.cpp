@@ -2219,6 +2219,14 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // search, after pBestTag's NULL or in the found arm leaves the five `false`s as `push 0` (the probe after the NULL is
 // stored from esi, the pointer's zero, and nothing earlier). pBestTag's NULL ahead of the call gives pBestTag ebp and
 // the loop counter another register (62 differing); `CEntity *pBestTag = NULL;` at the loop is this draft's bytes.
+// (turn, 2026-11-15) Scratch-register scan (#2578's lever): 34 renamed instructions in three spans. The first is
+// FindObjectsInRange's pushes (with the five `false`s from esi above). The other two, the cone's vecForward copy and
+// its CVector operator calls (60e17e-60e1ca) and TargetWeaponRangeMultiplier/EvaluateTarget's arguments (60e2a3-60e309),
+// are the same turn (the original's eax, ecx, edx where this has ecx, edx, eax), and the GetPosition() selects between
+// them, whose registers come from colouring, match. From the ped loop's top to the copy the code is the same
+// instruction for instruction (x87 and those selects only), so no integer move is missing ahead of the turn: the copy's
+// pointer comes in already turned (eax in the original, ecx here). `CVector vecForward(...)`, `CVector vecForward;
+// vecForward = ...;`, and vecForward declared ahead of the cone test and assigned in it give the same bytes.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

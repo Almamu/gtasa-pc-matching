@@ -144,6 +144,7 @@ _sub_42CCF0,__placed_f42ccf0,0
 _sub_430030,__placed_f430030,0
 def_42146E,__placed_f421440,638
 def_42BBDF,__placed_f42b7d0,1125
+dummy_421120,__placed_f421120,0
 dummy_4212C0,__placed_f4212c0,0
 dummy_4217B0,__placed_f4217b0,0
 dummy_424100,__placed_f424100,0
@@ -162,6 +163,7 @@ loc_42100a,__placed_f420ff0,26
 loc_421036,__placed_f420ff0,70
 loc_421076,__placed_f421050,38
 loc_4210b5,__placed_f421050,101
+loc_42112f,__placed_f421120,15
 loc_4212d7,__placed_f4212c0,23
 loc_421370,__placed_f4212e0,144
 loc_421402,__placed_f4213b0,82

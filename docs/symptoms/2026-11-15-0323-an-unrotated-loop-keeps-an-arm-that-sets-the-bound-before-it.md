@@ -23,3 +23,6 @@ the latch ends in a conditional jump that leaves the loop.
 
 **Try:** for a draft with this shape, find which of those the original's source meets. `while (a && SUCCEEDED(f()))`
 against `if (FAILED(f())) break;`, and `if (x == y) { body }` against `if (x != y) continue;`, give the same code.
+
+**Resolved (2026-11-15, rotate):** the original's loop is rotated too, but on an `hr` test that comes first in the
+condition and is then threaded away, leaving `total < size` as one test at the top: docs/symptoms/2026-11-15-0431-*.
