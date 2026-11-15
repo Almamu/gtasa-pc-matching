@@ -83,7 +83,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 747820,src/Game/win/osw.cpp,?gtaTranslateKey@@YA_NPAW4RsKeyCodes@@JI@Z,matching,1200,90,,,,
 747cd0,src/Game/win/osw.cpp,_gtaTranslateShiftKey,matching,224,90,,,,
 747db0,src/Game/win/osw.cpp,?sub_747DB0@@YAXM@Z,matching,256,90,,,,
-747eb0,src/Game/win/osw.cpp,?MainWndProc@@YGJPAUHWND__@@IIJ@Z,nonmatching,1808,90,,,,
+747eb0,src/Game/win/osw.cpp,?MainWndProc@@YGJPAUHWND__@@IIJ@Z,matching,1808,90,,,,
 7485c0,src/Game/win/osw.cpp,?diPadInit@@YAXXZ,matching,224,90,,,,
 7486a0,src/Game/win/osw.cpp,?InitApplication@@YAHPAX@Z,matching,112,90,,,,
 748710,src/Game/win/osw.cpp,_WinMain@16,matching,2064,90,,,,

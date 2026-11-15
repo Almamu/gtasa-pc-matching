@@ -2765,6 +2765,9 @@ void sub_747DB0(float fGamma)
 extern RwBool dontCreateVideoPlayer;
 extern RwBool unk_c9246c;
 
+// (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
+// the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
+// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found: FAKEMATCH (#2660).
 // (small, 2026-11-15) Cases leaving by `break` to one shared `return 0;` at the end, with `default:` and the old
 // `break` cases each returning DefWindowProcA: 1212-1258 bytes off from +5 (all ten `return 0`s, all but WM_CLOSE's,
 // only those after WM_CLOSE with or without WM_TIMER's), as the DefWindowProcA cases then get calls of their own.
@@ -2877,7 +2880,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         ClipCursor(NULL);
         diRelease();
         PostQuitMessage(0);
-        return 0;
+        goto Return0; // FAKEMATCH (#2660): puts this return after every other `return 0`
 
     case WM_KILLFOCUS:
         ForegroundApp = FALSE;
@@ -3096,6 +3099,9 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     }
 
     return DefWindowProcA(window, message, wParam, lParam);
+
+Return0: // FAKEMATCH (#2660)
+    return 0;
 }
 
 // The original calls LoadIconA before it stores any member, and stores hIcon in its place after hInstance: the icon is

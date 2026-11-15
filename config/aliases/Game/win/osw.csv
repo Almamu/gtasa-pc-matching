@@ -21,9 +21,14 @@ name,label
 ??_C@_0BD@HHAEAOAN@Rockstar?5North?5Ltd?$AA@,aRockstarNorthLt
 ??_C@_0BD@HPJEMCDA@DirectDrawCreateEx?$AA@,aDirectdrawcr_0
 ??_C@_0BF@PEIADCBM@movies?2GTAtitles?4mpg?$AA@,aMoviesGtatitle
+??_C@_0BH@KLAMLKMF@Failed?5to?5run?5the?5MPEG?$AA@,aFailedToRunThe
 ??_C@_0BI@IOIEGFDB@movies?2GTAtitlesGER?4mpg?$AA@,aMoviesGtatit_0
+??_C@_0BJ@DCPLFKPH@Failed?5to?5pause?5the?5MPEG?$AA@,aFailedToPauseT
+??_C@_0BL@ICENPBML@About?5to?5check?5CD?5drive?4?4?4?$AA@,aAboutToCheckCd
 ??_C@_0BM@ENEGEKGO@?2GTA?5San?5Andreas?5User?5Files?$AA@,aGtaSanAndreasU
+??_C@_0CA@BJCJHFDL@GTA?5Audio?5DVD?5has?5been?5inserted?$AA@,aGtaAudioDvdHas
 ??_C@_0CC@HHDMEDOE@Cannot?5find?5800x600x32?5video?5mod@,Text
+??_C@_0CK@IELEKLMC@Exiting?5game?5as?5Audio?5CD?5was?5not@,aExitingGameAsA
 ??_C@_0EB@JCFECKEL@Software?2Microsoft?2Windows?2Curre@,SubKey
 ??_C@_0FE@NJCNINFA@Please?5check?5you?5have?5installed?5@,aPleaseCheckYou
 ??_C@_0FF@HDCMIOFI@Please?5check?5you?5have?5installed?5@,aPleaseCheckY_1
@@ -36,6 +41,7 @@ name,label
 ??_C@_0N@OMGPABKC@?2User?5Tracks?$AA@,aUserTracks_0
 ??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
+?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AllValidWinJoys@@3VCJoySticks@@A,unk_c92140 + 4
 ?CheckForInput@CControllerState@@QAEEXZ,_ZN16CControllerState13CheckForInputEv
 ?ControlsManager@@3VCControllerConfigManager@@A,ControlsManager
@@ -67,11 +73,13 @@ name,label
 ?fMinusOne@@3MA,fMinusOne
 ?gGameState@@3IA,gGameState
 ?gamma@@3VCGamma@@A,gamma
+?m_CodePause@CTimer@@2_NA,_ZN6CTimer11m_CodePauseE
 ?m_bActive@CLoadingScreen@@0_NC,_ZN14CLoadingScreen9m_bActiveE
 ?m_bMapPadOneToPadTwo@CPad@@2EA,_ZN4CPad20m_bMapPadOneToPadTwoE
 ?mediaControl@@3PAUIMediaControl@@A,mediaControl
 ?memFuncs@@3URwMemoryFunctions@@A,_memFuncs
 ?monitorCount@@3HA,monitorCount
+?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?nullsub_58@@YAXXZ,nullsub_58
 ?padX1@@3MA,_padX1
 ?padX2@@3MA,_padX2
