@@ -88,6 +88,13 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// (blkord, 2026-11-15, #2564's block-order rule) The block order isn't the gap: at `order regs` each early return is
+// its own in-line block (`@123 jmp L88695`, the reverse postorder taking each test's skip target first), the `||`
+// returns' blocks late as the rule says, and edi's save already lands after the third test. ebx is saved at entry
+// because the recolouring round gives constant 2's temporary (constants id=3, key 2, refs=5; `node id=3 tv0 prio=-17
+// weight=1 free: ebx ebp -> ebx`) a register, and a constant's range starts at the entry; ebp is pushed with it.
+// The original has no register for that constant, so it's #2451's colouring (the tv0 has to be unlinked: its free
+// registers all taken when it comes up), not layout.
 // (solo48, 2026-11-14) In ours edi is already saved late, after the third test, as in the original. Only ebx and ebp
 // are saved at entry. At `order regs` the first three returns go to the end (L80054@241), and the in-line copy comes
 // later (`copy L80054@241 for jmp@123`). The allocator gives a constant temporary with no code, `tv0 weight=1 free:

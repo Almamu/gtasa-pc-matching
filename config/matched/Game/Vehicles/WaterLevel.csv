@@ -61,7 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6ec5d0,src/Game/Vehicles/WaterLevel.cpp,?RenderWaterRectangle@CWaterLevel@@SAXHHHHVCRenPar@@000@Z,matching,2352,90,,,,
 6ecf00,src/Game/Vehicles/WaterLevel.cpp,?SplitWaterTriangleAlongXLine@CWaterLevel@@SAXHHHVCRenPar@@HH0HH0@Z,matching,2000,90,,,,
 6ed6d0,src/Game/Vehicles/WaterLevel.cpp,?SplitWaterRectangleAlongYLine@CWaterLevel@@SAXHHHHHVCRenPar@@000@Z,matching,720,90,,,,
-6ed9a0,src/Game/Vehicles/WaterLevel.cpp,?RenderBoatWakes@CWaterLevel@@SAXXZ,nonmatching,1024,90,,,,
+6ed9a0,src/Game/Vehicles/WaterLevel.cpp,?RenderBoatWakes@CWaterLevel@@SAXXZ,matching,1024,90,,,,
 6edda0,src/Game/Vehicles/WaterLevel.cpp,?ChangeWaterConfiguration@CWaterLevel@@SAXH@Z,matching,32,90,,,,
 6eddc0,src/Game/Vehicles/WaterLevel.cpp,?RenderHighDetailWaterTriangle@CWaterLevel@@SAXHHVCRenPar@@HH0HH0@Z,matching,704,90,,,,
 6ee080,src/Game/Vehicles/WaterLevel.cpp,?RenderFlatWaterTriangle@CWaterLevel@@SAXHHVCRenPar@@HH0HH0@Z,matching,448,90,,,,

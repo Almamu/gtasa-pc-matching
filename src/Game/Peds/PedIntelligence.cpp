@@ -3308,6 +3308,9 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
 // a caller-level flag (bit 0x40000000 of the caller's record +84h) that adds cost * the callee's share of stores through
 // a pointer parameter to the bonus; it is off for every site here (the constructor without its test: early 37 =
 // 55 - 1 - 17). Symptom 2026-11-15-0218.
+// (inlflag, 2026-11-15) That flag is set only on a compiler-generated dynamic initialiser (`$E<n>`) of a global cl is
+// turning into static data (C2 107b863e), never on an ordinary function, so nothing in this function can set it, and
+// it can't cause the split. Symptom 2026-11-15-0253.
 // (gz1, 2026-11-15) Z1a (#2531's __forceinline) doesn't carry over: CloneEditable (5ff2e0, matching) calls this
 // constructor out of line in the original, and with it __forceinline cl expands it there too (124 bytes), whether it's
 // defined in the class, in this file ahead of AddAcquaintanceEvent or after it. With it __forceinline as an experiment,

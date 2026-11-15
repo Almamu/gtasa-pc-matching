@@ -26,13 +26,14 @@ number; the others are looked up in the sy block that has the frame's parameters
 that isn't there once is printed with "?".
 """
 import argparse
-import glob
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
@@ -54,8 +55,10 @@ def make_copy(toolchain):
     copy = os.path.join(OUTPUT, os.path.basename(toolchain), "BIN")
     if os.path.isdir(copy):
         return copy
-    partial = copy + ".partial"
-    shutil.rmtree(partial, ignore_errors=True)
+    # a name of its own, as another run may be making one too
+    os.makedirs(os.path.dirname(copy), exist_ok=True)
+    partial = tempfile.mkdtemp(prefix="BIN.", suffix=".partial", dir=os.path.dirname(copy))
+    os.rmdir(partial)
     shutil.copytree(os.path.join(toolchain, "BIN"), partial)
     cl = os.path.join(partial, "CL.EXE")
     data = bytearray(open(cl, "rb").read())
@@ -66,7 +69,13 @@ def make_copy(toolchain):
     os.chmod(cl, 0o644)
     with open(cl, "wb") as f:
         f.write(data)
-    os.replace(partial, copy)
+    try:
+        os.replace(partial, copy)
+    except OSError:
+        # another run's copy got there first
+        if not os.path.isdir(copy):
+            raise
+        shutil.rmtree(partial, ignore_errors=True)
     return copy
 
 
@@ -84,15 +93,15 @@ def compile_il(source, nonmatching, extra, work):
     toolchain, flags = build.compiler(source)
     copy = make_copy(toolchain)
     os.makedirs(work, exist_ok=True)
-    for old in glob.glob(os.path.join(work, "*")):
-        os.remove(old)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + build.resolve_flags(extra)
     includes = [f"/I{vc7.winpath(path)}" for path in build.INCLUDES]
     env = vc7.env()
+    # the run's own, as another run's files could otherwise be taken for its own. Wine goes by its prefix's TEMP whatever
+    # this says, where cl's names (_CL_<letters><pid>) are of its process, which wineserver gives no two at once
+    temp = os.path.join(work, "temp")
+    os.makedirs(temp, exist_ok=True)
+    env["TMP"] = env["TEMP"] = vc7.winpath(temp)
     if vc7.WINDOWS:
-        temp = os.path.join(OUTPUT, "temp")
-        os.makedirs(temp, exist_ok=True)
-        env["TMP"] = env["TEMP"] = temp
         command = [os.path.join(copy, "CL.EXE")]
     else:
         env["WINEPREFIX"] = os.path.join(OUTPUT, "wine")
@@ -188,8 +197,9 @@ def main():
     parser.add_argument("--flags", default="")
     parser.add_argument("--keep")
     options = parser.parse_args()
-    work = os.path.join(OUTPUT, "work")
-    files, listing = compile_il(options.source, options.nonmatching, options.flags.split(), work)
+    # a folder of this run's own under build/tmp, removed when it ends, so that runs at once don't empty each other's
+    work = build.private_folder("il")
+    files, listing = compile_il(options.source, options.nonmatching, shlex.split(options.flags), work)
     if options.keep:
         os.makedirs(options.keep, exist_ok=True)
         for kind in files:

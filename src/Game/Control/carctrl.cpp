@@ -3624,15 +3624,15 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle *pHis, CVehicle *pOurs
     float OurBBHalfLengthPos = CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMax().y;
     float OurBBHalfWidth = CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMax().x;
     float OurBBHalfLengthNeg = -CModelInfo::GetColModel(pOurs->GetModelIndex()).GetBoundBoxMin().y;
-    // FAKEMATCH (#2149): Android initialises ReturnVal where it's declared; only set here does the prologue load the
-    // 1.0f where the original does
-    ReturnVal = 1.0f;
     float HisBBHalfLengthPos = CModelInfo::GetColModel(pHis->GetModelIndex()).GetBoundBoxMax().y;
     float HisBBHalfWidth = CModelInfo::GetColModel(pHis->GetModelIndex()).GetBoundBoxMax().x;
     float HisBBHalfLengthNeg = -CModelInfo::GetColModel(pHis->GetModelIndex()).GetBoundBoxMin().y;
     float OurCarX = pOurs->GetPosition().x;
     float OurCarY = pOurs->GetPosition().y;
 
+    // Set here, ahead of the loop (libGTASA has no rows from the bounding boxes' lines to the loop's): initialised at
+    // its declaration, as Android has it, cl loads the 1.0f ahead of the prologue
+    ReturnVal = 1.0f;
     for (HisPoints = 0; HisPoints < 2; HisPoints++)
     {
         switch (HisPoints)

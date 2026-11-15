@@ -676,6 +676,14 @@ fail:
     return NULL;
 }
 
+/* (rwworld, 2026-11-15) VC6 canonicalises the goto graph here: 18 arrangements (each subtree's store and NULL test in
+   the arms or after them; the bad-version RWERROR at one label after the success return, in every arm, or once inside
+   the right plane arm's version test with the others jumping to it; success as `if (right) return`, as
+   `if (!right) goto fail;`, or with the cleanup inside `if (!right) { fail: ... }` and `return planeSector;` last) give
+   only two results against the SDK object: 71 (47 masked), or 77 (45 masked) with an RWERROR in every arm, which does
+   hoist the LEFT arms' shared `lea eax; push eax; push 0` (both left leas then take eax) but not the right ones. One
+   version test per side after its FindChunk if/else is worse (105-115). So the SDK's layout (one RWERROR block inside
+   the right plane arm, the success return after the cleanup) doesn't come from where the gotos point. */
 /* (rwline, 2026-11-14) libGTASA (a later revision without the cleanup) has line-0 rows for each subtree's store and
    NULL test, so the source writes them in both arms, and one merged bad-version error. Under VC6 the store and test in
    each arm (left, right or both) give the same code (71), and with an RWERROR in each arm 77 (45 masked). What the SDK
