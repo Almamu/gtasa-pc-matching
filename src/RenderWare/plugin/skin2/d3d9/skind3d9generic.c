@@ -191,6 +191,9 @@ _rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices, const RwMatrixWeights *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwheld, 2026-11-15) The same sibling-local probe as Blend1Matrix's note: copies of originalVertices and
+   originalNormals at the top and loop-local output pointers (20 forms) give 37 at best (`nin` copied, both outputs in
+   locals) but one instruction longer; those that keep the size stay at 45. */
 /* (rwcom, 2026-11-13) The register swap (vertices in esi where the SDK object has edx, originalNormals in edx for esi)
    stays under every form of the bone lookup tried: the index read into its own local first
    (`const RwUInt32 matrixIndex = *matrixIndexMap & 0xff;`, 45 -> 38 with the macros as they are, but by term order
@@ -247,6 +250,12 @@ _rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices, const RwUInt32 *matrix
 #endif
 
 #ifdef NONMATCHING
+/* (rwheld, 2026-11-15) AA1's sibling locals, under VC6 against rpskin.lib's object: local copies of the pointer
+   parameters renumber their symbols and so turn products round (each product's operands and terms sort by the
+   symbols' hashes), but no combination is the original's. Of 126 forms (copies of matrix, originalVertices and
+   originalNormals at the top in every order, crossed with loop locals for the matrix and the two output pointers) the
+   best are 28 instructions off (from 42): `const D3DMATRIX *m = matrix;` at the top with a loop-local normal output
+   pointer, or the matrix copied at the top and again in the loop; copies of the input pointers make it worse. */
 /* (rword, 2026-11-13) Not the function order (#2285): the original has the four blends ahead of
    _rwD3D9MatrixMultiplyTranspose and _rwD3D9MatrixCopyTranspose, which they don't call; with those two moved below
    Blend2Weights all four blends compile to the same bytes */
