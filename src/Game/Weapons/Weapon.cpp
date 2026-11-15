@@ -3072,11 +3072,10 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         {
             CVector vecDiff = *pTargetPosn - pEntity->GetPosition();
             float fForce = (vecDiff.Magnitude() - 10.0f) * 0.1f;
-            // FAKEMATCH (#2505): the original has fForce = MAX(fForce, 0.2f); and then the if (2 bytes off here)
-            if (fForce < 0.2f)
-                fForce = 0.2f;
-            else if (fForce > 1.0f)
-                fForce = 1.0f;
+            // Two one-line ifs: libGTASA's rows 381 and 382 have the same two columns each (a MAX has one), and
+            // cl threads the 0.2 arm past the second test itself
+            if (fForce < 0.2f) fForce = 0.2f;
+            if (fForce > 1.0f) fForce = 1.0f;
             bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, fForce);
         }
         else if (pEntity == FindPlayerPed(-1))

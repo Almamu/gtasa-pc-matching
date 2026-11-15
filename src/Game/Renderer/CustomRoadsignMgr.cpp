@@ -555,6 +555,16 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (symnum, 2026-11-15) Redone with #2565's rule (numbers given at first use, in pass 1, never freed there), with the
+// sym/free hooks: pass 1 numbers trans where `RwV3d trans = {...}` first refers to it, $238 with its members right after
+// (x $239, y $241, z $243), scale at its initialiser ($184, y $187) and vtab's members before that (176-182). The adds
+// need tv1094/tv1098 (the vertex values, late temporaries) ranked above trans (64 * (n mod 1024) against 32 * n) while
+// trans.y stays above scale.y ($187): 2 * (tv mod 1024) > trans.y > 187. With tv1094 the upper bound is 140, below
+// scale.y, so no first-use order of trans works, and scale can't drop under 140 either (c1's first pool is full by the
+// function's line 54; pass 1 frees nothing). So this isn't trans's number (tri2's "trans lower" is out). The fix is the late
+// temporaries: c0 has slack 6 before the late pass (7 more early temporaries open a pool, tv1094 -> tv1126, which is
+// still short: 204 < 239), so it takes two pools (tv1158), about 39 more of C2's early temporaries ahead of the loop.
+// That's what fin's 33+ bracket pairs and v1tv's 39-46 `fDummy++` locals did (their nodes, not their numbers).
 // (w8g, 2026-11-14) LineHeight's two rows (the divide, then nNumLines' conversion) are 8 columns apart in libGTASA
 // where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing (line-diff then has only a
 // one-character shift there), `(float)nNumLines` 9, brackets 2, so the original converts with a functional cast. No

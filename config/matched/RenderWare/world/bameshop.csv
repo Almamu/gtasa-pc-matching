@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 75a960,src/RenderWare/world/bameshop.c,_BuildMeshGenerateExhaustiveTriStrip,matching,2944,90,,,,
 75b4e0,src/RenderWare/world/bameshop.c,_RpBuildMeshGenerateExhaustiveIgnoreWindingTriStrip,matching,32,90,,,,
 75b500,src/RenderWare/world/bameshop.c,_RpTriStripDefaultCost,matching,640,90,,,,
-75b780,src/RenderWare/world/bameshop.c,_RpTriStripMeshTunnel,nonmatching,928,90,,,,
+75b780,src/RenderWare/world/bameshop.c,_RpTriStripMeshTunnel,matching,928,90,,,,
 75bb20,src/RenderWare/world/bameshop.c,__rpTriStripTunnelEdges,matching,48,90,,,,
 75bb50,src/RenderWare/world/bameshop.c,__rpTriStripPolygonNumStripEdges,matching,48,90,,,,
 75bb80,src/RenderWare/world/bameshop.c,__rpTriStripTunnelCheckStrips,matching,256,90,,,,

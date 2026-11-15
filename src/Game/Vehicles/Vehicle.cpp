@@ -4583,7 +4583,14 @@ static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): A
 // m_fTurnMass last in each (through its address temporary, which here is tv3799, rank c008: a number that's 0 mod 4
 // would put it last) and the time step second, and the local dot products sum y, x, z where these sum z, y, x. Both
 // follow C2's symbol numbers, which every statement of the function moves (docs/symptoms/2026-11-13-0440), so
-// something still differs in what the function declares or inlines. The two wind tilt forces negate fForceOffset
+// something still differs in what the function declares or inlines. (symnum, 2026-11-15, #2565's rule) Not what it
+// declares, nor where: named locals are numbered at their first use in pass 1, before the inliner, and the dot
+// products' vectors get their x member there (vecAirSpeed.x $2134, vecRudderArm.x $2142) but y and z only when they're
+// split later ($3348/$3359, $3403/$3404), so all three are past 2048 and their 16-bit hashes wrap: the sums come out
+// z, y, x by those wraps (x's members wrap low), and the original's y, x, z needs z's products to rank under x's,
+// another wrap, which only the count of symbols made ahead of the split (early temporaries, inlined calls' held
+// parameters) can move, not a declaration's place.
+// The two wind tilt forces negate fForceOffset
 // first (`fld / fchs / fmul attack`), where every form tried here negates the product (-f * ..., (-f) * ...,
 // attack * -f). Not read statement by statement yet: the HeliMinimumTilt blocks, the cheat's control block and the
 // stall and form lift section (its Max/Min calls schedule an `add esp, 4` differently).
