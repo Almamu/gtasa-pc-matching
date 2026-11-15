@@ -3222,12 +3222,8 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 mag2d = m_vecMoveSpeed.Magnitude2D();
                 if (mag2d < 0.001f)
                     mag2d = 0.001f;
-                // FAKEMATCH (#2437): the original divides, `vecNormal.x = -m_vecMoveSpeed.x / mag2d;` (libGTASA's
-                // columns), which cl compiles to this reciprocal too, but with vecNormal's x and y read the other way
-                // round in the slope branch's Sqrt
-                float fInvMag = -1.0f / mag2d;
-                vecNormal.x = fInvMag * m_vecMoveSpeed.x;
-                vecNormal.y = fInvMag * m_vecMoveSpeed.y;
+                vecNormal.x = -m_vecMoveSpeed.x / mag2d;
+                vecNormal.y = -m_vecMoveSpeed.y / mag2d;
 
                 GetMatrix().GetTranslate().z -= 0.05f;
                 m_nPedFlags.bHeadStuckInCollision = true;
