@@ -726,10 +726,7 @@ void CTrain::ProcessControl()
         GetMatrix().ty = (RearY + FrontY) * 0.5f;
         GetMatrix().tz = (RearZ + FrontZ) * 0.5f;
 
-        // FAKEMATCH (#2503): the negation stored back into WheelHeight on its own line isn't the original's, whose rows
-        // give these lines another shape; every two-line form tried is about 2,140 bytes off (#2517)
-        float WheelHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
-        WheelHeight = -WheelHeight;
+        float WheelHeight = -CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.z;
         WheelHeight += pHandling->fSuspensionLowerLimit;
         GetMatrix().tz += WheelHeight;
 
