@@ -25,4 +25,9 @@ allocation and the jump optimiser, the block in front of the join ended in a jum
   (scanned those #2583's sweep named). Ours' `merge sunk` keeps the copy of `StringToPrint = gGxtString` that falls
   into the join; the original keeps the Amount arm's. Not solved.
 
+- 4629e0 `CRoadBlocks::GenerateRoadBlocks` (the coordinator's lead, read at the end): its moved chain
+  (`bGenerateDynamicRoadBlocks = false` and the script road block) is reached only by conditional jumps and sits last
+  when the pass starts, and the pass only brings up an unconditional jump's target, so ours can't move it. The
+  original needs an unconditional jump to the chain's head behind the Width arm at that point. Note in the draft.
+
 **Next:** for 455000, a form where the insert arm's copy is the one that goes (the `tail`/`sunk` choice of #2539).
