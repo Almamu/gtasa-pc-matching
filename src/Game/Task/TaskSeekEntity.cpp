@@ -683,80 +683,12 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
 }
 
-#ifdef NONMATCHING
-// (steamdr, 2026-11-15) Steam's VC10 copy is 6c3810 (by hand: the only close Steam function). VC10 is 11 bytes off it,
-// only two stack slots swapped (the m_pSubTask copy at [ebp-8] in Steam, [ebp-4] here, and a float the other way).
-// pNewSubTask declared ahead of newTaskType, or d2d ahead of d2: no change in either compiler.
-// (fresh2, 2026-11-15) libGTASA's rows and the DWARF's inlined CTimer::GetTimeInMilliseconds sites (lines 1084, 1129
-// and 1138) give the two timer statements. The LOS test is `if (CTimer::GetTimeInMilliseconds() - m_LastLosTime >
-// ms_iLosFreq)` with the store reading the timer again (1084: the call at column 6, the `-` at 38). newtime is set just
-// before `deltatime = newtime - m_LastTime;` (1138/1139: 20 characters before the `-`). Written so now: the rows agree,
-// and the code is the same as before (cl's value numbering makes one load of each pair), so those lines aren't the
-// constant 1's missing 9 points (col2's reading below still holds).
-// (dupetail, 2026-11-15) #2551's lever (the shared tail written out in each path) does move the 1: the MakeAbortable
-// tail written into the FINISHED arm alone gives it -98 and ebx, into the STAND_STILL, SEEK_ENTITY and GO_TO_POINT
-// arms -85 and ebx (single other arms +1 to +4). But cl propagates each path's newTaskType into its copy (`push 0CBh`
-// where the shared tail has `push edi`), so the copies never become identical and don't merge back: 46 and 55
-// masked against 23, and with the FINISHED copy the 1's range starts after the first tests (`mov ebx, 1` before
-// `test bl, ch`, where the original has `test ah, 1` and `mov ebx, 1` at the top). The original's `mov edi, X; jmp`
-// into one tail shows one shared MakeAbortable(..., newTaskType) in the source, so this lever doesn't apply here.
-// (col2, 2026-11-14) Where the 9 points are, block by block (kit's blk hook): the 1's -107 is +4 from the two `test
-// [esi+1Eh], 1` (cost 1, n=2 each) and -111 from the 47 blocks it spans unreferenced; its other uses (the `true`
-// pushes and `and al, 1` in the LOS block, n=7; the loop's `i = 1`; `GetSize() > 1`; MakeAbortable's 1) cost 0. The
-// split piece of pNewSubTask (-99) spans almost the same blocks (-115) but is referenced at the entry (+10: def, n=5)
-// and at three `return pNewSubTask` reads (+2 each), so the two differ by their references, not their spans. By the
-// formula one more use of 1 against memory in any block with n >= 4 that the 1 spans (the d2/LOS/Clear/SetTarget
-// blocks have 4 to 6) gives it 2n+1 >= 9; no statement of the function has such a 1, and the loop's guard isn't the
-// lever: a tiny case (a register-held 1 and `for (i = 1; i < s->n; i++)`) gives the original's `cmp [esi], ebx` guard
-// by itself once the 1 has its register, with the same cost-0 `sub` entry as here. No change: `1 < GetSize()`, the
-// KeepWithin test as `if (!m_bLastLosClear) return pNewSubTask;`, Android's loop body, `return CreateSubTask(...)`
-// and total_length after lastpos all leave -107 against -99.
-// (idareg, 2026-11-14) Why the 1 has no colour node (C2.DLL read, symptom 2026-11-14-1114): it is in the sorted
-// list at prio -107 (weight 1, only ebx left to it), above the whole pNewSubTask (-140); when tv763 takes ebp,
-// pNewSubTask is split, its last piece comes back at -99, takes ebx, and the 1 is dropped without a log line. Its prio
-// is almost all `-n` for each block it spans from the entry block (which dominates its uses) to its last uses, as its
-// uses cost 0 or 1: `i = 2` ends it before the loop (-92), MakeAbortable's 2 ends it before the join (-85), both win.
-// So the draft needs the 1 nine points up (fewer ranges referenced in the blocks it spans, or a shorter span) or
-// pNewSubTask's last piece nine down. Android's `return CreateSubTask(...)`, the negated MakeAbortable test,
-// `return pNewSubTask` for m_pSubTask in the seek case and Android's loop body all leave it at -107 against -97..-99.
-// (last3, 2026-11-14) The original's ebx is the constant 1's temporary (C2's per-constant `tv0`, docs/decompiling.md
-// "Why mod 64"): `mov ebx, 1` at the top, then every 1 is ebx (the `true` pushes, `and al, bl`, both `test [esi+1Eh],
-// bl`, the `GetSize() > 1` and the loop guard's `cmp [eax], ebx`, ABORT_PRIORITY_URGENT's push), and the loop's i
-// shares ebx, which leaves pNewSubTask nothing but its slot. Here the logging compiler's colour section has no node for
-// the 1 at all (its `constant ... key=1` line has refs=9), so it's never a candidate and ebx goes to i, then
-// pNewSubTask. Taking away EITHER the loop's `i = 1` (probe `i = 2`, refs=7) OR MakeAbortable's 1 (probe `2`, refs=8)
-// brings it in as a `tv0` node with weight=1 that takes ebx: with `i = 2` the whole function is the original's (ebx = 1
-// from the top, pNewSubTask in memory, the original's pops and reloads) but for the loop's init and the pNewSubTask /
-// total_length slots swapped (16 masked). Taking away one or both `true` pushes or the `GetSize() > 1` use changes
-// nothing either way, so the count of uses isn't what decides it; it's the loop's init together with a use on the
-// paths that join at the end. Also tried, no change in the colouring: `i += 1`, `i = i + 1`, `++i`, `GetSize() > i`,
-// a while loop, i declared ahead of the loop, int32/Int32 (Int16 is worse), `m_bLastLosClear == true` in either test,
-// `true` for the abort priority, total_length set after lastpos, the declarations of newTaskType and pNewSubTask
-// swapped; Android's `return CreateSubTask(...)` (29 masked), `return m_pSubTask` in the first else (34), Android's
-// loop body (65).
-// (gline, 2026-11-14) Android's DWARF declares the loop's `i` at the loop's own line (1183) in a block of its own, and
-// its line table has the loop's test at the `for` keyword and its step on the header line, so the loop is a `for` with
-// its own `int i = 1` (Android's text): 25 masked instructions to 19 (1127 bytes to 1160 as the rest shifts) against the
-// draft's `int i = 1;` at the top and `for (; ...)`. The body's rows are pos, diff, total_length at 1185-1187, as here.
-// What's left is the constant 1 in ebx from the top (the `true` pushes, `and al, bl`, `test [esi+1Eh], bl` and the
-// `GetSize() > 1` compare all use it in the original), which cl doesn't give a register here.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: colour + sched. the original loads pPed
-// (ebp) later and stores [esi+8] to a slot; ours loads pPed into ebp first: allocation of pPed Lead:
-// statement-by-statement read (missed-techniques #1). [79/1087]
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3c) statement generators (sink/hoist/tail/else/flip/swap/lone/probe 1-8, 3 greedy rounds): nothing below 62
-// normalised
-// the original keeps i, which starts at 1, in ebx and tests m_bLastLosClear with it, while pNewSubTask stays on the stack;
-// a loop index declared here gets `mov ebx, 1`, but also a stack copy of it, and every register from there on differs
-// (solo7, 2026-11-14) Three forms the asm shows, 68 differing instructions to 20 (masked; 1087 bytes to 1127, as the
-// rest shifts): the loop's point goes through pos (the original copies it into pos's slot, esp+28h, which Add(pos)
-// pushes, then subtracts: `operator-` on two locals scores early=11 and inlines as the original's does, where
-// `Get(i) - lastpos` scores 14, one over inlS+5, and is called); Android's `GetSize() >= 2` (`cmp eax, 2; jl`); and
-// the end's CreateSubTask stored in pNewSubTask (the original stores it to pNewSubTask's slot and every return path
-// reads that slot). A loop-local `CVector point` instead of pos is the same code in other slots. Left: the original
-// has no slot for i (ebx from the top, the 1 pushed as `true` too) and loads pPed into ebp per block (and ebp is the
-// route in the loop), where cl keeps pPed in ebp throughout and i on the stack; Android's loop-local i loses the ebx 1.
+// The forms the asm and libGTASA show: the LOS test reads the timer in the test and again for the store (1084), newtime
+// is set just before `deltatime = newtime - m_LastTime;` (1138/1139), the loop's point goes through pos (the original
+// copies it into pos's slot, which Add(pos) pushes), `GetSize() >= 2`, the loop is a `for` with its own `int i = 1`
+// as the DWARF has it, and the end's CreateSubTask is stored in pNewSubTask, whose slot every return path reads.
+// The original keeps the constant 1 in ebx from the top and pNewSubTask only in its slot: see #2691 for the two
+// returns written as gotos to the last one, which give that colouring.
 CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
@@ -805,7 +737,7 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                 newTaskType = CTaskTypes::TASK_SIMPLE_STAND_STILL;
             }
             else
-                return pNewSubTask;
+                goto done; // FAKEMATCH (#2691): Android's `return pNewSubTask;`, which gives pNewSubTask a register
         }
         else if (d2 > ms_fSeekEntityRadius * ms_fSeekEntityRadius || (d2d < 1.0f && CMaths::Abs(diff.z) > 2.0f))
         {
@@ -877,13 +809,13 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                 newTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
             }
             else
-                return pNewSubTask;
+                goto done; // FAKEMATCH (#2691): Android's `return pNewSubTask;`
         }
     }
 
     if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         pNewSubTask = CreateSubTask(newTaskType, pPed);
+done: // FAKEMATCH (#2691)
     return pNewSubTask;
 }
-#endif
 

@@ -1965,6 +1965,8 @@ void CBrightLights::Render()
 
 // A draft, though outside #ifdef NONMATCHING: the other AddTrace (sub_726af0) only matches with its body in the file
 // (the matching build compiles it but doesn't link it, as it isn't accepted).
+// (asm3, 2026-11-15) A pad of 50 to 350 `float fDummyN = 0.0f; fDummyN++;` locals ahead of the camera-space points
+// leaves 36-39 bytes: locals don't open the globals' overflow pool, as ch22's requirement needs.
 // (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
 // is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
 // the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z

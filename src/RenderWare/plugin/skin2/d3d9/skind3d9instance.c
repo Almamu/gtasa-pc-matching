@@ -297,6 +297,19 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     }                                                                                                                  \
     while (0)
 
+/* CURRENT (stalecom, 2026-11-15): 1245 bytes, 151 masked instructions off (rank-drafts on 0233fa941); against the SDK
+   object, 507 instructions to its 514 since solo93 (61 with registers masked). The flow and the calls are the SDK's.
+   Rule: VC6's multi-pass colouring (#2648): each failed range is split and its pieces take the first free of esi,
+   edi, ebx in later passes, and VC6's weight rule decides which ranges fail (#2677,
+   docs/symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-*). Requirement: geometry's range coloured in a pass ahead
+   of resEntryHeader's and numStreams' pieces, so that the SDK's order comes out (geometry esi, numStreams edi,
+   resEntryHeader ebx; here resEntryHeader's long piece takes esi in the 4th pass, numStreams' edi in the 5th and
+   geometry ebx in the 6th); lockedSinceLastInst then reloaded from its slot through the lock loop, and the locals'
+   slots, which should follow the colouring (#2641). Evidence: rpskin.lib's skind3d9instance.obj has the game's
+   instructions exactly (514 of 514), so the gap is this source. No form found: #2648's textual-reference lever has no
+   backed form here (rwcol3, #2652: VC6 folds local copies of parameters and addresses before counting references),
+   and vc6spill (#2677) left it unchanged. Next lever: model the colouring's retry and split passes (ida/vc6r kit).
+   History (the figures in the older notes are out of date): */
 /* (sdk) Compiled with NONMATCHING and compared with the SDK object function by function, relocations named: 406
    instructions off it, 199 with registers masked (ours 492 instructions, the SDK object 514); the calls are the same.
    rpskinmatfx.lib's copy of skind3d9instance.obj is byte-identical. The first difference is the stream lock loop:
@@ -318,7 +331,8 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
    edi, lockedSinceLastInst kept in ebx through the lock loop where the original reloads it from its slot, and the
    locals' slots (lockedVertexBuffer at 14h against 18h, skin at 2ch against 10h); hoisting the blocks' declarations to
    the top changes nothing */
-/* The frame: the original has an ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
+/* (from before the VC6 build, compiled with cl; rw4 has VC6's frame the original's) The frame: the original has an
+   ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
    locals), where cl gives it a plain esp frame of 0x1b4 bytes, so every slot and register differs. The flow and the
    calls are the original's */
 /* (rwsweep, 2026-11-15) COLOURING and FRAME LAYOUT from the first block (252 off, 85 masked): geometry in ebx here

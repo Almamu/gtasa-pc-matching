@@ -896,6 +896,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // ours' list. Not solved.
 // (simsched, 2026-11-14) Not the scheduler: rank-drafts counts it as order only, but what moves is a chain of whole
 // blocks with their jumps, and a jcc or jmp ends a scheduler region (#2528), so no priority or region cut can move it.
+// (asm2, 2026-11-15) The outer test as gotos (an early `goto` past the loop, the else arm under a label after it, with
+// or without a `goto` over it): no change (74 masked).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

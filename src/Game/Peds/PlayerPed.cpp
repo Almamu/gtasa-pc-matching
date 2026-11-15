@@ -2184,7 +2184,19 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 #ifdef NONMATCHING
 // PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
-// 125 bytes differ, all registers, slots and scheduling: the pad's `if`s compare the type with esi and push esi for GetPad(0),
+// CURRENT (stalecom, 2026-11-15): 93 bytes, 20 masked instructions off (rank-drafts on 0233fa941), registers only: the
+// code and its order are the original's. Rule: cl 13's register choice (scratch picker and colouring,
+// docs/symptoms/2026-11-15-0912-cl-13-hands-out-scratch-registers-*). Two gaps are left. (1) FindObjectsInRange's five
+// `false`s: the original zeroes esi just before the pushes and pushes them from it, a constant temporary (pBestTag's
+// NULL then stays in esi); here they're `push 0` and esi is zeroed after the call. (2) The ped loop's latch reloads
+// `pool` and the slot offset, split pieces that the colourer gives edx/ecx where the original has ecx/edx; no scratch
+// pick touches them. Requirement: a form that keeps a zero in a register ahead of the pushes, and a colouring change
+// for the latch's two pieces. Evidence: the pad's zero (ch25: pPad's NULL as an `else`) and the scratch turn (scratch13:
+// Android's `GetMatrix().GetForward()`, #2612) are fixed with forms Android backs. Nothing backed or invented has been
+// found for (1) or (2): probe stores, pBestTag's NULL in other places and an initialiser all fail (notes below).
+// History, oldest first:
+// (base note; 125 bytes then, 126 before #2612) All registers, slots and scheduling: the pad's `if`s compare the type
+// with esi and push esi for GetPad(0),
 // where this gives `test eax, eax` and `push eax`; FindObjectsInRange's five `false`s are pushed from esi, the zero that also
 // starts pBestTag; the ped loop keeps the pool and the slot offset in each other's spill slots ([esp+24h]/[esp+18h]); the
 // forward vector's copy and the CVector operator calls use other registers; and the last `m_bDontAllowWeaponChange = true`

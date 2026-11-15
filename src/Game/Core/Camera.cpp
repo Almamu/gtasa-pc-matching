@@ -11168,6 +11168,26 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (camctl, 2026-11-15) WHY THE ORIGINAL RELOADS PretendPlayerInAGarage AT EACH TEST: it's a plain local that cl 13
+// spilled whole, not a global, a member, an escaping local or several variables. One slot ([esp+11h]) and one
+// `= false` store; 3 stores and 10 reads, the same as ours. libGTASA's DWARF gives it a const-value location list
+// (0, then 1) and type plain `bool`, so Android's text never takes its address and it isn't volatile. The asm agrees:
+// at the ped section's first two tests (529180..529209) the original loads [esp+11h] once per test, on paths with no
+// store or call between, which a spilled range does (each use reads its home). An escaping local gives ONE load,
+// hoisted into the block after IsPointInAGarageCameraZone and kept in al for both tests (measured with an `if (0)`
+// call taking its address: 655 -> 746 masked; `volatile` 755). Steam can't tell: VC10 keeps the flag in memory
+// ([ebp-15h], 13 references) and does the same with our text ([ebp-11h]). So the reloads follow from colouring: ours
+// colours the flag's ped piece (log id 49, prio -219, weight 6, free: ebx) because ebx is free there, while in the
+// original ebx still holds constant 2 from its reload at 528a64 (after the car garage's SetCamPositionForFixedMode)
+// until the ped garage's `DoorWeAreUnder = 1` (`mov ebx, 1`; the `= 2` arm is ebx itself), and ebp is pZoneLikeAGarage
+// as in ours. edi has no reference in the original between the car section's `mov di, [currentCamMode]` (528b43)
+// and 52938c, so the original's flag pieces must not include a ped-only piece with a positive weight: its split
+// boundaries differ from ours, which again follows from the constants' colouring (0x12/2/6 in ebp/ebx/edi from
+// 5280a8, dropped as immediates in our first round at prio -2190/-2127/-1493). DoorWeAreUnder's ped piece (log id 36)
+// takes edi in ours (edi=0 ebx=0 ebp=2000, a tie to the first in order) where the original's shares constant 2's ebx.
+// Android's other ped-garage text (`float GroundZ = 0.0f`, the car block's GroundZ/HeightUp, the pDoor2 arm's dead
+// GetPosition()) gives identical bytes. line-diff (with line-diff-fixup) finds 0.62 similarity: the car garage block
+// and the zoom/aim code are PC-only, so the rows can't settle forms there.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 536010 (config/steam.csv, certain). VC10 is 11416 bytes (1168 masked
 // instructions) off it, at the same frame; no form tested.
 // (camdr, 2026-11-15) The first difference (the bool flags' bytes at 527fef) is the frame, and it follows from the

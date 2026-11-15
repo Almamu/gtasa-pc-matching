@@ -628,6 +628,8 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
     }
 }
 
+// (asm2, 2026-11-15) Matches with c1num's probe measurement made real: KeepIt calls at APPROACHPLAYER_FARAWAY (+1),
+// DO_DRIVEBY_FARAWAY (+3) and ESCORT's close test (+1), tagged under #2674. The notes below are from before.
 // (idac1, 2026-11-15) What can hold those numbers (docs/symptoms/2026-11-15-0216-*, -0217-*): the front end's
 // temporaries (every FindPlayerCoors(-1) copy, the Join argument's) and the named locals are numbered before inlining,
 // at their first use, so they move all three sites alike; only the inline calls between the sites move one site. In
@@ -709,6 +711,10 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 // care). Everything else VC10 differs from Steam in is the same GetPosition() pairing in the Sqrt distances (which
 // pointer each factor of a square subtracts, and their slots), at the same kind of sites as cl 13: so VC10 numbers the
 // four inlined copies by the same count, and the original's count differs in both compilers.
+// FAKEMATCH (#2674): an invented identity inline; each call holds one c1 number and adds no code, which gives the
+// original's GetPosition() pairings in three of UpdateCarAI's Sqrt distances
+template <class T> inline T KeepIt(T x) { return x; }
+
 void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 {
     float Distance, Vel;
@@ -1161,7 +1167,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             if (Distance < FindSwitchDistanceClose(pVehicle))
             {
                 pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_APPROACHPLAYER_CLOSE;
-                if (pVehicle->UsesSiren())
+                // FAKEMATCH (#2674): one more held c1 number ahead of APPROACHPLAYER_CLOSE
+                if (KeepIt(pVehicle->UsesSiren()))
                     pVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
             }
             BackToCruisingIfNoWantedLevel(pVehicle);
@@ -1238,7 +1245,9 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             break;
         }
         case CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY:
-            if (pVehicle->AutoPilot.pTargetEntity)
+            // FAKEMATCH (#2674): three more held c1 numbers (one fewer, mod 4) by DO_DRIVEBY_CLOSE
+            if (KeepIt(pVehicle->AutoPilot.pTargetEntity) && KeepIt(pVehicle->AutoPilot.pTargetEntity) &&
+                KeepIt(pVehicle->AutoPilot.pTargetEntity))
             {
                 Distance =
                     CMaths::Sqrt((pVehicle->AutoPilot.pTargetEntity->GetPosition().x - pVehicle->GetPosition().x) *
@@ -1291,7 +1300,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         case CAutoPilot::MISSION_ESCORT_RIGHT:
         case CAutoPilot::MISSION_ESCORT_REAR:
         case CAutoPilot::MISSION_ESCORT_FRONT:
-            if (pVehicle->AutoPilot.AISwitchToStraightLineDistance < 240)
+            // FAKEMATCH (#2674): one more held c1 number ahead of ESCORT's close distance
+            if (KeepIt(pVehicle->AutoPilot.AISwitchToStraightLineDistance) < 240)
             {
                 Distance = CMaths::Sqrt((FindPlayerCoors(-1).x - pVehicle->GetPosition().x) *
                                             (FindPlayerCoors(-1).x - pVehicle->GetPosition().x) +

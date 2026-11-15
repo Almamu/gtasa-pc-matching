@@ -1342,104 +1342,12 @@ void CPopulation::ManagePopulation()
     }
 }
 
-#ifdef NONMATCHING
-// (steamdr, 2026-11-15) VC10 against Steam's 630b50 from this text: 287 bytes (21 masked instructions). Steam's frame
-// has one more dword: it keeps Usage in a stack slot ([ebp-8]) and compatibleWithThisPedStat in ebx, where VC10 keeps
-// Usage in ebx. No form tested.
-// (ifconv, 2026-11-14) Only the first stage has to be refused, and the original's arms are 7 first, -1 in a block:
-// with stage 1 off alone (no `over` patch), `if (!bTestForUsedOccupations) return 7; return -1;` and `if (!bTest...)
-// { return 7; } else { return -1; }` already give the original's end exactly: the jump optimiser's `over` rule never
-// fires with the 7 arm first. With the -1 arm first (`if (bTest...) { return -1; } return 7;`) it does fire (`retarget
-// over`, `mov eax, -1; jne; mov eax, 7`), and with both stages off that form branches the other way (`je` to the 7
-// epilogue). r15c's rows (tools/line-diff.py --text) put the select's five instructions on the -1 return's line in
-// every if form; libGTASA has them at depth 2 (2522:3), which `return -1;` inside a block gives (the 7-first if/else:
-// no hunk at all) and a top-level `return -1;` doesn't (shift). So the original's end is most likely `if
-// (!bTestForUsedOccupations) { ... return 7; } else { return -1; }`, with something in it that stopped C2's
-// IfConvert_branch (1072f76f). Read off C2, that pass refuses only when: the compare isn't the tuple right before the
-// jump, another jump goes to the taken arm's label, a label sits inside either arm, an arm is more than one
-// assignment (609 to one variable in both, or 626 return value in both), the arms' values are volatile, the type is a
-// float or class, both compare operands are constants, the select costs too much, or the branch tuple carries a
-// flag bit (byte 9, bit 8). None of these forms got there: a dead store in an arm (to MaxUsage, Usage, the flag),
-// `MI = 7; return MI;`, `MI = -1; return MI;`, an empty loop in or between the arms, an unreferenced label, an inline
-// returning 7, the flag tested twice (`!b || !b`, `if (b) ...; if (!b) ...`), unreachable `return`s after the if/else:
-// cl's optimiser removes all of them before the pass. A side-effect-free search loop with a `break` survives, but to
-// the end (it's in the code), so it isn't what the original had. A `goto found` into the loop's `return MI` does stop
-// it, but gives MI in esi.
-// (idasw, 2026-11-14) Read off C2.DLL (docs/symptoms/2026-11-14-1103-*, -1104-*): no switch on the bool gives the
-// original's `test al, al; jne`. C2 writes a one-case `case true` as a chain of subtractions (`dec al`), which it
-// chooses whenever a case is 1 or 2 past the one before it, counting from 0. That chain is never if-converted. Without
-// `case true`, the compare is a plain `test`, and the if-converter turns it into sete/lea. The original's end is
-// exactly what cl makes of `if (!bTestForUsedOccupations) return 7; return -1;` when neither of its if-conversion
-// stages fires (the select node after the optimiser, and the jump optimiser's `over` rule after register allocation):
-// checked in a logging C2 with both turned off. Both stages need the arms next to each other with one jump to each,
-// one assignment each; in this draft they always are, and no tried text of the end changes that. The switch stays,
-// 3 bytes off.
-// (solo41, 2026-11-14) What VC10 if-converts: the two constant returns 8 apart (-1 and 7) become `sete; lea eax,
-// [eax*8 - 1]`. None of these keeps the branch in VC10 or cl 13: an empty inline call (`static inline void f(const
-// char *) {}`) in either arm, an empty `__asm {}` in the -1 arm, the if/else in a block of its own, a three-arm
-// switch (`case true`, `case false`, default), `if (*(volatile bool *)&bTest...)` (VC10 16 off, cl 13 30 bytes) and
-// a `volatile bool` parameter (43, 30). Steam's arms hold nothing but the two constants and the epilogues.
-// (solo37, 2026-11-14) VC10 against Steam's 630b50 (certain) says the end isn't a switch: with this one VC10 tests the
-// flag as `movzx eax; dec eax; je` and allocates the loops differently (Usage in ebx, 21 normalised instructions off),
-// where with any if-shaped end (`if (flag) return -1; return 7;`, either way round, an else, `?:`, a goto, `for (;;)`,
-// `do ... while (0)`, a cast to Int32, MI or Usage set and returned, a dead store before `return 7`) VC10 has Steam's
-// whole body: Usage in [ebp - 8], compatibleWithThisPedStat in ebx, the same frame. Left in all of those is the end
-// alone: Steam's `cmp byte ptr [ebp + 20h], 0; jne` to an `or eax, -1` epilogue against VC10's sete/lea (15
-// instructions, 13 with `MI = -1; if (!flag) MI = 7; return MI;`, which shares one epilogue). So both compilers
-// if-convert every plain form of the end the original has; the switch stays as the closer form for cl 13 (3 bytes).
-// (last3, 2026-11-14) The flag is `bool` in Android's DWARF. cl lowers a one-case switch on it as `sub al, <case>`,
-// which is `dec al; je` for `case true` (or `case 1`, `case TRUE`, `(bool)` of it, the default written first, the case
-// in a block of its own, or `case false: break;` beside it: all 3 bytes), and `sub al, 0` for a 0 that isn't alone
-// (`case false: return 7; case true: return -1;`, in either order, with or without a default or a return after the
-// switch: 46 to 56 bytes). A one-case `case false` is if-converted (34) whatever the order, a default or a
-// `case true: default:` beside it. So the original's `test al, al; jne` isn't cl's switch lowering of the bare flag. Also
-// tried: `switch (flag & 1)` (44), `flag ^ 1` (30), `flag - 1` (33), `-flag` (36), `flag ? 1 : 0`, `!!flag`, `flag ==
-// true`, `flag != 0` (46), casts to char, signed char, Int16, UInt32, UInt8 (7), and the select as a loop
-// (`while (flag) return -1;`, `for (; !flag;) return 7;`, 34, if-converted).
-// (tagacc, 2026-11-15) No exact form found, even invented: gotos to either constant return (from an if, an else or
-// a `case`), a `case false: break;` switch, a `while (flag) return -1;` and a dead `case 2:` are 3 bytes (the case
-// forms, still `dec al; je`) or 34-44 (if-converted).
-// (gline, 2026-11-14) The end is a `switch` on the flag. Android's row for the 7/-1 select (2522:3) carries the flag's
-// load and compare at a statement keyword's column, and r15c (W1) only puts a compare there for a `switch` (or a loop
-// header): every if/else, `?:` and early-return form puts it at the condition's column. With `switch
-// (bTestForUsedOccupations) { case true: return -1; default: return 7; }` cl keeps the two constant-return epilogues
-// in the original's order with the `return MI` one between them (no sete/lea): 34 bytes to 3, 11 masked instructions to
-// 2. Left: cl compares the case value with `dec al; je` where the original has `test al, al; jne`. With `case false:`
-// (either arm order, with or without a default or a return after the switch) cl if-converts again (11), `case 1`, `case
-// TRUE`, a `break` and a return after the switch, or MI set in the cases are the same 2, a cast of the flag to int32 or
-// uint8 is 3, a switch on `!flag` or `flag == false` is 6. The row is at column 3 (two indents), so the original's
-// switch may sit inside a block the line table doesn't show; the eleven rowless lines to the brace fit its cases.
-// (misc3, 2026-11-15) Per stage 1's checks (docs/symptoms/2026-11-14-1156-*: labels aren't skipped, the taken label
-// must have no other jump), the original's branch needs a second jump INTO the 7 arm or to the -1 arm's label at stage
-// 1. A statement, a call or a store would show in the original's arms, which hold only the constants and the
-// epilogues, and its only other jump near the end is the outer loop's guard (`jle` to the flag test itself, not into an
-// arm). So that second jump is one cl removed after stage 1.
-// (pullsweep, 2026-11-15) `case false: return 7;` first, a lone `case false` with `return -1` after the switch, and both
-// cases written out all if-convert the end (34 bytes or more against 3).
-// (lines, 2026-11-14) Android's line table doesn't settle the end: the 7/-1 choice is one select at line 2522,
-// column 3 (two indents, where a test at one indent would put its condition at column 6), and the closing brace is at
-// 2533, eleven lines later. So the original's end is not a plain one-indent `if` after the loops; what sits at two
-// indents there is unknown. The loops are `for (Int32 Usage = 0; ...)`-shaped (the outer increment at column 41).
-// (free1, 2026-11-13) Two more ends that keep a branch: `MI = -1; if (!bTest...) MI = 7; return MI;` gives `or eax, -1;
-// test cl, cl; jne; mov eax, 7` into ONE shared epilogue (8 instructions off by sequence diff, against 9 here), and
-// `if (!bTest... && MaxUsage == 7) return 7; return -1;` gives the original's `jne` to its own `or eax, -1` epilogue
-// with `mov eax, 7` inside the other, but adds `cmp eax, 7` and, as with `return MaxUsage`, swaps the latch's
-// eax/ecx (MaxUsage live after the loop). So the original's end is two constant returns that if-conversion didn't
-// see as a diamond, without MaxUsage being read after the loop. `== false`, an if/else into MI, and `return -1;` first
-// with `MI = 7; return MI;` all give the base's sete/lea.
-// (src9, 2026-11-13) `return MaxUsage` for the 7 (`if (!bTest...) return MaxUsage; return -1;`, the test the other
-// way round, or `bTest... ? -1 : MaxUsage`) keeps a branch, but it's `je` over `or eax, -1`, with MaxUsage already in
-// eax, and the loop's latch swaps eax and ecx: 0x1dc bytes, 20 short.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: if-conversion before block layout (no blocks
-// line): sete/lea against the original's branch to its own `or eax, -1` epilogue; VC10 if-converts this source too.
-// The end differs: the original tests bTestForUsedOccupations with jne to its own `or eax, -1` epilogue and returns 7 from
-// another, where cl computes the result without branches (sete; lea eax, [eax*8 - 1]) whichever way the two returns are
-// written (if/else, ?:, a local set before or in the if, == false or != true): 13 bytes short.
-// Also tried (2026-11-11): a switch on the flag, MI set in an if/else and returned, `if (MaxUsage == 7)`
-// VC10 against Steam's 630b50 (du4, 2026-11-12): Steam's ends the same way as 1.0's (`cmp byte ptr [ebp + 0x20], 0`,
-// `jne` to an `or eax, -1` epilogue, `mov eax, 7` on the way through), and VC10 makes the same sete/lea of it as cl 13
-// does, 6 bytes short, from this, a result local set then overridden either way round, an if/else into the local, the
-// test the other way round, and `return MaxUsage`.
+// The end is `if (!flag) return 7;` followed by code that returns -1 on both paths. cl 13's if-conversion stage 1
+// (C2 1072ed9b -> 1072f76f) is one forward pass, so it reaches the flag test while the -1 arm is still a diamond, not
+// one assignment, and the test keeps its `test al, al; jne` and both epilogues. The inner diamond is converted right
+// after into a select of two equal values, which leaves no code. libGTASA agrees: its select row (2522:3) sits on
+// `return 7;` at two indents only when code follows that return, with 11 rowless lines to the brace. Every plain
+// if/?:/switch end gets sete/lea or `dec al` (3 to 34 bytes off; docs/symptoms/2026-11-15-*-if-conversion-visits-*).
 Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                             Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
                                             bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor,
@@ -1501,15 +1409,13 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
         }
     }
 
-    switch (bTestForUsedOccupations)
-    {
-    case true:
-        return -1;
-    default:
+    if (!bTestForUsedOccupations)
         return 7;
-    }
+    // FAKEMATCH (#2679): a stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
+    if (bAtAttractor)
+        return -1;
+    return -1;
 }
-#endif
 
 void CPopulation::ChooseCivilianCoupleOccupations(Int32 &iPedMaleOccupation, Int32 &iPedFemaleOccupation)
 {

@@ -72,7 +72,7 @@ static float AE_GAS_INC = 6.0f;
 static float AE_THRUST_DEC = 5.0f;
 static float AE_THRUST_INC = 15.0f;
 
-// More ranges worked out at startup (84c840 to 84c8c0), from values that only sub_4e2ee0 (still in asm) reads, which Android
+// More ranges worked out at startup (84c840 to 84c8c0), from values that only Service (4e2ee0) reads, which Android
 // has as literals. Only the values the ranges are made from are here.
 static float unk_8ae658 = 0.8f;
 static float unk_8ae65c = 1.2f;
@@ -1325,87 +1325,18 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
     }
 }
 
-#ifdef NONMATCHING
-// (tagacc, 2026-11-15) No exact form found, even invented: best is still 3 bytes. The bike's `/ 1.0f` (or `* 1.0f`,
-// `/ 1`, `/ 1.0`) is what takes the threading of the later clamps' first jnp away: `fRatio = fForwardSpeed;` or
-// `- 0.0f` alone keep it (35 bytes, all in the bike clamp), and so does no bike clamp at all. 1-8 valued-local probes
-// change nothing. The later clamps respelled: `0.0f > (1.0f < x ? 1.0f : x) ? 0.0f : (x > 1.0f ? 1.0f : x)` threads
-// the first jnp as the original does but retests value first (18 bytes), and `1.0 < x` in the retest 21. MIN/MAX and
-// both tests spelled `1.0f < x` thread both edges (335), and `1.0f < x ? 1.0f : (0.0f > x ? ...)` is 417.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 4edce0 (by hand: the only close Steam function). Its bike clamp starts
-// `fldz; fsub st(1), st(0)`: the original subtracts 0 from the speed before clamping, as the walking path's `(fRatio -
-// unk_8ae69c) / unk_b613cc` does with its tuning values. `fRatio = (fForwardSpeed - 0.0f) / 1.0f;` gives Steam's whole
-// bike clamp in VC10 (529 bytes off elsewhere, from 683; 163 masked instructions from 179) and cl 13 0 masked
-// instructions (from 5), 3 bytes: the three later clamps' first `jnp` now goes to the second test where the original's
-// goes straight to the store of 1.0. `- 0.0f` alone is 5 masked (35 bytes); `* 1.0f` or `/ (1.0f - 0.0f)` are the same
-// as `/ 1.0f`, which VC10 folds, so the divisor rests on cl 13 only. MAX(0.0f, MIN(1.0f, x)) for the other clamps
-// brings VC10 to 131 but cl 13 to 15 masked.
-// (copyprop, 2026-11-15) C2's copy propagation (symptom 1057): a use reached only by `fRatio = fForwardSpeed` reads
-// fForwardSpeed unless something between them may write either. There's no call between the copy and the clamp, so
-// making either escape changes nothing (`if (0)` passing &fRatio or &fForwardSpeed: the compares still use st(1), 857 and
-// 746 bytes). The original needs a second definition of fRatio that reaches the clamp, or a live redefinition of
-// fForwardSpeed before it.
-// (x87ks, 2026-11-15) Computed with the #2481 verdict on the hooked log: no x87 weight or verdict gives the original.
-// fForwardSpeed (prio 2) is kept with no check at all (nothing kept is live across it), and every fRatio web is
-// "x87 memory weight=0" in ours as in the original (constant stores with mov imm, compares from memory). What differs
-// is the IL the allocator is handed: the clamp's two compares (op 93) read fForwardSpeed's range, not fRatio's, so its
-// last read is the second compare (`fst; fcomp st(1)`). The original keeps the same range but its last read is the
-// fRatio store (`fstp`), so its compares read fRatio. A refused fForwardSpeed would be stored at its def (the
-// Magnitude/ABS, ahead of the BMX test), not at the clamp, so the original didn't spill it either. Requirement: the
-// copy `fRatio = fForwardSpeed` must not be propagated into the clamp (the optimizer's copy propagation, before C2's
-// x87 stage), with fForwardSpeed still a kept range that dies at the store.
-// (w8g, 2026-11-14) Not an inline (Y6f's inverse): CMaths::Clamp(fForwardSpeed, 0.0f, 1.0f), Clamp on fRatio after
-// `fRatio = fForwardSpeed;`, CMaths::Min(1.0f, CMaths::Max(0.0f, x)) and Max(0.0f, Min(1.0f, x)), on fForwardSpeed or
-// on fRatio, are all 26 masked instructions (5 here); MIN(1.0f, MAX(0.0f, fForwardSpeed)) is 12. libGTASA's DWARF lists
-// no inlined call in the vehicle block but Magnitude's (line 462), and the clamp's row is one column (480:13), so the
-// original's bike clamp is a macro, as the other four are.
-// (solo48, 2026-11-14) The bike clamp is a single `fRatio = M(` at 480:13 (three tabs), like the other four. But its
-// code is another shape: it tests the upper bound once (threaded), where the other four test it twice. So it isn't
-// their spelling on fForwardSpeed directly (11 instructions, the upper bound tested twice). The rest of the
-// difference is cl copy-propagating fForwardSpeed into the compares, where the original stores it and compares from
-// memory.
-// (gcols, 2026-11-14) The clamps ARE a macro: libGTASA's rows put each of them at a single column, the right-hand
-// side's first (skydive 513:20 and parachute 519:22 at three tabs, the air clamp 533:12 at two, the bike's MIN
-// 480:13), where an expression written out gets one column per operator under r15c (W3) - so the hand-written
-// ternaries below stand for a macro of the original's that isn't known yet (not PC's MIN/MAX, which thread, see below).
-// Mobile also clamps after the `if (pAnim)` (513 follows 510's test) where PC clamps inside it.
-// (solo16, 2026-11-14) The original's DWARF has bOnBike's location list going from 0 to 1 at the start of the
-// vehicle block's code (399ba0), so it is set true there (`bOnBike = true;`, then `if (bOnBike) { ... }`): compiles
-// the same 35 bytes. Mobile's clamp is MIN alone (480:13), so its line table doesn't show PC's lower bound.
-// (s24, 2026-11-13) Sequence diff: 7 instructions, all the bike clamp. S4's macro-vs-function lever (a macro names its
-// argument twice): Android's `MIN(fForwardSpeed, 1.0f)` then MAX(0, fRatio) either way round, CMaths::Min with the
-// MAX macro and the reverse, MAX of CMaths::Min in one line: 16-34 instructions; the clamp as `if (1.0f < fRatio) ...
-// else if (0.0f > fRatio) ...`: 12. Not changed.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: x87. `x87 node _fForwardSpeed prio=2 ->
-// stack`: cl copy-propagates fForwardSpeed into the bike clamp (`fst fRatio; ... fcomp st(1)`); the original pops it at
-// the fRatio store (`fstp`) and compares from memory, so in the original nothing after the store read fForwardSpeed:
-// the clamp's operand must not be a copy cl can replace by the speed Lead: missed-techniques #8/#9 (a value the
-// original pops at the store is a store to the member/local in each arm). [5/35]
-// (x87a, 2026-11-12) Not a swapped operand pair (#2054): the difference is fRatio's store and compare from memory, and
-// a compare's operands are never turned round. Not tried.
-// Also tried (tiny3, 2026-11-12): `fRatio = fForwardSpeed;` in both arms of the BMX test (cl hoists the store and still
-// compares against st(1)), the bike clamp as ifs either way round or as Android's MAX(MIN(x, 1), 0), and
-// CMaths::Max/Min/Clamp forms (all four mixes) for the bike clamp, the other four clamps or all five: 5 at best.
-// The original pops fForwardSpeed when it stores fRatio and compares from memory; cl keeps it in st(0).
-// Also tried (gp3b, 2026-11-12, statement-level batch variants, ~180 compiled): every generator in helpers/gp3b/gen.py
-// (break/return, else wrap/unwrap, arm flips, sinks/hoists, tail merges, `T x; x = e;`, adjacent swaps, brackets round
-// every call of each callee) and 1-8 valued-locals probes: nothing moves the bike clamp; fRatio from fForwardSpeed in
-// every order, fRatio as the speed itself, fForwardSpeed at function level (with or without `= 0.0f`), the clamp on
-// fForwardSpeed, MIN then MAX in two statements, `0.0f < x`: all 5 to 27 instructions.
-// 35 bytes differ (7 instructions), all in the bike's clamp, which keeps the speed in st(0) and compares against it
-// where the original stores it to fRatio first and compares from memory (tried Android's dead fForwardSpeed = 0.0f and
-// bOnBike, the clamp in one expression, in two statements, as ifs, through another local, brackets).
-// The other four clamps are written out by hand: the original compares the constant with the value (`fld 1.0;
-// fcomp x`, test ah, 5 / jnp) and tests the upper bound a second time on the way out, the shape of
-// `MAX(0.0f, MIN(1.0f, x))` when cl can't thread its two MIN expansions; the macro itself threads them (or, with
-// the value first, compares the wrong way round). Spelling the first expansion `!(1.0f < x) ? x : 1.0f` and the second
-// `1.0f < x ? 1.0f : x` gives the original's code (2026-11-11 p2e; `1.0f >= x` instead gives test ah, 1 / jne). This
-// is surely not the original's text: probably a macro or inline not known yet.
-// Everything else matches: PC's tuning values are loads from .data, its bike clamp has a lower bound, the skydive and
-// parachute clamps are inside their `if`s, and the 20 dB slope after 0.5 is a divide by the startup range
-// (unk_b613cc).
-// Also tried (p3a, 2026-11-12): the bike clamp in the other clamps' spelling (both arms' forms), as ifs either way
-// round, fRatio = fForwardSpeed before the BMX test or before the > 0 test: no better.
+// FAKEMATCH (#2678): the four clamps after the bike's are spelled so that cl 13 threads them as the original does,
+// and nothing backs that spelling. libGTASA's rows put each clamp at one column, so the original used a macro that
+// isn't known. The original tests 1.0 < x, jumps straight to the store of 1.0 when that's true, and otherwise tests
+// 0.0 > x and then 1.0 < x again. C2 threads a jump from one float test into a later one only when both jumps have
+// the same IL condition (107043ad; an inverse condition is refused for floats). A bare `!` in a `?:` condition
+// swaps the arms, which turns the retest's condition round, so `!(1.0f < x) ? x : 1.0f` in the retest leaves the
+// first jnp at the retest. `!(1.0f < x) == 0` (or `!= 0`, `== false`) keeps the condition. MIN/MAX also thread the
+// path through 0.0 <= x past the retest (symptom 2026-11-15-2040). The bike's `(fForwardSpeed - 0.0f)` is Steam's
+// `fldz; fsub` (4edce0, weak evidence). Without the brackets, or as `fRatio = fForwardSpeed;`, cl keeps the speed
+// in st(0) and compares against it. Android has `MIN(fForwardSpeed, 1.0f)`, and its clamps are MAX(MIN(x, 1.0f), 0.0f).
+// PC loads its tuning values from .data, its bike clamp has a lower bound, and the skydive and parachute clamps are
+// inside their `if`s.
 void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;
@@ -1440,7 +1371,7 @@ void CAEPedAudioEntity::Service()
             else
                 fShirtFlapMaxVol = unk_8ae650;
 
-            fRatio = (fForwardSpeed - 0.0f) / 1.0f;
+            fRatio = (fForwardSpeed - 0.0f);
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
             fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 
@@ -1463,7 +1394,7 @@ void CAEPedAudioEntity::Service()
             else
             {
                 fRatio = (fRatio - unk_8ae69c) / unk_b613cc;
-                fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (1.0f < fRatio ? 1.0f : fRatio);
+                fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (!(1.0f < fRatio) == 0 ? 1.0f : fRatio);
             }
         }
         else
@@ -1475,17 +1406,17 @@ void CAEPedAudioEntity::Service()
             if (pAnim)
             {
                 fSkydiveRatio = pAnim->GetBlendAmount();
-                fSkydiveRatio = 0.0f > (!(1.0f < fSkydiveRatio) ? fSkydiveRatio : 1.0f) ? 0.0f : (1.0f < fSkydiveRatio ? 1.0f : fSkydiveRatio);
+                fSkydiveRatio = 0.0f > (!(1.0f < fSkydiveRatio) ? fSkydiveRatio : 1.0f) ? 0.0f : (!(1.0f < fSkydiveRatio) == 0 ? 1.0f : fSkydiveRatio);
             }
 
             pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "Para_decel");
             if (pAnim)
             {
                 fParaDecelRatio = pAnim->GetBlendAmount();
-                fParaDecelRatio = 0.0f > (!(1.0f < fParaDecelRatio) ? fParaDecelRatio : 1.0f) ? 0.0f : (1.0f < fParaDecelRatio ? 1.0f : fParaDecelRatio);
+                fParaDecelRatio = 0.0f > (!(1.0f < fParaDecelRatio) ? fParaDecelRatio : 1.0f) ? 0.0f : (!(1.0f < fParaDecelRatio) == 0 ? 1.0f : fParaDecelRatio);
             }
 
-            fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (1.0f < fRatio ? 1.0f : fRatio);
+            fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (!(1.0f < fRatio) == 0 ? 1.0f : fRatio);
         }
 
         fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
@@ -1511,4 +1442,3 @@ void CAEPedAudioEntity::Service()
     else
         PlayShirtFlap(m_fCurrentShirtFlapVolume, fShirtFlapFrequency);
 }
-#endif

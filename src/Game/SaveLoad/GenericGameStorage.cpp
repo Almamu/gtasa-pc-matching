@@ -26,9 +26,10 @@ bool StillToFadeOut;
 
 char CGenericGameStorage::ms_SlotSaveDate[8][70];
 
+// libGTASA's DWARF has the call to GetSlotSaveDatePC here (line 109), where Android's text reads the array
 char *GetSavedGameDateAndTime(int SlotNumber)
 {
-    return CGenericGameStorage::ms_SlotSaveDate[SlotNumber];
+    return CGenericGameStorage::GetSlotSaveDatePC(SlotNumber);
 }
 
 CDate::CDate()

@@ -54,7 +54,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4cc1d0,src/Game/RwStuff/d3d9raster.c,__rwD3D9FindCorrectRasterFormat,matching,944,90,,,,
 4cc580,src/Game/RwStuff/d3d9raster.c,__rwD3D9CheckRasterFormat,matching,64,90,,,,
 4cc5c0,src/Game/RwStuff/d3d9raster.c,_sub_4cc5c0,matching,944,90,,,,
-4cc970,src/Game/RwStuff/d3d9raster.c,__rxD3D9VideoMemoryRasterListRestore,nonmatching,1024,90,,,,
+4cc970,src/Game/RwStuff/d3d9raster.c,__rxD3D9VideoMemoryRasterListRestore,matching,1024,90,,,,
 4ccd70,src/Game/RwStuff/d3d9raster.c,_rwD3D9CreateZBufferRaster,matching,240,90,,,,
 4cce60,src/Game/RwStuff/d3d9raster.c,__rwD3D9RasterCreate,matching,496,90,,,,
 4cd050,src/Game/RwStuff/d3d9raster.c,_RwD3D9RasterCreate,matching,512,90,,,,

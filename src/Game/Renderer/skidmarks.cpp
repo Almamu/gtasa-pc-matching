@@ -118,6 +118,13 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (ivsr, 2026-11-15) The latch steps' order is the loop optimiser's, and the statements' order doesn't move it (12
+// orders of three uses in tiny cases, t9). What moves it is the second vertex's address: in a tiny copy of this loop
+// (t10) one vertex, or the second as `v[1]`, gives the original's order (SidesX, vertex, aPoints), and the second as
+// `m_3d[Point * 2 + 1]` (Android's text, and `[1 + Point * 2]` or `&m_3d[Point * 2] + 1`, all 5 bytes here) gives
+// ours (SidesX, aPoints, vertex): its induction expression is merged with the first vertex's and the merged one is
+// stepped after aPoints. `vert + 1` here gets the original's order but cl then unrolls the loop four times (1191
+// bytes). So the requirement is the second vertex addressed from the first without the unrolling.
 // (small, 2026-11-15) Still 5 bytes (the steps' order) with a `CVector &pt = pSkidmark->aPoints[Point];` reference
 // local (before or after `vert`) for the six point reads, and with `vert` declared ahead of Brightness; the second
 // vertex as `vert + 1` or `&vert[1]` is 1191 bytes off. Android's loop body is ours statement for statement.

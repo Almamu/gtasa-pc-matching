@@ -947,6 +947,10 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm4, 2026-11-15) The colour log has srcTopRaster dropped twice (prio 9, then 15) and split: on the last colouring
+   its piece outside the loop (prio 52, order 12) is picked from edx esi ebx ebp, ecx being held by a range it
+   interferes with, and its loop piece (24) gets ecx; the original has both in ecx, so that outer piece has to be
+   coloured before whatever holds ecx, or not interfere with it. Measured only, no form tried. */
 /* A draft, not linked, but compiled: rwD3D9RasterRenderGeneric and its three callers (matching) need its convention,
    the raster in eax and the other two on the stack, which cl only gives while the raster's last use is the source
    rectangle (the point reads its offsets again, where reading srcRect back kept the raster on the stack). What's left
@@ -2750,7 +2754,6 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     return TRUE;
 }
 
-#ifdef NONMATCHING
 /* (solo3, 2026-11-13) The palette test as two tests (`(f & PAL4) || (f & PAL8)`) takes it into a register, but as the
    unshifted byte (`movzx eax, [esi + 23h]; test al, 60h`), not the original's shifted `mov ah`; a 32-bit local
    for the format, or `raster->cFormat << 8` without the macro's mask, is substituted back into the memory test. In a
@@ -2769,7 +2772,10 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
    is the source but for those two expressions. cl 13 compiles the multiply as `movzx; shl` where 1.0 has its shift
    idiom `xor eax, eax; mov ah`, though (palette test 2 masked off, mip test 70), so the original shifted and neither
    compiler folded it. Not folded by: a local per case or one before the switch (hoisted), an inlined static helper
-   returning the format, RwInt32/RwInt8/RwUInt16/RwInt16 casts, `>> 8` on both sides, == 0, two single-bit tests. */
+   returning the format, RwInt32/RwInt8/RwUInt16/RwInt16 casts, `>> 8` on both sides, == 0, two single-bit tests.
+   (asm2, 2026-11-15) Matches with the palette test's format in a local and an invented debug flag's join between the
+   shift and the test, so the demanded-bits pass (symptoms/2026-11-15-1257) never sees the test with the shift and
+   keeps `xor eax, eax; mov ah` (a volatile byte read still folds). Tagged with the RwInt16 cast under #2670. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)
@@ -2791,7 +2797,14 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             {
             case rwRASTERTYPENORMAL:
             case rwRASTERTYPETEXTURE:
-                if (!(RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
+            {
+                /* FAKEMATCH (#2670): the format in a local and an invented debug flag's join between the shift and
+                   the palette test, which keeps the shifted format in a register */
+                RwInt32 format = RwRasterGetFormat(raster);
+                RwBool bDebug = FALSE;
+                if (bDebug)
+                    format = 0;
+                if (!(format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
                 {
                     /* Only depth textures were released */
                     if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
@@ -2807,11 +2820,13 @@ _rxD3D9VideoMemoryRasterListRestore(void)
                     hr = IDirect3DDevice9_SetPaletteEntries(_RwD3DDevice, rasExt->palette->globalindex,
                                                             (PALETTEENTRY *)rasExt->palette->entries);
                 }
+            }
                 break;
 
             case rwRASTERTYPECAMERATEXTURE:
                 if (rasExt->texture == NULL)
                 {
+                    /* FAKEMATCH (#2670): the RwInt16 cast keeps the mipmap flag as the shifted format's sign bit */
                     const RwUInt32 levels = ((RwInt16)RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
 
                     if (rasExt->cube)
@@ -2965,7 +2980,6 @@ _rxD3D9VideoMemoryRasterListRestore(void)
 
     return result;
 }
-#endif
 
 static RwBool
 rwD3D9CreateZBufferRaster(RwRaster *raster, _rwD3D9RasterExt *rasExt)

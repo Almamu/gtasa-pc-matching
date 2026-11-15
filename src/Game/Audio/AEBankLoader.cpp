@@ -149,6 +149,14 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) In sweep10's NumBytes-first order the exact need is pSound coloured before Size: Size (336, order
+// 252) is first with every register free and takes eax on the all-zero tie, so pSound needs 337 or more (it has 160:
+// four more def/uses in the join block) or Size an ecx preference. No-code probes leave it: KeepIt round pSound,
+// NextOffset or BankOffset (66 masked, as the plain order), a false bDebug flag's dead def of pSound, Size or NextOffset
+// at any of the join's statements (55: the flag's join changes the code, so it outlives some pass that shapes it). In the
+// draft's own order below the same dead defs are 19 against its 15. Also no closer: NumBytes assigned the difference (54-57), `NextOffset -=`
+// (66), NumSectors as a copy of Size (66), NextOffset as a ternary with pSound after it (59; 31 with NumBytes first),
+// `pSound[1].BankOffset` for the next offset in its arm (pSound only +12 in the colour log: 20).
 // (colgap, 2026-11-15) Computed with #2451's model (per-block hook). Written Size; NumSectors; `pRequest->NumBytes =
 // Size;`; Offset; Sector, the case-2 tail is the original's shape: Size still live at NumSectors' copy, so the shift
 // chain goes to NumSectors (`mov esi, eax; ...; shr esi; add esi, 2`), and the store before the Offset update forces
@@ -185,6 +193,9 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 // Sounds[Sound + 1] and first in its arm, the Offset update after NumSectors and the NumBytes store after Sector.
 // Left: pSound and NextOffset swap eax/ecx in that arm, so the size lands in eax and BankOffset isn't reread. The
 // original's own order (NumBytes stored right after Size, then Offset) is 40-113 off in every combination with these.
+// (asm2, 2026-11-15) An identity inline probe round pSound, NextOffset, Size or BankOffset in the join block, `pSound =
+// pSound;`, `Size = NextOffset; Size -= ...`, `-BankOffset + NextOffset`, a BankOffset local and Int32 casts: all 15
+// masked, the same IL.
 void CAEBankLoader::readAudioStreams()
 {
     for (int i = 0; i < 50; i++)
@@ -316,6 +327,11 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) The commute log's late line for line 361 sums tv303 (the CSE'd m_pBankSlotData load) ahead of tv301
+// (curBankSlot * 0x12d4): the original's `[eax + edx + 10h]` needs the slot offset's temporary numbered above the base's,
+// i.e. made after it. KeepIt round m_pBankSlotData, the Bank read, curSound or curBankSlot, a false bDebug flag's dead
+// def ahead of the Bank read, `(m_pBankSlotData + curBankSlot)->Bank` and an int index all leave the numbers and the
+// code as they are (16 masked).
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612): the scratch renames all follow from the address sum's order
 // below, not from a turn of their own. Summing (slot + sound * 12) first, as the original does, frees the slot
 // offset's eax at that lea while the base holds edx, so the round-robin pick from edx wraps to eax; replaying the
@@ -341,6 +357,8 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 // Tried (n4a): the next offset through a local or an if, the size through a local (45 instructions), the subtraction
 // turned round, Sounds[curSound + 1] through the current entry's address: the entry's address still isn't worked out
 // ahead of the ternary.
+// (asm2, 2026-11-15) A `tBankSlot &Slot = m_pBankSlotData[curBankSlot];` reference for every use is 27 masked; brackets
+// round each early read, compare and subtraction leave it at 16 (integer brackets add no node).
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
 {
     for (int VirtualChannel = 0; VirtualChannel < 300; VirtualChannel++)
