@@ -1050,31 +1050,17 @@ void CWaterLevel::FillQuadsAndTrianglesList()
 }
 
 
-#ifdef NONMATCHING
-// (solo48, 2026-11-14) The block log says where it goes: branch 2's join (`ThirdIndex = Vtx2`) is copied into its
-// then-arm's jump (`copy L23588@1111 for jmp@1106 ... copied`), so both arms move eax. Branch 3's join (`ThirdIndex =
-// Vtx1`) gets no copy line at all. It is laid out right before the stores and falls into them, so the copy rule never
-// looks at it. The two arms then share one `mov eax, esi`. In the original it was copied: both of branch 3's arms move
-// eax, the else arm in the order First, Third, Second, and branch 1's then-arm cross-jumps into its last `mov edx,
-// edi`. ThirdIndex set in each arm of branch 3 (in that order) gives the same code, as the optimiser sinks it back
-// into the join. The line table has two statements in each inner arm (959/964, 974/979, 990/995), so it isn't there.
-// (lines, 2026-11-14) Android's line table (libGTASA.so, lines 957-1027) settles the statement order but not the
-// layout: in the first two branches the inner X test sits two lines after the outer test (957/959, 972/974), so
-// ThirdIndex is assigned after the inner if/else there, as here, not first as Android's text has it; the third branch
-// has one more line ahead of its inner test (990), which may be ThirdIndex = Vtx1 first, but that is 128 bytes here
-// (ThirdIndex then shares esi with Vtx1). The inner tests compare Vtx1/Vtx2, Vtx1/Vtx3 and Vtx2/Vtx3 with that operand
-// order, as here. The arms are if-converted (one select per branch), so they give no arm or assignment order.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: block layout: the original cross-jumps
-// `SecondIndex = Vtx2` (mov edx, edi) from the first branch's then-arm into the last branch's copy; the log has no
-// merge for it, only `merge sunk` for line 1117.
-// the same moves into First/Second/ThirdIndex, but the original tail-merges SecondIndex = Vtx2 between the first and
-// last branches (its last branch's moves come First, Third, Second), and keeps the triangle count in esi (67 bytes).
-// The flags' bitfields are signed (`and eax, -3`). Every order of the last branch's three
-// assignments, of the index declarations, an array for the vertices and Android's ThirdIndex-first order changed nothing
-// (nvh2) Also unchanged: ThirdIndex set in each inner arm, the first test's operands swapped, 1 to 5 valued dummy locals;
-// Android's text verbatim is 129 bytes.
-// (n3a) Also unchanged: a CWaterTriangle pointer or an index local for the stores, ++/+= for the count, each inner
-// test inverted (every combination).
+// (tails2, 2026-11-14) MATCH: each arm of the three branches sets all three indices (ThirdIndex last in each arm, not
+// once after the inner if/else). Read with the jump-list hook (#2539): with a shared `ThirdIndex = Vtx3` after the first
+// branch's inner if, its then-arm jumps to that (empty) join first and is only threaded to the stores later, so the
+// jump optimiser's first pass sinks the LAST branch's `ThirdIndex = Vtx1` copies into one (`merge sunk` at its then-arm)
+// before the first branch's then-arm gets its turn. With the assignment in each arm the first branch's then-arm jumps
+// straight to the stores, its `sunk` runs first (instruction order) and takes the one instruction it shares with the
+// last branch's else arm, `SecondIndex = Vtx2` (mov edx, edi), sinking it to the end of that arm: the original's
+// First, Third, Second order there. The last branch's then-arm `sunk` then merges nothing (`-> 0`), so that arm keeps
+// its own `mov eax, esi`, as the original's does (cl adds no store the source lacks, so both arms of the last branch set
+// ThirdIndex). The second branch sets it in each arm too (it compiles the same
+// either way: the join was copied into the then-arm). Android sets ThirdIndex first in each branch (129 bytes here).
 void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                         Int32 Y3, CRenPar P3, UInt32 Flags)
 {
@@ -1095,13 +1081,14 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
         {
             FirstIndex = Vtx1;
             SecondIndex = Vtx2;
+            ThirdIndex = Vtx3;
         }
         else
         {
             FirstIndex = Vtx2;
             SecondIndex = Vtx1;
+            ThirdIndex = Vtx3;
         }
-        ThirdIndex = Vtx3;
     }
     else if (m_aVertices[Vtx1].m_Y == m_aVertices[Vtx3].m_Y)
     {
@@ -1109,13 +1096,14 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
         {
             FirstIndex = Vtx1;
             SecondIndex = Vtx3;
+            ThirdIndex = Vtx2;
         }
         else
         {
             FirstIndex = Vtx3;
             SecondIndex = Vtx1;
+            ThirdIndex = Vtx2;
         }
-        ThirdIndex = Vtx2;
     }
     else
     {
@@ -1123,13 +1111,14 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
         {
             FirstIndex = Vtx2;
             SecondIndex = Vtx3;
+            ThirdIndex = Vtx1;
         }
         else
         {
             FirstIndex = Vtx3;
             SecondIndex = Vtx2;
+            ThirdIndex = Vtx1;
         }
-        ThirdIndex = Vtx1;
     }
 
     m_aTriangles[m_nNumOfWaterTriangles].Index1 = FirstIndex;
@@ -1154,7 +1143,6 @@ void CWaterLevel::AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2
     }
     m_nNumOfWaterTriangles++;
 }
-#endif
 
 void CWaterLevel::AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
                                     CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags)
@@ -2918,6 +2906,13 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
 }
 
 #ifdef NONMATCHING
+// (tails2, 2026-11-14) Read with #2539's jump-list hook: the two X1 == X3 arms' last RenderWaterTriangle calls are
+// identical here (92 instructions), but each first sinks only its `call; add esp` into the last arm's copy (`merge
+// sunk n=2`), and the tail pair of the two then stops its cost sum at exactly 20 bytes (`i=92 ... cost=20 -> 0`, the
+// 20 never merges), so both keep their own call and get an epilogue copy each (`ret` twice). The original sinks both
+// into the last arm's call from its first CRenPar copy on (`jmp 6ef626`: `mov esi, [eax]; mov [edx], esi; ...`),
+// which needs the original's registers for that copy (esi/edx where ours copies through edi/esi): the registers
+// decide this, not the jump order.
 // (solo16, 2026-11-14) The original's columns (libGTASA.so, lines 4182/4183 and the other three branches' copies) give
 // SplitPointX's sum as `X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1)` (add at 21, sub 28, mul 34, sub 44, div 51,
 // sub 57) and I as `float(SplitY - Y1) / (Y3 - Y1)` (conversions at 14 and 29, divide at 27, as r15c gives for that

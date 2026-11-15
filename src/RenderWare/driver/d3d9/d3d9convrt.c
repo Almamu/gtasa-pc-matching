@@ -920,6 +920,80 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    original also returns 0x4600 straight from the 16-entry search. A switch on depth (either order), a local for the
    pixel's index and the pointer's step in the for statement don't change it. Older notes (cl 13): with the palette
    search setting a flag (i isn't used after the loops), cl no longer unrolls the 16-entry loop by 8 */
+/* (solo93, 2026-11-15) The palette images' arm as an inlined helper (a placeholder name: the SDK object has no symbol
+   for it), with the true-colour arm assigning width before pixels and the last return as `depth == 4`: 77 lines off to 1,
+   198 instructions as the original, its frame and both arms' registers. The helper's width, palette and height stay
+   variables in the 12-byte frame, as the original's do, where written in the function VC6 propagated image->height
+   into the loop test and kept no frame. Left: at the pixel row loop's exit the original reloads height (edx) before
+   the image (ebx), VC6 the image first; the assignments' order (all 24), the parameters' order, the true-colour arm
+   as a helper too, while loops, the found return as an if and the declarations initialised don't change it */
+/* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
+   object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
+   2026-11-15) */
+static __inline RwInt32
+sub_7ffff0_inline(RwImage *image, RwInt32 depth)
+{
+    RwInt32 width, height, x, y;
+    RwRGBA *palette;
+    RwUInt8 *pixels;
+    RwBool paletteHasAlpha = FALSE;
+    RwInt32 i;
+
+    width = image->width;
+    palette = image->palette;
+    height = image->height;
+    pixels = image->cpPixels;
+
+    if (depth == 4)
+    {
+        for (i = 0; i < 16; i++)
+        {
+            if (palette[i].alpha != 0xff)
+            {
+                paletteHasAlpha = TRUE;
+                break;
+            }
+        }
+    }
+    else
+    {
+        for (i = 0; i < 256; i++)
+        {
+            if (palette[i].alpha != 0xff)
+            {
+                paletteHasAlpha = TRUE;
+                break;
+            }
+        }
+    }
+
+    if (paletteHasAlpha)
+    {
+        for (y = 0; y < height; y++)
+        {
+            RwUInt8 *pixel = pixels;
+
+            for (x = 0; x < width; x++)
+            {
+                if (palette[*pixel].alpha != 0xff)
+                {
+                    return (depth == 4) ? (rwRASTERFORMATPAL4 | rwRASTERFORMAT8888)
+                                        : (rwRASTERFORMATPAL8 | rwRASTERFORMAT8888);
+                }
+                pixel++;
+            }
+            pixels += image->stride;
+        }
+    }
+
+    if (depth == 4)
+    {
+        return rwRASTERFORMATPAL4 | rwRASTERFORMAT888;
+    }
+
+    return rwRASTERFORMATPAL8 | rwRASTERFORMAT888;
+}
+
 RwInt32
 _rwD3D9ImageFindFormat(RwImage *image)
 {
@@ -929,9 +1003,10 @@ _rwD3D9ImageFindFormat(RwImage *image)
     if (depth != 4 && depth != 8)
     {
         RwUInt32 alphaBits = 0;
-        RwUInt8 *pixels = image->cpPixels;
+        RwUInt8 *pixels;
 
         width = image->width;
+        pixels = image->cpPixels;
 
         for (y = 0; y < image->height; y++)
         {
@@ -989,64 +1064,7 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
     else
     {
-        RwRGBA *palette;
-        RwUInt8 *pixels;
-        RwBool paletteHasAlpha = FALSE;
-        RwInt32 i;
-
-        width = image->width;
-        palette = image->palette;
-        height = image->height;
-        pixels = image->cpPixels;
-
-        if (depth == 4)
-        {
-            for (i = 0; i < 16; i++)
-            {
-                if (palette[i].alpha != 0xff)
-                {
-                    paletteHasAlpha = TRUE;
-                    break;
-                }
-            }
-        }
-        else
-        {
-            for (i = 0; i < 256; i++)
-            {
-                if (palette[i].alpha != 0xff)
-                {
-                    paletteHasAlpha = TRUE;
-                    break;
-                }
-            }
-        }
-
-        if (paletteHasAlpha)
-        {
-            for (y = 0; y < height; y++)
-            {
-                RwUInt8 *pixel = pixels;
-
-                for (x = 0; x < width; x++)
-                {
-                    if (palette[*pixel].alpha != 0xff)
-                    {
-                        return (depth == 4) ? (rwRASTERFORMATPAL4 | rwRASTERFORMAT8888)
-                                            : (rwRASTERFORMATPAL8 | rwRASTERFORMAT8888);
-                    }
-                    pixel++;
-                }
-                pixels += image->stride;
-            }
-        }
-
-        if (depth != 4)
-        {
-            return rwRASTERFORMATPAL8 | rwRASTERFORMAT888;
-        }
-
-        return rwRASTERFORMATPAL4 | rwRASTERFORMAT888;
+        return sub_7ffff0_inline(image, depth);
     }
 }
 

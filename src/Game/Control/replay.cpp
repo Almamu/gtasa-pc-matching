@@ -102,11 +102,11 @@ CAddressInReplayBuffer CReplay::Record;
 uint8 CReplay::Buffers[8][100000];
 // Copying it here is what emits CPlayerInfo's and CPlayerPedData's implicit operator=s (45def0 and 45c4b0), both
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
-// loop (45e1b6). CPlayerPedData's is a draft: its bit field copies at 0x34 read an esi that's never set and skip bits
-// 0 to 8, then end in stray bytes, which looks rewritten but is more than the equivalent forms.
-// (steam2, 2026-11-14) CPlayerPedData's operator= compiles with VC10 to Steam's 460b10 (certain) instruction for
-// instruction (dual.py: VC10 matches), so the implicit copy is right; only the compact exe's moved copy at 0x34 differs,
-// which no source gives: it would be dual if the tools could take a moved function whose cl 13 side isn't equivalent.
+// loop (45e1b6). CPlayerPedData's is dual: its bit field copies at 0x34 read an esi that's never set and skip bits
+// 0 to 8 in the compact exe, as the crack nopped the SecuROM check that stood for them (10 nops at 1561d4c in the
+// cracked exe) and our base's maker dropped the nops (config/crack-nops.csv). The rest is cl's, and (steam2) the
+// source compiles with VC10 to Steam's 460b10 (certain) byte for byte, which vouches for the bit copies too (tl1).
+// try-func.py --dual leaves out cl's code the nops stood for, and compares the rest as an equivalent function's.
 // (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original
 // (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;

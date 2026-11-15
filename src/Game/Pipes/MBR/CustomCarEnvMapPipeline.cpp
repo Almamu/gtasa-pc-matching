@@ -809,6 +809,12 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // material's colour byte by byte (mov al, [ecx + 4]; mov [esp + 14h], al ... then mov eax, [esp + 14h]) where this
 // copies the dword; and this keeps bSpecMap in bl. noLighting set before the if, and moving the loop's declarations,
 // didn't change any of it
+// (zcmp, 2026-11-14) The zero-compare hunk in the bEnvMap2 block: the original loads *ppData of the inlined
+// AllocEnvMapPipeAtomicData straight into edi (the register sub_5d8590 takes pAtomicData in) and compares it with a
+// fresh zero (`xor ebx, ebx; cmp edi, ebx`, then `cmp eax, ebx` after New and the three zero stores through edi);
+// this loads it into eax and tests it. A single-exit Alloc (`if (!pData) { ...; if (!pData) return NULL; ... }
+// return pData;`, so both assignments reach one use) keeps 5d96f0 matching but leaves this copy as it was (994 bytes
+// either way), so it's the register pData is loaded into, not the admission.
 // PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
