@@ -920,15 +920,18 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    original also returns 0x4600 straight from the 16-entry search. A switch on depth (either order), a local for the
    pixel's index and the pointer's step in the for statement don't change it. Older notes (cl 13): with the palette
    search setting a flag (i isn't used after the loops), cl no longer unrolls the 16-entry loop by 8 */
-/* (solo93, 2026-11-15) The palette images' arm as an inlined helper (the name is ours: the SDK object has no symbol for
-   it), with the true-colour arm assigning width before pixels and the last return as `depth == 4`: 77 lines off to 1,
+/* (solo93, 2026-11-15) The palette images' arm as an inlined helper (a placeholder name: the SDK object has no symbol
+   for it), with the true-colour arm assigning width before pixels and the last return as `depth == 4`: 77 lines off to 1,
    198 instructions as the original, its frame and both arms' registers. The helper's width, palette and height stay
    variables in the 12-byte frame, as the original's do, where written in the function VC6 propagated image->height
    into the loop test and kept no frame. Left: at the pixel row loop's exit the original reloads height (edx) before
    the image (ebx), VC6 the image first; the assignments' order (all 24), the parameters' order, the true-colour arm
    as a helper too, while loops, the found return as an if and the declarations initialised don't change it */
+/* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
+   object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
+   2026-11-15) */
 static __inline RwInt32
-D3D9PaletteImageFindFormat(RwImage *image, RwInt32 depth)
+sub_7ffff0_inline(RwImage *image, RwInt32 depth)
 {
     RwInt32 width, height, x, y;
     RwRGBA *palette;
@@ -1061,7 +1064,7 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
     else
     {
-        return D3D9PaletteImageFindFormat(image, depth);
+        return sub_7ffff0_inline(image, depth);
     }
 }
 

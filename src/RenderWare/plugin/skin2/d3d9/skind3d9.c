@@ -64,12 +64,15 @@ SkinGlobals _rpSkinGlobals;
    (502). Left: the scratch registers are one turn off in each loop (ecx, edx, eax where the original starts at eax),
    and the local-space and inverse loops add the matrices' difference into its own register (add eax, ebx) where the
    original takes a new one (lea ecx, [ebx + eax]); matrixArray + i or i first in either sum don't move it */
-/* A bone matrix as the vertex shader takes it: transposed, three rows of four. An inlined helper (the name is ours),
+/* A bone matrix as the vertex shader takes it: transposed, three rows of four. An inlined helper (a placeholder name),
    stepping its own copy of the pointer a row at a time: VC6 then biases the loops' induction pointer by the third
    row's offset (+28h, the original's [esi-28h]..[esi+4] stores in order), where a macro indexing the caller's pointer
    gave +8, and one stepping it moved the caller's pointer (solo93, 2026-11-15) */
+/* FAKEMATCH (#2547): a helper with no evidence the original had it, where the SDK headers have nothing for it either.
+   An inlined helper leaves no symbol in the SDK object, and libGTASA's skin plugin is OpenGL (x86matbl.cpp's
+   _rpSkinPrepareAtomicMatrix and skinmbr.cpp have no such inline) (solo97, 2026-11-15) */
 static __inline void
-D3D9SkinSetBoneMatrix(RwV4d *dst, const RwMatrix *m)
+sub_7c78a0_inline(RwV4d *dst, const RwMatrix *m)
 {
     dst[0].x = m->right.x;
     dst[0].y = m->up.x;
@@ -120,7 +123,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(nodeInfo[i].pFrame));
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                D3D9SkinSetBoneMatrix(&shaderConstantPtr[i * 3], &result);
+                sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
             }
         }
         else
@@ -133,7 +136,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 {
                     RwMatrixMultiply(&result, &skinToBone[i], &matrixArray[i]);
 
-                    D3D9SkinSetBoneMatrix(&shaderConstantPtr[i * 3], &result);
+                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
                 }
             }
             else
@@ -145,7 +148,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                     RwMatrixMultiply(&temmatrix, &skinToBone[i], &matrixArray[i]);
                     RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                    D3D9SkinSetBoneMatrix(&shaderConstantPtr[i * 3], &result);
+                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
                 }
             }
         }
