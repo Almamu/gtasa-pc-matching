@@ -7,7 +7,7 @@ float def, 0 per read, -1 per edge it dies on) the gap was a priority order: fMu
 it) gives fScale five defs (10), and the original's spill of fMult's 1.0f in those two arms follows.
 
 **Requirements recorded, not matched:**
-- `CAEPedAudioEntity::Service` (4e2ee0): no x87 verdict differs. fForceSpeed is kept with no check in both, every fRatio
+- `CAEPedAudioEntity::Service` (4e2ee0): no x87 verdict differs. fForwardSpeed is kept with no check in both, every fRatio
   web is memory; the clamp's compares read fForwardSpeed because the copy `fRatio = fForwardSpeed` is propagated before
   C2's x87 stage. The original's IL compares fRatio.
 - `CTaskComplexProstituteSolicit::ControlSubTask` (6669d0): both differences are refused by rule B in the original:
