@@ -2006,8 +2006,11 @@ void CAttractorScanner::ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed
 bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
 {
     // libGTASA's DWARF declares bIsPermitted at 2094, ahead of the IsAlive test (2096), and its rows nest the two
-    // tests (2100, 2103). PC sets it to true in each arm: a `= true` ahead of the tests puts `mov bl, 1` there
-    // (cl 13 doesn't sink it), and ahead of the IsAlive return it moves ebx's save to the entry (#2597).
+    // tests (2100, 2103).
+    // FAKEMATCH (#2515): the original sets it true at its declaration (Android's `bool bIsPermitted = true;`): its
+    // location list is the constant 1 from the IsAlive call on (4bc468), which only that gives (this text's starts
+    // at the tests). Here it's set to true in each arm instead: a `= true` ahead of the tests puts `mov bl, 1` there
+    // (cl 13 doesn't sink it), and ahead of the IsAlive return it moves ebx's save to the entry (#2597)
     bool bIsPermitted;
 
     if (!ped.IsAlive())

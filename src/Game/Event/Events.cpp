@@ -263,11 +263,12 @@ void CInformGroupEventQueue::Init()
     Flush();
 }
 
-// The original's line table (libGTASA.so) has the rest of the body nested under the free-slot test, with
-// `return false` after it, and the zero for timeToWait at line 0 (clang merged two copies: the inner else's and
-// the outer one's). cl 13 gives the original's layout only with the nesting (the loop keeps its own `return false`
-// copy), and the original's registers (slot in ebp, iTime in ebx) only with the outer `else iTime = 0;`: its block
-// raises iTime's priority from 17 to 21 and lowers the slot's from 19 to 17, so iTime is coloured first.
+// cl 13 gives the original's layout only with the rest of the body nested under the free-slot test (the loop keeps
+// its own `return false` copy), and the original's registers (slot in ebp, iTime in ebx) only with the outer
+// `else iTime = 0;`: its block raises iTime's priority from 17 to 21 and lowers the slot's from 19 to 17, so iTime is
+// coloured first. libGTASA's rows can't tell either: Android's text (`if (iEmptySlot == -1) return false;`, then a
+// block with no outer else) gives the same rows and columns, its `return false` has no row in either, and the zero is
+// at line 0 with one copy or two (audit2). Its line spacing (test 475, next row 479) fits Android's early return.
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iFreeSlot = -1;
