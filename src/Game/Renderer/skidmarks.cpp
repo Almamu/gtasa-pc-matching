@@ -118,6 +118,12 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (latch, 2026-11-15) The steps follow each stride's LAST address computation in the body (symptom
+// 2026-11-15-2130-*): Android's `&m_3d[Point * 2 + 1]` computes the vertex address last, in the final SetV, after the
+// second SetPos reads aPoints, so the vertex steps last. The original's SidesX, vertex, aPoints needs the second
+// vertex's address computed before those aPoints reads and written through. A second pointer local
+// (`RwIm3DVertex *vert2 = &m_3d[Point * 2 + 1]` ahead of its SetRGBA) does that, but like `vert + 1` the unroller then
+// copies the loop four times (1184 bytes). Requirement: that order without the unrolling (loop_unroll 1074650f).
 // (ivsr, 2026-11-15) The latch steps' order is the loop optimiser's, and the statements' order doesn't move it (12
 // orders of three uses in tiny cases, t9). What moves it is the second vertex's address: in a tiny copy of this loop
 // (t10) one vertex, or the second as `v[1]`, gives the original's order (SidesX, vertex, aPoints), and the second as

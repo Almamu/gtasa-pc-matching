@@ -121,6 +121,12 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (latch, 2026-11-15) A hook on C2's pairing routine (10742b27) shows ours has three same-stride candidates with
+// one stride temporary, the same operation and block, none in the C824 set and all carrying the +21h&10h flag, so
+// they merge into one pointer (symptom 2026-11-15-2130-*). Keeping three needs each pair refused: different stride
+// temporaries, incompatible types, both in C824, or both without the +21h&10h flag. The original also re-reads
+// numTriPlants from its slot on every trip, which #2682's rule ties to a limit C2 can't prove invariant. Android's
+// text gives neither.
 // (ivsr, 2026-11-15) What the original's loop end needs, from tiny cases of the loop optimiser (t1-t6): cl keeps a
 // counter that counts up and compares it with the limit re-read from memory only when the counter is still needed
 // (as a value, or as a scaled index of an array of 1-, 2-, 4- or 8-byte elements) or the limit isn't provably
