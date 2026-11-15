@@ -1216,6 +1216,10 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     }
 }
 
+/* (rwcol, 2026-11-14) In the SDK object palettised is worked out in eax from a copy of format (`mov eax, ebp; and eax,
+   6000h`) and stored, where VC6 here masks format's own register; and image isn't stored to its slot until the
+   resample's result is. image is prio 209 (weight 64), format -8 (weight 6, coloured late, ebp). Unchanged: image
+   assigned after format, the resample taking imageIn */
 /* (rwinl, 2026-11-14) The inline verdicts are the SDK object's already: 18 calls each, and the exact VC6 inliner
    replay (#2450) over the whole file gives every function the SDK object's calls (helpers/sdk/triage.txt's 20 against
    18 is from before #2319). The four conversions written out in the loops are the form that does: as calls to the
