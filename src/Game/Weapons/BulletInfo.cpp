@@ -26,6 +26,11 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant): libGTASA has every operation of Update's fAngleOfIncidence at the right-hand side's first column
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 static CBulletInfo gaBulletInfo[8];
 
 CVector PlayerSniperBulletStart;
@@ -260,7 +265,7 @@ void CBulletInfo::Update()
 
                 if (fDotP < 0.0f)
                 {
-                    float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
                                                 fAngleOfIncidence);
                 }

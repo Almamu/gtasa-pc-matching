@@ -2,6 +2,14 @@
 
 Family: order
 
+**Corrected** (2026-11-15-0845-*): the `/FI` measurement below came from sweeps that wrote other declaration kinds to
+the same `/FI` paths, which the compile cache before #2572 answered with the first kind's object. Measured fresh on
+ab0136e52 (`/DNONMATCHING`, `/FI` of 0-5, 8, 16 and 32 declarations of five kinds): 723750's code is the same in all 46
+compiles, but 430050's is not. Its #2511 body (carctrl.cpp at bb0cf1269, today's headers) has a second form at shifts 2,
+3 and 20-22, and the body that matches since #2544 fails at shifts 18-19 and 36-38 without `/DNONMATCHING`.
+So 430050 is count-fragile, and "nothing moves" holds for 723750 only. The **Try** (compare Android's text with the
+draft's getters before counting symbols) still holds.
+
 **Symptom:** a draft is "one or three symbols short": an initialised dummy local at its top (`float x = 1.0f;`)
 fixes some commutative orders (C2 temporaries' ranks, 2026-11-14-1747), and header members the DWARF declares look
 like the natural source. In `CCarCtrl::GenerateOneRandomCar` (430050) and `CBulletTraces::AddTrace` (723750) they

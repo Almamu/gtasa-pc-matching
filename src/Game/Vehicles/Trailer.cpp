@@ -353,55 +353,11 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     return false;
 }
 
-#ifdef NONMATCHING
-// (colgap, 2026-11-15) Not a priority gap. tv684's free set is only ebx/ebp (visit free=50: rep movsd takes
-// esi/edi/ecx, the loop's calls eax/ecx/edx), and `this` (316) and pColData (300) take both first, so it is dropped
-// at 31 whatever its priority short of +270 - and kept in a register it would have no store at all, where the
-// original stores it. The second pass's piece (id 50, prio 24, eax) covers the test's block and the if's block (pass
-// 1, blk15-16), the memory part the loop, exactly as the original's code needs; only the store's place differs (at
-// the def here, at the end of the register piece there). So the lever is how colour_spill_dropped_ranges (1074d99c)
-// places a split range's store, not a use, def or block weight.
-// (sweep10, 2026-11-15) Register model (#2451) on the colour log: tv684 (the test's load, which copy propagation makes
-// one range with pParentFrame, the matrix copy and the parent's read) is dropped in the first round (prio 31, behind
-// this and pColData) and coloured again as a split piece (id 50, prio 24, eax) over the if's own uses; its memory home
-// is stored at its def, the test's block. The original's store comes after the parent's load, so its home is a range
-// DEFINED in the if's block: a second range, not tv684's spill. None of the copies that could start one survives
-// propagation: pParentFrame assigned after the parent's read (with the matrix and the parent read through
-// m_aCarNodes[20]), set only when the parent is non-NULL, initialised from the member while the reads go through
-// m_aCarNodes[20], or set again from it before the loop: all 25 bytes. The scheduler isn't it either (the store is
-// already last in its region in both).
-// (idasched, 2026-11-14) Not the scheduler's: a jump ends its region and is in it (C2 1075f2df), so nothing crosses
-// the `je`; the store's block is decided before scheduling (ch21's spill below).
-// (x8g, 2026-11-14) The matrix copy is RwMatrixCopy: the original's row for it (195) is one column at the statement's
-// start, a macro's (W3), where `tempNodeMatrx = *RwFrameGetMatrix(...)` has two; same code, still 25 bytes. X7(c) has
-// nothing to move here: tempNodeMatrx, the block's one escaping local, is declared first (190), ahead of pFrame (191)
-// and pParentFrame (192). The DWARF lists no GetWheelScale in the last loop (Android's text calls it).
-// (solo11, 2026-11-14) Written as the original's DWARF has it, still 25 bytes: one function-level `int16 i` (156,
-// no lexical block, so not declared in either for) serves both loops, and in the support-frame block pParentFrame
-// (192) holds m_aCarNodes[20] (r11 from the test's load on) while pFrame (191, r6) walks the parents (196 and 201
-// read `pFrame = RwFrameGetParent(...)` by their columns): the other way round from Android's names here.
-// (osched, 2026-11-13) Also 25 bytes: pFrame declared at the top of the function (with or without `= NULL`) and set
-// in the if, the matrix copied from m_aCarNodes[20] before pFrame is set, pFrame and the parent declared before the
-// matrix.
-// (tinyV, 2026-11-12) Also no change: pFrame set after the parent is read (just ahead of the while), the matrix copy-
-// initialised, the copy or the parent read through m_aCarNodes[20], a for with pFrame set in its init, #2019's
-// bracketed Magnitude, and the statement generators (gp3b gen.py: brk, noret, isplit, ijoin, case, sink, hoist, tailin,
-// tailout, else, flip, swap, lone, loopinc, move).
-// the same but for one store's place (25 bytes): the original stores pFrame's slot just before the `je` of the while,
-// after loading the parent, where this does it in the `if` above. A separate copy of pFrame, pParentFrame declared
-// where it's set or set to NULL at its declaration, the parent read before the matrix copy, a for loop, `!= NULL` and
-// 0 to 8 valued-local probes didn't move it. The Abs's sum in parentheses puts `pop edi` after `fsub st(3)` and
-// `mov ecx, 4` after the `fld` of m_fTrailerSuspensionForce, as the original has them (38 bytes without)
-// Also tried (2026-11-12): the loop with a break, as a for, as a do-while inside an if, with the pFrame test in its
-// condition; pFrame set after the matrix copy or ahead of the if and tested there; brackets round every call of each
-// inline in turn; a parentheses search with product terms (nr2/pg3.py): no change.
-// (rgn, 2026-11-13) Not a scheduler region: the store of the tractor's pointer to [esp+1c] sits before the je in this
-// build and after the rep movsd in the original, a move across a branch, and that block isn't capped.
-// (ch21, 2026-11-13) The allocator log has the stored value as `tv684`, C2's shared copy of m_aCarNodes[20] (test,
-// matrix, parent and pFrame are one range), spilled where it's loaded, so its store is in the test's block. The
-// original's is in the next block, after the parent's load, so there the stored thing was defined inside the `if`.
-// No change with the matrix and the parent both read through m_aCarNodes[20], or pFrame set after them (25); the loop's
-// compare against m_aCarNodes[20] reloads the member each turn (416), so the original compares with a local.
+// pFrame (191 in libGTASA's DWARF) starts at m_aCarNodes[20] and then walks the parents, and pParentFrame (192) is
+// its copy. As pFrame is set more than once, the copy is kept as a range of its own that starts in the if's block, so
+// the spill store of pParentFrame goes there, after the parent's read, as in the original; initialised from the member,
+// pParentFrame was folded into the test's value and stored in the test's block (docs/symptoms/2026-11-15-0847-*).
+// The Abs's sum in parentheses puts `pop edi` and `mov ecx, 4` where the original has them (38 bytes without).
 void CTrailer::SetupSuspensionLines()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
@@ -454,12 +410,12 @@ void CTrailer::SetupSuspensionLines()
     if (m_aCarNodes[20])
     {
         RwMatrix tempNodeMatrx;
-        RwFrame *pFrame;
-        RwFrame *pParentFrame = m_aCarNodes[20];
+        RwFrame *pFrame = m_aCarNodes[20];
+        RwFrame *pParentFrame = pFrame;
 
-        RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pParentFrame));
+        RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pFrame));
 
-        pFrame = RwFrameGetParent(pParentFrame);
+        pFrame = RwFrameGetParent(pFrame);
         while (pFrame)
         {
             RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
@@ -519,7 +475,6 @@ void CTrailer::SetupSuspensionLines()
         m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
     }
 }
-#endif
 
 void CTrailer::ProcessSuspension()
 {

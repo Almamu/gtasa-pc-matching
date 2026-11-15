@@ -28,6 +28,8 @@ alignment pads are #2544's). With one more Init_overlay-only free, or once Init_
 window, it is one line in door.h and `orien[Door[...].RetAxes()]` in Automobile.cpp (#2498's commit 2408501c3).
 
 **Learned:** `--flags /FI` pad sweeps aren't uniform shifts (symptom 2026-11-15-0141); top-of-file pads are.
+(Retracted in 2026-11-15-0845: the sweep wrote every N to one `/FI` path, and the cache key before #2572 didn't cover
+its contents. `/FI` is a uniform N + 1 shift.)
 
 **Next:** with #2544 (Camera.cpp -5, Init_overlay.cpp -7) this branch's Camera.cpp -6 makes -11, outside -1..-10:
 whichever lands second needs Camera.cpp moved by +1..+6 or -4..-6. Ped.h, Vehicle.h and autopilot.h have no

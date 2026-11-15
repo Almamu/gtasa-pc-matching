@@ -1101,6 +1101,9 @@ CPed *CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed
 
 // GetCarRoll's conversion has its operations at one column (11795), a macro (Maths.h's is a constant)
 #define RADTODEG(x) ((x) * 180.0f / PI)
+// unconfirmed: where the original defines it; the form PedIK.cpp has. ProcessControlInputs' and ProcessControl's
+// steering lock conversions have both operations at one column (8538, 5622), a macro's
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 float CAutomobile::GetCarRoll()
 {
@@ -5279,7 +5282,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 
     unk_c1c218 = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
 
-    SetSteerAngle(unk_c1c218 * (pHandling->fSteeringLock * PI / 180.0f));
+    SetSteerAngle(unk_c1c218 * DEGTORAD(pHandling->fSteeringLock));
 
     if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
     {
@@ -5375,8 +5378,6 @@ static const CVector vecBARREL_END(0.0f, 2.95f, 2.97f);
 static const CVector vecTURBAR = vecBARREL_END - vecTURRET_CENTRE;
 CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
 uint32 TIGER_GUNFIRE_RATE = 60;
-// unconfirmed: where the original defines it; the form PedIK.cpp has
-#define DEGTORAD(x) ((x) * PI / 180.0f)
 static const float TANK_GUN_ELEVATION = 0.2617994f;
 static const float TANK_ROTATE_RATE = 0.015f;
 static const float TANK_ELEVATE_RATE = 0.005f;
@@ -8075,7 +8076,7 @@ void CAutomobile::ProcessControl()
 
                 // two lines, as the original's DWARF has the Min on one (5621) and the ASin and the divide on the next
                 fSteerLimitNotSkid = CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed));
-                fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / (pHandling->fSteeringLock * PI / 180.0f);
+                fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / DEGTORAD(pHandling->fSteeringLock);
 
                 if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) ||
                     (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
