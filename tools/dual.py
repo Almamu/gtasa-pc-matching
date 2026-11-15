@@ -143,10 +143,12 @@ def compile_source(source, nonmatching=False, extra=()):
     output = scratch("src-nonmatching" if nonmatching else "src")
     # the same stem as cl 13's object, as a static's name goes by it
     stem = os.path.relpath(os.path.abspath(source), build.ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
-    flags = FLAGS + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    extra = build.resolve_flags(extra)
+    flags = FLAGS + (["/DNONMATCHING"] if nonmatching else []) + extra
     path = os.path.join(output, stem + ".obj")
+    # the files extra flags name are in it too (build.include_tree)
     key = hashlib.sha256(b"vc10\0" + " ".join(flags).encode() + b"\0" + stem.encode() + b"\0"
-                         + build.inputs_digest(source)).hexdigest()
+                         + build.inputs_digest(source, extra)).hexdigest()
     cached = os.path.join(build.COMPILE_CACHE, key[:2], key + ".obj")
     if os.path.exists(cached):
         shutil.copyfile(cached, path)
@@ -160,10 +162,7 @@ def compile_source(source, nonmatching=False, extra=()):
         if os.path.exists(path):
             os.remove(path)
         return None, result.stdout
-    os.makedirs(os.path.dirname(cached), exist_ok=True)
-    partial = f"{cached}.{os.getpid()}.{threading.get_ident()}"
-    shutil.copyfile(path, partial)
-    os.replace(partial, cached)
+    build.store_in_cache(path, cached)
     return path, ""
 
 

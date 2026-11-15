@@ -510,6 +510,13 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
 }
 
 #ifdef NONMATCHING
+/* (rwworld, 2026-11-15) VC6 colour log (#2535's kit): numVerts' range over the tests and the sizes (pass 2, prio -14:
+   +4 and +2 for the two tests, -26 live through b2-b12, +4 and +6 for the two size uses) is coloured in edx, the only
+   register free across it. The SDK object instead splits it (eax for the tests, memory for the sizes), which happens
+   when no register is free, so in the original a range live in the texture-set blocks took edx first: its
+   `mov edx, 1; cmp edx, ebp` is the constant 1. Here that constant's piece over those blocks (b4-b10) is dropped at
+   weight <= 0, as each of its uses there is against numTexCoordSets in ebp (cost 0); it would need a use of 1 against
+   a memory operand in those blocks to get a positive weight and take edx ahead of numVerts. No statement found. */
 /* (rwline2, 2026-11-14) libGTASA's RpGeometryCreate is another revision: its flags keep format's bits 8-11 (it masks
    with 0x0f000f7b where PC's rpGEOMETRYFLAGSMASK is 0xff). Its one early test (`if ((numVerts < 0) || ...)`, '||' at
    column 24) with the vertex-count RWERROR nested in it, in five spellings of the bounds, gives 38 to 45 here; the
