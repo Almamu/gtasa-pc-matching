@@ -50,6 +50,7 @@
 #include "../Task/TaskAttack.h"
 #include <string.h>
 #define DEGTORAD(x) ((x) * PI / 180.0f)
+#define RADTODEG(x) ((x) * 180.0f / PI)
 
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
@@ -385,7 +386,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         fResult = temp_float1 * temp_float3 + temp_float2 * temp_float4;
         fResult = CMaths::ACos(fResult / (CMaths::Sqrt(temp_float1 * temp_float1 + temp_float2 * temp_float2) *
                                           CMaths::Sqrt(temp_float3 * temp_float3 + temp_float4 * temp_float4)));
-        fResult = fResult * 180.0f / PI;
+        fResult = RADTODEG(fResult);
         *(float *)&ScriptParams[0] = fResult;
         StoreParameters(1);
         return 0;
@@ -1013,7 +1014,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         CollectParameters(2);
         const int iPedID = ScriptParams[0];
         const float fHeadingDegrees = *(float *)&ScriptParams[1];
-        const float fHeadingRadians = fHeadingDegrees * PI / 180.0f;
+        const float fHeadingRadians = DEGTORAD(fHeadingDegrees);
 
         pTask = new CTaskSimpleAchieveHeading(fHeadingRadians, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                               CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
@@ -1293,7 +1294,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case 1540:  // COMMAND_GET_HEADING_FROM_VECTOR_2D
         CollectParameters(2);
         temp_float = CGeneral::GetATanOfXY(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1]);
-        temp_float = temp_float * RADTODEG;
+        temp_float = RADTODEG(temp_float);
         temp_float = temp_float - 90.0f;
         while (temp_float < 0.0f)
             temp_float += 360.0f;

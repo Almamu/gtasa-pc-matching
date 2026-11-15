@@ -417,6 +417,16 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (fresh, 2026-11-15) Still 45 masked. Colour log (#2451) on current main: in the first pass the split range of
+// Details.Centre's byte (`?Details@CFont@@...A`, id 28, prio -38, order 188) is the last one coloured and takes ebx
+// (`mov bl, [Details+19h]` at the loop's first test, kept across the calls), then FirstWord (id 17, prio -60, order
+// 285) is dropped; its second-pass piece (prio -26, only ecx/edx free) goes to memory. The original's order is the
+// other way round (FirstWord in bl, Centre reloaded into cl after each call), so there FirstWord's range out-scores
+// Centre's: FirstWord needs 23 or more points over Centre (or Centre 23 fewer): one more reference of FirstWord in a
+// loop block (w 2, cost 2 per def/use, times that block's n), or fewer loop blocks it lives through unreferenced
+// (-2n each; it is live through the whole loop), or one fewer Centre test in the loop. The loop is a plain loop
+// (freq 10, no irreducible flag), so the weights aren't the cause. Not measured further (the per-block hook of
+// helpers/idareg isn't in the official logging compiler).
 // (solo5, 2026-11-14) The space after a word is PC's own: the original pushes 0 for GetCharacterSize and steps past the
 // space with no test (`push 0; call 719750; ...; inc esi`), as GetNextSpace only stops at ' ', '\0' or '~' and those
 // two are tested first, where Android's `*pNewStringChars - ' '` and `if (*pNewStringChars == ' ')` (for its Japanese

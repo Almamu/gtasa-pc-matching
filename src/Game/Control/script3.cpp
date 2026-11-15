@@ -45,6 +45,8 @@
 #include "../Weapons/Weapon.h"
 
 #define strcasecmp _stricmp
+// SIN/COS commands: each line's operations sit at one column (5907, 5922), a macro
+#define DEGTORAD(x) ((x) * PI / 180.0f)
 
 Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
 {
@@ -1129,12 +1131,12 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         return 0;
     case 758:
         CollectParameters(1);
-        *(float *)&ScriptParams[0] = CMaths::Sin(*(float *)&ScriptParams[0] * (PI / 180.0f));
+        *(float *)&ScriptParams[0] = CMaths::Sin(DEGTORAD(*(float *)&ScriptParams[0]));
         StoreParameters(1);
         return 0;
     case 759:
         CollectParameters(1);
-        *(float *)&ScriptParams[0] = CMaths::Cos(*(float *)&ScriptParams[0] * (PI / 180.0f));
+        *(float *)&ScriptParams[0] = CMaths::Cos(DEGTORAD(*(float *)&ScriptParams[0]));
         StoreParameters(1);
         return 0;
     case 760:
