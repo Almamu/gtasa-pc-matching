@@ -1093,9 +1093,9 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         Y_Targetting += fDiff;
     }
 
-    // FAKEMATCH (#2239): zeroed here, where Android's `float RotateCam = 0.0f;` zeroes it at the top (738 bytes there,
-    // from the frame on). The original's DWARF declares it at the top (Camera.cpp:8074, before p2ndPad), so only the
-    // zero's place is in doubt: the store leaves no row
+    // Declared at the top as the original's DWARF has it (Camera.cpp:8074), zeroed here: the original stores the zero
+    // in this block (519be7), and cl 13 keeps a local's store in the block of its assignment (#2607); Android's
+    // `float RotateCam = 0.0f;` stores it in the entry block instead
     RotateCam = 0.0f;
     if (X_Targetting > 0.9f)
     {
