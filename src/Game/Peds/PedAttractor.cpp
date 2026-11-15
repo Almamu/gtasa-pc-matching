@@ -122,6 +122,8 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // n)` and the constant first in the wander-path compare. It matches, and VC10 compiles it to the Steam exe's 606ff0
 // byte for byte, where the written-out sums this draft had were 169 bytes off there (Steam keeps d in a slot of its
 // own; steamdr, 2026-11-15).
+// FAKEMATCH (#2658): the DotProduct form isn't Android's text; read from libGTASA's columns and chosen with the Steam
+// witness, which is weak evidence
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

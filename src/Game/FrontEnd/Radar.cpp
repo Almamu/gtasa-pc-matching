@@ -2058,6 +2058,8 @@ void CRadar::DrawBlips()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 
+    // FAKEMATCH (#2658): a temporary where Android passes radarPt; chosen with the Steam witness (Steam's frame has a slot
+    // of its own here), which is weak evidence
     TransformRadarPointToScreenSpace(screenPt, CVector2D(0.0f, 0.0f));
 
     if (!FrontEndMenuManager.DisplayingMap)
