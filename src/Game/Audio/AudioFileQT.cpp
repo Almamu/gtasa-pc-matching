@@ -296,6 +296,15 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (sweep10, 2026-11-15) The colour log builds err's ranges per def-use web: the FSpGetFInfo and OpenMovieFile early
+// returns are webs of their own in eax, NewMovieFromFile's result and invalidMedia one web in esi (`mov esi,
+// 0FFFFF828h`, a register variable's 32-bit def). The original's `mov eax, 0FFFFF827h; pop esi` is therefore a web
+// holding invalidTrack coloured eax whose use is the return op (its 16-bit `mov ax, ax` vanishes), not a returned
+// constant (`mov ax, imm16`). A separate OSErr result merged from both arms is such a web (the track arm becomes `mov
+// eax, C`), but its copy from err is a 32-bit `mov eax, esi` where the original's last path is the return op's own `mov
+// ax, si`, and NewMovieFromFile's failure no longer shares it (95-96 bytes, either arm order). So invalidTrack's web
+// must reach a return op of its own with no second def, which the optimiser folds into `mov ax, imm` (free2): the
+// constant isn't a colouring range either (`constant ... key=-2009 refs=0`: a returned constant costs 0).
 // (solo48, 2026-11-14) No DWARF: QuickTime is PC only, so libGTASA has no GetMovieMedia. The label is a placeholder, so
 // the short return is ours, but CAudioFileQT::Initialise matches testing `ax` and the last path's `mov ax, si` is a
 // 16-bit return. In scratch compiles a short constant reaches `mov eax, imm` only through a register variable (`mov

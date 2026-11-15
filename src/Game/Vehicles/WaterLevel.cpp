@@ -3139,6 +3139,13 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 #endif
 
 #ifdef NONMATCHING
+// (idalayout, 2026-11-15) The frame now matches: the width argument RenderWakeSegment ignores is the DWARF's
+// fTimeWidthMult, never set, not fWaveZ. With no direct load or store it is live with nothing, packs into fWaveZ's slot
+// (so the call still passes that slot twice), and fWaveZ keeps two references, which puts it after LoopBoats as in the
+// original. No block order could do it: at `order regs` blocks are in reverse postorder (C2.DLL 10735cd3, symptom
+// 2026-11-15-0209-*), so the call's block, whose only successor is the inner latch, always comes before both latches.
+// Left: one `fstp; fld` of vec2dDirB.y where the original has `fst` (the x87 allocator; the sum's operand order,
+// MagnitudeSqr() and the sum in a statement of its own change nothing).
 // (idax87, 2026-11-14) Unchanged. The four 4-byte slots all have 3 references, so their order is the order each one
 // reaches its third in the frame walk (blocks in `order regs` order): fWaveZ reaches it at RenderWakeSegment's pushes,
 // ahead of the inner loop's test block (the count's and the point's int temporaries, tv601/tv602) and the outer
@@ -3197,6 +3204,7 @@ void CWaterLevel::RenderBoatWakes()
     float fWakeWidthA, fWakeWidthB;
     float fWakeAlphaA, fWakeAlphaB;
     float fBoatWidth;
+    float fTimeWidthMult;
     float fWaveZ = -0.03f;
     float fDirnLengthTemp;
     bool bRenderSegment;
@@ -3278,8 +3286,8 @@ void CWaterLevel::RenderBoatWakes()
 
                 if (bRenderSegment)
                 {
-                    RenderWakeSegment(vec2dA, vec2dB, vec2dC, vec2dD, fWaveZ, fWakeWidthB, fWakeAlphaA, fWakeAlphaB,
-                                      fWaveZ);
+                    RenderWakeSegment(vec2dA, vec2dB, vec2dC, vec2dD, fTimeWidthMult, fWakeWidthB, fWakeAlphaA,
+                                      fWakeAlphaB, fWaveZ);
                 }
 
                 vec2dDirA = vec2dDirB;
