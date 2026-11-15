@@ -1387,6 +1387,14 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so). libGTASA puts every
+// operation of the fAngleOfIncidence lines (FireOneInstantHitRound, DoBulletImpact's two) and of Fire's fShotHeading at
+// the right-hand side's first column, so the original wrote them through a macro. In DoBulletImpact its outer brackets
+// are the scheduler node that puts the fmul ahead of the argument's push ecx. FireAreaEffect above uses Maths.h's
+// constant of the same name.
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 // The original's locals, from its DWARF: Temp unused, vecTarget for the hit ped's position, and vBulletPath
 // (`*pEndCoors - *pStartCoors`) declared in the hit block itself, not in a block of its own. Its address escapes (to
 // CVector::Normalise), so it's live with everything in that block, and that's what has cl store vecTarget's y before
@@ -1444,7 +1452,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
         float fDotP = DotProduct(vBulletPath, colPoint.GetNormal());
         if (fDotP < 0.0f)
         {
-            float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+            float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
             AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
                                         fAngleOfIncidence);
         }
@@ -1570,8 +1578,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1762,8 +1769,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -2137,8 +2143,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
 
                         if (pTargetScreenX)
                         {
-                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
                         }
                     }
                 }
@@ -2169,8 +2175,8 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
 
                         if (pTargetScreenX)
                         {
-                            *pTargetScreenX = ScreenCoords.x / (RsGlobal.screenWidth * 0.5f) - 1.0f;
-                            *pTargetScreenY = ScreenCoords.y / (RsGlobal.screenHeight * 0.5f) - 1.0f;
+                            *pTargetScreenX = ScreenCoords.x / (0.5f * RsGlobal.screenWidth) - 1.0f;
+                            *pTargetScreenY = ScreenCoords.y / (0.5f * RsGlobal.screenHeight) - 1.0f;
                         }
                     }
                 }
@@ -2670,8 +2676,8 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
         if (FindPlayerPed(-1)->m_nPedFlags.bIsDucking || FindPlayerPed(-1)->m_pAttachToEntity)
             fCameraShakeMult *= 0.3f;
 
-        TheCamera.Cams[TheCamera.ActiveCam].Beta += fCameraShakeMult * ((CGeneral::GetRandomNumber() & 127) - 64);
-        TheCamera.Cams[TheCamera.ActiveCam].Alpha += fCameraShakeMult * ((CGeneral::GetRandomNumber() & 127) - 64);
+        TheCamera.Cams[TheCamera.ActiveCam].Beta += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
+        TheCamera.Cams[TheCamera.ActiveCam].Alpha += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
 
         uint8 nFreq = 130 + MIN(1.0, MAX(0.0, (20.0 - pWeaponInfo->GetWeaponFiringRate()) / 80.0)) * 80.0;
         uint16 nLength = CTimer::GetTimeStep() * 20000.0f / nFreq;
@@ -2788,7 +2794,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 
                 if (VerticalDist * 1.5f < HorizontalDist && !bIgnore)
                 {
-                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
+                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;
@@ -2868,7 +2874,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
                 if (CCollision::DistToLine(&FlatOrigin, &FlatTarget, &FlatPoint) <
                     ppResults[i]->GetBoundRadius() * 3.0f)
                 {
-                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
+                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;
@@ -2986,7 +2992,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
 
     if (m_bFirstPersonWeaponModeSelected)
     {
-        float fShotHeading = pEntity->GetHeading() * 180.0f / PI;
+        float fShotHeading = RADTODEG(pEntity->GetHeading());
         pStartPosn->x -= sinf(fShotHeading * 0.017453216f) * 0.15f;
         pStartPosn->y += cosf(fShotHeading * 0.017453216f) * 0.15f;
     }

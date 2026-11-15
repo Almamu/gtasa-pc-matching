@@ -18,6 +18,11 @@
 #include <rpworld.h>
 #include <math.h>
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant): libGTASA has both operations of Update's angle conversion at one column, a macro's
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 BreakManager_c g_breakMan;
 RwInt32 g_BreakablePlugin;
 
@@ -657,7 +662,7 @@ void BreakObject_c::Update(float timeStep)
 
                 if (CMaths::Abs(angle) > 0.01f)
                 {
-                    angle = angle * 180.0f / PI;
+                    angle = RADTODEG(angle);
                     angle = angle * timeStep * 0.05f;
 
                     RwV3d rotAxis;

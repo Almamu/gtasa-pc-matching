@@ -1789,6 +1789,15 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 }
 
 #ifdef NONMATCHING
+/* (vc6sched, 2026-11-15) Not the scheduler: the two reloads have equal priority (81920) in a region of their own, so
+   they issue in the order they were inserted. VC6's split pass (C2 10744286) inserts each edge's loads in ascending
+   order of the NEW range numbers, and those keep the order of the OLD range numbers, which here come from the free list
+   of the unused constant temporaries: let go in bucket order (atomicTKList 14, clumpTKList 15, DestroyClumpCamera 59,
+   front-end symbol numbers mod 64), so clump (first tracked symbol) gets clumpTKList's freed range 4 and the status
+   gets atomicTKList's 2, and the status loads first. Confirmed: 5 to 20 unused declarations after
+   _rpClumpLightExtOffset (DestroyClumpCamera's bucket 0..15) or the two TKList externs swapped give 0 off; 1 and 3
+   leave 2; DestroyClumpLight/Camera moved to Android's place (after the light extension callbacks) gives bucket 37,
+   still 2. So it's a symbol-number window on the SDK file's declarations, not a source form of this function. */
 /* (rwheld, 2026-11-15) Not the declaration count that turned 8001e0's pair (AA3, a window of 4 in every 64): 1 to 67
    unused `RwInt32` declarations after this function's locals, ahead of them, in the inlined callback, in
    RpClumpForAllAtomics, and 1 to 67 file-scope statics ahead of the callback, all leave the same 2 (a 64 window would

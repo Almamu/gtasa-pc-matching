@@ -16,6 +16,12 @@
 #include <stdio.h>
 #include <string.h>
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant): libGTASA has every operation of the heading conversions in FindNodePairClosestToCoors,
+// FindNodeOrientationForCarPlacement and FindNodeCoorsForScript at one column, a macro's
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 CPathFind ThePaths;
 
 Int32 NumTempExternalNodes;
@@ -345,8 +351,8 @@ float CPathFind::FindYCoorsForRegion(Int32 Region)
 
 void CPathFind::FindStartPointOfRegion(Int32 RegionX, Int32 RegionY, float &ResultX, float &ResultY)
 {
-    ResultX = RegionX * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
-    ResultY = RegionY * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
+    ResultX = -PATH_MAP_HALF_WIDTH + RegionX * PATH_MAP_AREA_SIZE;
+    ResultY = -PATH_MAP_HALF_WIDTH + RegionY * PATH_MAP_AREA_SIZE;
 }
 
 void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value)
@@ -391,7 +397,7 @@ float CCarPathLink::OneWayLaneOffset()
         return 0.5f - LanesFro * 0.5f;
     if (LanesFro == 0)
         return 0.5f - LanesTo * 0.5f;
-    return Width / 86.4f + 0.5f;
+    return 0.5f + Width / 86.4f;
 }
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
@@ -1196,14 +1202,13 @@ void CPathFind::FindNodeClosestInRegion(CNodeAddress *pNodeFound, UInt16 Region,
             if ((!bIgnoreSwitchedOff || !pNode->SwitchedOff) && (!bIgnoreAlreadyFound || !pNode->AlreadyFound) &&
                 bBoatNodes == pNode->WaterNode)
             {
-                float DistToNode = (CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
-                                    CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                                    3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z)) *
-                                   0.3f;
+                float DistToNode = 0.3f * (CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
+                                           CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
+                                           3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z));
 
                 if (DistToNode < *pClosestDist)
                 {
-                    float TotalDist = DistToNode + CalcDistToAnyConnectingLinks(pNode, SearchCoors) * 0.2f;
+                    float TotalDist = DistToNode + 0.2f * CalcDistToAnyConnectingLinks(pNode, SearchCoors);
 
                     if (TotalDist < *pClosestDist)
                     {
@@ -1516,7 +1521,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
 
                 ThisDist = CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
                            CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                           CMaths::Abs(pNode->GetCoors().z - SearchCoors.z) * 3.0f;
+                           3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
 
                 if (ThisDist < ClosestDist)
                 {
@@ -1584,7 +1589,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
                 {
                     ThisDist = CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
                                CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                               CMaths::Abs(pNode->GetCoors().z - SearchCoors.z) * 3.0f;
+                               3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
                     if (ThisDist < ClosestDist)
                     {
                         for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
@@ -1621,7 +1626,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
         Diff = pNodeClosest->GetCoors() - pNodeClosestOther->GetCoors();
         Diff.z = 0.0f;
         Diff.Normalise();
-        *pOrientation = (CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI);
+        *pOrientation = RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
     }
     else
     {
@@ -1675,7 +1680,7 @@ float CPathFind::FindNodeOrientationForCarPlacement(CNodeAddress CarNode)
     Diff.z = 0.0f;
     Diff.Normalise();
 
-    return CMaths::ATan2(-Diff.x, Diff.y) * 180.0f / PI;
+    return RADTODEG(CMaths::ATan2(-Diff.x, Diff.y));
 }
 
 // Equivalent: differs only in forms of the original's bytes that were rewritten after compiling (the moved functions of
@@ -1763,7 +1768,7 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
             Dir.y = -Dir.y;
         }
 
-        return pNode->GetCoors() + CVector(-Dir.y, Dir.x, 0.0f) * (pNode->Width / 16.0f + 2.7f);
+        return pNode->GetCoors() + CVector(-Dir.y, Dir.x, 0.0f) * (2.7f + pNode->Width / 16.0f);
     }
 }
 
@@ -1787,9 +1792,8 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
     CPathNode *pCurrentNode = FindNodePointer(CurrentNode);
     CPathNode *pNewNode = FindNodePointer(NewNode);
 
-    *pOrientation = (CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
-                                   pNewNode->GetCoors().y - pCurrentNode->GetCoors().y) *
-                     180.0f / PI);
+    *pOrientation = RADTODEG(CMaths::ATan2(-(pNewNode->GetCoors().x - pCurrentNode->GetCoors().x),
+                                           pNewNode->GetCoors().y - pCurrentNode->GetCoors().y));
 
     if (pCurrentNode->Width == 0)
     {
@@ -1801,7 +1805,7 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
         Dir.x = pNewNode->GetCoors().x - pCurrentNode->GetCoors().x;
         Dir.y = pNewNode->GetCoors().y - pCurrentNode->GetCoors().y;
         Dir.Normalise();
-        return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (pCurrentNode->Width / 16.0f + 2.7f);
+        return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (2.7f + pCurrentNode->Width / 16.0f);
     }
 }
 

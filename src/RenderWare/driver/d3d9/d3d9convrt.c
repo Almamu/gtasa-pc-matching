@@ -931,6 +931,10 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    (image first). Unchanged: 1 to 67 unused declarations in the function, in the helper (bare or initialised) or at
    file scope (the count that moves the same swap in _rwD3D9RasterSetFromImage), the helper's image const or passed as a
    void *, depth read inside the helper, the outer function's unused height dropped */
+/* (vc6sched, 2026-11-15) The same mechanism as RpClumpClone's: the two reloads' order is the split pass's, ascending by
+   range number (image's range is created before height's: image is the first tracked symbol and takes the top of the
+   freed-constant list, height the 11th, a fresh number), so image always loads first here. Height first needs height's
+   range number below image's, which only a different set of freed constants or tracked symbols ahead of height gives. */
 /* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */
