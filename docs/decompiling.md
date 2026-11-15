@@ -571,6 +571,22 @@ hint that something had a name:
   negation as a statement of its own ([11-13-0638](symptoms/2026-11-13-0638-an-else-arm-laid-out-first-is-the-test-written-the-other-way.md)).
 - One float stored and one kept on the stack, for what looked like two values, is one variable assigned again (VC6,
   [11-13-1331](symptoms/2026-11-13-1331-vc6-a-float-stored-and-read-from-memory-beside-one-left-on-the-stack-is-one-variable-assigned-again.md)).
+- An inverse divided once, kept with `fst` for its first product and reused from its slot, is the division written at
+  each use, `(1.0f / DEPTH_OF_SECTOR)`, not a named local: cl shares it in a temporary that ranks above the other factor
+  (5d8590, 443 to 121 bytes, [11-14-1525](symptoms/2026-11-14-1525-an-inverse-kept-with-fst-and-reused-from-its-slot-is-the-division-written-at-each-use.md)).
+  `fld [a]; fsub [b]; fabs; fsubr [x]` is a float abs, `CMaths::Abs(a - b)` (or `fabsf`), where the double `fabs` loads
+  `x` first ([11-14-1526](symptoms/2026-11-14-1526-fsubr-of-a-local-from-its-slot-after-an-abs-is-a-float-abs.md)).
+- cl 13 folds a chain of float constants into one only with the variable first or the constant first unbracketed:
+  `x * k1 * k2 / k3`, `x / k`, `1.5f * x / 0.3f` all become one `fmul`, `(1.5f * x) / 0.3f` doesn't. So a bracketed
+  constant sub-expression tagged for its fold is Android's chain without its brackets: 6f1770 matched with Android's
+  text, and 5e3e90 with `1.5f * fStepDist / 0.3f`, which took FAKEMATCH #2504 out (VC10 gives Steam's bytes either way;
+  [11-15-1544](symptoms/2026-11-15-1544-constant-first-product-folds-into-a-quotient-without-parentheses.md) corrects
+  [11-14-1921](symptoms/2026-11-14-1921-cl-folds-a-float-constant-chain-only-with-the-variable-first.md), which had
+  left 5e3e90 a workaround).
+- `k - ftol(x * -c)` (`fmul [-255.0]; call __ftol2; mov ecx, 40h; sub ecx, eax`) is how cl 13 compiles Android's
+  `(T)(x * c) + k`: it negates the constant itself. 5db310 (FAKEMATCH #878), 6ddf60 (#1163) and fluff.cpp's `AddThisOne`
+  match with Android's text; the `+ k` has to be folded in before the use, as a loop bound `j <= n` keeps `lea ebp,
+  [eax + 1]` ([11-15-0459](symptoms/2026-11-15-0459-k-minus-ftol-of-a-negated-constant-is-cl-own-form-of-k-plus-ftol.md)).
 
 ### Loops and 16-bit values
 
@@ -1195,6 +1211,22 @@ each later read loads it again, so the order of the stores is the statements' ow
 (prio, then the higher `order`, which is the earlier-defined at equal prio), so a range of higher `prio` that's defined
 later can refuse an earlier one under rule 2: that's why `fRate` and `1 - fRate` are spilled in the M16 blend.
 
+**The weights** (`107a43c3`, [11-15-0619](symptoms/2026-11-15-0619-an-x87-weight-is-two-per-def-so-per-arm-defs-decide-which-float-spills.md)):
+for a 4-byte float, +2 per def times 2 to the loop depth, 0 per read (only a last-read `fld` of some symbol kinds
+counts), -1 per copy-in (616), -2 per copy-out (617), and -1 for every edge into a block where the range is dead. So
+defs decide which of a pair is tried first: 6d05e0 matched with `fScale = 1.0f + k * fMult * fMult;` in each flag arm
+(5 defs, weight 10) for one `fScale += 1.0f` after the chain (3 defs, 6), which tried `fScale` before `fMult` (7), and
+`fMult`'s earlier `= 1.0f` was then refused by the "above" rule and stored with `mov imm`, as in the original.
+
+Two more that decide it before this allocator looks: a loop-carried `CVector2D` copied at the latch (`vecA = vecB;`)
+stays in memory and copies through two integer registers only when that copy comes *first* among the latch's copies,
+which libGTASA can't order as they share one row (6ed9a0, 40 to 16 masked,
+[11-14-0343](symptoms/2026-11-14-0343-copy-order-at-a-loop-latch-decides-a-struct-locals-x87-candidacy.md)); and a store
+followed by a load of the same place becomes `fst` only when nothing comes between them in the code cl lowers, an
+integer statement the scheduler later moves away (`mov bl, 1`) included: 6ed9a0's `bRenderSegment = true;` set at the
+top of the loop body gave the original's `fst` and matched
+([11-15-0317](symptoms/2026-11-15-0317-fst-needs-the-reload-right-after-the-store.md)).
+
 What isn't decided here is which operand of a commutative operation is loaded and which is the memory operand
 (`fld a; fmul b` or `fld b; fmul a`): the code generator loads the IL's first operand and uses the second as the memory
 one, so that order is the optimiser's (see operand order). Neither this allocator nor the scheduler changes it.
@@ -1267,8 +1299,60 @@ outer brackets, or the reverse, is one node ([11-13-0804](symptoms/2026-11-13-08
 `fmul` and `fchs` ([11-13-0639](symptoms/2026-11-13-0639-two-weaving-differences-a-region-apart-give-the-node-count-to-find.md)). So search for the node count first (pairs of bracket changes, `* 1.0f`
 probes, which add a node and no instruction) and then for the natural form that has it.
 
-**Issue slots.** A cycle issues at most two nodes, and never two x87 ones, whatever `width` says, and a `#615` takes a
-slot: one ready in the same cycle as an x87 and an integer node pushes the integer one to the next cycle
+**The exact rule** (read in C2 for the `/G6` model the game uses, and replayed by a simulator on 5629 regions of
+carctrl, Automobile, Trailer and Sprite: 5555 exact, the other 74 all pointer steps C2 folds into a later memory operand,
+which the log doesn't mark; [11-14-2251](symptoms/2026-11-14-2251-cl13s-scheduler-rule-one-integer-and-one-x87-node-a-cycle-ties-to-block-order.md)):
+
+- A conditional or unconditional jump (and the fall-through marker `#705`) ends a region and is in it; a label starts
+  the next. A call is a barrier inside a region, not its end.
+- The priority is fixed before issuing. `succs` counts every dependence edge out of the node, output edges to every
+  later write of the same register and memory edges to every later access that may alias included, up to the region's
+  end; `height` is one more than the longest latency path to the end.
+- The ready list is sorted by priority, a tie to the node first in the block, and nothing else (no register pressure,
+  no last unit, no source line). Each cycle walks it from the top and takes the first node that may issue, then starts
+  from the top again, so a node made ready with latency 0 by that pick (a load after a store that may alias it) can go
+  in the same cycle.
+- At most one node per unit a cycle: unit 0 is every integer instruction *and* every `#615`, unit 2 every x87 one
+  (`imul`/`mul` need every unit free). The two come out in priority order: `xor edx, edx` (130048) before `fst`
+  (128001). Each issued instruction adds its cost to its unit (1 for most, `movzx`/`movsx` 3, `fist` 6, `imul` 10, `fdiv`
+  39, `fsqrt`, `fsin`, `fcos` 70, `fyl2x` 65), every unit drops by 1 a cycle, and a unit at 3 or more takes nothing;
+  at 1 or 2 a node can go that many cycles early and its successors are ready that much later. So an `fdiv` holds the
+  x87 back about 37 cycles and an `imul` the integer unit about 8.
+- Latencies: `mov`, `lea`, `add`, `fld` 1; `fadd`/`fmul`, `fild`, `movzx` 3; `imul` 10; `fdiv` 39; +1 or +2 for some
+  memory destinations, +6 when an 8- or 16-bit write is read as the whole register; 0 out of a `#615` and on memory,
+  anti and output edges.
+
+Taking out any one part breaks hundreds of the 5629 regions. So a pair the other way round from the original is
+either the same cycle (priorities decide) or readiness (a latency, or one integer node per cycle ahead of it), and a true
+tie only goes by block order. 70e1c0 and 70e2d0 aren't ties: the original's order needs priorities four changes away,
+so its dependence graph had other edges.
+
+- A load's `succs` counts every later store that may alias it to the region's end: in 45d060 (open) the global `tx`
+  has twelve `pMatrix` stores after it and the frame local `Right.z` none, so the original's order needs its region to
+  end inside or right after the first three stores. Nothing that ends a block and leaves no instruction was found:
+  constant tests, dead bodies, `do {} while (0)`, a one-turn loop, an unused label are all straightened before the
+  scheduler, as every `merge`, `pull` and `copy` line comes before the `sched` lines
+  ([11-13-1533](symptoms/2026-11-13-1533-two-loads-the-other-way-round-at-a-regions-start-follow-where-the-block-ends.md)).
+- When the edge is one node off, replay the region with the cut moved: if that alone gives the original's region, any
+  extra node in the block ahead of the cut will do, so look for a natural one with libGTASA's columns anywhere in the
+  block. In 430050 it was brackets round a cast, `((float)(CTimer::GetTimeInMilliseconds() - TimeToLeaveLink))`, a
+  `#615` all the same, put at the head of the block after the unsigned conversion's `jge; fadd 2^32`
+  ([11-14-2354](symptoms/2026-11-14-2354-a-bracket-round-a-cast-is-a-scheduler-node-at-the-head-of-the-next-block.md)).
+- Loop pointer steps (`add reg, stride` at a loop's end) tie and go by block order, the order cl made the loop
+  pointers in, which 47 statement orders of 720640's body didn't move: look for another reference shape for one array
+  ([11-14-1035](symptoms/2026-11-14-1035-loop-pointer-steps-tie-and-issue-in-block-order.md)).
+- An integer instruction the original puts between an `fld` and the `fmul` by a constant isn't moved by 0 to 63 pads,
+  `/G3` to `/G7` or the constant's form; parentheses round the multiplied value or the whole product (590280's
+  `(RsTimer() / 1000.0f)`; 537990's and 43e8b0's, FAKEMATCH #1735) or the value in a local loaded before the integer code
+  and multiplied after it (6d3830, 718f00, 719670) matched
+  ([11-11-1230](symptoms/2026-11-11-1230-an-integer-instruction-ahead-of-an-x87-one-isnt-moved-by-pads-or-flags.md),
+  [11-11-1636](symptoms/2026-11-11-1636-parentheses-move-an-integer-instruction-across-an-fmul-by-a-constant.md)).
+- How far a call's constant pushes rise among the independent float stores before it moves with code before the
+  *previous* call, not steadily with the amount of it nor with a callback's symbol number (554fe0, 51c760, 51cc30
+  open; [11-12-1637](symptoms/2026-11-12-1637-a-calls-pushes-among-float-stores-move-with-code-before-an-earlier-call.md)).
+
+**Issue slots.** So a cycle issues at most two nodes, never two x87 ones, whatever `width` says, and a `#615` takes the
+integer slot: one ready in the same cycle as an x87 and an integer node pushes the integer one to the next cycle
 ([11-13-0922](symptoms/2026-11-13-0922-the-scheduler-issues-two-nodes-a-cycle-and-never-two-x87-ones.md), [11-13-0932](symptoms/2026-11-13-0932-stores-after-a-call-one-place-late-want-a-pseudo-instruction-ahead-of-the-call.md), [11-13-1014](symptoms/2026-11-13-1014-a-push-and-faddp-swapped-wants-brackets-round-the-product-the-faddp-adds.md)). So brackets matter in short blocks
 too, far from any edge: a bracket between a product and its negation holds the chain back ([11-13-0503](symptoms/2026-11-13-0503-a-bracket-between-a-product-and-its-negation-holds-the-x87-chain-back.md)),
 one round a vector's scalar takes a cycle ([11-13-0726](symptoms/2026-11-13-0726-a-bracket-round-a-vectors-scalar-is-a-scheduler-node-in-an-uncapped-region-too.md)), a second one after a float result makes the
@@ -1652,6 +1736,100 @@ member read stays a variable, not a `paren` ([11-13-1344](symptoms/2026-11-13-13
 **Macros.** `RwV3dDotProduct` brackets `(x*x + y*y) + z*z`, so a sum of squares in another order may be written out
 without it ([11-13-0645](symptoms/2026-11-13-0645-a-dot-product-macros-brackets-order-its-squares.md)). A RenderWare 3x3 inverse by cofactors is `rwMat03Inv` from rwplcore.h, whose
 brackets order every product ([11-13-0308](symptoms/2026-11-13-0308-a-renderware-matrix-inverse-is-rwmat03inv.md)).
+
+#### Where the numbers come from
+
+The rules above say which number goes first; these say what makes each number, so a probe can be counted instead of
+guessed (cl 13, read in C1XX.DLL and C2.DLL and checked with hooks that log every symbol made and freed).
+
+- **The front end's temporaries** (`$T`) are made in five places only: a call returning a class by value; an explicit
+  `T(a, b, c)`; a one-argument `T(x)` conversion; a reference bound to something that isn't an lvalue of its type (an
+  implicit class conversion, a float expression passed as `const float &`, a scalar `?:` by `const &`); and a `?:` of
+  class type, on top of its arms'. A class result that initialises a variable or is returned is built in place and
+  never reaches the back end; assigning it (`v = f();`), a compound assignment, any reference parameter or reference
+  local keeps it. Never one: a class passed by value, an lvalue by reference, a call returning a reference, a scalar
+  `?:`, cast or compound assignment. They're never shared. C2 numbers parameters, named locals and these in the locals
+  class at their first reference in source order, before inlining, never freed, so they move every inliner site alike
+  and can't be why one site is a number off and another isn't
+  ([11-15-0216](symptoms/2026-11-15-0216-which-source-makes-a-front-end-temporary-and-when-it-gets-its-number.md)).
+  A struct local's fields are numbered at their *first read*, from a pool ending at `$31` and then a late pool (`$256`
+  up), where fields only read through inlines land too: building 5d8590's `vecMove` with its constructor and reading
+  `y` first gave `y = $31`, `x = $256` and the original's term orders
+  ([11-15-1339](symptoms/2026-11-15-1339-a-fields-number-comes-from-its-first-read.md)).
+- **The inliner's symbols** move one site against another ([11-15-0217](symptoms/2026-11-15-0217-what-an-inlined-call-holds-in-the-locals-class.md),
+  `1077287C` and `10772E40`). Sites are expanded in source order, arguments' calls first. Each parameter takes a number
+  (`this` first) from the free list or the pool, each callee named local a new one for the rest of the function; after
+  the body the parameters replaced by their arguments are freed (`this` last), the others stay as caller locals; then
+  the return value gets a temporary, usually `this`'s freed number, when the callee returns a member by value with no
+  conversion or has more than one `return`, but none when the call initialises a named local or the callee is a single
+  `return` of arithmetic or of a member by reference. A parameter is replaced (freed) for a constant, a global's address
+  or a variable, an expression of locals read once, or a member read passed as a `this` read once; it's kept for a call's
+  result, a member read the callee reads twice, a member read past a call in the callee (`CMaths::Sqrt(p->f)`), or a
+  member read into a pointer parameter. So between two sites the numbers move by the kept parameters, the callees'
+  named locals and the return temporaries of the calls between them; one more held number at a pool's last two numbers
+  pushes the next into a new pool (0 mod 4) and can flip a later site in another pool
+  ([11-14-2301](symptoms/2026-11-14-2301-an-inlined-calls-parameter-keeps-its-c1-number-only-when-its-argument-isnt-a-local.md)).
+  To measure each site's shift without changing code, `template <class T> inline T KeepIt(T x) { return x; }` round a
+  pointer or bool call result or a member load holds exactly one number (a float none, nested ones one): with three
+  probes 41da30 matched whole, so its original held symbols differently at three places. A measuring tool, not a fix
+  ([11-15-0057](symptoms/2026-11-15-0057-a-no-code-probe-that-holds-one-c1-number.md)). Under VC6 an inlined parameter
+  only has a range (`$T`) of its own when its argument is an expression: for a plain variable the caller's variable is
+  used and the code doesn't change ([11-15-0140](symptoms/2026-11-15-0140-vc6-an-inlined-helpers-parameter-is-its-own-range-only-for-an-expression-argument.md), 7f5b10).
+- **C2's late temporaries** (`tv`, kind 15) are value numbers: one is made when a new value goes into the
+  value-numbering table (P2's `hash.c`; commutative operators match either order, so a repeated expression costs 0).
+  First one walk over the whole function, each sum in its sorted order: `[p+k]` costs the address add (if `k` isn't 0),
+  an address entry and the load, every other new operator 1 (a bracket's `paren` too), a store an address entry plus one
+  after the walk. Then two short passes, then each loop's unroller (its induction expressions, the walking pointer among
+  them) and a fresh numbering of every copy of the body at 2 a node, and strength reduction last. The pools are
+  contiguous, but an extra early pool moves every `tv` by 32
+  ([11-15-0420](symptoms/2026-11-15-0420-late-temporaries-are-value-numbers-counted-node-by-node.md); the hook kit
+  `tvlog.py` prints `tvN <- pass, op, tuple, line`). With it 5f3880 and 5f3970 (#454) matched in Android's text with three
+  brackets libGTASA's columns allow. So two late temporaries tying in a loop (`[tvN+0]` both rank `(N mod 4) * 4000h + 8`)
+  differ by how many are made between them: a float bracket between +1, one in the loop body +5, brackets round the
+  loop's inlined `DotProduct` +3, an extra float-returning inline level -1; dead code the front end folds, `return;`,
+  `++i`, unused locals change nothing. Look only between the statement that first reads the invariant address and the
+  loop ([11-15-0305](symptoms/2026-11-15-0305-a-loop-operand-tie-between-two-late-temps-counts-late-temps-between-them.md)).
+  A whole-right-hand-side bracket moves every temporary of a loop alike (+9 in its own body, +3 in a later loop, +11 in
+  an earlier one, +1 before the loops, +12 after them in 7086b0), so a pair that needs to move against its neighbours in
+  one loop can't be reached by brackets at all: model it before searching
+  ([11-15-0942](symptoms/2026-11-15-0942-one-bracket-moves-a-whole-loops-strength-reduced-temporaries-alike.md)).
+  Some sources come in whole pools: in 436540 one `SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f))` is worth exactly 32 and two
+  timer reads 32 together, 0 alone ([11-14-1747](symptoms/2026-11-14-1747-c2-temporaries-move-in-pools-of-32.md)).
+  A dead flag block (`bool bDebug = false; if (bDebug) { ... }`) is numbered and then folded away, so it moves every
+  later `tv` up with no code change: in 436540 95 dead statements took the seed past the wrap and gave the original's
+  order, which says the original had about 62 fewer temporaries ahead of the line, mod 1024. A measurement, not a form
+  ([11-15-2109](symptoms/2026-11-15-2109-a-dead-flag-block-adds-no-code-but-still-numbers-c2s-late-temporaries.md)).
+- **A draft's temporary count comes from its own reads**: header members ahead of a draft don't move its code for
+  723750, and 430050's "three symbols short" was `TestColPoint.m_vecPosition.z` read directly where the draft called
+  `GetPosition().z` (9 masked to 1). The `/FI` "nothing moves" measurement behind it was made before #2572 fixed the
+  compile cache and holds for 723750 only: 430050 is count-fragile
+  ([11-14-1956](symptoms/2026-11-14-1956-a-drafts-temporary-count-comes-from-its-own-reads-not-from-header-members.md)).
+- **A local kept only for a count** can be a bracket libGTASA's rows allow: try Android's text with single brackets
+  round arithmetic one at a time, then `line-diff.py --text` on each that matches. A bracket round a whole right-hand
+  side shifts its line's columns alike and can't be refuted; one after another column moves the columns behind it.
+  7241c0's `Angle` local (FAKEMATCH #2206) gave way to `float X = (CMaths::Sin(Vertex * (PI / 4.0f)) * Size);`, with no
+  hunk ([11-15-0730](symptoms/2026-11-15-0730-a-local-kept-for-a-late-temp-count-can-be-a-bracket-the-rows-allow.md)).
+  A gap one column wider than the text between a sum's `+` and its product's `*` is a bracket round the product, and
+  for 501270 and 500710 cl 13 needs it ([11-15-0735](symptoms/2026-11-15-0735-a-gap-one-wider-than-the-text-between-a-sum-and-its-product-is-a-bracket.md)).
+- **Free orders the columns decide.** A product of a difference and a leaf compiles the same either way round (the
+  Sethi-Ullman count decides), so write the order libGTASA's columns give, `(Z2 - Z1) * AlongX`
+  ([11-15-0427](symptoms/2026-11-15-0427-a-products-operand-order-is-free-when-its-operands-weigh-differently.md));
+  so do `-1.0f + t * k` and `t * k - 1.0f`, `255 * (...)` and its float literal, and a product with a call or a
+  conversion. A product of two leaves isn't free
+  ([11-15-0617](symptoms/2026-11-15-0617-a-sum-with-the-constant-first-or-an-int-literal-gives-the-same-code.md)),
+  and neither was `CAECollisionAudioEntity::PlayLoopingCollisionSound`'s sum swapped (241 bytes off, where
+  `UpdateLoopingCollisionSound`'s identical sum is free): try-func every swap (11-15-0735).
+- **Calls in a sum.** A call has major rank 803, so a call's single-use result forwarded into a sum always sorts first
+  and becomes an `lea`'s base; only a block cl drops late between the call and the sum stops the forwarding (6098f0's
+  repeated `if (bMotionHasFatAnims)`, FAKEMATCH #2356,
+  [11-14-0147](symptoms/2026-11-14-0147-a-call-result-forwarded-into-a-sum-always-sorts-first.md)). Calls in a flat sum
+  rank by their callees' declaration order, one step each (`803.6760`, `.6761`, `.6762`), last-declared first: 5447b0's
+  Blue, Red, Green needs Green declared before Red ([11-14-1600](symptoms/2026-11-14-1600-calls-in-a-flat-sum-rank-by-callee-declaration-order.md), #973).
+  Which of a comparison's two calls goes first has no `commute` line: in 5f8900 the two inlined copies of one body
+  differ, so look at what differs between the sites
+  ([11-13-0756](symptoms/2026-11-13-0756-a-compares-two-calls-are-ordered-by-cl.md), open); a block-scope reference to
+  the object called first, just before the test, matched 4e50e0 (FAKEMATCH #2335,
+  [11-13-2343](symptoms/2026-11-13-2343-a-reference-to-one-calls-object-makes-cl-call-it-first.md)).
 
 #### VC6's operand order
 

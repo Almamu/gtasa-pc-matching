@@ -1,5 +1,7 @@
 # A bracket round an int-to-float cast is a scheduler node, at the head of the block that uses it
 
+Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
+
 Family: order
 
 **Symptom:** one instruction issues a slot early near the end of a capped region (82 `sched node` lines), the rest of

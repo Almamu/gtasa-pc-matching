@@ -1,5 +1,7 @@
 # Which of a comparison's two calls goes first isn't the source's order
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a comparison of two call results calls them the other way round from the original, with the first

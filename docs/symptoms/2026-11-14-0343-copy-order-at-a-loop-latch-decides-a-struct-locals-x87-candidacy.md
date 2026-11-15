@@ -1,5 +1,7 @@
 # The copy order at a loop's latch decides whether a struct local's floats go on the x87 stack
 
+Folded into docs/decompiling.md#the-x87-stack on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a loop-carried CVector2D (`vecA = vecB;` at the latch, read once per component in the body) whose two

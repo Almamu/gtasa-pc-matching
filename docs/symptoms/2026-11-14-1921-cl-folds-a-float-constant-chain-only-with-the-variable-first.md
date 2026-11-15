@@ -1,5 +1,7 @@
 # cl folds a float chain of constants into one only when the variable comes first
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a function matches only with a constant sub-expression bracketed, `x * (k1 * k2 / k3)` or

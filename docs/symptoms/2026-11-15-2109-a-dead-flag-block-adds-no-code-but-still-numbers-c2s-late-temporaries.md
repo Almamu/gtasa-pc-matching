@@ -1,5 +1,7 @@
 # A dead flag block adds no code but still numbers C2's late temporaries
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a draft's last differences are operand orders ranked by C2's late temporaries (`tvN`, rank

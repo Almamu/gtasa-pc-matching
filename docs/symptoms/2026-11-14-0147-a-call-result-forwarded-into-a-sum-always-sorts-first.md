@@ -1,5 +1,7 @@
 # A call's result forwarded into a sum always sorts first; a known-true `if` stops the forwarding
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a sum of a call's result and a local, `int m = f(); r = m + x - 54;`, gives `lea eax, [eax + edi - 36h]`

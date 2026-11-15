@@ -1,5 +1,7 @@
 # C2's temporary numbers move in pools of 32, and a pointer load's rank turns over every 4
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a commutative operation takes its operands the other way round from the original, and the commute log

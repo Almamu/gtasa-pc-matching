@@ -1,5 +1,7 @@
 # An inlined call's parameter keeps its c1 number only when its argument isn't a local
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two `(sub ...)` trees that differ only in which inlined getter's return temporary they read (the four

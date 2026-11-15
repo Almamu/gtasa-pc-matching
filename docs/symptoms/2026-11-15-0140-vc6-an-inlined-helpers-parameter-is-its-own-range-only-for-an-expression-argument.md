@@ -1,5 +1,7 @@
 # VC6: an inlined helper's parameter has a range of its own only when its argument is an expression
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare draft where the original keeps a function parameter in memory (reloading it in a loop) and

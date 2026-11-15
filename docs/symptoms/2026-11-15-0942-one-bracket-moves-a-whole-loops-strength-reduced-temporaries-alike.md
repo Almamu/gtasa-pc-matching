@@ -1,5 +1,7 @@
 # One bracket moves a whole loop's strength-reduced temporaries alike
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a sum's term order depends on two `[tvN+0]` address temporaries' numbers mod 4 (#2579), and the shift

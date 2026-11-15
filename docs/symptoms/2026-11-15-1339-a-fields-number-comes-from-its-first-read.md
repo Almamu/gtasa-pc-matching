@@ -1,5 +1,7 @@
 # A struct field's symbol number comes from its first read
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a product of two struct fields, e.g. an inlined DotProduct's `v1.x * v2.x`, loads its operands in the

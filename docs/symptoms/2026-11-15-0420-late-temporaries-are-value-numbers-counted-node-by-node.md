@@ -1,5 +1,7 @@
 # C2's late temporaries are value numbers, and each one can be traced to its pass, node and line
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: floats
 
 **Symptom:** a loop's operand order depends on the numbers of two late temporaries (`[tv431+0]`, `[tv267+0]`), and no

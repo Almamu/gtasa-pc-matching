@@ -1,5 +1,7 @@
 # A reference to one call's object makes cl call it first
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: order
 
 **Symptom:** a comparison of two calls of the same member function on members of two pointers (`pPed1->m_Entity.Get()

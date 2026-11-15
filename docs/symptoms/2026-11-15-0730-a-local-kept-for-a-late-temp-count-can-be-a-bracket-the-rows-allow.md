@@ -1,5 +1,7 @@
 # A local kept only for a late-temp count can be a bracket that libGTASA's rows allow
 
+Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
+
 Family: operand order
 
 **Symptom:** a tag keeps a named local (or a dead temporary, or a repeated expression) that Android doesn't have,
