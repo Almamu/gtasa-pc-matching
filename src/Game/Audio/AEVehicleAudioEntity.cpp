@@ -7382,6 +7382,8 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
 
     // FAKEMATCH (#2302): six redundant bracket pairs only for the scheduler (its first region ends six nodes earlier)
+    // (libGTASA's columns have one pair here, and no bracket round DistantVolume's first log term below; Android's text
+    // fits the rows on seven lines where ours doesn't, but it is 17 instructions off)
     xy_normalised = (((((((xy + 1.0f))))))) * 0.5f;
 
     FrontLinearVolume = (1.0f - xy_normalised) * fSpinNormVol;

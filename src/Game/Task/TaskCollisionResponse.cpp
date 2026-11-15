@@ -578,9 +578,7 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
     if (FindPlayerVehicle(-1, false) != m_pVehicle)
         return;
-    uint8 nTime = m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f > 250.0f
-                      ? 250.0f
-                      : m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f;
+    uint8 nTime = MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
 }
 

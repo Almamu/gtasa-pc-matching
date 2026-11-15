@@ -50,6 +50,7 @@ name,label
 ?Terminate@CAEPedSpeechAudioEntity@@UAEXXZ,_ZN23CAEPedSpeechAudioEntity9TerminateEv
 ?Terminate@CAEPedlessSpeechAudioEntity@@UAEXXZ,_ZN27CAEPedlessSpeechAudioEntity9TerminateEv
 ?TheCamera@@3VCCamera@@A,TheCamera
+?UnderWaterness@CWeather@@2MA,_ZN8CWeather14UnderWaternessE
 ?UpdateParameters@CAEPedSpeechAudioEntity@@UAEXPAVCAESound@@F@Z,_ZN23CAEPedSpeechAudioEntity16UpdateParametersEP8CAESounds
 ?WillPedChatAboutTopic@CAEPedSpeechAudioEntity@@UAEEF@Z,_ZN23CAEPedSpeechAudioEntity21WillPedChatAboutTopicEs
 ?WillPedChatAboutTopic@CAEPedlessSpeechAudioEntity@@UAEEF@Z,_ZN27CAEPedlessSpeechAudioEntity21WillPedChatAboutTopicEs
@@ -75,6 +76,7 @@ name,label
 ?gSpecialPedVoiceLookup@@3PAY02FA,unk_8c6948
 ?gSpecialPedVoiceNameLookup@@3PAY0BE@DA,_specialModelsWSounds
 ?gSpeechContextLookup@@3PAY07FA,gSpeechContextLookup
+?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,_ZN14CAEAudioEntity20m_pAudioEventVolumesE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE

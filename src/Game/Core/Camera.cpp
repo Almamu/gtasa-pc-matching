@@ -12907,7 +12907,7 @@ void CCamera::Process()
 
     if (CurrentShakeForce > 0.0f && GetBlurType() != 1)
     {
-        int32 alpha = 25 - (int32)(blur_delta * -255.0f);
+        int32 alpha = (int32)(blur_delta * 255.0f) + 25;
         if (alpha > 150)
             alpha = 150;
         SetMotionBlurAlpha(alpha);

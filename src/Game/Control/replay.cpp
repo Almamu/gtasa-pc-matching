@@ -1075,6 +1075,20 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (shape, 2026-11-15) The 15.0 arm in block terms (dump.py's `regs` dump with the logging compiler): ours is
+// [the `< 15.0` test jp L85749][the `> 3.0` test je L85751][`fstp st(0); fld 3.0` jmp L85751][L85749: `fld 15.0`]
+// [L85751: the join, `unk_97fad4 = f` with the next statement's GetPosition() ternary], which is reverse postorder
+// (#2564: the jcc's target arm is walked first, so it lands right before the join and falls into it). The layout
+// pass then pulls only the ternary's own block. The original's order is what `pull L85751 after` the 3.0 arm's jmp
+// gives (the join up to the ternary's `jmp` moves up, the 15.0 arm goes down behind that jmp and jumps back), and
+// the pass pulls a block only when nothing falls into it, so in the original the 15.0 arm didn't fall into the
+// join at that point (457410's ammo arm is the same pull, blocked there by a register edge block). No missing loop,
+// helper or inline: the function is PC-only, so no rows, columns or DWARF. Not it (592 bytes as now unless said):
+// a static helper with returns or with a local (not inlined: 942), `float f = unk_97fad4` then the tests on f
+// (929), `f = 15.0f` by an `if` ahead of `if (!(f > 3.0f))` (958), a ternary-like if/else then a second if on the
+// global (606) or on f (928), a `bFar` flag tested in a second if (threaded back to this draft's code exactly).
+// Next: what keeps a target arm from falling into its join at `order regs` (succ.py found 6 of 4463 jccs with the
+// fall-through first), or the pull/move conditions in 10761e35.
 // (solo63, 2026-11-14) PC-only (no definition in libGTASA), so line-diff and the DWARF have nothing on it. The 15.0
 // arm: the block log (`order il` against `final`) shows ours keeps it between the then arm's `jmp` and the join, where
 // the original's layout pulled the join up after the then arm and left the 15.0 arm after the next statement's

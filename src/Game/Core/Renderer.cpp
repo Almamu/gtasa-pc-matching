@@ -72,6 +72,12 @@ class CReplay { public: static uint8 Mode; };
 // at one column, a macro's, with the `+ 100.0f` after it at a column of its own. Name ours, not the original's
 // (unconfirmed).
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
+// A world coordinate in sectors and in LOD sectors (the frustum triangles CWorldScan::ScanWorld takes): libGTASA's
+// line table has each frustumTri line's load, divide and add at the one column of the right-hand side's start, a macro's,
+// in ScanWorld, GetObjectsInFrustum and RequestObjectsInFrustum. Names ours. The body's brackets are its #615 scheduler
+// nodes: ScanWorld's last block needs them to put its second CWorldScan::ScanWorld's pushes among the first stores.
+#define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)
+#define WORLD_TO_LOD_SECTOR(x) (((x) / 200.0f) + 15.0f)
 
 CVector CRenderer::ms_vecCameraPosition;
 float CRenderer::ms_fCameraHeading;
@@ -1208,12 +1214,12 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
 
     RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pCamMatrix);
 
-    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
-    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
-    frustumTri[1].x = frustumPoints[1].x / 50.0f + 60.0f;
-    frustumTri[1].y = frustumPoints[1].y / 50.0f + 60.0f;
-    frustumTri[2].x = frustumPoints[2].x / 50.0f + 60.0f;
-    frustumTri[2].y = frustumPoints[2].y / 50.0f + 60.0f;
+    frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
+    frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
+    frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[1].x);
+    frustumTri[1].y = WORLD_TO_SECTOR(frustumPoints[1].y);
+    frustumTri[2].x = WORLD_TO_SECTOR(frustumPoints[2].x);
+    frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[2].y);
 
     gpEntityList = pEntityList;
 
@@ -1245,6 +1251,13 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 }
 
 #ifdef NONMATCHING
+// (sched, 2026-11-15) Every code byte is the original's now: libGTASA's columns put each frustumTri line's whole
+// right-hand side at one column (1362-1371, 1389-1398; GetObjectsInFrustum's 2641-2646 too), so the original used a
+// macro there, and WORLD_TO_SECTOR/WORLD_TO_LOD_SECTOR in LOD_SECTOR_TO_WORLD's bracket style give the last block the
+// 24 #615 nodes the scheduler regions below needed (single brackets: 52 bytes; double for 50 only: 22). Left: the
+// gbCameraStill DotProduct's terms, z x y in the original and y z x here (+13f, +152, +160; the static's .bss lines
+// follow from them), unchanged by the macros; swapped arguments, GetMatrix().GetForward() and a swapped subtraction
+// don't turn them.
 // (t34, 2026-11-13) Not a case for comparisons turned round over loops (missed-techniques T2): this function has no
 // loop, and its only comparisons are gbCameraStill's two float tests, which already compile to the original's
 // `fcomp; test ah, 5; jp` and `test ah, 41h; je`. The sector walks are CWorldScan::ScanWorld's. Unchanged.
@@ -1327,29 +1340,29 @@ void CRenderer::ScanWorld()
 
     m_loadingPriority = false;
 
-    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
-    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
-    frustumTri[1].x = frustumPoints[5].x / 50.0f + 60.0f;
-    frustumTri[1].y = frustumPoints[5].y / 50.0f + 60.0f;
-    frustumTri[2].x = frustumPoints[6].x / 50.0f + 60.0f;
-    frustumTri[2].y = frustumPoints[6].y / 50.0f + 60.0f;
-    frustumTri[3].x = frustumPoints[9].x / 50.0f + 60.0f;
-    frustumTri[3].y = frustumPoints[9].y / 50.0f + 60.0f;
-    frustumTri[4].x = frustumPoints[10].x / 50.0f + 60.0f;
-    frustumTri[4].y = frustumPoints[10].y / 50.0f + 60.0f;
+    frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
+    frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
+    frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[5].x);
+    frustumTri[1].y = WORLD_TO_SECTOR(frustumPoints[5].y);
+    frustumTri[2].x = WORLD_TO_SECTOR(frustumPoints[6].x);
+    frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[6].y);
+    frustumTri[3].x = WORLD_TO_SECTOR(frustumPoints[9].x);
+    frustumTri[3].y = WORLD_TO_SECTOR(frustumPoints[9].y);
+    frustumTri[4].x = WORLD_TO_SECTOR(frustumPoints[10].x);
+    frustumTri[4].y = WORLD_TO_SECTOR(frustumPoints[10].y);
 
     CWorldScan::ScanWorld(frustumTri, 5, ScanSectorList);
 
-    frustumTri[0].x = frustumPoints[0].x / 200.0f + 15.0f;
-    frustumTri[0].y = frustumPoints[0].y / 200.0f + 15.0f;
-    frustumTri[1].x = frustumPoints[1].x / 200.0f + 15.0f;
-    frustumTri[1].y = frustumPoints[1].y / 200.0f + 15.0f;
-    frustumTri[2].x = frustumPoints[2].x / 200.0f + 15.0f;
-    frustumTri[2].y = frustumPoints[2].y / 200.0f + 15.0f;
-    frustumTri[3].x = frustumPoints[3].x / 200.0f + 15.0f;
-    frustumTri[3].y = frustumPoints[3].y / 200.0f + 15.0f;
-    frustumTri[4].x = frustumPoints[4].x / 200.0f + 15.0f;
-    frustumTri[4].y = frustumPoints[4].y / 200.0f + 15.0f;
+    frustumTri[0].x = WORLD_TO_LOD_SECTOR(frustumPoints[0].x);
+    frustumTri[0].y = WORLD_TO_LOD_SECTOR(frustumPoints[0].y);
+    frustumTri[1].x = WORLD_TO_LOD_SECTOR(frustumPoints[1].x);
+    frustumTri[1].y = WORLD_TO_LOD_SECTOR(frustumPoints[1].y);
+    frustumTri[2].x = WORLD_TO_LOD_SECTOR(frustumPoints[2].x);
+    frustumTri[2].y = WORLD_TO_LOD_SECTOR(frustumPoints[2].y);
+    frustumTri[3].x = WORLD_TO_LOD_SECTOR(frustumPoints[3].x);
+    frustumTri[3].y = WORLD_TO_LOD_SECTOR(frustumPoints[3].y);
+    frustumTri[4].x = WORLD_TO_LOD_SECTOR(frustumPoints[4].x);
+    frustumTri[4].y = WORLD_TO_LOD_SECTOR(frustumPoints[4].y);
 
     CWorldScan::ScanWorld(frustumTri, 5, ScanBigBuildingList);
 }
@@ -1475,12 +1488,12 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 
     RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
 
-    frustumTri[0].x = frustumPoints[0].x / 50.0f + 60.0f;
-    frustumTri[0].y = frustumPoints[0].y / 50.0f + 60.0f;
-    frustumTri[1].x = frustumPoints[5].x / 50.0f + 60.0f;
-    frustumTri[1].y = frustumPoints[5].y / 50.0f + 60.0f;
-    frustumTri[2].x = frustumPoints[6].x / 50.0f + 60.0f;
-    frustumTri[2].y = frustumPoints[6].y / 50.0f + 60.0f;
+    frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
+    frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
+    frustumTri[1].x = WORLD_TO_SECTOR(frustumPoints[5].x);
+    frustumTri[1].y = WORLD_TO_SECTOR(frustumPoints[5].y);
+    frustumTri[2].x = WORLD_TO_SECTOR(frustumPoints[6].x);
+    frustumTri[2].y = WORLD_TO_SECTOR(frustumPoints[6].y);
 
     CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_RequestModels);
 }

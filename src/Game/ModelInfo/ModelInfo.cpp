@@ -85,6 +85,10 @@ void CModelInfo::Initialise()
     pModelInfo8->SetLodDistance(80.0f);
 }
 
+void CModelInfo::PrintModelInfoStoreUsage()
+{
+}
+
 void CModelInfo::ReInit2dEffects()
 {
     d2fxModels.Init();

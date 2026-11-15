@@ -3449,6 +3449,17 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (x87ks, 2026-11-15) The #2481 verdict, computed: the original's y and x differences are each stored right after
+// their fsub (where defined) and pushed later from memory with mov/push, and the force's `fmul [fRand]` comes after
+// the x store but before x's push. That is rule B ("above") refusing both: the force product F is a kept range
+// defined while each difference is live and still live at the difference's last read (its push), so F was computed
+// before the two pushes, in the order dy, dx, F, then pushes. Ours computes F at its own push, after both differences
+// are pushed, so they nest and stay on the stack. Requirement: F evaluated ahead of the pushes (a temporary of the
+// call's own statement), not at its push. Probes on the hooked log: named `float fY = ...; float fX = ...;` ahead of
+// the call stores whichever comes first (its def is in another block than the call, the `?:` between) but the second
+// is forwarded into its argument; `fForceVal = fRand * fForceVal;` between them and the call is forwarded too and
+// multiplied at the push (y stored, x on the stack); Android's text (the product as its own statement before the call,
+// CVector `?:` arms) computes F first, so both differences nest above it. None of these is the original's order.
 // (fresh, 2026-11-15) Still 64 masked. Frame read from the original's operands (frame 0x30, locals from [esp+10h]):
 // fRand -44, the turn force's y difference -36 and x difference -32 (each a 4-byte slot of its own), vVehiclePos -24,
 // vPedPos -12; ours has no slot for either difference (both stay on the x87 stack, and pWanted/fRand share -36), which

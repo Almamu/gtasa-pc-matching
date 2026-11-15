@@ -4281,6 +4281,13 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (colgap, 2026-11-15) Not a plain priority gap either. dotProd's integer ranges (ids 144/143, prio 16, free esi edi
+// ebx ebp) are unlinked right after colG (prio 34) takes ebp, but no range is coloured into ebx before that point
+// (the first ebx pick comes ~120 lines later), so ebx left their free set for a reason the colour lines don't show,
+// and a higher dotProd alone wouldn't give it ebx. To come ahead of colG for ebp it would need 35 (+19; colG wins
+// the tie on order 1085/670 > 976/651), and that is still not the original (dotProd in ebx, the type in ebp).
+// lightFxId1 (12) would have to have no range at all (the original's `lea eax, [esi+7]` at the call), which no
+// priority gives: a dropped range gets a stack slot.
 // (fresh, 2026-11-15) Still 74 masked. Colour log (#2451) of each inlined DoHeadLightEffect(1, ...): dotProd's integer
 // range (prio 16) is dropped (`dropped id=144/143`), lightFxId1 (prio 12, orders 906/581) takes ebp and the type's
 // $T (prio 10) ebx. The original has dotProd in ebx, the type in ebp and no register for lightFxId1, so its lightFxId1

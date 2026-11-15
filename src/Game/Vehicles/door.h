@@ -96,6 +96,7 @@ public:
     bool Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
     bool ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
     void Open(float fAngRatio);
+    float RetDoorAngVel() const;
     float RetDoorAngle() const { return m_fAngle; }
     float RetAngleWhenClosed() const { return m_fClosedAngle; }
     float RetAngleWhenOpen() const { return m_fOpenAngle; }
@@ -109,6 +110,8 @@ public:
     }
     bool IsClosed() const;
     bool IsFullyOpen() const;
+    uint8 RetAxes() const;
+    UInt8 RetDoorState() const;
 };
 
 class CBouncingPanel
