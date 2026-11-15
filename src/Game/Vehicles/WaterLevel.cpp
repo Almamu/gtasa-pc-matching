@@ -2906,6 +2906,13 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
 }
 
 #ifdef NONMATCHING
+// (tails2, 2026-11-14) Read with #2539's jump-list hook: the two X1 == X3 arms' last RenderWaterTriangle calls are
+// identical here (92 instructions), but each first sinks only its `call; add esp` into the last arm's copy (`merge
+// sunk n=2`), and the tail pair of the two then stops its cost sum at exactly 20 bytes (`i=92 ... cost=20 -> 0`, the
+// 20 never merges), so both keep their own call and get an epilogue copy each (`ret` twice). The original sinks both
+// into the last arm's call from its first CRenPar copy on (`jmp 6ef626`: `mov esi, [eax]; mov [edx], esi; ...`),
+// which needs the original's registers for that copy (esi/edx where ours copies through edi/esi): the registers
+// decide this, not the jump order.
 // (solo16, 2026-11-14) The original's columns (libGTASA.so, lines 4182/4183 and the other three branches' copies) give
 // SplitPointX's sum as `X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1)` (add at 21, sub 28, mul 34, sub 44, div 51,
 // sub 57) and I as `float(SplitY - Y1) / (Y3 - Y1)` (conversions at 14 and 29, divide at 27, as r15c gives for that
