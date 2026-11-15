@@ -383,6 +383,17 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (r745, 2026-11-15) Exact requirement, from rothook's pick log and try-func on 26 forms: the original's ecx is a
+// round-robin scratch pick (the next one after the `lea eax`), so the masked dword has to be a compiler temp local to the
+// flag test's block whose narrowing to a byte (#2636's demanded-bits pass) was blocked, and nothing may be left of what
+// blocked it. A local for it never gets there: an int local read through a (RwUInt8) cast and kept alive by anything cl
+// folds late (a `bool bDebug = false;` reader before or after the test, `F && F`, `bDebug ? 0 : excl`, an empty `for`)
+// gives the exact `mov / and / test al, al` but COLOURED in eax (no turn: everything after stays one off, 102 bytes);
+// with a bool conversion (`bool b = excl;` or `(bool)excl`) the local gets a stack home instead, and then the `and` is
+// picked in ecx and EVERY scratch register after it is the original's, at the price of a `mov [esp+8], ecx` store
+// (and setne for `bool b`). A byte local gets a slot and a stored `and cl, 1`. The same expression in a reader and in
+// the test isn't shared (no CSE across the blocks), so it narrows to `test al, 1` again. Nothing backs any of these
+// (PC only, no libGTASA rows), and none matches.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
