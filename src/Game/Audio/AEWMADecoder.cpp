@@ -215,6 +215,18 @@ CAEWMADecoder::~CAEWMADecoder()
 // loop; the original goes through the loop test (the total stays on the stack) and shares the m_nBufferedBytes store
 // between the two branches. Tried: for (;;) with a break, the branches' statement orders, total's type and place,
 // testing m_nBufferedBytes without > 0 (n5a)
+// (blkord, 2026-11-15, #2564's block-order rule) The rule isn't what moves the second arm: in the reverse postorder an
+// arm that reaches the loop comes before it, as the original's does. Ours goes after the loop only because the `ifc`
+// pass already has `total = size` jumping straight to the exit (known retarget), so the arm reaches nothing but the
+// return. That follows from the loop being rotated by then (opt dump: the `total < size` test at the top as a guard and
+// again at the bottom), so the arms enter a guard nothing else reaches. The original's loop is NOT rotated: one test at
+// 502880, the latch jumping back to it (through the 502877 reload of total), `continue` straight to it. Read in C2
+// (loop_rotate 10784177): no rotation if the latch doesn't end in a plain jmp to the header, if the header's exit isn't
+// at the parent level, if 107847ec vetoes the header (tuple kind 19 op 222, or kind 22 op 670), or, in 1078478d, when
+// no tuple of the latch has flag 0x100 at +9 AND (every block between the header and the latch ends in a plain jmp, or
+// the body is one block, or the block before the latch ends in a jcc leaving the loop). So the original's source
+// should meet one of those. Not it: the loop as `while (total < size && SUCCEEDED(GetNextSample(...)))`, or the stream
+// test as `if (m_wAudioStreamNum == wStreamNum) { ... }` round the body (both the same bytes as here).
 long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 {
     INSSBuffer *pSample = NULL;

@@ -132,8 +132,10 @@ Three builds run at a time across all the runners, which share 8 GB (`tools/ci-s
 for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on
 a shared runner each merge would replace it at the back of the queue, and it might never start. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
 assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
-way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it or a header it reaches
-changes. The cache
+way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it, a header it reaches
+or a file its extra flags force in (`/FI`) changes. Only `build.py` compiles into `build/src`: every other tool compiles into a
+folder of its process's own under `build/tmp`, so runs at once can't cache each other's objects, and `tools/verify-cache.py`
+compares what the cache holds for the tree with fresh compiles. The cache
 can be deleted at any time, and is only ever slower without it.
 
 The toolchain can't be in the repository, so the zip from `tools/package-deps.py` is downloaded with

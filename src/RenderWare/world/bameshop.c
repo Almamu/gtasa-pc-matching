@@ -134,7 +134,7 @@ struct _rpTriStripEdge
 /* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
  * line as in the original, while their callers are compiled. All are static, as in Android and in the SDK's
  * bameshop.obj (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips match
- * as statics too, and RpTriStripMeshTunnel's draft is the same either way (0x3a3 bytes against 0x3a0). */
+ * as statics too. */
 static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess);
@@ -780,6 +780,12 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (rwworld, 2026-11-15) 432 instructions off rpworld.lib's object (69 masked). The first hunk is loop-invariant
+ * hoisting: VC6 computes `preprocess ? 0 : 3` once ahead of the pass loop into a slot of its own and copies it into
+ * currentAttempt's slot each pass, where the SDK object reads preprocess and computes it (neg/sbb/and/add) in ebp at
+ * the top of EVERY pass, after the zero for bestSize (ecx). So in the original something stops VC6 hoisting that
+ * expression. `currentAttempt = 3; if (preprocess) currentAttempt = 0;` keeps it in the loop and gives the SDK's zero
+ * in ecx with `cmp eax, ecx` (176 off, but 91 masked: not if-converted); if/else forms 301 (96). */
 /* (zcmp, 2026-11-14) The zero-compare hunks: the SDK object's zero (ecx) lives from the store to bestSize down to
  * the first EDGEAVAIL count only, and isn't in a register in the first arm (`test eax, eax` and an immediate store
  * for `head->prev = NULL`), where ours (ebp) covers the whole pass. The SDK compares the cached `tri1` (a CSE temp
@@ -1530,8 +1536,8 @@ static RwBool _rpTriStripTunnelValid(_rpTriStripTunnel *tunnel, RpTriStripTunnel
     return result;
 }
 
-/* inlined into drafts only, in the SDK's object as here. A plain static, as Android has it: VC6 inlines it into
-   RpTriStripMeshTunnel by itself, and __forceinline (cl 13's need) took that draft from 0x3a5 bytes to 0x42c */
+/* inlined into RpTriStripMeshTunnel only, in the SDK's object as here. A plain static, as Android has it: VC6 inlines
+   it by itself (__forceinline was cl 13's need) */
 static RwBool _rpTriStripTunnelFind(_rpTriStripTunnel *tunnel, RpTriStripTunnelData *tunnelData,
                                     _rpTriStripTunnelStack *stack)
 {
@@ -2684,62 +2690,17 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
 }
 
 
-/* (rwinl, 2026-11-14) Exact VC6 inliner replay (#2450), with every function's size from the logging compiler: with
-   Edges' if/else toggle (90) every function of the file gets the SDK object's calls, and the windows (one size changed
-   at a time) are Edges 86-117, Valid 121-182, Find 446-510, Complement 171-235. With libGTASA's toggle (`strip =
-   !strip`, 66) and its other spellings (rwLLLinkAttached and the nested else in Complement, `next != NULL` twice in
-   CheckStrips) the complement's Edges is called: one of Valid 167-206, Find 492-556 or Complement 219-283 (it's 182)
-   would be needed, about 37 nodes more, and no spelling found gives that. The if/else is the single change that fits,
-   so it stays; the 69 (21 masked) left are registers and slots. */
-/* (rwsdk2) 171 -> 69 instructions off rpworld.lib's object (62 -> 21 with registers masked), every call the SDK
-   object's: (1) _rpTriStripTunnelEdges' toggle written as an if/else (rw4's form below, size 90, the same code for
-   Edges itself), which gives the five inline verdicts; that form is chosen for the budget, nothing in the code shows
-   it. (2) numTunnels zeroed with coeff ahead of the pow call and again at the end of each pass, after the coefficient:
-   the SDK object stores both zeros before `call _pow` and the loop's zero after the fild, so the do-loop's top is
-   only the list walk's start. Left: the SDK object keeps neither mesh nor tunnelData in a register in the loop (it
-   reads both from their argument slots), returns mesh from edi, and so its found arm jumps straight to the do-loop's
-   top (the same `curr = first` and test); ours holds mesh in ebx and tunnelData in edi. The terminator read in the
-   test instead of `end` gives the same code. */
-/* (sdk) The SDK object is built by the build's own VC6 (#2310), so the size ranges below are exact. Replaying the
-   logged inliner against it (every function of the file checked, one size changed by up to 40 at a time) gives the
-   same lower bounds: _rpTriStripTunnelEdges 86, Valid 169, Find 494, or the complement 219, with no other function of
-   the file changing its calls. Against the SDK object this draft is 171 instructions off, 62 with registers masked */
-/* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has _rpTriStripTunnelFind (with _rpTriStripTunnelValid) and
- * _rpTriStripMeshComplementTunnel inlined, which cl 13 calls, and stores coeff's 0.0f as an integer 0.
- * (rw24, VC6) 0x3a5 bytes against 0x3a0, with _rpTriStripTunnelFind a plain static. Of the four _rpTriStripTunnelEdges
- * calls the original inlines the first in _rpTriStripTunnelValid and the complement's, and calls the two in Valid's
- * if/else; VC6 inlines one of those two as well (whichever comes first in the source: Valid's test turned round moves
- * it to the other arm). Making Edges, NumStripEdges and CheckStrips static (#850), or defining this function ahead of
- * its helpers, changes nothing. The registers differ throughout: VC6 keeps a zero in ebp, which the original doesn't.
- * (rw26) The loop's test is the original's `!(coeff < minCoeff)` (test ah, 5 / jnp, which continues for a NaN), not
- * Android's `>=` (and eax, 100h): 0x3a3 bytes. Still inlined: one of Valid's arm _rpTriStripTunnelEdges calls; an edge
- * local in Edges, returns in each arm of Valid and coeff set before pow change nothing.
- * (rw4, 2026-11-13) 151 instructions of 314 off to 145, from two comparisons the original has the other way:
- * _rpTriStripMeshComplementTunnel tests `numStripEdges > 1` and `< 2` (cmp eax, 1; jbe and cmp eax, 2; jae), and
- * _rpTriStripTunnelFind's loop `stack < top` (cmp [stack], edi). The extra inline is the budget (the VC6 inliner's
- * log): Valid is offered 272 - 130 = 142 for its calls, _rpTriStripTunnelEdges is 66, so the first two fit and the
- * third doesn't, where the original expands only the first (and still calls _rpTriStripPolygonNumStripEdges from the
- * complement, which a little more budget would expand). Any of these would do it with nothing else changed: Edges
- * at 86 to 117, Valid at 169 to 206, or Find at 494 to 558 (455 here). Edges' toggle written as an if/else
- * (`if (strip) strip = FALSE; else strip = TRUE;`, size 90) still compiles to 75bb20's bytes and gives all five of the
- * original's verdicts and 100 instructions; it isn't used, as nothing in the code says which of the three functions
- * was the bigger one. Left after it: VC6 keeps a zero in ebp, which the original doesn't (it stores immediates), and
- * the list walk's else arm (`curr = next`) is where the original has it in line, with the walk's test repeated.
- * The terminator read in the test instead of an `end` local changes nothing.
- * (rwl, VC6 inliner log) The sizes VC6 sees: _rpTriStripTunnelFind F = 455, _rpTriStripTunnelValid V = 130,
- * _rpTriStripMeshComplementTunnel C = 180, _rpTriStripTunnelEdges 66, _rpTriStripPolygonNumStripEdges 65, budget 1000.
- * Find's calls get (1000 - F) / 2 (two calls left), Valid's what's left of that after V: 142 here, so both of Valid's
- * first two Edges fit (66 + 66). The original's calls (Valid's first Edges inlined, the other two called, the
- * complement's Edges inlined and NumStripEdges called) need (1000 - F) / 2 - V <= 131 and 66 <= 1000 - F - V - 66 - C
- * <= 130 (and Valid's first Edges still inlined), i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's
- * helpers are bigger than this source's by about 40 between them (Find 494 to 558 alone, or Valid 169 to 206 alone, would
- * do; the complement alone can't, as it doesn't move Valid's calls). No such form found yet. */
-/* (rwline, 2026-11-14) libGTASA's line table (columns reproduced with Android's clang): its _rpTriStripTunnelEdges
-   is a toggle, `tunnel->edges[i]->strip = !tunnel->edges[i]->strip;` (one row at columns 33, 36, 44 and 54);
-   ComplementTunnel tests rwLLLinkAttached(&polygon->inEndLink) and nests the `< 2` test in a plain else; CheckStrips
-   tests `next != NULL`. The toggle under VC6 changes the inline verdicts: 318 instructions against the SDK's 307, 133
-   off (36 masked), so it is not this revision's (helpers here need to grow, not shrink). Android's tunnel loop is a
-   later revision (the found branch's statements come after the do-while in its line numbers). */
+/* Matches against rpworld.lib's bameshop.obj (the game's bytes). The pass is an endless loop: the list walk breaks out
+   when _rpTriStripTunnelFind succeeds, `curr == end` after it picks the arm (the coefficient update, with the loop's
+   exit test, laid out first; the complement in the else), and the complement's arm goes back to the walk's start.
+   That is what the SDK object shows: a found tunnel re-tests the list end, the walk's own exit skips that test (VC6
+   threads it), and the found arm jumps to the loop's top instead of through a do-while test. maxLength is stepped
+   ahead of numTunnels' zero (the other order copies the stepped value into a second register). Edges' toggle is the
+   if/else (rwinl's note below: the form that gives every function of the file the SDK object's inline verdicts).
+   Android's tunnel loop is a later revision (its found branch inside the walk), as libGTASA's line numbers show.
+   (rwinl, 2026-11-14) Exact VC6 inliner replay (#2450), with every function's size from the logging compiler: with
+   Edges' if/else toggle (90) every function of the file gets the SDK object's calls; with libGTASA's toggle
+   (`strip = !strip`, 66) the complement's Edges is called. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
@@ -2767,7 +2728,7 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
         numTunnels = 0;
         coeff = 0.0f;
         minCoeff = (RwReal)pow(0.001f, tunnelData->quality);
-        do
+        for (;;)
         {
             curr = rwLinkListGetFirstLLLink(&mesh->polygonEndList);
             end = rwLinkListGetTerminator(&mesh->polygonEndList);
@@ -2776,21 +2737,28 @@ RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
                 tunnel->polygons[0] = rwLLLinkGetData(curr, RpTriStripPolygon, inEndLink);
                 if (_rpTriStripTunnelFind(tunnel, tunnelData, stack))
                 {
-                    _rpTriStripMeshComplementTunnel(mesh, tunnel);
-                    tunnel->length = 0;
-                    numTunnels++;
-                    curr = rwLinkListGetFirstLLLink(&mesh->polygonEndList);
+                    break;
                 }
-                else
-                {
-                    curr = rwLLLinkGetNext(curr);
-                }
+                curr = rwLLLinkGetNext(curr);
             }
 
-            coeff = coeff * 0.5f + (RwReal)numTunnels / (RwReal)mesh->numPolygons;
-            numTunnels = 0;
-            tunnel->maxLength++;
-        } while (!(coeff < minCoeff) && tunnel->maxLength < tunnelData->lengthLimit);
+            if (curr == end)
+            {
+                coeff = coeff * 0.5f + (RwReal)numTunnels / (RwReal)mesh->numPolygons;
+                tunnel->maxLength++;
+                numTunnels = 0;
+                if ((coeff < minCoeff) || tunnel->maxLength >= tunnelData->lengthLimit)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                _rpTriStripMeshComplementTunnel(mesh, tunnel);
+                tunnel->length = 0;
+                numTunnels++;
+            }
+        }
 
         RwFree(stack);
         RwFree(tunnel);

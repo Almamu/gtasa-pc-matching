@@ -1433,11 +1433,12 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
 {
     CVector vDiff;
     vDiff.FromSubtract(vPos, entity.GetPosition());
-    // FAKEMATCH (#454): Android has vDiff.MagnitudeSqr(), which cl sums z, x, y here; written out (the same sum as the
-    // inline's body) it sums z, y, x as the original does
-    const float f2 = vDiff.x * vDiff.x + vDiff.y * vDiff.y + vDiff.z * vDiff.z;
+    const float f2 = vDiff.MagnitudeSqr();
     const float fRadius = entity.GetBoundRadius();
-    if (f2 < fRadius * fRadius)
+    // the bracket is the original's: libGTASA's row for the product sits at column 18, which with the file's tight
+    // products (line 2184 below) is `if(f2 < (fRadius*fRadius))`; it adds the late C2 temporary that moves the loop's
+    // walking pointer off the pos.y temporary's number mod 4, so pos.y loads first (docs/symptoms/*late-temporaries*)
+    if (f2 < (fRadius * fRadius))
     {
         CVector normals[4];
         float ds[4];
@@ -1457,21 +1458,21 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     CVector vDiff = pEntity->GetPosition() - pos;
     if (CMaths::Abs(vDiff.z) > 3.0f)
         return false;
-    if (vDiff.Magnitude2D() > radius * radius + pEntity->GetBoundRadius() * pEntity->GetBoundRadius())
+    // libGTASA's rows (`*` at 53, `+` at 80, `*` at 88) fit the bound radius product first and the sum in brackets
+    if (vDiff.Magnitude2D() > (pEntity->GetBoundRadius() * pEntity->GetBoundRadius() + radius * radius))
         return false;
 
     CVector normals[4];
     float dists[4];
     float dot;
-    float obscVal = radius * 0.5f;
+    // bracketed as its row (`*` at 25) has it with the file's tight products; with the bracket above, this moves the
+    // loop's walking pointer two late temporaries on, so pos.y loads first in the loop's dot product
+    float obscVal = (radius * 0.5f);
     ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
     for (int s = 0; s < 4; s++)
     {
-        // FAKEMATCH (#454): Android has DotProduct(normals[s], pos) + dists[s]; only the sum written out (in any order)
-        // gives the original's operand order here and in vDiff.Magnitude2D() above
-        dot = normals[s].x * pos.x + normals[s].y * pos.y + normals[s].z * pos.z;
-        dot += dists[s];
-        if (obscVal + dot > 0.0f)
+        dot = DotProduct(normals[s], pos) + dists[s];
+        if (dot + obscVal > 0.0f)
             return false;
     }
     return true;
