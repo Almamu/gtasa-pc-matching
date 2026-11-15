@@ -1121,6 +1121,12 @@ instruction is printed by the listing's own printer, `107a1ad4`. What's differen
   `height * 8192 + succs / 32`, plus 65536 for an instruction that reads memory (`flags & 4`) and 65536 for a
   floating-point one with `flags & 8` (a store); `flags & 2` and `flags & 1` are shifted out. The height counts eight
   times what it does in cl 13's default model, and a branch's compare gets nothing extra.
+- The issue rule is the Pentium's (`1075f249`, `1075f2ee`; [11-15-0113](symptoms/2026-11-15-0113-vc6s-g5-scheduler-pairs-like-a-pentium-and-folds-pointer-steps.md)):
+  a cycle's first node takes the U pipe and a second issues only if it pairs with it, two simple integer instructions or
+  an x87 arithmetic instruction (or `fld`) and an `fxch`. An integer and an x87 instruction never share a cycle, and a
+  `#611 paren`, a shift, `test`, `movzx`, `call` or `fstp` issues alone; an `fmul` never follows an `fmul` in the next
+  cycle; and pointer steps are folded into memory operands with a veto cl 13 doesn't have. A simulator of the whole rule
+  reproduces 11776 of 11795 regions of the RW files' logs: `/home/owner/.cache/gtasa-pc/ida/vc6cs/kit/sim6.py`.
 - A region is up to 82 nodes: node 0 (no instruction, the region's start) and 81 more, so a block's 82nd node starts the
   next region, which starts at `n=0` again.
 - The nodes include pseudo-ops that emit nothing, printed `#<opcode>` with a name where the IL has one: `#611 paren`
@@ -1489,7 +1495,10 @@ many times, and as with cl 13 the last for a line and operation is the one that 
   28, where cl 13's add 46, 48 and 31: the same operands rank alike in both, but not the
   same numbers.
 - The layouts: a tuple's operands at `+1Ch`, a leaf's rank at `+0Ch`, its symbol at `+14h`, a reference's offset, base and
-  index at `+2Ch`, `+30h` and `+34h`; a tuple is kind 12 and up. Symbols are cl 13's (`+1Ch` the number).
+  index at `+2Ch`, `+30h` and `+34h`; a tuple is kind 12 and up. Symbols are cl 13's (`+1Ch` the number), made by
+  `10701701` in the same five classes from pools of 32 (`1071c6fb`, opened at `107190df` in cl 13's order), so with
+  two parameters (1 and 2) a function's 30th local is numbered 128; a reference's hash adds 7 where cl 13's adds 8
+  ([11-15-0113](symptoms/2026-11-15-0113-vc6s-operand-rank-and-symbol-pools-are-cl-13s-with-its-tree-constants-7-lower.md)).
 - VC6 often reads a member through one of its own temporaries that holds the member's address, so many products are of
   `[tv<n>+0]` reads, whose hash is `(n mod 4) * 4000h + 7`: of two, the one whose temporary's number is higher mod 4 comes
   first, and a tie keeps the source's order.

@@ -37,21 +37,6 @@ while (0)
 
 SkinGlobals _rpSkinGlobals;
 
-/* A bone matrix as the vertex shader takes it: transposed, three rows of four */
-#define D3D9SKINSETBONEMATRIX(_dst, _m)                                                                                \
-    (_dst)[0].x = (_m)->right.x;                                                                                       \
-    (_dst)[0].y = (_m)->up.x;                                                                                          \
-    (_dst)[0].z = (_m)->at.x;                                                                                          \
-    (_dst)[0].w = (_m)->pos.x;                                                                                         \
-    (_dst)[1].x = (_m)->right.y;                                                                                       \
-    (_dst)[1].y = (_m)->up.y;                                                                                          \
-    (_dst)[1].z = (_m)->at.y;                                                                                          \
-    (_dst)[1].w = (_m)->pos.y;                                                                                         \
-    (_dst)[2].x = (_m)->right.z;                                                                                       \
-    (_dst)[2].y = (_m)->up.z;                                                                                          \
-    (_dst)[2].z = (_m)->at.z;                                                                                          \
-    (_dst)[2].w = (_m)->pos.z
-
 #ifdef NONMATCHING
 /* (solo73, 2026-11-14) libGTASA's sibling _rpSkinPrepareAtomicMatrix (x86matbl.cpp) has `RwFrame *node` and
    `RwMatrix *ltm` locals in its no-matrices loop (DWARF lines 168-169); the same two locals here are 110, worse */
@@ -74,6 +59,37 @@ SkinGlobals _rpSkinGlobals;
    `(_dst)++` in the macro gives the order but steps the pointer each row (149). The bias is the offset of the second or
    third store the macro writes (+28h with the rows reversed, 143), but no order tried gives both +28h and the
    original's ascending stores (symptom 2026-11-13-1821-vc6-a-biased-*). */
+/* (solo93, 2026-11-15) With the rows written through an inlined helper's own pointer (above), the bias and the stores'
+   order are the original's: 229 instructions as the original, 8 lines off with registers masked (78 before), 355 bytes
+   (502). Left: the scratch registers are one turn off in each loop (ecx, edx, eax where the original starts at eax),
+   and the local-space and inverse loops add the matrices' difference into its own register (add eax, ebx) where the
+   original takes a new one (lea ecx, [ebx + eax]); matrixArray + i or i first in either sum don't move it */
+/* A bone matrix as the vertex shader takes it: transposed, three rows of four. An inlined helper (a placeholder name),
+   stepping its own copy of the pointer a row at a time: VC6 then biases the loops' induction pointer by the third
+   row's offset (+28h, the original's [esi-28h]..[esi+4] stores in order), where a macro indexing the caller's pointer
+   gave +8, and one stepping it moved the caller's pointer (solo93, 2026-11-15) */
+/* FAKEMATCH (#2547): a helper with no evidence the original had it, where the SDK headers have nothing for it either.
+   An inlined helper leaves no symbol in the SDK object, and libGTASA's skin plugin is OpenGL (x86matbl.cpp's
+   _rpSkinPrepareAtomicMatrix and skinmbr.cpp have no such inline) (solo97, 2026-11-15) */
+static __inline void
+sub_7c78a0_inline(RwV4d *dst, const RwMatrix *m)
+{
+    dst[0].x = m->right.x;
+    dst[0].y = m->up.x;
+    dst[0].z = m->at.x;
+    dst[0].w = m->pos.x;
+    dst++;
+    dst[0].x = m->right.y;
+    dst[0].y = m->up.y;
+    dst[0].z = m->at.y;
+    dst[0].w = m->pos.y;
+    dst++;
+    dst[0].x = m->right.z;
+    dst[0].y = m->up.z;
+    dst[0].z = m->at.z;
+    dst[0].w = m->pos.z;
+}
+
 void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *atomic, RpSkin *skin)
 {
     RpHAnimHierarchy *hierarchy = RPSKINATOMICGETDATA(atomic)->hierarchy;
@@ -107,7 +123,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(nodeInfo[i].pFrame));
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
+                sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
             }
         }
         else
@@ -120,7 +136,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 {
                     RwMatrixMultiply(&result, &skinToBone[i], &matrixArray[i]);
 
-                    D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
+                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
                 }
             }
             else
@@ -132,7 +148,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                     RwMatrixMultiply(&temmatrix, &skinToBone[i], &matrixArray[i]);
                     RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
-                    D3D9SKINSETBONEMATRIX(&shaderConstantPtr[i * 3], &result);
+                    sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
                 }
             }
         }
