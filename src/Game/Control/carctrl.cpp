@@ -6270,73 +6270,24 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
 }
 
-#ifdef NONMATCHING
-// (y2m, 2026-11-14) 9 masked -> 1 instruction: the three ClosestZ lines read `TestColPoint.m_vecPosition.z` where
-// they called GetPosition(), as Android's text does (ColPoint.h makes m_vecPosition public, the same edit as #2520; a
-// friend line flips CShopping::LoadStats). The DWARF's inlined-call list can't confirm it: a getter that only returns a
-// member reference leaves no code, so it is never listed (#2520). That is the "one more symbol" the
-// near4 probe stood in for: the Density loads and both FindNodePointer(FromNode) sums are the original's. Measured:
-// declarations at file scope ahead of the unit (0-5 externs, statics, structs with members, inlines, through /FI) leave
-// this function's code exactly as it is, so header members the DWARF declares can't supply its numbers; only what the
-// function itself reads can. Left: SetCoors.z's `mov ecx, ebp` comes before the first product's `fmul; fstp` where the
-// original has it after them (libGTASA's columns 69/77/79/89/138 fit this text exactly; 1-8 initialised locals on top,
-// every term order, and brackets on the pull-back line don't move it).
-// (near4, 2026-11-14) The onscreen Dist test is `Dist > (CMaths::Max(170.0f, (float)ExtendedRemovalRange) * GDM) ||`:
-// libGTASA's row 1606 has its `*`, GenerationDistMultiplier and `||` at 85/97/123, which fit this text at the depth's
-// offset (-14, as rows 1559/1561 next to it) and Android's (-6, -6, -5) don't: one more character between the `*` and
-// the `||` (the bracket) and seven more ahead of them (the cast). The bracket's node fixes the `add esp, 8` before the
-// fcomp, but every C2 temporary is one higher, which turns two FindNodePointer(FromNode) sums round (`lea ebp, [eax +
-// edx]`): the commute log ranks the node pointer's load [tv6307+0] at (6307*64*256 + 8) & 0xffff = c008 against the
-// index product's tv6311 at 29c0, and tv6308 gives 0008, so the load goes second: the same masked count, 43 bytes (48).
-// Probe: one more front-end symbol on top (an unused `float x = 1.0f;` at the top, or three; two don't) fixes those two
-// AND the Density loads, leaving only SetCoors.z's `mov ecx, ebp` (9 bytes) - so the Density loads are numbering
-// too. Not found naturally: the original's other DWARF locals (pPlayer, TempVec, RequiredDistance, bClearAreaTest)
-// declared unused change nothing (TempVec, a CVector, moves the frame), and RequiredDistance/bClearAreaTest as named
-// arguments of GenerateCarCreationCoors2 are far worse (46/118 masked).
-// (steam3, 2026-11-14) Line table: libGTASA's Density row (1049) is one column at the start of the right-hand side,
-// a macro's, so `MIN(From, To)` (VC10 = Steam there either way); SetCoors.z's last product is `To.z * Fraction`
-// (columns exact, no brackets); the eight link-direction products are `UNK_MACRO_422760(...) * Invert` as in the rest
-// of the file (column counts now agree). cl 13 is unchanged by all three (9 masked: the Density loads, `mov ecx,
-// ebp` one slot early in SetCoors.z, `add esp, 8` before the onscreen Dist fcomp). Probes: brackets round both
-// SetCoors.z products fix the `mov ecx, ebp` and brackets round `(Max(...) * GenerationDistMultiplier)` then fix the
-// fcomp (7 masked), but libGTASA's columns show no brackets in SetCoors.z, so not kept. The Density loads follow the
-// operand order cl 13 sees first: `To > From ? From : To` (or `To >= From`) gives the original's loads and default
-// store but `cmp al, cl; ja` for `cmp cl, al; jb` (5 bytes); MIN(To, From), the other four orders, UInt8/Int32
-// Density, Density declared first or at the top, and ToNode declared before FromNode don't.
-// (steam2, 2026-11-14) Steam (431fb0) stores ClosestZ = 1.0e9f BEFORE `if (bIsBoat)` and lays out the water test's
-// delete-and-return arm first, so the test is `if (!GetWaterLevel(...)) { delete; return; } else ClosestZ = WaterZ;`;
-// Steam computes the bound radius into a slot before GetPosition()'s test (Android's GetBoundRadius() getter, not
-// GetBoundSphere().m_fRadius); and Steam initialises the three bools bTopDown, bMadDriver, bNoPoliceChasing in that
-// order (declared that way here); and `DirX = DirY = 0.707f;` is one chain, as Steam and 1.0 store DirY first. cl 13
-// 166 -> 9 masked (with main's CVector form A; the frame is right; left: the Density test's node loads, a `mov ecx,
-// ebp` one slot early and the Dist compare's slot), VC10 464 -> 422 against Steam. VC10's 422 is mostly its frame
-// (0x2d8 against Steam's 0x2d0), plus: VC10 calls CNodeAddress::operator!= in the link search where Steam inlines it,
-// and Steam divides by a double 170.0 where 1.0 multiplies by the float 1/170 (the re-release's own change). Writing
-// the Density test the other way round (`To > From`) takes cl 13 to 8 but VC10 away from Steam (445), so not it.
-// (steamw, 2026-11-14) Steam's VC10 build (431fb0, certain) clamps FractionBetweenLinks in each arm of the
-// `Fraction < FractionOfLinkBetweenNodes` test (two copies of the MIN/MAX code), where one clamp after the if/else
-// gives one: written in both arms cl 13 goes 466 -> 166 masked (0x1f34 bytes against 0x1f30) and gets the
-// original's 0x12c frame; the first difference is now a bool's slot ([esp+36h] against 3bh). VC10's own frame goes
-// 0x2d0 -> 0x2d8 against Steam's 0x2d0, and the rest of its differences are slots and registers.
-// (u45, 2026-11-13) Not the fourth pass's U3: no `xor r, r` before a 16-bit load in either listing. The first
-// difference is the frame: the original stores a 16-bit value from ax to [esp + 44h] right after the prologue where
-// this stores it to [esp + 20h], and every slot after it is 4 bytes on.
-// (tri5, 2026-11-13: slots + colour) The original's frame has one more 4-byte slot. Only 277 of the 443 stack operands
-// line up with the original's, as registers differ too, so frame-model.py can't settle it yet.
-// The instructions are the same as the original's apart from the registers chosen, but the frame isn't:
-// - the original's frame is 4 bytes bigger (0x12c) and its slots are in another order (ToNode sits right after FromNode,
-//   at 0x48 and 0x4c, as in GenerateOneEmergencyServicesCar's draft; bTopDown and bNoPoliceChasing are swapped), so
-//   most [esp+N] offsets differ;
-// - it keeps AutoPilot.OldNode in ebx across the link distances where this reloads it, and loads the five car counts
-//   for TotalCarsOnMap in another order (FireTrucks + Ambulances + Mission + LawEnforcer, then Random);
-// - its `delete pNewVehicle; return;` blocks are merged differently: the one after the MI 484 test falls into the
-//   shared epilogue in the middle of the function, where this puts the shared one at the end.
-// Declaration orders, statement forms and dropping locals didn't move the frame. 0x1f38 bytes against 0x1f30.
-// Written from the asm where it differs from Android: the inverted CarRating tests, `> 1` lanes, the pull-back length
-// local, the MIN/MAX argument order and the float `CruiseSpeed += 10.0f` are what the original compiles from.
-// Also tried (nslot, 2026-11-12): class locals declared at the top or declared and then assigned, function-scope locals
-// moved into the blocks that use them or into blocks of their own: no 0x12c frame. TestEntity declared in its block
-// gives 0x1f30 bytes but a 0x124 frame.
+// Written from the asm where it differs from Android: the inverted CarRating tests, `> 1` lanes, the MIN/MAX argument
+// order and the float `CruiseSpeed += 10.0f` are what the original compiles from. As Steam's VC10 build (431fb0) has
+// them: ClosestZ = 1.0e9f stored before `if (bIsBoat)`, the water test's delete-and-return arm first, the bound radius
+// from GetBoundRadius(), the three bools in that order, `DirX = DirY = 0.707f;` as one chain and the
+// FractionBetweenLinks clamp in each arm of the `Fraction < FractionOfLinkBetweenNodes` test (that gives the 0x12c
+// frame). The ClosestZ lines read `TestColPoint.m_vecPosition.z` (Android's text). The Dist test is bracketed with
+// the cast, the Density test is `MIN(From, To)` and SetCoors.z's last product `To.z * Fraction`, as libGTASA's
+// columns show. The pull-back length is named (`DiffLength`): libGTASA has Magnitude() on a line of its own (1454),
+// though its DWARF names no local there, and Android's `PullBackDistance / Diff.Magnitude()` compiles to an fdivr.
+// (simsched, 2026-11-14) The last two differences, both found with libGTASA's columns:
+// - Interp's numerator is `((float)(Now - TimeToLeaveLink))`: libGTASA's row 1440 has its conversion, `-` and `/` at
+//   24/57/100, which only this text fits at one offset (Android's misses the `/` by one, `(float)(...)` alone too).
+//   Its brackets are one more scheduler node (#615) in the block that starts at Interp's fdiv, so the block's first
+//   81-instruction region ends one instruction earlier: SetCoors.z's `mov ecx, ebp` falls into the next region and
+//   issues after the first product's `fmul; fstp`, as in the original (the #2528 simulator gives the whole region's
+//   order with the cut one node earlier, no other change).
+// - TotalCarsOnMap sums the counts in Android's order (Random + LawEnforcer + Mission + Ambulances + FireTrucks): cl
+//   loads them in reverse, which the masked diff hid (try-func's `data at 10 of .bss is at both` line).
 void CCarCtrl::GenerateOneRandomCar()
 {
     float Fraction, Length, Interp, Length2;
@@ -6370,7 +6321,7 @@ void CCarCtrl::GenerateOneRandomCar()
 
     {
         Int32 TotalCarsOnMap =
-            NumFireTrucksOnDuty + NumAmbulancesOnDuty + NumMissionCars + NumLawEnforcerCars + NumRandomCars;
+            NumRandomCars + NumLawEnforcerCars + NumMissionCars + NumAmbulancesOnDuty + NumFireTrucksOnDuty;
         float LocalCarDensityMultiplier = CarDensityMultiplier;
         if (CCullZones::FewerCars())
             LocalCarDensityMultiplier *= 0.6f;
@@ -6880,7 +6831,7 @@ void CCarCtrl::GenerateOneRandomCar()
                         CTimer::GetTimeInMilliseconds() -
                         FractionBetweenLinks * pNewVehicle->AutoPilot.TimeToGetToNextLink;
 
-                    Interp = (CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink) /
+                    Interp = ((float)(CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink)) /
                              (float)pNewVehicle->AutoPilot.TimeToGetToNextLink;
                     CCurves::CalcCurvePoint(
                         CVector(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.OldLink)->GetCoorsX() +
@@ -7155,7 +7106,6 @@ void CCarCtrl::GenerateOneRandomCar()
         }
     }
 }
-#endif
 
 CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup)
 {

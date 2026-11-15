@@ -281,11 +281,7 @@ public:
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     const char *GetGameName() { return m_gameName; }
     float GetSteerAngle() { return m_steerAngle; }
-#ifdef NONMATCHING
-    // Only CCarCtrl::GenerateOneRandomCar's draft uses it (its out-of-line copy is dummy_421120, which this matches):
-    // one more inline here changes CEventHandler::ComputePotentialPedCollideResponse (4c27d4) in the matching build
     void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
-#endif
     bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
     static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
