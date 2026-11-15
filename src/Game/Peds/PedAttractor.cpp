@@ -1307,27 +1307,9 @@ CPedAttractorManager *GetPedAttractorManager()
     return p;
 }
 
-// (ch22, 2026-11-13) sub_4cc5c0's lever (a test on an expression isn't threaded where one on a local is,
-// docs/symptoms/2026-11-13-1403) doesn't reach a select: `if (PedAttractorPool.GetSlot(i))` with the pointer assigned
-// inside the if (145 bytes), with no pointer local at all (710) or assigned ahead and GetSlot(i) tested again (226)
-// all still jump from the flag test to the loop's end. The original also stores the pointer to its slot between
-// `cmp ecx, esi` and the `je`, on both paths, where cl stores it after the test, on the path that uses it.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: optimiser threading (blocks log): `retarget
-// known jmp@1306 L64765@1307 -> L41979@1304` sends GetSlot's NULL straight to the loop's end; the original works it out
-// (jns / xor ecx / jmp) and tests it.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3c batch, ~65 variants) `continue` on a NULL slot, `== NULL`, the type in a local, the pool through a pointer, the
-// slot pointer declared in the loop, a count-down or forward for loop (up to 3 at once) and generators
-// (sink/hoist/tail/swap/lone/probe): GetSlot's NULL is still jump-threaded (5 normalised, as here)
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for CPool<CPedAttractor>::GetSlot's
-// out-of-line copy (5e9d70), which only it emits. Its own asm stays linked.
-// the original works out GetSlot's NULL into ecx (jns / xor ecx, ecx / jmp) and then tests it (cmp ecx, esi) before the
-// switch, where cl jumps from the flag test straight to the loop's end and tests the pointer with add's flags; tried the
-// pointer declared in the loop. CEntryExitManager::Shutdown's original has cl's form, so something else here keeps it
-// (2026-11-11: `!= NULL`, the pointer initialised to NULL, the test as an assignment, `while (i) { i--; ...`, a for loop
-// counting down and GetPedAttractorPool() at each use changed nothing or were worse). QT_SEAT's case ahead of QT_ATM's
-// gives the original's order of the case bodies (nearmiss3).
+// Matches since CPool::GetSlot is the original's if/return (Pool.h): with the ternary, cl jump-threaded GetSlot's NULL
+// straight to the loop's end, where the original works it out into ecx and tests it. QT_SEAT's case ahead of QT_ATM's
+// gives the original's order of the case bodies. It also emits CPool<CPedAttractor>::GetSlot's out-of-line copy (5e9d70)
 void CPedAttractorManager::RestoreStuffFromMem()
 {
     m_seats.clear();

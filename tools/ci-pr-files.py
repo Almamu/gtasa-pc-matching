@@ -25,7 +25,7 @@ LISTS = {
     "config/labels": ["label", "base", "offset"],
 }
 PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
-SOURCE = re.compile(r"src/[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(c|cpp)")
+SOURCE = re.compile(r"src/[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(c|cpp|asm)")
 NAME = re.compile(r"[A-Za-z0-9_?@$.]*")
 ADDRESSES = re.compile(r"[0-9a-f]*( [0-9a-f]+)*")
 # a global inside a bigger one can be an offset from its label

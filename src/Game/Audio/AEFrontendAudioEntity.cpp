@@ -130,6 +130,11 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 }
 
 #ifdef NONMATCHING
+// (zcmp, 2026-11-14) Its one test/cmp hunk, the wake-up amplifier's `m_pWakeupAmplifierSound != NULL` (`cmp eax, ebx`
+// in the original, `test eax, eax` here), follows from the zero's register and not from the zero-compare admission
+// (#2535): the compare is of a value stored and tested, as in Android, and the zero simply isn't in a register here.
+// The original's other compares with 0 are memory operands against bx (`cmp word ptr [esi + 124h], bx`), so no named
+// local is missing; what's left is still the zero's one function-long range.
 // (steamw, 2026-11-14) Steam's VC10 build (4e8030, certain) is this source's VC10 code byte for byte (code, funclets,
 // jump tables) but for ONE constant: the radio clicks' SetEnvironment (one copy in both VC10 builds, the two cases
 // merged from the Initialise call on) is 0x15b in Steam, SOUND_MUSIC_MASTERED added, where 1.0 passes 0x11b in both

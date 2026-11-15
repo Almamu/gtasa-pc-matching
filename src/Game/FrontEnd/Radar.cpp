@@ -201,13 +201,10 @@ void CRadar::TransformRadarPointToRealWorldSpace(CVector2D &worldPt, const CVect
 
 void CRadar::TransformRealWorldToTexCoordSpace(CVector2D &texCoord, const CVector2D &worldPt, int32 tileX, int32 tileY)
 {
-    texCoord.x = (worldPt.x - (tileX * 500 - 3000.0f));
+    texCoord.x = worldPt.x - (tileX * 500 - 3000.0f);
     texCoord.y = worldPt.y - ((12 - tileY) * 500 - 3000.0f);
     texCoord.y = -texCoord.y;
-    // FAKEMATCH (#2503): the DWARF has `texCoord /= 500.0f;` (operator/=), which DrawRadarSection's inlined copy
-    // doesn't match
-    texCoord.x /= 500.0f;
-    texCoord.y /= 500.0f;
+    texCoord /= 500.0f;
 }
 
 int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag,

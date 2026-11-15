@@ -1459,6 +1459,8 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
 }
 
 #ifdef NONMATCHING
+/* (zcmp, 2026-11-14) The scan's zero-compare hunk here is the loop bound (`cmp eax, ecx; jl`, a count in a
+   register), not a compare with 0: nothing for the zero-compare rule; the frame and meshHeader's register come first */
 /* (rw4) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50, meshHeader in ebx where the
    original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change nothing */
 /* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with

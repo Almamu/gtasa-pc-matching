@@ -310,6 +310,14 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
 /* (rw4) Under VC6 the frame is now the original's (ebp frame aligned to 8, 0x1bc bytes), but 322 of 476 instructions
    still differ: the resource entry header is in esi in the original (edi here), atomic in ebx (esi here), and the
    locals' slots differ (a lea of [esp+0ch] against [esp+0c4h]) */
+/* (solo93, 2026-11-15) The declaration's element count goes into n, which the stream loops then count with: the
+   original's n is in the slot GetDeclaration was given (address taken, so VC6 keeps it in memory and works
+   &resEntryHeader->vertexStream[n] and &lockedVertexBuffer[n] out from it each pass, where a numElements of its own
+   left n in a register and walked two pointers). 259 lines off to 151 (61 with registers masked, 507 instructions
+   against 514). Left: geometry in ebx where the original has esi, resEntryHeader in edi for ebx, numStreams in esi for
+   edi, lockedSinceLastInst kept in ebx through the lock loop where the original reloads it from its slot, and the
+   locals' slots (lockedVertexBuffer at 14h against 18h, skin at 2ch against 10h); hoisting the blocks' declarations to
+   the top changes nothing */
 /* The frame: the original has an ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
    locals), where cl gives it a plain esp frame of 0x1b4 bytes, so every slot and register differs. The flow and the
    calls are the original's */
@@ -322,7 +330,6 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     RwUInt32 usageFlags;
     RwInt32 numTextureCoords;
     D3DVERTEXELEMENT9 declaration[18];
-    RwUInt32 numElements;
     RwUInt8 *lockedVertexBuffer[RWD3D9_MAX_VERTEX_STREAMS];
     RwUInt32 numStreams;
     RwUInt32 n;
@@ -338,7 +345,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 
     /* Get the vertex declaration */
     IDirect3DVertexDeclaration9_GetDeclaration((LPDIRECT3DVERTEXDECLARATION9)resEntryHeader->vertexDeclaration,
-                                               declaration, &numElements);
+                                               declaration, &n);
 
     /* Count the streams */
     numStreams = 0;
@@ -567,6 +574,12 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+/* (zcmp, 2026-11-14) The zero-compare hunks: here the destroy loop's zero (eax) lives on through the
+   `skin == NULL || useVertexShader || !hasHierarchy` test (`cmp ecx, eax`, `cmp [ecx+20h], eax`, `cmp [esp+0c8h],
+   eax`) and the second skin test makes another zero (`xor ecx, ecx; cmp eax, ecx`), where the SDK object loads each
+   operand and tests it. hasHierarchy is a parameter and skin a variable in both, so it isn't the rule's admission: in
+   the SDK the zero's range ends at the destroy loop (usageFlags takes eax), the constant 1 gets edx and numStreams
+   stays in memory, the allocation the notes below describe */
 /* (tri4, 2026-11-13, VC6 logs) Allocator: the log colours numStreams (id=9, prio -7, weight 38) into edi, while the
    original keeps it in memory, which VC6 does only for a range whose weight isn't positive; resEntryHeader and the
    flags are split into several ranges (edi, ebx, eax, memory). No source lever found in the time given.
