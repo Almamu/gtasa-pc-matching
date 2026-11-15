@@ -73,6 +73,11 @@ class CReplay { public: static uint8 Mode; };
 // (unconfirmed).
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
 // WORLD_TO_SECTOR and WORLD_TO_LOD_SECTOR, the frustum triangles' conversions, are in World.h.
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so; Maths.h's is a
+// constant): libGTASA has RequestObjectsInDirection's heading conversion at one column, a macro's, and the + 180.0f at
+// a column of its own
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
 
 CVector CRenderer::ms_vecCameraPosition;
 float CRenderer::ms_fCameraHeading;
@@ -1501,7 +1506,7 @@ void CRenderer::RequestObjectsInDirection(const CVector &posn, float heading, in
 
     RwMatrixSetIdentityMacro(&matrix);
     RwMatrixRotate(&matrix, &xAxis, 90.0f, rwCOMBINEREPLACE);
-    RwMatrixRotate(&matrix, &zAxis, heading * 180.0f / PI + 180.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(&matrix, &zAxis, RADTODEG(heading) + 180.0f, rwCOMBINEPOSTCONCAT);
     RwMatrixTranslate(&matrix, &posn, rwCOMBINEPOSTCONCAT);
 
     RequestObjectsInFrustum(&matrix, 0x20);
