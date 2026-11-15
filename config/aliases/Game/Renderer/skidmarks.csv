@@ -15,6 +15,7 @@ name,label
 ?TempVertexBuffer@@3UVertexBuffer@@A,TempVertexBuffer
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?aSkidmarks@CSkidmarks@@2PAVCActiveSkidmark@@A,unk_c79aa8
+?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_fDNBalanceParam@CCustomBuildingDNPipeline@@2MA,_ZN25CCustomBuildingDNPipeline17m_fDNBalanceParamE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 _RwIm3DEnd,_Z9RwIm3DEndv

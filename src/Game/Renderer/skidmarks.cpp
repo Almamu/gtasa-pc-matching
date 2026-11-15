@@ -117,70 +117,15 @@ void CSkidmarks::Update()
     }
 }
 
-#ifdef NONMATCHING
-// (unroll, 2026-11-15) Why the pointer forms unroll (symptom 2026-11-15-2159-*): cl's unroller keeps a loop rolled
-// when it stores a constant through an address computed straight from the counter. Here that is only the second
-// vertex's `RwIm3DVertexSetU(&m_3d[Point * 2 + 1], 1.0f)`; stores through `vert`, `vert + 1` or a second pointer local
-// don't count, and the loop's 11 memory loads against 12 stores don't stop it either. So the original needs that
-// constant store (or the first vertex's 0.0f) addressed by index AND the vertex address computed before the second
-// SetPos reads aPoints. Measured: `vert = &m_3d[Point * 2 + 1];` reassigned ahead of the second vertex, with the
-// second SetU kept as Android's, is 34 bytes (the schedule is the original's; only the latch order and the 1.0f
-// store's place differ, since that store is now the vertex's last address); the first SetU by index with the second
-// vertex as `vert + 1`, `&vert[1]` or a second local stays rolled with the original's step order but reschedules the
-// second vertex (178-182 bytes); in the reassigned form, the second SetU moved ahead of its SetPos is 152. The DWARF has one `vert`
-// (line 506), so none of these is backed.
-// (latch, 2026-11-15) The steps follow each stride's LAST address computation in the body (symptom
-// 2026-11-15-2130-*): Android's `&m_3d[Point * 2 + 1]` computes the vertex address last, in the final SetV, after the
-// second SetPos reads aPoints, so the vertex steps last. The original's SidesX, vertex, aPoints needs the second
-// vertex's address computed before those aPoints reads and written through. A second pointer local
-// (`RwIm3DVertex *vert2 = &m_3d[Point * 2 + 1]` ahead of its SetRGBA) does that, but like `vert + 1` the unroller then
-// copies the loop four times (1184 bytes). Requirement: that order without the unrolling (loop_unroll 1074650f).
-// (ivsr, 2026-11-15) The latch steps' order is the loop optimiser's, and the statements' order doesn't move it (12
-// orders of three uses in tiny cases, t9). What moves it is the second vertex's address: in a tiny copy of this loop
-// (t10) one vertex, or the second as `v[1]`, gives the original's order (SidesX, vertex, aPoints), and the second as
-// `m_3d[Point * 2 + 1]` (Android's text, and `[1 + Point * 2]` or `&m_3d[Point * 2] + 1`, all 5 bytes here) gives
-// ours (SidesX, aPoints, vertex): its induction expression is merged with the first vertex's and the merged one is
-// stepped after aPoints. `vert + 1` here gets the original's order but cl then unrolls the loop four times (1191
-// bytes). So the requirement is the second vertex addressed from the first without the unrolling.
-// (small, 2026-11-15) Still 5 bytes (the steps' order) with a `CVector &pt = pSkidmark->aPoints[Point];` reference
-// local (before or after `vert`) for the six point reads, and with `vert` declared ahead of Brightness; the second
-// vertex as `vert + 1` or `&vert[1]` is 1191 bytes off. Android's loop body is ours statement for statement.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the loop pointer
-// points 4 bytes further into each skidmark ([esi+0Ah] against [ebp+0Eh]): the induction base is another member
-// [64/316]
-// Everything lines up but the registers: the original walks the marks with esi on RemoveTime, 0xc79bf4, and keeps NumPoints
-// in bp, where this walks them with ebp on FadeOutTime and rereads NumPoints. Reading each of Status, NumPoints, Type,
-// FadeOutTime and RemoveTime through pSkidmark or through aSkidmarks[C] moves the walking offset between 0x148 and 0x150, but none of 128
-// combinations started the loop with the right register. The cases are in the original's order (its blocks run bloody, muddy,
-// sandy, default, which the data check confirms by the colour each block reads); Android's order reads the colours
-// crossed.
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: 54 -> 48 only by setting the second vertex's U and V before its position (the first keeps position first). Not kept.
-// (solo6, 2026-11-14) 316 bytes to 5. The original truncates the alpha to 16 bits before packing it (`sar ecx, 8; movsx
-// ecx, cx`), where `(Brightness * OverAllI) >> 8` in the macro let cl fold the shift into the packing's (`and ecx,
-// 0ffffff00h`): the product is stored back into Brightness, an Int16 (an Int16 local of its own is 9 bytes off, a cast
-// 25). Then the members through pSkidmark, the inner loop's included, which gives the original's registers (esi for the
-// walking pointer, bp for NumPoints); a sweep of the read sites (aSkidmarks[C] or pSkidmark, 256 groupings) puts the
-// pointer on RemoveTime, as the original's, only with both RemoveTime reads through pSkidmark and exactly one of the
-// two FadeOutTime reads through aSkidmarks[C] (either one). Left: the second vertex's x store is scheduled before the
-// vertex pointer's `add eax, 48h` here and after it in the original (and the aPoints pointer's step after both). Not
-// moved by: either order of the first position's sums (Android's is kept), every order of either vertex's four
-// statements, the vertex pointer reused, stepped or a second local for the second vertex, no `vert` local, the alpha
-// statement anywhere between the test and the first macro.
-// (solo46, 2026-11-14) The scheduler log says what's left: at the loop's end the three pointer steps (`add esi, 4`,
-// `add edx, 0Ch`, `add eax, 48h`) all have prio 5120 and are ready together, so they issue in their order in the
-// block, esi, edx, eax, with the y store between the last two; the original's esi, eax, edx means its steps were
-// made in another order. Not moved by: any order of the second vertex's four statements (23), of the first's (23,
-// 2 at best), or `vert` declared ahead of Brightness. The DWARF's tempRGBA and tempV3d block locals are the mobile
-// RW macros' (Android's OpenGL headers), not PC's.
-// (solo94, 2026-11-14) By #2528's pick rule the three steps (n41-43: prio 5120, height 4, one successor each) are a
-// true tie, so block order decides, and the original's `add eax, 48h` ahead of `add edx, 0Ch`, with the last fstp
-// after it as [eax - 24h], needs the vertex pointer's step emitted before aPoints' by the loop optimiser, or that
-// fstp's anti edge folded away (the folds the log doesn't mark). Neither follows the statements: all 24 orders of the
-// first vertex's four statements, the sums' operands swapped (x, y or both), `m_3d[2 * Point]` and `m_3d + Point * 2`
-// keep esi, edx, eax (5 bytes or worse), and 1 to 4 `* 1.0f` probes ahead of the loop (C2's later temporaries
-// renumbered) don't move them.
+// Matched (asm9, 2026-11-16) with two invented parts, tagged FAKEMATCH (#2732). The draft was 5 bytes off: the loop's
+// latch steps came SidesX, aPoints, vertex where the original has SidesX, vertex, aPoints (the steps follow each
+// stride's last address computation, so the second vertex's address has to be computed before the second SetPos reads
+// aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer) made cl unroll the loop four times
+// (1184-1191 bytes). A dead debug block storing a constant through an index-computed vertex address keeps the loop
+// rolled (the unroller still sees it); with `vert2` that left 4 bytes, the first x sum's operands (both pointer
+// temporaries tie at rank c008), and a second dead store, of the first vertex's U by index, turns that round too.
+// The cases are in the original's order (bloody, muddy, sandy, default; Android's reads the colours crossed); the
+// alpha is stored back into the Int16 Brightness before packing, and the members are read through pSkidmark.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -256,14 +201,27 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
 
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[Point * 2 + 1], skidColor.red, skidColor.green,
-                                    skidColor.blue, Brightness);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[Point * 2 + 1],
-                                   pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
+                // FAKEMATCH (#2732): a second vertex pointer the DWARF doesn't have (it has one `vert`); it computes
+                // the second vertex's address before the second SetPos reads aPoints, which gives the original's
+                // latch steps (SidesX, vertex, aPoints)
+                RwIm3DVertex *vert2 = &TempVertexBuffer.m_3d[Point * 2 + 1];
+                RwIm3DVertexSetRGBA(vert2, skidColor.red, skidColor.green, skidColor.blue, Brightness);
+                RwIm3DVertexSetPos(vert2, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point],
                                    pSkidmark->aPoints[Point].z + 0.1f);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2 + 1], 1.0f);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[Point * 2 + 1], Point * 5.01f);
+                RwIm3DVertexSetU(vert2, 1.0f);
+                RwIm3DVertexSetV(vert2, Point * 5.01f);
+                // FAKEMATCH (#2732): a dead debug block, no code; its constant stores addressed from the counter keep
+                // cl's unroller from copying the loop four times, and they renumber the loop's pointer temporaries so
+                // the first x sum loads SidesX first
+                {
+                    bool bDebug = false;
+                    if (bDebug)
+                    {
+                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2 + 1], 1.0f);
+                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2], 0.0f);
+                    }
+                }
             }
 
             LittleTest();
@@ -280,7 +238,6 @@ void CSkidmarks::Render()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
-#endif
 
 void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, float CarFrontY, bool *pMuddy,
                              bool *pBloody, float Width)
