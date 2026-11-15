@@ -790,6 +790,9 @@ void *RxPipelineNodeGetInitData(RxPipelineNode *node)
     return node->initializationData;
 }
 
+/* (rwz2, 2026-11-15) #2542's result-variable rule: libGTASA's DWARF lists no result local in RxLockedPipeUnlock or
+   in the inlined PipelineUnlockTopSort (only data, i and the three RWERROR blocks), and the gap is still the RwError
+   slots (frame 0x20 against 0x14), which the inliner's parameters don't touch. Unchanged (211, 76 masked). */
 /* (rwinl, 2026-11-14) The call list's difference (23 calls against the SDK object's 21: one __rwerror/RwErrorSet pair
    more) isn't an inline verdict: the exact replay gives the SDK object's calls. Ours has two blocks for error 0x24
    (push 24h, at 1eb and 52a) where the SDK object has one. With every RwError in one slot ([esp+20h] in the SDK

@@ -1789,6 +1789,12 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 }
 
 #ifdef NONMATCHING
+/* (rwz2, 2026-11-15) #2542's rules don't apply: libGTASA's DWARF has no result variable in RpClumpClone (only
+   clumpCloneStatus and clone) and every value read once is already the inlined RpClumpForAllAtomics' or callback's
+   parameter. In VC6's scheduler log the two reloads sit in a block of their own with equal priority (81920, height
+   2), so their order is the order they're inserted in, here clumpCloneStatus's range (id 11, ebp) before clump's
+   (id 15, esi). If insertion follows the range ids, the original numbered clump's range first; the ids aren't
+   declaration order (the first RpClumpDestroy's locals sit between these two). Not tested further. */
 #include "../src/baframe.h"
 
 /* Android's baclump.h type */
