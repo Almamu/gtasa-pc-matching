@@ -606,6 +606,11 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
    the first difference is the slot of geometry->numVertices ([esp+18h] here, [esp+20h] there), then the usage flags
    (0x18->0x14) and the morph-target count (0x1c->0x20). Requirement: the SDK's slot order for those three, before
    anything else */
+/* (vc6frame2, 2026-11-15, VC6 frame log hook) The frame (172 bytes) is sorted by references per byte, and the SDK's
+   order (d3dCaps, usageFlags, numStreams, the geometryFlags slot, numTextureCoords, skin) is exactly what numStreams
+   5 -> 7 or 8 references and n 3 -> 0 give (fsim.py). Both are memory references after register allocation: the
+   original keeps numStreams in memory where VC6 here colours it into edi (the notes above), and its destroy loop
+   walks the streams with a pointer, so n has no slot. The frame follows the colouring */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {

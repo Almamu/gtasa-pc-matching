@@ -377,6 +377,13 @@ static int D3D9VertexElementSortCB(const void *pA, const void *pB);
    (0x14->0x10 x9, 0x20->0x1c x7, 0x1c->0x14 x7). The first branch target differs by 4 instructions (jne @332 here,
    @328 there), the block layout of the managed-buffer path. Registers are not the gap. Requirement: the SDK's slot
    order for geometry and usageFlags (our frame: geometry -196, usageFlags -200), which no VC6 kit covers yet */
+/* (vc6frame2, 2026-11-15, VC6 frame log hook ida/vc6frame2/kit/hk6.py) The slots' members are the SDK object's
+   already ({scale, dynamic, numMeshes, tv}, {flags, tv}, {startVerts, color}, {endVerts, tv}); only their ORDER differs,
+   and the frame (212 bytes) is sorted by references per byte. The SDK's order (i, the scale slot, geometry, numStreams,
+   lockedSinceLastInst, usageFlags, flags, ...) is exactly what numStreams 19 -> 9 references, usageFlags 11 -> 8 and
+   numTexCoords 5 -> 6 give (fsim.py; nothing with fewer changes does). The frame counts MEMORY references, after
+   register allocation, so numStreams' ten are the ones the original reads from ebx (the colouring note above): the
+   frame follows the colouring, and there's no source lever for it on its own */
 static RwBool
 D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
