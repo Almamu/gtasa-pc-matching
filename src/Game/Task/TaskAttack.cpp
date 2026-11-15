@@ -1446,6 +1446,8 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (asm5, 2026-11-15) With currentCombo declared ahead of the chainsaw test, `do { } while (0);` round the second SWING
+// call and KeepIt (#2676) round its index leave pPed at 44 and tv1182 at 41: neither moves a block's weight.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 64ab10 (by hand). VC10 is 1494 bytes (123 masked instructions) off it,
 // largely where Steam leaves the function for code elsewhere (`jmp 64b265`) and drops a call this text makes, so the
 // re-release changed this code; no form tested.
