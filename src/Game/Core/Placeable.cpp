@@ -3,6 +3,20 @@
 #include "Game.h"
 #include <rwcore.h>
 
+// FAKEMATCH (#2103): this file emits PC's copies of both (54e8c0, 54e8d0). Android has GetNext's body
+// in Placeable.h and declares GetLastInList1 there without one; the bodies are here, behind Placeable.h's declarations,
+// because an in-class body costs more header symbols than a declaration, and every file that reads Placeable.h ahead of
+// a count-fragile function (PedGroup.cpp, Camera.cpp, Init_overlay.cpp) would move (copies13)
+inline CMatrixLink *CMatrixLink::GetNext() const
+{
+    return m_pNext;
+}
+
+inline CMatrixLink *CMatrixLinkList::GetLastInList1()
+{
+    return &m_lastLink1;
+}
+
 CMatrix gDummyMatrix(1.0f);
 
 void CMatrixLink::Insert(CMatrixLink *pLink)
@@ -89,7 +103,7 @@ int32 CMatrixLinkList::GetNumFree()
     while (pLink != &m_lastFreeLink)
     {
         count++;
-        pLink = pLink->m_pNext;
+        pLink = pLink->GetNext();
     }
     return count;
 }
@@ -101,7 +115,7 @@ int32 CMatrixLinkList::GetNumUsed1()
     while (pLink != &m_lastLink1)
     {
         count++;
-        pLink = pLink->m_pNext;
+        pLink = pLink->GetNext();
     }
     return count;
 }
@@ -113,7 +127,7 @@ int32 CMatrixLinkList::GetNumUsed2()
     while (pLink != &m_lastLink2)
     {
         count++;
-        pLink = pLink->m_pNext;
+        pLink = pLink->GetNext();
     }
     return count;
 }
@@ -348,7 +362,7 @@ void CPlaceable::AllocateStaticMatrix()
     CMatrixLink *pLink = gMatrixList.AddToList2();
     if (!pLink)
     {
-        pLink = gMatrixList.m_lastLink1.GetPrevious();
+        pLink = gMatrixList.GetLastInList1()->GetPrevious();
         pLink->pPlaceable->RemoveMatrix();
         pLink = gMatrixList.AddToList2();
     }
@@ -363,7 +377,7 @@ void CPlaceable::AllocateMatrix()
         CMatrixLink *pLink = gMatrixList.AddToList1();
         if (!pLink)
         {
-            pLink = gMatrixList.m_lastLink1.GetPrevious();
+            pLink = gMatrixList.GetLastInList1()->GetPrevious();
             pLink->pPlaceable->RemoveMatrix();
             pLink = gMatrixList.AddToList1();
         }

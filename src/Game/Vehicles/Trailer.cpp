@@ -354,6 +354,15 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (sweep10, 2026-11-15) Register model (#2451) on the colour log: tv684 (the test's load, which copy propagation makes
+// one range with pParentFrame, the matrix copy and the parent's read) is dropped in the first round (prio 31, behind
+// this and pColData) and coloured again as a split piece (id 50, prio 24, eax) over the if's own uses; its memory home
+// is stored at its def, the test's block. The original's store comes after the parent's load, so its home is a range
+// DEFINED in the if's block: a second range, not tv684's spill. None of the copies that could start one survives
+// propagation: pParentFrame assigned after the parent's read (with the matrix and the parent read through
+// m_aCarNodes[20]), set only when the parent is non-NULL, initialised from the member while the reads go through
+// m_aCarNodes[20], or set again from it before the loop: all 25 bytes. The scheduler isn't it either (the store is
+// already last in its region in both).
 // (idasched, 2026-11-14) Not the scheduler's: a jump ends its region and is in it (C2 1075f2df), so nothing crosses
 // the `je`; the store's block is decided before scheduling (ch21's spill below).
 // (x8g, 2026-11-14) The matrix copy is RwMatrixCopy: the original's row for it (195) is one column at the statement's
