@@ -1387,6 +1387,14 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
     return false;
 }
 
+// Android's function-like RADTODEG (gamelogic.cpp, PedIK.cpp and TaskJumpFall.cpp define it so). libGTASA puts every
+// operation of the fAngleOfIncidence lines (FireOneInstantHitRound, DoBulletImpact's two) and of Fire's fShotHeading at
+// the right-hand side's first column, so the original wrote them through a macro. In DoBulletImpact its outer brackets
+// are the scheduler node that puts the fmul ahead of the argument's push ecx. FireAreaEffect above uses Maths.h's
+// constant of the same name.
+#undef RADTODEG
+#define RADTODEG(x) ((x) * 180.0f / PI)
+
 // The original's locals, from its DWARF: Temp unused, vecTarget for the hit ped's position, and vBulletPath
 // (`*pEndCoors - *pStartCoors`) declared in the hit block itself, not in a block of its own. Its address escapes (to
 // CVector::Normalise), so it's live with everything in that block, and that's what has cl store vecTarget's y before
@@ -1444,7 +1452,7 @@ void FireOneInstantHitRound(CVector *pStartCoors, CVector *pEndCoors, Int32 Dama
         float fDotP = DotProduct(vBulletPath, colPoint.GetNormal());
         if (fDotP < 0.0f)
         {
-            float fAngleOfIncidence = CMaths::ASin(-fDotP) * 180.0f / PI;
+            float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
             AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
                                         fAngleOfIncidence);
         }
@@ -1570,8 +1578,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -1762,8 +1769,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 float fDotP = DotProduct(vBulletPath, pColPoint->GetNormal());
                 if (fDotP < 0.0f)
                 {
-                    // FAKEMATCH (#1766): the brackets put the fmul ahead of the argument's push ecx
-                    float fAngleOfIncidence = (CMaths::ASin(-fDotP) * 180.0f / PI);
+                    float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
                     AudioEngine.ReportBulletHit(pHitEntity, pColPoint->GetSurfaceTypeB(), pColPoint->GetPosition(),
                                                 fAngleOfIncidence);
                 }
@@ -2986,7 +2992,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
 
     if (m_bFirstPersonWeaponModeSelected)
     {
-        float fShotHeading = pEntity->GetHeading() * 180.0f / PI;
+        float fShotHeading = RADTODEG(pEntity->GetHeading());
         pStartPosn->x -= sinf(fShotHeading * 0.017453216f) * 0.15f;
         pStartPosn->y += cosf(fShotHeading * 0.017453216f) * 0.15f;
     }

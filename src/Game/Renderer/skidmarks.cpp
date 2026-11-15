@@ -118,6 +118,9 @@ void CSkidmarks::Update()
 }
 
 #ifdef NONMATCHING
+// (small, 2026-11-15) Still 5 bytes (the steps' order) with a `CVector &pt = pSkidmark->aPoints[Point];` reference
+// local (before or after `vert`) for the six point reads, and with `vert` declared ahead of Brightness; the second
+// vertex as `vert + 1` or `&vert[1]` is 1191 bytes off. Android's loop body is ours statement for statement.
 // (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (loop optimiser). the loop pointer
 // points 4 bytes further into each skidmark ([esi+0Ah] against [ebp+0Eh]): the induction base is another member
 // [64/316]

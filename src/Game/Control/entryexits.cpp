@@ -40,7 +40,7 @@
 #include "../Task/TaskGoTo.h"
 
 // Android's DEGTORAD, as its PedIK.cpp and TaskJumpFall.cpp define it. Its parentheses are what GenerateAmbientPeds
-// needs (#1735)
+// needs (#1735). AddOne's prot conversion goes through it too: libGTASA has both its operations at one column
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #include "../Task/TaskSecondary.h"
 #include "../Text/text.h"
@@ -233,7 +233,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     p_newEntryExit->rect.right = px + wx * 0.5f;
     p_newEntryExit->rect.top = py + wy * 0.5f;
     p_newEntryExit->pz = pz + 1.0f;
-    p_newEntryExit->prot = prot * 3.1415927f / 180.0f;
+    p_newEntryExit->prot = DEGTORAD(prot);
     p_newEntryExit->spawnx = spawnx;
     p_newEntryExit->spawny = spawny;
     p_newEntryExit->spawnz = spawnz + 1.0f;

@@ -17,6 +17,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Shadows.h"
 
+// Android's DEGTORAD (its Bike.cpp, PedIK.cpp and TaskJumpFall.cpp define it so): libGTASA has PreRender's steer-angle
+// conversion at one column, a macro's
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     : CBike(nModelIndex, CreatedBy)
 {
@@ -638,8 +642,8 @@ void CBmx::PreRender()
         tempMat.UpdateRW();
 
         CQuaternion tempQuat;
-        CVector vecRotAxis(0.0f, CMaths::Sin(pModelInfo->GetSteerAngle() * PI / 180.0f),
-                           -CMaths::Cos(pModelInfo->GetSteerAngle() * PI / 180.0f));
+        CVector vecRotAxis(0.0f, CMaths::Sin(DEGTORAD(pModelInfo->GetSteerAngle())),
+                           -CMaths::Cos(DEGTORAD(pModelInfo->GetSteerAngle())));
         vecRotAxis.Normalise();
 
         tempQuat.Set(&vecRotAxis, -RideAnimData.m_fBarSteerAngle);

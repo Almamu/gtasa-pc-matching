@@ -1281,10 +1281,10 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     MinY = pPed->GetPosition().y - 10.0f;
                     MaxY = pPed->GetPosition().y + 10.0f;
 
-                    nLeft = CMaths::Floor(MinX / 50.0f + 60.0f);
-                    nBottom = CMaths::Floor(MinY / 50.0f + 60.0f);
-                    nRight = CMaths::Floor(MaxX / 50.0f + 60.0f);
-                    nTop = CMaths::Floor(MaxY / 50.0f + 60.0f);
+                    nLeft = SECTOR_FROM_COORD(MinX);
+                    nBottom = SECTOR_FROM_COORD(MinY);
+                    nRight = SECTOR_FROM_COORD(MaxX);
+                    nTop = SECTOR_FROM_COORD(MaxY);
 
                     CWorld::AdvanceCurrentScanCode();
 
