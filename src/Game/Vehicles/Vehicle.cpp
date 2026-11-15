@@ -4280,6 +4280,14 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (fresh, 2026-11-15) Still 74 masked. Colour log (#2451) of each inlined DoHeadLightEffect(1, ...): dotProd's integer
+// range (prio 16) is dropped (`dropped id=144/143`), lightFxId1 (prio 12, orders 906/581) takes ebp and the type's
+// $T (prio 10) ebx. The original has dotProd in ebx, the type in ebp and no register for lightFxId1, so its lightFxId1
+// isn't a range there at all (a coloured-then-dropped range would get a stack slot, not `lea eax, [esi+7]`). Measured
+// with DoHeadLightEffect kept matching: lightFxId1/lightFxId2 declared in the other order, `this + isRight + lightId *
+// 2`, the sums bracketed, `this + 4 + ...`: all 74; Android's forms there - `FindPlayerVehicle(-1, false) == this`
+// (76, 6e0a50 1 byte off), separate colR/colG stores (76, 2 bytes off), `lightPos.x += lightPosLcl.x * -2.0f` (74,
+// matches), the dotProd/distance test in Android's order (88, 212 bytes off).
 // (ch11, 2026-11-13) 2531 -> 1585 bytes off, 223 -> 108 aligned lines. Read off
 // the asm: the tail lights of the lights-off arm take `bForcedOff || !bUseRR` like the lights-on arm's (Android has
 // `!bUseRR` there). cl knows bForcedOff is false in that arm and drops the test, but the `!` is then worked out again at
