@@ -2,6 +2,10 @@
 
 Family: locals
 
+Corrected 2026-11-15 (constreg): a dropped constant is split like a variable, not turned into immediates at once, and
+the "weight of 3 or more" below is a give-back of the whole register after colouring; see the 2026-11-15-2150 and
+2026-11-15-2145 files.
+
 **Symptom:** a constant the original keeps in a callee-saved register is an immediate in ours, and the colour log has no
 `node` line for it though its `constant` line has refs. Every constant with refs gets a live range and goes into the
 sorted list like any other (it isn't deleted anywhere before colouring). Its range starts where C2 loads it, at the block

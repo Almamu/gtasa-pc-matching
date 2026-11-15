@@ -900,9 +900,17 @@ C2LOG:	memory id=1
 - `memory` means the range stays in memory, its `weight` not being positive; `none` means no register was free (and C2
   splits or spills it and colours the function again); `later` that it went back into the list.
   A range still in the list whose free registers have all been taken meanwhile is dropped, with a `dropped` line
-  (`10722f3d`) and no `node` line, when the next pick hands back ranges to spill: a constant goes back to immediates, a
-  variable is split and its pieces re-sorted
-  ([11-14-1114](symptoms/2026-11-14-1114-a-constant-with-no-colour-node-was-dropped-when-its-last-free-register-went.md)).
+  (`10722f3d`) and no `node` line, when the next pick hands back ranges to spill: it's split and its pieces re-sorted,
+  a constant just like a variable (its pieces start at a reload, `mov ebx, 2` again further down, and a use outside
+  every piece is an immediate)
+  ([11-14-1114](symptoms/2026-11-14-1114-a-constant-with-no-colour-node-was-dropped-when-its-last-free-register-went.md),
+  corrected by [11-15-2150](symptoms/2026-11-15-2150-cl-13-colours-a-constant-by-vc6s-weight-rule-and-splits-a-dropped-one.md)).
+  Whether a range is coloured at all is VC6's weight rule: `weight > 0`, or a weight-0 constant whose preferred
+  register is still free (a `memory` line, then the same range again with `weight=1`); at `weight <= 0` it goes to the
+  end of the list once, then is split or left in memory (11-15-2150). After colouring, a callee-saved register that only
+  ever holds constants is given back when their memory-operand uses less their loads come to 2 or less, per register
+  and times the loop factor: their loads go and every use becomes an immediate, though the log shows the `pick`
+  ([11-15-2145](symptoms/2026-11-15-2145-cl-13-gives-back-a-callee-saved-register-whose-constants-are-worth-two-or-less.md)).
   The line has the range's number, name, `prio`, `order` and `weight`, as a `node` line would, as in
   `dropped id=1 tv0 prio=-8 order=0 weight=1` after the pick that took its last register. On three game files these
   lines were the same ranges, in the same places, as the ones the experimental `scan` hook of 11-14-1114 found flagged.

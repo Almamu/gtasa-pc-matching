@@ -11214,6 +11214,17 @@ static inline void DisableControlsCamera(CPad *pPad)
 // ours, with or without the pDoor fix). Android's DWARF
 // DistanceCarToDoorOne/Two (two zeroed floats, 8977-8978, between DoorWeAreUnder and CamDistanceAwayForGarage) are
 // declared as it has them: no change in the code.
+// (constreg, 2026-11-15) The constants' rule read from C2 (symptoms 2026-11-15-2145/2150): every constant here is
+// dropped in the first pass and SPLIT like a variable, so what the original's `mov ebp, 12h; mov ebx, 2; mov edi, 6`
+// shows is three pieces that start at the constants' common load block and won registers in a later pass (0x12's
+// first piece has one use, the `currentCamMode = 0x12` store as `mov [m], bp`, then ebp goes to a pointer; 2's has
+// `cmp cl, bl`, two `cmp [esi+0B0h], ebx` and `mov edi, ebx`; 6's the two `cmp [eax+590h], edi`). The registers
+// all hold variables elsewhere, so the end-of-function give-back of cheap constant registers plays no part. Here the
+// pieces near the start come out as 2: weight -4 (memory), 6: weight 1 (ebx, as edi scores 1 against it), 3: weight 0
+// but forced into its preferred edi (it reaches from the start through the train arm's `mov [m], di` to the ped
+// zoom block's `cmp eax, edi` / `mov [esi+0C8h], edi`, where the original has a local `mov di, 3` and immediates),
+// and 0x12: weight 0, no preferred register (memory). The uses of each constant are the same in both; what differs
+// is how the split cuts them into pieces, so the gap isn't a constant use missing from or added to the source.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
