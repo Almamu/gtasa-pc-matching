@@ -885,6 +885,10 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // and minZ, with sizeSq in one block or both; and, with the bracket, distSq in both blocks and minZ alone. None without
 // minZ does. What the original has in their place isn't known. Before (na8, gp3a, p2c): every form of the adds, 1 to 8
 // dummy locals, struct pads, selects for the if/elses and brackets round z's sum (2 bytes left)
+// (fmE3, #2579's tvorigin log) the adds rank [tvN+0] by N mod 4: pointDir.z's pointer is an unroller IV temporary, the
+// x/y/multiSize ones strength-reduction groups made after the loop copy's re-numbering. With a = new nodes anywhere in
+// the function's value numbering and b = new nodes in the copied type 5-7 blocks, the original's orders need (a, b) =
+// (2, 2) or (3, 1) mod 4; these locals give (6, 2). No single bracket and no pair of the distance lines' brackets does.
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
