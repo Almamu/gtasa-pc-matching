@@ -2485,74 +2485,17 @@ void CWorld::RemoveStaticObjects()
     }
 }
 
-#ifdef NONMATCHING
-// (deadst, 2026-11-15) MATCHES (and the whole file with it, 566510 then calling it as the original does) with a reader
-// cl folds late whose live code uses each stored value twice, in a test and an arm (docs/symptoms/2026-11-15-1112-*):
-// with `bool bDebug = false;` after pCompare, the inner loop after posn2 is
-//     float d; int32 s;
-//     if (posn.x > posn2.x) d = posn.x - posn2.x; else d = posn2.x - posn.x;
-//     if ((uint16)pEntity->m_nModelIndex) s = (int32)CModelInfo::GetModelInfo((uint16)pEntity->m_nModelIndex);
-//     else s = 0;
-//     if (bDebug) printf("%f %d", d, s);
-// Both positions then go to one 12-byte slot with integer moves, the model index is zero-extended once in the inner
-// loop's preheader into `list`'s slot, and esi keeps the next pointer (`mov ecx, esi`). Not applied: the text is
-// invented. libGTASA has no rows for World.cpp 4740-4749 (the inner loop's ~10 lines between posn2 and GetNextPtr), so
-// the original's reader was there, but the DWARF names no local besides pEntity/posn/pEntity2/posn2 (locals in a
-// nested block with no code would be dropped, so that doesn't rule this out either).
-// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store is never hoisted and
-// gets a slot of its own, so the index stored once in the preheader into `list`'s slot and two positions sharing one
-// slot aren't escape stores. A reader killed by a false local flag (`bool bDebug = false; if (bDebug) ...`) is folded
-// after hoisting and keeps its live-in values as stores in free slots with no reload, as here, but cl forwards the
-// copies first and stores pEntity/pEntity2 instead (0x34 bytes), by value, by address, compared or read twice.
-// (solo65, 2026-11-14) A reader that cl drops late keeps the stores and also keeps the next pointer in esi: `while (0)
-// printf("%p %p", &posn, &posn2);` after posn2 (or the same as `for (k = 0; k < 0; k++)`) gives the original's copies
-// as integer moves, `mov ecx, esi` after the inner loop and 0x77 bytes, where a dead call (bDebug, DebugLog) forces
-// the reload. With `uint16 mi = pEntity->GetModelIndex();` and `&mi` in the same loop it's 0x7e bytes: the load is
-// hoisted (into si) but the store stays in the loop, and posn and posn2 keep a slot each. So the original's reader was
-// gone before the stores were looked at again, like a zero-trip loop's, but its text isn't known, and a `while (0)` is
-// not a form to keep. No better: a by-value position getter, volatile vectors (cl drops them too), an inline taking
-// the vectors by value or reference with the dead loop inside, `if (&posn == &posn2) {}`, a dead memcmp.
-// The comparison is compiled out: only the walk over the pairs is left. The original still stores each position (both
-// into one 12-byte slot) and, once per outer entity with a non-empty rest, its model index (zero-extended, into the dead
-// `list` argument slot), and never reads them: something that took their addresses was compiled out after the stores
-// were placed. Here every copy is dead and goes, leaving 0x2e bytes against 0x80. An empty comparison, a sprintf and
-// a squared distance didn't bring them back, nor did `__assume` of the comparison, an empty inline taking the positions
-// and model index by value, or `CVector posn; posn = ...;`. The stores do come back once the locals' addresses are
-// taken in code cl only drops later (`bool bDebug = false;` and `if (bDebug) CDebug::DebugLine3D(posn, posn2, ...)`:
-// 0x77 bytes), and both positions share one slot only when they're one variable (`posn = pEntity2->GetPosition();` in
-// the inner loop, with `&mi` handed to the same dead call: 0x81 bytes, the stores still after the next pointer's load
-// and the model index zero-extended with movzx inside the loop). Neither is a form anyone would write, so it stays.
-// (ch21, 2026-11-13) What the original's slots say: both positions go to one 12-byte slot, so their lifetimes didn't
-// overlap when the frame was packed, and the model index is worked out once ahead of the inner loop (hoisted, so no
-// call was in that loop when cl looked for invariants), zero-extended with `xor ecx, ecx; mov cx`, and stored to the
-// argument's slot. Still 0x2e bytes (all removed): an empty inline taking the two positions and the index by const
-// reference, or six floats and the index as a float; `__noop(...)` with them; a dead `(posn - posn2).Magnitude()`. One
-// `posn` and `mi` assigned in the loops with `if (bDebug) Dbg(&posn, &mi);` after both loops keeps every store (0x81
-// bytes) but with `movsx` in the inner loop: an address-taken index isn't hoisted, and GetModelIndex is signed here.
-// (ch25, 2026-11-13) The empty variadic `CDebug::DebugLog` (Debug.h, as Profile.cpp uses it) is a natural thing to
-// have here, so it was tried: `CDebug::DebugLog("..", &posn)` after each copy keeps the vector's stores with nothing
-// else bent (one `posn` assigned in both loops: one 12-byte slot, 46 instructions against 44), where the vector or
-// its members by value, or the index by value or through a `const int32 &` helper, leave nothing. But it isn't the
-// form: with an address handed on, cl reloads `pNode->GetNextPtr()` after the inner loop (mov esi, [esi+4]), and the
-// original keeps the first load in esi across it (mov ecx, esi), as the draft with every store gone does. So the
-// original's stores are to locals cl knew nothing else could reach, the index's store among them (hoisted to the
-// inner loop's pre-header as an assignment, not worked out there and stored each time round as `&mi` gives).
-// (solo2, 2026-11-13) Still 0x2e bytes: a dead `float` of the model index (the store a fild needs is gone with it), 0 to
-// 200 dead `int` locals, and the members or whole vectors by value (printf, or a declared `void f(CVector, CVector,
-// int32)`) in `if (bDebug)`. By value, cl forwards the members' loads into the dead call's arguments, so the vectors
-// go and what's left is a store of pEntity and pEntity2 into the argument's slot (0x34 bytes), which the original
-// doesn't have: the code that read the vectors read them from the locals, not from the entities. The index's `xor ecx,
-// ecx; mov cx` is the form cl gives a 16-bit value with a 4-byte home (a uint16 argument, or a `volatile uint16`, which
-// it stores as a dword); an int32 gets movzx. Only this function and CTaskComplexKillCriminal::CreateFirstSubTask
-// (68dc60, see its comment) zero-extend m_nModelIndex into a stack slot in the whole exe. `volatile uint16 mi` in the
-// inner loop hoists the load but stores every time round (with movzx, 0x32 bytes), so it isn't that here.
-// (u6scan, 2026-11-13) Its 12-byte frame and esi save are what the prologue scan flags (none here). Not it either: a
-// dead pointer to each position (`CVector *pPosn = &posn;`), which leaves 0x2e bytes: cl doesn't count an address taken
-// into an unused local as an escape.
+// The comparison is compiled out: only the walk over the pairs is left
+// FAKEMATCH (#2631): the original stores each position (both into one 12-byte slot) and, once per outer entity in
+// the inner loop's preheader, its model index (zero-extended, into `list`'s slot), and never reads them. libGTASA has
+// no rows for World.cpp 4740-4749, between posn2 and GetNextPtr, so code that clang compiled out was there, but its
+// text is unknown. bDebug's reader stands in for it: cl only folds the flag after dead-store elimination, and the
+// live code feeding it uses each value twice, so the copies are left as stores (docs/symptoms/2026-11-15-1112-*).
 void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 {
     CPtrNode *pNode = list.GetHeadPtr();
     CPtrNode *pCompare;
+    bool bDebug = false;
 
     while (pNode)
     {
@@ -2564,6 +2507,19 @@ void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
         {
             CEntity *pEntity2 = (CEntity *)pCompare->GetPtr();
             CVector posn2 = pEntity2->GetPosition();
+            float fDist;
+            CBaseModelInfo *pModelInfo;
+
+            if (posn.x > posn2.x)
+                fDist = posn.x - posn2.x;
+            else
+                fDist = posn2.x - posn.x;
+            if ((uint16)pEntity->m_nModelIndex)
+                pModelInfo = CModelInfo::GetModelInfo((uint16)pEntity->m_nModelIndex);
+            else
+                pModelInfo = NULL;
+            if (bDebug)
+                printf("%f %p", fDist, pModelInfo);
 
             pCompare = pCompare->GetNextPtr();
         }
@@ -2571,7 +2527,6 @@ void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
         pNode = pNode->GetNextPtr();
     }
 }
-#endif
 
 void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
 {
@@ -3286,15 +3241,8 @@ void CWorld::PrintCarChanges()
 }
 
 // Empty in Android; here it walks every sector's lists
-// (shape, 2026-11-15) The two list walks #2583's sweep saw in this function come from the draft of
-// TestForBuildingsOnTopOfEachOther(CPtrList &) (563950): in a build with NONMATCHING the inliner takes it at both
-// calls (`caller ... callee CWorld::TestForBuildingsOnTopOfEachOther go=1 early=43 weighted=53 inlT=74`), so each
-// call turns into the draft's two loops, where the original calls 563950. In the matching build 563950 is the asm's,
-// so this one matches. That's a test for 563950's form: the original's source cost the inliner enough to give
-// weighted >= 74 at these calls, about 20 more than the draft's 43 (TestForUnusedModels(list, counts), early 51
-// weighted 64, is inlined into 566510, as the original has it). So whatever left 563950's dead position and model
-// index stores was code the inliner counted and the optimiser removed later; a candidate that keeps the stores
-// but still inlines here isn't the original's.
+// (shape, 2026-11-15) The original calls 563950 at both calls: its source cost the inliner more than Android's two
+// loops do (those are inlined here, `go=1 early=43 weighted=53 inlT=74`), as 563950's late-folded reader does.
 void CWorld::TestForBuildingsOnTopOfEachOther()
 {
     for (int32 y = 0; y < 120; y++)
