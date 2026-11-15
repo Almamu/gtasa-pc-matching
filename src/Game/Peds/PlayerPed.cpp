@@ -643,7 +643,9 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
     if (bInCar)
         return false;
 
-    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written
+    // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. FAKEMATCH (#2625):
+    // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` both times, and libGTASA's rows agree (no WeaponInfo.h row), but
+    // PC's shr/test needs a bool, and that form tests the dword
     if (GetPedIntelligence()->GetTaskJetPack() && m_nCurrentWeapon == slot &&
         CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) &&
         !CWeaponInfo::GetWeaponInfo(playersWeapon, GetWeaponSkill(playersWeapon))->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
@@ -1008,6 +1010,8 @@ void CPlayerPed::CheatWantedLevel(Int32 NewLevel)
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
+    // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
+    // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
              ->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {

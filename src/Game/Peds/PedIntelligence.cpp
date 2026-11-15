@@ -2005,22 +2005,27 @@ void CAttractorScanner::ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed
 // after FindRespectedFriendInInformRange
 bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
 {
+    // libGTASA's DWARF declares bIsPermitted at 2094, ahead of the IsAlive test (2096), and its rows nest the two
+    // tests (2100, 2103). PC sets it to true in each arm: a `= true` ahead of the tests puts `mov bl, 1` there
+    // (cl 13 doesn't sink it), and ahead of the IsAlive return it moves ebx's save to the entry (#2597).
+    bool bIsPermitted;
+
     if (!ped.IsAlive())
         return false;
 
-    // FAKEMATCH (#2515): the original has Android's shape (PedIntelligence.cpp:2100 and 2103 are two nested ifs, and
-    // 2142-2152 return false twice and then FindRespectedFriendInInformRange()'s result), with bIsPermitted set to true
-    // at its declaration; that is 159 bytes off, and the tail alone 47
-    bool bIsPermitted;
-
-    if (ped.GetCharCreatedBy() == MISSION_CHAR && !m_bActivatedEverywhere)
+    if (ped.GetCharCreatedBy() == MISSION_CHAR)
     {
-        bIsPermitted = false;
+        if (!m_bActivatedEverywhere)
+        {
+            bIsPermitted = false;
 
-        if (ped.m_nPedFlags.bInVehicle && m_bActivatedInVehicle)
-            bIsPermitted = true;
+            if (ped.m_nPedFlags.bInVehicle && m_bActivatedInVehicle)
+                bIsPermitted = true;
 
-        if (CPedScriptedTaskRecord::GetStatus(&ped) && m_bActivatedDuringScriptCommands)
+            if (CPedScriptedTaskRecord::GetStatus(&ped) && m_bActivatedDuringScriptCommands)
+                bIsPermitted = true;
+        }
+        else
             bIsPermitted = true;
     }
     else
@@ -2032,6 +2037,11 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
         if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
         {
             CEventAcquaintancePedHate *pEventHate = (CEventAcquaintancePedHate *)pEvent;
+            // FAKEMATCH (#2515): libGTASA's rows (2142, 2147, 2152) have two `return false;` tests and then
+            // `return ped.GetPedIntelligence()->FindRespectedFriendInInformRange();`, but PC returns bIsPermitted's bl
+            // when a friend is found (47 bytes off), so PC's tail isn't mobile's. The first test must share its
+            // `return false` with the second (`A || B` here, or `if (A || B) return false; if (!C) return false;`):
+            // as an if of its own, the shared return block is laid out right after it (34 bytes off)
             if (ped.GetPedIntelligence()->GetMaxNumRespectedFriendsToInform() == 0 ||
                 !pEventHate->ComputeResponseTaskOfType((CPed *)&ped, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS) ||
                 !ped.GetPedIntelligence()->FindRespectedFriendInInformRange())
@@ -2495,6 +2505,12 @@ const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.
 // default (`je; mov ecx, [trailer]; mov [esp + 14h], ecx; jmp; mov edx, [min]; ...`), where Android's default-first
 // form stores the default, then overrides it. 2713 -> 2118 bytes (888 -> 740 differing lines); a ternary gives the
 // same. The rest is the dead store below (one byte short from here on) and the four-byte slot shifts.
+// (misc3, 2026-11-15) libGTASA has no row for fMinVel at all (both statics are 0.05f * 0.05f, so clang folds the
+// select), so only PC's asm says if/else. The dead store is `mov [esp + 28h], ebx`, ebx being
+// &pVehicle->m_vecMoveSpeed (`lea ebx, [edi + 44h]` at the vehicle case's top), into the temporaries' area that
+// cornerAngle shares, just before the jmp to the `fHitSpeed > 0.1f` test. Because it's kept, the inner
+// DotProduct(right, ped's forward) test stays, out of line. Not it: an empty body (2118 bytes, as now),
+// `vecHitOffset = pVehicle->m_vecMoveSpeed;` (2262), a `const CVector &` bound to m_vecMoveSpeed in a block (2118).
 void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup)
 {
     if (ped.GetDamageEntity() && ped.GetDamageImpulseMagnitude() != 0.0f)
