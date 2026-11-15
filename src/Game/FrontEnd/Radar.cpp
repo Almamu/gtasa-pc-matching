@@ -2054,6 +2054,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 // count, 2026-11-13-0440). Not it: the stores as `radarPt.y` first or chained (18 bytes, and the two `mov`s swap), the
 // constructor at the declaration (133), screenPt declared first, CVector2D(CVector(0, 0, 0)) (10), the assignment
 // inside the call's argument, and 4 to 40 dead `{ CVector2D zz(1.0f, 2.0f); zz.Magnitude(); }` probes after it (10).
+// (x87ks, 2026-11-15) Not an x87 keep-or-spill gap any more: since ch21 the reciprocal's verdict and pop are the
+// original's in both copies, and the 8 bytes are the commute order of the two squares only (#2054/#2153's hash).
 // Also tried (2026-11-11 p2e): brackets round LimitRadarPoint's returns, dist and recip, `*= 1.0f / dist`, `/=`,
 // `x = x * (1.0f / dist)` (no change at all), brackets round each sum or product of
 // TransformRealWorldPointToRadarSpace (no better).
