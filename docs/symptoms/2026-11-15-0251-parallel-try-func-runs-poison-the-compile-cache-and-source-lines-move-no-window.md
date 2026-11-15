@@ -46,3 +46,8 @@ map that has to be trusted, compile with `vc7.run` into a private folder and com
 with relocations by name and `$L` labels by offset) with the shift-0 object, which skips the cache. If an older map
 disagrees with a fresh one, suspect the cache before the source. Line numbers can be left out of a count-fragile
 function's explanation: put a header's comments where they read best.
+
+**Fixed (tl2, 2026-11-15):** try-func.py and il-dump.py now compile into a folder of their own run under `build/tmp`, and
+only build.py's own link writes `build/src`. The cache key covers the contents of a `/FI` file and what it and an extra
+`/I` folder reach, and `tools/verify-cache.py` compares the cache's entries for the tree with fresh compiles. Parallel
+sweeps in one worktree are safe; serial running and a path per contents are no longer needed.

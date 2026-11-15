@@ -14,6 +14,10 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        --flags '/d2inlS100'   try extra compiler flags, which records nothing
        --frame                print the function's stack slots from cl's listing, lowest first
        --diff                 show the whole function side by side, not just where it first differs
+       --keep DIR             also copy the objects it compiled (and --frame's listing) to DIR
+
+Each run compiles into a folder of its own under build/tmp, removed when it ends, so runs on one source at once can't
+read each other's objects: build/src is only ever build.py's (docs/symptoms/2026-11-15-0251-*).
 
 SOURCE can be a .asm file, for a function that was assembly in the original (docs/decompiling.md, hand-written
 assembly): it's assembled as the build does, and compared and accepted as cl's code is.
@@ -64,6 +68,7 @@ import glob
 import os
 import re
 import shlex
+import shutil
 import struct
 import subprocess
 import sys
@@ -949,6 +954,7 @@ def main():
     parser.add_argument("--flags", default="", help="extra compiler flags to try, as in '/d2inlS100 /Oy-'; nothing is recorded")
     parser.add_argument("--frame", action="store_true", help="also print the function's stack slots from cl's listing")
     parser.add_argument("--diff", action="store_true", help="show the whole function side by side, not just where it first differs")
+    parser.add_argument("--keep", help="also copy the objects it compiled, and --frame's listing, to this folder")
     options = parser.parse_args()
     extra = shlex.split(options.flags)
     global FULL_DIFF
@@ -997,6 +1003,10 @@ def main():
                 path = build.compile_source(os.path.join(build.ROOT, source), nonmatching, extra)
                 if not path:
                     sys.exit(f"{source} didn't compile, so nothing was compared")
+                if options.keep:
+                    os.makedirs(options.keep, exist_ok=True)
+                    name = os.path.basename(path)[:-4] + (".nonmatching" if nonmatching else "") + ".obj"
+                    shutil.copyfile(path, os.path.join(options.keep, name))
                 objects[nonmatching] = build.keyed_object(os.path.join(build.ROOT, source), path, nonmatching, extra)
             return objects[nonmatching]
 
@@ -1077,7 +1087,7 @@ def main():
             rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
     if options.frame and options.symbol:
         path = os.path.join(build.ROOT, sources[0])
-        for offset, name in build.frame_table(path, options.symbol, options.draft, extra):
+        for offset, name in build.frame_table(path, options.symbol, options.draft, extra, options.keep):
             print(f"  {offset:6} {name}")
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
