@@ -532,7 +532,7 @@ public:
     bool AddPassenger(CPed *pPed, uint8 nSeat);
     void SetDriver(CPed *pPed);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
-    uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel; }
+    uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel & 0xF; }
     float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
     Bool8 IsUpsideDown() const;

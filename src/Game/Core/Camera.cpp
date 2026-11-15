@@ -9945,6 +9945,15 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // in other slots too, so it isn't only the arrays' quicksort tie. By `whatif`, one more reference to ppResults1 or one
 // fewer to ppResults2 swaps the two arrays. The DWARF's unused `CEntity *pFoundEntity[2];` (declared after the arrays)
 // changes nothing.
+// (idaframe, 2026-11-15) With helpers/fsb/realign.py's pairing all 199 named stack operands line up with the original's
+// (`frame-model.py original`): every slot of 2 and 4 bytes and of the named 12-byte locals but targetUp has the
+// original's members (their offsets move with the key sort), so what differs is the arrays' quicksort tie and how the
+// 12-byte temporaries pack. The original has [targetForward
+// $T122040 $T122045 $T122037], [targetAngMotion $T122039 $T122042 $T122043 $T122038], [$T122036 targetRight scanPos1],
+// [scanPos2 $T122044 targetMotion $T122035], [$T122041] alone and targetUp in vecTestLosTarget's slot. No change of one
+// or two variables' reference counts (+-1, +-2, ida/frame kit/fit.py) gives more than 3 of those groups, so their live
+// ranges differ too, not just the list order. The EH alias (on 30 calls) has only function-scope locals, so the last
+// block with an address-taken local isn't the lever here.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;

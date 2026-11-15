@@ -28,11 +28,7 @@ public:
         WEAPONSFORALL_CHEAT = 16,
         ONLYRENDERWHEELS_CHEAT = 27,
         TRAFFICLIGHTS_CHEAT = 30,
-#ifdef NONMATCHING
-        // only GenerateOneRandomCar's draft uses it: with it (or gamelogic.h's gbLARiots_NoPoliceCars) declared,
-        // CStats::ConstructStatLine (55a780) moves by 3 bytes in the matching build
         MADDRIVERS_CHEAT = 31,
-#endif
         PINKCARS_CHEAT = 32,
         BLACKCARS_CHEAT = 33,
         ELVISLIVES_CHEAT = 39,

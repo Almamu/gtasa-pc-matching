@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 4c5920,src/Game/ModelInfo/VehicleModelInfo.cpp,??1CVehicleModelInfo@@UAE@XZ,matching,16,90,,,,
 4c7390,src/Game/ModelInfo/VehicleModelInfo.cpp,??0CQuaternion@@QAE@XZ,matching,16,90,,,,
-4c73a0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetClump@CVehicleModelInfo@@QAEPAURpClump@@XZ,matching,16,90,,,,
+4c73a0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetClump@CClumpModelInfo@@QAEPAURpClump@@XZ,matching,16,90,,,,
 4c73b0,src/Game/ModelInfo/VehicleModelInfo.cpp,??0CLinkedUpgradeList@CVehicleModelInfo@@QAE@XZ,matching,16,90,,,,
 4c73c0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetNumberOfDoors@CVehicleModelInfo@@QAEHXZ,matching,16,90,,,,
 4c73d0,src/Game/ModelInfo/VehicleModelInfo.cpp,?GetBackSeatPosn@CVehicleModelInfo@@QAEABVCVector@@XZ,matching,16,90,,,,

@@ -8,6 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6d09d0,src/Game/Vehicles/Vehicle.cpp,?UseKartDriveAnims@CVehicleAnimGroup@@QBE_NXZ,matching,16,90,,,,
 6d09e0,src/Game/Vehicles/Vehicle.cpp,?UseKartDriveAnims@CVehicleAnimGroupData@@SA_NH@Z,matching,32,90,,,,
 6d0a10,src/Game/Vehicles/Vehicle.cpp,??1CAEVehicleAudioEntity@@QAE@XZ,matching,112,90,8486b0,32,90,8486b0
+6d0a80,src/Game/Vehicles/Vehicle.cpp,?GetBodyDirtLevelUInt8@CVehicle@@QAEEXZ,matching,16,90,,,,
 6d0a90,src/Game/Vehicles/Vehicle.cpp,?GetSunCoreRed@CTimeCycle@@SAGXZ,matching,16,90,,,,
 6d0aa0,src/Game/Vehicles/Vehicle.cpp,?GetSunCoreGreen@CTimeCycle@@SAGXZ,matching,16,90,,,,
 6d0ab0,src/Game/Vehicles/Vehicle.cpp,?GetSunCoreBlue@CTimeCycle@@SAGXZ,matching,16,90,,,,

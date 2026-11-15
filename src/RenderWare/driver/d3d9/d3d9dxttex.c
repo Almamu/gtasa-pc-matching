@@ -7,8 +7,8 @@
 #include "../../src/plcore/baerr.h"
 
 /* The D3D9 driver's DXT textures (the SDK's driver/d3d9/d3d9dxttex.obj in rwcore.lib, stamped 48 build 9044, which has
-   the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). Partial: the DXT decompressors are drafts,
-   and RwD3D9RasterStreamReadDDS is still in asm. Names are the SDK object's symbols. The decompressors are the usual DXT
+   the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). Partial: the DXT1 decompressor and
+   RwD3D9RasterStreamReadDDS are drafts. Names are the SDK object's symbols. The decompressors are the usual DXT
    decoding: per 4x4 block, two 565 end colours and 2-bit indices, with DXT3's explicit and DXT5's interpolated alpha
    blocks before them */
 
@@ -61,8 +61,7 @@ struct Color565
 /* Helpers the decompressors inline, as the SDK's object has no copy of them. __inline, as the SDK writes its inline
    helpers: with these three __inline, VC6 inlines them everywhere and calls the static DecodeAlpha3BitLinear from
    _rwD3D9DecompressDXT5, as the original does; with __forceinline (cl 13's need) it inlined DecodeAlpha3BitLinear too,
-   and as plain statics it calls GetColorBlockColors from DXT3 and DXT5. The decompressors are drafts, compiled in the
-   matching build too, though not linked, so that VC6 emits the static DecodeAlpha3BitLinear */
+   and as plain statics it calls GetColorBlockColors from DXT3 and DXT5 */
 static __inline void
 GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2, Color8888 *col_3,
                     RwUInt16 *wrd)
@@ -124,12 +123,16 @@ GetColorBlockColors(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_
     }
 }
 
-/* DXT1's copy of GetColorBlockColors (the name is ours: an inlined helper leaves no symbol), whose transparent colour
-   is black and which says whether the block has four colours: the original stores col_3 as four zero bytes where
-   DXT3's is 00 ff ff 00, and tests the colours once, which VC6 gives from the returned constant on each path */
+/* DXT1's copy of GetColorBlockColors, whose transparent colour is black and which says whether the block is a
+   three-colour one with transparency: the original stores col_3 as four zero bytes where DXT3's is 00 ff ff 00, and
+   tests the colours once, which VC6 gives from the returned constant on each path.
+   FAKEMATCH (#2547): a helper with no evidence the original had it, so a placeholder name: an inlined helper leaves
+   no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file and no such function in its
+   DXT readers. Written out in the caller with a flag set in each arm instead, 10 lines are off (col_2's and col_3's
+   registers swapped, and col_1's shifts scheduled differently) (solo97, 2026-11-15) */
 static __inline RwBool
-GetColorBlockColorsDXT1(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2,
-                        Color8888 *col_3, RwUInt16 *wrd)
+sub_81e720_inline(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1, Color8888 *col_2, Color8888 *col_3,
+                  RwUInt16 *wrd)
 {
     const Color565 *pCol;
 
@@ -170,7 +173,7 @@ GetColorBlockColorsDXT1(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *
         col_3->b = (RwUInt8)*wrd;
         col_3->a = 0xff;
 
-        return TRUE;
+        return FALSE;
     }
     else
     {
@@ -189,9 +192,25 @@ GetColorBlockColorsDXT1(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *
         col_3->a = 0x00;
     }
 
-    return FALSE;
+    return TRUE;
 }
 
+/* Each case steps the texel pointer itself, and a default steps it too (the original's out-of-range jump goes to the
+   step): VC6 merges the five steps into one, but colours the registers before it does, with the pointer referred to
+   in each case block and not in the inner loop's last one. In DXT1 the logging VC6 then has the row counters r at
+   prio -88 and the texel down-counters at -144 and -176 (with one step after the switch: r -24 and -48, the counters
+   16 and -16), so r is coloured first and takes esi, as in the original. With one step after the switch, r went after
+   the counter in DXT1, DXT3 and DXT5 (solo97, 2026-11-15) */
+/* (rwcol, 2026-11-14) The texel pointer steps in each case, as part of its store, where it stepped once after the
+   switch: VC6 allocates registers before it cross-jumps the cases' identical `add eax, 4` tails back into one, so
+   before the merge the pointer is referenced in each case block. The inner loop's texel count (a C2 down-counter),
+   live through those blocks unreferenced, falls from prio 16 to -144 and the row counter r only from -24 to -88, so r
+   is coloured first and takes esi, the count edi, as in the original (DXT3; DXT5 the same with edi and ebx). In DXT5
+   the block pointer no longer takes ebp ahead of col_3 (-248), which keeps it there, and the pointer is split into
+   its slot and edi around the DecodeAlpha3BitLinear call as in the original. The default (bits & 3 never reaches
+   it) steps the pointer too: the original's `ja` lands on the shared step, which only a default with that step gives
+   once the cases have it (`default: break;` lands after it, on the shift; `case 3: default:` becomes a compare
+   chain). */
 static __inline void
 DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width,
                  const RwUInt32 *col_0, const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
@@ -208,20 +227,22 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
             switch (bits & 0x3)
             {
                 case 0:
-                    *pImPos = *col_0;
+                    *pImPos++ = *col_0;
                     break;
                 case 1:
-                    *pImPos = *col_1;
+                    *pImPos++ = *col_1;
                     break;
                 case 2:
-                    *pImPos = *col_2;
+                    *pImPos++ = *col_2;
                     break;
                 case 3:
-                    *pImPos = *col_3;
+                    *pImPos++ = *col_3;
+                    break;
+                default:
+                    pImPos++;
                     break;
             }
 
-            pImPos++;
             bits >>= 2;
         }
     }
@@ -261,14 +282,12 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
    binaries), but this function and DXT3/DXT5 are the same in both; RwD3D9RasterStreamReadDDS isn't (825 of ~1800
    instructions differ), so for it the SDK object is only a hint. rwcore.lib's d3d9dxttex.obj has the original's 248
    instructions exactly (free5) */
-/* (solo93, 2026-11-15) Draft, 31 lines off (248 instructions, as the original): the colours through a DXT1 copy of
-   GetColorBlockColors, the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do, and the
-   three-colour ones walking a copy of the block's texel pointer (as DecodeColorBlock walks its parameter), which
-   gives the original's frame and its texel pointer in eax in both loops (161 lines off before). What's left is the
-   row counter r: the original has it in esi in both loops, and the texel down-counter (edi, ebp) and usedAlpha (edi)
-   after it, where VC6 colours both down-counters first (tv266 prio 16, tv181 -16) and gives r edi (-24, -48), the
-   DXT3 case of na15's note there, and the three-colour block goes after the four-colour loop's, not before. The
-   declaration order, a usedAlpha initialised later and the shift before the step don't move it */
+/* Matches under VC6 (solo97, 2026-11-15): the colours through DXT1's copy of GetColorBlockColors
+   (sub_81e720_inline, solo93), the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do, and
+   the three-colour ones walking a copy of the block's texel pointer, with each case stepping the pointer (as
+   DecodeColorBlock's do), which gives r esi in both loops. The three-colour arm written first is what lays its case
+   blocks out ahead of the four-colour loop's, as the original has them: with the four-colour arm first, VC6 pulls only
+   each loop's head up behind its colours, and the four-colour cases came first */
 RwBool
 _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
 {
@@ -292,13 +311,9 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
         {
             pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
 
-            if (GetColorBlockColorsDXT1(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
+            if (sub_81e720_inline(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
             {
-                DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
-                                 (RwUInt32 *)&col_3);
-            }
-            else
-            {
+                /* FAKEMATCH (#2547): a copy of the texel pointer for VC6's registers (pImPos itself: 238 lines off) */
                 RwUInt32 *pTexel = pImPos;
                 RwBool usedAlpha = FALSE;
                 RwInt32 r, n;
@@ -314,25 +329,36 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
                         {
                             case 0:
                                 *pTexel = *(RwUInt32 *)&col_0;
+                                pTexel++;
                                 break;
                             case 1:
                                 *pTexel = *(RwUInt32 *)&col_1;
+                                pTexel++;
                                 break;
                             case 2:
                                 *pTexel = *(RwUInt32 *)&col_2;
+                                pTexel++;
                                 break;
                             case 3:
                                 *pTexel = *(RwUInt32 *)&col_3;
+                                pTexel++;
                                 usedAlpha = TRUE;
+                                break;
+                            default:
+                                pTexel++;
                                 break;
                         }
 
-                        pTexel++;
                         bits >>= 2;
                     }
                 }
 
                 hasAlpha |= usedAlpha;
+            }
+            else
+            {
+                DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
+                                 (RwUInt32 *)&col_3);
             }
         }
     }
@@ -340,29 +366,8 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     return hasAlpha;
 }
 
-/* (sdkreg, 2026-11-13) rwcore.lib's d3d9dxttex.obj has this function's FPO record exactly as ours (16 dwords of
-   locals, 4 parameters, 4 registers), so the frame and the saved registers are the original's; only r's and the
-   texel counter's registers are swapped (6 instructions, none with registers masked). r still needs about 300 more
-   priority than the counter (na15's note below), and no form with the same code has given it. */
-/* (na15) The logging VC6 (#2047) says why: the inlined DecodeColorBlock's row counter r (_r$, prio -24, weight 56) is
-   live through the switch's case blocks (loop weight 16 each) with no reference there, which takes its priority below
-   zero, while the texel count, a C2 down-counter (tv188, prio 280), is coloured first and gets esi; r gets edi. The
-   original's pairing needs r ahead of the counter, about 300 more priority, i.e. r referenced in, or not live through,
-   those blocks, with the same code: no source form so far does that (see below). */
-/* (rw7) Also unchanged: both loops written out with the colour loop's counters reused, swapped, for the alpha loop's
-   (VC6 splits them again), the alpha loop's statements reordered or merged into one store, the texel pointer as an index
-   or without a local */
-/* (rw6b) Also unchanged (60 + 48 variants): DecodeColorBlock's declarations in four orders with three outer-loop forms
-   (step in the for, in the body, do-while) and five inner ones (for, while (n--), steps in the for, shift first, count
-   down), and both loops written out here with r, n, row and pix at function level in all 24 orders. The original pairs
-   r with pix (esi) and n with row (edi); VC6 gives both inner counters esi */
-/* (rw5b) Also unchanged: DecodeColorBlock walking a copy of pImPos, the four colours read into function-level locals,
-   the two bits in a local of their own; `default:` for case 3 is worse (40) */
-/* Six bytes under VC6: the inlined DecodeColorBlock keeps its row counter in esi and its texel count in edi, where
-   the original has them the other way round (DecodeAlphaExplicit's are right). Declaration order, unsigned counters,
-   while and count-down forms of either loop and an index or pointer read of the row change nothing, nor plain static
-   or __inline for DecodeColorBlock, the texel step and shift in the inner for statement, or bits read in its init. The increments in
-   the three for statements give the original's order of the counter and pointer updates (27 bytes without them). */
+/* Matches with DecodeColorBlock's per-case pointer steps (see there): the row counter and the texel count were the
+   only difference, in each other's registers */
 void
 _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
 {
@@ -408,17 +413,8 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 static void DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width,
                                   RwUInt32 alphazero);
 
-/* (rwsdk3, 2026-11-13) rwcore.lib's object equals the exe (sdk-vs-exe 4 is the data after the code). Not worked
-   further: an allocator case like DXT3 (rwnum left 81ea70 for the same reason) */
-/* VC6 log (rwl2): allocator, the same cause as _rwD3D9DecompressDXT3's (na15's note above it). The inliner agrees
-   with the original: GetColorBlockColors (555) and DecodeColorBlock (144) are inlined, leaving 301 of the budget, and
-   DecodeAlpha3BitLinear (675) is called. The inlined DecodeColorBlock's row counter r is again prio -24 (weight 56) and
-   is coloured after the six-register texel temporaries, so it gets ebx. */
-/* (rw7) 42 instructions off: the original keeps the texel pointer in the srcPixels slot and col_3 in ebp for the colour
-   loop; VC6 gives ebp to the pointer and reads col_3 from memory, with the row counters swapped as in DXT3. Unchanged:
-   pBlock's step in the for statement (41) or before the call, a copy of pImPos for the colour loop, the pointer as a row
-   pointer stepped by 4 or an index, the colours passed by value, the alpha call first (58) */
-/* The frame and registers, as in _rwD3D9DecompressDXT3 */
+/* Matches with DecodeColorBlock's per-case pointer steps (see there), and pBlock's second step in the for statement
+   as in _rwD3D9DecompressDXT3, which puts the block pointer's `add edi, 10h` ahead of pBlock's (it was after it) */
 void
 _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels)
 {
@@ -444,7 +440,7 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
         /* 16 bytes a block: the interpolated alpha, then the colours */
         pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
 
-        for (i = 0; i < xblocks; i++)
+        for (i = 0; i < xblocks; i++, pBlock++)
         {
             pAlphaBlock = (const DXTAlphaBlock3BitLinear *)pBlock;
             pBlock++;
@@ -457,8 +453,6 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
                              (RwUInt32 *)&col_3);
 
             DecodeAlpha3BitLinear(pImPos, pAlphaBlock, width, alphazero);
-
-            pBlock++;
         }
     }
 }

@@ -881,6 +881,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // break; ...}`, and `pNode->Width != 0`. The blocks log shows our loop test L37086@877 falling into a separate jump
 // block (L39683@877) ahead of the else arm, which ends the block the first loop pulls to the top; the original's pull
 // must have ended after the chain instead.
+// (simsched, 2026-11-14) Not the scheduler: rank-drafts counts it as order only, but what moves is a chain of whole
+// blocks with their jumps, and a jcc or jmp ends a scheduler region (#2528), so no priority or region cut can move it.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

@@ -113,7 +113,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6a7650,src/Game/Vehicles/Automobile.cpp,?VehicleDamage@CAutomobile@@UAEXMGPAVCEntity@@PAVCVector@@1W4eWeaponType@@@Z,matching,3760,90,847fd0,32,cc,847fd0
 6a8500,src/Game/Vehicles/Automobile.cpp,?ProcessFlyingCarStuff@CAutomobile@@UAEXXZ,matching,128,90,,,,
 6a8580,src/Game/Vehicles/Automobile.cpp,?SpawnFlyingComponent@CAutomobile@@QAEPAVCPhysical@@HI@Z,matching,1664,90,847ff0,32,cc,847ff0
-6a8c00,src/Game/Vehicles/Automobile.cpp,?ProcessBuoyancy@CAutomobile@@QAEXXZ,nonmatching,2688,90,848010,80,cc,848010
+6a8c00,src/Game/Vehicles/Automobile.cpp,?ProcessBuoyancy@CAutomobile@@QAEXXZ,matching,2688,90,848010,80,cc,848010
 6a9680,src/Game/Vehicles/Automobile.cpp,?ProcessHarvester@CAutomobile@@QAEXXZ,matching,1568,90,848060,32,cc,848060
 6a9ca0,src/Game/Vehicles/Automobile.cpp,?Teleport@CAutomobile@@UAEXVCVector@@E@Z,matching,208,90,,,,
 6a9d70,src/Game/Vehicles/Automobile.cpp,?ProcessSwingingDoor@CAutomobile@@QAEXHW4eDoors@@@Z,matching,1168,90,848080,32,cc,848080
