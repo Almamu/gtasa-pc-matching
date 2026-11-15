@@ -368,6 +368,10 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
+// (fresh, 2026-11-15) TowardPlayerUnit is now stored x then y, the original's text: libGTASA's line table has it (see
+// solo40 below) and Steam agrees - on current main VC10 is 19 masked instructions off Steam's 466360 with it against
+// 25 with y first (helpers/steamw/seq2.py over `dual.py --nonmatching --diff`). cl 13 goes 36 -> 40 masked (the
+// DotProduct's sum, z x y in the original); with both witnesses on x first, that sum's order has another cause.
 // (solo68, 2026-11-14) Under CVector's form A: cl 13 36 masked instructions off, VC10 30 normalised (57 bytes), and
 // those are the TowardPlayerUnit store order (Steam stores x first, as the line table has it) and the fadd operand
 // orders below. Android's x-then-y order takes VC10 to 24 (48 bytes: only the four `+= OurMat.GetTranslate()` sums and
@@ -434,8 +438,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     DiffUnit = Diff;
     DiffUnit.Normalise();
 
-    TowardPlayerUnit.y = -DiffUnit.x;
     TowardPlayerUnit.x = DiffUnit.y;
+    TowardPlayerUnit.y = -DiffUnit.x;
     TowardPlayerUnit.z = 0.0f;
     TowardPlayerUnit.Normalise();
 
