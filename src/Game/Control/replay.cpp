@@ -831,6 +831,8 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // the test goes) are all straightened before the scheduler runs (the log has `merge`, `pull` and `copy` ahead of
 // `sched`; only `order final` after it), and a frame local's load never depends on stores through pMatrix, so Right
 // can't gain successors (its address stored in a static pointer changes nothing).
+// (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
+// whole case (it differs from +44 on).
 void sub_45d060()
 {
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
@@ -1141,6 +1143,8 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 // other way round, an else-if chain and a ternary into the local didn't move it. The second clamp's lower test is
 // `!(x > 3.0f)` (the original's `je`), not `x <= 3.0f`. Offset assigned from a CVector or member by member, and Cos
 // written out at each use, changed nothing that's left.
+// (asm2, 2026-11-15) `CVector CamPos = CVector(unk_97f678, unk_97f674, unk_97f670) + Offset;` (the target first) is
+// 91 masked instructions against 8.
 void CReplay::ProcessLookAroundCam()
 {
     if (bAllowLookAroundCam)

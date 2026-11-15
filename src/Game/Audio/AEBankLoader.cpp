@@ -185,6 +185,9 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 // Sounds[Sound + 1] and first in its arm, the Offset update after NumSectors and the NumBytes store after Sector.
 // Left: pSound and NextOffset swap eax/ecx in that arm, so the size lands in eax and BankOffset isn't reread. The
 // original's own order (NumBytes stored right after Size, then Offset) is 40-113 off in every combination with these.
+// (asm2, 2026-11-15) An identity inline probe round pSound, NextOffset, Size or BankOffset in the join block, `pSound =
+// pSound;`, `Size = NextOffset; Size -= ...`, `-BankOffset + NextOffset`, a BankOffset local and Int32 casts: all 15
+// masked, the same IL.
 void CAEBankLoader::readAudioStreams()
 {
     for (int i = 0; i < 50; i++)
@@ -341,6 +344,8 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 // Tried (n4a): the next offset through a local or an if, the size through a local (45 instructions), the subtraction
 // turned round, Sounds[curSound + 1] through the current entry's address: the entry's address still isn't worked out
 // ahead of the ternary.
+// (asm2, 2026-11-15) A `tBankSlot &Slot = m_pBankSlotData[curBankSlot];` reference for every use is 27 masked; brackets
+// round each early read, compare and subtraction leave it at 16 (integer brackets add no node).
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
 {
     for (int VirtualChannel = 0; VirtualChannel < 300; VirtualChannel++)
