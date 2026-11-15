@@ -1194,6 +1194,12 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (asm5, 2026-11-15) The two `vecOffset.z = m_fGroundZCoord + fZBlend * (...)` copies shared by a goto (either one
+// jumping into the other's statement) give dupetail's +1: 74 masked instructions to 21 with stack offsets masked
+// (rank-drafts --stack), 293 to 242 without. But vecOffset then has 35 frame references (key 2916) against 36 (key
+// 3000, tied with bIsUpsideDown, fXBlend and vecRoadHeight as the original's slots need), so bIsUpsideDown and the
+// slots below move by 12; and registers still differ after the rewritten bytes (6518a9: `mov ecx, [esp+48h]; push
+// ecx` here, `mov eax, [esp+3Ch]; push eax` in the original). Not kept.
 // (dupetail, 2026-11-15) #2551's lever (cl colours before it merges tails) read against the tie: pAnim's range runs
 // from `if (pAnim)` to GetLocalPositionToOpenCarDoor's argument and pays -n in about 110 blocks it spans
 // unreferenced, tv1778 lives in blk67 alone, so any change has to take ranges off pAnim's spanned blocks. Writing a

@@ -2251,6 +2251,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // EvaluateTarget's arguments are now the original's (126 -> 93 bytes). Left: FindObjectsInRange's `false`s from esi
 // (above), and the loop latch's two reloads (pool and the slot offset), split pieces the colourer gives edx/ecx where
 // the original has ecx/edx, which no scratch pick touches.
+// (asm5, 2026-11-15) Tails shared by gotos (2026-11-15-2120's lever), each alone: the final `return true` reached from
+// the ped arm, the lock-on's `return false` jumping to the last one, 20 masked as before; the ped arm jumping to the
+// other arm's store (40) or to its SetWeaponLockOnTarget (59); the spray can's lock-on jumping to the last return
+// true (32).
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
