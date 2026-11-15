@@ -3180,6 +3180,15 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // (n3a) The first wake points' fade is `alpha * n / 3.0f`: the original multiplies by the point number and then by the
 // constant, as this does (`*= n / 3.0f` loads the point first). Still 31 instructions: vec2dDirA stays on the x87 stack.
 // GetMatrix() for m_pMat, a member-wise dirA copy, 1-4 valued dummy locals and the parentheses search changed nothing.
+// (idaframe, 2026-11-15) The frame list's walk is C2's block list, which is the `blocks ... order regs` instruction
+// order (checked with a hook marking each block in the `frame refs` line). The four 3-reference slots go by the walk
+// position at which each variable reaches 3: fWaveZ at the call (its second lea), tv601/tv602 in the inner latch,
+// LoopBoats in the outer one (ida/frame kit/order.py). The original has fWaveZ last, so it reached 3 after LoopBoats:
+// its call was walked after the outer latch, or fWaveZ had only 2 counted references. Other counts give other slots
+// (tv601, tv602 or LoopBoats with a fourth joins an older slot). No change to the four from: fWaveZ assigned at the top
+// of either loop (cl hoists the store to the start), declared in the outer body, the inner body or the if, a `float &`
+// to it passed for both, a `for` outer loop (with and without a `break` for the NULL boat), `if (!bRenderSegment) {}
+// else`, `== true`.
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);

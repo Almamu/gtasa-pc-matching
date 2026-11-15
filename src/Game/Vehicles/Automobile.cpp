@@ -6482,57 +6482,13 @@ void CAutomobile::PreRender()
 }
 #endif
 
-#ifdef NONMATCHING
-// (solo60, 2026-11-14) Read against the EH alias rule (docs/decompiling.md#exception-handlings-aliases, which replaced
-// the last-declared-local rule gline used): `frame-model.py original` puts GetSpeed's $T at the original's -204, in the
-// damage calculators' slot, and the heli's operator/ results ($T51939, $T51941) in a 12-byte slot of their own at -172.
-// That is exactly the packing with $T unmarked: it is live with the dry loop's other temporaries, so it refuses every
-// slot and makes a new one, and the calculators (20 bytes, packed after it) join that newest slot. Here the dry loop
-// body is the last group in source order (sym=143, on 26 calls outside any EH state), so $T is live with everything.
-// So the original had a later group, or no group for that block, and the DWARF has no local after line 4825 to give
-// one: its last locals are fTemp and radius (constant 0, declared before the loop) and lines 4827-4895 have no rows.
-// Not tried by compiling: any invented later block would be a FAKEMATCH.
-// (fsb, 2026-11-13) frame-model.py, with the diff realigned by instruction text (all 108 named stack operands line up):
-// unlinking the GetSpeed result ($T, 1 reference) from the two damage-response calculators alone gives every one of
-// the original's slots (11 of 11 groups, the heli suck-down temporaries and the events 12 bytes higher included), so
-// that is the whole difference. Unchanged (same 75 bytes, the result still in every address-taken variable's list):
-// GetSpeed's result discarded, copy-initialised into a local in the if, assigned to a local declared in the if or in
-// the loop body, or declared at the function's top.
-// (steam3, 2026-11-14) Steam's 6d6d70 is this function (`likely` pair: 802 instructions on both sides, the same body
-// slot for slot). VC10 is 17 off: Steam's mass ratio is Android's `m_fMass * 0.008f * 1.05f / m_fBuoyancyConstant`
-// (the re-release's text; here it costs cl 13 24 -> 28), a few x87 orders in CVector::operator*= (Steam's header), and
-// the unwind funclet of the first event names [ebp-0A0h] where VC10's names [ebp-0ACh], the slot the body uses in
-// both. No lead for the 12-byte slot difference below.
-// (gline, 2026-11-14) This is W7's rule: the GetSpeed result ($T, the last address-taken thing declared) gets the slot
-// just under the EH record (-24) and everything else is 12 bytes lower, at the original's frame size. Android's line
-// table has the dry loop's rows at 4819-4826 (for, if, IsWater, vecWheelPos, GetSpeed) and nothing from 4827 to the
-// function's brace at 4895: 68 lines clang dropped after GetSpeed (the splash code fTemp and radius belong to). PC
-// has no code from them either, and an address passed only to code that leaves nothing doesn't take the mark (W7), so
-// these lines don't explain it.
-// (frm, 2026-11-13) Frame log (main's `frame var` lines): the original shares the GetSpeed result's slot ([esp+40h])
-// with the two damage-response calculators. Here the result ($T, one reference: the lea of the hidden return pointer)
-// has no store before it, so C2 takes it as live everywhere: every address-taken variable's `live:` list (both
-// calculators, the four events, both vecNorms) names it, and it gets a new 12-byte slot of its own. Named and
-// copy-initialised in the loop (`CVector vecWheelSpeed2 = GetSpeed(...)`, RVO into the local) it's the same; the dry
-// branch first (main test negated) is 2133 bytes off. So the original's result had a def before the call in C2's eyes,
-// or wasn't reached from the other arm: find a form where the hidden-pointer temporary isn't upward-exposed.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: stack slots, no logged stage (GetSpeed
-// result, heli suck-down temporary, event objects).
-// (tinyV, 2026-11-12) No change to the slots from: the suck-down force in a named CVector (copy-initialised: 6
-// instructions worse; assigned: the same), its factors reordered or bracketed, the wheel speed through a CVector copy
-// or constructor, the wheel position as one bracketed sum, or the statement generators (gp3b gen.py, all but
-// swap/move).
-/* 75 bytes off, the same size as the original. PC computes the splash colour and throws it away, so only the three
-   CTimeCycle calls and the rand are left: no conversion of the colours to bytes, and no dummyColor; nor do Android's two
-   splash colours in the dry branch leave any code (done). Bike.cpp's forms (MAX(0.01f, time step), the mass ratio
-   divided before the 1.05f, IsPlayer() and AffectsPed() with no == true), MAX(1.0f, ...) for the heli's suck-down and
-   447 tested before 417 (done). Still different: stack slots only. The original puts the dry branch's GetSpeed result
-   at [esp+0x40] and the heli's -2.0f * BuoyancyForce / fSuckDownMult at [esp+0x5c]; cl puts the first just under the EH
-   record and the second at [esp+0x3c], with the event objects 12 bytes lower. Where vecWheelSpeed and vecWheelPos are
-   declared (or whether they're named at all) and Android's unused vecOldMoveSpeed don't move them, nor does the GetSpeed
-   result in a named local, the main test inverted (dry branch first) or Android's CRGBAs (those leave stores) */
-// Also tried (2026-11-12): brackets round every call of each inline in turn, a parentheses search with product terms
-// (nr2/pg3.py), and (*m_pMat) for GetMatrix() at each subset of the four sites: no change.
+// PC computes the splash colour and throws it away, so only the three CTimeCycle calls and the rand are left. Its frame
+// follows the EH alias rule (docs/decompiling.md#exception-handlings-aliases): the last block in source order that
+// declares an address-taken local gives every call outside an EH state its alias. With GetSpeed's result ($T) in the
+// last such block, $T is live from the first call to the last and gets a slot of its own; in the original it shares
+// the damage calculators' slot. Android's line table has nothing for lines 4827-4895 after GetSpeed (the splash code
+// clang dropped, fTemp and radius belong to), and a block of its own there with a local built by an inline constructor
+// makes the last group and frees $T, with no code: then the function matches (idaframe, 2026-11-15).
 void CAutomobile::ProcessBuoyancy()
 {
     CVector CentreOfBuoyancy;
@@ -6746,11 +6702,15 @@ void CAutomobile::ProcessBuoyancy()
                 vecWheelPos = m_aWheelColPoints[i].GetPosition() + 0.3f * GetMatrix().GetUp() - GetPosition();
                 vecWheelSpeed = GetSpeed(vecWheelPos);
                 // the rest of the loop body (splash particles, using fTemp and radius) left no code
+                {
+                    // FAKEMATCH (#2552): a block of its own with an address-taken local is needed (see above); the
+                    // local's name and initialiser are guesses
+                    CVector vecSplash(0.0f, 0.0f, 0.0f);
+                }
             }
         }
     }
 }
-#endif
 
 // not in Android's source: PC's replay mode, 1 the playback (as AERadioTrackManager.cpp declares it)
 class CReplay
