@@ -417,6 +417,16 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (colgap, 2026-11-15) Exact numbers from the per-block hook (#2451): FirstWord needs 22 points, not 23 - at a tie
+// FirstWord's higher order (285 > 188) colours it first, so -38 is enough (or Centre's range at -60). FirstWord is
+// referenced in blk3 (+10), blk13 (+8), blk48 (+28), blk65 (+8) and blk69 (+12), and is NOT live through the newline
+// arm (blk15-47), so it only loses where Centre's range (blk7-59) loses too, plus blk4-6 (-18) and blk60-73 (-36).
+// The original's five FirstWord instructions are ours, so the 22 must come from a reference that leaves no code or
+// from n: one more FirstWord def/use in a w=2 block it lives through with n >= 3 and Centre isn't in (blk5/blk6: +22
+// exactly, blk64: +34), or blk52 (+28, Centre -2), or blk57 in the w=4 inner loop (+44, Centre -4); or Centre one
+// reference block fewer (blk48: -28 and more). `bool8 FirstWord = true;` at the declaration, or FirstWord and
+// LastWordEndx set ahead of the fCurrentX test: -54 (+6). fCurrentX by if/else, `FirstWord == false` in either test,
+// the last two statements swapped: -60.
 // (fresh, 2026-11-15) Still 45 masked. Colour log (#2451) on current main: in the first pass the split range of
 // Details.Centre's byte (`?Details@CFont@@...A`, id 28, prio -38, order 188) is the last one coloured and takes ebx
 // (`mov bl, [Details+19h]` at the loop's first test, kept across the calls), then FirstWord (id 17, prio -60, order

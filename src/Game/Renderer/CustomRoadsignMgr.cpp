@@ -555,6 +555,11 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
 }
 
 #ifdef NONMATCHING
+// (tvapply, 2026-11-15) #2579's late-temp log: tv1094 and tv1098 aren't made by the function VN walk but by the vertex
+// loop's block VN, after the whole function's walk (405 entries), its store entries and the post-VN passes (455th of
+// 1027). So a node ANYWHERE in the function moves them, not only ahead of the loop: they need +50 (tv1144/tv1148), or
+// one more early pool (7 early temps) and +18. Writing the twelve scales as `v.c = (v.c * scale.c)` gives +46 (a pool
+// and 14), but the brackets stop the vertex copies folding into the scales (frame 3c -> 48h, 671 bytes).
 // (symnum, 2026-11-15) Redone with #2565's rule (numbers given at first use, in pass 1, never freed there), with the
 // sym/free hooks: pass 1 numbers trans where `RwV3d trans = {...}` first refers to it, $238 with its members right after
 // (x $239, y $241, z $243), scale at its initialiser ($184, y $187) and vtab's members before that (176-182). The adds

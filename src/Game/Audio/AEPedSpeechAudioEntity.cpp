@@ -88,6 +88,14 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 extern float unk_8c80e8;
 
 #ifdef NONMATCHING
+// (colgap, 2026-11-15) Correction to the notes below: the original ALSO keeps constant 2 in ebx (`mov ebx, 2` then
+// `cmp word ptr [esi+92h], bx` twice, at the same place as ours), so giving that constant a register is the
+// original's choice, not the gap. Per-block hook (#2451): in the first pass constant 2 (id 3) spans blk5 (the
+// GameState compare) to the end at -78 and is dropped; in the recolouring pass its range runs only blk31-50 (from the
+// first m_PedType test) at -17, weight 1 (its two memory-operand compares less one), and takes ebx. Keeping it out
+// (weight 0, one compare fewer, or ebx and ebp taken first) would lose the original's `cmp [esi+92h], bx`. What
+// differs is only where ebx and ebp are SAVED (entry here, with edi after the third test in the original), which no
+// priority in this log decides.
 // (blkord, 2026-11-15, #2564's block-order rule) The block order isn't the gap: at `order regs` each early return is
 // its own in-line block (`@123 jmp L88695`, the reverse postorder taking each test's skip target first), the `||`
 // returns' blocks late as the rule says, and edi's save already lands after the third test. ebx is saved at entry

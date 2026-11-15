@@ -354,6 +354,13 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 }
 
 #ifdef NONMATCHING
+// (colgap, 2026-11-15) Not a priority gap. tv684's free set is only ebx/ebp (visit free=50: rep movsd takes
+// esi/edi/ecx, the loop's calls eax/ecx/edx), and `this` (316) and pColData (300) take both first, so it is dropped
+// at 31 whatever its priority short of +270 - and kept in a register it would have no store at all, where the
+// original stores it. The second pass's piece (id 50, prio 24, eax) covers the test's block and the if's block (pass
+// 1, blk15-16), the memory part the loop, exactly as the original's code needs; only the store's place differs (at
+// the def here, at the end of the register piece there). So the lever is how colour_spill_dropped_ranges (1074d99c)
+// places a split range's store, not a use, def or block weight.
 // (sweep10, 2026-11-15) Register model (#2451) on the colour log: tv684 (the test's load, which copy propagation makes
 // one range with pParentFrame, the matrix copy and the parent's read) is dropped in the first round (prio 31, behind
 // this and pColData) and coloured again as a split piece (id 50, prio 24, eax) over the if's own uses; its memory home

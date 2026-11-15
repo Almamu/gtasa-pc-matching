@@ -162,10 +162,6 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the names are ours; Android has IsFlagSet
-    bool IsPartial() { return m_bPartial; }
-    bool IsMovement() { return m_bMovement; }
-    bool IsFacial() { return m_bFacial; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
     float GetTimeStep() const { return m_fTimeStep; }

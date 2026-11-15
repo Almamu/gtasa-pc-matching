@@ -21,7 +21,6 @@ class CCopPed : public CPed
 public:
     bool m_bRoadBlockCop;  // 0x79c
     bool m_bRemoveIfNonVisible;  // 0x79d
-    uint8 _pad79e[0x2];
     int32 m_CopType;  // 0x7a0
     Int32 m_nStuckCounter;  // 0x7a4
 protected:

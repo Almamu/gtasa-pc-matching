@@ -839,7 +839,13 @@ void CAESoundManager::Service()
                     if (pTempSound->GetUnpausable())
                     {
                         AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                        // FAKEMATCH (#2340): brackets round this product and the unpaused arm's, for C2's numbering
+                        // FAKEMATCH (#2340): brackets round this product and the unpaused arm's, for C2's numbering.
+                        // (tvapply, 2026-11-15) #2579's late-temp log: the lengths pointer (tv2701 bare) is an unroller
+                        // induction expression of the start-percentage loop and the sound's (tv2782) a strength
+                        // reduction temp of the same loop, always 81 apart, so the original's order needs only the first
+                        // to be 3 mod 4: any net +2 (mod 4) late temps anywhere in the function walk. Android's direct
+                        // m_SoundReference reads at its three sites are byte-neutral but -1; its pTempSound-first test,
+                        // `<< n` flags, mask test for bit 9, stop-loop arm order and timer stores all change the code
                         AEAudioHardware.SetChannelFrequencyScalingFactor(
                             m_AudioHardwareHandle, i,
                             (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *

@@ -23,7 +23,7 @@ extern CControllerConfigManager ControlsManager;
 extern "C" float BigMessageInUse[8];
 
 CQueuedMessage CMessages::BIGMessages[7][4];
-CQueuedMessage CMessages::BriefMessages[8];
+CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
 CPreviousMessage CMessages::PreviousBriefs[20];
 
 void CMessages::Init()
@@ -39,7 +39,7 @@ void CMessages::Init()
         }
     }
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_NUM_BRIEF_MESSAGES; C++)
     {
         BriefMessages[C].pMessage = NULL;
         BriefMessages[C].pShortMessage = NULL;
@@ -143,7 +143,7 @@ void CMessages::Process()
             BriefMessages[0].pMessage = NULL;
 
             CopyIndex = 0;
-            while (CopyIndex < 7 && BriefMessages[CopyIndex + 1].pMessage != NULL)
+            while (CopyIndex < MAX_NUM_BRIEF_MESSAGES - 1 && BriefMessages[CopyIndex + 1].pMessage != NULL)
             {
                 BriefMessages[CopyIndex] = BriefMessages[CopyIndex + 1];
                 CopyIndex++;
@@ -243,10 +243,10 @@ void CMessages::AddMessage(char *pText, UInt32 Duration, UInt16 Colour, bool bAd
     GetGxtStringLength(TestString);
 
     Index = 0;
-    while (Index < 8 && BriefMessages[Index].pMessage != NULL)
+    while (Index < MAX_NUM_BRIEF_MESSAGES && BriefMessages[Index].pMessage != NULL)
         Index++;
 
-    if (Index < 8)
+    if (Index < MAX_NUM_BRIEF_MESSAGES)
     {
         BriefMessages[Index].pMessage = pText;
         BriefMessages[Index].Colour = Colour;
@@ -314,7 +314,7 @@ void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
         }
     }
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_NUM_BRIEF_MESSAGES; C++)
     {
         BriefMessages[C].pMessage = NULL;
         BriefMessages[C].pShortMessage = NULL;
@@ -323,7 +323,7 @@ void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
 
 void CMessages::ClearSmallMessagesOnly()
 {
-    for (Int16 C = 0; C < 8; C++)
+    for (Int16 C = 0; C < MAX_NUM_BRIEF_MESSAGES; C++)
     {
         BriefMessages[C].pMessage = NULL;
         BriefMessages[C].pShortMessage = NULL;
@@ -665,10 +665,10 @@ void CMessages::AddMessageWithNumber(char *pText, UInt32 Duration, UInt16 Colour
     GetGxtStringLength(TestString);
 
     Index = 0;
-    while (Index < 8 && BriefMessages[Index].pMessage != NULL)
+    while (Index < MAX_NUM_BRIEF_MESSAGES && BriefMessages[Index].pMessage != NULL)
         Index++;
 
-    if (Index < 8)
+    if (Index < MAX_NUM_BRIEF_MESSAGES)
     {
         BriefMessages[Index].pMessage = pText;
         BriefMessages[Index].Colour = Colour;
@@ -792,10 +792,10 @@ void CMessages::AddMessageWithString(char *pText, UInt32 Duration, UInt16 Colour
     GetGxtStringLength(TestString);
 
     Index = 0;
-    while (Index < 8 && BriefMessages[Index].pMessage != NULL)
+    while (Index < MAX_NUM_BRIEF_MESSAGES && BriefMessages[Index].pMessage != NULL)
         Index++;
 
-    if (Index < 8)
+    if (Index < MAX_NUM_BRIEF_MESSAGES)
     {
         BriefMessages[Index].pMessage = pText;
         BriefMessages[Index].Colour = Colour;
@@ -891,7 +891,7 @@ void CMessages::ClearThisPrint(char *pText)
                 BriefMessages[0].pMessage = NULL;
 
                 CopyIndex = 0;
-                while (CopyIndex < 7 && BriefMessages[CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BRIEF_MESSAGES - 1 && BriefMessages[CopyIndex + 1].pMessage != NULL)
                 {
                     BriefMessages[CopyIndex] = BriefMessages[CopyIndex + 1];
                     CopyIndex++;
@@ -915,7 +915,7 @@ void CMessages::ClearThisPrint(char *pText)
                 BriefMessages[Index].pMessage = NULL;
 
                 CopyIndex = Index;
-                while (CopyIndex < 7 && BriefMessages[CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BRIEF_MESSAGES - 1 && BriefMessages[CopyIndex + 1].pMessage != NULL)
                 {
                     BriefMessages[CopyIndex] = BriefMessages[CopyIndex + 1];
                     CopyIndex++;

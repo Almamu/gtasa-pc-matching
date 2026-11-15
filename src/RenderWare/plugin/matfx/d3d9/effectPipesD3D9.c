@@ -2721,6 +2721,15 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (rwheld, 2026-11-15) AA1 (a call's argument named in a local) doesn't move it: the matrix, the dispatch or both
+   (either order) in locals ahead of the UV call, the matrix declared at the top, an aggregate local for it,
+   `uvAnim[0].baseTransform`, a cast, `if (uvAnim)` / `NULL != uvAnim`, the UV call after the if/else, uvAnim set
+   through a void cast or pointer arithmetic, and libGTASA's raster locals (baseRaster, dualRaster) in the palette test
+   all leave the same 6; dualData set after the call or uvAnim through MATFXMATERIALGETDATA give 78. All three loads
+   are one turn of VC6's eax, ecx, edx rotation: ours goes lea ecx (dualData), edx (dispatch), then eax for the matrix
+   (matFXData's register, free at its last use), so in the original either eax was still busy at the matrix load or
+   one more turn was taken between the dispatch's load and the matrix's (an instruction generated and then removed,
+   such as a reload of uvAnim from its slot, which eax already holds). Everything after follows that one turn. */
 /* (rwz2, 2026-11-15) #2542's helper-parameter rule: the UV animation call (`if (uvAnim != NULL)
    _rpD3DVertexShaderSetUVAnimMatrix(uvAnim->baseTransform, dispatch);`) in a static __inline helper taking (uvAnim,
    dispatch), or the palette test in one taking (baseTexture, dualTexture), is inlined (sizes 34 and 69) and leaves

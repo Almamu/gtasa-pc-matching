@@ -57,6 +57,15 @@ extern "C" RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);
 void nvc(RpAtomic *pAtomic, RwBool bForce);
 void sub_5d72c0(RpClump *pClump, RwBool bForce);
 
+// FAKEMATCH (#2103): this file emits PC's copy (5329f0). Android and the DWARF declare it in World.h with no body, and
+// Android's text reads ms_listMovingEntityPtrs directly; the body is here, behind World.h's declaration, because a
+// header body costs more symbols in the count-fragile units that read World.h, and which of this file's four uses go
+// through it isn't known (all four do here) (hdrcopy)
+inline CPtrListDoubleLink &CWorld::GetMovingEntityPtrList()
+{
+    return ms_listMovingEntityPtrs;
+}
+
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -614,7 +623,7 @@ void CEntity::CreateRwObject()
                 else
                 {
                     CPtrNodeDoubleLink *pMovingListNode = new CPtrNodeDoubleLink(this);
-                    pMovingListNode->Add(CWorld::ms_listMovingEntityPtrs);
+                    pMovingListNode->Add(CWorld::GetMovingEntityPtrList());
                 }
 
                 if (m_pLod && m_pLod->m_pRwObject && RwObjectGetType(m_pLod->m_pRwObject) == rpCLUMP)
@@ -677,7 +686,7 @@ void CEntity::AttachToRwObject(RwObject *pObj, bool bUpdateMatrix)
                 else
                 {
                     CPtrNodeDoubleLink *pMovingListNode = new CPtrNodeDoubleLink(this);
-                    pMovingListNode->Add(CWorld::ms_listMovingEntityPtrs);
+                    pMovingListNode->Add(CWorld::GetMovingEntityPtrList());
                 }
             }
         }
@@ -702,7 +711,7 @@ void CEntity::DetachFromRwObject()
         CBaseModelInfo *pModel = CModelInfo::GetModelInfo(m_nModelIndex);
         if (pModel->GetModelType() == MI_TYPE_CLUMP && ((CClumpModelInfo *)pModel)->GetIsAnimated() &&
             !GetIsTypeObject())
-            CWorld::ms_listMovingEntityPtrs.Remove(this);
+            CWorld::GetMovingEntityPtrList().Remove(this);
 
         DestroyEffects();
     }
@@ -740,7 +749,7 @@ void CEntity::DeleteRwObject()
         CBaseModelInfo *pModel = CModelInfo::GetModelInfo(m_nModelIndex);
         if (pModel->GetModelType() == MI_TYPE_CLUMP && ((CClumpModelInfo *)pModel)->GetIsAnimated() &&
             !GetIsTypeObject())
-            CWorld::ms_listMovingEntityPtrs.Remove(this);
+            CWorld::GetMovingEntityPtrList().Remove(this);
 
         DestroyEffects();
 

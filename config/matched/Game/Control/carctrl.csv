@@ -61,6 +61,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4210d0,src/Game/Control/carctrl.cpp,?GetSpeedX@CVehicleStateEachFrame@@QAEMXZ,matching,32,90,,,,
 4210f0,src/Game/Control/carctrl.cpp,?GetSpeedY@CVehicleStateEachFrame@@QAEMXZ,matching,32,90,,,,
 421110,src/Game/Control/carctrl.cpp,?GetVehicleClass@CVehicleModelInfo@@QBEHXZ,matching,16,90,,,,
+421120,src/Game/Control/carctrl.cpp,?IncreaseNumTimesUsed@CVehicleModelInfo@@QAEXXZ,matching,32,90,,,,
 421140,src/Game/Control/carctrl.cpp,?IsCutsceneRunning@CCutsceneMgr@@SA_NXZ,matching,16,90,,,,
 421150,src/Game/Control/carctrl.cpp,??0CTaskComplexLeaveAnyCar@@QAE@H_N0@Z,matching,48,90,,,,
 421280,src/Game/Control/carctrl.cpp,?GetIsTree@CAtomicModelInfo@@QBEIXZ,matching,32,90,,,,

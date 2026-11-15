@@ -363,6 +363,7 @@ public:
     int8 GetCurrentCommand() const { return m_nLastCommand; }
     float GetStrikeDamage(CPed *pPed);
     bool BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove);
+    static float GetBaseAttackRange();
     static eMeleeCombo GetComboType(char *pComboName);
     static void LoadMeleeData();
     static uint8 GetHitLevel(const char *pString);

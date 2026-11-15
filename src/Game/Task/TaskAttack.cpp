@@ -75,6 +75,19 @@ CCollisionData CTaskSimpleFight::m_sStrikeColData;
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 
+// FAKEMATCH (#2103): this file emits PC's copies of both (61c170, 61c1e0). Android and the DWARF declare them in the
+// class with no body; the bodies are here, behind those declarations, because a header body costs more symbols in
+// every count-fragile unit that reads WeaponInfo.h or TaskAttack.h (hdrcopy)
+inline float CWeaponInfo::GetAnim2FireTime()
+{
+    return m_anim2FireTime;
+}
+
+inline float CTaskSimpleFight::GetBaseAttackRange()
+{
+    return m_aComboData[MCOMBO_UNARMED_1 - MCOMBO_UNARMED_1].fGroupRange;
+}
+
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -3182,10 +3195,11 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed *pPed)
     {
         {
             // the original loads the first set's time and then replaces it (fld, then fstp st(0) and fld), where Android
-            // passes the test to GetAnimFireTime
+            // passes the test to GetAnimFireTime; the second set's time is read through GetAnim2FireTime, whose copy
+            // this file emits (61c170)
             float fFireTime = pWeaponInfo->GetAnimFireTime(false);
             if (m_pAnim->GetAnimId() == ANIM_WEAPON_THROW_HI)
-                fFireTime = pWeaponInfo->GetAnimFireTime(true);
+                fFireTime = pWeaponInfo->GetAnim2FireTime();
             if (m_pAnim->GetCurrentTime() > fFireTime &&
                 m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= fFireTime &&
                 m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
@@ -4067,7 +4081,7 @@ void CTaskComplexKillPedOnFootMelee::CalculateSearchPositionAndRanges(CPed *pPed
     if (pPed->GetPedIntelligence()->GetTaskFighting())
         m_fArriveRange = ((CTaskSimpleFight *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack())->GetRange();
     else
-        m_fArriveRange = CTaskSimpleFight::m_aComboData[MCOMBO_UNARMED_1 - MCOMBO_UNARMED_1].fGroupRange;
+        m_fArriveRange = CTaskSimpleFight::GetBaseAttackRange();
     if (m_pTargetPed)
         m_vecTargetPos = m_pTargetPed->GetPosition();
 }

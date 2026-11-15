@@ -934,7 +934,11 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 
     TestDist = MaxRad + 30.0f;
     // FAKEMATCH (#1766): the brackets give C2 one more temporary ahead of DistNode2's (tv219 and tv256 for tv223 and
-    // tv218), which is what orders its x term's two GetCoors pointers as the original has them. Android has none
+    // tv218), which is what orders its x term's two GetCoors pointers as the original has them. Android has none.
+    // (tvapply, 2026-11-15) Those are early temporaries (c0), not late ones: #2579's log starts the late ones at tv608.
+    // tv223 is the last number of its pool, so one more early temporary anywhere from tv218's node to tv223's sends it
+    // to the next pool (tv256) and, by #2513's pool rule, should do the same (not measured). Android's operand order for the two Density tests and its
+    // `for (Tries = 0; ...)` don't move them
     TestDistSqr = (TestDist * TestDist);
 
     Tries = 0;
