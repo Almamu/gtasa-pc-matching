@@ -14,6 +14,9 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (asm5, 2026-11-15) Gotos don't delay the i == iHighestY arm's sunk: its copy ending in `goto` a label after the
+// outer else, or the copy written after the outer else and reached by a goto, all give 485 bytes (order regs keeps
+// the copy right after the loop).
 // (asm3, 2026-11-15) An invented debug reader as #2550's shared statement (`bool bDebug = false;` and `if (bDebug)
 // HitFunc(tempLeftValue, i);`) after the i == iHighestY arm's if/else, in its else arm, after the outer else's, or two
 // of those: all 485 bytes as before, so the flag folds before cross-jumping and leaves no join.

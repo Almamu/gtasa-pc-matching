@@ -947,6 +947,10 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm4, 2026-11-15) The colour log has srcTopRaster dropped twice (prio 9, then 15) and split: on the last colouring
+   its piece outside the loop (prio 52, order 12) is picked from edx esi ebx ebp, ecx being held by a range it
+   interferes with, and its loop piece (24) gets ecx; the original has both in ecx, so that outer piece has to be
+   coloured before whatever holds ecx, or not interfere with it. Measured only, no form tried. */
 /* A draft, not linked, but compiled: rwD3D9RasterRenderGeneric and its three callers (matching) need its convention,
    the raster in eax and the other two on the stack, which cl only gives while the raster's last use is the source
    rectangle (the point reads its offsets again, where reading srcRect back kept the raster on the stack). What's left

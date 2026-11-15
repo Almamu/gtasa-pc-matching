@@ -296,6 +296,10 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) No probe keeps invalidTrack a variable to its return (all `mov ax`, 1 masked): KeepIt round it as
+// OSErr, long or through err, a bDebug reader that uses err twice (`err = err + err`), two arms of a real test
+// (`if (movie)`) assigning the same constant, and a second def under a known-false `if (track)` inside the `!track` arm
+// (err, track's value or noErr): constant propagation folds them all. A volatile local is 12.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 4f2c60 (by hand: the only close Steam function). VC10 compiles this text
 // to it byte for byte, `mov eax, 0FFFFF827h` included, and every other form recorded below takes VC10 off Steam: the
 // nested `if (err == noErr)` blocks (cl 13 9 masked, 66 bytes; VC10 70 bytes), a merged `long` result (cl 13 7, 96;

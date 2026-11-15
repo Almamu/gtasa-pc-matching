@@ -561,6 +561,17 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
    28 left without a register: weight <= 0 (6 now: 2 for each of its four uses less 2), or edx taken by a range
    coloured ahead of it that overlaps b0-b15. The function's code is the SDK object's everywhere else, so no statement
    with code of its own fits; none found */
+/* (rwnat, 2026-11-15) What the two volatile reads (FAKEMATCH #2666) do, from the spill hook (#2677's rule). Plain, the
+   piece of numVerts over the tests and the sizes (4 uses less the entry load: weight 6, prio -14, free: edx) and
+   numTriangles' piece over its test and size (weight 2, prio -26, free: edx) are both coloured edx, so the constant
+   1 of `numTexCoordSets > 1` (`mov edx, 1; cmp edx, ebp` in the SDK object; weight 2, prio -25) is dropped. With the
+   volatile copy the tests use a range of their own (eax), numVerts' remaining piece has weight 0 and is deferred, and
+   the 1 takes edx; the volatile size read leaves numTriangles' test a memory operand. So both reads stand for ONE
+   requirement: the 1's range coloured edx ahead of those two pieces (prio above -14), after which Rule 4 drops both.
+   Unchanged (36 lines, or 12 with only numTriangles plain): a non-volatile copy of numVerts for the tests or the sizes
+   (any type, any place: VC6 folds it), Android's flags expression (58), `if (numTexCoordSets)`, `format &
+   rpGEOMETRYPRELIT` (41), the textured tests in the other order (55), gsize set after the flags, the triangles' size
+   with its operands swapped. No SDK macro adds a register-only use of 1 there */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format)
 {
     RpGeometry *geometry;

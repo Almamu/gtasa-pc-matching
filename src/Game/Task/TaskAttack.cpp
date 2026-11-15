@@ -1446,6 +1446,8 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (asm5, 2026-11-15) With currentCombo declared ahead of the chainsaw test, `do { } while (0);` round the second SWING
+// call and KeepIt (#2676) round its index leave pPed at 44 and tv1182 at 41: neither moves a block's weight.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 64ab10 (by hand). VC10 is 1494 bytes (123 masked instructions) off it,
 // largely where Steam leaves the function for code elsewhere (`jmp 64b265`) and drops a call this text makes, so the
 // re-release changed this code; no form tested.
@@ -6692,75 +6694,15 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
     return false;
 }
 
-#ifdef NONMATCHING
-// (asm3, 2026-11-15) Invented forms: FIXED_RHS as `if (nChooseSide == -1) nChosenFireDirection = 3;` keeps its own copy
-// (fallen into, cost 7) but leaves the cmp/jne (391 bytes); a goto to a label after the switch or to a `break;` as the
-// switch's last statement, and `if (nChosenFireDirection == -1)` (folded early), stay at 393.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 6481d0 (by hand: the only close Steam function). VC10 is 2 bytes off it:
-// AI_FWD_BAK's `nChooseSide == 2` arm is `mov al, dl` in Steam (as in 1.0) and `mov al, 2` in VC10 from this text.
-// FIXED_FWD/FIXED_BAK moved to the switch's top (after FIXED_RHS, between, or first), as libGTASA's rows put them: VC10
-// 2 to 4 bytes, cl 13 unchanged at 2 masked. No other form tried.
-// (fresh2, 2026-11-15) libGTASA's line table settles the first switch's case order. The original has 8 lines between
-// AI_SIDE's `else if (nChooseSide == 1)` (8289) and AI_FWD_BAK's anim test (8297), so FIXED_FWD and FIXED_BAK aren't
-// there; the switch's first 17 lines (8249-8266) hold them with FIXED_LHS and FIXED_RHS. Moving FIXED_FWD/FIXED_BAK
-// ahead of, between or after FIXED_LHS/FIXED_RHS changes nothing (2 masked: FIXED_RHS's own `mov al, 3; jmp`). The
-// blocks log shows `merge tail n=1 lines 6799 at@6800 -> L56436@6821 kept jmp@6823`: FIXED_RHS's copy is the Q deleted
-// after the table jump. In the original all three `mov al, 3; jmp` copies survive (FIXED_RHS, START_FROM_RHS, the LR
-// test), so no pair of them was ever merged. Another reading, by #2602: if FIXED_RHS's case had stayed a bare `jmp` to
-// the kept copy until the late layout pass, loop 2 would copy `mov al, 3; jmp` (cost under 20, no call) back in place
-// of it. In ours that jmp is threaded into the table first.
-// (w8g, 2026-11-14) Y3b's tested bool doesn't apply: the AI_SIDE side test as `else if ((nChooseSide == 1 ||
-// nChooseSide == 3) == true)` or as a plain `||` is 11 masked instructions (it loses the `== 1` arm's own `mov al, 1;
-// jmp`, which FIXED_LHS's table entry lands on). The pattern of the other fixed cases: each table entry lands on the
-// LAST copy of its constant in layout (FIXED_LHS on the side test's `mov al, 1` at 627972, FIXED_FWD on its `xor al,
-// al` at 6279a2, FIXED_BAK on the forward/back arm's `mov al, 2`), so FIXED_RHS would land on the LR arm's `mov al, 3`
-// (627969); the original keeps a copy of its own instead.
-// (idajmp, 2026-11-14) By the cross-jump rule read in C2 (docs/symptoms/2026-11-14-2316-*): a copy right after the
-// table jump survives only as P, the jump ahead in the end label's list, against fallen-into copies; as Q it merges at
-// any cost. So FIXED_RHS's `jmp` has to be ahead of START_FROM_RHS's and AI_SIDE's `mov al, 3` copies, which a direct
-// break never is (breaks sit in reverse source order, AI_SIDE's `else if` arm is threaded in front of all of them).
-// Written after AI_SIDE, with that arm's own break, its `jmp` is ahead, but it's laid out after AI_SIDE's last `jmp`
-// and swapped away (and the `== 3` arm becomes the constant). 15 orders/forms tried, none.
-// (x8g, 2026-11-14) Two of the original's forms, neither of which moves a byte (still the 2 of FIXED_RHS's copy): the
-// DWARF inlines CPed::GetHealth at the ped's health test (8211), so it's `GetHealth()` (line-diff's Ped.h hunk is gone);
-// the vehicle's test reads m_nHealth (no inline at 8212). And the second switch's anims are if/else, not `?:`: the
-// original's rows have the m_bSeatRHS test alone at column 7 (8324) and the range test five lines on (8329), which
-// line-diff now pairs one to one. The original's jump table sends FIXED_LHS, FIXED_FWD and FIXED_BAK into the side
-// tests' `mov al, 1`, `mov al, 2` and `xor al, al` arms, while only FIXED_RHS keeps a copy of its own (62793c), first
-// after the table jump; the `== 3` side arm loads `mov al, dl`, not the constant.
-// (gline, 2026-11-14) Android's line table has no line-0 row that points at a statement written twice: its fixed-style
-// cases merge into the START_FROM_* copies, which are phi constants (W2's caveat). The first switch's line (8249) is
-// 17 lines above START_FROM_LHS's test (8266), and AI_SIDE's side test (8289) is only 8 lines above AI_FWD_BAK's
-// (8297), so the original lists FIXED_FWD and FIXED_BAK at the top with FIXED_LHS and FIXED_RHS. That and two other
-// case orders compile to the same bytes here: cl lays the case blocks out by case value, not by source order.
-// (ch7, 2026-11-13) Two instructions left: the original keeps DRIVEBY_FIXED_RHS's own `mov al, 3; jmp` (62793c),
-// where cl sends that case into the copy of the AI_SIDE case's `nChooseLR == 1` arm (`merge tail n=1 ... kept
-// jmp@` that arm's); DRIVEBY_FIXED_LHS, FIXED_FWD and FIXED_BAK merge as the original's do.
-// What got it here from 131 lines: the three side styles fall through into each other, each with its own test of
-// m_nRequiredAnim and a break (the original has three `cmp [esi + 24h], edi; jne` to one shared side test, and
-// ANIM_STD_NUM in edi for those three only, the forward/back style comparing with the immediate; edi saved for the
-// whole function follows from that, as do nChooseSide's register and the switch index's); the side test as two ifs
-// (`== 1`, then `== 3`: the original assigns the constant 1 after the first and the variable after the second); and the
-// angle's ATan2 in a statement of its own ahead of the heading's subtraction.
-// Tried for the last copy: the two side assignments as constants or one of each, `||` for either pair (39), the fixed
-// cases after the side ones or right before left, the left/right chain as two ifs, a switch, the other way round or
-// with a break of its own in the m_nRequiredAnim arm (which makes the `== 3` assignment a constant and merges
-// FIXED_RHS into that instead).
-// (ch19, 2026-11-13) Read in C2 (10779cff, called from 107523d7 for every pair of unconditional jumps to one label):
-// a copy whose own start follows an unconditional jump always merges into any other jump's identical tail, and
-// one that's fallen into only if the tail costs more than 20. So FIXED_RHS's `mov al, 3; jmp`, a whole block after
-// the table jump, merges as long as any other `mov al, 3; jmp` to the switch's end exists when cross-jumping runs,
-// and the log shows it does whichever copy is taken away (the left/right arm's set to 2: it merges into the
-// `== 3` arm's, then a constant; that arm removed too: into START_FROM_RHS's). In the original it either wasn't a
-// block of its own then (something fell into it) or the other two copies didn't jump to the same label yet. Also
-// tried: FIXED_RHS first, last (with and without its break), after the side cases, before AI_ALL_DIRN, falling into
-// a `default: break;`, a default before it or at the end, AI_ALL_DIRN without its break.
 // The two abort-range tests and the single END_NOW condition are the original's (it tests m_bReachedAbortRange again
-// after the first test fails), which Android's nested form doesn't give.
-// (mclose, 2026-11-13) Android's text for the side styles (each with its own `else if (nChooseSide == 1 ||
-// nChooseSide == 3)`) is 93 masked instructions off, and each style with its own two ifs (`== 1`, then `== 3`) instead of
-// falling through is 83: the falls-through shape stays. Swapping the fixed cases or writing either side assignment as
-// a constant leaves the 2.
+// after the first test fails), which Android's nested form doesn't give. The three side styles fall through into each
+// other, each with its own test of m_nRequiredAnim (the original has three `cmp [esi + 24h], edi; jne` to one shared
+// side test, with ANIM_STD_NUM in edi), and the side test is two ifs (`== 1`, then `== 3`); Android's text for them is
+// 83 to 93 masked instructions off. The DWARF inlines CPed::GetHealth at the ped's health test, and the second
+// switch's anims are if/else, as libGTASA's rows have them.
+// The original keeps DRIVEBY_FIXED_RHS's own `mov al, 3; jmp` right after the table jump, which needs its jump to be
+// the first in the switch end's jump list, ahead of START_FROM_RHS's and the AI_SIDE `nChooseLR == 1` arm's copies,
+// with FIXED_LHS's copy merged before it (docs/symptoms/2026-11-14-2316-*, 2026-11-15-2022-*): see #2686.
 void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
 {
     float GANG_DRIVEBY_RANGE = m_pWeaponInfo->GetWeaponRange();
@@ -6820,11 +6762,13 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
     int8 nChosenFireDirection = -1;
     switch (m_nDrivebyStyle)
     {
-    case DRIVEBY_FIXED_LHS:
-        nChosenFireDirection = 1;
-        break;
+    // FAKEMATCH (#2686): FIXED_RHS written ahead of FIXED_LHS, and leaving by a goto to AI_SIDE's break, so its jump
+    // is first in the switch end's list and its copy is kept
     case DRIVEBY_FIXED_RHS:
         nChosenFireDirection = 3;
+        goto rhs_join;
+    case DRIVEBY_FIXED_LHS:
+        nChosenFireDirection = 1;
         break;
     case DRIVEBY_START_FROM_LHS:
         if (m_nRequiredAnim == ANIM_STD_NUM)
@@ -6852,6 +6796,7 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
             nChosenFireDirection = nChooseSide;
         else if (nChooseSide == 3)
             nChosenFireDirection = nChooseSide;
+    rhs_join: // FAKEMATCH (#2686)
         break;
     case DRIVEBY_FIXED_FWD:
         nChosenFireDirection = 0;
@@ -6913,8 +6858,6 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
         break;
     }
 }
-
-#endif
 
 bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
 {

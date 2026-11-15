@@ -388,6 +388,8 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (asm5, 2026-11-15) KeepIt (#2676) round the masked flag (as a byte, a bool, an RwBool or the int), round vm.flags or
+// round &vm: the same code (18 masked).
 // (r745, 2026-11-15) Exact requirement, from rothook's pick log and try-func on 26 forms: the original's ecx is a
 // round-robin scratch pick (the next one after the `lea eax`), so the masked dword has to be a compiler temp local to the
 // flag test's block whose narrowing to a byte (#2636's demanded-bits pass) was blocked, and nothing may be left of what

@@ -149,6 +149,14 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) In sweep10's NumBytes-first order the exact need is pSound coloured before Size: Size (336, order
+// 252) is first with every register free and takes eax on the all-zero tie, so pSound needs 337 or more (it has 160:
+// four more def/uses in the join block) or Size an ecx preference. No-code probes leave it: KeepIt round pSound,
+// NextOffset or BankOffset (66 masked, as the plain order), a false bDebug flag's dead def of pSound, Size or NextOffset
+// at any of the join's statements (55: the flag's join changes the code, so it outlives some pass that shapes it). In the
+// draft's own order below the same dead defs are 19 against its 15. Also no closer: NumBytes assigned the difference (54-57), `NextOffset -=`
+// (66), NumSectors as a copy of Size (66), NextOffset as a ternary with pSound after it (59; 31 with NumBytes first),
+// `pSound[1].BankOffset` for the next offset in its arm (pSound only +12 in the colour log: 20).
 // (colgap, 2026-11-15) Computed with #2451's model (per-block hook). Written Size; NumSectors; `pRequest->NumBytes =
 // Size;`; Offset; Sector, the case-2 tail is the original's shape: Size still live at NumSectors' copy, so the shift
 // chain goes to NumSectors (`mov esi, eax; ...; shr esi; add esi, 2`), and the store before the Offset update forces
@@ -319,6 +327,11 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (asm4, 2026-11-15) The commute log's late line for line 361 sums tv303 (the CSE'd m_pBankSlotData load) ahead of tv301
+// (curBankSlot * 0x12d4): the original's `[eax + edx + 10h]` needs the slot offset's temporary numbered above the base's,
+// i.e. made after it. KeepIt round m_pBankSlotData, the Bank read, curSound or curBankSlot, a false bDebug flag's dead
+// def ahead of the Bank read, `(m_pBankSlotData + curBankSlot)->Bank` and an int index all leave the numbers and the
+// code as they are (16 masked).
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612): the scratch renames all follow from the address sum's order
 // below, not from a turn of their own. Summing (slot + sound * 12) first, as the original does, frees the slot
 // offset's eax at that lea while the base holds edx, so the round-robin pick from edx wraps to eax; replaying the

@@ -1447,6 +1447,10 @@ typedef struct D3D9VSLightList
    pick and cut into pieces; its piece 16 gets ebx in the next pass. In the SDK object lighting is ebx in the atomic
    arm and edi in the sector arm. Requirement: lighting keeps a free register past curLight's pick (a neighbour that
    takes edi or ebp now must not overlap it), or it is cut per arm before curLight is coloured */
+/* (rwnat, 2026-11-15) Where the light-loop links are declared doesn't matter (VC6 builds ranges from def-use webs):
+   the atomic arm walking its lights with cur/end, or curLight/endLight or curSector/endSector declared with cur/end,
+   give the same object (197 off, 85 masked). One `lighting = FALSE;` ahead of the type test instead of one per arm is
+   worse (245): the SDK object's per-arm ranges need the per-arm assignments */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)

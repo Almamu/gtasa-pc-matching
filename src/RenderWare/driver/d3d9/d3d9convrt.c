@@ -933,7 +933,9 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    void *, depth read inside the helper, the outer function's unused height dropped */
 /* (rwtag, 2026-11-15) MATCHES (0 against rwcore.lib's d3d9convrt.obj) with `(void)height;` at the top and height
    passed into the helper (FAKEMATCH #2667): height's first reference now comes before the true-colour arm's locals,
-   so its range number is below the image's and its reload comes first. */
+   so its range number is below the image's and its reload comes first. (rwnat, 2026-11-15) Tag removed: the
+   true-colour arm reading height first into the outer variable (its loop bound) gives the same numbering with code
+   only, 0 against the SDK object. */
 /* (vc6sched, 2026-11-15) The same mechanism as RpClumpClone's: the two reloads' order is the split pass's, ascending by
    range number (image's range is created before height's: image is the first tracked symbol and takes the top of the
    freed-constant list, height the 11th, a fresh number), so image always loads first here. Height first needs height's
@@ -1016,19 +1018,20 @@ _rwD3D9ImageFindFormat(RwImage *image)
     RwInt32 depth = image->depth;
     RwInt32 width, height, x, y;
 
-    /* FAKEMATCH (#2667): a reference that gives height an early symbol number, so its range number is below the
-       image's and the pixel row loop's exit reloads height first (#2606) */
-    (void)height;
-
     if (depth != 4 && depth != 8)
     {
-        RwUInt32 alphaBits = 0;
+        RwUInt32 alphaBits;
         RwUInt8 *pixels;
 
+        /* (rwnat, 2026-11-15) height read first, so it is the third symbol VC6 numbers (after image and depth), its
+           range number is below the image's and the pixel row loop's exit reloads height first (#2606); alphaBits
+           initialised where declared, or width read first, leaves that swap */
+        height = image->height;
         width = image->width;
         pixels = image->cpPixels;
+        alphaBits = 0;
 
-        for (y = 0; y < image->height; y++)
+        for (y = 0; y < height; y++)
         {
             RwRGBA *pixel = (RwRGBA *)pixels;
 
@@ -1084,7 +1087,8 @@ _rwD3D9ImageFindFormat(RwImage *image)
     }
     else
     {
-        /* FAKEMATCH (#2667): height read here and passed in, so the helper uses the outer variable */
+        /* height read here and passed in, as in the true-colour arm (the helper reading image->height itself: 105 lines
+           off) */
         height = image->height;
         return sub_7ffff0_inline(image, depth, height);
     }

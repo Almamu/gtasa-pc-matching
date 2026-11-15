@@ -89,7 +89,11 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    had cl fold the size to a constant */
 /* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
    D3DCOLOR and UBYTE4N remainders (FAKEMATCH #2668), which keep the subtraction order; rwsdk3's probe bracket round
-   `src->y * 255.0f` isn't needed with them. */
+   `src->y * 255.0f` isn't needed with them. (rwnat, 2026-11-15) UBYTE4N's volatile read is not needed and is gone;
+   D3DCOLOR's two remain. There the SDK object loads dst[1] and dst[0] into al and subtracts the register, where VC6
+   folds each plain load into `sub bl, [mem]` (FoldLoadIntoUse: a temp with a def and one use that can take memory).
+   Unchanged (36 lines): casts of the sum or each byte to RwUInt8/RwUInt32/RwInt32, 255, 0xff - (a + b + c), the
+   remainder as `-=` statements (c4: 37) */
 /* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstV3d, each loop walks a copy of mem, dst */
 /* (rwsweep, 2026-11-15) OPERAND RANK (commute), not scheduling or allocation: still 4 lines off
    d3d9vertexdeclaration.obj, all in D3DCOLOR's `0xff - ...` remainder, where the SDK object subtracts dst[0] ([ecx])
@@ -233,8 +237,9 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                 dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                 dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                 dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                /* FAKEMATCH (#2668): as D3DCOLOR's */
-                dst[0] = 0xff - dst[2] - dst[3] - *(volatile RwUInt8 *)&dst[1];
+                /* (rwnat, 2026-11-15) plain reads: with D3DCOLOR's volatile reads this remainder keeps the SDK
+                   object's order by itself (both plain: 40 lines off; only D3DCOLOR's plain: 36) */
+                dst[0] = 0xff - dst[2] - dst[3] - dst[1];
             }
 
             src++;
@@ -1468,10 +1473,22 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
 }
 
 #ifdef NONMATCHING
+/* CURRENT (stalecom, 2026-11-15): 810 bytes, 212 masked instructions off (rank-drafts on 0233fa941); against
+   d3d9vertexdeclaration.obj of the SDK, 265 lines (163 masked, rwsweep). Rule: VC6's colouring and spill decision
+   (weight decides, docs/symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-*) and its frame sort, which counts only
+   operands still in memory after allocation, so the slots follow the colouring (#2641,
+   docs/symptoms/2026-11-15-1320-*). Requirement: colouring first. meshHeader in ebp, loaded after `push ebp` (ebx here,
+   loaded before it), and RwMalloc's result (tangents) in ebx and spilled to [esp+2ch], the SDK's extra 4-byte slot
+   (frame 0x50 against our 0x4c; tangents stays in ebp here); with that the 12-byte vectors should sort cp, edge1,
+   edge2 (cp needs more memory references than the edges). Evidence: the SDK object has the game's code, so the gap is
+   this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
+   greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
+   History: */
 /* (zcmp, 2026-11-14) The scan's zero-compare hunk here is the loop bound (`cmp eax, ecx; jl`, a count in a
    register), not a compare with 0: nothing for the zero-compare rule; the frame and meshHeader's register come first */
-/* (rw4) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50, meshHeader in ebx where the
-   original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change nothing */
+/* (rw4; its figures are old) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50,
+   meshHeader in ebx where the original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change
+   nothing */
 /* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with
    pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
    tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its
