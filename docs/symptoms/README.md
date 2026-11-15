@@ -599,3 +599,421 @@ Each of these is now a row of the table named beside it:
 | `2026-11-07-0715-a-switch-whose-misses-share-one-exit.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
 | `2026-11-07-0716-short-loop-padding-in-script4.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
 | `2026-11-07-0830-if-return-true-return-false-has-no-xor.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0421-including-new-gets-operator-new-array.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0623-a-switchs-case-groups-from-its-index-table.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0623-locals-set-before-an-early-return.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0735-a-conditional-expression-spills-what-an-if-keeps-in-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0735-a-temporary-copied-into-a-cvector-needs-an-assignment.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0735-an-anonymous-enum-with-a-name-after-it-is-a-member.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-0735-one-new-per-branch-keeps-its-own-unwind-state.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-0737-a-file-static-store-can-sink-past-other-memory.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-0738-a-jump-back-to-a-flags-initialisation-is-a-store-of-the-same-value.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0738-an-inclusive-upper-bound-is-jg-not-jge.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0742-a-static-arrays-data-check-takes-the-padding-after-it.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-0742-cgeneral-int-random-in-range-adds-to-min.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-0742-crgbas-constructor-is-a-call-but-postfx-builds-colours-in-place.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-0742-zero-minus-keeps-a-negation-that-folds-into-a-constant.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0755-a-draft-can-take-an-accepted-inline-copy-with-it.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0756-a-draft-a-matching-function-needs-stays-out-of-nonmatching.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0756-a-file-static-global-lets-a-load-cross-its-store.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-0756-a-float-constant-of-minus-two-is-an-integer-random-range.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0756-an-eight-byte-char-array-aligns-the-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0756-cl-factors-a-constant-out-of-x-times-c-plus-c.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0756-cstreaming-tests-the-loop-counter-for-a-txd-in-a-channel.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-0756-strcmp-with-a-literal-is-repe-cmpsb-of-its-length.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-0759-an-inline-in-a-cycle-is-only-inlined-once-compiled.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0807-a-counter-set-before-a-minus-one-index.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-0807-a-null-result-declared-first-takes-edx.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0811-specialfx-inline-copies-sit-under-skidmarks.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-0811-static-local-guard-names-renumber.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0818-a-bit-tested-twice-stays-in-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0818-a-loop-clearing-two-members-keeps-zero-in-a-register.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-0818-a-wrong-label-needs-a-second-label.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0818-an-if-around-a-switch-puts-the-false-return-last.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0823-a-negated-cosine-added.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0823-normalise-tests-the-zero-case-first.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0824-a-draft-callee-can-stay-outside-nonmatching.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0824-an-aligned-local-array-gives-an-aligned-ebp-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0824-android-assignment-operators-can-keep-floats-on-the-x87-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0838-a-constant-a-draft-folded-isnt-in-the-binary.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0838-find-who-called-a-fault-under-wine.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0846-a-class-accepts-in-passes.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0846-a-draft-wrapped-away-can-break-an-inline.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0849-one-case-switch-gives-dec-jne.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0849-seconds-times-1000-folds-only-one-way-round.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0849-vtable-entries-need-the-virtuals-name.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0854-a-word-read-of-a-two-byte-class.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-0854-two-ifs-push-later-than-one.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0856-a-skip-loop-collapses-only-on-a-plain-increment.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-0856-testing-a-short-top-bit-is-test-dh-dh.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0905-a-test-after-an-inlined-switch-gets-threaded-past.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0905-try-func-passes-delete-where-the-original-has-delete-array.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0906-an-undefined-label-plus-offset-is-a-wrong-array-index.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-0945-two-strcpys-of-one-character-become-a-word-store.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-0946-minus-equals-elapsed-milliseconds-multiplies-by-minus-1000.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-0947-a-static-set-from-a-call-read-through-a-local.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-0954-a-switch-whose-default-walks-the-list.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-0954-float-sums-are-reordered-whatever-the-source-order.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1001-a-template-whose-only-user-is-in-asm.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-1001-masking-a-byte-with-not-0x80.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1001-seek-entity-template-inlines-more-than-cl.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1004-a-shared-return-and-shrink-wrapped-push-from-a-bool-result.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1004-an-inline-called-in-a-loop-stays-inlined.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1007-a-bool-array-set-in-a-loop-is-a-dword-store.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1007-a-constant-before-the-screen-scale-isnt-folded.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1007-byte-loop-counters-give-down-counted-loops.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-1007-the-label-named-ms-slots-is-one-word-early.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1035-file-parsers-compare-chars-unsigned.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1036-an-inline-accessors-copy-can-be-accepted.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1036-testing-the-entry-in-place-moves-the-loop-pointer.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-1036-zero-inits-at-the-declaration-move-above-an-inlined-loop.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1042-min-max-written-as-if-else-reuses-the-argument-slots.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1043-a-signed-byte-count-tested-before-its-float-copy.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1051-a-field-tested-twice-is-two-terms.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1051-chained-assignments-store-right-to-left.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1051-implicit-members-of-a-class-another-file-news.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-1054-a-one-bit-alpha-store-is-branchless.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1054-a-static-draft-may-only-differ-by-its-convention.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1054-cl-reassociates-a-chain-of-ors.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1054-d3d9-headers-by-relative-path.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1054-rwcores-d3d9-driver-objects-in-the-game.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1057-a-register-compare-encoded-the-other-way.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1111-a-macro-clamp-of-an-inlined-clamp-tests-twice.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1111-fsub-of-a-negative-constant-is-minus-minus.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1117-2d-and-3d-magnitude-inlined-together.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1117-nop-before-a-short-word-compare.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1121-a-commutative-load-order-from-one-pointer-wont-move.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1121-pc-collision-tests-differ-from-androids.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1212-a-float-and-returned-as-a-bool.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1212-a-store-both-arms-share-kept-twice.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1212-early-returns-leave-a-jump-to-the-next-instruction.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1227-a-compare-added-to-a-count-isnt-an-increment.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1227-pc-road-block-peds-appear-nearer.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1233-a-random-range-with-constant-bounds-folds-to-a-negated-span.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1233-seek-radii-at-86fc28-are-not-the-standard-seeks.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1242-a-float-passed-on-through-a-named-local.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1242-a-switch-case-that-only-sets-null.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1242-a-whole-eax-bool-return-is-an-and-expression.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1242-pc-die-tasks-differ-from-android.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1251-an-early-return-keeps-the-result-in-its-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1251-cpointroute-has-a-destructor.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-1251-the-float-compared-first-is-loaded-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1253-rwd3d9setrenderstate-is-inlined-up-to-a-budget.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1253-the-9044-compiler-treats-file-statics-like-externs.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1310-switch-from-an-inlined-bool-helper.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1311-bracketed-product-keeps-two-constants.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1313-a-static-const-float-stays-a-float-in-pow.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1313-calls-in-a-sum-follow-declaration-order.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1313-entryinfonode-add-clears-previous.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1317-a-while-loop-before-a-call-keeps-it-a-call.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1317-assigning-erases-result-reorders-its-argument.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1317-std-vector-code-comes-from-the-toolchains-header.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1318-a-constant-ternary-for-a-subtask-is-two-calls.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1318-a-createsubtask-switch-with-no-initial-null.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1318-a-negated-dot-product-that-is-a-multiply.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1318-a-vector-built-from-three-expressions.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1318-gotopointandstandstill-settarget-compares-the-radius-with-itself.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1338-compare-constant-off-by-one.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1338-dropped-getter-call.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1451-a-bool-set-in-switch-cases-is-threaded-only-without-a-join.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1451-a-case-returning-null-sets-the-pivot-without-a-compare.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1451-a-cases-place-decides-which-tail-it-merges-into.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1455-a-clamp-that-tests-the-bound-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1455-pc-complex-die-differs-from-android.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1501-a-self-tail-call-becomes-a-loop.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1501-an-early-return-folded-into-the-else.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1501-two-factors-of-a-product-in-two-statements.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1501-where-a-copy-goes-moves-every-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1509-a-pointer-tested-as-bool-with-a-ternary.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1509-inline-dotproduct-sums-differently-from-the-written-sum.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1513-inline-getter-changes-registers.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1513-negated-bool-call-byte-sbb.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1513-switch-default-reads-argument-slot.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1540-tweak-floats-are-read-from-their-own-rdata.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1543-7faa00-is-the-sdks-32-bit-index-buffer-create.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1543-a-result-variable-keeps-false-in-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1543-cl-makes-an-and-with-ffff7fff-a-byte-and.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1543-the-9044-compiler-compares-memory-with-a-dword-loop.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1543-the-9044-compiler-folds-a-constant-local-tables-entry.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1610-a-half-cosine-plus-a-half-is-factored.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1610-a-ternary-between-two-members-is-an-integer-copy.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1610-a-uint8-sum-before-a-modulo.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1610-an-early-return-pushes-a-register-later.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1610-eh-states-follow-the-cases-source-order.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-1610-if-ge-zero-else-for-a-float-test.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1611-a-ctor-label-naming-another-class.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1611-pc-subtask-chains-end-in-task-finished.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-1615-a-constant-in-a-register-shows-two-comparisons-share-it.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-07-1615-a-float-local-loaded-then-replaced.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1615-a-switch-compare-tree-split-shows-a-hidden-case.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1615-return-true-after-the-epilogue.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1705-an-inline-added-to-a-shared-header-moves-another-files-code.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1705-androids-plist-null-isnt-in-the-original.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1705-static-guard-names-change-in-the-nonmatching-build.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1733-a-float-copy-through-a-nested-assignment-uses-the-fpu.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1733-an-out-of-line-cvector-product-shows-its-operand-order.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1733-one-or-among-early-returns-moves-their-shared-block.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1804-a-negation-by-minus-one.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1804-a-parity-jump-is-a-less-or-equal.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1804-a-zero-reloaded-into-the-result-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1804-case-order-rotates-scratch-registers.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1804-identical-case-bodies-keep-their-own-epilogues.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1814-and-or-without-parentheses.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1814-clamp-a-local-not-an-inline-call.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1814-early-returns-keep-minus-one-in-a-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1814-parenthesise-a-product-to-keep-its-factors.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1819-a-callees-body-lets-a-ref-local-share-an-argument-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1819-dead-copies-the-original-keeps.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1824-a-class-result-built-on-each-path.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1824-a-loop-counter-zeroed-before-a-call.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1824-a-moved-function-can-turn-a-register-compare-round.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1824-a-test-of-a-bitfield-count-ahead-of-its-loop.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-1833-a-single-use-float-local-is-computed-at-its-use.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1833-createsubtask-inlined-at-constant-call-sites.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1833-max-operand-order-in-fcomp.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1839-a-precomputed-square-is-added-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-1839-a-timer-tested-twice.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1844-a-drafts-static-renumbers-the-files-other-statics.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-1844-a-visible-callee-lets-a-load-survive-the-call.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-1844-three-bools-in-adjacent-bytes-are-an-array.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-1854-task-timer-stop-keeps-dur-minus-elapsed.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1936-equality-with-a-call-keeps-its-operand-order.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-1936-switch-default-shares-the-final-return.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1945-a-two-case-switch-with-a-shared-body-is-an-if-chain.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-1945-cplaceable-getright-inlines-as-an-if-return.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2035-one-case-returning-keeps-the-others-in-a-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2035-the-compared-constant-passed-on.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2056-a-for-loops-first-test-is-je-in-the-9044-compiler.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-2056-rpworlds-d3d9-objects-in-the-game.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-2056-the-9044-compiler-zero-extends-a-ushort-inside-the-loop.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-2121-a-throttle-cleared-and-added-to-in-each-arm.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-2121-a-vector-sum-works-out-its-right-operand-first.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-2121-pc-plane-and-heli-ai-differ-from-android.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-07-2139-an-inline-copy-that-calls-a-constructor-the-file-defines.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2139-patrol-route-labels-that-name-the-wrong-function.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-2139-scanner-loop-index-incremented-after-the-load.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-2147-a-null-store-before-the-if-gives-the-case-its-own-zero.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2147-shared-case-labels-for-one-merged-block.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2152-a-bool-from-a-flag-test-ends-and-al-1.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2152-a-dead-test-leaves-its-load.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2152-switch-case-blocks-follow-the-source-with-shared-bodies-grouped.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2156-plane-tests-add-a-negated-distance.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-2157-a-repeated-test-through-another-address-is-an-inlines-own.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2158-a-duplicated-tail-with-its-own-epilogue.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2230-a-dead-block-still-numbers-its-exception-states.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-07-2230-a-jump-table-from-zero-needs-a-case-zero.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2230-an-explicit-instantiation-changes-inlining-elsewhere.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2230-two-early-returns-share-their-pushed-arguments.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2239-a-constructor-defined-later-still-inlines.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2239-two-calls-not-a-ternary-argument.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2253-global-delete-aliased-to-a-class-delete.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-07-2254-bracketed-product-keeps-its-factor-order.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-2255-weapon-audio-entity-constructor-order.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-2258-a-nested-accessor-called-in-a-loop-is-called-once-before-it.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-07-2319-a-post-decrement-count-keeps-cl-from-unrolling.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-07-2319-an-aligned-global-gives-an-ebp-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-07-2319-cl-folds-a-one-bit-mask-compare-into-test.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-07-2342-a-divide-then-multiply-by-constants-folds.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-07-2342-a-member-as-the-temporary-of-a-conversion.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-2342-chained-assignment-stores-the-right-hand-member-first.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-07-2342-cover-coordinates-result-is-ignored.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-0008-a-bool8-return-gives-a-bare-setcc.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0008-a-switch-of-returns-keeps-merged-blocks-in-another-order.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0044-pc-ik-task-clones-pass-an-empty-id.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-0107-a-clearing-loop-before-a-call-lets-it-inline.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-0107-android-temporaries-for-array-indexes-swap-registers.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0129-a-case-that-does-what-the-default-does.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0129-a-draft-left-compiled-for-its-callees-copy.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-0129-a-template-instances-statics-where-android-has-literals.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-0129-inline-members-defined-in-the-file-whose-copies-they-are.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-0130-a-base-class-alias-of-a-pointer-costs-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0130-an-empty-user-declared-destructor-stores-the-vtable-again.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-0130-eh-states-stop-at-the-last-call-that-can-throw.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-0138-a-callees-body-lets-temporaries-share-a-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0138-a-guard-bit-with-no-code-is-an-empty-constructor.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-0138-x87-operand-order-follows-whether-a-callees-body-is-compiled.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0146-cl-factors-a-float-sum-unless-a-product-is-parenthesised.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0146-parentheses-round-a-product-move-the-x87-scheduling.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0200-a-memcpy-into-a-local-array-aligns-the-renderware-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0200-a-two-value-flags-test-is-a-switch-where-it-is-dec-and-sub.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0203-a-bool-returned-once-stays-in-a-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0203-integer-compare-operand-order.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-0210-a-bitfield-getter-reloads-the-flags.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0210-accept-drops-the-underscore-of-a-label.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-0210-an-unused-local-keeps-a-value-on-the-fpu-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0309-a-local-declared-inside-a-nested-if-loads-late.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-0309-a-null-test-in-the-assignment-condition-loads-into-a-temporary.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0309-a-ternary-between-consecutive-enum-values-on-a-bit-field-is-an-or.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-0309-returning-the-constant-keeps-the-local-out-of-the-return-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0317-a-clamp-that-tests-its-upper-bound-twice-is-max-of-min.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0317-a-copy-of-a-member-just-stored-reloads-when-another-store-comes-between.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-0317-a-placeables-matrix-copied-through-the-const-getter.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0317-a-raw-byte-takes-a-bit-with-and-not-and-or.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-0317-cl-inlines-a-later-defined-function-too.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-0317-one-statement-per-case-gives-one-jump-table.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0317-swapped-base-and-index-can-be-declaration-order.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0323-a-float-zero-read-through-an-int-pointer-stays-on-the-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0323-copying-a-cvectors-bits-leaves-its-last-member-in-a-register.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-0323-script-compares-go-straight-to-updatecompareflag.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0329-a-bool-accessor-reads-its-bit-with-shr.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0329-a-bool-set-in-an-if-isnt-a-sete.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0329-a-dead-store-stays-while-its-locals-scope-runs-past-a-call.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0329-an-inlines-result-in-a-local-keeps-it-out-of-line.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-0408-a-draft-can-change-functions-that-dont-call-it.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-0408-a-loop-counter-incremented-first-keeps-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0408-a-negated-or-returned-at-the-end-is-an-early-return.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-0408-a-new-value-for-an-argument-takes-its-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0408-pc-adds-a-float-to-a-byte-speed.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-0434-an-inlined-memcpy-into-a-big-local-array-aligns-the-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0434-cl-drops-a-call-whose-result-it-throws-away.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-0730-enumerators-in-a-shared-header-swap-playloadeddialogue.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-0824-cplaceable-getright-inlined-where-this-build-calls-it.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-0851-a-float-scaled-in-an-if-stays-on-the-x87-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1046-a-functions-statics-are-in-reverse-order.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-1046-an-unused-float-to-byte-conversion-keeps-its-ftol.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1046-one-block-with-two-entries-was-written-twice.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1121-an-isset-test-before-a-called-isoutoftime.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1121-fromsubtract-subtracts-x-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1121-two-returns-of-one-call-set-ecx-before-the-push.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1159-callee-body-in-place-with-its-calls-out-of-line.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1159-colour-global-as-static-data.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-1159-index-list-in-two-threes.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1213-inline-copies-at-a-files-start-match-from-its-uses.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1213-steering-clamps-and-min-with-the-constant-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1213-the-x-term-of-a-squared-distance-loads-its-factors-swapped.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1220-a-return-test-then-an-if-else-puts-one-case-out-of-line.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1220-an-if-block-lets-an-address-taken-local-share-a-spill-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1220-pc-train-code-differs-from-android.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1221-a-function-compiled-without-optimisation.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-1226-a-bool-set-by-an-if-stays-in-a-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1226-a-byte-tested-above-zero-with-jbe.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1226-a-one-bit-flag-returned-with-and-al.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1237-a-divide-by-a-constant-is-a-file-local-reciprocal.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1237-a-float-loaded-before-a-position-select.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1237-a-null-anim-test-stores-the-zero-register.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1254-a-default-in-the-else-shares-the-ret.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1254-a-retry-loop-with-the-count-tested-first.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-1254-an-inline-if-chain-keeps-its-pointer.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1318-eventhandler-duck-lengths.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1318-return-not-break-shares-a-null-path.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1318-three-way-getter-double-null-test.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1339-a-protection-jump-doesnt-mean-the-bytes-moved.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-1339-a-sector-clamp-that-calls-floor-twice.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1339-double-floor-pops-after-add-esp.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1339-isvalidslot-and-gettxd-test-the-slot-pointer.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1339-true-false-returns-fill-eax.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1358-a-crect-temporary-is-eight-bytes-of-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1358-round-robin-registers-shift-after-a-differing-case.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1358-weapon-flag-test-through-isweaponflagset.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1358-x-times-minus-one.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1413-a-redundant-parenthesis-moves-a-reload-in-an-unrolled-loop.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1413-a-scale-by-a-global-loaded-once.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1413-inline-copies-before-pedgeometryanalyser.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1413-min-with-the-constant-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1413-recompute-the-expression-to-keep-the-local-on-the-fpu-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1413-two-getpositions-under-one-test-as-constructor-arguments.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1423-an-inline-callees-body-lets-a-global-stay-in-a-register.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1444-a-uint8-getter-keeps-the-byte-load-apart.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1444-one-cross-jump-and-fp-operand-order-in-cgarage-update.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1445-a-cast-in-each-use-keeps-a-byte-in-ebx.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1445-a-constant-one-ulp-under-a-round-value-is-a-product.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-1445-clearmousehistory-is-a-member-on-pc.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1445-parentheses-keep-a-float-constant-chain-apart.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1520-a-call-argument-evaluated-into-a-local-first.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1520-a-float-cast-moves-the-argument-store-before-this.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1520-a-script-flag-cleared-before-the-call.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1520-a-separate-swap-temporary-gets-its-own-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1534-a-static-global-flips-an-unrelated-product.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1534-ccolpoint-has-an-empty-constructor.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-1534-parenthesise-a-compound-assignments-quotient.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1553-a-loop-exit-test-moved-into-the-loop.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-1553-parentheses-keep-a-negated-product-whole.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1559-a-negated-angle-constant-keeps-its-fchs-outside.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1559-pc-plane-code-differs-from-android.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1600-a-compare-flag-set-in-an-if-keeps-its-frame-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1600-fchs-in-a-determinant-means-negated-slopes.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1642-cl-also-keeps-locals-in-dead-argument-slots.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1642-cl-reorders-a-float-sum-whatever-the-source-order.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1642-rpskins-x86-blend-is-one-function-split-in-four-rows.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1700-values-computed-before-a-store-stay-in-memory.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1702-commutative-float-operands-are-ordered-by-cl.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1702-inlined-clamp-stores-constants-directly.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1702-strcpy-of-one-character-is-a-word-store.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-1734-a-bool-getter-tests-with-shr.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1734-constant-returns-share-the-epilogues.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1734-declaration-order-decides-which-local-is-spilled.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1734-inline-weight-of-a-call-site.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1734-physical-getmatrix-has-no-allocation-check.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-1745-a-constant-at-a-join-is-an-assignment-in-that-branch.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1745-a-negated-x87-compare-is-an-or-with-the-branches-swapped.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1745-a-ternary-setcc-follows-the-written-condition.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1745-case-order-decides-which-switch-tails-merge.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1745-pc-map-functions-take-fewer-arguments.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1831-a-copy-passed-as-a-temporary-frees-its-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1831-a-same-file-callee-that-only-reads-keeps-a-pointer-live.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1831-sine-and-cosine-worked-out-once-for-two-vectors.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1845-a-bit-field-set-before-a-status-store-takes-another-register.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1845-a-counting-while-loop-compiles-to-a-division.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-1845-an-if-else-assignment-keeps-the-initial-null-on-the-stack.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1845-floor-is-cmaths-floors-copy.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-1900-a-flag-store-next-to-a-shared-tail-decides-cross-jumping.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1900-an-fdiv-by-a-pooled-constant-is-a-static-const-divisor.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1900-inline-virtuals-in-a-task-header-moved-another-files-schedule.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-1940-a-declaration-in-vehicle-h-moves-eventhandler.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1940-findtyrenearestpoint-returns-a-piece-type-minus-13.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1940-not-less-than-is-not-greater-or-equal.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1940-switch-cases-in-the-order-of-their-constants.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1950-an-inlined-copy-squares-y-first.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1951-a-repeated-expression-keeps-a-value-on-the-x87-stack.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1951-an-index-local-gives-sub-and-add-around-the-address.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-1951-two-float-constant-multiplies-folded-on-a-call-result.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1955-a-flag-pushed-from-ecx-without-a-load.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-1955-a-loop-bound-compared-with-jle.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-1955-androids-unused-local-is-a-hint.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-1955-float-compares-through-the-flag-fix-earlier-tails.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1955-which-locals-order-a-commutative-fadd.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1959-a-float-copied-out-as-an-int-stays-in-memory.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-1959-set-then-override-keeps-the-branch.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-1959-tail-duplication-moves-with-unrelated-cases.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2003-a-constant-first-strcmp-keeps-its-int.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-2003-dotproduct-operands-and-a-written-out-magnitude.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2003-scanforblockednodes-passes-the-local-dir.md` | [What the code does](../decompiling.md#what-the-code-does-game) |
+| `2026-11-08-2024-a-folded-test-weighs-on-a-blocks-inlining.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-2024-a-for-loops-counter-outlives-the-loop.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-2024-an-inlines-product-is-reassociated.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2024-float-equals-a-literal-is-an-integer-compare.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2024-scale-two-blends-after-their-if-chain.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2027-rect-temporaries-in-sibling-calls-each-get-a-slot.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2027-swapped-twin-functions-break-the-build.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-2032-task-createsubtask-finished-case.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2046-a-drafts-static-locals-have-other-names-in-the-nonmatching-build.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-2046-a-file-local-inline-gives-the-files-out-of-line-copy.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-2046-a-switch-on-the-index-plus-what-was-taken-off.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2046-constant-multiplies-in-one-expression-fold-into-one.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2142-a-late-initialised-local-is-declared-where-it-is-set.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2142-an-inline-getter-moves-scheduling-and-registers.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2142-early-returns-that-read-the-result-local-are-one-return.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2142-fragile-collide-response-flips-with-any-shared-declaration.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-2142-gravity-is-a-literal-the-asm-labels-gravity.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-2142-three-case-values-as-range-compares.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2143-a-static-const-in-an-unrolled-loop-is-loaded-from-rdata.md` | [Globals and constants](../decompiling.md#globals-and-constants-data) |
+| `2026-11-08-2143-a-zeroing-else-without-its-return-moves-the-arm-after-the-return.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2143-an-if-assigned-parameter-keeps-an-inline-select-on-the-x87-stack.md` | [Calls and inlining](../decompiling.md#calls-and-inlining-calls) |
+| `2026-11-08-2143-unused-locals-beyond-a-count-not-modulo-eight.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2213-a-reference-local-before-a-call-costs-the-zero-register.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2217-byte-stores-in-reverse-field-order-are-a-chained-assignment.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-2217-cl-unrolls-a-short-float-loop-with-a-variable-count.md` | [Loops](../decompiling.md#loops-loops) |
+| `2026-11-08-2224-a-bitfield-read-as-less-than-one.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2224-a-literal-aliased-in-one-unit-breaks-other-units-drafts.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-2224-a-switchs-first-block-goes-last.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2224-an-int-ternary-sets-all-of-eax.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2224-plus-equals-and-a-written-out-sum-load-in-other-orders.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2244-a-flag-cleared-after-the-call.md` | [Statement and expression order](../decompiling.md#statement-and-expression-order-order) |
+| `2026-11-08-2244-a-local-shared-by-two-cases-moves-the-whole-frame.md` | [Registers, locals and the stack frame](../decompiling.md#registers-locals-and-the-stack-frame-locals) |
+| `2026-11-08-2244-an-if-around-the-store-shares-the-case-return.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2244-patrol-route-add-keeps-the-false-return-last.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2252-modff-and-powf-are-math-h-inlines-over-doubles.md` | [Floats](../decompiling.md#floats-floats) |
+| `2026-11-08-2325-a-matrix-inverted-into-itself-is-copy-initialised.md` | [Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes) |
+| `2026-11-08-2325-a-patched-first-instruction-can-still-match.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
+| `2026-11-08-2325-a-return-false-laid-out-right-after-its-test-is-an-else.md` | [Conditions, switches and branch layout](../decompiling.md#conditions-switches-and-branch-layout-flow) |
+| `2026-11-08-2325-inline-getters-brought-the-collide-response-back.md` | [The build, the tools and the toolchain](../decompiling.md#the-build-the-tools-and-the-toolchain-tools) |
