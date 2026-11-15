@@ -191,7 +191,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
         m_aCriminalsImAfter[index] = pCriminal;
         pCriminal->RegisterReference((CEntity **)&m_aCriminalsImAfter[index]);
         pCriminal->m_nPedFlags.bWantedByPolice = true;
-        pCriminal->DontUseSmallerRemovalRange = CTimer::m_snTimeInMilliseconds + 300000;
+        pCriminal->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 300000;
         pCriminal->m_nPedFlags.bCullExtraFarAway = true;
         pCriminal->fRemoveRangeMultiplier = 0.3f;
         if (pCriminal->m_pMyVehicle)

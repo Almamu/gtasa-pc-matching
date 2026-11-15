@@ -2573,7 +2573,7 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
             float fBumpAngle = WHEEL_RATIO_RAILTRACK_BUMP_DIST /
                                (pModelInfo->GetWheelScale(i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) * 0.5f);
             if (fForwardSpeed > WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED)
-                fBumpAngle = fBumpAngle * (fForwardSpeed / WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED);
+                fBumpAngle *= (fForwardSpeed / WHEEL_RATIO_RAILTRACK_BUMP_DIST_SPEED);
 
             float fWheelAngleFrac = m_aWheelPitchAngles[i] / fBumpAngle;
             fWheelAngleFrac -= CMaths::Floor(fWheelAngleFrac);
@@ -2949,7 +2949,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         Damage.FuckCarCompletely(false);
     }
 
-    if (GetModelIndex() != 441)
+    if (m_nModelIndex != 441)
     {
         SetBumperDamage(FRONT_BUMPER, bDontSpawnStuff);
         SetBumperDamage(REAR_BUMPER, bDontSpawnStuff);
@@ -4070,7 +4070,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
 
         if (m_vecMoveSpeed.MagnitudeSqr() > 0.25f * 0.25f)
         {
-            RwRGBA col = CVehicleModelInfo::ms_vehicleColourTable[m_colour1];
+            RwRGBA col = CVehicleModelInfo::GetVehicleColour(m_colour1);
             col.red = m_lightingFromCollision * col.red;
             col.green = m_lightingFromCollision * col.green;
             col.blue = m_lightingFromCollision * col.blue;
@@ -4111,7 +4111,7 @@ void CAutomobile::Render()
         CCollisionData *pRhinoColData = rhinoCol.GetCollisionData();
 
         float aLineRatios[12];
-        Door[4].GetExtraWheelPositions(aLineRatios[4], aLineRatios[5], aLineRatios[6], aLineRatios[7]);
+        Door[REAR_LEFT_DOOR].GetExtraWheelPositions(aLineRatios[4], aLineRatios[5], aLineRatios[6], aLineRatios[7]);
         Door[5].GetExtraWheelPositions(aLineRatios[8], aLineRatios[9], aLineRatios[10], aLineRatios[11]);
 
         for (int nExtraWheel = 4; nExtraWheel < 12; nExtraWheel++)

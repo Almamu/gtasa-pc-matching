@@ -872,7 +872,7 @@ float CPlayerPed::GetWeaponRadiusOnScreen()
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(weaponType, GetWeaponSkill());
     float fScopeSizeMult = 0.5f / pWeaponInfo->GetAccuracy();
 
-    if (pWeaponInfo->m_eFireType == FIRETYPE_MELEE)
+    if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE)
         return 0.0f;
 
     if (weaponType == WEAPONTYPE_SHOTGUN || weaponType == WEAPONTYPE_SAWNOFF_SHOTGUN ||
@@ -2412,7 +2412,7 @@ bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection
     fWeaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill())->GetTargetRange();
     pTargetEntity = NULL;
     TargetValue = -10000.0f;
-    OrientationOfPed = CGeneral::GetATanOfXY(m_pMat->GetForward().x, m_pMat->GetForward().y);
+    OrientationOfPed = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
 
     if (pOldTarget)
     {

@@ -1247,6 +1247,19 @@ struct _rpMatFXD3D9BumpVertex
    the scale's slot ([esp+68h] here, [esp+64h] there), and nearly every masked line is a slot offset (0x9c->0x94,
    0x5c->0x60, 0x48->0x54, 0x6c->0x7c ...). The calls are the SDK's. Requirement: the SDK's frame order of the bump
    loop's vectors and scalars (our frame: scale -432 shares with processed/tangentType, lightVector/normal -492) */
+/* (vc6frame2, 2026-11-15, VC6 frame log hook ida/vc6frame2/kit/hk6.py, replayed exactly by fsim.py) The SDK object's
+   slots, named by aligning it with ours (smap2.py), are 0 i, 4 {normal (tangent block), both lightVectors},
+   16 {tangent (tangent block), both normals}, 28 pos, 40 posStride, 44 texCoords, 52 {both tangents, lightVector
+   (tangent block)}, 64 texCoordsType, 68 posType, 72 texCoordsStride, 76 normalData, 80 posData, 84 {both scales},
+   88 {numIndex, the indices, the second numVertices, du (tangent block)}, 92 dv?, 96 factor, 100 normalStride,
+   104 {tangentType, processed}, 108 normalType, 112 {both edge2}, 124 texCoordsData, 128 {direction, both binormals},
+   140 colorData, 144 {numVertices (tangent block), indices}, 148 {both pos1}, 160 {both pos2}, 172 {both
+   texCoords1}, 180 colorStride, 184 {both texCoords2}, 192 lightPos, 212 {binormal (tangent block), both edge1}.
+   Ours has 24 of those 33 slots' members; each of the two triangle blocks' variables shares with its twin in the
+   other block there. A greedy search over reference changes reaches 31 of 33 only with 5 of them (the indexed
+   block's pos2 -1 and texCoords1 +1, the other block's scale -3, the tangent block's du -1 and lightVector -2), none
+   the same in both triangle blocks, so it isn't a count lever. Declaring the triangle variables once at function
+   scope gives 1306 instructions (the SDK's count) but a 492-byte frame and 561 lines off, so not that either */
 RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                              RwUInt8 *vertexData)
 {

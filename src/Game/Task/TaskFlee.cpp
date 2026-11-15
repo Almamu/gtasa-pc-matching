@@ -430,7 +430,7 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
         {
             m_bNewFleePoint = false;
             if (m_timer.IsSet())
-                m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iFleeTime);
+                m_timer.AddTime(m_iFleeTime);
             const UINT8 iNewFleeDir = ComputeFleeDir(pPed);
             if (m_iFleeDir != iNewFleeDir)
             {

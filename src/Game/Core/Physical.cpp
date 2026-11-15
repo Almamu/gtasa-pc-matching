@@ -618,7 +618,7 @@ bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fIm
         float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
         if (fSpeedAlongNormal < 0.0f)
         {
-            fImpulseMagnitude = -(fSpeedAlongNormal * m_fMass);
+            fImpulseMagnitude = -fSpeedAlongNormal * m_fMass;
             {
                 CVector vecForce = colPoint.GetNormal() * fImpulseMagnitude;
                 ApplyMoveForce(vecForce);
@@ -1179,7 +1179,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
         float fSpeedAlongNormal = DotProduct(m_vecMoveSpeed, colPoint.GetNormal());
         if (fSpeedAlongNormal < 0.0f)
         {
-            fImpulseMagnitude = -(fSpeedAlongNormal * m_fMass);
+            fImpulseMagnitude = -fSpeedAlongNormal * m_fMass;
             {
                 CVector vecForce = colPoint.GetNormal() * fImpulseMagnitude;
                 ApplyMoveForce(vecForce);
@@ -1248,7 +1248,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
             if (nMaybeDoLessBouncyCollision == 1 && !GetHasContacted() && CMaths::Abs(m_vecMoveSpeed.x) < fSpeedLimit &&
                 CMaths::Abs(m_vecMoveSpeed.y) < fSpeedLimit && CMaths::Abs(m_vecMoveSpeed.z) < 2.0f * fSpeedLimit)
             {
-                fImpulseMagnitude = OBJECT_IMPULSE_MULT * fMass * fSpeedAlongNormal;
+                fImpulseMagnitude = OBJECT_IMPULSE_MULT * fSpeedAlongNormal * fMass;
                 fSpeedForAudio = 0.0f;
             }
 

@@ -915,7 +915,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
 
         pComponent->m_vecMoveSpeed = m_vecMoveSpeed;
-        if (GetMatrix().GetUp().z > 0.0f)
+        if (GetMatrix().zz > 0.0f)
             pComponent->m_vecMoveSpeed.z = 0.3f;
         else
             pComponent->m_vecMoveSpeed.z = 0.0f;
@@ -925,7 +925,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
         CVector vecTemp = pComponent->GetPosition() - GetPosition();
         vecTemp.Normalise();
-        if (GetMatrix().GetUp().z > 0.0f)
+        if (GetMatrix().zz > 0.0f)
             vecTemp += GetMatrix().GetUp();
         pComponent->GetMatrix().Translate(vecTemp);
 

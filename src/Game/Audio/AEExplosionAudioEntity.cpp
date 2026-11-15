@@ -74,6 +74,6 @@ void CAEExplosionAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     {
         float fOldEmittedVolume = pSound->GetEmittedVolume();
         if (fOldEmittedVolume > 0.0f)
-            pSound->SetEmittedVolume(CMaths::Max(fOldEmittedVolume - 1.0f, 0.0f));
+            pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 1.0f, 0.0f));
     }
 }

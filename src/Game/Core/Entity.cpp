@@ -286,7 +286,7 @@ static RpAtomic *SetAtomicAlpha(RpAtomic *pAtomic, void *data)
 {
     int32 nAlpha = (int32)data;
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    RwUInt32 flags = RpGeometryGetFlags(pGeom);
+    uint32 flags = RpGeometryGetFlags(pGeom);
     RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
     RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void *)nAlpha);
     return pAtomic;
@@ -1152,13 +1152,13 @@ bool CEntity::GetIsBoundingBoxOnScreen()
     {
         CMatrix matInv;
         Invert(*m_pMat, matInv);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, matInv, TheCamera.GetFrustumWorldNormals());
+        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, matInv, TheCamera.m_vecFrustumWorldNormals);
     }
     else
     {
         CSimpleTransform tInv;
         tInv.Invert(m_transform);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, tInv, TheCamera.GetFrustumWorldNormals());
+        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, tInv, TheCamera.m_vecFrustumWorldNormals);
     }
 
     for (int32 i = 0; i < NUM_REJECTION_PLANES; i++)

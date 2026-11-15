@@ -3341,7 +3341,7 @@ bool SayJacking(CPed *pJacker, CPed *pJackee, CVehicle *pVehicle, uint32 StartTi
     if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_BIKE)
         return (pJacker->Say(CONTEXT_GLOBAL_JACKING_BIKE, StartTimeDelay, 1.0f, false, false, false) != -1) ? true
                                                                                                              : false;
-    if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
+    else if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
     {
         if (pJackee->m_PedSpeechAudioEntity.IsPedFemaleForAudio())
             return (pJacker->Say(CONTEXT_GLOBAL_JACKING_CAR_FEM, StartTimeDelay, 1.0f, false, false, false) != -1)

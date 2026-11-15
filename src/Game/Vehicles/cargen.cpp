@@ -496,7 +496,7 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
     for (int32 i = 0; i < Num; i++)
     {
-        CColModel &colModel2 = CModelInfo::GetModelInfo(collidingObjs[i]->GetModelIndex())->GetColModel();
+        CColModel &colModel2 = CModelInfo::GetColModel(collidingObjs[i]->GetModelIndex());
 
         if (pBaseModelInfo->HasColModel())
         {

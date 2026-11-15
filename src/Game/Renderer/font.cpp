@@ -417,6 +417,18 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 }
 
 #ifdef NONMATCHING
+// (near3, 2026-11-15) Still 3. The three tests are the original's guard (with fCurrentY's store), a second test in the
+// block that saves edi (so inside edi's shrink-wrap region, its je going to the `pop edi`), and the bottom test, which
+// jumps past the second one. What doesn't give two separate loads: an `if` round the loop with its test as
+// `*(signed char *)p`, `NewStringChars[0]`, or a store to the escaped PreviousColourTokenUsed between the two (all
+// share one `mov al, [esi]`, 5); `while (*p != '\0' || bDone)` with a false local (#2583: not rotated) is 18-25 off.
+// With rotation switched off in a patched logging C2 the guard and the loop's header do keep two `cmp byte ptr [esi], 0`,
+// but the latch is then a jmp back to the header, so an unrotated loop isn't the original's shape either.
+// libGTASA: the loop is line 1561 with rows [9 41~], the load at column 9 (`\twhile (`) but the compare and branch at
+// 41, where r15c puts a while's branch on the keyword (column 2) for every form tried (while, for, do, &&, ||, a folded
+// flag, a negation or a cast in the test). So the original's line 1561 is longer than Android's `while`, with something
+// at column 41 that isn't found. Lines 1558-1560 have no rows, so nothing backs a guard `if` (clang would fold its
+// test into the loop's anyway). The colour2 forms below stay asm-only, as colour2 said.
 // (colour2, 2026-11-15) 45 -> 3 masked instructions; FirstWord now takes bl. The original puts every store after the
 // branch it follows (cl moves no store across a branch), and that's what this text does:
 // - the newline arm's LineCharStart/NumberSpaces/LastWordEndx/FirstWord resets come AFTER the fCurrentX if/else (the

@@ -535,7 +535,7 @@ void CGangWars::UpdateTerritoryUnderControlPercentage()
     }
 
     // NUMBER_TERRITORIES_HELD and HIGHEST_NUMBER_TERRITORIES_HELD
-    CStats::SetStatValue(236, PlayerControlledZones);
+    CStats::SetStatValue(NUMBER_TERRITORIES_HELD, PlayerControlledZones);
     CStats::SetStatValue(237, MAX((float)PlayerControlledZones, CStats::GetStatValue(237)));
 
     if (Enemy1ControlledZones + Enemy2ControlledZones + PlayerControlledZones == 0)
@@ -776,7 +776,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     CPed *pPlayerPed = FindPlayerPed(-1);
     Int32 WaveWeaponMI, WaveWeaponType, WaveWeaponMI2, WaveWeaponType2;
 
-    if (CGame::currArea != 0 || PlayerCoors.z > 950.0f)
+    if (CGame::currArea != AREA_MAIN_MAP || PlayerCoors.z > 950.0f)
         return false;
 
     if (!ThePaths.AreNodesLoadedForArea(PlayerCoors.x - 20.0f, PlayerCoors.x + 20.0f, PlayerCoors.y - 20.0f,

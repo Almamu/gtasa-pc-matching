@@ -179,7 +179,7 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
         }
         else if (!pAnim)
             return true;
-        else if (m_timer.IsOutOfTime())
+        if (m_timer.IsOutOfTime())
         {
             pAnim->SetBlendDelta(-4.0f);
             return true;
@@ -243,14 +243,20 @@ CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
 // stores them (Android has them the other way round).
 CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
 {
-    if (!pPed->IsAlive() && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
-        return new CTaskSimplePause(5000);
-
-    if (m_stopAll && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    if (!pPed->IsAlive())
     {
-        m_stopAll = false;
-        m_talkingLastFrame = false;
-        return new CTaskSimplePause(5000);
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
+            return new CTaskSimplePause(5000);
+    }
+
+    if (m_stopAll)
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+        {
+            m_stopAll = false;
+            m_talkingLastFrame = false;
+            return new CTaskSimplePause(5000);
+        }
     }
 
     if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CHAT))

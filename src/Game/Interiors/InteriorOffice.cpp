@@ -53,7 +53,7 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
     {
         if (rand > 90 && !placedWater)
         {
-            pFurn = g_furnitureMan.GetFurniture(1, 2, -1, m_box->m_status);
+            pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_WATERCOOLERS, -1, m_box->m_status);
             if (pFurn)
             {
                 AddInteriorInfo(7, attX, attY, (dir + 2) & 3, NULL);
@@ -63,11 +63,11 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
         else if (rand > 75)
         {
             dir = CGeneral::GetRandomNumberInRange(0, 5);
-            pFurn = g_furnitureMan.GetFurniture(8, 0, -1, m_box->m_status);
+            pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_PLANTS, -1, m_box->m_status);
         }
         else if (rand > 25)
         {
-            pFurn = g_furnitureMan.GetFurniture(1, 3, -1, m_box->m_status);
+            pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_FILINGCABS, -1, m_box->m_status);
             if (pFurn)
             {
                 AddInteriorInfo(7, attX, attY, (dir + 2) & 3, NULL);
@@ -80,7 +80,7 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
     }
     else
     {
-        pFurn = g_furnitureMan.GetFurniture(1, type, -1, m_box->m_status);
+        pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, type, -1, m_box->m_status);
     }
 
     PlaceFurniture(pFurn, x, y, 0.0f, 1, dir, &w, &d, false);
@@ -362,7 +362,7 @@ void Interior_c::FurnishOffice()
     SetTilesStatus(m_box->m_width - 2, m_box->m_depth - 2, 2, 2, 2, false);
 
     m_style = g_furnitureMan.GetRandomId(1, 0, m_box->m_status);
-    m_style2 = g_furnitureMan.GetRandomId(1, 1, m_box->m_status);
+    m_style2 = g_furnitureMan.GetRandomId(IT_OFFICE, OFFICE_CHAIRS, m_box->m_status);
 
     Office_FurnishEdges();
     Office_FurnishCenter();

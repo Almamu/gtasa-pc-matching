@@ -66,7 +66,7 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
 
     gaBulletInfo[i].m_pEntBulletOwner = pEntBulletOwner;
     gaBulletInfo[i].m_eBulletType = BulletType;
-    gaBulletInfo[i].m_nBulletDamage = CWeaponInfo::GetWeaponInfo(BulletType, 1)->m_nDamage;
+    gaBulletInfo[i].m_nBulletDamage = CWeaponInfo::GetWeaponInfo(BulletType, WEAPONSKILL_STD)->GetWeaponDamage();
     gaBulletInfo[i].m_vecPosition = vecInitialPosition;
     gaBulletInfo[i].m_vecVelocity = vecInitialVelocity;
     gaBulletInfo[i].m_fTimeExpires = (int32)(CTimer::GetTimeInMilliseconds() + 1000);

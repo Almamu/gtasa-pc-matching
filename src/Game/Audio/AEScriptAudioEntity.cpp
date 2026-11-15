@@ -329,13 +329,16 @@ UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
 {
     UInt8 Status = 1;
 
-    if (Slot < 4 && m_MissionSlotSettings[Slot].BankID >= 0)
+    if (Slot < 4)
     {
-        if (m_MissionSlotSettings[Slot].SoundID >= 0)
-            Status = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
-                                                           m_MissionSlotSettings[Slot].SoundID, Slot + 26);
-        else
-            Status = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID, Slot + 26);
+        if (m_MissionSlotSettings[Slot].BankID >= 0)
+        {
+            if (m_MissionSlotSettings[Slot].SoundID >= 0)
+                Status = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
+                                                               m_MissionSlotSettings[Slot].SoundID, Slot + 26);
+            else
+                Status = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID, Slot + 26);
+        }
     }
 
     return Status;

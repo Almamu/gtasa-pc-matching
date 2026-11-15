@@ -237,7 +237,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimationAndSync(RpClump *pClump, CAnimB
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT) && pSyncAnim)
+    if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED) && pSyncAnim)
     {
         pAssociation->SyncAnimation(pSyncAnim);
         pAssociation->SetFlag(ASSOC_RUNNING);
@@ -329,8 +329,8 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
     bool isPartial = GetAnimAssociation(groupId, animId)->IsFlagSet(ABA_FLAG_ISPARTIAL);
     bool isFacial = GetAnimAssociation(groupId, animId)->IsFlagSet(ABA_FLAG_FACIAL);
 
-    ListLink *pList = pAnimBlendClump->GetList();
-    while ((pList = pList->pNext) != NULL)
+    ListLink *pList;
+    for (pList = pAnimBlendClump->GetList()->pNext; pList != NULL; pList = pList->pNext)
     {
         pAnim = ANIMBLENDASSOC_FROM_LINK(pList);
 
@@ -341,7 +341,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
         {
             pNewAnim = pAnim;
         }
-        else if (pAnim->IsFlagSet(ASSOC_PARTIAL) == isPartial)
+        else if (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL) == isPartial)
         {
             bool8 blendOut = TRUE;
             if (isFacial)

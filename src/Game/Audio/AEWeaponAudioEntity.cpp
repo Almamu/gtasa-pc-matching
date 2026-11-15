@@ -820,10 +820,13 @@ void CAEWeaponAudioEntity::PlayMiniGunStopSound(CPhysical *pParentPhysical)
 
         fEventVolume = m_pAudioEventVolumes[157];
 
-        if (pParentPhysical->GetIsTypeVehicle() && ((CVehicle *)pParentPhysical)->GetVehicleType() == VEHICLE_TYPE_PLANE)
+        if (pParentPhysical->GetIsTypeVehicle())
         {
-            fRolloffFactor = 1.8f;
-            fFrequencyScalingFactor = 0.7937f;
+            if (((CVehicle *)pParentPhysical)->GetVehicleType() == VEHICLE_TYPE_PLANE)
+            {
+                fRolloffFactor = 1.8f;
+                fFrequencyScalingFactor = 0.7937f;
+            }
         }
 
         ScratchSound.Initialise(5, 63, this, pParentPhysical->GetPosition(), fEventVolume, 0.66f * fRolloffFactor,

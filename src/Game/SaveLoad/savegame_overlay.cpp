@@ -1399,7 +1399,7 @@ void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
 void CObjectSaveStructure::Construct(CObject *pObject)
 {
     // PC reads the matrix without allocating one
-    m_CompressedMatrix.CompressFromFullMatrix(*pObject->m_pMat);
+    m_CompressedMatrix.CompressFromFullMatrix(pObject->GetMatrix());
 
     m_ObjMessage = pObject->ObjectMessage;
     m_ObjMessageAmount = pObject->ObjectMessageAmount;
@@ -1453,7 +1453,7 @@ void CObjectSaveStructure::Construct(CObject *pObject)
 
 void CObjectSaveStructure::Extract(CObject *pObject)
 {
-    m_CompressedMatrix.DecompressIntoFullMatrix(*pObject->m_pMat);
+    m_CompressedMatrix.DecompressIntoFullMatrix(pObject->GetMatrix());
 
     pObject->ObjectMessage = m_ObjMessage;
     pObject->ObjectMessageAmount = m_ObjMessageAmount;

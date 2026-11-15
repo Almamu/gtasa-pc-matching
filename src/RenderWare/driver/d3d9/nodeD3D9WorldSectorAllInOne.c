@@ -186,6 +186,12 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
    the pushes' order that follows. Not rotation (both are coloured ranges) and not scheduling. Requirement as rwcol's
    note below: tv730 (the offset's address) must outrank vbSize by 7 (two ranges fewer in the creation block or two
    more in the loop) */
+/* (rwcol2, 2026-11-15) In the model, with the creation block's n ranges, tv730 = 4n + 39 and vbSize = 8n + 9, so the
+   offset is coloured first for n <= 7 (n = 9 now: tv669, declarationIndex, tv730, vbSize, resEntryHeader,
+   vertexStream and three constants). A block boundary between the terminator stores and the size would do it, but
+   the SDK object has no code there. Unchanged or worse: vertexStream set again ahead of the size (79), the base index
+   loop as a `for` over an index (133), as `while (numMeshes--)` (129), or reading a stream pointer of its own in the
+   loop (160) */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {

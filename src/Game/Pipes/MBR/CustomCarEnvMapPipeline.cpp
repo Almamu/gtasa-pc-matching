@@ -546,6 +546,14 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // it (brackets round y*y, round both, the whole sum, or the sum swapped don't). Left: the dot product's x term,
 // vecMove.x loaded first in the original. Not moved by DotProduct's argument order, the sum written out in either
 // order with or without a bracket round its x term, or the two Normalise calls swapped (6).
+// (near3, 2026-11-15) 4 -> 2 bytes, and the x*x bracket is gone: vecMove built by its constructor and the move test
+// reading y first. The operand ranks are the fields' symbol numbers (32 x number, the higher first), and a field gets
+// its number at its FIRST READ: in pass 1 from a pool that ends at 31, then from a late pool. The original's order says
+// vecMove.y is early (below vecForward.y), vecMove.x late (above vecForward.x, and the move test's x*x ahead of y*y
+// with no bracket) and vecMove.z below vecForward.z. With the constructor nothing reads vecMove's fields before the
+// move test, which then takes y = $31 (the pool's last) and x = $256; vecForward's fields come from the DotProduct
+// inline ($268, $271, $272). Left: the dot product's x term, as $256 < $268, so vecMove.x has to be read for the
+// first time after vecForward.x is; both are late, and the move test comes first in every walk order seen.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -604,13 +612,10 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
 
         float fPrevDist = fV + fU;
 
-        CVector vecMove;
-        vecMove.x = MapPos.x - fPrevX;
-        vecMove.y = MapPos.y - fPrevY;
-        vecMove.z = 0.0f;
+        CVector vecMove(MapPos.x - fPrevX, MapPos.y - fPrevY, 0.0f);
 
         bool bBackwards = false;
-        if ((vecMove.x * vecMove.x) + vecMove.y * vecMove.y > 0.0f)
+        if (vecMove.y * vecMove.y + vecMove.x * vecMove.x > 0.0f)
         {
             CVector vecForward(atomicLtm->up);
 

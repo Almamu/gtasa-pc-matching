@@ -1478,6 +1478,10 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    and it loads meshHeader into ebp after `push ebp` (ebx here, loaded before it), with the allocation buffer then in
    ebx (ebp here). Requirement: the extra slot first (most masked lines are slot offsets), then meshHeader coloured
    ebp */
+/* (vc6frame2, 2026-11-15, VC6 frame log hook) The SDK object's extra 4-byte slot is a register spill, not a source
+   variable: after `mov ebx, eax` (RwMalloc's result, tangents) it stores ebx to [esp+2ch], which nothing here does
+   (tangents stays in ebp). Its 12-byte vectors also come in another order (cp, edge1, edge2 against edge1, edge2, cp),
+   which needs cp to have more memory references than the edges; both follow the colouring (meshHeader in ebp) */
 RwUInt32
 _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *pos, const RwTexCoords *texCoord,
                                     RxD3D9ResEntryHeader *meshHeader, RwUInt32 stride)

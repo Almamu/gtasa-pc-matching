@@ -1803,7 +1803,7 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
         }
     }
 
-    if (TrackingTimeMs <= TotalTrackingPeriodMs + 7000)
+    if (TrackingTimeMs <= (TotalTrackingPeriodMs + 7000))
     {
         if (Station == RS_MP3)
         {
@@ -1814,12 +1814,12 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
             QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_INTRO, &m_RequestedSettings);
         m_RequestedSettings.PlayTime = MIN(TrackingTimeMs - TotalTrackingPeriodMs, 5000);
     }
-    else if (TrackingTimeMs <= TotalTrackingPeriodMs + 155000)
+    else if (TrackingTimeMs <= (TotalTrackingPeriodMs + 155000))
     {
         QueueUpTracksForStation(Station, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_RequestedSettings);
         m_RequestedSettings.PlayTime = TrackingTimeMs - TotalTrackingPeriodMs - 5000;
     }
-    else if (TrackingTimeMs <= TotalTrackingPeriodMs + 160000)
+    else if (TrackingTimeMs <= (TotalTrackingPeriodMs + 160000))
     {
         if (Station == RS_MP3)
         {

@@ -54,7 +54,7 @@ void Interior_c::FurnishLounge()
     SetCornerTiles(1, 2, 2, false);
     SetCornerTiles(3, 2, 2, false);
 
-    m_style = g_furnitureMan.GetRandomId(2, 0, m_box->m_status);
+    m_style = g_furnitureMan.GetRandomId(IT_LOUNGE, LOUNGE_SOFAS, m_box->m_status);
 
     int32 startPos;
     CEntity *pSofaEntity =
@@ -115,7 +115,7 @@ void Interior_c::FurnishLounge()
         int32 rugX, rugY;
         if (FindEmptyTiles(2, 2, &rugX, &rugY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(8, 2, -1, m_box->m_status);
+            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_RUGS, -1, m_box->m_status);
             PlaceObject(false, pFurn, rugX + 0.5f, rugY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(rugX, rugY, 2, 2, 2, false);
         }
@@ -126,7 +126,7 @@ void Interior_c::FurnishLounge()
         int32 magsX, magsY;
         if (FindEmptyTiles(1, 1, &magsX, &magsY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(8, 5, -1, m_box->m_status);
+            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_MAGAZINES, -1, m_box->m_status);
             PlaceObject(false, pFurn, magsX + 0.5f, magsY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(magsX, magsY, 1, 1, 2, false);
         }
@@ -137,13 +137,13 @@ void Interior_c::FurnishLounge()
         int32 foodX, foodY;
         if (FindEmptyTiles(1, 1, &foodX, &foodY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(8, 4, -1, m_box->m_status);
+            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_FOOD, -1, m_box->m_status);
             PlaceObject(false, pFurn, foodX + 0.5f, foodY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(foodX, foodY, 1, 1, 2, false);
         }
     }
 
-    pFurn = g_furnitureMan.GetFurniture(8, 1, -1, m_box->m_status);
+    pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_LIGHTS, -1, m_box->m_status);
 
     float lightX = m_box->m_width * 0.5f - pFurn->m_width * 0.5f;
     float lightY = m_box->m_depth * 0.5f - pFurn->m_depth * 0.5f;

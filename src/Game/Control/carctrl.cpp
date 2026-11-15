@@ -1876,8 +1876,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     float BoatDirX, BoatDirY, Length, Speed, SpeedDiff, Ratio;
     CVector SpeedVector;
 
-    BoatDirX = pBoat->m_pMat->GetForward().x;
-    BoatDirY = pBoat->m_pMat->GetForward().y;
+    BoatDirX = pBoat->GetMatrix().GetForward().x;
+    BoatDirY = pBoat->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
     if (Length != 0.0f)
     {
@@ -1945,8 +1945,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *
 
     ThinkAhead = MIN(TargetDist / 20.0f, 2.0f);
 
-    BoatDirX = pVehicle->m_pMat->GetForward().x;
-    BoatDirY = pVehicle->m_pMat->GetForward().y;
+    BoatDirX = pVehicle->GetMatrix().GetForward().x;
+    BoatDirY = pVehicle->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
     if (Length != 0.0f)
     {
@@ -2034,8 +2034,8 @@ void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *p
 
     CVector TargetCoors = FindPlayerCoors(-1) + VecTo;
 
-    BoatDirX = pVehicle->m_pMat->GetForward().x;
-    BoatDirY = pVehicle->m_pMat->GetForward().y;
+    BoatDirX = pVehicle->GetMatrix().GetForward().x;
+    BoatDirY = pVehicle->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(BoatDirX * BoatDirX + BoatDirY * BoatDirY);
     if (Length != 0.0f)
     {
@@ -2158,7 +2158,7 @@ void CCarCtrl::TestWhetherToFirePlaneGuns(CVehicle *pPlane, CEntity *pTargetEnti
             {
                 VecToTarget.Normalise();
 
-                if (DotProduct(VecToTarget, pPlane->m_pMat->GetForward()) > 0.8f)
+                if (DotProduct(VecToTarget, pPlane->GetMatrix().GetForward()) > 0.8f)
                 {
                     pPlane->m_nVehicleFlags.bFireGun = true;
                 }
@@ -3240,7 +3240,7 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
 
     float Random = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
 
-    if (Random < CPopCycle::m_NumDealers_Cars / Total && !CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
+    if (Random < float(CPopCycle::m_NumDealers_Cars) / Total && !CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
     {
         // The dealers' cars
         *CarRating = CARRATING_DEALERS;
@@ -7415,7 +7415,7 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                 // Android tests `if (Num)` and deletes first. The original lays the set-up out first, with the
                 // `delete` after it, and cl keeps an if/else's arms in source order (the logging compiler's
                 // `blocks ... order il` line), so the set-up is the first arm here
-                if (!Num)
+                if (Num == 0)
                 {
                     if (!bManagedToCreateConvoy)
                     {
@@ -7489,8 +7489,8 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle *pVehicle, CPhysic
 
     *pHandBrake = false;
 
-    CarDirX = pVehicle->m_pMat->GetForward().x;
-    CarDirY = pVehicle->m_pMat->GetForward().y;
+    CarDirX = pVehicle->GetMatrix().GetForward().x;
+    CarDirY = pVehicle->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
     if (Length != 0.0f)
     {

@@ -948,13 +948,13 @@ RwBool CVisibilityPlugins::FrustumSphereCB(RpClump *pClump)
     CClumpModelInfo *pModel = (CClumpModelInfo *)GetFrameHierarchyId(pFrame);
 
     sphere.radius = pModel->GetColModel().GetBoundRadius();
-    sphere.center.x = pModel->GetColModel().GetBoundSphere().m_vecCentre.x;
+    sphere.center.x = (pModel->GetColModel().GetBoundOffset()).x;
     sphere.center.y = pModel->GetColModel().GetBoundSphere().m_vecCentre.y;
     sphere.center.z = pModel->GetColModel().GetBoundSphere().m_vecCentre.z;
 
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(pFrame));
 
-    return RwCameraFrustumTestSphere(ms_pCamera, &sphere) != rwSPHEREOUTSIDE;
+    return (RwCameraFrustumTestSphere(ms_pCamera, &sphere) != rwSPHEREOUTSIDE);
 }
 
 RwBool CVisibilityPlugins::VehicleVisibilityCB(RpClump *pClump)

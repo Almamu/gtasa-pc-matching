@@ -399,7 +399,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
             pEvent->GetEventType() == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER ||
             pEvent->GetEventType() == CEventTypes::EVENT_PLAYER_COLLISION_WITH_PED)
             return false;
-        if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
+        else if (pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_COLLISION)
         {
             if (m_pTargetEntity == NULL)
                 return true;
@@ -2184,7 +2184,7 @@ void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
     else
         pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
 
-    if (pPed->GetWeapon()->m_eState != WEAPONSTATE_FIRING)
+    if (pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_FIRING)
         return;
     // in .data here (8d2e88)
     static uint16 nDuration = 250;
@@ -2666,7 +2666,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
 
             if (m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST)
             {
-                if (m_pAnim->GetBlendAmount() < 0.99f || pPed->GetWeapon()->m_eState == WEAPONSTATE_RELOADING)
+                if (m_pAnim->GetBlendAmount() < 0.99f || pPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING)
                 {
                     if (m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() >= fLoopStart &&
                         m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() < fLoopStart)
@@ -2777,7 +2777,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                     (m_nLastCommand == GCOMMAND_FIREBURST && m_nBurstShots > 0 && m_nNextCommand != GCOMMAND_RELOAD))
                 {
                     m_pAnim->SetCurrentTime(fLoopStart);
-                    if (pPed->GetWeapon()->m_eState == WEAPONSTATE_RELOADING)
+                    if (pPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING)
                         m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
                     else
                         m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);

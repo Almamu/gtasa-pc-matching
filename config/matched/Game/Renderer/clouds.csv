@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 5d8870,src/Game/Renderer/clouds.cpp,?RenderHorizon@CClouds@@SAXXZ,matching,272,90,,,,
-5d8980,src/Game/Renderer/clouds.cpp,?IsEnvirinmentMappingSupprted@@YAHXZ,nonmatching,80,90,,,,
+5d8980,src/Game/Renderer/clouds.cpp,?IsEnvirinmentMappingSupprted@@YAHXZ,matching,80,90,,,,
 712ee0,src/Game/Renderer/clouds.cpp,?GetLowCloudsRed@CTimeCycle@@SAGXZ,matching,16,90,,,,
 712ef0,src/Game/Renderer/clouds.cpp,?GetLowCloudsGreen@CTimeCycle@@SAGXZ,matching,16,90,,,,
 712f00,src/Game/Renderer/clouds.cpp,?GetLowCloudsBlue@CTimeCycle@@SAGXZ,matching,16,90,,,,

@@ -2599,7 +2599,7 @@ void CPed::CalculateNewVelocity()
 
         fBestHeading = m_fDesiredHeading;
 
-        fMaxHeadingChange = (GetHeadingChangeRate() * (PI / 180.0f)) * CTimer::GetTimeStep();
+        fMaxHeadingChange = DEGTORAD(m_fHeadingChangeRate) * CTimer::GetTimeStep();
         m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
         fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
 

@@ -204,7 +204,7 @@ void CWanted::UpdateWantedLevel()
 
     if (m_nWantedLevel >= 4600)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL6 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL6 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL6;
         m_nMaxCopCarsInPursuit = 3;
         m_nMaxCopsInPursuit = 10;
@@ -212,7 +212,7 @@ void CWanted::UpdateWantedLevel()
     }
     else if (m_nWantedLevel >= 2400)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL5 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL5 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL5;
         m_nMaxCopCarsInPursuit = 3;
         m_nMaxCopsInPursuit = 8;
@@ -220,7 +220,7 @@ void CWanted::UpdateWantedLevel()
     }
     else if (m_nWantedLevel >= 1200)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL4 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL4 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL4;
         m_nMaxCopCarsInPursuit = 2;
         m_nMaxCopsInPursuit = 6;
@@ -228,7 +228,7 @@ void CWanted::UpdateWantedLevel()
     }
     else if (m_nWantedLevel >= 550)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL3 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL3 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL3;
         m_nMaxCopCarsInPursuit = 2;
         m_nMaxCopsInPursuit = 4;
@@ -236,7 +236,7 @@ void CWanted::UpdateWantedLevel()
     }
     else if (m_nWantedLevel >= 180)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL2 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL2 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL2;
         m_nMaxCopCarsInPursuit = 2;
         m_nMaxCopsInPursuit = 3;
@@ -244,7 +244,7 @@ void CWanted::UpdateWantedLevel()
     }
     else if (m_nWantedLevel >= 50)
     {
-        CStats::IncrementStat(131, WANTED_LEVEL1 - OldWantedLevel);
+        CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL1 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL1;
         m_nMaxCopCarsInPursuit = 1;
         m_nMaxCopsInPursuit = 1;
@@ -343,7 +343,7 @@ void CWanted::SetWantedLevelNoDrop(Int32 NewLev)
 
 void CWanted::ClearWantedLevelAndGoOnParole()
 {
-    CStats::IncrementStat(132, m_WantedLevel);
+    CStats::IncrementStat(WANTED_STARS_EVADED, m_WantedLevel);
 
     m_nWantedLevelBeforeParole = FindPlayerWanted(-1)->m_nWantedLevel;
     m_WantedLevelBeforeParole = FindPlayerWanted(-1)->m_WantedLevel;

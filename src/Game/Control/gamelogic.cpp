@@ -746,7 +746,7 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
         if (FindPlayerPed(-1)->GetWantedLevel() >= 4)
             return;
 
-        if (CStats::GetStatValue(181) <= 1.0f)
+        if (CStats::GetStatValue(CITIES_PASSED) <= 1.0f)
         {
             if (IsPointWithinLineArea(AreaLasVegas, 10, FindPlayerCoors(-1)))
             {

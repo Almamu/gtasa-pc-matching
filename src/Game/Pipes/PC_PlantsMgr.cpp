@@ -200,7 +200,7 @@ float CPlantMgr::CalculateWindBending()
         return CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * (6.28f / 4096.0f)) * 0.008f;
     }
 
-    uint32 TabelEntry65536 = (RandomSeed + CTimer::GetTimeInMilliseconds() * 8) & 0xFFFF;
+    uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() * 8 + RandomSeed) & 0xFFFF);
     uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
     float Inter = (TabelEntry65536 & 4095) / 4096.0f;
     float WindValue = WindTabel[TabelEntry16] * (1.0f - Inter) + WindTabel[(TabelEntry16 + 1) & 15] * Inter + 1.0f;

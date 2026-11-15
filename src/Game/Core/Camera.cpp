@@ -9926,6 +9926,19 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 }
 
 #ifdef NONMATCHING
+// (camdr, 2026-11-15) EXACT REQUIREMENT, from the frame log and frame-model.py's packing (helpers' realign.py pairing of
+// every named stack operand with the original's): the whole original frame, the 12-byte groups, `this` alone at 0xa8,
+// curTime in tv1609's slot and the two arrays' order included, comes out of OUR frame list with exactly three changes:
+// 1. scanPos1 not live with $T(targetForward * range1 * dist1) (the x member cl stores and reloads in scanPos1's
+//    initialiser), and scanPos2 not live with $T(targetForward * range1) (its z member). Both are the if-block's
+//    escaping locals, live from the block's start, so in the original the alias group holding each scan position
+//    starts after those temporaries die. Each search in a `{}` block of its own, a declaration then an assignment, and
+//    the positions declared at function scope all change the code (154, 159 instructions off; 95 now).
+// 2. `this` ahead of curTime in the list, i.e. this's reload after the lamp-post block inserted before curTime's (the
+//    original's `mov edi, [this]; mov esi, [curTime]` order at 51bf8f). Both are dropped ranges split by the
+//    colourer: ours colours curTime (prio -293) before this (-402), so curTime's reload range gets the lower number
+//    (113 against 114). The original needs this's prio above curTime's.
+// Android's `(float)` on the t divisor gives the same code.
 // The code is right but for the frame: the original keeps ppResults1 below ppResults2 and its other locals in other
 // slots (this at 0xa8, curTime at 0x1c), zeroes nNumLamp1 after the second search, and schedules one subtraction of
 // scanPos2 and of the source lerp differently. Declaring the arrays in either order changed nothing; nNumLamp2 declared
@@ -11153,6 +11166,12 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (camdr, 2026-11-15) The first difference (the bool flags' bytes at 527fef) is the frame, and it follows from the
+// registers: the original's 1-byte slots are NeedToDoAJumpCutForGameCam, PretendPlayerInAGarage, CanTryObbeCam with
+// TargetDyingOrDead, then bJustNotArrested, bFirstPersonWeaponActive and both GroundFounds, all below every other slot.
+// That needs PretendPlayerInAGarage's slot key at least CanTryObbeCam's (ours 10 references against 11), which the
+// original has because it reloads the flag from memory at each garage test (ours keeps it in bl). So this draft's
+// first gap is the colouring one below, not a frame form.
 // (idareg, 2026-11-14) C2.DLL read (symptoms 2026-11-14-1113/1114): here 0x12, 2 and 6 go into the sorted list at
 // prio -2190, -2127 and -1493 (weights 2, 8, 2): each spans from the block dominating its uses to its last uses and
 // pays `-n` for every block in between, so all three are dropped once their free registers are gone. The original

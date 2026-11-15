@@ -107,6 +107,11 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 }
 
 #ifdef NONMATCHING
+// (near3, 2026-11-15) The second found block's edx (where the original's two found blocks both use ecx and share
+// `mov eax, [esp+10h]; or [eax+12h], cx` and the epilogue) is a scratch-picker turn (#2612), downstream of the
+// colouring: the original reloads pName in each loop (`mov eax, [esp+0D4h]`, `mov edx, [esp+0D0h]`), round-robin picks
+// this draft doesn't make as pName is coloured into ebp, so the pointer reaches the found blocks elsewhere. That goes
+// back to the unfolded first NULL tests, which keep bnt_'s and chss_'s addresses in ecx and ebp. Walking each table through an `UpgradePrefix *` local (one shared or one per table) changes nothing.
 // (steam2, 2026-11-14) Steam's VC10 build (4ce530, certain) keeps both unfolded first NULL tests too (`cmp ecx, ebx`
 // with bnt_'s address in ecx; the second table's first prefix reloaded from its slot), keeps `this` only in [ebp-4], and
 // keeps the SECOND loop's index in a stack slot ([ebp-8], reloaded after each strncmp) where the first loop's is in esi;
