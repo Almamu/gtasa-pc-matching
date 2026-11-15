@@ -965,6 +965,8 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
 }
 
 #ifdef NONMATCHING
+// (gz1, 2026-11-15) Not a Z1 shape (#2531): libGTASA's DWARF has the same blocks as this text (the loop's, fDot's and
+// t's), and the 16 masked instructions are all the dot products' term order.
 // (steam3, 2026-11-14) Steam's 610fd0 is this function (`likely` pair; 324 instructions on both sides, same calls):
 // VC10 is 34 instructions off it, all x87 operand order in the dot products (Steam loads w/v1's member first) plus
 // Steam's fabs. Swapping DotProduct's arguments for fDot or for f1/f2 leaves VC10 at 34 (and cl 13 at 16), so the

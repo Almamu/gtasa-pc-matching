@@ -3288,6 +3288,13 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(con
     }
 }
 
+// (gz1, 2026-11-15) Z1a (#2531's __forceinline) doesn't carry over: CloneEditable (5ff2e0, matching) calls this
+// constructor out of line in the original, and with it __forceinline cl expands it there too (124 bytes), whether it's
+// defined in the class, in this file ahead of AddAcquaintanceEvent or after it. With it __forceinline as an experiment,
+// the 18 bytes of push placement go with `default: bAdded = false; break;` (0 masked; the store gives the out-of-range
+// jump a block that reaches the shared end, so esi/edi are pushed on entry; also as the first label), which this draft
+// now has (42 -> 39 masked without the keyword; `default: break;`, `default: return false;`, `bool bAdded;` +
+// `bAdded = false;`, an int bAdded don't). So the one gap is the inline verdict at BadlyLit's site.
 // (solo51, 2026-11-14) The same with C2's estimator and formulas (docs/symptoms/2026-11-14-1115-*, 1116): the switch's
 // range test halves the top, its six targets (the default's end included) take a sixth each, and the light test and
 // its else-if halve that twice, so BadlyLit's site is at 1/2 * 1/6 * 1/2 * 1/2 = 0.021, and (6c + c/f) / 7 = 385
@@ -3382,6 +3389,9 @@ bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iA
         }
         break;
     }
+    default:
+        bAdded = false;
+        break;
     }
     return bAdded;
 }

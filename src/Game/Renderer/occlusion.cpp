@@ -326,38 +326,12 @@ bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, flo
     return true;
 }
 
-// (x8g, 2026-11-14) solo40's lead measured: the twelve face tests as Android's `a != b && ProcessLineSegment(...)`
-// leave line-diff with no hunk of ours (the `^` form has a `col` hunk on each of the twelve: the original's rows are
-// [7 30 56], one per operand and the call), but on PC `!=` compiles to `cmp bl, [mem]` where the original has
-// `mov r, [mem]; xor r, bl` (155 masked against 13). So libGTASA's text has `!=` and the PC original's code is cl's
-// xor; the PC's spelling or the array's type differs from the mobile one. Every float getter the DWARF inlines
-// (GetCenterX/Y/Z, GetLength/Width/Height, GetRotX/Y/Z) is already called.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of COccluder::GetRotX, GetRotY and GetRotZ
-// (71d930-71d970) for this function, so the matching build compiles it. Its asm is still what's linked
-// (2026-11-11-1551).
-// Everything but three places matches, and the size is 0x1398 against 0x1390:
-// - the second matrix product stores EH state 4 after its first push, where the original stores it before;
-// - the third group of face tests keeps bFaceFacingCamera[4] in al across the second group's last two (reloading it
-//   after a call), where the original loads [4], then [5], into bl for two tests each. Operand order, `!=` (cmp, not
-//   xor), Bool8/Int8 for the array and one `||` chain for all twelve were tried;
-// - FacesUsed++ is mov al, inc al, mov where the original has inc byte ptr (++, += 1 and an index post-increment
-//   give the same).
-// The three separate early returns are what let cl save ebx and ebp after them, as the original does.
-// Also tried: the parentheses searches (wrapping each call argument, assignment, comparison side and product term,
-// and removing each grouping).
-// (ch5, 2026-11-13) With /J the FacesUsed++ is the original's inc byte ptr now; two places are left (191 bytes).
-// The EH state: the scheduler's region ends on that store and the lea of ZRot after it (nodes 80 and 81 of 82, equal
-// priority, so block order: store, lea), where the original has lea, store, push, push. The brackets round GetRotX's
-// call are one bracket pseudo-instruction ahead of it; one in each of GetRotX, Y and Z's bodies instead (three, so
-// the region starts at the store) gives lea, push, push, lea, push, store: the store's priority there (41984) is
-// below every push's, so neither break gives the original's order.
-// The face tests: the third group's [4] and [5] are each loaded into bl after the call before them in the original;
-// here [4] is loaded into al ahead of the second group's last test (while bl still holds [1]) and reloaded after each
-// call. The operands' order in any of the twelve tests changes nothing (they're sorted), and != for the third group
-// is 1049 bytes.
-// (nall, 2026-11-12) Every DotProduct call bracketed at once, plus the GetRotX argument, takes it from 88 to 71 differing
-// instructions (stack offsets aside); round lone calls, so a FAKEMATCH if it ever matched. A parentheses search from
-// there found nothing more.
+// Each of the twelve face tests is an if nested in an if (a ternary, `(a ^ b) ? ProcessLineSegment(...) : false`,
+// compiles the same): written `(a ^ b) && ProcessLineSegment(...)`, cl kept bFaceFacingCamera[4] in al across the
+// second group's last two tests, where the original loads [4] and [5] into bl (13 masked instructions). libGTASA has
+// Android's `a != b && ProcessLineSegment(...)` on one line each (columns [7 30 56]), but `!=` is cl's cmp, not the
+// original's xor, so the PC text differs from the mobile one there anyway. GetRotX's call without the draft's extra
+// brackets round it, with the tests nested, puts the EH state store after the second product's lea, as the original.
 bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 {
     CVector VecX, VecY, VecZ, Pos;
@@ -380,7 +354,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
     pActive->DistToCam = gCenterOnScreen.z - CVector(GetLength(), GetWidth(), GetHeight()).Magnitude();
 
     CMatrix XRot, YRot, ZRot, Full;
-    XRot.SetRotateX((GetRotX()));
+    XRot.SetRotateX(GetRotX());
     YRot.SetRotateY(GetRotY());
     ZRot.SetRotateZ(GetRotZ());
     Full = YRot * XRot * ZRot;
@@ -467,32 +441,44 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
             gOccluderCoorsValid[C] =
                 CalcScreenCoors(CVector(gOccluderCoors[C]), &gOccluderCoorsOnScreen[C], &ScaleX, &ScaleY);
 
-        if ((bFaceFacingCamera[0] ^ bFaceFacingCamera[2]) && ProcessLineSegment(0, 4, pActive))
-            return false;
-        if ((bFaceFacingCamera[0] ^ bFaceFacingCamera[3]) && ProcessLineSegment(2, 6, pActive))
-            return false;
-        if ((bFaceFacingCamera[0] ^ bFaceFacingCamera[4]) && ProcessLineSegment(0, 2, pActive))
-            return false;
-        if ((bFaceFacingCamera[0] ^ bFaceFacingCamera[5]) && ProcessLineSegment(4, 6, pActive))
-            return false;
+        if (bFaceFacingCamera[0] ^ bFaceFacingCamera[2])
+            if (ProcessLineSegment(0, 4, pActive))
+                return false;
+        if (bFaceFacingCamera[0] ^ bFaceFacingCamera[3])
+            if (ProcessLineSegment(2, 6, pActive))
+                return false;
+        if (bFaceFacingCamera[0] ^ bFaceFacingCamera[4])
+            if (ProcessLineSegment(0, 2, pActive))
+                return false;
+        if (bFaceFacingCamera[0] ^ bFaceFacingCamera[5])
+            if (ProcessLineSegment(4, 6, pActive))
+                return false;
 
-        if ((bFaceFacingCamera[1] ^ bFaceFacingCamera[2]) && ProcessLineSegment(1, 5, pActive))
-            return false;
-        if ((bFaceFacingCamera[1] ^ bFaceFacingCamera[3]) && ProcessLineSegment(3, 7, pActive))
-            return false;
-        if ((bFaceFacingCamera[1] ^ bFaceFacingCamera[4]) && ProcessLineSegment(1, 3, pActive))
-            return false;
-        if ((bFaceFacingCamera[1] ^ bFaceFacingCamera[5]) && ProcessLineSegment(5, 7, pActive))
-            return false;
+        if (bFaceFacingCamera[1] ^ bFaceFacingCamera[2])
+            if (ProcessLineSegment(1, 5, pActive))
+                return false;
+        if (bFaceFacingCamera[1] ^ bFaceFacingCamera[3])
+            if (ProcessLineSegment(3, 7, pActive))
+                return false;
+        if (bFaceFacingCamera[1] ^ bFaceFacingCamera[4])
+            if (ProcessLineSegment(1, 3, pActive))
+                return false;
+        if (bFaceFacingCamera[1] ^ bFaceFacingCamera[5])
+            if (ProcessLineSegment(5, 7, pActive))
+                return false;
 
-        if ((bFaceFacingCamera[4] ^ bFaceFacingCamera[2]) && ProcessLineSegment(0, 1, pActive))
-            return false;
-        if ((bFaceFacingCamera[4] ^ bFaceFacingCamera[3]) && ProcessLineSegment(2, 3, pActive))
-            return false;
-        if ((bFaceFacingCamera[5] ^ bFaceFacingCamera[3]) && ProcessLineSegment(6, 7, pActive))
-            return false;
-        if ((bFaceFacingCamera[5] ^ bFaceFacingCamera[2]) && ProcessLineSegment(4, 5, pActive))
-            return false;
+        if (bFaceFacingCamera[4] ^ bFaceFacingCamera[2])
+            if (ProcessLineSegment(0, 1, pActive))
+                return false;
+        if (bFaceFacingCamera[4] ^ bFaceFacingCamera[3])
+            if (ProcessLineSegment(2, 3, pActive))
+                return false;
+        if (bFaceFacingCamera[5] ^ bFaceFacingCamera[3])
+            if (ProcessLineSegment(6, 7, pActive))
+                return false;
+        if (bFaceFacingCamera[5] ^ bFaceFacingCamera[2])
+            if (ProcessLineSegment(4, 5, pActive))
+                return false;
 
         if (gMaxXInOccluder - gMinXInOccluder < RsGlobal.screenWidth * 0.15f ||
             gMaxYInOccluder - gMinYInOccluder < RsGlobal.screenHeight * 0.1f)
