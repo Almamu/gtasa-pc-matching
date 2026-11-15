@@ -1004,7 +1004,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
                         fDist = 0.0f;
                     }
 
-                    if (fDist > PedCreationDistMultiplier() * TheCamera.GenerationDistMultiplier * 65.0f)
+                    if (fDist > 65.0f * TheCamera.GenerationDistMultiplier * PedCreationDistMultiplier())
                     {
                         bRemovePed = true;
                     }
@@ -1013,7 +1013,7 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
                     {
                         bRemovePed = true;
                     }
-                    else if (fDist > PedCreationDistMultiplier() * 25.0f)
+                    else if (fDist > 25.0f * PedCreationDistMultiplier())
                     {
                         bool bPedIsOnScreen = pPed->GetIsOnScreen();
 
@@ -2130,7 +2130,7 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
 
         bool bFoundGround;
         const float fGroundZ =
-            CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL) + 1.0f;
+            1.0f + CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL);
         if (!bFoundGround)
             return;
 
@@ -2179,7 +2179,7 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
             CVector vWomanPos = pManPed->GetPosition() + CVector(vOffset2D.x, vOffset2D.y, 0.0f);
             bool bFoundGround;
             const float fGroundZ =
-                CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL) + 1.0f;
+                1.0f + CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL);
             // PC tests for no ground first
             if (!bFoundGround)
             {
@@ -2310,7 +2310,7 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
                 {
                     bool bGround;
                     PedCoors.z =
-                        CWorld::FindGroundZFor3DCoord(PedCoors.x, PedCoors.y, PedCoors.z, &bGround, NULL) + 1.0f;
+                        1.0f + CWorld::FindGroundZFor3DCoord(PedCoors.x, PedCoors.y, PedCoors.z, &bGround, NULL);
                     if (bGround)
                     {
                         CCopPed *pPed = new CCopPed(COPTYPE_NORMAL);
@@ -2468,7 +2468,7 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 
     bool bFoundGround;
     const float fGroundZ =
-        CWorld::FindGroundZFor3DCoord(vPedPos.x, vPedPos.y, vPedPos.z + 1.0f, &bFoundGround, NULL) + 1.0f;
+        1.0f + CWorld::FindGroundZFor3DCoord(vPedPos.x, vPedPos.y, vPedPos.z + 1.0f, &bFoundGround, NULL);
     if (!bFoundGround)
         return NULL;
 
@@ -2567,8 +2567,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
              CCarCtrl::MaxNumberOfCarsInUse))
     {
         bMoreCopsNeeded = true;
-        fMinRad = PedCreationDistMultiplier() * 42.5f;
-        fMaxRad = PedCreationDistMultiplier() * 50.5f;
+        fMinRad = 42.5f * PedCreationDistMultiplier();
+        fMaxRad = 50.5f * PedCreationDistMultiplier();
     }
 
     if (CGameLogic::LaRiotsActiveHere() && PedDensityMultiplier > 0.1f && ms_nNumCop < 1)
@@ -2725,8 +2725,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                 if (PedInGroup + 1 < NumPedsInGroup)
                 {
                     GroundZ =
-                        CWorld::FindGroundZFor3DCoord(vecResult.x, vecResult.y, vecResult.z + 2.0f, &FoundGround, NULL) +
-                        0.7f;
+                        0.7f +
+                        CWorld::FindGroundZFor3DCoord(vecResult.x, vecResult.y, vecResult.z + 2.0f, &FoundGround, NULL);
                     if (!FoundGround)
                         return bMorePedsNeeded;
                     vecResult.z = MAX(vecResult.z, GroundZ);
@@ -2734,7 +2734,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
 
                 bool bGoAhead = true;
                 if (TheCamera.IsSphereVisible(vecResult, 2.0f) &&
-                    (vecResult - PlayerPos).Magnitude2D() < PedCreationDistMultiplier() * 42.5f)
+                    (vecResult - PlayerPos).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
                     bGoAhead = false;
                 else if (((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedStats() ==
                          PEDSTAT_SKATER)
