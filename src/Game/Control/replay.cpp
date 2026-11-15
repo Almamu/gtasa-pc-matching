@@ -2012,6 +2012,21 @@ void CReplay::Update()
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
+// Draft only: CMatrix::ScaleAll's loop forced inline, for the camera packet (5) of PlayBackThisFrameInterpolation, where
+// the original has both copies inlined and cl 13 can't inline ScaleAll by its own scores (see the comment there). Its
+// rows run to 12 inclusive: the original's copies end each row with `cmp eax, 0Ch; jle` (Steam's VC10 copies too), which
+// `i < 16` doesn't give (`cmp eax, 10h; jl`). Written in Matrix.h's ScaleAll, the same form leaves 45af40 as it is but
+// flips PedGroup.cpp's pad-tuned sub_5f7800 (9 bytes), so it stays here until a match needs it
+static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
+{
+    for (int32 i = 0; i <= 12; i += 4)
+    {
+        (&Matrix.xx)[i + 0] *= s;
+        (&Matrix.xx)[i + 1] *= s;
+        (&Matrix.xx)[i + 2] *= s;
+    }
+}
+
 // (steamdr, 2026-11-15) VC10 against Steam's 463c50 from this text: 2205 bytes (251 masked instructions), same frame;
 // Steam's replay code differs (steam2). No form tested.
 // (misc3, 2026-11-15) Why ours is rotated, read in C2 (loop_rotate_latch_ok 1078478d, loop_rotate_header_exits
@@ -2051,11 +2066,36 @@ void CReplay::Update()
 // (ddiff, 2026-11-13) 22 unused locals take it from 546 to 192 normalised instructions without changing ScaleAll's
 // inlining (the logging compiler scores it weighted=111 against inlT=74 either way): the gain is register choice, not
 // the inlining.
+// (s45, 2026-11-15) WHY cl 13 CAN'T INLINE ScaleAll HERE (read in C2, inl_score_site 10771671): `weighted` isn't worked
+// out from `early` but from early + cost78 * b / 254, where b is the callee record's byte +4Ah, set by inl_build_record
+// (1072edf0) to 254 * (tuples of the callee's largest top-level loop, from 1071b5d4) / (callee tuples) + 1: the
+// "loop term" behind docs/symptoms/2026-11-14-1201-*. ScaleAll: early 39 + loop term 37 = 76, at `site freq=0.2333`
+// (the `while` body's 9.33 over the 20-entry table's 40), so (6 * 76 + 76 / 0.2333) / 7 = 111 against inlT 74.
+// Inlining needs that 76 at or under 50 at this frequency, or the site at or over 1.09 (4.7 times hotter) at 76, and
+// only a second loop round the switch gives more than 0.25 to a case, where the original has one loop head. Its other
+// callers, Extract (weighted 86) and ProcessPedUpdate, call 45af40 in the original from blocks HOTTER than this case,
+// so no body of ScaleAll and no natural shape of this site inlines here and not there: the original's two copies were
+// forced (or ScaleAll's loop written out; written out in the case with the stock compiler it's 504 masked off, so that
+// spelling isn't it either). This draft uses ScaleAllForced above: 132 -> 65 masked (rank-drafts) and the camera
+// packet's loops are then the original's, both rotated, the first walking a pointer to its end and keeping its scale
+// in st(0), the second counting 0, 4, 8, 12 into [esp + eax*4]. A match would need it tagged FAKEMATCH.
+// EDI'S -1 FOLLOWS: with ScaleAll's two calls, Interpolation is pushed twice more and its range takes edi (`mov edi,
+// Interpolation` at the top); with the loops inlined Interpolation is only read by the x87 and the -1 takes edi, set
+// at the top and again after each case that uses edi, as the original does. THE POOL HANDLE'S SAVE is the original's
+// since VehicleRef (#2683): no hunk left in the vehicle news. WHAT'S LEFT (65): with loop_rotate switched off in a
+// logging C2 (`xor eax, eax; ret 8` at 10784177) and the forced copies, 66 masked lines (a difflib count of the object)
+// against 83 rotated: rotation is now the largest part. The original's outer loop isn't rotated (one test at the top;
+// the cases that used edi jump to its `or edi, -1` just ahead of the head, the rest to the head, and cases 8 and 19
+// reuse field_0 from the head's ecx), while ScaleAll's own loops are, so only something that stops the OUTER loop
+// rotating fits: a `for` with an increment (`for (pPacket = ...; pPacket[0] != 8; pPacket = ...)`) is flagged
+// irreducible and isn't rotated, but the flag halves the body's frequency (5 for 9.33) and the GetSlot calls in the
+// Extract arguments (weighted 54 now) then stay calls (313 masked), so it isn't that either. Also left with rotation
+// off: the head computes the packet address before reading it (`mov eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx +
+// eax]; mov al, [esi]`; `pAddress->field_4 + pAddress->field_0` gives ours too), case 1's movzx register, the GetSlot
+// test's operand order (`[edx + eax]`) at the argument sites, the RwMatrix pointer's `add eax, 10h` the original folds
+// into the stores, the three products' load order (unk first), pTimeAdvanced loaded at the top, and the epilogue order.
 // Draft, reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same
-// calls. What differs: the original inlines CMatrix::ScaleAll's two calls in the camera packet (5), where cl calls the
-// out-of-line copy (the logging compiler scores them weighted=111 against inlT=74; ScaleAll's other callers call it
-// in the original too), so everything after is 0x5c bytes on; the original keeps the EH state's -1 in edi across the
-// loop, where cl keeps Interpolation there. The placement news take the pool handle from a variable, as
+// calls. What differs: see (s45) above; the placement news take the pool handle from a variable, as
 // DealWithNewPedPacket's PedRef does: the front end saves a placement argument for the unwind funclet only when it's a
 // variable or has a call in it, and works a plain expression out again inside the funclet
 // (docs/symptoms/2026-11-15-2035-eh-state-numbers-stores-and-funclet-order.md). With it the funclets are the original's.
@@ -2276,9 +2316,9 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             break;
         case 5:
         {
-            TheCamera.m_cameraMatrix.ScaleAll(1.0f - Interpolation);
+            ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
             CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
-            NewMatrix.ScaleAll(Interpolation);
+            ScaleAllForced(NewMatrix, Interpolation);
             TheCamera.m_cameraMatrix += NewMatrix;
             RwMatrix *pMatrix = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
             pMatrix->pos.x = TheCamera.m_cameraMatrix.tx;
