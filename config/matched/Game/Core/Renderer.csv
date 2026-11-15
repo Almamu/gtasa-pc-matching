@@ -58,7 +58,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 554c60,src/Game/Core/Renderer.cpp,?GetObjectsInFrustum@CRenderer@@SAHPAPAVCEntity@@MPAURwMatrixTag@@@Z,matching,592,90,,,,
 554eb0,src/Game/Core/Renderer.cpp,?ShouldModelBeStreamed@CRenderer@@SA_NPAVCEntity@@ABVCVector@@M@Z,matching,240,90,,,,
 554fa0,src/Game/Core/Renderer.cpp,?SetupLighting@CObject@@UAE_NXZ,matching,64,90,,,,
-554fe0,src/Game/Core/Renderer.cpp,?ScanWorld@CRenderer@@KAXXZ,nonmatching,1696,90,,,,
+554fe0,src/Game/Core/Renderer.cpp,?ScanWorld@CRenderer@@KAXXZ,matching,1696,90,,,,
 555680,src/Game/Core/Renderer.cpp,?ScanPtrList_RequestModels@CRenderer@@KAXAAVCPtrList@@@Z,matching,96,90,,,,
 5556e0,src/Game/Core/Renderer.cpp,?ConstructRenderList@CRenderer@@SAXXZ,matching,544,90,,,,
 555900,src/Game/Core/Renderer.cpp,?ScanSectorList_RequestModels@CRenderer@@KAXHH@Z,matching,96,90,,,,

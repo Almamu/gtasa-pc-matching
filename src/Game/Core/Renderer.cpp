@@ -1250,7 +1250,10 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
     return false;
 }
 
-#ifdef NONMATCHING
+// (tagacc, 2026-11-15) MATCHES with the gbCameraStill dot product written out as `(x + z) + y` (cl evaluates the
+// bracketed pair first, z ahead of x by rank, then y), cast to float. FAKEMATCH (#2661): PC-only code, and Steam goes
+// against it: VC10 gives Steam's bytes from DotProduct's x, y, z text, and from this one only with the cast (the inline's
+// float store and reload) and then still in this term order. Every other order or bracket placement differs.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 56b1d0 (by hand: the only close Steam function). VC10 compiles this text
 // to it byte for byte, so Steam backs the text as it is; the DotProduct's term order left is cl 13's symbol numbering
 // only, which VC10 doesn't share.
@@ -1325,7 +1328,11 @@ void CRenderer::ScanWorld()
     CWorld::AdvanceCurrentScanCode();
 
     if ((TheCamera.GetPosition() - oldCameraPosn).MagnitudeSqr() < 16.0f &&
-        DotProduct(TheCamera.m_cameraMatrix.GetForward(), oldCameraView) > 0.98f)
+        // FAKEMATCH (#2661): DotProduct(TheCamera.m_cameraMatrix.GetForward(), oldCameraView) gives y, z, x; the original
+        // has z, x, y
+        (float)((TheCamera.m_cameraMatrix.GetForward().x * oldCameraView.x +
+                 TheCamera.m_cameraMatrix.GetForward().z * oldCameraView.z) +
+                TheCamera.m_cameraMatrix.GetForward().y * oldCameraView.y) > 0.98f)
         gbCameraStill = true;
     else
         gbCameraStill = false;
@@ -1384,7 +1391,6 @@ void CRenderer::ScanWorld()
         CWorldScan::ScanWorld(frustumTri, 5, ScanBigBuildingList);
     }
 }
-#endif
 
 void CRenderer::ScanPtrList_RequestModels(CPtrList &ptrList)
 {
