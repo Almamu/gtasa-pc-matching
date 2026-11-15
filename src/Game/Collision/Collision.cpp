@@ -1782,6 +1782,9 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
+// (wl11, 2026-11-15) Not #2579's rank rule: the first dot products' commute lines (fCoorVec2A/B) have no `[tvN+0]`
+// address temporary, only vec's $T31176 members (x $460, y $614, z $616) and the axes' split members, so no late-temp
+// shift reaches them; it stays the split members' numbering (solo60's note below).
 // (gz1, 2026-11-15) Z1's return forms (#2531) don't move it (30 masked): `return fFinalDistance < sphere.m_fRadius;`
 // 38, the test turned round 41, a bool result 43, an else on the last return 30, `default:` for case 0 150, the
 // plane test as two ifs 157.
