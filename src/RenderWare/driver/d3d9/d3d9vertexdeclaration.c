@@ -1468,10 +1468,22 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
 }
 
 #ifdef NONMATCHING
+/* CURRENT (stalecom, 2026-11-15): 810 bytes, 212 masked instructions off (rank-drafts on 0233fa941); against
+   d3d9vertexdeclaration.obj of the SDK, 265 lines (163 masked, rwsweep). Rule: VC6's colouring and spill decision
+   (weight decides, docs/symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-*) and its frame sort, which counts only
+   operands still in memory after allocation, so the slots follow the colouring (#2641,
+   docs/symptoms/2026-11-15-1320-*). Requirement: colouring first. meshHeader in ebp, loaded after `push ebp` (ebx here,
+   loaded before it), and RwMalloc's result (tangents) in ebx and spilled to [esp+2ch], the SDK's extra 4-byte slot
+   (frame 0x50 against our 0x4c; tangents stays in ebp here); with that the 12-byte vectors should sort cp, edge1,
+   edge2 (cp needs more memory references than the edges). Evidence: the SDK object has the game's code, so the gap is
+   this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
+   greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
+   History: */
 /* (zcmp, 2026-11-14) The scan's zero-compare hunk here is the loop bound (`cmp eax, ecx; jl`, a count in a
    register), not a compare with 0: nothing for the zero-compare rule; the frame and meshHeader's register come first */
-/* (rw4) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50, meshHeader in ebx where the
-   original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change nothing */
+/* (rw4; its figures are old) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50,
+   meshHeader in ebx where the original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change
+   nothing */
 /* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with
    pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
    tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its

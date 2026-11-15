@@ -4195,11 +4195,24 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
     }
 }
 
-// One instruction scheduled differently: the original works out the second node's pointer (add eax, ecx) before
-// storing the first node's coordinates, here after the first two stores. The cracked exe has the same bytes there.
-// RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it.
-// It stays outside NONMATCHING: ReconsiderRoute, which calls it, only matches with it compiled.
 #ifdef NONMATCHING
+// CURRENT (stalecom, 2026-11-15): 1560 bytes, 118 masked instructions off (rank-drafts on 0233fa941). The code and its
+// order are the original's; registers and frame slots differ from the orientation loop's set-up on (the original
+// keeps ClosestNeighbour in memory and stores its -1 as a word, zeroes the loop's other two slots from `xor ebx, ebx`,
+// spills CurrNode's node offset and keeps the candidate in ebp). Rule: a symbol-count dependence. The three
+// PickNextNode functions move with the count of the function's own symbols, the inlined pathfind.h inlines' locals
+// included (each inlined callee's named local takes a new number: docs/symptoms/2026-11-15-0217-*); a pad of
+// declarations ahead of the function changes nothing. A result local in FindNodePointer (one per inlined copy) takes
+// this one from 166 to 95 normalised instructions, and 1 to 35 unused valued ints help (2 most), but no count matches.
+// Requirement: more symbols in the function than this source has; the count and its place aren't pinned. Evidence:
+// none. libGTASA's DWARF has exactly these locals and none in FindNodePointer, IsRegionLoaded, CPathNode::GetCoors or
+// CNodeAddress's operators (solo60), so the count has no backed source. PickNextNodeToFollowPath (427740) needed the
+// same kind of extra symbols and matches only with FAKEMATCH #2104's unused locals.
+// History, oldest first:
+// (base note, from when it was a single instruction off: stale) The original worked out the second node's pointer
+// (add eax, ecx) before storing the first node's coordinates, here after the first two stores; the cracked exe has the
+// same bytes there. RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it. The note said the
+// function had to stay outside NONMATCHING for ReconsiderRoute to match; it's inside now and the build matches.
 // (u45, 2026-11-13) Not the fourth pass's U3 (an `xor r, r` before a 16-bit load): no such xor in either listing. With
 // registers masked it's 93 instructions off (188 not masked). The first real difference is in the orientation loop's
 // set-up: the original stores ClosestNeighbour's -1 as a word to its frame slot (`mov word ptr [esp + 14h], 0FFFFh`,
@@ -5618,6 +5631,18 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// CURRENT (stalecom, 2026-11-15): 2560 bytes, 292 masked instructions off (rank-drafts on 0233fa941), and 0x30 bytes
+// shorter (3543 against 3591). The code and its order are the original's; registers and slots differ. Rule: cl 13's
+// scratch picker (round-robin eax, ecx, edx from one pointer, #2612, docs/symptoms/2026-11-15-0912-cl-13-hands-out-*),
+// and colouring for the slots. Requirement: the first and third loops load Loop ONCE at the body's head into ecx (the
+// inlined FindSequenceElement's argument) and use it in both arms, where this reloads Loop in each arm (the second loop
+// has no such load in either); and FromNode/CurrNode's and the two traffic flags' slots swapped. Evidence: only a
+// probe. `(Int16)Loop` or `(UInt8)Loop` as the argument (it adds a movsx/movzx, so it isn't the form) gives the
+// original's load and scratch registers up to the second loop; every plain copy, cast to a 32-bit type, block-scope
+// counter or address-taken Loop tried leaves the bytes or worsens them. Android's text and libGTASA's rows have nothing
+// that backs a once-loaded copy. The shared pathfind.h local count that moves PickNextNodeToChaseCar doesn't move
+// this one.
+// History:
 // (ddiff, 2026-11-13) See PickNextNodeToChaseCar's note (ddiff): a local in FindNodePointer or in the other shared
 // pathfind.h inlines doesn't move this one; linkGetRegion with a result local gives 473 -> 460, the same as 6 unused
 // locals.
@@ -5626,7 +5651,8 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // lane change and clamps sit in an `if (LanesToChooseFrom >= 0)` block, as in PickNextNodeToChaseCar. Same code and
 // order as the original; still differs in register and slot choice: the original keeps the first and third loops'
 // counter in ecx at the loop's entry, swaps FromNode/CurrNode's and the two traffic flags' stack slots, sums the long-link
-// test's squared x term first, and schedules CalcSpeedScaleFactor's arguments differently (0x26 bytes shorter)
+// test's squared x term first, and schedules CalcSpeedScaleFactor's arguments differently (0x26 bytes shorter then;
+// 0x30 on 0233fa941)
 // Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
 // time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
 // class-type locals declared and then assigned, and chained assignments split: no change.
