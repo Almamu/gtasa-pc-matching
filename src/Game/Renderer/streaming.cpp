@@ -888,6 +888,13 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (rotsweep, 2026-11-15) cl 13's picker log (#2612): our first round-robin pick is pBuffer's load (eax, then &memInfo
+// ecx); the original's pBuffer load is ecx, held to memInfo.start's store, and its &memInfo is edx, so its first
+// round-robin pick is the GetCdSize() * 2048 value (eax, copied into ebp) and pBuffer's load is no pick (coloured).
+// The turn is the colouring gap below, not a statement. libGTASA's rows (line-diff --text) put memInfo.start first,
+// as here, and size's code on memInfo.length's line (columns at its `=` and 7 later: `memInfo.length = size = ...`'s
+// inner `=` or `memInfo.length = size * 2048`'s `*`); `memInfo.length = size = ms_aInfoForModel[index].GetCdSize() *
+// 2048;` gives cl 13 the same code and picks as this.
 // (free5, 2026-11-13) Allocator log (tools/logging-cl.py): the edi/ebp swap is two ranges coloured in the other order.
 // Here size (prio 138) is coloured before pStream (82) and takes edi, then pStream gets ebp and pModelInfo/txd share
 // size's edi. The original's registers follow if pStream is coloured first (edi, as ebx is held for tv512) and size
