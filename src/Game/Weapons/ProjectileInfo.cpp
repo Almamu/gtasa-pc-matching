@@ -446,6 +446,22 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 }
 
 #ifdef NONMATCHING
+// (tg738, 2026-11-15) 22 -> 18 masked (rank-drafts; 2818 -> 2756 bytes, 3395 -> 3369 against 3379): the teargas arm's
+// body is in an `if (1) { ... }`, so GetRandomNumberInRange(0, 100) is called, as in the original (its hunks at
+// 738c17/738c1c are gone). Logging cl 13: early 43, weighted 56 -> 76 against inlT 74 (one more halving, f 0.3125 ->
+// 0.156). A bare `{ }` block in the same place leaves it at 56, so only an `if` does it; `if (1)`, `if (true)` and the
+// `if` wrapping only the time test all give 76 and the same 18. What the rows say (line-diff with r15c on each text):
+// every one of these puts 847, 849 and 850 at libGTASA's columns (10, 11 and 8 for the time test, the random test and
+// SetPedsChoking, one tab deeper), where Android's text is one character short, and none gives a row to the
+// new line, as libGTASA has none on 840-846. The line numbers fit `if (1)` and `{` on 841-842 with fx..fz on 843-845
+// and three closing braces on 851-853 (the rocket test is 854). But a `{` block fits the rows just as well, and the
+// same "+1 character" is on the rocket arm's lines (857-882) and the satchel test (892, 894), where 891 leaves room
+// for a `{` and nothing else; so the extra character may be the original's whitespace, not a level. The `if` rests on
+// the asm's call, not on the rows: if this function ever matches with it, it's a FAKEMATCH. Also seen on 847: the
+// member's column is one later than Android's text gives and the `-` the same (e.g. `> (pProjInfo->m_fTimeExpires-
+// 17500)`); it's an integer compare, not tried. Left: the loop's top (i * 9 scaled in both addresses, i in eax),
+// moveVec's Magnitude (the original stores x*x with fstp and reloads it after y*y; ours keeps it with fst), i's
+// register at the loop's end, and two alignment pads (ours is 10 bytes short).
 // (fresh3, 2026-11-15) Android's `{ CVector vecTestPos = ...; ... }` block round the rest of the loop body and the
 // teargas arm's `float fx, fy, fz = 0.0f` are back: line-diff flagged their absence as ours alone (every line from the
 // elasticity test down sat two characters short of libGTASA's columns; similarity 0.818 -> 0.888, 84 -> 32 hunks of
@@ -558,16 +574,19 @@ void CProjectileInfo::Update()
 
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
             {
-                float fx = 0.0f;
-                float fy = 0.0f;
-                float fz = 0.0f;
-
-                // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
-                if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - 17500)
+                if (1)
                 {
-                    if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
-                        CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y, pProj->GetPosition().z,
-                                               6.0f, pProjInfo->m_pEntProjectileOwner);
+                    float fx = 0.0f;
+                    float fy = 0.0f;
+                    float fz = 0.0f;
+
+                    // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
+                    if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - 17500)
+                    {
+                        if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
+                            CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
+                                                   pProj->GetPosition().z, 6.0f, pProjInfo->m_pEntProjectileOwner);
+                    }
                 }
             }
 
