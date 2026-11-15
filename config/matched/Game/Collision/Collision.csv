@@ -44,6 +44,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 411de0,src/Game/Collision/Collision.cpp,?GetPedIntelligence@CPed@@QBEPAVCPedIntelligence@@XZ,matching,16,90,,,,
 411df0,src/Game/Collision/Collision.cpp,?GetEntityBeingHeld@CTaskSimpleHoldEntity@@QAEPAVCEntity@@XZ,matching,16,90,,,,
 411e00,src/Game/Collision/Collision.cpp,?FindTaskActiveByType@CPedIntelligence@@QBEPAVCTask@@H@Z,matching,16,90,,,,
+411e10,src/Game/Collision/Collision.cpp,??0CLoopTimer@@QAE@XZ,matching,16,90,,,,
 411e20,src/Game/Collision/Collision.cpp,?Update@CCollision@@SAXXZ,matching,16,90,,,,
 411e30,src/Game/Collision/Collision.cpp,?SortOutCollisionAfterLoad@CCollision@@SAXXZ,matching,64,90,,,,
 411e70,src/Game/Collision/Collision.cpp,?TestSphereSphere@CCollision@@SA_NABVCColSphere@@0@Z,matching,80,90,,,,

@@ -29,6 +29,26 @@ CLinkList<CCollisionData *> CCollision::ms_colModelCache;
 eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
 
+// libGTASA's DWARF has this class (Collision.cpp:51, size 0x32c) and an unused file static of it (Collision.cpp:85,
+// _ZL9loopTimer, no location); Android's text leaves both out. Nothing reads loopTimer, but its constructor's copy is
+// what the original emits at 411e10, the last of this file's inline copies. UpdateAverage's body isn't known (nothing
+// calls it)
+class CLoopTimer
+{
+public:
+    uint32 v0[100];
+    uint32 v1[100];
+    uint32 average0;
+    uint32 average1;
+    uint32 num;
+
+    CLoopTimer() { num = 0; }
+
+    void UpdateAverage();
+};
+
+static CLoopTimer loopTimer;
+
 void CCollision::Init()
 {
     ms_colModelCache.Init(50);

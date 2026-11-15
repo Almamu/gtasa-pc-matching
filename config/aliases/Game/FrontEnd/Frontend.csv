@@ -153,6 +153,7 @@ _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode
 _HudColour,HudColour
 __local_src_Game_FrontEnd_Frontend_?$S16@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
+__local_src_Game_FrontEnd_Frontend_?$S18@?BF@??DrawBackground@CMenuManager@@QAEXXZ@4IA,unk_ba8294
 __local_src_Game_FrontEnd_Frontend_?CurrentlyDeleting@?3??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8285
 __local_src_Game_FrontEnd_Frontend_?CurrentlyLoading@?CA@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8284
 __local_src_Game_FrontEnd_Frontend_?CurrentlySaving@?M@??ProcessFileActions@CMenuManager@@QAEXXZ@4EA,unk_ba8286

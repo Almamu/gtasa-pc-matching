@@ -31,6 +31,7 @@ public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
     uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
+    CMousePointerStateHelper();
     CMouseControllerState GetMouseSetUp();
     // Android's declarations (it also has Init and SetLeftAndRightInverted, which nothing here uses). The getters are
     // inline, with no body in Android's header: Pad.cpp has their copies (53ed40, 53ed50) and defines them. The setter

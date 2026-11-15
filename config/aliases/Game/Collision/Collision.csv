@@ -53,10 +53,15 @@ name,label
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
 ?relVelCamCollisionVehiclesSqr@CCollision@@2MA,unk_8a5b18
 __local_src_Game_Collision_Collision_?$S15@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4IA,unk_9659f8
+__local_src_Game_Collision_Collision_?$S17@?1??ProcessLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5@Z@4IA,unk_9659f8
 __local_src_Game_Collision_Collision_?$S17@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4IA,unk_965a28
+__local_src_Game_Collision_Collision_?$S19@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4IA,unk_965a28
 __local_src_Game_Collision_Collision_?$S18@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4IA,unk_9689d0
+__local_src_Game_Collision_Collision_?$S20@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4IA,unk_9689d0
 __local_src_Game_Collision_Collision_?$S18@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
+__local_src_Game_Collision_Collision_?$S20@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
 __local_src_Game_Collision_Collision_?$S21@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
+__local_src_Game_Collision_Collision_?$S23@?3??TestLineOfSight@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@_N3@Z@4IA,unk_9659a8
 __local_src_Game_Collision_Collision_?TempStoredPoly@?3??ProcessVerticalLine@CCollision@@SA_NABVCColLine@@ABVCMatrix@@AAVCColModel@@AAVCColPoint@@AAM_N5PAVCStoredCollPoly@@@Z@4V7@A,unk_9659fc
 __local_src_Game_Collision_Collision_?aBoxIndicesA@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,unk_965a30
 __local_src_Game_Collision_Collision_?aBoxIndicesB@?1??ProcessColModels@CCollision@@SAHABVCMatrix@@AAVCColModel@@01PAVCColPoint@@2PAM_N@Z@4PAHA,unk_967040

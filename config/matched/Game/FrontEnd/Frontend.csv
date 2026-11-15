@@ -36,6 +36,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 573e70,src/Game/FrontEnd/Frontend.cpp,?GetNumberOfMenuOptions@CMenuManager@@QAEEXZ,matching,112,90,,,,
 573ee0,src/Game/FrontEnd/Frontend.cpp,?DrawWindow@CMenuManager@@QAEXABVCRect@@PADEVCRGBA@@EE@Z,matching,304,90,,,,
 574010,src/Game/FrontEnd/Frontend.cpp,?SmallMessageScreen@CMenuManager@@QAEXPBD@Z,matching,800,90,,,,
+574330,src/Game/FrontEnd/Frontend.cpp,??0CMousePointerStateHelper@@QAE@XZ,matching,16,90,,,,
 574340,src/Game/FrontEnd/Frontend.cpp,?GETTIMEINMILLISECONDS@@YAIXZ,matching,16,90,,,,
 574350,src/Game/FrontEnd/Frontend.cpp,??0CMenuManager@@QAE@XZ,matching,384,90,83ce00,48,cc,83ce00
 5744d0,src/Game/FrontEnd/Frontend.cpp,?Initialise@CMenuManager@@QAEXXZ,matching,352,90,,,,
