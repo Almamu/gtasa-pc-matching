@@ -2721,6 +2721,11 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (rwz2, 2026-11-15) #2542's helper-parameter rule: the UV animation call (`if (uvAnim != NULL)
+   _rpD3DVertexShaderSetUVAnimMatrix(uvAnim->baseTransform, dispatch);`) in a static __inline helper taking (uvAnim,
+   dispatch), or the palette test in one taking (baseTexture, dualTexture), is inlined (sizes 34 and 69) and leaves
+   the same 6. The three loads are code-generator scratch choices, not ranges in the colour log, so no parameter
+   copy moves them. */
 /* (sdkreg, 2026-11-13) Against rpmatfx.lib's effectPipesD3D9.obj: the same 6 instructions, none with registers masked,
    and the same FPO record (8 dwords of locals, 6 parameters, 4 registers). The three loads (uvAnim->baseTransform, desc,
    the base raster) are the code generator's scratch temporaries, not ranges in VC6's colour log. An initialised dummy
