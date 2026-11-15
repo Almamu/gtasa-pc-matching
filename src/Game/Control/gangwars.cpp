@@ -74,11 +74,7 @@ void CGangWars::Update()
     {
         EndGangWar(true);
     }
-    // an if, where Android assigns the call's result: the original tests it and sets the flag with setne
-    if (CTheScripts::IsPlayerOnAMission())
-        bIsPlayerOnAMission = true;
-    else
-        bIsPlayerOnAMission = false;
+    bIsPlayerOnAMission = CTheScripts::IsPlayerOnAMission();
 
     if (CCutsceneMgr::IsCutsceneProcessing())
         return;

@@ -239,6 +239,8 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (gz1, 2026-11-15) Not a Z1 shape (#2531): one exit, no early returns, no Android text. Reading the vertices in the
+// calls (no v0-v5 copies, `i += 6` at the end): 159 masked instructions against 12.
 // (free1, 2026-11-13) 28 instructions off (sequence diff). The odd triangle's block (sched region r7, 77 nodes, NOT
 // capped) differs too: the original stores the first vertex's x through `[eax*4 + TempVertexBuffer]` BEFORE its `lea
 // eax, [eax*4 + TempVertexBuffer]`, where ours makes the pointer first. In matched code that order is what cl emits for

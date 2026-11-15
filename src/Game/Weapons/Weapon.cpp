@@ -62,9 +62,14 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 bool CWeapon::ms_bPhotographHasBeenTaken;

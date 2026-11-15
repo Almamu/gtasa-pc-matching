@@ -14,9 +14,14 @@
 #include "../Task/TaskPolice.h"
 #include "../Vehicles/Automobile.h"
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 Int32 CSetPieces::NumSetPieces;

@@ -43,6 +43,10 @@ __real@00000000,fZero
 __real@3c8efa35,unk_8595ec
 __real@3cc90fdb,unk_859bbc
 __real@3d800000,unk_858620
+__real@3d8f5c29,unk_858ca8
+__real@3dcccccd,unk_858b1c
+__real@3e000000,unk_858c48
+__real@3e19999a,unk_858fcc
 __real@3e800000,unk_858c84
 __real@3e8e38eb,unk_858630
 __real@3f000000,unk_858b8c
@@ -57,4 +61,6 @@ __real@42700000,unk_858b34
 __real@428c0000,fVehicleLODDistance
 __real@42c80000,unk_858628
 __real@437a0000,unk_859f80
+__real@43960000,unk_858fd8
 __real@43b40000,unk_859e2c
+__real@c3160000,unk_86d1d8

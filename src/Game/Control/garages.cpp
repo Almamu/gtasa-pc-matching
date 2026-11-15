@@ -62,9 +62,14 @@ public:
 extern "C" CGarage *pOldToGarageWeAreIn;
 CGarage *pOldToGarageWeAreIn;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 CGarage CGarages::aGarages[50];

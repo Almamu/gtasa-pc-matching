@@ -115,18 +115,17 @@ enum
 };
 
 // Android's members in Android's order, at the offsets PC's code uses (Frontend_PC.cpp). PC has members Android
-// doesn't (m_fieldNN) and lacks some of Android's mobile ones.
+// doesn't (m_fieldNN) and lacks some of Android's mobile ones. A gap that is only the next member's alignment
+// (0x01-0x03, 0xb9-0xbb) has no _pad member; the _padNN ones are bytes nothing declares yet.
 class CMenuManager
 {
 public:
     bool8 m_field0;  // 0x00: the stats' scroll direction (ProcessMenuOptions)
-    uint8 _pad01[0x04 - 0x01];  // 0x01: not declared yet
     float m_field4;  // 0x04: the stats' scroll speed: 150, 20 faster, 0 stopped
     uint8 BriefDisplay;  // 0x08: Android's name: PrintBrief and AdditionalOptionInput use it as Android's does
     uint8 _pad09[0x20 - 0x09];  // 0x09: not declared yet
     bool8 m_PrefsUseVibration;  // 0x20
     int8 m_field21;  // 0x21: saved with the settings
-    uint8 _pad22[0x24 - 0x22];  // 0x22: not declared yet
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet
     int32 m_field2c;  // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (Android's gMobileMenu.waypoint_blip)
@@ -136,7 +135,6 @@ public:
     bool8 m_field33;  // 0x33: CGame::InitAfterLostFocus sets it
     bool8 m_field34;  // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
     bool8 m_field35;  // 0x35: with m_field33, SwitchMenuOnAndOff opens the menu without its start sound
-    uint8 _pad36[0x38 - 0x36];  // 0x36: not declared yet
     RwInt32 m_KeyPressedCode;  // 0x38
     int32 m_field3c;  // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                       // the gamma to it / 512
@@ -154,7 +152,6 @@ public:
     int8 m_PrefsMusicVolume;  // 0x50
     bool8 m_PrefsUseBass;  // 0x51
     Int8 m_PrefsRadioStation;  // 0x52
-    uint8 _pad53;  // 0x53: not declared yet
     Int32 CurrentOption;  // 0x54
     bool8 ExitToOS;  // 0x58
     bool8 DisplayingMap;  // 0x59: Android's name
@@ -165,22 +162,18 @@ public:
     int8 m_field5e;  // 0x5e: WinMain's game state after a restart, 1 for the menu
     bool8 m_field5f;  // 0x5f
     bool8 WantsToLoad;  // 0x60
-    uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
     float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
     float MAP_OFFSET_X;  // 0x68
     float MAP_OFFSET_Y;  // 0x6c
     float m_field70;  // 0x70: the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
     float m_field74;  // 0x74
     bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
-    uint8 _pad79[0x7c - 0x79];  // 0x79: not declared yet
     int32 m_field7c;  // 0x7c: InitialiseLanguage's system language; the constructor sets it to 9
     int32 m_PrefsKeyboardLanguage;  // 0x80: a LANGUAGE
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     int8 m_previousLanguage;  // 0x85
-    uint8 _pad86[0x88 - 0x86];  // 0x86: not declared yet
     LANGUAGE m_SystemLanguage;  // 0x88
     bool8 LoadedLanguage;  // 0x8c
-    uint8 _pad8d[0x90 - 0x8d];  // 0x8d: not declared yet
     Int32 ListSelection;  // 0x90
     uint8 _pad94[0x98 - 0x94];  // 0x94: not declared yet
     char *gallery_image_buffer;  // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
@@ -229,7 +222,6 @@ public:
 
     MissionPackStruct MissionPack[25];  // 0x161
     bool8 m_field1ade;  // 0x1ade: LoadSettings sets it
-    uint8 _pad1adf;  // 0x1adf: not declared yet
     eMouseButtons MouseButtonJustClicked;  // 0x1ae0
     eJOY_BUTTONS JoyButtonJustClicked;  // 0x1ae4
     bool8 m_field1ae8;  // 0x1ae8: set when the action being defined is a button combination

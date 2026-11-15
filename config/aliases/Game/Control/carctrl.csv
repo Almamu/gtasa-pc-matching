@@ -92,6 +92,7 @@ name,label
 ?LastTimeAmbulanceCreated@CCarCtrl@@2IA,_ZN8CCarCtrl24LastTimeAmbulanceCreatedE
 ?LastTimeFireTruckCreated@CCarCtrl@@2IA,_ZN8CCarCtrl24LastTimeFireTruckCreatedE
 ?LastTimeLawEnforcerCreated@CCarCtrl@@2IA,_ZN8CCarCtrl26LastTimeLawEnforcerCreatedE
+?MI_HYDRAULICS@@3GA,MI_HYDRAULICS
 ?MI_ROADBLOCKFUCKEDCAR1@@3GA,MI_ROADBLOCKFUCKEDCAR1
 ?MI_ROADBLOCKFUCKEDCAR2@@3GA,MI_ROADBLOCKFUCKEDCAR2
 ?MI_ROADWORKBARRIER1@@3GA,MI_ROADWORKBARRIER1
@@ -153,6 +154,7 @@ name,label
 ?aCarsToKeepTime@@3PAIA,unk_96907c
 ?apCarsToKeep@@3PAPAVCVehicle@@A,apCarsToKeep
 ?bAllowEmergencyServicesToBeCreated@CCarCtrl@@2_NA,_ZN8CCarCtrl34bAllowEmergencyServicesToBeCreatedE
+?bCarIsBeingCreated@CCarCtrl@@2_NA,unk_9690cc
 ?bCarsGeneratedAroundCamera@CCarCtrl@@2_NA,_ZN8CCarCtrl26bCarsGeneratedAroundCameraE
 ?bPlaybackPaused@CVehicleRecording@@2PA_NA,_ZN17CVehicleRecording15bPlaybackPausedE
 ?bSequenceOtherWay@@3_NA,unk_969070
@@ -160,6 +162,8 @@ name,label
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?gString@@3PADA,gString
+?gbLARiots@@3_NA,gbLARiots
+?gbLARiots_NoPoliceCars@@3_NA,gbLARiots_NoPoliceCars
 ?m_AppropriateLoadedCars@CPopulation@@2VCLoadedCarGroup@@A,_ZN11CPopulation23m_AppropriateLoadedCarsE
 ?m_CarGroups@CPopulation@@2PAY0BH@GA,unk_c0ed38
 ?m_CurrLevel@CTheZones@@2W4eLevelName@@A,_ZN9CTheZones11m_CurrLevelE
@@ -175,7 +179,9 @@ name,label
 ?m_bDontCreateRandomCops@CPopulation@@2_NA,_ZN11CPopulation23m_bDontCreateRandomCopsE
 ?m_bDontCreateRandomGangMembers@CPopulation@@2_NA,_ZN11CPopulation30m_bDontCreateRandomGangMembersE
 ?m_bMoreCarsAndFewerPeds@CPopulation@@2_NA,unk_c0fcb5
+?m_nCurrentZoneType@CPopCycle@@2HA,_ZN9CPopCycle18m_nCurrentZoneTypeE
 ?m_nNumCarsInGroup@CPopulation@@2PAFA,unk_c0ec78
+?m_pCurrZone@CPopCycle@@2PAVCZone@@A,unk_c0bc64
 ?m_pCurrZoneInfo@CPopCycle@@2PAVCZoneInfo@@A,_ZN9CPopCycle15m_pCurrZoneInfoE
 ?m_snPreviousTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer30m_snPreviousTimeInMillisecondsE
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE

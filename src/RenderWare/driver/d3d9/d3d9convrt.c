@@ -927,6 +927,10 @@ D3D9Image32GetFromD3D9Raster(RwImage *image, RwRaster *raster)
    into the loop test and kept no frame. Left: at the pixel row loop's exit the original reloads height (edx) before
    the image (ebx), VC6 the image first; the assignments' order (all 24), the parameters' order, the true-colour arm
    as a helper too, while loops, the found return as an if and the declarations initialised don't change it */
+/* (solo98, 2026-11-15) The two reloads are a scheduler region of their own at equal priority, issued as inserted
+   (image first). Unchanged: 1 to 67 unused declarations in the function, in the helper (bare or initialised) or at
+   file scope (the count that moves the same swap in _rwD3D9RasterSetFromImage), the helper's image const or passed as a
+   void *, depth read inside the helper, the outer function's unused height dropped */
 /* FAKEMATCH (#2547): a helper with no evidence the original had it. An inlined helper leaves no symbol in the SDK
    object, and libGTASA's driver is OpenGL, with no CU for this file; its texture readers have nothing like it (solo97,
    2026-11-15) */
@@ -1139,7 +1143,9 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
             for (x = 0; x < raster->width; x++)
             {
-                *dstPixel++ = palette[*srcPixel++];
+                *dstPixel = palette[*srcPixel];
+                srcPixel++;
+                dstPixel++;
             }
         }
     }
@@ -1234,47 +1240,16 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
     }
 }
 
-/* (rwcol, 2026-11-14) In the SDK object palettised is worked out in eax from a copy of format (`mov eax, ebp; and eax,
-   6000h`) and stored, where VC6 here masks format's own register; and image isn't stored to its slot until the
-   resample's result is. image is prio 209 (weight 64), format -8 (weight 6, coloured late, ebp). Unchanged: image
-   assigned after format, the resample taking imageIn */
-/* (rwinl, 2026-11-14) The inline verdicts are the SDK object's already: 18 calls each, and the exact VC6 inliner
-   replay (#2450) over the whole file gives every function the SDK object's calls (helpers/sdk/triage.txt's 20 against
-   18 is from before #2319). The four conversions written out in the loops are the form that does: as calls to the
-   converters (44, 44, 55, 53) the kid budget can't take all four, and only a callee of 40 or less is free. So the 37
-   left are registers and slots, not inlining. */
-/* (rwnum, 2026-11-13) 37 instructions off rwcore.lib's object, 9 with registers masked (from 79 and 30). Three
-   changes: the compressed flag read through RASTEREXTFROMRASTER(raster) itself while the rest use rasExt, which makes
-   VC6 keep rasExt in edi (`lea edi, [eax + esi]` with the first read through [eax + esi + 0ah], as #1950 saw for
-   MATFXMATERIALGETDATA); image assigned after that test (rw27's load); and the two lock flags initialised first,
-   which zeroes them ahead of the offset's load as the original does (with the flags after an initialised rasExt it's
-   91; the flags first, rasExt or raster set as a statement all give 37). `raster != raster->parent` gives the
-   original's cmp esi, eax. Left: VC6 stores image and format to their slots straight after loading them, which the
-   original doesn't (format and palettised in one register, where the original copies format to eax for the mask);
-   palettised dropped for `format & (PAL4 | PAL8)` in both tests is 81 (7 masked). */
-/* (rwsdk2) 79 -> 78 off rwcore.lib's object with `raster != raster->parent` (the SDK object's `cmp esi, eax`). The SDK
-   object tests three bytes by loading them first (`mov al, [eax+esi+0Ah]; test al, 0F0h` for compressed, `mov al,
-   [edi+8]; test al, al` for alpha, `mov al, [esi+22h]; test al, 4` for the pixel lock, hoisted above the image
-   store), where ours tests memory; the palette lock's test is `test byte ptr [esi+22h], 10h` in both, and nowhere
-   else in the SDK's d3d9convrt.obj is a byte loaded to be tested, so it isn't the compiler's habit. With the flags
-   zeroed first, rasExt assigned after them and image after the compressed test (head 2 of the journal) the masked
-   count is 28 but the registers are worse (126) */
-/* (rw27, VC6) The original loads image from imageIn's slot only after the compressed test (`mov ebx, [esp+238h]`):
-   `image = (RwImage *)imageIn;` after that test gives that load (1274 bytes off against 1286), but the original also
-   works rasExt out once into edi (`lea edi, [eax + esi]`) where VC6 here keeps the offset in edi and adds raster at
-   each use; the two flags declared first or rasExt assigned as a statement don't change that. Not kept */
-/* (sdk) rwcore.lib's d3d9convrt.obj (the same VC6) has the original's code for this function, so it's the compile
-   target: in it all four 16-bit conversions are expanded in D3D9Raster16LinearSetFromImage's switch, where the
-   functions (44, 44, 55 and 53 to VC6's inliner, 101 of budget left there) only fit for the first two. The
-   conversions written out in the loops, as this file does now, give the SDK object's calls; with the source pointer
-   stepped before the destination (`*dstPixel = ...; srcPixel++; dstPixel++;`, also in the default arm) and the
-   X1R5G5B5 arm before R5G6B5, which is the order of the SDK object's loops, it's 79 instructions off the SDK object
-   (30 with registers masked; 428 and 138 before). What's left is the start: the SDK object keeps rasExt itself in edi
-   (`lea edi, [eax + esi]`, then `[edi + 8]`) and zeroes the two lock flags first; rw27's `image = imageIn;` after
-   the compressed test makes the masked count 28 but the registers worse (126) */
-/* Under VC6 the frame (0x220) and the size are the original's, with D3D9Raster16LinearSetFromImage inlined and
-   D3D9Raster24_32LinearSetFromImage called; the registers differ from the start (the original zeroes the two lock
-   flags before loading the raster extension's offset) */
+/* (solo98, 2026-11-15) Matches. The image is set in both arms of the resample test (`image = imageIn` as the else), so
+   VC6 stores it to its slot once after the join, as the original does, where assigning it ahead of the test stored it
+   at its load too; the palette format is tested as `format & (PAL4 | PAL8)` in both tests, which VC6 works out in a
+   copy of format and keeps in a slot; and the palette loop of D3D9Raster16LinearSetFromImage steps the source pointer
+   before the destination, as the other loops do. Count-fragile: the A4R4G4B4 loop's two reloads at its exit (y, then
+   image) swap when the caller has 1 to 4 (mod 64) more locals ahead of the inlined helper's (symptom 2026-11-15-0134-
+   vc6-two-reloads-*), which an unused `palettised` was. Notes from the drafts before: the compressed flag is read through
+   RASTEREXTFROMRASTER(raster) itself while the rest use rasExt (VC6 keeps rasExt in edi), the two lock flags are
+   initialised first (zeroed ahead of the offset's load), and `raster != raster->parent` gives cmp esi, eax (rwnum,
+   rwsdk2); the four 16-bit conversions written out in the loops give the SDK object's inline verdicts (rwinl, sdk) */
 RwBool
 _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 {
@@ -1284,7 +1259,6 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
     RwImage *image;
     _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
     RwInt32 format;
-    RwInt32 palettised;
 
     if (RASTEREXTFROMRASTER(raster)->compressed)
     {
@@ -1292,13 +1266,11 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         return FALSE;
     }
 
-    image = (RwImage *)imageIn;
-
     format = RwRasterGetFormat(raster);
 
     if (raster->cType == rwRASTERTYPENORMAL)
     {
-        rasExt->alpha = _rwRasterConvTable[(_rwD3D9ImageFindFormat(image) >> 8) & 0xf].alpha;
+        rasExt->alpha = _rwRasterConvTable[(_rwD3D9ImageFindFormat((RwImage *)imageIn) >> 8) & 0xf].alpha;
     }
     else if (rasExt->d3dFormat == D3DFMT_P8)
     {
@@ -1321,9 +1293,13 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         RASTEREXTFROMRASTER(raster->parent)->alpha = TRUE;
     }
 
-    if (raster->width != image->width || raster->height != image->height)
+    if (raster->width != ((RwImage *)imageIn)->width || raster->height != ((RwImage *)imageIn)->height)
     {
-        image = RwImageCreateResample(image, raster->width, raster->height);
+        image = RwImageCreateResample((RwImage *)imageIn, raster->width, raster->height);
+    }
+    else
+    {
+        image = (RwImage *)imageIn;
     }
 
     if (raster->privateFlags & rwRASTERPIXELLOCKEDWRITE)
@@ -1335,9 +1311,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         return FALSE;
     }
 
-    palettised = format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8);
-
-    if (palettised)
+    if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
     {
         if (raster->privateFlags & rwRASTERPALETTELOCKEDWRITE)
         {
@@ -1374,7 +1348,7 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
         break;
     }
 
-    if (palettised && !paletteLocked)
+    if ((format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) && !paletteLocked)
     {
         RwRasterUnlockPalette(raster);
     }

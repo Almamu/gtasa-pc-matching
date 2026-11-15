@@ -81,9 +81,14 @@ extern float gCurDistForCam;
 // hud.cpp
 extern float textBoxWidth;
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 typedef Int8 (CRunningScript::*ScriptFunction)(Int32);

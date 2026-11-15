@@ -38,6 +38,12 @@ while (0)
 SkinGlobals _rpSkinGlobals;
 
 #ifdef NONMATCHING
+/* (solo98, 2026-11-15) 76 lines off to 5 (355 bytes to 33) with the no-matrices loop's `RwFrame *node` and
+   `RwMatrix *ltm` locals, as libGTASA's sibling has them (below; since the bone-row helper, node alone gives the same):
+   the scratch registers are now the original's in all three loops. Left,
+   in each loop, the order of two pairs of the bone rows' stores and where the calls' `add esp` goes: VC6's scheduler
+   issues [esi-0ch] (eax, height 11) ahead of [esi-10h] (edx, height 10), as the eax store has the loop counter's reload
+   into eax after it, where the original stores them in address order; `ltm` alone is 76 */
 /* (solo73, 2026-11-14) libGTASA's sibling _rpSkinPrepareAtomicMatrix (x86matbl.cpp) has `RwFrame *node` and
    `RwMatrix *ltm` locals in its no-matrices loop (DWARF lines 168-169); the same two locals here are 110, worse */
 /* (rw4) Under VC6: 185 of 219 instructions off, same 0xc4 frame. The original keeps skinToBone in ebx without storing it,
@@ -120,7 +126,10 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
 
             for (i = 0; i < hierarchy->numNodes; i++)
             {
-                RwMatrixMultiply(&temmatrix, &skinToBone[i], RwFrameGetLTM(nodeInfo[i].pFrame));
+                RwFrame *node = nodeInfo[i].pFrame;
+                RwMatrix *ltm = RwFrameGetLTM(node);
+
+                RwMatrixMultiply(&temmatrix, &skinToBone[i], ltm);
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
                 sub_7c78a0_inline(&shaderConstantPtr[i * 3], &result);
@@ -522,6 +531,9 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
 static RwV4d _rpD3D9SkinVertexShaderConstants[128];
 
+/* (solo98, 2026-11-15) The offset's assignment between the two RLE reads (numRLE declared bare, or both assigned as
+   statements, matrixCache first or after startRLE), with n before or after rle: 16 or 18 lines (meshRLECount in esi);
+   both reads as `*meshRLECount++` moves the size (0x547) */
 /* (rwsdk3, 2026-11-13) Two states only, by which of rle and n VC6 numbers first (first use, #2314): rle first (as
    here, or declared bare and assigned rle then n) gives these 15 lines (2 masked); n first (`RwUInt32 n = numRLE;`
    above rle, or assigned first, or rle as `meshRLE + startRLE * 2`) gives meshRLECount the SDK object's edx and the

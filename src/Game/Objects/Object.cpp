@@ -62,9 +62,14 @@ static TweakFloat OBJECT_AUTO_ATTACH_SPEED = 0.0001f;
 static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
 static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f;  // PI / 6
 
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
+{
+    return *m_pColModel;
+}
+
 inline float CEntity::GetBoundRadius() const
 {
-    return CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel().GetBoundRadius();
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 uint16 CObject::nNoTempObjects;
