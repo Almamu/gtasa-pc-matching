@@ -1,5 +1,7 @@
 # VC6's label numbers in an SDK object show what each switch case holds in the source
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a VC6 draft whose switch has the right cases but whose inline verdicts (or code) are off, and the source

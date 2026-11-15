@@ -1,5 +1,7 @@
 # VC6 narrows a constant and/or to a byte op, so a dword one is inline asm
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: tools
 
 **Symptom:** RenderWare code ands or ors a dword with a mask that touches one byte (`and eax, 0FFFF7FFFh`,

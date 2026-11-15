@@ -1,5 +1,7 @@
 # CVector's Magnitude: the DWARF, Steam and cl 13 disagree on where the brackets go
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** VC10 gives Steam's roadblocks code (4619c0) only with an unbracketed `CMaths::Sqrt(MagnitudeSqr())`

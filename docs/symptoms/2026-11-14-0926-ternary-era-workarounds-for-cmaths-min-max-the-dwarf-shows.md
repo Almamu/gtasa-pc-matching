@@ -1,5 +1,7 @@
 # Ternary-era Min/Max workarounds: what the DWARF shows instead
 
+Folded into docs/decompiling.md#cmathsmin-and-max on 2026-11-15.
+
 Family: order
 
 **Symptom:** after CMaths::Min/Max became the original's if/else, a function that matched with the ternary differs by a

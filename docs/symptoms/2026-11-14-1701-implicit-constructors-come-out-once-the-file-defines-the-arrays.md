@@ -1,5 +1,7 @@
 # A run of `mov eax, ecx; ret` copies can be the implicit constructors of arrays the file defines
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: classes
 
 **Symptom:** unreferenced `mov eax, ecx; ret` stubs sit among a file's inline copies (script.cpp's 463730, 463740,

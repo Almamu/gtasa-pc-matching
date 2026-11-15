@@ -1,5 +1,7 @@
 # CVector's missing members: the original's list fixes two count-fragile functions under form A
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: classes
 
 **Symptom:** with Vector.h in form A (2026-11-14-1129: MagnitudeSqr declared in the class, defined after it with

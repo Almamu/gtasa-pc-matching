@@ -1,5 +1,7 @@
 # cl 13's preprocessor replaces a macro parameter named `f` inside a float literal's suffix
 
+Folded into docs/decompiling.md#compiler on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a function-like macro copied from Android fails to compile with `C2059: syntax error : 'bad suffix on

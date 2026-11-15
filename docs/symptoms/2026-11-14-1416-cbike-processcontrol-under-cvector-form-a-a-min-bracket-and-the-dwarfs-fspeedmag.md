@@ -1,5 +1,7 @@
 # CBike::ProcessControl under CVector's form A: a MIN bracket out, the DWARF's wheelie-arm fSpeedMag in
 
+Folded into docs/decompiling.md#cvector-and-cplaceable on 2026-11-15.
+
 Family: floats
 
 **Symptom:** with Vector.h in form A (2026-11-14-1129, 1226, 1327: MagnitudeSqr defined after the class with

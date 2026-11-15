@@ -1,5 +1,7 @@
 # Arms that load a float's home and one arm that loads the constant: the initialiser plus an assignment in that arm
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** an if/else-if chain whose join needs a float on the x87 stack. The original loads it at the end of each arm

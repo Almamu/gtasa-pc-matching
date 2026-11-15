@@ -1,5 +1,7 @@
 # SecuROM's re-encoding is a deterministic reassembly; its sequences and the base's collapse of them aren't
 
+Folded into docs/decompiling.md#where-the-rewritten-forms-come-from on 2026-11-15.
+
 Family: tools
 
 **Symptom:** a rewritten function's cl output (`dual` or `equivalent`) differs from the compact exe only in encodings,

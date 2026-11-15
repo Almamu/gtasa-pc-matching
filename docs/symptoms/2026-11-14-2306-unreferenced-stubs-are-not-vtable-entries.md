@@ -1,5 +1,7 @@
 # The asm-only `ret` stubs are referenced by nothing, so no vtable slot names them
 
+Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-15.
+
 Family: classes
 
 **Symptom:** a bare `ret`, `ret N`, `xor eax, eax; ret` or `mov eax, ecx; ret` that is still in asm looks like an empty

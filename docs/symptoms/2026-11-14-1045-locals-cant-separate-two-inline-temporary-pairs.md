@@ -1,5 +1,7 @@
 # Locals can't change the gap between two statements' inline temporaries
 
+Folded into docs/decompiling.md#operand-order on 2026-11-15.
+
 Family: floats
 
 **Symptom:** two `v += GetPosition()`-style statements, each with its x term loaded the wrong way round, and dummy-local

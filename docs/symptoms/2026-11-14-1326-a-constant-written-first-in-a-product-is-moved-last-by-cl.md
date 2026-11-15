@@ -1,5 +1,7 @@
 # A constant written first in a product is moved last by cl
 
+Folded into docs/decompiling.md#floats on 2026-11-15.
+
 Family: floats
 
 **Symptom:** libGTASA's rows for `CTaskSimpleFight::FightHitCar` (61d0b0, #2055), TaskAttack.cpp:1164 and 1168, have

@@ -1,5 +1,7 @@
 # What only a named local gives: an earlier call, a stored argument, a signed test, one store
 
+Superseded by docs/symptoms/2026-11-14-0434-a-local-the-asm-needs-can-be-the-dwarfs-under-another-name-or-place.md: its "take the local as the original's" doesn't hold, as without a DWARF local the asm alone isn't evidence for one (decompiling.md#the-originals-debug-info).
+
 Family: locals
 
 **Symptom:** a FAKEMATCH local that Android's text doesn't have, where the asm shows one of these, and every in-place form

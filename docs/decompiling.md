@@ -217,6 +217,17 @@ the `push` doesn't match. Of the 33 recorded drafts in rewritten functions, comp
 the change, only 470510's result changed ([11-14-0326](symptoms/2026-11-14-0326-crack-push-mov-cmp-pop-for-cmp-imm.md)). The same function's `cmp 0, n; sbb al, al; inc al` is
 in the cracked exe's copy too, so it's cl's, an unsigned `n <= 0` ([11-13-1719](symptoms/2026-11-13-1719-an-unsigned-count-tested-as-le-0-gives-cmp-sbb-inc.md)).
 
+SecuROM's re-encoding is a deterministic reassembly, measured over the 203 dual and equivalent pairs and checked
+against the 957 rewritten functions that match ([11-14-2207](symptoms/2026-11-14-2207-securoms-re-encoding-is-a-deterministic-reassembly.md)):
+a scale-1 `[base + index]` swapped (202 of 202; an `ebp` base then takes a zero `disp8`, a zero `disp8` elsewhere and
+cl's padding `lea`s are dropped), `cmp r8, r8` as `38 /r` (21 of 21; no other opcode), `test r1, r2`'s fields swapped,
+a 16-bit immediate that fits a signed byte as `66 83 /x ib` (24 of 24), the bytes a `jmp` skips as nops, branches laid
+out again, and patched instructions as described above. No covered instruction is left in cl's form in a rewritten
+function. A prototype `rewrite(cl_bytes, address)` with these rules gives 164 of the 192 moved pairs and 11 of 11
+patched ones byte for byte and changes none of the 957; the 28 it misses all hold one of SecuROM's inline sequences
+(about 5% of candidates, unpredictable from cl's bytes), which only the cracked exe shows, and where our base's maker
+reassembled the function around them.
+
 ### Dual matches
 
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
@@ -396,6 +407,11 @@ When a call inlines on one side only, [the logging compiler](#the-logging-compil
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
 
+`rank-drafts.py`'s counts are lower than the old `sd.py`'s, which left relocated displacements unmasked, decoded switch
+tables as code and cut at our length; `--stack` masks slot offsets and with them a product's swapped stack operands,
+so it says 0 for drafts that don't match: use it to see what's left once the frame is set aside, not to call a draft
+done ([11-14-0944](symptoms/2026-11-14-0944-rank-drafts-counts-are-lower-than-sd-pys.md)).
+
 Rank drafts, and judge a change, by the masked sequence diff of the two instruction streams, not by bytes:
 `tools/rank-drafts.py` gives it for every draft, closest first, over the whole of both listings (`--stack` masks the
 frame's offsets too, `--show N` prints the hunks). The older `rank.py` cut each side after its last `ret`, and as the
@@ -503,6 +519,41 @@ macro, where the inline gives it no weight ([11-13-1344](symptoms/2026-11-13-134
 ([11-13-1432](symptoms/2026-11-13-1432-max-with-the-variable-first-stores-it-back-unconditionally.md)); the constant as the first argument compares `fld k; fcomp st(1)` and, unsigned, `jbe`
 ([11-13-0721](symptoms/2026-11-13-0721-flyingcontrols-statements-read-off-the-x87-code.md), [11-14-0233](symptoms/2026-11-14-0233-min-with-the-constant-first-compares-with-jbe.md)).
 
+Maths.h's own layout is the DWARF's: `Sqrt`, `RecipSqrt(n, d)`, `Abs`, `Min`, `Max`, `Clamp` and `Eq` declared in the
+class (61-75) and defined after it in that order (184-246), `RecipSqrt(float)` a one-liner inside; that matched
+4e6f60, 51a740 and 55a780 and flipped three pads, which is what the layout costs
+([11-14-0925](symptoms/2026-11-14-0925-maths-h-defines-sqrt-recipsqrt-abs-min-max-clamp-eq-after-the-class.md)). Under
+the if/else body the ternary-era workarounds go: the macro where the DWARF has no inlined `Min`/`Max`, `CMaths` where
+ours had the macro, a statement split over two lines where the DWARF puts the inlined calls on two, and statics the
+DWARF lists at function scope ([11-14-0926](symptoms/2026-11-14-0926-ternary-era-workarounds-for-cmaths-min-max-the-dwarf-shows.md)).
+
+### CVector and CPlaceable
+
+Vector.h has the DWARF's form A since #2473: `Magnitude` in the class as `CMaths::Sqrt(MagnitudeSqr())`, `MagnitudeSqr`
+declared there (30) and defined after the class (176) as `return (x * x + y * y + z * z);`, `DotProduct` an in-class
+friend, and every member the DWARF declares in its order (`operator*=(const CVector &)`, `FromDivide`,
+`FromUnitCross`, `Eq`, the matrix products at 95-96), the compound operators defined after the class. How it got there,
+for the next header like it:
+
+- The DWARF has `MagnitudeSqr`'s 135 out-of-line DIEs and its sum on 178, Magnitude's 568 copies all inlining
+  `MagnitudeSqr` and `Sqrt`; the columns can't say whether line 28 brackets its argument, and Steam's VC10 build wants
+  it unbracketed while cl 13 on the old header wanted it bracketed. Each direct `MagnitudeSqr()` under form A is one
+  more C2 node (the `paren`), and the out-of-class definition one more symbol, so the change flipped eleven matched
+  functions ([11-14-1034](symptoms/2026-11-14-1034-cvector-magnitude-the-dwarf-steam-and-cl-13-disagree-on-the-brackets.md),
+  [11-14-1129](symptoms/2026-11-14-1129-cvector-magnitudesqr-after-the-class-what-it-fixes-and-what-resists.md)).
+- What fixed them was Android's text where workarounds had stood in for the missing node: 6d6c00's and 6e0050's
+  brackets out, 54a2c0's last branch as Android writes it, the static-frames tests bracketed as libGTASA's columns show
+  (`(m_vecAverageMoveSpeed.MagnitudeSqr()) <=`, 6b1880; [11-14-1327](symptoms/2026-11-14-1327-the-static-frames-test-brackets-each-magnitudesqr-call.md)),
+  6b9250's untagged `MIN` bracket from #1813 out and the DWARF's dead `fSpeedMag` in ([11-14-1416](symptoms/2026-11-14-1416-cbike-processcontrol-under-cvector-form-a-a-min-bracket-and-the-dwarfs-fspeedmag.md)),
+  and the members the original declares, which were exactly the symbols 52fe10 and 6240b0 lacked
+  ([11-14-1226](symptoms/2026-11-14-1226-cvectors-missing-members-fix-two-count-fragile-functions-under-form-a.md)). So when
+  a header change moves a long function's temporaries, look first for brackets an earlier pass added for the old
+  header, untagged when they came with a draft's match, and for the DWARF's locals the source lacks.
+- `CPlaceable::GetPosition` is an if/return defined after the class: the rows of every inlined copy are at 129:5 and
+  139:5 (`\tif(m_pMat)`), the `GetTranslate`s two lines lower, no `else`. The switch from Android's in-class ternary
+  flipped 24 functions, and the FAKEMATCH counts and Android locals that had compensated for the ternary came back
+  ([11-14-1704](symptoms/2026-11-14-1704-the-originals-getposition-is-an-if-return-after-the-class.md)).
+
 ## Statements the asm shows
 
 What a piece of the original's code says the source had, each read off a function that then matched, unless it says
@@ -576,6 +627,16 @@ hint that something had a name:
 - A register copy ahead of a loop is a second variable, and a store on the back edge an assignment in the loop (VC6,
   [11-13-1359](symptoms/2026-11-13-1359-vc6-a-register-copy-before-a-loop-and-a-store-on-the-back-edge-are-source-statements.md)). A position copied member by member in each arm of `GetPosition()`'s test is the other
   branch's copy written out ([11-13-1211](symptoms/2026-11-13-1211-a-position-copied-in-each-arm-of-getpositions-test-is-the-other-branchs-copy-written-member-by-member.md)).
+- A `sar` where Android's sum is unsigned is a cast to a signed type on the sum, which also keeps it apart from an
+  unsigned twin cl would share; place the cast from the operators' columns (436540, 648 to 110 bytes,
+  [11-14-1347](symptoms/2026-11-14-1347-a-sar-where-androids-sum-is-unsigned-is-a-cast-on-the-sum-and-keeps-it-apart.md)).
+- A member zeroed before a vector scale and stored again inside the block is the zero written first, `v.z = 0.0f; if
+  (cond) v *= 0.5f;`: cl folds `0 * 0.5` and stores it again, and that one order put 548680's whole frame in place
+  ([11-13-0407](symptoms/2026-11-13-0407-a-member-zeroed-before-a-vector-scale-is-stored-twice.md)).
+- Under VC6 a nibble store that reloads the byte in its else is two compound assignments, `*p &= 0x0f; *p |= n << 4;`,
+  as libGTASA's two rows per arm show (80bf20, [11-14-1547](symptoms/2026-11-14-1547-vc6-a-masked-byte-store-is-two-compound-assignments-in-the-original.md));
+  a probe bracket that helps can be a float local libGTASA lists with no location (7ee740's `scale`, 5 to 0;
+  [11-14-1602](symptoms/2026-11-14-1602-vc6-a-probe-bracket-that-helps-can-be-a-float-local-libgtasa-lists-without-a-location.md)).
 
 ### Floats
 
@@ -594,6 +655,16 @@ hint that something had a name:
   getter where the draft keeps the first result is the getter written twice; `fld [k]; jne join` with the other arm
   overwriting is an initialised local ([11-13-0721](symptoms/2026-11-13-0721-flyingcontrols-statements-read-off-the-x87-code.md)). An `fadd` where ours has `fsubr` is the
   negation as a statement of its own ([11-13-0638](symptoms/2026-11-13-0638-an-else-arm-laid-out-first-is-the-test-written-the-other-way.md)).
+- Arms that load a float from its home and one that loads the constant are the declaration's initialiser plus an
+  assignment in that arm: `float fMult = 1.0f, ...; ... else { ...; fMult = 1.0f; }` gave 6d05e0's three loads, though
+  its initialiser's store stays ahead of the first test where the original has it in each arm
+  ([11-14-0621](symptoms/2026-11-14-0621-arms-that-load-a-floats-home-and-one-that-loads-the-constant-are-one-assignment-in-that-arm.md)).
+- A constant written first in a product is moved last by cl, so read a product's columns before reordering it: 61d0b0's
+  rows are `.00075f * pHitCar->pHandling->fMass * fStrikeDamage`, leading zero dropped
+  ([11-14-1326](symptoms/2026-11-14-1326-a-constant-written-first-in-a-product-is-moved-last-by-cl.md)). A conditional byte
+  store in a block of its own between a member's `+=` and its reads makes cl reload the member: only a named float
+  local survives the block, which is why 6f4040 keeps `fAngle` (open,
+  [11-14-1326](symptoms/2026-11-14-1326-a-conditional-byte-store-between-a-members-update-and-its-reads-makes-cl-reload-it.md)).
 - One float stored and one kept on the stack, for what looked like two values, is one variable assigned again (VC6,
   [11-13-1331](symptoms/2026-11-13-1331-vc6-a-float-stored-and-read-from-memory-beside-one-left-on-the-stack-is-one-variable-assigned-again.md)).
 - An inverse divided once, kept with `fst` for its first product and reused from its slot, is the division written at
@@ -1971,6 +2042,17 @@ order change nothing. So:
   [11-13-1609](symptoms/2026-11-13-1609-reference-temporaries-come-after-every-named-local-so-dropping-one-can-replace-unused-ones.md)). `tv` numbers don't follow the named locals ([11-13-2035](symptoms/2026-11-13-2035-strength-reduced-pointer-temporaries-dont-move-for-unused-locals.md)). An inline's argument
   temporaries are loaded in argument order, before the common subexpressions' ([11-13-1456](symptoms/2026-11-13-1456-an-inlines-argument-temporaries-are-loaded-in-argument-order.md)), and one
   made before a split member takes the free number it wanted ([11-13-1214](symptoms/2026-11-13-1214-an-inlines-argument-temporary-takes-the-free-number-a-split-member-wanted.md)).
+- Every local is numbered ahead of all of a function's temporaries, even one declared between two statements, so the
+  gap between two statements' inline temporaries mod 8 is fixed by the code between them: dummy locals fix one sum or
+  the other, never both (512b10). A reference local for an inline's object (`CMatrix &mat = p->GetMatrix();`) takes
+  that inline's `this` temporary out of the count ([11-14-1045](symptoms/2026-11-14-1045-locals-cant-separate-two-inline-temporary-pairs.md));
+  so does a reference local for a pointer member, which gave 66ebe0's `lea` base, a FAKEMATCH as Android has none
+  ([11-13-1316](symptoms/2026-11-13-1316-a-reference-local-for-a-pointer-member-is-the-extra-temporary-an-leas-base-wants.md)).
+- A draft that matches only in a band of about 32 probes is a pool of C2 temporaries short, and a C library `floor`,
+  `sqrtf` or `fabs` where the DWARF has `CMaths::Floor` (or `Sqrt`, `Abs`) inlined is one: each unbracketed-return call
+  opens a pool, and a loop's strength-reduced temporaries come after every straight-line one, so the call can be
+  anywhere in the function (6997e0 matched with `CMaths::Floor` at its four sector lines;
+  [11-14-1108](symptoms/2026-11-14-1108-a-c-library-floor-where-the-original-inlines-cmaths-floor-is-a-pool-of-c2-temporaries-short.md)).
 
 **Members and locals.** A vector filled member by member has its members numbered in the order they're first stored,
 so storing `y` before `x` turns a tie round ([11-13-0517](symptoms/2026-11-13-0517-the-order-of-a-vectors-member-stores-numbers-its-members.md)); one built by a constructor, or a member only reached
@@ -2606,6 +2688,16 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
 - `/Gy` gives each function a section of its own, and hasn't been seen changing code.
 - RenderWare wasn't built with `/GF`: its strings are in writable `.data` in the original, where `/O2` puts them in `.rdata`.
   `/Ox` or `/O2 /GF-` give that, and neither changes any code.
+- VC6 narrows every C `and`/`or` with a constant that touches one byte to a byte op, on locals, parameters and globals
+  alike, so a dword `and eax, 0FFFF7FFFh` round MXCSR in d3d9device.c is inline asm in the original (#993;
+  [11-15-1338](symptoms/2026-11-15-1338-vc6-narrows-a-constant-and-or-to-a-byte-op-so-a-dword-one-is-inline-asm.md)).
+- The SDK objects keep their `$L<n>` labels, which VC6's front end numbers in reading order, every `if` (at least one),
+  `do`/`while` (three) and explicit cast (one) taking numbers of their own: the deltas between a switch's case labels say
+  what each case held in the source (7fe420's fog cases were calls to statics, no casts, no `default`;
+  [11-14-1212](symptoms/2026-11-14-1212-vc6-label-numbers-in-an-sdk-object-show-each-cases-source-shape.md)).
+- cl 13's preprocessor takes a macro parameter named `f` in a float literal's suffix (`50.0f`) for the parameter, so
+  Android's `SECTOR_FROM_COORD(f)` doesn't compile until the parameter is renamed; the original couldn't have had it
+  either, so a macro parameter's name is no evidence ([11-15-0911](symptoms/2026-11-15-0911-cl13s-preprocessor-replaces-a-macro-parameter-named-f-inside-a-float-suffix.md)).
 
 ## Declarations
 
@@ -2631,6 +2723,27 @@ the compiler has to free the memory if the constructor throws.
 
 It also changes the frame: calls made while an object with a destructor is alive keep address-taken locals live
 ([exception handling's aliases](#exception-handlings-aliases)).
+
+The states ([11-15-2035](symptoms/2026-11-15-2035-eh-state-numbers-stores-and-funclet-order.md), read in C2's
+`107b78d1` and checked on tiny cases):
+
+- **Numbers** come from one walk over the front end's code in source order, before any optimisation: each object whose
+  construction finishes, and each `new` once allocated, takes the next number, its parent the state current then (or
+  -1). So numbers follow source order whatever the layout, and a block thrown away later still uses up its numbers.
+- **Stores** go where the construction finishes, and the parent's before each destructor call at the scope's end and
+  before each `return` leaving it: a byte store when old and new differ only in their low byte, a dword otherwise (always
+  from or to -1). A store never sinks into the branches after it, and one followed by another with no call that can
+  throw between is removed. A state value is a constant, so it can sit in a free register (`or edi, -1` before a loop):
+  where only the original does that, it's the allocation, not the EH layout.
+- **Funclets** come out in `.text$x` in the order the code entering each state is laid out, not in state order (a
+  switch with objects in cases 2, 0, 1 gives states 0, 2, 1), the handler last; so a funclet order that differs is the
+  branch layout.
+- **Placement `new`**: the funclet needs the placement argument again, which the front end saves in a `$T` only when
+  it has a call in it; a plain expression is worked out again in the funclet from what it reads, keeping those in frame
+  slots, and a named local gives the `$T`'s code (45f380 got the original's funclets with `PedRef`'s form).
+
+Of the 15 game drafts with EH, every one has the original's state numbers and stores; only 45f380's funclets differed,
+and they now match.
 
 ## Globals
 
@@ -2701,6 +2814,26 @@ function is in and which inlines its header has:
   then want an `if`).
 - A scan of the build's objects against the addresses still unplaced, relocations masked, finds copies nobody accepted
   ([11-13-1432](symptoms/2026-11-13-1432-compiled-objects-can-already-emit-copies-nobody-accepted.md)).
+
+- An unreferenced stub is never a vtable entry: a raw scan of the compact exe finds no reference to 123 of the 127
+  remaining game stubs, and identical bodies aren't folded (82 distinct `xor eax, eax; ret` bodies are each a vtable
+  target), so name it from what its emitter object compiles: align the object's function order with the binary's, and
+  read libGTASA's symbol order for the file's empty out-of-line functions (Camera.cpp's 509a10/509a20 are `~CIdleCam`
+  and `CheckValidCam`; [11-14-2306](symptoms/2026-11-14-2306-unreferenced-stubs-are-not-vtable-entries.md)).
+- cl 13 emits an inline constructor's copy for a declared local even when the local is dead and every store deleted,
+  and for an unused file static of a class (the initialiser inlined and then deleted): look for such locals and
+  file-scope variables with no location in libGTASA's DWARF. LoadIplBoundingBox's `rect` emits CRect's at 404a10,
+  Collision.cpp's `static CLoopTimer loopTimer;` 411e10, Frontend.cpp's `MousePointerStateHelper` 574330. Only the
+  first file in link order keeps a COMDAT, so count copies exe-wide before naming one. A deleted initialiser still
+  takes two `_$E` numbers, so the file's function-static guards after it need new alias rows
+  ([11-15-2131](symptoms/2026-11-15-2131-an-unused-local-of-a-class-emits-its-default-constructors-copy.md),
+  [11-15-2201](symptoms/2026-11-15-2201-an-unused-file-static-emits-its-constructors-copy-and-moves-the-guard-names.md)).
+  A run of `mov eax, ecx; ret` copies is the implicit constructors of the arrays the file defines, emitted once they're
+  defined where Android's .cpp has them (script.cpp, clouds.cpp; [11-14-1701](symptoms/2026-11-14-1701-implicit-constructors-come-out-once-the-file-defines-the-arrays.md)),
+  and a bare `ret` after a file's last function an inline destructor that inlines a function defined below it
+  (`~CMBlur() { MotionBlurClose(); }` at 71d7a0, [11-14-1702](symptoms/2026-11-14-1702-a-ret-after-a-files-last-function-can-be-a-destructor-that-inlines-a-later-function.md)).
+- After a draft matches, scan for copies again: 421120 and 509870 only had a draft as their user, and matched with no
+  source change ([11-15-0509](symptoms/2026-11-15-0509-a-copy-whose-user-was-a-draft-appears-once-the-draft-matches.md)).
 
 VC6 emits an unreferenced static after its first caller, depth first in definition order, so compare the object's
 symbol order with the binary's, not the source's ([11-13-1535](symptoms/2026-11-13-1535-vc6-emits-a-static-after-its-first-caller-so-compare-the-objects-order.md)); and a same-file callee defined above its
