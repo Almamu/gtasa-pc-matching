@@ -1,5 +1,7 @@
 # cl 13's latch: the order of the pointer steps, and which same-size addresses share a pointer
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a loop matches but for the order of its walking pointers' steps at the end (`add esi, 4; add edx, 0Ch;

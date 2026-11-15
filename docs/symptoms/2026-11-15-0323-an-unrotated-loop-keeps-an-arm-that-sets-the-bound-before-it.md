@@ -1,5 +1,7 @@
 # An arm laid out after the loop can be a loop cl rotated where the original's wasn't
 
+Folded into docs/decompiling.md#loops on 2026-11-15.
+
 Family: loops
 
 **Symptom:** an arm before a `while` sets the loop variable so the loop test is known false (`total = size` ahead of

@@ -1,5 +1,7 @@
 # A `do ... while (0)` round a call site multiplies its inline frequency by ten
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original inlines a callee at one cold site (deep in a switch case and an `else if`) that cl 13 calls,

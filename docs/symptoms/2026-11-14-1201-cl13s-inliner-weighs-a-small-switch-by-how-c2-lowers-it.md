@@ -1,5 +1,7 @@
 # cl 13's inliner weighs a small switch's cases by how C2 lowers the switch
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a call in a case of a two- or three-case `switch` gets the weight of an `if` chain in one function and a

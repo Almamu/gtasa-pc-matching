@@ -1,5 +1,7 @@
 # VC6: a destination walked with a bias (`lea esi, [eax+28h]`, stores at negative offsets) while i stays in memory
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a RenderWare loop that writes a block per iteration (three `RwV4d` rows of a bone matrix) through one

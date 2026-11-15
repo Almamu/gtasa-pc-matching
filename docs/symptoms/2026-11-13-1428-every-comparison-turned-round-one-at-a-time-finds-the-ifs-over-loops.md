@@ -1,5 +1,7 @@
 # Every comparison turned round, one at a time, finds the `if`s whose spelling the loops under them show
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a long function of `if (a < b) for (ascending) else for (descending)` blocks is hundreds of instructions

@@ -1,5 +1,7 @@
 # A callee's loop adds a share of its cost to `weighted`
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the logging compiler gives a callee with a loop a `weighted` far above what its `early` and `site freq=`

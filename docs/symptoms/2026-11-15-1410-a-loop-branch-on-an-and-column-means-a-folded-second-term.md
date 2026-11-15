@@ -1,5 +1,7 @@
 # A loop's branch on an `&&` column means a folded second term
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** libGTASA's rows for a `while` line put the compare and branch at a column past the keyword, but the code

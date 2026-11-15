@@ -606,6 +606,29 @@ hint that something had a name:
   A copy of a pointer ahead of the entry test is a walked copy, declared in the order the original walks them
   ([11-13-1451](symptoms/2026-11-13-1451-a-loop-that-walks-the-other-of-two-arrays-had-a-walked-copy-of-each-pointer-declared-in-that-order.md)). A value worked out once ahead of a loop with calls or stores was read from a local
   (VC6, [11-13-1219](symptoms/2026-11-13-1219-vc6-a-value-worked-out-once-ahead-of-a-loop-with-calls-or-stores-is-a-local-not-the-member.md)).
+- An unrolled loop's displacements one element off are an element pointer declared in the body, `const RwRGBA *entry
+  = &palette[i];` (4caea0, 72 to 39 masked; a pointer stepped in the header adds an `add` per copy,
+  [11-15-0226](symptoms/2026-11-15-0226-an-unrolled-loops-pointer-bias-is-an-element-pointer-local.md)). Under VC6 a
+  destination walked with a bias (`lea esi, [eax+28h]`, stores at negative offsets) with the index in memory is the
+  destination indexed by the loop variable, `&ptr[i * 3]` (7c78a0, 218 to 78,
+  [11-13-1821](symptoms/2026-11-13-1821-vc6-a-biased-walked-pointer-with-the-index-in-memory.md)), and stores through one
+  pointer are unordered (ordered by height) unless the pointer is stepped per store, `*p++ = a;`, which chains them in
+  the order written (7c78a0 matched; [11-15-0951](symptoms/2026-11-15-0951-vc6-stores-through-one-pointer-are-unordered-a-stepped-pointer-chains-them.md)).
+- A search loop whose exit branch libGTASA has at the loop keyword's column had the test in its condition, `while (C <
+  32 && !(...)) C++;`, not `if ... break` (720930 matched, #1803's spot gone,
+  [11-14-1155](symptoms/2026-11-14-1155-a-search-loops-exit-at-its-keywords-column-is-a-test-in-its-condition.md)); one at
+  an `&&` column had a second term LLVM folded, and on PC a real second read (`*p != '\0' && *p`, 71a220, FAKEMATCH
+  #2647, [11-15-1410](symptoms/2026-11-15-1410-a-loop-branch-on-an-and-column-means-a-folded-second-term.md)).
+- A statement after an if/else at a loop body's end, written in both arms, ends a block and stays out of the loop
+  test's scheduling (70fae0, 710310,
+  [11-15-0940](symptoms/2026-11-15-0940-a-statement-after-an-if-else-written-in-both-arms-stays-out-of-the-loop-test.md));
+  a counter's `xor` the original makes after calls is its initialiser written at the loop, not at the declaration
+  (51b850, [11-13-1522](symptoms/2026-11-13-1522-a-counters-xor-ahead-of-calls-the-original-makes-first-is-its-initialiser-written-at-the-loop.md)).
+- Turning every comparison round one at a time, ranked by a sequence diff and kept cumulatively, found which `if`s over
+  loops the original spelled `b > a` in 56ba00 (382 to 140) and 6ee5a0
+  ([11-13-1428](symptoms/2026-11-13-1428-every-comparison-turned-round-one-at-a-time-finds-the-ifs-over-loops.md)). A VC6
+  list walk that restarts when something is found is an endless loop with the walk inside (75b780, 69 to 0;
+  [11-15-0319](symptoms/2026-11-15-0319-vc6-found-arm-jumps-to-the-loop-top.md)).
 
 ### Constants and data
 
@@ -757,6 +780,39 @@ under 1 are too high (one `if` is 0.5, two 0.25): read the `freq` lines instead.
   ([11-13-0846](symptoms/2026-11-13-0846-each-or-term-of-a-test-on-a-constant-argument-costs-the-inliner-four.md)); each argument that's an inline call's result costs 3 ([11-14-0107](symptoms/2026-11-14-0107-an-inline-calls-result-as-an-argument-costs-the-inliner-three-a-local-the-asm-copies-it-into-doesnt.md)).
 - Compare a variant against the draft's own compile: a drop can be a later callee no longer inlined
   ([11-13-1505](symptoms/2026-11-13-1505-a-for-written-as-a-while-moves-the-inline-verdicts-behind-it.md)).
+- **Every `for` with an increment leaks**, whatever its form: the front end writes `goto TEST; CONTINUE: <increment>;
+  TEST:` for any `for` with an increment (`for_emit_header_inc_first`, C1XX `1044D452`), so the increment block never
+  dominates the body's end and `loop_find` (`107402F9`) flags the loop irreducible, and every loop round it. `i++`,
+  `++i`, `i += 1`, a pointer step, a constant bound, `continue`, a `try`, pragmas: all leak; `while`, `do`,
+  `for (i = n; i--; )` and `for (;;)` don't. So where the original's verdict is a non-leaking loop's, its text there
+  wasn't a `for` with an increment, or something else makes up the flow: 48a320 and #2181 stay FAKEMATCHes
+  ([11-14-1150](symptoms/2026-11-14-1150-every-for-with-an-increment-leaks-no-source-form-or-flag-avoids-it.md)).
+- **A callee with a loop** is weighed from `early + cost78 * b / 254`, `b = 254 * L / T + 1` for `L` tuples in its
+  largest top-level loop out of `T` (`inl_build_record` `1072edf0`), the same at every site; one without a loop at
+  `early`. ScaleAll (cost 47, early 39) is weighed at 76, and inlines only in a block hotter than about 1.09, which no
+  case of 45f380's 20-entry switch in a `while` reaches (0.23)
+  ([11-15-2133](symptoms/2026-11-15-2133-a-callee-s-loop-term-raises-its-weighted-cost.md), which explains
+  [11-14-1201](symptoms/2026-11-14-1201-a-callee-with-a-loop-is-weighed-at-about-twice-its-early.md)'s "about twice").
+- **A small switch's cases** are weighed by how C2 lowers it ([switch lowering](#block-order-the-late-layout-pass-and-if-conversion)):
+  a jump table gives a case `1/2 x 1/N` (N targets with the default), a chain of subtractions `1/N`, plain compares an
+  `if` chain's halving in the order C2 writes them; so a one-case switch is weighed as the `if` it compiles to
+  ([11-14-1201](symptoms/2026-11-14-1201-cl13s-inliner-weighs-a-small-switch-by-how-c2-lowers-it.md)).
+- **A constant argument** takes `cost * (the share of the callee's tuples the test removes) / 65534` off `c` for each
+  test of that parameter against a constant (`inl_arg_bonus` `10771831`), the arms taken separately only when the test
+  reads the parameter itself: two ternaries in 606ba0's constructor gave early 8 where every `if` gave 40 to 50, but
+  changed its out-of-line copy, so they weren't the original's
+  ([11-15-0218](symptoms/2026-11-15-0218-a-constant-argument-tested-in-a-ternary-folds-more-than-in-an-if.md)). The
+  caller-side store term is switched on only for a compiler-made dynamic initialiser (`107b863e`), and measured 0 in
+  every shape tried, so it's never why an ordinary function's verdict is off
+  ([11-15-0253](symptoms/2026-11-15-0253-only-a-dynamic-initialiser-gets-the-inliners-caller-flag.md)).
+- **Levers that are invented text**: `do { ... } while (0)` round a site multiplies its frequency by ten each, which
+  inlined 606ba0's constructor at its one cold site with two nested (FAKEMATCH #2672,
+  [11-15-2040](symptoms/2026-11-15-2040-a-do-while-0-multiplies-a-sites-inline-frequency-by-ten.md)). `__forceinline`
+  expands every caller in the unit wherever the definition is, so it can't give one site a copy and another a call
+  ([11-15-0143](symptoms/2026-11-15-0143-forceinline-also-expands-at-calls-the-original-keeps.md)); a `__forceinline`
+  member still keeps its out-of-line copy while a compiled caller expands it, so add the keyword once the caller
+  matches (614720 and 613d60 together;
+  [11-14-2304](symptoms/2026-11-14-2304-a-forceinline-callee-keeps-its-out-of-line-copy-once-a-compiled-caller-expands-it.md)).
 
 ### VC6's inliner
 
@@ -876,6 +932,19 @@ both sides ([11-13-1249](symptoms/2026-11-13-1249-vc6-a-call-the-original-makes-
 - The SDK's own `.lib` objects are the same compiler and flags, and 53 of 55 drafts with a counterpart are identical to
   it there, so diff a RenderWare draft against its SDK object: a call list that differs is the budget, and the object's
   symbol order is VC6's emission order ([11-13-1938](symptoms/2026-11-13-1938-renderware-sdk-objects-are-an-exact-compile-target.md)).
+- A callee whose own calls are expanded past what the budget allows is a `__forceinline` copy, the only kind VC6
+  expands without charging: 7fe420's fog setter through a `static __forceinline` copy of RwD3D9SetRenderState's body
+  (the helper's name is ours, as nothing inlined everywhere leaves a symbol;
+  [11-14-1213](symptoms/2026-11-14-1213-a-callee-whose-own-calls-vc6-expands-past-the-budget-is-forceinline.md)).
+- A one-caller static VC6 inlines where the SDK object calls it sat deeper in Android's call tree: each level between
+  takes its share of the budget first, so RtBMPImageWrite -> BMPEncode -> the three writers -> BMPWriteRow, with
+  Android's statements, leaves BMPWriteRow 337 against its 342
+  ([11-15-1338](symptoms/2026-11-15-1338-vc6-a-static-it-inlines-where-the-original-calls-sits-deeper-in-androids-call-tree.md)).
+- A value read once and kept across calls, or a fresh copy of a pointer at a loop's start, is an inlined helper's
+  parameter: VC6 copies an expression argument into a `$T` of its own (80af60, 233 to 27 lines, with Android's helper
+  names; 81e720, 161 to 31;
+  [11-14-2355](symptoms/2026-11-14-2355-vc6-a-value-read-once-and-kept-across-calls-is-an-inlined-helpers-parameter.md)),
+  but only for an expression: a plain variable argument is used directly (11-15-0140).
 
 ### The register allocator
 
@@ -2004,6 +2073,53 @@ and of named float sums the most bracketed goes first ([11-13-1338](symptoms/202
 temporaries by one, across switch cases too, and the brackets of a function fall into classes that each shift the
 temporaries by their own vector mod 4: measure each class once and solve the parity before searching combinations
 ([11-13-1501](symptoms/2026-11-13-1501-vc6-bracket-pairs-renumber-address-temporaries-mod-4.md), [11-13-2240](symptoms/2026-11-13-2240-vc6-address-temporaries-renumber-across-switch-cases.md), [11-14-0007](symptoms/2026-11-14-0007-vc6-bracket-classes-are-vectors-mod-4-check-parity-before-searching.md)).
+
+### Loops
+
+What cl 13 does to a loop, in the order it runs (C2, read and checked with hooked logging compiles on tiny cases):
+
+- **Rotation** (`loop_rotate` `10784177`, in the first loop pass, before global optimisation) copies the header's test
+  to the latch and keeps the header as a guard, so a loop with one test at the top in the original and a guard plus a
+  bottom test here was rotated here only. It doesn't rotate a `do ... while (cond)` (the latch ends in a `jcc`), a
+  `while (a || b)` (the header's jump goes into the loop), a loop in a `try` (irreducible, `+48h` bit 0), or a header
+  holding inline `__asm` or intrinsic 222; a call doesn't stop it, and a body ending in a `switch` always gets an empty
+  latch. What's copied is the *header block*, so in `while (SUCCEEDED(hr) && total < size)` with `hr = S_OK` before it
+  only the `hr` test is copied and both copies are threaded away, leaving `total < size` as one test at the top: 5027d0
+  matched that way, after 30-odd forms of the plain `while` all rotated
+  ([11-15-0431](symptoms/2026-11-15-0431-a-loop-whose-first-test-is-known-keeps-its-second-test-at-the-top.md),
+  [11-15-0323](symptoms/2026-11-15-0323-an-unrotated-loop-keeps-an-arm-that-sets-the-bound-before-it.md)). An arm before a
+  rotated loop that makes its test false is threaded through the guard and laid out after the loop.
+- **The unroller** (`lur.c`, inside the global optimiser, before the loop optimiser; [11-15-2159](symptoms/2026-11-15-2159-cl-13-unrolls-a-loop-unless-it-stores-a-constant-through-an-indexed-address.md))
+  looks at innermost loops stepping by 1 or -1 and leaves one rolled when: it stores a constant or invariant through an
+  address computed from the counter by adds and multiplies only (`a[i] = 1.0f`, `&buf[i * 2 + 1]` to a setter macro; not
+  through a pointer local assigned in the loop); it has a call or 16 or more blocks; its loads through a register equal
+  its stores, or it has stores and no loads (before strength reduction); it's an integer loop that would need a leftover
+  loop; or an integer body over 50 instructions whose trip count 4 or 5 doesn't divide. The factor is the constant trip
+  count's largest divisor from 10 down (12 trips: 6), 8 if none, or 4 with a leftover loop for an unknown count. So an
+  unwanted unroll often means a constant store the original addresses by index and a draft through a pointer: 720640's
+  Android `&m_3d[Point * 2 + 1]` is what keeps its loop rolled.
+- **The loop optimiser** ([11-15-2041](symptoms/2026-11-15-2041-cl-13-loop-optimiser-counters-pointers-and-the-100-block-limit.md),
+  [11-15-2130](symptoms/2026-11-15-2130-cl-13-latch-step-order-and-walking-pointer-merges.md)). A loop spanning more than
+  100 blocks (`-Loop#`, last minus first plus one) gets none of it: no pointers, no count-down, no unrolling (738b20's
+  loop, in the original too). Otherwise every address whose element size isn't 1, 2, 4 or 8 becomes a walking pointer,
+  all those from one counter and one element size sharing one (merged by `10742b27`, the one with more uses surviving),
+  while pointers the source steps by hand are a group of their own. The counter survives only for a use as a value, an
+  index of a 1-, 2-, 4- or 8-byte array, or a limit C2 can't prove constant (a global, an address-taken parameter),
+  and is then compared with the limit re-read from its slot; otherwise a constant limit compares a pointer with its end
+  and a variable one becomes a down-counter (`dec r; jne`).
+- **The latch's steps**: a kept counter's `inc` first, a down-counter's `dec` last, and the pointers in the order of each
+  stride's *last address computation* in the body (a store's right-hand side before its own address, call arguments
+  right to left, a named pointer local only where it's defined). This corrects 11-15-2041's "the use order doesn't
+  change the step order". To step a stride earlier, take a pointer to its element before the statements reading the
+  others; later, write its address out in the last statement. In 720640 every form that gives the original's order
+  through a pointer makes the unroller copy the loop four times, and 5dad00's three pointers and kept counter need a
+  refusal Android's text doesn't give (both open).
+
+VC6's loop-invariant code motion (`10750af0`, [11-15-0420](symptoms/2026-11-15-0420-vc6-hoists-every-invariant-whose-block-dominates-the-loop-exits.md))
+has no cost or pressure test: it hoists every invariant expression, a `?:` included, unless one of its variables can
+change in the loop (assigned, `volatile`, or address-taken, global or read through a pointer when the loop has a call
+or pointer store), or its block doesn't dominate every exit, or it's an if/else (if-converted only later). cl 13 agrees
+on 23 of 24 tiny cases; the odd one is `while (1) { if (c) break; ... }`, which cl 13 rotates and then hoists from.
 
 ### The stack frame
 

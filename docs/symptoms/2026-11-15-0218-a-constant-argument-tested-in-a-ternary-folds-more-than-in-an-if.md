@@ -1,5 +1,7 @@
 # A constant argument tested in a ternary takes more off the inline cost than in an `if`
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** one inline callee is expanded at a site that passes a constant (and the log's `early` there is far below

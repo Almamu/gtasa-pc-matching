@@ -1,5 +1,7 @@
 # A counter's `xor` ahead of calls the original makes first: its initialiser is written at the loop, not at the declaration
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: order
 
 **Symptom:** the draft zeroes a callee-saved register (`xor ebp, ebp`) among the pushes of a call, and the original

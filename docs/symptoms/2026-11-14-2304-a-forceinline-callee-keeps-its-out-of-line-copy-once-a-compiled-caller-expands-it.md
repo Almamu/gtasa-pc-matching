@@ -1,5 +1,7 @@
 # A __forceinline callee keeps its out-of-line copy once a compiled caller expands it
 
+Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
+
 Family: calls
 
 **Symptom:** the original inlines a big function (one cl 13 turns down before scoring, `early=-1`, as for

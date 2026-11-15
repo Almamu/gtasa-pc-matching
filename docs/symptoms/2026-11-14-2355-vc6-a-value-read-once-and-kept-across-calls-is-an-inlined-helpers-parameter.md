@@ -1,5 +1,7 @@
 # VC6: a value read once and kept across calls is an inlined helper's parameter
 
+Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
+
 Family: calls
 
 **Symptom:** a RenderWare draft whose flow is the original's but where the original reads a member once and keeps it,

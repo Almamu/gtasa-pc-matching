@@ -1,5 +1,7 @@
 # A search loop's exit at its keyword's column is a test in its condition, not an if and break
 
+Folded into docs/decompiling.md#loops-and-16-bit-values on 2026-11-15.
+
 Family: loops
 
 **Symptom:** a search Android writes as `for (i = 0; i < 32; i++) { if (a[i].x == k) break; }` only matches on PC as a
