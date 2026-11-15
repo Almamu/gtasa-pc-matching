@@ -43,6 +43,9 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/specialfx.h"
 
+// Android's DEGTORAD: libGTASA has each conversion's operations at one column (Planes.cpp:438, 1845)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+
 bool CPlane::GenPlane_Active = true;
 float CPlane::ANDROM_COL_ANGLE_MULT = 0.00015f;
 int16 CPlane::HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
@@ -352,7 +355,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     // Android multiplies by the MAX in place. The original keeps it deep on the x87 stack (`fmul st(1)`, popped after
     // the store), which is what a named float local gives (PR #2084, a value left deep on the x87 stack is a named local)
     float fSteerMult = MAX(0.1f, 1.0f - fSpeed);
-    SetSteerAngle(m_fYawControl * -(pHandling->fSteeringLock * PI / 180.0f) * fSteerMult);
+    SetSteerAngle(m_fYawControl * -DEGTORAD(pHandling->fSteeringLock) * fSteerMult);
 
     if (GetModelIndex() == 539 && CPad::GetPad(CtrlNum)->GetHandBrake())
     {
@@ -377,7 +380,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         }
         else if (m_fLGearAngle == 1.0f)
         {
-            m_fLGearAngle = CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE - 1.0f;
+            m_fLGearAngle = -1.0f + CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
         }
         else
         {
@@ -894,6 +897,10 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     }
 }
 
+// (tvapply, 2026-11-15) The original's text per libGTASA's rows (fAngle on a line of its own at the three quat.Set
+// sites, the propeller as `fRotationDirn * 2.0f * m_fPropellerAngle`) is 2285 bytes off with any count of 0-20 unused
+// ints: the first difference is the frame (a call result at [esp+18h] for 10h), so the fAngle splits are a
+// frame-packing question before they're a temporary count.
 // (near8, 2026-11-14) MATCHES with FAKEMATCH #2371. The hydraulics test's load order isn't a scheduler tie at heart:
 // the two loads tie (prio 40960) and the first in the block wins, but the block order comes from the compare's
 // operand ranks. m_nSuspensionHydraulics is read for fNozzleAngle first, so cl keeps its address in a CSE temporary
@@ -1260,7 +1267,7 @@ void CPlane::PreRender()
     }
     else if (GetModelIndex() == 520)
     {
-        float fNozzleAngle = m_nSuspensionHydraulics * HALFPI / HARRIER_NOZZLE_ROTATE_LIMIT;
+        float fNozzleAngle = HALFPI * m_nSuspensionHydraulics / HARRIER_NOZZLE_ROTATE_LIMIT;
 
         // the Harrier's nozzles are its middle-wheel frames
         SetComponentRotation(m_aCarNodes[CAR_WHEEL_LM], ROT_AXIS_X, fNozzleAngle, true);
@@ -1580,7 +1587,7 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
     while (!bClearRun && IncreasedHeight < 500)
     {
         float RandomAngle;
-        RandomAngle = (CGeneral::GetRandomNumber() % 360) * PI / 180.0f;
+        RandomAngle = DEGTORAD(CGeneral::GetRandomNumber() % 360);
         *pCoors = FindPlayerCoors(-1);
         *pFlightHeight = BaseHeight + (CGeneral::GetRandomNumber() & 15) + IncreasedHeight;
         pCoors->x += CreateDist * CMaths::Cos(RandomAngle);

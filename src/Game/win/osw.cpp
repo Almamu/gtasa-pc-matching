@@ -375,6 +375,14 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // (cast or not), a union's byte, `? true : false`, an inline taking the flags or the mode and returning bool or RwUInt8,
 // an inline taking a bool or RwUInt8, a one-bit `unsigned` field read through a cast (alone, into a bool, by value into
 // an inline as 747130 takes its argument), the test last in the && chain, and a `continue` of its own.
+// (turn, 2026-11-15) Scratch-register scan (#2578's lever): 22 of the 26 instructions that differ in a sequence diff are
+// eax/ecx/edx renamed, one turn (the original's ecx, edx, eax where this has eax, ecx, edx) from the flag test to the
+// end: the rwsprintf loads, RwEngineInstance, the text's lea and SendMessageA's. Everything from the loop's top to the
+// flag test is the same, the last scratch register both take being the `lea eax, [esp+10h]` for
+// RwEngineGetVideoModeInfo, so no integer move is missing ahead of the turn: it's the flag test itself, a dword in the
+// next register (ecx) in the original and a byte in al here.
+// LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
+// byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();

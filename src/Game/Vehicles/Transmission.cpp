@@ -82,65 +82,18 @@ void cTransmission::DisplayGearRatios()
     }
 }
 
-#ifdef NONMATCHING
-// (sweep10, 2026-11-15) x87 model (#2481) on the log: fMult (one range, defs at the declaration, in the third branch
-// and for the nitros) has weight 4, below fScale's 6, so fScale is kept and fMult refused and split: the
-// declaration's def is stored where it is, ahead of the gear test, and reloaded at the first two branches' ends.
-// Written first in each of the first two branches (with or without Android's gear fraction in fMult, DWARF #2521,
-// and its `fMult = 1.0f;` after the chain) fMult's weight rises to 7 and fScale is the one spilled (its 1.0f/4.5f
-// stored with mov imm: 495-506 bytes); all three branches ending in `fMult = 1.0f;` sink into one `fld` at the join.
-// The original's per-branch `mov [esp+30h], imm; fld [esp+30h]` is the stored def and edge reload of a refused fMult
-// whose def sits in a block only the first two branches reach (a small block the post-allocation copy duplicates
-// into both), with its weight still under fScale's; `if (gears == 1 || gear < 1) {...; fMult = 1.0f;} else {...}`
-// builds that block but lays the third branch out first (506), so the original's text is still unknown.
-// (mrank, 2026-11-13) Register-masked sequence diff (helpers/mrank): 7 instructions, all fMult's 1.0f loads. No better:
-// Android's arm order (`else if (nCurrentGear)` with 4.5f last, 13), `fMult = 1.0f;` at the end of each gear arm with
-// none after the chain (7), or ahead of fCheat's (7).
-// (s24, 2026-11-13) A sequence diff puts the whole gap in fMult's three 1.0f loads (5 instructions; the rest of the
-// stream is the original's). The x87 log has `x87 node id=15 _fMult$ prio=3 weight=3 -> stack`; in the original its
-// home in the one-gear and reverse branches is nFasterCheat's argument slot ([esp + 30h], bl holds nFasterCheat), and
-// the third branch loads the constant after the fScale arithmetic. No MIN/MAX form reaches fMult (it has one use in
-// Android too), so S4's second-use lever has nothing to act on here; not changed.
-// (mtx, 2026-11-13) Here the three branches' `fld 1.0f` for fMult are cross-jumped into one at the join, where the
-// original keeps one per branch (two through [esp + 30h], one from the constant), so they can't have been one
-// statement after the chain. Still 490 to 505 bytes: fMult set in the first two branches (before or after fScale, with
-// or without the third), `fMult = 1.0f;` just ahead of the gear test (before or after fCheat's), and `float fMult =
-// 1.0f;` at the top of the function (701).
-// (na5, 2026-11-12) A memory home for fMult is what gives `mov [esp + 30h], 3f800000h`: initialising it in its
-// declaration (`float fMult = 1.0f, fScale;`, without the later assignment) stores 1.0f there, but once, ahead of the
-// gear test, and loads it after the join (490 bytes, same as the other declaration orders). Also no change: double
-// literals for it or fCheat, assigned in each branch with float or double literals, before fCheat, two ifs on
-// nFasterCheat, the 1.0f set in an else arm; a switch is 483.
-// The structure is right, and the original's tail recursion comes out as a loop. What differs is only how fMult's 1.0f is
-// loaded: the original duplicates the load into each branch of the gear test, and in the one-gear and reverse branches
-// stores 1.0f into nFasterCheat's dead slot and loads it from there (mov [esp + 30h], imm / fld), where cl 13 loads the
-// constant once after the branches join. fMult set in each branch (in either order with fScale), set ahead of the test,
-// initialised in its declaration, chained with fCheat's, or set from an int literal: all the same or further off.
+// (x87ks, 2026-11-15) The x87 stack allocator's verdict (#2481) decides the gear chain. A float def weighs +2, a read
+// 0, a death on an edge -1 (C2 107a43c3). fScale's last web gets a def in every arm that writes its final value: Android's
+// `fScale = 1.0f + k * fMult * fMult;` in each flag arm (its line table's merged rows) gives five, weight 10, so it is
+// tried before fMult (four defs less the nitros arm's edge, 7). fMult = 1.0f written ahead of fScale's constant in the
+// first two arms is then refused by the "above" rule (fScale is defined while it's live): its def is stored with mov imm
+// where it stands and reloaded at the arm's end, while the third arm's 1.0f, after fScale's, is the kept piece's fld.
+// With a single `fScale += 1.0f` after the flag arms (weight 6) fMult was tried first and fScale spilled instead.
+// fMult holds the gear fraction in the third arm, as the DWARF has it (#2521).
 // The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
 // reorders a plain chain. Android's CLAMP, with the comparisons written constant first, gives the original's clamp.
 #define CLAMP(x, lo, hi) ((lo) > ((hi) < (x) ? (hi) : (x)) ? (lo) : ((hi) < (x) ? (hi) : (x)))
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: x87 allocator: `x87 node id=15 _fMult$
-// prio=3 -> stack`. The original spills fMult (1.0f stored with mov imm to its slot and fld'd in each branch), so fMult
-// was spilled or had no positive weight there.
-// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
-// (nr2/pg3.py): no change.
-// (solo29, 2026-11-14) 12 differing instructions of the masked sequence diff to 7 (495 to 490 bytes): fMult
-// initialised in its declaration AND set again at the end of the third branch. The third branch's own 1.0f is then a
-// constant load at its end, and the first two load the declaration's value from its home, [esp + 30h], at theirs, which
-// is the original's loads in every branch. All that's left is the home's store: cl puts the one `mov [esp + 30h],
-// 3f800000h` ahead of the gear test (scheduled between `cmp dl, 1` and `jne`), the original has one in each of the first
-// two branches after fScale's load. A `fMult = 1.0f` written in a branch is always folded to `fld 1.0f` there, with or
-// without the initialiser, first or last in the branch (16 combinations), so the original's two stores are a def that
-// isn't folded, copied into the branches. The second assignment isn't believed to be the original's text (it only
-// shows where the loads come from); nothing in Android's DWARF (fMult and fScale both declared at line 230, no fBoost)
-// says more.
-// (solo46, 2026-11-14) The DWARF puts fMult, fScale and fVal in a lexical block that starts at the gear test (line
-// 230) and closes before the speed limit (MAX_SPEED_LIMIT_RANGE at 322 is at function level), and has no pGear, fLimit
-// or fBoost: the limit is Android's two written-out arms, each `fAcceleration *= 1.0f - MIN(1.0f, ...)` (no
-// CMaths::Min is inlined), which compiles to the same code as the old pGear/fLimit form, so it's that now. The block
-// round the rest, fMult's literal as 1.0, 1, (float)1.0 or 1.0f, set first or last in the first two arms with or
-// without the declaration's value or the third arm's, and Android's `fCheat = 1.0f; fMult = 1.0f;` (or either chained)
-// inside the block or not (120 variants): none moves the home's store into the first two arms, 2 at best.
+
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
                                                 float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
@@ -178,26 +131,26 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         }
     }
 
-    float fMult = 1.0f, fScale;
+    float fMult, fScale;
     if (m_nNumberOfGears == 1)
     {
+        fMult = 1.0f;
         fScale = 1.0f;
     }
     else if (nCurrentGear < 1)
     {
+        fMult = 1.0f;
         fScale = 4.5f;
     }
     else
     {
-        fScale = 1.0 - (nCurrentGear - 1.0f) / (m_nNumberOfGears - 1.0f);
-        fScale *= fScale;
+        fMult = 1.0 - (nCurrentGear - 1.0f) / (m_nNumberOfGears - 1.0f);
         if (m_nFlags & 1)
-            fScale *= 5.0f;
+            fScale = 1.0f + 5.0f * fMult * fMult;
         else if (m_nFlags & 2)
-            fScale *= 4.0f;
+            fScale = 1.0f + 4.0f * fMult * fMult;
         else
-            fScale *= 3.0f;
-        fScale += 1.0f;
+            fScale = 1.0f + 3.0f * fMult * fMult;
         fMult = 1.0f;
     }
 
@@ -275,4 +228,3 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
 
     return fAcceleration;
 }
-#endif

@@ -1318,6 +1318,10 @@ CTaskAllocator *CGroupEventHandler::ComputeEventResponseTasks(const CEventGroupE
     return pAllocator;
 }
 
+// (turn, 2026-11-15) Scratch-register scan (#2578's lever): only two renamed registers (the taskSequence vtable's
+// load in edx where this has eax), both inside the followers' two-call compare, so no integer move is missing ahead of
+// a turn; the call order is all of it. `CTask *pTask = p[i].m_pTask;` ahead of the test in SetTask(CPed *) (the
+// pointer the original keeps in edi) is worse here (221 -> 1263 bytes) and breaks its out-of-line copy (5f7540).
 // (gline, 2026-11-14) Android calls SetTask(CPed *) out of line, so its rows say nothing about the inlined copy's call
 // order (and there's no reload row to read, W5). Its own rows (1040, 1042 at columns 12, 20, 31, 49, 71, 7) are what
 // r15c gives (W1) for the form here, the test and its body inside the loop's `if` with a `return;`, not Android's
