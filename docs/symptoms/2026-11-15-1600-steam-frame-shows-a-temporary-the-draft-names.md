@@ -1,5 +1,7 @@
 # Steam's VC10 frame shows a temporary where the draft passes a named local
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a game draft that isn't in `config/rewritten.csv` (so `config/steam.csv` has no row for it) is a few

@@ -1,5 +1,7 @@
 # Two flags with the same start value swap cl and dl: declaration order and && order together
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** two bool locals that start `true` (`mov cl, 1; mov dl, cl`) and are cleared in different arms

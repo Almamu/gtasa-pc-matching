@@ -1,5 +1,7 @@
 # A frame out of reference order means neighbouring locals are one array
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the frame is the wrong size, and when you read the original's frame slot by slot (`frame-model.py original`

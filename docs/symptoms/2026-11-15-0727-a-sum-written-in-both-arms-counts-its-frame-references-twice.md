@@ -1,5 +1,7 @@
 # A value written in both arms counts its frame references twice
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the code is the original's, but the 4-byte slots pack in another order (`frame-model.py original`):

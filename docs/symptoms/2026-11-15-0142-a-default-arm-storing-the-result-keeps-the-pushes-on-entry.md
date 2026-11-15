@@ -1,5 +1,7 @@
 # A switch's `default:` storing the result keeps the callee-saved pushes on entry
 
+Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
+
 Family: locals
 
 **Symptom:** a function that is one `switch` on its argument, with a result variable set before it and returned

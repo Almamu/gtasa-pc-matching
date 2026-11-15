@@ -1,5 +1,7 @@
 # cl 13 copy-propagates a local unless a call or pointer store in between can change it or its source
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original copies a value into a local of its own (for a float, `mov eax, [src]; mov [esp+N], eax`) and

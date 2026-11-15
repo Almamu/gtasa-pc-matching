@@ -1,5 +1,7 @@
 # Stores whose only reader is in a zero-trip loop are kept, without the reload a dead call forces
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original copies values into stack locals that nothing reads, as integer moves (a vector's three

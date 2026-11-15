@@ -1,5 +1,7 @@
 # A named float passed to a call goes through its slot
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original pushes a float argument with `push ecx; ...; fstp [esp]`, and a split that puts the value in

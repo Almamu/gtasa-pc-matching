@@ -1,5 +1,7 @@
 # VC10 if-converts a ternary where Steam stores a default first
 
+Folded into docs/decompiling.md#dual-matches on 2026-11-15.
+
 Family: flow
 
 **Symptom:** a float local set from a ternary of two constants is an if/else in our VC10 code (`je; fld c1; jmp; fld

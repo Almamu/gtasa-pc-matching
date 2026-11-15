@@ -1,5 +1,7 @@
 # A float local updated in place keeps the quotient and the fraction in one slot
 
+Folded into docs/decompiling.md#the-stack-frame on 2026-11-15.
+
 Family: locals
 
 **Symptom:** the original computes `t`, stores it (`fst [s]`), calls `floor`, then `fsubr [s]; fstp [s]`: one slot holds

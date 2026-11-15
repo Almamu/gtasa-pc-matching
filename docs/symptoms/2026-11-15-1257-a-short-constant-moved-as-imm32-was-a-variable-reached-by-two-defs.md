@@ -1,5 +1,7 @@
 # A short constant moved as imm32 was a variable reached by two defs
 
+Folded into docs/decompiling.md#dead-stores-and-copies on 2026-11-15.
+
 Family: data
 
 **Symptom:** a function returning a `short` sets a constant with `mov eax, 0FFFFF827h` (or into esi), where cl gives

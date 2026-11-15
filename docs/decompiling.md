@@ -275,6 +275,31 @@ what it's shown so far:
   Steam inlines it is Maths.h's ternary ([11-14-0856](symptoms/2026-11-14-0856-vc10-inlines-cmaths-max-only-in-its-if-and-return-form.md)).
 - VC10 keeps some values in memory in source order where cl 13 schedules them, which shows which statement came
   first ([11-14-0104](symptoms/2026-11-14-0104-a-value-set-before-other-code-has-a-live-range-across-it.md)).
+- Steam's arm and case order: both exes lay an `if`'s arms and a switch's cases out the same way where cl 13's
+  cross-jumping hides it in ours, and Steam's jump table with 1.0's compare tree gives a case-to-block map
+  (`helpers/steamw/dispatch.py`): 4eccf0 went 433 -> 0 with the arms swapped and the cases moved where both maps
+  agreed ([11-14-1140](symptoms/2026-11-14-1140-both-exes-lay-out-the-then-arm-first.md)). Steam loads a value per
+  path where ours hoists it, which is code written in both arms (6af420, 430050,
+  [11-14-1140](symptoms/2026-11-14-1140-steam-shows-code-written-in-both-arms.md)); it stores a default before the
+  test, `float f = c1; if (cond) f = c2;` ([11-14-1140](symptoms/2026-11-14-1140-vc10-if-converts-a-ternary-steam-stores-a-default.md),
+  41da30; [11-14-1428](symptoms/2026-11-14-1428-steam-stores-a-default-before-the-if.md), 430050); and one dual
+  function, 451b70, is dual only with a ternary `Max`, which 1.0's line table rules out, so it's the re-release's header
+  and stays equivalent ([11-14-0927](symptoms/2026-11-14-0927-a-dual-functions-vc10-side-wants-the-ternary-max.md)).
+
+**Steam for functions it doesn't map.** A function's VC10 bytes can be found in the Steam exe with the relocations
+masked (an exact unique hit is a `certain` pair, [steam.md](steam.md)), and `dual.py --nonmatching --diff` then compares
+any draft; it works on `likely` pairs too, once the call lists agree
+([11-15-1543](symptoms/2026-11-15-1543-steam-as-a-witness-for-fakematch-text.md),
+[11-15-1600](symptoms/2026-11-15-1600-steam-frame-shows-a-temporary-the-draft-names.md),
+[11-14-1654](symptoms/2026-11-14-1654-steam-shows-pc-text-where-libgtasas-rows-differ.md)). What it has shown: Android's
+text gives Steam's bytes where a tagged form doesn't (543c90/543d60, 5e3e90), a temporary `CVector2D(0.0f, 0.0f)` passed
+by address (588050), a `- 0.0f` that VC10 keeps (4e2ee0's bike clamp), and whole regions of 72cae0, 5f1fa0 and 604500
+where libGTASA's rows (a later Android revision) and the PC exes disagree. It can't tell when VC10 compiles both forms
+alike, when its code is far from Steam's anyway, or for RenderWare (Steam links 1.0's RW objects), and Steam's copy has
+to be the same source (745920, 5d8590 and 629920 were changed). This is the weak evidence of [workarounds](#workarounds):
+it picks between forms; a form only Steam backs (5d8980's dead second def, the `IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)`
+sites, 71a220's store placement) keeps its tag, and a form that takes VC10 off Steam's bytes is evidence against it
+(6e91d0's `if (0)` escape, 939 bytes off).
 
 #### The crack's nopped check
 
@@ -983,6 +1008,37 @@ What the source changes in it, each seen on a function that then matched:
 - **Under VC6** a value packed back into its own variable keeps its register ([11-13-1006](symptoms/2026-11-13-1006-vc6-a-value-packed-back-into-its-own-variable-keeps-its-register.md)), and an
   offset added once behind two arms is a pointer local in each arm, which moves a priority
   ([11-13-1219](symptoms/2026-11-13-1219-vc6-an-offset-added-once-behind-two-arms-is-a-pointer-local-and-it-moves-a-priority.md)).
+  More VC6 forms, each matched: a pointer step written in each case of the inner switch, with `default: p++; break;`,
+  colours the outer counter first, as the copies count before they merge (81e720, 81ea70; [11-15-0037](symptoms/2026-11-15-0037-vc6-a-step-written-in-each-case-colours-the-outer-loop-counter-first.md));
+  `heap[i] |= mask;` and the found test after the if/else (801c30, [11-14-2244](symptoms/2026-11-14-2244-vc6-a-found-test-after-the-if-else-and-a-compound-or-give-the-free-lists-registers.md));
+  one result variable assigned where the value is first known, in the inlined callee too, for a result the original
+  leaves in `eax` (80af60, [11-14-2355](symptoms/2026-11-14-2355-vc6-a-return-value-left-in-eax-by-a-loops-compare-is-a-result-set-before-the-loop.md));
+  a call's argument in a named local the DWARF shows (`RwFrame *node = ...;`), which turned all three loops' scratch
+  registers back (7c78a0, [11-15-0134](symptoms/2026-11-15-0134-vc6-a-call-argument-in-a-named-local-turns-the-scratch-registers.md));
+  a variable set in both arms, the parameter as the else, stored once after the join (8001e0,
+  [11-15-0134](symptoms/2026-11-15-0134-vc6-a-variable-set-in-both-arms-is-stored-once-after-the-join.md)); a pointer set
+  inside the loop from an index rather than in the preheader, where VC6 puts its hoisted code after the pointer's
+  definition (7c8060, [11-15-1311](symptoms/2026-11-15-1311-vc6-a-pointer-set-in-a-loops-preheader-overlaps-the-hoisted-code-after-it.md)).
+  Two reloads at a loop exit can swap with the declaration count, a window of four in every 64 in 8001e0, but not in
+  7ffff0 ([11-15-0134](symptoms/2026-11-15-0134-vc6-two-reloads-at-a-loop-exit-are-ordered-by-a-declaration-count.md);
+  the mechanism is [the reload order](#spilled-and-dropped-ranges)).
+- **More cl 13 forms**, each from a function that then matched unless it says otherwise:
+  - Stores the original makes in a join or an else block, which the draft makes before the branch, belong there (cl
+    moves no store across a branch): moved, a global byte's range stops reaching their block and its priority falls
+    (71a220, 45 to 3 masked, [11-15-1143](symptoms/2026-11-15-1143-resets-written-before-an-if-else-the-original-has-after-it-keep-a-global-byte-in-a-callee-saved-register.md)).
+  - Early returns as `goto`s to the last `return x;` take `x`'s reads out of their blocks before allocation (695090,
+    FAKEMATCH #2691, [11-15-2120](symptoms/2026-11-15-2120-early-returns-as-gotos-to-the-last-return-take-a-locals-reads-out-of-their-blocks.md)).
+  - An aggregate local assigned in the order the asm loads (`RwRect r; r.h = ...; r.w = ...;`) turned a scratch rotation
+    back where `int` locals didn't (747eb0, 150 to 2 bytes; [11-14-1705](symptoms/2026-11-14-1705-a-struct-local-moves-the-scratch-register-rotation-where-int-locals-dont.md)).
+  - A conversion cl shares itself, where the draft names it in a byte local, keeps the zero off `ebx` (58b6e0, open,
+    [11-13-0922](symptoms/2026-11-13-0922-a-named-byte-local-for-a-converted-float-and-a-zero-register-for-every-flag.md));
+    two flags with one start value take `cl`/`dl` by declaration order and `&&` order together, a grid of 24 (5e2530,
+    [11-13-0111](symptoms/2026-11-13-0111-two-flags-with-one-start-value-swap-cl-and-dl.md)).
+  - `default: bAdded = false; break;` though `bAdded` starts false keeps the pushes on entry (606ba0,
+    [11-15-0142](symptoms/2026-11-15-0142-a-default-arm-storing-the-result-keeps-the-pushes-on-entry.md)); a late `push`
+    follows where the early return's block is at `order regs` (62e540, open,
+    [11-13-0404](symptoms/2026-11-13-0404-a-late-register-save-follows-the-early-returns-place.md); the rule is
+    [callee-saved saves](#callee-saved-saves)).
 
 VC6's `C2.DLL` (RenderWare's) has the same allocator, with four register classes, 3 down to 0, at `1073122d`: the sorted
 list is at `107ac5b4`, the pick at `10709937`, and the lines are the same. Its log also says where each priority comes
@@ -1999,6 +2055,89 @@ VC6 packs by declaration block: the block a local is declared in decides what it
 untouched bytes are an `RwV3d`'s members ([11-13-1006](symptoms/2026-11-13-1006-vc6-packs-the-frame-by-block-and-a-merged-copy-reads-a-compares-globals-the-other-way.md), [11-13-1331](symptoms/2026-11-13-1331-vc6-a-frame-12-bytes-short-with-a-vectors-stores-kept-is-a-vector-each-block-declares-for-itself.md),
 [11-13-1353](symptoms/2026-11-13-1353-vc6-floats-in-frame-slots-where-ours-take-a-dead-arguments-slot-are-a-vectors-members.md)).
 
+More read off frames since, the same way:
+
+- **Ties follow `order regs`.** The list walk (`1075bdb7`) goes over the blocks in the `order regs` line's order, each
+  instruction's sources then its destination; a memory operand or a variable's address counts 1, and a call with an EH
+  alias 1 for each variable in it. So among one size and count the first is the one whose last reference comes first
+  *in that order*, not the source's
+  ([11-15-0113](symptoms/2026-11-15-0113-frame-ties-follow-the-order-regs-block-order-and-a-later-group-frees-a-call-result.md)).
+  Two spilled variables tied in the list come in the order of their reloads after the block that spilled both, which is
+  the colouring order of their split pieces: the one reloaded first needs the higher priority
+  ([11-15-1233](symptoms/2026-11-15-1233-a-split-ranges-reload-order-decides-a-frame-list-tie.md), 51b850).
+- **References.** A slot passed twice to one call can be two locals, one never set: an unused local passed for the
+  argument the callee ignores is live with nothing and packs into the first slot it fits (6ed9a0's `fTimeWidthMult`,
+  the DWARF's, gave every offset; [11-15-0211](symptoms/2026-11-15-0211-a-slot-passed-twice-to-one-call-can-be-two-locals-one-never-set.md)).
+  A computation written in both arms of an if/else, hoisted by the jump optimiser to one copy, counts its variables'
+  references twice (5d8590, 36 to 8 bytes; [11-15-0727](symptoms/2026-11-15-0727-a-sum-written-in-both-arms-counts-its-frame-references-twice.md)).
+  A named float whose only use is a call argument is no x87 candidate and goes through its slot, so the original's
+  `fstp [esp]` means the argument was the expression ([11-15-0727](symptoms/2026-11-15-0727-a-named-float-passed-to-a-call-goes-through-its-slot.md));
+  `x = t; x -= CMaths::Floor(x);` keeps the quotient and the fraction in one slot where `x = t - Floor(t)` gives the
+  floor a `$T` and repacks the list (6ea260; [11-15-0727](symptoms/2026-11-15-0727-a-float-local-updated-in-place-keeps-the-value-and-the-fraction-in-one-slot.md)).
+- **Shape.** One variable at three of the original's offsets, case by case, is three variables: declare them in each
+  case's own block (4caea0, 0x5c to the original's 0x50,
+  [11-15-0226](symptoms/2026-11-15-0226-one-variable-in-three-slots-is-three-variables-declare-them-per-case.md)). A sorted
+  frame whose keys don't run down from the lowest slot has neighbouring locals that were one array, whose references
+  count against one larger size (70fae0's `CVector vecIn[3]`, `vecWorld[3]` and a 48-byte `vec[4]`, FAKEMATCH #2611;
+  [11-15-0939](symptoms/2026-11-15-0939-a-frame-out-of-reference-order-means-neighbouring-locals-are-one-array.md)).
+  With exception handling, a `$T` from a call in the last block that declares an address-taken local is in that
+  block's alias group and lives from the first call to the last; a later block of its own with a local built by an
+  inline constructor becomes the last group and frees it (6a8c00's `{ CVector vecSplash(0.0f, 0.0f, 0.0f); }`,
+  FAKEMATCH #2552, as #2403; 11-15-0113).
+- **Under VC6** the frame list, packing, 112-byte repack and sort are cl 13's (`10713312`, `1074764f`, `1076fc94`), and
+  the list counts only operands still in memory, so a sorted frame out of order by ten references is ten reads the
+  original takes from a register: fix the colouring first (`ida/vc6frame2/kit/fsim.py` replays all 49 logged frames of
+  four RW files; [11-15-1320](symptoms/2026-11-15-1320-vc6-a-sorted-frame-out-of-order-by-ten-references-is-the-colouring.md)).
+  An inlined helper's RWERROR locals share one slot only when the helper's value goes straight into a local
+  (`pipeline = PipelineUnlockTopSort(pipeline); if (pipeline == NULL)`, or `if ((r = h(x)) == 0)`); tested, returned or
+  passed directly, all its address-taken locals conflict (805f40, 0x20 to the SDK's 0x14;
+  [11-15-1124](symptoms/2026-11-15-1124-vc6-an-inlined-functions-rwerror-locals-share-a-slot-only-when-its-value-goes-straight-into-a-local.md)).
+
+#### Dead stores and copies
+
+Two passes of cl 13's global optimiser decide whether a store or a copy the source makes reaches the listing (C2.DLL;
+the order is inliner, constant-condition folding, flow graph, global optimiser, loops, lowering and if-conversion, the
+allocator, the jump optimiser):
+
+- **Dead stores** ([11-15-0143](symptoms/2026-11-15-0143-cl13-keeps-a-dead-store-only-for-an-escaped-local-or-a-reader-folded-late.md)).
+  Every store to a local nothing reads is deleted, except in two cases with different marks. (1) The local escapes: a
+  prescan marks each symbol whose address is in any tuple, `if (0)` and zero-trip loops included (their blocks are
+  still there), but not an address stored only into an unread local nor one in an inlined callee's constant-false
+  branch. Then a store survives when a path from it reaches, before the next write, a call, a read through a pointer
+  loaded from memory or a global, or a direct read. Such a store is never hoisted out of a loop, never kept right before
+  a return, and the variable gets a slot of its own; a `uint16` gives exactly `xor; mov r16; mov dword` (an int
+  `movzx`). (2) The reader is under a local constant flag (`bool bDebug = false; if (bDebug) ...`), which is folded only
+  after dead-store elimination, CSE and hoisting, so what was live into the block is still computed and gets a memory
+  home with no lifetime: any free slot, a dead argument's included, an invariant stored once in the preheader. But a
+  value the dead block reads once is forwarded to its source first and leaves nothing; it has to be used twice by live
+  code feeding the block ([11-15-1112](symptoms/2026-11-15-1112-a-late-folded-reader-keeps-a-dead-store-only-when-live-code-uses-the-value-twice.md)).
+  So a dead store in its own slot, inside its loop, with a call after it, is an escaped local; one sharing a slot,
+  hoisted to a preheader or before the return is the second kind. 455000, 563950 and 68dc60 are the second kind, and
+  each has a run of row-less lines in libGTASA where the store is: the original had code clang compiled to nothing, its
+  text unknown, so a form built this way is invented and stays out of matched code unless Android's text or the DWARF
+  backs it. A dead zero-extended 16-bit member (`xor edx, edx; mov dx, [eax+22h]; mov [esp+58h], edx`, in 68dc60 and
+  563950 only, Steam's VC10 has it too) is a 16-bit value with a 4-byte home
+  ([11-13-1738](symptoms/2026-11-13-1738-a-dead-xor-mov-store-of-a-16-bit-member-is-a-value-with-a-4-byte-home-of-16-bit-type.md),
+  [11-14-1623](symptoms/2026-11-14-1623-dead-stores-a-zero-trip-loop-reads-are-kept-without-the-reload-a-dead-call-forces.md)).
+- **Copy propagation** (only under `/Og`; [11-15-1057](symptoms/2026-11-15-1057-cl-13-copy-propagates-a-local-unless-a-call-or-pointer-store-in-between-can-change-it-or-its-source.md)).
+  A use of `t` that only `t = x` reaches reads `x`, and `t` gets no slot, unless something on the way may write `t` or
+  `x`: a live direct store, or a call or pointer store for a variable in its kill set (globals, statics, memory through
+  pointers, and locals or parameters only if they escape; an address taken and unused, or passed to an inline by
+  reference, doesn't count). Type, size, use count, loops and EH make no difference (`1073957e` prunes the kill sets).
+  So a copy the original keeps needs a live redefinition, a second definition reaching the use, a global or escaped
+  source with a call between, an escaped `t` with a call between, or `volatile`. A reload at each test is a spilled
+  local whose pieces lost colouring, not an escaping one, which cl would load once and keep in a register: check the
+  DWARF's location list and find the ranges holding the registers
+  ([11-15-2056](symptoms/2026-11-15-2056-a-reload-at-each-test-is-a-spilled-local-not-an-escaping-one.md), 527fa0).
+- **Widening** (`1072C8AB`, the demanded-bits pass). A `movzx` becomes a plain copy (`xor r, r; mov r8, src` across
+  registers) when the widened value has one use that needs only the low bits and that use is in the same block or one
+  visited already; two uses always keep it. So a kept `movzx; and eax, 1` had the `&` in a later block when the pass ran
+  ([11-15-1257](symptoms/2026-11-15-1257-cl-13-drops-a-movzx-only-when-its-one-narrow-use-is-in-the-same-block.md);
+  5d8980 matches only with invented text and stays a draft). The same pass widens `mov r16, imm16` to `mov r32, imm32`
+  for a variable whose low 16 bits alone are needed, which a constant is only when a second def reaches the same use
+  ([11-15-1257](symptoms/2026-11-15-1257-a-short-constant-moved-as-imm32-was-a-variable-reached-by-two-defs.md), 4e7990
+  open).
+
 #### Exception handling's aliases
 
 With `/GX` and a local that has a destructor, a call can keep address-taken locals live that nothing else touches,
@@ -2127,6 +2266,23 @@ Each one gets a comment and a `cleanup` issue, saying what the workaround is, wh
 ```cpp
 // FAKEMATCH (#123): the original reads m_nFlags here, and only the cast through char* gets this register
 ```
+
+What backs a form, and what doesn't:
+
+- **Evidence** is Android's text and libGTASA's line table and DWARF (locals, blocks, columns, inlined calls; [the
+  original's debug info](#the-originals-debug-info)), and the compact exe's own bytes where they can only come from one
+  statement ([statements the asm shows](#statements-the-asm-shows)). A form they back needs no tag.
+- **Steam's VC10 build is weak evidence.** It may choose between forms the evidence allows, and it's the second witness
+  for the functions SecuROM rewrote ([dual matches](#dual-matches)), but it never removes a tag or lets a form go
+  untagged: the 2014 port changed some code, and its compiler isn't ours. A form only Steam backs is still tagged.
+- **Tag every invented part.** Each piece of text no evidence backs (a pad, a bracket, a local, a `goto`, a dead flag
+  block, a case order) is tagged under a cleanup issue, even when the rest of the function is Android's.
+- **Never trade one FAKEMATCH for another.** A change that removes one tag by adding a different invented form isn't
+  progress; keep the old tag until a backed form replaces it.
+- **No per-file flags.** The build compiles every file with its compiler's flags; a file that only matches under other
+  flags is a clue to where its code came from, not something to add to the build.
+- Probes (`KeepIt`, pads, dead flag blocks, `/FI` sweeps) are measurements: they say how many symbols or nodes the
+  original had, not what they were.
 
 They're accepted like any other function and count as matching, as the issue keeps the debt visible. `git grep -n FAKEMATCH
 src` lists them. They come in families, so one finding often closes several. This isn't a way around a function that doesn't
