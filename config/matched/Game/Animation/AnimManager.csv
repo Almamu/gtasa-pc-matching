@@ -58,7 +58,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4d4330,src/Game/Animation/AnimManager.cpp,?AddAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@PAVCAnimBlendHierarchy@@H@Z,matching,224,90,83bd40,32,cc,83bd40
 4d4410,src/Game/Animation/AnimManager.cpp,?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@PAVCAnimBlendHierarchy@@HM@Z,matching,512,90,83bd60,32,cc,83bd60
 4d4610,src/Game/Animation/AnimManager.cpp,?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@W4AssocGroupId@@W4AnimationId@@M@Z,matching,480,90,,,,
-4d47f0,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,nonmatching,3552,90,83bd80,48,cc,83bd80
+4d47f0,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,matching,3552,90,83bd80,48,cc,83bd80
 4d55d0,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPBD@Z,matching,80,90,,,,
 4d5620,src/Game/Animation/AnimManager.cpp,?LoadAnimFiles@CAnimManager@@SAXXZ,matching,208,90,83bdb0,32,cc,83bdb0
 4d56f0,src/Game/Animation/AnimManager.cpp,?ConvertBoneTag2BoneName@@YAPBDH@Z,matching,432,90,,,,

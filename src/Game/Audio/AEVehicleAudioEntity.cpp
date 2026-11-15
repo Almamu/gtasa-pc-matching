@@ -1362,7 +1362,7 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int1
         }
         else
         {
-            Vol = AE_PLAYER_AC_BASE_VOL + m_AudioGear * AE_PLAYER_AC_GEAR_VOL_OFFSET;
+            Vol = AE_PLAYER_AC_BASE_VOL + AE_PLAYER_AC_GEAR_VOL_OFFSET * m_AudioGear;
         }
         break;
     case AE_SOUND_PLAYER_OFF:
@@ -2475,9 +2475,10 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
 
     if (vp.fZOverSpeed > 0.0f)
         PitchWithHeightAdj =
-            -(MIN(vp.fZOverSpeed, AE_MAX_Z_OVER_SPEED) / AE_MAX_Z_OVER_SPEED * AE_Z_OVER_SPEED_FREQ_RANGE);
+            -(AE_Z_OVER_SPEED_FREQ_RANGE * (MIN(vp.fZOverSpeed, AE_MAX_Z_OVER_SPEED) / AE_MAX_Z_OVER_SPEED));
     else
-        PitchWithHeightAdj = MAX(vp.fZOverSpeed, AE_MIN_Z_OVER_SPEED) / AE_MIN_Z_OVER_SPEED * AE_Z_OVER_SPEED_FREQ_RANGE;
+        PitchWithHeightAdj =
+            AE_Z_OVER_SPEED_FREQ_RANGE * (MAX(vp.fZOverSpeed, AE_MIN_Z_OVER_SPEED) / AE_MIN_Z_OVER_SPEED);
 
     if (bBackwards)
         PitchWithHeightAdj = -PitchWithHeightAdj;
@@ -2530,7 +2531,7 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
         Freq *= 1.0f + BikePitchAdj;
         break;
     case AE_SOUND_PLAYER_OFF:
-        Freq = AE_PLAYER_OFF_FREQ_RANGE * vp.fSpeedRatio + AE_PLAYER_OFF_BASE_FREQ;
+        Freq = AE_PLAYER_OFF_BASE_FREQ + (AE_PLAYER_OFF_FREQ_RANGE * vp.fSpeedRatio);
         Freq *= 1.0f + PitchWithHeightAdj;
         Freq *= 1.0f + BikePitchAdj;
         break;
@@ -2732,7 +2733,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
         RoadNoiseSoundID = 4;  // SND_GENRL_VEHICLE_GEN_FLATTIRELP
         Frequency = 1.0 + fRatio * AE_CAR_FLAT_TYRE_FREQ_RANGE;
         if (fRatio > 0.0)
-            Volume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_FLAT_TYRE_NOISE_MAX_VOL;
+            Volume = 20.0f * CAEAudioUtility::AudioLog10(fRatio) + AE_FLAT_TYRE_NOISE_MAX_VOL;
     }
     else
     {
@@ -2825,7 +2826,7 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParam
             }
 
             if (fLinearVolume > 0.00008f)
-                Volume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + fMaxVolume;
+                Volume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + fMaxVolume;
         }
     }
 
@@ -2867,7 +2868,7 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
             Frequency = AE_PLAYER_ENGINE_BASE_REVERSE_FREQ + fRatio * AE_PLAYER_ENGINE_REVERSE_FREQ_RANGE;
 
             if (fRatio > 0.0)
-                Volume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_VEHICLE_REVERSE_MAX_VOL;
+                Volume = 20.0f * CAEAudioUtility::AudioLog10(fRatio) + AE_VEHICLE_REVERSE_MAX_VOL;
         }
     }
 
@@ -2960,7 +2961,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
             if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
             {
                 SurfaceSoundID = 0;  // SND_GENRL_VEHICLE_GEN_BIKE_SKID_A
-                Frequency = fMaxRatio * AE_CAR_SKID_BIKE_FREQ_RANGE + AE_CAR_SKID_BIKE_BASE_FREQ;
+                Frequency = AE_CAR_SKID_BIKE_BASE_FREQ + (fMaxRatio * AE_CAR_SKID_BIKE_FREQ_RANGE);
                 VolumeAdjustment = AE_BMX_SKID_VOLUME_ADJUSTMENT;
             }
             else
@@ -2983,7 +2984,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
                 else
                 {
                     SurfaceSoundID = 24;  // SND_GENRL_VEHICLE_GEN_TARSKIDTWIN1
-                    Frequency = fMaxRatio * AE_CAR_SKID_FREQ_RANGE + AE_CAR_SKID_BASE_FREQ;
+                    Frequency = AE_CAR_SKID_BASE_FREQ + (fMaxRatio * AE_CAR_SKID_FREQ_RANGE);
                     if (m_VehicleAudioSetting.VehicleAudioType == AE_BIKE)
                         Frequency *= 1.2f;
                 }
@@ -2999,7 +3000,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
 
     if (fMaxRatio > 0.00001f)
     {
-        Volume = CAEAudioUtility::AudioLog10(fMaxRatio) * 20.0f;
+        Volume = 20.0f * CAEAudioUtility::AudioLog10(fMaxRatio);
         VolumeAdjustment += AE_CAR_SKID_MAX_VOL;
         Volume = VolumeAdjustment + Volume;
         if (Volume < -100.0f)
@@ -3434,7 +3435,7 @@ void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(cVehicleParams &VehiclePa
             fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_WATER_SKIM_VOLUME;
     }
 
-    fFrequency = fRatio * (1.0f - 0.8f) + 0.8f;
+    fFrequency = 0.8f + (fRatio * (1.0f - 0.8f));
 
     if (CWeather::UnderWaterness >= 0.5f)
     {
@@ -3551,7 +3552,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
     if (fLinearVolume < 0.00001f)
         fVolume = -100.0f;
     else
-        fVolume = fMaxTrackVolume + CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f;
+        fVolume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + fMaxTrackVolume;
 
     CurrentCarriageNumber = 0;
     pPreviousCarriage = pTrain;
@@ -3746,7 +3747,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams &vp)
 
     fLinearVolume = MAX(fLinearVolume, 0.2);
 
-    fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_RC_HELI_MAX_VOL;
+    fVolume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + AE_RC_HELI_MAX_VOL;
 
     fFrequency = fLinearVolume * (1.0f - 0.8f) + fAngle * 0.2f + FreqAdd + 0.8f;
 
@@ -3844,8 +3845,8 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(cVehicleParams &vp)
 
     if (bEngineSteaming)
     {
-        fVolume = fRatio * AE_STEAM_VOL_RANGE + AE_MIN_STEAM_VOL;
-        fFrequency = fRatio * AE_STEAM_FREQ_RANGE + AE_MIN_STEAM_FREQ;
+        fVolume = AE_MIN_STEAM_VOL + fRatio * AE_STEAM_VOL_RANGE;
+        fFrequency = AE_MIN_STEAM_FREQ + fRatio * AE_STEAM_FREQ_RANGE;
         // SND_GENRL_WEAPONS_SPRAY_PAINT
         UpdateGenericVehicleSound(AE_SOUND_STEAM, SND_BANK_SLOT_WEAPON_GEN, SND_BANK_GENRL_WEAPONS, 28, fFrequency,
                                   fVolume, AE_STEAM_ROLL_OFF);
@@ -3857,8 +3858,8 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(cVehicleParams &vp)
 
     if (bEngineFucked && vp.pVehicle->m_nVehicleFlags.bEngineOn)
     {
-        fVolume = fRatio * AE_FUCKED_VOL_RANGE + AE_MIN_FUCKED_VOL;
-        fFrequency = fRatio * AE_FUCKED_FREQ_RANGE + AE_MIN_FUCKED_FREQ;
+        fVolume = AE_MIN_FUCKED_VOL + fRatio * AE_FUCKED_VOL_RANGE;
+        fFrequency = AE_MIN_FUCKED_FREQ + fRatio * AE_FUCKED_FREQ_RANGE;
 
         if (((CVehicle *)m_pGameEntity)->m_nVehicleFlags.bIsDrowning)
         {
@@ -3906,10 +3907,10 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
 
         m_CurrentNitroRatio = fRatio;
 
-        fGasFrequency = fRatio * AE_NITRO_GAS_FREQ_RANGE + AE_NITRO_GAS_MIN_FREQ;
-        fGasVolume = fRatio * AE_NITRO_GAS_VOLUME_RANGE + AE_NITRO_GAS_MIN_VOLUME;
-        fThrustFrequency = fRatio * AE_NITRO_THRUST_FREQ_RANGE + AE_NITRO_THRUST_MIN_FREQ;
-        fThrustVolume = fRatio * AE_NITRO_THRUST_VOLUME_RANGE + AE_NITRO_THRUST_MIN_VOLUME;
+        fGasFrequency = AE_NITRO_GAS_MIN_FREQ + AE_NITRO_GAS_FREQ_RANGE * fRatio;
+        fGasVolume = AE_NITRO_GAS_MIN_VOLUME + AE_NITRO_GAS_VOLUME_RANGE * fRatio;
+        fThrustFrequency = AE_NITRO_THRUST_MIN_FREQ + AE_NITRO_THRUST_FREQ_RANGE * fRatio;
+        fThrustVolume = AE_NITRO_THRUST_MIN_VOLUME + AE_NITRO_THRUST_VOLUME_RANGE * fRatio;
 
         // SND_GENRL_WEAPONS_GAS_LOOP
         UpdateGenericVehicleSound(AE_SOUND_NITRO1, SND_BANK_SLOT_WEAPON_GEN, SND_BANK_GENRL_WEAPONS, 10, fGasFrequency,
@@ -5005,7 +5006,7 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
         {
             fRatio = vp.fSpeed / AE_COMBINE_MAX_ROTATE_SPEED;
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
-            fVolume = CAEAudioUtility::AudioLog10(fRatio) * 20.0f + AE_COMBINE_LOOP_VOL;
+            fVolume = AE_COMBINE_LOOP_VOL + 20 * CAEAudioUtility::AudioLog10(fRatio);
             // SND_GENRL_HARVESTER_P_ZZHARVEST_LOOP
             UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_HARVESTER_P,
                                       3, 1.0f, fVolume, 2.0f);
@@ -5478,8 +5479,8 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(cVehicleParams &vp)
     }
 
     fVolumeLinear = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fGolfcartDummyVolume);
-    fVolume = CAEAudioUtility::AudioLog10(fVolumeLinear) * 20.0f + AE_GOLFCART_MAX_VOL;
-    fFrequency = (fRatio * AE_GOLFCART_FREQ_RANGE) + AE_GOLFCART_MIN_FREQ;
+    fVolume = 20.0f * CAEAudioUtility::AudioLog10(fVolumeLinear) + AE_GOLFCART_MAX_VOL;
+    fFrequency = AE_GOLFCART_MIN_FREQ + (fRatio * AE_GOLFCART_FREQ_RANGE);
     // SND_GENRL_GOLF_D_GOL_CRZ
     UpdateGenericVehicleSound(AE_SOUND_CAR_REV, m_DummySlot, m_DummyEngineBank, 0, fFrequency, fVolume, 2.0f);
 }
@@ -5692,7 +5693,7 @@ void CAEVehicleAudioEntity::ProcessDummyBicycle(cVehicleParams &vp)
 
     SprocketVolume =
         (20.0f * CAEAudioUtility::AudioLog10(LinearSprocketVolume)) + m_fEventVolume + AE_RELATIVE_BIKE_SPROCKET_VOL;
-    SprocketFrequency = (AE_BICYCLE_SPROCKET_FREQ_RANGE * fRatio) + AE_BICYCLE_SPROCKET_MIN_FREQ;
+    SprocketFrequency = AE_BICYCLE_SPROCKET_MIN_FREQ + (fRatio * AE_BICYCLE_SPROCKET_FREQ_RANGE);
 
     // SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP
     PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, 0, TyreVolume, TyreFrequency);
@@ -5763,7 +5764,7 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(cVehicleParams &vp)
 
     SprocketVolume =
         (20.0f * CAEAudioUtility::AudioLog10(LinearSprocketVolume)) + m_fEventVolume + AE_RELATIVE_BIKE_SPROCKET_VOL;
-    SprocketFrequency = (AE_BICYCLE_SPROCKET_FREQ_RANGE * fRatio) + AE_BICYCLE_SPROCKET_MIN_FREQ;
+    SprocketFrequency = AE_BICYCLE_SPROCKET_MIN_FREQ + (fRatio * AE_BICYCLE_SPROCKET_FREQ_RANGE);
 
     // SND_GENRL_BICYCLE_D_BICYCLE_TYRE_LOOP
     PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, 0, TyreVolume, TyreFrequency);
@@ -5837,7 +5838,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
         return;
     }
 
-    float fFrequency = fRatio * AE_TRAIN_BRAKE_FREQUENCY_RANGE + AE_TRAIN_BRAKE_MIN_FREQUENCY;
+    float fFrequency = AE_TRAIN_BRAKE_MIN_FREQUENCY + (fRatio * AE_TRAIN_BRAKE_FREQUENCY_RANGE);
     float fLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fTrainBrakeVolume);
     float fNormalisedBrake = Brake / 255.0f;
     fLinearVolume = fNormalisedBrake * fLinearVolume;
@@ -5848,7 +5849,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
     }
     else
     {
-        float fVolume = CAEAudioUtility::AudioLog10(fLinearVolume) * 20.0f + AE_TRAIN_BRAKE_MAX_VOLUME;
+        float fVolume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + AE_TRAIN_BRAKE_MAX_VOLUME;
         // SND_GENRL_TRAIN_P_TRAIN_BRAKES_A
         PlayTrainBrakeSound(0, fFrequency, fVolume);
     }
@@ -5928,7 +5929,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParam
         fRatio = 0.0f;
 
     if (m_DummyEngineBank == SND_BANK_GENRL_TRAM_D)
-        fVolume = fMinEngineVolume + CAEAudioUtility::AudioLog10(fRatio) * 20.0f;
+        fVolume = 20.0f * CAEAudioUtility::AudioLog10(fRatio) + fMinEngineVolume;
     else
         fVolume = fMinEngineVolume;
 
@@ -5944,7 +5945,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParam
         fVolume += (Gas / 255.0f) * AE_TRAIN_ENGINE_PLAYER_VOLUME_BOOST;
     }
 
-    fFrequency = (fRatio * fEngineFrequencyRange) + fMinEngineFrequency;
+    fFrequency = fMinEngineFrequency + (fRatio * fEngineFrequencyRange);
     fFrequency = fFrequency * (PitchWithHeightAdj + 1.0f);
 
     // SND_GENRL_TRAIN_D_TRAIN_ENGINE_SLOW
@@ -5999,7 +6000,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
 
     TargetFreq += AE_BOAT_ANGLE_FREQ_FACTOR * fAngle;
 
-    TargetVol = fScaledEngineSpeed * 3.0f - 3.0f;
+    TargetVol = -3.0f + (fScaledEngineSpeed * 3.0f);
 
     if (m_CurrentDummyEngineFrequency < 0.0f)
         m_CurrentDummyEngineFrequency = TargetFreq;
@@ -6139,7 +6140,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     else
         m_CurrentDummyEngineVolume -= 1.0;
 
-    NearVolume = 20.0f * CAEAudioUtility::AudioLog10(fEngineSpeed) + m_CurrentDummyEngineVolume;
+    NearVolume = m_CurrentDummyEngineVolume + 20.0f * CAEAudioUtility::AudioLog10(fEngineSpeed);
 
     Frequency = (fRoll * 0.1f + fClimb * 0.15f + FreqAdd + 1.0f) * fStalledFrequency;
 
@@ -6748,7 +6749,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
     if (!bRecording)
         fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
     else
-        fSpinNorm = fRatio * 0.3f + 0.7f;
+        fSpinNorm = 0.7f + (0.3f * fRatio);
 
     fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
 
@@ -7157,9 +7158,9 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
 
     if (vp.pVehicle->m_nHealth < 390.0f)
     {
-        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
-                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
-                     AE_DAMAGED_HELI_FREQ;
+        Frequency *= (AE_DAMAGED_HELI_FREQ +
+                      CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                              AE_DAMAGED_HELI_FREQ_VARIANCE));
     }
 
     if (m_CurrentRotorFrequency < 0.0f)
@@ -7275,9 +7276,9 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 
     if (vp.pVehicle->m_nHealth < 390.0f)
     {
-        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
-                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
-                     AE_DAMAGED_HELI_FREQ;
+        Frequency *= (AE_DAMAGED_HELI_FREQ +
+                      CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                              AE_DAMAGED_HELI_FREQ_VARIANCE));
     }
 
     if (m_CurrentRotorFrequency < 0.0f)
@@ -7382,6 +7383,8 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     fAngle = (1.0f - DotProduct(vp.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f))) * 0.5f;
 
     // FAKEMATCH (#2302): six redundant bracket pairs only for the scheduler (its first region ends six nodes earlier)
+    // (libGTASA's columns have one pair here, and no bracket round DistantVolume's first log term below; Android's text
+    // fits the rows on seven lines where ours doesn't, but it is 17 instructions off)
     xy_normalised = (((((((xy + 1.0f))))))) * 0.5f;
 
     FrontLinearVolume = (1.0f - xy_normalised) * fSpinNormVol;
@@ -7396,9 +7399,9 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 
     if (vp.pVehicle->m_nHealth < 390.0f)
     {
-        Frequency *= CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
-                                                             AE_DAMAGED_HELI_FREQ_VARIANCE) +
-                     AE_DAMAGED_HELI_FREQ;
+        Frequency *= (AE_DAMAGED_HELI_FREQ +
+                      CAEAudioUtility::GetRandomNumberInRange(AE_DAMAGED_HELI_FREQ_VARIANCE * -1.0f,
+                                                              AE_DAMAGED_HELI_FREQ_VARIANCE));
     }
 
     if (m_CurrentRotorFrequency < 0.0f)

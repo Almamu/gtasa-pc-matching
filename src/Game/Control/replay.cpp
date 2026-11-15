@@ -1075,6 +1075,15 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (pull, 2026-11-15) The 15.0 arm's place SOLVED: the clamp is two statements, `unk_97fad4 = CMaths::Min(unk_97fad4,
+// 15.0f); unk_97fad4 = CMaths::Max(unk_97fad4, 3.0f);`, and the stretch from the Magnitude store to the GetPosition()
+// ternary's arms is now the original's byte for byte (219 -> 209 differing lines, the rest being the CamPos/Dir items
+// below). Why: Max's test reads the global, which Min's 15.0 path has just stored, so the optimiser threads that path
+// past the test (`retarget known`) and Min's 15.0 store is dead under Max's. The 15.0 arm then ends in its own `jmp`
+// to the join, with Max's test between it and the join, so the late layout pass (10761e35) pulls the test and the
+// join up behind Min's other arm's `jmp`, and the 15.0 arm goes down behind the ternary's `jmp`
+// (docs/symptoms/2026-11-15-0711-the-late-layout-pass-pulls-*). Every one-if form keeps the 15.0 arm right before
+// the join. The notes below are from before this change; the clamp forms they list are superseded.
 // (shape, 2026-11-15) The 15.0 arm in block terms (dump.py's `regs` dump with the logging compiler): ours is
 // [the `< 15.0` test jp L85749][the `> 3.0` test je L85751][`fstp st(0); fld 3.0` jmp L85751][L85749: `fld 15.0`]
 // [L85751: the join, `unk_97fad4 = f` with the next statement's GetPosition() ternary], which is reverse postorder
@@ -1143,16 +1152,8 @@ void CReplay::ProcessLookAroundCam()
             if (unk_97fad0 == 0)
             {
                 unk_97fad4 = (FindPlayerCoors(-1) - TheCamera.GetPosition()).Magnitude();
-                float f; // placeholder name
-                if (unk_97fad4 < 15.0f)
-                {
-                    f = unk_97fad4;
-                    if (!(unk_97fad4 > 3.0f))
-                        f = 3.0f;
-                }
-                else
-                    f = 15.0f;
-                unk_97fad4 = f;
+                unk_97fad4 = CMaths::Min(unk_97fad4, 15.0f);
+                unk_97fad4 = CMaths::Max(unk_97fad4, 3.0f);
                 unk_97fadc = CMaths::ATan2(TheCamera.GetPosition().x - FindPlayerCoors(-1).x,
                                            TheCamera.GetPosition().y - FindPlayerCoors(-1).y);
             }

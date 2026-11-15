@@ -299,12 +299,12 @@ void CWeaponEffects::Render()
                                                              1.0f, gCrossHair[C].m_alpha);
                         centre.x = (triPts[0].x + triPts[1].x + triPts[2].x) / 3.0f;
                         centre.y = (triPts[0].y + triPts[1].y + triPts[2].y) / 3.0f;
-                        triPts[0].x = centre.x + (triPts[0].x - centre.x) * 0.75f;
-                        triPts[0].y = centre.y + (triPts[0].y - centre.y) * 0.75f;
-                        triPts[1].x = centre.x + (triPts[1].x - centre.x) * 0.75f;
-                        triPts[1].y = centre.y + (triPts[1].y - centre.y) * 0.75f;
-                        triPts[2].x = centre.x + (triPts[2].x - centre.x) * 0.75f;
-                        triPts[2].y = centre.y + (triPts[2].y - centre.y) * 0.75f;
+                        triPts[0].x = (triPts[0].x - centre.x) * 0.75f + centre.x;
+                        triPts[0].y = (triPts[0].y - centre.y) * 0.75f + centre.y;
+                        triPts[1].x = (triPts[1].x - centre.x) * 0.75f + centre.x;
+                        triPts[1].y = (triPts[1].y - centre.y) * 0.75f + centre.y;
+                        triPts[2].x = (triPts[2].x - centre.x) * 0.75f + centre.x;
+                        triPts[2].y = (triPts[2].y - centre.y) * 0.75f + centre.y;
                         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
                         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
                         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);

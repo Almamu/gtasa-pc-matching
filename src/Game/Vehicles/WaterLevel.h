@@ -85,10 +85,13 @@ public:
 
     static CRenPar InterpolateAll(CRenPar Par1, CRenPar Par2, float I)
     {
-        return CRenPar((1.0f - I) * Par1.m_Z + I * Par2.m_Z, (1.0f - I) * Par1.m_BigWaves + I * Par2.m_BigWaves,
-                       (1.0f - I) * Par1.m_SmallWaves + I * Par2.m_SmallWaves,
-                       (Int8)((1.0f - I) * Par1.m_FlowX + I * Par2.m_FlowX),
-                       (Int8)((1.0f - I) * Par1.m_FlowY + I * Par2.m_FlowY));
+        // libGTASA's columns (WaterLevel.h 138-142, inlined in FixVertexOnToLine) give each argument in brackets on a
+        // line of its own, and each product as Par.m * factor
+        return CRenPar((Par1.m_Z * (1.0f - I) + Par2.m_Z * I),
+                       (Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I),
+                       (Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I),
+                       (Int8)(Par1.m_FlowX * (1.0f - I) + Par2.m_FlowX * I),
+                       (Int8)(Par1.m_FlowY * (1.0f - I) + Par2.m_FlowY * I));
     }
 
     void SetOutSideWorldValues()

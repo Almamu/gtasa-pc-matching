@@ -507,53 +507,9 @@ typedef struct
     (size) += 4 - ((size) & 3)
 
 
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CQuaternion::Invert (4d37d0) and
-// CAnimBlendHierarchy::SetNumSequences, SetCompressed and SetRunCompressed (4d3800-4d3840) for this function, so the
-// matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
-// (dupetail, 2026-11-15) The turn is not one a written-out copy can supply: every instruction up to the ANP3 reads is
-// the original's, register for register (`lea edx` for iAllocSize's read, `lea eax` for iFlags'), and the original
-// carries on round (cl for iFlags, edx for iAllocSize) where ours goes back to al/ecx, i.e. `iFlags & 1` takes al
-// out of turn here. Writing `pAnimBlock->m_loaded = true;` out in each pAnimBlock arm (with an else) changes
-// nothing there; Android's `if (pAnimBlock) { if (...) } else { ... }` order is worse.
-// (w8g, 2026-11-14) Y6e (an aggregate local moves the scratch rotation) has no aggregate to use here: the DWARF has
-// iAllocSize and iFlags as int32s (1092, 1093), and as an `int32 info[2]` probe they take 8 more bytes of frame (315
-// masked). No change either from animIndex read before m_loaded's store (45 masked) or from `ms_numAnimBlocks++` and
-// `animIndex++` as statements of their own (44). The turn is still taken somewhere ahead of the ANP3 reads.
-// (solo22, 2026-11-14) 615 bytes differ, 48 instructions by shape, all in the ANP2/ANP3 path: the old format matches
-// but for its relocations. libGTASA's DWARF has two pAnimBlocks, one declared in the ANP2/ANP3 block (line 1040) and
-// one at the function's own scope (line 1263, in no lexical block, so not in an else), as Android has them, with the
-// ANP2/ANP3 path ending in its own copy of the tail and a `return`; the list loop's `while` at depth 3 (below) is
-// that scope too. That took the old format's induction and pAnimBlock reload below to the original's (1003 bytes and
-// 71 before). Still to do: the scratch turn after the ANP3 reads (cl/edx where ours has al/ecx), and new's result in
-// esi with pAnim reloaded. No change from SetCompressed's argument as `!= 0` or a ternary, or `size +=` on the reads;
-// Malloc ahead of SetCompressed 620.
-// (ch10, 2026-11-13) 0xdd4 bytes against the original's 0xde0 with 1003 bytes differing, where it was Android's code,
-// 0xe74 bytes with 2444 differing. What the asm gave:
-// - cl lays the old format out first by itself, and the two `new`s' EH states say the ANP2/ANP3 path is first in the
-//   source (state 0);
-// - `if (!pAnimBlock) { new block } else if (m_numAnims == 0)` in both paths;
-// - no clamps in the old format's KRT0 keys (Android's six `if (Abs() > ...)` aren't in this binary);
-// - the ANP2/ANP3 path as Android has it (pPreAlloc's NULL as its initialiser, the keys read through
-//   &GetKeyFrame(0), whose dead flag test is in the asm), but with SetNumSequences ahead of SetAnimBlock and
-//   SetRunCompressed, the order of the three stores.
-// What's left is register allocation, with every instruction the original's otherwise:
-// - old format: the original keeps the hierarchy pointer's induction (&ms_aAnimations[animIndex++]) in memory and
-//   reloads pAnimBlock from its slot for the hoisted `pAnimBlock - ms_aAnimBlocks`; ours has both in esi (the log
-//   gives the induction a weight of 2, so it's one unreferenced block from staying in memory), and the list loop
-//   copies pLoadUncompressed through ecx;
-// - ANP2/ANP3: the original has `new`'s result in esi and reloads pAnim into ecx for SetAnimSequences, and again into
-//   eax for IsUncompressed; ours keeps pAnim in esi for both, which leaves eax, ecx and edx one turn behind through
-//   the whole node loop (the first node's two SetCompressed arms have each other's register);
-// - animIndex and iNumAnims have each other's slots, as do the block index and iAllocSize/iFlags (the sort's keys
-//   follow the references above).
-// Tried and no nearer: the hash compare's operands the other way round; a for loop, a walking pointer and a named key
-// for the list loop; animIndex and iNumAnims declared elsewhere; SetCompressed's argument as `!= 0`, a ternary, a
-// cast; the first node's flag as one expression (which gives the node loop's turn and a store through al the original
-// doesn't have).
-// (free3, 2026-11-13) Now 128 sequence-diff instructions (1003 each side). In the ANP3 block the original reads
-// iFlags into cl and iAllocSize into edx (the scratch turn one ahead of ours, al/ecx) right after the second
-// RwStreamRead, so something there takes a turn in the original (S2 shape). Not it, all exactly 128 or worse: Malloc
-// ahead of SetCompressed (131), `size +=` on the two reads, a bool local for the flag, a copy of iAllocSize.
+// The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
+// `return`; libGTASA's DWARF has its own pAnimBlock (line 1040) apart from the function-scope one (line 1263). The old
+// format's KRT0 keys have no clamps here, and the ANP3 flag is an if/else (below).
 void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[32])
 {
     IFFBlockHeader anpkblock;
@@ -635,7 +591,14 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
                 RwStreamRead(pStream, &iAllocSize, sizeof(int32));
                 RwStreamRead(pStream, &iFlags, sizeof(int32));
 
-                pAnim->SetCompressed(iFlags & CANIMBLEN_FLAG_COMPRESSED);
+                // an if/else, not SetCompressed(iFlags & ...): libGTASA tests iFlags at 1112 (`if(` columns) and its one
+                // merged inlined SetCompressed has call line 1118, the else arm's. In a function with EH, cl 13 keeps the
+                // bool argument of an inline as a `$T` byte range, which the colourer puts in al; the folded if/else has
+                // none, and the flag takes the scratch rotation's cl (docs/symptoms/2026-11-15-0704-*)
+                if (iFlags & CANIMBLEN_FLAG_COMPRESSED)
+                    pAnim->SetCompressed(true);
+                else
+                    pAnim->SetCompressed(false);
 
                 pPreAlloc = (uint8 *)CMemoryMgr::Malloc(iAllocSize, 0);
             }
