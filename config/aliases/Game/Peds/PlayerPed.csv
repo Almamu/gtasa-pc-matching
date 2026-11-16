@@ -227,6 +227,7 @@ __real@437f0000,sniperZoomValue
 __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 __real@bf5f66f3,unk_86d1d4
+__real@bf800000,fMinusOne
 __real@c0490fdb,_minusPi
 __real@c3160000,unk_86d1d8
 __real@c7c35000,unk_86d1e8
