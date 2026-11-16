@@ -11,6 +11,10 @@ the archive and the section of that member it's in (numbered from 1, as dumpbin 
 for it, its slot's size and the fill after it. A member built with /Gy has a section per function; one built without
 it has one .text for several of them, and then that section takes its first function's slot and the ones after it,
 their rows naming the same section, and only the last fill counts. A file of asm/ that starts in a slot is replaced.
+A row inside a section with no name of the library's is a label the asm left refers to, where IDA split a function (after
+a call that doesn't return). A row with no label at a file's start is one whose label, IDA's name for it, is the
+library's name for another function, and that nothing left refers to: the script would give that name to this address
+over the library's own (the C runtime's _getenv, which IDA put on __getenv_lk).
 config/libraries/<library>-data.csv has the library's data sections the same way (library-data.py writes it): a row
 where each starts and one for each label of the asm inside it, as the rest of the build still calls the data by those,
 with the library's name there if it has one.
@@ -24,7 +28,8 @@ label at its address, and the symbol is made an undefined one of that name, as b
 file's statics. A row with no member is for the name in every member, as an external is one name to all of them; one with
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
 Data IDA gave no label of its own is a label and how far from it (unk_8793c8 - 8): the symbol is then named after both
-(unk_8793c8-8), and the script says where that is.
+(unk_8793c8-8), and the script says where that is. A common symbol (an uninitialised C global) is left an undefined
+one, as the asm's .bss has it.
 """
 import csv
 import hashlib
@@ -174,6 +179,12 @@ def ready(obj, member, placed, references, aliased=frozenset()):
             # asm's copy: the exe can have both (D3DX's "GenuineIntel" at 87ae44, the game's at 8e27f0), so the
             # library's is its own, and the other members get to it by the references
             obj.localise(index)
+        elif symbol["section"] == 0 and symbol["storage"] == coff.EXTERNAL and symbol["value"]:
+            # a common one (an uninitialised C global, its size for a value), which the link would give room of its
+            # own in .bss: the asm's .bss has it, so it's left an undefined one, which nothing here refers to (what
+            # does has a row in the references)
+            struct.pack_into("<I", obj.data, obj.table + index * coff.SYMBOL_SIZE + 8, 0)
+            symbol["value"] = 0
     for i, section in enumerate(obj.sections):
         header = section["header"]
         if i in placed:
@@ -263,7 +274,8 @@ def check_symbols(obj, member, placed, rows, slot_rows):
         for address in slot_rows[start][5]:
             symbol = rows[address]["symbol"]
             if not symbol:
-                # a label of the asm's inside data, where the library has no name of its own
+                # a label of the asm's inside data, or inside code where IDA split a function the library has as
+                # one (after a call that doesn't return), where the library has no name of its own
                 continue
             at = [s["value"] for s in obj.symbols.values() if s["section"] == section + 1 and s["name"] == symbol]
             if at != [address - start]:

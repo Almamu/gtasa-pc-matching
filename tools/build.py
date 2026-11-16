@@ -725,6 +725,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
     slots = libraries.slots()
     slot_starts = sorted(slots)
+    emitted = set()
     lines = ["SECTIONS", "{"]
     for name, address, prefixes, inputs in SECTIONS:
         at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
@@ -733,13 +734,18 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
         for i, path in enumerate(here):
             start = int(os.path.basename(path)[:8], 16)
             if start in slots:
-                # each slot from here to the next file, as a library function no file has of its own (IDA took it
-                # for part of the one before) still has a section, and a section of a member built without /Gy
-                # covers files, which then have nothing of their own
+                # each slot from here to the next file no slot covers, as a library function no file has of its own
+                # (IDA took it for part of the one before) still has a section, a section of a member built without
+                # /Gy covers files, which then have nothing of their own, and a section can start inside one of those
+                # (LIBCMT's exsup3.obj, 8 bytes before __except_handler3, in 87ctran.obj's slot's last file)
                 # (check-relocation.py's paddings are 00000000_pad<n>, and say nothing of where the next file is)
-                later = (int(os.path.basename(after)[:8], 16) for after in here[i + 1:])
-                end = next((after for after in later if after > start), 1 << 32)
+                later = [int(os.path.basename(after)[:8], 16) for after in here[i + 1:]]
+                end = next((after for after in later if after > start and library_slot(after, slots) is None),
+                           next((after for after in later if after > start), 1 << 32))
                 for slot in slot_starts[bisect.bisect_left(slot_starts, start):bisect.bisect_left(slot_starts, end)]:
+                    if slot in emitted:
+                        continue
+                    emitted.add(slot)
                     _, _, _, size, fill, _ = slots[slot]
                     obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
                     lines += placement(obj, libraries.section_name(slot), size * padded, fill)
