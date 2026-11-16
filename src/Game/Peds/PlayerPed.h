@@ -46,6 +46,7 @@ public:
     void Clear3rdPersonMouseTarget();
     void Busted();
     void CheatWantedLevel(Int32 NewLevel);
+    void nullsub_224();
     bool CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw);
     CPlayerInfo *GetPlayerInfoForThisPlayerPed();
     void DoStuffToGoOnFire();

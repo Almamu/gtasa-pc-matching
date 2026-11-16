@@ -1008,6 +1008,10 @@ void CPlayerPed::CheatWantedLevel(Int32 NewLevel)
     GetPlayerWanted()->CheatWantedLevel(NewLevel);
 }
 
+void CPlayerPed::nullsub_224()
+{
+}
+
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
     // FAKEMATCH (#2625): Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
