@@ -513,18 +513,22 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // (asm12, 2026-11-16) SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked
 // exe, config/rewritten.csv 63f8a8-63f8ad), and this draft already gives our base's restored bytes for it; a patched
 // function is cl's everywhere else (#2526), so the register turns below are the source's (no --equivalent).
-// (x3, 2026-11-16) Not the EH getter exception (PASS 14): m_vTarget, m_iTargetDoor and m_bAchievedTargetDoor are
-// private in Android's class with no friend, so the getters stay; p's location list (r2 over +0x40c..+0x428) covers
-// HasAchievedDoor, GetTargetDoor and the vector copy, as written. MEASURED (probe, not a form): one scratch pick that
-// takes ecx while p is live in eax, between `p = ...` and the HasAchievedDoor test (a volatile read of
-// m_iTargetDoorOppositeToFlag there), sends the !HasAchievedDoor FINISHED arm to the original's edx stub (case
-// SET_PED_IN_AS_PASSENGER's copy at 63f89c, not WAIT_UNTIL_PED_OUT_CAR's eax one at 63eb5b), ready path unchanged, but
-// the ALIGN vtable load stays edx: the ready path's forced picks resynchronise the pointer, so the original also needs
-// a second turn between the bike test's m_pTargetVehicle load and that load. The byte test `mov cl, [eax+49h]` takes no
-// turn in any written form (`== false`, `!= true`, `!!`, `(bool)`, a cast through m_pSubTask, the getter returning
-// `!= 0`, `!!`, `(bool)` or a local: 68 bytes; `== true` 2608), and neither does `p` declared apart from its assignment
-// or bSkipAlignAndGoOn moved or assigned apart. The eight FINISHED-only cases in 197 runs (each moved to the front or
-// back, the reverse and 180 random permutations): 64-68 bytes, the first difference always at +0x261.
+// (x3, 2026-11-16) 68 -> 60 bytes, the first difference moved from +0x261 to +0x3aa, by the FINISHED-only cases at the
+// end of the switch in a new order with DRIVE_TIMED and SET_PED_IN_AS_PASSENGER sharing one body. That grouping is
+// INVENTED: Android groups all eight in one label list, and only Steam's layout (SET_PED_IN_AS_PASSENGER's stub right
+// after GO_TO_CAR_DOOR's code) points at the passenger case. It would be tagged on accept. It came out of 150 runs:
+// every one that matches the !HasAchievedDoor arm merges DRIVE_TIMED with another case. With it, the round-robin log
+// (scratch13's rothook) has the !HasAchievedDoor FINISHED arm's pPed load (walked after the FINISHED-only cases, before
+// GO_TO's p) taking edx, as the original does, which sends it into the original's SET_PED_IN_AS_PASSENGER stub at
+// 63f89c. LEFT: the ALIGN case's vtable load (63ed39) takes edx where the original has eax, and everything after it is
+// one turn off. In walk order it comes right after the door-not-ready FINISHED arm (ecx, as in the original), so the
+// original made one more round-robin pick (edx) between those two whose code is gone from its listing. Only the bike
+// path's own CreateNextSubTask_AfterSimpleCarAlign copy gives that pick, and it moves pPed out of ebx (2666 bytes; also
+// with `else`, and 2752 or 2770 with returns). Not the EH getter exception (PASS 14): m_vTarget, m_iTargetDoor and
+// m_bAchievedTargetDoor are private, with no friend. p's location list (r2 over +0x40c..+0x428) covers HasAchievedDoor,
+// GetTargetDoor and the vector copy, as written. The HasAchievedDoor test takes no turn in any form tried: `== false`,
+// `!= true`, `!!`, `(bool)`, a cast through m_pSubTask, or the getter returning `!= 0`, `!!`, `(bool)` or a local.
+// Neither do `p` declared apart from its assignment, or bSkipAlignAndGoOn moved or assigned apart.
 // (steamdr, 2026-11-15) VC10 against Steam's 662780 from this text: 2607 bytes (42 masked instructions), same frame. No
 // form tested.
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612's rothook): every pick up to the ALIGN case's vtable load (63ed39)
@@ -944,28 +948,27 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        case CTaskTypes::TASK_NONE:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
+        // invented order and grouping of these eight cases (x3), see the comment above the function
         case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
+        case CTaskTypes::TASK_NONE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         }
