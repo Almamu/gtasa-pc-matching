@@ -197,9 +197,11 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
 
     if (UseConstantVelocity == false)
     {
-        // FAKEMATCH (#1766): the parentheses round the last factor only change cl's evaluation order: without them cl
-        // sorts TimerFraction ahead of it (`fld st(5); fmul [pPath + ...]`), with them it loads the point first, as the
-        // original does
+        // The parentheses round the last factor are the original's: libGTASA's 322 has its three multiplies at 21, 35
+        // and 49 (`TimerFraction*TimerFraction*TimerFraction*`, 14 apart, which fixes the line's start) and the point's
+        // load at 51, one column past the third `*` (r15c puts it at 50 without the bracket, 51 with it). Without them
+        // cl sorts TimerFraction ahead of the point (`fld st(5); fmul [pPath + ...]`); with them it loads the point
+        // first, as the original does
         *pResult = OneMinusTCubed * pPath[ArrayMarker - 3] + 3.0f * TimerFraction * OneMinusTSquared * SingleP2 +
                    3.0f * TimerFraction * TimerFraction * SingleP3 * OneMinusT +
                    TimerFraction * TimerFraction * TimerFraction * (pPath[ArrayMarker + 1]);

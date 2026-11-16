@@ -2760,23 +2760,25 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     return true;
 }
 
-// The search range goes through a local: passed straight to FindObjectsInRange, cl 13 computes HorizontalDist's ty
-// product before the tx one and gives the matrix pointers other stack slots
 void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
     CEntity *ppResults[16];
     int16 nNum, i, BestOne;
-    float Dist;
+    float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    // FAKEMATCH (#2011): the brackets round the lone Magnitude() call (20 bytes off without them since Vector.h's
-    // Magnitude goes through the bracketed DotProduct; HorizontalDist's loads are scheduled differently)
+    // FAKEMATCH (#2011): the fRange local and the brackets round its lone Magnitude() call. The DWARF has no such
+    // local, and libGTASA's operator- and Magnitude are inlined at 2964, FindObjectsInRange's line, so the original
+    // passes the length straight. Passed straight, with or without the brackets, cl 13 computes HorizontalDist's ty
+    // product before the tx one and gives the matrix pointers other stack slots; through the local without the
+    // brackets it's 20 bytes off (Vector.h's Magnitude goes through the bracketed DotProduct)
     float fRange = ((*pShotTarget - *pShotOrigin).Magnitude());
     CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
 
-    // BestDist is declared here, where Android declares it with the others
-    float BestDist = 10000.0f;
+    // the DWARF declares BestDist with Dist (2955), and its constant's range starts after FindObjectsInRange, on the
+    // row-less line 2966: assigned here, not initialised where it's declared
+    BestDist = 10000.0f;
     for (i = 0; i < nNum; i++)
     {
         if (pEntity != ppResults[i] && ((CPed *)pEntity)->CanSeeEntity(ppResults[i], PI / 8.0f))

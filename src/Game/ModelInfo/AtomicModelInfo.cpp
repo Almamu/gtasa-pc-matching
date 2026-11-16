@@ -147,6 +147,14 @@ struct UpgradePrefix
 // against Steam's 0xc0, as steam2 found. No form tested.
 // (asm2, 2026-11-15) An invented debug flag's dead stores of NULL into both first prefixes, a dead second def of i
 // ahead of the first loop and a separate j for the second: no change (43 masked), the first NULL test still folds.
+// (x3, 2026-11-16) The location lists don't help: libGTASA's tables are static (DW_OP_addr), i has no location, and
+// this/pName are only r4/r5. Still 472 bytes, the first test folded, with: the tables filled by 46 assignments in
+// place of the initialisers; their addresses escaping through `if (0)` (the loops then walk a pointer, 459-482); a
+// dead `if (bDebug)` read of 4, 13, 26 or 40 table ids (no byte changes); `i < 14` or `i <= 0x7fffffff` with the NULL
+// test as a `break` in the body (the test stays at the loop's top, unrotated: 451/465); the tables ahead of the
+// upgrade test (stored before the `js`, 396), or the second table after it. REQUIREMENT: the store of bnt_'s and
+// chss_'s addresses has to reach the rotated loops' entry tests as values the branch folding can't see (forwarded
+// after it), while each loop stays rotated with its `[esp + edi*8 + k]` latch load.
 // the prefix tables are locals here, built on the stack after the upgrade test, where Android's are static
 void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
 {

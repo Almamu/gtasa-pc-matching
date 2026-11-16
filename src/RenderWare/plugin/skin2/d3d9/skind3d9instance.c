@@ -640,6 +640,12 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
    constant 4 (`mov edi, 4`, `add esi, edi`, `or word ptr [eax+0ch], di`) and esi for declarationIndex's 1. Here
    numStreams' range takes edi and the 4s stay immediates. Requirement as vc6frame2's: numStreams' main range gets no
    register (split, with edx pieces at its uses), and the frame order follows */
+/* (asm22, 2026-11-16) Read off the SDK object: numStreams has a slot ([esp+18h] at the arms) and both arms store to
+   it. The one-stream arm's `mov edx, 1` also gives managed's byte, and the two-stream arm reloads the slot into edx
+   right after _rpD3D9AddDynamicGeometry. So the main range is split around that call, with a caller-saved piece after
+   it. A greedy search over volatile reads and stores (one occurrence at a time, as matched 7578c0) gets 375 -> 265
+   disassembly lines at best (numStreams read volatile in the prelight's stream select); all of them volatile is 492;
+   volatile stores in the arms, a default of 1 ahead of the if, or managed stored first are worse. */
 /* (rwcol3, 2026-11-15) Neither RpAtomicGetGeometry(atomic) for _rpD3D9AddDynamicGeometry's argument (252) nor the
    one-stream arm's managed store through resEntryHeader (605) moves numStreams out of edi */
 RwBool

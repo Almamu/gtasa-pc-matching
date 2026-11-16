@@ -349,6 +349,11 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
     return TRUE;
 }
 
+/* (asm22, 2026-11-16) MATCHES, with three FAKEMATCH forms (#2805). A greedy search over volatile reads, compiled
+   against the exe, found the geometry reload for _rpD3D9AddDynamicGeometry (rwcol2's requirement: numStreams then
+   takes ebx) and then the lock loop's lockedSinceLastInst, whose store the SDK object makes to lockedSinceLastInst's
+   own slot: written as `lockedSinceLastInst |= ...` (no tag) that leaves two hunks, the clamp's zero order and the
+   stream count's lea after the first test. The notes below are the history. */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 1 is a relocation operand). The managed
    buffer's creation now comes first, as in the SDK object, with the stream's kind worked out into a managed flag first
    and the flag tested again to pick the call (#2294's tested-twice form; a chain of else-ifs setting it is the same):
@@ -460,7 +465,8 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
             dynamic = TRUE;
             numStreams = 2;
 
-            _rpD3D9AddDynamicGeometry(geometry);
+            /* FAKEMATCH (#2805): the SDK object reloads geometry from its slot here, which ends its register piece */
+            _rpD3D9AddDynamicGeometry(*(RpGeometry * volatile *)&geometry);
         }
         else
         {
@@ -665,15 +671,20 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
 
         /* Count the streams */
         numStreams = 0;
-        element = declaration;
-        while (element->Type != D3DDECLTYPE_UNUSED)
+        /* FAKEMATCH (#2805): the SDK object sets element after the first test, which a plain while doesn't */
+        if (declaration[0].Type != D3DDECLTYPE_UNUSED)
         {
-            if (element->Stream >= numStreams)
+            element = declaration;
+            do
             {
-                numStreams = element->Stream + 1;
-            }
+                if (element->Stream >= numStreams)
+                {
+                    numStreams = element->Stream + 1;
+                }
 
-            element++;
+                element++;
+            }
+            while (element->Type != D3DDECLTYPE_UNUSED);
         }
     }
 
@@ -716,9 +727,9 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
                 }
                 else
                 {
-                    /* The original sets the usage flags here, not lockedSinceLastInst, so a discarded dynamic
-                       buffer's tangents aren't reinstanced */
-                    usageFlags = lockedSinceLastInst | vertexStream->geometryFlags;
+                    /* The SDK object stores this back to lockedSinceLastInst's own slot (as the skin's reinstance
+                       does), not to usageFlags' */
+                    lockedSinceLastInst |= vertexStream->geometryFlags;
 
                     IDirect3DVertexBuffer9_Lock((LPDIRECT3DVERTEXBUFFER9)vertexStream->vertexBuffer,
                                                 vertexStream->offset, vbSize, (void **)&lockedVertexBuffer[i],
@@ -736,8 +747,8 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
 
         if (startMorphTarget >= geometry->numMorphTargets || endMorphTarget >= geometry->numMorphTargets)
         {
-            startMorphTarget = 0;
-            endMorphTarget = 0;
+            /* FAKEMATCH (#2805): the SDK object zeroes the end before the start here */
+            startMorphTarget = endMorphTarget = 0;
         }
 
         scale = atomic->interpolator.position * atomic->interpolator.recipTime;
