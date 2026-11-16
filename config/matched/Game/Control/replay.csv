@@ -57,7 +57,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45cd10,src/Game/Control/replay.cpp,?sub_45cd10@CPacketVehicleUpdate@@QAEXPAVCVehicle@@E@Z,dual,160,90,,,,
 45cdb0,src/Game/Control/replay.cpp,?sub_45cdb0@CPacketVehicleUpdate@@QAEXPAVCVehicle@@M@Z,matching,240,90,,,,
 45cea0,src/Game/Control/replay.cpp,?DealWithNewPedPacket@CReplay@@SAPAVCPed@@PAVCPacketNewPed@@_NPAVCPacketPlayerClothes@@@Z,equivalent,448,00,837a60,48,cc,837a60
-45d060,src/Game/Control/replay.cpp,?sub_45d060@@YAXXZ,nonmatching,816,90,,,,
+45d060,src/Game/Control/replay.cpp,?sub_45d060@@YAXXZ,matching,816,90,,,,
 45d390,src/Game/Control/replay.cpp,?EmptyPedsAndVehiclePools_NoDestructors@CReplay@@SAXXZ,matching,160,90,,,,
 45d430,src/Game/Control/replay.cpp,?MarkEverythingAsNew@CReplay@@SAXXZ,matching,128,90,,,,
 45d4b0,src/Game/Control/replay.cpp,?StreamAllNecessaryCarsAndPeds@CReplay@@SAXXZ,equivalent,144,90,,,,

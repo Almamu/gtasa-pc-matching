@@ -793,65 +793,16 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 
 // (lines, 2026-11-14) No line table to read: Android's replay.cpp has no code in libGTASA.so (DWARF only).
 // Sets the camera for TriggerPlayback's camera modes: 1 looks down on the point at unk_97f678, 2 looks at it from
-// TriggerPlayback's coordinates. Draft (5 bytes): in mode 2 the original loads Right.z before m_cameraMatrix.tx for the
-// copy into the RwMatrix (45d1d8), cl the other way round. Not moved in the cracked exe, so it's the source; the
-// matrix set by component, and the RwMatrix copied as CVectors, didn't change it; nor did the three CMatrix copies in
-// other orders, Right copied by component in each order, 1-7 extra valued locals, the position copied as a CVector or
-// through GetTranslate(), or a parentheses greedy over every statement. Left outside NONMATCHING for
-// PlayBackThisFrameInterpolation.
-// Also tried (2026-11-12): brackets round every call of each inline in turn and a parentheses search with product terms
-// (nr2/pg3.py): no change.
-// Also tried (na9, 2026-11-12): Forward, Up and Right declared together in either order, Forward's copy into the matrix
-// straight after it's normalised (152 bytes), Up initialised at its declaration (373), and 1 to 3 dead CVector
-// temporaries ahead of the case: no change.
-// (rgn, 2026-11-13) It's a scheduler region (symptom 2026-11-13-0353): mode 2's block is capped, its first region ends
-// at Right.y's load, and Right.z's load (the next real node after a store) comes before the m_cameraMatrix load only if
-// it's in that first region, i.e. with two fewer nodes ahead of it. The two are the dropped copies of Forward's
-// CVector(...) Y and Z arguments (symptom 2026-11-13-0442); writing Forward by component or initialising it drops the
-// temporary as well (410 bytes), and one more bracket (Y's difference) gives 13.
-// (rgn2, 2026-11-13) The two nodes can go naturally, but that isn't enough. Forward's value written into a temporary
-// that isn't a returned CVector (`RwV3d v = {...}; Forward = v;`, or a CVector filled member by member) keeps the
-// original's temporary and its copy and drops both #615s (symptom 2026-11-13-0612): 21 bytes, since Right.z's load
-// then issues before Right.x's store and Z's subtraction moves too. The original's order (Right.x store, Right.z load,
-// tx load, Right.y store) needs Right.y's store in the second region and Right.z's load ahead of tx's there, but tx's
-// load ranks higher at every break (priority 83968 against 73728, from its 13 successors, the RwMatrix stores), so the
-// region count alone can't give it. One #615 (Y bracketed in that aggregate) gives 8 bytes, 13 with the three CMatrix
-// copies in another order; the translation through SetTranslateOnly() or GetTranslate() = CVector(...) gives 445-447.
-// (ch26, 2026-11-13) The first region's edge is where the original's is (the issue order allows no other: Right.y's
-// load is its last node). What differs is the second region's length. Right.z's load is (height 38 + 2 successors)
-// against tx's (37 + 13: every later store through pMatrix may alias the global it reads), and the two tie, Right.z
-// first as the earlier node, only if tx has at most 3 successors: the block has to END between tx's load and the
-// at.x load, i.e. inside or right after the pos copy. Measured: `if (pFrame) { the at/up/right copy }` gives region 2
-// as 11 nodes, both loads at 46080 and the original's order (with a `test edi, edi; je` left behind, 217 bytes); that
-// copy under a `case 77:` of its own, reached by a goto, does too. Nothing found that ends the block and leaves no
-// instruction: a known or constant
-// test (a bool local, a mode local tested again, pMatrix), a dead body (an empty inline, a dead store), `do {} while
-// (0)`, a one-turn loop, an unused label, a goto to a label after the case, an inline for either part, and the same
-// arms under `if (pFrame) ... else ...` (round the at/up/right copy or the pos copy: `merge hoisted` joins them and
-// the test goes) are all straightened before the scheduler runs (the log has `merge`, `pull` and `copy` ahead of
-// `sched`; only `order final` after it), and a frame local's load never depends on stores through pMatrix, so Right
-// can't gain successors (its address stored in a static pointer changes nothing).
-// (asm13, 2026-11-16) A label after the pos copy kept by a late-folded `if (bDebug) goto CopyRest;` (after Up's
-// Normalise, before the pos copy or before pos.z): 5 bytes, and the block log's `order regs` has no label there, so the
-// blocks are joined again once the flag folds, before register allocation.
-// (near2, 2026-11-16) Replayed in the region simulator (helpers/f58/sim.py, heights and succs recomputed for each
-// end): mode 2's second region gives the original's Right.z-before-tx order only when it ends at its node 5 to 9,
-// i.e. after tx's store and no later than pos.z's (tx 45056 against Right.z's 45056 at node 9, a tie to the earlier
-// node; at node 10, the at.x load, tx is 47104 against 46080). A region cut there would take 72 more nodes in that
-// region ahead of pos.z's store, and a copy line has no float arithmetic to give one: `tz * 1.0f`, `(float)(double)tz`
-// and `(tz + 0.0f)` in pos.z's copy leave the code and the node count as they are. `try { } catch (...) { }` round
-// the at/up/right copy (or the pos copy) doesn't end the block (the region is still the copies' 27 nodes) and adds two
-// nodes to the first region (54 bytes). A `goto` from case 1 into case 2's at/up/right copy (or the reverse) shares
-// one copy (161 bytes).
-// (asm25, 2026-11-16) Also no closer (masked sequence diff, 2 here): Right initialised at its declaration
-// (`CVector Right = CrossProduct(Up, Forward);`, 35), CrossProduct given the literal CVector(0, 0, 1) with Up declared
-// after (74), Right copied into the matrix first (14), and a self-assignment `Up = Up;` after its cross product (2, the
-// same code).
-// (asm9, 2026-11-16) An empty `__asm { }` after the pos copy or after tx's copy changes nothing (5 bytes), and `__asm nop` there rewrites the function (197 bytes).
-// (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
-// whole case (it differs from +44 on).
+// TriggerPlayback's coordinates. Not moved in the cracked exe, so it's the source.
+// Matched (a45, 2026-11-16) with Forward, Up and Right declared at the function's top (FAKEMATCH #2895). Mode 2's
+// copy into the RwMatrix needs Right.z's load ahead of m_cameraMatrix.tx's (45d1d8), and both are the first loads of
+// the block's second scheduler region. A function-scope local's loads depend on every later store through a pointer
+// (pMatrix), a block-scope one's don't (even with its address stored in a static pointer), so Right.z's load gets the
+// twelve pMatrix stores as successors (38 + 14 against tx's 37 + 13) and goes first. Right alone at the top matches
+// too. The draft's earlier notes (regions, block ends, brackets, copy orders) are in this file's history.
 void sub_45d060()
 {
+    CVector Forward, Up, Right; // FAKEMATCH (#2895): at function scope for Right.z's load order; not backed
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
     RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
     switch (unk_97fb30)
@@ -887,12 +838,9 @@ void sub_45d060()
         TheCamera.m_cameraMatrix.tx = unk_97fb2c;
         TheCamera.m_cameraMatrix.ty = unk_97fb28;
         TheCamera.m_cameraMatrix.tz = unk_97fb24;
-        CVector Forward;
         Forward = CVector(unk_97f678 - unk_97fb2c, unk_97f674 - unk_97fb28, unk_97f670 - unk_97fb24);
         Forward.Normalise();
-        CVector Up;
         Up = CVector(0.0f, 0.0f, 1.0f);
-        CVector Right;
         Right = CrossProduct(Up, Forward);
         Right.Normalise();
         Up = CrossProduct(Forward, Right);
