@@ -33,6 +33,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import libraries
 import thunks
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
@@ -110,7 +111,8 @@ def read_units(fuzzy=True):
     exe's bytes for it as well, which is as far as such a function can go, and the default build links it from src/
     by way of config/dual-patch.csv (make-patch.py). One the patch refused still counts, as what it proves is the
     same; only where it's linked from differs. An import thunk is imported: made as the linker makes it from the import
-    table (thunks.py), and complete, in a unit of Libraries/, which the figures leave out."""
+    table (thunks.py), and complete, in a unit of Libraries/, which the figures leave out. So is a function linked from
+    a library's own object (libraries.py)."""
     rows = build.read_rows(build.MATCHED)
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function
@@ -129,6 +131,8 @@ def read_units(fuzzy=True):
     remaining -= {int(row["address"], 16) for row in finished}
     remaining -= {int(a, 16) for row in finished for a in row["funclet_files"].split()}
     imported = set(thunks.read())
+    slots = libraries.slots()
+    imported |= {address for address in remaining if build.library_slot(address, slots) is not None}
     remaining -= imported
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
