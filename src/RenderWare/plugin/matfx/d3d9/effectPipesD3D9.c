@@ -2738,6 +2738,20 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (t816, 2026-11-16) WHERE THE MISSING PICK IS, from rothook: at the call, uvAnim is matFXData's coloured eax, held
+   until the matrix load, so no pick between the dispatch load and the matrix load can take eax while the matrix is
+   read through that range. The pick must therefore be the matrix load's own base: a RELOAD of uvAnim from its slot
+   ([esp+10h], just stored in the arm), taken round-robin as eax once matFXData's range has died at the test. A volatile
+   read of uvAnim in the call (`(*(const MatFXUVAnimData * volatile *)&uvAnim)->baseTransform`, on the plain call with
+   no ?:) gives exactly the SDK object's registers: dispatch edx, matrix ecx, desc edx, base raster eax, everything
+   else unchanged, 3 off masked, the 3 being that reload, kept, and the push it moves. The same reload in the uvAnim
+   test, in a local, or with the test after the if/else, also keeps it (3 masked). Non-volatile reads (casts through
+   RwUInt32 or void *, `(&uvAnim)[0]`, `*&uvAnim`, `(void)&uvAnim`, matFXData's path) are all forwarded from eax and
+   give 6, and an address taken in a dead block gives 108. I found no VC6 pass after the local assignment that would
+   delete such a reload: the known deleters are cross-jumping (whole tails) and the scheduler's load-into-compare
+   folds, and the two passes read in C2 (1070d607, 1070d947, run right after vc6loc_AssignFunction) only reassign
+   registers and delete nothing. So the requirement is a load of uvAnim's slot into eax at the call that a later
+   pass removes as redundant, and no source form tried here produces one. */
 /* (close2, 2026-11-15) Still 4 (0 masked) at best, no form with a pick that leaves no instruction found. On top of the
    matrix ?: (rwtag's), a ?: on the pointer (`(dispatch ? uvAnim : uvAnim)->baseTransform`, also with uvAnim as the
    condition) or with the matrix as its own condition gives 6; nested identical-arms ?: in either or both arms, or one
