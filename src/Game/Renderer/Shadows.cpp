@@ -1194,17 +1194,17 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
     }
 }
 
-#ifdef NONMATCHING
-// (wl12a, 2026-11-15) 19 -> 2 masked instructions with two invented parts (would need a FAKEMATCH tag): a `bool bDebug
-// = false;` local and, at the top of the FIRST edge's loop, `if (bDebug) Distance = pFromList[Point].z;`, a dead read
-// that C2 strength-reduces and then folds away, so it adds SR temporaries ahead of the list pairs (wl11's rank model:
-// the list x pair at 0 and 1 mod 4, the list y pair at 0/3; P3a in build/w12/sh.py). The same read placed just before
-// either list line, or other reads there (Point - 1, the texture, pToList), gives 43. All four list x sums and the second
-// edge's fxch pair are the original's with it. Left: two base/index orders. The plane read's
-// `movsx eax, [edx + eax + 4]` needs the array pointer ([tv3629+0], rank 4008h) ranked above Tri*10 (tv3632, 8c00h);
-// dead Vtx arithmetic ahead of the Tri loop doesn't move those temps. The bunch copy's `lea ecx, [esi + ebx]` needs
-// C*12's temp (tv8227, rank 64*N mod 10000h = 08c0h) above pOurBunch ($477, 3ba0h), so N mod 1024 > 238: about 7 more
-// pools of 32 ahead of that loop, or a lower number for pOurBunch. Not accepted: not exact.
+// (last2, 2026-11-15) MATCHED, with ten redundant brackets that only set C2's late-temporary numbers (FAKEMATCH #2735;
+// rank arithmetic of #2727, tvhook): ForwardTX's and SideTX's right-hand sides (+1 each to the function walk ahead of the
+// plane read, so the plane's array pointer [tv+0] ranks above Tri*10's temp), the first product of the first two
+// closing cuts' Distance (+1 each after it, so the edges' net shift stays 0 mod 4), four in the plane-z loop (52
+// unroller temps each before the bunch loop, so C*12's temp passes pOurBunch's rank), and two in the second closing cut.
+// That cut now stores x before y, as Android's does: the y-first order (orret) gave the same bytes with the members
+// swapped, which only the relocations (masked by rank-drafts) show. wl12a's dead `pFromList[Point].z` read and bDebug
+// local are no longer needed and are gone.
+// (wl12a, 2026-11-15) 19 -> 2 masked instructions with two dead-read probes (since dropped, see above). The plane
+// read's `movsx eax, [edx + eax + 4]` needs the array pointer ([tv3629+0], rank 4008h) ranked above Tri*10 (tv3632,
+// 8c00h); the bunch copy's `lea ecx, [esi + ebx]` needs C*12's temp (tv8227, 08c0h) above pOurBunch ($477, 3ba0h).
 // (num2, 2026-11-15) The triangle test is Android's `CMaths::Abs(pColData->m_pTrianglePlaneArray[Tri].GetNormalZ())`
 // now: the DWARF's Tri block declares only Tri and tri (no plane reference) and inlines CColTrianglePlane::GetNormalZ
 // at its line 2674. It gives the same 19 masked instructions as nbix's plane reference did. line-diff pairs every line
@@ -1269,7 +1269,6 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
     Int32 i, PointsOnToList, PointsOnFromList;
     float DeltaX, DeltaY, Distance, OldDistance, Interp;
     Int16 InOrOut, ToList, FromList;
-    bool bDebug = false; // (wl12a) probe, see the notes above: not backed
     // InOrOut's values: the DWARF's anonymous enum, declared in this function (Shadows.cpp:2579)
     enum
     {
@@ -1285,10 +1284,11 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
 
     CCollision::CalculateTrianglePlanes(pColModel);
 
-    const float ForwardTX = ForwardX * pEntity->GetMatrix().GetRight().x + ForwardY * pEntity->GetMatrix().GetRight().y;
+    // FAKEMATCH (#2735): the brackets round ForwardTX's and SideTX's right-hand sides
+    const float ForwardTX = (ForwardX * pEntity->GetMatrix().GetRight().x + ForwardY * pEntity->GetMatrix().GetRight().y);
     const float ForwardTY =
         ForwardX * pEntity->GetMatrix().GetForward().x + ForwardY * pEntity->GetMatrix().GetForward().y;
-    const float SideTX = SideX * pEntity->GetMatrix().GetRight().x + SideY * pEntity->GetMatrix().GetRight().y;
+    const float SideTX = (SideX * pEntity->GetMatrix().GetRight().x + SideY * pEntity->GetMatrix().GetRight().y);
     const float SideTY = SideX * pEntity->GetMatrix().GetForward().x + SideY * pEntity->GetMatrix().GetForward().y;
     const float BaseX = pShadowPos->x - pEntity->GetPosition().x;
     const float BaseY = pShadowPos->y - pEntity->GetPosition().y;
@@ -1389,8 +1389,6 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                             {
                                                 DeltaX = Vtx2.x - Vtx1.x;
                                                 DeltaY = Vtx2.y - Vtx1.y;
-                                                if (bDebug) // (wl12a) probe: a dead read of a Point-indexed member, no code
-                                                    Distance = pFromList[Point].z;
                                                 Distance = (pFromList[Point].x - Vtx1.x) * DeltaY -
                                                            (pFromList[Point].y - Vtx1.y) * DeltaX;
                                                 if (Distance > 0.0f)
@@ -1460,8 +1458,9 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
+                                            // FAKEMATCH (#2735): the brackets round the first product
                                             Distance =
-                                                (pFromList[0].x - Vtx1.x) * DeltaY - (pFromList[0].y - Vtx1.y) * DeltaX;
+                                                ((pFromList[0].x - Vtx1.x) * DeltaY) - (pFromList[0].y - Vtx1.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
                                                 (Distance <= 0.0f && InOrOut == INOROUT_IN))
                                             {
@@ -1566,8 +1565,9 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     InOrOut = INOROUT_OUT;
                                                 }
                                             }
+                                            // FAKEMATCH (#2735): the brackets round the first product
                                             Distance =
-                                                (pFromList[0].x - Vtx2.x) * DeltaY - (pFromList[0].y - Vtx2.y) * DeltaX;
+                                                ((pFromList[0].x - Vtx2.x) * DeltaY) - (pFromList[0].y - Vtx2.y) * DeltaX;
                                             if ((Distance > 0.0f && InOrOut == INOROUT_OUT) ||
                                                 (Distance <= 0.0f && InOrOut == INOROUT_IN))
                                             {
@@ -1581,12 +1581,13 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 pToTexture[PointsOnToList].y =
                                                     pFromTexture[0].y * Interp +
                                                     pFromTexture[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                pToList[PointsOnToList].y =
-                                                    pFromList[0].y * Interp +
-                                                    pFromList[PointsOnFromList - 1].y * (1.0f - Interp);
-                                                pToList[PointsOnToList++].x =
-                                                    pFromList[0].x * Interp +
+                                                // FAKEMATCH (#2735): the brackets round the x line's first product and the y line's second
+                                                pToList[PointsOnToList].x =
+                                                    (pFromList[0].x * Interp) +
                                                     pFromList[PointsOnFromList - 1].x * (1.0f - Interp);
+                                                pToList[PointsOnToList++].y =
+                                                    pFromList[0].y * Interp +
+                                                    (pFromList[PointsOnFromList - 1].y * (1.0f - Interp));
                                             }
 
                                             PointsOnFromList = PointsOnToList;
@@ -1700,10 +1701,11 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 CVector normal;
                                                 pColData->m_pTrianglePlaneArray[Tri].GetNormal(normal);
                                                 const float NormOffSet = DotProduct(normal, Vtx1);
+                                                // FAKEMATCH (#2735): the four brackets beyond Android's -(...) / normal.z
                                                 for (int32 C = 0; C < PointsOnToList; C++)
-                                                    pToList[C].z = -(normal.x * pToList[C].x + normal.y * pToList[C].y -
-                                                                     NormOffSet) /
-                                                                   normal.z;
+                                                    pToList[C].z = (((-((normal.x * pToList[C].x + normal.y * pToList[C].y -
+                                                                     NormOffSet)) /
+                                                                   normal.z)));
 
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                 {
@@ -1765,7 +1767,6 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
         }
     }
 }
-#endif
 
 struct ProjectionParam
 {

@@ -1078,6 +1078,16 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (asm8, 2026-11-16) 8 masked instructions to 2, 2 bytes: a dead flag block after `CVector CamPos = Offset;` that reads
+// CamPos.y and then CamPos.z (z then y gives the same) numbers those two members ahead of the target's `$T` members, so
+// `CamPos += CVector(...)`'s y and z sums load the target first as the original does (y or z alone: 5). It's a probe
+// (no evidence backs it), kept so the next try starts from 2. Left: `Dir * 0.25f`'s z, stored to and read back from
+// [esp+10h] ($T88060, the product's temporary, packed with Dir's `CVector(...) - CamPos` temporary $T88059 in the
+// frame's busiest slot) where the original uses Dir's own z ([esp+2Ch]). frame-model.py `original` puts every other
+// local in the original's slot. `Dir *= 0.25f; CamPos += Dir;` stores z into Dir but swaps Forward and Right (18
+// masked; whatif: Dir 2 references fewer would give the original's frame); `Dir = Dir * 0.25f`, `0.25f * Dir`, a
+// `CVector Step` local: 2; `CamPos = CamPos + ...`: 9; Dir built by `-=` (52), its constructor or an initialiser
+// (115) or member by member (116).
 // (pull, 2026-11-15) The 15.0 arm's place SOLVED: the clamp is two statements, `unk_97fad4 = CMaths::Min(unk_97fad4,
 // 15.0f); unk_97fad4 = CMaths::Max(unk_97fad4, 3.0f);`, and the stretch from the Magnitude store to the GetPosition()
 // ternary's arms is now the original's byte for byte (219 -> 209 differing lines, the rest being the CamPos/Dir items
@@ -1194,6 +1204,12 @@ void CReplay::ProcessLookAroundCam()
             CVector Offset((CMaths::Sin(unk_97fadc) * CosPitch) * unk_97fad4, (CMaths::Cos(unk_97fadc) * CosPitch) * unk_97fad4,
                            CMaths::Sin(unk_97fad8) * unk_97fad4);
             CVector CamPos = Offset;
+            bool bDebug = false; // (asm8) probe, see the notes above: not backed
+            if (bDebug)
+            {
+                MouseX = CamPos.y;
+                MouseX = CamPos.z;
+            }
             CamPos += CVector(unk_97f678, unk_97f674, unk_97f670);
             CColPoint ColPoint;
             if (CWorld::ProcessLineOfSight(CVector(unk_97f678, unk_97f674, unk_97f670), CamPos, ColPoint, pEntity, true,

@@ -327,6 +327,15 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 #ifdef NONMATCHING
+// (asm8, 2026-11-16) The address sum's order is a wrap: tv301 (slot offset) and tv303 (base) are 2 apart, so with the
+// slot at tv1022 or tv1023 the base's rank wraps past 1024 and the slot is added first. A dead flag block ahead of the
+// loop of 48 `pSoundLengths[i] = pLoopTimes[i] * pSoundLengths[i];` (i = 0..47; 7 temporaries each, slot 1020) and one
+// `pSoundLengths[100] = 1;` (+2, slot 1022, base 1024) gives the original's sum and the SoundBytes arm and takes the
+// draft from 16 masked instructions to 9 (not kept: not exact). Left: `add edi, edi; push edi` for LoopStartOffset * 2,
+// where cl writes `lea edx, [edi + edi]; push edx`, and the stores after it are one scratch turn off from that lea.
+// Unchanged at 9 by: `<< 1`, `+ LoopStartOffset`, `2 *`, a UInt32 cast, `LoopStartOffset *= 2` (or `+=`) in the else
+// arm before the call, the member read twice with no local, and LoopStartTime = -1 written before an `if (!= -1)`
+// (49), declared with -1 (42) or as `= LoopStartOffset` in the -1 arm.
 // (asm4, 2026-11-15) The commute log's late line for line 361 sums tv303 (the CSE'd m_pBankSlotData load) ahead of tv301
 // (curBankSlot * 0x12d4): the original's `[eax + edx + 10h]` needs the slot offset's temporary numbered above the base's,
 // i.e. made after it. KeepIt round m_pBankSlotData, the Bank read, curSound or curBankSlot, a false bDebug flag's dead
