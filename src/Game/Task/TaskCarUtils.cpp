@@ -1275,6 +1275,10 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // has it: cl 13 unchanged (104 masked instructions), VC10 against Steam 344 -> 290. It also puts the LOCKED case right
 // after the ALIGN one (Android's order), but there cl 13 is 3 worse: the original lays the CLOSE_OUTSIDE block
 // (fXBlend 1, fZBlend 0) out first and LOCKED's else jumps into its fZBlend store, which this order gives.
+// (asm23, 2026-11-16) Column gaps: every subtraction, divide and compare is in libGTASA's operand order. fTimeleft's
+// line has the conversion at 2583:15 and m_iBlendTime's load at :16, so the original brackets the whole right-hand side
+// (`fTimeleft = (m_iBlendTime - CTimer::GetTimeInMilliseconds());`). With that bracket, and with `1` for both 1.0fs of
+// 2377's `fZBlend = 1.0f - (t - fMod) / (1.0f - fMod)`, the count is still 116, so neither is applied.
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;

@@ -5680,6 +5680,11 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // (UInt32) or (long) cast, a block-scope counter for the loop, FindSequenceElement assigning Element in each arm, or
 // changing it before one `%` (which also breaks 421770), and Loop's address taken leave the bytes or make them worse.
 // The original's second loop has no such load (`mov [esp+14h], 0` and a reload in each arm), as this has.
+// (asm23, 2026-11-16) Column gaps: TimeToGetToNextLink's first line, 5365, has the conversion at 45, the divide at 54,
+// ActualSpeed's load at 76 and the multiply at 89. So the original is `(1000.0f / pVehicle->AutoPilot.ActualSpeed) *
+// CCurves::CalcSpeedScaleFactor(...)`, with the quotient first and bracketed. In that order the count is still 292,
+// as cl ranks a product's operands itself, so it isn't applied. The lane offsets (5362-5363) are
+// `LANE_WIDTH * (...)`, which doesn't change the bytes either.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;

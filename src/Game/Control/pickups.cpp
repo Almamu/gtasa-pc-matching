@@ -1262,6 +1262,9 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 // GiveDelayedWeapon calls of PICKUP_ON_STREET and the money audio events that the original keeps apart. Tried without
 // effect: other local declaration orders, the jetpack tests as m_nModelIndex, (Int16)/(UInt16)/370U, and pObject through
 // a reference
+// (asm23, 2026-11-16) libGTASA's rows: ObjectMessageAmount is `CurrentValue / 5.0f` (1075's vdiv; Android's text) where
+// this has `* 0.2f`, and the falling pickup's line is `-= CTimer::GetTimeStep() * 0.01f` (1195: `-=` at 33, the
+// multiply at 58). Either or both leave the count at 281, so neither is applied.
 bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 PlayerNum)
 {
     float DistanceSqr, TempZ;

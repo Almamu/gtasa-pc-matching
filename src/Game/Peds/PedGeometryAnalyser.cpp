@@ -224,6 +224,12 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // 5f1fa0-5f1fa6), which this draft already gives; everywhere else a patched function is cl's byte for byte (#2526's
 // table), so `lea eax, [edx + ebx]` (5f2213) and `fld [edx + ebx]; lea ecx, [edx + ebx]` (5f230d) are cl's operand
 // order (the sphere loop's array pointer as the base), real differences like the rest, and not --equivalent's.
+// (asm23, 2026-11-16) libGTASA's column gaps give the original's operand orders in three places where they differ from
+// Android's. Each OffsetWidth1 line has `MainVec.x * mat.yy` (or `mat.yx`) first: the multiply is at 484/497/510:41,
+// 3 characters later than `mat.yy *` gives. Each TotalSize line is `float TotalSizeX = LengthXProj * SizeBBX * 2.0f;`:
+// the multiply is at 466:34 and the doubling at :44. The sizes and lengths are plain `float` in the DWARF. The middle
+// operator of each Offset line has 3 characters on each side (aligned text, no room for brackets). All of these
+// together leave the draft at 23 masked, as cl ranks the operands of a `*` or `+` itself, so none is applied.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
