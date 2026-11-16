@@ -104,7 +104,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 60d5b0,src/Game/Peds/PlayerPed.cpp,??0CPlayerPed@@QAE@H_N@Z,matching,480,90,83ed50,32,cc,83ed50
 60d790,src/Game/Peds/PlayerPed.cpp,?SetupPlayerPed@CPlayerPed@@SAXH@Z,matching,192,90,83ed70,32,cc,83ed70
 60d850,src/Game/Peds/PlayerPed.cpp,?ProcessWeaponSwitch@CPlayerPed@@QAEXPAVCPad@@@Z,matching,1024,90,,,,
-60dc50,src/Game/Peds/PlayerPed.cpp,?FindWeaponLockOnTarget@CPlayerPed@@QAE_NXZ,nonmatching,2272,90,,,,
+60dc50,src/Game/Peds/PlayerPed.cpp,?FindWeaponLockOnTarget@CPlayerPed@@QAE_NXZ,matching,2272,90,,,,
 60e530,src/Game/Peds/PlayerPed.cpp,?FindNextWeaponLockOnTarget@CPlayerPed@@QAE_NPAVCEntity@@_N@Z,matching,1376,90,83ed90,48,cc,83ed90
 60ea90,src/Game/Peds/PlayerPed.cpp,?ProcessControl@CPlayerPed@@UAEXXZ,matching,3616,90,,,,
 851770,src/Game/Peds/PlayerPed.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
