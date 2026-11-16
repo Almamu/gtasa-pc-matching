@@ -565,17 +565,17 @@ void CGameLogic::ForceDeathRestart()
 
 void CGameLogic::StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther)
 {
-    CPlayerPed *pPed = CWorld::Players[Player].pPed;
     CPhysical *pPlayerPhysical;
 
-    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+    if (CWorld::Players[Player].pPed->m_nPedFlags.bInVehicle && CWorld::Players[Player].pPed->m_pMyVehicle)
     {
-        pPlayerPhysical = pPed->m_pMyVehicle;
+        pPlayerPhysical = CWorld::Players[Player].pPed->m_pMyVehicle;
     }
     else
     {
-        pPlayerPhysical = pPed;
-        if (!pPed->GetIsStanding() && !pPed->GetPedIntelligence()->GetTaskJetPack())
+        pPlayerPhysical = CWorld::Players[Player].pPed;
+        if (!CWorld::Players[Player].pPed->GetIsStanding() &&
+            !CWorld::Players[Player].pPed->GetPedIntelligence()->GetTaskJetPack())
             return;
     }
 

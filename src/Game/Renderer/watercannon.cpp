@@ -252,12 +252,14 @@ void CWaterCannon::Render()
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 }
 
-// FAKEMATCH (#2518): one unused valued local; without it the squared distance's x term subtracts its two
-// GetPosition().x the other way round (any count but a multiple of four matches; Android's vWaterSpeed/vWaterPos
-// references and its chained Min/Max assignments change the code)
+// The hit block declares Android's vWaterSpeed and vWaterPos references (the DWARF's, 373/374, no location) and passes
+// them to the event, which keeps the squared distance's x term the original's: they replace #2518's unused local (tagm,
+// 2026-11-16). The pushes are written as libGTASA's columns order them (385/390: outer `*` 48, inner `*` 77, `.x` 92,
+// `-` 94; 387: `fPush` 11, `*` 17), each line spelled alike (390 is 385 less `float `, column for column). Reading
+// vWaterSpeed in the pushes or their tests doesn't match (332 and 405 bytes); the columns don't choose that spelling,
+// since the constants' names are unknown. Android's chained Min/Max assignments change the code.
 void CWaterCannon::PushPeds()
 {
-    Int32 nUnused = 0;
     Int32 i, Point;
     float MinX = 10000.0f, MaxX = -10000.0f, MinY = 10000.0f, MaxY = -10000.0f, MinZ = 10000.0f, MaxZ = -10000.0f;
     float DistSqr;
@@ -298,7 +300,9 @@ void CWaterCannon::PushPeds()
 
                         if (DistSqr < 5.0f)
                         {
-                            CEventHitByWaterCannon event(aPoints[Point], aSpeed[Point]);
+                            const CVector &vWaterSpeed = aSpeed[Point];
+                            const CVector &vWaterPos = aPoints[Point];
+                            CEventHitByWaterCannon event(vWaterPos, vWaterSpeed);
                             pPed->GetPedIntelligence()->AddEvent(event, false);
 
                             pPed->SetIsStanding(false);
@@ -306,12 +310,12 @@ void CWaterCannon::PushPeds()
 
                             pPed->ApplyMoveForce(CVector(0.0f, 0.0f, CTimer::GetTimeStep()));
 
-                            float fPush = (aSpeed[Point].x * unk_872a28 - pPed->m_vecMoveSpeed.x) * unk_872a2c;
-                            if (aSpeed[Point].x * fPush > 0.0f)
+                            float fPush = unk_872a2c * (unk_872a28 * aSpeed[Point].x - pPed->m_vecMoveSpeed.x);
+                            if (fPush * aSpeed[Point].x > 0.0f)
                                 pPed->m_vecMoveSpeed.x += fPush;
 
-                            fPush = (aSpeed[Point].y * unk_872a28 - pPed->m_vecMoveSpeed.y) * unk_872a2c;
-                            if (aSpeed[Point].y * fPush > 0.0f)
+                            fPush = unk_872a2c * (unk_872a28 * aSpeed[Point].y - pPed->m_vecMoveSpeed.y);
+                            if (fPush * aSpeed[Point].y > 0.0f)
                                 pPed->m_vecMoveSpeed.y += fPush;
 
                             RwV3d pos = pPed->GetPosition();

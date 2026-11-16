@@ -550,150 +550,97 @@ void CSprite::RenderOneXLUSprite_Rotate_2Colours(float ScreenX, float ScreenY, f
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
-// (asm3, 2026-11-15) The colour members read through `const volatile CRGBA &` casts, for the dependence edges idasched
-// found missing: 108 bytes (from 54), the loads pinned in the wrong places.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 754ff0 (by hand: the only close Steam function; 70e2d0's is 755120). VC10
-// is 6 bytes off it, one swap of the same kind as cl 13's gap: Steam stores vertex 1's colour before loading
-// TopRightrgba, VC10 loads the pointer first. No form tested.
-// (fresh2, 2026-11-15) Checked against #2305's memory-edge rule for the extra dependence edges idasched found missing.
-// Reading CSprite::m_f2DNearScreenZ and m_fRecipNearClipPlane at each use, so that each global load gets an edge from
-// every earlier store through maVertices, gives 22 masked: it adds reloads, and the size grows to 293. So the original
-// copies them into locals as the DWARF's const floats say, and the edges have to come from somewhere else. The DWARF's
-// `pv` with `&pv[n]` gives the same 7. line-diff shows only the two declarations' widths (`const float`, the first one
-// two characters wider than `const float fScreenZ = `), which don't change code.
-// (idasched, 2026-11-14) Replayed with C2's own pick rule (symptom 2026-11-14-2251): not a tie. At the first
-// difference `fst [eax+12]` (n15, 128001) and `xor edx, edx` (n19, 130048) issue in one cycle (one x87 and one integer
-// node), in priority order; the original's order needs n15's height + succs >= n19's (2 more than now). No region end
-// from node 51 to 81 and no single extra node in a natural place does it; nudging n15 +2, n41 -12, n39 +6 and n60 -3
-// (x1024) reproduces the whole region, so the original's dependence graph has other edges.
-// (solo48, 2026-11-14) The DWARF's `pv` stepped with `pv++` gives `add eax, 1Ch` between the vertices, which the
-// original lacks. `pv` indexed (`&pv[n]`) with the const floats gives the same 54 bytes. Each vertex's rows run X, Y
-// (Z folded in), a line with no code, RecipZ, another line with no code, U and V, colour. Vertex 3 has the second of
-// those lines ahead of RecipZ. On D3D9 RwIm2DVertexSetCameraZ is `/* Nothing */`, so those lines move no code.
-// (solo16, 2026-11-14) The original's DWARF declares fScreenZ and fRecipCameraZ `const float` (and a `pv` pointer);
-// `const` changes nothing (54 bytes). Its line table keeps each vertex's stores in this statement order.
-// (osched, 2026-11-13) Lined up with the region's nodes, the original issues each vertex's `xor edx, edx` (n19, n40,
-// n60) later and BottomRightrgba's pointer load (n41) later; the xor's priority counts every later edx write in the
-// region. No node probe moves it: `(float)(double)x` and an inline taking `const float &` on 1-8 screen x/y add no node
-// to a copy, and nested brackets round `x * 1.0f` fold away (all 54 bytes).
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). one capped region (82
-// nodes, no #615): `xor edx, edx` (n19, prio 130048, h=101) beats `fst [eax+12]` (n15, 128001, h=100); heights run to
-// the region's end, so the original's first break (and every height) sits elsewhere: the block's node count before the
-// break differs. Not single-use named floats or bracketed arguments for 1-4 of vertices 1-3's screen x/y (all 54: they
-// add no node here) [13/54]
-// (schd, 2026-11-13) Scheduler log: one region, no bracket pseudo-instructions, so the 80-instruction region break
-// can't be moved by brackets. The colour pointers' loads (`mov esi, _xxxrgba$[esp]`) carry the +32768 memory-read
-// bonus and issue as soon as esi is free, ahead of the stores the original keeps before them; the `mov dh`/`mov dl`
-// partial-register edges are 7 cycles. Not solved.
-// Also tried (tiny4, 2026-11-12): the rectangle's edges read into locals first (95), the colours through local
-// references, fRecipCameraZ declared first (29): no better than 13.
-// Also tried (gp3b, 2026-11-12, batch variants, ~1100 compiled): a 2-round greedy over every gen.py generator (each
-// statement moved within 10 of its place, swaps, call brackets): 9 normalised instructions at best (from 13) with
-// vertex 2's ScreenX set just before its colour; Y before X for vertices 0, 1 or 3 (with or without that), the near-
-// plane values read straight from the statics: worse.
-// Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
-// differently.
-// Only scheduling differs: the original keeps each vertex's stores in statement order, where this interleaves the
-// colour packing with the next vertex's stores (statement orders tried: XYZRCUV, XYZRUVC, XYCZRUV, XYZURVC). Android's pv++
-// form and the members read in place of the two locals are further off (n3c2)
+// FAKEMATCH (#2826): Android and the DWARF step the one `pv` with `pv++;`, which gives an `add eax, 1Ch` between the
+// vertices that the original lacks. Setting pv again for each vertex in the same place gives the original's
+// scheduling: cl's scheduler then keeps each vertex's stores ahead of the next vertex's, as the original does.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, const CRGBA &TopLeftrgba,
                              const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {
-    float fScreenZ = m_f2DNearScreenZ;
-    float fRecipCameraZ = m_fRecipNearClipPlane;
+    const float fScreenZ = m_f2DNearScreenZ;
+    const float fRecipCameraZ = m_fRecipNearClipPlane;
 
-    RwIm2DVertexSetScreenX(&maVertices[0], Rectangle.left);
-    RwIm2DVertexSetScreenY(&maVertices[0], Rectangle.bottom);
-    RwIm2DVertexSetScreenZ(&maVertices[0], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[0], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
+    RwIm2DVertex *pv = maVertices;
 
-    RwIm2DVertexSetScreenX(&maVertices[1], Rectangle.right);
-    RwIm2DVertexSetScreenY(&maVertices[1], Rectangle.bottom);
-    RwIm2DVertexSetScreenZ(&maVertices[1], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[1], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[1], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[1], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, Rectangle.left);
+    RwIm2DVertexSetScreenY(pv, Rectangle.bottom);
+    RwIm2DVertexSetScreenZ(pv, fScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
+    pv = &maVertices[1]; // FAKEMATCH (#2826): Android steps with pv++, which adds `add eax, 1Ch`
 
-    RwIm2DVertexSetScreenX(&maVertices[2], Rectangle.right);
-    RwIm2DVertexSetScreenY(&maVertices[2], Rectangle.top);
-    RwIm2DVertexSetScreenZ(&maVertices[2], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[2], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[2], TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, Rectangle.right);
+    RwIm2DVertexSetScreenY(pv, Rectangle.bottom);
+    RwIm2DVertexSetScreenZ(pv, fScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
+    pv = &maVertices[2]; // FAKEMATCH (#2826)
 
-    RwIm2DVertexSetScreenX(&maVertices[3], Rectangle.left);
-    RwIm2DVertexSetScreenY(&maVertices[3], Rectangle.top);
-    RwIm2DVertexSetScreenZ(&maVertices[3], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[3], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[3], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[3], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, Rectangle.right);
+    RwIm2DVertexSetScreenY(pv, Rectangle.top);
+    RwIm2DVertexSetScreenZ(pv, fScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
+    pv = &maVertices[3]; // FAKEMATCH (#2826)
+
+    RwIm2DVertexSetScreenX(pv, Rectangle.left);
+    RwIm2DVertexSetScreenY(pv, Rectangle.top);
+    RwIm2DVertexSetScreenZ(pv, fScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// (asm14, 2026-11-16) A dead flag block reading the four colours' members (C1 numbers) ahead of the stores: the same
-// bytes.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 755120 (by hand: the closest Steam function). VC10 is 88 bytes (37 masked
-// instructions) off it; no form tested.
-// (fresh2, 2026-11-15) As 70e1c0: line-diff shows only the two declarations' widths (`const float`), and none of
-// tonight's exact rules other than the scheduler's (#2528, already replayed by idasched) applies. The stores' order is
-// fixed by priorities and dependence edges inside one 81-instruction region.
-// (idasched, 2026-11-14) Not a tie either (symptom 2026-11-14-2251): the original issues the y store (n10) and the
-// BottomLeftrgba load (n18) ahead of x's fld/fstp and the `xor edx`, which needs other readiness, not only other
-// priorities; no single-node priority change gets past the 6th instruction.
-// (osched, 2026-11-13) Lined up with the region's nodes, the original issues vertex 1's z/rhw stores (n33, n34), its
-// v store (n37) and vertex 2's `fld st(1)` (n53) later than ours: the same kind of priority difference as 70e1c0.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: region (no #615). as 70e1c0: one capped
-// region, `mov [eax+4], ecx` and the first vertex's stores issue in another order than the original's [35/148]
-// Draft, kept outside #ifdef NONMATCHING: with only its declaration, the 2D sprite functions that call it compile
-// differently.
-// Only scheduling differs: the original stores the first vertex's y before its x and keeps each vertex's stores in
-// statement order, where this interleaves the colour packing with the next vertex's stores
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: 35 -> 31 only by declaring fRecipCameraZ after vertex 0's screen y and setting vertex 2's colour before its RecipCameraZ. Not kept.
+// FAKEMATCH (#2826): as above, pv is set again for each vertex where Android has pv++.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                              float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
                              const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
 {
-    float fNearScreenZ = m_f2DNearScreenZ;
-    float fRecipCameraZ = m_fRecipNearClipPlane;
+    const float fNearScreenZ = m_f2DNearScreenZ;
+    const float fRecipCameraZ = m_fRecipNearClipPlane;
 
-    RwIm2DVertexSetScreenX(&maVertices[0], x3);
-    RwIm2DVertexSetScreenY(&maVertices[0], y3);
-    RwIm2DVertexSetScreenZ(&maVertices[0], fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[0], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
+    RwIm2DVertex *pv = maVertices;
 
-    RwIm2DVertexSetScreenX(&maVertices[1], x4);
-    RwIm2DVertexSetScreenY(&maVertices[1], y4);
-    RwIm2DVertexSetScreenZ(&maVertices[1], fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[1], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[1], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[1], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, x3);
+    RwIm2DVertexSetScreenY(pv, y3);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
+    pv = &maVertices[1]; // FAKEMATCH (#2826): Android steps with pv++, which adds `add eax, 1Ch`
 
-    RwIm2DVertexSetScreenX(&maVertices[2], x2);
-    RwIm2DVertexSetScreenY(&maVertices[2], y2);
-    RwIm2DVertexSetScreenZ(&maVertices[2], fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[2], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[2], TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, x4);
+    RwIm2DVertexSetScreenY(pv, y4);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
+    pv = &maVertices[2]; // FAKEMATCH (#2826)
 
-    RwIm2DVertexSetScreenX(&maVertices[3], x1);
-    RwIm2DVertexSetScreenY(&maVertices[3], y1);
-    RwIm2DVertexSetScreenZ(&maVertices[3], fNearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[3], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[3], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[3], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
+    RwIm2DVertexSetScreenX(pv, x2);
+    RwIm2DVertexSetScreenY(pv, y2);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
+    pv = &maVertices[3]; // FAKEMATCH (#2826)
+
+    RwIm2DVertexSetScreenX(pv, x1);
+    RwIm2DVertexSetScreenY(pv, y1);
+    RwIm2DVertexSetScreenZ(pv, fNearScreenZ);
+    RwIm2DVertexSetRecipCameraZ(pv, fRecipCameraZ);
+    RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
+    RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
+    RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
 float CSprite::CalcHorizonCoors()

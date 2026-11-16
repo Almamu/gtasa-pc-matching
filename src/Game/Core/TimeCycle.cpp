@@ -520,10 +520,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     WInt = CWeather::InterpolationValue;
 
-    Int16 OldType = CWeather::OldWeatherType;
-    Int16 NewType = CWeather::NewWeatherType;
-    unk_b7cb20 = OldType;
-    unk_b7cb24 = NewType;
+    unk_b7cb20 = CWeather::OldWeatherType;
+    unk_b7cb24 = CWeather::NewWeatherType;
 
     if (currentTCB)
     {
@@ -537,16 +535,16 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     WInt2 = 1.0f - WInt;
 
     CColourSet OldWeather, NewWeather;
-    CColourSet OldWeatherOldTime(nSample1, OldType);
-    CColourSet OldWeatherNewTime(nSample2, OldType);
-    CColourSet NewWeatherOldTime(nSample1, NewType);
-    CColourSet NewWeatherNewTime(nSample2, NewType);
+    CColourSet OldWeatherOldTime(nSample1, CWeather::OldWeatherType);
+    CColourSet OldWeatherNewTime(nSample2, CWeather::OldWeatherType);
+    CColourSet NewWeatherOldTime(nSample1, CWeather::NewWeatherType);
+    CColourSet NewWeatherNewTime(nSample2, CWeather::NewWeatherType);
 
     float SmogReduction = CMaths::Min(1.0f, CMaths::Max(0.0f, (TheCamera.GetPosition().z - 20.0f) / 200.0f));
     if (SmogReduction > 0.0f)
     {
         float SmogReduction2 = 1.0f - SmogReduction;
-        switch (OldType)
+        switch (CWeather::OldWeatherType)
         {
         case WEATHER_EXTRASUNNY_SMOG_LA:
         {
@@ -566,7 +564,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         }
         }
 
-        switch (NewType)
+        switch (CWeather::NewWeatherType)
         {
         case WEATHER_EXTRASUNNY_SMOG_LA:
         {
