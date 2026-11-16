@@ -2276,6 +2276,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // the ped arm, the lock-on's `return false` jumping to the last one, 20 masked as before; the ped arm jumping to the
 // other arm's store (40) or to its SetWeaponLockOnTarget (59); the spray can's lock-on jumping to the last return
 // true (32).
+// (dA, 2026-11-16) pair2's lead (the latch tie follows the dropped ranges' first-pass ids, as in 51b850) doesn't hold
+// here: 1 to 12 unused `int32 nPadN = 0;` ahead of the ped pool, and 1 to 16 at the function's top, each with asm9's
+// dead read in place, give the dead read's own bytes exactly (the latch's slots still swapped). As asm10 found, the two
+// pieces are ordered by their drop prios (pool -176, tv1617 -182), and pads move neither.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

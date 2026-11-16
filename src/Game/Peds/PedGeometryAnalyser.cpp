@@ -230,6 +230,12 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // the multiply is at 466:34 and the doubling at :44. The sizes and lengths are plain `float` in the DWARF. The middle
 // operator of each Offset line has 3 characters on each side (aligned text, no room for brackets). All of these
 // together leave the draft at 23 masked, as cl ranks the operands of a `*` or `+` itself, so none is applied.
+// (dA, 2026-11-16) Pass 18's levers have no site here. Every DWARF local is declared in this text at its block (the
+// function's `i`, which the DWARF has as const 0, is the corners loop's), the inlined operators sit on the lines this
+// text has them on (462, 479-480, 492-493, 505-506, 521-524; the corners' two products once each, as clang's CSE leaves
+// them), and the DWARF's `int i;` is at 395 with the box loop's row at 396, so the FLT_MAX stores have no line after the
+// locals as in Android's text: they're in the row-less 381-388, ahead of ped_base (389), as written here. Both sphere-loop swaps (5f2213, 5f230d) come from the same
+// address after strength reduction (array + i * 20, reloaded from pColData after FromMultiply), so it stays by index.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
