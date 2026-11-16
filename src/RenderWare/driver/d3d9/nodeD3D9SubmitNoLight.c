@@ -311,6 +311,24 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    inside each arm, or src set once at the top. The only other drop of note is the numIndices assignment in the test
    (186 / 92). A volatile vertices with the for-loop form is 217 / 122. Requirement unchanged: vertices' pieces get no register and the src webs don't
    pull a vertices piece into ebx; the bytes say the loops are do-while */
+/* (rw80, 2026-11-16) Colour logs (sphook) of the draft, the volatile src++ (111) and the one-for variant (99). In all
+   three the first pass is the same: vertices' whole web (prio -69, weight 22, nine uses) is dropped when indices takes
+   ebp. The difference is in the PIECES made from it afterwards. In the draft, the entry def joins one piece with the
+   unindexed path's and the fallbacks' reads (weight 4, takes ebx ahead of the zero), and the small path's loop reads
+   get no piece (memory, as in the SDK object). In both better variants the entry def is in NO piece (a def and a store,
+   so memory: the SDK object's entry, zero in ebx), but the small path's loop reads get esi pieces where the SDK object
+   keeps primCount in esi and reloads vertices every trip. VC6's piece builder (C2 107448ef, fed by 1074449e and
+   10744725) joins a block into a piece when the value is in a register on some path in and is read later on some path
+   out, so the CFG decides, not only the uses: what cuts the entry def off in the one-for variant is the for's
+   UNFOLDED guard (`test edi, edi; jbe`), an extra block and edge in the textured arm. Walking pointers with only the
+   loop header changed show it: `for (i = 0; i < numVertices; i++)` is 99 / 64 (all four loops 171 / 75), while
+   `for (i = numVertices; i > 0; i--)`, `i != 0`, `while (i-- > 0)`, and the do-while inside `if (i)` or
+   `if (numVertices > 0)` compile to the draft's bytes (226), since VC6 folds a guard that the earlier
+   `numVertices > 0` test already decides. The SDK object has no guard, so this isn't its form. Declaring src and i in
+   each arm (or a static copy helper, which inlines to the same) gives 216 / 82: the masked count falls but the entry
+   stays ours. Per-arm or renamed copies of vertices, `!useTexCoords` arms, two ifs, increments in other orders or in the
+   loop test all give 226 or worse. Requirement: the SDK's CFG cuts vertices' entry def off its later reads (as the
+   guard's edge does) while the small path's loop reads stay pieceless, so the indexed primCount piece takes esi */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
