@@ -707,9 +707,10 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
             pPed->m_nPedFlags.bRenderPedInCar = false;
         {
             int iTargetDoor = 0;
+            const int iSeat = ScriptParams[3];
 
-            if (ScriptParams[3] >= 0)
-                iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, ScriptParams[3]);
+            if (iSeat >= 0)
+                iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat);
             CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
             task.SetIsWarpingPedIntoCar();
             task.ProcessPed(pPed);

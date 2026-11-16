@@ -227,8 +227,8 @@ void CTheScripts::UndoEntityInvisibilitySettings()
 }
 // Android's, with PC's differences: 830 (DISPLAY_TEXT) has no line limit, label checks or aspect correction and stores
 // the script's coordinates as they are; 845 and 897 convert with single constants; the flag of 825, 845, 854, 868 and 870
-// is cleared first and set when true; 816 and 817 go through pPlayer. 825 and 854 swap through their own temporary:
-// the original keeps it in another frame slot than 845's temp_float.
+// is cleared first and set when true; 816 and 817 go through pPlayer. 825 and 854 swap through their own temporary
+// (tagged below).
 Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -242,7 +242,10 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
-    float temp_swap;  // ours: 825's and 854's swaps
+    // FAKEMATCH (#2387): temp_swap isn't in libGTASA's DWARF, which has only temp_float for this role (Android swaps
+    // 825's and 854's bounds through temp_float). With temp_float the swap's store goes to temp_float's slot
+    // ([esp+38h], not [esp+3Ch]): 203 bytes differ from +602.
+    float temp_swap;
     Int16 NumberOfEnts;
     Int32 PickupIndex, ActualIndex;
     Int16 GarageIndex;
