@@ -1229,6 +1229,11 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) With registers and esp slots masked: 269 lines, and no statement difference was found in them. Every
+// constant, mask, call and argument agrees except 370, which is an immediate here and ebx in the original (tri3's
+// lead). The rest is where `this` and &pObject live: the original reloads `this` (`mov eax, [esp + n]; mov eax, [eax
+// + 4]`) where this keeps &pObject (`add eax, 4; mov eax, [eax]`), the mine loops enter through a `jmp` with their
+// pool values held, and the merged money/GiveDelayedWeapon tails follow from those.
 // (shape, 2026-11-15) The backward `jne 0x457bde` (457cbd) #2583's sweep counted as a loop isn't one, and no helper
 // or inline is missing: 457bde is the `if (bPickedUp)` test after the weapon block (J), and the jump comes from the
 // empty-slot arm (T: the 1500 ms test and PlayerCanPickUpThisWeaponTypeAtThisMoment, Android's then-arm

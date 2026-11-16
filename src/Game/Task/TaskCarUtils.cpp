@@ -1194,6 +1194,10 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (asm27, 2026-11-16) With registers and esp slots masked: 55 lines, 33 of them the EH table after the code. None is a
+// statement. Left: the prologue's push order; the DotProduct's x87 order (the original takes z*z + y*y, then x*M,
+// where this takes x*M first); and the EH state 4, kept in ebx for a dword and a byte state store in the original and
+// stored as two immediates here.
 // (dB, 2026-11-16) The blend block's `vecOffset = vecOffset - m_vInitialBlendVector * fBlendDelta;` is one statement, as
 // libGTASA has it: CVector's operator* and operator- are both inlined at 2597, whose row sits at vecOffset's `=` (column
 // 13), and vecDiffToBlend (2576) has no location, so it's declared and never used. Same bytes as Android's two lines.

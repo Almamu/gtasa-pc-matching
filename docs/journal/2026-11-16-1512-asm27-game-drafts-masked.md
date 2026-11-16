@@ -15,15 +15,17 @@ through `try-func.py --draft --keep` and reads the object.
 - `CVehicle::DoVehicleLights` (6e1a60): 24 masked. No statement differences, only lightFxId1's and dotProd's ranges
   (x6e's requirement).
 - `CMenuManager::PrintMap` (575130): 10 masked. No statement differences, only x57's two products' operand rank.
+- `CPickup::Update` (457410), taken once #2859 merged: 269 masked. No statement differences: 370 is in ebx in the
+  original, and the rest is where `this` and &pObject live.
+- `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0), released by dB: 55 masked, 33 of them the EH table. No
+  statement differences: the push order, the DotProduct's x87 order, and EH state 4 in ebx.
 
 **Learned:** symptom 2026-11-16-1512. cl keeps an equality compare's operand order, and an inlined operator's
 libGTASA columns say which load is `this`. So a flipped `cmp` in the masked diff is a source order that the columns
 can settle.
 
 **Skipped:**
-- Live claims: 5f1fa0, 629920 and 60dc50 (zsrv dA, with #2861 open); 63e990 and 6d85f0 (dC); 6513a0 (dB, with
-  #2859 open); and 527fa0 (cam5).
-- 457410: dB released it, but #2859 (open) edits its note, so I left it alone.
+- Live claims: 5f1fa0, 629920 and 60dc50 (zsrv dA, with #2861 open); 63e990 and 6d85f0 (dC); and 527fa0 (cam5).
 
 **Next:** once those claims are released, run the masked diff on the skipped drafts. Then check every inlined
 operator compare in the other drafts against libGTASA's columns.
