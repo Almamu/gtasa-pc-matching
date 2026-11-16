@@ -904,6 +904,21 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (pm3, 2026-11-16) Code unchanged. #2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
+// measured with the commute log and #2513's pool replay (slack.py): c0 (early temps) has slack 0 and deficit 32, c1
+// (locals, $T, inline params) slack 16 and deficit 16, and the last c1 pool ahead of the late temps (1376) is opened by
+// the black border CRects' split members. (1) DWARF locals: Menu_MapRender adds nothing ahead of the loop; `Int32 i, j;`
+// ahead of xxx or max_n leaves every tv and $T. (2) Getters: CTimer::GetCurrentTimeInPauseMode() at the three timer
+// reads opens a c0 pool (+32, late count unchanged). (3) One-column macros: there are no libGTASA rows for this
+// function; MAP_R/MAP_B/MAP_L/MAP_T macros with their own brackets add two parens to the tests (+32, 47 masked).
+// (4) No switch, and code follows both loops, so neither `return;` for `break;` nor a shared return applies. (5) No
+// header inline used ahead of the loop (CRect, CVector2D, StretchX/Y) has a bracket to drop. Also no change: the timer
+// block as `if (!m_field78) {...} else {...}`, the first DrawRect's sizes cast to float, the zoom's first test as
+// `MAP_OFFSET_X + 140.0f < ScreenPos.x`, and either operand order of the test's sums and products; each section-test
+// compare written the other way round moves the tvs +2 (wrong way). Unused-int pads move only c1's count (position
+// doesn't matter): with k = 4, 8, 12, 16 the test's $Ts become 879/893/1025/1029, 819/1025/1029/1033, 759/1029/1033/
+// 1037 and 731/1033/1037/1041, so k = 4 needs d in 2..6 for the third product and 10..11 for the fourth, k = 8 needs
+// d < 0 for the second: no k > 0 works, and d = 12 or 13 at k = 0 is the only solution.
 // (x57, 2026-11-16) Code unchanged; the requirement is now exact. The 8 masked lines are the CRect's last two products
 // (fld [mem]; fmul st(1) where the original has fmul [mem], each with a later fstp st(0)) and the zone loop's alignment
 // jmp/lea that follows from those bytes. By the rules: no DWARF local can be added (Android's PrintMap is empty;

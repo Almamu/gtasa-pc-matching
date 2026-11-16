@@ -733,7 +733,8 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
     return true;
 }
 
-// PC's assigns the bonnet's speed in each branch, with no local
+// PC's assigns the bonnet's speed in each branch, with no local; libGTASA has the same form, inlining SetMoveSpeed (1035)
+// and GetMatrix (1031, 1037)
 void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
 {
     if (m_pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR)
@@ -742,12 +743,12 @@ void CTaskSimpleKillPedWithCar::DamageCarBonnet(const CPed *pPed) const
     if (!pBonnet)
         return;
     if (rand() * (1.0f / RAND_MAX) > 0.5f)
-        pBonnet->m_vecMoveSpeed =
-            pPed->m_vecMoveSpeed + 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
+        pBonnet->SetMoveSpeed(pPed->m_vecMoveSpeed + 0.1f * m_pVehicle->GetMatrix().GetRight() +
+                              0.5f * m_pVehicle->GetMatrix().GetUp());
     else
-        pBonnet->m_vecMoveSpeed =
-            pPed->m_vecMoveSpeed - 0.1f * m_pVehicle->m_pMat->GetRight() + 0.5f * m_pVehicle->m_pMat->GetUp();
-    pBonnet->ApplyTurnForce(10.0f * m_pVehicle->m_pMat->GetUp(), m_pVehicle->m_pMat->GetForward());
+        pBonnet->SetMoveSpeed(pPed->m_vecMoveSpeed - 0.1f * m_pVehicle->GetMatrix().GetRight() +
+                              0.5f * m_pVehicle->GetMatrix().GetUp());
+    pBonnet->ApplyTurnForce(10.0f * m_pVehicle->GetMatrix().GetUp(), m_pVehicle->GetMatrix().GetForward());
 }
 
 const float CTaskSimpleHurtPedWithCar::ms_fDamage = 30.0f;

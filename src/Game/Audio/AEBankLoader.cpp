@@ -149,6 +149,13 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (asm25, 2026-11-16) With NumBytes stored first, as the original has it, the BankOffset reload comes back, but
+// NumSectors is then computed in the difference's own register (`shr eax, 0Bh; add eax, 2; mov edi, eax`) with no
+// `mov esi, ecx` copy: `pRequest->NumBytes = Size = NextOffset - pSound->BankOffset;` (104 masked against this one's
+// 19), `pRequest->NumBytes = NextOffset; pRequest->NumBytes -= pSound->BankOffset;` with NumSectors read from the
+// member (72), `pRequest->NumBytes = NextOffset - pSound->BankOffset;` with Offset and Sector next (67), and
+// `Size = NextOffset; Size -= ...; pRequest->NumBytes = Size;` (104). So the store-first order also needs Size to
+// stay a separate range from NumSectors, and none of these keeps it.
 // (asm24, 2026-11-16) A greedy and a beam (width 6) search over 339 volatile-read, KeepIt and dead-read probes of the
 // locals and member reads: nothing below 15 masked (the volatile reads 15-23).
 // (wl14b, 2026-11-16) Why no form of this shape can win the tie: pSound and NextOffset are both defined once in each

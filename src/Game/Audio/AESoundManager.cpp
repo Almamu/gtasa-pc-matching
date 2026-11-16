@@ -466,7 +466,9 @@ void CAESound::CalculateVolume()
         // Read into a local first, the getter is copy-propagated back to the member, as the original's fdiv does.
         NormalisedDistance = GetRollOffFactor();
         NormalisedDistance = Distance / NormalisedDistance;
-        m_ListenerVolume = CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
+        // FAKEMATCH (#2814): m_EmittedVolume where Android calls GetEmittedVolume() and libGTASA inlines it on this
+        // line (743): with the getter, in this order or Android's, the frame grows by 4 (84 bytes off)
+        m_ListenerVolume =CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
                            CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition) + m_EmittedVolume;
     }
 
