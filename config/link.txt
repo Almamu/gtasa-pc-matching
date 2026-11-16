@@ -23537,9 +23537,14 @@ rdata/00858378.asm
 rdata/00858380.asm
 rdata/00860ab0_aVectorTTooLong.asm
 rdata/00868af0_aCscopcarsf.asm
+rdata/0086b300_unk_86b300.asm
+rdata/0086b958_unk_86b958.asm
 rdata/00870b50_vt__CTask_870B50.asm
 rdata/00879410_unk_879410.asm
 rdata/00881510_aUnableToEmmulateW.asm
+rdata/008830b0_unk_8830b0.asm
+rdata/00883270_aDeflate1_1_3Copyrigh.asm
+rdata/008843d0_a__IdRenderwareRw36activeRwsdkToolQuatRtquat_c1.asm
 rdata/00889520_unk_889520.asm
 rdata/00891520_eh_frames_4b17f0.asm
 rdata/00899570_eh_funcinfo_63c670.asm
@@ -23552,6 +23557,13 @@ data/008c4120_specialPedsVoiceNames.asm
 data/008cc160_unk_8cc160.asm
 data/008d4190_aPolice_sf.asm
 data/008dcf10_unk_8dcf10.asm
+data/008dedf4_a1_0_12.asm
+data/008e0254_unk_8e0254.asm
+data/008e02c8_aErrorDecodingC.asm
+data/008e0e40_z_errmsg.asm
+data/008e21fc_aInvalidCombina.asm
+data/008e2a08_unk_8e2a08.asm
+data/008e2b24_a_dds.asm
 bss/008e4000_streamingThreadId.asm
 bss/00946750_unk_946750.asm
 bss/009601f0_unk_9601f0.asm
@@ -23591,6 +23603,8 @@ bss/00c7c5b0_unk_c7c5b0.asm
 bss/00c87ac0_cullZoneCount3.asm
 bss/00c920d0_arrayOfVideomode.asm
 bss/00c9a4c0_unk_c9a4c0.asm
+bss/00c9abd8_unk_c9abd8.asm
+bss/00c9abe0_unk_c9abe0.asm
 text_ha/00c9e000_unk_c9e000.asm
 rwdseg/00caf000_unk_caf000.asm
 rsrc/00cb0000.asm

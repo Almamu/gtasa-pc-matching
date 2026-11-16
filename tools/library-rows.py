@@ -119,7 +119,8 @@ def known_names():
             with open(os.path.join(folder, name), errors="replace") as f:
                 names.update(re.findall(r"^public (\S+)", f.read(), re.M))
     for library in libraries.libraries():
-        names.update(r["label"] for r in libraries.read_file(os.path.join(libraries.FOLDER, library + ".csv")))
+        for suffix in (".csv", libraries.DATA_SUFFIX):
+            names.update(r["label"] for r in libraries.read_file(os.path.join(libraries.FOLDER, library + suffix)))
     for kind, column, into in (("labels", "label", names), ("aliases", "name", aliases)):
         for folder, _, files in os.walk(os.path.join(ROOT, "config", kind)):
             for name in files:

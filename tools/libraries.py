@@ -11,11 +11,15 @@ the archive and the section of that member it's in (numbered from 1, as dumpbin 
 for it, its slot's size and the fill after it. A member built with /Gy has a section per function; one built without
 it has one .text for several of them, and then that section takes its first function's slot and the ones after it,
 their rows naming the same section, and only the last fill counts. A file of asm/ that starts in a slot is replaced.
+config/libraries/<library>-data.csv has the library's data sections the same way (library-data.py writes it): a row
+where each starts and one for each label of the asm inside it, as the rest of the build still calls the data by those,
+with the library's name there if it has one.
 
 Nothing of a library of deps/ is committed, and nothing of a library is changed but what the build has to: each member a row names is
 taken out of the archive, its placed sections get the name the script places them by (.f<address>, as a compiled
-function's), and the rest of it is discarded. What the placed code references outside the placed sections is still
-the asm's, the library's data above all: config/libraries/<library>-references.csv gives each such symbol the asm's
+function's), and the rest of it is discarded. What the placed code and data reference outside the placed sections is
+the asm's (data the linker kept another object's copy of, the C runtime's, a constant the game has too):
+config/libraries/<library>-references.csv gives each such symbol the asm's
 label at its address, and the symbol is made an undefined one of that name, as build.ready_object does with a compiled
 file's statics. A row with no member is for the name in every member, as an external is one name to all of them; one with
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
@@ -40,6 +44,9 @@ MEMBER_HEADER = 60
 IMPORT_OBJECT = b"\0\0\xff\xff"
 # members are named by the path they were built at, \qtml\buildresults\...\SoundShim.obj
 BACKSLASH = "\\"
+# <library>-data.csv has the data placed from the objects, as <library>.csv has the code (tools/library-data.py)
+DATA_SUFFIX = "-data.csv"
+CODE, DATA = "code", "data"
 
 
 def libraries():
@@ -56,11 +63,12 @@ def read_file(path):
 
 
 def read():
-    """Every library's functions by address, each row with its library."""
+    """Every library's functions and data by address, each row with its library and its kind."""
     rows = {}
     for library in libraries():
-        for row in read_file(os.path.join(FOLDER, library + ".csv")):
-            rows[int(row["address"], 16)] = dict(row, library=library)
+        for kind, suffix in ((CODE, ".csv"), (DATA, DATA_SUFFIX)):
+            for row in read_file(os.path.join(FOLDER, library + suffix)):
+                rows[int(row["address"], 16)] = dict(row, library=library, kind=kind)
     return rows
 
 
@@ -194,8 +202,10 @@ def write(rows=None):
             obj = coff.Object(member)
             os.remove(member)
             for section, address in by_member[name].items():
-                if section >= len(obj.sections) or not obj.sections[section]["flags"] & coff.EXECUTE:
-                    sys.exit(f"{library}: {name} has no code section {section + 1}, which {address:x} is in")
+                code = rows[address]["kind"] == CODE
+                if section >= len(obj.sections) or bool(obj.sections[section]["flags"] & coff.EXECUTE) != code:
+                    sys.exit(f"{library}: {name} has no {'code' if code else 'data'} section {section + 1}, "
+                             f"which {address:x} is in")
             check_symbols(obj, name, by_member[name], rows, placed)
             ready(obj, name, by_member[name], references)
             save(obj, path)
@@ -231,6 +241,9 @@ def check_symbols(obj, member, placed, rows, slot_rows):
     for section, start in placed.items():
         for address in slot_rows[start][5]:
             symbol = rows[address]["symbol"]
+            if not symbol:
+                # a label of the asm's inside data, where the library has no name of its own
+                continue
             at = [s["value"] for s in obj.symbols.values() if s["section"] == section + 1 and s["name"] == symbol]
             if at != [address - start]:
                 sys.exit(f"{member}: {symbol} isn't at {address - start:#x} of section {section + 1}, where {address:x} is")

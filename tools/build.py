@@ -11,7 +11,7 @@ section of its own (coff.split_functions), after which it's placed as cl's code 
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
 and they're placed the same way. Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
 own library files in deps/ at each link, or libsource.py compiles it from the library's source in thirdparty/, and it's placed by
-section as well, its data still the asm's.
+section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
