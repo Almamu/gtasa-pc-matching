@@ -2743,9 +2743,11 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     case 1870:  // COMMAND_SET_INFORM_RESPECTED_FRIENDS
     {
         CollectParameters(3);
-        const int iNumFriends = ScriptParams[2];
-        pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        pPed->GetPedIntelligence()->SetInformRespectedFriends(*(float *)&ScriptParams[1], iNumFriends);
+        const int iPedID = ScriptParams[0];
+        const float fDist = *(float *)&ScriptParams[1];
+        const int iMaxNum = ScriptParams[2];
+        pPed = CPools::GetPedPool().GetAt(iPedID);
+        pPed->GetPedIntelligence()->SetInformRespectedFriends(fDist, iMaxNum);
         return 0;
     }
     case 1871:  // COMMAND_IS_CHAR_RESPONDING_TO_EVENT
