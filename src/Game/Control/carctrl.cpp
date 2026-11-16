@@ -5600,6 +5600,14 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (t426, 2026-11-16) Unchanged, 292 (210 with registers masked). Measured: every combination of five Android-text
+// forms (declaration order, where bComingOutOfOneWayStreet is cleared, LanesToChooseFrom after the one-way test, `Node1
+// == CurrNode`, the one-way operands) 292-316; 1 to 40 unused valued ints 284 at best (10 and up); `Loop < Neighbours &&
+// !bHappyWithNode` with no break in the third loop 255/177 but 0x2a bytes longer than the original. Lead: libGTASA puts
+// the first loop's compare and both counter steps on the `for`'s column (5114:2), where the second and third loops have
+// them at the `<` and `++` columns (5151:23/41, 5186:23/41), so the first loop's header isn't written like the others;
+// and PickNextNodeToChaseCar matched once a dropped local and a different counter variable (both in libGTASA's debug
+// info) were restored, so check this function's loop counters and locals against its DWARF the same way.
 // CURRENT (stalecom, 2026-11-15): 2560 bytes, 292 masked instructions off (rank-drafts on 0233fa941), and 0x30 bytes
 // shorter (3543 against 3591). The code and its order are the original's; registers and slots differ. Rule: cl 13's
 // scratch picker (round-robin eax, ecx, edx from one pointer, #2612, docs/symptoms/2026-11-15-0912-cl-13-hands-out-*),
