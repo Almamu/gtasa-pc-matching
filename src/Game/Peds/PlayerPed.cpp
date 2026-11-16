@@ -1364,6 +1364,10 @@ CPed *CPlayerPed::FindPedToAttack()
     return pTargetPed;
 }
 
+void nullsub_409()
+{
+}
+
 bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 {
     CVector VecPos1;
