@@ -780,6 +780,16 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (r26a, 2026-11-16, VC6 block log) The SDK's copies of `(a+b > c+d) + 1` in both arms of the last EDGEAVAIL term's
+ * ?: (the pass-20 lead) are the late layout pass's `copy` of a join into each jump to it, not source: the block log
+ * here has `copy ... cost=21 limit=20 -> kept` for that join, and the one instruction over the limit is the store of
+ * bestOffset (`mov [esp+6ch], eax`), which the SDK object doesn't have because its arms keep bestOffset in eax. So
+ * the copies follow from the colouring (bestOffset's node has weight -12 here, so it never gets a register), as in
+ * decompiling.md's block-order section. The select is now `currentAttempt = 3; if (preprocess) currentAttempt = 0;`,
+ * which stops VC6 hoisting it out of the pass loop: against the SDK object (= the exe) that's 176 instructions off
+ * against 432 with the ?: (38 against 43 with registers and esp slots masked), though it isn't the original's form
+ * at that line (no neg/sbb; an if/else is if-converted to the SDK's neg/sbb but is 301 / 61). Left: bestOffset in a
+ * register in the arms, and the zero in ecx through the first EDGEAVAIL pair */
 /* (rwworld, 2026-11-15) 432 instructions off rpworld.lib's object (69 masked). The first hunk is loop-invariant
  * hoisting: VC6 computes `preprocess ? 0 : 3` once ahead of the pass loop into a slot of its own and copies it into
  * currentAttempt's slot each pass, where the SDK object reads preprocess and computes it (neg/sbb/and/add) in ebp at
@@ -878,7 +888,11 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
     while (trisUsed < numTris)
     {
-        currentAttempt = preprocess ? 0 : 3;
+        currentAttempt = 3;
+        if (preprocess)
+        {
+            currentAttempt = 0;
+        }
         bestSize = 0;
         if (binListArray[0].head)
         {
