@@ -273,7 +273,27 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    on the stack here, where this gives ebx to the "+ 2 + i * 4" offset that it shares with "+ 1 + i * 4" (the exe
    works out both from the "+ 3" counter at each use; every spelling of the three offsets compiles the same). Those
    shift VC6's round-robin scratch picks, which gives most of the single-register differences further down, and one
-   frame slot (useTangents) is placed lower here than in the exe. */
+   frame slot (useTangents) is placed lower here than in the exe.
+
+   (r75c, 2026-11-16) VC6 colour log with the spill hook, on desc's piece from the prelit test to the switch's first
+   two arms. Its blocks are the same as the exe's (the prelit test, the three prints, the two flag tests, the switch
+   head and dispatch, the two arms; the default arm and the morphing test after the switch are other pieces in both),
+   and it comes up in the second round at prio 1 with weight -2 and eax, ecx and edx free. -2 is 2 for each of its
+   three uses less 2 for each of its four loads (the entry plus one reload per print), so VC6 leaves it in memory and
+   splits it at its loads. It needs weight 1 or more, i.e. two more references to desc inside it that make no code.
+   Probes (volatile byte reads, not kept) show it: one read before the useNormals test and one before the useTangents
+   test give weight 2, and desc takes eax through the whole stretch with the exe's registers for all three prints
+   (rotor "dac"); a read placed after a print's rwsprintf, in the call's block, adds nothing. One read at the switch
+   head alone (weight 0) splits it so that the arms' piece takes eax: the two calls stop being cross-jumped and the
+   RwEngineInstance rotor matches the exe's from the first arm to the end of the function (238 -> 213 masked, the
+   probe's own load included). Splitting the texcoord0 case into three arms with the same body also gives weight 2 and
+   eax at the prelit test, but VC6 keeps the extra arms. Adding the SDK object's two FOGRANGE tests makes everything up
+   to the prelit test equal to the SDK object register for register, but desc still isn't in eax there, so the SDK's
+   text differs from this inside the stretch too. Without effect on the weight: the switch's case order (any of the
+   three arms first), the tangent test nested inside the normal one, `!= 0` on prelit, `>= 2` on the DUAL arm.
+   useTangents' slot: the exe's frame from 0x08 up is useNormals, numWeights, the two -1 offsets, modulateMaterial,
+   effect, fogMode, useTangents, normalizeNormals; this puts useTangents right after useNormals. Moving its declaration
+   (first, after the five fields, after offset, between the fields) only reorders the initialising stores. */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
