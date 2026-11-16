@@ -13,3 +13,4 @@ address,label,member,section,symbol,size,fill
 8212ed,?_Nomemory@std@@YAXXZ,build\intel\mt_obj\nomemory.obj,23,?_Nomemory@std@@YAXXZ,97,cc
 848eec,_eh_unwind_8211fd_0,build\intel\mt_obj\string.obj,163,$L11764,18,cc
 848efe,_eh_unwind_821255_0,build\intel\mt_obj\string.obj,190,$L12049,18,cc
+856c90,sub_856c90,build\intel\mt_obj\nomemory.obj,32,_$E2,368,00

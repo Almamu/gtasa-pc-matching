@@ -1364,6 +1364,12 @@ CPed *CPlayerPed::FindPedToAttack()
     return pTargetPed;
 }
 
+// FAKEMATCH (#2887): nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
+// whose it is, or that it belongs in this file beyond its address.
+void nullsub_409()
+{
+}
+
 bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 {
     CVector VecPos1;
@@ -2446,6 +2452,18 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 }
 
 #endif
+
+// FAKEMATCH (#2887): sub_6096F0 and sub_609700 are written as free functions with placeholder names. Nothing in
+// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
+float sub_6096F0()
+{
+    return -1.0f;
+}
+
+void __stdcall sub_609700(int unused)
+{
+}
+
 bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
 {
     float fWeaponRange;

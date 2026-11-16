@@ -143,6 +143,8 @@ struct UpgradePrefix
     int32 id;
 };
 
+// (b4c, 2026-11-16) #2892's lever doesn't reach the folding: the tables passed to an inlined (__forceinline) search
+// of one table, or of both, or through a pass-through inline, give the same code (a plain __inline search isn't inlined).
 // (asm25, 2026-11-16) Still the first test folded, 87 masked: each table indexed through a pointer local (one shared
 // and reassigned, or one per table), the prefix read into a local in the loop test (`(pPrefix = t[i].pPrefix) !=
 // NULL`) and used for strncmp/strlen, and a dead `if (t[0].pPrefix == NULL) i = 0;` ahead of the first loop (all the

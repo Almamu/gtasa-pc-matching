@@ -947,40 +947,26 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
-/* (asm25, 2026-11-16) The target walk's entry test: the original tests the global's register (`mov ecx, [ebx]; cmp
-   ecx, ebx`) before copying it to ebp, then reuses that parent in ecx for the loop's first step. Writing the test on
-   the global itself (`if (_RwD3D9CurrentRasterTarget->parent != _RwD3D9CurrentRasterTarget) do { ... } while (...)`)
-   moves it onto ebx but as `cmp [ebx], ebx`, with the parent not kept (27 masked against 29 here, not kept). The same
-   if/do-while on dstTopRaster, a `for` with the copy in its init, `dstTopRaster != dstTopRaster->parent`, the copy
-   through a block-local and an if/do-while for the source walk are all 29-30, the same code; the source walk started
-   from `raster->parent` is 88. */
-/* (asm24, 2026-11-16) A greedy search over 109 volatile reads and dead volatile reads of the locals, parameters and
-   _RwD3D9CurrentRasterTarget (copies kept static, each called from two sites): nothing below 23 masked. */
-/* (asm14, 2026-11-16) Colour log: in the second colouring the cube byte's tv331 (prio 30, free ecx edx ebx) takes ecx
-   before srcTopRaster's range (prio 15) is dropped, so the third colouring's outer piece (prio 52) finds ecx taken;
-   the original's dl cube byte needs tv331 coloured after srcTopRaster's piece, or off ecx. A `do { } while (0)` round
-   the source's surface block gives the same bytes. */
-/* (asm9, 2026-11-16) Same 23 masked, byte for byte, with: a dead `RwBool bDebug = FALSE; if (bDebug)` block after the
-   source walk (assigning srcTopRaster, or topRasExt), the source's extension read through a block-local copy of
-   srcTopRaster, and the cube byte in a local. Read off our listing (not measured): srcTopRaster's outer piece (edx)
-   covers both the copy before the walk and the uses after it, joined through the loop, which would explain why ecx
-   (the loop piece's) isn't free for it; the original has no `mov edx, ecx` at the loop exit. */
-/* (asm4, 2026-11-15) The colour log has srcTopRaster dropped twice (prio 9, then 15) and split: on the last colouring
-   its piece outside the loop (prio 52, order 12) is picked from edx esi ebx ebp, ecx being held by a range it
-   interferes with, and its loop piece (24) gets ecx; the original has both in ecx, so that outer piece has to be
-   coloured before whatever holds ecx, or not interfere with it. Measured only, no form tried. */
-/* A draft, not linked, but compiled: rwD3D9RasterRenderGeneric and its three callers (matching) need its convention,
-   the raster in eax and the other two on the stack, which cl only gives while the raster's last use is the source
-   rectangle (the point reads its offsets again, where reading srcRect back kept the raster on the stack). What's left
-   (ch16, 2026-11-13, 24 aligned lines, all registers): the original keeps the source's top raster in ecx from the copy
-   on, where cl has it in edx outside the loop (and so dl/cl swapped for the cube byte), and it reads the target's
-   parent through ebx before copying the target to ebp, where cl copies first. Tried for those: the comparison the other
-   way round, a parent local, for, if/do-while, break forms, a local for the target, an extension pointer per raster and
-   the camera test as == (all the same or worse). Earlier (gp3e, n5a): statement generators, srcRect first
-   (mclose, 2026-11-13) The SDK's own d3d9raster.obj (VC6, helpers/sdk/sdkobj/rwcore) reads the target's parent
-   through ebx before the copy to ebp, as the original does, and copies the source's top raster to edx after the first
-   loop, as ours does. It only shows how this structure compiles under VC6; it doesn't settle cl 13's choices.
-   Masked diff: 6 instructions, all in those two places (and the loop's alignment nop that follows). */
+/* FAKEMATCH (#2892): a helper with no evidence the original had it, so a placeholder name (an inlined static leaves
+   no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file). Walking the inlined
+   helper's own parameter is what reads the target's parent through the global's register (`mov ecx, [ebx]; cmp ecx,
+   ebx`) ahead of the copy to ebp and keeps that parent for the loop's first step; the same walk written in the
+   function (on dstTopRaster, a block-local copy, a parent local, the test on the global, an if/do-while, a `for`)
+   copies first or loses the parent, and a helper that walks a copy of its parameter does the same (b4c, 2026-11-16) */
+static RwRaster *
+sub_4caae0_inline(RwRaster *topRaster)
+{
+    while (topRaster->parent != topRaster)
+    {
+        topRaster = topRaster->parent;
+    }
+
+    return topRaster;
+}
+
+/* Compiled for rwD3D9RasterRenderGeneric and its three callers, which need its convention: the raster in eax and the
+   other two on the stack, which cl only gives while the raster's last use is the source rectangle (the point reads
+   its offsets again, where reading srcRect back kept the raster on the stack) */
 static RwBool
 rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
 {
@@ -994,11 +980,7 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     HRESULT hr;
 
     /* The source's surface */
-    srcTopRaster = raster;
-    while (srcTopRaster->parent != srcTopRaster)
-    {
-        srcTopRaster = srcTopRaster->parent;
-    }
+    srcTopRaster = sub_4caae0_inline(raster);
 
     topRasExt = RASTEREXTFROMRASTER(srcTopRaster);
 
@@ -1024,11 +1006,7 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     }
 
     /* The target's surface */
-    dstTopRaster = _RwD3D9CurrentRasterTarget;
-    while (dstTopRaster->parent != dstTopRaster)
-    {
-        dstTopRaster = dstTopRaster->parent;
-    }
+    dstTopRaster = sub_4caae0_inline(_RwD3D9CurrentRasterTarget);
 
     topRasExt = RASTEREXTFROMRASTER(dstTopRaster);
 

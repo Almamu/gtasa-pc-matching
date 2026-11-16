@@ -347,6 +347,23 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    only extra code; the SDK object has none); numIndices volatile only at `IB3DOffset += numIndices` 201 / 74 / 37,
    with the SDK object's entry. A one-at-a-time volatile search over this form finds nothing else below 185 raw.
    Requirement unchanged: the CFG that cuts vertices' entry def off its later reads, with no guard code */
+/* (r80c, 2026-11-16) The SDK object IS the exe: diffed instruction by instruction it differs only in relocations and
+   jump-table bytes (0 with registers and esp slots kept), so every difference left is ours, not the PC game's. Its
+   FRAME shows the out-pointers' scopes: the indexed path's two vertex-buffer locks and the index-buffer lock share one
+   slot ([esp+20h]), while the unindexed path's lock has another ([esp+24h], primType's, dead there once primType is in
+   ebp). One function-level lockedVertices plus a block-level lockedIndices can't give that (the function-level one is
+   live through the whole frame, so lockedIndices took useTexCoords' slot); one variable per path, the indexed one
+   reused for the index lock, gives the SDK object's sharing (same 223 / 57 masked, the slots' order follows the
+   colouring). PROBES (raw / registers masked / registers and slots masked; base 223 / 445 / 57; not kept): failure
+   arms assigning E_FAIL, `goto` to the fallback, `if (FAILED(hr)) { fallback }` in either path, the unindexed draw
+   tested directly, hr declared or initialised inside the indexed block, three per-path lockedVertices, any declaration
+   order, `vertices + indices[i]`, `indices && numIndices`, an assignment inside the indices test, a pool pointer local,
+   a const vertices, numVertices read before primType (220 / 443 / 55, but its loads come in the other order), all
+   unchanged or worse: VC6 threads every failure form into the same IL. hr WITHOUT an initialiser (failure paths then
+   test an unset hr in memory, so not a form) is 98 / 59 / 28 with this frame, the whole unindexed path exact but for
+   slots: what is left there is the small path's loops (vertices gets an esi piece where the SDK object reloads it
+   every trip and keeps primCount in esi), the zero for `indices != NULL` and hr's own slot. Requirement unchanged: the
+   SDK's threaded CFG with the colouring that the unthreaded one gets */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
@@ -357,7 +374,6 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     D3DPRIMITIVETYPE primType;
     RwUInt32 numVertices;
     RwUInt32 primCount;
-    void *lockedVertices;
     HRESULT hr = E_FAIL;
 
     if (stash->flags & rwIM3D_VERTEXUV)
@@ -423,6 +439,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     {
         RxVertexIndex *indices = stash->indices;
         RwUInt32 numIndices;
+        void *lockedVertices;
 
         if (indices != NULL && (numIndices = stash->numIndices) > 0)
         {
@@ -485,7 +502,6 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 {
                     const RwIm3DVertex *src = vertices;
                     RwUInt32 i = numVertices;
-                    RxVertexIndex *lockedIndices;
 
                     if (useTexCoords)
                     {
@@ -525,18 +541,18 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                         IB3DOffset = 0;
 
                         hr = IDirect3DIndexBuffer9_Lock(IndexBuffer3D, 0, numIndices * sizeof(RxVertexIndex),
-                                                        (void **)&lockedIndices, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+                                                        &lockedVertices, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
                     }
                     else
                     {
                         hr = IDirect3DIndexBuffer9_Lock(IndexBuffer3D, IB3DOffset * sizeof(RxVertexIndex),
-                                                        numIndices * sizeof(RxVertexIndex), (void **)&lockedIndices,
+                                                        numIndices * sizeof(RxVertexIndex), &lockedVertices,
                                                         D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK);
                     }
 
                     if (SUCCEEDED(hr))
                     {
-                        memcpy(lockedIndices, indices, numIndices * sizeof(RxVertexIndex));
+                        memcpy(lockedVertices, indices, numIndices * sizeof(RxVertexIndex));
 
                         IDirect3DIndexBuffer9_Unlock(IndexBuffer3D);
 
@@ -573,6 +589,8 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
         }
         else
         {
+            void *lockedVertices;
+
             IM3DPRIMCOUNT(primCount, primType, numVertices);
 
             if (RwD3D9DynamicVertexBufferLock(vertexSize, numVertices, (void **)&CurrentVertexBuffer3D,

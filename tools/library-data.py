@@ -33,6 +33,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
+import libsource
 import libraries
 
 rows_tool = importlib.import_module("library-rows")
@@ -160,6 +161,33 @@ def asm_data():
     return files, at
 
 
+def data_members(objects, members):
+    """The members with no code that define, other than as a COMDAT, a name the members or these need, or that need
+    a name the members define (charmax.obj, which the game's /J code takes in, has a .CRT$XIC entry for
+    lcnvinit.obj's ___lconv_init)."""
+    defines = {}
+    for name, obj in objects.items():
+        for x in obj.symbols.values():
+            if x["section"] > 0 and x["storage"] == coff.EXTERNAL \
+                    and not obj.sections[x["section"] - 1]["flags"] & coff.LNK_COMDAT:
+                defines.setdefault(x["name"], name)
+    data_only = lambda obj: not any(s["flags"] & coff.EXECUTE and s["data"] for s in obj.sections)
+    needs = lambda obj: {x["name"] for x in obj.symbols.values() if x["section"] == 0 and x["storage"] == coff.EXTERNAL}
+    found, pending = [], list(members)
+    while pending:
+        for other in needs(objects[pending.pop()]):
+            other = defines.get(other)
+            if other and other not in members and other not in found and data_only(objects[other]):
+                found.append(other)
+                pending.append(other)
+    named = {x["name"] for name in members for x in objects[name].symbols.values()
+             if x["section"] > 0 and x["storage"] == coff.EXTERNAL}
+    for name, obj in sorted(objects.items()):
+        if name not in members and name not in found and data_only(obj) and needs(obj) & named:
+            found.append(name)
+    return sorted(found)
+
+
 def main():
     args = sys.argv[1:]
     check, runs = "--check" in args, "--runs" in args
@@ -181,6 +209,18 @@ def main():
             found = [n for n in ("_" + m[2], m[2]) if n in names] or [n for n in ("_" + m[2], m[2]) if n in aliases]
             if len(found) == 1:
                 labels_at[int(m[1], 16)].append(found[0])
+    # and the ones the script defines, which the map doesn't list by name: compiled code's (config/labels/, by the
+    # address its section is placed at) and the other libraries' rows (vtables of LIBCPMT's point at the game's
+    # ??_Glogic_error@std@@UAEPAXI@Z, sub_4f3d60, and at LIBCMT's exception::what)
+    for folder, _, names_here in os.walk(os.path.join(ROOT, "config", "labels")):
+        for name in names_here:
+            for r in libraries.read_file(os.path.join(folder, name)):
+                base = re.match(r"^__placed_f([0-9a-f]{6})$", r["base"])
+                if base:
+                    labels_at[int(base[1], 16) + int(r["offset"])].append(r["label"])
+    for a, r in libraries.read().items():
+        if r["library"] != library and r["label"]:
+            labels_at[a].append(r["label"])
 
     code_rows = libraries.read_file(os.path.join(libraries.FOLDER, library + ".csv"))
     code_at = {}
@@ -190,13 +230,18 @@ def main():
     references_path = os.path.join(libraries.FOLDER, library + "-references.csv")
     old_references = {(r["member"], r["symbol"]): r["label"] for r in libraries.read_file(references_path)}
     objects = {}
+    # an archive's members that are only data (the C runtime's timeset.obj, crt0init.obj) come in too, where they
+    # define a name the others need
+    every = not libsource.is_source(row["path"])
     for name, data in libraries.library_members(row, set(members)):
-        if name in members and name not in objects:
+        if (every or name in members) and name not in objects:
             temporary = os.path.join(ROOT, "build", f"library-data.{os.getpid()}.obj")
             with open(temporary, "wb") as f:
                 f.write(data)
             objects[name] = coff.Object(temporary)
             os.remove(temporary)
+    members += data_members(objects, members)
+    objects = {name: objects[name] for name in members}
 
     def where(label):
         base, _, offset = label.partition(" ")
@@ -239,6 +284,12 @@ def main():
                 a = label and where(label)
                 if a is not None:
                     votes[m, s][a - x["value"]] += 1
+        # else where the asm has a label of a symbol's own name (IDA's for RTTI: ??_R4logic_error@std@@6B@), but only
+        # for a section the references say nothing of, as IDA's names can be others' (__wctype is on __ctype)
+        if not votes[m, s]:
+            for x in objects[m].symbols.values():
+                if x["section"] == s + 1 and x["storage"] == coff.EXTERNAL and x["name"] in asm_label:
+                    votes[m, s][asm_label[x["name"]] - x["value"]] += 1
 
     def relocation_targets(m, s, a):
         """(symbol, target) of each relocation of a section placed at a, read out of the exe."""
@@ -271,6 +322,30 @@ def main():
                     for n, t, value in copies.get(x["name"], ()):
                         votes[n, t][target - value] += 1
 
+    # where each name of what's found so far is, for the bytes of a section that's only pointers to them
+    known_names = {}
+    for (m, s), a in known.items():
+        for x in objects[m].symbols.values():
+            if x["section"] == s + 1 and x["storage"] == coff.EXTERNAL:
+                known_names.setdefault(x["name"], a + x["value"])
+
+    def filled(m, s):
+        """A section's bytes with its relocations masked, but for those to something found, which are filled in (the
+        C runtime's .CRT$XIC entries are a pointer and nothing else)."""
+        section = objects[m].sections[s]
+        data, mask = bytearray(section["data"]), bytearray(rows_tool.masked(section)[1])
+        for offset, index, kind in section["relocations"]:
+            x = objects[m].symbols[index]
+            if x["section"] > 0 and (m, x["section"] - 1) in known:
+                target = known[m, x["section"] - 1] + x["value"]
+            else:
+                target = known_names.get(x["name"]) if x["storage"] == coff.EXTERNAL else None
+            if kind == rows_tool.DIR32 and target is not None:
+                field = struct.unpack_from("<I", data, offset)[0]
+                struct.pack_into("<I", data, offset, (target + field) & 0xffffffff)
+                mask[offset:offset + 4] = bytes(4)
+        return bytes(data), bytes(mask)
+
     found = collections.defaultdict(list)
     for m, s in data_sections:
         section = objects[m].sections[s]
@@ -280,7 +355,7 @@ def main():
             problems.append(f"{m} section {s + 1}: its symbols are said to be at {sorted(hex(a) for a in counter)}")
             continue
         if not at and not section["flags"] & coff.UNINITIALIZED and not counter:
-            data, mask = rows_tool.masked(section)
+            data, mask = filled(m, s)
             at = [a for lo, hi in spans if loaded(lo) for a in rows_tool.hits(data, mask, read(lo, hi - lo), lo)]
             if len(at) > 1:
                 # zeros, or a string that's the end of others: if it's in a range, the range has a gap there
@@ -312,9 +387,9 @@ def main():
     holes = [(p, a) for p, a in holes if a - p < HOLE]
     for m, s in data_sections:
         section = objects[m].sections[s]
-        if (m, s) in taken or section["flags"] & coff.UNINITIALIZED or not section["data"].strip(b"\0"):
+        data, mask = filled(m, s)
+        if (m, s) in taken or section["flags"] & coff.UNINITIALIZED or not data.strip(b"\0"):
             continue
-        data, mask = rows_tool.masked(section)
         at = [a for p, q in holes for a in rows_tool.hits(data, mask, read(p, q - p), p)]
         if len(at) == 1:
             found[at[0]].append((m, s))
@@ -331,19 +406,29 @@ def main():
             return False
         return a - p < max(PADDING, alignment(c)) and not (read(p, a - p) if loaded(p) else b"").strip(b"\0")
 
-    # one section per place, the member before's copy or else the first member's
+    # one section per place, the member before's copy in its range, else the member after's, else the first member's
     placed, before = {}, None
-    for a in sorted(found):
+    order = sorted(found)
+    for i, a in enumerate(order):
         sizes = {len(objects[m].sections[s]["data"]) for m, s in found[a]}
         if len(sizes) > 1:
             problems.append(f"{a:x}: sections of different sizes, {found[a]}")
             continue
-        choice = min(found[a], key=lambda c: (c[0] != before, members.index(c[0]), c[1]))
+        if any(lo == a for lo, hi in spans):
+            before = None
+        after = next((found[b][0][0] for b in order[i + 1:] if len({m for m, _ in found[b]}) == 1), None)
+        choice = min(found[a], key=lambda c: (c[0] != before, c[0] != after, members.index(c[0]), c[1]))
         placed[a] = choice
         before = choice[0]
     size = lambda c: len(objects[c[0]].sections[c[1]]["data"])
 
     if runs:
+        if check:
+            # and each section, with the copies there are of it
+            for a in sorted(placed):
+                m, s = placed[a]
+                copies_here = " ".join(f"{n}:{t + 1}" for n, t in found[a] if (n, t) != (m, s))
+                print(f"  {a:x} {size(placed[a]):5x} {m} {s + 1} {objects[m].sections[s]['name']} {copies_here}")
         # the runs the sections found make, each with what ends it
         run = None
         for a in sorted(placed):
@@ -444,6 +529,11 @@ def main():
             if label is None:
                 near = max((y for y in asm_at if target - rows_tool.NEAR < y <= target), default=None)
                 label = near is not None and f"{asm_at[near][0]} + {target - near}"
+                if not label:
+                    # or the code's: a scope table of a member whose code is the asm's (setmode.obj's at 88def8
+                    # goes to 836acb, inside _setmode)
+                    near = max((y for y in labels_at if target - rows_tool.NEAR < y <= target), default=None)
+                    label = near is not None and f"{labels_at[near][0]} + {target - near}"
             if not label:
                 problems.append(f"{m}: {x['name']} goes to {target:x}, which has no label")
             elif label != x["name"] or x["section"] > 0:

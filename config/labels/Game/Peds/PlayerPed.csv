@@ -138,6 +138,8 @@ _sub_608F60,__placed_f608f60,0
 _sub_609340,__placed_f609340,0
 _sub_609360,__placed_f609360,0
 _sub_609370,__placed_f609370,0
+_sub_6096F0,__placed_f6096f0,0
+_sub_609700,__placed_f609700,0
 _sub_609DD0,__placed_f609dd0,0
 _sub_609EF0,__placed_f609ef0,0
 _sub_60D000,__placed_f60d000,0
@@ -791,6 +793,7 @@ loc_60f7f0,__placed_f60ea90,3424
 loc_60f854,__placed_f60ea90,3524
 loc_60f85a,__placed_f60ea90,3530
 loc_60f89b,__placed_f60ea90,3595
+nullsub_409,__placed_f60b640,0
 sub_6094a0,__placed_f6094a0,0
 sub_609d90,__placed_f609d90,0
 sub_609de0,__placed_f609de0,0

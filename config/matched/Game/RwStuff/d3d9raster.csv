@@ -16,7 +16,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4ca4e0,src/Game/RwStuff/d3d9raster.c,__rwD3D9RasterLockPalette,matching,96,90,,,,
 4ca540,src/Game/RwStuff/d3d9raster.c,__rwD3D9RasterUnlockPalette,matching,96,90,,,,
 4ca5a0,src/Game/RwStuff/d3d9raster.c,_rwD3D9RasterRenderQuad,matching,1344,90,,,,
-4caae0,src/Game/RwStuff/d3d9raster.c,_rwD3D9RasterCopyQuad,nonmatching,688,90,,,,
+4caae0,src/Game/RwStuff/d3d9raster.c,_rwD3D9RasterCopyQuad,matching,688,90,,,,
 4cad90,src/Game/RwStuff/d3d9raster.c,_rwD3D9RasterRenderGeneric,matching,176,90,,,,
 4cae40,src/Game/RwStuff/d3d9raster.c,__rwD3D9RasterRender,matching,32,90,,,,
 4cae60,src/Game/RwStuff/d3d9raster.c,__rwD3D9RasterRenderFast,matching,32,90,,,,
