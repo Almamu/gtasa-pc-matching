@@ -2187,6 +2187,18 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
 // declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
 // one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
+// (asm10, 2026-11-16) Read with that dead read in place (16 masked). THE LATCH is a frame tie, not colouring: its two
+// reloads already take the original's registers (the slot offset tv1617 ecx, pool edx); only their slots are swapped.
+// frame-model.py's list has pool and tv1617 tied (4 bytes, 3 references), pool first, so pool takes fHeading's slot
+// ([esp+18h]) and tv1617 fWeaponRange's ([esp+24h]); the original has them the other way round and reloads the offset
+// first. By docs/symptoms/2026-11-15-1233-* the tie follows the split order of the first colouring's dropped ranges:
+// pool is dropped at prio -176 and tv1617 at -182, so the original's tv1617 ranked higher. THE ZERO PUSHES: the zero
+// (constant id 1, 53 references) is dropped in the first colouring, the five `false`s come out as immediates and
+// pBestTag's NULL is a later tv0 piece (esi), so the piece the original has from its `xor esi, esi` through the call
+// to the NULL is cut at FindObjectsInRange here. Tried (16-18 masked, none better): the counter and pBestTag set in the
+// for's first clause, the NULL after `i = 0`, a dead flag block storing NULL into ppResults[0] ahead of the call or
+// reading pBestTag after it, a bool local for the `false`s, `(CEntity *)false`, and dead blocks reading
+// pool.GetSize() or pool.GetSlot(nPoolSize) at the ped loop's top, after the loop and ahead of the coop test.
 // CURRENT (stalecom, 2026-11-15): 93 bytes, 20 masked instructions off (rank-drafts on 0233fa941), registers only: the
 // code and its order are the original's. Rule: cl 13's register choice (scratch picker and colouring,
 // docs/symptoms/2026-11-15-0912-cl-13-hands-out-scratch-registers-*). Two gaps are left. (1) FindObjectsInRange's five

@@ -451,6 +451,9 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (rope557, 2026-11-15) MATCHES. The blend's lea: the scheduler cuts regions at 81 nodes, and the original's second
+// region starts at the Forward.z faddp, which needs 12 more nodes ahead of it: the #615 nodes of bracketed products,
+// which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (FAKEMATCH #2739, see there).
 // (wl12a, 2026-11-15) 10 -> 2 masked instructions with two dead flag blocks (invented: they would need a FAKEMATCH
 // tag). The first, after Diff.Normalise(), reads WeightSpeed.y, .x, Diff.y, WeightSpeed.z, Diff.z: split members are
 // numbered at their first read (#2643), so Diff.z/y and WeightSpeed.z/y now come below DotPr and Diff.x above it, which
@@ -521,7 +524,6 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
 // (na13, 2026-11-12) Not the function-wide count of docs/symptoms/2026-11-12-1543: one or two stores to distinct globals
 // after the loop leave all four spots as they are (88 and 89 bytes, the stores' own), and three or four move the frame.
 // In `DotPr * Diff` the original loads DotPr first for z and y but Diff first for x, so it isn't one operand order.
-#ifdef NONMATCHING
 void CRope::Update()
 {
     Int32 Point;
@@ -653,7 +655,9 @@ void CRope::Update()
                     WeightSpeed -= RopeBaseSpeed;
                     CVector Diff = pWeightPhys->GetPosition() - aCoors[0];
                     Diff.Normalise();
-                    bool bDebug = false; // (wl12a) probe, see the notes above: not backed
+                    // FAKEMATCH (#2739): a dead block that reads Diff's and WeightSpeed's split members first, so they're
+                    // numbered in the order the DotPr sum and `DotPr * Diff` load their operands
+                    bool bDebug = false;
                     if (bDebug)
                         DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;
                     // FAKEMATCH (#454): DotProduct(WeightSpeed, Diff) written out with the y term first, as in
@@ -666,30 +670,22 @@ void CRope::Update()
                     pWeightPhys->SetMoveSpeed(pWeightPhys->GetMoveSpeed() + SpeedChange * (1.0f - RelHookWeight));
                     pConnectedTo->SetMoveSpeed(pConnectedTo->GetMoveSpeed() - RelHookWeight * SpeedChange);
                     // a carried object turns a tenth of the way per frame towards hanging along the rope; the hook
-                    // hangs straight
+                    // hangs straight (libGTASA's columns for lines 708-716 are this text's: members, constant first, both
+                    // products bracketed)
                     if (m_pWinchCarriedObject)
                     {
                         CMatrix OriginalMatrix(pWeightPhys->GetMatrix());
                         pWeightPhys->GetMatrix().ForceUpVector(-Diff);
                         CMatrix NewMatrix(pWeightPhys->GetMatrix());
-                        pWeightPhys->GetMatrix().GetRight().x =
-                            NewMatrix.GetRight().x * 0.1f + OriginalMatrix.GetRight().x * 0.9f;
-                        pWeightPhys->GetMatrix().GetRight().y =
-                            NewMatrix.GetRight().y * 0.1f + OriginalMatrix.GetRight().y * 0.9f;
-                        pWeightPhys->GetMatrix().GetRight().z =
-                            NewMatrix.GetRight().z * 0.1f + OriginalMatrix.GetRight().z * 0.9f;
-                        pWeightPhys->GetMatrix().GetForward().x =
-                            NewMatrix.GetForward().x * 0.1f + OriginalMatrix.GetForward().x * 0.9f;
-                        pWeightPhys->GetMatrix().GetForward().y =
-                            NewMatrix.GetForward().y * 0.1f + OriginalMatrix.GetForward().y * 0.9f;
-                        pWeightPhys->GetMatrix().GetForward().z =
-                            NewMatrix.GetForward().z * 0.1f + OriginalMatrix.GetForward().z * 0.9f;
-                        pWeightPhys->GetMatrix().GetUp().x =
-                            NewMatrix.GetUp().x * 0.1f + OriginalMatrix.GetUp().x * 0.9f;
-                        pWeightPhys->GetMatrix().GetUp().y =
-                            NewMatrix.GetUp().y * 0.1f + OriginalMatrix.GetUp().y * 0.9f;
-                        pWeightPhys->GetMatrix().GetUp().z =
-                            NewMatrix.GetUp().z * 0.1f + OriginalMatrix.GetUp().z * 0.9f;
+                        pWeightPhys->GetMatrix().xx = (0.1f * NewMatrix.xx) + (0.9f * OriginalMatrix.xx);
+                        pWeightPhys->GetMatrix().yx = (0.1f * NewMatrix.yx) + (0.9f * OriginalMatrix.yx);
+                        pWeightPhys->GetMatrix().zx = (0.1f * NewMatrix.zx) + (0.9f * OriginalMatrix.zx);
+                        pWeightPhys->GetMatrix().xy = (0.1f * NewMatrix.xy) + (0.9f * OriginalMatrix.xy);
+                        pWeightPhys->GetMatrix().yy = (0.1f * NewMatrix.yy) + (0.9f * OriginalMatrix.yy);
+                        pWeightPhys->GetMatrix().zy = (0.1f * NewMatrix.zy) + (0.9f * OriginalMatrix.zy);
+                        pWeightPhys->GetMatrix().xz = (0.1f * NewMatrix.xz) + (0.9f * OriginalMatrix.xz);
+                        pWeightPhys->GetMatrix().yz = (0.1f * NewMatrix.yz) + (0.9f * OriginalMatrix.yz);
+                        pWeightPhys->GetMatrix().zz = (0.1f * NewMatrix.zz) + (0.9f * OriginalMatrix.zz);
                     }
                     else
                         pWeightPhys->GetMatrix().ForceUpVector(-Diff);
@@ -838,9 +834,11 @@ void CRope::Update()
                                         m_pWinchCarriedObject->GetMatrix() *
                                         CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
                                     m_pWinchHookObject->SetUsesCollision(false);
-                                    // original bug: GapZ reads CarriedObjectCoors, which nothing sets on this path
-                                    // (as Android's; the vehicles' above uses RoofCoors)
-                                    GapZ = EndOfRopeCoors.z - CarriedObjectCoors.z;
+                                    // original bug: GapZ reads a vector that nothing sets on this path.
+                                    // FAKEMATCH (#2739): RoofCoors in place of Android's CarriedObjectCoors, backed only by
+                                    // the frame: the read is at RoofCoors's slot (esp+2ch), which an unset CarriedObjectCoors
+                                    // can't reach, and libGTASA can't tell the two apart (both undefined on this path)
+                                    GapZ = EndOfRopeCoors.z - RoofCoors.z;
                                     if (GapZ > 0.0f)
                                     {
                                         m_fWinchHeight -= GapZ / m_RopeLength;
@@ -955,7 +953,9 @@ void CRope::Update()
                 }
             }
         }
-            bool bDebug2 = false; // (wl12a) probe, see the notes above: not backed
+            // FAKEMATCH (#2739): dead calls that raise RopeBaseSpeed.y/z's late numbers past the 2048 wrap for
+            // `WeightSpeed += RopeBaseSpeed`'s operand order (8 to 10 calls work)
+            bool bDebug2 = false;
             if (bDebug2)
             {
                 pWeightPhys->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
@@ -972,7 +972,6 @@ void CRope::Update()
         bUpdatedThisFrame = false;
     }
 }
-#endif
 
 int CRopes::CreateRopeForSwatPed(const CVector &Coors)
 {
