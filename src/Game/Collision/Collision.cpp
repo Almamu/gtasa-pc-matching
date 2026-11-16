@@ -2371,6 +2371,15 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
 // X = 2395, T = 3830, so it needs +2 (mod 4) late temps ahead of P with T at least 11 higher, or a shift ahead of X
 // that takes it off 3 mod 4 plus one between X and P that puts P back on 3. Android's two dead locals, its nested
 // `nNoOfCollisions < 31` test and `> 598` caps move nothing; pPlanesB moves T only (+4)
+// (brsweep, 2026-11-16) libGTASA's rows refute every bracket on the wheel statements: both sites read 54 and 64 (the
+// radius load and the `*`) on the first line, 8, 42 and 59 (`-`, `-`, `*`) on the second and 42 (`+`) on the Sqrt
+// line, which is exactly `fWheelOffsetCalc = pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius`
+// / `- vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;` / `fWheelOffsetCalc = vecTempColPt.z +
+// CMaths::Sqrt(...)` at 7 tabs (the continuation line starts at the statement's own depth), with no bracket anywhere.
+// Measured with #2579's tvhook: X is the k (or i) loop's address add, so only code ahead of that loop can move X, and
+// ProcessColModels has no float arithmetic of its own there. Whole-right-hand-side brackets on the two Sqrt lines
+// give P 3359 (3 mod 4) but leave X on 3 mod 4 with T 3832, so the disk loops' [base + index] stay (4 bytes); two
+// of them open an early pool (X +32). So no backed bracket gives these conditions; both tags stay.
 static const float WHEEL_LIFT_LIMIT = 0.35f;
 
 int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,

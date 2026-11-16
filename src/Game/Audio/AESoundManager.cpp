@@ -852,6 +852,14 @@ void CAESoundManager::Service()
                         // to be 3 mod 4: any net +2 (mod 4) late temps anywhere in the function walk. Android's direct
                         // m_SoundReference reads at its three sites are byte-neutral but -1; its pTempSound-first test,
                         // `<< n` flags, mask test for bit 9, stop-loop arm order and timer stores all change the code
+                        // (brsweep, 2026-11-16) #2736's counts hold here: any float bracket in the function walk is +1,
+                        // and brackets inside the start-percentage loop, or round a bare local or constant (-100.0f,
+                        // 0.0f, freq as an argument, the volume compare's sides) add none. Exact pairs: either of these
+                        // two products with a whole-right-hand-side bracket on `float freq` (or round the lone
+                        // GetListenerVolume() call, #1692's kind). None is backed: line-diff marks freq's bracket as a
+                        // shift of ours alone (1344:73 is 3 columns short of Android's text, 4 of the bracketed one);
+                        // this arm has no rows at all (clang tail-merged it into the unpaused arm, orig 1422-1425), and
+                        // the unpaused arm's continuation row (1425:63) fits 8 tabs bare as well as 7 and a bracket.
                         AEAudioHardware.SetChannelFrequencyScalingFactor(
                             m_AudioHardwareHandle, i,
                             (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *
