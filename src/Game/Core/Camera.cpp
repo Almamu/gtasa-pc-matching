@@ -59,7 +59,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 58
+// 21-63 (symptom 2026-11-12-1240), and here it's at 34
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -547,15 +547,35 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
+// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, ahead of gHCM as the
+// original has them; only the HELI_CAM_* constants are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam)
+CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision;
+static bool bDidWeProcessAnyCinemaCam;
+float fRangePlayerRadius = 0.5f;
+float fCloseNearClipLimit = 0.15f;
+float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
+float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
+float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
+float ZOOM_ONE_DISTANCE[5] = {-1.0f, -0.2f, -3.2f, 0.05f, -2.41f};
+float ZOOM_TWO_DISTANCE[5] = {1.0f, 1.4f, 0.65f, 1.9f, 6.49f};
+float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
+float ZmOneAlphaOffset[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f};
+float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f};
+float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
+static float DrunkRotation;
+extern int8 gCinematicModeSwitchDir;
+extern int32 gDWLastModeForCineyCam;
+static float AvoidTheWallsFraction;
+static float AvoidTheWallsFractionSpeed;
 
 // declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
 // its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
 // order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
-// the class is defined just ahead of gHCM, which puts gHCM at 16 of 7-19 (symptom 2026-11-14-2140 maps the three
-// windows). ProcessArrestCamOne (518500) follows the "BUSTED" string's number (59 here), which the top-of-file
-// declarations below gHCM set
+// the class is defined just ahead of gHCM, which puts gHCM at 13 of 7-19 (symptom 2026-11-14-2140 maps the three
+// windows). ProcessArrestCamOne (518500) follows TheText's number (48 here) and the "BUSTED" string's (41): with TheText
+// at 45-62 any "BUSTED" at 8-62 matches
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -601,27 +621,6 @@ public:
     void RandomiseABit();
 };
 extern CHeliCamSettings gHCM[1];
-
-// FAKEMATCH (#2103): the original's top-of-file declarations (its DWARF's lines 169-377, in Android's order), written
-// behind gHCM where the original has them ahead of it. Every symbol here is the original's, but where they go and which
-// come up are chosen for the count-fragile functions: ahead of gHCM they put it at 29, past Process_DW_HeliChaseCam's
-// 7-19, and here it's at 16. fRangePlayerRadius and fCloseNearClipLimit (Android's place, between bDidWeProcessAnyCinemaCam
-// and PLAYERPED_LEVEL_SMOOTHING_CONST_INV) were defined next to their function; up here they put ProcessArrestCamOne's
-// "BUSTED" string at 59, in its 59-62 and 0 (from 57, which fails). The initialised ones that still come later are
-// defined next to their functions
-CVector gTargetCoordsForLookingBehind;
-static bool bDidWeProcessAnyCinemaCam;
-
-float fRangePlayerRadius = 0.5f;
-float fCloseNearClipLimit = 0.15f;
-float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
-float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
-float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
-static float DrunkRotation;
-extern int8 gCinematicModeSwitchDir;
-extern int32 gDWLastModeForCineyCam;
-static float AvoidTheWallsFraction;
-static float AvoidTheWallsFractionSpeed;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -5272,10 +5271,6 @@ void CCamera::SetPercentAlongCutScene(float Percentage)
     }
 }
 
-float ZOOM_ONE_DISTANCE[5] = {-1.0f, -0.2f, -3.2f, 0.05f, -2.41f};
-float ZOOM_TWO_DISTANCE[5] = {1.0f, 1.4f, 0.65f, 1.9f, 6.49f};
-float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
-
 void CCamera::SetZoomValueCamStringScript(Int16 ZoomVal)
 {
     if (!Cams[0].CamTargetEntity->GetIsTypeVehicle())
@@ -7443,6 +7438,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
 #include "../Vehicles/Heli.h"
 #include "Pools.h"
 
+// FAKEMATCH (#2103): top-of-file declarations in the original (Android's Camera.cpp:152-178, between
+// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: ahead of gHCM they
+// put it at 27, past Process_DW_HeliChaseCam's 7-19, and here it's at 13
 static const int HELI_CAM_DIST_AWAY_ONE = 34;
 static const int HELI_CAM_DIST_AWAY_TWO = 30;
 static const int HELI_CAM_DIST_AWAY_THREE = 25;
@@ -10573,9 +10571,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 #include "../Task/TaskGangs.h"
 
 
-float ZmOneAlphaOffset[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f};
-float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f};
-float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
 
 
 extern bool gTopSphereCastTest;

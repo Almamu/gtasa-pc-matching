@@ -701,10 +701,8 @@ void CFont::Initialise()
     CTxdStore::PopCurrentTxd();
 }
 
-// the HUD's sprites and their masks; the name of the table is unconfirmed. The DWARF's type is hud.h's sFilename: with it
-// and AnimBlendAssociation.h's 14 missing declarations LoadHandlingData still matches, but the two together flip
-// Camera.cpp's ProcessArrestCamOne and Process_DW_CamManCam, which have no pad, so both wait (solo81)
-static const char *WeaponFilenames[][2] = {
+// the HUD's sprites and their masks (Android's name and type)
+static sFilename WeaponFilenames[] = {
     {"fist", "fistm"},
     {"siteM16", "siteM16m"},
     {"siterocket", "siterocketm"},
@@ -723,7 +721,7 @@ void CHud::Initialise()
 
     for (uint8 Counter = 0; Counter < 6; Counter++)
     {
-        Sprites[Counter].SetTexture((char *)WeaponFilenames[Counter][0], (char *)WeaponFilenames[Counter][1]);
+        Sprites[Counter].SetTexture(WeaponFilenames[Counter].pBitmapFileName, WeaponFilenames[Counter].pMaskFileName);
     }
 
     CTxdStore::PopCurrentTxd();

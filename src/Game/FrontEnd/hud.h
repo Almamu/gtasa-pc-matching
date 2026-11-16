@@ -18,6 +18,13 @@ enum
     HUD_END,
 };
 
+// a sprite's texture and mask names (the DWARF's, hud.h:10)
+typedef struct sFilename
+{
+    char *pBitmapFileName;
+    char *pMaskFileName;
+} sFilename;
+
 typedef enum
 {
     DS_WANTED,

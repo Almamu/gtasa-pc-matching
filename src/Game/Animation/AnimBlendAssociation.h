@@ -66,7 +66,13 @@ public:
     int32 GetAnimGrp() { return m_animGrp; }
     bool IsValid() { return m_pAnimBlendSequences != NULL; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
+    // the DWARF's (AnimBlendAssociation.h:130-132, 136-137), with no use here
+    void ClearFlag(uint32);
+    uint32 GetFlags();
+    void SetFlags(uint32);
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
+    CAnimBlendSequence *GetSequence(int32);
+    int32 GetNumNodes() const;
 
 private:
     void SetAnimId(int32 id) { m_animId = id; }
@@ -142,6 +148,9 @@ public:
     CAnimBlendAssociation(CAnimBlendAssociation &assoc);
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation &assoc);
     virtual ~CAnimBlendAssociation();
+    // the DWARF's (AnimBlendAssociation.h:204), as are GetFlags, GetNumNodes, SetAnimId, SetAnimGrp,
+    // GetCallbackFunction, HasNoFinishCallback and GetCallBackDataPtr below; nothing here uses them
+    void CheckValidity();
     void Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy);
     void Init(CAnimBlendAssociation &assoc);
     void Init(CAnimBlendStaticAssociation &assoc);
@@ -161,6 +170,7 @@ public:
     void SetFlags(uint32 flags) { m_bitsFlag = flags; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
+    uint32 GetFlags();
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
@@ -174,15 +184,21 @@ public:
     float GetTotalTime() { return m_pAnimBlendHierarchy->GetTotalTime(); }
     void SyncAnimation(CAnimBlendAssociation *pAssociation);
     CAnimBlendNode *GetNode(int32 iNodeNum);
+    int32 GetNumNodes() const;
     void SetBlend(float fBlendAmount, float fBlendDelta);
     void SetBlendTo(float fBlendToAmount, float fBlendDelta);
+    void SetAnimId(int32);
+    void SetAnimGrp(int32);
     void Start(float fStartTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void *pData);
     // AnimBlendAssociation.h:264 in the original's DWARF, without a body; replay.cpp's copy (45b0d0) clears the type only
     void ClearCallback() { m_cbType = ABCB_NONE; }
     // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
     AnimBlendCallbackType GetCallbackType() { return m_cbType; }
+    CAnimBlendAssocationCallback GetCallbackFunction();
+    bool HasNoFinishCallback();
     bool HasCallBackDataPtr() const { return m_pCBData != NULL; }
+    void *GetCallBackDataPtr();
     void SetDeleteCallback(CAnimBlendAssocationCallback cb, void *pData);
 };
 

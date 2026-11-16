@@ -2,21 +2,14 @@
 // CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
 // (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
 // and the others, #2500; Camera.h, #2502). It's still count-fragile: after a header change, check it first
-// FAKEMATCH (#2719): 52 declarations that stand for nothing in the original. The PedIntelligence.h bodies of
-// IsPedStuckInAir/ClearPedStuckInAir (+4) and GetTaskSecondarySay (+2), Pool.h's after-class GetSlot (+2) and Camera.h's
-// PED_MAX_ZOOM_IN/OUT (+4) put 12 more symbols ahead of the constructor; these take it on to 64, which is 0 mod 64.
-// Re-tune the count when a header change flips 5f8180
+// FAKEMATCH (#2719): 15 declarations that stand for nothing in the original. The PedIntelligence.h bodies of
+// IsPedStuckInAir/ClearPedStuckInAir (+4) and GetTaskSecondarySay (+2), Pool.h's after-class GetSlot (+2), Camera.h's
+// PED_MAX_ZOOM_IN/OUT (+4), the user destructors ~CPedDamageResponse (Events.h, +6) and ~CAutoPilot (autopilot.h, +6),
+// AnimBlendAssociation.h's 13 DWARF declarations (+18) and Placeable.h's 6 (+7) put 49 more symbols ahead of the
+// constructor; these take it on to 64, which is 0 mod 64. Re-tune the count when a header change flips 5f8180
 struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
 struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
 struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
-struct PedGroupPad15; struct PedGroupPad16; struct PedGroupPad17; struct PedGroupPad18; struct PedGroupPad19;
-struct PedGroupPad20; struct PedGroupPad21; struct PedGroupPad22; struct PedGroupPad23; struct PedGroupPad24;
-struct PedGroupPad25; struct PedGroupPad26; struct PedGroupPad27; struct PedGroupPad28; struct PedGroupPad29;
-struct PedGroupPad30; struct PedGroupPad31; struct PedGroupPad32; struct PedGroupPad33; struct PedGroupPad34;
-struct PedGroupPad35; struct PedGroupPad36; struct PedGroupPad37; struct PedGroupPad38; struct PedGroupPad39;
-struct PedGroupPad40; struct PedGroupPad41; struct PedGroupPad42; struct PedGroupPad43; struct PedGroupPad44;
-struct PedGroupPad45; struct PedGroupPad46; struct PedGroupPad47; struct PedGroupPad48; struct PedGroupPad49;
-struct PedGroupPad50; struct PedGroupPad51;
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

@@ -412,6 +412,9 @@ public:
         m_bDamageCalculated = false;
         m_bAffectsPed = false;
     }
+    // a user destructor in the original's DWARF (Events.h:619, between the constructor and SetDamageCalculated); its
+    // copy is 4abc90
+    ~CPedDamageResponse() {}
     void SetDamageCalculated() { m_bDamageCalculated = true; }
 };
 

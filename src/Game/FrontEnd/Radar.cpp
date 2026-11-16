@@ -1,4 +1,5 @@
 #include "Radar.h"
+#include "hud.h"
 #include "Frontend.h"
 #include "hud_colour.h"
 #include "../Core/Camera.h"
@@ -58,11 +59,6 @@ static float gTransformHeading;
 static float gTransformSin;
 static float gTransformCos;
 
-struct sFilename
-{
-    const char *pBitmapFileName;
-    const char *pMaskFileName;
-};
 extern sFilename RadarBlipSpriteFilenames[64];
 
 struct sAirStripStruct
@@ -80,7 +76,7 @@ void CRadar::LoadTextures()
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("hud"));
     for (int32 Counter = 0; Counter < 64; Counter++)
     {
-        RadarBlipSprites[Counter].SetTexture((char *)RadarBlipSpriteFilenames[Counter].pBitmapFileName);
+        RadarBlipSprites[Counter].SetTexture(RadarBlipSpriteFilenames[Counter].pBitmapFileName);
     }
     CTxdStore::PopCurrentTxd();
 }

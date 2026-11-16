@@ -100,6 +100,16 @@ public:
 class CPedToPlayerConversations
 {
 public:
+    // Android's, from the DWARF: an anonymous enum in the original's CPedToPlayerConversations (conversations.h:139),
+    // m_State's values
+    enum
+    {
+        P2PSTATE_INACTIVE,
+        P2PSTATE_PEDHASOPENED,
+        P2PSTATE_WAITINGFORFINALWORD,
+        P2PSTATE_WAITINGTOFINISH,
+    };
+
     static UInt32 m_State;
     static CPed *m_pPed;
     static UInt32 m_Topic;
