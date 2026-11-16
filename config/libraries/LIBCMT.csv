@@ -191,7 +191,7 @@ address,label,member,section,symbol,size,fill
 8244c9,sub_8244c9,build\intel\mt_obj\calloc.obj,2,,8,cc
 8244d1,__amsg_exit,build\intel\mt_obj\wincrt0.obj,4,__amsg_exit,37,cc
 8244f6,_fast_error_exit,build\intel\mt_obj\wincrt0.obj,7,_fast_error_exit,36,cc
-82451a,_check_managed_app,build\intel\mt_obj\crt0.obj,10,_check_managed_app,86,cc
+82451a,_check_managed_app,build\intel\mt_obj\wincrt0.obj,10,_check_managed_app,86,cc
 824570,__CrtMain,build\intel\mt_obj\wincrt0.obj,13,_WinMainCRTStartup,408,cc
 824708,loc_824708,build\intel\mt_obj\wincrt0.obj,13,$L20263,20,cc
 82471c,loc_82471c,build\intel\mt_obj\wincrt0.obj,13,$L20234,52,cc
@@ -365,7 +365,7 @@ address,label,member,section,symbol,size,fill
 828f9b,unknown_libname_70,..\build\intel\mt_obj\common.obj,1,__math_exit,42,cc
 828fc5,unknown_libname_71,..\build\intel\mt_obj\common.obj,1,__check_overflow_exit,20,cc
 828fd9,unknown_libname_72,..\build\intel\mt_obj\common.obj,1,__check_range_exit,163,cc
-82907c,__hextodec,build\intel\mt_obj\cscanf.obj,2,__hextodec,24,cc
+82907c,__hextodec,build\intel\mt_obj\input.obj,2,__hextodec,24,cc
 829094,__inc,build\intel\mt_obj\input.obj,5,__inc,22,cc
 8290aa,__un_inc,build\intel\mt_obj\input.obj,8,__un_inc,13,cc
 8290b7,__whiteout,build\intel\mt_obj\input.obj,11,__whiteout,29,cc
