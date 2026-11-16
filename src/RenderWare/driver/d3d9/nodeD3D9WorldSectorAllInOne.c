@@ -153,51 +153,11 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
     }
 }
 
-#ifdef NONMATCHING
-/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy): a ?: with identical arms in vbSize, the
-   CreateVertexDeclaration argument or the managed store, meant to split the creation block, adds code here (126 to
-   194 lines); an empty `if` after the declaration call changes nothing (79). */
-/* (rwcol, 2026-11-14) Per block (prio.py): vbSize 81 = +72 in the creation block (n=9, 8 refs: load, imul, push) +24
-   in the Lock's block (n=12) -15 live through the base index loop; &vertexStream->offset (tv730) 75 = +36 in the
-   creation block (4 refs: lea, push) +20 in the loop (n=5) +24 in the Lock's block -5. vbSize's order (137) beats the
-   offset's (135) at a tie, so the offset needs 7 more than vbSize. Each range fewer in the creation block gives the
-   offset +4 against vbSize (it has half vbSize's refs there), each range more in the loop body +6: two fewer in the
-   creation block (e.g. the terminator stores and CreateVertexDeclaration in a block of their own) or two more in the
-   loop would do it. Unchanged: the quotient or minVert in a local of its own (folded), the quotient's operands turned
-   round, the count's step as a statement, the Lock and the loop reading through resEntryHeader->vertexStream[0] (the
-   loop's form takes the offset out of the loop: 160 off), useOffsets after the mesh count, the address parameters
-   bracketed */
-/* (rwsdk3, 2026-11-13) rpworld.lib's object is the exe's code; against it 79 lines off, 25 with registers masked (the
-   ebx/ebp pair only, plus the pushes' order it brings). Taking a reference off vbSize (the size written out in the Lock,
-   as the atomic callback writes it, 165; or in the create, 136), the base index loop through
-   resEntryHeader->vertexStream[0] (161), managed set before vbSize (80) and the size's operands turned round (79) don't
-   swap the pair */
-/* VC6 log (rwl2): allocator (nothing to inline: size 1365, no same-file callees). vbSize (prio 81, weight 10) is
-   coloured just before the vertex stream's offset address (tv730, prio 75) and takes ebx, as ebp costs it 4600 in the
-   pick; the address temporary is then left only ebp. The original has them the other way round, so it needs the
-   address coloured first (or ebp cheaper for vbSize); the later swap (offset ebx, sector ebp) follows from it. */
-/* (rw27, VC6) vbSize written out in both calls (no local) changes the registers from the function's start (911 bytes
-   off) */
-/* Registers: from the vertex buffer's creation on, the original keeps the buffer's size in ebp and
-   &vertexStream->offset in ebx, then the sector in ebx and the instancing offset in ebp, where cl swaps both pairs;
-   the vertex declaration and everything else is the same. Declaration orders, the size's operand order, a separate
-   offset for the instancing and setting managed first didn't change it. Under VC6 the same pairs are swapped, and
-   declaration orders, sector read through object, a while loop, the instancing data set before the count, and
-   managed or vbSize set in the other order don't change them either */
-/* (rwsweep, 2026-11-15) COLOURING PRIORITY (confirmed, 79 off, 25 masked): the first difference is the ebx/ebp pair
-   at the vertex buffer's creation (vbSize ebx here, ebp in the SDK object; &vertexStream->offset the other way) and
-   the pushes' order that follows. Not rotation (both are coloured ranges) and not scheduling. Requirement as rwcol's
-   note below: tv730 (the offset's address) must outrank vbSize by 7 (two ranges fewer in the creation block or two
-   more in the loop) */
-/* (rwcol2, 2026-11-15) In the model, with the creation block's n ranges, tv730 = 4n + 39 and vbSize = 8n + 9, so the
-   offset is coloured first for n <= 7 (n = 9 now: tv669, declarationIndex, tv730, vbSize, resEntryHeader,
-   vertexStream and three constants). A block boundary between the terminator stores and the size would do it, but
-   the SDK object has no code there. Unchanged or worse: vertexStream set again ahead of the size (79), the base index
-   loop as a `for` over an index (133), as `while (numMeshes--)` (129), or reading a stream pointer of its own in the
-   loop (160) */
-/* (rwcol3, 2026-11-15) The Lock's buffer or the create's &vertexBuffer read through resEntryHeader->vertexStream[0]
-   give the same bytes (vertexStream is a folded copy, so the macro's second naming adds nothing); the stride read
-   that way in the create or in vbSize is worse (83). tv730 needs +7 on vbSize and no textual form found gives it */
+/* (rw7, 2026-11-16) The SDK object reads each element's source pointer (vertices, normals, texture coordinates) into a
+   local of its own ahead of the call, as it does the colours: VC6 then loads it before the call's other arguments,
+   which is what put the instance offset in ebp and the sector in ebx, and the arguments' scratch registers one turn
+   on. With the pointer written inside the call, the tangents' `?:` costs the offset three live-through blocks and
+   the pre-light loop's instance pointer is coloured first. */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
@@ -360,15 +320,22 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
                                 (void **)&lockedVertexBuffer, 0);
 
     /* Positions */
-    offset = _rpD3D9VertexDeclarationInstV3d(declaration[0].Type, lockedVertexBuffer, sector->vertices,
-                                             resEntryHeader->totalNumVertex, vertexStream->stride);
+    /* FAKEMATCH (#2852): the SDK object reads the pointer ahead of the call (a local); its block is invented */
+    {
+        const RwV3d *pos = sector->vertices;
+
+        offset = _rpD3D9VertexDeclarationInstV3d(declaration[0].Type, lockedVertexBuffer, pos,
+                                                 resEntryHeader->totalNumVertex, vertexStream->stride);
+    }
     declarationIndex = 1;
 
     /* Normals */
     if (hasNormals)
     {
+        const RpVertexNormal *normals = sector->normals;
+
         offset += _rpD3D9VertexDeclarationInstV3dComp(declaration[1].Type, lockedVertexBuffer + offset,
-                                                      sector->normals, resEntryHeader->totalNumVertex,
+                                                      normals, resEntryHeader->totalNumVertex,
                                                       vertexStream->stride);
         declarationIndex = 2;
     }
@@ -411,16 +378,20 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
     /* Texture coordinates */
     if (hasTextures)
     {
+        const RwV2d *texCoords = (const RwV2d *)sector->texCoords[0];
+
         offset += _rpD3D9VertexDeclarationInstV2d(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
-                                                  (const RwV2d *)sector->texCoords[0],
+                                                  texCoords,
                                                   resEntryHeader->totalNumVertex, vertexStream->stride);
         declarationIndex++;
     }
 
     if (hasTextures2)
     {
+        const RwV2d *texCoords = (const RwV2d *)sector->texCoords[1];
+
         offset += _rpD3D9VertexDeclarationInstV2d(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
-                                                  (const RwV2d *)sector->texCoords[1],
+                                                  texCoords,
                                                   resEntryHeader->totalNumVertex, vertexStream->stride);
         declarationIndex++;
     }
@@ -428,8 +399,10 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
     /* Tangents */
     if (hasTangents)
     {
+        const RwV3d *pos = sector->vertices;
+
         _rpD3D9VertexDeclarationInstTangent(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
-                                            sector->vertices,
+                                            pos,
                                             hasTextures2 ? sector->texCoords[1] : sector->texCoords[0],
                                             resEntryHeader, vertexStream->stride);
     }
@@ -438,7 +411,6 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
 
     return TRUE;
 }
-#endif
 
 RxNodeDefinition *
 RxNodeDefinitionGetD3D9WorldSectorAllInOne(void)
