@@ -238,35 +238,6 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 }
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
-#ifdef NONMATCHING
-// (asm19, 2026-11-16) The quad loop's scheduler log (region 4, from its 82nd node on) has memory edges by type: each
-// float position store through eax has an edge to every later float load of v2-v5 from the frame, but the int colour
-// stores (`mov [eax+60], esi`, prio 9216) only to the int counter temporary tv152, so they sink to the region's end.
-// The original's colour stores keep their statement place, so they had edges to later accesses ours lacks. Not that:
-// `CVector v[6]` (817 bytes), a walking `pVertices++` (515), the colour through `&TempVertexBuffer.m_3d[first + k]`
-// (568), `pVertices[k].objVertex = vk;` struct copies in the quad loop or both blocks (782, 739: the frame changes),
-// or an `if (0)` block taking the six copies' addresses (326, unchanged).
-// (gz1, 2026-11-15) Not a Z1 shape (#2531): one exit, no early returns, no Android text. Reading the vertices in the
-// calls (no v0-v5 copies, `i += 6` at the end): 159 masked instructions against 12.
-// (free1, 2026-11-13) 28 instructions off (sequence diff). The odd triangle's block (sched region r7, 77 nodes, NOT
-// capped) differs too: the original stores the first vertex's x through `[eax*4 + TempVertexBuffer]` BEFORE its `lea
-// eax, [eax*4 + TempVertexBuffer]`, where ours makes the pointer first. In matched code that order is what cl emits for
-// the first use of a CSE'd address EXPRESSION (`x[i].m += k`, `(p - arr[i]).Magnitude()` then `&arr[i]`), not for a
-// named pointer, so the vertex pointer may not be a plain local in the original. Indexing every vertex through a counter
-// local (`TempVertexBuffer.m_3d[nv + k]`, with or without the sub_70F930 call) is far worse (186 instructions).
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: scheduler region: r3 is capped (82 nodes, no
-// #615) in the vertex loop and the colour stores sink below the positions inside it; integer code only, so brackets
-// can't move the break.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: nothing closer.
-// (gp3a, 2026-11-12) Also tried: statement-level batch variants (adjacent swaps, sinks/hoists, tail-merge shapes,
-// if/else arm swaps, call brackets per callee, accessor subsets, 1-7 valued-local probes): still 326 bytes.
-// Same instructions, 326 bytes off: the original stores each vertex's colour right after its position, where cl sinks
-// the six colour stores below the positions, with the counters' updates in other places. Setting the colour before the
-// position, all positions before all colours, writing the buffers without sub_70F900 and sub_70F930, and moving i += 6
-// all came out further off
-// Also unchanged (p2d): RxObjSpace3DVertexSetPreLitColor or RWRGBALONG for the colour, the positions as an objVertex
-// copy, colourArg read directly, and v0-v5 declared at the top of the function.
 bool sub_710d50(const CRGBA &colourArg)
 {
     CRGBA colour = colourArg;
@@ -303,19 +274,27 @@ bool sub_710d50(const CRGBA &colourArg)
             pIndices[3] = first + 3;
             pIndices[4] = first + 4;
             pIndices[5] = first + 5;
-            RwIm3DVertex *pVertices = sub_70F930(6);
-            RwIm3DVertexSetPos(&pVertices[0], v0.x, v0.y, v0.z);
-            RwIm3DVertexSetRGBA(&pVertices[0], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[1], v1.x, v1.y, v1.z);
-            RwIm3DVertexSetRGBA(&pVertices[1], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[2], v2.x, v2.y, v2.z);
-            RwIm3DVertexSetRGBA(&pVertices[2], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[3], v3.x, v3.y, v3.z);
-            RwIm3DVertexSetRGBA(&pVertices[3], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[4], v4.x, v4.y, v4.z);
-            RwIm3DVertexSetRGBA(&pVertices[4], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[5], v5.x, v5.y, v5.z);
-            RwIm3DVertexSetRGBA(&pVertices[5], colour.red, colour.green, colour.blue, colour.alpha);
+            // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
+            // position (cl's scheduler sinks them below all the positions with one pointer)
+            RwIm3DVertex *pBase = sub_70F930(6);
+            RwIm3DVertex *pVertices = pBase;
+            RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[1]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[2]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[3]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v3.x, v3.y, v3.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[4]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v4.x, v4.y, v4.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[5]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v5.x, v5.y, v5.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
         }
         if ((pObject->m_nNumVertices / 3) & 1)
         {
@@ -329,13 +308,18 @@ bool sub_710d50(const CRGBA &colourArg)
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
-            RwIm3DVertex *pVertices = sub_70F930(3);
-            RwIm3DVertexSetPos(&pVertices[0], v0.x, v0.y, v0.z);
-            RwIm3DVertexSetRGBA(&pVertices[0], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[1], v1.x, v1.y, v1.z);
-            RwIm3DVertexSetRGBA(&pVertices[1], colour.red, colour.green, colour.blue, colour.alpha);
-            RwIm3DVertexSetPos(&pVertices[2], v2.x, v2.y, v2.z);
-            RwIm3DVertexSetRGBA(&pVertices[2], colour.red, colour.green, colour.blue, colour.alpha);
+            // FAKEMATCH (#2826): the vertex pointer set again for each vertex keeps each one's colour store next to its
+            // position (cl's scheduler sinks them below all the positions with one pointer)
+            RwIm3DVertex *pBase = sub_70F930(3);
+            RwIm3DVertex *pVertices = pBase;
+            RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[1]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices = &pBase[2]; // FAKEMATCH (#2826)
+            RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
+            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
         }
     }
 
@@ -353,9 +337,6 @@ bool sub_710d50(const CRGBA &colourArg)
     }
     return true;
 }
-#else
-bool sub_710d50(const CRGBA &colourArg);
-#endif
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */

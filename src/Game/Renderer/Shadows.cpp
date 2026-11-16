@@ -777,54 +777,16 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
     }
 }
 
-#ifdef NONMATCHING
-// (x70, 2026-11-16) Unchanged; measured with the pool hooks (sym/free). Corner 0's y members are made in C2's late split
-// pass as copy pairs (6 $Ts x y,z per dot product, the FIRST dot product statement taking the lower numbers whichever of
-// U and V it is), so each number is the live count of locals-class symbols plus its place in the pass. Moving them needs
-// a locals-class change AHEAD of the corners, and the main pass doesn't care about +-1 there (a named float local in
-// corner 0 shifts every number by 1 and stays at 750 bytes / 40 masked; the CVector local's 1551 bytes were its frame,
-// sub esp 0xf8). Two fewer such symbols give the original's V term order: declaring MaxDeltaX/MaxDeltaY once at the
-// top and assigning them in both passes takes V's y members to 1370/1362 (1370 + 2 * 1362 = 4094, rank fff0 over x's
-// c190) and every other dot product keeps its order, 750 -> 733 bytes, 40 -> 38 masked. libGTASA's DWARF declares both
-// inside the RenderShadowNum block (1659/1660), so that form is invented and isn't applied. What's left is scheduler
-// region 51 (corner 0's U): the original issues the RGBA's last `or edx, ecx` before U's `fstp [edi+28]`; ours puts it
-// a cycle later because U's assignment #615 takes the integer unit's slot in that cycle. In the simulator, the region
-// gives the original's order without the #615 between the `+ 1.0f` and the `* 0.5f` (it stays when U is split into two
-// statements) or with one more #615 before the fstp, but an extra bracket round U opens a pool (x members +32) and moves
-// the region's end, 42 masked. Tried on top: brackets on U/V, U split, U written into the setter, MaxDelta written out.
-// (w13a, 2026-11-16) Unchanged. Brackets round a bare local, a member or a constant ((Z), (SideX), (SideSqr), (0.5f),
-// one extra pair round the RGBA's product) leave no #615 node. The region cut isn't the first difference: the original
-// starts the first corner's V dot product with its y term, which the edges (fmul x -> fld y, latency 0) don't let the
-// scheduler do, so it's operand order. Corner 0's V sorts x (rank c190) before y, whose members are $1372 and $1364:
-// 32 * (1372 + 2 * 1364) + 48 wraps past 0x20000 to 00b0. y comes first if 1372 + 2 * 1364 drops by 6 or more, while
-// every other dot product keeps its order (corner 0's U already sorts y first; the others wrap). A CVector local for
-// the corner's position in corner 0 gives that (y member numbers 1367, 1363) but adds a local, which renumbers the main
-// pass (1551 bytes). Swapping DotProduct's arguments or computing V before U leaves the numbers where they are.
-// (solo22, 2026-11-14) Unchanged. libGTASA's line table has this function's lines up to 1768 (RenderStuffInBuffer)
-// and then 2006 (the closing render states): the water pass, which Android compiles out, took about 238 lines of the
-// original's file, against about 60 here and the macro's 10, so its corners were probably written out. Tried with
-// the count as it is now: U and V split into a dot product and its scaling (787 bytes), the colour set first (1288),
-// U and V straight into the setters with the colour first (1432), and the position first (1425).
-// (mtx, 2026-11-13) Unchanged. The four corners are still sched regions r51-r55 (82, 82, 82, 82, 70 nodes; 7 #615s in
-// the first); the first region ends after `fld $T[esp]; fmul; fld $T+4` where the original stores U and the RGBA and
-// starts V's dot product with its y term. Redundant pairs round `Z = WaterZ * 1.0f` ahead of the first corner (1 to 7)
-// gave 78 instructions for 1-3 and 7, 73 for 4-6, no match; a bracket-move search over U and V (unwrap one pair and/or
-// wrap one product chain, 27 variants) changed nothing.
-// Draft: 750 bytes differ, 102 instructions by shape, all in the four WATER_SHADOW_VERTEX corners and all of it order:
-// each stretch between two calls has the original's instructions. With Android's unused CColPoint TestColPoint
-// declared (ch5, 2026-11-13: it was missing, and it's what a pad of 2 to 15 dead locals stood for) each dot product
-// multiplies its y term first, then x, then z, as the original does. What's left is the scheduler: the four corners
-// are one block of 402 nodes, in regions of 82, and the original's first break is 3 nodes later than ours (it weaves
-// the first corner's V after fld y / fmul y / fld x / fmul x, where our region ends between fmul x and fld y), so
-// three more bracket pseudo-instructions (#615) are wanted in the first corner's U or ahead of it. V without its outer
-// brackets is the closest (with them 786 and 113), and brackets round U's dot product 93 instructions but 793 bytes;
-// brackets round U's product, round all of U or round the Z + 0.06f turn the dot products' terms round again (1120
-// to 1130 bytes), as they change the function's count of temporaries. The main pass matches.
 // One corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
-// the shadow's centre
+// the shadow's centre.
+// FAKEMATCH (#2834): H is invented. U needs no bracket node (#615) between its `+ 1.0f` and its `* 0.5f`, in all four
+// corners, and only a by-value inline leaves none: `(... + 1.0f) * 0.5f`, U split in two statements, `/ 2.0f` and 288
+// bracket shapes of U all keep it. The water pass is PC-only, so libGTASA has no rows for it either way.
+static inline float H(float v) { return v * 0.5f; }
+
 #define WATER_SHADOW_VERTEX(N, VX, VY) \
     { \
-        float U = (DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) * (1.0f / SideSqr) + 1.0f) * 0.5f; \
+        float U = H(DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].SideX, asShadowsStored[ShadowNum].SideY, 0.0f)) * (1.0f / SideSqr) + 1.0f); \
         float V = 0.5f - DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors, CVector(asShadowsStored[ShadowNum].ForwardX, asShadowsStored[ShadowNum].ForwardY, 0.0f)) * (1.0f / ForwardSqr) * 0.5f; \
         RwIm3DVertexSetRGBA(&pVertex[N], asShadowsStored[ShadowNum].Red, asShadowsStored[ShadowNum].Green, \
                             asShadowsStored[ShadowNum].Blue, (UInt8)(asShadowsStored[ShadowNum].Brightness * 0.6f)); \
@@ -833,8 +795,10 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
         RwIm3DVertexSetPos(&pVertex[N], (float)(VX), (float)(VY), Z + 0.06f); \
     }
 
-// Tried before the count was right (gpl2, 2026-11-12): DotProduct's arguments swapped in U, V or both, U and/or V
-// written straight into the setters, a CVector local for the difference, the dot products written out: all far worse.
+// Matches (a70, 2026-11-16) with the two parts s70 found (#2831), both tagged under #2834: H round U in the water
+// corners, and MaxDeltaX/MaxDeltaY declared at function scope. Without them it was 750 bytes off, all of it order in the
+// four corners: cl 13's scheduler cut corner 0's region a node early (U's inner #615), and corner 0's V dot product took
+// its x term first (its y members' $T numbers came two locals-class symbols too high). The main pass is Android's.
 // PC has no skipDraw or useFullAlpha: renderAdditive isn't read, every shadow is drawn and the list is always emptied.
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows(bool renderAdditive)
@@ -842,6 +806,11 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
     CVector ShadowPos;
     CColPoint TestColPoint;
     UInt8 lightingMult;
+    // FAKEMATCH (#2834): libGTASA's DWARF declares MaxDeltaX and MaxDeltaY inside the RenderShadowNum block (lines
+    // 1659/1660), and this contradicts it. Declared here they leave two locals-class symbols fewer ahead of the first
+    // water corner, which gives its V dot product the original's term order. Dropping TestColPoint (DWARF line 1573,
+    // function scope) does the same; that would remove a local the DWARF lists, so the scope move is kept.
+    float MaxDeltaX, MaxDeltaY;
 
     RenderBuffer::ClearRenderBuffer();
 
@@ -870,10 +839,10 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
                 if (asShadowsStored[ShadowNum].Type == asShadowsStored[RenderShadowNum].Type &&
                     asShadowsStored[ShadowNum].pTex == asShadowsStored[RenderShadowNum].pTex)
                 {
-                    float MaxDeltaX = CMaths::Abs(asShadowsStored[RenderShadowNum].ForwardX) +
-                                      CMaths::Abs(asShadowsStored[RenderShadowNum].SideX);
-                    float MaxDeltaY = CMaths::Abs(asShadowsStored[RenderShadowNum].ForwardY) +
-                                      CMaths::Abs(asShadowsStored[RenderShadowNum].SideY);
+                    MaxDeltaX = CMaths::Abs(asShadowsStored[RenderShadowNum].ForwardX) +
+                                CMaths::Abs(asShadowsStored[RenderShadowNum].SideX);
+                    MaxDeltaY = CMaths::Abs(asShadowsStored[RenderShadowNum].ForwardY) +
+                                CMaths::Abs(asShadowsStored[RenderShadowNum].SideY);
 
                     ShadowPos = asShadowsStored[RenderShadowNum].Coors;
 
@@ -938,10 +907,10 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
                                                   &SmallWaves) &&
                 WaterZ < asShadowsStored[ShadowNum].Coors.z)
             {
-                float MaxDeltaX = CMaths::Abs(asShadowsStored[ShadowNum].ForwardX) +
-                                  CMaths::Abs(asShadowsStored[ShadowNum].SideX);
-                float MaxDeltaY = CMaths::Abs(asShadowsStored[ShadowNum].ForwardY) +
-                                  CMaths::Abs(asShadowsStored[ShadowNum].SideY);
+                MaxDeltaX = CMaths::Abs(asShadowsStored[ShadowNum].ForwardX) +
+                            CMaths::Abs(asShadowsStored[ShadowNum].SideX);
+                MaxDeltaY = CMaths::Abs(asShadowsStored[ShadowNum].ForwardY) +
+                            CMaths::Abs(asShadowsStored[ShadowNum].SideY);
 
                 Int32 MinX = (Int32)CMaths::Floor((asShadowsStored[ShadowNum].Coors.x - MaxDeltaX) * 0.5f) * 2;
                 Int32 MinY = (Int32)CMaths::Floor((asShadowsStored[ShadowNum].Coors.y - MaxDeltaY) * 0.5f) * 2;
@@ -1002,7 +971,6 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
 }
 
 #undef WATER_SHADOW_VERTEX
-#endif
 
 // PC has no skipDraw here: renderAdditive isn't read, and every shadow is drawn
 void CShadows::RenderStaticShadows(bool renderAdditive)

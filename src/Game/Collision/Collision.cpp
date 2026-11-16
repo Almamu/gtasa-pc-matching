@@ -2640,6 +2640,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
             aSpheresA[i].m_data = pColDataA->m_pDiskArray[i].m_data;
         }
 
+        int32 nNoOfSphereIndicesA = 0;  // unused, as in Android and the DWARF (6387, no location)
         for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
         {
             aCollided[i] = false;
@@ -2650,6 +2651,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                 pSphere = &pColDataA->m_pDiskArray[i];
                 bCollided = false;
                 float fDistanceSqr = 1.0e24f;
+                float fSuspensionDistSqr = 1.0e24f;  // unused, as in Android (the DWARF's 6398)
                 float fCollisionDistSqr = 1.0e24f;
 
                 for (j = 0; j < nNoOfSphereIndicesB; j++)
@@ -2828,6 +2830,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         sphereBoundB.m_fRadius = colModelB.GetBoundSphere().m_fRadius;
         sphereBoundB.m_vecCentre = matBA * colModelB.GetBoundSphere().m_vecCentre;
 
+        // the DWARF's (6666, no location); Android reads the planes through it, which is off here
+        CColTrianglePlane *pPlanesA = NULL;
         if (pColDataA->m_nNoOfTriangles)
         {
             CalculateTrianglePlanes(&colModelA);

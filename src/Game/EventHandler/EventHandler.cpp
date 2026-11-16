@@ -2960,7 +2960,9 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent *pEvent, CTask 
     if (taskGroup && taskGroup->GetGroupID() == 0)
     {
         sameGang = true;
-        if (CPedGroups::ms_groups[0].GetGroupMembership()->CountMembers() <= 2)
+        // the DWARF's pGroup (2042, no location); Android indexes with GetGroupID() and tests `< 3`, both other code here
+        CPedGroup *pGroup = &CPedGroups::ms_groups[0];
+        if (pGroup->GetGroupMembership()->CountMembers() <= 2)
         {
             return;
         }

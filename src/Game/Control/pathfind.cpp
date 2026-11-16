@@ -929,7 +929,7 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 {
     CNodeAddress TargetNode;
     Int32 Tries, Region, RandomLink, Tries2;
-    float TestDist, TestDistSqr, GroundZ;
+    float TestDist, TestDistSqr, GroundZ, OuterRingDistSqr;
     CVector Coors;
     float DiffX, DiffY;
     float DistNode1, DistNode2, Dist;
