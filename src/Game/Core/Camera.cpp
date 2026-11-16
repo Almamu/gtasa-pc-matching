@@ -11177,6 +11177,25 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (cam5, 2026-11-16) 8 -> 6 (rank-drafts; still 6 with the frame and registers masked). The scratch pick is fixed:
+// pTargetEntity's store written in each innermost arm of the two-player block (invented, marked there) gives the
+// original's `mov cl, [esi+44h]`. That byte test takes no round-robin turn (scratch13's rothook logs no pick in the
+// whole block), so it was liveness, not a turn. Left: (1) the reload order after the car garage's
+// SetCamPositionForFixedMode. relhook + splithook + constsplit's lineage.py show its chain: 2 (first-pass id 7) and 0x12
+// (id 13) are dropped and split five times; in the fifth split ranges are split in ascending id order, popping new
+// piece ids off the free list in the order ... 57, 474, 511, 510, 473, 471, 472 ...: 2's range 30 takes 474 (the
+// ebx piece) and 511, 0x12's range 34 takes 510 (the ebp piece) and 473, and the reloads go in ascending piece id
+// (474 before 510). ONE more piece popped ahead of range 30 in that pass (any range below 30 split into one more
+// piece, or one more dropped range there) gives 2 511 and 0x12 473, i.e. the original's order; one fewer doesn't.
+// No text found that does only that: 0-8 int pads at five places, 32 dead flag blocks with new constants, 31
+// `== true` / `!= NULL` spellings and the garage else arms' store orders (6 or worse each). (2) The DotProduct at
+// 52aea2: libGTASA's rows (vector.h:33 inlined, the GetPosition() CSE'd) back our text, and every form tried keeps the
+// x terms on C1-time numbers (v1+0/v2+0 at $4881/$4888, among the $Ts of the lines around them, as every CVector
+// local's +0 member in Camera.cpp is) while y/z are numbered in the late split ($5146-$5312): swapped arguments,
+// assignment, reference and copy-constructed v1/v2, inline arguments, `-=` forms, a bool or float result, brackets
+// round the written-out sum in all 12 shapes (8 to 559). With the rank rule (#2727: 32n per symbol, a product
+// first + 2*second + 30h) the x product sits at 2776h below y 8a76h and z 9f36h; ours computes the sorted terms as (third +
+// first) + second, so the original's z, y, x code needs the x product BETWEEN them (y > x > z), which a uniform symbol shift only reaches at about +260 numbers.
 // (cam4, 2026-11-16) 562 -> 8 (rank-drafts; 23 -> 8 with the frame masked, 19 -> 6 with the registers masked too).
 // THE FRAME (0xb4 now, every slot the original's but one): the original's garage tails put the end position in a
 // DIFFERENT variable from the arms' posForCamera (the arms store into one 12-byte slot, [esp+64h]; the Add's result is
@@ -12134,11 +12153,20 @@ void CCamera::CamControl()
         {
             if (CWorld::Players[0].pPed->m_pMyVehicle == CWorld::Players[1].pPed->m_pMyVehicle)
             {
-                pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
+                // invented (cam5): pTargetEntity stored in each innermost arm, where Android stores it once after
+                // the if/else (cl hoists the three copies ahead of the test either way); only with a copy in both
+                // same-car arms is the flag tested through cl (`mov cl, [esi+44h]`) as the original's is (al with
+                // one store per outer arm, 6 -> 8; Android's single store 22); needs a FAKEMATCH tag if accepted
                 if (m_bAllowShootingWith2PlayersInCar)
+                {
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                     ReqMode = m_ModeForTwoPlayersSameCarShootingAllowed;
+                }
                 else
+                {
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                     ReqMode = m_ModeForTwoPlayersSameCarShootingNotAllowed;
+                }
             }
             else
             {
