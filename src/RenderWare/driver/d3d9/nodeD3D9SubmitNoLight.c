@@ -284,6 +284,21 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    edge enters the join (`mov esi, [esp+10h]` is the `ja` target). numVertices is in memory from the entry (`mov
    [esp+14h], eax`) and reloaded after the indexed switch and in each unindexed case. Here primCount lives only in
    memory and numVertices keeps edi */
+/* (rwcol, 2026-11-16) VC6 colour and spill log (sphook). primCount is TWO webs: the unindexed path's (prio 15,
+   weight 18) takes esi in the first pass, as in the SDK object. The indexed path's web (prio -46, weight 20) is
+   dropped in the first pass. indices (prio -4) takes ebp, the last callee-saved register, and at that pick the
+   indexed primCount, numVertices (weight 30), vertices, primType, vertexSize, useTexCoords and the zero (weight 3) all
+   lose their last register together. ebx is numIndices' (prio 105) and esi and edi are vertexDecl's and stash's. In
+   the second pass numVertices' piece (prio 23) has only ecx free and takes it (the SDK reloads numVertices into edi at
+   the join instead). The indexed primCount's cross-block piece (9 references) is popped with NO free register: no
+   node or drop line, so it stays in memory. vertexSize's piece (prio -21) then takes esi (the SDK object reloads
+   vertexSize at each use). PROBES (not kept): one more read of primCount in the index-expanding loop raises the
+   indexed web to prio 6, or 58 with one per loop. It is then coloured whole in the first pass and takes ebp ahead of
+   indices (215 / 94 and 239 / 110), so the SDK object's web is dropped in the first pass as ours is. The difference is
+   in the second pass: its piece must find esi free, which in turn means vertexSize's and numVertices' pieces must not
+   be coloured over it first. A read of primCount right after the indexed switch does nothing (225 / 442). The volatile
+   `vertices` (rw17) only moves the entry. So the requirement is in the SECOND pass's piece boundaries, which come from
+   the split dataflow (#2677), not from first-pass weights */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;

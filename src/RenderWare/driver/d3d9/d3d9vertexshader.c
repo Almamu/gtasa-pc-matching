@@ -1459,6 +1459,26 @@ typedef struct D3D9VSLightList
    and `mov eax, edi`) is worse (211 / 267). The SDK's `and eax, edi` for normals' `& 1` reuses edi, which still holds
    type == 1 there. That needs the `shr`/`and` scheduled ahead of the directional list's `lea edi`, which follows
    from the colouring */
+/* (rwcol, 2026-11-16) VC6 colour and spill log (sphook). The first pass is one sorted pass (prio 870 down to -28); no
+   range is split inside it. curLight (prio -28, weight 40) comes up with only ebx free: shaderConstantPtr has esi,
+   light and pos edi and ebp, and normals (prio -8) takes ebp rather than ebx because lighting, with ebx as its only
+   register left, puts 100 x 38 on ebx. curLight then takes ebx, and at that pick lighting (prio -58, weight 38, one
+   range over both arms), curSector (weight 20), the directional list, endLight's address temp and the zero all lose
+   their last register and are dropped. In the SDK object curLight, endLight and curSector have no register and
+   lighting is ebx in the atomic arm, so curLight cannot have been coloured in this pass. PROBE (not kept): one read of
+   lighting at the top of the inner light loop (a store of it to a global) adds 44 to its prio (-58 -> -14, above
+   curLight's -28). lighting is then coloured first and takes ebx, curLight is dropped, and its pieces get ecx and eax.
+   The whole atomic-arm sector loop then matches the SDK object (197 / 85 -> 148 / 69 with the probe's own store).
+   Stores of 0, 1, 4 or 15 to a global in the loop, the arm or the frame-counter block don't move curLight (189 or 179).
+   What's left with the probe: lighting is still ONE range, so it is ebx in the sector arm too, where the SDK object has
+   edi (with 15 in ebx), and the entry zero is still ebx (SDK: edx). Requirement: lighting must lose its whole range in
+   the first pass (as here), and its atomic-arm piece must then be coloured ahead of curLight's range in the next pass.
+   That means curLight must also be dropped in the first pass: a neighbour with prio above -28 must take ebx. The only
+   candidates in that window are three constant pieces (prio 0, 0, -5; weight -1, so they are deferred). The one at -5
+   has only ebx free and needs weight >= 1, two more memory uses of its constant. Forms tried with no change (197 / 85):
+   normals declared at the top, the light-tie read folded, endLight first, the light loop as a for, the world sector
+   in a local, lighting = TRUE first. normals assigned after lighting = FALSE gives 192 / 87, and normals' test inlined
+   244, so neither is the form */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
