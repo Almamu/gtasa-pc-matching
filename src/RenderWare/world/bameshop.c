@@ -780,6 +780,20 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (r759, 2026-11-16, VC6 colour log with sphook) Where it differs from the SDK's text: the select. The SDK's text
+ * (`if (preprocess) currentAttempt = 0; else currentAttempt = 3;`) written at the top of the pass, ahead of
+ * `bestSize = 0;`, gives the SDK object's neg/sbb/and/add in ebp and its store to [esp+34h], the slot the SDK
+ * then reuses for bestOffset, but it is 301 raw / 61 masked against this form's 176 / 38: the zero loses its
+ * register (`mov [esp+28h], 0`, `test eax, eax`) and the first if's four `->used` loads keep registers
+ * (`mov r, [r+18h]; test r, r`) where the SDK object, short of registers there, folds them into compares
+ * (`cmp [esi+18h], ecx`, `cmp [edx+18h], 0`). `bestOffset = 0;` at the top (Android's) is removed as dead (same
+ * bytes); `?:` is hoisted (432); arms that set cacheOffset with `bestOffset = cacheOffset;` after keep it in memory.
+ * Why bestOffset has no register in the arms: its whole range (weight 48, 9 references) reaches pass 9 with only
+ * ebp free and is dropped when currentAttempt (prio 52) takes ebp. In the split that follows, the piece over the
+ * five arms and the join counts a def (2 x 2) only in the first arm (`= 1`); the other four arms show `uses ...
+ * refs=0` (a reference that adds nothing, the arm's value going to the home), so the piece is 4 + 4 - 20 = -12
+ * and goes to memory. The SDK object's eax piece needs those four arm defs counted (+16, weight 4): that, not the
+ * select, is the requirement, and the duplicated tail and the [esp+34h] sharing follow from it */
 /* (r26a, 2026-11-16, VC6 block log) The SDK's copies of `(a+b > c+d) + 1` in both arms of the last EDGEAVAIL term's
  * ?: (the pass-20 lead) are the late layout pass's `copy` of a join into each jump to it, not source: the block log
  * here has `copy ... cost=21 limit=20 -> kept` for that join, and the one instruction over the limit is the store of
