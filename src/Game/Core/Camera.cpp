@@ -11526,24 +11526,30 @@ void CCamera::CamControl()
                                     DoorFront = CenterOfDoorTwo - CenterOfGarage;
 
                                 bool GroundFound;
+                                float GroundZ = 0.0f;
+                                float HeightUp = 3.1f;
                                 PlayerPosition = pTargetEntity->GetPosition();
-                                CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
+                                GroundZ = CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
                                                               &GroundFound, NULL);
                                 DoorFront.z = 0.0f;
                                 DoorFront.Normalise();
 
                                 CVector door1(0.0f, 0.0f, 0.0f);
                                 CVector door2(0.0f, 0.0f, 0.0f);
+                                CVector directionOfDoor1;
+                                CVector directionOfDoor2;
                                 CVector doorDir;
                                 if (pDoor1)
                                 {
                                     door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                                    doorDir = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                    directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                    doorDir = directionOfDoor1;
                                 }
                                 if (pDoor2)
                                 {
                                     door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                                    doorDir = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                    directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                    doorDir = directionOfDoor2;
                                 }
                                 CVector posForCamera;
                                 if (pDoor1)
@@ -11904,8 +11910,11 @@ void CCamera::CamControl()
                         SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                         m_bGarageFixedCamPositionSet = true;
                     }
+                    CVector player = PlayerPosition;
                     CVector door1(0.0f, 0.0f, 0.0f);
                     CVector door2(0.0f, 0.0f, 0.0f);
+                    CVector directionOfDoor1;
+                    CVector directionOfDoor2;
                     CVector doorDir;
                     if (pToGarageWeAreIn)
                     {
@@ -11914,12 +11923,14 @@ void CCamera::CamControl()
                         if (pDoor1)
                         {
                             door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                            doorDir = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                            directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                            doorDir = directionOfDoor1;
                         }
                         if (pDoor2)
                         {
                             door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                            doorDir = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                            directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                            doorDir = directionOfDoor2;
                         }
                         CVector posForCamera;
                         if (pDoor1)
@@ -11935,8 +11946,8 @@ void CCamera::CamControl()
                         }
                         else
                         {
-                            posForCamera = PlayerPosition;
-                            doorDir = PlayerPosition - CenterOfGarage;
+                            posForCamera = player;
+                            doorDir = player - CenterOfGarage;
                             doorDir.z = 0.0f;
                             doorDir.Normalise();
                         }
