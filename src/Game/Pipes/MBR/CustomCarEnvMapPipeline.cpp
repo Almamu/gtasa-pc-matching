@@ -142,10 +142,6 @@ typedef struct _D3DMATERIAL9
     float Power;
 } D3DMATERIAL9;
 
-// 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
-// literal would be folded into the shininess's 1/255)
-extern const float unk_86be90;
-
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 extern "C" RwBool RwD3D9SetLight(RwInt32 index, const void *light);
@@ -856,6 +852,18 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // return pData;`, so both assignments reach one use) keeps 5d96f0 matching but leaves this copy as it was (994 bytes
 // either way), so it's the register pData is loaded into, not the admission.
 // PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
+// (w16a, 2026-11-16) 128 -> 93 lines off (rank-drafts): the colour copied member by member (the original's four byte
+// moves; `RwRGBA color = { r, g, b, a };` gives the same), which also gives the original's 0x3c frame, and the shininess's
+// 254.0f as a literal (its pool entry is 86be90, as CustomRoadsignMgr's alias row says), which gives the original's
+// fild, * 1/255, * fLightingMult, * 254 where the const global put the 254 before fLightingMult. With the four helpers
+// kept out of line as well (a `#pragma auto_inline(off)` probe round them, standing for their own source file) it's 67
+// lines (43 with the stack masked). The frame log then shows the rest is ONE register pick: the original keeps bSpecMap
+// in memory, so it is listed ahead of bEnvMap1 (size 1, refs >= 3) and takes type's dead slot ([esp + 58h]), bEnvMap1
+// takes repEntry's ([esp + 50h]) and bEnvMap2 a new byte ([esp + 13h]), as the original has; here bSpecMap gets bl,
+// bEnvMap1 type's slot and bEnvMap2 repEntry's. ebx goes in the original to the bEnvMap2 block's zero (`xor ebx, ebx;
+// cmp edi, ebx`, live across New and stored three times by the inlined defaults), here to bSpecMap. Requirement: the
+// zero must outrank bSpecMap for ebx. Alloc as `!= NULL`/`== NULL` tests, as one `if (pData == NULL) { ... }`, through
+// `*ppData`, and the Alloc call ahead of transScale's stores leave it as it is. Last: the tail's PreLit/NotLit arms.
 // Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
 // function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
 // assignments split: no change.
@@ -968,7 +976,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
             RwD3D9SetTransform(D3DTS_TEXTURE1, matrix);
             RwD3D9SetTexture(pEnvMatData->pEnvTexture, 1);
 
-            int32 shininess = pEnvMatData->GetfShininess() * fLightingMult * unk_86be90;
+            int32 shininess = pEnvMatData->GetfShininess() * fLightingMult * 254.0f;
             if (shininess > 255)
                 shininess = 255;
 
@@ -1031,7 +1039,11 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         {
             if (lighting)
             {
-                RwRGBA color = instancedData->material->color;
+                RwRGBA color;
+                color.red = instancedData->material->color.red;
+                color.green = instancedData->material->color.green;
+                color.blue = instancedData->material->color.blue;
+                color.alpha = instancedData->material->color.alpha;
 
                 // the colours the car paints stand in for
                 switch (*(RwUInt32 *)&color & 0xFFFFFF)
