@@ -390,6 +390,9 @@ build\intel\mt_obj\setlocal.obj,?cacheout@?1??_expandlocale@@9@9,Str1
 build\intel\mt_obj\setlocal.obj,__clocalestr,unk_8e2eb8
 build\intel\mt_obj\setlocal.obj,__ctype_loc_style,aHH
 build\intel\mt_obj\setlocal.obj,__first_127char,unk_888188
+build\intel\mt_obj\setlocal.obj,___setlc_active,unk_c9c40c
+build\intel\mt_obj\setlocal.obj,___unguarded_readlc_active,unk_c9c410
+build\intel\mt_obj\setmode.obj,$T19854,unk_88def8
 build\intel\mt_obj\stdargv.obj,?_pgmname@?1??_setargv@@9@9,unk_c9add8
 build\intel\mt_obj\stream.obj,$T19669,unk_88be40
 build\intel\mt_obj\strftime.obj,$T20481,unk_88c3e8
