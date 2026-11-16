@@ -274,6 +274,16 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    the "one more memory use of 0" the zero's piece needs (#2677), paid for with an extra instruction. `hr = D3D_OK`,
    `numIndices = 0`, `vertexDecl = NULL` and a zero primType are folded (226); useTexCoords = FALSE at its declaration
    with only the TRUE arm assigning gives 215 */
+/* (rw17, 2026-11-16) Volatile probes against the SDK object (raw / masked; base 226 / 448). The SDK object never
+   keeps vertices in a register: it reloads it from [esp+18h] at every use, even once per trip of the index-expanding
+   loops. A volatile vertices gives that entry (216 / 115) but the zero then gets no entry register at all (`mov
+   [esp+28h], 0`, then `xor ebx, ebx` later), so it isn't the form. A volatile primCount gives 219 / 82, the lowest
+   masked count. No mix of volatile vertices, volatile primCount, `primCount = 0`, `lockedVertices = NULL` and
+   `useTexCoords = FALSE` goes below 182 / 82. With the entry right (`primCount = 0`), what's left is the switches. In the
+   SDK object primCount is a REGISTER range (esi), split, with a store after each case and a reload where the default
+   edge enters the join (`mov esi, [esp+10h]` is the `ja` target). numVertices is in memory from the entry (`mov
+   [esp+14h], eax`) and reloaded after the indexed switch and in each unindexed case. Here primCount lives only in
+   memory and numVertices keeps edi */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
