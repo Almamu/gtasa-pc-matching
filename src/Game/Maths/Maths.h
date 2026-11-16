@@ -52,10 +52,19 @@ public:
     static float MultNorm(float a, float b) { return (a * b); }
     static float NormalizeMultErr(float);
 
+    // FAKEMATCH (#2968): two bodies, and the switch is invented. The kept copies (4a1340/4a1360, fxEmitter.obj's) take
+    // radians, as Android's do, with the cosine's product bracketed (libGTASA's columns, Maths.h:93); sprite2d.cpp's
+    // DrawCircleAtNearClip and WaterLevel.cpp's CalculateWavesForCoordinate only match against the table-unit body, so
+    // only fxEmitter.cpp defines SINTABEL_RADIANS
+#ifdef SINTABEL_RADIANS
+    static float SinTabel(float Arg) { return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff]; }
+    static float CosTabel(float Arg) { return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff]; }
+#else
     // a table lookup, with the angle in 256ths of a turn on PC, where Android's takes radians; the cosine is the sine a
     // quarter turn on
     static float SinTabel(float Arg) { return ms_SinTable[(Int32)Arg & 0xff]; }
     static float CosTabel(float Arg) { return ms_SinTable[(Int32)(Arg + SIN_TABLE_SIZE / 4) & 0xff]; }
+#endif
 };
 
 // Defined after the class, where the original's line table has their code: Sqrt's sqrtf at Maths.h:186, RecipSqrt's at

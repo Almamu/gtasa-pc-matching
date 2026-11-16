@@ -1,3 +1,6 @@
+// FAKEMATCH (#2968): this unit was built against CMaths::SinTabel/CosTabel taking radians, unlike sprite2d.cpp and
+// WaterLevel.cpp
+#define SINTABEL_RADIANS
 #include "fxEmitter.h"
 #include "fx.h"
 #include "fxManager.h"
@@ -21,8 +24,6 @@ inline const CMatrix &CCamera::GetOldMatrix() const
 {
     return m_cameraMatrixOld;
 }
-
-#define RADTOTABLE(x) ((x) * (SIN_TABLE_SIZE / TWOPI))
 
 RwRaster *g_pRaster;
 RwMatrix *g_pMatrix;
@@ -153,8 +154,8 @@ void RotateVecIntoVec(RwV3d *vecRes, RwV3d *vec, RwV3d *vecAlign)
 
 void RotateVecAboutVec(RwV3d *vecRes, RwV3d *vec, RwV3d *axis, float angle)
 {
-    float c = CMaths::CosTabel(RADTOTABLE(angle));
-    float s = CMaths::SinTabel(RADTOTABLE(angle));
+    float c = CMaths::CosTabel(angle);
+    float s = CMaths::SinTabel(angle);
     float t = 1.0f - c;
 
     float txx = t * axis->x * axis->x;
@@ -1243,11 +1244,11 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
             RwV3d vecLcl;
             RwV3d vecWld;
 
-            float fSinPhi = CMaths::SinTabel(RADTOTABLE(phi));
+            float fSinPhi = CMaths::SinTabel(phi);
 
-            vecLcl.x = fSinPhi * CMaths::CosTabel(RADTOTABLE(theta));
-            vecLcl.y = CMaths::CosTabel(RADTOTABLE(phi));
-            vecLcl.z = fSinPhi * CMaths::SinTabel(RADTOTABLE(theta));
+            vecLcl.x = fSinPhi * CMaths::CosTabel(theta);
+            vecLcl.y = CMaths::CosTabel(phi);
+            vecLcl.z = fSinPhi * CMaths::SinTabel(theta);
 
             RwV3d wldEmissionDir;
             RwV3d lclEmissionDir;
