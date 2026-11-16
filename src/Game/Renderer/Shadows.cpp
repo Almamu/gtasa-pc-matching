@@ -778,6 +778,23 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
+// (s70, 2026-11-16) Unchanged, but both requirements are now exact. (1) No #615 between U's `fadd 1.0` and its
+// `fmul 0.5` in ALL FOUR corners (any three leave 4 to 27 masked): with `static inline float H(float v) { return v *
+// 0.5f; }` as a probe and `U = H(DotProduct(...) * (1.0f / SideSqr) + 1.0f)` the draft is 2 masked / 17 bytes, all of
+// it corner 0's V term order. A by-value parameter is the only form found without that node: splitting U
+// (`U = ... + 1.0f; U *= 0.5f;` or `U = U * 0.5f;`), `/ 2.0f`, `DU / SideSqr` and every one of 288 bracket shapes of
+// U (12 product shapes, both sum orders, double brackets) keep it or give worse; 408 shapes of V gain nothing. (2) Two
+// or more fewer locals-class symbols ahead of corner 0 (x70's finding below). With (1), either MaxDeltaX/MaxDeltaY at
+// function scope or dropping Android's `CColPoint TestColPoint;` gives an exact match (try-func `matches`), but the
+// DWARF declares MaxDeltaX/Y in the RenderShadowNum block (1659/1660) and TestColPoint at function scope (1573), so
+// both contradict it. One fewer (only MaxDeltaX shared) isn't enough. Corner 0's V difference written by components,
+// `CVector((float)X - Coors.x, (float)Y - Coors.y, -Coors.z)`, is 1 masked / 10 bytes: it fixes the term order but
+// subtracts x before loading the y float. The sector getter's `this`, the U/V locals (folded into the setters) and
+// a CVector2D for the water pass's MaxDelta don't count; X declared at MinX's place renumbers the main pass (117).
+// CORRECTION to x70's note: rs.py's "one more #615 before the fstp" was a simulator artifact (its rebuild ranks an
+// inserted node by number, so heights came out wrong). Rebuilt in block order, no single #615 inserted anywhere in
+// region 51 gives the original's order, with or without the region's last node pushed out; removing the inner #615
+// does, alone or with a node added almost anywhere else in the region (283 of 384 edges).
 // (x70, 2026-11-16) Unchanged; measured with the pool hooks (sym/free). Corner 0's y members are made in C2's late split
 // pass as copy pairs (6 $Ts x y,z per dot product, the FIRST dot product statement taking the lower numbers whichever of
 // U and V it is), so each number is the live count of locals-class symbols plus its place in the pass. Moving them needs
