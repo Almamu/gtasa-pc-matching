@@ -1446,6 +1446,17 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 }
 
 #ifdef NONMATCHING
+// (asm24, 2026-11-16) Located by a greedy probe search (302 volatile-read, KeepIt and dead-read probes of pPed and the
+// members), with currentCombo declared ahead of the chainsaw test (97 masked): ONE volatile read of pPed, in the idle
+// arm's test (`VRead(pPed)->GetMoveState() <= PEDMOVE_WALK`), gives 2 masked, the whole function the original's but for
+// that one load (`mov eax, [esp+2Ch]; cmp [eax+534h], 4` where the original has `cmp [ebx+534h], 4`). The colour log
+// shows why: pPed 44 -> 38, tied with tv1007 (38, order 424 > 73), so tv1007 takes edx, pPed ebx and the zero keeps ebp,
+// x62's requirement met exactly. So the 6 points are worth exactly pPed's reference in that test's block; the original
+// has the reference (pPed in ebx there), so they come from somewhere else, and nothing else in the search (every other
+// single probe 19 or more, none added to this one below 2) gives them. Not that block's own forms: Android's `<
+// PEDMOVE_JOG` (98), IsPlayer first (99), the member m_eMoveState (97), m_pAnim tested first (97), the two stores
+// swapped (97), the test nested in the arm (97), or the whole chain under one `if (m_pIdleAnim == NULL)` (114).
+// libGTASA's rows for line 312 have Android's text (the compare's and the call's columns).
 // (asm5, 2026-11-15) With currentCombo declared ahead of the chainsaw test, `do { } while (0);` round the second SWING
 // call and KeepIt (#2676) round its index leave pPed at 44 and tv1182 at 41: neither moves a block's weight.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 64ab10 (by hand). VC10 is 1494 bytes (123 masked instructions) off it,

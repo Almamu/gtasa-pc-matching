@@ -149,6 +149,8 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (asm24, 2026-11-16) A greedy and a beam (width 6) search over 339 volatile-read, KeepIt and dead-read probes of the
+// locals and member reads: nothing below 15 masked (the volatile reads 15-23).
 // (wl14b, 2026-11-16) Why no form of this shape can win the tie: pSound and NextOffset are both defined once in each
 // arm (the same blocks, so the same 48), and in the join block (w 2, n 14) pSound has two references (the two
 // BankOffset reads, 112) where NextOffset has three (the sub's use, the sub's result coalesced into it and the copy to

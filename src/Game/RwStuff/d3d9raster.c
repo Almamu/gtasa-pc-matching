@@ -947,6 +947,8 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm24, 2026-11-16) A greedy search over 109 volatile reads and dead volatile reads of the locals, parameters and
+   _RwD3D9CurrentRasterTarget (copies kept static, each called from two sites): nothing below 23 masked. */
 /* (asm14, 2026-11-16) Colour log: in the second colouring the cube byte's tv331 (prio 30, free ecx edx ebx) takes ecx
    before srcTopRaster's range (prio 15) is dropped, so the third colouring's outer piece (prio 52) finds ecx taken;
    the original's dl cube byte needs tv331 coloured after srcTopRaster's piece, or off ecx. A `do { } while (0)` round

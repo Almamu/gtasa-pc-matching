@@ -597,6 +597,12 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (asm24, 2026-11-16) A greedy search over 284 volatile-read, KeepIt and dead-read probes: volatile reads of
+// pParentWheelAtomic in the clone arm's first RpAtomicClone (27 masked) and in the collapse arm's
+// SetAtomicRenderCallback (25), then of pParentCloneAtomic in the clone (22), the most it gets, with the bytes doubled
+// (155 -> 310). With the first, the hunks left are still the first loop's slots, the second loop's zero (`test eax,
+// eax` for the original's `xor ebp, ebp; cmp eax, ebp`) and pParentWheelAtomic reloaded for the collapse arm's push: the
+// probe moves the sequence diff, not the requirement, so it locates nothing here.
 // (asm13, 2026-11-16) frame-model.py `whatif` also gives the original's slots with two changes, pParentCloneAtomic one
 // reference fewer and tv884 one more (1:-1,4:+1), and the frame is too small to be sorted (76 bytes), so it's the list
 // order alone: pParentCloneAtomic has to come after tv557 and tv884 ahead of it. No liveness change can do it, as
