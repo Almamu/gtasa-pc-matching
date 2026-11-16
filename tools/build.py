@@ -9,7 +9,8 @@ it's given is the same either way: the code generation is all ML's and cl's. A .
 the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
 section of its own (coff.split_functions), after which it's placed as cl's code is. The import thunks aren't in asm/
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
-and they're placed the same way.
+and they're placed the same way. Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
+own library files in deps/ at each link, and it's placed by section as well, its data still the asm's.
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
@@ -23,6 +24,7 @@ things around has to work: the import tables come from import libraries instead 
 to compare against.
 """
 import atexit
+import bisect
 import collections
 import csv
 import glob
@@ -39,6 +41,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
+import libraries
 import thunks
 import vc7
 
@@ -258,12 +261,26 @@ def list_file(directory, source):
     return os.path.join(directory, os.path.splitext(relative)[0] + ".csv")
 
 
+def library_slot(address, slots):
+    """The start of the library slot an address is in (libraries.slots), or None."""
+    starts = sorted(slots)
+    i = bisect.bisect_right(starts, address) - 1
+    if i >= 0 and address < starts[i] + slots[starts[i]][3]:
+        return starts[i]
+    return None
+
+
 def asm_files(files, placed):
-    """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py)."""
+    """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
+    from a library (libraries.py)."""
     replaced = set(placed) | set(thunks.read())
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
-    return [path for path in files if int(os.path.basename(path)[:8], 16) not in replaced]
+    slots = libraries.slots()
+    return [
+        path for path in files
+        if int(os.path.basename(path)[:8], 16) not in replaced and library_slot(int(os.path.basename(path)[:8], 16), slots) is None
+    ]
 
 
 def read_placed(nonmatching=False, patch=None):
@@ -696,21 +713,38 @@ def quoted(label):
     return f'"{name}" + {offset}' if offset else f'"{name}"'
 
 
-def script_lines(files, placed, readies, fixed, padded, aliases):
-    """The linker script: output sections with their contents in link order, and the names the two worlds call things."""
+def script_lines(files, placed, readies, fixed, padded, aliases, library_objects):
+    """The linker script: output sections with their contents in link order, and the names the two worlds call things.
+    library_objects has the object of each library slot (libraries.write)."""
     funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
     funclet_files = {
         int(address, 16) for row in placed.values() if row["funclet_files"] for address in row["funclet_files"].split()
     }
     imported = thunks.read()
     thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
+    slots = libraries.slots()
+    slot_starts = sorted(slots)
     lines = ["SECTIONS", "{"]
     for name, address, prefixes, inputs in SECTIONS:
         at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
         lines.append(f"  {name}{at} : {{")
         here = [path for path in files if path.startswith(tuple(prefixes))]
-        for path in here:
+        for i, path in enumerate(here):
             start = int(os.path.basename(path)[:8], 16)
+            if start in slots:
+                # each slot from here to the next file, as a library function no file has of its own (IDA took it
+                # for part of the one before) still has a section, and a section of a member built without /Gy
+                # covers files, which then have nothing of their own
+                # (check-relocation.py's paddings are 00000000_pad<n>, and say nothing of where the next file is)
+                later = (int(os.path.basename(after)[:8], 16) for after in here[i + 1:])
+                end = next((after for after in later if after > start), 1 << 32)
+                for slot in slot_starts[bisect.bisect_left(slot_starts, start):bisect.bisect_left(slot_starts, end)]:
+                    _, _, _, size, fill, _ = slots[slot]
+                    obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
+                    lines += placement(obj, libraries.section_name(slot), size * padded, fill)
+                continue
+            if library_slot(start, slots) is not None:
+                continue
             if start in placed:
                 row = placed[start]
                 # zeros at a section's end are left to the section's own, as the file only has those up to its file
@@ -749,6 +783,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases):
     for row in read_rows(LABELS):
         if row["base"] in bases:
             lines.append(f'"{row["label"]}" = {row["base"]} + {row["offset"]};')
+    lines += libraries.labels()
     return lines
 
 
@@ -775,12 +810,14 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
         suffix = f".{name}" if name and any(row["status"] == DUAL for row in rows_of[source]) else ""
         ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching)
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
+    os.makedirs(OBJ, exist_ok=True)
+    library_objects = libraries.write()
     script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
     with open(script, "w") as f:
-        f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases)) + "\n")
+        f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
-    os.makedirs(OBJ, exist_ok=True)
     objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
+    objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:
         f.write("\n".join(objects + sorted(readies.values())) + "\n")
