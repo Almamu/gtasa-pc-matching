@@ -1514,6 +1514,22 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // for the first test, GetWeaponType() as the member, the second call's tests as nested ifs. So the original's text has
 // one more range than this in the second SWING block, or three fewer of pPed's points elsewhere, and the zero keeps its
 // register either way; no natural form found.
+// (x62, 2026-11-16) The pPed/tv1182 tie isn't the requirement: at the probe's 43/43, tv1182 is taken first as it should
+// be, so the pair is already right. The zero is lost by the PICK ORDER. With currentCombo declared first, pPed (44, then
+// 43 with the probe, 40 with GetAvailableComboSet's weapon read as the member) is coloured AHEAD of tv1007 (m_pAnim, 38,
+// order 423). With ebx then pPed's, tv1167's second piece has only edx left, its 100x-weight penalty (edx=1800) sends
+// tv1007 to ebp instead of edx, and the zero's split piece (base: id 2, weight 2, ebp) finds ebp taken and stays in
+// memory. In this text pPed is at 31, coloured after tv1007, which takes edx. Measured: with one pPed store removed
+// from the idle block (pPed 30), the zero is back in ebp with currentCombo first. So the exact requirement is pPed's
+// prio <= 38 (tv1007 wins a tie at 38 on order) with currentCombo declared first, i.e. 6 points off pPed (or onto
+// tv1007) with no code change; the probe's 3 aren't enough. Each lever below changes code or nothing: a named local
+// for the delay, the sound or the audio entity in the second SWING call, ElapsedInMilliseconds through a local, the
+// idle anim through a local, and the target position as a reference all leave pPed at 44 (97 masked); vecDir built
+// with -= gives 117; GetWeaponType() as the member in GetAvailableComboSet drops its GetWeapon this-$T (-4, pPed 40),
+// but changes that inline's code (64 masked even with currentCombo declared late) and the DWARF has GetWeapon there.
+// In GetAvailableComboSet, the weapon type, the CWeapon pointer or the block name through a local, or GetWeaponInfo's
+// result used directly, leave pPed at 44 or change code. Raising tv1007 alone doesn't do: pPed must also come after
+// tv1182 (41), or it avoids ebx (ebx=3100 from the ranges left with only ebx) and takes ebp.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
