@@ -947,6 +947,13 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm25, 2026-11-16) The target walk's entry test: the original tests the global's register (`mov ecx, [ebx]; cmp
+   ecx, ebx`) before copying it to ebp, then reuses that parent in ecx for the loop's first step. Writing the test on
+   the global itself (`if (_RwD3D9CurrentRasterTarget->parent != _RwD3D9CurrentRasterTarget) do { ... } while (...)`)
+   moves it onto ebx but as `cmp [ebx], ebx`, with the parent not kept (27 masked against 29 here, not kept). The same
+   if/do-while on dstTopRaster, a `for` with the copy in its init, `dstTopRaster != dstTopRaster->parent`, the copy
+   through a block-local and an if/do-while for the source walk are all 29-30, the same code; the source walk started
+   from `raster->parent` is 88. */
 /* (asm24, 2026-11-16) A greedy search over 109 volatile reads and dead volatile reads of the locals, parameters and
    _RwD3D9CurrentRasterTarget (copies kept static, each called from two sites): nothing below 23 masked. */
 /* (asm14, 2026-11-16) Colour log: in the second colouring the cube byte's tv331 (prio 30, free ecx edx ebx) takes ecx

@@ -843,6 +843,10 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // the at/up/right copy (or the pos copy) doesn't end the block (the region is still the copies' 27 nodes) and adds two
 // nodes to the first region (54 bytes). A `goto` from case 1 into case 2's at/up/right copy (or the reverse) shares
 // one copy (161 bytes).
+// (asm25, 2026-11-16) Also no closer (masked sequence diff, 2 here): Right initialised at its declaration
+// (`CVector Right = CrossProduct(Up, Forward);`, 35), CrossProduct given the literal CVector(0, 0, 1) with Up declared
+// after (74), Right copied into the matrix first (14), and a self-assignment `Up = Up;` after its cross product (2, the
+// same code).
 // (asm9, 2026-11-16) An empty `__asm { }` after the pos copy or after tx's copy changes nothing (5 bytes), and `__asm nop` there rewrites the function (197 bytes).
 // (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
 // whole case (it differs from +44 on).
