@@ -388,6 +388,17 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (asm10, 2026-11-16) A dead flag block gives the dword load and `and`: `RwInt32 nExclusive = vm.flags &
+// rwVIDEOMODEEXCLUSIVE;`, then `{ bool bDebug = false; if (bDebug) numModes = nExclusive; }` and `(bool)nExclusive` (or
+// nExclusive) in the test loads it into ecx, and every scratch register after it is the original's (18 -> 2 masked, 4
+// instructions). What's left: the dead block's memory home, `mov [esp+8], ecx` into aspect's slot, where the original
+// has `test cl, cl`, and `add esp, 8` after the `and`. With `(RwUInt8)nExclusive` tested there's no store and it's
+// `and eax, 1; test al, al`, but nExclusive is then coloured (eax, prio 64, every eax/ecx/edx free) and the rest is a
+// turn off (18 masked); RwInt8, RwChar, RwBool and bool casts of it do the same. A second live test of nExclusive later
+// in the && chain gives the same store with no dead block (nExclusive left in memory). A dead read of the expression
+// itself, a dead `aspect = (float)nExclusive`, and unused live copies into aspect, text[0] or a local leave 18. So the
+// original's mask is a temporary (a round-robin pick, ecx) whose second use outlives the narrowing pass but leaves no
+// home: not found.
 // (asm5, 2026-11-15) KeepIt (#2676) round the masked flag (as a byte, a bool, an RwBool or the int), round vm.flags or
 // round &vm: the same code (18 masked).
 // (r745, 2026-11-15) Exact requirement, from rothook's pick log and try-func on 26 forms: the original's ecx is a
