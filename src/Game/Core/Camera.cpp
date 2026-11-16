@@ -12115,8 +12115,8 @@ void CCamera::CamControl()
     bool bJustArrested = false;
     static bool bPreviouslyArrested;
     bool bJustNotArrested = false;
-    int PedState = CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState();
-    if (PedState == PED_ARRESTED)
+    CPed *PlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    if (PlayerPed->GetPedState() == PED_ARRESTED)
     {
         bPreviouslyArrested = true;
     }
@@ -12126,7 +12126,7 @@ void CCamera::CamControl()
         bPreviouslyArrested = false;
     }
 
-    if (LastPedState != PED_ARRESTED && PedState == PED_ARRESTED)
+    if (LastPedState != PED_ARRESTED && PlayerPed->GetPedState() == PED_ARRESTED)
     {
         if (m_nCarZoom != ZOOM_ZERO || !pTargetEntity->GetIsTypeVehicle())
             bJustArrested = true;
@@ -12135,14 +12135,14 @@ void CCamera::CamControl()
     {
         bJustArrested = false;
     }
-    LastPedState = PedState;
+    LastPedState = PlayerPed->GetPedState();
     if (bJustArrested == true)
     {
         ReqMode = CCam::MODE_ARRESTCAM_ONE;
         ThePickedArrestMode = CCam::MODE_ARRESTCAM_ONE;
-        Cams[ActiveCam].ResetStatics = bJustArrested;
+        Cams[ActiveCam].ResetStatics = true;
     }
-    else if (PedState == PED_ARRESTED)
+    else if (PlayerPed->GetPedState() == PED_ARRESTED)
     {
         ReqMode = ThePickedArrestMode;
     }
