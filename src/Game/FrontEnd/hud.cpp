@@ -1707,42 +1707,11 @@ void CHud::DrawVitalStats()
     CFont::PrintString(HUD_X(160.0f) + 40.0f, nY, TheText.Get(gString));
 }
 
-#ifdef NONMATCHING
-// (wl13b, 2026-11-16) 45 -> 12 masked (1023 -> 59 bytes, same size as the original), with two invented forms marked
-// below. (1) ATan2: cl's inliner keeps both parameters here (memory arguments, and ATan2's body is a call to atan2f),
-// and a named float local with ONE use is folded into that use: so `angle = -ATan2(...)` ahead of verts with its only
-// use (`angle -= PI / 4.0f`) after the vector constructor puts the stores of y and x ahead of the constructor and the
-// fpatan after it, which is the original's code (a test file gives the same with any call between). With two or
-// more uses, or uses only inside the loop, angle is computed ahead of the call and spilled. libGTASA's DWARF has
-// angle declared ahead of verts (no other local), so the split is the invented part. (2) The altimeter bar: with
-// no fThumbY local, the CRect's two `... - CMaths::Min(HUD_Y(76.0f), fBar)` share one call (Min is a header inline
-// cl doesn't inline here, and it merges the two calls), and the inlined CRect's replaced arguments are worked out in its body's order:
-// left first, then Min, as the original. What's left (12): the second and fourth disc quarters (the ones whose left
-// is `HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f)`) schedule the CRGBA's four pushes and its `lea ecx` later than the
-// original, a scheduler question; single brackets round each sub-expression of those two quarters and the left's
-// other orders/bracketings: 11-16 masked, none exact.
-// (orret, 2026-11-12) The GetEnterState `||` early return split into two ifs, the flash test nested, the two first
-// returns merged into one `||`, dropping returns, and greedy rounds of gen.py's generators changed nothing: 71
-// normalised instructions.
-// Close, but 0x6f0 bytes against 0x710: (1) the original evaluates the roll's two matrix reads, then constructs
-// verts, then does the fpatan from the spilled values, where cl constructs verts first (or, with the angle first, does
-// the fpatan before it); local copies of zz and zx put the matrix loads in the wrong place. (2) The original fills the
-// altimeter bar's rect left first, then calls CMaths::Min for the bottom and adds 2 for the top; assigning a named CRect
-// field by field gives that order, but cl then doesn't share its slot with verts and the frame grows to 0x44.
-// (3) Register choices around the four disc quarters' rects follow from those
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// (ch15, 2026-11-13) Read of (1), no change in code. The original calls FindPlayerVehicle for the up vector first and
-// keeps that matrix in esi over the second call, then reads both: so both are arguments of one call, as here. It
-// then stores them as two floats (-right.z with fstp at [esp+0Ch], up.z copied through edx to [esp+8]), calls the
-// vector constructor, and only then loads them for the fpatan. With Android's order (angle, then verts) cl reads both
-// straight into the fpatan and spills the angle over the constructor (1079 bytes). The original's IL had ATan2's two
-// parameters as stored floats and the fpatan after the constructor; which source keeps the parameters is not found.
-// (solo22, 2026-11-14) The loop's i is an int32 in libGTASA's DWARF (Android's `for (int32 i = 0; ...)`), and as an
-// Int32 it counts up in eax and is stored for the fild as the original's is: 1023 bytes, 45 instructions by shape
-// where the UInt16 gave 1085 and 62. Most hunks left are offsets shifted by (1). The DWARF also declares angle ahead
-// of verts, which is Android's order (1007 bytes, 53) and with `-PI / 4.0f` first 1077 and 50, so it doesn't decide (1).
+// (f58, 2026-11-16) Matches with three invented forms, tagged below (#2776): the disc's brackets (region cuts), the
+// roll angle split (wl13b: a float local with one use is folded into it past the vector constructor, so the matrix
+// reads are stored ahead of `??_H` and the fpatan comes after it) and the altimeter thumb's y written out twice
+// (wl13b: cl then shares the one CMaths::Min call and works out the inlined CRect's left first). libGTASA's DWARF
+// declares i as an int32 and angle ahead of verts (solo22); Android's own DrawRadar is the touch widget's.
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
@@ -1767,8 +1736,8 @@ void CHud::DrawRadar()
         if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
             FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
         {
-            // invented (wl13b): the original's angle is one expression; split so its only use is after the
-            // constructor (see the notes above)
+            // FAKEMATCH (#2776): the original's angle is one expression; split so its only use is after the
+            // constructor
             float angle = -CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetRight().z,
                                          FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z);
             CVector2D verts[4];
@@ -1811,7 +1780,7 @@ void CHud::DrawRadar()
 
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
-            // invented (wl13b): the thumb's y written out twice (cl shares the one Min call), no local
+            // FAKEMATCH (#2776): the thumb's y written out twice (cl shares the one Min call), no local
             CSprite2d::DrawRect(
                 CRect(HUD_X(40.0f) - HUD_X(25.0f),
                       RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar),
@@ -1821,19 +1790,24 @@ void CHud::DrawRadar()
         }
 
         // the disc round the radar, a quarter at a time
-        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f), RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
-                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
-                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+        // FAKEMATCH (#2776): the brackets round the half sizes and the first and third quarters' lefts are invented.
+        // They are #615 nodes that cut the block's scheduler regions where the original's are: three more nodes ahead
+        // of the second quarter's `fmul 0.5` and exactly five more in the next region (four, six or seven fail) put
+        // the second and fourth quarters' CRGBA pushes where the original has them
+        Sprites[HUD_RADAR_DISC].Draw(CRect((HUD_X(40.0f) - HUD_X(4.0f)),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
+                                           HUD_X(40.0f) + (HUD_X(94.0f) * 0.5f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + (HUD_Y(76.0f) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
         Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
                                            RsGlobal.screenHeight - HUD_Y(104.0f) - HUD_Y(4.0f),
-                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
-                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                           HUD_X(40.0f) + (HUD_X(94.0f) * 0.5f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + (HUD_Y(76.0f) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
-        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) - HUD_X(4.0f),
+        Sprites[HUD_RADAR_DISC].Draw(CRect((HUD_X(40.0f) - HUD_X(4.0f)),
                                            RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
-                                           HUD_X(40.0f) + HUD_X(94.0f) * 0.5f,
-                                           RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) * 0.5f),
+                                           HUD_X(40.0f) + (HUD_X(94.0f) * 0.5f),
+                                           RsGlobal.screenHeight - HUD_Y(104.0f) + (HUD_Y(76.0f) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
         Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f),
                                            RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) + HUD_Y(4.0f),
@@ -1844,7 +1818,6 @@ void CHud::DrawRadar()
 
     CRadar::DrawBlips();
 }
-#endif
 
 void CHud::DrawAreaName()
 {
