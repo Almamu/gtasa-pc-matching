@@ -1479,6 +1479,27 @@ typedef struct D3D9VSLightList
    normals declared at the top, the light-tie read folded, endLight first, the light loop as a for, the world sector
    in a local, lighting = TRUE first. normals assigned after lighting = FALSE gives 192 / 87, and normals' test inlined
    244, so neither is the form */
+/* (r76, 2026-11-16) CORRECTION to rwcol: the -5 constant piece lives only in the `if (lighting)` block and the
+   directional output loop (most likely the zero for `w`, which ends up in ebx there). It doesn't overlap curLight, so
+   it can't take curLight's ebx. Nothing in
+   the SDK object holds ebx across the atomic sector loop except lighting, so lighting itself must outrank curLight.
+   The SDK object's `mov eax, ebx` / `mov eax, edi` at the arms' ends look like two variables: each arm keeps its own
+   flag, copied into lighting at the arm's end (VC6 joins a split variable's pieces through its stack slot, not with
+   a register copy). With that form (`lit`, our name; it is invented, so it would be tagged), lit's atomic range has
+   prio -49 and the sector one -9, against curLight's -28 and the sector directional end's (tv611) 16. PROBES (not
+   kept; raw / masked): a store of lit to a global at the top of the atomic inner light loop gives 192 / 260 and puts
+   the atomic arm's join copy right (`mov eax, ebx`). Adding the same store at the top of each sector-arm light loop
+   (lit -9 -> 35, so it takes edi ahead of tv611, which then takes ebp; 15 goes into ebx) gives 118 / 47. The
+   atomic-arm sector loop and the sector arm's directional loop then match the SDK object, apart from the probes'
+   own stores. Left at 118: the joined lighting takes edi (it prefers lit's edi) where the SDK object has eax; in the
+   sector local-light loop the SDK keeps the end in ebp and 15 in ebx, and ours reloads the end and puts the point
+   and spot counts in ebp and ebx; and the output loops' known differences (push order, the spot cone's fchs, the zero
+   for `w`, the bitfield's dl/cl). Requirement: lit's atomic range needs +22 prio and the sector one +26 with no code
+   of its own. Every code-free reference tried is removed before the prio count and changes nothing (prios and object
+   the same): `(void)lit;`, `if (lit) {}`, `lit = lit;`, `lit |= 0;`, `lit = TRUE` through a local, and a local copy
+   of light, of the count or of the list pointer in the case blocks. `lit = lit ? TRUE : FALSE;` raises lit to 27 but
+   costs code (212). `point.lights[point.numLights] = light; point.numLights++;` (and `= point.numLights + 1`) compile
+   the same */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
