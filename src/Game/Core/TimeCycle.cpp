@@ -609,9 +609,10 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         pResult->m_fFarClip = CMaths::Max(pResult->m_fFarClip, m_FogReduction * 10.15625f);
 
     m_CurrentStoredValue = (m_CurrentStoredValue + 1) & 15;
-    const float Minutes = CClock::GetMinutesSinceMidnight();
-    const float Angle = Minutes * (6.2831855f / 1440.0f);
-    m_VectorToSun[m_CurrentStoredValue] = CVector(0.7f + CMaths::Sin(Angle), -0.7f, 0.2f - CMaths::Cos(Angle));
+    {
+        const float Angle = CClock::GetMinutesSinceMidnight() * (6.2831855f / 1440.0f);
+        m_VectorToSun[m_CurrentStoredValue] = CVector(0.7f + CMaths::Sin(Angle), -0.7f, 0.2f - CMaths::Cos(Angle));
+    }
     m_VectorToSun[m_CurrentStoredValue].Normalise();
 
     if (currentTCB && currentTCB->m_index >= 0)

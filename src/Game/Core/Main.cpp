@@ -330,10 +330,11 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     CDraw::CalculateAspectRatio();
 
+    // FAKEMATCH (#2808): the DWARF has no ViewTan; libGTASA takes the tangent in ViewWindow's own initialiser (1169),
+    // before CalculateAspectRatio, but PC takes it after the call (7 bytes differ in Android's form)
     float ViewTan = CMaths::Tan(ViewWindow);
-    float AspectRatio = CDraw::GetAspectRatio();
 
-    CameraSize(Scene.camera, NULL, ViewTan, AspectRatio);
+    CameraSize(Scene.camera, NULL, ViewTan, CDraw::GetAspectRatio());
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 

@@ -1181,15 +1181,11 @@ void CPedGroupIntelligence::Process()
             m_pEventResponseTaskAllocator = NULL;
             m_pEventResponseTaskAllocator = ComputeEventResponseTasks();
         }
-        else
-        {
-            CEvent *pHighest = m_pHighestPriorityEvent->GetBaseEvent();
-            CEvent *pCurrent = m_pCurrentEvent->GetBaseEvent();
-            if (pHighest->GetEventType() == pCurrent->GetEventType() &&
+        else if (m_pHighestPriorityEvent->GetBaseEvent()->GetEventType() ==
+                     m_pCurrentEvent->GetBaseEvent()->GetEventType() &&
                  m_pHighestPriorityEvent->GetBaseEvent()->CanBeInterruptedBySameEvent())
         {
             pNewEvent = m_pHighestPriorityEvent->Clone();
-        }
         }
     }
 

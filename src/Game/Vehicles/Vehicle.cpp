@@ -1111,12 +1111,14 @@ void CVehicle::SetRemapTexDictionary(int32 index)
 
 void CVehicle::SetRemap(int32 index)
 {
+    int32 txdName;
+
     if (index == -1)
         SetRemapTexDictionary(-1);
     else
     {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-        SetRemapTexDictionary(pModelInfo->GetRemapTxdIndex(index));
+        txdName = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetRemapTxdIndex(index);
+        SetRemapTexDictionary(txdName);
     }
 }
 
@@ -6283,9 +6285,7 @@ void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 
     CVector vecDelta = vecTowBarPos - vecTowHitchPos;
 
-    float fDistSq = vecDelta.MagnitudeSqr();
-    float fTimeStep = CMaths::Max(CTimer::GetTimeStep(), 0.7f);
-    if (CMaths::Sqrt(fDistSq) > TOW_TRAILER_MAX_POS_DIFF * fTimeStep ||
+    if (vecDelta.Magnitude() > TOW_TRAILER_MAX_POS_DIFF * CMaths::Max(CTimer::GetTimeStep(), 0.7f) ||
         DotProduct(m_pTowingVehicle->GetMatrix().GetForward(), GetMatrix().GetForward()) < -0.3f ||
         DotProduct(m_pTowingVehicle->GetMatrix().GetUp(), GetMatrix().GetUp()) < 0.0f)
     {
