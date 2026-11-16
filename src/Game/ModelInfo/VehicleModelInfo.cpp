@@ -597,6 +597,15 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (dec2, 2026-11-16) Masked read (every register one token, every [esp+n] one slot, relocated fields one address):
+// 16 of 404 lines differ and no statement does. The first loop is the original's but for its slots. The four hunks
+// are all the second loop's zero: the original's `xor ebp, ebp; cmp eax, ebp` at the assoc test (ours `test eax, eax`
+// and `xor ebp, ebp` in the damageable arm), `cmp eax, ebp` for pParentCloneAtomic (ours `test`), and pParentWheelAtomic
+// loaded into ebp, which the zero has left by then on the wheel path (ours ecx, and loaded again for the collapse arm).
+// The logging compiler shows the function-wide zero (tv0, 35 refs) dropped in the first colour pass at prio -2, with ebp
+// going to tv830 (prio 154), so what's left is that zero's priority, not a statement. libGTASA's rows put the collapse arm
+// (1514-1516) after the clone arm (1487-1509), as here, then have no rows from 1517 to 1540, ahead of the clone-atomic
+// test (1541). That's 24 lines Android doesn't compile, but PC's code has nothing more there either.
 // (b4c, 2026-11-16) #2892's lever (an inlined parameter is a variable for copy propagation) doesn't admit the
 // zero at the assoc test: `assoc.pObject` through a pass-through inline, as the compared value or a pFrame copy, or a
 // NULL-test inline, all keep `test eax, eax` (the same code).
