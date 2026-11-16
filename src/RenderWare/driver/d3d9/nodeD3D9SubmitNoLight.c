@@ -329,6 +329,24 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    stays ours. Per-arm or renamed copies of vertices, `!useTexCoords` arms, two ifs, increments in other orders or in the
    loop test all give 226 or worse. Requirement: the SDK's CFG cuts vertices' entry def off its later reads (as the
    guard's edge does) while the small path's loop reads stay pieceless, so the indexed primCount piece takes esi */
+/* (mB, 2026-11-16) Read with registers AND esp slots masked against the SDK object: 67 instructions, none of them an
+   immediate, a constant or a compare's operand order. One was a statement: the SDK object ends the small path's draw
+   with `jmp` into the indexed path's `test eax, eax; jge <return>; jmp <fallback>` after `IB3DOffset += numIndices`,
+   where two tests gave the small path its own `jl; epilogue`. Two tests can't be cross-jumped here: VC6's scheduler
+   always puts each test above the IB3DOffset store (a volatile store or an extra statement in that block leaves it
+   there), and in the SDK object the test sits after the store, i.e. in a block of its own. So both draws set hr and
+   ONE test follows the if/else-if, as here (226 -> 223 raw, 67 -> 59 masked; the epilogue copy is gone). The
+   failure paths reach the fallback directly, as in the SDK object, because VC6 threads the initial E_FAIL through
+   the test: its value never shows in the bytes (any constant gives the same code), and it is there so that a failure
+   path doesn't test an unset hr. Left in that block: VC6 fuses the update into `add [IB3DOffset], ebx`, where the
+   SDK object's load / add / store has primCount's split reload (`mov esi, [esp+10h]`) between them, so it follows
+   from primCount's esi. PROBES on this form (raw / regs masked / regs and slots masked; not kept): hr with NO
+   initialiser 94 / 57 / 28 (the failure paths then run through the test with hr in memory, so it isn't the SDK
+   object's code, but the zero takes ebx and primCount esi as there); `hr = -(HRESULT)numIndices` at the top of the
+   indexed block 131 / 76 / 45; one counting-up `for` in the unindexed textured arm 67 / 49 / 19 (its guard is the
+   only extra code; the SDK object has none); numIndices volatile only at `IB3DOffset += numIndices` 201 / 74 / 37,
+   with the SDK object's entry. A one-at-a-time volatile search over this form finds nothing else below 185 raw.
+   Requirement unchanged: the CFG that cuts vertices' entry def off its later reads, with no guard code */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
@@ -340,7 +358,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     RwUInt32 numVertices;
     RwUInt32 primCount;
     void *lockedVertices;
-    HRESULT hr;
+    HRESULT hr = E_FAIL;
 
     if (stash->flags & rwIM3D_VERTEXUV)
     {
@@ -458,11 +476,6 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                     _rwD3D9RenderStateFlushCache();
 
                     hr = IDirect3DDevice9_DrawPrimitive(_RwD3DDevice, primType, CurrentBaseIndex3D, primCount);
-
-                    if (SUCCEEDED(hr))
-                    {
-                        return TRUE;
-                    }
                 }
             }
             else if (IndexBuffer3D != NULL && numIndices <= IM3DMAXINDICES)
@@ -537,13 +550,13 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                                                                    numVertices, IB3DOffset, primCount);
 
                         IB3DOffset += numIndices;
-
-                        if (SUCCEEDED(hr))
-                        {
-                            return TRUE;
-                        }
                     }
                 }
+            }
+
+            if (SUCCEEDED(hr))
+            {
+                return TRUE;
             }
 
             /* Anything else is drawn from the pool's own vertices */
