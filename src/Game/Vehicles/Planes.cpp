@@ -1112,7 +1112,8 @@ void CPlane::PreRender()
                     matrix.GetForward().y *= fExtendFlapsMult;
                 else if (pModelInfo->GetOriginalCompPosition(posn, PLANE_AILERON_R))
                 {
-                    posn.y += (1.0f - fExtendFlapsMult) * colModel.GetBoundBox().m_vecMax.y * PLANE_FLAPS_MOVE_FLAP_DIST;
+                    // the factor order is libGTASA's row 1071 (the constant's multiply at 42, the subtraction at 77)
+                    posn.y += PLANE_FLAPS_MOVE_FLAP_DIST * colModel.GetBoundBox().m_vecMax.y * (1.0f - fExtendFlapsMult);
                     matrix.SetTranslateOnly(posn);
                 }
                 matrix.UpdateRW();
@@ -1405,7 +1406,9 @@ void CPlane::PreRender()
             else if (fAveFwdDiffZ < -SKIRT_LEAN_SHEAR_FWD_LIMIT)
                 fAveFwdDiffZ = -SKIRT_LEAN_SHEAR_FWD_LIMIT;
 
-            matrix.GetForward().z = matrix.GetForward().z * fRate + (1.0f - fRate) * fAveFwdDiffZ;
+            // fRate first in the three blends, as in Android's text and libGTASA's rows (1376/1388/1398: the first
+            // multiply 5 columns after the right-hand side's start), and 0.5f first in fAveWheelZ's divisor (1392)
+            matrix.GetForward().z = fRate * matrix.GetForward().z + (1.0f - fRate) * fAveFwdDiffZ;
 
             float fAveRightDiffZ = ((m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[0]) +
                                     (m_aWheelSuspensionHeights[3] - m_aWheelSuspensionHeights[1])) *
@@ -1418,19 +1421,19 @@ void CPlane::PreRender()
             else if (fAveRightDiffZ < -SKIRT_LEAN_SHEAR_SIDE_LIMIT)
                 fAveRightDiffZ = -SKIRT_LEAN_SHEAR_SIDE_LIMIT;
 
-            matrix.GetRight().z = matrix.GetRight().z * fRate + (1.0f - fRate) * fAveRightDiffZ;
+            matrix.GetRight().z = fRate * matrix.GetRight().z + (1.0f - fRate) * fAveRightDiffZ;
 
             float fAveWheelZ = (((m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1]) +
                                  m_aWheelSuspensionHeights[2]) +
                                 m_aWheelSuspensionHeights[0]) *
                                0.25f;
-            fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (pModelInfo->m_wheelScale * 0.5f);
+            fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (0.5f * pModelInfo->m_wheelScale);
 
             static float SKIRT_SCALE_Z_MAX_LIMIT = 1.3f;
             if (fAveWheelZ > SKIRT_SCALE_Z_MAX_LIMIT)
                 fAveWheelZ = SKIRT_SCALE_Z_MAX_LIMIT;
 
-            matrix.GetUp().z = matrix.GetUp().z * fRate + (1.0f - fRate) * fAveWheelZ;
+            matrix.GetUp().z = fRate * matrix.GetUp().z + (1.0f - fRate) * fAveWheelZ;
 
             matrix.UpdateRW();
         }

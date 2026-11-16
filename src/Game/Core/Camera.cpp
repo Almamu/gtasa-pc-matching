@@ -6856,11 +6856,10 @@ void CCamera::UpdateSoundDistances()
 
 // PC tests PLANE before HELI, clamps nearestDist itself (if/else-if, then an if for the ceiling) where Android clamps
 // furthestClip, and inlines GetRoughDistanceToGround for vehicles only.
-// FAKEMATCH (#1855): parentheses round the first lone Magnitude call. Without them the planes' DotProducts in the
-// standing-ped loop multiply x and z the other way round (26 bytes); round any one of the three calls they match, round
-// two 33 bytes, all three 7, so they work like a count rather than as the original's text. Not moved by: 1 to 4 extra
-// valued locals, a difference turned round, Android's gNonVerticalNearClipTarget * gCurDistForCam, the distance read
-// straight into the test or the product
+// (brk16, 2026-11-16) The standing-ped clip's angle is DEGTORAD(ang): libGTASA's row 17271 has its multiply and divide
+// at one column (70, the Sin call's argument), so it's Android's own macro there. Its brackets give the count the
+// planes' DotProducts in the loop need, which a bracket round the first lone Magnitude call stood in for (#1855: without
+// either, those DotProducts multiply x and z the other way round, 26 bytes).
 void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, CVector *pTarget)
 {
     static float gDistToImproveNonVerticalClip = 10.0f;
@@ -6874,7 +6873,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
     static float gDist2GroundHeightTrigger = 10.0f;
 
     // the camera is far enough from its target: no need for a close near clip
-    float dist = ((*pSource - *pTarget).Magnitude());
+    float dist = (*pSource - *pTarget).Magnitude();
     if (dist > gDistToImproveNonVerticalClip)
     {
         float curClip = RwCameraGetNearClipPlane(Scene.camera);
@@ -6956,7 +6955,7 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
             float radiusOfCameraUnderNoCollision = gLastRadiusUsedInCollisionPreventionOfCamera;
             float fov = TheCamera.Cams[TheCamera.ActiveCam].FOV * 0.5f;
             float ang = 90.0f - fov;
-            float furthestClip = radiusOfCameraUnderNoCollision * CMaths::Sin(ang * PI / 180.0f);
+            float furthestClip = radiusOfCameraUnderNoCollision * CMaths::Sin(DEGTORAD(ang));
 
             float nearestDist = 999999.0f;
             CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(pPed->GetModelIndex());
