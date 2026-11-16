@@ -61,6 +61,8 @@ public:
     bool HandleSprintEnergy(bool bSprint, float fRate);
     float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
+    float sub_6096F0();
+    void sub_609700(int32 unused);
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
     void SetRealMoveAnim();
