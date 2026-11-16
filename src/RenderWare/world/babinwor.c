@@ -469,41 +469,8 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
-/* (asm22, 2026-11-16) A grid of 470 arrangements, each scored in disassembly lines against the exe (148 for this
-   source). Best: 73, with every bad version `goto badversion` but the right world arm's (its own RWERROR and goto
-   fail), and the left world arm's test written `if (planeSector->leftSubTree) {} else goto fail;`. That keeps VC6
-   from sinking the left arms' store and test into one tail, as the SDK object does (`jne right; jmp fail` in the
-   world arm), and hoists the right arms' shared pushes. Still off: each arm's flags push is one round-robin turn
-   short (edx in the SDK, ecx or eax here), so the left arms' leas differ and aren't hoisted. An RWERROR in every arm
-   (the SDK's one surviving error block sits in the right plane arm with `lea ecx`) gives the left hoist but 75: VC6
-   walks those error blocks after the call. Volatile reads of any local or of ps.left/rightIsWorldSector change
-   nothing. */
-/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), all still 71 (47 masked): the version read once through
-   a volatile copy in each arm, an RWERROR in each arm (77), the version test as an empty then-arm, a ?: with identical
-   arms on the flags argument (either call or both), a volatile flags read, and unreachable statements after the
-   `goto` (C2 drops them before the scratch walk, so they take no turn). */
-/* (vc6sched, 2026-11-15) rothook: the `lea reg, &version` and flags pushes are round-robin picks (arm 1: lea eax,
-   flags ecx; arm 2: lea edx, flags eax). The SDK's are eax/edx in both arms, so each arm has ONE more round-robin turn
-   between its `&version` lea and its flags load (an ecx pick whose instruction a later pass deleted, or one coloured
-   here). With both leas in eax VC6 can hoist the shared pushes as the original does. RWERROR in each arm (in place of
-   goto badversion) puts its pick after the flags load, as the error block is walked later: 77. */
-/* VC6 log (rwl2) for PlaneSectorStreamRead: neither the inliner nor the allocator. Every allocator node gets the
-   original's register (planeSector esi, stream ebx, memory edi, world ebp, version eax). The scratch register of each
-   arm's `lea reg, &version` is the code generator's own pick, not an allocator node, so the log doesn't show why the
-   two left arms take eax and edx (the original: eax in both, which lets it push NULL and &version once ahead of the
-   test). The registers differ first in the WorldSectorStreamRead arm's flags push (ecx here, edx in the original). */
-/* PlaneSectorStreamRead is a draft: it differs from the SDK's babinwor.obj (the game's bytes) under VC6 in how it
-   lays out and shares its failure paths. It's compiled in the matching build all the same, for RpWorldStreamRead,
-   which matches calling it (VC6 would otherwise have nothing to call). In PlaneSectorStreamRead, writing each left
-   arm's store and test (if (!leftSubTree) goto fail) in the arm, with an RWERROR and goto fail for each bad version,
-   still has VC6 merge the two left arms' store and test into one tail (328 bytes, 0x2a9 against 0x2a0), where the
-   original keeps them apart.
-   (rw24) Every combination of the left and right arms' tests in each arm or once after them gives the same bytes.
-   The original pushes the NULL and &version that both arms' RwStreamFindChunk calls share ahead of the test of
-   leftIsWorldSector (and again for the right), which VC6 does only when both arms load &version into the same
-   register; here it picks eax in one arm and edx in the other.
-   WorldSectorStreamRead matches with Android's BinaryWorldMalloc and a size local per array: VC6 then pushes each
-   size once, ahead of the null test, for both the RWERROR and the read. */
+/* WorldSectorStreamRead matches with Android's BinaryWorldMalloc and a size local per array: VC6 then pushes each size
+   once, ahead of the null test, for both the RWERROR and the read. */
 /* Android's: the world's single allocation handed out in order */
 static void *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwInt32 size)
 {
@@ -694,33 +661,22 @@ fail:
     return NULL;
 }
 
-/* (rw7, 2026-11-16) vc6rot's rothook picks, per arm: here `lea &version` eax, flags ecx, next arm's lea edx. The SDK
-   object has lea eax and flags edx in every arm and `lea ecx` in its one bad-version block, which on the eax-ecx-edx
-   rotor is three turns per arm in the order lea, error block, flags: an RWERROR in each arm, walked between the
-   version test and the read, then cross-jumped into one block (the deleted copies' turns are the missing ones). VC6
-   here always walks the read first when the test is one `||` (or `&&`, or `!(... && ...)`) with the error in either
-   arm, with or without `goto fail`, so the copies get different registers and merge pairwise (77); nested ifs are
-   85. Two separate ifs, one per bound, do walk their error blocks inline, ahead of the read (lea eax, errors ecx and
-   edx, flags eax: 95). Android's RwMem* statements change nothing (71). Requirement: one error block per arm, walked
-   ahead of the read. */
-/* (rwworld, 2026-11-15) VC6 canonicalises the goto graph here: 18 arrangements (each subtree's store and NULL test in
-   the arms or after them; the bad-version RWERROR at one label after the success return, in every arm, or once inside
-   the right plane arm's version test with the others jumping to it; success as `if (right) return`, as
-   `if (!right) goto fail;`, or with the cleanup inside `if (!right) { fail: ... }` and `return planeSector;` last) give
-   only two results against the SDK object: 71 (47 masked), or 77 (45 masked) with an RWERROR in every arm, which does
-   hoist the LEFT arms' shared `lea eax; push eax; push 0` (both left leas then take eax) but not the right ones. One
-   version test per side after its FindChunk if/else is worse (105-115). So the SDK's layout (one RWERROR block inside
-   the right plane arm, the success return after the cleanup) doesn't come from where the gotos point. */
-/* (rwline, 2026-11-14) libGTASA (a later revision without the cleanup) has line-0 rows for each subtree's store and
-   NULL test, so the source writes them in both arms, and one merged bad-version error. Under VC6 the store and test in
-   each arm (left, right or both) give the same code (71), and with an RWERROR in each arm 77 (45 masked). What the SDK
-   object has and ours lacks is the arms' shared start: it pushes &version and NULL before the leftIsWorldSector test,
-   as both arms' first lea uses eax there, where ours puts the plane arm's in edx. */
-/* (rwsdk2) rpworld.lib's babinwor.obj lays this out with ONE bad-version error block, placed inside the right plane
-   arm between its version test and its recursive call (`jbe` over it, `jmp` to the cleanup after it), which all four
-   arms' version tests reach; the cleanup and its two epilogue copies come next and the success return last. Each arm
-   given its own `RWERROR((E_RW_BADVERSION)); goto fail;` (and Android's NULL test in each arm) merges them pairwise
-   instead, one block per side (71 -> 77 instructions off the SDK object, 47 -> 45 masked; not kept). */
+/* (rw7b, 2026-11-16) PlaneSectorStreamRead matches rpworld.lib's babinwor.obj. The SDK object's scratch registers
+   (vc6rot's rothook) take three round-robin turns per subtree arm: `lea eax, &version`, the bad-version error block's
+   `lea ecx`, then the flags push in edx. So every arm has its own RWERROR, which VC6 walks between the version test
+   and the read, and the cross-jumper then keeps only the last copy (in the right plane arm, where the SDK has it).
+   VC6 walks a `||` test's then-block after the code that follows it; one inlined test keeps it inline. The left
+   world arm's store and test stay apart from the left plane arm's (`jne right; jmp fail`) only with an empty
+   then-arm (asm22's find). The arms' FindChunk failures are as before: the left plane arm returns NULL, the others
+   go to the cleanup. */
+/* FAKEMATCH (#2864): invented helper. The SDK object needs each arm's bad-version block walked ahead of the read,
+   which VC6 does for one test but not for a `||` written in the arm (or `&&`, nested ifs, an else arm or a ?:). The
+   function's first version check keeps the `||` (with the helper there it's 128 off). */
+static RwBool VersionBad(RwUInt32 version)
+{
+    return (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
+}
+
 static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwUInt32 flags)
 {
     RwUInt32 size;
@@ -774,12 +730,22 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+        if (VersionBad(version))
         {
-            goto badversion;
+            RWERROR((E_RW_BADVERSION));
+            goto fail;
         }
 
         planeSector->leftSubTree = (RpSector *)WorldSectorStreamRead(stream, memory, world, flags);
+
+        /* FAKEMATCH (#2864): the empty then-arm keeps this store and test out of the left plane arm's tail */
+        if (planeSector->leftSubTree)
+        {
+        }
+        else
+        {
+            goto fail;
+        }
     }
     else
     {
@@ -788,17 +754,18 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             return NULL;
         }
 
-        if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+        if (VersionBad(version))
         {
-            goto badversion;
+            RWERROR((E_RW_BADVERSION));
+            goto fail;
         }
 
         planeSector->leftSubTree = (RpSector *)PlaneSectorStreamRead(stream, memory, world, flags);
-    }
 
-    if (!planeSector->leftSubTree)
-    {
-        goto fail;
+        if (!planeSector->leftSubTree)
+        {
+            goto fail;
+        }
     }
 
     if (ps.rightIsWorldSector)
@@ -808,9 +775,10 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+        if (VersionBad(version))
         {
-            goto badversion;
+            RWERROR((E_RW_BADVERSION));
+            goto fail;
         }
 
         planeSector->rightSubTree = (RpSector *)WorldSectorStreamRead(stream, memory, world, flags);
@@ -822,23 +790,21 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if ((version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION))
+        if (VersionBad(version))
         {
-            goto badversion;
+            RWERROR((E_RW_BADVERSION));
+            goto fail;
         }
 
         planeSector->rightSubTree = (RpSector *)PlaneSectorStreamRead(stream, memory, world, flags);
     }
 
-    if (planeSector->rightSubTree)
+    if (!planeSector->rightSubTree)
     {
-        return planeSector;
+        goto fail;
     }
 
-    goto fail;
-
-badversion:
-    RWERROR((E_RW_BADVERSION));
+    return planeSector;
 
 fail:
     if (planeSector->leftSubTree)
