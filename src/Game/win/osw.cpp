@@ -3674,3 +3674,28 @@ UInt32 sub_747150(const UInt32 *p)
 {
     return *p & ~0x20000000;
 }
+
+// FAKEMATCH (#2929): sub_747130 is written as a free function with its placeholder name, as sub_747150 is: nothing in
+// the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
+// original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
+bool sub_747130(UInt32 n)
+{
+    return n & 0x1000000 ? true : false;
+}
+
+// FAKEMATCH (#2929): sub_747140 is written as a free function with its placeholder name, as sub_747150 is: nothing in
+// the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
+// a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
+// `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
+UInt32 sub_747140(const Int8 *p)
+{
+    return (UInt32)p[2] & 0xFF;
+}
+
+// FAKEMATCH (#2950): sub_744DC0 is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
+// among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
+// placeholder name, and `__fastcall` passes its object in ecx as `this` would be.
+char __fastcall sub_744DC0(const char *p)
+{
+    return *p;
+}
