@@ -396,9 +396,11 @@ void CBike::SetupSuspensionLines()
 
 void CBike::GetComponentWorldPosition(int32 component, CVector &posn)
 {
+    RwMatrix *pMatrix;
+
     if (m_aBikeNodes[component])
     {
-        RwMatrix *pMatrix = RwFrameGetLTM(m_aBikeNodes[component]);
+        pMatrix = RwFrameGetLTM(m_aBikeNodes[component]);
         posn = pMatrix->pos;
     }
     else
@@ -3508,7 +3510,10 @@ CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
 CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 
 // Android's without its TestMatrix calls. The label's name was CBike__bikeAnimFixIsHere: its one caller is
-// CPedIntelligence::ProcessAfterPreRender, as Android's FixHandsToBars's is
+// CPedIntelligence::ProcessAfterPreRender, as Android's FixHandsToBars's is. The chassis test is libGTASA's: its rows
+// have the matrix set-up nested in the test (5893, two tabs in) and the rest at function level (5921 on, one tab in,
+// where the DWARF has its locals), so the test's other arm returns; Android's `if (... == NULL) return;` first is
+// 2007 bytes off
 void CBike::FixHandsToBars(CPed *pPed)
 {
     if (!m_nFixRightHand && !m_nFixLeftHand)
@@ -3522,112 +3527,116 @@ void CBike::FixHandsToBars(CPed *pPed)
         matRotBmx.Attach(RwFrameGetMatrix(m_aBikeNodes[BIKE_CHASSIS]), false);
         matTempBmx = GetMatrix();
         matTempBmx *= matRotBmx;
-
-        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
-        RwMatrix *pMatrix;
-        int32 nBone;
-
-        CVector vecBarPos =
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
-        if (vecBarPos.x == 0.0f && vecBarPos.y == 0.0f && vecBarPos.z == 0.0f)
-        {
-            if (GetModelIndex() == 510)
-                vecBarPos = vecMtbHandleBarPos;
-            else if (GetModelIndex() == 509)
-                vecBarPos = vecChopperHandleBarPos;
-            else
-                vecBarPos = vecBmxHandleBarPos;
-        }
-        else
-        {
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            CVector vecTweakHand = vecTweakHandleBarPos2;
-            CMatrix matTempHand(pMatrix, false);
-            vecTweakHand = Multiply3x3(matTempHand, vecTweakHand);
-            vecTweakHand = Multiply3x3(vecTweakHand, matTempBmx);
-
-            vecBarPos += vecTweakHand;
-        }
-
-        CVector vecTempPos;
-        CVector vecDelta;
-
-        if (m_nFixRightHand)
-        {
-            vecTempPos = matTempBmx * vecBarPos;
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            vecDelta = vecTempPos - CVector(pMatrix->pos);
-            *(CVector *)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGERS);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGER01);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOREARM);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = 0.667f * vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
-
-            if (pPed->IsPlayer())
-            {
-                nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
-                pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-                    *(CVector *)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
-            }
-        }
-
-        if (m_nFixLeftHand)
-        {
-            vecBarPos.x *= -1.0f;
-            vecTempPos = matTempBmx * vecBarPos;
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            vecDelta = vecTempPos - CVector(pMatrix->pos);
-            *(CVector *)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGERS);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGER01);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = 0.75f * vecDelta + CVector(pMatrix->pos);
-
-            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
-            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-            *(CVector *)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
-
-            if (pPed->IsPlayer())
-            {
-                nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
-                pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-                    *(CVector *)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
-            }
-        }
-
-        m_nFixLeftHand = 0;
-        m_nFixRightHand = 0;
-        // The original runs the matrices' destructors in two places, here and at the very end for the NULL frame,
-        // so it left the function here: cl never copies that tail itself (the block log's `copy` of it is refused,
-        // cost 21 against a limit of 20), and without this return both paths share the end's copy. Android's early
-        // return after the test puts the NULL frame's copy right after the test instead
+    }
+    else
+    {
         return;
     }
+
+    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+    RwMatrix *pMatrix;
+    int32 nBone;
+
+    CVector vecBarPos =
+        ((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_PEDARM_POSN);
+    if (vecBarPos.x == 0.0f && vecBarPos.y == 0.0f && vecBarPos.z == 0.0f)
+    {
+        if (GetModelIndex() == 510)
+            vecBarPos = vecMtbHandleBarPos;
+        else if (GetModelIndex() == 509)
+            vecBarPos = vecChopperHandleBarPos;
+        else
+            vecBarPos = vecBmxHandleBarPos;
+    }
+    else
+    {
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        CVector vecTweakHand = vecTweakHandleBarPos2;
+        CMatrix matTempHand(pMatrix, false);
+        vecTweakHand = Multiply3x3(matTempHand, vecTweakHand);
+        vecTweakHand = Multiply3x3(vecTweakHand, matTempBmx);
+
+        vecBarPos += vecTweakHand;
+    }
+
+    CVector vecTempPos;
+    CVector vecDelta;
+
+    if (m_nFixRightHand)
+    {
+        vecTempPos = matTempBmx * vecBarPos;
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        vecDelta = vecTempPos - CVector(pMatrix->pos);
+        *(CVector *)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGERS);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FINGER01);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOREARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = 0.667f * vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
+
+        if (pPed->IsPlayer())
+        {
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_BREAST);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+                *(CVector *)&pMatrix->pos = 0.333f * vecDelta + CVector(pMatrix->pos);
+        }
+    }
+
+    if (m_nFixLeftHand)
+    {
+        vecBarPos.x *= -1.0f;
+        vecTempPos = matTempBmx * vecBarPos;
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        vecDelta = vecTempPos - CVector(pMatrix->pos);
+        *(CVector *)&pMatrix->pos = CVector(pMatrix->pos) + vecDelta;
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGERS);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FINGER01);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOREARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = 0.75f * vecDelta + CVector(pMatrix->pos);
+
+        nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
+        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+        *(CVector *)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
+
+        if (pPed->IsPlayer())
+        {
+            nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_BREAST);
+            pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+                *(CVector *)&pMatrix->pos = 0.4f * vecDelta + CVector(pMatrix->pos);
+        }
+    }
+
+    m_nFixLeftHand = 0;
+    m_nFixRightHand = 0;
+    // The original runs the matrices' destructors in two places, here and at the very end for the NULL frame,
+    // so it left the function here: cl never copies that tail itself (the block log's `copy` of it is refused,
+    // cost 21 against a limit of 20), and without this return both paths share the end's copy. Android's early
+    // return after the test puts the NULL frame's copy right after the test instead
+    return;
 }
 
 float CBike::FindWheelWidth(bool bRear)

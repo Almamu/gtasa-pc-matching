@@ -220,6 +220,7 @@ void CFormation::GenerateGatherDestinations(CPedList *pPedList, CPed *pLeader)
 {
     float PlayerAngle, GatherRadius, Angle;
     Int32 i;
+    CVector vOffset;
 
     m_Destinations.Empty();
 
@@ -255,7 +256,9 @@ void CFormation::GenerateGatherDestinations(CPedList *pPedList, CPed *pLeader)
             Angle = (float)i / pPedList->m_nMembers * TWOPI - PlayerAngle + PI / pPedList->m_nMembers;
         }
 
-        CVector vOffset(GatherRadius * CMaths::Sin(Angle), GatherRadius * CMaths::Cos(Angle), 0.0f);
+        vOffset.x = GatherRadius * CMaths::Sin(Angle);
+        vOffset.y = GatherRadius * CMaths::Cos(Angle);
+        vOffset.z = 0.0f;
         m_Destinations.AddPoint(pLeader->GetPosition() + vOffset);
     }
 }
@@ -546,15 +549,15 @@ bool CFormation::ReturnDestinationForPed(CPed *pPed, CVector &Dest)
 
 void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
 {
-    Int32 i;
-
     m_Destinations.Empty();
 
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
+    CVehicle *pVeh;
+    Int32 i;
     i = VehiclePool.GetSize();
     while (i--)
     {
-        CVehicle *pVeh = VehiclePool.GetSlot(i);
+        pVeh = VehiclePool.GetSlot(i);
         if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh->GetMoveSpeed().Magnitude() < 0.005f)
         {
             CColModel &ColModel = CModelInfo::GetColModel(pVeh->GetModelIndex());
@@ -573,10 +576,11 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
     }
 
     CObjectPool &ObjectPool = CPools::GetObjectPool();
+    CObject *pObj;
     i = ObjectPool.GetSize();
     while (i--)
     {
-        CObject *pObj = ObjectPool.GetSlot(i);
+        pObj = ObjectPool.GetSlot(i);
         if (pObj && pObj->GetMatrix().GetUp().z > 0.95f)
         {
             bool bCanBeUsed = pObj->CanBeUsedToTakeCoverBehind();
