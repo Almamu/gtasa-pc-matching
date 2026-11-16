@@ -184,6 +184,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 }
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) With registers and esp slots masked: 34 lines, and none is a statement difference. The original
+// has MainVecPerp's `fld; fchs; fstp` between the Offset blocks' last store and the ABS tests, where this has it after
+// them, though libGTASA has no row for MainVecPerp between 517/518 (the ABS sums) and 521 (corners[0]). The rest is the
+// corners' stores (`lea [.. + 0ch]`, `+ 18h`, `+ 24h` and the member copies) scheduled at other places, and the
+// sphere loop's `lea`. No change made.
 // (steam3, 2026-11-14) Steam's VC10 build (60ddc0, `likely` pair: same calls and shape, 1099 against 1093 instructions)
 // stores the FLT_MAX bounds before it computes ped_base and ped_top, and sums OffsetWidth as Android writes it
 // (Width1 + Width2): both written so, VC10 166 -> 148 against Steam and cl 13 29 -> 23 masked. The rest of VC10's

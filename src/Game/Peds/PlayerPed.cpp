@@ -2184,6 +2184,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 #ifdef NONMATCHING
 // PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
+// (asm27, 2026-11-16) With registers AND esp slots masked: 32 lines, and none is a statement difference. They are the five
+// `false`s pushed from a zero register, the tag's square sum (x*x then z*z in the original, z*z then x*x here: asm9's
+// numbering), and the last m_bDontAllowWeaponChange store after the pops. The latch's swapped slots don't show once
+// slots are masked.
 // (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
 // declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
 // one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
