@@ -161,7 +161,7 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
         aPermanentShadows[C].ShadowDepth = ShadowDepth;
         aPermanentShadows[C].Duration = Duration;
         aPermanentShadows[C].TextureScale = TextureScale;
-        aPermanentShadows[C].StartTime = CTimer::m_snTimeInMilliseconds;
+        aPermanentShadows[C].StartTime = CTimer::GetTimeInMilliseconds();
     }
 }
 
@@ -217,7 +217,7 @@ bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVe
                 aStaticShadows[ShadowNum].ShadowDepth = ShadowDepth;
                 aStaticShadows[ShadowNum].TextureScale = TextureScale;
                 aStaticShadows[ShadowNum].bFromTree = bFromTree;
-                aStaticShadows[ShadowNum].TimeAdded = CTimer::m_snTimeInMilliseconds;
+                aStaticShadows[ShadowNum].TimeAdded = CTimer::GetTimeInMilliseconds();
                 return true;
             }
             aStaticShadows[ShadowNum].Free();
@@ -250,7 +250,7 @@ bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVe
             aStaticShadows[ShadowNum].SideY = SideY;
             aStaticShadows[ShadowNum].UpdatedThisFrame = true;
             aStaticShadows[ShadowNum].bFromTree = bFromTree;
-            aStaticShadows[ShadowNum].TimeAdded = CTimer::m_snTimeInMilliseconds;
+            aStaticShadows[ShadowNum].TimeAdded = CTimer::GetTimeInMilliseconds();
             GeneratePolysForStaticShadow(ShadowNum);
             if (aStaticShadows[ShadowNum].pFirstBunch == NULL)
                 return false;
@@ -2057,7 +2057,7 @@ void CShadows::UpdatePermanentShadows()
                 continue;
 
             aPermanentShadows[C].Type = SHAD_TYPE_OIL_DONE_BURNING;
-            aPermanentShadows[C].StartTime = CTimer::m_snTimeInMilliseconds;
+            aPermanentShadows[C].StartTime = CTimer::GetTimeInMilliseconds();
             aPermanentShadows[C].Duration = 2000;
 
             float ClosestDist = 3.0f;

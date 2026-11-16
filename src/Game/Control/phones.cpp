@@ -41,7 +41,7 @@ void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
         }
     }
 
-    PhoneEnableControlsTimer = CTimer::m_snTimeInMilliseconds + TotalPhoneMessageTime;
+    PhoneEnableControlsTimer = CTimer::GetTimeInMilliseconds() + TotalPhoneMessageTime;
     bDisplayingPhoneMessage = true;
     pPhoneDisplayingMessages = pPhone;
     bPickingUpPhone = false;
@@ -53,7 +53,7 @@ void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
     else
     {
         pPhone->nState = SCRIPT_QUIET_MESSAGEREPEATEDLY;
-        pPhone->TimeStuffHappened = CTimer::m_snTimeInMilliseconds;
+        pPhone->TimeStuffHappened = CTimer::GetTimeInMilliseconds();
     }
 
     // Android calls SetMoveState here, and the original has the store itself where everything else calls it (0x5dec00)

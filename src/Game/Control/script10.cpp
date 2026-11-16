@@ -487,7 +487,7 @@ void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 Br
     {
         bMatch = false;
         if ((ScriptBrainArray[loop].TypeOfBrain == BrainType) &&
-            (ScriptBrainArray[loop].RandomPedData.PedModelOrPedGeneratorIndex == pNewEntity->m_nModelIndex))
+            (ScriptBrainArray[loop].RandomPedData.PedModelOrPedGeneratorIndex == pNewEntity->GetModelIndex()))
         {
             bMatch = true;
         }

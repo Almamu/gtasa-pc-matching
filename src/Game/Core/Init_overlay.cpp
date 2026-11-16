@@ -1896,7 +1896,7 @@ void CCamera::Init()
     m_bJust_Switched = false;
     m_bUseTransitionBeta = false;
 
-    m_cameraMatrix.SetScale(1.0f);
+    GetMatrix().SetScale(1.0f);
     m_bTargetJustBeenOnTrain = false;
     m_bInitialNoNodeStaticsSet = false;
     m_uiLongestTimeInMill = 5000;

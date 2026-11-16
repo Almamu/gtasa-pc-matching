@@ -1773,12 +1773,12 @@ int CapturePad(unsigned int padID)
         }
     }
 
-    padID = CPad::m_bMapPadOneToPadTwo != 0;
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
 
     RsPadEventHandler(rsPADBUTTONUP, &padID);
     RsPadEventHandler(rsPADBUTTONDOWN, &padID);
 
-    padID = CPad::m_bMapPadOneToPadTwo != 0;
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
 
     CPad *pPad = CPad::GetPad(padID);
 

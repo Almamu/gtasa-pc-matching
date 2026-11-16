@@ -741,7 +741,7 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
     if (GetMoveState() == PEDMOVE_JOG || GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)
         return false;
 
-    if (CharCreatedBy != MISSION_CHAR)
+    if (GetCharCreatedBy() != MISSION_CHAR)
     {
         if (GetPedIntelligence()->FindTaskByType(1204) ||
             GetPedIntelligence()->GetEventOfType(19))

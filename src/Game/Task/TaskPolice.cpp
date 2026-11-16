@@ -1921,7 +1921,7 @@ CTask *CTaskComplexCopInCar::ControlSubTask(CPed *pPed)
             CVehicle *pTargetVehicle = m_pTargetPed->m_pMyVehicle;
             CVector vVecToTargetCar = pTargetVehicle->GetPosition() - pPed->GetPosition();
             CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
-            if ((vTargetCarMoveSpeed.MagnitudeSqr() * CTimer::ms_fTimeStep * 50.0f > 1.0f ||
+            if ((vTargetCarMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * 50.0f > 1.0f ||
                  vVecToTargetCar.MagnitudeSqr() > 100.0f) &&
                 pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
@@ -1956,7 +1956,7 @@ CTask *CTaskComplexCopInCar::ControlSubTask(CPed *pPed)
             float fDistToCopCarSqr = vVecToCopCar.MagnitudeSqr();
             CVector vVecToTargetCar = pTargetVehicle->GetPosition() - pPed->GetPosition();
             CVector vTargetCarMoveSpeed = pTargetVehicle->m_vecMoveSpeed;
-            if ((vTargetCarMoveSpeed.MagnitudeSqr() * CTimer::ms_fTimeStep * 50.0f > 1.0f ||
+            if ((vTargetCarMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * 50.0f > 1.0f ||
                  vVecToTargetCar.MagnitudeSqr() > 100.0f) &&
                 fDistToCopCarSqr < 16.0f && pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
                 pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);

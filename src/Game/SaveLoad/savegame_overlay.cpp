@@ -1603,7 +1603,7 @@ void CPedSaveStructure::Extract(CPed *pPed)
 void CVehicleSaveStructure::Construct(CVehicle *pVehicle)
 {
     // PC reads the matrix without allocating one
-    m_Matrix = *pVehicle->m_pMat;
+    m_Matrix = pVehicle->GetMatrix();
     m_Colour1 = pVehicle->m_colour1;
     m_Colour2 = pVehicle->m_colour2;
     m_Colour3 = pVehicle->m_colour3;
