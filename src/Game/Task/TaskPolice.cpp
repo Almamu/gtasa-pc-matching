@@ -969,80 +969,11 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
     return pSubTask;
 }
 
-// (asm3, 2026-11-15) The `volatile uint16` store in a dead `if (0) { KeepModel: ...; return NULL; }` block right after
-// the partner loop, reached by a goto from the mad-driver test (one `||` goto or three ifs): the optimiser lays the
-// block out right after its goto before register allocation, so the layout and the pull stay (1689-1695 bytes).
-// (steamdr, 2026-11-15) VC10 against Steam's 6badf0 from this text: 1444 bytes (37 masked instructions), same frame. No
-// form tested.
-// (deadst, 2026-11-15) The store itself comes from a reader cl folds late, not volatile: in the not-mad-driver arm,
-// `uint16 mi = m_pCriminal->m_nModelIndex; int32 s; if (mi) s = (int32)CModelInfo::GetModelInfo(mi); else s = 0;
-// if (bDebug) printf("%d", s); return NULL;` (bool bDebug = false in the m_bRandomise block) gives the original's
-// `xor edx, edx; mov dx, [eax + 22h]; mov [esp + 58h], edx` in pPed's slot, right before the return. The value has to
-// be used twice by live code that dies only with the flag (a test and an index); one use (`if (bDebug) printf(mi)`,
-// a switch on it, a test with constant arms) is forwarded to m_pCriminal and leaves nothing. Not kept: the text is
-// invented (libGTASA has no rows for 1531-1534 or 1539-1556, so something there was compiled out, but not what), and
-// the store block still lands after the random test (1689 bytes; the same with Android's bProbabilityOfChase if/else,
-// the flag at the top, the test either way round or a branching dead block). See docs/symptoms/2026-11-15-1112-*.
-// (pullsweep, 2026-11-15) In the original the store block falls into the shared `return NULL`, right after the partner
-// loop, so the late layout pass can't pull that return behind the eventHate return's `jmp` (it jumps back to it). With
-// the store kept (`volatile uint16`, after the positive test with an else, or after the negated one), the store block
-// lands after the random test at order regs and the return is pulled (`pull L47791 after jmp@1062/1065`). An empty
-// block jumping to the store block, placed right after the partner loop, would give the original's pull.
-// (idadse, 2026-11-15) Read in C2 (docs/symptoms/2026-11-15-0143-*): an escaped local's store right before the return is
-// always deleted (with or without an EH frame), so this store isn't one; a reader killed by a false local flag in the
-// not-mad-driver arm leaves nothing either (the load goes with the dead block). Only `volatile` gives it so far.
-// (tri2, 2026-11-13) Triage, first difference by the stage that decides it: source (dead store). the original keeps a
-// dead `mov [esp+58h], edx` (model index into pPed's slot); per #2173 a callee that only stores through a pointer
-// parameter lets a caller drop such stores, so look at how the inlined/called helper uses its pointer parameter Lead:
-// missed-techniques #11 (`bool bDebug = false; if (bDebug) ...` keeps dead stores of an address-taken local). [33/1405]
-// Still a draft, but compiled in the matching build (its asm is what's linked) so that this file emits
-// CLoadMonitor::IsAmbientCrimeEnabled's copy (68b610).
-// Differs only around one dead store: where the criminal isn't a mad driver, the original keeps
-// `xor edx, edx; mov dx, [eax + 0x22]; mov [esp + 0x58], edx`, which is the zero-extended model index written to
-// pPed's stack slot and never read, and it needs m_pCriminal to stay in eax. Locals, structs, references, float
-// conversions and volatile don't reproduce it. CreateSubTask has to be defined first, to inline here. The parentheses
-// search (2026-11-11) changes nothing.
-// (solo2, 2026-11-13) The store is in the source: Steam's VC10 build has it too (6bafe6: movzx eax, word ptr [eax+22h];
-// ...; mov [ebp+8], eax, pPed's slot again, on the same path to the return). The `xor edx, edx; mov dx` form is what cl
-// 13 gives for a 16-bit value with a 4-byte home: a uint16 argument, or `volatile uint16` (stored as a dword), where an
-// int32 of any kind, volatile too, gets movzx. `{ volatile uint16 nModel = m_pCriminal->m_nModelIndex; return NULL; }`
-// after the mad-driver test gives the original's three instructions and keeps m_pCriminal in eax (80 -> 47 differing
-// instructions), but the layout pass pulls the shared `return NULL` block after the random test's jump (log: `pull
-// L38894@991 after jmp@1022`), where the original has it after the partner loop with the store block falling into it;
-// an if/else either way round and `!(...)` lay it out the same. Not kept, as nothing says the original had a volatile.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (u6scan, 2026-11-13) The dead store's slot is pPed's own argument slot in both builds ([esp + 58h] here, [ebp + 8]
-// in Steam's), as 563950's is its `list` argument's. Not it either: `return U7Probe(m_pCriminal->m_nModelIndex);` on
-// the store's path, with `static CTask *U7Probe(uint16) { return NULL; }` defined ahead (a uint16 argument inlined
-// away leaves nothing, 29 differing instructions as before).
-// (solo29, 2026-11-14) Android's DWARF has a local Android's text lacks: `int bProbabilityOfChase` (line 1530, in the
-// m_bRandomise block, 0 from the in-vehicle test on and the random number's result after it), with lines 1531-1534
-// giving no code. Declared there, set to 0 and then to GetRandomNumberInRange(0, 3) and tested, or set from the model
-// index first: the same 21 differing instructions (1405 bytes); as a flag the mad-driver test sets, 26. The dead
-// store isn't it, but a statement on 1531-1534 that Android compiled to nothing may be.
-// (solo37, 2026-11-14) VC10 against Steam's 6badf0 (certain): with the DWARF's pPassenger local in the first passenger
-// loop (line 1518) VC10 loads each passenger once, as Steam does (48 -> 43 normalised instructions off; cl 13 unchanged
-// at 35, 1405 bytes). Everything VC10 still differs in is the dead store: Steam has it as `movzx eax, word ptr
-// [eax + 22h]; mov [ebp + 8], eax` in a NULL-returning block of its own, reached from the three mad-driver tests (not
-// the random one) and laid out after the partner loop, as 1.0 has it. Keeping m_pCriminal in eax for it is why both
-// exes have the vehicle in ecx there and the AddCriminalToKill argument in another register. So both builds' source
-// has a statement storing the criminal's model index, zero-extended (uint16, where CEntity's is read signed here) to a
-// 4-byte home. `volatile uint16` and `volatile int32` in that block don't give it in VC10 either: a word store or a
-// movsx, and a frame 0x18 bigger.
-// (solo41, 2026-11-14) No change in either compiler (VC10 43 masked instructions off Steam, cl 13 1405 bytes) from a
-// uint16 taken on the mad-driver path's return by an inline: `return f(mi)` with `CTask *f(uint16) { return NULL; }`,
-// `f(mi); return NULL;` with f empty taking uint16 or `const uint16 &`, a plain `uint16 mi` local, an inline switch
-// on it, or an address-taken Int32 or uint16 local passed under `if (bDebug)`, `if (0)` or to an empty inline. All
-// leave nothing. The line table's 1535 has `&&`s at 43 and 72 and loads at 59 and 75, which is the test written
-// positively, `if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
-// m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)` at two indents. With the random test inside it and an else
-// returning NULL it's the same bytes; with bProbabilityOfChase set in it and tested after, 47 and 1583 bytes.
-// (solo43, 2026-11-14) The partner's task test is the original's text (tools/line-diff.py): the DWARF's pDriverTask
-// (1606) and eventHate (1612), the test negated with the event first and SetIAmDriver(false) after it (1619), and
-// `!pDriverTask || pDriverTask->GetCriminal() != m_pCriminal`, whose columns are the original's. Same bytes in cl 13
-// and VC10.
+// The not-mad-driver arm keeps a dead store of the criminal's model index (`xor edx, edx; mov dx, [eax + 22h];
+// mov [esp + 58h], edx`, pPed's slot), as Steam's VC10 build does too (6bafe6); libGTASA has no rows for TaskPolice.cpp
+// 1531-1534 and 1539-1556, so the source had something there that clang compiled to nothing. Both its stand-in and the
+// goto that lays the store block out after the partner loop are tagged (#2787). CreateSubTask has to be defined first,
+// to inline here.
 CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 {
     CTask *pSubTask = NULL;
@@ -1074,11 +1005,33 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 
     if (m_bRandomise && !m_pCriminal->m_nPedFlags.bWantedByPolice)
     {
-        if (!m_pCriminal->m_nPedFlags.bInVehicle || !m_pCriminal->m_pMyVehicle ||
-            !m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)
+        int bProbabilityOfChase = 0;
+
+        if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
+            m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)
+        {
+            bProbabilityOfChase = CGeneral::GetRandomNumberInRange(0, 3);
+            if (bProbabilityOfChase != 0)
+                goto ReturnNull; // FAKEMATCH (#2787): Android returns here; the goto gives the original's layout
+        }
+        else
+        {
+            // FAKEMATCH (#2787): a false flag's block whose live code uses the model index twice keeps the original's
+            // dead store of it (zero-extended, into pPed's slot); what the original had here is unknown
+            {
+                bool bDebug = false;
+                uint16 mi = m_pCriminal->m_nModelIndex;
+                int32 s;
+                if (mi)
+                    s = (int32)CModelInfo::GetModelInfo(mi);
+                else
+                    s = 0;
+                if (bDebug)
+                    m_origMission = (Int8)s;
+            }
+        ReturnNull:
             return NULL;
-        if (CGeneral::GetRandomNumberInRange(0, 3) != 0)
-            return NULL;
+        }
     }
 
     m_pCopPed->AddCriminalToKill(m_pCriminal);
@@ -1212,9 +1165,10 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     {
         pPed->m_pMyVehicle->ExtendedRemovalRange = 255;
         pPed->m_pMyVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-        if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
-            pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
     }
+    // libGTASA's columns put this test at the function's depth (TaskPolice.cpp:1721), not inside the if above
+    if (pPed->m_pMyVehicle && pPed->m_nPedFlags.bInVehicle)
+        pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = true;
     g_InterestingEvents.Add(CInterestingEvents::ECopKillingCriminal, pPed);
 
     return pSubTask;
