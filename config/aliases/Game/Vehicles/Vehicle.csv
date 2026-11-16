@@ -59,6 +59,7 @@ name,label
 ?GetPlaneOrdnancePosition@CVehicle@@QAE?AVCVector@@W4eOrdnanceType@@@Z,_ZN8CVehicle24GetPlaneOrdnancePositionE13eOrdnanceType
 ?GetPlaneWeaponFiringStatus@CVehicle@@QAEPAVCEntity@@AA_NAAW4eOrdnanceType@@@Z,_ZN8CVehicle26GetPlaneWeaponFiringStatusERbR13eOrdnanceType
 ?GetRandomNumberInRange@CGeneral@@SAMMM@Z,_ZN8CGeneral22GetRandomNumberInRangeEff
+?HARRIER_NOZZLE_ROTATE_LIMIT@CPlane@@2FA,unk_8d33c4
 ?HasAlphaMaterialCB@CVehicleModelInfo@@SAPAURpMaterial@@PAU2@PAX@Z,_ZN17CVehicleModelInfo18HasAlphaMaterialCBEP10RpMaterialPv
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?IsLawEnforcementVehicle@CVehicle@@QBEEXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
@@ -116,6 +117,7 @@ name,label
 ?WS_ALREADY_SPINNING_LOSS@@3MA,unk_8d34c4
 ?WS_TRAC_FRAC_LIMIT@@3MA,unk_8d34c0
 ?WetRoads@CWeather@@2MA,_ZN8CWeather8WetRoadsE
+?WindDir@CWeather@@2VCVector@@A,_ZN8CWeather7WindDirE
 ?aDriveAnimIdsBad@@3PAW4AnimationId@@A,unk_8d3534
 ?aDriveAnimIdsBadSlow@@3PAW4AnimationId@@A,unk_8d3544
 ?aDriveAnimIdsBoat@@3PAW4AnimationId@@A,unk_8d3524
@@ -323,6 +325,7 @@ __real@3ee66666,unk_8631d0
 __real@3f000000,unk_858b8c
 __real@3f0ccccd,unk_866cac
 __real@3f19999a,unk_858cc8
+__real@3f266666,unk_858f50
 __real@3f28f5c3,unk_85ba50
 __real@3f333333,unk_858cb0
 __real@3f400000,unk_858f34

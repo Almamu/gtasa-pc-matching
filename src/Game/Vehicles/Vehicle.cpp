@@ -4606,89 +4606,16 @@ float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
 float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
-#ifdef NONMATCHING
-// (f6d, 2026-11-16) 20 -> 1, with two INVENTED parts marked below (a dead count probe at the end, a bracket round the
-// Min call). The three dot products were commute order: x is numbered in pass 1, y and z in the late split (vecAirSpeed
-// $3317/$3392, the Dodo's vecRudderArm $3404/$3405, the plane's $3409/$3407, vecRotorUp $3508/$3509), and with
-// h(n) = 32n ^ n>>11 and a product's rank first + 2 * second + 30h, the original's orders (y, x, z twice; x, z, y) need
-// every late number 33 to 65 higher, i.e. one more pool of 32 opened ahead of the split (the probe's early temporaries
-// do that; a named local alone, such as the DWARF's fCarGun, moves only the pass-1 numbers). The stall section's
-// `add esp, 4` comes ahead of the fstp with one more #615 node in the Min call's scheduler region (r87; the region
-// before it is capped at 82 nodes). Left: the fmul after MagnitudeSqr. In the capped Dodo region (r10) the bracket's
-// #615 (prio 60*1024, height 59) becomes ready one cycle after the copy of GetRight() starts and loses to `mov eax,
-// [edi+8]` (67*1024, height 33); the original issues it ahead of that mov, so it needs that mov's height <= 29 or the
-// #615's >= 67. Bracket sweeps in the Dodo block (six sites, probe count 3 to 16) renumber the later tv temporaries
-// (27-33); writing the product without its bracket (four orders) is 32-50; argument orders of the three DotProducts
-// and libGTASA's float-first damping turn forces change nothing.
-// (mA, 2026-11-16) 64 -> 20, from a read with registers and stack slots both masked (two statements): the Harrier's lift
-// in the helicopter arm is `Cos * GetForward() + Sin * GetMatrix().GetUp()` (PC's pushes &matrix.up to 40fe90, the
-// float-first operator*, where Android's `vecLift * Sin` passed the local to the vector-first one), which on its own
-// takes it to 23 and puts EVERY register in place (pPad in ebx, nType in edi: the colouring below came from that
-// statement, not from priorities); and the three speed-damping denominators are left-associated (libGTASA's columns),
-// 23 -> 20. What's left is x87 order only: the Dodo's vecRudderArm copy (stores z, y, x where the original stores y,
-// x, z) and its two dot products' sums, one fmul after MagnitudeSqr, the autogyro's DotProduct(vecAirSpeed,
-// vecRotorUp) (x, z, y in the original), and the `add esp, 4` before Max(-1.0f, ...) in the stall section.
-// (dC, 2026-11-16) Still 64. fLimit (the RC plane's LIMIT_RC_PLANE_FORM_LIFT * 0.008f) is not in libGTASA's DWARF (only
-// the static, at 3856 with no location), but writing the product at both uses instead is 66: cl keeps one stack temp
-// ([esp+14h]) either way, so fLimit stays. pPad, nType and the accelerate-minus-brake temporary: the colour log has
-// pPad's pieces at prio 20-24 with edi ebx ebp free taking edi (the picker tries edi first), and nType's long range
-// dropped at -187, so for the original's pPad in ebx something coloured ahead of pPad has to hold edi: nType (edi in
-// the original) needs a range that survives with a priority above pPad's.
-// (asm20, 2026-11-16) 377 -> 64 instructions off (46 with the frame masked, as before): the frame is the original's
-// but for what the colouring moves. From libGTASA's DWARF and columns: the Dodo's lift is kept in fRudderForceMag,
-// not fTailPlane (fRudderForceMag's location list has d0 from line 3642's vcvt to the ApplyMoveForce; its column 53
-// is a 15-character operand), and the upright wind tilt arm stores the negated clamp, `fForceOffset = -MIN(...)` (line
-// 4001: MIN at 21; 4002: `pFlyingHandling->fAttackLiftMult*fForceOffset*m_fTurnMass*` from 20, fForceOffset at
-// 53), with `float fForceOffset = 0.0f;` (its location starts as the constant 0). Those two moved fRudderForceMag
-// and fForceOffset into the original's slots. The products' order in the four tilt calls changes no byte.
-// (steam3, 2026-11-14) Steam's 712740 is this function (`likely` pair: same calls and case shapes, 3589 against VC10's
-// 3597 instructions, 152 off). Steam computes the Dodo's two angles of attack as one expression each, the dot product
-// times -1.0 divided straight by the magnitude (`fmul -1.0; fdiv [mag]`, no store between): written so, cl 13 405 ->
-// 377 masked; VC10's structure there is Steam's, but it swaps which dead parameter homes ([ebp+0Ch]/[ebp+10h]) take
-// the magnitude and the angle, which counts against it (152 -> 167).
-// (ch11, 2026-11-13) 8180 -> 5965 bytes off, 1194 -> 546 aligned lines (163 with the stack offsets masked), from
-// statements read off the asm (PC's, where Android's text differs):
-// - DODO: fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed), on the copy just made;
-// - the plane's in-air test has no `|| fThrottleControl > 0.0f` of its own (the original tests the throttle once, for
-//   `bInAir || fThrottleControl > 0.0f`); the reverse thrust is MIN(0.0f, throttle - 7.76f * speed), and the fall-off
-//   MAX(0.0f, 1.0f - d * d * 0.65f) and 3.0f (`fld st(0) / fmulp / fmul k / fsubr 1.0`, the constant positive);
-// - the Harrier's thrust reads the matrix again (`cos * GetForward() + sin * GetUp()`, the sine's product first), and
-//   the thrust force is vecThrust * 0.008f * fThrottleControl * mass * step, all inline;
-// - the side slip angles are `-1.0f * DotProduct(...)` (`fmul [-1.0]`, no fchs), the helicopters' too;
-// - the autogyro's reverse thrust is MIN(0.0f, throttle - speed * fall-off * 8.0f), its rotor speed starts at 0.22f
-//   and the car's arm overwrites it, and the clamp is MIN(0.0f, MAX(-LIMIT, speed));
-// - the helicopter's hover force is CVector(0, 0, 1) * (0.5f - z) (the vector first, 40fec0), and its yaw reads
-//   GetCarGunLeftRight() twice, with no local;
-// - the tail: vecSpeedDampForce starts as (0, 0, 0) and fSpeedDampingScale as 1.0f, with no else arms, and each turn
-//   force is `axis * -1.0f * damp * m_fTurnMass` (three inline vector products).
-// What's left is no longer statements, as far as it was read: pPad is in ebx in the original (edi here), nType in edi
-// (ebp) and the accelerate-minus-brake temporary in ebp (ebx): in the logging compiler nType's range has priority
-// -7 against pPad's 20, so it's coloured last. The products have their operands in another order: the original has
-// m_fTurnMass last in each (through its address temporary, which here is tv3799, rank c008: a number that's 0 mod 4
-// would put it last) and the time step second, and the local dot products sum y, x, z where these sum z, y, x. Both
-// follow C2's symbol numbers, which every statement of the function moves (docs/symptoms/2026-11-13-0440), so
-// something still differs in what the function declares or inlines. (symnum, 2026-11-15, #2565's rule) Not what it
-// declares, nor where: named locals are numbered at their first use in pass 1, before the inliner, and the dot
-// products' vectors get their x member there (vecAirSpeed.x $2134, vecRudderArm.x $2142) but y and z only when they're
-// split later ($3348/$3359, $3403/$3404), so all three are past 2048 and their 16-bit hashes wrap: the sums come out
-// z, y, x by those wraps (x's members wrap low), and the original's y, x, z needs z's products to rank under x's,
-// another wrap, which only the count of symbols made ahead of the split (early temporaries, inlined calls' held
-// parameters) can move, not a declaration's place.
-// The two wind tilt forces negate fForceOffset
-// first (`fld / fchs / fmul attack`), where every form tried here negates the product (-f * ..., (-f) * ...,
-// attack * -f). Not read statement by statement yet: the HeliMinimumTilt blocks, the cheat's control block and the
-// stall and form lift section (its Max/Min calls schedule an `add esp, 4` differently).
-// (free3, 2026-11-13) 124 -> 85 masked sequence-diff instructions (5965 -> 5898 bytes) from the wind tilt forces: the
-// upside-down arm passes `fForceOffset * fAttackLiftMult * step * m_fTurnMass * GetUp()` (operator*(float, CVector),
-// 40fe90, not the vector-first one), and the upright arm negates fForceOffset on its own (`fld / fchs / fmul attack`
-// then a jump into the upside-down arm's tail), as `(-fForceOffset) * ...` gives. Left in that tail: the upright
-// arm multiplies m_fTurnMass before the jump where the original does it after the time step, in the shared tail.
-// PC's differs from Android's: the pitch is negated with the joystick scaling (no unary minus in the tail plane's
-// term), the tail plane's 0.001 is applied after the pad test, and pad reads default to 0 before the pad test (the
-// original stores 0 before the `je`).
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// PC's differs from Android's in many statements, read off the asm (ch11, free3, asm20, mA, f6d and earlier notes in
+// git history): the Dodo's fRudderForceMag is DotProduct(vecRudderArm, vecAirSpeed) on the copy just made, and its lift
+// is kept in fRudderForceMag; the plane tests the throttle once (`bInAir || fThrottleControl > 0.0f`), its reverse
+// thrust and fall-off are PC's, and the Harrier's thrust and lift read the matrix again through the float-first
+// operator* (40fe90); the side slip angles are `-1.0f * DotProduct(...)`; the autogyro's reverse thrust, rotor speed and
+// clamp, the helicopter's hover force (the vector first, 40fec0) and its yaw (GetCarGunLeftRight() twice) are PC's; the
+// wind tilt arms store `fForceOffset = -MIN(...)` (libGTASA's 4001/4002); the damping denominators are left-associated
+// (libGTASA's columns); and each turn force in the tail is `axis * -1.0f * damp * m_fTurnMass`. The three dot products'
+// x87 orders, the stall section's `add esp, 4` and the Dodo region's scheduling are matched with invented parts, all
+// marked FAKEMATCH (#2881) below.
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {
@@ -4713,11 +4640,17 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     {
     case FLIGHTMODEL_DODO:
     {
-        float fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetRight()) * -1.0f / vecAirSpeed.Magnitude();
+        // FAKEMATCH (#2881): the bracket round `-1.0f * DotProduct(...)` is invented (libGTASA's 3617 has the '*' at 32
+        // and the '/' at 80, no room for one); its #615 node and two temporaries stand in for the ones the product
+        // below no longer has, keeping this scheduler region's 82-node cap and the later tv numbers where they were
+        float fAngleOfAttack = (-1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight())) / vecAirSpeed.Magnitude();
 
         CVector vecRudderArm = GetMatrix().GetForward();
         float fRudderForceMag = DotProduct(vecRudderArm, vecAirSpeed);
-        fRudderForceMag = fRudderForceMag * (vecAirSpeed.MagnitudeSqr() * fRudderForceMag);
+        // libGTASA's 3622 has the inner '*' at 49 and the outer one at 66, i.e. MagnitudeSqr() * f first and the second
+        // f after it, where Android brackets `f * (MagnitudeSqr() * f)`; with no bracket there's no #615 node between
+        // the two fmuls, so the second one issues ahead of `mov eax, [edi+8]` as in the original
+        fRudderForceMag = vecAirSpeed.MagnitudeSqr() * fRudderForceMag * fRudderForceMag;
         CVector vecRudderForce = GetMatrix().GetRight();
         vecRudderForce *=
             (fAngleOfAttack * 0.003 + m_fSteerAngle * 0.001) * fRudderForceMag * m_fTurnMass * CTimer::GetTimeStep();
@@ -4729,7 +4662,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         ApplyMoveForce(vecRudderForce);
         ApplyTurnForce(vecRudderForce, 2.0f * GetMatrix().GetUp());
 
-        fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) * -1.0f / vecAirSpeed.Magnitude();
+        fAngleOfAttack = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetUp()) / vecAirSpeed.Magnitude();
 
         float fTailPlane = 0.0f;
         if (pPad)
@@ -4914,9 +4847,9 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         // PC's angle has the other sign (times -1 after the arcsine), so the stall test and the lift's term turn round
         fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(0.01f, vecAirSpeed.Magnitude());
-        // INVENTED (draft only, f6d): the bracket round the Min call is one #615 node in the call's scheduler region,
-        // which issues the `add esp, 4` after Min ahead of the Max argument's fstp, as the original does; libGTASA's
-        // 3847 is one expression with no bracket there
+        // FAKEMATCH (#2881): the bracket round the Min call is invented (libGTASA's 3847 is one expression with no
+        // bracket there); its #615 node in the call's scheduler region issues the `add esp, 4` after Min ahead of the
+        // Max argument's fstp, as the original does
         fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, (CMaths::Min(1.0f, fAngleOfAttack))));
         fAngleOfAttack *= -1.0f;
         if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack > PLANE_STALL_ANGLE)
@@ -4927,6 +4860,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             // PC's static is 0.5 (8d3670), scaled by the 0.008 of gravity where Android's is 0.004
             static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
+            // FAKEMATCH (#2881): fLimit is in neither Android's text nor libGTASA's DWARF (only the static, at 3856);
+            // writing the product at both uses is 7 instructions off
             float fLimit = LIMIT_RC_PLANE_FORM_LIFT * 0.008f;
             if (fFormLift * fForwardSpdSqr > fLimit)
                 fFormLift = fLimit / fForwardSpdSqr;
@@ -5235,16 +5170,16 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     if ((fLimitSpeedVals = m_vecTurnSpeed.MagnitudeSqr()) > 0.04f)
         m_vecTurnSpeed = 0.2f * m_vecTurnSpeed / CMaths::Sqrt(fLimitSpeedVals);
 
-    // INVENTED (draft only, f6d): a count PROBE, folded away with no code. It stands in for the early temporaries the
-    // original had and this text lacks (one more pool of 32 ahead of the late split): with it vecAirSpeed's, both
-    // vecRudderArms' and vecRotorUp's y and z are numbered 33 higher, which puts the Dodo's and the plane's dot
-    // products in the original's y, x, z order (and the Dodo copy's stores with them) and the autogyro's in x, z, y
+    // FAKEMATCH (#2881): an invented dead statement (bDebug and its five m_vecMoveSpeed.x products), folded away
+    // with no code. It stands in for the early temporaries the original had and this text lacks (one more pool of 32
+    // ahead of the late split): with it vecAirSpeed's, both vecRudderArms' and vecRotorUp's y and z are numbered 33
+    // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
+    // stores with them) and the autogyro's in x, z, y
     bool bDebug = false;
     if (bDebug)
         fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
                           m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f;
 }
-#endif
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
 {
