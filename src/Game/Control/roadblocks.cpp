@@ -885,6 +885,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // (asm12, 2026-11-16) SecuROM patched one instruction here, `mov eax, [0A43580h]` at 462aa6 (a `jmp` to its stub in the
 // cracked exe, config/rewritten.csv 462aa6-462aab), and this draft already gives our base's restored bytes for it; a
 // patched function is cl's everywhere else (#2526), so all of the differences left are the source's (no --equivalent).
+// (chunk54, 2026-11-17) Still 74 masked (0x952 bytes against 0x960). Same bytes with: the outer test's result in a
+// bool local tested once (no threading shows), the three distance tests as `if (!(...)) { InOrOut[ListNode] = false;
+// continue; }` with the rest flattened, the IsRegionLoaded test wrapping the body instead of `continue`, and the loop
+// as a `while` with `ListNode++` at the end. The final order also shows the Width arm's tail is a `copy` of the
+// increment (the second loop), so the jump that pulled the chain can't have been the Width arm's own (a pull deletes
+// its jump): it must have been a block holding only a `jmp` to the chain's head, between the Width arm and the paired
+// search. Nothing in this text makes one.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
