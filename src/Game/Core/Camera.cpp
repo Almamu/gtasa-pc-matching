@@ -9852,8 +9852,11 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
             return false;
         }
 
-        CVector d = src - SlowPos;
-        src = SlowPos + d * slowDownDegree;
+        {
+            // libGTASA's DWARF has d in a block of its own, after the time-out test
+            CVector d = src - SlowPos;
+            src = SlowPos + d * slowDownDegree;
+        }
     }
 
     if (!pS->gbLockDest)
