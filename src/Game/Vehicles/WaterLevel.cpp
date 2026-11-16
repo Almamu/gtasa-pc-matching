@@ -2911,36 +2911,14 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     }
 }
 
-#ifdef NONMATCHING
-// (tails2, 2026-11-14) Read with #2539's jump-list hook: the two X1 == X3 arms' last RenderWaterTriangle calls are
-// identical here (92 instructions), but each first sinks only its `call; add esp` into the last arm's copy (`merge
-// sunk n=2`), and the tail pair of the two then stops its cost sum at exactly 20 bytes (`i=92 ... cost=20 -> 0`, the
-// 20 never merges), so both keep their own call and get an epilogue copy each (`ret` twice). The original sinks both
-// into the last arm's call from its first CRenPar copy on (`jmp 6ef626`: `mov esi, [eax]; mov [edx], esi; ...`),
-// which needs the original's registers for that copy (esi/edx where ours copies through edi/esi): the registers
-// decide this, not the jump order.
-// (solo16, 2026-11-14) The original's columns (libGTASA.so, lines 4182/4183 and the other three branches' copies) give
-// SplitPointX's sum as `X2 + ((X1 - X2) * (SplitY - Y1)) / (Y3 - Y1)` (add at 21, sub 28, mul 34, sub 44, div 51,
-// sub 57) and I as `float(SplitY - Y1) / (Y3 - Y1)` (conversions at 14 and 29, divide at 27, as r15c gives for that
-// text), as written below; cl compiles both the same as before. Writing the outer test `Y1 < Y3` gives the original's
-// `cmp esi, edi; jge` and brings it to 0x10d4 bytes (2863 differ, against 3790), but the original's mobile copy compares
-// Y3 with Y1 (`cmp r1, r5; ble`), which is `Y3 > Y1`, so that isn't taken. What's left is the cross-jumped
-// RenderWaterTriangle tails: the original copies the CRenPar arguments through ecx/edx and jumps into another branch's
-// call (`jmp 6ef626`), where cl copies through esi/edi and keeps its own.
-// (tri5, 2026-11-13: xjump/source) CRenPar::Interpolate is no longer inlined: the logging compiler turns every call
-// down (go=0, weighted=78 against inlT=74), and ours has the original's 26 calls, so the note below is out of date.
-// What makes this 0x60 bytes longer is RenderWaterTriangle: 7 calls against the original's 5 (it has 3
-// RenderWaterRectangle calls, as ours), so the original shares two of them between arms. The first difference is only
-// the X/Y registers (cmp edi, esi against cmp esi, edi) and two slots.
-// the original calls CRenPar::Interpolate out of line (26 calls), where cl inlines some of them here (0x1110
-// bytes against 0x10b0)
 void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
     Int32 SplitPointX;
     float I;
 
-    if (Y3 > Y1)
+    // FAKEMATCH (#2769): Android tests Y3 > Y1; only this order gives the original's cmp esi, edi; jge
+    if (Y1 < Y3)
     {
         if (X1 == X3)
         {
@@ -2950,8 +2928,10 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, Y1, SplitY, P1, CRenPar::Interpolate(P2, P1, I),
                                  CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P3, I));
+            // FAKEMATCH (#2769): Android passes X1 as the seventh argument (equal to X3 here); with X3, cl rereads it
+            // and this tail joins the last arm's call as the original's does
             RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
-                                CRenPar::Interpolate(P2, P3, I), X1, Y3, P3);
+                                CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
         }
         else
         {
@@ -2975,8 +2955,10 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
                                  CRenPar::Interpolate(P2, P3, I), P1, CRenPar::Interpolate(P2, P1, I));
+            // FAKEMATCH (#2769): Android passes X1 as the seventh argument (equal to X3 here); with X3, cl rereads it
+            // and this tail joins the last arm's call as the original's does
             RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
-                                CRenPar::Interpolate(P2, P3, I), X1, Y3, P3);
+                                CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
         }
         else
         {
@@ -2991,7 +2973,6 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
         }
     }
 }
-#endif
 
 // nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
 // with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before

@@ -1708,6 +1708,19 @@ void CHud::DrawVitalStats()
 }
 
 #ifdef NONMATCHING
+// (wl13b, 2026-11-16) 45 -> 12 masked (1023 -> 59 bytes, same size as the original), with two invented forms marked
+// below. (1) ATan2: cl's inliner keeps both parameters here (memory arguments, and ATan2's body is a call to atan2f),
+// and a named float local with ONE use is folded into that use: so `angle = -ATan2(...)` ahead of verts with its only
+// use (`angle -= PI / 4.0f`) after the vector constructor puts the stores of y and x ahead of the constructor and the
+// fpatan after it, which is the original's code (a test file gives the same with any call between). With two or
+// more uses, or uses only inside the loop, angle is computed ahead of the call and spilled. libGTASA's DWARF has
+// angle declared ahead of verts (no other local), so the split is the invented part. (2) The altimeter bar: with
+// no fThumbY local, the CRect's two `... - CMaths::Min(HUD_Y(76.0f), fBar)` share one call (Min is a header inline
+// cl doesn't inline here, and it merges the two calls), and the inlined CRect's replaced arguments are worked out in its body's order:
+// left first, then Min, as the original. What's left (12): the second and fourth disc quarters (the ones whose left
+// is `HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f)`) schedule the CRGBA's four pushes and its `lea ecx` later than the
+// original, a scheduler question; single brackets round each sub-expression of those two quarters and the left's
+// other orders/bracketings: 11-16 masked, none exact.
 // (orret, 2026-11-12) The GetEnterState `||` early return split into two ifs, the flash test nested, the two first
 // returns merged into one `||`, dropping returns, and greedy rounds of gen.py's generators changed nothing: 71
 // normalised instructions.
@@ -1754,10 +1767,12 @@ void CHud::DrawRadar()
         if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
             FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
         {
-            CVector2D verts[4];
+            // invented (wl13b): the original's angle is one expression; split so its only use is after the
+            // constructor (see the notes above)
             float angle = -CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetRight().z,
-                                         FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) -
-                          PI / 4.0f;
+                                         FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z);
+            CVector2D verts[4];
+            angle -= PI / 4.0f;
 
             for (Int32 i = 0; i < 4; i++)
             {
@@ -1796,9 +1811,13 @@ void CHud::DrawRadar()
 
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
-            float fThumbY = RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar);
-            CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(25.0f), fThumbY, HUD_X(40.0f) - 5.0f, fThumbY + 2.0f),
-                                CRGBA(200, 200, 200, 200));
+            // invented (wl13b): the thumb's y written out twice (cl shares the one Min call), no local
+            CSprite2d::DrawRect(
+                CRect(HUD_X(40.0f) - HUD_X(25.0f),
+                      RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar),
+                      HUD_X(40.0f) - 5.0f,
+                      RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f) - CMaths::Min(HUD_Y(76.0f), fBar) + 2.0f),
+                CRGBA(200, 200, 200, 200));
         }
 
         // the disc round the radar, a quarter at a time

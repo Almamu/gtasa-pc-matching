@@ -660,6 +660,11 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // still has something this lacks; the DWARF has no local for it.
 // (asm2, 2026-11-15) A dead second def reaching the second loop's NULL test (`pFrame = assoc.pObject` then `if (bDebug)
 // pFrame = NULL;` or an empty for loop, or the same dead store into assoc.pObject): no change (40 masked).
+// (lexblk, 2026-11-16) libGTASA's lexical blocks are this text's (nameAssoc, the upgrade arm's id/pMatrix/pParentFrame/
+// parentId, both assocs, pAtomics, pExtraFrame/pExtraMatrix), except the extra-atomic arm's own `RpAtomic *pAtomic1`
+// (and an unset pAtomic2, Android's LOD atomic). The arm's atomic in a block-local pAtomic1 in place of the
+// function's pAtomic: no change (155 bytes). The DWARF has no vecPos in either arm (an inlined CVector(RwV3d) only),
+// and Android's `= CVector(pMatrix->pos)` in both is 891 bytes.
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];
