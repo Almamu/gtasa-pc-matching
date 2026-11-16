@@ -4607,6 +4607,19 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (f6d, 2026-11-16) 20 -> 1, with two INVENTED parts marked below (a dead count probe at the end, a bracket round the
+// Min call). The three dot products were commute order: x is numbered in pass 1, y and z in the late split (vecAirSpeed
+// $3317/$3392, the Dodo's vecRudderArm $3404/$3405, the plane's $3409/$3407, vecRotorUp $3508/$3509), and with
+// h(n) = 32n ^ n>>11 and a product's rank first + 2 * second + 30h, the original's orders (y, x, z twice; x, z, y) need
+// every late number 33 to 65 higher, i.e. one more pool of 32 opened ahead of the split (the probe's early temporaries
+// do that; a named local alone, such as the DWARF's fCarGun, moves only the pass-1 numbers). The stall section's
+// `add esp, 4` comes ahead of the fstp with one more #615 node in the Min call's scheduler region (r87; the region
+// before it is capped at 82 nodes). Left: the fmul after MagnitudeSqr. In the capped Dodo region (r10) the bracket's
+// #615 (prio 60*1024, height 59) becomes ready one cycle after the copy of GetRight() starts and loses to `mov eax,
+// [edi+8]` (67*1024, height 33); the original issues it ahead of that mov, so it needs that mov's height <= 29 or the
+// #615's >= 67. Bracket sweeps in the Dodo block (six sites, probe count 3 to 16) renumber the later tv temporaries
+// (27-33); writing the product without its bracket (four orders) is 32-50; argument orders of the three DotProducts
+// and libGTASA's float-first damping turn forces change nothing.
 // (mA, 2026-11-16) 64 -> 20, from a read with registers and stack slots both masked (two statements): the Harrier's lift
 // in the helicopter arm is `Cos * GetForward() + Sin * GetMatrix().GetUp()` (PC's pushes &matrix.up to 40fe90, the
 // float-first operator*, where Android's `vecLift * Sin` passed the local to the vector-first one), which on its own
@@ -4901,7 +4914,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         // PC's angle has the other sign (times -1 after the arcsine), so the stall test and the lift's term turn round
         fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(0.01f, vecAirSpeed.Magnitude());
-        fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, CMaths::Min(1.0f, fAngleOfAttack)));
+        // INVENTED (draft only, f6d): the bracket round the Min call is one #615 node in the call's scheduler region,
+        // which issues the `add esp, 4` after Min ahead of the Max argument's fstp, as the original does; libGTASA's
+        // 3847 is one expression with no bracket there
+        fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, (CMaths::Min(1.0f, fAngleOfAttack))));
         fAngleOfAttack *= -1.0f;
         if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack > PLANE_STALL_ANGLE)
             ((CPlane *)this)->m_nStallCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -5218,6 +5234,15 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         m_vecMoveSpeed = 1.5f * m_vecMoveSpeed / CMaths::Sqrt(fLimitSpeedVals);
     if ((fLimitSpeedVals = m_vecTurnSpeed.MagnitudeSqr()) > 0.04f)
         m_vecTurnSpeed = 0.2f * m_vecTurnSpeed / CMaths::Sqrt(fLimitSpeedVals);
+
+    // INVENTED (draft only, f6d): a count PROBE, folded away with no code. It stands in for the early temporaries the
+    // original had and this text lacks (one more pool of 32 ahead of the late split): with it vecAirSpeed's, both
+    // vecRudderArms' and vecRotorUp's y and z are numbered 33 higher, which puts the Dodo's and the plane's dot
+    // products in the original's y, x, z order (and the Dodo copy's stores with them) and the autogyro's in x, z, y
+    bool bDebug = false;
+    if (bDebug)
+        fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
+                          m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f;
 }
 #endif
 
