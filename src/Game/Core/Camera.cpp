@@ -11265,6 +11265,26 @@ static inline void DisableControlsCamera(CPad *pPad)
 // arm (667), set before RestoreWithJumpCut (656) or with a one-statement dead flag block reading OldMode (655) against
 // 655 (rank-drafts, registers unmasked). The DWARF's lexical blocks (the big `!m_UserPause` block holding
 // CarTargetCloseHeightOffset, the flags after it at function level) are the ones this text already has.
+// (cc2, 2026-11-16) 655 -> 647 (rank-drafts; 184 -> 169 with the frame masked, 93 -> 86 with the registers masked too).
+// STRUCTURE: with registers and frame masked, the block order is already the original's (86 lines, all register,
+// constant or x87 choices), so the layout, threading, if-conversion and tail-merge levers have nothing to fix; even
+// the ped section's four TheCamPosition arms merge as the original's do (the 3.75 arm into the DoorTwo arm's tail).
+// The 8 come from the car garage block's zone arm: the player's position goes into PlayerPosition ahead of
+// `if (pToGarageWeAreIn)` and is copied into CenterOfGarage in the zone arm (invented placement, marked there):
+// every store of it is then in the zone arm, as the original's are. Android's own placement (the copy ahead of the
+// test) gives 649 / 186 / 95, and with Android's `(PlayerPosition - CenterOfDoorOne)` test 641 / 177 / 94.
+// libGTASA's VehicleApperance (a one-instruction r0 range at GetArrPosForVehicleType's argument, #2788's shape) is
+// declared and passed as Android has it: no change. Measured with no change or worse (Android's text each): the ped
+// pDoor2 arm's `pDoor2->GetPosition();`, `3.75f + 0.7f * MAX(...)`, `TheCamPosition.z +=`, the nested
+// `if (!(m_UserPause || m_CodePause)) { if (m_bIdleOn == false)`, (655 each); uninitialised PedTargetCloseHeightOffset
+// (674); the Car/PedTargetCloseHeightOffset stores at the end of each arm (658 to 677).
+// What's left, in order of size: the constants (0x12/2/6 in ebp/ebx/edi from 5280a8, reloaded at 528a64), the car
+// garage block's CenterOfDoorOne.z, which the original keeps in memory (`mov [esp+38h], 0` in each pDoor1 path)
+// where ours colours an x87 range (log id 57, weight 1, `fld 0.0` per path and a copy-in in the pDoor2 arm and at the
+// join): it needs weight <= 0; the zone arm's Magnitude2D keeps dx and dy on the x87 stack to the end (`fstp st(2);
+// fstp st(0)`); DoorWeAreUnder spilled with its home at [esp+5Ch]; and the DotProduct order at 52aea2 (x + z, then y).
+// Kit: build/cc/ in the cc2 worktree (rvm.py scores a variants file three ways, sd.py diffs with context, log.sh
+// makes a logging compile of a cut Camera.cpp, NOLAYOUT=1 for the pre-layout order).
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
@@ -11391,7 +11411,7 @@ void CCamera::CamControl()
                         {
                             if (pToGarageWeAreIn || pZoneLikeAGarage)
                             {
-                                CenterOfGarage = pTargetEntity->GetPosition();
+                                PlayerPosition = pTargetEntity->GetPosition();
                                 if (pToGarageWeAreIn)
                                 {
                                     pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
@@ -11417,6 +11437,9 @@ void CCamera::CamControl()
                                 else
                                 {
                                     CenterOfDoorOne = Cams[ActiveCam].Source;
+                                    // invented placement (cc2): Android copies PlayerPosition into CenterOfGarage
+                                    // ahead of `if (pToGarageWeAreIn)`; this one needs a FAKEMATCH tag if accepted
+                                    CenterOfGarage = PlayerPosition;
                                     if ((CenterOfGarage - CenterOfDoorOne).Magnitude2D() > 15.0f)
                                     {
                                         bool bFoundExitDirn = true;
@@ -11554,7 +11577,8 @@ void CCamera::CamControl()
                 }
 
                 int PositionInArray = 0;
-                GetArrPosForVehicleType(((CVehicle *)pTargetEntity)->GetVehicleAppearance(), PositionInArray);
+                eVehicleAppearance VehicleApperance = ((CVehicle *)pTargetEntity)->GetVehicleAppearance();
+                GetArrPosForVehicleType(VehicleApperance, PositionInArray);
                 if (m_nCarZoom == ZOOM_ZERO && !m_bPlayerIsInGarage)
                 {
                     m_fCarZoomBase = 0.0f;
