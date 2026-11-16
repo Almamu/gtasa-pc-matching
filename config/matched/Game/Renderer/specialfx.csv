@@ -56,7 +56,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 723240,src/Game/Renderer/specialfx.cpp,?User3dMarkersDraw@C3dMarkers@@SAXXZ,matching,336,90,,,,
 723390,src/Game/Renderer/specialfx.cpp,?Shutdown@CSpecialFX@@SAXXZ,matching,96,90,,,,
 7233f0,src/Game/Renderer/specialfx.cpp,?AddWeaponStreak@CSpecialFX@@SAXH@Z,matching,864,90,848ce0,48,cc,848ce0
-723750,src/Game/Renderer/specialfx.cpp,?AddTrace@CBulletTraces@@SAXPAVCVector@@0MIE@Z,nonmatching,1216,90,,,,
+723750,src/Game/Renderer/specialfx.cpp,?AddTrace@CBulletTraces@@SAXPAVCVector@@0MIE@Z,matching,1216,90,,,,
 723c10,src/Game/Renderer/specialfx.cpp,?Render@CBulletTraces@@SAXXZ,matching,928,90,,,,
 723fb0,src/Game/Renderer/specialfx.cpp,?Update@CBulletTraces@@SAXXZ,matching,272,90,,,,
 7240c0,src/Game/Renderer/specialfx.cpp,?Update@CMotionBlurStreaks@@SAXXZ,matching,32,90,,,,
