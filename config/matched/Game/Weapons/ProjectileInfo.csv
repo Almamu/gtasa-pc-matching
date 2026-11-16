@@ -8,7 +8,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 737c80,src/Game/Weapons/ProjectileInfo.cpp,?AddProjectile@CProjectileInfo@@SA_NPAVCEntity@@W4eWeaponType@@VCVector@@MPAV4@0@Z,matching,3040,90,848db0,80,cc,848db0
 738860,src/Game/Weapons/ProjectileInfo.cpp,?RemoveDetonatorProjectiles@CProjectileInfo@@SAXXZ,matching,144,90,,,,
 7388f0,src/Game/Weapons/ProjectileInfo.cpp,?RemoveProjectile@CProjectileInfo@@SAXPAV1@PAVCProjectile@@@Z,matching,560,90,,,,
-738b20,src/Game/Weapons/ProjectileInfo.cpp,?Update@CProjectileInfo@@SAXXZ,nonmatching,3392,90,,,,
+738b20,src/Game/Weapons/ProjectileInfo.cpp,?Update@CProjectileInfo@@SAXXZ,matching,3392,90,,,,
 739860,src/Game/Weapons/ProjectileInfo.cpp,?IsProjectileInRange@CProjectileInfo@@SA_NMMMMMM_N@Z,matching,336,90,,,,
 7399b0,src/Game/Weapons/ProjectileInfo.cpp,?RemoveAllProjectiles@CProjectileInfo@@SAXXZ,matching,144,90,,,,
 739a40,src/Game/Weapons/ProjectileInfo.cpp,?RemoveIfThisIsAProjectile@CProjectileInfo@@SA_NPAVCObject@@@Z,matching,192,90,,,,

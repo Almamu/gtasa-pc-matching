@@ -2287,6 +2287,7 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
             {
                 int iNewTargetDoor = 0;
                 bool bPassengerBlocking = false;
+                CPed *pPassenger = NULL;  // unused: the DWARF's (5043) has no location, so the tests read the seats
                 // Each case tests the seat and the flag in an `if`, where Android computes the bool: the original's
                 // line table has the seat's load, the flag's and the branch on one line (TaskCar.cpp:5072:39, :73 and
                 // :20), and the condition starts too far left to be an assignment's right-hand side.
