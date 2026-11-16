@@ -158,3 +158,5 @@ address,label,kind,dll,import,size,fill
 81e700,CoInitialize,jmp,ole32.dll,__imp__CoInitialize@4,6,cc
 81e706,CoCreateInstance,jmp,ole32.dll,__imp__CoCreateInstance@20,6,cc
 81e70c,CoUninitialize,jmp,ole32.dll,__imp__CoUninitialize@0,20,cc
+837156,GetCurrentDirectoryA,jmp,KERNEL32.dll,__imp__GetCurrentDirectoryA@8,6,cc
+83715c,SetCurrentDirectoryA,jmp,KERNEL32.dll,__imp__SetCurrentDirectoryA@4,20,cc
