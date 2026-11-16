@@ -1571,6 +1571,23 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // `<= PEDMOVE_WALK` stays. So the 6 points most likely come from outside this block (or from more ranges in blocks where
 // pPed lives unreferenced: each is -1), and the block-44 probes stand in for them. Kit: the worktree's build/f62
 // (blk.py prints pPed's large blocks with their referenced ranges; vf.py has these variants).
+// (p62c, 2026-11-16) Four of the 6 points are this text's own: the mouse-aim arm's `m_bIsInControl = false; return
+// false;` (ch20's written-out tail, kept for the late currentCombo) isn't Android's. With currentCombo declared first
+// and Android's arm (the one store after the if), the arm's last block references 1 range, not 3 (this and the zero
+// go with the store), so pPed is 40 (-4), and is now coloured after tv1182 (41): pPed in ebx and tv1182 in ebp, as in
+// the original (81 masked, all from tv1007 taking ebp and the zero staying in memory). The exact requirement is now
+// pPed <= 38 (2 points), or tv1007 +2 (to 40: it wins a tie on order), with no code change; dA's and f62's block-44
+// probes on top give the original's code but for their own immediates (6), so <= 38 is enough. Per range (kit eff.py:
+// pPed's change if that range had no references): pPed's GetPosition return $T (-3), the inlined GetAvailableComboSet's
+// return $T (-2), the hit level's zero-extended index (-2), the inline's nComboSet (-3) and the constant 1 (-3), each
+// with tv1182 and tv1007 unchanged. Neutral or worse with Android's arm (count 81, or code changes): the written-out
+// store in the target arm instead (pPed 44) or in both (48); `GetTarget() == true` (Android's) and `IsPlayer() ==
+// true` (+2 each: a call's bool compared to true adds the constant 1); `GetWeapon()->m_eWeaponType` in
+// GetAvailableComboSet (-4, but its weapon type loads into ecx, 36); the per-arm currentCombo declarations as copies
+// of one taken first; a local for the store or its address in the mouse arm; TheCamera.m_bUseMouse3rdPerson;
+// `*pPed->m_pMat`; Android's `nComboSet = MCOMBO_UNARMED_1;` and command-test order in GetAvailableComboSet (both
+// change its own copy, 23 and 3); and 46 generated NULL-test, operand-order and bracket forms (all 81). Kit: the
+// worktree's build/p62c (w.py has the variants, allblk.py and eff.py the block and per-range tables).
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
