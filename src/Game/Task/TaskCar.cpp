@@ -510,87 +510,17 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
-// (asm12, 2026-11-16) SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked
-// exe, config/rewritten.csv 63f8a8-63f8ad), and this draft already gives our base's restored bytes for it; a patched
-// function is cl's everywhere else (#2526), so the register turns below are the source's (no --equivalent).
-// (x3, 2026-11-16) 68 -> 60 bytes, the first difference moved from +0x261 to +0x3aa, by the FINISHED-only cases at the
-// end of the switch in a new order with DRIVE_TIMED and SET_PED_IN_AS_PASSENGER sharing one body. That grouping is
-// INVENTED: Android groups all eight in one label list, and only Steam's layout (SET_PED_IN_AS_PASSENGER's stub right
-// after GO_TO_CAR_DOOR's code) points at the passenger case. It would be tagged on accept. It came out of 150 runs:
-// every one that matches the !HasAchievedDoor arm merges DRIVE_TIMED with another case. With it, the round-robin log
-// (scratch13's rothook) has the !HasAchievedDoor FINISHED arm's pPed load (walked after the FINISHED-only cases, before
-// GO_TO's p) taking edx, as the original does, which sends it into the original's SET_PED_IN_AS_PASSENGER stub at
-// 63f89c. LEFT: the ALIGN case's vtable load (63ed39) takes edx where the original has eax, and everything after it is
-// one turn off. In walk order it comes right after the door-not-ready FINISHED arm (ecx, as in the original), so the
-// original made one more round-robin pick (edx) between those two whose code is gone from its listing. Only the bike
-// path's own CreateNextSubTask_AfterSimpleCarAlign copy gives that pick, and it moves pPed out of ebx (2666 bytes; also
-// with `else`, and 2752 or 2770 with returns). Not the EH getter exception (PASS 14): m_vTarget, m_iTargetDoor and
-// m_bAchievedTargetDoor are private, with no friend. p's location list (r2 over +0x40c..+0x428) covers HasAchievedDoor,
-// GetTargetDoor and the vector copy, as written. The HasAchievedDoor test takes no turn in any form tried: `== false`,
-// `!= true`, `!!`, `(bool)`, a cast through m_pSubTask, or the getter returning `!= 0`, `!!`, `(bool)` or a local.
-// Neither do `p` declared apart from its assignment, or bSkipAlignAndGoOn moved or assigned apart.
-// (steamdr, 2026-11-15) VC10 against Steam's 662780 from this text: 2607 bytes (42 masked instructions), same frame. No
-// form tested.
-// (rotsweep, 2026-11-15) cl 13's picker log (#2612's rothook): every pick up to the ALIGN case's vtable load (63ed39)
-// is the original's, the last being the door-not-ready FINISHED arm's pPed load (ecx, which leaves the round-robin
-// pointer at edx). The vtable load is the next pick in the walk; it can't take ecx (the thiscall's `mov ecx, esi` lands
-// while it lives), so from edx it takes edx where the original has eax, and from there every round-robin pick is one
-// turn further round in the original (OPEN_LOCKED_DOOR's pPed load ecx for our eax, and so on) up to the slow drag's
-// CEventDraggedOutCar `event` lea, where eax is busy and both take ecx, and the picks agree again from there. So the
-// original makes exactly ONE more round-robin pick, taking edx, between that FINISHED arm's pPed load (an arm the
-// cross-jumper replaces by the `je` into the ecx FINISHED stub) and the vtable load in walk order (no block lies
-// between them in ours), and that instruction is gone from its final code (both layouts are the same instruction for
-// instruction there). A pick of that kind: the bike path given its own `pNextSubTask =
-// CreateNextSubTask_AfterSimpleCarAlign(pPed); break;` makes its vtable load (edx) right there, the cross-jumper
-// deletes it, and the ALIGN case's load takes the original's eax; but pPed then leaves ebx in the ready arm (2666
-// bytes), and libGTASA's rows (line-diff) have no line for a second call there, so it isn't the source either. No
-// backed form found.
-// (dupetail, 2026-11-15) At 63ed39 (AfterSimpleCarAlign's vtable load) the original is one turn further round
-// (eax for our edx) with every instruction ahead of it the same, so the original generated one more scratch use (or
-// four) that a merge took away. Not from these written-out forms: the bike path's own AfterSimpleCarAlign copy
-// (`else pNextSubTask = CreateNextSubTask_AfterSimpleCarAlign(pPed);` with the FINISHED arm and one `break`, as the
-// WAIT_FOR_DOOR case is written, or a copy and `break` after the ALIGN `if`) is 10 sequence lines worse, and `return
-// CreateSubTask(...)` for the ALIGN, door-not-ready FINISHED, !HasAchievedDoor or WAIT_FOR_DOOR arm is ~175 worse.
-// (steam2, 2026-11-14) The second switch's cases are laid out in this source's order in Steam (662780) and 1.0 (both
-// tables read case by case); Steam's only out-of-order target is SET_PED_IN_AS_PASSENGER's, the FINISHED stub right
-// after GO_TO_CAR_DOOR's code, i.e. the tail merging described below, not a case moved.
-// (solo37, 2026-11-14) VC10 against Steam's 662780 (certain) is 0x10 bytes from the same size and has the same kind of
-// difference cl 13 has, nothing else: the FINISHED stubs (`mov reg, ebx; push reg; jmp` into the shared
-// CreateSubTask(TASK_FINISHED) tail). Steam jumps from GO_TO_CAR_DOOR's door-not-ready else straight to the last case's
-// stub (`mov edx, ebx` at 663658) and from its !HasAchievedDoor to a stub after the case, with another stub before the
-// case; VC10 gives both their own stubs in line, with other registers, and one call pair's argument registers rotated.
-// Moving TASK_NONE, STAND_STILL, ENTER_BOAT_AS_DRIVER or DRIVE_TIMED to the front of the main switch changes nothing in
-// VC10 either. So the rotation is in both compilers' tail merging, not in a statement or local VC10 can see.
-// (free1, 2026-11-13) The first rotated register is the vtable load of the SIMPLE_CAR_ALIGN case's
-// CreateNextSubTask_AfterSimpleCarAlign call (63ed39: edx here, eax in the original), the block the bike test falls into.
-// Its three copies (lines 631, 643 and CreateFirstSubTask's 883) are allocated before they're merged (merge sunk n=1
-// into one tail, then copied back), so the turn comes from the code generated just before 631. No change from the
-// vehicle type getters as direct members (either or both, either site), dropping Android's unused bSkipAlignAndGoOn,
-// or the door-ready test turned round (FINISHED first, then the setup without an else); a call of its own in the ready
-// arm is 101 instructions off.
-// (orret, 2026-11-12) Splitting the unhealthy-vehicle `||` early return into two (else-if) returns is 440 normalised
-// instructions off (from 54); valued-locals probes 1-8 change nothing. gen.py's greedy found one gain, the
-// GO_TO_CAR_DOOR case storing m_vTargetDoorPos before m_iTargetDoor (54 -> 29, 68 -> 53 bytes): it fixes the
-// eax/ecx/edx rotation through most later blocks, but the original stores the door first there, so it isn't the source;
-// the rotation depends on something before 0x261. The FINISHED cross-jump (je 63eb5b against 63f89c) is the same
-// rotation: its stub loads [esp+74h] into eax here and edx in the original. A CVector local (or CVector(...)) for the
-// door position scores the same 29 instructions, but copies through more registers and shifts everything after it.
-// Draft, but outside #ifdef NONMATCHING: the matching build compiles it for
-// CTaskComplexGoToCarDoorAndStandStill::HasAchievedDoor's out-of-line copy (63a0d0), which only it emits. Its own asm
-// stays linked.
-// Draft, 68 bytes off at the same size: from 0x261 on, the scratch registers of most blocks are rotated (eax, ecx and
-// edx swap places), and the "door not reached" FINISHED of TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL cross-jumps into
-// the ENTER_BOAT/WAIT_UNTIL copy where the original's goes into the DRIVE_TIMED/SET_PED_IN_AS_PASSENGER one. Moving
-// any case group of the main switch to its front, or one of those four labels to any place, didn't fix it.
-// What the asm showed and this has: the aborting and unhealthy-vehicle paths return before ebx and ebp are saved,
-// which takes `return` for the unhealthy vehicle; each block ends in its own copy of the epilogue, which only happened
-// with the FINISHED-only labels written as separate cases (the original reaches the shared call through four stubs
-// with different registers); the aborting switch has its FINISHED cases first; FALL_AND_GET_UP assigns
-// CreateFirstSubTask's result; WAIT_FOR_DOOR sets NULL when the door isn't ready; the slow-jack block of
-// OPEN_DOOR_FROM_OUTSIDE is ordered as in CreateNextSubTask_AfterSimpleCarAlign; GET_IN marks the door swinging after
-// damaging it; CLOSE_DOOR_FROM_INSIDE tests for a dead driver first.
-// Also unchanged or worse (2026-11-11): the parentheses search, and `return pNextSubTask;` for each `break;` in turn
-// (every one is thousands of bytes off).
+// SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked exe,
+// config/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
+// (dC, 2026-11-16) Matched with two invented parts (FAKEMATCH #2862), both scratch-register (round-robin) turns whose
+// code the cross-jumper deletes afterwards: the !HasAchievedDoor FINISHED as the else of an if round the rest of the
+// GO_TO_CAR_DOOR case (its pick then comes after the door-not-ready FINISHED arm's, so the ALIGN case's vtable load at
+// 63ed39 takes eax), and the eight FINISHED-only cases written apart, which decides the FINISHED stub each one reaches.
+// Earlier forms (x3, rotsweep, dupetail, orret, steam2, solo37; see git history): Android's early `if
+// (!p->HasAchievedDoor())` is one turn short from 63ed39 on (44 masked); the bike path's own
+// CreateNextSubTask_AfterSimpleCarAlign copy gives the pick but moves pPed out of ebx (2666 bytes); any `return` for a
+// `break` is thousands of bytes off. Android's single label list for the eight cases is 2488 bytes off, every grouping
+// of them 3-300 instructions off, and Android's order 4 bytes (the second jump table's slots).
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -645,41 +575,46 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
         {
             CTaskComplexGoToCarDoorAndStandStill *p = (CTaskComplexGoToCarDoorAndStandStill *)m_pSubTask;
             bool bSkipAlignAndGoOn = false;
-            if (!p->HasAchievedDoor())
+            // FAKEMATCH (#2862): Android tests !HasAchievedDoor() first (FINISHED; break;); as this if's else, its
+            // FINISHED arm is walked after the door-not-ready one, which is the original's one extra scratch turn
+            if (p->HasAchievedDoor())
             {
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-                break;
-            }
-            m_iTargetDoor = p->GetTargetDoor();
-            m_vTargetDoorPos = p->GetTargetDoorPos();
-            m_iTargetDoorOppositeToFlag = ComputeTargetDoorOppositeToFlag();
-            if (CCarEnterExit::IsCarDoorInUse(*m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOppositeToFlag))
-            {
-                if (pPed->IsPlayer())
+                m_iTargetDoor = p->GetTargetDoor();
+                m_vTargetDoorPos = p->GetTargetDoorPos();
+                m_iTargetDoorOppositeToFlag = ComputeTargetDoorOppositeToFlag();
+                if (CCarEnterExit::IsCarDoorInUse(*m_pTargetVehicle, m_iTargetDoor, m_iTargetDoorOppositeToFlag))
                 {
-                    pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
-                    pPed->SetMoveState(PEDMOVE_STILL);
-                    ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                    if (pPed->IsPlayer())
+                    {
+                        pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                        pPed->SetMoveState(PEDMOVE_STILL);
+                        ((CPlayerPed *)pPed)->SetRealMoveAnim();
+                    }
+                    else
+                    {
+                        pPed->SetMoveState(PEDMOVE_STILL);
+                        pPed->SetMoveAnim();
+                    }
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE, pPed);
+                    break;
+                }
+                if (CCarEnterExit::IsCarDoorReady(*m_pTargetVehicle, m_iTargetDoor) ||
+                    CCarEnterExit::CarHasPartiallyOpenDoor(*m_pTargetVehicle, m_iTargetDoor))
+                {
+                    SetVehicleFlags(pPed);
+                    PrepareVehicleForPedEnter(pPed);
+                    PreparePedForVehicleEnter(pPed);
+                    CreateTaskUtilityLineUpPedWithCar(pPed);
+                    if (m_pTargetVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
+                        m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE && !bSkipAlignAndGoOn)
+                    {
+                        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_ALIGN, pPed);
+                        break;
+                    }
                 }
                 else
                 {
-                    pPed->SetMoveState(PEDMOVE_STILL);
-                    pPed->SetMoveAnim();
-                }
-                pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE, pPed);
-                break;
-            }
-            if (CCarEnterExit::IsCarDoorReady(*m_pTargetVehicle, m_iTargetDoor) ||
-                CCarEnterExit::CarHasPartiallyOpenDoor(*m_pTargetVehicle, m_iTargetDoor))
-            {
-                SetVehicleFlags(pPed);
-                PrepareVehicleForPedEnter(pPed);
-                PreparePedForVehicleEnter(pPed);
-                CreateTaskUtilityLineUpPedWithCar(pPed);
-                if (m_pTargetVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
-                    m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE && !bSkipAlignAndGoOn)
-                {
-                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_ALIGN, pPed);
+                    pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
                     break;
                 }
             }
@@ -948,27 +883,30 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             else
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        // invented order and grouping of these eight cases (x3), see the comment above the function
-        case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
+        // FAKEMATCH (#2862): Android has these eight in one label list; written apart, in Android's order but with
+        // WAIT_UNTIL_PED_OUT_CAR ahead of SET_PED_IN_AS_DRIVER, for the FINISHED stub each one reaches
         case CTaskTypes::TASK_NONE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
+        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_ENTER_BOAT_AS_DRIVER:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+            break;
         case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
-        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-            pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
+        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         }

@@ -4603,6 +4603,12 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (dC, 2026-11-16) Still 64. fLimit (the RC plane's LIMIT_RC_PLANE_FORM_LIFT * 0.008f) is not in libGTASA's DWARF (only
+// the static, at 3856 with no location), but writing the product at both uses instead is 66: cl keeps one stack temp
+// ([esp+14h]) either way, so fLimit stays. pPad, nType and the accelerate-minus-brake temporary: the colour log has
+// pPad's pieces at prio 20-24 with edi ebx ebp free taking edi (the picker tries edi first), and nType's long range
+// dropped at -187, so for the original's pPad in ebx something coloured ahead of pPad has to hold edi: nType (edi in
+// the original) needs a range that survives with a priority above pPad's.
 // (asm20, 2026-11-16) 377 -> 64 instructions off (46 with the frame masked, as before): the frame is the original's
 // but for what the colouring moves. From libGTASA's DWARF and columns: the Dodo's lift is kept in fRudderForceMag,
 // not fTailPlane (fRudderForceMag's location list has d0 from line 3642's vcvt to the ApplyMoveForce; its column 53
