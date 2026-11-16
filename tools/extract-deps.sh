@@ -28,6 +28,9 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
 
+# libjpeg 6b stays packed: tools/libsource.py reads its sources out of the archive at build time
+echo "75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d  deps/jpeg-6b/jpegsrc.v6b.tar.gz" | sha256sum -c
+
 # VC6 SP5 with the Processor Pack, RenderWare's compiler: no setup either, just the five files cl needs
 mkdir -p deps/vc6/BIN deps/vc6/image
 7zz e -y -bso0 -bsp0 -odeps/vc6/image deps/vc6/VCP600ENU1.7z "*/image/VCP600ENU1.mdf"

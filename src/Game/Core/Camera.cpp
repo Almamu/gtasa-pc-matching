@@ -11158,8 +11158,9 @@ bool CCam::LookLeft()
 #include "../Objects/DummyObject.h"
 
 extern bool gbModelViewer;
-// PC-only data CamControl reads, with no names in Android
-extern int unk_8cc824;  // a mode to start a car's camera in (-1 when none)
+// PC-only data CamControl reads, with no names in Android. unk_8cc824 is a file static: only CamControl refers to it,
+// and the original reuses pTargetEntity's load across its store, as an extern's store wouldn't let cl do
+static int unk_8cc824 = -1;  // a mode to start a car's camera in (-1 when none)
 extern float unk_8cc46c;  // 30 (degrees)
 extern float unk_8ccf04;  // 4
 extern float unk_8ccf08;  // 3
@@ -11294,6 +11295,28 @@ static inline void DisableControlsCamera(CPad *pPad)
 // fstp st(0)`); DoorWeAreUnder spilled with its home at [esp+5Ch]; and the DotProduct order at 52aea2 (x + z, then y).
 // Kit: build/cc/ in the cc2 worktree (rvm.py scores a variants file three ways, sd.py diffs with context, log.sh
 // makes a logging compile of a cut Camera.cpp, NOLAYOUT=1 for the pre-layout order).
+// (cam3, 2026-11-16) 647 -> 562 (rank-drafts; 169 -> 23 with the frame masked, 86 -> 19 with the registers masked too).
+// THE CONSTANTS FOLLOWED FROM DoorWeAreUnder: the original sets it at the START of each door arm (`mov edi, 1` in the
+// arm's first block, ahead of the GetPosition branches, in the pDoor1, no-door and zone arms of both garage blocks;
+// the car zone arm's spill store sits inside the Magnitude2D sequence). Written last, as Android has it, the six
+// `= 1` copies cross-jump into one shared `mov ebx, 1` and the car zone arm's def lands after the exit-direction
+// block. With `DoorWeAreUnder = 1;` first in all six arms (marked below) 0x12, 2 and 6 come out in ebp, ebx and edi
+// from 5280a8 and are reloaded after SetCamPositionForFixedMode as the original's are, the train test is `cmp cl, bl`,
+// the pDoor2 arm is `mov edi, ebx`, and CenterOfDoorOne.z is stored as `mov [esp+38h], 0` in each pDoor1 path.
+// libGTASA can't settle it (its `movs r0, #1` copies are line-0 rows at the joins), so the order is INVENTED and
+// needs a FAKEMATCH tag if accepted. Only the car zone arm's move alone already gave 596 / 87 / 54; the others alone
+// nothing. unk_8cc824 is a file static (only CamControl refers to it; the original reuses pTargetEntity's load
+// across its store, as with unk_b6ec34): 572 -> 564.
+// What's left: (1) the FRAME, 0xb8 against 0xb4 (most of the 562): the 4th byte slot (bJustNotArrested,
+// bFirstPersonWeaponActive, both GroundFounds; 9 refs, key 9000) sorts above the 12-byte slot of the car doorDir and
+// the ped door2 (122 refs, key 10166), leaving 3 bytes of padding; in the original that byte slot is at 0x13 and the
+// 12-byte slots go 0x14 (ours the car door2 / ped doorDir slot, 81 refs), 0x20 (CarTargetCloseHeightOffset's 4-byte
+// slot), 0x24 (ours the doorDir slot), 0x30 (CenterOfDoorOne's), so the 12-byte slots are grouped differently;
+// (2) the car zone arm's Magnitude2D keeps dx and dy on the x87 stack and multiplies dy first (named-local,
+// float-local, commuted-compare and CVector-copy forms change nothing); (3) the reload order after
+// SetCamPositionForFixedMode (ebp's 0x12 first in the original); (4) the ped zone arm's DoorWeAreUnder spill store
+// is scheduled after CenterOfDoorOne's stores (original: before); (5) two shared-tail `push eax` placements after
+// the CamPosition calls (5297c9, 529834) and the DotProduct order at 52aea2.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
@@ -11424,12 +11447,14 @@ void CCamera::CamControl()
                                 if (pToGarageWeAreIn)
                                 {
                                     pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
+                                    // invented order (cam3): each arm's `DoorWeAreUnder = 1;` first, here and in
+                                    // the ped block (Android has it last); needs a FAKEMATCH tag if accepted
                                     if (pDoor1)
                                     {
+                                        DoorWeAreUnder = 1;
                                         CenterOfDoorOne.x = pDoor1->GetPosition().x;
                                         CenterOfDoorOne.y = pDoor1->GetPosition().y;
                                         CenterOfDoorOne.z = 0.0f;
-                                        DoorWeAreUnder = 1;
                                     }
                                     else if (pDoor2)
                                     {
@@ -11437,14 +11462,15 @@ void CCamera::CamControl()
                                     }
                                     else
                                     {
+                                        DoorWeAreUnder = 1;
                                         CenterOfDoorOne.x = pTargetEntity->GetPosition().x;
                                         CenterOfDoorOne.y = pTargetEntity->GetPosition().y;
                                         CenterOfDoorTwo.z = 0.0f;
-                                        DoorWeAreUnder = 1;
                                     }
                                 }
                                 else
                                 {
+                                    DoorWeAreUnder = 1;
                                     CenterOfDoorOne = Cams[ActiveCam].Source;
                                     // invented placement (cc2): Android copies PlayerPosition into CenterOfGarage
                                     // ahead of `if (pToGarageWeAreIn)`; this one needs a FAKEMATCH tag if accepted
@@ -11475,7 +11501,6 @@ void CCamera::CamControl()
                                         if (bFoundExitDirn)
                                             CenterOfDoorOne = vecTestExitPos;
                                     }
-                                    DoorWeAreUnder = 1;
                                 }
 
                                 if (pToGarageWeAreIn)
@@ -11751,10 +11776,10 @@ void CCamera::CamControl()
                             pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
                             if (pDoor1)
                             {
+                                DoorWeAreUnder = 1;
                                 CenterOfDoorOne.x = pDoor1->GetPosition().x;
                                 CenterOfDoorOne.y = pDoor1->GetPosition().y;
                                 CenterOfDoorOne.z = 0.0f;
-                                DoorWeAreUnder = 1;
                             }
                             else if (pDoor2)
                             {
@@ -11762,14 +11787,15 @@ void CCamera::CamControl()
                             }
                             else
                             {
+                                DoorWeAreUnder = 1;
                                 CenterOfDoorOne.x = pTargetEntity->GetPosition().x;
                                 CenterOfDoorOne.y = pTargetEntity->GetPosition().y;
                                 CenterOfDoorTwo.z = 0.0f;
-                                DoorWeAreUnder = 1;
                             }
                         }
                         else
                         {
+                            DoorWeAreUnder = 1;
                             CenterOfDoorOne = Cams[ActiveCam].Source;
                             if (pZoneLikeAGarage)
                             {
@@ -11795,7 +11821,6 @@ void CCamera::CamControl()
                                 if (bFoundExitDirn)
                                     CenterOfDoorOne = vecTestExitPos;
                             }
-                            DoorWeAreUnder = 1;
                         }
 
                         if (pToGarageWeAreIn)

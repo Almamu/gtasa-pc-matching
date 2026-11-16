@@ -129,41 +129,10 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
     return m_RadioTuneSound.GetCurrentlyInUse();
 }
 
-#ifdef NONMATCHING
-// (zcmp, 2026-11-14) Its one test/cmp hunk, the wake-up amplifier's `m_pWakeupAmplifierSound != NULL` (`cmp eax, ebx`
-// in the original, `test eax, eax` here), follows from the zero's register and not from the zero-compare admission
-// (#2535): the compare is of a value stored and tested, as in Android, and the zero simply isn't in a register here.
-// The original's other compares with 0 are memory operands against bx (`cmp word ptr [esi + 124h], bx`), so no named
-// local is missing; what's left is still the zero's one function-long range.
-// (steamw, 2026-11-14) Steam's VC10 build (4e8030, certain) is this source's VC10 code byte for byte (code, funclets,
-// jump tables) but for ONE constant: the radio clicks' SetEnvironment (one copy in both VC10 builds, the two cases
-// merged from the Initialise call on) is 0x15b in Steam, SOUND_MUSIC_MASTERED added, where 1.0 passes 0x11b in both
-// clicks, so the re-release changed those lines and this can't be dual. Everything the source decides is witnessed: only cl 13's zero register (below) is left.
-// (m1s1, 2026-11-13) One body per case label (S1), for each of the six shared groups alone and for all of them: the
-// PICKUP_INFO and CAR_NO_CASH copies aren't merged (0xa8/0xf0 longer), the other four merge and change nothing (5029
-// bytes either way). The constants' kept temporaries come out as 99 short tv0 ranges (three of weight 1 get ebx), so
-// the zero isn't a priority a few more references would fix: the original's is one range from the prologue on
-// (tri5, 2026-11-13: colour/constants) The logging compiler has one temporary for 0 (refs=246), but the allocator gives
-// ebx only to three short tv0 ranges (weight 1). The original keeps 0 in ebx for the whole function, so its zero was
-// one function-long range. No source lever is known for that.
-// (constsplit, 2026-11-15; symptom 2026-11-15-2210) How the zero is lost: it has byte reads, so its only possible
-// register across the calls is ebx, and its prio is far below every local constant's (its pushes cost 0 and it's live
-// through every case). In pass 1 the 50 case's constant (weight 1, prio 18, free: ebx) takes ebx, which leaves the
-// zero no byte register: C2 (107794c1) turns its byte reads into immediates and drops it. Its split leaves one piece
-// over almost the whole switch (weight 5), which in pass 2 loses ebx the same way to the 16 case's constant and is
-// then cut per case into weight -1 pieces (immediates). The original has the same local constants in ebx (10h, 21h,
-// 32h) and its zero keeps ebx everywhere else, so there the zero's pieces were cut away from those cases before
-// their constants took ebx (or the constants came later). No form found.
-// (wl14a, 2026-11-16) The colour log's numbers: the zero (tv0 id=1) has weight 5 and prio -52; the 50 case's constant
-// (id=57, weight 1, prio 18, free: ebx only) takes ebx and drops it, and its next piece (id=94, weight 5, prio -38) is
-// dropped by the 16 case's (id=25, prio 18). #2688's lever (one more use of the zero against a memory operand, +1
-// weight) can't help: the order is by prio, which would have to rise from -52 past 18. What the original needs is the
-// zero's pieces cut away from the 10h/21h/32h cases (a kill on every path into each) before those constants pick ebx.
-// Instruction for instruction the original's, but the original keeps 0 in ebx for the whole function (`xor ebx, ebx`
-// in the prologue, then `push ebx` for each 0 argument, `cmp word ptr [esi + 124h], bx`, `mov [esi + 80h], bx`), and
-// ebx only takes 10h, 21h or 32h in cases that no longer need the zero. This zeroes eax in the prologue and pushes
-// immediates, 0xc2 bytes longer. A zeroed local passed for the PlayTime arguments is propagated away, and moving the
-// volume or newSound's declaration doesn't change it.
+// The original keeps 0 in ebx for the whole function (`push ebx` for each 0 argument), except in the RESPRAY,
+// TIMER_COUNT and LOADING_TUNE_START cases, where ebx holds the case's event constant (10h, 21h, 32h) and the zeros are
+// immediates. Steam's VC10 build (4e8030) is this text's VC10 code but for the radio clicks' SetEnvironment constant
+// (0x15b, changed by the re-release), so this can't be dual.
 void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     float fEventVolume, fFrequencyScalingFactorL, fFrequencyScalingFactorR;
@@ -776,10 +745,11 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
                 AESoundManager.RequestNewSound(&newSound);
             }
         }
-        break;
+        // FAKEMATCH (#2830): Android has `break;`. With it the zero loses ebx to this case's constant (32h) and is
+        // pushed as immediates everywhere; with the return, its piece cut away from the 10h/21h/32h cases keeps ebx.
+        return;
     case AUDIO_EVENT_FRONTEND_LOADING_TUNE_STOP:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, this);
         break;
     }
 }
-#endif

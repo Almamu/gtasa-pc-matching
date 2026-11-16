@@ -22,6 +22,8 @@ PATHS = [
     "deps/dx90bsdk/sdk",
     "deps/rw36/RW36/Graphics/rwsdk",
     "deps/qt6sdk/QT6 SDK (Win)",
+    # IJG's libjpeg 6b release, which tools/libsource.py compiles from
+    "deps/jpeg-6b",
     # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
     "deps/vc10/bin",
     "deps/vc10/include",

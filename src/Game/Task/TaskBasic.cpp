@@ -3271,6 +3271,8 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
         {
             CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
                 CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            CTaskComplexUsePairedAttractor *pPartnerTaskWaitForAttractorPartner =
+                (CTaskComplexUsePairedAttractor *)pPartnerTask;
             pSubTask = new CTaskComplexAttractorPartnerWait(m_bIsLeader, m_pCurrentEffectPair);
         }
         break;
@@ -3283,13 +3285,16 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
         {
             CTask *pPartnerTask = m_pPartnerPed->GetPedIntelligence()->FindTaskActiveByType(
                 CTaskTypes::TASK_COMPLEX_USE_PAIRED_ATTRACTOR);
+            CTaskComplexUsePairedAttractor *pPartnerTaskWaitForAttractorPartner =
+                (CTaskComplexUsePairedAttractor *)pPartnerTask;
             pSubTask = new CTaskComplexUseAttractorPartner(m_bIsLeader, m_pCurrentEffectPair);
         }
         break;
     }
     case CTaskTypes::TASK_FINISHED:
         GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
-        // FAKEMATCH (#1751): Android only breaks; the store keeps the NULL in eax from before the switch
+        // FAKEMATCH (#1751): Android only breaks; the store keeps the NULL in eax from before the switch (the DWARF's
+        // pPartnerTaskWaitForAttractorPartner locals, restored above, don't take it away)
         pSubTask = NULL;
         break;
     }
