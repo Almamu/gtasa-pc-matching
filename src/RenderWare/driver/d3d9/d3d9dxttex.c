@@ -635,7 +635,19 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    the conversion path didn't move them. Besides that: the RGB cube map's R8G8B8 and X8R8G8B8 arms share their check
    the other way round (the original's first arm jumps into the second's), the original keeps level in a slot of its
    own above ddsh where VC6 puts it with numLevels, the pitch path computes the size in ecx before moving it to esi
-   (so it isn't shared with the FOURCC path's imul), and the skip path loads _RwD3D9RasterExtOffset later */
+   (so it isn't shared with the FOURCC path's imul; fixed by m81 below), and the skip path loads _RwD3D9RasterExtOffset later */
+/* (m81, 2026-11-16) The "later revision" note below is VERIFIED (75f0b0's turned out wrong; this one doesn't). With
+   registers and esp slots masked (helpers/mB/oc.py -M, xe.py -M), the SDK object is 614 instructions off the exe (2040
+   against 1784): 522 of them are whole blocks only one side has (422 SDK-only instructions: its palettised and
+   luminance code; 166 exe-only: the eight _rwD3D9CheckValidTextureFormat sites and the A2R10G10B10/A16B16G16R16
+   arms), and 92 are elsewhere. This draft is 44 off the exe the same way (2 of them only the masking of DDS_MAGIC's
+   immediate), and the SDK object agrees with the exe at 30 of its 32 differing hunks, but those are almost all the
+   rotated colours (raster, convert, isCubeMap) and their slots and scheduling, which the SDK's code (a different
+   function body) can't guide. Two forms it did settle: no (RwUInt8) cast in the three-colour tests (`and edx, 3;
+   cmp dl, 3` in both loops; the cast gave `mov dl, al; and dl, 3` in the full-block loop) and size before stride on
+   the pitch path (47 -> 44 masked). Tried without effect: the RGB cube arms' checks as if/else (the original's
+   R8G8B8 arm still jumps into the X8R8G8B8 arm's call, ours the other way round), and reusing the function's
+   numLevels/i for the DXT1 alpha scan's levels/level (worse: 70 -> 126 with registers unmasked) */
 /* (rwsweep, 2026-11-15) STRUCTURE: d3d9dxttex.obj is a later revision (#2312: 1214 off it, 2040 instructions against
    our 1784, and its calls differ: it calls _rwD3D9ImageFindFormat and _rwD3D9FindCorrectRasterFormat where ours has
    eight _rwD3D9CheckValidTextureFormat calls), so only the exe is a target; nothing here is a register or scheduling
@@ -1364,7 +1376,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                                     for (n = 0; n < 4; n++)
                                     {
-                                        if ((RwUInt8)(bits & 0x3) == 0x3)
+                                        if ((bits & 0x3) == 0x3)
                                         {
                                             RwRasterUnlock(raster);
                                             hasAlpha = TRUE;
@@ -1394,7 +1406,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                                     for (n = 0; n < blockWidth; n++)
                                     {
-                                        if ((RwUInt8)(bits & 0x3) == 0x3)
+                                        if ((bits & 0x3) == 0x3)
                                         {
                                             RwRasterUnlock(raster);
                                             hasAlpha = TRUE;
@@ -1572,8 +1584,10 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             }
         }
 
-        stride = ddsh.dwPitchOrLinearSize;
+        /* size before stride, as the exe and the SDK object both order them (the size's copy into its register ahead
+           of the stride's store): the FOURCC path then jumps into this path's imul, as in the original (m81) */
         size = ddsh.dwPitchOrLinearSize * ddsh.dwHeight;
+        stride = ddsh.dwPitchOrLinearSize;
     }
 
     pixels = (RwUInt8 *)RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_IMAGE);
