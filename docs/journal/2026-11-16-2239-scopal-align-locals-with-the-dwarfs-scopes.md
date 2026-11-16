@@ -1,7 +1,7 @@
 # 2026-11-16: scopal: matched functions' locals moved to libGTASA's DWARF scopes
 
 **Done:** took fscope's (#2939) list of matched functions whose locals sit in another scope than libGTASA's DWARF gives
-them, and moved them there wherever the bytes stay exact. All 28 functions still match.
+them, and moved them there wherever the bytes stay exact. All 27 functions touched still match.
 
 - Aligned (backed, no tag): 43f1f0, 43fdb0, 470a90, 493900, 546ed0, 583670, 585b20, 5fc9b0, 5fce80, 5fd330, 613180,
   613d60, 659990, 68c3c0, 69a620, 69b860, 6a1460 (the two CVectors), 6b5990, 6b7f90, 6eb810, 707ca0, 70a040 (all but
