@@ -354,6 +354,8 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
     // Android multiplies by the MAX in place. The original keeps it deep on the x87 stack (`fmul st(1)`, popped after
     // the store), which is what a named float local gives (PR #2084, a value left deep on the x87 stack is a named local)
+    // FAKEMATCH (#2387): fSteerMult isn't in the original's DWARF (ProcessControlInputs' locals are fSpeed, the
+    // controls, the stick and sensitivity floats, fThrottle and the landing gear's), so only the asm backs it
     float fSteerMult = MAX(0.1f, 1.0f - fSpeed);
     SetSteerAngle(m_fYawControl * -DEGTORAD(pHandling->fSteeringLock) * fSteerMult);
 

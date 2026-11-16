@@ -1959,9 +1959,10 @@ void CBrightLights::Render()
 
             for (Vertex = 0; Vertex < 8; Vertex++)
             {
-                // X's product is bracketed (libGTASA's rows fit it): its paren node is one more of C2's late
-                // temporaries, which the big light's member pointers above are ranked by (number mod 4), so they load
-                // Up or Side first as the original does (#2579)
+                // FAKEMATCH (#2206): X's whole right-hand side is bracketed. libGTASA's rows allow it but can't back
+                // it (a bracket round a whole right-hand side leaves no column): its paren node is one more of C2's
+                // late temporaries, which the big light's member pointers above are ranked by (number mod 4), so they
+                // load Up or Side first as the original does (#2579)
                 float X = (CMaths::Sin(Vertex * (PI / 4.0f)) * Size);
                 float Z = CMaths::Cos(Vertex * (PI / 4.0f)) * Size;
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);

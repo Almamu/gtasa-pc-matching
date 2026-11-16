@@ -1412,6 +1412,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void *dstObject, c
 
     if (!pDstData)
     {
+        // FAKEMATCH (#2387): pNew isn't in the original's DWARF (Android assigns New() to pDstData); it only keeps
+        // pDstData's colouring priority down (see above)
         CustomEnvMapPipeMaterialData *pNew = m_gEnvMapPipeMatDataPool->New();
         *ppDstData = pNew;
         if (!pNew)
@@ -1581,6 +1583,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, c
 
     if (!pDstData)
     {
+        // FAKEMATCH (#2387): pNew isn't in the original's DWARF (Android assigns New() to pDstData); as in
+        // pluginEnvMatCopyConstructorCB, it only keeps pDstData's colouring priority down
         CustomEnvMapPipeAtomicData *pNew = m_gEnvMapPipeAtmDataPool->New();
         *ppDstData = pNew;
         if (!pNew)
