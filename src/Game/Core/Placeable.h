@@ -31,6 +31,9 @@ public:
     }
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
+    // the DWARF's (Placeable.h:28), as are CPlaceable's GetReverseHeading and SetPitch and CMatrixLinkList's
+    // GetFirstInList1, GetFirstInList2 and GetLastInList2; nothing here uses them
+    float GetReverseHeading() const;
     void SetHeading(float heading) { m_heading = heading; }
     CVector GetRight() const { return CVector(CMaths::Cos(m_heading), CMaths::Sin(m_heading), 0.0f); }
     void Invert(const CSimpleTransform &orig);
@@ -128,6 +131,7 @@ public:
         return *m_pMat;
     }
     void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
+    float GetReverseHeading() const;
     void SetHeading(float new_heading)
     {
         if (m_pMat)
@@ -135,6 +139,7 @@ public:
         else
             m_transform.SetHeading(new_heading);
     }
+    void SetPitch(float);
     // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
     const CMatrix &GetMatrix() const { return *m_pMat; }
     // inline, though PC calls an out-of-line copy (5334f0, among Entity.cpp's)
@@ -220,7 +225,10 @@ public:
     void MoveToFreeList(CMatrixLink *pLink);
     void MoveToList1(CMatrixLink *pLink);
     void MoveToList2(CMatrixLink *pLink);
+    CMatrixLink *GetFirstInList1();
     CMatrixLink *GetLastInList1();
+    CMatrixLink *GetFirstInList2();
+    CMatrixLink *GetLastInList2();
     int32 GetNumFree();
     int32 GetNumUsed1();
     int32 GetNumUsed2();

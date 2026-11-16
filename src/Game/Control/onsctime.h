@@ -2,6 +2,14 @@
 
 #include "../Core/dma.h"
 
+// COnscreenCounterEntry's CounterDisplayMethod (Android's)
+enum
+{
+    COUNTER_DISPLAY_NUMBER,
+    COUNTER_DISPLAY_BAR,
+    COUNTER_DISPLAY_NUMBER_NUMBER,
+};
+
 class COnscreenCounterEntry
 {
 public:

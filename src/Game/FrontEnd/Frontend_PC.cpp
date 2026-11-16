@@ -903,8 +903,10 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
         if (ErrText)
         {
-            // a named colour: the original copies it from its stack slot after the constructor, where the two
-            // SetColor(CRGBA(...)) temporaries above read it through the constructor's eax
+            // FAKEMATCH (#2387): ComboColour isn't in the original's DWARF (mobile compiles this PC-only block out, so
+            // nothing there can back it). The original copies the colour from its stack slot after the constructor,
+            // where the two SetColor(CRGBA(...)) temporaries above read it through the constructor's eax; with
+            // SetColor(CRGBA(200, 50, 50, 255)) it's 58 bytes off
             CRGBA ComboColour(200, 50, 50, 255);
 
             CFont::SetColor(ComboColour);

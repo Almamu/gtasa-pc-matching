@@ -1194,6 +1194,10 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (asm17, 2026-11-16) No member read for the anim id: libGTASA's DWARF declares CAnimBlendAssociation's m_animId
+// private with no friend, and GetAnimId is its only reader. The four ComputeCriticalBlendTime sites (2165, 2249, 2292,
+// 2350) pass the switch's r4 with no GetAnimId inlined entry, which a CSE'd getter leaves too, so they don't tell a
+// getter from a local (a local was measured as no change, col2).
 // (asm5, 2026-11-15) The two `vecOffset.z = m_fGroundZCoord + fZBlend * (...)` copies shared by a goto (either one
 // jumping into the other's statement) give dupetail's +1: 74 masked instructions to 21 with stack offsets masked
 // (rank-drafts --stack), 293 to 242 without. But vecOffset then has 35 frame references (key 2916) against 36 (key

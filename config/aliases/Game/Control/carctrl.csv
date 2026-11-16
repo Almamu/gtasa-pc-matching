@@ -148,6 +148,7 @@ name,label
 ?ThisNodeWillLeadIntoADeadEnd@CPathFind@@QAE_NPAVCPathNode@@0@Z,sub_44d310
 ?TimeNextMadDriverChaseCreated@CCarCtrl@@2MA,_ZN8CCarCtrl29TimeNextMadDriverChaseCreatedE
 ?UpdateStatEnteringVehicle@CPed@@QAEXXZ,nullsub_42
+?WeatherRegion@CWeather@@2FA,_ZN8CWeather13WeatherRegionE
 ?WeaveThroughCarsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@PAVCPhysical@@MMMMPAM3@Z,sub_42d680
 ?WeaveThroughObjectsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@MMMMPAM2@Z,sub_42d950
 ?WeaveThroughPedsSectorList@CCarCtrl@@SAXAAVCPtrList@@PAVCVehicle@@PAVCPhysical@@MMMMPAM3@Z,sub_42d7e0

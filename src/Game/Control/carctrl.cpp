@@ -4195,58 +4195,20 @@ void CCarCtrl::WeaveForOtherCar(CEntity *pEntity, CVehicle *pVehicle, float *pLe
     }
 }
 
-#ifdef NONMATCHING
-// (probeacc, 2026-11-15) Tagged-pad search, nothing exact (normalised/masked counts of a sequence diff, base 211/123):
-// 1 to 40 unused valued Int32s and an increment at the top (#2104's form) give 138/89 at best (2-5 and 25), 146/97 for
-// most counts and the base at 33-40. ClosestNeighbour volatile (211/121) or its address taken in a dead `if (0)` after
-// its -1 (146/97), with 2 unused ints 135/81: the -1 then goes to memory, but the rest of the registers stay.
-// CURRENT (stalecom, 2026-11-15): 1560 bytes, 118 masked instructions off (rank-drafts on 0233fa941). The code and its
-// order are the original's; registers and frame slots differ from the orientation loop's set-up on (the original
-// keeps ClosestNeighbour in memory and stores its -1 as a word, zeroes the loop's other two slots from `xor ebx, ebx`,
-// spills CurrNode's node offset and keeps the candidate in ebp). Rule: a symbol-count dependence. The three
-// PickNextNode functions move with the count of the function's own symbols, the inlined pathfind.h inlines' locals
-// included (each inlined callee's named local takes a new number: docs/symptoms/2026-11-15-0217-*); a pad of
-// declarations ahead of the function changes nothing. A result local in FindNodePointer (one per inlined copy) takes
-// this one from 166 to 95 normalised instructions, and 1 to 35 unused valued ints help (2 most), but no count matches.
-// Requirement: more symbols in the function than this source has; the count and its place aren't pinned. Evidence:
-// none. libGTASA's DWARF has exactly these locals and none in FindNodePointer, IsRegionLoaded, CPathNode::GetCoors or
-// CNodeAddress's operators (solo60), so the count has no backed source. PickNextNodeToFollowPath (427740) needed the
-// same kind of extra symbols and matches only with FAKEMATCH #2104's unused locals.
-// History, oldest first:
-// (base note, from when it was a single instruction off: stale) The original worked out the second node's pointer
-// (add eax, ecx) before storing the first node's coordinates, here after the first two stores; the cracked exe has the
-// same bytes there. RandomLinkIndex = -1 has to be in the loop's arm, where the original sets it. The note said the
-// function had to stay outside NONMATCHING for ReconsiderRoute to match; it's inside now and the build matches.
-// (u45, 2026-11-13) Not the fourth pass's U3 (an `xor r, r` before a 16-bit load): no such xor in either listing. With
-// registers masked it's 93 instructions off (188 not masked). The first real difference is in the orientation loop's
-// set-up: the original stores ClosestNeighbour's -1 as a word to its frame slot (`mov word ptr [esp + 14h], 0FFFFh`,
-// so the variable lives in memory) and zeroes the loop's other two slots from `xor ebx, ebx`, where this keeps
-// ClosestNeighbour in a register and spills it as a dword (`or ecx, -1; mov [esp + 20h], ecx`) and stores the zeroes
-// as immediates; CurrNode's node offset is the original's [esp + 20h], reloaded in the loop.
-// (ddiff, 2026-11-13) The three PickNextNode functions move with the count of locals of the FUNCTION, inlined header
-// inlines' included: a pad of 14 declarations ahead of them changes nothing, but a result local in pathfind.h's
-// FindNodePointer (one per inlined copy) takes this one 166 -> 95 and PickNextNodeToFollowPath 126 -> 15
-// (PickNextNodeRandomly unchanged). One local in each of nine other shared inlines (GetCoorsX/Y, the address classes'
-// GetRegion/GetIndex/==/!=, IsRegionLoaded, GetRandomNumber, GetRandomTrueFalse) matches none of the three. No natural
-// cause found.
-// (scr, 2026-11-13) Unused-locals screen: any count of unused valued ints from 1 to 35 helps, 2 most (166 -> 95
-// normalised instructions; a block of about 60 instructions near the end comes right, the registers and slots
-// above stay). PickNextNodeToFollowPath matched with 11 or 13 to 17 (FAKEMATCH #2104; now 15 and an increment), so a cause shared by the three
-// PickNextNode functions is likely. Android's unbracketed Dir products and its `?: 1 : -1` lane step are worse.
-// Unlike Android's: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions,
-// ClosestNeighbour starts at -1, a neighbour back to FromNode is taken when Neighbours <= 1, and the FARAWAY missions
-// are tested in the asm's order. Same code and order as the original; still differs in registers and slots: the
-// original spills CurrNode's node offset and keeps the candidate in ebp, stores ClosestNeighbour's -1 as a word, aligns
-// the neighbour loop's head with a shorter lea.
-// (ch7, 2026-11-13) The lane test is `if (LanesToChooseFrom < 0) NewLane = OldLane; else { ... }`, the short arm
-// first: the original loads OldLane right after the test (`jge` over `mov cl, [esi + 3B7h]; jmp` into the clamps' last
-// store), which Android's text has no statement for (its `if (LanesToChooseFrom >= 0)` has no else) and an else after
-// the block puts at the block's end. 48 structural lines to 47; the rest is the registers and slots above. Unused
-// valued ints with this form: 2 to 5 give 111 aligned lines against 187, none of 0 to 19, 24, 28 or 32 matches.
-// (solo60, 2026-11-14) The DWARF's locals are exactly these declarations (StraightLineDistance and PathFindDist in
-// their block), and FindNodePointer, IsRegionLoaded, CPathNode::GetCoors and CNodeAddress's operators have no locals
-// of their own in it, so it has no local for the count leads above. line-diff.py's only hunk past spacing was the lane
-// change's written-out GetRandomTrueFalse (now the call; same bytes).
+// Unlike Android's text: NodeSearchDist is set to 999999.9 first and to 50 for the default and desert regions, a
+// neighbour back to FromNode is taken when Neighbours <= 1, the FARAWAY missions are tested in the asm's order, and the
+// lane test is `if (LanesToChooseFrom < 0) NewLane = OldLane; else {...}`, the short arm first (the original loads
+// OldLane right after the test).
+// (t426, 2026-11-16) MATCHED. Three forms from libGTASA's debug info that Android's text dropped:
+// - `TargetX = CarX; TargetY = CarY;` near the top, used in the orientation arm's GetATanOfXY: the DWARF has both in
+//   D10/D9 from the function's start until TargetOrientation takes D9 (Android's text declares them unused);
+// - ClosestNeighbour counts the two adjacency `while` loops itself: their increments are at columns 20 of lines 5868
+//   and 5880, where `ClosestNeighbour++` ends with the file's tab indentation (`NeighLoop++` would be column 13; the
+//   `for`'s `NeighLoop++` at 5903:56 checks the tab count), and there's no `ClosestNeighbour = NeighLoop;` row;
+// - the orientation arm's `ClosestNeighbour = 0;` (Android's text; the old -1 was the SetEmpty store below).
+// Those two locals are the "symbol count" the three PickNextNode drafts were thought to need (their valued locals and
+// the counter's ranges give ClosestNeighbour ebx, as in the original; FAKEMATCH #2104's pad in
+// PickNextNodeToFollowPath may be the same TargetX/TargetY-style dropped locals).
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
 {
     Int16 NeighLoop;
@@ -4265,6 +4227,9 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 
     FromNode = pVehicle->AutoPilot.OldNode;
     CurrNode = pVehicle->AutoPilot.NewNode;
+
+    TargetX = CarX;
+    TargetY = CarY;
 
     if (CWeather::WeatherRegion == WEATHER_REGION_DEFAULT || CWeather::WeatherRegion == WEATHER_REGION_DESERT)
         NodeSearchDist = 50.0f;
@@ -4288,30 +4253,31 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
     if ((NodesGiven == 1 || NodesGiven == 2) && NodeList[0] != CurrNode)
     {
         ClosestCandidate = NodeList[0];
-        NeighLoop = 0;
+        ClosestNeighbour = 0;
         while (ThePaths.pAdjacentNodes[CurrNode.GetRegion()][ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes +
-                                                             NeighLoop] != ClosestCandidate)
+                                                             ClosestNeighbour] != ClosestCandidate)
         {
-            NeighLoop++;
+            ClosestNeighbour++;
         }
-        ClosestNeighbour = NeighLoop;
     }
     else if (NodesGiven == 2 && NodeList[1] != CurrNode)
     {
         ClosestCandidate = NodeList[1];
-        NeighLoop = 0;
+        ClosestNeighbour = 0;
         while (ThePaths.pAdjacentNodes[CurrNode.GetRegion()][ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes +
-                                                             NeighLoop] != ClosestCandidate)
+                                                             ClosestNeighbour] != ClosestCandidate)
         {
-            NeighLoop++;
+            ClosestNeighbour++;
         }
-        ClosestNeighbour = NeighLoop;
     }
     else
     {
-        TargetOrientation = CGeneral::GetATanOfXY(CarX - pVehicle->GetPosition().x, CarY - pVehicle->GetPosition().y);
+        TargetOrientation = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
         Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
-        ClosestNeighbour = -1;
+        ClosestNeighbour = 0;
+        // FAKEMATCH (#2758): the original stores a word -1 to ClosestCandidate here (4271c7); libGTASA has no row or
+        // inlined SetEmpty for it, so the spelling and place are guesses (after ClosestOrientation it's 15 bytes off)
+        ClosestCandidate.SetEmpty();
         ClosestOrientation = 10.0f;
 
         for (NeighLoop = 0; NeighLoop < Neighbours; NeighLoop++)
@@ -4443,7 +4409,6 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 
     return false;
 }
-#endif
 
 // Unlike Android's: the path search starts from AutoPilot.NewNode, the lane offsets are multiplied as
 // LaneOffset * Dir and the time is CalcSpeedScaleFactor(...) * (1000 / ActualSpeed), as in PickNextNodeRandomly.
@@ -5635,6 +5600,14 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (t426, 2026-11-16) Unchanged, 292 (210 with registers masked). Measured: every combination of five Android-text
+// forms (declaration order, where bComingOutOfOneWayStreet is cleared, LanesToChooseFrom after the one-way test, `Node1
+// == CurrNode`, the one-way operands) 292-316; 1 to 40 unused valued ints 284 at best (10 and up); `Loop < Neighbours &&
+// !bHappyWithNode` with no break in the third loop 255/177 but 0x2a bytes longer than the original. Lead: libGTASA puts
+// the first loop's compare and both counter steps on the `for`'s column (5114:2), where the second and third loops have
+// them at the `<` and `++` columns (5151:23/41, 5186:23/41), so the first loop's header isn't written like the others;
+// and PickNextNodeToChaseCar matched once a dropped local and a different counter variable (both in libGTASA's debug
+// info) were restored, so check this function's loop counters and locals against its DWARF the same way.
 // CURRENT (stalecom, 2026-11-15): 2560 bytes, 292 masked instructions off (rank-drafts on 0233fa941), and 0x30 bytes
 // shorter (3543 against 3591). The code and its order are the original's; registers and slots differ. Rule: cl 13's
 // scratch picker (round-robin eax, ecx, edx from one pointer, #2612, docs/symptoms/2026-11-15-0912-cl-13-hands-out-*),

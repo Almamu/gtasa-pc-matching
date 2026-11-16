@@ -223,6 +223,8 @@ public:
         pObstructingEntity = NULL;
         MaxSpeedBuffer = 0.0f;
     }
+    // Android's autopilot.h:235 (AutoPilot.h:243 in the DWARF, a user destructor); its copy is 6d0a00
+    ~CAutoPilot() {}
     void ModifySpeed(float NewSpeed);
     void RemoveOnePathNode();
     void SetMission(Int8 NewMission)

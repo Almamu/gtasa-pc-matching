@@ -888,6 +888,15 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
+// (asm17, 2026-11-16) libGTASA's DWARF has `size` in r1 for one instruction only, the GetCdSize() load the shift at
+// 1629:24 consumes: size is the sector count, not the byte length, and the byte length passed to LoadCol, LoadIpl and
+// CVehicleRecording::Load (r5) is `size * 2048` again (clang keeps it in r5; memInfo.length can't be forwarded
+// across _rwStreamInitialize). GetCdSize is inlined on line 1623, ahead of memInfo.start (1628), and pHasLoaded is
+// the DWARF's (1610, initialised at 1610:32). With those three, 105 -> 96 masked instructions: cl now CSEs the byte
+// length into a temporary (tv516) and copies it (`shl eax, 0Bh; mov ebx, eax`) as the original does, `mov ebp, eax`.
+// The registers are still the colouring order: index 228, tv512 (index * 20) 85, pStream 84, tv516 78. The
+// original's (pStream edi, tv516 ebp, tv512 ebx) needs pStream > tv516 > tv512, as ebx carries +1300 from a range
+// with only ebx free; pHasLoaded used where Android uses it gives 173, in the tail only 150.
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612): our first round-robin pick is pBuffer's load (eax, then &memInfo
 // ecx); the original's pBuffer load is ecx, held to memInfo.start's store, and its &memInfo is edx, so its first
 // round-robin pick is the GetCdSize() * 2048 value (eax, copied into ebp) and pBuffer's load is no pick (coloured).
@@ -924,13 +933,14 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
+    CStreamingInfo *pHasLoaded = &ms_aInfoForModel[index];
     RwMemory memInfo;
     int32 size;
     bool rt;
 
+    size = pHasLoaded->GetCdSize();
     memInfo.start = (RwUInt8 *)pBuffer;
-    size = ms_aInfoForModel[index].GetCdSize() * 2048;
-    memInfo.length = size;
+    memInfo.length = size * 2048;
 
     RwStream *pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
 
@@ -1034,7 +1044,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_COL && index < RESOURCE_ID_IPL)
     {
-        if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size))
+        if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
@@ -1044,7 +1054,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_IPL && index < RESOURCE_ID_DAT)
     {
-        if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size))
+        if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
@@ -1070,7 +1080,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_RRR && index < RESOURCE_ID_SCM)
     {
-        CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size);
+        CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size * 2048);
     }
     else if (index >= RESOURCE_ID_SCM)
     {
