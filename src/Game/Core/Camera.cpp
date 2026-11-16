@@ -1579,6 +1579,8 @@ void WellBufferMe(float TheTarget, float *TheValueToChange, float *ValueSpeedSoF
 // sensitivities, and the count is right without them. Four plain dummy locals instead fix the beta blend and the Vert
 // product but leave the Horz product (5 instructions): the sensitivities also move m_fCamBumpedHorz's temporary to 0
 // mod 4.
+// (loc16, 2026-11-16) Android's `(FOV / 80.0f)` for the four `(FOV * 0.0125f)`: cl 13 makes the division the same
+// multiply, and either arm's pair alone keeps the bytes, but all four turn the bump's product round (13 bytes differ).
 void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                  float SpeedVarDesired)
 {
@@ -2050,7 +2052,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 // reads its touch, joypad and mouse settings instead. The input is read in one if/else and turned into the offsets in
 // a second one on bUsingMouse: the optimiser threads the flag away, and what's left
 // of it is the layout (the mouse arm after the Alpha clamp's first arm) and fStickX and fStickY worked out ahead of
-// their products. `FOV * 0.0125f` is written out at each use (Android: `(FOV / 80.0f)`)
+// their products. `(FOV / 80.0f)` is written out at each use, as Android has it
 void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired,
                           bool bHeatSeeking)
 {
@@ -2116,8 +2118,8 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
 
         if (bUsingMouse)
         {
-            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
         }
         else
         {
@@ -2129,9 +2131,9 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
             if (fStickY < 0.0f)
                 fSignY = -1.0f;
 
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) *
+            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV / 80.0f) * 0.0571428575f) *
                               CTimer::GetTimeStep() * fSignX;
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) *
+            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV / 80.0f) * 0.0714285746f) *
                                CTimer::GetTimeStep() * fSignY;
         }
 
@@ -9595,8 +9597,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
         if (bUsingMouse)
         {
-            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
         }
         else
         {
@@ -9608,9 +9610,9 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             if (fStickY < 0.0f)
                 Y_Sign = -1.0f;
 
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV * 0.0125f) * 0.0571428575f) * X_Sign *
+            StickBetaOffset = (fStickX * fStickX * 0.0001f) * (0.8f / 14.0f * (FOV / 80.0f)) * X_Sign *
                               CTimer::GetTimeStep();
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV * 0.0125f) * 0.0714285746f) * Y_Sign *
+            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * (1.0f / 14.0f * (FOV / 80.0f)) * Y_Sign *
                                CTimer::GetTimeStep();
         }
 
@@ -10403,13 +10405,15 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
         if (bUsingMouse)
         {
-            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
         }
         else
         {
-            StickBetaOffset = fStickSens * fStickX * ((FOV * 0.0125f) * (5.0f / 70.0f)) * CTimer::GetTimeStep();
-            StickAlphaOffset = fStickSens * fStickY * ((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep();
+            // FAKEMATCH (#1766): Android brackets only the product, `(FOV / 80.0f * (5.0f / 70.0f))`, where cl 13
+            // folds the two constants into one (1155 bytes differ); the original keeps FOV / 80 apart
+            StickBetaOffset = fStickSens * fStickX * ((FOV / 80.0f) * (5.0f / 70.0f)) * CTimer::GetTimeStep();
+            StickAlphaOffset = fStickSens * fStickY * ((FOV / 80.0f) * (3.0f / 70.0f)) * CTimer::GetTimeStep();
         }
     }
 
@@ -14327,7 +14331,7 @@ void CCam::Process_Cam_TwoPlayer()
             StickBetaOffset = -128.0f;
 
         StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
-                          ((FOV * 0.0125f) * 0.0714285746f);
+                          ((1.0f / 14.0f) * (FOV / 80.0f));
 
         if (StickBetaOffset > 0.01f)
             TestBeta += 0.15f;
