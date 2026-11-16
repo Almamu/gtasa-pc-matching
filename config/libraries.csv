@@ -1,2 +1,3 @@
-library,path,sha256
-qtmlClient,qt6sdk/QT6 SDK (Win)/Interfaces & Libraries/QTDevWin/Libraries/qtmlClient.lib,9662e541e5e1b30b17888427940602dbe237d24c2199f5ca579a7bb294581faa
+library,path,sha256,flags
+qtmlClient,qt6sdk/QT6 SDK (Win)/Interfaces & Libraries/QTDevWin/Libraries/qtmlClient.lib,9662e541e5e1b30b17888427940602dbe237d24c2199f5ca579a7bb294581faa,
+libjpeg,jpeg-6b/jpegsrc.v6b.tar.gz,75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d,/O2 /Gy /GX /MT /J /TP

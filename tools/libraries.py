@@ -1,6 +1,8 @@
 """Library code linked from the user's own library files in deps/, as the original's linker took it from them.
 
-config/libraries.csv names each library, the file of deps/ it's in and that file's sha256. config/libraries/<library>.csv
+config/libraries.csv names each library, the file of deps/ it's in, that file's sha256 and, for a library whose file is
+its source (a .tar.gz: libjpeg), the flags cl compiles it with, its members then being the objects libsource.py makes
+of it (jutils.obj of jutils.c). config/libraries/<library>.csv
 has a row per library function the exe has: its address, the label the rest of the build calls it by (none for one
 that IDA took for part of the function before it, so that functions.csv has no row of its own for it), the member of
 the archive and the section of that member it's in (numbered from 1, as dumpbin numbers them), the library's own name
@@ -23,6 +25,7 @@ import struct
 import sys
 
 import coff
+import libsource
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIBRARIES = os.path.join(ROOT, "config", "libraries.csv")
@@ -106,6 +109,14 @@ def members(path):
             yield name.decode("latin-1").rstrip("/"), body
 
 
+def library_members(row, wanted):
+    """(name, data) of a library's members: an archive's, or for a source archive, the objects libsource.py compiles
+    from the files wanted names."""
+    if libsource.is_source(row["path"]):
+        return sorted(libsource.objects(row, wanted).items())
+    return members(library_file(row))
+
+
 def library_file(row):
     """A library's file in deps/, checked, or a clear stop where it isn't there or isn't the one the rows are for."""
     path = os.path.join(ROOT, "deps", *row["path"].split("/"))
@@ -168,7 +179,7 @@ def write(rows=None):
         os.makedirs(folder, exist_ok=True)
         order = sorted(by_member)
         taken = set()
-        for name, data in members(library_file(found[library])):
+        for name, data in library_members(found[library], by_member):
             if name not in by_member or name in taken:
                 continue
             taken.add(name)

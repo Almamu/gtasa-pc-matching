@@ -34,3 +34,8 @@ fetch vc6 vs6sp5.exe https://archive.org/download/vcpp5/vs6sp5.exe \
   10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
 fetch vc6 vcpp5.exe https://archive.org/download/vcpp5/vcpp5.exe \
   96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
+# libjpeg 6b, which the game has among its own objects: IJG's own release. tools/libsource.py reads its sources out of
+# the archive and compiles them, nothing is unpacked (gtasa-android's thirdparty/jpeg-6b is these files with its
+# patches applied)
+fetch jpeg-6b jpegsrc.v6b.tar.gz https://www.ijg.org/files/jpegsrc.v6b.tar.gz \
+  75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d

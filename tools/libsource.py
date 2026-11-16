@@ -1,0 +1,171 @@
+"""Library code built from the library's own source in deps/, as the original's developers built it among the game's
+objects: libjpeg, from IJG's jpegsrc.v6b.tar.gz.
+
+A row of config/libraries.csv whose file is a source archive (.tar.gz) is one of these, and its flags are cl's for it.
+Nothing of the archive is committed or run: its files are read out of it as data, by name, into build/, and
+config/libraries/<library>/ has what's ours or the game's: headers that go next to them (jconfig.h, which the library
+leaves to its configure) and diffs (*.patch), the game's changes and its configuration. Each .c a row of
+config/libraries/<library>.csv names as its member is compiled with the game's cl, and libraries.py then takes the
+object for that member as it would take an archive's. The objects are kept under a key of everything that makes them,
+so that a link only compiles them the first time.
+"""
+import glob
+import hashlib
+import os
+import re
+import shutil
+import sys
+import tarfile
+import tempfile
+
+import vc7
+
+ROOT = vc7.ROOT
+SOURCES = (".tar.gz",)
+FOLDER = os.path.join(ROOT, "config", "libraries")
+OBJ = os.path.join(ROOT, "build", "obj", "libraries")
+# what's read out of the archive: the sources and their headers, nothing else
+TAKEN = (".c", ".h")
+HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+LAUNCH_ATTEMPTS = 3
+LAUNCH_FAILURE = "ShellExecuteEx failed"
+
+
+def is_source(path):
+    return path.endswith(SOURCES)
+
+
+def read_archive(path):
+    """The archive's .c and .h files, by name. Its folders aren't kept: a library's files are all in one."""
+    files = {}
+    with tarfile.open(path, "r:gz") as archive:
+        for member in archive.getmembers():
+            name = member.name.rsplit("/", 1)[-1]
+            if member.isfile() and name.endswith(TAKEN):
+                if name in files:
+                    sys.exit(f"{os.path.relpath(path, ROOT)} has two files named {name}")
+                files[name] = archive.extractfile(member).read()
+    return files
+
+
+def apply_patch(files, patch, name):
+    """A unified diff applied to files, in place: each hunk's old lines have to be in the file exactly once."""
+    lines = patch.decode().splitlines(keepends=True)
+    target = None
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("+++ "):
+            target = line[4:].strip().split("\t")[0].split("/", 1)[-1]
+            if target not in files:
+                sys.exit(f"{name} changes {target}, which the library doesn't have")
+        elif line.startswith("@@"):
+            counts = HUNK.match(line)
+            if not counts or target is None:
+                sys.exit(f"{name}: a hunk header that can't be read: {line.strip()}")
+            left, right = (int(counts[k]) if counts[k] is not None else 1 for k in (1, 2))
+            old, new = [], []
+            i += 1
+            while left or right:
+                if i >= len(lines):
+                    sys.exit(f"{name} ends inside a hunk")
+                kind, body = lines[i][:1], lines[i][1:] if lines[i][:1] != "\n" else "\n"
+                if kind in (" ", "\n"):
+                    old.append(body)
+                    new.append(body)
+                    left, right = left - 1, right - 1
+                elif kind == "-":
+                    old.append(body)
+                    left -= 1
+                elif kind == "+":
+                    new.append(body)
+                    right -= 1
+                elif kind != "\\":
+                    sys.exit(f"{name}: a hunk line that can't be read: {lines[i].strip()}")
+                i += 1
+            text = files[target].decode("latin-1")
+            old, new = "".join(old), "".join(new)
+            # the library's files have CRLF or LF as they come
+            newline = "\r\n" if "\r\n" in text else "\n"
+            old, new = old.replace("\n", newline), new.replace("\n", newline)
+            if text.count(old) != 1:
+                sys.exit(f"{name}: a hunk for {target} isn't in it exactly once")
+            files[target] = text.replace(old, new).encode("latin-1")
+            continue
+        i += 1
+
+
+def prepared(row):
+    """The library's files as they're compiled: the archive's, with ours added and the diffs applied."""
+    import libraries
+
+    files = read_archive(libraries.library_file(row))
+    own = os.path.join(FOLDER, row["library"])
+    for path in sorted(glob.glob(os.path.join(own, "*.h"))):
+        with open(path, "rb") as f:
+            files[os.path.basename(path)] = f.read()
+    for path in sorted(glob.glob(os.path.join(own, "*.patch"))):
+        with open(path, "rb") as f:
+            apply_patch(files, f.read(), os.path.relpath(path, ROOT))
+    return files
+
+
+def objects(row, wanted):
+    """Compiles the objects wanted names (jutils.obj from jutils.c), gives {member: object's bytes}."""
+    files = prepared(row)
+    flags = row["flags"].split()
+    sources = sorted(source_name(member) for member in wanted)
+    missing = [name for name in sources if name not in files]
+    if missing:
+        sys.exit(f"{row['library']} has no source {missing[0]}")
+    key = hashlib.sha256()
+    key.update(os.path.basename(vc7.VC7).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode() + b"\0")
+    for name in sorted(files):
+        key.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
+    folder = os.path.join(OBJ, row["library"], "compiled-" + key.hexdigest()[:16])
+    if not all(os.path.exists(os.path.join(folder, member)) for member in wanted):
+        compile_all(files, sources, flags, folder)
+    found = {}
+    for member in wanted:
+        with open(os.path.join(folder, member), "rb") as f:
+            found[member] = f.read()
+    return found
+
+
+def source_name(member):
+    return member.rsplit(".", 1)[0] + ".c"
+
+
+def obj_name(source):
+    return source.rsplit(".", 1)[0] + ".obj"
+
+
+def compile_all(files, wanted, flags, folder):
+    """Compiles into a folder of its own and only then gives it the final name, as other links may be reading it."""
+    os.makedirs(os.path.dirname(folder), exist_ok=True)
+    work = tempfile.mkdtemp(prefix=os.path.basename(folder) + ".", dir=os.path.dirname(folder))
+    try:
+        source = os.path.join(work, "source")
+        os.makedirs(source)
+        for name, data in files.items():
+            with open(os.path.join(source, name), "wb") as f:
+                f.write(data)
+        output = os.path.join(work, "objects")
+        os.makedirs(output)
+        for _ in range(LAUNCH_ATTEMPTS):
+            result = vc7.run("CL.EXE", ["/nologo", "/c"] + flags + [vc7.winpath(os.path.join(source, name)) for name in wanted],
+                             output)
+            if LAUNCH_FAILURE not in result.stdout + result.stderr:
+                break
+        failed = [name for name in wanted if not os.path.exists(os.path.join(output, obj_name(name)))]
+        if result.returncode or failed:
+            print(result.stdout[-3000:] + result.stderr[-1000:], end="")
+            sys.exit(f"{failed[0] if failed else 'the library'} didn't compile")
+        try:
+            os.replace(output, folder)
+        except OSError:
+            # another link made it first, from the same key
+            if not os.path.isdir(folder):
+                raise
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
