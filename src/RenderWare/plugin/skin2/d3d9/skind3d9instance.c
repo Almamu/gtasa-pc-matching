@@ -563,6 +563,19 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 }
 
 #ifdef NONMATCHING
+/* (r26a, 2026-11-16, against the SDK object = the exe; X = registers and every esp offset masked) Checked on main:
+   the tangents' 0FF2h is in. Why VC6 folds the CPU-skinned normals: it carries the constant stored to
+   vertexStream[0].stride (and geometryFlags) into the later `+=` (and `|=`) across the normals test, and a test file
+   shows no spelling of those two statements, of the bases (`->`, `[0]`, a pointer copy) or of the Offset (literal,
+   an offset local as in D3D9WorldSectorDefaultInstanceCallback) stops it. What does stop it is a store through
+   vertexStream[stream] with `stream = 0;` assigned INSIDE the normals block (assigned at the top of the branch it is
+   propagated first and changes nothing): then the normals' Offset is the 12 in a register (`mov si, ax` in the SDK
+   object) and the flags are `or word ptr [ebp+0ch], cx` with the 4 in ecx, as in the SDK object, X 71 -> 62; but the
+   stride becomes `mov edx, eax; add edx, eax` (not the SDK's `add [ebp+8], eax`) and a slot ahead of declaration
+   moves the array 4 bytes (raw 246 -> 569), so not kept; nor is it backed. Also read off the SDK object: the texture
+   coordinates' _rpD3D9FindFormatV2d argument is read at its push, after totalNumVertex's push and the Offset store
+   (`geometry->texCoords[n]` in the call, no texCoord local); written so, the push order is the SDK's but the
+   strength-reduced texCoords pointer takes ebp instead of a slot and the frame grows by 4 (X 71 -> 85), not kept */
 /* (asm26, 2026-11-16) The tangents' stream test is `usageFlags & (DYNAMICPOSITIONS | DYNAMICTEXCOORDSALL)` (`test
    eax, 0FF2h` in the SDK object), as in D3D9AtomicDefaultInstanceCallback; it had DYNAMICNORMALS too. What's left
    starts in the CPU-skinned branch: the SDK object doesn't fold the normals' `stride += sizeof(RwV3d)` and
