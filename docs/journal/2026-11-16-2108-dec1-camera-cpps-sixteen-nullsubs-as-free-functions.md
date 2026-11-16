@@ -12,13 +12,14 @@ fxEmitter.cpp's SinTabel/CosTabel pair, the 7 static initialisers, and `std::vec
 their placeholder names at the end of Camera.cpp, `__stdcall` with `int` parameters for the `ret N` ones, tagged
 FAKEMATCH #2909. At the end of the file they add no symbol ahead of Camera.cpp's four pinned ones.
 
-**Identity, checked:** Camera.h already declares, from the DWARF (Camera.h:318-335), empty CCam members whose argument
-counts fit the pops: Process_BehindCar, Process_Circle, Process_Debug, Process_ModelView, Process_TopDown and
-Process_TopDownPed take four (`ret 10h`), ProcessBetaForCar three (`ret 0Ch`), SaveRoutine, LoadRoutine and
-WorkOutCamHeightWeeCar two (`ret 8`), ClipAlpha and ResetFirstPersonUpCastFixer none. Android's Camera.cpp has
-Process_SpecialFixedForSyphon (not empty) and an empty Process_BehindCar between DoAverageOnVector and
-ShouldPedControlsBeRelative, where PC has five stubs, and nothing in the exe refers to any of the sixteen. Six
-candidates for eleven `ret 10h` slots and no order to go by, so none is assigned; #2909 lists them. Defining them as
-those members would need no header change, so whoever finds an order can move them.
+**Identity, checked:** Camera.h declares, from the DWARF (Camera.h:318-335), CCam members that neither our Camera.cpp
+nor Android's defines (Android has only an empty Process_BehindCar), whose argument counts fit some of the pops:
+Process_BehindCar, Process_Circle, Process_Debug, Process_ModelView, Process_TopDown and Process_TopDownPed take four
+(`ret 10h`), ProcessBetaForCar three (`ret 0Ch`), SaveRoutine, LoadRoutine and WorkOutCamHeightWeeCar two (`ret 8`),
+ClipAlpha and ResetFirstPersonUpCastFixer none. That's six for fourteen `ret 10h` stubs and nothing for the `ret 4`,
+nothing in the exe refers to any of the sixteen, and Android's file has only Process_SpecialFixedForSyphon (defined on
+PC at its own address) and Process_BehindCar between DoAverageOnVector and ShouldPedControlsBeRelative, where PC has
+five stubs. So none is assigned; #2909 lists the candidates. Defining them as those members would need no header
+change, so whoever finds an order can move them.
 
 **Next:** the other files' stubs (separate PRs), then the getters, which need members in shared headers.
