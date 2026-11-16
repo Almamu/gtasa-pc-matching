@@ -4292,6 +4292,13 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (x2, 2026-11-16) Still 74 (27 with registers and slots masked). Read again for a wrong statement: every masked
+// hunk is in the two inlined DoHeadLightEffect(1, ...) bodies and is a register or a slot; the callees (no
+// operator overloads there), the condition codes and the immediates all agree. Colour log of the first pass: dotProd's
+// integer range (prio 16) is dropped the moment colG (34) takes ebp, so ebx had already left its free set, though no
+// range in that pass is coloured ebx before then; every pick in it scores ebx at 100 times a reserved weight
+// (10700-12200), i.e. ranges with ebx as their only free register hold it. So the first link of the
+// requirement below is that dotProd's range must still have ebx when colG takes ebp, before lightFxId1's turn matters.
 // (asm27, 2026-11-16) With registers AND esp slots masked it's 24 lines, 12 in each inlined DoHeadLightEffect(1, ...),
 // and none is a statement: lightFxId1's `lea [esi + 7]` (6 for the other side) early here and at its push in the
 // original, dotProd's bits loaded before the fcomp in the original and at each push here, and the pushes scheduled
