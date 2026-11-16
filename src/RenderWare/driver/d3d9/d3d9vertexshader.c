@@ -1451,6 +1451,14 @@ typedef struct D3D9VSLightList
    the atomic arm walking its lights with cur/end, or curLight/endLight or curSector/endSector declared with cur/end,
    give the same object (197 off, 85 masked). One `lighting = FALSE;` ahead of the type test instead of one per arm is
    worse (245): the SDK object's per-arm ranges need the per-arm assignments */
+/* (rw17, 2026-11-16) In the SDK object curLight and endLight live in memory ([esp+18h], [esp+14h]) and the sector
+   loop's links are split (`cmp reg, reg`, then a store), so curLight never takes the register that lighting needs.
+   Volatile probes (raw / masked; base 197 / 85): volatile curLight gives 180 / 73, curLight plus curSector 167 / 76,
+   but each volatile turns a `cmp reg, reg` into `cmp [esp+N], reg`, which the SDK object doesn't have. Neither is
+   the form. Each arm accumulating its own local and copying it into lighting at its end (the SDK's `mov eax, ebx`
+   and `mov eax, edi`) is worse (211 / 267). The SDK's `and eax, edi` for normals' `& 1` reuses edi, which still holds
+   type == 1 there. That needs the `shr`/`and` scheduled ahead of the directional list's `lea edi`, which follows
+   from the colouring */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)

@@ -1039,61 +1039,25 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
-// (gline, 2026-11-14) No tails left: the masked diff is 10 instructions, all load order. In 1938, 1942, 1943 and 1945
-// the original pushes GetAt's argument (and FlushImmediately's `push 1`) before it loads the pool pointer into ecx,
-// where cl loads the pool first; 1952 loads ScriptParams[3] before ScriptParams[2] (ebp) after
-// GetActualScriptThingIndex. Android's text for these cases is the draft's (`CPools::GetPedPool().GetAt(...)`, the
-// four const ints), so the line table has nothing to add.
-// (tails, 2026-11-14) Same size now, 162 bytes (from 0x60 longer, 3921 bytes), the first difference at +4ab. What did
-// it, from the blocks log's `merge tail`/`twin` lines:
-// - 1988 and 1990 pass their CMatrix by an IMPLICIT conversion, `pObj->SetMatrix(&temp_matrix);`, with matrix.h's
-//   `CMatrix(RwMatrix *, bool = false)`. Only an implicit conversion's temporary is pushed with `lea` after the
-//   constructor (`CMatrix(&temp_matrix, false)` pushes the constructor's eax, whatever else is tried); a named local
-//   in a block also gives `lea` but packs both matrices into one slot (frame 72 bytes short), where the original has
-//   two. With it 1988's tail cross-jumps into 1990's destructor call as in the original, and 1990's `return 0` becomes
-//   the copy every early `return 0` goes to (L@1990 kept), which put back 1906's, 1935's and 1957's
-//   GivePedScriptedTask joins and 1985 into 1903 with no change to those cases. CCutsceneObject::ProcessControl also
-//   matches written `*m_pMat = RwFrameGetLTM(m_pFrame);` with the default argument (no block), the same shape.
-// - 1900 stores inside `if (ZoneIndex >= 0)` (Android's line table, below): its failure jump is then `twin`-retargeted
-//   into 1990's copy (`jl 46c921`); as an early `return 0;` it merged into the 1997/empty-case copy.
-// - 1969 sets the window index into ActualIndex in each sign's arm (`ActualIndex = ScriptParams[0] + 10;`, then
-//   BeatWindow[ActualIndex]), so both arms' bodies merge after `lea edi`; the test is `> 0` (jle) and the abs
-//   comparison `abs(TimeTillNextBeat) > abs(TimeSinceLastBeat)` (cmp eax, ebp; jle).
-// - 1958 returns from each arm, so its two StoreParameters(3) aren't sunk into one (`push 3` before `mov ecx, esi`).
-// - 1920 keeps its distance in Android's declared-but-unused fDistance: the original's is in another slot ([esp+14h])
-//   than the pitch case's temp_float ([esp+10h]), so they were two variables.
-// Left (160 bytes): from 1923 (GetExtraInfo) the scratch registers of a few small cases rotate (1936, 1938, 1940s:
-// eax/ecx/edx), as before; the colour log has no lines for this function.
-// (lines, 2026-11-14) Android's line table (libGTASA.so) for 1900: the failure test at 4186 and the store at 4204 one
-// indent deeper (column 5), so the store is inside a positive `if (ZoneIndex >= 0)`-style test, which compiles the
-// same here as the other spellings (see s24 below). The cases run in Android's source order. Not taken further: the
-// tail merges need the blocks log case by case.
-// (s24, 2026-11-13) Sequence diff: 534 instructions. 1900's failure written as `if (ZoneIndex >= 0) store;`, as
-// `break;` or with the store in an `else` compiles byte for byte the same (cl joins the returns before cross-jumping),
-// so which `return 0` copy it reaches is decided by the other cases' copies (S5: a copy whose block follows an
-// unconditional jump is always the one deleted), not by 1900's own spelling.
-// Triage (tri3, 2026-11-13): xjump, L. 0x60 bytes long. The first difference is the first case's failure exit (jl):
-// the original sends it to the shared `xor al, al; jmp` return copy at 46c921 (after a SetMatrix/SetPositionVector
-// case), ours to the copy at the end; which copy a cross-jump keeps follows the order of the label's jumps (case order,
-// where each return sits), so look at the blocks log's merge lines for the `return 0` copies first.
-// a draft, compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as
-// setpieces.cpp does with CSetPiece::Update). Android's, with PC's changes: the GivePedScriptedTask calls pass
-// CurrCommand; 1906 passes the seek task's own slow-down and height-change distances; 1917 stores the pitch through
-// memory; 1920 clears its target first; 1932 and 1968 take the script variable's address before strncpy; 1949 doesn't
-// clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and 1964 breaks the tow link (a virtual
-// on PC) from two branches; 1969 uses the CRT's abs and puts its second test's TimeSinceLastBeat arm first; 1972 goes
-// through a CPlayerInfo pointer; 1980 starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags
-// are set in ifs. 0x1980 bytes against 0x1920, from what cl does with the tails: it duplicates the GivePedScriptedTask
-// joins of 1906, 1935 and 1957 where the original keeps them joined, and cross-jumps 1903 into 1985, 1952 into 1980
-// and 1958's two StoreParameters, where the original cross-jumps 1957 into 1906, 1967 into 1923, 1985 into 1903,
-// 1931 into 1944 and 1988 into 1990's CMatrix destructor; from 1923 on the scratch registers rotate. Which
-// joins it duplicates moves with unrelated cases (removing 1917 or 1952 keeps 1906 joined), as if over a budget for
-// the whole function. 1969 also differs: the original works out the beat window's index once (lea edi, [eax + 0xa] or
-// [eax + 9]) and shares one body for both signs, which only a goto between the two cases reproduced
-// (steam2, 2026-11-14) Steam (4708b0, certain) and 1.0 lay the cases out in this source's order (both jump tables read
-// case by case). Steam cross-jumps 1944's whole entity-type switch into 1931's after the getter call (`call; jmp
-// 47108c`), which VC10 from this source doesn't do (two full copies, 57 instructions); VC10 is 358 masked instructions
-// off Steam, mostly such tails.
+// Android's, with PC's changes: the GivePedScriptedTask calls pass CurrCommand; 1906 passes the seek task's own
+// slow-down and height-change distances; 1917 stores the pitch through memory; 1920 clears its target first and keeps
+// its distance in fDistance (another slot than the pitch case's temp_float); 1932 and 1968 take the script variable's
+// address before strncpy; 1949 doesn't clear the wanted level; 1963 and 1964 pick the cab and trailer with if/else and
+// 1964 breaks the tow link (a virtual on PC) from two branches; 1969 uses the CRT's abs, sets ActualIndex in each
+// sign's arm and puts its second test's TimeSinceLastBeat arm first; 1972 goes through a CPlayerInfo pointer; 1980
+// starts its decision maker at -1; 1996 stores the flag on two branches; the compare flags are set in ifs.
+// Read off libGTASA rather than Android's text:
+// - 1923, 1932 and 1936 copy ScriptParams[0] into ItemID first (`ItemID = ScriptParams[0];`), which Android's text
+//   dropped: libGTASA's location list for ItemID is one instruction long at each of those three calls (the load of
+//   ScriptParams[0] into r0, lines 4683/4907/4974, the calls at 4687/4909/4976). ItemID is coloured, so these cases
+//   take one scratch turn fewer, which is what put eax/ecx/edx back from 1923 to 1952.
+// - 1900 stores inside `if (ZoneIndex >= 0)` (the store is one indent deeper than the failure test).
+// 1988 and 1990 pass their CMatrix by an implicit conversion (`pObj->SetMatrix(&temp_matrix);` with matrix.h's
+// `CMatrix(RwMatrix *, bool = false)`): only the conversion's temporary is pushed with `lea` after the constructor and
+// gets a slot of its own, so 1988's tail cross-jumps into 1990's destructor call as in the original. 1958 returns from
+// each arm, so its two StoreParameters(3) aren't sunk into one.
+// Compiled outside NONMATCHING as its new is what emits CTaskComplexSeekEntity<Standard>'s copies (as setpieces.cpp
+// does with CSetPiece::Update).
 Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -1282,7 +1246,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         return 0;
     case 1923:  // COMMAND_GET_SHOPPING_EXTRA_INFO
         CollectParameters(2);
-        ScriptParams[0] = CShopping::GetExtraInfo(ScriptParams[0], ScriptParams[1]);
+        ItemID = ScriptParams[0];
+        ScriptParams[0] = CShopping::GetExtraInfo(ItemID, ScriptParams[1]);
         StoreParameters(1);
         return 0;
     case 1924:  // COMMAND_GIVE_PLAYER_CLOTHES
@@ -1371,7 +1336,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     case 1932:  // COMMAND_GET_NAME_OF_ITEM
     {
         CollectParameters(1);
-        const char *pItemName = CShopping::GetNameTag(ScriptParams[0]);
+        ItemID = ScriptParams[0];
+        const char *pItemName = CShopping::GetNameTag(ItemID);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         strncpy((char *)pGlobalVar, pItemName, 8);
         return 0;
@@ -1388,7 +1354,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     }
     case 1936:  // COMMAND_BUY_ITEM
         CollectParameters(1);
-        CShopping::Buy(ScriptParams[0], 0);
+        ItemID = ScriptParams[0];
+        CShopping::Buy(ItemID, 0);
         return 0;
     case 1938:  // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY
         CollectParameters(1);
