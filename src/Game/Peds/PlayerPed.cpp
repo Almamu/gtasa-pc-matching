@@ -2184,6 +2184,9 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 #ifdef NONMATCHING
 // PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
+// (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
+// declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
+// one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
 // CURRENT (stalecom, 2026-11-15): 93 bytes, 20 masked instructions off (rank-drafts on 0233fa941), registers only: the
 // code and its order are the original's. Rule: cl 13's register choice (scratch picker and colouring,
 // docs/symptoms/2026-11-15-0912-cl-13-hands-out-scratch-registers-*). Two gaps are left. (1) FindObjectsInRange's five

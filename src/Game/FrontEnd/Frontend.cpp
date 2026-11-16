@@ -904,6 +904,9 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (asm9, 2026-11-16) KeepIt identity-inline probes, with and without the two brackets (d = 2 and d = 0): 1 to 26 nested
+// round `m_field78` in the test ahead of the loop, and 1 to 32 round DrawRadarSectionMap's `i` (between the section test
+// and the CRect). Every one is 8 or 13 masked: nothing in between, and none exact.
 // (probeacc, 2026-11-15) Tagged-pad search on tvapply's 2d + k rule, nothing exact: with the two brackets dropped
 // (d = 2), 1 to 16 unused Int32s at the top give the base for 1-3, 573 bytes for 4-6, 864 for 7-13 and 2412 for 14-16;
 // the same with `m_field5a && !m_field5b` as nested ifs, the Z test as two ifs with a goto or with `!= 0`, and the

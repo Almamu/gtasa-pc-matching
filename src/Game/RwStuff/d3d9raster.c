@@ -947,6 +947,11 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm9, 2026-11-16) Same 23 masked, byte for byte, with: a dead `RwBool bDebug = FALSE; if (bDebug)` block after the
+   source walk (assigning srcTopRaster, or topRasExt), the source's extension read through a block-local copy of
+   srcTopRaster, and the cube byte in a local. Read off our listing (not measured): srcTopRaster's outer piece (edx)
+   covers both the copy before the walk and the uses after it, joined through the loop, which would explain why ecx
+   (the loop piece's) isn't free for it; the original has no `mov edx, ecx` at the loop exit. */
 /* (asm4, 2026-11-15) The colour log has srcTopRaster dropped twice (prio 9, then 15) and split: on the last colouring
    its piece outside the loop (prio 52, order 12) is picked from edx esi ebx ebp, ecx being held by a range it
    interferes with, and its loop piece (24) gets ecx; the original has both in ecx, so that outer piece has to be
