@@ -778,6 +778,14 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
+// (w13a, 2026-11-16) Unchanged. Brackets round a bare local, a member or a constant ((Z), (SideX), (SideSqr), (0.5f),
+// one extra pair round the RGBA's product) leave no #615 node. The region cut isn't the first difference: the original
+// starts the first corner's V dot product with its y term, which the edges (fmul x -> fld y, latency 0) don't let the
+// scheduler do, so it's operand order. Corner 0's V sorts x (rank c190) before y, whose members are $1372 and $1364:
+// 32 * (1372 + 2 * 1364) + 48 wraps past 0x20000 to 00b0. y comes first if 1372 + 2 * 1364 drops by 6 or more, while
+// every other dot product keeps its order (corner 0's U already sorts y first; the others wrap). A CVector local for
+// the corner's position in corner 0 gives that (y member numbers 1367, 1363) but adds a local, which renumbers the main
+// pass (1551 bytes). Swapping DotProduct's arguments or computing V before U leaves the numbers where they are.
 // (solo22, 2026-11-14) Unchanged. libGTASA's line table has this function's lines up to 1768 (RenderStuffInBuffer)
 // and then 2006 (the closing render states): the water pass, which Android compiles out, took about 238 lines of the
 // original's file, against about 60 here and the macro's 10, so its corners were probably written out. Tried with
