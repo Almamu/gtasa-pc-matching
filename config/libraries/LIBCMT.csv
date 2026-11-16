@@ -1,4 +1,6 @@
 address,label,member,section,symbol,size,fill
+821195,_Znaj,build\intel\mt_obj\new2.obj,2,??_U@YAPAXI@Z,5,cc
+82134e,loc_82134e,..\build\intel\mt_obj\fpinit.obj,4,__fpclear,1,cc
 82134f,__cfltcvt_init_0,..\build\intel\mt_obj\fpinit.obj,7,__cfltcvt_init,56,cc
 821387,,..\build\intel\mt_obj\fpinit.obj,10,___setfflag,16,cc
 821397,sub_821397,..\build\intel\mt_obj\fpinit.obj,13,__fpmath,23,cc
