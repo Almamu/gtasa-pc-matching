@@ -771,12 +771,12 @@ __local_src_Game_Core_Camera_?ReqMode@?1??CamControl@CCamera@@QAEXXZ@4FA,current
 __local_src_Game_Core_Camera_?LastPedState@?1??CamControl@CCamera@@QAEXXZ@4HA,unk_b70138
 __local_src_Game_Core_Camera_?ThePickedArrestMode@?1??CamControl@CCamera@@QAEXXZ@4HA,unk_b70134
 __local_src_Game_Core_Camera_?PlaceForFixedWhenSniperFound@?1??CamControl@CCamera@@QAEXXZ@4_NA,unk_b7013d
-__local_src_Game_Core_Camera_?bPreviouslyArrested@?BKI@??CamControl@CCamera@@QAEXXZ@4_NA,unk_b7013c
+__local_src_Game_Core_Camera_?bPreviouslyArrested@?BKJ@??CamControl@CCamera@@QAEXXZ@4_NA,unk_b7013c
 __local_src_Game_Core_Camera_?gLenFromDoor@?IE@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf1c
 __local_src_Game_Core_Camera_?gHeightFromDoor@?IE@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf18
 __local_src_Game_Core_Camera_?PedZoomedInVal@?OO@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf14
-__local_src_Game_Core_Camera_?gLenFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf10
-__local_src_Game_Core_Camera_?gHeightFromDoor@?BFK@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf0c
+__local_src_Game_Core_Camera_?gLenFromDoor@?BFL@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf10
+__local_src_Game_Core_Camera_?gHeightFromDoor@?BFL@??CamControl@CCamera@@QAEXXZ@4MA,unk_8ccf0c
 __real@bca3d70a,unk_85904c
 __real@bdcccccd,unk_858ef4
 __real@becccccd,unk_858f0c
