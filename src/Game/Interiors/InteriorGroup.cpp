@@ -730,7 +730,12 @@ void InteriorGroup_c::SetupHousePeds()
     CVector pedPos(0.0f, 0.0f, 0.0f);
     pedPos = m_pEntity->GetMatrix() * pedPos;
 
-    int32 numPedsToCreate = CGeneral::GetRandomNumberInRange(0, 100) > 50 ? 1 : 2;
+    int32 numPedsToCreate;
+    int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+    if (randNum > 50)
+        numPedsToCreate = 1;
+    else
+        numPedsToCreate = 2;
 
     bool8 useGangGuys = false;
     ePedType gangPedType;
