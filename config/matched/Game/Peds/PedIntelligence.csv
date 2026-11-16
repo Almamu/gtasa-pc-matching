@@ -248,7 +248,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6043a0,src/Game/Peds/PedIntelligence.cpp,?RemoveDecisionMaker@CDecisionMakerTypes@@QAEXH@Z,matching,240,90,,,,
 604490,src/Game/Peds/PedIntelligence.cpp,?FlushDecisionMakerEventResponse@CDecisionMakerTypes@@QAEXHH@Z,matching,48,90,,,,
 6044c0,src/Game/Peds/PedIntelligence.cpp,?AddEventResponse@CDecisionMakerTypes@@QAEXHHHPAMPAH@Z,matching,64,90,,,,
-604500,src/Game/Peds/PedIntelligence.cpp,?ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z,nonmatching,3584,90,83e8f0,192,cc,83e8f0
+604500,src/Game/Peds/PedIntelligence.cpp,?ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z,matching,3584,90,83e8f0,192,cc,83e8f0
 605300,src/Game/Peds/PedIntelligence.cpp,??0CEventScanner@@QAE@XZ,matching,208,90,,,,
 6053d0,src/Game/Peds/PedIntelligence.cpp,?ScanForEventsNow@CEventScanner@@QAEXABVCPed@@H@Z,matching,80,90,,,,
 605420,src/Game/Peds/PedIntelligence.cpp,?IsInSeeingRange@CPedIntelligence@@QBE_NPAVCEntity@@@Z,matching,304,90,,,,
