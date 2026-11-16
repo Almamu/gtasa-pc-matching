@@ -586,12 +586,13 @@ int32 SurfaceInfos_c::GetAdhesionGroup(uint32 surfaceId)
 
 float SurfaceInfos_c::GetTyreGrip(uint32 surfaceId)
 {
-    return m_surfaceInfos[surfaceId].tyreGrip * 0.1f;
+    return m_surfaceInfos[surfaceId].tyreGrip / 10.0f;
 }
 
 float SurfaceInfos_c::GetWetMultiplier(uint32 surfaceId)
 {
-    return 1.0f + CWeather::WetRoads * (m_surfaceInfos[surfaceId].wetMult * 0.01f);
+    float wetMult = m_surfaceInfos[surfaceId].wetMult / 100.0f;
+    return 1.0f + CWeather::WetRoads * wetMult;
 }
 
 uint32 SurfaceInfos_c::GetSkidmarkType(uint32 surfaceId)

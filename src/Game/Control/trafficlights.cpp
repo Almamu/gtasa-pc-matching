@@ -346,6 +346,8 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
 
     if (bPedLights)
     {
+        // FAKEMATCH (#2808): the DWARF has no PedLight; libGTASA switches on LightForPeds() straight (inlined at 719,
+        // the switch's line). Android's switch: 880 bytes differ; LightForPeds() in both tests: 775
         Int32 PedLight = LightForPeds();
         if (PedLight == LIGHT_RED)
         {

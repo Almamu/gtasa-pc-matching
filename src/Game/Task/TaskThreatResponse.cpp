@@ -444,8 +444,7 @@ CTask *CTaskComplexExtinguishFires::CreateNextSubTask(CPed *pPed)
         pFire = GetNearestFire(pPed);
         if (m_pFire == pFire)
         {
-            CWeapon *pWeapon = pPed->GetWeapon();
-            if (pWeapon && pWeapon->GetWeaponType() == WEAPONTYPE_EXTINGUISHER)
+            if (pPed->GetWeapon() && pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_EXTINGUISHER)
                 p = new CTaskSimpleGunControl(NULL, &pFire->m_vLocation, NULL, FTASK_FIRE_CONTINUOUS, 1, -1);
             else
                 p = new CTaskSimpleStandStill(2000, false, false, 8.0f);

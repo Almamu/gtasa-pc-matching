@@ -167,7 +167,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
                     SoundLengthMs = m_pPhysicalAudioChannels[channel]->GetLength();
 
                     if ((SoundFlags & 8) && StartOffsetMs > 0)
-                        StartOffsetMs = (Int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs * 0.01f));
+                        StartOffsetMs = (Int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs / 100.0f));
 
                     if (StartOffsetMs > SoundLengthMs)
                         StartOffsetMs = SoundLengthMs;
