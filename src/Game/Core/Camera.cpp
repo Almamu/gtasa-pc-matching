@@ -11253,6 +11253,13 @@ static inline void DisableControlsCamera(CPad *pPad)
 // piece there was cut off from the tail (or coloured) before any byte range took ebx. Probes: Android's nested
 // `if (!CanTryObbeCam) { if (... == OBBE_CAM_CONTROL) ... }` gives identical code; an `int` JustGoneOutOfObbeCam (not
 // a form) still leaves `cmp cl, 2`, since other byte ranges take ebx too. No backed form found.
+// (asm20, 2026-11-16) The car garage block's zone arm: the original computes pTargetEntity's position pointer ahead of
+// `if (pToGarageWeAreIn)` but makes every store in the zone arm, CenterOfDoorOne's (Source) first and then
+// CenterOfGarage's, which the Magnitude2D reads back. Not that (rank-drafts, registers unmasked, 655 now): the
+// assignment moved into the zone arm after the Source copy (665: the pointer moves with it); `PlayerPosition = ...`
+// ahead of the test with `CenterOfGarage = PlayerPosition;` in the zone arm after or before the Source copy (647,
+// 649: PlayerPosition's stores stay ahead of the branch), or with Android's `(PlayerPosition - CenterOfDoorOne)` test
+// (641, 3890 instructions against the original's 3892). CenterOfGarage's address never escapes here.
 // (tcam, 2026-11-16) The tail bool's form doesn't reach the constants' pieces: JustGoneOutOfObbeCam set in an else
 // arm (667), set before RestoreWithJumpCut (656) or with a one-statement dead flag block reading OldMode (655) against
 // 655 (rank-drafts, registers unmasked). The DWARF's lexical blocks (the big `!m_UserPause` block holding
