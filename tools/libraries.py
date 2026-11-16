@@ -206,7 +206,9 @@ def write(rows=None):
         wanted.setdefault(library, {}).setdefault(member, {})[section - 1] = address
     objects = {}
     found = libraries()
-    aliased = aliased_names()
+    # and the labels the rows give, which the script defines too: IDA's __wctype is on the C runtime's __ctype
+    # (88c3f8), so ctype.obj's own __wctype, which its __pwctype points at, has to stay the member's
+    aliased = aliased_names() | {row["label"] for row in rows.values() if row["kind"] == DATA and row["label"]}
     for library, by_member in sorted(wanted.items()):
         references = {(row["member"], row["symbol"]): row["label"]
                       for row in read_file(os.path.join(FOLDER, library + "-references.csv"))}

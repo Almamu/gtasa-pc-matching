@@ -2447,12 +2447,12 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 
 #endif
 
-float CPlayerPed::sub_6096F0()
+float sub_6096F0()
 {
     return -1.0f;
 }
 
-void CPlayerPed::sub_609700(int32 unused)
+void __stdcall sub_609700(int unused)
 {
 }
 
