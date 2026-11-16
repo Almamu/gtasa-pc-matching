@@ -6809,6 +6809,13 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 // HEADER_CONST_50 and PLANE_STALL_ANGLE) and not from the literal the function's other 1.0f come from. No name known.
 static const float unk_871d94 = 1.0f;
 
+// a random value from lo to hi in steps of 1/10000, lo added last (placeholder name). libGTASA's rows put all of
+// vel.z's right-hand side (Vehicle.cpp:6994, the rand, the modulo, both multiplies and the add of 0) at its first
+// column, 15, a macro's (docs/decompiling.md, macros in the columns); Android has it expanded, `(rand() % 10000) *
+// 0.0001f * 0.8f + 0.0f`. Its own brackets are the two pairs the WS_SPINNING case's stores need (below), as fx.cpp's
+// FxRandomRange's are there
+#define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
+
 // Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
 // - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
 //   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
@@ -6911,10 +6918,10 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             RwV3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.x * -30.0f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, absGasPedal * m_vecMoveSpeed.y * -30.0f);
-            // FAKEMATCH (#1766): Android's line with two pairs of brackets: the inner pair keeps the two factors
-            // apart, and the outer pair leaves the pseudo-instruction that puts the three colour stores below a cycle
-            // ahead of the integer instructions they share cycles with
-            vel.z = (((rand() % 10000) * 0.0001f) * 0.8f + 0.0f);
+            // the macro's inner pair of brackets keeps the two factors apart, and its outer pair leaves the
+            // pseudo-instruction that puts the three colour stores below a cycle ahead of the integer instructions they
+            // share cycles with
+            vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
             fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
             fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
             g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
