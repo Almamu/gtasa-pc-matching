@@ -1959,12 +1959,15 @@ void CBrightLights::Render()
 
             for (Vertex = 0; Vertex < 8; Vertex++)
             {
-                // FAKEMATCH (#2206): X's whole right-hand side is bracketed. libGTASA's rows allow it but can't back
-                // it (a bracket round a whole right-hand side leaves no column): its paren node is one more of C2's
-                // late temporaries, which the big light's member pointers above are ranked by (number mod 4), so they
-                // load Up or Side first as the original does (#2579)
-                float X = (CMaths::Sin(Vertex * (PI / 4.0f)) * Size);
-                float Z = CMaths::Cos(Vertex * (PI / 4.0f)) * Size;
+                // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
+                // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
+                // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
+                // FAKEMATCH (#2206): the bracket round X's Sin call, which puts those two columns one further on. Its
+                // paren node is one more of C2's late temporaries, which the big light's member pointers above are
+                // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
+                // (and with Size first) the function differs
+                float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
+                float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], Red, Green, Blue, Alpha);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex],
                                    aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +

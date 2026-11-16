@@ -7052,13 +7052,16 @@ void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)
         float yD = vecAimFrom.y - vecAimAt.y;
         float xyMag = CMaths::Sqrt(xD * xD + yD * yD);
         desiredPitch = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.z, xyMag, vecAimFrom.z, 0.0f);
-        float fSideAngle = CMaths::Sin(desiredYaw - pPed->m_pMyVehicle->GetHeading()) *
-                           ((CBike *)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;
-        desiredPitch += fSideAngle;
-        // FAKEMATCH (#2397): fFrontAngle isn't in the DWARF. The original computes the cosine before the arcsine;
-        // Android's one product doesn't
-        float fFrontAngle = CMaths::Cos(desiredYaw - pPed->m_pMyVehicle->GetHeading());
-        desiredPitch += fFrontAngle * CMaths::ASin(MIN(1.0f, MAX(-1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
+        // libGTASA's rows and fSideAngle's location list: the angle on 8679 (its subtraction at 33, `\t\t\tfloat
+        // fSideAngle = desiredYaw - `), Sin inlined at 8680, the lean product at 8682 (`*` at 30, the lean at 76), the
+        // angle again at 8684 (27) and Cos at 8685; fSideAngle holds both differences (from 4e5b94 and 4e5bd0) and the
+        // cosine (D10, the multiply's s20 at 8686). The DWARF has no other local in the block.
+        float fSideAngle = desiredYaw - pPed->m_pMyVehicle->GetHeading();
+        fSideAngle = CMaths::Sin(fSideAngle);
+        desiredPitch += fSideAngle * ((CBike *)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;
+        fSideAngle = desiredYaw - pPed->m_pMyVehicle->GetHeading();
+        fSideAngle = CMaths::Cos(fSideAngle);
+        desiredPitch += fSideAngle * CMaths::ASin(MIN(1.0f, MAX(-1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
     }
     bool bApplyPitchToRoll = false;
     if (m_pAnim->GetAnimId() == ANIM_GANGDB_WINDOW_LHS || m_pAnim->GetAnimId() == ANIM_GANGDB_ROOF_RHS)
