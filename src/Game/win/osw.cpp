@@ -388,6 +388,17 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (near2, 2026-11-16) What fuses the mask into `test al, 1` isn't C2's narrowing pass: with narrow_bits_pass patched
+// out (107356db) `(RwUInt8)(vm.flags & 1)` and a one-use local are still `test al, 1`, on a dword load. The fusion
+// happens once the masked value is forwarded into the test's own tree, so the original's `and` was a separate def
+// when the test was built. Every separate def found is one of two things. A local read twice (or an inline's return
+// with a dead early return, `if (bDebug) return 0; return vm.flags & 1;` tested as `(RwUInt8)`, or `n & mask` with
+// a constant mask local) is a colour node: prio 64, coloured first with every score 0, so class order gives eax and
+// its load is coalesced into it (no turn; 102). A local whose int read is forwarded late (asm14's in-place def, 2
+// masked) is no node, so its `and` is the original's round-robin ecx, but its home store stays, as dead-store
+// elimination ran before the forward, and the int test merges into the `and`'s flags. A byte read is never forwarded
+// late. Exact requirement: the `and` must be a scratch temporary in ecx (the turn after the `lea eax`) that a byte
+// test reads, forwarded into the test only after the fusion and with no home: no source form found gives that.
 // (asm13, 2026-11-16) A select on the mask itself, folded late (`(RwUInt8)(vm.flags & (bDebug ? 0 : 1))`, `? vm.depth
 // :`, `? i :`, as a bool or plain, or the select on flags), is 222 bytes: narrowed as before. With asm10's dead block,
 // readers that keep a byte (`(RwUInt8)nExclusive != 0`, an inline returning RwUInt8, `& 0xff`, `(bool)(RwUInt8)`) are the

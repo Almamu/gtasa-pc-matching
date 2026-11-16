@@ -834,6 +834,15 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // (asm13, 2026-11-16) A label after the pos copy kept by a late-folded `if (bDebug) goto CopyRest;` (after Up's
 // Normalise, before the pos copy or before pos.z): 5 bytes, and the block log's `order regs` has no label there, so the
 // blocks are joined again once the flag folds, before register allocation.
+// (near2, 2026-11-16) Replayed in the region simulator (helpers/f58/sim.py, heights and succs recomputed for each
+// end): mode 2's second region gives the original's Right.z-before-tx order only when it ends at its node 5 to 9,
+// i.e. after tx's store and no later than pos.z's (tx 45056 against Right.z's 45056 at node 9, a tie to the earlier
+// node; at node 10, the at.x load, tx is 47104 against 46080). A region cut there would take 72 more nodes in that
+// region ahead of pos.z's store, and a copy line has no float arithmetic to give one: `tz * 1.0f`, `(float)(double)tz`
+// and `(tz + 0.0f)` in pos.z's copy leave the code and the node count as they are. `try { } catch (...) { }` round
+// the at/up/right copy (or the pos copy) doesn't end the block (the region is still the copies' 27 nodes) and adds two
+// nodes to the first region (54 bytes). A `goto` from case 1 into case 2's at/up/right copy (or the reverse) shares
+// one copy (161 bytes).
 // (asm9, 2026-11-16) An empty `__asm { }` after the pos copy or after tx's copy changes nothing (5 bytes), and `__asm nop` there rewrites the function (197 bytes).
 // (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
 // whole case (it differs from +44 on).
