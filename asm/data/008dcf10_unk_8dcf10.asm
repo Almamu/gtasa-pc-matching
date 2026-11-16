@@ -675,6 +675,7 @@ public aInvalidChunkTy
 public aIgnoringBadAda
 public aExtraCompressi
 public aDecompressio_0
+public z_errmsg
 public unk_8e0e48
 public unk_8e0e50
 public unk_8e0e58
@@ -2788,6 +2789,7 @@ db 06Eh,020h,064h,061h,074h,061h,00h,00h
 aDecompressio_0:
 db 044h,065h,063h,06Fh,06Dh,070h,072h,065h,073h,073h,069h,06Fh,06Eh,020h,045h,072h
 db 072h,06Fh,072h,00h
+z_errmsg:
 dd offset aNeedDictionary
 dd offset aStreamEnd
 unk_8e0e48:
