@@ -713,7 +713,9 @@ static const float fTestSkidMult2 = 0.9f;
 // `sub esp, 12`; the static frames' `!bSkipPhysics` is always true there, but it keeps their CVector operators out of
 // line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: seven
 // unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length;
-// the DWARF's fSpeedMag in the wheelie arm is the eighth)
+// the DWARF's fSpeedMag in the wheelie arm is the eighth). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;`
+// (libGTASA 2387, no location) ahead of the spring loop changes nothing (7 ints: 0; 6 ints: 2 masked; 5: 6; none: 6), as
+// a local that's never referenced takes no number
 void CBike::ProcessControl()
 {
     static float fThrust;

@@ -2063,6 +2063,18 @@ static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
     }
 }
 
+// (f45, 2026-11-16) 21 -> 8 masked (46 -> 20 bytes) with the PROBE in case 5: the GetSlot flag tests and the three
+// products are the original's. The EXACT REQUIREMENT, measured with tvhook and the commute lines: every late
+// temporary 160 higher (5 pools of early temporaries; 4 or 6 pools break the products), AND case 18's two $Ts placed so
+// that rank($T at the `if`) <= rank(tv) < rank($T at the argument), every earlier $T below. The brief's "tv1461 =
+// 1565 (mod 1024)" assumed consecutive $Ts; those two can sit in different pools, so a range is enough. Late temps
+// only move by whole pools here: the dead block's nodes are early temporaries, brackets round the case 1-4 calls add
+// no walk temporaries, and no float arithmetic sits before 1 - Interpolation; named locals move only the $Ts (pass 1
+// numbering). So the two equations need 5 pools plus 3 locals: 10 dead statements of 4 terms, or 3 of 11 (33 terms),
+// both in one block; 1 x 32-36 terms works with 3 locals at the top. Still left (8): ScaleAll's walking pointer (the
+// IV pairing at C2 10742b27, ivhook: three candidates tie on 3/3 uses, and `do`/`while`, a start at i = 1 or 2 and a
+// float pointer loop don't move it) and the head and case-1 registers (unchanged by the shift). A match would tag the
+// probe; a natural source of 160 early temporaries (the original's own locals or inlines) would replace it.
 // (t45f, 2026-11-16) 65 -> 21 masked (rank-drafts; 2669 -> 46 bytes, same size in instructions). THE LOOP HEAD IS
 // THE ORIGINAL'S: `while (pAddress == pAddress && (pPacket = ...)[0] != 8)`. Rotation copies only the header block
 // (#2583), here the self-comparison, and global optimisation then removes both copies of it, leaving the 8 test as the
@@ -2374,6 +2386,20 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             break;
         case 5:
         {
+            // PROBE (draft only, f45): a dead block, folded away with no code. Its 33 terms open five more pools of
+            // early temporaries, so every late temporary is 160 higher (the GetSlot flag pointer tv1461 -> 1621 and
+            // 1 - Interpolation's tv1898 -> 2058), and its three locals put case 18's argument $T in a later pool
+            // (1084 -> 1280). See (f45) in the comment above the function
+            bool bDebug = false;
+            if (bDebug)
+            {
+                int32 Pad0 = pPacket[1] + pPacket[2] + pPacket[3] + pPacket[4] + pPacket[5] + pPacket[6] + pPacket[7] +
+                             pPacket[8] + pPacket[9] + pPacket[10] + pPacket[11];
+                int32 Pad1 = pPacket[12] + pPacket[13] + pPacket[14] + pPacket[15] + pPacket[16] + pPacket[17] +
+                             pPacket[18] + pPacket[19] + pPacket[20] + pPacket[21] + pPacket[22];
+                int32 Pad2 = pPacket[23] + pPacket[24] + pPacket[25] + pPacket[26] + pPacket[27] + pPacket[28] +
+                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33];
+            }
             ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
             CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
             ScaleAllForced(NewMatrix, Interpolation);

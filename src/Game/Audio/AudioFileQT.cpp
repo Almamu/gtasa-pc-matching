@@ -296,6 +296,8 @@ OSErr StartQuickTime()
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
 
 #ifdef NONMATCHING
+// (asm19, 2026-11-16) An inline helper returning the constant (as OSErr, long or int, through a local, or as an OSErr or
+// long parameter passed straight back) folds the same way: `mov ax`, 58 bytes.
 // (asm4, 2026-11-15) No probe keeps invalidTrack a variable to its return (all `mov ax`, 1 masked): KeepIt round it as
 // OSErr, long or through err, a bDebug reader that uses err twice (`err = err + err`), two arms of a real test
 // (`if (movie)`) assigning the same constant, and a second def under a known-false `if (track)` inside the `!track` arm
