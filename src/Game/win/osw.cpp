@@ -443,6 +443,14 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // (and setne for `bool b`). A byte local gets a slot and a stored `and cl, 1`. The same expression in a reader and in
 // the test isn't shared (no CSE across the blocks), so it narrows to `test al, 1` again. Nothing backs any of these
 // (PC only, no libGTASA rows), and none matches.
+// (mB, 2026-11-16) With registers and esp slots masked, the flag test is the ONLY hunk (no immediate or compare
+// differs): `mov al, byte [esp+24h]; test al, 1` here, `mov ecx, dword [esp+24h]; and ecx, 1; test cl, cl` there.
+// Still narrowed to `test al, 1` (222 bytes): a switch on `(RwUInt8)(vm.flags & 1)` (its temp is narrowed too), a
+// VOLATILE dword read of vm.flags (cl 13 narrows even a volatile load), `> 0`, `!!`, `(RwUInt8)vm.flags & (RwUInt8)1`,
+// a `RwUInt32 flags = vm.flags;` copy, a condition declaration, `* (RwUInt8)1`, `|` of the byte with itself and `>> 0`.
+// `(RwUInt8)(nExcl = <volatile read> & 1)` is the coloured eax form (102). In the whole game's matched code, the only
+// other `and r32, imm` read by `test r8, r8` of the same register is CAutomobile::VehicleDamage's `and eax, 3; test
+// al, al` (#1689's nRand), where the operand is a CALL RESULT, so there was no load to narrow; here there is one.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
