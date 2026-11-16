@@ -11147,7 +11147,6 @@ bool CCam::LookLeft()
     return LookRight(false);
 }
 
-#ifdef NONMATCHING
 #include "../Control/garages.h"
 #include "../Control/replay.h"
 #include "../Renderer/zonecull.h"
@@ -11177,968 +11176,1006 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
-// (cam5, 2026-11-16) 8 -> 6 (rank-drafts; still 6 with the frame and registers masked). The scratch pick is fixed:
-// pTargetEntity's store written in each innermost arm of the two-player block (invented, marked there) gives the
-// original's `mov cl, [esi+44h]`. That byte test takes no round-robin turn (scratch13's rothook logs no pick in the
-// whole block), so it was liveness, not a turn. Left: (1) the reload order after the car garage's
-// SetCamPositionForFixedMode. relhook + splithook + constsplit's lineage.py show its chain: 2 (first-pass id 7) and 0x12
-// (id 13) are dropped and split five times; in the fifth split ranges are split in ascending id order, popping new
-// piece ids off the free list in the order ... 57, 474, 511, 510, 473, 471, 472 ...: 2's range 30 takes 474 (the
-// ebx piece) and 511, 0x12's range 34 takes 510 (the ebp piece) and 473, and the reloads go in ascending piece id
-// (474 before 510). ONE more piece popped ahead of range 30 in that pass (any range below 30 split into one more
-// piece, or one more dropped range there) gives 2 511 and 0x12 473, i.e. the original's order; one fewer doesn't.
-// No text found that does only that: 0-8 int pads at five places, 32 dead flag blocks with new constants, 31
-// `== true` / `!= NULL` spellings and the garage else arms' store orders (6 or worse each). (2) The DotProduct at
-// 52aea2: libGTASA's rows (vector.h:33 inlined, the GetPosition() CSE'd) back our text, and every form tried keeps the
-// x terms on C1-time numbers (v1+0/v2+0 at $4881/$4888, among the $Ts of the lines around them, as every CVector
-// local's +0 member in Camera.cpp is) while y/z are numbered in the late split ($5146-$5312): swapped arguments,
-// assignment, reference and copy-constructed v1/v2, inline arguments, `-=` forms, a bool or float result, brackets
-// round the written-out sum in all 12 shapes (8 to 559). With the rank rule (#2727: 32n per symbol, a product
-// first + 2*second + 30h) the x product sits at 2776h below y 8a76h and z 9f36h; ours computes the sorted terms as (third +
-// first) + second, so the original's z, y, x code needs the x product BETWEEN them (y > x > z), which a uniform symbol shift only reaches at about +260 numbers.
-// (cam4, 2026-11-16) 562 -> 8 (rank-drafts; 23 -> 8 with the frame masked, 19 -> 6 with the registers masked too).
-// THE FRAME (0xb4 now, every slot the original's but one): the original's garage tails put the end position in a
-// DIFFERENT variable from the arms' posForCamera (the arms store into one 12-byte slot, [esp+64h]; the Add's result is
-// copied into the slot CenterOfDoorOne and TheCamPosition share, [esp+30h], and that's what SetCamPositionForFixedMode
-// gets). libGTASA's DWARF has only posForCamera in those blocks and TheCamPosition at function level, both with no
-// location, so `TheCamPosition = posForCamera + doorDir * gLenFromDoor;` (invented, marked) is the one function-level
-// vector that fits; it alone took 562 to 19. Backed by the DWARF and Android's text, each neutral alone but 19 -> 12
-// together: directionOfDoor1/2 in both garage blocks, the ped block's `CVector player = PlayerPosition;` and the car
-// block's GroundZ/HeightUp. They also fixed the car zone arm's Magnitude2D (x87). Android's `CPed *PlayerPed` for the
-// arrest test (the DWARF's local, in place of an invented `int PedState`) 12 -> 10, and its `ResetStatics = true`.
-// The arrest-cam block's DWARF floats (Crim_Player_Cam_Angle .. PlayerToCamAngle, PlayerToCrimAngle assigned) are
-// restored: neutral. Invented and marked: two audio-click calls at the end (a shared call is the only form with
-// `mov ecx` ahead of the last push) 10 -> 9; a block of its own for the ped zone arm's exit-test locals (against the
-// DWARF's block, which starts at FindCenter's call) 9 -> 8, so FindCenter's $T takes the original's [esp+24h].
-// What's left: (1) the reloads after the car garage's SetCamPositionForFixedMode come out `mov ebx, 2; mov ebp, 12h`
-// (original: ebp first); in the sched log they're equal-priority nodes in insertion order, i.e. the split order of
-// 2's and 0x12's dropped pieces; (2) `mov al` for `[esi+44h]` (m_bAllowShootingWith2PlayersInCar) where the original
-// picks cl, a scratch rotation turn (Android's single pTargetEntity store after the if/else is 23); (3) the DotProduct
-// at 52aea2: the commute log has the x terms on recycled numbers ($4903/$4910, rank 2fb6) below y/z ($5136..$5142),
-// where the original's x + z, then y needs x numbered after z (~$5144/$5146); v1/v2 declaration forms, Android's
-// arrest/locals and 1-24 valued-local probes don't move it. Measured and not kept: cam3's DoorWeAreUnder order put
-// back to Android's in any of the six arms (12 to 306); Android's posForCamera/doorDir order in the no-door arms.
-// (camctl, 2026-11-15) WHY THE ORIGINAL RELOADS PretendPlayerInAGarage AT EACH TEST: it's a plain local that cl 13
-// spilled whole, not a global, a member, an escaping local or several variables. One slot ([esp+11h]) and one
-// `= false` store; 3 stores and 10 reads, the same as ours. libGTASA's DWARF gives it a const-value location list
-// (0, then 1) and type plain `bool`, so Android's text never takes its address and it isn't volatile. The asm agrees:
-// at the ped section's first two tests (529180..529209) the original loads [esp+11h] once per test, on paths with no
-// store or call between, which a spilled range does (each use reads its home). An escaping local gives ONE load,
-// hoisted into the block after IsPointInAGarageCameraZone and kept in al for both tests (measured with an `if (0)`
-// call taking its address: 655 -> 746 masked; `volatile` 755). Steam can't tell: VC10 keeps the flag in memory
-// ([ebp-15h], 13 references) and does the same with our text ([ebp-11h]). So the reloads follow from colouring: ours
-// colours the flag's ped piece (log id 49, prio -219, weight 6, free: ebx) because ebx is free there, while in the
-// original ebx still holds constant 2 from its reload at 528a64 (after the car garage's SetCamPositionForFixedMode)
-// until the ped garage's `DoorWeAreUnder = 1` (`mov ebx, 1`; the `= 2` arm is ebx itself), and ebp is pZoneLikeAGarage
-// as in ours. edi has no reference in the original between the car section's `mov di, [currentCamMode]` (528b43)
-// and 52938c, so the original's flag pieces must not include a ped-only piece with a positive weight: its split
-// boundaries differ from ours, which again follows from the constants' colouring (0x12/2/6 in ebp/ebx/edi from
-// 5280a8, dropped as immediates in our first round at prio -2190/-2127/-1493). DoorWeAreUnder's ped piece (log id 36)
-// takes edi in ours (edi=0 ebx=0 ebp=2000, a tie to the first in order) where the original's shares constant 2's ebx.
-// Android's other ped-garage text (`float GroundZ = 0.0f`, the car block's GroundZ/HeightUp, the pDoor2 arm's dead
-// GetPosition()) gives identical bytes. line-diff (with line-diff-fixup) finds 0.62 similarity: the car garage block
-// and the zoom/aim code are PC-only, so the rows can't settle forms there.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 536010 (config/steam.csv, certain). VC10 is 11416 bytes (1168 masked
-// instructions) off it, at the same frame; no form tested.
-// (camdr, 2026-11-15) The first difference (the bool flags' bytes at 527fef) is the frame, and it follows from the
-// registers: the original's 1-byte slots are NeedToDoAJumpCutForGameCam, PretendPlayerInAGarage, CanTryObbeCam with
-// TargetDyingOrDead, then bJustNotArrested, bFirstPersonWeaponActive and both GroundFounds, all below every other slot.
-// That needs PretendPlayerInAGarage's slot key at least CanTryObbeCam's (ours 10 references against 11), which the
-// original has because it reloads the flag from memory at each garage test (ours keeps it in bl). So this draft's
-// first gap is the colouring one below, not a frame form.
-// (idareg, 2026-11-14) C2.DLL read (symptoms 2026-11-14-1113/1114): here 0x12, 2 and 6 go into the sorted list at
-// prio -2190, -2127 and -1493 (weights 2, 8, 2): each spans from the block dominating its uses to its last uses and
-// pays `-n` for every block in between, so all three are dropped once their free registers are gone. The original
-// loads all three twice (`mov ebp, 12h; mov ebx, 2; mov edi, 6`, again after SetCamPositionForFixedMode), i.e. its
-// constants were split and the pieces after each reload won their registers; ours never get that far.
-// PC's differences from Android's: the car and ped zooms cycle on the camera-mode buttons (with the cinema camera as
-// ZOOM_FIVE), a ped can be put in first person on foot (field_1f, until he moves or 2.85s pass), the weapon modes are
-// left when the target button is up, there's no loop over both players' pads, a pending mode (unk_8cc824) is taken
-// once, aiming from FOLLOWPED only cuts when the ped faces away or is far off, and the mode button clicks at the end.
-// Draft: 0x376c bytes against 0x3790. What differs is mostly cl's choice of constant registers (the original keeps
-// 0x12, 2 and 6 in ebp, ebx and edi), the car garage block (the original stores the player's position only on the
-// zone path), the start
-// (unk_b6ec34 is extern here, so Cams[ActiveCam] is computed twice) and the order of DotProduct's products
-// (ch28, 2026-11-13) 87 hunks of 123 instructions in a sequence diff with stack offsets masked (scratchpad sd.py,
-// MASK=1), 84 of 119 now. The start is the original's with unk_b6ec34 a file static (its store no longer stops cl
-// reusing &Cams[ActiveCam], and it sinks below the locals' stores as the original's does) and the cull-zone call's
-// `test al, al; setne al` with CamCloseInForPlayer returning bool8. Measured and not kept: Android's switches on
-// iVehicleType (the frame grows to 0xe4) and m_nCarZoom (worse), its VehicleApperance local (no change), its
-// `PlayerPosition = ...; CenterOfGarage = PlayerPosition;` (the frame grows to 0xc0).
-// Also measured, from Android's DWARF (2026-11-14, register-masked count 691): the train block's dead
-// NeedToRestoreCamera/TrainSpeed/ComingToAStopAStation, `int nMaxZoom = ZOOM_FOUR;` (PC's zoom cycle never reads it),
-// `const int N = CEntityScanner::MAX_NUM_ENTITIES;` for the arrest scan and the garage block's named
-// directionOfDoor1/2 copies: each alone changes nothing, and together or named copies give 696.
-// (solo30, 2026-11-14) The car garage block's pDoor1/pDoor2 are left unset now, as the asm has them: nothing in the
-// function stores to [esp+74h] or [esp+78h] before FindDoorsWithGarage, though the zone path reads them, and the zero
-// register goes (`test ecx, ecx` as the original has, not `cmp ecx, edi`). That's structure, so it stays though the
-// count goes from 84 hunks of 119 to 116 of 178 (73 of 78 with the registers masked too, from 58 of 68): every
-// difference it brings is which constants get registers. The original keeps 0x12 in ebp, 2 in ebx and 6 in edi
-// (reloaded together after SetCamPositionForFixedMode, and the pDoor2 arm's DoorWeAreUnder = 2 is ebx itself);
-// ours now 6 in ebx and 3 in edi, with 1 in ebp across the cull-zone count. What else is left is registers too:
-// PretendPlayerInAGarage stays in bl through the ped section's garage tests where the original reloads it from
-// [esp+11h] each time; CenterOfDoorOne.z rides the x87 stack across the first garage block's join where the
-// original stores 0 in each arm; and the zone path's player position is copied into CenterOfGarage ahead of the
-// branch where the original copies it in the zone arm only (its pointer is worked out ahead of the branch in both;
-// moving the assignment into the arm loses that, and Android's PlayerPosition form now gives the same code as
-// ours, with or without the pDoor fix). Android's DWARF
-// DistanceCarToDoorOne/Two (two zeroed floats, 8977-8978, between DoorWeAreUnder and CamDistanceAwayForGarage) are
-// declared as it has them: no change in the code.
-// (constreg, 2026-11-15) The constants' rule read from C2 (symptoms 2026-11-15-2145/2150): every constant here is
-// dropped in the first pass and SPLIT like a variable, so what the original's `mov ebp, 12h; mov ebx, 2; mov edi, 6`
-// shows is three pieces that start at the constants' common load block and won registers in a later pass (0x12's
-// first piece has one use, the `currentCamMode = 0x12` store as `mov [m], bp`, then ebp goes to a pointer; 2's has
-// `cmp cl, bl`, two `cmp [esi+0B0h], ebx` and `mov edi, ebx`; 6's the two `cmp [eax+590h], edi`). The registers
-// all hold variables elsewhere, so the end-of-function give-back of cheap constant registers plays no part. Here the
-// pieces near the start come out as 2: weight -4 (memory), 6: weight 1 (ebx, as edi scores 1 against it), 3: weight 0
-// but forced into its preferred edi (it reaches from the start through the train arm's `mov [m], di` to the ped
-// zoom block's `cmp eax, edi` / `mov [esi+0C8h], edi`, where the original has a local `mov di, 3` and immediates),
-// and 0x12: weight 0, no preferred register (memory). The uses of each constant are the same in both; what differs
-// is how the split cuts them into pieces, so the gap isn't a constant use missing from or added to the source.
-// (constsplit, 2026-11-15) How the pieces come about (symptom 2026-11-15-2210): the split cuts a dropped range only
-// where a kill point lies on EVERY path between two reads, and a constant has no def, so its first piece runs from its
-// load block to its last read. Here the first pass's only kill of 0x12/2/6/3 is one pressure point, on one path only
-// (so no cut: the pieces run on through it, with a reload on that path), and 6 and 2 stay single pieces through passes 1-3. In pass 3
-// the bool JustGoneOutOfObbeCam (the tail; a byte live across calls, so ebx only) takes ebx while 2's piece still
-// reaches the tail: 2 has a byte read (the train test's `cmp cl, 2`), so it's left with no byte register and C2
-// (107794c1) turns its byte reads into immediates at once. The original keeps that read as `cmp cl, bl`, so its 2
-// piece there was cut off from the tail (or coloured) before any byte range took ebx. Probes: Android's nested
-// `if (!CanTryObbeCam) { if (... == OBBE_CAM_CONTROL) ... }` gives identical code; an `int` JustGoneOutOfObbeCam (not
-// a form) still leaves `cmp cl, 2`, since other byte ranges take ebx too. No backed form found.
-// (asm20, 2026-11-16) The car garage block's zone arm: the original computes pTargetEntity's position pointer ahead of
-// `if (pToGarageWeAreIn)` but makes every store in the zone arm, CenterOfDoorOne's (Source) first and then
-// CenterOfGarage's, which the Magnitude2D reads back. Not that (rank-drafts, registers unmasked, 655 now): the
-// assignment moved into the zone arm after the Source copy (665: the pointer moves with it); `PlayerPosition = ...`
-// ahead of the test with `CenterOfGarage = PlayerPosition;` in the zone arm after or before the Source copy (647,
-// 649: PlayerPosition's stores stay ahead of the branch), or with Android's `(PlayerPosition - CenterOfDoorOne)` test
-// (641, 3890 instructions against the original's 3892). CenterOfGarage's address never escapes here.
-// (tcam, 2026-11-16) The tail bool's form doesn't reach the constants' pieces: JustGoneOutOfObbeCam set in an else
-// arm (667), set before RestoreWithJumpCut (656) or with a one-statement dead flag block reading OldMode (655) against
-// 655 (rank-drafts, registers unmasked). The DWARF's lexical blocks (the big `!m_UserPause` block holding
-// CarTargetCloseHeightOffset, the flags after it at function level) are the ones this text already has.
-// (cc2, 2026-11-16) 655 -> 647 (rank-drafts; 184 -> 169 with the frame masked, 93 -> 86 with the registers masked too).
-// STRUCTURE: with registers and frame masked, the block order is already the original's (86 lines, all register,
-// constant or x87 choices), so the layout, threading, if-conversion and tail-merge levers have nothing to fix; even
-// the ped section's four TheCamPosition arms merge as the original's do (the 3.75 arm into the DoorTwo arm's tail).
-// The 8 come from the car garage block's zone arm: the player's position goes into PlayerPosition ahead of
-// `if (pToGarageWeAreIn)` and is copied into CenterOfGarage in the zone arm (invented placement, marked there):
-// every store of it is then in the zone arm, as the original's are. Android's own placement (the copy ahead of the
-// test) gives 649 / 186 / 95, and with Android's `(PlayerPosition - CenterOfDoorOne)` test 641 / 177 / 94.
-// libGTASA's VehicleApperance (a one-instruction r0 range at GetArrPosForVehicleType's argument, #2788's shape) is
-// declared and passed as Android has it: no change. Measured with no change or worse (Android's text each): the ped
-// pDoor2 arm's `pDoor2->GetPosition();`, `3.75f + 0.7f * MAX(...)`, `TheCamPosition.z +=`, the nested
-// `if (!(m_UserPause || m_CodePause)) { if (m_bIdleOn == false)`, (655 each); uninitialised PedTargetCloseHeightOffset
-// (674); the Car/PedTargetCloseHeightOffset stores at the end of each arm (658 to 677).
-// What's left, in order of size: the constants (0x12/2/6 in ebp/ebx/edi from 5280a8, reloaded at 528a64), the car
-// garage block's CenterOfDoorOne.z, which the original keeps in memory (`mov [esp+38h], 0` in each pDoor1 path)
-// where ours colours an x87 range (log id 57, weight 1, `fld 0.0` per path and a copy-in in the pDoor2 arm and at the
-// join): it needs weight <= 0; the zone arm's Magnitude2D keeps dx and dy on the x87 stack to the end (`fstp st(2);
-// fstp st(0)`); DoorWeAreUnder spilled with its home at [esp+5Ch]; and the DotProduct order at 52aea2 (x + z, then y).
-// Kit: build/cc/ in the cc2 worktree (rvm.py scores a variants file three ways, sd.py diffs with context, log.sh
-// makes a logging compile of a cut Camera.cpp, NOLAYOUT=1 for the pre-layout order).
-// (cam3, 2026-11-16) 647 -> 562 (rank-drafts; 169 -> 23 with the frame masked, 86 -> 19 with the registers masked too).
-// THE CONSTANTS FOLLOWED FROM DoorWeAreUnder: the original sets it at the START of each door arm (`mov edi, 1` in the
-// arm's first block, ahead of the GetPosition branches, in the pDoor1, no-door and zone arms of both garage blocks;
-// the car zone arm's spill store sits inside the Magnitude2D sequence). Written last, as Android has it, the six
-// `= 1` copies cross-jump into one shared `mov ebx, 1` and the car zone arm's def lands after the exit-direction
-// block. With `DoorWeAreUnder = 1;` first in all six arms (marked below) 0x12, 2 and 6 come out in ebp, ebx and edi
-// from 5280a8 and are reloaded after SetCamPositionForFixedMode as the original's are, the train test is `cmp cl, bl`,
-// the pDoor2 arm is `mov edi, ebx`, and CenterOfDoorOne.z is stored as `mov [esp+38h], 0` in each pDoor1 path.
-// libGTASA can't settle it (its `movs r0, #1` copies are line-0 rows at the joins), so the order is INVENTED and
-// needs a FAKEMATCH tag if accepted. Only the car zone arm's move alone already gave 596 / 87 / 54; the others alone
-// nothing. unk_8cc824 is a file static (only CamControl refers to it; the original reuses pTargetEntity's load
-// across its store, as with unk_b6ec34): 572 -> 564.
-// What's left: (1) the FRAME, 0xb8 against 0xb4 (most of the 562): the 4th byte slot (bJustNotArrested,
-// bFirstPersonWeaponActive, both GroundFounds; 9 refs, key 9000) sorts above the 12-byte slot of the car doorDir and
-// the ped door2 (122 refs, key 10166), leaving 3 bytes of padding; in the original that byte slot is at 0x13 and the
-// 12-byte slots go 0x14 (ours the car door2 / ped doorDir slot, 81 refs), 0x20 (CarTargetCloseHeightOffset's 4-byte
-// slot), 0x24 (ours the doorDir slot), 0x30 (CenterOfDoorOne's), so the 12-byte slots are grouped differently;
-// (2) the car zone arm's Magnitude2D keeps dx and dy on the x87 stack and multiplies dy first (named-local,
-// float-local, commuted-compare and CVector-copy forms change nothing); (3) the reload order after
-// SetCamPositionForFixedMode (ebp's 0x12 first in the original); (4) the ped zone arm's DoorWeAreUnder spill store
-// is scheduled after CenterOfDoorOne's stores (original: before); (5) two shared-tail `push eax` placements after
-// the CamPosition calls (5297c9, 529834) and the DotProduct order at 52aea2.
 void CCamera::CamControl()
 {
-    static Int16 ReqMode;
-    static int LastPedState;
-    static int ThePickedArrestMode;
-    static bool PlaceForFixedWhenSniperFound;
-    int OldMode = Cams[ActiveCam].Mode;
-    bool NeedToDoAJumpCutForGameCam = false;
-    bool PretendPlayerInAGarage = false;
+    static      Int16   GameMode;
+    static      Int16   ReqMode, ReqMinZoom, ReqMaxZoom;
+    static      int     LastPedState;
+    static      int     ThePickedArrestMode;
+    static bool PlaceForFixedWhenSniperFound=false;
+    bool NeedToDoAJumpCutForGameCam=false;
+    bool TargetIsBoat=FALSE;
+    bool IsInArrestCam=false;
+    bool PretendPlayerInAGarage=false;
+    CVector PlayerFrontVector;
     CVector CenterOfGarage;
     CVector CenterOfDoorOne;
     CVector CenterOfDoorTwo;
+    CVector CenterToActiveDoor;
     CVector PlayerPosition;
     CVector DoorFront;
     CVector TheCamPosition;
-    int DoorWeAreUnder = 0;
-    float DistanceCarToDoorOne = 0.0f;
-    float DistanceCarToDoorTwo = 0.0f;
-    float CamDistanceAwayForGarage = 13.0f;
+    CEntity *pDoorWeAreUnder=NULL;
+    int DoorWeAreUnder=0;
+    float DistanceCarToDoorOne=0.0f;
+    float DistanceCarToDoorTwo=0.0f;
+    float CamDistanceAwayForGarage=13.0f;
+    int ModeAtStartOfCamControl=Cams[ActiveCam].Mode;
+    m_bObbeCinematicPedCamOn=false;
+    m_bObbeCinematicCarCamOn=false;
+    m_bUseTransitionBeta=FALSE;
+    m_bUseSpecialFovTrain=false;
+    m_bJustCameOutOfGarage=false;
+    m_bTargetJustCameOffTrain=false;
+    m_bInATunnelAndABigVehicle=false;
+    _pad1f[1] = false;
+    unk_b6ec34=false;
 
-    m_bObbeCinematicPedCamOn = false;
-    m_bObbeCinematicCarCamOn = false;
-    m_bUseTransitionBeta = false;
-    m_bUseSpecialFovTrain = false;
-    m_bJustCameOutOfGarage = false;
-    m_bTargetJustCameOffTrain = false;
-    m_bInATunnelAndABigVehicle = false;
-    field_20 = false;
-    unk_b6ec34 = false;
-
-    if (Cams[ActiveCam].CamTargetEntity == NULL && pTargetEntity == NULL)
+    if ((Cams[ActiveCam].CamTargetEntity==NULL)&&(pTargetEntity==NULL))
     {
-        pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        if (pTargetEntity) pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        pTargetEntity=CWorld::Players[CWorld::PlayerInFocus].pPed;
         pTargetEntity->RegisterReference(&pTargetEntity);
     }
 
-    m_iZoneCullFrameNumWereAt++;
-    if (m_iZoneCullFrameNumWereAt > m_iCheckCullZoneThisNumFrames)
-        m_iZoneCullFrameNumWereAt = 1;
-    if (m_iZoneCullFrameNumWereAt == m_iCheckCullZoneThisNumFrames)
-        m_bCullZoneChecksOn = true;
-    else
-        m_bCullZoneChecksOn = false;
-    if (m_bCullZoneChecksOn == true)
-        m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
 
-    if (m_bLookingAtPlayer == true)
+
+
+
+    m_iZoneCullFrameNumWereAt++;
+
+    if (m_iZoneCullFrameNumWereAt>m_iCheckCullZoneThisNumFrames)
     {
-        EnableControlsCamera(CPad::GetPad(0));
-        FindPlayerPed(-1)->m_nFlags.bIsVisible = true;
+        m_iZoneCullFrameNumWereAt=1;
+    }
+    if (m_iZoneCullFrameNumWereAt==m_iCheckCullZoneThisNumFrames)
+    {
+        m_bCullZoneChecksOn=true;
+    }
+    else
+    {
+        m_bCullZoneChecksOn=false;
     }
 
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause && !m_bIdleOn)
+    if (m_bCullZoneChecksOn==true)
     {
-        float CarTargetCloseHeightOffset = 0.0f;
-        float PedTargetCloseHeightOffset = 0.0f;
-        if (m_bTargetJustBeenOnTrain == true)
+        if (CCullZones::CamCloseInForPlayer())
         {
-            if (!pTargetEntity->GetIsTypeVehicle() ||
-                ((CVehicle *)pTargetEntity)->GetBaseVehicleType() != VEHICLE_TYPE_TRAIN)
-            {
-                Restore();
-                m_bTargetJustCameOffTrain = true;
-                m_bTargetJustBeenOnTrain = false;
-                SetWideScreenOff();
-            }
+            m_bFailedCullZoneTestPreviously=true;
         }
-
-        if (pTargetEntity->GetIsTypeVehicle())
+        else
         {
-            if (unk_8cc824 > 0)
+            m_bFailedCullZoneTestPreviously=false;
+        }
+    }
+
+
+    if (m_bLookingAtPlayer==true)
+    {
+        EnableControlsCamera(CPad::GetPad(0));
+        FindPlayerPed()->m_nFlags.bIsVisible=true;
+    }
+
+
+    if ((!CTimer::m_UserPause && !CTimer::m_CodePause))
+    {
+        if (m_bIdleOn==false)
+        {
+            float CarTargetCloseHeightOffset=0.0f;
+            float PedTargetCloseHeightOffset=0.0f;
+
+            if (m_bTargetJustBeenOnTrain==true)
             {
-                ReqMode = unk_8cc824;
-                unk_8cc824 = -1;
-            }
-            if (((CVehicle *)pTargetEntity)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-            {
-                ReqMode = CCam::MODE_BEHINDCAR;
-            }
-            else
-            {
-                if ((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown()) &&
-                    CReplay::Mode != 1 && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously &&
-                    (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) &&
-                    !CGameLogic::IsCoopGameGoingOn())
+                bool NeedToRestoreCamera=false;
+                float TrainSpeed=0.0f;
+                bool ComingToAStopAStation=true;
+
+                if ((pTargetEntity->GetIsTypeVehicle())==false)
                 {
-                    if (CPad::GetPad(0)->CycleCameraModeUpJustDown())
-                        m_nCarZoom--;
-                    else
-                        m_nCarZoom++;
-                    if (m_nCarZoom > ZOOM_FIVE)
-                        m_nCarZoom = ZOOM_ZERO;
-                    else if (m_nCarZoom < ZOOM_ZERO)
-                        m_nCarZoom = ZOOM_FIVE;
-                    if (m_nCarZoom == ZOOM_FOUR)
-                        m_nCarZoom = CPad::GetPad(0)->CycleCameraModeUpJustDown() ? ZOOM_THREE : ZOOM_FIVE;
-                    else if (m_nCarZoom == ZOOM_ZERO && m_bDisableFirstPersonInCar)
-                        m_nCarZoom = CPad::GetPad(0)->CycleCameraModeUpJustDown() ? ZOOM_FIVE : ZOOM_ONE;
+                     NeedToRestoreCamera=true;
+
                 }
-                if (m_bFailedCullZoneTestPreviously)
+                else
                 {
-                    if (m_nCarZoom != ZOOM_FOUR && m_nCarZoom != ZOOM_ZERO)
-                        ReqMode = CCam::MODE_CAM_ON_A_STRING;
-                }
-                int32 iVehicleType = ((CVehicle *)pTargetEntity)->GetBaseVehicleType();
-                if (iVehicleType == VEHICLE_TYPE_BOAT)
-                {
-                    if (pTargetEntity->GetModelIndex() == 460 /* the skimmer */)
-                        iVehicleType = VEHICLE_TYPE_CAR;
-                }
-                if (iVehicleType == VEHICLE_TYPE_CAR || iVehicleType == VEHICLE_TYPE_BIKE)
-                {
-                    CAttributeZone *pZoneLikeAGarage = NULL;
-                    if (iVehicleType == VEHICLE_TYPE_BIKE && CCullZones::CamStairsForPlayer())
+                    if (((CVehicle*)pTargetEntity)->GetBaseVehicleType()!=VEHICLE_TYPE_TRAIN)
                     {
-                        if ((pZoneLikeAGarage = CCullZones::FindZoneWithStairsAttributeForPlayer()) != NULL)
-                            PretendPlayerInAGarage = true;
+                         NeedToRestoreCamera=true;
                     }
-                    if (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
+
+                }
+
+                if (NeedToRestoreCamera)
+                {
+                    Restore();
+                    m_bTargetJustCameOffTrain=true;
+                    m_bTargetJustBeenOnTrain=false;
+                    SetWideScreenOff();
+                }
+
+            }
+
+            if (pTargetEntity->GetIsTypeVehicle())
+            {
+                if (unk_8cc824>0)
+                {
+                    bool bCollisionCheckIsStillBad = false;
+
+
+
+                    if (bCollisionCheckIsStillBad)
                     {
-                        CObject *pDoor1, *pDoor2;
-                        if ((!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer == true) ||
-                            WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL)
+                    }
+                    else
+                    {
+                        ReqMode = unk_8cc824;
+                        unk_8cc824 = -1;
+                    }
+                }
+
+                if (((CVehicle*)pTargetEntity)->GetBaseVehicleType()==VEHICLE_TYPE_TRAIN)
+                {
+                    ReqMode=CCam::MODE_BEHINDCAR;
+                }
+                else
+                {
+                    if (((CVehicle*)pTargetEntity)->GetBaseVehicleType()==VEHICLE_TYPE_BOAT)
+                    {
+                        if ((pTargetEntity->GetModelIndex())!=460)
                         {
-                            if (pToGarageWeAreIn || pZoneLikeAGarage)
+                            TargetIsBoat=TRUE;
+                        }
+                    }
+
+                    if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
+                    && !(CReplay::Mode == 1) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
+                    && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
+                    {
+                        if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
+                            m_nCarZoom-=1;
+                        else
+                            m_nCarZoom+=1;
+
+                        if(m_nCarZoom>ZOOM_FIVE)
+                            m_nCarZoom = ZOOM_ZERO;
+                        else if(m_nCarZoom<ZOOM_ZERO)
+                            m_nCarZoom = ZOOM_FIVE;
+
+                        if(m_nCarZoom==ZOOM_FOUR)
+                        {
+                            if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
+                                m_nCarZoom = ZOOM_THREE;
+                            else
+                                m_nCarZoom = ZOOM_FIVE;
+                        }
+                        else if(m_nCarZoom==ZOOM_ZERO && m_bDisableFirstPersonInCar)
+                        {
+                            if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
+                                m_nCarZoom = ZOOM_FIVE;
+                            else
+                                m_nCarZoom = ZOOM_ONE;
+                        }
+                    }
+
+                    if(m_bFailedCullZoneTestPreviously && m_nCarZoom!=ZOOM_FOUR && m_nCarZoom!=ZOOM_ZERO)
+                    {
+                        ReqMode=CCam::MODE_CAM_ON_A_STRING;
+                    }
+                    int32 iVehicleType=((CVehicle*)pTargetEntity)->GetBaseVehicleType();
+
+                    if (iVehicleType==VEHICLE_TYPE_BOAT)
+                    {
+                        if ((pTargetEntity->GetModelIndex())==460)
+                        {
+                            iVehicleType=VEHICLE_TYPE_CAR;
+                        }
+                    }
+
+                    if(iVehicleType==VEHICLE_TYPE_CAR || iVehicleType==VEHICLE_TYPE_BIKE)
+                    {
+                        CAttributeZone* pZoneLikeAGarage = NULL;
+                        if(iVehicleType==VEHICLE_TYPE_BIKE && CCullZones::CamStairsForPlayer())
+                        {
+                            if((pZoneLikeAGarage=CCullZones::FindZoneWithStairsAttributeForPlayer()) !=NULL)
                             {
-                                PlayerPosition = pTargetEntity->GetPosition();
-                                if (pToGarageWeAreIn)
-                                {
-                                    pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
-                                    // invented order (cam3): each arm's `DoorWeAreUnder = 1;` first, here and in
-                                    // the ped block (Android has it last); needs a FAKEMATCH tag if accepted
-                                    if (pDoor1)
-                                    {
-                                        DoorWeAreUnder = 1;
-                                        CenterOfDoorOne.x = pDoor1->GetPosition().x;
-                                        CenterOfDoorOne.y = pDoor1->GetPosition().y;
-                                        CenterOfDoorOne.z = 0.0f;
-                                    }
-                                    else if (pDoor2)
-                                    {
-                                        DoorWeAreUnder = 2;
-                                    }
-                                    else
-                                    {
-                                        DoorWeAreUnder = 1;
-                                        CenterOfDoorOne.x = pTargetEntity->GetPosition().x;
-                                        CenterOfDoorOne.y = pTargetEntity->GetPosition().y;
-                                        CenterOfDoorTwo.z = 0.0f;
-                                    }
-                                }
-                                else
-                                {
-                                    DoorWeAreUnder = 1;
-                                    CenterOfDoorOne = Cams[ActiveCam].Source;
-                                    // invented placement (cc2): Android copies PlayerPosition into CenterOfGarage
-                                    // ahead of `if (pToGarageWeAreIn)`; this one needs a FAKEMATCH tag if accepted
-                                    CenterOfGarage = PlayerPosition;
-                                    if ((CenterOfGarage - CenterOfDoorOne).Magnitude2D() > 15.0f)
-                                    {
-                                        bool bFoundExitDirn = true;
-                                        CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
-                                        vecTestExitDirn.z = 0.0f;
-                                        vecTestExitDirn.Normalise();
-                                        float fMaxZoneDim = MAX(ABS(pZoneLikeAGarage->ZoneDef.Vec1X) +
-                                                                    ABS(pZoneLikeAGarage->ZoneDef.Vec2X),
-                                                                ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) +
-                                                                    ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
-                                        CVector vecTestExitPos =
-                                            pTargetEntity->GetPosition() + (2.0f * fMaxZoneDim) * vecTestExitDirn;
-                                        if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos,
-                                                                           true, false, false, false, false, false,
-                                                                           true))
-                                        {
-                                            vecTestExitPos =
-                                                pTargetEntity->GetPosition() - (2.0f * fMaxZoneDim) * vecTestExitDirn;
-                                            if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(),
-                                                                               vecTestExitPos, true, false, false,
-                                                                               false, false, false, true))
-                                                bFoundExitDirn = false;
-                                        }
-                                        if (bFoundExitDirn)
-                                            CenterOfDoorOne = vecTestExitPos;
-                                    }
-                                }
-
-                                if (pToGarageWeAreIn)
-                                {
-                                    CenterOfGarage =
-                                        CVector((pToGarageWeAreIn->MinX + pToGarageWeAreIn->MaxX) * 0.5f,
-                                                (pToGarageWeAreIn->MinY + pToGarageWeAreIn->MaxY) * 0.5f, 0.0f);
-                                }
-                                else if (pZoneLikeAGarage)
-                                {
-                                    CenterOfDoorOne.z = 0.0f;
-                                }
-                                else
-                                {
-                                    CenterOfDoorOne.z = 0.0f;
-                                    CenterOfGarage = CVector(pTargetEntity->GetPosition().x,
-                                                             pTargetEntity->GetPosition().y, 0.0f);
-                                }
-
-                                if (DoorWeAreUnder == 1)
-                                    DoorFront = CenterOfDoorOne - CenterOfGarage;
-                                else
-                                    DoorFront = CenterOfDoorTwo - CenterOfGarage;
-
-                                bool GroundFound;
-                                float GroundZ = 0.0f;
-                                float HeightUp = 3.1f;
-                                PlayerPosition = pTargetEntity->GetPosition();
-                                GroundZ = CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
-                                                                        &GroundFound, NULL);
-                                DoorFront.z = 0.0f;
-                                DoorFront.Normalise();
-
-                                CVector door1(0.0f, 0.0f, 0.0f);
-                                CVector door2(0.0f, 0.0f, 0.0f);
-                                CVector directionOfDoor1;
-                                CVector directionOfDoor2;
-                                CVector doorDir;
-                                if (pDoor1)
-                                {
-                                    door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                                    directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
-                                    doorDir = directionOfDoor1;
-                                }
-                                if (pDoor2)
-                                {
-                                    door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                                    directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
-                                    doorDir = directionOfDoor2;
-                                }
-                                CVector posForCamera;
-                                if (pDoor1)
-                                {
-                                    if (pDoor2)
-                                        posForCamera = door1 + (door2 - door1) * 0.5f;
-                                    else
-                                        posForCamera = door1;
-                                }
-                                else if (pDoor2)
-                                {
-                                    posForCamera = door2;
-                                }
-                                else
-                                {
-                                    posForCamera = PlayerPosition;
-                                    doorDir = PlayerPosition - CenterOfGarage;
-                                    doorDir.z = 0.0f;
-                                    doorDir.Normalise();
-                                }
-                                // PC keeps the length negated (-10) and adds it
-                                static float gLenFromDoor = -10.0f;
-                                static float gHeightFromDoor = 2.0f;
-                                // invented (cam4): the end position goes into TheCamPosition, not into posForCamera
-                                // as Android has it (the original's arms store posForCamera in one slot and
-                                // SetCamPositionForFixedMode reads another, the one CenterOfDoorOne and TheCamPosition
-                                // share); here and in the ped block; needs a FAKEMATCH tag if accepted
-                                TheCamPosition = posForCamera + doorDir * gLenFromDoor;
-                                TheCamPosition.z += gHeightFromDoor;
-                                SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
-                                m_bGarageFixedCamPositionSet = true;
+                                PretendPlayerInAGarage=true;
                             }
                         }
 
-                        if ((CGarages::CameraShouldBeOutside() || PretendPlayerInAGarage) &&
-                            m_bGarageFixedCamPositionSet == true &&
-                            (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL))
+                        if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
                         {
-                            if (pToGarageWeAreIn || pZoneLikeAGarage)
+                            CObject *pDoor1, *pDoor2;
+                            if((m_bGarageFixedCamPositionSet==false && m_bLookingAtPlayer==true) || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
                             {
-                                ReqMode = CCam::MODE_FIXED;
-                                m_bPlayerIsInGarage = true;
+                                if(pToGarageWeAreIn!=NULL || pZoneLikeAGarage!=NULL)
+                                {
+                                    PlayerPosition=pTargetEntity->GetPosition();
+
+                                    if(pToGarageWeAreIn!=NULL)
+                                    {
+
+                                        pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
+
+                                        if  (pDoor1!=NULL)
+                                        {
+                                            DoorWeAreUnder=1;
+                                            CenterOfDoorOne.x= pDoor1->GetPosition().x;
+                                            CenterOfDoorOne.y= pDoor1->GetPosition().y;
+                                            CenterOfDoorOne.z=0;
+                                            PlayerPosition.z=0;
+                                            DistanceCarToDoorOne=(PlayerPosition - CenterOfDoorOne).Magnitude();
+                                        }
+                                        else if (pDoor2!=NULL)
+                                        {
+                                            if (DoorWeAreUnder==1)
+                                            {
+                                                CenterOfDoorTwo.x=pDoor2->GetPosition().x;
+                                                CenterOfDoorTwo.y=pDoor2->GetPosition().y;
+                                                CenterOfDoorTwo.z=0;
+                                                PlayerPosition.z=0;
+                                                DistanceCarToDoorTwo=(PlayerPosition - CenterOfDoorTwo).Magnitude();
+                                                if (DistanceCarToDoorTwo<DistanceCarToDoorOne)
+                                                {
+                                                    DoorWeAreUnder=2;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                DoorWeAreUnder=2;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            DoorWeAreUnder=1;
+                                            CenterOfDoorOne.x=pTargetEntity->GetPosition().x;
+                                            CenterOfDoorOne.y=pTargetEntity->GetPosition().y;
+                                            CenterOfDoorTwo.z=0;
+                                        }
+                                    }
+                                    else
+                                    {
+
+                                        DoorWeAreUnder=1;
+                                        CenterOfDoorOne=Cams[ActiveCam].Source;
+                                        CenterOfGarage=PlayerPosition;//pZoneLikeAGarage->ZoneDef.FindCenter();
+                                        if((CenterOfGarage - CenterOfDoorOne).Magnitude2D() > 15.0f)
+                                        {
+                                            bool bFoundExitDirn = true;
+                                            CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
+                                            vecTestExitDirn.z = 0.0f;
+                                            vecTestExitDirn.Normalise();
+
+                                            float fMaxZoneDim = MAX( ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X), ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
+
+                                            CVector vecTestExitPos = pTargetEntity->GetPosition() + 2.0f*fMaxZoneDim*vecTestExitDirn;
+                                            if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos, true, false, false, false, false, false, true))
+                                            {
+                                                vecTestExitPos = pTargetEntity->GetPosition() - 2.0f*fMaxZoneDim*vecTestExitDirn;
+                                                if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos, true, false, false, false, false, false, true))
+                                                {
+                                                    bFoundExitDirn = false;
+                                                }
+                                            }
+
+                                            if(bFoundExitDirn)
+                                                CenterOfDoorOne = vecTestExitPos;
+                                        }
+                                    }
+
+                                    if(pToGarageWeAreIn!=NULL)
+                                    {
+                                        CenterOfGarage=CVector((pToGarageWeAreIn->MinX+pToGarageWeAreIn->MaxX)/2, (pToGarageWeAreIn->MinY+pToGarageWeAreIn->MaxY)/2, 0);
+                                    }
+                                    else
+                                    {
+                                        CenterOfDoorOne.z=0.0f;
+                                        if(pZoneLikeAGarage==NULL)
+                                        {
+                                            CenterOfGarage=CVector(pTargetEntity->GetPosition().x, pTargetEntity->GetPosition().y, 0);
+                                        }
+                                    }
+
+                                    if (DoorWeAreUnder==1)
+                                    {
+                                        DoorFront=CenterOfDoorOne-CenterOfGarage;
+                                    }
+                                    else
+                                    {
+
+                                        DoorFront=CenterOfDoorTwo-CenterOfGarage;
+                                    }
+
+                                    bool GroundFound;
+                                    float GroundZ=0.0f;
+                                    float HeightUp=3.1f;
+                                    PlayerPosition=pTargetEntity->GetPosition();
+                                    GroundZ=CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z, &GroundFound, NULL);
+                                    if (GroundFound==false)
+                                    {
+                                        GroundZ=PlayerPosition.z-0.20f;
+                                    }
+                                    DoorFront.z=0;
+                                    DoorFront.Normalise();
+
+                                    if (DoorWeAreUnder==1)
+                                    {
+                                        if(pToGarageWeAreIn==NULL && pZoneLikeAGarage!=NULL)
+                                        {
+                                            CamDistanceAwayForGarage = 3.75f + 0.7f*MAX( ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X), ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
+                                            TheCamPosition = CenterOfGarage + CamDistanceAwayForGarage*DoorFront;
+                                        }
+                                        else
+                                        {
+                                            TheCamPosition=CenterOfDoorOne+(CamDistanceAwayForGarage*DoorFront);
+                                        }
+                                    }
+                                    else
+                                    {
+
+                                        TheCamPosition=CenterOfDoorTwo+(CamDistanceAwayForGarage*DoorFront);
+                                    }
+                                    TheCamPosition.z=GroundZ+HeightUp;
+
+                                    CVector player;
+                                    CVector door1(0,0,0);
+                                    CVector door2(0,0,0);
+                                    CVector directionOfDoor1;
+                                    CVector directionOfDoor2;
+                                    CVector doorDir;
+
+                                    if (pDoor1)
+                                    {
+                                        door1 = pDoor1->GetRelatedDummy()->GetPosition();
+                                        directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                        doorDir = directionOfDoor1;
+                                    }
+
+                                    if (pDoor2)
+                                    {
+                                        door2 = pDoor2->GetRelatedDummy()->GetPosition();
+                                        directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                        doorDir = directionOfDoor2;
+                                    }
+
+                                    CVector posForCamera;
+                                    if (pDoor1)
+                                    {
+                                        if (pDoor2)
+                                            posForCamera = (door2-door1)*0.5f + door1;
+                                        else
+                                            posForCamera = door1;
+                                    }
+                                    else if (pDoor2)
+                                    {
+                                        posForCamera = door2;
+                                    }
+                                    else
+                                    {
+                                        posForCamera = PlayerPosition;
+                                        doorDir = posForCamera-CenterOfGarage;
+                                        doorDir.z = 0.0f;
+                                        doorDir.Normalise();
+                                    }
+
+                                    static float gLenFromDoor = -10.0f;
+                                    static float gHeightFromDoor = 2.0f;
+                                    TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                                    TheCamPosition.z += gHeightFromDoor;
+
+                                    SetCamPositionForFixedMode((TheCamPosition),CVector(0,0,0));
+
+                                    m_bGarageFixedCamPositionSet=true;
+                                }
+                            }
+
+                            if((CGarages::CameraShouldBeOutside() || PretendPlayerInAGarage) && m_bGarageFixedCamPositionSet==true && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))
+                            {
+                                if(pToGarageWeAreIn!=NULL || pZoneLikeAGarage!=NULL)
+                                {
+                                    ReqMode=CCam::MODE_FIXED;
+                                    m_bPlayerIsInGarage=true;
+                                }
+                            }
+                            else
+                            {
+                                if(m_bPlayerIsInGarage)
+                                {
+                                    m_bJustCameOutOfGarage=true;
+                                    m_bPlayerIsInGarage=false;
+                                }
+                                ReqMode=CCam::MODE_CAM_ON_A_STRING;
                             }
                         }
                         else
                         {
                             if (m_bPlayerIsInGarage)
                             {
-                                m_bJustCameOutOfGarage = true;
-                                m_bPlayerIsInGarage = false;
+                                m_bJustCameOutOfGarage=true;
+                                m_bPlayerIsInGarage=false;
                             }
-                            ReqMode = CCam::MODE_CAM_ON_A_STRING;
+                            pDoorWeAreUnder=NULL;
+                            m_bGarageFixedCamPositionSet=false;
+                            ReqMode=CCam::MODE_CAM_ON_A_STRING;
+                        }
+                    }
+                    else if(iVehicleType==VEHICLE_TYPE_BOAT)
+                    {
+                        ReqMode=CCam::MODE_BEHINDBOAT;
+                    }
+
+                    eVehicleAppearance VehicleApperance=((CVehicle*)(pTargetEntity))->GetVehicleAppearance();
+                    int PositionInArray=0;
+                    GetArrPosForVehicleType(VehicleApperance, PositionInArray);
+
+
+                    if ((m_nCarZoom==ZOOM_ZERO)&&(!m_bPlayerIsInGarage))
+                    {
+                        m_fCarZoomBase=0.0f;
+                        ReqMode=CCam::MODE_1STPERSON;
+                    }
+                    else if (m_nCarZoom==ZOOM_ONE)
+                        m_fCarZoomBase = ZOOM_ONE_DISTANCE[PositionInArray];
+                    else if (m_nCarZoom==ZOOM_TWO)
+                        m_fCarZoomBase = ZOOM_TWO_DISTANCE[PositionInArray];
+                    else if (m_nCarZoom==ZOOM_THREE)
+                        m_fCarZoomBase = ZOOM_THREE_DISTANCE[PositionInArray];
+
+                    if ((m_nCarZoom==ZOOM_FOUR)&&(!m_bPlayerIsInGarage))
+                    {
+                        m_fCarZoomBase=1.0f;
+                    }
+                    if(m_fCarZoomTotal==0.0f)
+                        m_fCarZoomTotal = m_fCarZoomBase;
+
+
+                    if(m_bUseScriptZoomValueCar==true)
+                    {
+                        if(m_fCarZoomSmoothed < m_fCarZoomValueScript)
+                        {
+                            m_fCarZoomSmoothed = MIN(m_fCarZoomValueScript, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        }
+                        else
+                        {
+                            m_fCarZoomSmoothed = MAX(m_fCarZoomValueScript, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        }
+                    }
+                    else if(m_bFailedCullZoneTestPreviously)
+                    {
+                        float ZoomedInVal=-0.65f;
+                        CarTargetCloseHeightOffset=0.65f;
+                        if (m_fCarZoomSmoothed < ZoomedInVal)
+                        {
+                            m_fCarZoomSmoothed = MIN(ZoomedInVal, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        }
+                        else
+                        {
+                            m_fCarZoomSmoothed = MAX(ZoomedInVal, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        }
+                    }
+                    else
+                    {
+                        if (m_fCarZoomSmoothed < m_fCarZoomBase)
+                        {
+                            m_fCarZoomSmoothed = MIN(m_fCarZoomBase, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        }
+                        else
+                        {
+                            m_fCarZoomSmoothed = MAX(m_fCarZoomBase, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        }
+
+                        if ((m_nCarZoom==ZOOM_THREE)&&(m_fCarZoomBase==0.0f))
+                        {
+                            m_fCarZoomSmoothed = m_fCarZoomBase;
+                        }
+                    }
+
+                    WellBufferMe(CarTargetCloseHeightOffset, &(Cams[ActiveCam].field_64), &(Cams[ActiveCam].field_68), 0.1f, 0.25f, false);
+
+                }
+            }
+            else if(pTargetEntity->GetIsTypePed())
+            {
+
+                if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
+                && !(CReplay::Mode == 1) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
+                && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
+                {
+                    if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
+                        m_nPedZoom-=1;
+                    else
+                        m_nPedZoom+=1;
+
+                    if(m_nPedZoom > ZOOM_THREE)
+                        m_nPedZoom=ZOOM_ONE;
+                    else if(m_nPedZoom < ZOOM_ONE)
+                        m_nPedZoom=ZOOM_THREE;
+                }
+
+                ReqMode = CCam::MODE_FOLLOWPED;
+
+
+                if(((m_bLookingAtPlayer==true)||(m_bEnable1rstPersonCamCntrlsScript))&&(pTargetEntity->GetIsTypePed())&&((m_WideScreenOn==false)||(m_bEnable1rstPersonCamCntrlsScript))
+                && Cams[0].Using3rdPersonMouseCam()==false)
+                {
+                    if(FindPlayerPed()->GetPedIntelligence()->GetTaskSecondaryAttack()==NULL
+                    && (CPad::GetPad(0)->LookAroundLeftRight()!=0 || CPad::GetPad(0)->LookAroundUpDown()!=0))
+                    {
+                    }
+
+                    if(_pad1f[0])
+                    {
+                        if(CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown()
+                        || CPad::GetPad(0)->GetButtonSquare() || CPad::GetPad(0)->GetButtonTriangle()
+                        || CPad::GetPad(0)->GetButtonCross() || CPad::GetPad(0)->GetButtonCircle()
+                        || CPad::GetPad(0)->GetSelect())
+                        {
+                            _pad1f[0]=false;
+                        }
+                        else
+                        {
+                            if ((CTimer::GetTimeInMilliseconds()-m_uiFirstPersonCamLastInputTime)>2850.0f)
+                            {
+                                _pad1f[0]=false;
+                            }
+                            else if (CPad::GetPad(0)->TargetJustDown())
+                            {
+                                _pad1f[0]=false;
+                                _pad1f[1]=true;
+                            }
+                        }
+                    }
+                }
+                else
+                    _pad1f[0]=false;
+
+                if (FindPlayerPed()->IsPedInControl()==false || FindPlayerPed()->GetPlayerData()->m_moveBlendRatio > 0.0f)
+                    _pad1f[0]=false;
+
+                if (_pad1f[0])
+                {
+                    ReqMode=CCam::MODE_1STPERSON;
+                    DisableControlsCamera(CPad::GetPad(0));
+                }
+
+                switch(m_nPedZoom)
+                {
+                    case ZOOM_ONE:
+                        m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundOne;
+                        break;
+                    case ZOOM_THREE:
+                        m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundThree;
+                        break;
+                    case ZOOM_TWO:
+                    default:
+                        m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundTwo;
+                        break;
+                }
+
+                if(m_bUseScriptZoomValuePed==true)
+                {
+                    if(m_fPedZoomSmoothed < m_fPedZoomValueScript)
+                        m_fPedZoomSmoothed = MIN(m_fPedZoomValueScript,  m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                    else
+                        m_fPedZoomSmoothed = MAX(m_fPedZoomValueScript,  m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                }
+                else if(m_bFailedCullZoneTestPreviously)
+                {
+                    static float PedZoomedInVal=0.5f;
+                    PedTargetCloseHeightOffset=0.7f;
+                    if(m_fPedZoomSmoothed < PedZoomedInVal)
+                        m_fPedZoomSmoothed = MIN(PedZoomedInVal, m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                    else
+                        m_fPedZoomSmoothed = MAX(PedZoomedInVal, m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                }
+                else
+                {
+                    if(m_fPedZoomSmoothed < m_fPedZoomBase)
+                        m_fPedZoomSmoothed = MIN(m_fPedZoomBase, m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                    else
+                        m_fPedZoomSmoothed = MAX(m_fPedZoomBase, m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+
+                    if(m_nPedZoom==ZOOM_THREE && m_fPedZoomBase==0.0f)
+                    {
+                        m_fPedZoomSmoothed = m_fPedZoomBase;
+                    }
+                }
+
+                WellBufferMe(PedTargetCloseHeightOffset, &(Cams[ActiveCam].field_5c), &(Cams[ActiveCam].field_60), 0.1f, 0.025, false);
+
+                CAttributeZone* pZoneLikeAGarage = NULL;
+                if(CCullZones::CamStairsForPlayer())
+                {
+                    if((pZoneLikeAGarage=CCullZones::FindZoneWithStairsAttributeForPlayer()) !=NULL)
+                    {
+                        PretendPlayerInAGarage=true;
+                    }
+                }
+                if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
+                {
+                    if ((m_bGarageFixedCamPositionSet==false)&&(m_bLookingAtPlayer==true))
+                    {
+                        if ((pToGarageWeAreIn!=NULL)||(PretendPlayerInAGarage))
+                        {
+                            if (pToGarageWeAreIn!=NULL)
+                            {
+                                PlayerPosition=pTargetEntity->GetPosition();
+
+                                CObject *pDoor1, *pDoor2;
+                                pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
+
+                                if  (pDoor1!=NULL)
+                                {
+                                    DoorWeAreUnder=1;
+                                    CenterOfDoorOne.x=pDoor1->GetPosition().x;
+                                    CenterOfDoorOne.y=pDoor1->GetPosition().y;
+                                    CenterOfDoorOne.z=0;
+                                    PlayerPosition.z=0;
+                                    DistanceCarToDoorOne=(PlayerPosition - CenterOfDoorOne).Magnitude();
+                                }
+                                else if (pDoor2!=NULL)
+                                {
+                                    if (DoorWeAreUnder==1)
+                                    {
+                                        CenterOfDoorTwo.x=pDoor2->GetPosition().x;
+                                        CenterOfDoorTwo.y=pDoor2->GetPosition().y;
+                                        CenterOfDoorTwo.z=0;
+                                        PlayerPosition.z=0;
+                                        DistanceCarToDoorTwo=(PlayerPosition - CenterOfDoorTwo).Magnitude();
+                                        if (DistanceCarToDoorTwo<DistanceCarToDoorOne)
+                                        {
+                                            DoorWeAreUnder=2;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        DoorWeAreUnder=2;
+                                    }
+                                }
+                                else
+                                {
+                                    DoorWeAreUnder=1;
+                                    CenterOfDoorOne.x=pTargetEntity->GetPosition().x;
+                                    CenterOfDoorOne.y=pTargetEntity->GetPosition().y;
+                                    CenterOfDoorTwo.z=0;
+                                }
+                            }
+                            else
+                            {
+
+                                DoorWeAreUnder=1;
+                                CenterOfDoorOne=Cams[ActiveCam].Source;
+
+                                if(pZoneLikeAGarage)
+                                {
+                                    CenterOfGarage=pZoneLikeAGarage->ZoneDef.FindCenter();
+                                    {
+                                        bool bFoundExitDirn = true;
+                                        CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
+                                        vecTestExitDirn.z = 0.0f;
+                                        vecTestExitDirn.Normalise();
+
+                                        float fMaxZoneDim = MAX( ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X), ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
+
+                                        CVector vecTestExitPos = pTargetEntity->GetPosition() + 2.0f*fMaxZoneDim*vecTestExitDirn;
+                                        if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos, true, false, false, false, false, false, true))
+                                        {
+                                            vecTestExitPos = pTargetEntity->GetPosition() - 2.0f*fMaxZoneDim*vecTestExitDirn;
+                                            if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos, true, false, false, false, false, false, true))
+                                            {
+                                                bFoundExitDirn = false;
+                                            }
+                                        }
+
+                                        if(bFoundExitDirn)
+                                            CenterOfDoorOne = vecTestExitPos;
+                                    }
+                                }
+                            }
+
+                            if (pToGarageWeAreIn!=NULL)
+                            {
+                                CenterOfGarage=CVector((pToGarageWeAreIn->MinX+pToGarageWeAreIn->MaxX)/2, (pToGarageWeAreIn->MinY+pToGarageWeAreIn->MaxY)/2, 0);
+                            }
+                            else
+                            {
+                                CenterOfDoorOne.z=0.0f;
+                                if(pZoneLikeAGarage==NULL)
+                                {
+                                    CenterOfGarage=CVector(pTargetEntity->GetPosition().x, pTargetEntity->GetPosition().y, 0);
+                                }
+                            }
+
+                            if (DoorWeAreUnder==1)
+                            {
+                                DoorFront=CenterOfDoorOne-CenterOfGarage;
+                            }
+                            else
+                            {
+
+                                DoorFront=CenterOfDoorTwo-CenterOfGarage;
+                            }
+
+                            bool GroundFound;
+                            float GroundZ=0.0f;
+                            float HeightUp=3.1f;
+                            PlayerPosition=pTargetEntity->GetPosition();
+                            GroundZ=CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z, &GroundFound, NULL);
+                            if (GroundFound==false)
+                            {
+                                GroundZ=PlayerPosition.z-0.20f;
+                            }
+                            DoorFront.z=0;
+
+
+                            if (DoorWeAreUnder==1)
+                            {
+                                if ((pToGarageWeAreIn==NULL)&&(PretendPlayerInAGarage))
+                                {
+                                    DoorFront.Normalise();
+                                    if(pZoneLikeAGarage)
+                                    {
+                                        CamDistanceAwayForGarage = 3.75f + 0.7f*MAX( ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X), ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
+                                        TheCamPosition = CenterOfGarage + CamDistanceAwayForGarage*DoorFront;
+                                    }
+                                    else
+                                    {
+                                        CamDistanceAwayForGarage=3.75f;
+                                        TheCamPosition = CenterOfDoorOne + CamDistanceAwayForGarage*DoorFront;
+                                    }
+                                }
+                                else
+                                {
+                                    DoorFront.Normalise();
+                                    TheCamPosition=CenterOfDoorOne+(CamDistanceAwayForGarage*DoorFront);
+                                }
+                            }
+                            else
+                            {
+
+                                DoorFront.Normalise();
+                                TheCamPosition=CenterOfDoorTwo+(CamDistanceAwayForGarage*DoorFront);
+                            }
+
+                            if ((m_nPedZoom==ZOOM_FOUR)&&(!PretendPlayerInAGarage))
+                            {
+                                TheCamPosition=CenterOfGarage;
+                                TheCamPosition.z+=FindPlayerPed()->GetPosition().z + 2.1f;
+                                if (pToGarageWeAreIn!=NULL)
+                                {
+                                    if (TheCamPosition.z>pToGarageWeAreIn->MaxX)
+                                    {
+                                        TheCamPosition.z=pToGarageWeAreIn->MaxX;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                TheCamPosition.z=GroundZ+HeightUp;
+                            }
+
+                            SetCamPositionForFixedMode((TheCamPosition),CVector(0,0,0));
+                            m_bGarageFixedCamPositionSet=true;
+                        }
+
+                        CVector player;
+                        CVector door1(0,0,0);
+                        CVector door2(0,0,0);
+                        CVector directionOfDoor1;
+                        CVector directionOfDoor2;
+                        CVector doorDir;
+
+                        if (pToGarageWeAreIn!=NULL)
+                        {
+                            CObject *pDoor1, *pDoor2;
+                            pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
+
+                            if (pDoor1)
+                            {
+                                door1 = pDoor1->GetRelatedDummy()->GetPosition();
+                                directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                doorDir = directionOfDoor1;
+                            }
+
+                            if (pDoor2)
+                            {
+                                door2 = pDoor2->GetRelatedDummy()->GetPosition();
+                                directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                doorDir = directionOfDoor2;
+                            }
+
+                            CVector posForCamera;
+                            if (pDoor1)
+                            {
+                                if (pDoor2)
+                                    posForCamera = (door2-door1)*0.5f + door1;
+                                else
+                                    posForCamera = door1;
+                            }
+                            else if (pDoor2)
+                            {
+                                posForCamera = door2;
+                            }
+                            else
+                            {
+                                posForCamera = PlayerPosition;
+                                doorDir = posForCamera-CenterOfGarage;
+                                doorDir.z = 0.0f;
+                                doorDir.Normalise();
+                            }
+
+                            static float gLenFromDoor = -10.0f;
+                            static float gHeightFromDoor = 2.0f;
+                            TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                            TheCamPosition.z += gHeightFromDoor;
+
+                            SetCamPositionForFixedMode((TheCamPosition),CVector(0,0,0));
+                            m_bGarageFixedCamPositionSet=true;
+                        }
+                    }
+
+                    if (((CGarages::CameraShouldBeOutside()||(PretendPlayerInAGarage))&&(m_bLookingAtPlayer==true)&&(m_bGarageFixedCamPositionSet==true)))
+                    {
+                        if ((pToGarageWeAreIn!=NULL)||(PretendPlayerInAGarage))
+                        {
+                            ReqMode=CCam::MODE_FIXED;
+                            m_bPlayerIsInGarage=true;
                         }
                     }
                     else
                     {
                         if (m_bPlayerIsInGarage)
                         {
-                            m_bJustCameOutOfGarage = true;
-                            m_bPlayerIsInGarage = false;
+                            m_bJustCameOutOfGarage=true;
+                            m_bPlayerIsInGarage=false;
                         }
-                        m_bGarageFixedCamPositionSet = false;
-                        ReqMode = CCam::MODE_CAM_ON_A_STRING;
-                    }
-                }
-                else if (iVehicleType == VEHICLE_TYPE_BOAT)
-                {
-                    ReqMode = CCam::MODE_BEHINDBOAT;
-                }
-
-                int PositionInArray = 0;
-                eVehicleAppearance VehicleApperance = ((CVehicle *)pTargetEntity)->GetVehicleAppearance();
-                GetArrPosForVehicleType(VehicleApperance, PositionInArray);
-                if (m_nCarZoom == ZOOM_ZERO && !m_bPlayerIsInGarage)
-                {
-                    m_fCarZoomBase = 0.0f;
-                    ReqMode = CCam::MODE_1STPERSON;
-                }
-                else if (m_nCarZoom == ZOOM_ONE)
-                    m_fCarZoomBase = ZOOM_ONE_DISTANCE[PositionInArray];
-                else if (m_nCarZoom == ZOOM_TWO)
-                    m_fCarZoomBase = ZOOM_TWO_DISTANCE[PositionInArray];
-                else if (m_nCarZoom == ZOOM_THREE)
-                    m_fCarZoomBase = ZOOM_THREE_DISTANCE[PositionInArray];
-                if (m_nCarZoom == ZOOM_FOUR && !m_bPlayerIsInGarage)
-                    m_fCarZoomBase = 1.0f;
-                if (m_fCarZoomTotal == 0.0f)
-                    m_fCarZoomTotal = m_fCarZoomBase;
-
-                if (m_bUseScriptZoomValueCar == true)
-                {
-                    if (m_fCarZoomSmoothed < m_fCarZoomValueScript)
-                        m_fCarZoomSmoothed =
-                            MIN(m_fCarZoomValueScript, m_fCarZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                    else
-                        m_fCarZoomSmoothed =
-                            MAX(m_fCarZoomValueScript, m_fCarZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-                }
-                else if (m_bFailedCullZoneTestPreviously)
-                {
-                    float ZoomedInVal = -0.65f;
-                    CarTargetCloseHeightOffset = 0.65f;
-                    if (m_fCarZoomSmoothed < ZoomedInVal)
-                        m_fCarZoomSmoothed = MIN(ZoomedInVal, m_fCarZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                    else
-                        m_fCarZoomSmoothed = MAX(ZoomedInVal, m_fCarZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-                }
-                else
-                {
-                    if (m_fCarZoomSmoothed < m_fCarZoomBase)
-                        m_fCarZoomSmoothed = MIN(m_fCarZoomBase, m_fCarZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                    else
-                        m_fCarZoomSmoothed = MAX(m_fCarZoomBase, m_fCarZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-                    if (m_nCarZoom == ZOOM_THREE && m_fCarZoomBase == 0.0f)
-                        m_fCarZoomSmoothed = m_fCarZoomBase;
-                }
-                WellBufferMe(CarTargetCloseHeightOffset, &Cams[ActiveCam].field_64, &Cams[ActiveCam].field_68, 0.1f,
-                             0.25f, false);
-            }
-        }
-        else if (pTargetEntity->GetIsTypePed())
-        {
-            if ((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown()) &&
-                CReplay::Mode != 1 && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !field_1f &&
-                (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) &&
-                !CGameLogic::IsCoopGameGoingOn())
-            {
-                if (CPad::GetPad(0)->CycleCameraModeUpJustDown())
-                    m_nPedZoom--;
-                else
-                    m_nPedZoom++;
-                if (m_nPedZoom > ZOOM_THREE)
-                    m_nPedZoom = ZOOM_ONE;
-                else if (m_nPedZoom < ZOOM_ONE)
-                    m_nPedZoom = ZOOM_THREE;
-            }
-
-            ReqMode = CCam::MODE_FOLLOWPED;
-
-            // PC-only: first person on foot
-            if ((m_bLookingAtPlayer == true || m_bEnable1rstPersonCamCntrlsScript) && pTargetEntity->GetIsTypePed() &&
-                (!m_WideScreenOn || m_bEnable1rstPersonCamCntrlsScript) && !Cams[0].Using3rdPersonMouseCam())
-            {
-                if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskManager().GetTaskSecondary(0) == NULL &&
-                    CPad::GetPad(0)->LookAroundLeftRight() == 0 && CPad::GetPad(0)->LookAroundUpDown() == 0)
-                {
-                }
-                if (field_1f)
-                {
-                    if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() ||
-                        CPad::GetPad(0)->NewState.ButtonSquare || CPad::GetPad(0)->NewState.ButtonTriangle ||
-                        CPad::GetPad(0)->NewState.ButtonCross || CPad::GetPad(0)->NewState.ButtonCircle ||
-                        CPad::GetPad(0)->NewState.Select ||
-                        (float)(CTimer::m_snTimeInMilliseconds - m_uiFirstPersonCamLastInputTime) > 2850.0f)
-                    {
-                        field_1f = false;
-                    }
-                    else if (CPad::GetPad(0)->TargetJustDown())
-                    {
-                        field_20 = true;
-                        field_1f = false;
-                    }
-                }
-            }
-            else
-            {
-                field_1f = false;
-            }
-            if (!FindPlayerPed(-1)->IsPedInControl() || FindPlayerPed(-1)->GetPlayerData()->m_moveBlendRatio > 0.0f)
-                field_1f = false;
-            if (field_1f)
-            {
-                ReqMode = CCam::MODE_1STPERSON;
-                DisableControlsCamera(CPad::GetPad(0));
-            }
-
-            switch (m_nPedZoom)
-            {
-            case ZOOM_ONE:
-                m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundOne;
-                break;
-            case ZOOM_THREE:
-                m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundThree;
-                break;
-            default:
-                m_fPedZoomBase = Cams[ActiveCam].m_fTargetZoomGroundTwo;
-                break;
-            }
-
-            if (m_bUseScriptZoomValuePed == true)
-            {
-                if (m_fPedZoomSmoothed < m_fPedZoomValueScript)
-                    m_fPedZoomSmoothed = MIN(m_fPedZoomValueScript, m_fPedZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                else
-                    m_fPedZoomSmoothed = MAX(m_fPedZoomValueScript, m_fPedZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-            }
-            else if (m_bFailedCullZoneTestPreviously)
-            {
-                static float PedZoomedInVal = 0.5f;
-                PedTargetCloseHeightOffset = 0.7f;
-                if (m_fPedZoomSmoothed < PedZoomedInVal)
-                    m_fPedZoomSmoothed = MIN(PedZoomedInVal, m_fPedZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                else
-                    m_fPedZoomSmoothed = MAX(PedZoomedInVal, m_fPedZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-            }
-            else
-            {
-                if (m_fPedZoomSmoothed < m_fPedZoomBase)
-                    m_fPedZoomSmoothed = MIN(m_fPedZoomBase, m_fPedZoomSmoothed + CTimer::GetTimeStep() * 0.12f);
-                else
-                    m_fPedZoomSmoothed = MAX(m_fPedZoomBase, m_fPedZoomSmoothed - CTimer::GetTimeStep() * 0.12f);
-                if (m_nPedZoom == ZOOM_THREE && m_fPedZoomBase == 0.0f)
-                    m_fPedZoomSmoothed = m_fPedZoomBase;
-            }
-            WellBufferMe(PedTargetCloseHeightOffset, &Cams[ActiveCam].field_5c, &Cams[ActiveCam].field_60, 0.1f,
-                         0.025f, false);
-
-            CAttributeZone *pZoneLikeAGarage = NULL;
-            if (CCullZones::CamStairsForPlayer())
-            {
-                if ((pZoneLikeAGarage = CCullZones::FindZoneWithStairsAttributeForPlayer()) != NULL)
-                    PretendPlayerInAGarage = true;
-            }
-            if (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
-            {
-                if (!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer == true)
-                {
-                    if (pToGarageWeAreIn || PretendPlayerInAGarage)
-                    {
-                        if (pToGarageWeAreIn)
-                        {
-                            // PC's pDoor1 starts out as the target (the original stores it before the call)
-                            CObject *pDoor1 = (CObject *)pTargetEntity, *pDoor2;
-                            pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
-                            if (pDoor1)
-                            {
-                                DoorWeAreUnder = 1;
-                                CenterOfDoorOne.x = pDoor1->GetPosition().x;
-                                CenterOfDoorOne.y = pDoor1->GetPosition().y;
-                                CenterOfDoorOne.z = 0.0f;
-                            }
-                            else if (pDoor2)
-                            {
-                                DoorWeAreUnder = 2;
-                            }
-                            else
-                            {
-                                DoorWeAreUnder = 1;
-                                CenterOfDoorOne.x = pTargetEntity->GetPosition().x;
-                                CenterOfDoorOne.y = pTargetEntity->GetPosition().y;
-                                CenterOfDoorTwo.z = 0.0f;
-                            }
-                        }
-                        else
-                        {
-                            DoorWeAreUnder = 1;
-                            CenterOfDoorOne = Cams[ActiveCam].Source;
-                            if (pZoneLikeAGarage)
-                            {
-                                CenterOfGarage = pZoneLikeAGarage->ZoneDef.FindCenter();
-                                // invented block (cam4), against the DWARF: libGTASA's block for these locals starts at
-                                // FindCenter's call (9744), but only in a block of their own is FindCenter's $T not
-                                // live with vecTestExitPos, so it takes the original's slot; needs a FAKEMATCH tag if
-                                // accepted
-                                {
-                                    bool bFoundExitDirn = true;
-                                    CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
-                                    vecTestExitDirn.z = 0.0f;
-                                    vecTestExitDirn.Normalise();
-                                    float fMaxZoneDim = MAX(
-                                        ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X),
-                                        ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
-                                    CVector vecTestExitPos =
-                                        pTargetEntity->GetPosition() + (2.0f * fMaxZoneDim) * vecTestExitDirn;
-                                    if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos,
-                                                                       true, false, false, false, false, false, true))
-                                    {
-                                        vecTestExitPos =
-                                            pTargetEntity->GetPosition() - (2.0f * fMaxZoneDim) * vecTestExitDirn;
-                                        if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(),
-                                                                           vecTestExitPos, true, false, false,
-                                                                           false, false, false, true))
-                                            bFoundExitDirn = false;
-                                    }
-                                    if (bFoundExitDirn)
-                                        CenterOfDoorOne = vecTestExitPos;
-                                }
-                            }
-                        }
-
-                        if (pToGarageWeAreIn)
-                        {
-                            CenterOfGarage = CVector((pToGarageWeAreIn->MinX + pToGarageWeAreIn->MaxX) * 0.5f,
-                                                     (pToGarageWeAreIn->MinY + pToGarageWeAreIn->MaxY) * 0.5f, 0.0f);
-                        }
-                        else if (pZoneLikeAGarage)
-                        {
-                            CenterOfDoorOne.z = 0.0f;
-                        }
-                        else
-                        {
-                            CenterOfDoorOne.z = 0.0f;
-                            CenterOfGarage =
-                                CVector(pTargetEntity->GetPosition().x, pTargetEntity->GetPosition().y, 0.0f);
-                        }
-
-                        if (DoorWeAreUnder == 1)
-                            DoorFront = CenterOfDoorOne - CenterOfGarage;
-                        else
-                            DoorFront = CenterOfDoorTwo - CenterOfGarage;
-
-                        bool GroundFound;
-                        float GroundZ;
-                        float HeightUp = 3.1f;
-                        PlayerPosition = pTargetEntity->GetPosition();
-                        GroundZ = CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
-                                                                &GroundFound, NULL);
-                        if (!GroundFound)
-                            GroundZ = PlayerPosition.z - 0.2f;
-                        DoorFront.z = 0.0f;
-
-                        if (DoorWeAreUnder == 1)
-                        {
-                            if (!pToGarageWeAreIn && PretendPlayerInAGarage)
-                            {
-                                DoorFront.Normalise();
-                                if (pZoneLikeAGarage)
-                                {
-                                    CamDistanceAwayForGarage =
-                                        0.7f * MAX(ABS(pZoneLikeAGarage->ZoneDef.Vec1X) +
-                                                       ABS(pZoneLikeAGarage->ZoneDef.Vec2X),
-                                                   ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) +
-                                                       ABS(pZoneLikeAGarage->ZoneDef.Vec2Y)) +
-                                        3.75f;
-                                    TheCamPosition = CenterOfGarage + CamDistanceAwayForGarage * DoorFront;
-                                }
-                                else
-                                {
-                                    CamDistanceAwayForGarage = 3.75f;
-                                    TheCamPosition = CenterOfDoorOne + CamDistanceAwayForGarage * DoorFront;
-                                }
-                            }
-                            else
-                            {
-                                DoorFront.Normalise();
-                                TheCamPosition = CenterOfDoorOne + CamDistanceAwayForGarage * DoorFront;
-                            }
-                        }
-                        else
-                        {
-                            DoorFront.Normalise();
-                            TheCamPosition = CenterOfDoorTwo + CamDistanceAwayForGarage * DoorFront;
-                        }
-
-                        if (m_nPedZoom == ZOOM_FOUR && !PretendPlayerInAGarage)
-                        {
-                            TheCamPosition = CenterOfGarage;
-                            TheCamPosition.z = TheCamPosition.z + FindPlayerPed(-1)->GetPosition().z + 2.1f;
-                            if (pToGarageWeAreIn)
-                            {
-                                if (TheCamPosition.z > pToGarageWeAreIn->MaxX)
-                                    TheCamPosition.z = pToGarageWeAreIn->MaxX;
-                            }
-                        }
-                        else
-                        {
-                            TheCamPosition.z = GroundZ + HeightUp;
-                        }
-                        SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
-                        m_bGarageFixedCamPositionSet = true;
-                    }
-                    CVector player = PlayerPosition;
-                    CVector door1(0.0f, 0.0f, 0.0f);
-                    CVector door2(0.0f, 0.0f, 0.0f);
-                    CVector directionOfDoor1;
-                    CVector directionOfDoor2;
-                    CVector doorDir;
-                    if (pToGarageWeAreIn)
-                    {
-                        CObject *pDoor1, *pDoor2;
-                        pToGarageWeAreIn->FindDoorsWithGarage(&pDoor1, &pDoor2);
-                        if (pDoor1)
-                        {
-                            door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                            directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
-                            doorDir = directionOfDoor1;
-                        }
-                        if (pDoor2)
-                        {
-                            door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                            directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
-                            doorDir = directionOfDoor2;
-                        }
-                        CVector posForCamera;
-                        if (pDoor1)
-                        {
-                            if (pDoor2)
-                                posForCamera = door1 + (door2 - door1) * 0.5f;
-                            else
-                                posForCamera = door1;
-                        }
-                        else if (pDoor2)
-                        {
-                            posForCamera = door2;
-                        }
-                        else
-                        {
-                            posForCamera = player;
-                            doorDir = player - CenterOfGarage;
-                            doorDir.z = 0.0f;
-                            doorDir.Normalise();
-                        }
-                        static float gLenFromDoor = -10.0f;
-                        static float gHeightFromDoor = 2.0f;
-                        // invented (cam4): TheCamPosition, as in the car block
-                        TheCamPosition = posForCamera + doorDir * gLenFromDoor;
-                        TheCamPosition.z += gHeightFromDoor;
-                        SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
-                        m_bGarageFixedCamPositionSet = true;
-                    }
-                }
-
-                if ((CGarages::CameraShouldBeOutside() || PretendPlayerInAGarage) && m_bLookingAtPlayer == true &&
-                    m_bGarageFixedCamPositionSet == true)
-                {
-                    if (pToGarageWeAreIn || PretendPlayerInAGarage)
-                    {
-                        ReqMode = CCam::MODE_FIXED;
-                        m_bPlayerIsInGarage = true;
+                        ReqMode=CCam::MODE_FOLLOWPED;
                     }
                 }
                 else
                 {
                     if (m_bPlayerIsInGarage)
                     {
-                        m_bJustCameOutOfGarage = true;
-                        m_bPlayerIsInGarage = false;
+                        m_bJustCameOutOfGarage=true;
+                        m_bPlayerIsInGarage=false;
                     }
-                    ReqMode = CCam::MODE_FOLLOWPED;
+                    m_bGarageFixedCamPositionSet=false;
                 }
-            }
-            else
-            {
-                if (m_bPlayerIsInGarage)
+
+                if(!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode!=CCam::MODE_NONE
+                && PlayerWeaponMode.Mode!=CCam::MODE_HELICANNON_1STPERSON
+                && PlayerWeaponMode.Mode!=CCam::MODE_AIMWEAPON_FROMCAR
+                && PlayerWeaponMode.Mode!=CCam::MODE_AIMWEAPON_ATTACHED
+                && !(PlayerWeaponMode.Mode==CCam::MODE_CAMERA && FindPlayerPed()->m_pAttachToEntity))
                 {
-                    m_bJustCameOutOfGarage = true;
-                    m_bPlayerIsInGarage = false;
+                    ClearPlayerWeaponMode();
                 }
-                m_bGarageFixedCamPositionSet = false;
-            }
 
-            if (!CPad::GetPad(0)->GetTarget() && PlayerWeaponMode.Mode != CCam::MODE_NONE &&
-                PlayerWeaponMode.Mode != CCam::MODE_HELICANNON_1STPERSON &&
-                PlayerWeaponMode.Mode != CCam::MODE_AIMWEAPON_FROMCAR &&
-                PlayerWeaponMode.Mode != CCam::MODE_AIMWEAPON_ATTACHED &&
-                (PlayerWeaponMode.Mode != CCam::MODE_CAMERA || !FindPlayerPed(-1)->m_pAttachToEntity))
-            {
-                ClearPlayerWeaponMode();
-            }
-
-            if (m_PlayerMode.Mode != CCam::MODE_NONE)
-                ReqMode = m_PlayerMode.Mode;
-
-            if (PlayerWeaponMode.Mode != CCam::MODE_NONE && !PretendPlayerInAGarage)
-            {
-                if (PlayerWeaponMode.Mode == CCam::MODE_SNIPER || PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
-                    PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                    PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
-                    PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
-                    PlayerWeaponMode.Mode == CCam::MODE_CAMERA || Cams[ActiveCam].GetWeaponFirstPersonOn())
+                if (m_PlayerMode.Mode != CCam::MODE_NONE)
                 {
-                    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_SEEK_CAR &&
-                        ReqMode != CCam::MODE_TOP_DOWN_PED && !Cams[ActiveCam].GetWeaponFirstPersonOn())
-                        ReqMode = CCam::MODE_FOLLOWPED;
-                    else
-                        ReqMode = PlayerWeaponMode.Mode;
+                    ReqMode = m_PlayerMode.Mode;
                 }
-                else if (ReqMode != CCam::MODE_TOP_DOWN_PED)
+
+                if ((PlayerWeaponMode.Mode != CCam::MODE_NONE)&&(PretendPlayerInAGarage==false))
                 {
-                    float Crim_Player_Cam_Angle = 0.0f;
-                    float CurrentDistOnGround = 0.0f;
-                    float DistanceOnGround = 0.0f;
-                    float Length = 0.0f;
-                    float CrimToPlayerDist = 0.0f;
-                    float PlayerToCamDistance = 0.0f;
-                    float PlayerToCrimAngle = 0.0f;
-                    float PlayerToCamAngle = 0.0f;
-                    bool TargetDyingOrDead = false;
-                    CVector PlayerPos = pTargetEntity->GetPosition();
-                    CVector PlayerToCrimVector = m_cvecAimingTargetCoors - PlayerPos;
-                    CVector PlayerToCamVector = Cams[ActiveCam].Source - PlayerPos;
-                    float DistToUseRePedStatus = 0.0f;
-                    if (FindPlayerPed(-1)->GetWeaponLockOnTarget() ||
-                        FindPlayerPed(-1)->GetPlayerData()->m_bFreeAiming)
+                    if(PlayerWeaponMode.Mode==CCam::MODE_SNIPER || PlayerWeaponMode.Mode==CCam::MODE_ROCKETLAUNCHER
+                    || PlayerWeaponMode.Mode==CCam::MODE_ROCKETLAUNCHER_HS || PlayerWeaponMode.Mode==CCam::MODE_M16_1STPERSON
+                    || PlayerWeaponMode.Mode==CCam::MODE_HELICANNON_1STPERSON || PlayerWeaponMode.Mode==CCam::MODE_SNIPER
+                    || PlayerWeaponMode.Mode==CCam::MODE_CAMERA || Cams[ActiveCam].GetWeaponFirstPersonOn())
                     {
-                        if (FindPlayerPed(-1)->GetWeaponLockOnTarget() &&
-                            FindPlayerPed(-1)->GetWeaponLockOnTarget()->GetIsTypePed() &&
-                            (((CPed *)FindPlayerPed(-1)->GetWeaponLockOnTarget())->GetPedState() == PED_DEAD ||
-                             ((CPed *)FindPlayerPed(-1)->GetWeaponLockOnTarget())->GetPedState() == PED_DIE))
+                        if ((CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState())==PED_SEEK_CAR)
                         {
-                            TargetDyingOrDead = true;
-                            DistToUseRePedStatus = unk_8ccf08;
-                        }
-                        CrimToPlayerDist = CMaths::Sqrt(PlayerToCrimVector.x * PlayerToCrimVector.x +
-                                                        PlayerToCrimVector.y * PlayerToCrimVector.y);
-                        PlayerToCamAngle = CGeneral::GetATanOfXY(PlayerToCamVector.x, PlayerToCamVector.y);
-                        PlayerToCrimAngle = CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
-                        ReqMode = PlayerWeaponMode.Mode;
-                        float SpecialFixedSyphonDist = 0.0f;
-                        if (ReqMode == CCam::MODE_AIMWEAPON && TargetDyingOrDead &&
-                            FindPlayerPed(-1)->GetWeaponLockOnTarget())
-                        {
-                            if (m_uiTransitionState == 0 ||
-                                Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+                            if ((ReqMode!=CCam::MODE_TOP_DOWN_PED)&&(!(Cams[ActiveCam].GetWeaponFirstPersonOn())))
                             {
-                                if (Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON &&
-                                    FindPlayerPed(-1)->GetWeaponLockOnTarget()->GetIsTypePed())
-                                    DistToUseRePedStatus = unk_8ccf04;
-                                if (CrimToPlayerDist < DistToUseRePedStatus)
-                                {
-                                    SpecialFixedSyphonDist = 5.6f;
-                                    ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
-                                }
+                                ReqMode=CCam::MODE_FOLLOWPED;
                             }
-                        }
-                        if (ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
-                        {
-                            if (!PlaceForFixedWhenSniperFound)
+                            else
                             {
-                                CVector TheFixedCamPositionToGoTo;
-                                CColPoint TempCol;
-                                CEntity *TempHit = NULL;
-                                TheFixedCamPositionToGoTo = pTargetEntity->GetPosition();
-                                TheFixedCamPositionToGoTo.x += SpecialFixedSyphonDist * CMaths::Cos(PlayerToCamAngle);
-                                TheFixedCamPositionToGoTo.y += SpecialFixedSyphonDist * CMaths::Sin(PlayerToCamAngle);
-                                TheFixedCamPositionToGoTo.z += 1.15f;
-                                if (CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), TheFixedCamPositionToGoTo,
-                                                               TempCol, TempHit, true, false, false, true, false, true,
-                                                               true, false))
-                                    SetCamPositionForFixedMode(TempCol.GetPosition(), CVector(0.0f, 0.0f, 0.0f));
-                                else
-                                    SetCamPositionForFixedMode(TheFixedCamPositionToGoTo, CVector(0.0f, 0.0f, 0.0f));
-                                PlaceForFixedWhenSniperFound = true;
+
+                                ReqMode = PlayerWeaponMode.Mode;
                             }
                         }
                         else
                         {
-                            PlaceForFixedWhenSniperFound = false;
+
+                            ReqMode = PlayerWeaponMode.Mode;
+                        }
+                    }
+                    else if(ReqMode!=CCam::MODE_TOP_DOWN_PED)
+                    {
+                        float Crim_Player_Cam_Angle=0.0f;
+                        float CurrentDistOnGround=0.0f;
+                        float DistanceOnGround=0.0f;
+                        float Length=0.0f;
+                        float CrimToPlayerDist=0.0f;
+                        float PlayerToCamDistance=0.0f;
+                        static float MinDistBetweenPlayerDeadCrim=3.0f;
+                        static float MinDistBetweenPlayerAliveCrim=1.5f;
+                        static float MaxDistBetweenPlayerCrim = 4.0f;
+                        static float SpecialFixedCamDist = 4.0f;
+                        static float MaxPlayerToCameraDist = 10.0f;
+
+                        float PlayerToCrimAngle=0.0f;
+                        float PlayerToCamAngle=0.0f;
+                        bool  TargetDyingOrDead=false;
+                        CVector PlayerPos=pTargetEntity->GetPosition();
+                        CVector PlayerToCrimVector=m_cvecAimingTargetCoors-PlayerPos;
+                        CVector PlayerToCamVector=Cams[ActiveCam].Source-PlayerPos;
+
+                        if ((m_bPlayerIsInGarage==false)||(PretendPlayerInAGarage==false))
+                        {
+                            float DistToUseRePedStatus=0.0f;
+                            if(FindPlayerPed()->GetWeaponLockOnTarget() || FindPlayerPed()->GetPlayerData()->m_bFreeAiming)
+                            {
+                                if(FindPlayerPed()->GetWeaponLockOnTarget() && FindPlayerPed()->GetWeaponLockOnTarget()->GetIsTypePed()
+                                && (((CPed*)FindPlayerPed()->GetWeaponLockOnTarget())->GetPedState()==PED_DEAD || ((CPed*)FindPlayerPed()->GetWeaponLockOnTarget())->GetPedState()==PED_DIE) )
+                                {
+                                    TargetDyingOrDead=true;
+                                    DistToUseRePedStatus=MinDistBetweenPlayerDeadCrim;
+                                }
+                                CrimToPlayerDist=CMaths::Sqrt(PlayerToCrimVector.x * PlayerToCrimVector.x + PlayerToCrimVector.y * PlayerToCrimVector.y);
+                                PlayerToCamDistance=CMaths::Sqrt(PlayerToCamVector.x * PlayerToCamVector.x + PlayerToCamVector.y * PlayerToCamVector.y);
+
+                                PlayerToCamAngle=CGeneral::GetATanOfXY(PlayerToCamVector.x , PlayerToCamVector.y);
+                                PlayerToCrimAngle=CGeneral::GetATanOfXY(PlayerToCrimVector.x , PlayerToCrimVector.y);
+
+                                ReqMode = PlayerWeaponMode.Mode;
+                                float SpecialFixedSyphonDist=0.0f;
+                                if(ReqMode==CCam::MODE_AIMWEAPON && TargetDyingOrDead
+                                && FindPlayerPed()->GetWeaponLockOnTarget())
+                                {
+                                    if(m_uiTransitionState==TRANS_NONE || Cams[ActiveCam].Mode==CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+                                    {
+                                        if(Cams[ActiveCam].Mode==CCam::MODE_SPECIAL_FIXED_FOR_SYPHON && FindPlayerPed()->GetWeaponLockOnTarget()->GetIsTypePed())
+                                            DistToUseRePedStatus = MaxDistBetweenPlayerCrim;
+
+                                        if (CrimToPlayerDist<DistToUseRePedStatus)
+                                        {
+                                            ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+                                            SpecialFixedSyphonDist = SpecialFixedCamDist;
+
+                                            if (TargetDyingOrDead)
+                                            {
+                                                if (ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)
+                                                {
+                                                    SpecialFixedSyphonDist=5.0f;
+                                                }
+                                                else
+                                                {
+                                                    SpecialFixedSyphonDist=5.6f;
+                                                }
+                                                ReqMode = CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+                                            }
+                                        }
+                                    }
+                                }
+                                if (ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+                                {
+                                    if (PlaceForFixedWhenSniperFound==false)
+                                    {
+                                        CVector TheFixedCamPositionToGoTo;
+                                        CColPoint TempCol;
+                                        CEntity* TempHit=NULL;
+
+                                        TheFixedCamPositionToGoTo=pTargetEntity->GetPosition();
+                                        TheFixedCamPositionToGoTo.x+=CMaths::Cos(PlayerToCamAngle)*SpecialFixedSyphonDist;
+                                        TheFixedCamPositionToGoTo.y+=CMaths::Sin(PlayerToCamAngle)*SpecialFixedSyphonDist;
+                                        TheFixedCamPositionToGoTo.z+=1.15f;
+                                        if (CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), TheFixedCamPositionToGoTo, TempCol, TempHit, true, false, false, true, false, true, true, false))
+                                        {
+                                            SetCamPositionForFixedMode(TempCol.GetPosition(), CVector(0,0,0));
+                                        }
+                                        else
+                                        {
+                                            SetCamPositionForFixedMode(TheFixedCamPositionToGoTo, CVector(0,0,0));
+                                        }
+
+                                        PlaceForFixedWhenSniperFound=true;
+                                    }
+                                }
+                                else
+                                {
+                                    PlaceForFixedWhenSniperFound=false;
+                                }
+                            }
                         }
                     }
                 }
@@ -12153,25 +12190,21 @@ void CCamera::CamControl()
         {
             if (CWorld::Players[0].pPed->m_pMyVehicle == CWorld::Players[1].pPed->m_pMyVehicle)
             {
-                // invented (cam5): pTargetEntity stored in each innermost arm, where Android stores it once after
-                // the if/else (cl hoists the three copies ahead of the test either way); only with a copy in both
-                // same-car arms is the flag tested through cl (`mov cl, [esi+44h]`) as the original's is (al with
-                // one store per outer arm, 6 -> 8; Android's single store 22); needs a FAKEMATCH tag if accepted
                 if (m_bAllowShootingWith2PlayersInCar)
                 {
-                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                     ReqMode = m_ModeForTwoPlayersSameCarShootingAllowed;
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                 }
                 else
                 {
-                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                     ReqMode = m_ModeForTwoPlayersSameCarShootingNotAllowed;
+                    pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                 }
             }
             else
             {
-                pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
                 ReqMode = m_ModeForTwoPlayersSeparateCars;
+                pTargetEntity = CWorld::Players[0].pPed->m_pMyVehicle;
             }
         }
         else
@@ -12180,606 +12213,745 @@ void CCamera::CamControl()
         }
     }
 
-    bool bJustArrested = false;
-    static bool bPreviouslyArrested;
-    bool bJustNotArrested = false;
-    CPed *PlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
-    if (PlayerPed->GetPedState() == PED_ARRESTED)
+    CPed* PlayerPed;
+    bool bJustArrested=false;
+    static bool bPreviouslyArrested=false;
+    bool bJustNotArrested=false;
+    PlayerPed=CWorld::Players[CWorld::PlayerInFocus].pPed;
+
+    if(PlayerPed->GetPedState()==PED_ARRESTED)
     {
-        bPreviouslyArrested = true;
+        bPreviouslyArrested=true;
     }
-    else if (bPreviouslyArrested)
+    else if(bPreviouslyArrested)
     {
-        bJustNotArrested = true;
-        bPreviouslyArrested = false;
+        bJustNotArrested=true;
+        bPreviouslyArrested=false;
     }
 
-    if (LastPedState != PED_ARRESTED && PlayerPed->GetPedState() == PED_ARRESTED)
+    if(LastPedState!=PED_ARRESTED && PlayerPed->GetPedState()==PED_ARRESTED)
     {
-        if (m_nCarZoom != ZOOM_ZERO || !pTargetEntity->GetIsTypeVehicle())
-            bJustArrested = true;
+        if( m_nCarZoom!=ZOOM_ZERO || !pTargetEntity->GetIsTypeVehicle())
+            bJustArrested=true;
     }
     else
     {
-        bJustArrested = false;
-    }
-    LastPedState = PlayerPed->GetPedState();
-    if (bJustArrested == true)
-    {
-        ReqMode = CCam::MODE_ARRESTCAM_ONE;
-        ThePickedArrestMode = CCam::MODE_ARRESTCAM_ONE;
-        Cams[ActiveCam].ResetStatics = true;
-    }
-    else if (PlayerPed->GetPedState() == PED_ARRESTED)
-    {
-        ReqMode = ThePickedArrestMode;
+        bJustArrested=false;
     }
 
-    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_DEAD)
+    LastPedState=PlayerPed->GetPedState();
+
+    if(bJustArrested==true)
+    {
+        ReqMode=CCam::MODE_ARRESTCAM_ONE;
+        ThePickedArrestMode=ReqMode;
+        Cams[ActiveCam].ResetStatics=true;
+    }
+    else if ((PlayerPed->GetPedState())==PED_ARRESTED)
+    {
+        ReqMode=ThePickedArrestMode;
+    }
+
+    if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() ==PED_DEAD)
     {
         m_bObbeCinematicCarCamOn = false;
-        if (Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+
+        if(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY)
         {
-            ReqMode = CCam::MODE_PED_DEAD_BABY;
+            ReqMode=CCam::MODE_PED_DEAD_BABY;
         }
-        else if (Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_ONE)
+        else if(Cams[ActiveCam].Mode==CCam::MODE_ARRESTCAM_ONE)
         {
-            ReqMode = CCam::MODE_ARRESTCAM_ONE;
+            ReqMode=CCam::MODE_ARRESTCAM_ONE;
         }
         else
         {
             bool bUseArrestCam = false;
-            if (pTargetEntity->GetIsTypePed())
+            if(pTargetEntity->GetIsTypePed())
             {
                 CPed *pTempTargetPed = (CPed *)pTargetEntity;
+
                 int i;
-                CEntity **ppNearbyEntities = pTempTargetPed->GetPedIntelligence()->GetNearbyPeds();
-                for (i = 0; i < 16; i++)
+                const int N=pTempTargetPed->GetPedIntelligence()->GetMaxNumPedsInRange();
+                CEntity** ppNearbyEntities=pTempTargetPed->GetPedIntelligence()->GetNearbyPeds();
+                for(i=0;i<N;i++)
                 {
-                    CEntity *pNearbyEntity = ppNearbyEntities[i];
-                    if (pNearbyEntity)
+                    CEntity* pNearbyEntity=ppNearbyEntities[i];
+                    if(pNearbyEntity)
                     {
-                        CPed *pNearbyPed = (CPed *)pNearbyEntity;
-                        CTask *pTaskArrest =
-                            pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_ARREST_PED);
-                        if (pTaskArrest)
+
+                        CPed* pNearbyPed=(CPed*)pNearbyEntity;
+                        CTaskSimpleArrestPed* pTaskArrest=(CTaskSimpleArrestPed*)pNearbyPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_ARREST_PED);
+                        if(pTaskArrest && pTaskArrest->GetTargetPed()==FindPlayerPed())
                         {
-                            // CTaskSimpleArrestPed's ped (0x8), private in our header
-                            CPed *pArrestedPed = *(CPed **)((UInt8 *)pTaskArrest + 8);
-                            if (pArrestedPed == FindPlayerPed(-1) &&
-                                (pNearbyPed->GetPosition() - pTempTargetPed->GetPosition()).Magnitude() < 4.0f)
+                            if((pNearbyPed->GetPosition() - pTempTargetPed->GetPosition()).Magnitude() < 4.0f)
                             {
                                 bUseArrestCam = true;
                                 ReqMode = CCam::MODE_ARRESTCAM_ONE;
-                                Cams[ActiveCam].ResetStatics = true;
+                                Cams[ActiveCam].ResetStatics=true;
                                 break;
                             }
                         }
                     }
                 }
             }
-            if (!bUseArrestCam)
+
+            if(bUseArrestCam==false)
             {
-                ReqMode = CCam::MODE_PED_DEAD_BABY;
-                Cams[ActiveCam].ResetStatics = true;
+                ReqMode=CCam::MODE_PED_DEAD_BABY;
+                Cams[ActiveCam].ResetStatics=true;
             }
         }
     }
 
-    if (m_bRestoreByJumpCut == true)
-    {
-        if (ReqMode != CCam::MODE_FOLLOWPED && ReqMode != CCam::MODE_M16_1STPERSON && ReqMode != CCam::MODE_SNIPER &&
-            ReqMode != CCam::MODE_ROCKETLAUNCHER && ReqMode != CCam::MODE_ROCKETLAUNCHER_HS &&
-            ReqMode != CCam::MODE_CAMERA && ReqMode != CCam::MODE_SYPHON &&
-            ReqMode != CCam::MODE_SYPHON_CRIM_IN_FRONT && ReqMode != CCam::MODE_SPECIAL_FIXED_FOR_SYPHON &&
-            ReqMode != CCam::MODE_CAM_ON_A_STRING && ReqMode != CCam::MODE_BEHINDCAR &&
-            !CCamera::m_bUseMouse3rdPerson)
-            SetCameraDirectlyBehindForFollowPed_CamOnAString();
 
-        ReqMode = m_iModeToGoTo;
-        Cams[ActiveCam].Mode = ReqMode;
-        m_bJust_Switched = true;
-        Cams[ActiveCam].ResetStatics = true;
-        Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-        if (Cams[ActiveCam].CamTargetEntity)
-            Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
-        Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-        Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-        Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-        Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-        Cams[ActiveCam].m_bCamLookingAtVector = false;
-        Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
-        m_bRestoreByJumpCut = false;
-        Cams[ActiveCam].ResetStatics = true;
-        m_fCarZoomSmoothed = m_fCarZoomBase;
-        m_fPedZoomSmoothed = m_fPedZoomBase;
-        m_uiTransitionState = 0;
-        m_vecDoingSpecialInterPolation = false;
+    if (m_bRestoreByJumpCut==true)
+    {
+
+         if (!((ReqMode==CCam::MODE_FOLLOWPED)||(ReqMode==CCam::MODE_M16_1STPERSON)||
+                (ReqMode==CCam::MODE_SNIPER) || (ReqMode==CCam::MODE_ROCKETLAUNCHER)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_HS)||
+                (ReqMode==CCam::MODE_CAMERA)||(ReqMode==CCam::MODE_SYPHON)||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)
+                ||(ReqMode==CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)||(ReqMode==CCam::MODE_CAM_ON_A_STRING)
+                ||(ReqMode==CCam::MODE_BEHINDCAR) ||
+                (m_bUseMouse3rdPerson)))
+         {
+            SetCameraDirectlyBehindForFollowPed_CamOnAString();
+         }
+
+
+         ReqMode = m_iModeToGoTo;
+         Cams[ActiveCam].Mode=ReqMode;
+         m_bJust_Switched=TRUE;
+         Cams[ActiveCam].ResetStatics=true;
+         Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
+         if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+         Cams[ActiveCam].CamTargetEntity=pTargetEntity;
+         Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+         Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
+         Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
+         Cams[ActiveCam].m_bCamLookingAtVector=false;
+         Cams[ActiveCam].m_vecLastAboveWaterCamPosition=Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
+         m_bRestoreByJumpCut=false;
+         Cams[ActiveCam].ResetStatics=true;
+         m_fCarZoomSmoothed=m_fCarZoomBase;
+         m_fPedZoomSmoothed=m_fPedZoomBase;
+         m_uiTransitionState=TRANS_NONE;
+         m_vecDoingSpecialInterPolation=false;
+
     }
 
     if (gbModelViewer)
-        ReqMode = CCam::MODE_MODELVIEW;
-
-    bool CanTryObbeCam = true;
-    if (pTargetEntity)
     {
-        if (!pTargetEntity->GetIsTypeVehicle())
+        ReqMode = CCam::MODE_MODELVIEW;
+    }
+
+    bool CanTryObbeCam=true;
+
+    if (pTargetEntity!=NULL)
+    {
+        if (pTargetEntity->GetIsTypeVehicle()==false)
         {
-            if (m_nPedZoom == ZOOM_FIVE)
-                m_bObbeCinematicPedCamOn = true;
+            if (m_nPedZoom==ZOOM_FIVE)
+            {
+                m_bObbeCinematicPedCamOn=true;
+            }
         }
         else
         {
-            if (m_nCarZoom == ZOOM_FIVE)
-                m_bObbeCinematicCarCamOn = true;
+            if (m_nCarZoom==ZOOM_FIVE)
+            {
+                m_bObbeCinematicCarCamOn=true;
+            }
         }
     }
 
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        m_bObbeCinematicCarCamOn = true;
-
-    if (pTargetEntity && pTargetEntity->GetIsTypeVehicle())
+    if (FindPlayerVehicle(-1, false)!=NULL)
     {
-        CPlayerPed *PlayerPed = FindPlayerPed(-1);
-        if (PlayerPed && (PlayerPed->GetPedState() == PED_ARRESTED || PlayerPed->GetPedState() == PED_DEAD))
+        if ((FindPlayerVehicle(-1, false)->GetBaseVehicleType())==VEHICLE_TYPE_TRAIN)
         {
-            m_bObbeCinematicPedCamOn = false;
-            CanTryObbeCam = false;
-            if (PlayerPed->GetPedState() == PED_ARRESTED)
-                ReqMode = CCam::MODE_ARRESTCAM_ONE;
-            else if (PlayerPed->GetPedState() == PED_DEAD)
-                ReqMode = CCam::MODE_PED_DEAD_BABY;
+            m_bObbeCinematicCarCamOn=true;
         }
     }
 
-    if (m_bTargetJustBeenOnTrain == true || ReqMode == CCam::MODE_PED_DEAD_BABY ||
-        ReqMode == CCam::MODE_PLAYER_FALLEN_WATER || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-        ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SNIPER ||
-        ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
-        ReqMode == CCam::MODE_ROCKETLAUNCHER_HS || ReqMode == CCam::MODE_ARRESTCAM_ONE ||
-        ReqMode == CCam::MODE_ARRESTCAM_TWO || ReqMode == CCam::MODE_M16_1STPERSON ||
-        ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_SNIPER_RUNABOUT ||
-        ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
-        ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-        ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
-        ReqMode == CCam::MODE_CAMERA || WhoIsInControlOfTheCamera == SCRIPT_CAM_CONTROL || m_bJustCameOutOfGarage ||
-        m_bPlayerIsInGarage || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-        CanTryObbeCam = false;
+    if (pTargetEntity!=NULL)
+    {
+        if (pTargetEntity->GetIsTypeVehicle())
+        {
+            CPlayerPed *PlayerPed;
+            PlayerPed=FindPlayerPed();
+            if (PlayerPed)
+            {
+                if ((PlayerPed->GetPedState()==PED_ARRESTED)||(PlayerPed->GetPedState()==PED_DEAD))
+                {
+                    CanTryObbeCam=false;
+                    m_bObbeCinematicPedCamOn = false;
+                    if (PlayerPed->GetPedState()==PED_ARRESTED)
+                    {
+                        ReqMode = CCam::MODE_ARRESTCAM_ONE;
+                    }
+                    else if (PlayerPed->GetPedState()==PED_DEAD)
+                    {
+                        ReqMode = CCam::MODE_PED_DEAD_BABY;
+                    }
+                }
+            }
+        }
+    }
+
+    if ((m_bTargetJustBeenOnTrain==true)||(ReqMode==CCam::MODE_PED_DEAD_BABY)
+        ||(ReqMode==CCam::MODE_PED_DEAD_BABY)||(ReqMode==CCam::MODE_PLAYER_FALLEN_WATER)
+        ||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)||(ReqMode==CCam::MODE_SYPHON)
+        ||(ReqMode==CCam::MODE_SNIPER)||(ReqMode==CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+        ||(ReqMode==CCam::MODE_ROCKETLAUNCHER)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_HS)||(ReqMode==CCam::MODE_PLAYER_FALLEN_WATER)
+        ||(ReqMode==CCam::MODE_ARRESTCAM_ONE)||(ReqMode==CCam::MODE_ARRESTCAM_TWO)
+        ||(ReqMode==CCam::MODE_M16_1STPERSON)||(ReqMode==CCam::MODE_FIGHT_CAM)
+        ||(ReqMode==CCam::MODE_SNIPER_RUNABOUT)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
+        ||(ReqMode==CCam::MODE_M16_1STPERSON_RUNABOUT)||(ReqMode==CCam::MODE_FIGHT_CAM_RUNABOUT)
+        ||(ReqMode==CCam::MODE_1STPERSON_RUNABOUT) || (ReqMode==CCam::MODE_HELICANNON_1STPERSON)
+        ||(ReqMode==CCam::MODE_CAMERA)
+        ||(WhoIsInControlOfTheCamera==SCRIPT_CAM_CONTROL)||(m_bJustCameOutOfGarage)||(m_bPlayerIsInGarage)
+        ||(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY))
+    {
+        CanTryObbeCam=false;
+    }
 
     if (m_bForceCinemaCam)
     {
-        m_bObbeCinematicCarCamOn = true;
-        CanTryObbeCam = true;
+        m_bObbeCinematicCarCamOn=true;
+        CanTryObbeCam=true;
+
     }
 
-    if (m_bObbeCinematicPedCamOn && CanTryObbeCam == true)
+
+    if ((m_bObbeCinematicPedCamOn)&&(CanTryObbeCam==true))
     {
+
     }
-    else if (m_bObbeCinematicCarCamOn && CanTryObbeCam == true)
+    else if ((m_bObbeCinematicCarCamOn)&&(CanTryObbeCam==true))
     {
-        CPostEffects::m_bSpeedFXUserFlagCurrentFrame = false;
+        CPostEffects::SpeedFXDisableForThisFrame();
+
         if (pTargetEntity->GetIsTypeVehicle())
         {
             int32 vehicleType = ((CVehicle *)pTargetEntity)->GetVehicleType();
-            if (vehicleType == VEHICLE_TYPE_PLANE)
+
+            if (vehicleType==VEHICLE_TYPE_PLANE)
                 ProcessObbeCinemaCameraPlane();
-            else if (((CVehicle *)pTargetEntity)->GetVehicleAppearance() == APR_HELI)
+            else if((((CVehicle *)pTargetEntity)->GetVehicleAppearance()==APR_HELI))
                 ProcessObbeCinemaCameraHeli();
-            else if (vehicleType == VEHICLE_TYPE_BOAT)
+            else if (vehicleType==VEHICLE_TYPE_BOAT)
                 ProcessObbeCinemaCameraBoat();
-            else if (vehicleType == VEHICLE_TYPE_TRAIN)
+            else if (vehicleType==VEHICLE_TYPE_TRAIN)
+            {
                 ProcessObbeCinemaCameraTrain();
+            }
             else
                 ProcessObbeCinemaCameraCar();
         }
     }
     else
     {
-        if (m_bPlayerIsInGarage && m_bObbeCinematicCarCamOn)
-            NeedToDoAJumpCutForGameCam = true;
-        CanTryObbeCam = false;
+        if (m_bPlayerIsInGarage)
+        {
+            if (m_bObbeCinematicCarCamOn)
+            {
+                NeedToDoAJumpCutForGameCam=true;
+            }
+        }
+        CanTryObbeCam=false;
         DontProcessObbeCinemaCamera();
     }
 
-    if (m_bLookingAtPlayer == true)
+
+    if (m_bLookingAtPlayer==true)
     {
-        if (ReqMode == CCam::MODE_TOPDOWN || ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_TOP_DOWN_PED)
+
+        if (Cams[ActiveCam].Mode!=ReqMode)
         {
-            NeedToDoAJumpCutForGameCam = true;
         }
-        else if (ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT)
+
+        if ((ReqMode==CCam::MODE_TOPDOWN)||(ReqMode==CCam::MODE_1STPERSON)||(ReqMode==CCam::MODE_TOP_DOWN_PED))
+        {
+            NeedToDoAJumpCutForGameCam=true;
+        }
+        else if ((ReqMode==CCam::MODE_CAM_ON_A_STRING)||(ReqMode==CCam::MODE_BEHINDBOAT))
         {
             switch (Cams[ActiveCam].Mode)
             {
-            case CCam::MODE_TOPDOWN:
-            case CCam::MODE_1STPERSON:
-            case CCam::MODE_TOP_DOWN_PED:
-                NeedToDoAJumpCutForGameCam = true;
-                break;
+                case CCam::MODE_TOPDOWN:
+                case CCam::MODE_1STPERSON:
+                case CCam::MODE_TOP_DOWN_PED:
+                    NeedToDoAJumpCutForGameCam=true;
+                    break;
             }
         }
-        else if (ReqMode == CCam::MODE_FIXED)
+        else if (ReqMode==CCam::MODE_FIXED)
         {
-            if (Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN)
-                NeedToDoAJumpCutForGameCam = true;
+            if (Cams[ActiveCam].Mode==CCam::MODE_TOPDOWN)
+            {
+                NeedToDoAJumpCutForGameCam=true;
+            }
         }
 
-        if ((ReqMode == CCam::MODE_AIMWEAPON || ReqMode == CCam::MODE_AIMWEAPON_FROMCAR ||
-             ReqMode == CCam::MODE_AIMWEAPON_ATTACHED) &&
-            pTargetEntity && pTargetEntity->GetIsTypePed())
+        if((ReqMode==CCam::MODE_AIMWEAPON || ReqMode==CCam::MODE_AIMWEAPON_FROMCAR || ReqMode==CCam::MODE_AIMWEAPON_ATTACHED)
+        && pTargetEntity && pTargetEntity->GetIsTypePed())
         {
             bool bIsUsingJetPack = false;
-            if (((CPed *)pTargetEntity)->GetPedIntelligence()->GetTaskJetPack())
+
+            if (pTargetEntity->GetIsTypePed() && ((CPed *)pTargetEntity)->GetPedIntelligence()->GetTaskJetPack())
                 bIsUsingJetPack = true;
-            if (ReqMode == CCam::MODE_AIMWEAPON && Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED && !bIsUsingJetPack)
+
+
+            if(ReqMode==CCam::MODE_AIMWEAPON && Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED && !bIsUsingJetPack)
             {
-                CPed *pPed = (CPed *)pTargetEntity;
-                float fTargetBeta;
-                if (pPed->m_pEntLockOnTarget)
+                float fTargetBeta = 0.0f;
+                if(((CPed *)pTargetEntity)->GetWeaponLockOnTarget())
                 {
-                    CVector vecToTarget = pPed->m_pEntLockOnTarget->GetPosition() - pPed->GetPosition();
-                    fTargetBeta = CMaths::ATan2(-vecToTarget.x, vecToTarget.y);
+                    CVector vecAimDelta = ((CPed *)pTargetEntity)->GetWeaponLockOnTarget()->GetPosition() - pTargetEntity->GetPosition();
+                    fTargetBeta = CMaths::ATan2(-vecAimDelta.x, vecAimDelta.y) - HALFPI;
                 }
                 else
                 {
-                    fTargetBeta = pPed->GetHeading();
+                    fTargetBeta = pTargetEntity->GetHeading() - HALFPI;
                 }
-                fTargetBeta -= HALFPI;
-                if (fTargetBeta > Cams[ActiveCam].Beta + PI)
+
+                if(fTargetBeta > Cams[ActiveCam].Beta + PI)
                     fTargetBeta -= TWOPI;
-                else if (fTargetBeta < Cams[ActiveCam].Beta - PI)
+                else if(fTargetBeta < Cams[ActiveCam].Beta - PI)
                     fTargetBeta += TWOPI;
-                if (CMaths::Abs(fTargetBeta - Cams[ActiveCam].Beta) > unk_8cc46c * (PI / 180.0f) ||
-                    (pPed->GetPosition() - m_cameraMatrix.GetTranslate()).Magnitude() > (unk_b6f0fc + 2.0f) * 1.5f)
-                    NeedToDoAJumpCutForGameCam = true;
-                if (CCamera::m_bUseMouse3rdPerson)
+
+                if(CMaths::Abs(fTargetBeta - Cams[ActiveCam].Beta) > DEGTORAD(unk_8cc46c))
+                    NeedToDoAJumpCutForGameCam=true;
+                else if((pTargetEntity->GetPosition() - GetMatrix().GetTranslate()).Magnitude() > 1.5f*(TheCamera.m_fPedZoomSmoothed + 2.0f))
+                    NeedToDoAJumpCutForGameCam=true;
+
+                if(TheCamera.m_bUseMouse3rdPerson)
                     NeedToDoAJumpCutForGameCam = false;
             }
             else
+                NeedToDoAJumpCutForGameCam=true;
+        }
+
+        if((ReqMode==CCam::MODE_TWOPLAYER && Cams[ActiveCam].Mode!=CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+        || (ReqMode==CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING && Cams[ActiveCam].Mode!=CCam::MODE_TWOPLAYER)
+        || (Cams[ActiveCam].Mode==CCam::MODE_TWOPLAYER && ReqMode!=CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
+        || (Cams[ActiveCam].Mode==CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING && ReqMode!=CCam::MODE_TWOPLAYER))
+        {
+            NeedToDoAJumpCutForGameCam=true;
+        }
+
+        if (ReqMode==CCam::MODE_TOPDOWN)
+        {
+            if ((Cams[ActiveCam].Mode==CCam::MODE_TOP_DOWN_PED)||(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY))
             {
-                NeedToDoAJumpCutForGameCam = true;
+                NeedToDoAJumpCutForGameCam=false;
+            }
+
+        }
+        else if (ReqMode==CCam::MODE_TOP_DOWN_PED)
+        {
+            if ((Cams[ActiveCam].Mode==CCam::MODE_TOPDOWN)||(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY))
+            {
+                NeedToDoAJumpCutForGameCam=false;
+            }
+
+        }
+
+        if ((((ReqMode==CCam::MODE_1STPERSON)||(ReqMode==CCam::MODE_SNIPER)
+        ||(ReqMode==CCam::MODE_M16_1STPERSON)||(ReqMode==CCam::MODE_ROCKETLAUNCHER)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_HS)
+        ||(ReqMode==CCam::MODE_SNIPER_RUNABOUT)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT)||(ReqMode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
+        ||(ReqMode==CCam::MODE_M16_1STPERSON_RUNABOUT)||(ReqMode==CCam::MODE_FIGHT_CAM_RUNABOUT)
+        ||(ReqMode==CCam::MODE_1STPERSON_RUNABOUT) || (ReqMode==CCam::MODE_HELICANNON_1STPERSON)
+        ||(ReqMode==CCam::MODE_ARRESTCAM_ONE)||(ReqMode==CCam::MODE_ARRESTCAM_TWO)||(ReqMode==CCam::MODE_CAMERA)))
+        &&(pTargetEntity->GetIsTypePed()))
+        {
+            NeedToDoAJumpCutForGameCam=true;
+        }
+        else if ((ReqMode==CCam::MODE_FIXED)&&(m_bPlayerIsInGarage==true))
+        {
+            if (((Cams[ActiveCam].Mode==CCam::MODE_SNIPER)||(Cams[ActiveCam].Mode==CCam::MODE_HELICANNON_1STPERSON)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_HS)||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_TOP_DOWN_PED)|| (PretendPlayerInAGarage)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_1STPERSON)||(Cams[ActiveCam].Mode==CCam::MODE_SNIPER_RUNABOUT)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON_RUNABOUT)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_FIGHT_CAM_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_1STPERSON_RUNABOUT)
+                ||(Cams[ActiveCam].Mode==CCam::MODE_CAMERA))
+                &&(pTargetEntity!=NULL)&&(pTargetEntity->GetIsTypeVehicle()))
+            {
+                NeedToDoAJumpCutForGameCam=true;
             }
         }
 
-        if ((ReqMode == CCam::MODE_TWOPLAYER && Cams[ActiveCam].Mode != CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING) ||
-            (ReqMode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING && Cams[ActiveCam].Mode != CCam::MODE_TWOPLAYER) ||
-            (Cams[ActiveCam].Mode == CCam::MODE_TWOPLAYER && ReqMode != CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING) ||
-            (Cams[ActiveCam].Mode == CCam::MODE_TWOPLAYER_IN_CAR_AND_SHOOTING && ReqMode != CCam::MODE_TWOPLAYER))
-            NeedToDoAJumpCutForGameCam = true;
-
-        if (ReqMode == CCam::MODE_TOPDOWN)
+        else if (ReqMode==CCam::MODE_FOLLOWPED)
         {
-            if (Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-                NeedToDoAJumpCutForGameCam = false;
-        }
-        else if (ReqMode == CCam::MODE_TOP_DOWN_PED)
-        {
-            if (Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN || Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-                NeedToDoAJumpCutForGameCam = false;
-        }
-        if ((ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_M16_1STPERSON ||
-             ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_ROCKETLAUNCHER_HS ||
-             ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-             ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-             ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT || ReqMode == CCam::MODE_1STPERSON_RUNABOUT ||
-             ReqMode == CCam::MODE_HELICANNON_1STPERSON || ReqMode == CCam::MODE_ARRESTCAM_ONE ||
-             ReqMode == CCam::MODE_ARRESTCAM_TWO || ReqMode == CCam::MODE_CAMERA) &&
-            pTargetEntity->GetIsTypePed())
-        {
-            NeedToDoAJumpCutForGameCam = true;
-        }
-        else if (ReqMode == CCam::MODE_FIXED && m_bPlayerIsInGarage == true)
-        {
-            if (Cams[ActiveCam].Mode == CCam::MODE_SNIPER || Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
-                PretendPlayerInAGarage || Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-                Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
-                Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT || Cams[ActiveCam].Mode == CCam::MODE_CAMERA)
+            bool JumpCutForSyphons=false;
+            if(Cams[ActiveCam].Mode==CCam::MODE_AIMWEAPON)
             {
-                if (pTargetEntity && pTargetEntity->GetIsTypeVehicle())
-                    NeedToDoAJumpCutForGameCam = true;
-            }
-        }
-        else if (ReqMode == CCam::MODE_FOLLOWPED)
-        {
-            bool JumpCutForSyphons = false;
-            if (Cams[ActiveCam].Mode == CCam::MODE_AIMWEAPON)
-            {
-                if (((CPed *)pTargetEntity)->CanWeRunAndFireWithWeapon() &&
-                    !((CPed *)pTargetEntity)->m_nPedFlags.bIsDucking)
+                if(((CPed*)pTargetEntity)->CanWeRunAndFireWithWeapon() && !((CPed*)pTargetEntity)->m_nPedFlags.bIsDucking)
                 {
-                    CPed *pPed = (CPed *)pTargetEntity;
-                    float fPedHeading = pPed->GetHeading() - HALFPI;
-                    if (fPedHeading > Cams[ActiveCam].Beta + PI)
+                    float fPedHeading = pTargetEntity->GetHeading() - HALFPI;
+                    if(fPedHeading > Cams[ActiveCam].Beta + PI)
                         fPedHeading -= TWOPI;
-                    else if (fPedHeading < Cams[ActiveCam].Beta - PI)
+                    else if(fPedHeading < Cams[ActiveCam].Beta - PI)
                         fPedHeading += TWOPI;
-                    if (CMaths::Abs(fPedHeading - Cams[ActiveCam].Beta) > unk_8cc46c * (PI / 180.0f) ||
-                        !pPed->m_nPedFlags.bIsStanding)
-                        JumpCutForSyphons = true;
-                    if (CCamera::m_bUseMouse3rdPerson)
+
+                    if(CMaths::Abs(fPedHeading - Cams[ActiveCam].Beta) > DEGTORAD(unk_8cc46c)
+                    || !((CPed*)pTargetEntity)->GetIsStanding())
+                        JumpCutForSyphons=true;
+                    if(TheCamera.m_bUseMouse3rdPerson)
                     {
                         JumpCutForSyphons = false;
                         m_bJustCameOutOfGarage = true;
                     }
                 }
             }
-            if (Cams[ActiveCam].Mode == CCam::MODE_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-                Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY || Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_ONE ||
-                Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_TWO || Cams[ActiveCam].Mode == CCam::MODE_PILLOWS_PAPS ||
-                Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
-                Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-                Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-                Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || Cams[ActiveCam].Mode == CCam::MODE_CAMERA ||
-                JumpCutForSyphons || bJustNotArrested)
+
+            if ((Cams[ActiveCam].Mode==CCam::MODE_1STPERSON)||(Cams[ActiveCam].Mode==CCam::MODE_SNIPER)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_HS)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY)||(Cams[ActiveCam].Mode==CCam::MODE_ARRESTCAM_ONE)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_ARRESTCAM_TWO)||(Cams[ActiveCam].Mode==CCam::MODE_PILLOWS_PAPS)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_SNIPER_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_FIGHT_CAM_RUNABOUT)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_1STPERSON_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_HELICANNON_1STPERSON)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_TOPDOWN)||(Cams[ActiveCam].Mode==CCam::MODE_TOP_DOWN_PED)
+            ||(Cams[ActiveCam].Mode==CCam::MODE_CAMERA)||(JumpCutForSyphons)||(bJustNotArrested))
             {
                 if (!m_bJustCameOutOfGarage)
                 {
-                    if (Cams[ActiveCam].Mode == CCam::MODE_SNIPER || Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-                        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                        Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-                        Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-                        Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-                        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-                        Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS ||
-                        Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-                        Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-                        Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-                        Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-                        Cams[ActiveCam].Mode == CCam::MODE_CAMERA)
+                    if ((Cams[ActiveCam].Mode==CCam::MODE_SNIPER)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_HS)
+                    ||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON)||(Cams[ActiveCam].Mode==CCam::MODE_1STPERSON)
+                    ||(Cams[ActiveCam].Mode==CCam::MODE_SNIPER_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
+                    ||(Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_FIGHT_CAM_RUNABOUT)
+                    ||(Cams[ActiveCam].Mode==CCam::MODE_1STPERSON_RUNABOUT)||(Cams[ActiveCam].Mode==CCam::MODE_HELICANNON_1STPERSON)
+                    ||(Cams[ActiveCam].Mode==CCam::MODE_CAMERA))
                     {
-                        float CamDirection =
-                            CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
-                        ((CPed *)pTargetEntity)->m_fCurrentHeading = CamDirection;
-                        ((CPed *)pTargetEntity)->m_fDesiredHeading = CamDirection;
+                        float CamDirection;
+                        CamDirection=CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y)-(PI/2);
+                        ((CPed*)pTargetEntity)->m_fCurrentHeading=CamDirection;
+                        ((CPed*)pTargetEntity)->m_fDesiredHeading=CamDirection;
                     }
-                    m_bUseTransitionBeta = true;
-                    NeedToDoAJumpCutForGameCam = true;
-                    if (Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED)
+
+                    NeedToDoAJumpCutForGameCam=true;
+                    m_bUseTransitionBeta=true;
+                    if (Cams[ActiveCam].Mode==CCam::MODE_TOP_DOWN_PED)
                     {
-                        CVector CamToPlayer = Cams[ActiveCam].Source - FindPlayerPed(-1)->GetPosition();
-                        CamToPlayer.z = 0.0f;
+                        CVector CamToPlayer=Cams[ActiveCam].Source-(FindPlayerPed()->GetPosition());
+                        CamToPlayer.z=0;
                         CamToPlayer.Normalise();
-                        // PC sets both instead of Android's test
-                        CamToPlayer.x = 0.001f;
-                        CamToPlayer.y = 1.0f;
-                        Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(CamToPlayer.x, CamToPlayer.y);
+                        if ((CamToPlayer.x=0.001f)&&(CamToPlayer.y=0.001f))
+                        {
+                            CamToPlayer.y=1.0f;
+                        }
+                        Cams[ActiveCam].m_fTransitionBeta=CGeneral::GetATanOfXY(CamToPlayer.x, CamToPlayer.y);
                     }
                     else
                     {
-                        Cams[ActiveCam].m_fTransitionBeta =
-                            CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+                        Cams[ActiveCam].m_fTransitionBeta=(CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y)+PI);
                     }
-                }
-            }
+               }
+           }
+
+
         }
-        else if (ReqMode == CCam::MODE_LIGHTHOUSE || ReqMode == CCam::MODE_ARRESTCAM_ONE ||
-                 ReqMode == CCam::MODE_ARRESTCAM_TWO || ReqMode == CCam::MODE_PED_DEAD_BABY ||
-                 Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+        else if(ReqMode==CCam::MODE_LIGHTHOUSE)
         {
-            NeedToDoAJumpCutForGameCam = true;
+            NeedToDoAJumpCutForGameCam=true;
+        }
+        else if(ReqMode==CCam::MODE_ARRESTCAM_ONE || ReqMode==CCam::MODE_ARRESTCAM_TWO
+        || ReqMode==CCam::MODE_PED_DEAD_BABY)
+        {
+            NeedToDoAJumpCutForGameCam=true;
+        }
+        else if(Cams[ActiveCam].Mode==CCam::MODE_PED_DEAD_BABY && ReqMode!=CCam::MODE_PED_DEAD_BABY)
+        {
+            NeedToDoAJumpCutForGameCam=true;
         }
 
-        if (ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == NULL)
-            NeedToDoAJumpCutForGameCam = true;
+        if (ReqMode!=Cams[ActiveCam].Mode)
+        {
+            if (Cams[ActiveCam].CamTargetEntity==NULL)
+            {
+
+                NeedToDoAJumpCutForGameCam=true;
+            }
+        }
 
         if (m_bPlayerIsInGarage)
         {
-            if (pToGarageWeAreIn && (pToGarageWeAreIn->Type == CGarage::GARAGE_BOMBSHOP1 ||
-                                     pToGarageWeAreIn->Type == CGarage::GARAGE_BOMBSHOP2 ||
-                                     pToGarageWeAreIn->Type == CGarage::GARAGE_BOMBSHOP3))
+            if (pToGarageWeAreIn!=NULL)
             {
-                if (pTargetEntity->GetIsTypeVehicle() && pTargetEntity->GetModelIndex() == 423)
+                if ((pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP1)||
+                (pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP2)||(pToGarageWeAreIn->Type==CGarage::GARAGE_BOMBSHOP3))
                 {
-                    if (ReqMode != Cams[ActiveCam].Mode)
-                        NeedToDoAJumpCutForGameCam = true;
+                    if (pTargetEntity->GetIsTypeVehicle())
+                    {
+                        if (((CVehicle*)pTargetEntity)->GetModelIndex() == 423)
+                        {
+                            if (ReqMode!=Cams[ActiveCam].Mode)
+                            {
+                                NeedToDoAJumpCutForGameCam=true;
+                            }
+                        }
+                    }
                 }
             }
+
             if (Cams[ActiveCam].CamTargetEntity)
             {
+                // dotproduct test with TheCamPosition
                 CVector v1 = Cams[ActiveCam].CamTargetEntity->GetPosition() - m_vecFixedModeSource;
                 CVector v2 = Cams[ActiveCam].CamTargetEntity->GetPosition() - Cams[ActiveCam].Source;
-                if (DotProduct(v1, v2) < 0.0f)
+                float dot = DotProduct(v1,v2);
+                if (dot < 0.0f)
+                {
                     NeedToDoAJumpCutForGameCam = true;
+                }
             }
         }
 
-        if (ReqMode != Cams[ActiveCam].Mode && (m_uiTransitionState == 0 || NeedToDoAJumpCutForGameCam == true))
+        if(ReqMode!=Cams[ActiveCam].Mode && (m_uiTransitionState==TRANS_NONE || NeedToDoAJumpCutForGameCam==true))
         {
-            if (NeedToDoAJumpCutForGameCam == true)
+            if (NeedToDoAJumpCutForGameCam==true)
             {
-                if (!m_bPlayerIsInGarage || m_bJustCameOutOfGarage)
+                if (!(m_bPlayerIsInGarage)||(m_bJustCameOutOfGarage))
                 {
-                    if (ReqMode != CCam::MODE_FOLLOWPED && ReqMode != CCam::MODE_M16_1STPERSON &&
-                        ReqMode != CCam::MODE_SNIPER && ReqMode != CCam::MODE_ROCKETLAUNCHER &&
-                        ReqMode != CCam::MODE_ROCKETLAUNCHER_HS && ReqMode != CCam::MODE_CAMERA &&
-                        ReqMode != CCam::MODE_SYPHON && ReqMode != CCam::MODE_1STPERSON &&
-                        ReqMode != CCam::MODE_SYPHON_CRIM_IN_FRONT && ReqMode != CCam::MODE_SPECIAL_FIXED_FOR_SYPHON &&
-                        !CCamera::m_bUseMouse3rdPerson)
+                     if (!((ReqMode==CCam::MODE_FOLLOWPED)||(ReqMode==CCam::MODE_M16_1STPERSON)||
+                    (ReqMode==CCam::MODE_SNIPER) || (ReqMode==CCam::MODE_ROCKETLAUNCHER)|| (ReqMode==CCam::MODE_ROCKETLAUNCHER_HS)||
+                    (ReqMode==CCam::MODE_CAMERA)||(ReqMode==CCam::MODE_SYPHON)||
+                    (ReqMode==CCam::MODE_1STPERSON)||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)
+                    ||(ReqMode==CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)||(m_bUseMouse3rdPerson)))
+                    {
                         SetCameraDirectlyBehindForFollowPed_CamOnAString();
+                    }
                 }
-                Cams[ActiveCam].Mode = ReqMode;
-                m_bJust_Switched = true;
-                Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-                if (Cams[ActiveCam].CamTargetEntity)
-                    Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
-                Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-                Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-                Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-                Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-                Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-                Cams[ActiveCam].m_vecLastAboveWaterCamPosition =
-                    Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
-                m_fCarZoomSmoothed = m_fCarZoomBase;
-                m_fPedZoomSmoothed = m_fPedZoomBase;
-                m_uiTransitionState = 0;
-                m_vecDoingSpecialInterPolation = false;
-                m_bStartInterScript = false;
-                Cams[ActiveCam].ResetStatics = true;
+                 Cams[ActiveCam].Mode=ReqMode;
+                 m_bJust_Switched=TRUE;
+                 Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
+                 if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+                 Cams[ActiveCam].CamTargetEntity=pTargetEntity;
+                 Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+                 Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
+                 Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
+                 Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
+                 Cams[ActiveCam].m_vecLastAboveWaterCamPosition=Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
+                 m_fCarZoomSmoothed=m_fCarZoomBase;
+                 m_fPedZoomSmoothed=m_fPedZoomBase;
+                 m_uiTransitionState=TRANS_NONE;
+                 m_vecDoingSpecialInterPolation=false;
+
+                 m_bStartInterScript=FALSE;
+                 Cams[ActiveCam].ResetStatics=true;
+
             }
-            else if (!m_bWaitForInterpolToFinish)
+            else if (m_bWaitForInterpolToFinish==false)
             {
                 StartTransition(ReqMode);
+
             }
         }
-        else if (m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode)
+        else if ((m_uiTransitionState != TRANS_NONE) && (ReqMode != Cams[ActiveCam].Mode))//&&((ReqMode==CCam::MODE_SYPHON)||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT)))
         {
-            bool SafeToInterpolate = true;
+            bool SafeToInterpolate=true;
             CVector PlayerFarAway;
-            if (!m_bWaitForInterpolToFinish)
+
+            if (m_bWaitForInterpolToFinish==false)
             {
-                if (m_bLookingAtPlayer)
+                if ((m_bLookingAtPlayer) && (m_uiTransitionState != TRANS_NONE))
                 {
-                    PlayerFarAway.x = FindPlayerPed(-1)->GetPosition().x - m_cameraMatrix.tx;
-                    PlayerFarAway.y = FindPlayerPed(-1)->GetPosition().y - m_cameraMatrix.ty;
-                    PlayerFarAway.z = FindPlayerPed(-1)->GetPosition().z - m_cameraMatrix.tz;
-                    if (pTargetEntity && pTargetEntity->GetIsTypePed() && PlayerFarAway.Magnitude() > 17.5f &&
-                        (ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
-                        m_bWaitForInterpolToFinish = true;
+                    PlayerFarAway.x=FindPlayerPed()->GetPosition().x-GetMatrix().tx;
+                    PlayerFarAway.y=FindPlayerPed()->GetPosition().y-GetMatrix().ty;
+                    PlayerFarAway.z=FindPlayerPed()->GetPosition().z-GetMatrix().tz;
+
+                    if (pTargetEntity!=NULL)
+                    {
+                        if (pTargetEntity->GetIsTypePed())
+                        {
+                            if (PlayerFarAway.Magnitude()>17.5f)
+                            {
+                                if ((ReqMode==CCam::MODE_SYPHON)||(ReqMode==CCam::MODE_SYPHON_CRIM_IN_FRONT))
+                                {
+                                    m_bWaitForInterpolToFinish=true;
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            if (m_bWaitForInterpolToFinish == true)
-                SafeToInterpolate = false;
+
+
+
+            if (m_bWaitForInterpolToFinish==true)
+            {
+                SafeToInterpolate=false;
+            }
+
             if (SafeToInterpolate)
+            {
                 StartTransitionWhenNotFinishedInter(ReqMode);
+            }
         }
-        else if (ReqMode == CCam::MODE_FIXED && pTargetEntity != Cams[ActiveCam].CamTargetEntity && m_bPlayerIsInGarage)
+        else if ((ReqMode==CCam::MODE_FIXED)&&(pTargetEntity!=Cams[ActiveCam].CamTargetEntity))
         {
-            if (m_uiTransitionState == 0)
-                StartTransition(ReqMode);
-            else
-                StartTransitionWhenNotFinishedInter(ReqMode);
+              if (m_bPlayerIsInGarage)
+              {
+                    if( m_uiTransitionState == TRANS_NONE)
+                    {
+                        StartTransition(ReqMode);
+                    }
+                    else
+                    {
+                        StartTransitionWhenNotFinishedInter(ReqMode);
+                    }
+              }
         }
     }
     else
     {
-        bool bJumpToFirstPerson = false;
-        bool bFirstPersonWeaponActive = false;
-        if (m_bEnable1rstPersonCamCntrlsScript == true || m_bAllow1rstPersonWeaponsCamera == true)
-        {
-            if (ReqMode == CCam::MODE_1STPERSON)
-            {
-                if (Cams[ActiveCam].Mode != CCam::MODE_1STPERSON)
-                    bJumpToFirstPerson = true;
-            }
-            else if ((PlayerWeaponMode.Mode == CCam::MODE_SNIPER || PlayerWeaponMode.Mode == CCam::MODE_1STPERSON ||
-                      PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER ||
-                      PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS) &&
-                     CPad::GetPad(0)->GetTarget() && m_bAllow1rstPersonWeaponsCamera)
-            {
-                bJumpToFirstPerson = true;
-                bFirstPersonWeaponActive = true;
-            }
-            else if (Cams[ActiveCam].Mode != m_iModeToGoTo)
-            {
-                m_bStartInterScript = true;
-                m_iTypeOfSwitch = TRANS_JUMP_CUT;
-                EnableControlsCamera(CPad::GetPad(0));
-            }
-        }
 
-        if (m_uiTransitionState == 0 && m_bStartInterScript == true && m_iTypeOfSwitch == TRANS_INTERPOLATION)
+         bool bJumpToFirstPerson=false;
+         bool bFirstPersonWeaponActive=false;
+         if ((m_bEnable1rstPersonCamCntrlsScript==true)||(m_bAllow1rstPersonWeaponsCamera==true))
+         {
+            if (ReqMode==CCam::MODE_1STPERSON)
+            {
+                if (Cams[ActiveCam].Mode!=ReqMode)
+                {
+                    bJumpToFirstPerson=true;
+                }
+            }
+            else if (((PlayerWeaponMode.Mode == CCam::MODE_SNIPER)||(PlayerWeaponMode.Mode == CCam::MODE_1STPERSON)
+                    ||(PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER) ||(PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS)) &&(CPad::GetPad(0)->GetTarget())
+                    &&(m_bAllow1rstPersonWeaponsCamera))
+            {
+                bJumpToFirstPerson=true;
+                bFirstPersonWeaponActive=true;
+            }
+            else
+            {
+                if (Cams[ActiveCam].Mode!=m_iModeToGoTo)
+                {
+                    m_bStartInterScript=TRUE;
+                    m_iTypeOfSwitch=TRANS_JUMP_CUT;
+                    EnableControlsCamera(CPad::GetPad(0));
+                }
+            }
+         }
+
+
+        if (((m_uiTransitionState==TRANS_NONE) && (m_bStartInterScript==TRUE)) && (m_iTypeOfSwitch==TRANS_INTERPOLATION))
         {
             ReqMode = m_iModeToGoTo;
             StartTransition(ReqMode);
         }
-        else if (m_uiTransitionState != 0 && m_bStartInterScript == true && m_iTypeOfSwitch == TRANS_INTERPOLATION)
+        else if (((m_uiTransitionState!=TRANS_NONE) && (m_bStartInterScript==TRUE)) && (m_iTypeOfSwitch==TRANS_INTERPOLATION))
         {
             ReqMode = m_iModeToGoTo;
             StartTransitionWhenNotFinishedInter(ReqMode);
         }
-        else if ((m_bStartInterScript == true && m_iTypeOfSwitch == TRANS_JUMP_CUT) || bJumpToFirstPerson)
+        else if (((m_bStartInterScript==TRUE) && (m_iTypeOfSwitch==TRANS_JUMP_CUT))||(bJumpToFirstPerson))
         {
-            m_uiTransitionState = 0;
-            m_vecDoingSpecialInterPolation = false;
-            if (m_bEnable1rstPersonCamCntrlsScript == true && ReqMode == CCam::MODE_1STPERSON)
-                Cams[ActiveCam].Mode = ReqMode;
-            else if (bFirstPersonWeaponActive)
-                Cams[ActiveCam].Mode = PlayerWeaponMode.Mode;
-            else
-                Cams[ActiveCam].Mode = m_iModeToGoTo;
-            m_bJust_Switched = true;
-            Cams[ActiveCam].ResetStatics = true;
-            Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-            if (Cams[ActiveCam].CamTargetEntity)
-                Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
-            Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-            Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-            Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-            Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-            Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-            Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
-            m_bJust_Switched = true;
-            m_fCarZoomSmoothed = m_fCarZoomBase;
-            m_fPedZoomSmoothed = m_fPedZoomBase;
+             m_uiTransitionState=TRANS_NONE;
+             m_vecDoingSpecialInterPolation=false;
+             if ((m_bEnable1rstPersonCamCntrlsScript==true)&&(ReqMode==CCam::MODE_1STPERSON))
+             {
+                Cams[ActiveCam].Mode=ReqMode;
+             }
+             else if (bFirstPersonWeaponActive)
+             {
+                Cams[ActiveCam].Mode=PlayerWeaponMode.Mode;
+             }
+             else
+             {
+                Cams[ActiveCam].Mode=m_iModeToGoTo;
+             }
+             m_bJust_Switched=TRUE;
+
+             Cams[ActiveCam].ResetStatics=true;
+             Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
+             if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+             Cams[ActiveCam].CamTargetEntity=pTargetEntity;
+             Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+             Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
+             Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
+             Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
+             Cams[ActiveCam].m_vecLastAboveWaterCamPosition=Cams[(ActiveCam + 1) % 2].m_vecLastAboveWaterCamPosition;
+             m_bJust_Switched=TRUE;
+             m_fCarZoomSmoothed=m_fCarZoomBase;
+             m_fPedZoomSmoothed=m_fPedZoomBase;
+
         }
     }
+    m_bStartInterScript=FALSE;
 
-    m_bStartInterScript = false;
-    if (Cams[ActiveCam].CamTargetEntity == NULL)
+
+    if (Cams[ActiveCam].CamTargetEntity==NULL)
     {
-        Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+        if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+        Cams[ActiveCam].CamTargetEntity=pTargetEntity;
         Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
     }
 
-    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY ||
-        (pTargetEntity->GetIsTypePed() &&
-         (Cams[ActiveCam].Mode == CCam::MODE_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-          Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_CAMERA ||
-          Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-          Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS)))
+    if( Cams[ActiveCam].Mode==CCam::MODE_FLYBY || ( pTargetEntity->GetIsTypePed() &&
+    (  Cams[ActiveCam].Mode==CCam::MODE_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_SNIPER
+    || Cams[ActiveCam].Mode==CCam::MODE_M16_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_CAMERA
+    || Cams[ActiveCam].Mode==CCam::MODE_HELICANNON_1STPERSON || Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER || Cams[ActiveCam].Mode==CCam::MODE_ROCKETLAUNCHER_HS
+    )))
     {
-        if (FindPlayerPed(-1)->m_nFlags.bIsVisible)
+        if (FindPlayerPed()->m_nFlags.bIsVisible)
         {
-            FindPlayerPed(-1)->m_nFlags.bIsVisible = false;
-            CTaskSimpleHoldEntity *pTask = FindPlayerPed(-1)->GetPedIntelligence()->GetTaskHold(false);
+
+        FindPlayerPed()->m_nFlags.bIsVisible=false;
+
+            CTaskSimpleHoldEntity* pTask = FindPlayerPed()->GetPedIntelligence()->GetTaskHold(false);
+
             if (pTask && pTask->GetEntityBeingHeld())
+            {
                 pTask->GetEntityBeingHeld()->m_nFlags.bIsVisible = false;
+            }
         }
     }
     else
     {
-        FindPlayerPed(-1)->m_nFlags.bIsVisible = true;
+        FindPlayerPed()->m_nFlags.bIsVisible=true;
     }
 
-    if (Cams[ActiveCam].Mode == CCam::MODE_FIXED)
-        FindPlayerPed(-1)->m_nFlags.bIsVisible = gPlayerPedVisible;
-
-    bool JustGoneOutOfObbeCam = false;
-    if (!CanTryObbeCam && WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL)
+    if ( Cams[ActiveCam].Mode==CCam::MODE_FIXED)
     {
-        RestoreWithJumpCut();
-        JustGoneOutOfObbeCam = true;
-        SetCameraDirectlyBehindForFollowPed_CamOnAString();
+        FindPlayerPed()->m_nFlags.bIsVisible=gPlayerPedVisible;
     }
 
-    // PC-only: the camera-mode button's click
-    if ((OldMode != Cams[ActiveCam].Mode || JustGoneOutOfObbeCam || Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-         Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING) &&
-        CPad::GetPad(0)->CycleCameraModeJustDown() && CReplay::Mode != 1 &&
-        (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) && !m_WideScreenOn)
+    bool JustGoneOutOfObbeCam=false;
+    if (CanTryObbeCam==false)
     {
-        // invented (cam4): two calls, which cl tail-merges: only a shared call has `mov ecx` ahead of the last
-        // push, as the original's has; one call under the `||` doesn't; needs a FAKEMATCH tag if accepted
-        if (WhoIsInControlOfTheCamera != OBBE_CAM_CONTROL)
-            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
-        else if (unk_b6ec34 == true && CPad::GetPad(0)->DisablePlayerControls == 0)
-            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+        if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
+        {
+            RestoreWithJumpCut();
+            JustGoneOutOfObbeCam=true;
+            SetCameraDirectlyBehindForFollowPed_CamOnAString();
+        }
     }
+    if ((ModeAtStartOfCamControl!=Cams[ActiveCam].Mode)||(JustGoneOutOfObbeCam)||(Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED)||(Cams[ActiveCam].Mode==CCam::MODE_CAM_ON_A_STRING))
+    {
+        if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == 1))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
+        {
+            if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
+            {
+                if(unk_b6ec34==true)
+                {
+                    if (!CPad::GetPad(0)->IsDisabled())
+                    {
+                        AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+                    }
+                }
+            }
+            else //always play the sound
+            {
+                AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+            }
+        }
+    }
+
 }
-#endif
 
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
