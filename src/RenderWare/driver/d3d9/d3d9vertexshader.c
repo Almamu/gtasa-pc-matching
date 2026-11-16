@@ -1538,6 +1538,31 @@ typedef struct D3D9VSLightList
    (172 / 66, curLight in memory as rw17 found), then the directional loop's `cur != end` (179 / 74), and everything else is
    181 or more. So no single statement is written differently in a way a read locates; what's left is
    r76's per-arm flag priority (a colouring requirement, not a wrong statement) */
+/* (r761, 2026-11-16) 197 / 85 -> 7 / 0 against the SDK object (byte-identical to the exe, so the target). Five changes,
+   each checked first with r76's three lighting probes in place (they hold the colouring still: 118 -> 84 / 14) and
+   then without them:
+   - the three light lists are ONE ARRAY, lists[3] (directional, point, spot; our name). As three named structs (or
+     three counts and arrays) VC6 makes each count a register candidate: the sector arm then keeps the point and spot
+     counts in registers, and every block that reads a count has more ranges, which is what kept curLight above lighting.
+     An array element's count is never a candidate, as in the SDK object, which reloads every count. The array alone
+     takes the old draft from 197 / 85 to 151 / 71 and raises lighting's first-pass prio from -58 to 6. A struct holding
+     the three lists by name compiles the same as the array.
+   - one flag per arm (lit, our name), copied into lighting at the arm's end (r76's lead; the SDK's `mov eax, ebx` /
+     `mov eax, edi`). With the array the atomic flag's prio is -10 and curLight's -44, so the flag keeps ebx and
+     curLight lives in memory, as in the SDK object. Without the array it is worse (211).
+   - an ltm local at each of the four output calls (the SDK calls RwFrameGetLTM before pushing shaderConstantPtr);
+   - the spot cone's products as `(-cosAngle) * k` (the brackets stop VC6 folding the sign into 1/0.001f and give the
+     fxch/fchs order), with z and w stored in each arm (VC6 then merges the arms' identical z/w tails as the SDK has
+     them, and the w zero after the colour stays an immediate);
+   - `distance = light->radius; distance += sphere->radius;` (the SDK loads light->radius first; `a + b` in either
+     order gives sphere first).
+   LEFT (7 raw, 0 with registers masked; the frame matches): the point count's bitfield store has desc in ecx and the
+   count byte in al where the SDK has eax and cl. Tried with no change: a (RwUInt8) cast, `& 0xf`, a desc copy, a
+   volatile-cast desc, the store's place, the output block's declaration orders and scopes, numRadius' scope, every
+   order of the initial stores (desc bitfields, ambient, list counts). The order sweeps and the arm-entry orders (24
+   and 6) also change nothing on the old draft. The rotor check now agrees (acaaac in both). The only copied tail in
+   the block log is the epilogue, as in the SDK. The array and the per-arm flag are invented and would be tagged
+   FAKEMATCH on a match */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
@@ -1575,21 +1600,18 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
     if ((flags & rxGEOMETRY_LIGHT) && (NULL != RWSRCGLOBAL(curWorld)))
     {
         const RpWorld *world = (const RpWorld *)RWSRCGLOBAL(curWorld);
-        D3D9VSLightList directional;
-        D3D9VSLightList point;
-        D3D9VSLightList spot;
+        D3D9VSLightList lists[3];
         const RwLLLink *cur, *end;
 
-        directional.numLights = 0;
-        point.numLights = 0;
-        spot.numLights = 0;
+        lists[0].numLights = 0;
+        lists[1].numLights = 0;
+        lists[2].numLights = 0;
 
         if (type == rpATOMIC)
         {
             RpAtomic *atomic = (RpAtomic *)object;
             const RwBool normals = (flags & rxGEOMETRY_NORMALS) != 0;
-
-            lighting = FALSE;
+            RwBool lit = FALSE;
 
             /* Global lights */
             cur = rwLinkListGetFirstLLLink(&world->directionalLightList);
@@ -1603,10 +1625,10 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     switch (RpLightGetType(light))
                     {
                     case rpLIGHTDIRECTIONAL:
-                        if (normals && directional.numLights < D3D9MAXLIGHTS)
+                        if (normals && lists[0].numLights < D3D9MAXLIGHTS)
                         {
-                            directional.lights[directional.numLights++] = light;
-                            lighting = TRUE;
+                            lists[0].lights[lists[0].numLights++] = light;
+                            lit = TRUE;
                         }
                         break;
 
@@ -1661,26 +1683,27 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                             distanceSquare = RwV3dDotProduct(&distanceVector, &distanceVector);
 
-                            distance = light->radius + sphere->radius;
+                            distance = light->radius;
+                            distance += sphere->radius;
 
                             if (distanceSquare < distance * distance)
                             {
                                 switch (RpLightGetType(light))
                                 {
                                 case rpLIGHTPOINT:
-                                    if (point.numLights < D3D9MAXLIGHTS)
+                                    if (lists[1].numLights < D3D9MAXLIGHTS)
                                     {
-                                        point.lights[point.numLights++] = light;
-                                        lighting = TRUE;
+                                        lists[1].lights[lists[1].numLights++] = light;
+                                        lit = TRUE;
                                     }
                                     break;
 
                                 case rpLIGHTSPOT:
                                 case rpLIGHTSPOTSOFT:
-                                    if (spot.numLights < D3D9MAXLIGHTS)
+                                    if (lists[2].numLights < D3D9MAXLIGHTS)
                                     {
-                                        spot.lights[spot.numLights++] = light;
-                                        lighting = TRUE;
+                                        lists[2].lights[lists[2].numLights++] = light;
+                                        lit = TRUE;
                                     }
                                     break;
                                 }
@@ -1693,12 +1716,13 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     curSector = rwLLLinkGetNext(curSector);
                 }
             }
+
+            lighting = lit;
         }
         else
         {
             const RpWorldSector *sector = (const RpWorldSector *)object;
-
-            lighting = FALSE;
+            RwBool lit = FALSE;
 
             /* Global lights */
             cur = rwLinkListGetFirstLLLink(&world->directionalLightList);
@@ -1712,10 +1736,10 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     switch (RpLightGetType(light))
                     {
                     case rpLIGHTDIRECTIONAL:
-                        if (directional.numLights < D3D9MAXLIGHTS)
+                        if (lists[0].numLights < D3D9MAXLIGHTS)
                         {
-                            directional.lights[directional.numLights++] = light;
-                            lighting = TRUE;
+                            lists[0].lights[lists[0].numLights++] = light;
+                            lit = TRUE;
                         }
                         break;
 
@@ -1748,19 +1772,19 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     switch (RpLightGetType(light))
                     {
                     case rpLIGHTPOINT:
-                        if (point.numLights < D3D9MAXLIGHTS)
+                        if (lists[1].numLights < D3D9MAXLIGHTS)
                         {
-                            point.lights[point.numLights++] = light;
-                            lighting = TRUE;
+                            lists[1].lights[lists[1].numLights++] = light;
+                            lit = TRUE;
                         }
                         break;
 
                     case rpLIGHTSPOT:
                     case rpLIGHTSPOTSOFT:
-                        if (spot.numLights < D3D9MAXLIGHTS)
+                        if (lists[2].numLights < D3D9MAXLIGHTS)
                         {
-                            spot.lights[spot.numLights++] = light;
-                            lighting = TRUE;
+                            lists[2].lights[lists[2].numLights++] = light;
+                            lit = TRUE;
                         }
                         break;
                     }
@@ -1768,6 +1792,8 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                 cur = rwLLLinkGetNext(cur);
             }
+
+            lighting = lit;
         }
 
         shaderConstantPtr++;
@@ -1776,16 +1802,17 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         {
             RwUInt32 n;
             RwReal *radius;
+            const RwMatrix *ltm;
 
             /* Directional lights: the direction, then the color */
-            if (directional.numLights)
+            if (lists[0].numLights)
             {
-                for (n = 0; n < directional.numLights; n++)
+                for (n = 0; n < lists[0].numLights; n++)
                 {
-                    const RpLight *light = directional.lights[n];
+                    const RpLight *light = lists[0].lights[n];
 
-                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light))),
-                                                   (RwV3d *)shaderConstantPtr);
+                    ltm = RwFrameGetLTM(RpLightGetFrame(light));
+                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(ltm), (RwV3d *)shaderConstantPtr);
                     shaderConstantPtr->w = 0.0f;
                     shaderConstantPtr++;
 
@@ -1796,16 +1823,16 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     shaderConstantPtr++;
                 }
 
-                desc->numDirectionalLights = directional.numLights;
+                desc->numDirectionalLights = lists[0].numLights;
             }
 
             /* Point lights: a vector of four inverse radii for every four lights, then the position and the color */
-            if (point.numLights)
+            if (lists[1].numLights)
             {
 
-                for (n = 0; n < point.numLights; n++)
+                for (n = 0; n < lists[1].numLights; n++)
                 {
-                    const RpLight *light = point.lights[n];
+                    const RpLight *light = lists[1].lights[n];
 
                     if ((n & 3) == 0)
                     {
@@ -1813,8 +1840,8 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                         shaderConstantPtr++;
                     }
 
-                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
-                                                  (RwV3d *)shaderConstantPtr);
+                    ltm = RwFrameGetLTM(RpLightGetFrame(light));
+                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(ltm), (RwV3d *)shaderConstantPtr);
                     shaderConstantPtr->w = 0.0f;
                     shaderConstantPtr++;
 
@@ -1829,17 +1856,17 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     radius++;
                 }
 
-                desc->numPointLights = point.numLights;
+                desc->numPointLights = lists[1].numLights;
             }
 
             /* Spot lights: the inverse radii, then the position, the direction, the cone and the color */
-            if (spot.numLights)
+            if (lists[2].numLights)
             {
                 RwUInt32 numRadius = 0;
 
-                for (n = 0; n < spot.numLights; n++)
+                for (n = 0; n < lists[2].numLights; n++)
                 {
-                    const RpLight *light = spot.lights[n];
+                    const RpLight *light = lists[2].lights[n];
                     RwReal cosAngle;
 
                     if ((numRadius & 3) == 0)
@@ -1849,13 +1876,13 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     }
                     numRadius++;
 
-                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(RwFrameGetLTM(RpLightGetFrame(light))),
-                                                  (RwV3d *)shaderConstantPtr);
+                    ltm = RwFrameGetLTM(RpLightGetFrame(light));
+                    _rwD3D9VSGetPointInLocalSpace(RwMatrixGetPos(ltm), (RwV3d *)shaderConstantPtr);
                     shaderConstantPtr->w = 0.0f;
                     shaderConstantPtr++;
 
-                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(RwFrameGetLTM(RpLightGetFrame(light))),
-                                                   (RwV3d *)shaderConstantPtr);
+                    ltm = RwFrameGetLTM(RpLightGetFrame(light));
+                    _rwD3D9VSGetNormalInLocalSpace(RwMatrixGetAt(ltm), (RwV3d *)shaderConstantPtr);
                     shaderConstantPtr->w = 0.0f;
                     shaderConstantPtr++;
 
@@ -1864,17 +1891,19 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= 0.999f)
                     {
                         shaderConstantPtr->x = 1.0f / 0.001f;
-                        shaderConstantPtr->y = -cosAngle * (1.0f / 0.001f);
+                        shaderConstantPtr->y = (-cosAngle) * (1.0f / 0.001f);
+                        shaderConstantPtr->z = 0.5f;
+                        shaderConstantPtr->w = 0.0f;
                     }
                     else
                     {
                         const RwReal invRange = 1.0f / (1.0f - cosAngle);
 
                         shaderConstantPtr->x = invRange;
-                        shaderConstantPtr->y = -cosAngle * invRange;
+                        shaderConstantPtr->y = (-cosAngle) * invRange;
+                        shaderConstantPtr->z = 0.5f;
+                        shaderConstantPtr->w = 0.0f;
                     }
-                    shaderConstantPtr->z = 0.5f;
-                    shaderConstantPtr->w = 0.0f;
                     shaderConstantPtr++;
 
                     shaderConstantPtr->x = light->color.red;
@@ -1888,7 +1917,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     radius++;
                 }
 
-                desc->numSpotLights = spot.numLights;
+                desc->numSpotLights = lists[2].numLights;
             }
         }
     }
