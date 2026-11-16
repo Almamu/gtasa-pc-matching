@@ -368,56 +368,14 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
-// (fresh, 2026-11-15) TowardPlayerUnit is now stored x then y, the original's text: libGTASA's line table has it (see
-// solo40 below) and Steam agrees - on current main VC10 is 19 masked instructions off Steam's 466360 with it against
-// 25 with y first (helpers/steamw/seq2.py over `dual.py --nonmatching --diff`). cl 13 goes 36 -> 40 masked (the
-// DotProduct's sum, z x y in the original); with both witnesses on x first, that sum's order has another cause.
-// (solo68, 2026-11-14) Under CVector's form A: cl 13 36 masked instructions off, VC10 30 normalised (57 bytes), and
-// those are the TowardPlayerUnit store order (Steam stores x first, as the line table has it) and the fadd operand
-// orders below. Android's x-then-y order takes VC10 to 24 (48 bytes: only the four `+= OurMat.GetTranslate()` sums and
-// the barriers' Point1 + ... sum, where both compilers load the second operand first and the originals the first) but
-// cl 13 to 40 (the DotProduct's sum), so the y store stays first. The `+=` pairs are OurMat's translation, numbered
-// late ($1192-$1194) as a member reached only through GetTranslate(), against BoxMinTrans ($897, $1164, $1166); the
-// first sort, while it's still `[$T+0]` read through the reference, has the box first as the original. The free
-// operators moved ahead of the compound ones, as the DWARF's lines have them (112-121 before 129), change neither
-// compiler's bytes; Android's `bGangRoadBlock || ModelIndex == 433` (the line table's column) is 42 and 28, and its
-// PedsPositionForRoadBlock as one `= DotProduct(...) >= 0.0f` 44 and 41, as the asm tests ModelIndex first and branches.
-// (solo37, 2026-11-14) VC10 against Steam's 466360: `Width = Diff.Magnitude()` makes VC10 round the squared length
-// through memory twice before the sqrt call, where Steam does it once; that one extra slot renumbers Diff's and later
-// slots, 175 normalised instructions off. It's Vector.h's `CMaths::Sqrt((MagnitudeSqr()))`: VC10 gives the extra
-// rounding for the bracketed argument and not for `CMaths::Sqrt(MagnitudeSqr())` or `CMaths::Sqrt(DotProduct(*this,
-// *this))`, which cl 13 can't tell apart from the bracketed one (docs/symptoms 2026-11-12-1640). With Magnitude as
-// the DotProduct form (out of class, after DotProduct) this is 31 off, all of them the fadd operand orders below, and
-// FindNextNodeWandering (451b70) stays dual; but that declaration flips matched functions (546 bytes), so the header
-// keeps its form. cl 13 drops the dead Width either way (296 bytes, 35 normalised instructions).
-// (opx, 2026-11-13) cl 13 296 bytes off (was 614), all of it from the boxes on: TowardPlayerUnit's y is stored before
-// its x (the asm shows no order: cl schedules both forms' stores the same), which numbers y $28 and x $31, so the test's
-// DotProduct sums z, x, y as the original. With Android's order its x and y terms tied on rank (62d0 each: 733*32 +
-// 2*28*32 + 48 against 727*32 + 2*31*32 + 48) and kept the y term first. Left: the four `+= OurMat.GetTranslate()` sums
-// load the translation first because its members ($1192-$1194) outrank the boxes' (x $897/$907, y and z in a later pass,
-// $1164-$1170), and the cars' z adjustment (`z = z - BoundBoxMin.x + 0.3f` takes cl 13 to 231 bytes but VC10 away from
-// Steam, see below). VC10 is unchanged by the store order.
-// (solo40, 2026-11-14) That y-before-x order isn't the original's text: libGTASA's line table has
-// `TowardPlayerUnit.x = DiffUnit.y;` on roadblocks.cpp:607 and `.y = -DiffUnit.x;` on 608, each with the same columns
-// as ours (tools/line-diff.py reports our y store as orig 608, `moved`), then `.z = 0.0f;` on 609: Android's order. So
-// the store order here only stands in for whatever gives the DotProduct's z, x, y sum; the original's cause is elsewhere.
-// Draft. Both frames are right (0x10c with cl 13, 0x108 with VC10, Steam's 466360, certain) once the barriers' matrix
-// is written member by member, as the cars' is (Android assigns CVector temporaries to its forward and up rows, which
-// cl 13 and VC10 both give 0x18 and 4 more bytes of frame for, and VC10 copies through integer registers outside the
-// loop). With the AutoPilot lanes stored OldLane first (`NewLane = OldLane = 0`, the compact exe's store order: the
-// right-hand one is stored first, as with CruiseSpeed and ActualSpeed) and bNeverUseSmallerRemovalRange set after the
-// AutoPilot fields, as Android has it, VC10 is 48 bytes off Steam, all the operand order of an fadd: z of
-// BoxMinTrans/BoxMaxTrans += GetTranslate() and the barriers' Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit.
-// cl 13 is 549 to 646 bytes off, 87 to 97 instructions: the dot product with TowardPlayerUnit, every += of
-// GetTranslate() (the compact exe loads the box first) and the cars' z adjustment. There the two compilers disagree:
-// cl 13 gives the compact exe's `fld z; fsub min; fadd 0.3` only for `z = z - BoundBoxMin.x + 0.3f`, which takes VC10
-// from Steam's `fld min; fsubr 0.3; fadd z` (Android's `z += 0.3f - BoundBoxMin.x`), so Android's stays.
-// From Android's source, the original's order is ModelIndex == 433 before bGangRoadBlock, AlongLine += at the top of
-// each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f), SetTotalDamage
-// before the blow-up, bStartFire cleared before the gang test, and if/else for NumPedsForRoadBlock and
-// PedsPositionForRoadBlock.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this
-// function, so the matching build compiles it. Its asm is still what's linked (2026-11-11-1551).
+// Matched with the parts tagged FAKEMATCH (#2751): a dead flag block for the C1 numbers of OurMat's translation and
+// TowardPlayerUnit's y, and the five RandomRot right-hand sides in brackets for the scheduler's nodes. The cars' z
+// adjustment is PC's `(z - min) + 0.3f`, as the compact exe computes it (Android and Steam's VC10 build add
+// `0.3f - min`). Other forms read off the asm, before it matched: ModelIndex == 433 before bGangRoadBlock, AlongLine +=
+// at the top of each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f),
+// SetTotalDamage before the blow-up, bStartFire cleared before the gang test, if/else for NumPedsForRoadBlock and
+// PedsPositionForRoadBlock, the barriers' matrix written member by member (frame 0x10c), and the AutoPilot lanes
+// stored OldLane first. cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this function.
 void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, Bool bGangRoadBlock)
 {
     float Width, Gap, CarLength, CarWidth, AlongLine, RandomRot, BarrierLength, BarrierWidth;
@@ -432,6 +390,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     CVector BoundBoxMin, BoundBoxMax, BoxMinTrans, BoxMaxTrans;
 
     Diff = Point2 - Point1;
+    {
+        // FAKEMATCH (#2751): read for the members' C1 numbers only (folded away, no code): OurMat's translation ahead of
+        // the boxes for the four `+= GetTranslate()` sums, and TowardPlayerUnit's y ahead of its x for the DotProduct
+        bool bDebug = false;
+        if (bDebug)
+            Width = TowardPlayerUnit.y + TowardPlayerUnit.x + OurMat.tx + OurMat.ty + OurMat.tz;
+    }
 
     Width = Diff.Magnitude();
     Center = (Point1 + Point2) * 0.5f;
@@ -565,11 +530,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             if (bGangRoadBlock)
             {
-                RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.004f;
+                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.004f);
             }
             else
             {
-                RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.002f;
+                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.002f);
             }
 
             OurMat.RotateZ(RandomRot);
@@ -620,11 +587,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             if (bGangRoadBlock)
             {
-                RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.006f;
+                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.006f);
             }
             else
             {
-                RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f;
+                // FAKEMATCH (#2751): the brackets' scheduler node orders the shared RotateZ tail's loads
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f);
             }
 
             OurMat.RotateZ(RandomRot);
@@ -634,11 +603,11 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
         if (bPlaceOnSide)
         {
-            OurMat.GetTranslate().z += 0.3f - BoundBoxMin.x;
+            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.x + 0.3f;
         }
         else
         {
-            OurMat.GetTranslate().z += 0.3f - BoundBoxMin.z;
+            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.z + 0.3f;
         }
 
         AlongLine += CarLength * 0.5f + Gap;
@@ -826,7 +795,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             OurMat.yz = 0.0f;
             OurMat.zz = 1.0f;
 
-            RandomRot = ((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f;
+            // FAKEMATCH (#2751): the brackets' scheduler node moves the block's region cut
+            RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f);
             OurMat.RotateZ(RandomRot);
 
             OurMat.SetTranslateOnly(Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit);

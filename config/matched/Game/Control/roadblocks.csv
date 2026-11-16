@@ -9,7 +9,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 461020,src/Game/Control/roadblocks.cpp,?ClearSpaceForRoadBlockObject@CRoadBlocks@@CA_NVCVector@@0@Z,matching,224,90,,,,
 461100,src/Game/Control/roadblocks.cpp,?Init@CRoadBlocks@@SAXXZ,dual,112,90,,,,
 461170,src/Game/Control/roadblocks.cpp,?GenerateRoadBlockPedsForCar@CRoadBlocks@@SA_NPAVCVehicle@@HW4ePedType@@@Z,matching,2128,90,837ba0,128,cc,837ba0
-4619c0,src/Game/Control/roadblocks.cpp,?CreateRoadBlockBetween2Points@CRoadBlocks@@SAXVCVector@@0I@Z,nonmatching,4128,90,837c20,64,cc,837c20
+4619c0,src/Game/Control/roadblocks.cpp,?CreateRoadBlockBetween2Points@CRoadBlocks@@SAXVCVector@@0I@Z,matching,4128,90,837c20,64,cc,837c20
 4629e0,src/Game/Control/roadblocks.cpp,?GenerateRoadBlocks@CRoadBlocks@@SAXXZ,nonmatching,2400,90,837c60,32,cc,837c60
 84a580,src/Game/Control/roadblocks.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84a5a0,src/Game/Control/roadblocks.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

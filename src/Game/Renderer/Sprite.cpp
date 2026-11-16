@@ -635,6 +635,8 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
+// (asm14, 2026-11-16) A dead flag block reading the four colours' members (C1 numbers) ahead of the stores: the same
+// bytes.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 755120 (by hand: the closest Steam function). VC10 is 88 bytes (37 masked
 // instructions) off it; no form tested.
 // (fresh2, 2026-11-15) As 70e1c0: line-diff shows only the two declarations' widths (`const float`), and none of

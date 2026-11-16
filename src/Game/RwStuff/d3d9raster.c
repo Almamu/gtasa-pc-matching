@@ -947,6 +947,10 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
+/* (asm14, 2026-11-16) Colour log: in the second colouring the cube byte's tv331 (prio 30, free ecx edx ebx) takes ecx
+   before srcTopRaster's range (prio 15) is dropped, so the third colouring's outer piece (prio 52) finds ecx taken;
+   the original's dl cube byte needs tv331 coloured after srcTopRaster's piece, or off ecx. A `do { } while (0)` round
+   the source's surface block gives the same bytes. */
 /* (asm9, 2026-11-16) Same 23 masked, byte for byte, with: a dead `RwBool bDebug = FALSE; if (bDebug)` block after the
    source walk (assigning srcTopRaster, or topRasExt), the source's extension read through a block-local copy of
    srcTopRaster, and the cube byte in a local. Read off our listing (not measured): srcTopRaster's outer piece (edx)

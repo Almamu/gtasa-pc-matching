@@ -215,6 +215,10 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // `fld [G]; fadd [local]` operand order, a `lea ecx, [esp + 60h]` and two stores' places, MainVecPerp's
 // `fld; fchs; fstp` scheduled ahead of the corners' loads in the original, and two float slots ([esp + 14h] and
 // [esp + 18h]) read the other way round in the corners.
+// (asm14, 2026-11-16) The commute log has the sphere loop's address after strength reduction as `add tv2068
+// [tv1376+0]`, ranks 0x500 against 0x0008: the induction temporary (i * 20, ebx) outranks the m_pSphereArray load, so
+// it's the base. The original's array-first order needs tv2068 at a multiple of 1024 (rank 0: 20 temporaries fewer
+// ahead of it, or 1004 more). Not tried, as the other hunks are still open.
 // (asm12, 2026-11-16) Correction to x8g: the two SIB swaps aren't SecuROM's. It patched only one instruction of this
 // function, the `sub esp, 84h` at 5f1fa0 (`nop; jmp` to its stub in the cracked exe, config/rewritten.csv
 // 5f1fa0-5f1fa6), which this draft already gives; everywhere else a patched function is cl's byte for byte (#2526's
