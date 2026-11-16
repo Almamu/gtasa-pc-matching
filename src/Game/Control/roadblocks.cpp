@@ -872,6 +872,16 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // blocks with their jumps, and a jcc or jmp ends a scheduler region (#2528), so no priority or region cut can move it.
 // (asm2, 2026-11-15) The outer test as gotos (an early `goto` past the loop, the else arm under a label after it, with
 // or without a `goto` over it): no change (74 masked).
+// (x3, 2026-11-16) The pre-layout dump (#2792's NOLAYOUT logging compile) of this text: the Width arm `jmp`s to the
+// increment, then the paired search, the three InOrOut = false stubs falling into the increment (`jmp` to the loop
+// test), then the chain (`bGenerateDynamicRoadBlocks = false` falling into the script road block, which ends in its
+// `jmp` to the destructors). The original's order is exactly what one pull would make of that: the chain-to-script run
+// brought up behind the Width arm and the paired search through the increment left behind it. REQUIREMENT: before the
+// late pass, the block laid right after the Width arm has to end in an unconditional `jmp` to the chain's head (nothing
+// falls into that head here, as the increment ends in its `jmp`); nothing in this text jumps to the chain except the
+// outer test's two `je`s; nesting the two outer tests (an else arm each), an else-if chain of the two failures, or a
+// `goto` from the else arm to the script road block leave it as it is (1127 bytes). The location lists add nothing to
+// try (Node/Node2/pNode/pNode2 have none; the vectors and Width2 are out-parameters).
 // (asm12, 2026-11-16) SecuROM patched one instruction here, `mov eax, [0A43580h]` at 462aa6 (a `jmp` to its stub in the
 // cracked exe, config/rewritten.csv 462aa6-462aab), and this draft already gives our base's restored bytes for it; a
 // patched function is cl's everywhere else (#2526), so all of the differences left are the source's (no --equivalent).
