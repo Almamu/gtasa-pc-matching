@@ -2447,6 +2447,8 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 
 #endif
 
+// FAKEMATCH (#2887): sub_6096F0 and sub_609700 are written as free functions with placeholder names. Nothing in
+// the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
 float sub_6096F0()
 {
     return -1.0f;
