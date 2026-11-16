@@ -1364,6 +1364,8 @@ CPed *CPlayerPed::FindPedToAttack()
     return pTargetPed;
 }
 
+// FAKEMATCH (#2887): nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
+// whose it is, or that it belongs in this file beyond its address.
 void nullsub_409()
 {
 }
