@@ -3905,3 +3905,22 @@ int32 CStreaming::GetGta3ImageIndex()
 {
     return gGta3ImageIndex;
 }
+
+// FAKEMATCH (#2901): nullsub_212, sub_407140, sub_407340 and sub_407350 are written as free functions with their
+// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// only their addresses put them here.
+void nullsub_212()
+{
+}
+
+void sub_407140()
+{
+}
+
+void sub_407340()
+{
+}
+
+void sub_407350()
+{
+}

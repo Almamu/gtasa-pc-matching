@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+53d480,src/Game/Core/Main.cpp,?sub_53D480@@YAXXZ,matching,16,90,,,,
 53d490,src/Game/Core/Main.cpp,?UpdateViewMatrix@CCamera@@QAEXXZ,matching,16,90,,,,
 53d4a0,src/Game/Core/Main.cpp,?GetSkyTopRed@CTimeCycle@@SAGXZ,matching,16,90,,,,
 53d4b0,src/Game/Core/Main.cpp,?GetSkyTopGreen@CTimeCycle@@SAGXZ,matching,16,90,,,,
@@ -18,6 +19,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 53d590,src/Game/Core/Main.cpp,?GetNumberOfHeliSearchLights@CHeli@@SAIXZ,matching,16,90,,,,
 53d5a0,src/Game/Core/Main.cpp,?GetNumberOfSearchLights@CTheScripts@@SAGXZ,matching,16,90,,,,
 53d5b0,src/Game/Core/Main.cpp,?Render@CCredits@@SAXXZ,matching,32,90,,,,
+53d5d0,src/Game/Core/Main.cpp,?sub_53D5D0@@YAXXZ,matching,16,90,,,,
+53d5e0,src/Game/Core/Main.cpp,?sub_53D5E0@@YAXXZ,matching,16,90,,,,
 53d5f0,src/Game/Core/Main.cpp,?IdleThread@@YAXPAX@Z,matching,16,90,,,,
 53d600,src/Game/Core/Main.cpp,?CreateIdleThread@@YAXXZ,matching,16,90,,,,
 53d610,src/Game/Core/Main.cpp,?RwGrabScreen@@YAHPAURwCamera@@PAD@Z,matching,112,90,,,,

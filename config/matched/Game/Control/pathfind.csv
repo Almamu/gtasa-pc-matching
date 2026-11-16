@@ -109,6 +109,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 452c80,src/Game/Control/pathfind.cpp,?SwitchRoadsOffInArea@CPathFind@@QAEXMMMMMM_N00@Z,matching,640,90,,,,
 452f00,src/Game/Control/pathfind.cpp,?SwitchPedRoadsOffInArea@CPathFind@@QAEXMMMMMM_N0@Z,matching,64,90,,,,
 452f40,src/Game/Control/pathfind.cpp,?LoadPathFindData@CPathFind@@QAEXH@Z,matching,80,90,,,,
+452f90,src/Game/Control/pathfind.cpp,?sub_452F90@@YAXXZ,matching,16,90,,,,
 849f80,src/Game/Control/pathfind.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 849fa0,src/Game/Control/pathfind.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
 849fc0,src/Game/Control/pathfind.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
