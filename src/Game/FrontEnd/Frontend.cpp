@@ -904,6 +904,23 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (x57, 2026-11-16) Code unchanged; the requirement is now exact. The 8 masked lines are the CRect's last two products
+// (fld [mem]; fmul st(1) where the original has fmul [mem], each with a later fstp st(0)) and the zone loop's alignment
+// jmp/lea that follows from those bytes. By the rules: no DWARF local can be added (Android's PrintMap is empty;
+// Menu_MapRender's section loop has only i and j, its located-but-unused locals disc/zero/x1-y2/borderSize belong to
+// the mobile-only visited-zone mask, and halfy/columnPoint have no location); no scratch turn, region cut or layout is
+// involved, so #2783's coalesced load, #2778's bracket sweep and #2792's layout lever don't apply. It's operand rank
+// only: a product puts tvN first when 64N - 65536 > 32n against `$Tn`. The test's last `$T` and the CRect's last are
+// late-split numbers (#2785) exactly 4 apart ($1025, $1029) under every probe tried: 1-16 ints at the top, 1-24 unused
+// float references after yyy, 8-24 ints in the if-block, 1-24 KeepIt(m_field78) statements there, 1-24 nested KeepIts in the
+// CRect's last argument, and a named CRect (same bytes). They all move both together, or the test's other products
+// break once their `$T`s stop reusing old numbers (3 or more top ints). So only the tvs can move: cvt(j + 1) must be
+// tv1537 or tv1538 (it's tv1550) with cvt(i + 1) at tv1539 or lower, i.e. 12-13 fewer function-VN temps ahead of the
+// section test with the early pool count unchanged (the early class is full: each float bracket adds 1 tv and 2 early
+// temps, so one more bracket moves every tv by 33, two fewer leave 4 free). tvhook's list (1440-1555) has no other
+// byte-neutral removal: the two (MAP_OFFSET_ - 140.0f) brackets are the only parens (-2); the zoom's `+=` forms and
+// `NEW_MAP_SCALE = NEW_MAP_SCALE - x + (...)` change the code. The pool route needs one early pool less (about 70
+// fewer early temps, so 19-22 brackets fit after it), which nothing byte-neutral found here gives.
 // (asm9, 2026-11-16) KeepIt identity-inline probes, with and without the two brackets (d = 2 and d = 0): 1 to 26 nested
 // round `m_field78` in the test ahead of the loop, and 1 to 32 round DrawRadarSectionMap's `i` (between the section test
 // and the CRect). Every one is 8 or 13 masked: nothing in between, and none exact.
