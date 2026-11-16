@@ -9286,6 +9286,7 @@ text/005ecb30_sub_5ecb30.asm
 text/005ecbb0_sub_5ecbb0.asm
 text/005ecc30_vector___Xlen.asm
 text/005eccb0_sub_5eccb0.asm
+text/005ecd30_sub_5ecd30.asm
 text/005ecd90_sub_5ECD90.asm
 text/005ecdf0_sub_5ECDF0.asm
 text/005ece50_vector___Buy.asm

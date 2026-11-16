@@ -76,6 +76,7 @@ _eh_handler_5ecab0,__placed_x5ecab0,8
 _eh_handler_5ecb30,__placed_x5ecb30,8
 _eh_handler_5ecbb0,__placed_x5ecbb0,8
 _eh_handler_5ecc30,__placed_x5ecc30,8
+_eh_handler_5eccb0,__placed_x5eccb0,8
 _eh_handler_5ecf10,__placed_x5ecf10,0
 _eh_handler_5ed1b0,__placed_x5ed1b0,0
 _eh_handler_5ed4b0,__placed_x5ed4b0,0
@@ -98,6 +99,7 @@ _eh_unwind_5ecab0_0,__placed_x5ecab0,0
 _eh_unwind_5ecb30_0,__placed_x5ecb30,0
 _eh_unwind_5ecbb0_0,__placed_x5ecbb0,0
 _eh_unwind_5ecc30_0,__placed_x5ecc30,0
+_eh_unwind_5eccb0_0,__placed_x5eccb0,0
 _eh_unwind_5edf10_0,__placed_x5edf10,0
 _eh_unwind_5edf10_1,__placed_x5edf10,11
 _eh_unwind_5edf10_2,__placed_x5edf10,25
@@ -764,6 +766,9 @@ loc_5ecae5,__placed_f5ecab0,53
 loc_5ecb65,__placed_f5ecb30,53
 loc_5ecbe5,__placed_f5ecbb0,53
 loc_5ecc65,__placed_f5ecc30,53
+loc_5ecce5,__placed_f5eccb0,53
+loc_5ecd4c,__placed_f5ecd30,28
+loc_5ecd60,__placed_f5ecd30,48
 loc_5ecdac,__placed_f5ecd90,28
 loc_5ecdc0,__placed_f5ecd90,48
 loc_5ece0c,__placed_f5ecdf0,28
@@ -1208,6 +1213,7 @@ sub_5ec980,__placed_f5ec980,0
 sub_5ecab0,__placed_f5ecab0,0
 sub_5ecb30,__placed_f5ecb30,0
 sub_5ecbb0,__placed_f5ecbb0,0
+sub_5eccb0,__placed_f5eccb0,0
 sub_5ecf10,__placed_f5ecf10,0
 sub_5ed1b0,__placed_f5ed1b0,0
 sub_5ed4b0,__placed_f5ed4b0,0

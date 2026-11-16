@@ -9286,7 +9286,8 @@ address,size,name,unit
 5ecb30,128,sub_5ecb30,Game/Peds/PedAttractor.cpp
 5ecbb0,128,sub_5ecbb0,Game/Peds/PedAttractor.cpp
 5ecc30,128,vector___Xlen,Game/Peds/PedAttractor.cpp
-5eccb0,224,sub_5eccb0,Game/Peds/PedAttractor.cpp
+5eccb0,128,sub_5eccb0,Game/Peds/PedAttractor.cpp
+5ecd30,96,sub_5ecd30,Game/Peds/PedAttractor.cpp
 5ecd90,96,sub_5ECD90,Game/Peds/PedAttractor.cpp
 5ecdf0,96,sub_5ECDF0,Game/Peds/PedAttractor.cpp
 5ece50,96,vector___Buy,Game/Peds/PedAttractor.cpp

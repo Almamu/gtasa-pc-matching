@@ -319,6 +319,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5ecb30,src/Game/Peds/PedAttractor.cpp,?_Xlen@?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@IBEXXZ,matching,128,90,83dae0,32,cc,83dae0
 5ecbb0,src/Game/Peds/PedAttractor.cpp,?_Xlen@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@IBEXXZ,matching,128,90,83db00,32,cc,83db00
 5ecc30,src/Game/Peds/PedAttractor.cpp,?_Xlen@?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@IBEXXZ,matching,128,90,83db20,32,cc,83db20
+5eccb0,src/Game/Peds/PedAttractor.cpp,?_Xlen@?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@IBEXXZ,matching,128,90,83db40,32,cc,83db40
+5ecd30,src/Game/Peds/PedAttractor.cpp,?_Buy@?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@IAE_NI@Z,matching,96,90,,,,
 5ecd90,src/Game/Peds/PedAttractor.cpp,?_Buy@?$vector@VCPedTaskPair@@V?$allocator@VCPedTaskPair@@@std@@@std@@IAE_NI@Z,matching,96,90,,,,
 5ecdf0,src/Game/Peds/PedAttractor.cpp,?_Buy@?$vector@PBVCTask@@V?$allocator@PBVCTask@@@std@@@std@@IAE_NI@Z,matching,96,90,,,,
 5ece50,src/Game/Peds/PedAttractor.cpp,?_Buy@?$vector@VCVector@@V?$allocator@VCVector@@@std@@@std@@IAE_NI@Z,matching,96,90,,,,
