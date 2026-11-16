@@ -57,6 +57,20 @@ extern "C" RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);
 void nvc(RpAtomic *pAtomic, RwBool bForce);
 void sub_5d72c0(RpClump *pClump, RwBool bForce);
 
+// PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and sub_5d72c0,
+// so the original called those through inlines taking the same arguments
+// FAKEMATCH (#2870): the inlines are invented from their copies; their names, owner, header and which calls went
+// through them aren't known
+inline void sub_5327C0(RpAtomic *pAtomic, RwBool bForce)
+{
+    nvc(pAtomic, bForce);
+}
+
+inline void sub_5327D0(RpClump *pClump, RwBool bForce)
+{
+    sub_5d72c0(pClump, bForce);
+}
+
 // FAKEMATCH (#2103): this file emits PC's copy (5329f0). Android and the DWARF declare it in World.h with no body, and
 // Android's text reads ms_listMovingEntityPtrs directly; the body is here, behind World.h's declaration, because a
 // header body costs more symbols in the count-fragile units that read World.h, and which of this file's four uses go
@@ -611,7 +625,7 @@ void CEntity::CreateRwObject()
             if (CTagManager::IsTag(this))
                 CTagManager::ResetAlpha(this);
             if (m_pRwObject)
-                nvc((RpAtomic *)m_pRwObject, true);
+                sub_5327C0((RpAtomic *)m_pRwObject, true);
         }
         else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
         {
@@ -852,9 +866,9 @@ void CEntity::PreRender()
         pBaseModel->IncreaseAlpha();
 
         if (pAtomicModel)
-            nvc(pAtomicModel->GetAtomic(), false);
+            sub_5327C0(pAtomicModel->GetAtomic(), false);
         else if (pBaseModel->GetModelType() == MI_TYPE_CLUMP)
-            sub_5d72c0((RpClump *)pBaseModel->GetRwObject(), false);
+            sub_5327D0((RpClump *)pBaseModel->GetRwObject(), false);
     }
 
     if (!m_nFlags.bHasPreRenderEffects)

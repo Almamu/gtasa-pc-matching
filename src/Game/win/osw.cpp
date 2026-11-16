@@ -1043,6 +1043,77 @@ void sub_7467B0()
     ReleaseVideoPlayer();
 }
 
+// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which sub_746800 points at its
+// own code
+UInt32 sub_7467D0(UInt32 *start, UInt32 *end)
+{
+    UInt32 sum = 0;
+
+    for (; start < end; start++)
+        sum += *start & 0xFFFFFF;
+
+    return sum;
+}
+
+// osw.cpp's .data, 32 at start, read nowhere else
+extern int unk_8d6214;
+
+// PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
+// (the magic numbers in eax and ecx) while unk_8d6214 is set, and sums the code between the two points; nothing uses
+// the sum
+void sub_746800()
+{
+    // FAKEMATCH (#2869): the frame says the two addresses are one 8-byte object below the sum; an array is a guess
+    UInt32 *range[2];
+    UInt32 sum;
+
+    range[0] = NULL;
+    range[1] = NULL;
+
+    __asm
+    {
+    startLabel:
+        push eax
+        push ebx
+        mov eax, offset startLabel
+        lea ebx, range[0]
+        mov dword ptr [ebx], eax
+        pop ebx
+        pop eax
+    }
+
+    if (unk_8d6214 != 0)
+    {
+        __asm
+        {
+            push eax
+            push ebx
+            push ecx
+            lea ebx, unk_8d6214
+            mov eax, 0x937502A4
+            mov ecx, 0xCC2F0AB3
+            call dword ptr [GetCurrentThread]
+            pop ecx
+            pop ebx
+            pop eax
+        }
+    }
+
+    __asm
+    {
+    endLabel:
+        push eax
+        push ebx
+        mov eax, offset endLabel
+        lea ebx, range[4]
+        mov dword ptr [ebx], eax
+        pop ebx
+        pop eax
+    }
+
+    sum = sub_7467D0(range[0], range[1]);
+}
+
 extern RwBool unk_c920e8;
 static RwBool multiMonitor;
 

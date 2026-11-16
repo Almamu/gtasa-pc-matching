@@ -58,6 +58,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 7466d0,src/Game/win/osw.cpp,?videoPlayerShow@@YAJXZ,matching,112,90,,,,
 746740,src/Game/win/osw.cpp,?ReleaseVideoPlayer@@YAXXZ,matching,112,90,,,,
 7467b0,src/Game/win/osw.cpp,?sub_7467B0@@YAXXZ,matching,32,90,,,,
+7467d0,src/Game/win/osw.cpp,?sub_7467D0@@YAIPAI0@Z,matching,48,90,,,,
+746800,src/Game/win/osw.cpp,?sub_746800@@YAXXZ,matching,112,cc,,,,
 746870,src/Game/win/osw.cpp,?MessageLoop@@YAXXZ,matching,112,90,,,,
 7468e0,src/Game/win/osw.cpp,?isAlreadyRunning@@YAHXZ,matching,96,90,,,,
 746940,src/Game/win/osw.cpp,?isAnisotropySupported@@YAXXZ,matching,32,90,,,,

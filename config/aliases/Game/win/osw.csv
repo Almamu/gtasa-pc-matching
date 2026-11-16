@@ -87,6 +87,7 @@ name,label
 ?padY2@@3MA,_padY2
 ?subsystemInfo@@3PAURwSubSystemInfo@@A,subsystemInfo
 ?uiAdapter@@3HA,uiAdapter
+?unk_8d6214@@3HA,unk_8d6214
 ?unk_8d6248@@3HA,unk_8d6248
 ?unk_c8cf80@@3IA,unk_c8cf80
 ?unk_c8cf84@@3KA,unk_c8cf84
