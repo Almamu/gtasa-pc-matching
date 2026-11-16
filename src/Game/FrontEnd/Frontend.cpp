@@ -904,6 +904,26 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (asm27-c, 2026-11-16) 8 -> 4 masked: the CRect's third product is now the original's (fmul [mem]); only the fourth
+// (fld; fmul st(1), a later fstp st(0)) and the zone loop's alignment pad are left. Two changes: the zoom's
+// `(MAP_OFFSET_ - 140.0f) - ScreenPos.` brackets dropped (byte-neutral, -2 late temps) and the section loop written as
+// two do-whiles (INVENTED, -2 more: a for loop's entry test numbers its compare ahead of the body). That gives
+// cvt(i + 1) tv1539, which ranks below $T1031 (the CRect) and above $T957 (the test). Requirement now: cvt(j + 1)
+// (tv1546) must be tv1537-1538 against $T1025/$T1029, or 1553-1554 in the c1 layout below. Measured with x57's
+// lv.py and the tv hook (kit: helpers/x3c):
+// - Early temporaries count every IL node of the function, and each float bracket costs 1 late and 2 early, so a
+//   bracket never nets a late temp. The zone loop as do-whiles frees 4 early slots with no late temp ahead of the
+//   test (byte-neutral): with two brackets back that's tv1552, one short of 1553.
+// - Six or more `KeepIt(i);` statements in the section test's block (probes) move the test's last $T to 1057 and
+//   the CRect's to 1061-1067 (a c1 pool), which needs cvt(j + 1) at 1553/1554 from the for-loop text. With
+//   PlayerCoors dropped (`CVector2D PlayerPos(FindPlayerCentreOfWorld_NoSniperShift(0))`) the test's $T is 1056 and
+//   all eight orders come out right (tv1552-1553), but the CVector copy (z stored) goes: 22 masked.
+// - A named CRect for the full-screen rect (`CRect rect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight)`
+//   ahead of `if (!status)`, used by both DrawRects) takes the test's $Ts from the free list (939/950/954/958); with
+//   ten probes all eight orders come out right with no tv change, but the rect gets a slot of its own (frame 0x64
+//   for 0x54). The original builds that CRect once ahead of the branch (hoisted, with the shared push 0FFh).
+// - No change: unused ints at the top or in the block (move the test's $Ts too), KeepIts ahead of the loops or ahead
+//   of the test, dead `if (bDebug)` probes (+1 early pool), PlayerCoors' other forms, the zone-test brackets.
 // (asm27, 2026-11-16) With registers and esp slots masked too: 10 lines, x57's two CRect products and the alignment
 // jump. No statement difference (every constant, load, store and argument agrees), so the operand rank is all of it.
 // (pm3, 2026-11-16) Code unchanged. #2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
@@ -1074,9 +1094,9 @@ void CMenuManager::PrintMap()
         else if (ScreenPos.y > MAP_OFFSET_Y + 140.0f)
             NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + 140.0f);
         else if (ScreenPos.x < MAP_OFFSET_X - 140.0f)
-            NEW_MAP_SCALE -= (MAP_OFFSET_X - 140.0f) - ScreenPos.x;
+            NEW_MAP_SCALE -= MAP_OFFSET_X - 140.0f - ScreenPos.x;
         else if (ScreenPos.y < MAP_OFFSET_Y - 140.0f)
-            NEW_MAP_SCALE -= (MAP_OFFSET_Y - 140.0f) - ScreenPos.y;
+            NEW_MAP_SCALE -= MAP_OFFSET_Y - 140.0f - ScreenPos.y;
         if (NEW_MAP_SCALE < 70.0f)
             NEW_MAP_SCALE = 70.0f;
     }
@@ -1124,9 +1144,13 @@ void CMenuManager::PrintMap()
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 CRGBA(111, 137, 170, 255));
-            for (i = 0; i < 12; i++)
+            // INVENTED (draft only): the two do-while loops stand for the original's for loops; with no entry test
+            // the loop compares are numbered after the section test, two fewer late temporaries ahead of it
+            i = 0;
+            do
             {
-                for (j = 0; j < 12; j++)
+                j = 0;
+                do
                 {
                     if (xxx + StretchX(SECTION_SCALE) * i > max_w - StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * j > max_n - StretchY(SECTION_SCALE) &&
@@ -1138,8 +1162,10 @@ void CMenuManager::PrintMap()
                             CRect(xxx + StretchX(SECTION_SCALE) * i, yyy + StretchY(SECTION_SCALE) * j,
                                   xxx + StretchX(SECTION_SCALE) * (i + 1), yyy + StretchY(SECTION_SCALE) * (j + 1)));
                     }
-                }
-            }
+                    j++;
+                } while (j < 12);
+                i++;
+            } while (i < 12);
         }
     }
     else
