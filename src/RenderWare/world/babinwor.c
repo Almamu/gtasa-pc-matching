@@ -469,6 +469,15 @@ static const RpPlaneSector *PlaneSectorStreamWrite(const RpPlaneSector *planeSec
     return planeSector;
 }
 
+/* (asm22, 2026-11-16) A grid of 470 arrangements, each scored in disassembly lines against the exe (148 for this
+   source). Best: 73, with every bad version `goto badversion` but the right world arm's (its own RWERROR and goto
+   fail), and the left world arm's test written `if (planeSector->leftSubTree) {} else goto fail;`. That keeps VC6
+   from sinking the left arms' store and test into one tail, as the SDK object does (`jne right; jmp fail` in the
+   world arm), and hoists the right arms' shared pushes. Still off: each arm's flags push is one round-robin turn
+   short (edx in the SDK, ecx or eax here), so the left arms' leas differ and aren't hoisted. An RWERROR in every arm
+   (the SDK's one surviving error block sits in the right plane arm with `lea ecx`) gives the left hoist but 75: VC6
+   walks those error blocks after the call. Volatile reads of any local or of ps.left/rightIsWorldSector change
+   nothing. */
 /* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), all still 71 (47 masked): the version read once through
    a volatile copy in each arm, an RWERROR in each arm (77), the version test as an empty then-arm, a ?: with identical
    arms on the flags argument (either call or both), a volatile flags read, and unreachable statements after the
