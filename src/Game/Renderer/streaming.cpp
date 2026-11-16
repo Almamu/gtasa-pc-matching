@@ -888,48 +888,14 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
     return bLoaded;
 }
 
-// (asm17, 2026-11-16) libGTASA's DWARF has `size` in r1 for one instruction only, the GetCdSize() load the shift at
-// 1629:24 consumes: size is the sector count, not the byte length, and the byte length passed to LoadCol, LoadIpl and
-// CVehicleRecording::Load (r5) is `size * 2048` again (clang keeps it in r5; memInfo.length can't be forwarded
-// across _rwStreamInitialize). GetCdSize is inlined on line 1623, ahead of memInfo.start (1628), and pHasLoaded is
-// the DWARF's (1610, initialised at 1610:32). With those three, 105 -> 96 masked instructions: cl now CSEs the byte
-// length into a temporary (tv516) and copies it (`shl eax, 0Bh; mov ebx, eax`) as the original does, `mov ebp, eax`.
-// The registers are still the colouring order: index 228, tv512 (index * 20) 85, pStream 84, tv516 78. The
-// original's (pStream edi, tv516 ebp, tv512 ebx) needs pStream > tv516 > tv512, as ebx carries +1300 from a range
-// with only ebx free; pHasLoaded used where Android uses it gives 173, in the tail only 150.
-// (rotsweep, 2026-11-15) cl 13's picker log (#2612): our first round-robin pick is pBuffer's load (eax, then &memInfo
-// ecx); the original's pBuffer load is ecx, held to memInfo.start's store, and its &memInfo is edx, so its first
-// round-robin pick is the GetCdSize() * 2048 value (eax, copied into ebp) and pBuffer's load is no pick (coloured).
-// The turn is the colouring gap below, not a statement. libGTASA's rows (line-diff --text) put memInfo.start first,
-// as here, and size's code on memInfo.length's line (columns at its `=` and 7 later: `memInfo.length = size = ...`'s
-// inner `=` or `memInfo.length = size * 2048`'s `*`); `memInfo.length = size = ms_aInfoForModel[index].GetCdSize() *
-// 2048;` gives cl 13 the same code and picks as this.
-// (b, 2026-11-15) The order the five locals are declared in makes no difference: pStream, size, memInfo, rt or
-// pModelInfo first, or pStream and pModelInfo last, all give the same 885 bytes off.
-// (free5, 2026-11-13) Allocator log (tools/logging-cl.py): the edi/ebp swap is two ranges coloured in the other order.
-// Here size (prio 138) is coloured before pStream (82) and takes edi, then pStream gets ebp and pModelInfo/txd share
-// size's edi. The original's registers follow if pStream is coloured first (edi, as ebx is held for tv512) and size
-// after it but before tv512 (77): size ebp, tv512 ebx, pModelInfo/txd ebp. The original also computes the size in
-// eax and copies it (`mov ebp, eax`): `memInfo.length = GetCdSize() * 2048; size = memInfo.length;` gives that copy
-// and drops size to prio 44, but then tv512 (85) is coloured just ahead of pStream (84): 120 normalised instructions
-// off against 148. No better: Android's pHasLoaded pointer, size before memInfo.start, `memInfo.length = size = ...`,
-// memInfo.length for LoadCol's or Load's size, Android's unused `fail`, no empty MI_TYPE_PED test, the second stream
-// passed straight to LoadAtomicFile, and those combined with the copy form.
-// (swp, 2026-11-12) Also tried: gp3b's gen.py with every adjacent swap and every move of a statement within its block
-// (up to 8 places), with its other generators: only reordered or dropped calls score closer (67-100 against 142).
-// (gp3c) statement generators (3 greedy rounds) found 142 -> 118 normalised with the clump arm first (`!= rpATOMIC` or
-// `== rpCLUMP`) AND LoadAtomicFile written in both arms of the `if (pUVDict)` test; either alone is no better (167 /
-// 126). Not kept: the duplicated call isn't a natural form, and this draft is compiled in the matching build for its
-// copies
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CBaseModelInfo::SetAlpha and
-// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function, so the matching build compiles it. Its asm is
-// still what's linked
-// written from the asm: the code is the original's, but the original keeps pStream in edi and pModelInfo (and size before
-// it) in ebp, where this swaps them, and two of its failure blocks are merged. The `index >= RESOURCE_ID_TXD &&` that
-// vanishes from the bytes is what keeps the parent's CTxdStore::GetTxd a call (the copy at 408340), as in the original:
-// the logging compiler scores that call site weighted=100 with it and 64 without, against inlT=74. The TXD case's pool
-// byte map read is [index + map] to the original's [map + index]: GetParentTxdSlot(index - RESOURCE_ID_TXD) in place
-// of txd, the two locals the other way round and no txd local at all give the same bytes (nbix)
+// Android's, with the PC's TXD arm and txd references written from the asm. size is the sector count and the byte
+// length is `size * 2048` at each use, as libGTASA's location list has it (`size` in r1 for the GetCdSize() load only).
+// The `index >= RESOURCE_ID_TXD &&` that vanishes from the bytes keeps the parent's CTxdStore::GetTxd a call (the copy
+// at 408340): the logging compiler scores that site weighted=100 with it and 64 without, against inlT=74. Android's
+// pHasLoaded in the model arm's tail gives `mov al, [flags]; test al, 6; lea ecx, [info]` and the colouring order
+// (pStream edi, the byte length ebp, index * 20 ebx), and in the tail's SetStatus it keeps the status store ahead of
+// the GetCdSize() load. cl also emits the inline copies of CBaseModelInfo::SetAlpha and
+// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
@@ -996,6 +962,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
             if (!rt)
             {
                 RemoveModel(index);
+                // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
                 RwStreamClose(pStream, &memInfo);
                 return false;
@@ -1004,6 +971,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         else
         {
             RemoveModel(index);
+            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1014,26 +982,33 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         int32 txd = index - RESOURCE_ID_TXD;
         int32 parent = CTxdStore::GetParentTxdSlot(txd);
 
-        if (parent == -1 || CTxdStore::GetTxd(parent))
+        // FAKEMATCH (#2832): the parent test as its own early return, where `if (parent == -1 || GetTxd(parent)) { ... }
+        // else rt = false;` gives the same final code: the cross-jumper merges this copy into the `!rt` one below, but
+        // its two scratch picks keep the round-robin turn every scratch register after it needs
+        if (parent != -1 && !CTxdStore::GetTxd(parent))
         {
-            if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
-                !sub_409a90(txd))
-            {
-                RemoveModel(index);
-                RwStreamClose(pStream, &memInfo);
-                return false;
-            }
-            if (ms_bLoadingBigModel)
-            {
-                rt = CTxdStore::StartLoadTxd(txd, pStream);
-                if (rt)
-                    ms_aInfoForModel[index].SetStatus(STREAMING_BIGFILE);
-            }
-            else
-                rt = CTxdStore::LoadTxd(txd, pStream);
+            RemoveModel(index);
+            RequestModel(index, ms_aInfoForModel[index].GetFlags());
+            RwStreamClose(pStream, &memInfo);
+            return false;
+        }
+
+        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
+            !sub_409a90(txd))
+        {
+            RemoveModel(index);
+            RwStreamClose(pStream, &memInfo);
+            return false;
+        }
+        if (ms_bLoadingBigModel)
+        {
+            rt = CTxdStore::StartLoadTxd(txd, pStream);
+            if (rt)
+                ms_aInfoForModel[index].SetStatus(STREAMING_BIGFILE);
         }
         else
-            rt = false;
+            rt = CTxdStore::LoadTxd(txd, pStream);
+
         if (!rt)
         {
             RemoveModel(index);
@@ -1047,6 +1022,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
+            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1057,6 +1033,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size * 2048))
         {
             RemoveModel(index);
+            // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
             RwStreamClose(pStream, &memInfo);
             return false;
@@ -1068,7 +1045,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
     {
-        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
+        if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
             !AreAnimsUsedByRequestedModels(index - RESOURCE_ID_IFP))
         {
             RemoveModel(index);
@@ -1095,21 +1072,23 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         {
             CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(ms_aInfoForModel[index].GetFlags() & (0x20 | STREAMING_MISSION_REQUIRED) ? 255 : 0);
-            if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
-                ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
+                pAtomicModelInfo->SetAlpha(pHasLoaded->GetFlags() & (0x20 | STREAMING_MISSION_REQUIRED) ? 255 : 0);
+            if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
+                pHasLoaded->AddToList(ms_pStartLoadedList);
         }
     }
     else if (index < RESOURCE_ID_COL || (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR) ||
              index >= RESOURCE_ID_SCM)
     {
+        // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded here and in AddToList (3 off with it)
         if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
             ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
     }
 
-    if (ms_aInfoForModel[index].GetStatus() != STREAMING_BIGFILE)
+    if (pHasLoaded->GetStatus() != STREAMING_BIGFILE)
     {
-        ms_aInfoForModel[index].SetStatus(STREAMING_LOADED);
+        pHasLoaded->SetStatus(STREAMING_LOADED);
+        // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
         ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
     }
 

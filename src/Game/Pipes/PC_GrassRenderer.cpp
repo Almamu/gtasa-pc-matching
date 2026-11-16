@@ -121,6 +121,9 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (g40, 2026-11-16) No better: triPlants escaped too (99, or 105 with numTriPlants), pCurrTriPlant set again before
+// v2 and v3 (#2828's lever, 83), v1-v3 as `&triPlants[TriIdx].Vn` (83), v2/v3 declared in later blocks (99-106, as the
+// const pointers fold into the call), and Android's `for` with the escaped limit (126).
 // (asm13, 2026-11-16) The re-read limit is an address-taken parameter: `if (0) { EscapeTriPlantLocals(&numTriPlants); }`
 // (#2712's escape, to a declared function) keeps TriIdx counting up in its slot against numTriPlants re-read from
 // [esp+54h], as the original does, but still one pointer (81 masked; with v2 and v3 escaped too, 73, as slots the

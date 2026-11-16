@@ -1009,8 +1009,10 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // MagnitudeSqr), so with the getters the sums come out in other orders. m_pPlayerData is protected, and keeps its
 // getter. With that, Android's constructors and DotProduct operand orders are the original's.
 // (s24, 2026-11-13) Of the 128 getter/member subsets of the seven reads, two match: all seven members, and the same
-// with the getter for the break-fight test's `->GetPosition()` read; so the bytes don't pick one form (#2193 stays).
+// with the getter for the break-fight test's `->GetPosition()` read.
 // (fmw) Android's line table puts every load of the three members on Ped.h's getter lines, none on TaskPlayer.cpp's.
+// (tagm, 2026-11-16) So that read is Android's GetWeaponLockOnTarget() (libGTASA's 1118 keeps one inlined getter for
+// the line's two reads, the second CSE'd away); the tag covers the other six reads.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
@@ -1095,7 +1097,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = vec2dStickVector.x;
 
         if ((pPlayerPed->m_pEntLockOnTarget &&
-             (pPlayerPed->m_pEntLockOnTarget->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
+             (pPlayerPed->GetWeaponLockOnTarget()->GetPosition() - pPlayerPed->GetPosition()).MagnitudeSqr() >
                  FIGHTER_LOCKON_BREAKFIGHT_DISTSQR &&
              pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1) ||
             pPad->GetSprint() || bForceEndFight)
@@ -1562,9 +1564,11 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 //   stick's x on the x87 stack through the surface strokes, and pPad in edi;
 // - the ratio's fall-off is MAX(0.0f, ...) (`fld 0.0; fcomp st(1)`);
 // - a direction the player may not go in zeroes moveBlendRatio before the stick (the store order).
-// FAKEMATCH (#2193): m_pPlayerData is read directly (CPed's friend line): with GetPlayerData() the 2-player branch's
-// forward dot product sums y, x, z for the original's y, z, x, as each inline getter's result is one more of C2's
-// symbols and the first four are ahead of it (docs/symptoms/2026-11-13-0807).
+// FAKEMATCH (#2193): m_pPlayerData is read directly (CPed's friend line) in the first four reads: with GetPlayerData()
+// there the 2-player branch's forward dot product sums y, x, z for the original's y, z, x, as each inline getter's
+// result is one more of C2's symbols and those four are ahead of it (docs/symptoms/2026-11-13-0807). The ten reads
+// after the branch are Android's GetPlayerData() (libGTASA inlines it at 2124, 2166, 2173 and 2202), each and all
+// together byte-exact (tagm, 2026-11-16).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)
@@ -1728,10 +1732,10 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             moveBlendRatio = -vec2DStickVector.y;
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
-                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
             else
-                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
 
             vec2DStickVector.x = -(pPlayerPed->m_fDesiredHeading - pPlayerPed->m_fCurrentHeading);
             if (vec2DStickVector.x > PI)
@@ -1761,16 +1765,16 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             }
 
             float maxAccel = 0.07f * CTimer::GetTimeStep();
-            if (moveBlendRatio - pPlayerPed->m_pPlayerData->m_moveBlendRatio > maxAccel)
-                pPlayerPed->m_pPlayerData->m_moveBlendRatio += maxAccel;
+            if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
             else
-                pPlayerPed->m_pPlayerData->m_moveBlendRatio = moveBlendRatio;
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
         }
         else
         {
-            if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.0f)
-                pPlayerPed->m_pPlayerData->m_moveBlendRatio =
-                    MAX(0.0f, pPlayerPed->m_pPlayerData->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep());
+            if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.0f)
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio =
+                    MAX(0.0f, pPlayerPed->GetPlayerData()->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep());
         }
 
         m_fRollTorso += CTimer::GetTimeStep() * SURFACE_TORSO_ROLL_RATE * vec2DStickVector.x;
@@ -1791,7 +1795,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         if (pPlayerPed->ControlButtonSprint(SPRINT_ON_WATER) >= 1.0f)
             m_nSwimState = SWIM_CRAWL;
-        else if (pPlayerPed->m_pPlayerData->m_moveBlendRatio > 0.5f)
+        else if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.5f)
             m_nSwimState = SWIM_BREAST;
         else
             m_nSwimState = SWIM_IDLE;
