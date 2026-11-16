@@ -184,6 +184,16 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 }
 
 #ifdef NONMATCHING
+// (bbc, 2026-11-17) MainVecPerp is now written ahead of the two ABS sums (Android has it after them, and libGTASA has no
+// row for it either way, as asm27 says): 409 -> 181 bytes, and the `fld; fchs; fstp` and every corner store fall into the original's places. What's left is the two
+// sphere-loop SIB swaps (5f2213, 5f230d/5f2310, asm14's rank note) and `lea ecx, [esp + 60h]` (&center for
+// world_center.FromMultiply), which cl schedules at the top of the join block (5f23d7) where the original has it right
+// before its `push ecx`, between the z member's `fmul` and `fstp`. For that lea, tried: `0.5f * (...)`, `(bbmin +
+// bbmax)`, brackets round the whole product, `const CVector center`, `/ 2.0f` (+4), `center = ...` after the declaration
+// and `center *= 0.5f` (both much worse), the temporary passed straight to FromMultiply (much worse), world_center
+// declared first or at the block's top, and the lengths and sizes as plain `float` (the DWARF's): no change. Removing
+// the else block's own `int i;` fixes both SIB swaps but flips three other operand orders (200 bytes); moving it first
+// among that block's locals changes nothing.
 // (asm27, 2026-11-16) With registers and esp slots masked: 34 lines, and none is a statement difference. The original
 // has MainVecPerp's `fld; fchs; fstp` between the Offset blocks' last store and the ABS tests, where this has it after
 // them, though libGTASA has no row for MainVecPerp between 517/518 (the ABS sums) and 521 (corners[0]). The rest is the
@@ -398,10 +408,10 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             OffsetWidth2 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
         }
 
+        MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
+
         OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
         OffsetWidth = ABS(OffsetWidth1) + ABS(OffsetWidth2);
-
-        MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
 
         corners[0] = HigherPoint + OffsetLength * MainVec - OffsetWidth * MainVecPerp;
         corners[1] = LowerPoint - OffsetLength * MainVec - OffsetWidth * MainVecPerp;
