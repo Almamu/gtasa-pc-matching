@@ -560,7 +560,7 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
     {
         if (ModelToKill == -2 || pVeh->GetModelIndex() == ModelToKill || pVeh->GetModelIndex() == ModelToKill2 ||
             pVeh->GetModelIndex() == ModelToKill3 || pVeh->GetModelIndex() == ModelToKill4 ||
-            (ModelToKill == -3 && pVeh->m_vehicleType == 9))
+            (ModelToKill == -3 && pVeh->GetVehicleType() == 9))
             return true;
     }
     return false;

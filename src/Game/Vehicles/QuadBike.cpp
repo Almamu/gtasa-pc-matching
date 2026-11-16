@@ -293,6 +293,8 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
 
                 if (GetIsHandbrakeOn())
                 {
+                    // FAKEMATCH (#2808): the DWARF has no fRotUp or fRotFwd; Android's text writes the DotProduct
+                    // in both tests. That form: 389 bytes differ here, 293 below (430 both)
                     float fRotUp = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
 
                     if ((fRotUp < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotUp > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
@@ -304,6 +306,7 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                 }
                 else if (!pPad->GetAccelerate())
                 {
+                    // FAKEMATCH (#2808): see fRotUp
                     float fRotFwd = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
 
                     if ((fRotFwd < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotFwd > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))

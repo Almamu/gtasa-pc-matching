@@ -46,7 +46,10 @@ public:
     static float Clamp(const float val, const float minval, const float maxval);
     static bool Eq(const float val1, const float val2, const float epsilon);
 
-    static float MultNorm(float a, float b) { return a * b; }
+    // FAKEMATCH (#2818): the brackets round the product are invented (Android's is `return a * b;`). Each one leaves
+    // CClouds::RenderSkyPolys (714650) one more scheduler node per inlined call, which puts its 82-node region edges
+    // where the original's are; its other users compile the same either way.
+    static float MultNorm(float a, float b) { return (a * b); }
     static float NormalizeMultErr(float);
 
     // a table lookup, with the angle in 256ths of a turn on PC, where Android's takes radians; the cosine is the sine a

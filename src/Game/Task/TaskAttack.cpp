@@ -2781,7 +2781,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                     }
                 }
                 else if (m_pAnim->GetBlendAmount() > 0.0f && m_pAnim->GetBlendDelta() >= 0.0f &&
-                         pPed->GetWeapon()->m_eState != WEAPONSTATE_RELOADING)
+                         pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_RELOADING)
                     m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
 
                 if (m_nNextCommand == GCOMMAND_FIRE || m_nNextCommand == GCOMMAND_FIREBURST)
@@ -3017,6 +3017,8 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
         pWeaponInfo = pTaskUseGun->GetWeaponInfo();
     else
         pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+    // FAKEMATCH (#2814): m_eState where Android and libGTASA (GetWeaponState inlined at 3743) call the getter;
+    // GetWeaponState() here is 6 bytes off, and with Android's `m_nFlags & WEAPONINFO_RELOAD` too, more
     if (pPed->GetWeapon()->m_eState == WEAPONSTATE_RELOADING && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_RELOAD))
         nCommand = GCOMMAND_RELOAD;
     else
@@ -4625,7 +4627,7 @@ CPed *CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(const CPed &p
             CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
             if (pLeader && pLeader != &ped)
             {
-                pLeaderTargetEntity = pLeader->m_pEntLockOnTarget;
+                pLeaderTargetEntity = pLeader->GetWeaponLockOnTarget();
                 if (pLeaderTargetEntity == NULL || !pLeaderTargetEntity->GetIsTypePed())
                     pLeaderTargetEntity = ComputeNearestLivingGroupPed(*pLeader, true);
             }
@@ -5065,7 +5067,7 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
                     ((CTaskComplexKillPedOnFootArmed *)m_pSubTask)->SetShotFiredByPlayerFlag(m_bShotFiredByPlayerFlag);
                     if (pPed->GetWeapon()->IsTypeMelee() && !pPed->IsPlayer())
                         newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_MELEE;
-                    else if (pPed->GetWeapon()->m_nAmmoTotal == 0 && !pPed->IsPlayer())
+                    else if (pPed->GetWeapon()->GetWeaponAmmoTotal() == 0 && !pPed->IsPlayer())
                     {
                         int i;
                         for (i = 0; i < 13; i++)  // every weapon slot (CPed::m_WeaponSlots)
@@ -5303,7 +5305,7 @@ CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
             newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED;
         break;
     case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
-        if (pPed->GetWeapon()->m_nAmmoTotal == 0 && !pPed->IsPlayer())
+        if (pPed->GetWeapon()->GetWeaponAmmoTotal() == 0 && !pPed->IsPlayer())
         {
             int i;
             for (i = 0; i < 13; i++)  // every weapon slot (CPed::m_WeaponSlots)
@@ -6629,7 +6631,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed *pPed)
         if (m_pAnim->GetAnimId() == m_nRequiredAnim && m_pAnim->GetCurrentTime() > ANIM_LOOP_END &&
             m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= ANIM_LOOP_END)
         {
-            if (pPed->GetWeapon()->m_eState == WEAPONSTATE_RELOADING && m_nNextCommand <= GCOMMAND_FIRE)
+            if (pPed->GetWeapon()->GetWeaponState() == WEAPONSTATE_RELOADING && m_nNextCommand <= GCOMMAND_FIRE)
             {
                 m_nNextCommand = GCOMMAND_FIRE;
                 m_nAttackTimer = 2000;

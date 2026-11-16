@@ -40,8 +40,9 @@ RANGES = [
     (0x7c45e0, 0x7cfe00, RENDERWARE),
     (0x7cfe00, 0x7eb5c0, f"{LIBRARIES}/libpng and zlib"),
     (0x7eb5c0, 0x8174f0, RENDERWARE),
-    (0x8174f0, 0x818110, f"{LIBRARIES}/Import thunks"),
-    (0x818110, 0x81e400, f"{LIBRARIES}/QuickTime"),
+    (0x8174f0, 0x8180d0, f"{LIBRARIES}/Import thunks"),
+    # QuickTime's SoundShim.obj (SysBeep, SndDoCommand) comes right after the import thunks
+    (0x8180d0, 0x81e400, f"{LIBRARIES}/QuickTime"),
     (0x81e400, 0x81e720, f"{LIBRARIES}/Import thunks"),
     (0x81e720, 0x820cb0, RENDERWARE),
     (0x820cb0, EXCEPTION_FUNCLETS, f"{LIBRARIES}/C runtime"),

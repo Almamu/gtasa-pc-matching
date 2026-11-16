@@ -1004,7 +1004,7 @@ void CClouds::VolumetricCloudsRender()
 
         if (pVehicle)
         {
-            posCreate = pVehicle->m_pMat->GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
+            posCreate = pVehicle->GetMatrix().GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
             posCreate += pVehicle->GetPosition();
         }
         else

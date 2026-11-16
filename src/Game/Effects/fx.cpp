@@ -450,6 +450,8 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             float particlesPerMeter = 1.0f;
             CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
             float vehSpeed = moveVec.Magnitude();
+            // FAKEMATCH (#2808): the DWARF has no count, only numParticles (876); Android's text assigns numParticles
+            // and clamps it in place, which is 298 bytes off (so are the `<`, `>=` and `if` clamps)
             int32 count = vehSpeed * particlesPerMeter;
             int32 numParticles = count < 1 ? 1 : count;
 

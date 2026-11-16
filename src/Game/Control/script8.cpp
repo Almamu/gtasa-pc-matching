@@ -1268,7 +1268,10 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         LatestCmpFlagResult = FALSE;
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         {
-            if (pPed->m_pMyVehicle->m_nModelIndex == 420 || pPed->m_pMyVehicle->m_nModelIndex == 438)
+            // FAKEMATCH (#2814): the original has Android's `TempID = pPed->m_pMyVehicle->GetModelIndex();` and
+            // `if (TempID == 438 || TempID == 420)` (libGTASA's DWARF declares TempID with the other IDs, 4231, and
+            // inlines GetModelIndex once, 4847); with TempID declared the function is 154-155 bytes off, either order
+            if (pPed->m_pMyVehicle->GetModelIndex() == 420 || pPed->m_pMyVehicle->GetModelIndex() == 438)
                 LatestCmpFlagResult = TRUE;  // the Taxi and the Cabbie
         }
         UpdateCompareFlag(LatestCmpFlagResult);

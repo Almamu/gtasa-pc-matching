@@ -108,12 +108,12 @@ void CCutsceneObject::ProcessControl()
         {
             m_pObj->UpdateRpHAnim();
             RpHAnimHierarchy *pHier = GetAnimHierarchyFromClump((RpClump *)m_pObj->GetRwObject());
-            *m_pMat = &RpHAnimHierarchyGetMatrixArray(pHier)[m_boneIndex];
+            GetMatrix() = &RpHAnimHierarchyGetMatrixArray(pHier)[m_boneIndex];
             SetWasPostponed(false);
         }
         else
         {
-            *m_pMat = RwFrameGetLTM(m_pFrame);
+            GetMatrix() = RwFrameGetLTM(m_pFrame);
         }
     }
     else
@@ -131,9 +131,9 @@ void CCutsceneObject::ProcessControl()
         {
             m_vecAddPos += m_vecMoveSpeed * CTimer::GetTimeStep();
             CVector vecCurrent = m_vecInitialPos + m_vecAddPos;
-            m_pMat->tx = vecCurrent.x;
-            m_pMat->ty = vecCurrent.y;
-            m_pMat->tz = vecCurrent.z;
+            GetMatrix().tx = vecCurrent.x;
+            GetMatrix().ty = vecCurrent.y;
+            GetMatrix().tz = vecCurrent.z;
         }
     }
 }
@@ -146,11 +146,11 @@ void CCutsceneObject::PreRender()
         {
             RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromClump((RpClump *)m_pObj->GetRwObject());
             RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
-            *m_pMat = pMatrix;
+            GetMatrix() = pMatrix;
         }
         else
         {
-            *m_pMat = RwFrameGetLTM(m_pFrame);
+            GetMatrix() = RwFrameGetLTM(m_pFrame);
         }
 
         if (RwObjectGetType(m_pRwObject) == rpCLUMP)

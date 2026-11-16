@@ -1295,7 +1295,7 @@ void CPlayerPed::PlayerWantsToAttack()
 
         pGroupIntelligence->ReportAllBarScriptTasksFinished();
 
-        pTargetEnt = m_pEntLockOnTarget;
+        pTargetEnt = GetWeaponLockOnTarget();
         if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
             pTargetEnt = m_pMouseLockOnRecruitPed;
 
@@ -1913,7 +1913,7 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
 
 void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
 {
-    CEntity *pTargetEnt = m_pEntLockOnTarget;
+    CEntity *pTargetEnt = GetWeaponLockOnTarget();
     if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
         pTargetEnt = m_pMouseLockOnRecruitPed;
 

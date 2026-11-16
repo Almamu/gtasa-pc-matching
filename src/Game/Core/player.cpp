@@ -1446,13 +1446,13 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     if (!(CTimer::m_FrameCounter & 0x1f))
     {
         if (FindPlayerVehicle(-1, false) && pPed->m_nPedFlags.bInVehicle &&
-            FindPlayerVehicle(-1, false)->m_pMat->GetUp().z < 0.0f &&
+            FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z < 0.0f &&
             FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() < 0.05f &&
             (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
              FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&
             !FindPlayerVehicle(-1, false)->m_nPhysicalFlags.bIsInWater)
         {
-            if (FindPlayerVehicle(-1, false)->m_pMat->GetUp().z < -0.5f)
+            if (FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z < -0.5f)
                 TimesUpsideDownInARow += 2;
             else
                 TimesUpsideDownInARow++;

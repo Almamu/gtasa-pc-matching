@@ -334,7 +334,9 @@ int32 CCarCtrl::ChoosePoliceCarModel(Bool bNoBikes)
     else if (FindPlayerWanted(-1)->AreArmyRequired() && CStreaming::HasModelLoaded(432) &&
              CStreaming::HasModelLoaded(433) && CStreaming::HasModelLoaded(287))
     {
-        // FAKEMATCH (#2103): Android's `GetRandomTrueFalse() ? 433 : 432` tests the inline's bool again (setne)
+        // an if, not Android's `return CGeneral::GetRandomTrueFalse() ? 433 : 432;` (which tests the inline's bool
+        // again, setne): libGTASA inlines GetRandomTrueFalse at 2452 and puts the select on the next line, 2453:4, a
+        // statement one depth in (fm5)
         if (CGeneral::GetRandomTrueFalse())
             return 433;
         return 432;
@@ -1801,7 +1803,7 @@ void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientatio
         }
     }
 
-    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->m_pMat->GetForward().x, pHeli->m_pMat->GetForward().y);
+    float HeliOrientation = CGeneral::GetATanOfXY(pHeli->GetMatrix().GetForward().x, pHeli->GetMatrix().GetForward().y);
     float PredictedHeight = pHeli->GetPosition().z + pHeli->m_vecMoveSpeed.z * 100.0f;
     float HeightDiff = pHeli->m_DesiredHeight - PredictedHeight;
 
@@ -1833,10 +1835,10 @@ void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientatio
     CVector MoveSpeed = VecToTarget;
     MoveSpeed.z = 0.0f;
 
-    float ToTargetRight = DotProduct(pHeli->m_pMat->GetRight(), MoveSpeed);
-    float ToTargetForward = DotProduct(pHeli->m_pMat->GetForward(), MoveSpeed);
-    float SideWaysSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetRight());
-    float ForwardSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->m_pMat->GetForward());
+    float ToTargetRight = DotProduct(pHeli->GetMatrix().GetRight(), MoveSpeed);
+    float ToTargetForward = DotProduct(pHeli->GetMatrix().GetForward(), MoveSpeed);
+    float SideWaysSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetRight());
+    float ForwardSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward());
 
     ToTargetRight += SideWaysSpeed * 80.0f;
     ToTargetForward += ForwardSpeed * 80.0f;
@@ -2100,7 +2102,7 @@ void CCarCtrl::TriggerDogFightMoves(CVehicle *pPlane, CVehicle *pTargetPlane)
         if (Dist < 70.0f)
         {
             Diff.Normalise();
-            float DotPr = DotProduct(Diff, pTargetPlane->m_pMat->GetForward());
+            float DotPr = DotProduct(Diff, pTargetPlane->GetMatrix().GetForward());
 
             if (ABS(pPlane->GetPosition().z - pTargetPlane->GetPosition().z) < 15.0f)
             {
@@ -3526,7 +3528,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
                 if (ABS(centre.z - OurHeight) < 3.0f)
                 {
                     Delta = centre - pVehicle->GetPosition();
-                    DotFront = DotProduct(Delta, pVehicle->m_pMat->GetForward());
+                    DotFront = DotProduct(Delta, pVehicle->GetMatrix().GetForward());
 
                     if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS ||
                         pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS ||
@@ -3538,7 +3540,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
                         {
                             if (DotFront > CarFrontSize && DotFront - CarFrontSize < fBrakingMinDist)
                             {
-                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->m_pMat->GetRight()));
+                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->GetMatrix().GetRight()));
                                 if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                                 {
                                     CarRightSize *= 1.6f;
@@ -3586,7 +3588,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
                                 CMaths::Abs(VelFront) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed &&
                                 CMaths::Abs(DotFront) - CarFrontSize < fWarnPedMinDist)
                             {
-                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->m_pMat->GetRight()));
+                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->GetMatrix().GetRight()));
                                 if (DotSide <= CarRightSize + 0.35f)
                                 {
                                     CEventPotentialGetRunOver new_event(pVehicle);
@@ -8620,10 +8622,10 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
         return;
 
     // speed along the car's heading
-    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->m_pMat->GetForward()) * 60.0f;
+    Speed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) * 60.0f;
 
-    CarDirX = pVehicle->m_pMat->GetForward().x;
-    CarDirY = pVehicle->m_pMat->GetForward().y;
+    CarDirX = pVehicle->GetMatrix().GetForward().x;
+    CarDirY = pVehicle->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
     if (Length != 0.0f)
     {

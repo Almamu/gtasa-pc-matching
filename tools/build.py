@@ -7,7 +7,9 @@ asm/ is what's linked until a function is in config/matched/, and then it's what
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
 it's given is the same either way: the code generation is all ML's and cl's. A .asm file of src/ is hand-written asm, for
 the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
-section of its own (coff.split_functions), after which it's placed as cl's code is.
+section of its own (coff.split_functions), after which it's placed as cl's code is. The import thunks aren't in asm/
+either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
+and they're placed the same way.
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
@@ -37,6 +39,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
+import thunks
 import vc7
 
 ROOT = vc7.ROOT
@@ -60,6 +63,9 @@ HEADER = os.path.join(ROOT, "config", "pe-header.bin")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user32.lib", "winmm.lib", "ws2_32.lib"]
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
+# the import thunks, which Microsoft's linker writes for an import library's functions, and thunks.py from
+# config/import-thunks.csv
+THUNK_OBJECT = os.path.join(OBJ, "import-thunks.obj")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
@@ -253,8 +259,8 @@ def list_file(directory, source):
 
 
 def asm_files(files, placed):
-    """What's still linked from asm/."""
-    replaced = set(placed)
+    """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py)."""
+    replaced = set(placed) | set(thunks.read())
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
     return [path for path in files if int(os.path.basename(path)[:8], 16) not in replaced]
@@ -696,6 +702,8 @@ def script_lines(files, placed, readies, fixed, padded, aliases):
     funclet_files = {
         int(address, 16) for row in placed.values() if row["funclet_files"] for address in row["funclet_files"].split()
     }
+    imported = thunks.read()
+    thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
     lines = ["SECTIONS", "{"]
     for name, address, prefixes, inputs in SECTIONS:
         at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
@@ -714,6 +722,9 @@ def script_lines(files, placed, readies, fixed, padded, aliases):
                 row = funclet_starts[start]
                 name = funclet_name(int(row["address"], 16))
                 lines += placement(readies[row["source"]], name, int(row["funclet_size"]) * padded, row["funclet_fill"])
+            elif start in imported:
+                row = imported[start]
+                lines += placement(thunk_object, thunks.section_name(start), int(row["size"]) * padded, row["fill"])
             elif start not in funclet_files:
                 # the same spelling as the response file's, or ld on Windows loads the object a second time
                 obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
@@ -768,6 +779,8 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
     with open(script, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
+    os.makedirs(OBJ, exist_ok=True)
+    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:
         f.write("\n".join(objects + sorted(readies.values())) + "\n")

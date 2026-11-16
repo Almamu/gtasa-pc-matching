@@ -51,7 +51,7 @@ void CPlayerSkin::RenderFrontendSkinEdit()
     RwFrame *frame = RpClumpGetFrame(gpPlayerClump);
     RwRGBAReal AmbientColour = {0.65f, 0.65f, 0.65f, 1.0f};
 
-    if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 7)
+    if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > 7)
     {
         rotation += 2.0f;
         if (rotation > 360.0f)

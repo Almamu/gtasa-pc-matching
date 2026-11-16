@@ -214,7 +214,7 @@ void CAESmoothFadeThread::Service()
                 }
                 else
                 {
-                    float LinearVolDiff = CMaths::Pow(10.0f, m_fadeRequests[i].volDiff * 0.05f) - 1.0f;
+                    float LinearVolDiff = CMaths::Pow(10.0f, m_fadeRequests[i].volDiff / 20.0f) - 1.0f;
 
                     currentVol =
                         (float)(m_currentTime - m_fadeRequests[i].timeRequested) / m_fadeRequests[i].duration;
