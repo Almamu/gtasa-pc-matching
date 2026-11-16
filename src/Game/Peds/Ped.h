@@ -256,8 +256,6 @@ class CPed : public CPhysical
 {
     // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
     friend class CTaskComplexLeaveCarAndDie;
-    // CTaskSimpleSwim::ProcessControlInput (688a90) reads m_pPlayerData without GetPlayerData
-    friend class CTaskSimpleSwim;
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
