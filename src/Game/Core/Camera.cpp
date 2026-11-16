@@ -12701,10 +12701,13 @@ void CCamera::CamControl()
     if ((OldMode != Cams[ActiveCam].Mode || JustGoneOutOfObbeCam || Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
          Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING) &&
         CPad::GetPad(0)->CycleCameraModeJustDown() && CReplay::Mode != 1 &&
-        (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) && !m_WideScreenOn &&
-        (WhoIsInControlOfTheCamera != OBBE_CAM_CONTROL ||
-         (unk_b6ec34 == true && CPad::GetPad(0)->DisablePlayerControls == 0)))
-        AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+        (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) && !m_WideScreenOn)
+    {
+        if (WhoIsInControlOfTheCamera != OBBE_CAM_CONTROL)
+            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+        else if (unk_b6ec34 == true && CPad::GetPad(0)->DisablePlayerControls == 0)
+            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+    }
 }
 #endif
 
