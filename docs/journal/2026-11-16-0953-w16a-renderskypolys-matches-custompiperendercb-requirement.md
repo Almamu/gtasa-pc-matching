@@ -6,7 +6,7 @@
   `CMaths::MultNorm`'s body written `{ return (a * b); }`, tagged FAKEMATCH #2818. The function's six grey-colour
   `MultNorm` calls each gain one scheduler node, ahead of the first region cut. That takes the cut, and every later one,
   to the original's place, so no per-cut sweep (#2778) was needed. A full build matches with the header change. The
-  draft comment above the function in clouds.cpp is now stale. It wasn't edited because #2815 (open) touches that file.
+  draft comment above the function in clouds.cpp is now stale. It was left alone: clouds.cpp was held for #2815.
 - `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900) is still a draft, now 93 lines off (was 128):
   - the material colour is copied member by member (the original's four byte moves);
   - the shininess's `254.0f` is a literal where the const global was. Its pool entry is 86be90, and the order becomes
