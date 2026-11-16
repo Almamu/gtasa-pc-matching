@@ -38,7 +38,10 @@ has already stays as it is, and if the function's reference goes somewhere else 
 as the file's other functions link with the row. A new row takes the label other files use for the name, as a name with
 two labels is contested, and failing that one with the name in it. A draft's references can't be worked out from the
 bytes, so what the link says is missing goes in its config/aliases/ file by hand, but for its strings and floats: each
-gets the label of the one address its asm reads that holds the same bytes, unless another file has it already.
+gets the label of the one address its asm reads that holds the same bytes, unless another file has it already. A draft
+config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it is, the fill too, and
+so do its aliases, which the non-matching link doesn't need (a constant with no row stays the object's own). Comparing,
+--diff included, writes nothing either; config/ only changes for what's recorded.
 
 cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so
 they're recorded by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser whose last reference
@@ -771,7 +774,9 @@ CACHE = {}
 
 def names_in(directory):
     if directory not in CACHE:
-        CACHE[directory] = sorted(os.listdir(os.path.join(build.ROOT, "asm", directory)))
+        # git keeps no empty folder, and asm/rwcseg went when the last of its routines matched
+        path = os.path.join(build.ROOT, "asm", directory)
+        CACHE[directory] = sorted(os.listdir(path)) if os.path.isdir(path) else []
     return CACHE[directory]
 
 
@@ -940,6 +945,15 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     return []
 
 
+def already_draft(matched, address, source, symbol):
+    """Whether config/matched/ has the function as this draft already: --draft then only compares it, as recording it
+    again would only churn its row (the fill goes by how long the draft compiles to) and add aliases nothing asked for."""
+    return any(
+        int(r["address"], 16) == address and r["status"] == NONMATCHING and r["source"] == source and r["symbol"] == symbol
+        for r in matched
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("source", nargs="?")
@@ -986,6 +1000,8 @@ def main():
         parser.error("a source file or --all")
     failed = 0
     recorded = 0
+    # the sources a row was recorded for, whose config/matched/ file is written again
+    changed = set()
     # the VC10 side of dual functions, where there's VC10 and the Steam exe to compare it with
     dual_sides = sorted({row["source"] for row in matched if row["status"] == DUAL and row["source"] in sources})
     checker = None if dual.missing() or not (dual_sides or options.dual) else dual.Checker()
@@ -1075,14 +1091,24 @@ def main():
             elif options.dual and not problems:
                 refused = record(obj, symbol, address, source, original, targets_now, DUAL, matched)
                 recorded += not refused
+            elif options.draft and already_draft(matched, address, source, obj.stable.get(symbol, symbol)):
+                # a draft recorded already is only compared: its row, fill and all, and its aliases stay as they are
+                print(f"  {address:x} is recorded as a draft already, so nothing was written; to record it anew, take its "
+                      f"row out of {os.path.relpath(build.list_file(build.MATCHED, source), build.ROOT)} first")
+                continue
             elif options.draft:
                 constants = draft_constants(obj, symbol, address, original)
                 refused = record(obj, symbol, address, source, original, constants, NONMATCHING, matched)
+            else:
+                continue
             for problem in refused:
                 print(f"  {problem}")
             failed += bool(refused)
-    if options.accept or options.draft or options.equivalent or options.dual:
-        for source in sources:
+            if not refused:
+                changed.add(source)
+    # only the files of what was recorded, so that a comparison leaves config/ as it was
+    if changed:
+        for source in sorted(changed):
             rows = sorted((row for row in matched if row["source"] == source), key=lambda row: int(row["address"], 16))
             rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
     if options.frame and options.symbol:
