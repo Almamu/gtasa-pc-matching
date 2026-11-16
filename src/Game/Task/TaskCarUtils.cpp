@@ -1194,6 +1194,18 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (asm21, 2026-11-16) 293 -> 116 masked instructions (rank-drafts). libGTASA's DWARF has one fCurrentHeading, a local
+// of the heading blend's block (2579, as Android's text has it), and none in the GETOUT block (matCar 2734 ... rwQuatPed
+// 2745), so the function-level fCurrentHeading this had is gone: declared in the blend block, with Android's member read
+// in GETOUT, it's 157, as fCurrentHeading no longer joins `this`'s slot group. But the original's GETOUT stores
+// m_fCurrentHeading into that group's slot ([esp+18h]) as well as pushing it (`mov eax, edx; push eax; ...; mov
+// [esp+1Ch], edx`), which only a variable assigned there gives: one of the DWARF's function-level floats that mobile
+// never uses, fCurrTime (2106) or fTimeStep (2107), declared as Android's text does. Either gives 116 and the original's
+// store; which one is a guess. fTimeleft, fTotalTime or fBlendDelta give 116 too, fZBlend 117. What's left of the frame:
+// frame-model.py `whatif` gives the original's order (fXBlend at -620, vecOffset, vecRoadHeight, bIsUpsideDown, all keyed
+// 3000) with fXBlend one reference more, which no instruction shows (the original's code references fXBlend's slot as
+// often as ours), so it's a reference cl drops; the blends' initialisers (Android's `= 0.0f`) don't give it. With the
+// heading stored into fXBlend itself it's 75, but that puts the store in the wrong slot, so it isn't the form.
 // (asm17, 2026-11-16) No member read for the anim id: libGTASA's DWARF declares CAnimBlendAssociation's m_animId
 // private with no friend, and GetAnimId is its only reader. The four ComputeCriticalBlendTime sites (2165, 2249, 2292,
 // 2350) pass the switch's r4 with no GetAnimId inlined entry, which a CSE'd getter leaves too, so they don't tell a
@@ -1266,9 +1278,8 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
 {
     CVector vecOffset;
-    float fTotalTime;
-    float fTimeleft, fBlendDelta;
-    float fCurrentHeading;
+    float fTotalTime, fCurrTime;
+    float fTimeleft, fBlendDelta, fTimeStep;
     float fXBlend, fZBlend;
     bool bIsUpsideDown = false;
 
@@ -1531,7 +1542,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     {
         CVector vecDiffToBlend;
         float fDesiredHeading = CGeneral::LimitRadianAngle(pPed->m_fDesiredHeading);
-        fCurrentHeading = pPed->m_fCurrentHeading;
+        float fCurrentHeading = pPed->m_fCurrentHeading;
 
         fTimeleft = m_iBlendTime - CTimer::GetTimeInMilliseconds();
         fTotalTime = 600.0f;
@@ -1606,8 +1617,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         RtQuatConvertFromMatrix(&rwQuatCar, &rwMatrixCar);
 
         CMatrix matPed(pPed->GetMatrix());
-        fCurrentHeading = pPed->m_fCurrentHeading;
-        matPed.SetRotateZOnly(fCurrentHeading);
+        fTimeStep = pPed->m_fCurrentHeading;
+        matPed.SetRotateZOnly(fTimeStep);
         RwMatrix rwMatrixPed;
         RtQuat rwQuatPed;
         matPed.CopyToRwMatrix(&rwMatrixPed);
