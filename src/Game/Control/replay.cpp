@@ -2041,137 +2041,56 @@ void CReplay::Update()
     }
 }
 
-#ifdef NONMATCHING
 #include "../Vehicles/Boat.h"
 #include "../Vehicles/Bmx.h"
 #include "../Vehicles/MonsterTruck.h"
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 
-// Draft only: CMatrix::ScaleAll's loop forced inline, for the camera packet (5) of PlayBackThisFrameInterpolation, where
-// the original has both copies inlined and cl 13 can't inline ScaleAll by its own scores (see the comment there). Its
-// rows run to 12 inclusive: the original's copies end each row with `cmp eax, 0Ch; jle` (Steam's VC10 copies too), which
+// CMatrix::ScaleAll's loop forced inline, for the camera packet (5) of PlayBackThisFrameInterpolation, where the
+// original has both copies inlined and cl 13 can't inline ScaleAll by its own scores (see the comment there). Its rows
+// run to 12 inclusive: the original's copies end each row with `cmp eax, 0Ch; jle` (Steam's VC10 copies too), which
 // `i < 16` doesn't give (`cmp eax, 10h; jl`). Written in Matrix.h's ScaleAll, the same form leaves 45af40 as it is but
-// flips PedGroup.cpp's pad-tuned sub_5f7800 (9 bytes), so it stays here until a match needs it
+// flips PedGroup.cpp's pad-tuned sub_5f7800 (9 bytes), so it stays here
+// FAKEMATCH (#2781): the helper itself (the original's two copies were forced or written out), and the references to
+// the row's first and third elements: the loop optimiser merges the three same-stride addresses into one walking
+// pointer, and on equal use counts the one numbered in the middle survives (C2 10742b27). Numbers follow where each
+// address is first worked out, so only this order of definitions makes the third element's address, the original's
+// &xx[i + 2], the middle one while the loads and stores stay in row order
 static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
 {
     for (int32 i = 0; i <= 12; i += 4)
     {
-        (&Matrix.xx)[i + 0] *= s;
+        float &First = (&Matrix.xx)[i + 0];
+        float &Third = (&Matrix.xx)[i + 2];
+        First *= s;
         (&Matrix.xx)[i + 1] *= s;
-        (&Matrix.xx)[i + 2] *= s;
+        Third *= s;
     }
 }
 
-// (f45, 2026-11-16) 21 -> 8 masked (46 -> 20 bytes) with the PROBE in case 5: the GetSlot flag tests and the three
-// products are the original's. The EXACT REQUIREMENT, measured with tvhook and the commute lines: every late
-// temporary 160 higher (5 pools of early temporaries; 4 or 6 pools break the products), AND case 18's two $Ts placed so
-// that rank($T at the `if`) <= rank(tv) < rank($T at the argument), every earlier $T below. The brief's "tv1461 =
-// 1565 (mod 1024)" assumed consecutive $Ts; those two can sit in different pools, so a range is enough. Late temps
-// only move by whole pools here: the dead block's nodes are early temporaries, brackets round the case 1-4 calls add
-// no walk temporaries, and no float arithmetic sits before 1 - Interpolation; named locals move only the $Ts (pass 1
-// numbering). So the two equations need 5 pools plus 3 locals: 10 dead statements of 4 terms, or 3 of 11 (33 terms),
-// both in one block; 1 x 32-36 terms works with 3 locals at the top. Still left (8): ScaleAll's walking pointer (the
-// IV pairing at C2 10742b27, ivhook: three candidates tie on 3/3 uses, and `do`/`while`, a start at i = 1 or 2 and a
-// float pointer loop don't move it) and the head and case-1 registers (unchanged by the shift). A match would tag the
-// probe; a natural source of 160 early temporaries (the original's own locals or inlines) would replace it.
-// (t45f, 2026-11-16) 65 -> 21 masked (rank-drafts; 2669 -> 46 bytes, same size in instructions). THE LOOP HEAD IS
-// THE ORIGINAL'S: `while (pAddress == pAddress && (pPacket = ...)[0] != 8)`. Rotation copies only the header block
-// (#2583), here the self-comparison, and global optimisation then removes both copies of it, leaving the 8 test as the
-// one test at the top with every case jumping back to it (`ja` to the head too), pTimeAdvanced read in case 9 and the
-// epilogue in the original's order. Invented: no row backs it (replay.cpp is PC-only), so a match would tag it. A dead
-// `bool bDone = false;` as the first test (any type or place, or in a `for`) gives the same head but 113 masked: it
-// makes pAddress's home slot live through the whole function (frame-var log `_pAddress$ live: 0..29`, against `0 3`),
-// so pVehicle and VehicleRef lose that slot and the frame grows by 4. `while (pPacket = ..., pAddress == pAddress &&
-// pPacket[0] != 8)` isn't rotated at all (rot.py `7`, header_exits) and gives the same code. The camera's RwMatrix
-// stores through `RwFrameGetMatrix(pFrame)` each time fold every offset into [frame + k] as the original does, where a
-// `RwMatrix *` local is worked out with `add eax, 10h` after the pos stores (10 masked lines).
-// WHAT'S LEFT (21), all numbering or colouring:
-// - the GetSlot flag tests of the Extract-style second sites in cases 2, 15, 17 and 18 (7 lines): `add $T tv1461` there,
-//   `add tv1461 $T` in cases 1 and 16. The original's orders (tv first up to case 18's `if`, $T first at its argument)
-//   need rank(tv) = rank($T at case 18's `if`) exactly (a tie keeps GetSlot's source order): tv1461 at 1565 (mod 1024),
-//   or those $Ts 208 lower;
-// - the three `unk * (1 - Interpolation)` products load unk first in the original: tv1866's rank (0xd280) has to drop
-//   under unk_97f678's (symbol 62, 0x07c0), i.e. tv1866 at 2048..2078; a named local for 1 - Interpolation keeps the
-//   order and breaks the x87 code (26), operand swaps and brackets change nothing;
-// - the first ScaleAll copy walks &xx[i + 1] where the original walks &xx[i + 2] (same code, displacements 4 apart);
-//   `[i]`, `(&xx + i)[k]` and a row pointer don't move it, the matrix.h nested-loop body is 58;
-// - the head's field_4 temp is coalesced with pPacket (`mov al, [esi + ecx]; add esi, ecx`, where the original has
-//   `lea esi, [ecx + eax]; mov al, [esi]`) and case 1's first movzx takes eax for ecx; `*(...)`, `field_0 +
-//   field_4`, two statements or pPacket declared in the loop don't change them.
-// (steamdr, 2026-11-15) VC10 against Steam's 463c50 from this text: 2205 bytes (251 masked instructions), same frame;
-// Steam's replay code differs (steam2). No form tested.
-// (misc3, 2026-11-15) Why ours is rotated, read in C2 (loop_rotate_latch_ok 1078478d, loop_rotate_header_exits
-// 10784680; docs/symptoms/2026-11-15-0323-*): a `while` whose body ends in a switch gets an EMPTY latch (a label and a
-// jmp, logged by helpers/rotate/rot.py), and an empty latch stops rotation only when it is the header's next block,
-// when every block between the header and it ends in a plain jmp, or when the block just before it ends in a
-// conditional jump whose other successor leaves the loop. The jump table's block and case 0's tail rule out all three,
-// and header_exits needs only the header's taken edge to leave the loop, which any `if` with an exit arm gives. Also
-// rotated: `while ((pPacket = ...)[0] != 8)`, the exit tail inside the loop (`if (pPacket[0] == 8) { ...; return
-// false; }`), case 0 first, case 0 turned round (`if (... != 2) { ...; break; }` or `continue;`, then FinishPlayback),
-// and every case `continue` with or without `default: continue;`. With loop_rotate switched off in a logging C2 (`xor
-// eax, eax; ret 8` at 10784177) this text gives the original's loop head (one top test, every case back to it), but
-// the function only goes from 309 to 304 normalised instructions off: rotation is a small part of the 2550 bytes, and
-// ScaleAll's inlining, edi's -1 and the pool handle's save (below) are the rest.
-// (pullsweep, 2026-11-15) The original's packet loop isn't rotated: every case jumps back to the top test (27
-// backward jumps), and ours is (helpers/rotate/rot.py logs `S`). Every case's `break` as `continue` changes nothing.
-// (solo41, 2026-11-14) VC10 against Steam's 463c50 (certain): 260 instructions off with stack offsets masked. Steam
-// saves each placement new's argument after the shift (`shl eax, 8; push eax; push size; mov [ebp - 10h], eax`), as 1.0
-// does ([esp + 74h]), where VC10 saves pPacket and works the handle out again, so the original's argument wasn't an
-// expression the compiler could evaluate again. A `int32 VehicleIndex` local for m_VehiclePoolConversion[...] (used by
-// GetSlot and the new, or by the new only) makes VC10 save the unshifted index instead (357 and 1094 off). Steam and
-// 1.0 also load pAddress into two registers at the top (edi/ebx, ebx/ebp), where this loads it once.
-// (solo51, 2026-11-14) Read with C2's estimator (docs/symptoms/2026-11-14-1115-*, 1116): case 1's GetSlot calls at
-// weighted 38 (early 26) are at 0.24 of the top, the start of a case of the 20-target table (the `while` body's 9.5,
-// halved by the range test, a twentieth each), and case 5's ScaleAll is there too: it scores 111 at the start of case
-// 3 or case 6 as well. The difference is ScaleAll's loops: a callee with a loop is weighed from about twice its early
-// (ScaleAll alone at a function's top scores early 39, weighted 76; docs/symptoms/2026-11-14-1201-a-callee-with-*),
-// so here (6 * 76 + 76 / f) / 7 < 74 needs f over 1.2, hotter than the function's top, which no case of this switch
-// is (`for (;;)`, a do-while and the 8 test in the `while`'s condition give 110). So cl 13 can't have scored ScaleAll
-// at this site: the original's two inlined copies were __forceinline or written out there, or ScaleAll's body was
-// another, cheaper one that still compiles to 45af40 (the `i += 4` loop scores the same 76, each row's three
-// products written out in the loop 121).
-// Triage (tri3, 2026-11-13): inline, M. ScaleAll: go=0 early=39 weighted=111 (inlT 74). weighted = (early * 1e8 / freq
-// + 2 * early) / 3 puts the camera case's frequency near 1.5e7, against 4.2e7 at case 1's GetSlot sites (weighted 38),
-// and inlining needs it 1.8 times hotter. Moving case 5 to the top of the switch leaves it at 111, so it isn't the case
-// order; the original may not call ScaleAll there at all (its other callers call it out of line).
-// (ddiff, 2026-11-13) 22 unused locals take it from 546 to 192 normalised instructions without changing ScaleAll's
-// inlining (the logging compiler scores it weighted=111 against inlT=74 either way): the gain is register choice, not
-// the inlining.
-// (s45, 2026-11-15) WHY cl 13 CAN'T INLINE ScaleAll HERE (read in C2, inl_score_site 10771671): `weighted` isn't worked
-// out from `early` but from early + cost78 * b / 254, where b is the callee record's byte +4Ah, set by inl_build_record
-// (1072edf0) to 254 * (tuples of the callee's largest top-level loop, from 1071b5d4) / (callee tuples) + 1: the
-// "loop term" behind docs/symptoms/2026-11-14-1201-*. ScaleAll: early 39 + loop term 37 = 76, at `site freq=0.2333`
-// (the `while` body's 9.33 over the 20-entry table's 40), so (6 * 76 + 76 / 0.2333) / 7 = 111 against inlT 74.
-// Inlining needs that 76 at or under 50 at this frequency, or the site at or over 1.09 (4.7 times hotter) at 76, and
-// only a second loop round the switch gives more than 0.25 to a case, where the original has one loop head. Its other
-// callers, Extract (weighted 86) and ProcessPedUpdate, call 45af40 in the original from blocks HOTTER than this case,
-// so no body of ScaleAll and no natural shape of this site inlines here and not there: the original's two copies were
-// forced (or ScaleAll's loop written out; written out in the case with the stock compiler it's 504 masked off, so that
-// spelling isn't it either). This draft uses ScaleAllForced above: 132 -> 65 masked (rank-drafts) and the camera
-// packet's loops are then the original's, both rotated, the first walking a pointer to its end and keeping its scale
-// in st(0), the second counting 0, 4, 8, 12 into [esp + eax*4]. A match would need it tagged FAKEMATCH.
-// EDI'S -1 FOLLOWS: with ScaleAll's two calls, Interpolation is pushed twice more and its range takes edi (`mov edi,
-// Interpolation` at the top); with the loops inlined Interpolation is only read by the x87 and the -1 takes edi, set
-// at the top and again after each case that uses edi, as the original does. THE POOL HANDLE'S SAVE is the original's
-// since VehicleRef (#2683): no hunk left in the vehicle news. WHAT'S LEFT (65): with loop_rotate switched off in a
-// logging C2 (`xor eax, eax; ret 8` at 10784177) and the forced copies, 66 masked lines (a difflib count of the object)
-// against 83 rotated: rotation is now the largest part. The original's outer loop isn't rotated (one test at the top;
-// the cases that used edi jump to its `or edi, -1` just ahead of the head, the rest to the head, and cases 8 and 19
-// reuse field_0 from the head's ecx), while ScaleAll's own loops are, so only something that stops the OUTER loop
-// rotating fits: a `for` with an increment (`for (pPacket = ...; pPacket[0] != 8; pPacket = ...)`) is flagged
-// irreducible and isn't rotated, but the flag halves the body's frequency (5 for 9.33) and the GetSlot calls in the
-// Extract arguments (weighted 54 now) then stay calls (313 masked), so it isn't that either. Also left with rotation
-// off: the head computes the packet address before reading it (`mov eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx +
-// eax]; mov al, [esi]`; `pAddress->field_4 + pAddress->field_0` gives ours too), case 1's movzx register, the GetSlot
-// test's operand order (`[edx + eax]`) at the argument sites, the RwMatrix pointer's `add eax, 10h` the original folds
-// into the stores, the three products' load order (unk first), pTimeAdvanced loaded at the top, and the epilogue order.
-// Draft, reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same
-// calls. What differs: see (s45) above; the placement news take the pool handle from a variable, as
-// DealWithNewPedPacket's PedRef does: the front end saves a placement argument for the unwind funclet only when it's a
-// variable or has a call in it, and works a plain expression out again inside the funclet
-// (docs/symptoms/2026-11-15-2035-eh-state-numbers-stores-and-funclet-order.md). With it the funclets are the original's.
+// Reversed from the asm (Android's replay.cpp is empty), with every case in the original's order and the same calls.
+// The placement news take the pool handle from a variable, as DealWithNewPedPacket's PedRef does: the front end saves a
+// placement argument for the unwind funclet only when it's a variable or has a call in it, and works a plain expression
+// out again inside the funclet (docs/symptoms/2026-11-15-2035-eh-state-numbers-stores-and-funclet-order.md). The camera's
+// RwMatrix stores through `RwFrameGetMatrix(pFrame)` each time fold every offset into [frame + k] as the original does,
+// where a `RwMatrix *` local is worked out with `add eax, 10h`. cl 13 can't inline ScaleAll in case 5 by its own
+// scores: with the inliner's loop term (s45, inl_score_site 10771671) it weighs 111 there against inlT 74, and its other
+// callers (Extract, ProcessPedUpdate) call 45af40 from hotter blocks, so the original's copies were forced or written
+// out; with them inlined, Interpolation is only read by the x87 and the -1 takes edi. Its history (s45, t45f, f45,
+// g45) is in docs/journal.
 // FAKEMATCH (#1062): the packets that have no class are read by offset, as RecordThisFrame writes them
+// FAKEMATCH (#2781): four invented parts, each a measurement more than a form (no row backs any of this PC-only code):
+// - the loop test's self-comparison `pAddress == pAddress`: a `while` whose body ends in a switch is always rotated,
+//   and rotation copies only the header block, here the self-comparison, which global optimisation then removes, so
+//   the 8 test stays the one test at the top as in the original (t45f);
+// - the packet read three times, in the test, for pPacket and in the switch: with one read, the buffer pointer's load
+//   is coalesced with pPacket (`mov esi, [ebx + 4]; mov al, [esi + ecx]; add esi, ecx` where the original has `mov
+//   eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx + eax]; mov al, [esi]`), and case 1's index then takes eax for ecx;
+// - the dead `if (bDebug)` block in case 5 (a probe of 35 terms and three locals): every late temporary has to be 160
+//   higher, and case 18's argument $T in a later pool, for the GetSlot flag tests' and the three
+//   `unk * (1 - Interpolation)` products' operand orders (f45);
+// - ScaleAllForced and its references (above).
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, float Interpolation,
                                              uint32 *pTimeAdvanced)
 {
@@ -2179,9 +2098,10 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
     int32 VehicleRef;
     CBulletTraces::Init();
     uint8 *pPacket;
-    while (pAddress == pAddress && (pPacket = &pAddress->field_4[pAddress->field_0])[0] != 8)
+    while (pAddress == pAddress && pAddress->field_4[pAddress->field_0] != 8)
     {
-        switch (pPacket[0])
+        pPacket = &pAddress->field_4[pAddress->field_0];
+        switch (pAddress->field_4[pAddress->field_0])
         {
         case 1:
         {
@@ -2386,10 +2306,10 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             break;
         case 5:
         {
-            // PROBE (draft only, f45): a dead block, folded away with no code. Its 33 terms open five more pools of
-            // early temporaries, so every late temporary is 160 higher (the GetSlot flag pointer tv1461 -> 1621 and
-            // 1 - Interpolation's tv1898 -> 2058), and its three locals put case 18's argument $T in a later pool
-            // (1084 -> 1280). See (f45) in the comment above the function
+            // FAKEMATCH (#2781): a probe, a dead block folded away with no code. Its 35 terms open six more pools of
+            // early temporaries (one makes up for ScaleAllForced's references), so every late temporary is 160 higher
+            // (the GetSlot flag pointer -> tv1621, 1 - Interpolation -> tv2058), and its three locals put case 18's
+            // argument $T in a later pool (1084 -> 1280)
             bool bDebug = false;
             if (bDebug)
             {
@@ -2398,7 +2318,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                 int32 Pad1 = pPacket[12] + pPacket[13] + pPacket[14] + pPacket[15] + pPacket[16] + pPacket[17] +
                              pPacket[18] + pPacket[19] + pPacket[20] + pPacket[21] + pPacket[22];
                 int32 Pad2 = pPacket[23] + pPacket[24] + pPacket[25] + pPacket[26] + pPacket[27] + pPacket[28] +
-                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33];
+                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33] +
+                             pPacket[34] + pPacket[35];
             }
             ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
             CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
@@ -2510,4 +2431,3 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
     sub_45d060();
     return false;
 }
-#endif
