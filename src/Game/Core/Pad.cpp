@@ -1979,3 +1979,14 @@ bool CPad::UserTrackSkipButtonJustPressed()
     return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip;
 }
 
+// FAKEMATCH (#2913): nullsub_330 and sub_541A60 are written as free functions with their placeholder names: nothing in
+// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
+// here.
+void nullsub_330()
+{
+}
+
+bool sub_541A60()
+{
+    return true;
+}

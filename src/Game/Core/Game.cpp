@@ -1033,3 +1033,9 @@ bool CGame::Shutdown()
 
     return true;
 }
+
+// FAKEMATCH (#2911): sub_53C530 is written as a free function with its placeholder name: nothing in the exe
+// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void sub_53C530()
+{
+}

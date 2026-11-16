@@ -33,10 +33,12 @@ _ZN4CHud24SetHelpMessageStatUpdateEhtff,__placed_f588d40,0
 _ZN4CHud4DrawEv,__placed_f58fae0,0
 _ZN4CHud8ShutdownEv,__placed_f588850,0
 _ZN4CHud9DrawRadarEv,__placed_f58a330,0
+_sub_588800,__placed_f588800,0
 _sub_588820,__placed_f588820,0
 _sub_588830,__placed_f588830,0
 _sub_588840,__placed_f588840,0
 drawTripSkipText,__placed_f58a160,0
+loc_588814,__placed_f588800,20
 loc_588856,__placed_f588850,6
 loc_588b00,__placed_f588a50,176
 loc_588b25,__placed_f588a50,213
@@ -442,6 +444,8 @@ loc_58fce2,__placed_f58fae0,514
 loc_58fcec,__placed_f58fae0,524
 loc_58fcfa,__placed_f58fae0,538
 loc_58fd13,__placed_f58fae0,563
+nullsub_344,__placed_f589260,0
+nullsub_345,__placed_f58aa40,0
 sub_588e30,__placed_f588e30,0
 sub_58d580,__placed_f58d580,0
 sub_84f100,__placed_f84f100,0

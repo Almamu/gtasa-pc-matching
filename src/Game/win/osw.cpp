@@ -3666,3 +3666,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     return message.wParam;
 }
+
+// FAKEMATCH (#2929): sub_747150 is written as a free function with its placeholder name: nothing in the exe
+// refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
+// dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
+UInt32 sub_747150(const UInt32 *p)
+{
+    return *p & ~0x20000000;
+}

@@ -208,3 +208,9 @@ CEntity *CTagManager::GetNearestTag(const CVector &posn)
 
     return ms_tagDesc[nearestTag].m_pEntity;
 }
+
+// FAKEMATCH (#2906): sub_49CC10 is written as a free function with its placeholder name: nothing in the
+// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void sub_49CC10()
+{
+}

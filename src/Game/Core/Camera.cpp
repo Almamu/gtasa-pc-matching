@@ -14510,3 +14510,70 @@ void CCam::Process_Cam_TwoPlayer()
 
     ResetStatics = false;
 }
+
+// FAKEMATCH (#2909): nullsub_292 to nullsub_307 are written as free functions with their placeholder names: nothing in
+// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
+// here. Some of Camera.h's CCam members from the DWARF that nothing defines fit their pops (the issue lists them).
+void __stdcall nullsub_292(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_293(int, int, int, int)
+{
+}
+
+void nullsub_294()
+{
+}
+
+void __stdcall nullsub_295(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_296(int)
+{
+}
+
+void __stdcall nullsub_297(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_298(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_299(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_300(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_301(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_302(int, int)
+{
+}
+
+void __stdcall nullsub_303(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_304(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_305(int, int, int, int)
+{
+}
+
+void __stdcall nullsub_306(int, int, int)
+{
+}
+
+void nullsub_307()
+{
+}

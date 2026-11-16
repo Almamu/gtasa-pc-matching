@@ -17,6 +17,7 @@ _ZN11CTagManager8GetAlphaEP8RpAtomic,__placed_f49cd40,0
 _ZN11CTagManager8SetAlphaEP7CEntityh,__placed_f49cec0,0
 _ZN11CTagManager8SetAlphaEP8RpAtomich,__placed_f49cd30,0
 _ZN11CTagManager9GetTagPosEi,__placed_f49cea0,0
+_sub_49CC10,__placed_f49cc10,0
 _sub_49CC20,__placed_f49cc20,0
 _sub_49CC40,__placed_f49cc40,0
 loc_49cc70,__placed_f49cc60,16

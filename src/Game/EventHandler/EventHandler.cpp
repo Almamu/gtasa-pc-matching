@@ -4817,3 +4817,10 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
 
     m_pTaskEventResponse = pPhysicalResponse;
 }
+
+// FAKEMATCH (#2907): sub_4B8760 is written as a free function with its placeholder name:
+// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+float sub_4B8760()
+{
+    return 0.75000006f;
+}

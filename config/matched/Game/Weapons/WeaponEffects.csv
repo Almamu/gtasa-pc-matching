@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+742a80,src/Game/Weapons/WeaponEffects.cpp,?nullsub_479@@YAXXZ,matching,16,90,,,,
 742a90,src/Game/Weapons/WeaponEffects.cpp,??0CWeaponEffects@@QAE@XZ,matching,16,90,,,,
 742aa0,src/Game/Weapons/WeaponEffects.cpp,??1CWeaponEffects@@QAE@XZ,matching,16,90,,,,
 742ab0,src/Game/Weapons/WeaponEffects.cpp,?Init@CWeaponEffects@@SAXXZ,matching,208,90,,,,

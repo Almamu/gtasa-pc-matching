@@ -2738,6 +2738,22 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (b81, 2026-11-16) The SDK object (rpmatfx.lib's effectPipesD3D9.obj) is byte-identical to the exe here (2160 bytes,
+   135 relocations, no other byte differs), so it is the target itself, and with 0 masked there is no wrong statement,
+   condition, immediate or callee to find. Still 6 (best 4, rwtag's ?:). Two requirements, from rothook and the colour log:
+   (1) Plain call: one more round-robin turn between the dispatch pick (edx) and the matrix pick, or eax not free at the
+   matrix pick. The picker skips a register that holds a live value or is written while the temporary is live and then
+   moves past the register it took. So eax busy there WOULD give ecx, edx, eax for the matrix, desc and the base raster.
+   But only the two pushes come between the matrix load and the call, and arguments are evaluated from the last, so no
+   later use of matFXData's eax fits without code. A redundant `uvAnim = &...uvAnim` after the load (comma in the
+   argument, or the matrix in a local) gives the matrix ecx, but VC6 keeps the store (1 masked). (2) The ?: route
+   (dispatch or dispatchArg as the condition, an `if (dispatch) m = ...` re-assignment, a ?: on uvAnim or on the dispatch
+   argument as well) makes dispatch and the matrix coloured ranges: the matrix's ?: result prefers eax (its base dies
+   at its def, `prefer: eax:1`) and dispatch then takes ecx. The SDK needs eax unavailable to the matrix range, so it
+   takes ecx and dispatch edx. Also 6: inline helpers with unused expression parameters (any position), the helper on
+   `&matFXData->...uvAnim`, identical-arms ?: in uvAnim's assignment (eight conditions; address arms fold), the uvAnim
+   test as an empty then-arm, `!(== NULL)`, `&& / ||` repeats, an inline HasUV/IsDualUV test, the test after the if/else
+   (threaded at IL time: `retarget known` runs before the registers), and `dispatch = dispatchArg` at five places. */
 /* (w16b, 2026-11-16) Greedy volatile-read search (asm22's method, #2807) over all 101 occurrences of the locals and
    parameters (100 compiled; the declaration of fogColor can't take the cast), one per compile, scored against the SDK
    object: nothing goes below the base's 6 lines (0 masked), so no statement stands out as wrong the way 7578c0's `|=`

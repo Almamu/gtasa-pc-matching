@@ -11,6 +11,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 6c4550,src/Game/Vehicles/Heli.cpp,?SetupDamageAfterLoad@CHeli@@UAEXXZ,matching,16,90,,,,
 6c4560,src/Game/Vehicles/Heli.cpp,?InitHelis@CHeli@@SAXXZ,matching,80,90,,,,
 6c45b0,src/Game/Vehicles/Heli.cpp,?AddHeliSearchLight@CHeli@@SAXABVCVector@@0MMIEE@Z,matching,144,90,,,,
+6c4640,src/Game/Vehicles/Heli.cpp,?nullsub_428@@YAXXZ,matching,16,90,,,,
 6c4650,src/Game/Vehicles/Heli.cpp,?Pre_SearchLightCone@CHeli@@SAXXZ,matching,144,90,,,,
 6c46e0,src/Game/Vehicles/Heli.cpp,?Post_SearchLightCone@CHeli@@SAXXZ,matching,112,90,,,,
 6c4750,src/Game/Vehicles/Heli.cpp,?SpecialHeliPreRender@CHeli@@QAEXXZ,matching,16,90,,,,

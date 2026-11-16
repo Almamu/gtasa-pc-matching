@@ -63,6 +63,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 609f10,src/Game/Peds/PlayerPed.cpp,?SetWantedLevel@CPlayerPed@@QAEXH@Z,matching,32,90,,,,
 609f30,src/Game/Peds/PlayerPed.cpp,?SetWantedLevelNoDrop@CPlayerPed@@QAEXH@Z,matching,32,90,,,,
 609f50,src/Game/Peds/PlayerPed.cpp,?CheatWantedLevel@CPlayerPed@@QAEXH@Z,matching,32,90,,,,
+609f70,src/Game/Peds/PlayerPed.cpp,?nullsub_224@@YAXXZ,matching,16,90,,,,
 609f80,src/Game/Peds/PlayerPed.cpp,?CanIKReachThisTarget@CPlayerPed@@QAE_NVCVector@@PAVCWeapon@@_N@Z,matching,112,90,,,,
 609ff0,src/Game/Peds/PlayerPed.cpp,?GetPlayerInfoForThisPlayerPed@CPlayerPed@@QAEPAVCPlayerInfo@@XZ,matching,48,90,,,,
 60a020,src/Game/Peds/PlayerPed.cpp,?DoStuffToGoOnFire@CPlayerPed@@QAEXXZ,matching,32,90,,,,

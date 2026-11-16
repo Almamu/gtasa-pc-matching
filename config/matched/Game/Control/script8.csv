@@ -41,6 +41,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 48e750,src/Game/Control/script8.cpp,??0CTaskSimplePause@@QAE@H@Z,matching,48,90,,,,
 48e8b0,src/Game/Control/script8.cpp,?SetMoveState@CTaskComplexEnterCarAsDriverTimed@@QAEXH@Z,matching,16,90,,,,
 48e8c0,src/Game/Control/script8.cpp,?SetMoveState@CTaskComplexEnterCarAsPassengerTimed@@QAEXH@Z,matching,16,90,,,,
+48e8d0,src/Game/Control/script8.cpp,?sub_48E8D0@@YAHXZ,matching,16,90,,,,
 48e900,src/Game/Control/script8.cpp,??1CTaskSimpleCower@@UAE@XZ,matching,16,90,,,,
 48e930,src/Game/Control/script8.cpp,??1CTaskSimpleScratchHead@@UAE@XZ,matching,16,90,,,,
 48e960,src/Game/Control/script8.cpp,??1CTaskSimpleUseAtm@@UAE@XZ,matching,16,90,,,,

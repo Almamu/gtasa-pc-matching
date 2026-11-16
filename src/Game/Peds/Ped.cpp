@@ -4938,3 +4938,9 @@ void CPed::ProcessControl()
 
     m_PedWeaponAudioEntity.Service();
 }
+
+// FAKEMATCH (#2920): nullsub_367 is written as a free function with its placeholder name: nothing in the exe
+// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void __stdcall nullsub_367(int)
+{
+}

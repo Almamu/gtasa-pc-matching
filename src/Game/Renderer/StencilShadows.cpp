@@ -1022,3 +1022,9 @@ bool CStencilShadows__Process(const CVector &vecCentre)
     pointOut = NULL;
     return true;
 }
+
+// FAKEMATCH (#2925): nullsub_449 is written as a free function with its placeholder name:
+// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
+void nullsub_449()
+{
+}

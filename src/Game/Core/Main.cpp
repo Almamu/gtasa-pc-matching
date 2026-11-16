@@ -1127,3 +1127,18 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
         return rsEVENTNOTPROCESSED;
     }
 }
+
+// FAKEMATCH (#2912): sub_53D480, sub_53D5D0 and sub_53D5E0 are written as free functions with their placeholder names:
+// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
+// put them here.
+void sub_53D480()
+{
+}
+
+void sub_53D5D0()
+{
+}
+
+void sub_53D5E0()
+{
+}

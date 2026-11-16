@@ -3902,3 +3902,23 @@ CDecisionMakerTypes *CDecisionMakerTypes::GetDecisionMakerTypes()
         m_pPedDecisionTypes = new CDecisionMakerTypes;
     return m_pPedDecisionTypes;
 }
+
+// FAKEMATCH (#2904): sub_4633D0, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with their
+// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// only their addresses put them here.
+int sub_4633D0()
+{
+    return 0;
+}
+
+void nullsub_236()
+{
+}
+
+void nullsub_237()
+{
+}
+
+void nullsub_238()
+{
+}
