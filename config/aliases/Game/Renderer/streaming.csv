@@ -34,9 +34,12 @@ name,label
 ?IsVeryBusy@CStreaming@@SA_NXZ,_ZN10CStreaming10IsVeryBusyEv
 ?IsVisible@CEntity@@QAE_NXZ,_ZN7CEntity9IsVisibleEv
 ?LivesInThisNonOverlapSector@CEntity@@QAE_NHH@Z,_sub_533050
+?Load@CVehicleRecording@@SAXPAURwStream@@HH@Z,_ZN17CVehicleRecording4LoadEP8RwStreamii
 ?LoadCol@CColStore@@SA_NHPAEH@Z,_ZN9CColStore7LoadColEiPhi
 ?LoadCollision@CColStore@@SAXVCVector@@_N@Z,_ZN9CColStore13LoadCollisionE7CVectorb
+?LoadPathFindData@CPathFind@@QAEXPAURwStream@@H@Z,_ZN9CPathFind16LoadPathFindDataEP8RwStreami
 ?LoadSceneForPathNodes@CPathFind@@QAEXVCVector@@@Z,_ZN9CPathFind21LoadSceneForPathNodesE7CVector
+?LoadStreamedScript@CStreamedScripts@@QAE_NPAURwStream@@H@Z,_ZN16CStreamedScripts18LoadStreamedScriptEP8RwStreami
 ?MI_HARVESTERBODYPART1@@3GA,MI_HARVESTERBODYPART1
 ?MI_HARVESTERBODYPART2@@3GA,_miKmbDeadleg
 ?MI_HARVESTERBODYPART3@@3GA,MI_HARVESTERBODYPART3

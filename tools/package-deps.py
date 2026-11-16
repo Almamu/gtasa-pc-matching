@@ -25,6 +25,8 @@ PATHS = [
     # zlib's and libpng's original releases, compiled at each link
     "deps/zlib-1.1.3",
     "deps/libpng-1.0.12",
+    # IJG's libjpeg 6b release, which tools/libsource.py compiles from
+    "deps/jpeg-6b",
     # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
     "deps/vc10/bin",
     "deps/vc10/include",

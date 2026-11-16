@@ -14,11 +14,10 @@ decision).
   rtpng.lib's members are stamped with the same compiler (`@comp.id` 48 build 9044). libpng also needs
   `PNG_USER_MEM_SUPPORTED`, `PNG_NO_STDIO`, `PNG_NO_PROGRESSIVE_READ` and `PNG_NO_WRITE_tIME`. zlib needs no defines.
   Without `/Ob2`, 91 sections differ, and with `/G6` 249 do. `/GX` and `/MT` change nothing.
-- **Build.** `config/libraries.csv` has two new columns, `toolchain` and `flags`. A row that has a toolchain names a source
-  archive. libraries.py checks the archive's sha256 and takes out only its top folder's `.c` and `.h` files, by name, into
-  `build/obj/libraries/<library>/source-*`. It compiles the members the rows name into `compiled-*`, keyed by the toolchain,
-  the flags and the archives' sha256s. After that, the objects are readied exactly as qtmlClient.lib's are.
-  `/I{zlib}` in libpng's flags names zlib's extracted sources.
+- **Build.** They're built by lib4's `tools/libsource.py` (#2838), the same path as libjpeg's, merged into one. On
+  top of that, `config/libraries.csv` has a `toolchain` column next to `flags`: `vc7` for libjpeg (cl 13) and `vc6`
+  for libpng and zlib. A flag `{zlib}` in libpng's row puts zlib's headers next to libpng's files. The members are
+  the objects (`png.obj` of `png.c`), readied as qtmlClient.lib's are.
 - **Rows.** `config/libraries/libpng.csv` (273 sections) and `zlib.csv` (54) come from the same member-order scan
   lib2 used. Their references (255 and 46 rows) point libpng's chunk names, strings, tables and `__real@` constants at the
   asm's labels. They also point the calls to the 9 functions still in asm at their `sub_` labels. zlib's

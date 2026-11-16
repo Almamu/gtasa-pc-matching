@@ -249,8 +249,8 @@ member,symbol,label
 ,_png_write_cHRM,sub_7dbcb0
 ,_png_write_gAMA,sub_7db190
 ,_png_zTXt,aZtxt
-pngerror.c,_png_digit,unk_883234
-pngrutil.c,?msg@?1??png_decompress_chunk@@9@9,aErrorDecodingC
-pngtrans.c,_fourbppswaptable,unk_8df378
-pngtrans.c,_onebppswaptable,unk_8df178
-pngtrans.c,_twobppswaptable,unk_8df278
+pngerror.obj,_png_digit,unk_883234
+pngrutil.obj,?msg@?1??png_decompress_chunk@@9@9,aErrorDecodingC
+pngtrans.obj,_fourbppswaptable,unk_8df378
+pngtrans.obj,_onebppswaptable,unk_8df178
+pngtrans.obj,_twobppswaptable,unk_8df278

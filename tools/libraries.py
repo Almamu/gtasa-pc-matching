@@ -1,6 +1,8 @@
 """Library code linked from the user's own library files in deps/, as the original's linker took it from them.
 
-config/libraries.csv names each library, the file of deps/ it's in and that file's sha256. config/libraries/<library>.csv
+config/libraries.csv names each library, the file of deps/ it's in, that file's sha256 and, for a library whose file is
+its source (a .tar.gz: libjpeg, libpng, zlib), the cl that compiles it (toolchain) and its flags, its members then being the objects libsource.py makes
+of it (jutils.obj of jutils.c). config/libraries/<library>.csv
 has a row per library function the exe has: its address, the label the rest of the build calls it by (none for one
 that IDA took for part of the function before it, so that functions.csv has no row of its own for it), the member of
 the archive and the section of that member it's in (numbered from 1, as dumpbin numbers them), the library's own name
@@ -15,24 +17,15 @@ the asm's, the library's data above all: config/libraries/<library>-references.c
 label at its address, and the symbol is made an undefined one of that name, as build.ready_object does with a compiled
 file's statics. A row with no member is for the name in every member, as an external is one name to all of them; one with
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
-
-A library with a toolchain in its row is a source release instead, its file the release's archive: its members are its
-C files, compiled at the link with that toolchain and the row's flags, each /I{other} in them naming another library's
-sources. Only the archive's top folder's .c and .h files are taken out of it, into build/, and the objects are kept
-there by what made them.
 """
-import concurrent.futures
 import csv
 import hashlib
 import os
-import shutil
 import struct
 import sys
-import tarfile
-import tempfile
 
 import coff
-import vc7
+import libsource
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIBRARIES = os.path.join(ROOT, "config", "libraries.csv")
@@ -43,8 +36,6 @@ MEMBER_HEADER = 60
 IMPORT_OBJECT = b"\0\0\xff\xff"
 # members are named by the path they were built at, \qtml\buildresults\...\SoundShim.obj
 BACKSLASH = "\\"
-TOOLCHAINS = {"vc6": vc7.VC6, "vc7": vc7.VC7}
-SOURCE_FILES = (".c", ".h")
 
 
 def libraries():
@@ -118,6 +109,14 @@ def members(path):
             yield name.decode("latin-1").rstrip("/"), body
 
 
+def library_members(row, wanted):
+    """(name, data) of a library's members: an archive's, or for a source archive, the objects libsource.py compiles
+    from the files wanted names."""
+    if libsource.is_source(row["path"]):
+        return sorted(libsource.objects(row, wanted).items())
+    return members(library_file(row))
+
+
 def library_file(row):
     """A library's file in deps/, checked, or a clear stop where it isn't there or isn't the one the rows are for."""
     path = os.path.join(ROOT, "deps", *row["path"].split("/"))
@@ -129,80 +128,6 @@ def library_file(row):
     if digest != row["sha256"]:
         sys.exit(f"{os.path.relpath(path, ROOT)} isn't the library config/libraries.csv is for: its sha256 is {digest}")
     return path
-
-
-def publish(temporary, path):
-    """Moves a finished folder into place, unless another link put it there first."""
-    try:
-        os.rename(temporary, path)
-    except OSError:
-        if not os.path.isdir(path):
-            raise
-        shutil.rmtree(temporary, ignore_errors=True)
-
-
-def source_folder(library, row):
-    """A source release's .c and .h files, out of its archive into build/: only regular files of its top folder, by
-    their names, so that nothing in it can write anywhere else."""
-    folder = os.path.join(OBJ, library, "source-" + row["sha256"][:16])
-    if os.path.isdir(folder):
-        return folder
-    os.makedirs(os.path.dirname(folder), exist_ok=True)
-    temporary = tempfile.mkdtemp(prefix="source.", dir=os.path.dirname(folder))
-    with tarfile.open(library_file(row)) as archive:
-        for entry in archive.getmembers():
-            parts = entry.name.split("/")
-            if entry.isfile() and len(parts) == 2 and parts[1].endswith(SOURCE_FILES):
-                with archive.extractfile(entry) as f, open(os.path.join(temporary, parts[1]), "wb") as out:
-                    out.write(f.read())
-    publish(temporary, folder)
-    return folder
-
-
-def compiled(library, found, names):
-    """A source release's members compiled: (name, data) for each of names."""
-    row = found[library]
-    flags = row["flags"].split()
-    key = [row["toolchain"], row["sha256"], row["flags"]]
-    for other in found:
-        tag = "{" + other + "}"
-        if any(tag in flag for flag in flags):
-            key.append(found[other]["sha256"])
-            folder = vc7.winpath(source_folder(other, found[other]))
-            flags = [flag.replace(tag, folder) for flag in flags]
-    source = source_folder(library, row)
-    folder = os.path.join(OBJ, library, "compiled-" + hashlib.sha256("\0".join(key).encode()).hexdigest()[:16])
-    if not all(os.path.exists(os.path.join(folder, name[:-2] + ".obj")) for name in names):
-        temporary = tempfile.mkdtemp(prefix="compiled.", dir=os.path.dirname(folder))
-
-        def compile_one(name):
-            if not os.path.exists(os.path.join(source, name)):
-                return f"{library} has no {name}"
-            result = vc7.run("CL.EXE", ["/nologo", "/c", *flags, f"/Fo{name[:-2]}.obj", vc7.winpath(os.path.join(source, name))],
-                             temporary, TOOLCHAINS[row["toolchain"]])
-            if result.returncode or not os.path.exists(os.path.join(temporary, name[:-2] + ".obj")):
-                return f"{library}'s {name} didn't compile:\n{result.stdout[-2000:]}"
-            return None
-
-        with concurrent.futures.ThreadPoolExecutor(vc7.JOBS) as pool:
-            problems = [problem for problem in pool.map(compile_one, sorted(names)) if problem]
-        if problems:
-            shutil.rmtree(temporary, ignore_errors=True)
-            sys.exit("\n".join(problems))
-        if os.path.isdir(folder):
-            # an earlier link of fewer members
-            shutil.rmtree(folder, ignore_errors=True)
-        publish(temporary, folder)
-    for name in sorted(names):
-        with open(os.path.join(folder, name[:-2] + ".obj"), "rb") as f:
-            yield name, f.read()
-
-
-def library_members(library, found, names):
-    """A library's members that names has, as (name, data): from its archive, or compiled from its source release."""
-    if found[library].get("toolchain"):
-        return compiled(library, found, names)
-    return members(library_file(found[library]))
 
 
 def ready(obj, member, placed, references):
@@ -254,12 +179,11 @@ def write(rows=None):
         os.makedirs(folder, exist_ok=True)
         order = sorted(by_member)
         taken = set()
-        for name, data in library_members(library, found, set(by_member)):
+        for name, data in library_members(found[library], by_member):
             if name not in by_member or name in taken:
                 continue
             taken.add(name)
-            stem = os.path.splitext(name.replace(BACKSLASH, '/').rsplit('/', 1)[-1])[0]
-            path = os.path.join(folder, f"{order.index(name):03d}-{stem}.obj")
+            path = os.path.join(folder, f"{order.index(name):03d}-{name.replace(BACKSLASH, '/').rsplit('/', 1)[-1]}")
             member = path + f".{os.getpid()}.member"
             with open(member, "wb") as f:
                 f.write(data)
