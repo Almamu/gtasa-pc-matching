@@ -58,6 +58,7 @@ CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
     CVector PlaceCoors(Coors.x, Coors.y, 1000.0f);
     CColPoint TestColPoint;
     CEntity *TestEntity;
+    CCopPed *pCopPed;
 
     if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
                                     false, NULL))
@@ -69,7 +70,7 @@ CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
     CWorld::FindObjectsKindaColliding(PlaceCoors, 0.6f, false, &Num, 16, NULL, false, true, true, false, false);
     if (Num == 0)
     {
-        CCopPed *pCopPed = new CCopPed(COPTYPE_NORMAL);
+        pCopPed = new CCopPed(COPTYPE_NORMAL);
         pCopPed->GetMatrix().tx = PlaceCoors.x;
         pCopPed->GetMatrix().ty = PlaceCoors.y;
         pCopPed->GetMatrix().tz = PlaceCoors.z;

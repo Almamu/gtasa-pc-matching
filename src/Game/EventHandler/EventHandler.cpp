@@ -1227,21 +1227,20 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent *pEvent, CTask 
 {
     CEventPotentialWalkIntoObject *pEventWalkIntoObject = (CEventPotentialWalkIntoObject *)pEvent;
     CObject *pObject = pEventWalkIntoObject->GetObject();
-    if (pObject)
+    if (!pObject)
+        return;
+    if (m_pPed->m_nPedFlags.bInVehicle)
+        return;
+
+    // PC reads the move state here and tests it before the task, where Android has both the other way round
+    const int iMoveState = pEventWalkIntoObject->GetMoveState();
+    if (iMoveState != PEDMOVE_STILL && pTaskActiveSimplest)
     {
-        if (!m_pPed->m_nPedFlags.bInVehicle)
+        if (CTask::IsGoToTask(pTaskActiveSimplest))
         {
-            // PC reads the move state here and tests it before the task, where Android has both the other way round
-            const int iMoveState = pEventWalkIntoObject->GetMoveState();
-            if (iMoveState != PEDMOVE_STILL && pTaskActiveSimplest)
-            {
-                if (CTask::IsGoToTask(pTaskActiveSimplest))
-                {
-                    CTaskSimpleGoTo *pTaskSimpleGoTo = (CTaskSimpleGoTo *)pTaskActiveSimplest;
-                    const CVector &vTargetPos = pTaskSimpleGoTo->GetTarget();
-                    m_pTaskEventResponse = new CTaskComplexWalkRoundObject(iMoveState, vTargetPos, pObject);
-                }
-            }
+            CTaskSimpleGoTo *pTaskSimpleGoTo = (CTaskSimpleGoTo *)pTaskActiveSimplest;
+            const CVector &vTargetPos = pTaskSimpleGoTo->GetTarget();
+            m_pTaskEventResponse = new CTaskComplexWalkRoundObject(iMoveState, vTargetPos, pObject);
         }
     }
 }

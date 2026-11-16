@@ -294,7 +294,7 @@ void CBirds::Update()
 void CBirds::Render()
 {
     Int32 Bird;
-    float ScaleX, ScaleY;
+    float ScaleX, ScaleY, Scale;
 
     if (NumberOfBirds == 0)
         return;
@@ -344,7 +344,7 @@ void CBirds::Render()
                             TempBufferVerticesStored + 8 + BirdIndices[C];
                     }
 
-                    float Scale = 0.5f;
+                    Scale = 0.5f;
 
                     // the wing's two segments flap a sixth of a flap apart, and birds bigger than scale 1 flap less far
                     float Angle1 = -CMaths::Sin(

@@ -1586,438 +1586,433 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 {
     if (!CamTargetEntity->GetIsTypePed())
         return;
-
-    float MaxRotationUp = 1.04719758f;
-    float MaxRotationDown = 1.49225652f;
-    float HeightToNose = 0.1f;
-    float DistBack = 0.3f;
-
-    static float TargetFOV;
-    // PC-only: cleared with the other statics and not read here
-    static float unk_b6ffec;
-    static float unk_b6fff0;
-    static bool FailedTestTwelveFramesAgo;
-
-    bool bAttachedToEntity = false;
-
-    if (((CPed *)CamTargetEntity)->IsPlayer() && ((CPed *)CamTargetEntity)->m_pAttachToEntity)
-        bAttachedToEntity = true;
-
-    CVector TargetCoors = ThisCamsTarget;
-
-    if (ResetStatics)
-    {
-        if (!CCamera::m_bUseMouse3rdPerson || ((CPed *)CamTargetEntity)->GetWeaponLockOnTarget() || bAttachedToEntity)
-        {
-            if (bAttachedToEntity)
-                Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
-            else
-                Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
-
-            Alpha = 0.0f;
-        }
-
-        m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
-        ResetStatics = false;
-        FailedTestTwelveFramesAgo = false;
-        unk_b6fff0 = 0.0f;
-        unk_b6ffec = 0.0f;
-        m_bCollisionChecksOn = true;
-        FOVSpeed = 0.0f;
-        TargetFOV = FOV;
-        AlphaSpeed = 0.0f;
-        BetaSpeed = 0.0f;
-    }
-
-    if (Mode == MODE_SNIPER || Mode == MODE_CAMERA)
-    {
-        bool SniperJustMovedByMouseWheel = false;
-
-        int MsZoomIn = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
-        int MsZoomOut = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
-
-        if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomOut == WHEEL_MS_UP) ||
-            (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomOut == WHEEL_MS_DOWN))
-        {
-            TargetFOV *=
-                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) + 10000.0f) /
-                10000.0f;
-            SniperJustMovedByMouseWheel = true;
-        }
-        else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) ||
-                 (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomIn == WHEEL_MS_DOWN))
-        {
-            TargetFOV /=
-                ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE + 10000.0f) /
-                 10000.0f);
-            SniperJustMovedByMouseWheel = true;
-        }
-
-        if (CPad::GetPad(0)->SniperZoomOut() && !SniperJustMovedByMouseWheel)
-        {
-            FOV *= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
-            FOVSpeed = 0.0f;
-            TargetFOV = FOV;
-        }
-        else if (CPad::GetPad(0)->SniperZoomIn() && !SniperJustMovedByMouseWheel)
-        {
-            FOV /= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
-            FOVSpeed = 0.0f;
-            TargetFOV = FOV;
-        }
-        else
-        {
-            if (CMaths::Abs(TargetFOV - FOV) > 0.5f)
-                WellBufferMe(TargetFOV, &FOV, &FOVSpeed, 0.5f, 0.25f, false);
-            else
-                FOVSpeed = 0.0f;
-        }
-
-        if (FOV > 70.0f)
-            FOV = 70.0f;
-        if (TargetFOV > 70.0f)
-            TargetFOV = 70.0f;
-        else if (Mode == MODE_CAMERA)
-        {
-            if (FOV < 3.0f)
-                FOV = 3.0f;
-            if (TargetFOV < 3.0f)
-                TargetFOV = 3.0f;
-        }
-        else
-        {
-            if (FOV < 15.0f)
-                FOV = 15.0f;
-            if (TargetFOV < 15.0f)
-                TargetFOV = 15.0f;
-        }
-
-        TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
-    }
     else
     {
-        FOV = 70.0f;
-    }
+        float MaxRotationUp = 1.04719758f;
+        float MaxRotationDown = 1.49225652f;
+        float HeightToNose = 0.1f;
+        float DistBack = 0.3f;
 
-    if (bAttachedToEntity && CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
-    {
-        float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+        static float TargetFOV;
+        // PC-only: cleared with the other statics and not read here
+        static float unk_b6ffec;
+        static float unk_b6fff0;
+        static bool FailedTestTwelveFramesAgo;
 
-        if (fDiff < 0.0f)
-            fDiff += TWOPI;
+        bool bAttachedToEntity = false;
 
-        float fDiff2 = TWOPI - fDiff;
+        if (((CPed *)CamTargetEntity)->IsPlayer() && ((CPed *)CamTargetEntity)->m_pAttachToEntity)
+            bAttachedToEntity = true;
 
-        if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
-            fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+        CVector TargetCoors = ThisCamsTarget;
+
+        if (ResetStatics)
         {
-            Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
-            CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
-        }
-        else if (fDiff > fDiff2)
-            Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
-        else
-            Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
-    }
-
-    float fStickX;
-    float fStickY;
-    float StickBetaOffset;
-    float StickAlphaOffset;
-
-    RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
-    bool bUsingMouse = false;
-    if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
-    {
-        bUsingMouse = true;
-        fStickX = vecMouseMovement.x * -3.0f;
-        fStickY = vecMouseMovement.y * 3.0f;
-
-        if (CPad::GetPad(0)->IsDisabled() || CPad::GetPad(0)->JustOutOfFrontEnd || CTimer::GetTimeStep() <= 0.0f)
-        {
-            fStickX = 0.0f;
-            fStickY = 0.0f;
-        }
-    }
-    else
-    {
-        fStickX = -CPad::GetPad(0)->SniperModeLookLeftRight((CPed *)CamTargetEntity);
-        fStickY = CPad::GetPad(0)->SniperModeLookUpDown((CPed *)CamTargetEntity);
-    }
-
-    if (bUsingMouse)
-    {
-        float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-        float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
-        StickBetaOffset = fStickX * fSensitivityX;
-        StickAlphaOffset = fSensitivityY * fStickY;
-
-        AlphaSpeed = 0.0f;
-        BetaSpeed = 0.0f;
-    }
-    else
-    {
-        if (bAttachedToEntity)
-        {
-            StickBetaOffset = fStickX / 128.0f;
-            StickBetaOffset =
-                StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / 80.0f)) * CTimer::GetTimeStep();
-            StickAlphaOffset = fStickY / 128.0f;
-            StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / 80.0f)) *
-                               CTimer::GetTimeStep();
-        }
-        else
-        {
-            float fSignX = 1.0f;
-            float fSignY = 1.0f;
-
-            if (fStickX < 0.0f)
-                fSignX = -1.0f;
-            if (fStickY < 0.0f)
-                fSignY = -1.0f;
-
-            float fSensitivityX = (fStickX * fStickX * 0.0001f);
-            float fSensitivityY = (fStickY * fStickY * 4.44444449e-05f);
-            StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * CTimer::GetTimeStep() * fSignX;
-            StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
-        }
-
-        static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
-        static float M16_1STPERSON_STICK_RATE_DOWN = 0.5f;
-
-        float fRate = M16_1STPERSON_STICK_RATE_UP;
-
-        if (CMaths::Abs(fStickX) < 2.0f && CMaths::Abs(fStickY) < 2.0f)
-            fRate = M16_1STPERSON_STICK_RATE_DOWN;
-
-        fRate = CMaths::Pow(fRate, CTimer::GetTimeStep());
-
-        BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
-        AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
-        StickBetaOffset = BetaSpeed;
-        StickAlphaOffset = AlphaSpeed;
-    }
-
-    Beta += StickBetaOffset;
-    Alpha += StickAlphaOffset;
-    ClipBeta();
-
-    if (m_nCamBumpedTime > 0)
-    {
-        float fAngTime = (CTimer::GetTimeInMilliseconds() - m_nCamBumpedTime) / (float)CAM_BUMPED_SWING_PERIOD;
-        fAngTime = CMaths::Cos(fAngTime * TWOPI);
-        Beta += fAngTime * CAM_BUMPED_MOVE_MULT * m_fCamBumpedHorz;
-        Alpha += fAngTime * CAM_BUMPED_MOVE_MULT * m_fCamBumpedVert;
-
-        m_fCamBumpedHorz *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
-        m_fCamBumpedVert *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
-
-        if (CTimer::GetTimeInMilliseconds() > m_nCamBumpedTime + CAM_BUMPED_END_TIME)
-            m_nCamBumpedTime = 0;
-    }
-
-    if (((CPed *)CamTargetEntity)->m_nPedFlags.bIsDucking)
-        DistBack = 0.8f;
-
-    if (bAttachedToEntity)
-    {
-        CPlayerPed *pPlayerPed = (CPlayerPed *)CamTargetEntity;
-        float fCentreAlpha, fCentreBeta;
-        switch (pPlayerPed->m_nAttachLookDirn)
-        {
-        case 1:
-            fCentreAlpha =
-                CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
-            fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading();
-            break;
-        case 2:
-            fCentreAlpha =
-                CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
-            fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
-            break;
-        case 3:
-            fCentreAlpha = CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
-            fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - PI;
-            break;
-        case 0:;
-        default:
-            fCentreAlpha =
-                CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
-            fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
-            break;
-        }
-
-        pPlayerPed->PositionAttachedPed();
-        pPlayerPed->UpdateRwMatrix();
-        pPlayerPed->UpdateRwFrame();
-        pPlayerPed->UpdateRpHAnim();
-
-        CVector posn(0.0f, 0.0f, 0.0f);
-
-        if (pPlayerPed->m_pAttachToEntity->GetIsTypeVehicle() &&
-            ((CVehicle *)pPlayerPed->m_pAttachToEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-        {
-            DistBack = HeightToNose = 0.0f;
-            ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
-            MaxRotationDown = MaxRotationUp = pPlayerPed->m_fAttachVerticalLimit;
-        }
-        else
-        {
-            ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
-        }
-
-        Source = posn;
-        Source += HeightToNose * CamTargetEntity->GetMatrix().GetUp();
-        Source -= DistBack * CamTargetEntity->GetMatrix().GetForward();
-
-        float fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
-        float fSoftLimitAngle = pPlayerPed->m_fAttachHeadingLimit * M16_1STPERSON_SOFTLIMIT_ANG;
-        float fSoftLimitRange = pPlayerPed->m_fAttachHeadingLimit * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
-
-        if (fCentreBeta - Beta > PI)
-            fCentreBeta -= TWOPI;
-        else if (fCentreBeta - Beta < -PI)
-            fCentreBeta += TWOPI;
-
-        CHeli *pHeli = NULL;
-        if (pPlayerPed->m_pAttachToEntity->GetIsTypeVehicle() &&
-            ((CVehicle *)pPlayerPed->m_pAttachToEntity)->GetVehicleType() == VEHICLE_TYPE_HELI)
-            pHeli = (CHeli *)pPlayerPed->m_pAttachToEntity;
-
-        float fTargetDiff = fCentreBeta - Beta;
-        if (fTargetDiff > fSoftLimitAngle)
-        {
-            fTargetDiff -= fSoftLimitAngle;
-            fSoftMoveRate *= CMaths::Abs(fTargetDiff);
-            if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftMoveRate)
-                fSoftMoveRate = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
-
-            if (pHeli && pHeli->HeliRequestedOrientation > 0.0f)
-                pHeli->SetHeliOrientation(pHeli->HeliRequestedOrientation -
-                                          fTargetDiff * M16_1STPERSON_ROTATETHEHELI_SPEED * CTimer::GetTimeStep());
-        }
-        else if (fTargetDiff < -fSoftLimitAngle)
-        {
-            fTargetDiff += fSoftLimitAngle;
-            fSoftMoveRate *= CMaths::Abs(fTargetDiff);
-            if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftMoveRate)
-                fSoftMoveRate = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
-
-            if (pHeli && pHeli->HeliRequestedOrientation > 0.0f)
-                pHeli->SetHeliOrientation(pHeli->HeliRequestedOrientation -
-                                          fTargetDiff * M16_1STPERSON_ROTATETHEHELI_SPEED * CTimer::GetTimeStep());
-        }
-        else
-            fTargetDiff = 0.0f;
-
-        if (fTargetDiff != 0.0f)
-        {
-            if (fTargetDiff < 0.0f)
-                Beta -= fSoftMoveRate;
-            else
-                Beta += fSoftMoveRate;
-        }
-
-        fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
-        fSoftLimitAngle = MaxRotationUp * M16_1STPERSON_SOFTLIMIT_ANG;
-        fSoftLimitRange = MaxRotationUp * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
-
-        if (Alpha > fCentreAlpha + fSoftLimitAngle)
-        {
-            fTargetDiff = fCentreAlpha - Alpha;
-            if (fTargetDiff < -fSoftLimitAngle)
+            if (!CCamera::m_bUseMouse3rdPerson || ((CPed *)CamTargetEntity)->GetWeaponLockOnTarget() ||
+                bAttachedToEntity)
             {
-                fTargetDiff += fSoftLimitAngle;
-                fSoftLimitAngle = fSoftMoveRate * CMaths::Abs(fTargetDiff);
-                if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftLimitAngle)
-                    fSoftLimitAngle = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
-                Alpha -= fSoftLimitAngle;
+                if (bAttachedToEntity)
+                    Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+                else
+                    Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
+
+                Alpha = 0.0f;
+            }
+
+            m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading - HALFPI;
+            ResetStatics = false;
+            FailedTestTwelveFramesAgo = false;
+            unk_b6fff0 = 0.0f;
+            unk_b6ffec = 0.0f;
+            m_bCollisionChecksOn = true;
+            FOVSpeed = 0.0f;
+            TargetFOV = FOV;
+            AlphaSpeed = 0.0f;
+            BetaSpeed = 0.0f;
+        }
+
+        if (Mode == MODE_SNIPER || Mode == MODE_CAMERA)
+        {
+            bool SniperJustMovedByMouseWheel = false;
+
+            int MsZoomIn = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
+            int MsZoomOut = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
+
+            if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomOut == WHEEL_MS_UP) ||
+                (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomOut == WHEEL_MS_DOWN))
+            {
+                TargetFOV *=
+                    ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) +
+                     10000.0f) /
+                    10000.0f;
+                SniperJustMovedByMouseWheel = true;
+            }
+            else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) ||
+                     (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomIn == WHEEL_MS_DOWN))
+            {
+                TargetFOV /=
+                    ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE +
+                      10000.0f) /
+                     10000.0f);
+                SniperJustMovedByMouseWheel = true;
+            }
+
+            if (CPad::GetPad(0)->SniperZoomOut() && !SniperJustMovedByMouseWheel)
+            {
+                FOV *= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
+                FOVSpeed = 0.0f;
+                TargetFOV = FOV;
+            }
+            else if (CPad::GetPad(0)->SniperZoomIn() && !SniperJustMovedByMouseWheel)
+            {
+                FOV /= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
+                FOVSpeed = 0.0f;
+                TargetFOV = FOV;
+            }
+            else
+            {
+                if (CMaths::Abs(TargetFOV - FOV) > 0.5f)
+                    WellBufferMe(TargetFOV, &FOV, &FOVSpeed, 0.5f, 0.25f, false);
+                else
+                    FOVSpeed = 0.0f;
+            }
+
+            if (FOV > 70.0f)
+                FOV = 70.0f;
+            if (TargetFOV > 70.0f)
+                TargetFOV = 70.0f;
+            else if (Mode == MODE_CAMERA)
+            {
+                if (FOV < 3.0f)
+                    FOV = 3.0f;
+                if (TargetFOV < 3.0f)
+                    TargetFOV = 3.0f;
+            }
+            else
+            {
+                if (FOV < 15.0f)
+                    FOV = 15.0f;
+                if (TargetFOV < 15.0f)
+                    TargetFOV = 15.0f;
+            }
+
+            TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
+        }
+        else
+        {
+            FOV = 70.0f;
+        }
+
+        if (bAttachedToEntity && CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
+        {
+            float fDiff = Beta - CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+
+            if (fDiff < 0.0f)
+                fDiff += TWOPI;
+
+            float fDiff2 = TWOPI - fDiff;
+
+            if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
+                fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+            {
+                Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+                CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
+            }
+            else if (fDiff > fDiff2)
+                Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+            else
+                Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+        }
+
+        float fStickX;
+        float fStickY;
+        float StickBetaOffset;
+        float StickAlphaOffset;
+
+        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+        bool bUsingMouse = false;
+        if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
+        {
+            bUsingMouse = true;
+            fStickX = vecMouseMovement.x * -3.0f;
+            fStickY = vecMouseMovement.y * 3.0f;
+
+            if (CPad::GetPad(0)->IsDisabled() || CPad::GetPad(0)->JustOutOfFrontEnd || CTimer::GetTimeStep() <= 0.0f)
+            {
+                fStickX = 0.0f;
+                fStickY = 0.0f;
             }
         }
-
-        fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
-        fSoftLimitAngle = MaxRotationDown * M16_1STPERSON_SOFTLIMIT_ANG;
-        fSoftLimitRange = MaxRotationDown * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
-
-        if (Alpha < fCentreAlpha - fSoftLimitAngle)
+        else
         {
-            fTargetDiff = fCentreAlpha - Alpha;
+            fStickX = -CPad::GetPad(0)->SniperModeLookLeftRight((CPed *)CamTargetEntity);
+            fStickY = CPad::GetPad(0)->SniperModeLookUpDown((CPed *)CamTargetEntity);
+        }
+
+        if (bUsingMouse)
+        {
+            float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+            float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+            StickBetaOffset = fStickX * fSensitivityX;
+            StickAlphaOffset = fSensitivityY * fStickY;
+
+            AlphaSpeed = 0.0f;
+            BetaSpeed = 0.0f;
+        }
+        else
+        {
+            if (bAttachedToEntity)
+            {
+                StickBetaOffset = fStickX / 128.0f;
+                StickBetaOffset =
+                    StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / 80.0f)) * CTimer::GetTimeStep();
+                StickAlphaOffset = fStickY / 128.0f;
+                StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / 80.0f)) *
+                                   CTimer::GetTimeStep();
+            }
+            else
+            {
+                float fSignX = 1.0f;
+                float fSignY = 1.0f;
+
+                if (fStickX < 0.0f)
+                    fSignX = -1.0f;
+                if (fStickY < 0.0f)
+                    fSignY = -1.0f;
+
+                float fSensitivityX = (fStickX * fStickX * 0.0001f);
+                float fSensitivityY = (fStickY * fStickY * 4.44444449e-05f);
+                StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * CTimer::GetTimeStep() * fSignX;
+                StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
+            }
+
+            static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
+            static float M16_1STPERSON_STICK_RATE_DOWN = 0.5f;
+
+            float fRate = M16_1STPERSON_STICK_RATE_UP;
+
+            if (CMaths::Abs(fStickX) < 2.0f && CMaths::Abs(fStickY) < 2.0f)
+                fRate = M16_1STPERSON_STICK_RATE_DOWN;
+
+            fRate = CMaths::Pow(fRate, CTimer::GetTimeStep());
+
+            BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
+            AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+            StickBetaOffset = BetaSpeed;
+            StickAlphaOffset = AlphaSpeed;
+        }
+
+        Beta += StickBetaOffset;
+        Alpha += StickAlphaOffset;
+        ClipBeta();
+
+        if (m_nCamBumpedTime > 0)
+        {
+            float fAngTime = (CTimer::GetTimeInMilliseconds() - m_nCamBumpedTime) / (float)CAM_BUMPED_SWING_PERIOD;
+            fAngTime = CMaths::Cos(fAngTime * TWOPI);
+            Beta += fAngTime * CAM_BUMPED_MOVE_MULT * m_fCamBumpedHorz;
+            Alpha += fAngTime * CAM_BUMPED_MOVE_MULT * m_fCamBumpedVert;
+
+            m_fCamBumpedHorz *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
+            m_fCamBumpedVert *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
+
+            if (CTimer::GetTimeInMilliseconds() > m_nCamBumpedTime + CAM_BUMPED_END_TIME)
+                m_nCamBumpedTime = 0;
+        }
+
+        if (((CPed *)CamTargetEntity)->m_nPedFlags.bIsDucking)
+            DistBack = 0.8f;
+
+        if (bAttachedToEntity)
+        {
+            CPlayerPed *pPlayerPed = (CPlayerPed *)CamTargetEntity;
+            float fCentreAlpha, fCentreBeta;
+            switch (pPlayerPed->m_nAttachLookDirn)
+            {
+            case 1:
+                fCentreAlpha =
+                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
+                fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading();
+                break;
+            case 2:
+                fCentreAlpha =
+                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
+                fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
+                break;
+            case 3:
+                fCentreAlpha =
+                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
+                fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - PI;
+                break;
+            case 0:;
+            default:
+                fCentreAlpha =
+                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
+                fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
+                break;
+            }
+
+            pPlayerPed->PositionAttachedPed();
+            pPlayerPed->UpdateRwMatrix();
+            pPlayerPed->UpdateRwFrame();
+            pPlayerPed->UpdateRpHAnim();
+
+            CVector posn(0.0f, 0.0f, 0.0f);
+
+            if (pPlayerPed->m_pAttachToEntity->GetIsTypeVehicle() &&
+                ((CVehicle *)pPlayerPed->m_pAttachToEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
+                DistBack = HeightToNose = 0.0f;
+                ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
+                MaxRotationDown = MaxRotationUp = pPlayerPed->m_fAttachVerticalLimit;
+            }
+            else
+            {
+                ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
+            }
+
+            Source = posn;
+            Source += HeightToNose * CamTargetEntity->GetMatrix().GetUp();
+            Source -= DistBack * CamTargetEntity->GetMatrix().GetForward();
+
+            float fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
+            float fSoftLimitAngle = pPlayerPed->m_fAttachHeadingLimit * M16_1STPERSON_SOFTLIMIT_ANG;
+            float fSoftLimitRange = pPlayerPed->m_fAttachHeadingLimit * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
+
+            if (fCentreBeta - Beta > PI)
+                fCentreBeta -= TWOPI;
+            else if (fCentreBeta - Beta < -PI)
+                fCentreBeta += TWOPI;
+
+            CHeli *pHeli = NULL;
+            if (pPlayerPed->m_pAttachToEntity->GetIsTypeVehicle() &&
+                ((CVehicle *)pPlayerPed->m_pAttachToEntity)->GetVehicleType() == VEHICLE_TYPE_HELI)
+                pHeli = (CHeli *)pPlayerPed->m_pAttachToEntity;
+
+            float fTargetDiff = fCentreBeta - Beta;
             if (fTargetDiff > fSoftLimitAngle)
             {
                 fTargetDiff -= fSoftLimitAngle;
-                fSoftLimitAngle = fSoftMoveRate * CMaths::Abs(fTargetDiff);
-                if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftLimitAngle)
-                    fSoftLimitAngle = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
-                Alpha += fSoftLimitAngle;
+                fSoftMoveRate *= CMaths::Abs(fTargetDiff);
+                if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftMoveRate)
+                    fSoftMoveRate = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
+
+                if (pHeli && pHeli->HeliRequestedOrientation > 0.0f)
+                    pHeli->SetHeliOrientation(pHeli->HeliRequestedOrientation -
+                                              fTargetDiff * M16_1STPERSON_ROTATETHEHELI_SPEED * CTimer::GetTimeStep());
+            }
+            else if (fTargetDiff < -fSoftLimitAngle)
+            {
+                fTargetDiff += fSoftLimitAngle;
+                fSoftMoveRate *= CMaths::Abs(fTargetDiff);
+                if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftMoveRate)
+                    fSoftMoveRate = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
+
+                if (pHeli && pHeli->HeliRequestedOrientation > 0.0f)
+                    pHeli->SetHeliOrientation(pHeli->HeliRequestedOrientation -
+                                              fTargetDiff * M16_1STPERSON_ROTATETHEHELI_SPEED * CTimer::GetTimeStep());
+            }
+            else
+                fTargetDiff = 0.0f;
+
+            if (fTargetDiff != 0.0f)
+            {
+                if (fTargetDiff < 0.0f)
+                    Beta -= fSoftMoveRate;
+                else
+                    Beta += fSoftMoveRate;
+            }
+
+            fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
+            fSoftLimitAngle = MaxRotationUp * M16_1STPERSON_SOFTLIMIT_ANG;
+            fSoftLimitRange = MaxRotationUp * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
+
+            if (Alpha > fCentreAlpha + fSoftLimitAngle)
+            {
+                fTargetDiff = fCentreAlpha - Alpha;
+                if (fTargetDiff < -fSoftLimitAngle)
+                {
+                    fTargetDiff += fSoftLimitAngle;
+                    fSoftLimitAngle = fSoftMoveRate * CMaths::Abs(fTargetDiff);
+                    if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftLimitAngle)
+                        fSoftLimitAngle = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
+                    Alpha -= fSoftLimitAngle;
+                }
+            }
+
+            fSoftMoveRate = CTimer::GetTimeStep() * M16_1STPERSON_SOFTLIMIT_MULT;
+            fSoftLimitAngle = MaxRotationDown * M16_1STPERSON_SOFTLIMIT_ANG;
+            fSoftLimitRange = MaxRotationDown * (1.0f - M16_1STPERSON_SOFTLIMIT_ANG);
+
+            if (Alpha < fCentreAlpha - fSoftLimitAngle)
+            {
+                fTargetDiff = fCentreAlpha - Alpha;
+                if (fTargetDiff > fSoftLimitAngle)
+                {
+                    fTargetDiff -= fSoftLimitAngle;
+                    fSoftLimitAngle = fSoftMoveRate * CMaths::Abs(fTargetDiff);
+                    if (CMaths::Abs(fTargetDiff) > fSoftLimitRange + fSoftLimitAngle)
+                        fSoftLimitAngle = CMaths::Abs(fTargetDiff) - fSoftLimitRange;
+                    Alpha += fSoftLimitAngle;
+                }
             }
         }
-    }
-    else
-    {
-        if (Alpha > MaxRotationUp)
-            Alpha = MaxRotationUp;
-        else if (Alpha < -MaxRotationDown)
-            Alpha = -MaxRotationDown;
-
-        CamTargetEntity->UpdateRwMatrix();
-        CamTargetEntity->UpdateRwFrame();
-        CamTargetEntity->UpdateRpHAnim();
-
-        CVector posn(0.0f, 0.0f, 0.0f);
-        ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
-
-        Source = posn;
-        Source.z += HeightToNose;
-
-        if (((CPed *)CamTargetEntity)->m_nPedFlags.bIsDucking)
-        {
-            Source.x -= fDuckingBackOffset * CamTargetEntity->GetMatrix().GetForward().x;
-            Source.y -= fDuckingBackOffset * CamTargetEntity->GetMatrix().GetForward().y;
-            Source.x -= fDuckingRightOffset * CamTargetEntity->GetMatrix().GetRight().x;
-            Source.y -= fDuckingRightOffset * CamTargetEntity->GetMatrix().GetRight().y;
-        }
         else
         {
-            Source.x -= DistBack * CamTargetEntity->GetMatrix().GetForward().x;
-            Source.y -= DistBack * CamTargetEntity->GetMatrix().GetForward().y;
+            if (Alpha > MaxRotationUp)
+                Alpha = MaxRotationUp;
+            else if (Alpha < -MaxRotationDown)
+                Alpha = -MaxRotationDown;
+
+            CamTargetEntity->UpdateRwMatrix();
+            CamTargetEntity->UpdateRwFrame();
+            CamTargetEntity->UpdateRpHAnim();
+
+            CVector posn(0.0f, 0.0f, 0.0f);
+            ((CPed *)CamTargetEntity)->GetBonePosition(posn, BONETAG_HEAD, true);
+
+            Source = posn;
+            Source.z += HeightToNose;
+
+            if (((CPed *)CamTargetEntity)->m_nPedFlags.bIsDucking)
+            {
+                Source.x -= fDuckingBackOffset * CamTargetEntity->GetMatrix().GetForward().x;
+                Source.y -= fDuckingBackOffset * CamTargetEntity->GetMatrix().GetForward().y;
+                Source.x -= fDuckingRightOffset * CamTargetEntity->GetMatrix().GetRight().x;
+                Source.y -= fDuckingRightOffset * CamTargetEntity->GetMatrix().GetRight().y;
+            }
+            else
+            {
+                Source.x -= DistBack * CamTargetEntity->GetMatrix().GetForward().x;
+                Source.y -= DistBack * CamTargetEntity->GetMatrix().GetForward().y;
+            }
         }
-    }
 
-    static float alphaLimHeliCam = 1.2f;
+        static float alphaLimHeliCam = 1.2f;
 
-    if (Alpha < -alphaLimHeliCam)
-        Alpha = -alphaLimHeliCam;
-    else if (Alpha > alphaLimHeliCam)
-        Alpha = alphaLimHeliCam;
+        if (Alpha < -alphaLimHeliCam)
+            Alpha = -alphaLimHeliCam;
+        else if (Alpha > alphaLimHeliCam)
+            Alpha = alphaLimHeliCam;
 
-    Front =
-        CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Sin(Beta) * CMaths::Cos(Alpha), CMaths::Sin(Alpha));
-    TargetCoors = Source + 3.0f * Front;
-    Source += 0.4f * Front;
+        Front = CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Sin(Beta) * CMaths::Cos(Alpha),
+                        CMaths::Sin(Alpha));
+        TargetCoors = Source + 3.0f * Front;
+        Source += 0.4f * Front;
 
-    if (m_bCollisionChecksOn == true)
-    {
-        if (!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true))
+        if (m_bCollisionChecksOn == true)
         {
-            RwCameraSetNearClipPlane(Scene.camera, 0.3f);
-            FailedTestTwelveFramesAgo = true;
-        }
-        else
-        {
-            CVector TestTarget;
-            TestTarget = Source + 3.0f * CVector(CMaths::Cos(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
-                                                 CMaths::Sin(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
-                                                 CMaths::Sin(Alpha - 0.34906587f));
-            if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
+            if (!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true))
             {
                 RwCameraSetNearClipPlane(Scene.camera, 0.3f);
                 FailedTestTwelveFramesAgo = true;
             }
             else
             {
+                CVector TestTarget;
                 TestTarget =
-                    Source + 3.0f * CVector(CMaths::Cos(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
-                                            CMaths::Sin(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                    Source + 3.0f * CVector(CMaths::Cos(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                            CMaths::Sin(Beta + DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
                                             CMaths::Sin(Alpha - 0.34906587f));
                 if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
                 {
@@ -2025,27 +2020,39 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                     FailedTestTwelveFramesAgo = true;
                 }
                 else
-                    FailedTestTwelveFramesAgo = false;
+                {
+                    TestTarget =
+                        Source + 3.0f * CVector(CMaths::Cos(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                                CMaths::Sin(Beta - DEGTORAD(35.0f)) * CMaths::Cos(Alpha - 0.34906587f),
+                                                CMaths::Sin(Alpha - 0.34906587f));
+                    if (!CWorld::GetIsLineOfSightClear(TestTarget, Source, true, true, false, true, false, true, true))
+                    {
+                        RwCameraSetNearClipPlane(Scene.camera, 0.3f);
+                        FailedTestTwelveFramesAgo = true;
+                    }
+                    else
+                        FailedTestTwelveFramesAgo = false;
+                }
             }
         }
-    }
 
-    if (!FailedTestTwelveFramesAgo)
-    {
-        if (Mode == MODE_CAMERA)
+        if (!FailedTestTwelveFramesAgo)
         {
-            float fNearClipScale = 1.0f + (15.0f - MIN(15.0f, FOV)) * fCameraNearClipMult;
-            RwCameraSetNearClipPlane(Scene.camera, fNearClipScale * 0.3f);
+            if (Mode == MODE_CAMERA)
+            {
+                float fNearClipScale = 1.0f + (15.0f - MIN(15.0f, FOV)) * fCameraNearClipMult;
+                RwCameraSetNearClipPlane(Scene.camera, fNearClipScale * 0.3f);
+            }
         }
+
+        Source -= 0.4f * Front;
+
+        GetVectorsReadyForRW();
+
+        float CamDirection = CMaths::ATan2(-Front.x, Front.y);
+        ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
+        ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
     }
-
-    Source -= 0.4f * Front;
-
-    GetVectorsReadyForRW();
-
-    float CamDirection = CMaths::ATan2(-Front.x, Front.y);
-    ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
-    ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
 }
 
 // PC's input is its own: the mouse when it's moved, or else the pad's sniper-mode look, squared and signed; Android
@@ -3015,51 +3022,50 @@ bool CCam::RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientatio
             TheCamera.m_bCamDirectlyBehind = true;
     }
 
-    if (m_bFixingBeta || TheCamera.m_bUseTransitionBeta || TheCamera.m_bCamDirectlyBehind ||
-        TheCamera.m_bCamDirectlyInFront)
+    if (!(m_bFixingBeta || TheCamera.m_bUseTransitionBeta || TheCamera.m_bCamDirectlyBehind ||
+          TheCamera.m_bCamDirectlyInFront))
+        return false;
+
+    bool GotToRotateAndIsSafe = false;
+    if (TheCamera.m_bCamDirectlyBehind == true || TheCamera.m_bCamDirectlyInFront == true ||
+        TheCamera.m_bUseTransitionBeta == true)
     {
-        bool GotToRotateAndIsSafe = false;
-        if (TheCamera.m_bCamDirectlyBehind == true || TheCamera.m_bCamDirectlyInFront == true ||
-            TheCamera.m_bUseTransitionBeta == true)
-        {
-            if (&TheCamera.Cams[TheCamera.ActiveCam] == this)
-                GotToRotateAndIsSafe = true;
-        }
-
-        if (m_bFixingBeta || GotToRotateAndIsSafe)
-        {
-            WellBufferMe(TargetOrientation, &Beta, &BetaSpeed, BetaTopSpeed, BetaSpeedStep, true);
-
-            if (TheCamera.m_bCamDirectlyBehind == true && &TheCamera.Cams[TheCamera.ActiveCam] == this)
-                Beta = TargetOrientation;
-
-            if (TheCamera.m_bCamDirectlyInFront == true && &TheCamera.Cams[TheCamera.ActiveCam] == this)
-                Beta = TargetOrientation + PI;
-
-            if (TheCamera.m_bUseTransitionBeta && &TheCamera.Cams[TheCamera.ActiveCam] == this)
-                Beta = m_fTransitionBeta;
-
-            VecDistance.x = -(CMaths::Cos(Beta) * DistMagnitude);
-            VecDistance.y = -(CMaths::Sin(Beta) * DistMagnitude);
-
-            Source.x = TargetCoors.x - VecDistance.x;
-            Source.y = TargetCoors.y - VecDistance.y;
-
-            DeltaBeta = TargetOrientation - Beta;
-
-            while (DeltaBeta > PI)
-                DeltaBeta -= TWOPI;
-            while (DeltaBeta < -PI)
-                DeltaBeta += TWOPI;
-
-            if (CMaths::Abs(DeltaBeta) < (2.0f * PI / 180.0f))
-                m_bFixingBeta = false;
-        }
-        TheCamera.m_bCamDirectlyBehind = false;
-        TheCamera.m_bCamDirectlyInFront = false;
-        return true;
+        if (&TheCamera.Cams[TheCamera.ActiveCam] == this)
+            GotToRotateAndIsSafe = true;
     }
-    return false;
+
+    if (m_bFixingBeta || GotToRotateAndIsSafe)
+    {
+        WellBufferMe(TargetOrientation, &Beta, &BetaSpeed, BetaTopSpeed, BetaSpeedStep, true);
+
+        if (TheCamera.m_bCamDirectlyBehind == true && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+            Beta = TargetOrientation;
+
+        if (TheCamera.m_bCamDirectlyInFront == true && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+            Beta = TargetOrientation + PI;
+
+        if (TheCamera.m_bUseTransitionBeta && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+            Beta = m_fTransitionBeta;
+
+        VecDistance.x = -(CMaths::Cos(Beta) * DistMagnitude);
+        VecDistance.y = -(CMaths::Sin(Beta) * DistMagnitude);
+
+        Source.x = TargetCoors.x - VecDistance.x;
+        Source.y = TargetCoors.y - VecDistance.y;
+
+        DeltaBeta = TargetOrientation - Beta;
+
+        while (DeltaBeta > PI)
+            DeltaBeta -= TWOPI;
+        while (DeltaBeta < -PI)
+            DeltaBeta += TWOPI;
+
+        if (CMaths::Abs(DeltaBeta) < (2.0f * PI / 180.0f))
+            m_bFixingBeta = false;
+    }
+    TheCamera.m_bCamDirectlyBehind = false;
+    TheCamera.m_bCamDirectlyInFront = false;
+    return true;
 }
 
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
@@ -3722,9 +3728,8 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     }
     else
     {
-        static float unk_8ccdb8 = 30.0f;
-        float theCameraRoughDistToGround = TheCamera.GetRoughDistanceToGround();
-        if (theCameraRoughDistToGround < unk_8ccdb8)
+        static float theCameraRoughDistToGround = 30.0f;
+        if (TheCamera.GetRoughDistanceToGround() < theCameraRoughDistToGround)
         {
             gbExitCam[camId] = true;
             return false;
@@ -9497,213 +9502,218 @@ static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
 {
-    CVector TargetCoors;
     static CVector InitialHeadPos;
 
-    TargetCoors = ThisCamsTarget;
-    if (Mode != MODE_SNIPER_RUNABOUT)
-        FOV = 70.0f;
-    TheCamera.m_1rstPersonRunCloseToAWall = false;
-    if (CamTargetEntity->GetRwObject() == NULL)
-        return;
-
-    if (CamTargetEntity->GetIsTypePed())
+    // libGTASA's DWARF has every local from TargetCoors on in one block (from +0x10); the static stays outside it,
+    // where its decorated name keeps its scope
     {
-        float fStickX = 0.0f;
-        float fStickY = 0.0f;
-        CVector posn = vecHeadCamOffset;
-        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->m_pRwObject);
-        int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
+        CVector TargetCoors;
 
-        nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
+        TargetCoors = ThisCamsTarget;
+        if (Mode != MODE_SNIPER_RUNABOUT)
+            FOV = 70.0f;
+        TheCamera.m_1rstPersonRunCloseToAWall = false;
+        if (CamTargetEntity->GetRwObject() == NULL)
+            return;
 
-        RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
-        RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
-
-        RwV3d vecScale;
-        vecScale.x = 0.0f;
-        vecScale.y = 0.0f;
-        vecScale.z = 0.0f;
-        RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
-        if (ResetStatics)
+        if (CamTargetEntity->GetIsTypePed())
         {
-            Beta = TargetOrientation;
-            Alpha = 0.0f;
-            m_fInitialPlayerOrientation = TargetOrientation;
-            if (CamTargetEntity->GetIsTypePed())
-            {
-                // PC-only: cleared with the other statics and not read here
-                static bool unk_b6ffdc;
-                static float unk_b6ffd8;
-                static float unk_b6ffd4;
+            float fStickX = 0.0f;
+            float fStickY = 0.0f;
+            CVector posn = vecHeadCamOffset;
+            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->m_pRwObject);
+            int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
 
-                Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+            nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
+
+            RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
+            RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
+
+            RwV3d vecScale;
+            vecScale.x = 0.0f;
+            vecScale.y = 0.0f;
+            vecScale.z = 0.0f;
+            RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
+            if (ResetStatics)
+            {
+                Beta = TargetOrientation;
                 Alpha = 0.0f;
-                unk_b6ffdc = false;
-                unk_b6ffd8 = 0.0f;
-                unk_b6ffd4 = 0.0f;
-                m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
-                m_bCollisionChecksOn = true;
-            }
-
-            static float unk_b6ffd0;
-
-            m_vecBufferedPlayerBodyOffset = posn;
-            unk_b6ffd0 = 0.0f;
-            InitialHeadPos = posn;
-        }
-
-        m_vecBufferedPlayerBodyOffset.y = posn.y;
-
-        if (TheCamera.m_bHeadBob)
-        {
-            m_vecBufferedPlayerBodyOffset.x =
-                TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.x + (1.0f - TheCamera.GetGaitSway()) * posn.x;
-            m_vecBufferedPlayerBodyOffset.z =
-                TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.z + (1.0f - TheCamera.GetGaitSway()) * posn.z;
-            posn = CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset;
-        }
-        else
-        {
-            CVector HeadDiff = posn - InitialHeadPos;
-            CVector PlayHead = CamTargetEntity->GetMatrix().GetForward();
-
-            HeadDiff.z = PlayHead.z = 0.0f;
-            PlayHead.Normalise();
-            posn = CamTargetEntity->GetPosition() + PlayHead * HeadDiff.Magnitude() * 1.23f;
-            posn.z += 0.59f;
-        }
-
-        Source = posn;
-        RwV3d TorsoPos;
-        ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
-
-        float StickBetaOffset;
-        float StickAlphaOffset;
-
-        RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
-        bool bUsingMouse = false;
-        if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
-        {
-            bUsingMouse = true;
-            fStickX = vecMouseMovement.x * -3.0f;
-            fStickY = vecMouseMovement.y * 4.0f;
-        }
-        else
-        {
-            fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
-            fStickY = CPad::GetPad(0)->LookAroundUpDown();
-        }
-
-        if (bUsingMouse)
-        {
-            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
-        }
-        else
-        {
-            float X_Sign = 1.0f;
-            float Y_Sign = 1.0f;
-
-            if (fStickX < 0.0f)
-                X_Sign = -1.0f;
-            if (fStickY < 0.0f)
-                Y_Sign = -1.0f;
-
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * (0.8f / 14.0f * (FOV / 80.0f)) * X_Sign *
-                              CTimer::GetTimeStep();
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * (1.0f / 14.0f * (FOV / 80.0f)) * Y_Sign *
-                               CTimer::GetTimeStep();
-        }
-
-        Beta += StickBetaOffset;
-        Alpha += StickAlphaOffset;
-        ClipBeta();
-
-        if (Alpha > 1.0471976f)
-            Alpha = 1.0471976f;
-        else if (Alpha < -1.56206977f)
-            Alpha = -1.56206977f;
-
-        if (((CPed *)CamTargetEntity)->IsPlayer() && ((CPed *)CamTargetEntity)->m_pAttachToEntity)
-        {
-            CPlayerPed *pPlayerPed = (CPlayerPed *)CamTargetEntity;
-            float fDefaultHeading;
-            switch (pPlayerPed->m_nAttachLookDirn)
-            {
-            case 0:
-                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
-                break;
-            case 1:
-                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + PI;
-                break;
-            case 2:
-                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
-                break;
-            case 3:
-                fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading();
-                break;
-            }
-
-            float fCamDelta = Beta - fDefaultHeading;
-
-            if (fCamDelta > PI)
-                fCamDelta -= TWOPI;
-            else if (fCamDelta < -PI)
-                fCamDelta += TWOPI;
-
-            if (fCamDelta > pPlayerPed->m_fAttachHeadingLimit)
-                fCamDelta = pPlayerPed->m_fAttachHeadingLimit;
-            else if (fCamDelta < -pPlayerPed->m_fAttachHeadingLimit)
-                fCamDelta = -pPlayerPed->m_fAttachHeadingLimit;
-
-            Beta = fDefaultHeading + fCamDelta;
-        }
-
-        TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
-                                              CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
-
-        Front = TargetCoors - Source;
-        Front.Normalise();
-        Source += 0.4f * Front;
-
-        TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
-        GetVectorsReadyForRW();
-
-        float CamDirection;
-        CamDirection = CMaths::ATan2(-Front.x, Front.y);
-        ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
-        ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
-
-        TheCamera.pTargetEntity->SetHeading(CamDirection);
-        TheCamera.pTargetEntity->UpdateRwMatrix();
-
-        if (Mode == MODE_SNIPER_RUNABOUT)
-        {
-            if (CPad::GetPad(0)->SniperZoomOut() || CPad::GetPad(0)->SniperZoomIn())
-            {
-                if (CPad::GetPad(0)->SniperZoomOut())
+                m_fInitialPlayerOrientation = TargetOrientation;
+                if (CamTargetEntity->GetIsTypePed())
                 {
-                    FOV *= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                    // PC-only: cleared with the other statics and not read here
+                    static bool unk_b6ffdc;
+                    static float unk_b6ffd8;
+                    static float unk_b6ffd4;
+
+                    Beta = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+                    Alpha = 0.0f;
+                    unk_b6ffdc = false;
+                    unk_b6ffd8 = 0.0f;
+                    unk_b6ffd4 = 0.0f;
+                    m_fInitialPlayerOrientation = ((CPed *)CamTargetEntity)->m_fCurrentHeading + HALFPI;
+                    m_bCollisionChecksOn = true;
                 }
-                else if (CPad::GetPad(0)->SniperZoomIn())
-                {
-                    FOV /= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-                }
+
+                static float unk_b6ffd0;
+
+                m_vecBufferedPlayerBodyOffset = posn;
+                unk_b6ffd0 = 0.0f;
+                InitialHeadPos = posn;
             }
 
-            TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
+            m_vecBufferedPlayerBodyOffset.y = posn.y;
 
-            if (FOV > 70.0f)
-                FOV = 70.0f;
-            if (FOV < 15.0f)
-                FOV = 15.0f;
+            if (TheCamera.m_bHeadBob)
+            {
+                m_vecBufferedPlayerBodyOffset.x = TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.x +
+                                                  (1.0f - TheCamera.GetGaitSway()) * posn.x;
+                m_vecBufferedPlayerBodyOffset.z = TheCamera.GetGaitSway() * m_vecBufferedPlayerBodyOffset.z +
+                                                  (1.0f - TheCamera.GetGaitSway()) * posn.z;
+                posn = CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset;
+            }
+            else
+            {
+                CVector HeadDiff = posn - InitialHeadPos;
+                CVector PlayHead = CamTargetEntity->GetMatrix().GetForward();
+
+                HeadDiff.z = PlayHead.z = 0.0f;
+                PlayHead.Normalise();
+                posn = CamTargetEntity->GetPosition() + PlayHead * HeadDiff.Magnitude() * 1.23f;
+                posn.z += 0.59f;
+            }
+
+            Source = posn;
+            RwV3d TorsoPos;
+            ((CPed *)CamTargetEntity)->GetBonePosition(TorsoPos, BONETAG_SPINE1, true);
+
+            float StickBetaOffset;
+            float StickAlphaOffset;
+
+            RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
+            bool bUsingMouse = false;
+            if (vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f)
+            {
+                bUsingMouse = true;
+                fStickX = vecMouseMovement.x * -3.0f;
+                fStickY = vecMouseMovement.y * 4.0f;
+            }
+            else
+            {
+                fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
+                fStickY = CPad::GetPad(0)->LookAroundUpDown();
+            }
+
+            if (bUsingMouse)
+            {
+                StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+                StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+            }
+            else
+            {
+                float X_Sign = 1.0f;
+                float Y_Sign = 1.0f;
+
+                if (fStickX < 0.0f)
+                    X_Sign = -1.0f;
+                if (fStickY < 0.0f)
+                    Y_Sign = -1.0f;
+
+                StickBetaOffset = (fStickX * fStickX * 0.0001f) * (0.8f / 14.0f * (FOV / 80.0f)) * X_Sign *
+                                  CTimer::GetTimeStep();
+                StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * (1.0f / 14.0f * (FOV / 80.0f)) * Y_Sign *
+                                   CTimer::GetTimeStep();
+            }
+
+            Beta += StickBetaOffset;
+            Alpha += StickAlphaOffset;
+            ClipBeta();
+
+            if (Alpha > 1.0471976f)
+                Alpha = 1.0471976f;
+            else if (Alpha < -1.56206977f)
+                Alpha = -1.56206977f;
+
+            if (((CPed *)CamTargetEntity)->IsPlayer() && ((CPed *)CamTargetEntity)->m_pAttachToEntity)
+            {
+                CPlayerPed *pPlayerPed = (CPlayerPed *)CamTargetEntity;
+                float fDefaultHeading;
+                switch (pPlayerPed->m_nAttachLookDirn)
+                {
+                case 0:
+                    fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
+                    break;
+                case 1:
+                    fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + PI;
+                    break;
+                case 2:
+                    fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
+                    break;
+                case 3:
+                    fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading();
+                    break;
+                }
+
+                float fCamDelta = Beta - fDefaultHeading;
+
+                if (fCamDelta > PI)
+                    fCamDelta -= TWOPI;
+                else if (fCamDelta < -PI)
+                    fCamDelta += TWOPI;
+
+                if (fCamDelta > pPlayerPed->m_fAttachHeadingLimit)
+                    fCamDelta = pPlayerPed->m_fAttachHeadingLimit;
+                else if (fCamDelta < -pPlayerPed->m_fAttachHeadingLimit)
+                    fCamDelta = -pPlayerPed->m_fAttachHeadingLimit;
+
+                Beta = fDefaultHeading + fCamDelta;
+            }
+
+            TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
+                                                  CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
+
+            Front = TargetCoors - Source;
+            Front.Normalise();
+            Source += 0.4f * Front;
+
+            TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
+            GetVectorsReadyForRW();
+
+            float CamDirection;
+            CamDirection = CMaths::ATan2(-Front.x, Front.y);
+            ((CPed *)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
+            ((CPed *)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
+
+            TheCamera.pTargetEntity->SetHeading(CamDirection);
+            TheCamera.pTargetEntity->UpdateRwMatrix();
+
+            if (Mode == MODE_SNIPER_RUNABOUT)
+            {
+                if (CPad::GetPad(0)->SniperZoomOut() || CPad::GetPad(0)->SniperZoomIn())
+                {
+                    if (CPad::GetPad(0)->SniperZoomOut())
+                    {
+                        FOV *= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                    }
+                    else if (CPad::GetPad(0)->SniperZoomIn())
+                    {
+                        FOV /= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                    }
+                }
+
+                TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
+
+                if (FOV > 70.0f)
+                    FOV = 70.0f;
+                if (FOV < 15.0f)
+                    FOV = 15.0f;
+            }
         }
+
+        ResetStatics = false;
+
+        RwCameraSetNearClipPlane(Scene.camera, 0.05f);
     }
-
-    ResetStatics = false;
-
-    RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 }
 
 
@@ -13785,6 +13795,8 @@ void CCam::Process()
 
     CVector ThisCamsTarget;
     float SpeedVarDesired = 0.0f;
+    float Length;
+    float SpeedX, SpeedY;
     float TargetOrientation = 0.0f;
 
     if (CamTargetEntity == NULL)
@@ -13824,15 +13836,15 @@ void CCam::Process()
             TempFront.x = CamTargetEntity->GetMatrix().GetForward().x;
             TempFront.y = CamTargetEntity->GetMatrix().GetForward().y;
             TempFront.Normalise();
-            float Length = CMaths::Sqrt(TempFront.x * TempFront.x + TempFront.y * TempFront.y);
+            Length = CMaths::Sqrt(TempFront.x * TempFront.x + TempFront.y * TempFront.y);
             if (Length != 0.0f)
             {
                 TempFront.x = TempFront.x / Length;
                 TempFront.y = TempFront.y / Length;
             }
 
-            float SpeedX = TempFront.x * ((CPhysical *)CamTargetEntity)->GetMoveSpeed().x;
-            float SpeedY = TempFront.y * ((CPhysical *)CamTargetEntity)->GetMoveSpeed().y;
+            SpeedX = TempFront.x * ((CPhysical *)CamTargetEntity)->GetMoveSpeed().x;
+            SpeedY = TempFront.y * ((CPhysical *)CamTargetEntity)->GetMoveSpeed().y;
 
             if (SpeedX + SpeedY > 0.0f)
             {

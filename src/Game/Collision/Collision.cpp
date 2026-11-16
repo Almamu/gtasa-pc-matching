@@ -3365,41 +3365,44 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
 
     CalculateTrianglePlanes(&colModel);
 
-    CollisionVector *pVertices = pColData->m_pTriCompressedVectorArray;
-    CColTrianglePlane *pPlanes = pColData->m_pTrianglePlaneArray;
-    CColTriangle *pTriangles = pColData->m_pTriangleArray;
-
-    if (pColData->m_nNoOfTriangles == 0)
-        return false;
-
-    if (pColData->m_useColModelSections)
+    // libGTASA's DWARF has the triangle locals in one block (8070-8096) that no test row opens
     {
-        for (int32 j = 0; j < pColData->GetNoOfColModelSections(); j++)
+        CollisionVector *pVertices = pColData->m_pTriCompressedVectorArray;
+        CColTrianglePlane *pPlanes = pColData->m_pTrianglePlaneArray;
+        CColTriangle *pTriangles = pColData->m_pTriangleArray;
+
+        if (pColData->m_nNoOfTriangles == 0)
+            return false;
+
+        if (pColData->m_useColModelSections)
         {
-            const CColModelSection &section = pColData->GetColModelSection(j);
-            if (TestSphereBox(sphA, section.bb))
+            for (int32 j = 0; j < pColData->GetNoOfColModelSections(); j++)
             {
-                for (int32 i = section.startIndex; i <= section.endIndex; i++)
+                const CColModelSection &section = pColData->GetColModelSection(j);
+                if (TestSphereBox(sphA, section.bb))
                 {
-                    CColTriangle *pTriangle = &pTriangles[i];
-                    CColTrianglePlane *pPlane = &pPlanes[i];
-                    if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
-                        return true;
+                    for (int32 i = section.startIndex; i <= section.endIndex; i++)
+                    {
+                        CColTriangle *pTriangle = &pTriangles[i];
+                        CColTrianglePlane *pPlane = &pPlanes[i];
+                        if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
+                            return true;
+                    }
                 }
             }
         }
-    }
-    else
-    {
-        for (int32 i = pColData->m_nNoOfTriangles - 1; i >= 0; i--)
+        else
         {
-            CColTriangle *pTriangle = &pTriangles[i];
-            CColTrianglePlane *pPlane = &pPlanes[i];
-            if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
-                return true;
+            for (int32 i = pColData->m_nNoOfTriangles - 1; i >= 0; i--)
+            {
+                CColTriangle *pTriangle = &pTriangles[i];
+                CColTrianglePlane *pPlane = &pPlanes[i];
+                if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
+                    return true;
+            }
         }
+        return false;
     }
-    return false;
 }
 
 bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,

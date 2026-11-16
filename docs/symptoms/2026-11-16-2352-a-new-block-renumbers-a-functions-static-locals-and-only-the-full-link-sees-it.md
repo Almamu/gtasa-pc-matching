@@ -1,0 +1,20 @@
+# A new block renumbers a function's static locals, and only the full link sees it
+
+Family: tools
+
+**Symptom:** after wrapping part of a matched function in an `else { }` or a block of its own, `try-func.py` over the file
+says `0 failed`, but `build.py` fails to link with `undefined reference to `_local_src_..._?name@?N??Function@...``. cl
+numbers each scope it opens in a function and puts the number of a static's scope (`?3?`, `?FL@`) in the static's
+decorated name, so a block opened ahead of a static renames it (and its `$S` guard), even when the static itself stays where
+it was. try-func compares by address and doesn't notice; the alias row in `config/aliases/<unit>.csv` still carries the old
+name. Seen in scopal2: `CCam::Process_M16_1stPerson` (5105c0, `?3?` to `?5?`, `?FL@` to `?FN@`, `?KH@` to `?KJ@`),
+`Process_1rstPersonPedOnPC` (50eb70, `?P@` to `?BA@`), `CBike::ProcessEntityCollision` (`$S15@?8?` to `?9?`),
+`CTrain::DoTrainGenerationAndRemoval` (`?DG@` to `?DI@`), `CTaskComplexWalkRoundObject::CreateFirstSubTask` (`?7?` to `?9?`).
+
+**Try:** after any scope change, look for `__local_src_...?name@?N??...` lines in try-func's output that have no alias row
+(compare them with every row of `config/aliases`), rename the rows to the new numbers, and run the full
+`build.py`. A static kept ahead of the new block keeps its number (50eb70's InitialHeadPos). Related: libGTASA's DWARF lists
+a function's statics at function level whatever block they're declared in, so a `[no location]` local the DWARF puts at
+function level on a line inside a block can be a static (51c760's `theCameraRoughDistToGround` is the static 30.0f PC had as
+`unk_8ccdb8`), or a constant clang folded (621e00's `minSpeed`, 687f30's run-speed constant, 4a2c40's fade bounds,
+533790's three axes); neither is evidence of function scope.

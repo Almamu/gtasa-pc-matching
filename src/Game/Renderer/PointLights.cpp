@@ -237,7 +237,6 @@ extern float FogSizes[8];
 // local-class symbol more (the getter's `this`) moves its C2 numbers (getpos3, 2026-11-14)
 void CPointLights::RenderFogEffect()
 {
-    Int32 Light;
     RwV3d ScreenPos;
     float MinX, MaxX, MinY, MaxY;
     float DiffX, DiffY, DiffZ, DotP, LenSq, PerpSq, Dist, CamDist, CamFade;
@@ -261,7 +260,7 @@ void CPointLights::RenderFogEffect()
 
     CSprite::InitSpriteBuffer();
 
-    for (Light = 0; Light < NumLights; Light++)
+    for (Int32 Light = 0; Light < NumLights; Light++)
     {
         if (aLights[Light].FogEffect == FOGEFF_ON || aLights[Light].FogEffect == FOGEFF_ALWAYS)
         {

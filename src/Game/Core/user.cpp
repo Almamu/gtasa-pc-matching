@@ -27,15 +27,19 @@ void CPlaceName::Init()
 
 GxtChar *CPlaceName::GetForMap(float x, float y)
 {
-    CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     CVector PlayerPos;
 
-    if (pPlayerPed->m_nPedFlags.bInVehicle)
-        PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
-    else
+    // libGTASA's DWARF has pPlayerPed in a block of its own (48), PlayerPos at function level
     {
-        PlayerPos = pPlayerPed->GetPosition();
-        CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
+        CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+
+        if (pPlayerPed->m_nPedFlags.bInVehicle)
+            PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
+        else
+        {
+            PlayerPos = pPlayerPed->GetPosition();
+            CEntryExitManager::GetPositionRelativeToOutsideWorld(PlayerPos);
+        }
     }
 
     CVector CursorPos(x, y, PlayerPos.z);

@@ -445,10 +445,9 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
 
 bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakStyle)
 {
-    RpAtomic *pAtomic = (RpAtomic *)pObj->m_pRwObject;
-
-    if (pAtomic != NULL && RwObjectGetType(pAtomic) == rpATOMIC)
+    if (pObj->m_pRwObject != NULL && RwObjectGetType(pObj->m_pRwObject) == rpATOMIC)
     {
+        RpAtomic *pAtomic = (RpAtomic *)pObj->m_pRwObject;
         RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
 
         BreakInfo_t **ppBreakInfo = RWPLUGINOFFSET(BreakInfo_t *, pGeometry, g_BreakablePlugin);
@@ -705,59 +704,61 @@ void BreakObject_c::Render(bool8 renderAlphas)
 
     if (m_numGroups <= 0)
         return;
-
-    RwRaster *pRaster = NULL;
-    RwRaster *pNewRaster;
-
-    for (int32 j = 0; j < m_numGroups; j++)
+    else
     {
-        if (m_groups[j].m_pTexture)
-            pNewRaster = RwTextureGetRaster(m_groups[j].m_pTexture);
-        else
-            pNewRaster = NULL;
+        RwRaster *pRaster = NULL;
+        RwRaster *pNewRaster;
 
-        if (pRaster != pNewRaster)
+        for (int32 j = 0; j < m_numGroups; j++)
         {
-            RenderEnd();
-            pRaster = pNewRaster;
-            RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
-        }
-
-        if (pNewRaster == NULL && pRaster == NULL)
-        {
-            RenderEnd();
-            pRaster = NULL;
-            RenderBegin(NULL, NULL, rwIM3D_VERTEXUV);
-        }
-
-        RwMatrix *trMat = &m_groups[j].m_mat;
-
-        const int32 count = m_groups[j].m_numTris;
-        for (int32 i = 0; i < count; i++)
-        {
-            RwV3d screenVec[3];
-            RwV3dTransformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
-
-            uint8 alpha;
-
-            if (m_smashed)
-                alpha = m_groups[j].m_timer * 8 > 255 ? 255 : m_groups[j].m_timer * 8;
+            if (m_groups[j].m_pTexture)
+                pNewRaster = RwTextureGetRaster(m_groups[j].m_pTexture);
             else
-                alpha = m_groups[j].m_timer * 2 > 255 ? 255 : m_groups[j].m_timer * 2;
+                pNewRaster = NULL;
 
-            RenderAddTri(screenVec[0].x, screenVec[0].y, screenVec[0].z, screenVec[1].x, screenVec[1].y, screenVec[1].z,
-                         screenVec[2].x, screenVec[2].y, screenVec[2].z, m_groups[j].m_tris[i].m_texCoords[0].u,
-                         m_groups[j].m_tris[i].m_texCoords[0].v, m_groups[j].m_tris[i].m_texCoords[1].u,
-                         m_groups[j].m_tris[i].m_texCoords[1].v, m_groups[j].m_tris[i].m_texCoords[2].u,
-                         m_groups[j].m_tris[i].m_texCoords[2].v, m_groups[j].m_tris[i].m_col[0].red,
-                         m_groups[j].m_tris[i].m_col[0].green, m_groups[j].m_tris[i].m_col[0].blue, alpha,
-                         m_groups[j].m_tris[i].m_col[1].red, m_groups[j].m_tris[i].m_col[1].green,
-                         m_groups[j].m_tris[i].m_col[1].blue, alpha, m_groups[j].m_tris[i].m_col[2].red,
-                         m_groups[j].m_tris[i].m_col[2].green, m_groups[j].m_tris[i].m_col[2].blue, alpha);
+            if (pRaster != pNewRaster)
+            {
+                RenderEnd();
+                pRaster = pNewRaster;
+                RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+            }
+
+            if (pNewRaster == NULL && pRaster == NULL)
+            {
+                RenderEnd();
+                pRaster = NULL;
+                RenderBegin(NULL, NULL, rwIM3D_VERTEXUV);
+            }
+
+            RwMatrix *trMat = &m_groups[j].m_mat;
+
+            const int32 count = m_groups[j].m_numTris;
+            for (int32 i = 0; i < count; i++)
+            {
+                RwV3d screenVec[3];
+                RwV3dTransformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
+
+                uint8 alpha;
+
+                if (m_smashed)
+                    alpha = m_groups[j].m_timer * 8 > 255 ? 255 : m_groups[j].m_timer * 8;
+                else
+                    alpha = m_groups[j].m_timer * 2 > 255 ? 255 : m_groups[j].m_timer * 2;
+
+                RenderAddTri(screenVec[0].x, screenVec[0].y, screenVec[0].z, screenVec[1].x, screenVec[1].y, screenVec[1].z,
+                             screenVec[2].x, screenVec[2].y, screenVec[2].z, m_groups[j].m_tris[i].m_texCoords[0].u,
+                             m_groups[j].m_tris[i].m_texCoords[0].v, m_groups[j].m_tris[i].m_texCoords[1].u,
+                             m_groups[j].m_tris[i].m_texCoords[1].v, m_groups[j].m_tris[i].m_texCoords[2].u,
+                             m_groups[j].m_tris[i].m_texCoords[2].v, m_groups[j].m_tris[i].m_col[0].red,
+                             m_groups[j].m_tris[i].m_col[0].green, m_groups[j].m_tris[i].m_col[0].blue, alpha,
+                             m_groups[j].m_tris[i].m_col[1].red, m_groups[j].m_tris[i].m_col[1].green,
+                             m_groups[j].m_tris[i].m_col[1].blue, alpha, m_groups[j].m_tris[i].m_col[2].red,
+                             m_groups[j].m_tris[i].m_col[2].green, m_groups[j].m_tris[i].m_col[2].blue, alpha);
+            }
         }
-    }
 
-    RenderEnd();
+        RenderEnd();
+    }
 }
 
 BreakManager_c::BreakManager_c()

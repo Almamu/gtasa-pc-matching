@@ -297,64 +297,67 @@ void CFont::PrintChar(float x, float y, uint8 Character)
         PS2Sprite[PS2Symbol].Draw(rect, CRGBA(255, 255, 255, RenderState.Colour.alpha));
         return;
     }
-
-    bool8 CharacterIsSpace;
-    float Texx, Texy;
-    float Width;
-
-    CharacterIsSpace = false;
-    if (Character == 0 || Character == '?')
-    {
-        CharacterIsSpace = true;
-        Character = 0;
-    }
-
-    Width = GetRenderedCharacterWidth(Character) / 32.0f;
-
-    if (RenderState.ExtraFont == true && Character == 208)
-        Character = 0;
-
-    Texy = Character >> 4;
-    Texx = Character & 0xF;
-    Texx = Texx / 16.0f;
-
-    if (RenderState.Style == 0 || RenderState.Style == 1)
-    {
-        Texy = Texy / 12.8;
-        if (!CharacterIsSpace && RenderState.Slope == 0.0f)
-        {
-            if (Character >= 192)
-            {
-                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.078125f - 0.015f);
-            }
-            else
-            {
-                CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.078125f - 0.0021f);
-            }
-        }
-        else if (!CharacterIsSpace)
-        {
-            CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f,
-                       y + 0.015f + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
-            CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
-                                   Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
-                                   Texy + 0.078125f - 0.0021f + 0.01f);
-        }
-    }
     else
     {
-        Texy = Texy / 16.0f;
-        if (!CharacterIsSpace)
+        bool8 CharacterIsSpace;
+        float Texx, Texy;
+        float Width;
+
+        CharacterIsSpace = false;
+        if (Character == 0 || Character == '?')
         {
-            CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f), y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
-            CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
-                                   Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
+            CharacterIsSpace = true;
+            Character = 0;
+        }
+
+        Width = GetRenderedCharacterWidth(Character) / 32.0f;
+
+        if (RenderState.ExtraFont == true && Character == 208)
+            Character = 0;
+
+        Texy = Character >> 4;
+        Texx = Character & 0xF;
+        Texx = Texx / 16.0f;
+
+        if (RenderState.Style == 0 || RenderState.Style == 1)
+        {
+            Texy = Texy / 12.8;
+            if (!CharacterIsSpace && RenderState.Slope == 0.0f)
+            {
+                if (Character >= 192)
+                {
+                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
+                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
+                                           Texy + 0.078125f - 0.015f);
+                }
+                else
+                {
+                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
+                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
+                                           Texy + 0.078125f - 0.0021f);
+                }
+            }
+            else if (!CharacterIsSpace)
+            {
+                CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f,
+                           y + 0.015f + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
+                                       Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
+                                       Texy + 0.078125f - 0.0021f + 0.01f);
+            }
+        }
+        else
+        {
+            Texy = Texy / 16.0f;
+            if (!CharacterIsSpace)
+            {
+                CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f),
+                           y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
+                                       Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
+            }
         }
     }
 }

@@ -340,363 +340,366 @@ void InteriorGroup_c::SetupPaths()
 {
     if (!ArePathsLoaded())
         return;
-
-    int32 nodeOffset = 0;
-    int32 nodeOffsets[8];
-    int32 currNode = 0;
-
-    ThePaths.StartNewInterior(m_id);
-
-    for (int32 i = 0; i < 8; i++)
+    else
     {
-        if (m_pInteriors[i])
+        int32 nodeOffset = 0;
+        int32 nodeOffsets[8];
+        int32 currNode = 0;
+
+        ThePaths.StartNewInterior(m_id);
+
+        for (int32 i = 0; i < 8; i++)
         {
-            nodeOffsets[i] = nodeOffset;
-            Interior_c *pInterior = m_pInteriors[i];
-
-            if (pInterior->m_numGotoPts > 2)
+            if (m_pInteriors[i])
             {
-                ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[0].pos.x, pInterior->m_gotoPts[0].pos.y,
-                                              pInterior->m_gotoPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
-                currNode++;
+                nodeOffsets[i] = nodeOffset;
+                Interior_c *pInterior = m_pInteriors[i];
 
-                ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[1].pos.x, pInterior->m_gotoPts[1].pos.y,
-                                              pInterior->m_gotoPts[1].pos.z, false, -1, -1, -1, -1, -1, -1);
-                ThePaths.AddInteriorLink(currNode, nodeOffset);
-                currNode++;
-
-                for (int32 j = 2; j < pInterior->m_numGotoPts; j++)
+                if (pInterior->m_numGotoPts > 2)
                 {
-                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[j].pos.x, pInterior->m_gotoPts[j].pos.y,
-                                                  pInterior->m_gotoPts[j].pos.z, false, -1, -1, -1, -1, -1, -1);
-                    ThePaths.AddInteriorLink(currNode, nodeOffset + j - 2);
-                    if (j % 2)
-                    {
-                        ThePaths.AddInteriorLink(currNode, nodeOffset + j - 1);
-                    }
+                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[0].pos.x, pInterior->m_gotoPts[0].pos.y,
+                                                  pInterior->m_gotoPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
                     currNode++;
-                }
-            }
 
-            nodeOffset += pInterior->m_numGotoPts;
+                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[1].pos.x, pInterior->m_gotoPts[1].pos.y,
+                                                  pInterior->m_gotoPts[1].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddInteriorLink(currNode, nodeOffset);
+                    currNode++;
+
+                    for (int32 j = 2; j < pInterior->m_numGotoPts; j++)
+                    {
+                        ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[j].pos.x, pInterior->m_gotoPts[j].pos.y,
+                                                      pInterior->m_gotoPts[j].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddInteriorLink(currNode, nodeOffset + j - 2);
+                        if (j % 2)
+                        {
+                            ThePaths.AddInteriorLink(currNode, nodeOffset + j - 1);
+                        }
+                        currNode++;
+                    }
+                }
+
+                nodeOffset += pInterior->m_numGotoPts;
+            }
         }
-    }
 
-    int32 node = nodeOffset;
-    CNodeAddress nodeAddr;
-    int32 numNodes = 0;
-    int32 nodeIds[16];
-    RwV3d nodePositions[16];
-    bool8 nodeJoined[16];
+        int32 node = nodeOffset;
+        CNodeAddress nodeAddr;
+        int32 numNodes = 0;
+        int32 nodeIds[16];
+        RwV3d nodePositions[16];
+        bool8 nodeJoined[16];
 
-    for (int32 i = 0; i < 8; i++)
-    {
-        if (m_pInteriors[i])
+        for (int32 i = 0; i < 8; i++)
         {
-            int32 mainNode, leftNode, topNode, rightNode;
-            Interior_c *pInterior = m_pInteriors[i];
-            bool8 setupDoorNode = false;
-
-            if (pInterior->m_box->m_door > -1)
+            if (m_pInteriors[i])
             {
-                nodeAddr =
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[0].pos.x, pInterior->m_exitPts[0].pos.y,
-                                                  pInterior->m_exitPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[0].link1 > -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link1);
-                }
-                if (pInterior->m_exitPts[0].link2 > -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link2);
-                }
+                int32 mainNode, leftNode, topNode, rightNode;
+                Interior_c *pInterior = m_pInteriors[i];
+                bool8 setupDoorNode = false;
 
-                mainNode = node;
-                pInterior->m_doorAddr = nodeAddr;
-                pInterior->m_doorPos = pInterior->m_exitPts[0].pos;
-                setupDoorNode = true;
-
-                node++;
-
-                ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[1].pos.x, pInterior->m_exitPts[1].pos.y,
-                                              pInterior->m_exitPts[1].pos.z, m_groupType != 0, -1, -1, -1, -1, -1, -1);
-                ThePaths.AddInteriorLink(node, node - 1);
-
-                CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
-                if (!exitNode.IsEmpty())
-                {
-                    pInterior->m_exitAddr = exitNode;
-                    pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-
-                    if (m_groupType == 0)
-                    {
-                        CVector pos1, pos2, pos12;
-
-                        pos2 = CVector(pInterior->m_exitPts[1].pos);
-                        pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-                        pos12 = pos1 - pos2;
-                        if (pos12.MagnitudeSqr() <= 9.0f)
-                        {
-                            ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
-                        }
-                    }
-                }
-                else
-                {
-                    nodeIds[numNodes] = node;
-                    nodePositions[numNodes] = pInterior->m_exitPts[1].pos;
-                    nodeJoined[numNodes] = false;
-                    numNodes++;
-                }
-
-                node++;
-            }
-
-            if (pInterior->m_box->m_lDoorStart > -1)
-            {
-                nodeAddr =
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[2].pos.x, pInterior->m_exitPts[2].pos.y,
-                                                  pInterior->m_exitPts[2].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[2].link1 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link1);
-                }
-                if (pInterior->m_exitPts[2].link2 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link2);
-                }
-
-                leftNode = node;
-                if (!setupDoorNode)
-                {
-                    pInterior->m_doorAddr = nodeAddr;
-                    pInterior->m_doorPos = pInterior->m_exitPts[2].pos;
-                    setupDoorNode = true;
-                }
-
-                node++;
-
-                ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[3].pos.x, pInterior->m_exitPts[3].pos.y,
-                                              pInterior->m_exitPts[3].pos.z, false, -1, -1, -1, -1, -1, -1);
-                ThePaths.AddInteriorLink(node, node - 1);
-
-                CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
-                if (!exitNode.IsEmpty())
-                {
-                    pInterior->m_exitAddr = exitNode;
-                    pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-
-                    if (m_groupType == 0)
-                    {
-                        CVector pos1, pos2, pos12;
-
-                        pos2 = CVector(pInterior->m_exitPts[3].pos);
-                        pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-                        pos12 = pos1 - pos2;
-                        if (pos12.MagnitudeSqr() <= 9.0f)
-                        {
-                            ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
-                        }
-                    }
-                }
-                else
-                {
-                    nodeIds[numNodes] = node;
-                    nodePositions[numNodes] = pInterior->m_exitPts[3].pos;
-                    nodeJoined[numNodes] = false;
-                    numNodes++;
-                }
-
-                node++;
-            }
-
-            if (pInterior->m_box->m_tDoorStart > -1)
-            {
-                nodeAddr =
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[4].pos.x, pInterior->m_exitPts[4].pos.y,
-                                                  pInterior->m_exitPts[4].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[4].link1 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link1);
-                }
-                if (pInterior->m_exitPts[4].link2 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link2);
-                }
-
-                topNode = node;
-                if (!setupDoorNode)
-                {
-                    pInterior->m_doorAddr = nodeAddr;
-                    pInterior->m_doorPos = pInterior->m_exitPts[4].pos;
-                    setupDoorNode = true;
-                }
-
-                node++;
-
-                ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[5].pos.x, pInterior->m_exitPts[5].pos.y,
-                                              pInterior->m_exitPts[5].pos.z, false, -1, -1, -1, -1, -1, -1);
-                ThePaths.AddInteriorLink(node, node - 1);
-
-                CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
-                if (!exitNode.IsEmpty())
-                {
-                    pInterior->m_exitAddr = exitNode;
-                    pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-
-                    if (m_groupType == 0)
-                    {
-                        CVector pos1, pos2, pos12;
-
-                        pos2 = CVector(pInterior->m_exitPts[5].pos);
-                        pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-                        pos12 = pos1 - pos2;
-                        if (pos12.MagnitudeSqr() <= 9.0f)
-                        {
-                            ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
-                        }
-                    }
-                }
-                else
-                {
-                    nodeIds[numNodes] = node;
-                    nodePositions[numNodes] = pInterior->m_exitPts[5].pos;
-                    nodeJoined[numNodes] = false;
-                    numNodes++;
-                }
-
-                node++;
-            }
-
-            if (pInterior->m_box->m_rDoorStart > -1)
-            {
-                nodeAddr =
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[6].pos.x, pInterior->m_exitPts[6].pos.y,
-                                                  pInterior->m_exitPts[6].pos.z, false, -1, -1, -1, -1, -1, -1);
-                if (pInterior->m_exitPts[6].link1 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link1);
-                }
-                if (pInterior->m_exitPts[6].link2 != -1)
-                {
-                    ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link2);
-                }
-
-                rightNode = node;
-                if (!setupDoorNode)
-                {
-                    pInterior->m_doorAddr = nodeAddr;
-                    pInterior->m_doorPos = pInterior->m_exitPts[6].pos;
-                    setupDoorNode = true;
-                }
-
-                node++;
-
-                ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[7].pos.x, pInterior->m_exitPts[7].pos.y,
-                                              pInterior->m_exitPts[7].pos.z, false, -1, -1, -1, -1, -1, -1);
-                ThePaths.AddInteriorLink(node, node - 1);
-
-                CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
-                if (!exitNode.IsEmpty())
-                {
-                    pInterior->m_exitAddr = exitNode;
-                    pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-
-                    if (m_groupType == 0)
-                    {
-                        CVector pos1, pos2, pos12;
-
-                        pos2 = CVector(pInterior->m_exitPts[7].pos);
-                        pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
-                        pos12 = pos1 - pos2;
-                        if (pos12.MagnitudeSqr() <= 9.0f)
-                        {
-                            ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
-                        }
-                    }
-                }
-                else
-                {
-                    nodeIds[numNodes] = node;
-                    nodePositions[numNodes] = pInterior->m_exitPts[7].pos;
-                    nodeJoined[numNodes] = false;
-                    numNodes++;
-                }
-
-                node++;
-            }
-
-            if (pInterior->m_numGotoPts == 0)
-            {
                 if (pInterior->m_box->m_door > -1)
                 {
-                    if (pInterior->m_box->m_lDoorStart > -1)
-                        ThePaths.AddInteriorLink(mainNode, leftNode);
+                    nodeAddr =
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[0].pos.x, pInterior->m_exitPts[0].pos.y,
+                                                      pInterior->m_exitPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    if (pInterior->m_exitPts[0].link1 > -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link1);
+                    }
+                    if (pInterior->m_exitPts[0].link2 > -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link2);
+                    }
 
-                    if (pInterior->m_box->m_tDoorStart > -1)
-                        ThePaths.AddInteriorLink(mainNode, topNode);
+                    mainNode = node;
+                    pInterior->m_doorAddr = nodeAddr;
+                    pInterior->m_doorPos = pInterior->m_exitPts[0].pos;
+                    setupDoorNode = true;
 
-                    if (pInterior->m_box->m_rDoorStart > -1)
-                        ThePaths.AddInteriorLink(mainNode, rightNode);
+                    node++;
+
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[1].pos.x, pInterior->m_exitPts[1].pos.y,
+                                                  pInterior->m_exitPts[1].pos.z, m_groupType != 0, -1, -1, -1, -1, -1,
+                                                  -1);
+                    ThePaths.AddInteriorLink(node, node - 1);
+
+                    CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
+                    if (!exitNode.IsEmpty())
+                    {
+                        pInterior->m_exitAddr = exitNode;
+                        pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+
+                        if (m_groupType == 0)
+                        {
+                            CVector pos1, pos2, pos12;
+
+                            pos2 = CVector(pInterior->m_exitPts[1].pos);
+                            pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+                            pos12 = pos1 - pos2;
+                            if (pos12.MagnitudeSqr() <= 9.0f)
+                            {
+                                ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        nodeIds[numNodes] = node;
+                        nodePositions[numNodes] = pInterior->m_exitPts[1].pos;
+                        nodeJoined[numNodes] = false;
+                        numNodes++;
+                    }
+
+                    node++;
+                }
+
+                if (pInterior->m_box->m_lDoorStart > -1)
+                {
+                    nodeAddr =
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[2].pos.x, pInterior->m_exitPts[2].pos.y,
+                                                      pInterior->m_exitPts[2].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    if (pInterior->m_exitPts[2].link1 != -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link1);
+                    }
+                    if (pInterior->m_exitPts[2].link2 != -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link2);
+                    }
+
+                    leftNode = node;
+                    if (!setupDoorNode)
+                    {
+                        pInterior->m_doorAddr = nodeAddr;
+                        pInterior->m_doorPos = pInterior->m_exitPts[2].pos;
+                        setupDoorNode = true;
+                    }
+
+                    node++;
+
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[3].pos.x, pInterior->m_exitPts[3].pos.y,
+                                                  pInterior->m_exitPts[3].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddInteriorLink(node, node - 1);
+
+                    CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
+                    if (!exitNode.IsEmpty())
+                    {
+                        pInterior->m_exitAddr = exitNode;
+                        pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+
+                        if (m_groupType == 0)
+                        {
+                            CVector pos1, pos2, pos12;
+
+                            pos2 = CVector(pInterior->m_exitPts[3].pos);
+                            pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+                            pos12 = pos1 - pos2;
+                            if (pos12.MagnitudeSqr() <= 9.0f)
+                            {
+                                ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        nodeIds[numNodes] = node;
+                        nodePositions[numNodes] = pInterior->m_exitPts[3].pos;
+                        nodeJoined[numNodes] = false;
+                        numNodes++;
+                    }
+
+                    node++;
                 }
 
                 if (pInterior->m_box->m_tDoorStart > -1)
                 {
-                    if (pInterior->m_box->m_lDoorStart > -1)
-                        ThePaths.AddInteriorLink(topNode, leftNode);
-
-                    if (pInterior->m_box->m_rDoorStart > -1)
-                        ThePaths.AddInteriorLink(topNode, rightNode);
-                }
-            }
-        }
-    }
-
-    for (int32 i = 0; i < numNodes; i++)
-    {
-        if (!nodeJoined[i])
-        {
-            float closestDistSq = 1000000000.0f;
-            int32 nodeToJoinTo = -1;
-
-            for (int32 j = i + 1; j < numNodes; j++)
-            {
-                if (!nodeJoined[j])
-                {
-                    RwV3d vec;
-                    RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
-
-                    // The sum written out, where Android has RwV3dDotProduct(&vec, &vec) (#2159): the original's line
-                    // table (libGTASA.so, InteriorGroup.cpp:942) has the multiplies and adds at their own columns,
-                    // 7 apart (27, 34, 41, 48), which r15c clang gives `vec.x*vec.x + vec.y*vec.y + vec.z*vec.z`
-                    // with no bracket, and not a macro (all at one column) or an inline. The macro's bracket round
-                    // the first two terms makes cl sum y, x, z; the original sums z, y, x, as the bare sum gives
-                    float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
-
-                    if (distSq < closestDistSq)
+                    nodeAddr =
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[4].pos.x, pInterior->m_exitPts[4].pos.y,
+                                                      pInterior->m_exitPts[4].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    if (pInterior->m_exitPts[4].link1 != -1)
                     {
-                        closestDistSq = distSq;
-                        nodeToJoinTo = j;
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link1);
+                    }
+                    if (pInterior->m_exitPts[4].link2 != -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link2);
+                    }
+
+                    topNode = node;
+                    if (!setupDoorNode)
+                    {
+                        pInterior->m_doorAddr = nodeAddr;
+                        pInterior->m_doorPos = pInterior->m_exitPts[4].pos;
+                        setupDoorNode = true;
+                    }
+
+                    node++;
+
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[5].pos.x, pInterior->m_exitPts[5].pos.y,
+                                                  pInterior->m_exitPts[5].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddInteriorLink(node, node - 1);
+
+                    CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
+                    if (!exitNode.IsEmpty())
+                    {
+                        pInterior->m_exitAddr = exitNode;
+                        pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+
+                        if (m_groupType == 0)
+                        {
+                            CVector pos1, pos2, pos12;
+
+                            pos2 = CVector(pInterior->m_exitPts[5].pos);
+                            pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+                            pos12 = pos1 - pos2;
+                            if (pos12.MagnitudeSqr() <= 9.0f)
+                            {
+                                ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        nodeIds[numNodes] = node;
+                        nodePositions[numNodes] = pInterior->m_exitPts[5].pos;
+                        nodeJoined[numNodes] = false;
+                        numNodes++;
+                    }
+
+                    node++;
+                }
+
+                if (pInterior->m_box->m_rDoorStart > -1)
+                {
+                    nodeAddr =
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[6].pos.x, pInterior->m_exitPts[6].pos.y,
+                                                      pInterior->m_exitPts[6].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    if (pInterior->m_exitPts[6].link1 != -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link1);
+                    }
+                    if (pInterior->m_exitPts[6].link2 != -1)
+                    {
+                        ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link2);
+                    }
+
+                    rightNode = node;
+                    if (!setupDoorNode)
+                    {
+                        pInterior->m_doorAddr = nodeAddr;
+                        pInterior->m_doorPos = pInterior->m_exitPts[6].pos;
+                        setupDoorNode = true;
+                    }
+
+                    node++;
+
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[7].pos.x, pInterior->m_exitPts[7].pos.y,
+                                                  pInterior->m_exitPts[7].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddInteriorLink(node, node - 1);
+
+                    CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
+                    if (!exitNode.IsEmpty())
+                    {
+                        pInterior->m_exitAddr = exitNode;
+                        pInterior->m_exitPos = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+
+                        if (m_groupType == 0)
+                        {
+                            CVector pos1, pos2, pos12;
+
+                            pos2 = CVector(pInterior->m_exitPts[7].pos);
+                            pos1 = ThePaths.pNodes[exitNode.GetRegion()][exitNode.GetIndex()].GetCoors();
+                            pos12 = pos1 - pos2;
+                            if (pos12.MagnitudeSqr() <= 9.0f)
+                            {
+                                ThePaths.AddInteriorLinkToExternalNode(node, exitNode);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        nodeIds[numNodes] = node;
+                        nodePositions[numNodes] = pInterior->m_exitPts[7].pos;
+                        nodeJoined[numNodes] = false;
+                        numNodes++;
+                    }
+
+                    node++;
+                }
+
+                if (pInterior->m_numGotoPts == 0)
+                {
+                    if (pInterior->m_box->m_door > -1)
+                    {
+                        if (pInterior->m_box->m_lDoorStart > -1)
+                            ThePaths.AddInteriorLink(mainNode, leftNode);
+
+                        if (pInterior->m_box->m_tDoorStart > -1)
+                            ThePaths.AddInteriorLink(mainNode, topNode);
+
+                        if (pInterior->m_box->m_rDoorStart > -1)
+                            ThePaths.AddInteriorLink(mainNode, rightNode);
+                    }
+
+                    if (pInterior->m_box->m_tDoorStart > -1)
+                    {
+                        if (pInterior->m_box->m_lDoorStart > -1)
+                            ThePaths.AddInteriorLink(topNode, leftNode);
+
+                        if (pInterior->m_box->m_rDoorStart > -1)
+                            ThePaths.AddInteriorLink(topNode, rightNode);
                     }
                 }
             }
+        }
 
-            if (closestDistSq < 3.0f)
+        for (int32 i = 0; i < numNodes; i++)
+        {
+            if (!nodeJoined[i])
             {
-                nodeJoined[i] = true;
-                nodeJoined[nodeToJoinTo] = true;
-                ThePaths.AddInteriorLink(nodeIds[i], nodeIds[nodeToJoinTo]);
-            }
-            else
-            {
-                ThePaths.RemoveInteriorLinks(nodeIds[i]);
+                float closestDistSq = 1000000000.0f;
+                int32 nodeToJoinTo = -1;
+
+                for (int32 j = i + 1; j < numNodes; j++)
+                {
+                    if (!nodeJoined[j])
+                    {
+                        RwV3d vec;
+                        RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
+
+                        // The sum written out, where Android has RwV3dDotProduct(&vec, &vec) (#2159): the original's line
+                        // table (libGTASA.so, InteriorGroup.cpp:942) has the multiplies and adds at their own columns,
+                        // 7 apart (27, 34, 41, 48), which r15c clang gives `vec.x*vec.x + vec.y*vec.y + vec.z*vec.z`
+                        // with no bracket, and not a macro (all at one column) or an inline. The macro's bracket round
+                        // the first two terms makes cl sum y, x, z; the original sums z, y, x, as the bare sum gives
+                        float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
+
+                        if (distSq < closestDistSq)
+                        {
+                            closestDistSq = distSq;
+                            nodeToJoinTo = j;
+                        }
+                    }
+                }
+
+                if (closestDistSq < 3.0f)
+                {
+                    nodeJoined[i] = true;
+                    nodeJoined[nodeToJoinTo] = true;
+                    ThePaths.AddInteriorLink(nodeIds[i], nodeIds[nodeToJoinTo]);
+                }
+                else
+                {
+                    ThePaths.RemoveInteriorLinks(nodeIds[i]);
+                }
             }
         }
+
+        ThePaths.CompleteNewInterior(NULL);
+
+        m_pathsSetup = true;
     }
-
-    ThePaths.CompleteNewInterior(NULL);
-
-    m_pathsSetup = true;
 }
 
 void InteriorGroup_c::SetupPeds()

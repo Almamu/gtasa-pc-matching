@@ -132,8 +132,9 @@ CFire *CFireManager::FindNearestFire(const CVector &vSearchPosition, const bool 
 {
     float fMinDistSquared = FLT_MAX;
     CFire *pNearestFire = NULL;
+    int i;
 
-    for (int i = 0; i < 60; i++)
+    for (i = 0; i < 60; i++)
     {
         CFire &fire = m_Fires[i];
 

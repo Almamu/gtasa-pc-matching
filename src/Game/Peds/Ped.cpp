@@ -1986,17 +1986,20 @@ CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
 
     if (pTask && !bDropped)
         return NULL;
+    else
+    {
+        CEntity *pEntity = new CObject(modelIndex, false);
+        pEntity->SetPosition(GetPosition());
+        CWorld::Add(pEntity);
 
-    CEntity *pEntity = new CObject(modelIndex, false);
-    pEntity->SetPosition(GetPosition());
-    CWorld::Add(pEntity);
+        CVector offset(0.0f, 0.0f, 0.0f);
+        GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
+                                                                         (AnimationId)191 /* ANIM_STD_NUM */,
+                                                                         ANIM_STD_PED, true),
+                                               TASK_SECONDARY_PARTIAL_ANIM);
 
-    CVector offset(0.0f, 0.0f, 0.0f);
-    GetPedIntelligence()->AddTaskSecondary(
-        new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16, (AnimationId)191 /* ANIM_STD_NUM */, ANIM_STD_PED, true),
-        TASK_SECONDARY_PARTIAL_ANIM);
-
-    return pEntity;
+        return pEntity;
+    }
 }
 
 void *CPed::operator new(size_t nSize)

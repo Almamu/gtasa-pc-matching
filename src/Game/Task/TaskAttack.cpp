@@ -717,11 +717,13 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
         pHitCar->pLastDamageEntity = pPed;
         pPed->RegisterReference(&pHitCar->pLastDamageEntity);
     }
-    if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
-        pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_CUTTING);
-    tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
-    pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitCar, nColSurfaceType,
-                                         0, 0);
+    {
+        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
+            pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_CUTTING);
+        tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
+        pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitCar,
+                                             nColSurfaceType, 0, 0);
+    }
     g_fx.AddPunchImpact(vecHitPoint, vecDelta, 4);
 }
 
@@ -757,11 +759,13 @@ void CTaskSimpleFight::FightHitObj(CPed *pPed, CObject *pHitObj, CVector &vecHit
         pHitObj->ObjectDamage(fStrikeDamage * 10.0f, &vecHitPoint, &vecNormal, pPed,
                               pPed->GetWeapon()->GetWeaponType());
     }
-    if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
-        pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_CUTTING);
-    tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
-    pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitObj, nColSurfaceType,
-                                         0, 0);
+    {
+        if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
+            pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_CUTTING);
+        tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
+        pPed->m_PedAudioEntity.AddAudioEvent(currentCombo.aHitSound[m_nCurrentMove], 0.0f, 1.0f, pHitObj,
+                                             nColSurfaceType, 0, 0);
+    }
     g_fx.AddPunchImpact(vecHitPoint, vecNormal, 4);
 }
 

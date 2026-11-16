@@ -1731,11 +1731,12 @@ extern float unk_8c80f4;
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
 {
     CVector vFront(0.0f, 1.0f, 0.0f);
+    CVector Position;
     CAESound newSound;
 
     if (m_pGameEntity)
     {
-        const CVector &Position = m_pGameEntity->GetPosition();
+        Position = m_pGameEntity->GetPosition();
 
         if (m_bFrontEnd)
         {
@@ -2136,10 +2137,11 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
     static float fVolume = 12.0f;
     static float fRollOffFactor = 3.5f;
     CVector vFront(0.0f, 1.0f, 0.0f);
+    CVector Position;
 
     if (m_pEntityAttachedTo)
     {
-        const CVector &Position = m_pEntityAttachedTo->GetPosition();
+        Position = m_pEntityAttachedTo->GetPosition();
 
         if (m_bFrontEnd)
         {

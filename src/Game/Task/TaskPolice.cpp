@@ -710,7 +710,8 @@ bool CTaskComplexPolicePursuit::SetPursuit(CPed *pPed)
 {
     CPlayerPed *pClosestPlayer = NULL;
     float fClosest2 = FLT_MAX;
-    for (int i = 0; i < 2; i++)
+    int i;
+    for (i = 0; i < 2; i++)
     {
         if (CWorld::Players[i].pPed)
         {

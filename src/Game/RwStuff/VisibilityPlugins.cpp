@@ -214,6 +214,8 @@ void CVisibilityPlugins::Shutdown()
 void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
     CLink<CPed *> *pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
+    CPed *pPed;
+    RpHAnimHierarchy *pHierarchy;
 
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
@@ -228,7 +230,7 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
     // the blocks log), so the source had a step on each path
     while (pLink != ms_weaponPedsForPC.GetFirst())
     {
-        CPed *pPed = pLink->item;
+        pPed = pLink->item;
 
         if (pPed && pPed->m_pWeaponClump)
         {
@@ -236,7 +238,7 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
 
             int32 boneId = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? 3 : 24;
 
-            RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+            pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
             RwMatrix *pBoneMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneId)];
 
             // PC's: the bone can't be 0 here, as it's 3 or 24
@@ -521,11 +523,12 @@ float CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *pMatrix, RwMat
     if (atomicId & (VEHICLE_ATOMIC_REAR | VEHICLE_ATOMIC_LEFT))
         dotProduct1 = -dotProduct1;
 
+    const float tailgatMul = 2.5f;
+    const float doorsMul = 0.25f;
+
     if (atomicId & VEHICLE_ATOMIC_TOP)
     {
         float dotProduct3 = RwV3dDotProduct(&camToObj, RwMatrixGetAt(pCarMatrix));
-        const float tailgatMul = 2.5f;
-        const float doorsMul = 0.25f;
 
         if (atomicId & (VEHICLE_ATOMIC_REARDOOR | VEHICLE_ATOMIC_FRONTDOOR))
             dotProduct1 += dotProduct3 * doorsMul;

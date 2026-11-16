@@ -1380,10 +1380,16 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     float fCamOrientation = TheCamera.Orientation;
     pPlayerPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
+    float moveBlendRatio;
     float fStickX = pPad->GetPedWalkLeftRight();
     float fStickY = pPad->GetPedWalkUpDown();
-    CVector2D vec2DStickVector(fStickX, fStickY);
-    float moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;
+    // FAKEMATCH (#2933): the bare braces give vec2DStickVector libGTASA's block scope (DWARF 1450); there the block
+    // is the attach test's else arm (rows 1446-1451, two tabs in), but PC reads the stick and its magnitude before it
+    // tests the attachment, so no arm can hold it. At function level, as before, the bytes are the same.
+    {
+        CVector2D vec2DStickVector(fStickX, fStickY);
+        moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;
+    }
     // PC keeps the stick when attached
     if (pPlayerPed->m_pAttachToEntity)
         moveBlendRatio = 0.0f;

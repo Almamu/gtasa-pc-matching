@@ -1016,6 +1016,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(CPed *pPed)
 
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed *pPed)
 {
+    bool bEngineOnFire;
     CVector vecRoadHeight = pPed->GetPosition();
     CPedPlacement::FindZCoorForPed(&vecRoadHeight);
     if (vecRoadHeight.z < pPed->GetPosition().z - 1.0f)
@@ -1039,8 +1040,8 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed *pPed)
             break;
         }
         // no default: Android sets pPad to NULL, and PC reads an unset stack slot
-        // declared here, not at the top as in Android: PC clears it after picking the pad, and tests >= 225, not > 224
-        bool bEngineOnFire = false;
+        // PC clears it here, after picking the pad, and tests >= 225, not > 224
+        bEngineOnFire = false;
         if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
             if (((CAutomobile *)m_pTargetVehicle)->Damage.GetEngineStatus() >= 225)
@@ -3110,16 +3111,19 @@ CTask *CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed *pPed)
     if (pPed->IsPlayer() && m_pTargetVehicle &&
         CCarEnterExit::IsPlayerToQuitCarEnter(*pPed, *m_pTargetVehicle, m_iStartTime, m_pSubTask))
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL);
-    CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
-    if (p->GetSubTask() && p->GetSubTask()->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL)
+    else
     {
-        CVector vDiff;
-        ComputeTargetPos();
-        vDiff.FromSubtract(p->GetTarget(), m_vTargetPos);
-        if (vDiff.MagnitudeSqr() > 0.2f * 0.2f)
-            p->SetTarget(m_vTargetPos);
+        CTaskComplexGoToPointAndStandStill *p = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
+        if (p->GetSubTask() && p->GetSubTask()->GetTaskType() != CTaskTypes::TASK_SIMPLE_STAND_STILL)
+        {
+            CVector vDiff;
+            ComputeTargetPos();
+            vDiff.FromSubtract(p->GetTarget(), m_vTargetPos);
+            if (vDiff.MagnitudeSqr() > 0.2f * 0.2f)
+                p->SetTarget(m_vTargetPos);
+        }
+        return m_pSubTask;
     }
-    return m_pSubTask;
 }
 
 CTask *CTaskComplexGoToBoatSteeringWheel::CreateSubTask(const int iSubTaskType)

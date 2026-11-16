@@ -494,7 +494,8 @@ void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity 
     CVector vCentre;
     ComputeEntityBoundingBoxCentre(ped.GetPosition().z, entity, vCentre);
     float fRadius = 0.0f;
-    for (int i = 0; i < 4; i++)
+    int i;
+    for (i = 0; i < 4; i++)
     {
         const float fRadiusSquared = (corners[i] - vCentre).MagnitudeSqr();
         if (fRadiusSquared > fRadius)

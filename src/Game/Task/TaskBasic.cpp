@@ -2456,19 +2456,22 @@ CTask *CTaskComplexInWater::CreateFirstSubTask(CPed *pPed)
     if (pPed->m_nPedFlags.bDrownsInWater)
         return new CTaskComplexDie(WEAPONTYPE_DROWNING, ANIM_STD_PED, ANIM_STD_DROWN, 4.0f, 0.0f, false, false, 0,
                                    false);
-    CPedGroup *pThisPedsGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pThisPedsGroup && pThisPedsGroup->GetGroupMembership()->GetLeader() &&
-        pThisPedsGroup->GetGroupMembership()->GetLeader()->GetPlayerData())
-        return new CTaskSimpleSwim(NULL, pThisPedsGroup->GetGroupMembership()->GetLeader());
-    if (pPed->GetCharCreatedBy() == MISSION_CHAR &&
-        pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+    else
     {
-        CVector vecTargetPos =
-            ((CTaskSimpleGoToPoint *)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
-                ->GetTarget();
-        return new CTaskSimpleSwim(&vecTargetPos, NULL);
+        CPedGroup *pThisPedsGroup = CPedGroups::GetPedsGroup(pPed);
+        if (pThisPedsGroup && pThisPedsGroup->GetGroupMembership()->GetLeader() &&
+            pThisPedsGroup->GetGroupMembership()->GetLeader()->GetPlayerData())
+            return new CTaskSimpleSwim(NULL, pThisPedsGroup->GetGroupMembership()->GetLeader());
+        if (pPed->GetCharCreatedBy() == MISSION_CHAR &&
+            pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+        {
+            CVector vecTargetPos = ((CTaskSimpleGoToPoint *)pPed->GetPedIntelligence()->FindTaskByType(
+                                        CTaskTypes::TASK_SIMPLE_GO_TO_POINT))
+                                       ->GetTarget();
+            return new CTaskSimpleSwim(&vecTargetPos, NULL);
+        }
+        return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f, false);
     }
-    return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f, false);
 }
 
 CTask *CTaskComplexInWater::ControlSubTask(CPed *pPed)

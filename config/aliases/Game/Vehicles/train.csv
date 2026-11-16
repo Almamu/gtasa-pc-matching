@@ -125,7 +125,7 @@ name,label
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pTrackNodes@@3PAPAVCTrainNode@@A,pTrackNodes
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
-__local_src_Game_Vehicles_train_?DeterministicTrainConfig@?DG@??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4HA,unk_c38064
+__local_src_Game_Vehicles_train_?DeterministicTrainConfig@?DI@??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4HA,unk_c38064
 __local_src_Game_Vehicles_train_?bPlayerNearStation@?1??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4_NA,unk_c38068
 __local_src_Game_Vehicles_train_?BendyLimit@?GH@??ProcessControl@CTrain@@UAEXXZ@4MA,unk_8d4940
 __local_src_Game_Vehicles_train_?DerailSpeed@?FN@??ProcessControl@CTrain@@UAEXXZ@4MA,unk_8d4944

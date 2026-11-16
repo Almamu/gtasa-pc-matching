@@ -910,54 +910,56 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pHoldEntity == NULL)
         return NULL;
-
-    m_nStartTime = CTimer::GetTimeInMilliseconds();
-    CVector vecDelta = pPed->GetPosition() - m_pHoldEntity->GetPosition();
-    CColModel &HoldCol = CModelInfo::GetColModel(m_pHoldEntity->GetModelIndex());
-
-    m_vecAttachOffset.x = fConst_870a74;
-    m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - fConst_870a78;
-    m_vecAttachOffset.z = -HoldCol.GetBoundBoxMin().z;
-
-    if (HoldCol.GetBoundBoxMax().x > 2.0f * HoldCol.GetBoundBoxMax().y)
-        m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y));
-    else if (HoldCol.GetBoundBoxMax().y > 2.0f * HoldCol.GetBoundBoxMax().x)
-        m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y) - HALFPI);
-    else if (m_pHoldEntity->GetMatrix().GetUp().z < 0.9f)
-        m_pHoldEntity->SetHeading(m_pHoldEntity->GetHeading());
-
-    if (m_pHoldEntity->GetIsTypeObject())
-    {
-        ((CPhysical *)m_pHoldEntity)->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-        ((CPhysical *)m_pHoldEntity)->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-        m_pHoldEntity->SetIsStatic(true);
-    }
-    m_pHoldEntity->UpdateRwMatrix();
-
-    float fSideDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetRight());
-    float fFrontDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetForward());
-    if (fSideDot > CMaths::Abs(fFrontDot))
-    {
-        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + fConst_870a7c;
-        m_vecGoTargetOffset.y = 0.0f;
-    }
-    else if (fSideDot < -CMaths::Abs(fFrontDot))
-    {
-        m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - fConst_870a7c;
-        m_vecGoTargetOffset.y = 0.0f;
-    }
     else
     {
-        m_vecGoTargetOffset.x = 0.0f;
-        if (fFrontDot > 0.0f)
-            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + fConst_870a7c;
-        else
-            m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - fConst_870a7c;
-    }
-    m_vecGoTargetOffset.z = HoldCol.GetBoundBoxMin().z + 1.0f;
+        m_nStartTime = CTimer::GetTimeInMilliseconds();
+        CVector vecDelta = pPed->GetPosition() - m_pHoldEntity->GetPosition();
+        CColModel &HoldCol = CModelInfo::GetColModel(m_pHoldEntity->GetModelIndex());
 
-    vecDelta = m_pHoldEntity->GetMatrix() * m_vecGoTargetOffset;
-    return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, vecDelta, 0.2f, 0.0f, false, true);
+        m_vecAttachOffset.x = fConst_870a74;
+        m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - fConst_870a78;
+        m_vecAttachOffset.z = -HoldCol.GetBoundBoxMin().z;
+
+        if (HoldCol.GetBoundBoxMax().x > 2.0f * HoldCol.GetBoundBoxMax().y)
+            m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y));
+        else if (HoldCol.GetBoundBoxMax().y > 2.0f * HoldCol.GetBoundBoxMax().x)
+            m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y) - HALFPI);
+        else if (m_pHoldEntity->GetMatrix().GetUp().z < 0.9f)
+            m_pHoldEntity->SetHeading(m_pHoldEntity->GetHeading());
+
+        if (m_pHoldEntity->GetIsTypeObject())
+        {
+            ((CPhysical *)m_pHoldEntity)->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+            ((CPhysical *)m_pHoldEntity)->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+            m_pHoldEntity->SetIsStatic(true);
+        }
+        m_pHoldEntity->UpdateRwMatrix();
+
+        float fSideDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetRight());
+        float fFrontDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetForward());
+        if (fSideDot > CMaths::Abs(fFrontDot))
+        {
+            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + fConst_870a7c;
+            m_vecGoTargetOffset.y = 0.0f;
+        }
+        else if (fSideDot < -CMaths::Abs(fFrontDot))
+        {
+            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - fConst_870a7c;
+            m_vecGoTargetOffset.y = 0.0f;
+        }
+        else
+        {
+            m_vecGoTargetOffset.x = 0.0f;
+            if (fFrontDot > 0.0f)
+                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + fConst_870a7c;
+            else
+                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - fConst_870a7c;
+        }
+        m_vecGoTargetOffset.z = HoldCol.GetBoundBoxMin().z + 1.0f;
+
+        vecDelta = m_pHoldEntity->GetMatrix() * m_vecGoTargetOffset;
+        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, vecDelta, 0.2f, 0.0f, false, true);
+    }
 }
 
 CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)

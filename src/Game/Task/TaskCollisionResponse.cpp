@@ -904,14 +904,16 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
 
     if (!(m_pVehicle->m_nVehicleFlags.bIsBig) && l > mindist && distToClosestSide > mindist && dot > fConst_86f424)
         return CreateRouteTask(pPed);
-
-    CTaskSimpleStandStill task(0, false, false, 8.0f);
-    task.ProcessPed(pPed);
-    CVector w;
-    w.FromSubtract(m_pPointRoute->Get(0), pPed->GetPosition());
-    float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(w.x, w.y, 0.0f, 0.0f);
-    fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
-    return new CTaskSimpleAchieveHeading(fTargetHeading, 1.0f, 0.1f);
+    else
+    {
+        CTaskSimpleStandStill task(0, false, false, 8.0f);
+        task.ProcessPed(pPed);
+        CVector w;
+        w.FromSubtract(m_pPointRoute->Get(0), pPed->GetPosition());
+        float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(w.x, w.y, 0.0f, 0.0f);
+        fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
+        return new CTaskSimpleAchieveHeading(fTargetHeading, 1.0f, 0.1f);
+    }
 }
 
 CTask *CTaskComplexWalkRoundCar::ControlSubTask(CPed *pPed)
@@ -1560,38 +1562,43 @@ CTask *CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed *pPed)
 {
     if (!m_pObject)
         return NULL;
-    m_pPointRoute->Clear();
-    float distToClosestSide = ComputeRoute(pPed);
-    if (!m_pPointRoute->GetSize())
-        return NULL;
-
-    int iDuration = ms_iWalkRoundTimeRunning;
-    if (m_iMoveState == PEDMOVE_WALK)
-        iDuration = ms_iWalkRoundTimeWalking;
-    m_timer.Set(CTimer::GetTimeInMilliseconds(), iDuration);
-    m_ObjectPos = m_pObject->GetPosition();
-    m_ObjectForwardsVec = m_pObject->GetMatrix().GetForward();
-    m_ObjectRightVec = m_pObject->GetMatrix().GetRight();
-
-    CVector vecToFirst = m_pPointRoute->Get(0) - pPed->GetPosition();
-    float l = vecToFirst.NormaliseAndMag();
-    float dot = DotProduct(vecToFirst, pPed->GetMatrix().GetForward());
-    static const float min_dot = 0.0f;
-    float mindist;
-    if (m_iMoveState == PEDMOVE_WALK)
-        mindist = 2.0f;
-    else if (m_iMoveState == PEDMOVE_RUN)
-        mindist = 4.0f;
     else
-        mindist = 6.0f;
-    if (l > mindist && distToClosestSide > mindist && dot > min_dot)
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+    {
+        m_pPointRoute->Clear();
+        float distToClosestSide = ComputeRoute(pPed);
+        if (!m_pPointRoute->GetSize())
+            return NULL;
 
-    CVector vToFirst;
-    vToFirst.FromSubtract(m_pPointRoute->Get(0), pPed->GetPosition());
-    float fHeading = CGeneral::GetRadianAngleBetweenPoints(vToFirst.x, vToFirst.y, 0.0f, 0.0f);
-    fHeading = CGeneral::LimitRadianAngle(fHeading);
-    return new CTaskSimpleAchieveHeading(fHeading, 1.0f, 0.2f);
+        int iDuration = ms_iWalkRoundTimeRunning;
+        if (m_iMoveState == PEDMOVE_WALK)
+            iDuration = ms_iWalkRoundTimeWalking;
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), iDuration);
+        m_ObjectPos = m_pObject->GetPosition();
+        m_ObjectForwardsVec = m_pObject->GetMatrix().GetForward();
+        m_ObjectRightVec = m_pObject->GetMatrix().GetRight();
+
+        CVector vecToFirst = m_pPointRoute->Get(0) - pPed->GetPosition();
+        float l = vecToFirst.NormaliseAndMag();
+        float dot = DotProduct(vecToFirst, pPed->GetMatrix().GetForward());
+        static const float min_dot = 0.0f;
+        float mindist;
+        if (m_iMoveState == PEDMOVE_WALK)
+            mindist = 2.0f;
+        else if (m_iMoveState == PEDMOVE_RUN)
+            mindist = 4.0f;
+        else
+            mindist = 6.0f;
+        if (l > mindist && distToClosestSide > mindist && dot > min_dot)
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+        else
+        {
+            CVector w;
+            w.FromSubtract(m_pPointRoute->Get(0), pPed->GetPosition());
+            float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(w.x, w.y, 0.0f, 0.0f);
+            fTargetHeading = CGeneral::LimitRadianAngle(fTargetHeading);
+            return new CTaskSimpleAchieveHeading(fTargetHeading, 1.0f, 0.2f);
+        }
+    }
 }
 
 CTask *CTaskComplexWalkRoundObject::CreateRouteTask(const CPed *pPed) const

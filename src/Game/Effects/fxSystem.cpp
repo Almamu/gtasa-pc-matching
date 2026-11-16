@@ -372,108 +372,110 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
         m_killStatus = 3;
         return false;
     }
-
-    RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
-    GetCompositeMatrix(pCompositeMat);
-
-    float prevDistToCam = m_distToCam;
-    RwV3d *camPos = &RwFrameGetMatrix(RwCameraGetFrame(camPtr))->pos;
-    RwV3d *fxPos = &pCompositeMat->pos;
-
-    g_fxMan.FxRwMatrixDestroy(pCompositeMat);
-
-    RwV3d fx2Cam;
-    RwV3dSub(&fx2Cam, camPos, fxPos);
-    m_distToCam = RwV3dLength(&fx2Cam);
-
-    float cullDist = m_bpPtr->m_cullDist_ui16 / 256.0f;
-
-    bool8 culled = false;
-
-    if (m_bpPtr->m_playMode != 0)
+    else
     {
-        if (m_distToCam < cullDist)
+        RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
+        GetCompositeMatrix(pCompositeMat);
+
+        float prevDistToCam = m_distToCam;
+        RwV3d *camPos = &RwFrameGetMatrix(RwCameraGetFrame(camPtr))->pos;
+        RwV3d *fxPos = &pCompositeMat->pos;
+
+        g_fxMan.FxRwMatrixDestroy(pCompositeMat);
+
+        RwV3d fx2Cam;
+        RwV3dSub(&fx2Cam, camPos, fxPos);
+        m_distToCam = RwV3dLength(&fx2Cam);
+
+        float cullDist = m_bpPtr->m_cullDist_ui16 / 256.0f;
+
+        bool8 culled = false;
+
+        if (m_bpPtr->m_playMode != 0)
         {
-            if (!IsVisible())
+            if (m_distToCam < cullDist)
+            {
+                if (!IsVisible())
+                    culled = true;
+            }
+            else
                 culled = true;
         }
-        else
-            culled = true;
-    }
 
-    if (!culled && m_playStatus == 0)
-    {
-        deltaTime = (m_timeMult_ui16 / 1000.0f) * deltaTime;
-
-        if (m_useConstTime)
-            m_currTime = m_constTime_ui16 / 256.0f;
-        else
-            m_currTime += deltaTime;
-
-        if (m_bpPtr->m_playMode == 2 && m_bpPtr->m_loopIntervalMin > 0.0f)
+        if (!culled && m_playStatus == 0)
         {
-            if (m_currTime > m_bpPtr->m_length)
-                m_stopParticleCreation = true;
+            deltaTime = (m_timeMult_ui16 / 1000.0f) * deltaTime;
 
-            if (m_currTime > m_bpPtr->m_length + m_loopInterval)
+            if (m_useConstTime)
+                m_currTime = m_constTime_ui16 / 256.0f;
+            else
+                m_currTime += deltaTime;
+
+            if (m_bpPtr->m_playMode == 2 && m_bpPtr->m_loopIntervalMin > 0.0f)
             {
-                m_currTime -= m_bpPtr->m_length + m_loopInterval;
-                m_loopInterval =
-                    m_bpPtr->m_loopIntervalMin +
-                    ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
-                m_stopParticleCreation = false;
-            }
-        }
-        else if (m_currTime > m_bpPtr->m_length)
-        {
-            if (m_bpPtr->m_playMode == 0)
-            {
-                if (m_killStatus == 1)
+                if (m_currTime > m_bpPtr->m_length)
+                    m_stopParticleCreation = true;
+
+                if (m_currTime > m_bpPtr->m_length + m_loopInterval)
                 {
-                    Stop();
-                    m_killStatus = 2;
-                }
-                else
-                {
-                    Stop();
+                    m_currTime -= m_bpPtr->m_length + m_loopInterval;
+                    m_loopInterval =
+                        m_bpPtr->m_loopIntervalMin +
+                        ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
+                    m_stopParticleCreation = false;
                 }
             }
-            else if (m_bpPtr->m_playMode == 1)
+            else if (m_currTime > m_bpPtr->m_length)
             {
-                m_currTime = m_bpPtr->m_length;
+                if (m_bpPtr->m_playMode == 0)
+                {
+                    if (m_killStatus == 1)
+                    {
+                        Stop();
+                        m_killStatus = 2;
+                    }
+                    else
+                    {
+                        Stop();
+                    }
+                }
+                else if (m_bpPtr->m_playMode == 1)
+                {
+                    m_currTime = m_bpPtr->m_length;
+                }
+                else if (m_bpPtr->m_playMode == 2)
+                {
+                    m_currTime -= m_bpPtr->m_length;
+                }
+                else if (m_bpPtr->m_playMode == 3)
+                {
+                    Stop();
+                }
             }
-            else if (m_bpPtr->m_playMode == 2)
-            {
-                m_currTime -= m_bpPtr->m_length;
-            }
-            else if (m_bpPtr->m_playMode == 3)
-            {
-                Stop();
-            }
+
+            if (m_prevCulled)
+                deltaTime += 0.25f;
+
+            for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
+                m_fxPrimPtrs[i]->Update(m_currTime, deltaTime);
         }
-
-        if (m_prevCulled)
-            deltaTime += 0.25f;
-
-        for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
-            m_fxPrimPtrs[i]->Update(m_currTime, deltaTime);
-    }
-    else if (m_playStatus == 1)
-    {
-        // m_distToCam's test first (line 964: its load at column 8, the `&&` at 31)
-        if (m_distToCam < cullDist && prevDistToCam >= cullDist)
+        else if (m_playStatus == 1)
         {
-            if (m_bpPtr->m_playMode == 3)
-                Play();
+            // m_distToCam's test first (line 964: its load at column 8, the `&&` at 31)
+            if (m_distToCam < cullDist && prevDistToCam >= cullDist)
+            {
+                if (m_bpPtr->m_playMode == 3)
+                    Play();
+            }
         }
+
+        m_prevCulled = culled;
+
+        if (m_playStatus == 0)
+            DoFxAudio(*fxPos);
+
+        return false;
     }
-
-    m_prevCulled = culled;
-
-    if (m_playStatus == 0)
-        DoFxAudio(*fxPos);
-
-    return false;
 }
 
 void FxSystem_c::CopyParentMatrix()

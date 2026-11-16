@@ -829,38 +829,40 @@ CPlantLocTri *CPlantLocTri::Add(const RwV3d &v1, const RwV3d &v2, const RwV3d &v
         CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[3], this);
         return this;
     }
-
-    CPlantSurfProp *pSurfProp = CPlantSurfPropMgr::GetSurfProperties(nSurfaceType);
-    const float triArea = _CalcLocTriArea(this);
-
-    const uint16 maxNumPlants0 = triArea * pSurfProp->m_PlantData[0].m_fDensity;
-    const uint16 maxNumPlants1 = triArea * pSurfProp->m_PlantData[1].m_fDensity;
-    const uint16 maxNumPlants2 = triArea * pSurfProp->m_PlantData[2].m_fDensity;
-
-    if (maxNumPlants0 + maxNumPlants1 + maxNumPlants2 > 0)
+    else
     {
-        m_Seed[0] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        m_Seed[1] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-        m_Seed[2] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+        CPlantSurfProp *pSurfProp = CPlantSurfPropMgr::GetSurfProperties(nSurfaceType);
+        const float triArea = _CalcLocTriArea(this);
 
-        m_nMaxNumPlants[0] = maxNumPlants0;
-        m_nMaxNumPlants[1] = maxNumPlants1;
-        m_nMaxNumPlants[2] = maxNumPlants2;
+        const uint16 maxNumPlants0 = triArea * pSurfProp->m_PlantData[0].m_fDensity;
+        const uint16 maxNumPlants1 = triArea * pSurfProp->m_PlantData[1].m_fDensity;
+        const uint16 maxNumPlants2 = triArea * pSurfProp->m_PlantData[2].m_fDensity;
 
-        const uint32 slotID = pSurfProp->m_nPlantSlotID;
-        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[slotID],
-                                    this);
-        return this;
+        if (maxNumPlants0 + maxNumPlants1 + maxNumPlants2 > 0)
+        {
+            m_Seed[0] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+            m_Seed[1] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+            m_Seed[2] = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+
+            m_nMaxNumPlants[0] = maxNumPlants0;
+            m_nMaxNumPlants[1] = maxNumPlants1;
+            m_nMaxNumPlants[2] = maxNumPlants2;
+
+            const uint32 slotID = pSurfProp->m_nPlantSlotID;
+            CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[slotID],
+                                        this);
+            return this;
+        }
+
+        if (m_createsObjects)
+        {
+            m_createsPlants = false;
+            CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[3], this);
+            return this;
+        }
+
+        return NULL;
     }
-
-    if (m_createsObjects)
-    {
-        m_createsPlants = false;
-        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[3], this);
-        return this;
-    }
-
-    return NULL;
 }
 
 void CPlantLocTri::Release()

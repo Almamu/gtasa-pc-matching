@@ -97,19 +97,22 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
     {
         return false;
     }
+    else
+    {
+        CCarPathLink *pLink1 = ThePaths.FindLinkPointer(Link1);
+        CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
 
-    CCarPathLink *pLink1 = ThePaths.FindLinkPointer(Link1);
-    CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
+        Width = MAX(pLink1->LanesTo + pLink1->LanesFro, pLink2->LanesTo + pLink2->LanesFro) * 5.0f + 5.0f;
 
-    Width = MAX(pLink1->LanesTo + pLink1->LanesFro, pLink2->LanesTo + pLink2->LanesFro) * 5.0f + 5.0f;
+        CVector VecAlongRoad(pLink2->GetCoorsX() - pLink1->GetCoorsX(), pLink2->GetCoorsY() - pLink1->GetCoorsY(),
+                             0.0f);
+        VecAlongRoadBlock.x = VecAlongRoad.y;
+        VecAlongRoadBlock.y = -VecAlongRoad.x;
+        VecAlongRoadBlock.z = 0.0f;
+        VecAlongRoadBlock.Normalise();
 
-    CVector VecAlongRoad(pLink2->GetCoorsX() - pLink1->GetCoorsX(), pLink2->GetCoorsY() - pLink1->GetCoorsY(), 0.0f);
-    VecAlongRoadBlock.x = VecAlongRoad.y;
-    VecAlongRoadBlock.y = -VecAlongRoad.x;
-    VecAlongRoadBlock.z = 0.0f;
-    VecAlongRoadBlock.Normalise();
-
-    return true;
+        return true;
+    }
 }
 
 bool CRoadBlocks::ClearSpaceForRoadBlockObject(CVector BoxMinTrans, CVector BoxMaxTrans)

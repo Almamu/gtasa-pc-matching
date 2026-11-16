@@ -162,13 +162,13 @@ name,label
 ?vecTestResistance@@3VCVector@@A,unk_8d3238
 ?vecTweakHandleBarPos2@@3VCVector@@A,unk_8d3274
 _RwMatrixTransform,_Z17RwMatrixTransformP11RwMatrixTagPKS_15RwOpCombineType
-__local_src_Game_Vehicles_Bike_?$S13@?8??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,unk_c1c800
-__local_src_Game_Vehicles_Bike_?$S15@?8??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,unk_c1c800
+__local_src_Game_Vehicles_Bike_?$S13@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,unk_c1c800
+__local_src_Game_Vehicles_Bike_?$S15@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,unk_c1c800
 __local_src_Game_Vehicles_Bike_?STOPPIE_RUDDER_EFFECT_MULT@?BNH@??ProcessControl@CBike@@UAEXXZ@4MA,unk_8d3280
 __local_src_Game_Vehicles_Bike_?WHEELIE_STEER_LEAN_ANGLE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,unk_8d3284
 __local_src_Game_Vehicles_Bike_?WHEELIE_STEER_MOVE_FORCE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,unk_8d3288
 __local_src_Game_Vehicles_Bike_?WheelState@?1??ProcessControl@CBike@@UAEXXZ@4PAW4tWheelState@@A,unk_c1c26c
-__local_src_Game_Vehicles_Bike_?aPedColPoints@?8??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4PAV4@A,objects
+__local_src_Game_Vehicles_Bike_?aPedColPoints@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4PAV4@A,objects
 __local_src_Game_Vehicles_Bike_?fThrust@?1??ProcessControl@CBike@@UAEXXZ@4MA,unk_c1c27c
 __local_src_Game_Vehicles_Bike__ABS_MINFALLTHRESHOLD,unk_87129c
 __local_src_Game_Vehicles_Bike__BIKE_BALANCE_MOVESPEED_CAP,a

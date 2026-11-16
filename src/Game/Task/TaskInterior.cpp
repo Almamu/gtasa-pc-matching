@@ -406,20 +406,24 @@ CTask *CTaskInteriorGoToInfo::CreateFirstSubTask(CPed *pPed)
         pPed->SetHeading(heading);
         return NULL;
     }
-
-    Interior_c *pCurrInterior = g_interiorMan.GetPedsInterior(pPed);
-    if (pCurrInterior == m_pInterior)
+    else
     {
-        CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, CVector(m_pInteriorInfo->pos), 0.2f, false, false);
-        return p;
+        Interior_c *pCurrInterior = g_interiorMan.GetPedsInterior(pPed);
+        if (pCurrInterior == m_pInterior)
+        {
+            CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, CVector(m_pInteriorInfo->pos), 0.2f, false, false);
+            return p;
+        }
+        else
+        {
+            CVector doorPos = ThePaths.FindNodePointer(m_pInterior->m_doorAddr)->GetCoors();
+            CTaskComplexFollowNodeRoute *pTask = new CTaskComplexFollowNodeRoute(
+                PEDMOVE_WALK, doorPos, 0.2f, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+                CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, false, -1, true);
+            pTask->SetStartNode(pCurrInterior->m_doorAddr);
+            return pTask;
+        }
     }
-
-    CVector doorPos = ThePaths.FindNodePointer(m_pInterior->m_doorAddr)->GetCoors();
-    CTaskComplexFollowNodeRoute *pTask = new CTaskComplexFollowNodeRoute(
-        PEDMOVE_WALK, doorPos, 0.2f, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
-        CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, false, -1, true);
-    pTask->SetStartNode(pCurrInterior->m_doorAddr);
-    return pTask;
 }
 
 CTask *CTaskInteriorGoToInfo::ControlSubTask(CPed *pPed)

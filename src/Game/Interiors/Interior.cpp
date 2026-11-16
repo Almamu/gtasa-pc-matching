@@ -1174,61 +1174,61 @@ bool8 Interior_c::AddInteriorInfo(int32 type, float tileX, float tileY, int32 di
 
 void Interior_c::AddPickups()
 {
-    if (CTimer::GetTimeInMilliseconds() - g_interiorMan.m_timeLastPickupsGenerated >= 180000)
+    if (CTimer::GetTimeInMilliseconds() - g_interiorMan.m_timeLastPickupsGenerated < 180000)
+        return;
+
+    int32 numPickups = 0;
+    int32 count = 0;
+    int32 maxPickups = 1;
+
+    while (count < 100 && numPickups < maxPickups)
     {
-        int32 numPickups = 0;
-        int32 count = 0;
-        int32 maxPickups = 1;
+        int32 tileX = CGeneral::GetRandomNumberInRange(0, m_box->m_width - 1);
+        int32 tileY = CGeneral::GetRandomNumberInRange(0, m_box->m_depth - 1);
 
-        while (count < 100 && numPickups < maxPickups)
+        int32 tileStatus = GetTileStatus(tileX, tileY);
+
+        if (tileStatus == 0 || tileStatus == 3 || tileStatus == 4)
         {
-            int32 tileX = CGeneral::GetRandomNumberInRange(0, m_box->m_width - 1);
-            int32 tileY = CGeneral::GetRandomNumberInRange(0, m_box->m_depth - 1);
+            CVector pos;
+            GetTileCentre(tileX, tileY, &pos);
 
-            int32 tileStatus = GetTileStatus(tileX, tileY);
-
-            if (tileStatus == 0 || tileStatus == 3 || tileStatus == 4)
+            int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
+            if (randNum < 75)
             {
-                CVector pos;
-                GetTileCentre(tileX, tileY, &pos);
+                CPickups::GenerateNewOne(pos, MI_MONEY, 8, CGeneral::GetRandomNumberInRange(10, 50), 0, false,
+                                         NULL);
+            }
+            else
+            {
+                pos.z += 0.5f;
 
-                int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
-                if (randNum < 75)
+                eWeaponType weaponType;
+                int32 randWeapon = CGeneral::GetRandomNumberInRange(0, 100);
+                if (randWeapon < 40)
                 {
-                    CPickups::GenerateNewOne(pos, MI_MONEY, 8, CGeneral::GetRandomNumberInRange(10, 50), 0, false,
-                                             NULL);
+                    weaponType = WEAPONTYPE_BASEBALLBAT;
+                }
+                else if (randWeapon < 80)
+                {
+                    weaponType = WEAPONTYPE_PISTOL;
+                }
+                else if (randWeapon < 90)
+                {
+                    weaponType = WEAPONTYPE_KNIFE;
                 }
                 else
                 {
-                    pos.z += 0.5f;
-
-                    eWeaponType weaponType;
-                    int32 randWeapon = CGeneral::GetRandomNumberInRange(0, 100);
-                    if (randWeapon < 40)
-                    {
-                        weaponType = WEAPONTYPE_BASEBALLBAT;
-                    }
-                    else if (randWeapon < 80)
-                    {
-                        weaponType = WEAPONTYPE_PISTOL;
-                    }
-                    else if (randWeapon < 90)
-                    {
-                        weaponType = WEAPONTYPE_KNIFE;
-                    }
-                    else
-                    {
-                        weaponType = WEAPONTYPE_SHOTGUN;
-                    }
-
-                    CPickups::GenerateNewOne_WeaponType(pos, weaponType, 3, CGeneral::GetRandomNumberInRange(3, 18),
-                                                        false, NULL);
+                    weaponType = WEAPONTYPE_SHOTGUN;
                 }
 
-                numPickups++;
+                CPickups::GenerateNewOne_WeaponType(pos, weaponType, 3, CGeneral::GetRandomNumberInRange(3, 18),
+                                                    false, NULL);
             }
 
-            count++;
+            numPickups++;
         }
+
+        count++;
     }
 }

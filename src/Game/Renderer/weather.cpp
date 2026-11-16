@@ -594,20 +594,26 @@ void CWeather::AddStreamAfterRain()
 void CWeather::AddSandStormParticles()
 {
     FxPrtMult_c fxMults(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f);
-    CVector RoughPos, Pos, vel;
+    CVector RoughPos, Pos;
 
     RoughPos = TheCamera.GetPosition();
     RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
     RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
 
-    Pos = RoughPos;
-    Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
-    Pos.y += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
-    Pos.z += CGeneral::GetRandomNumberInRange(-2.0f, 5.0f);
+    // FAKEMATCH (#2933): the bare braces give vel libGTASA's block scope (DWARF 1110); there the block is the arm of a
+    // mobile settings test (row 1102, the Pos statements two tabs in) that PC doesn't have. At function level, as
+    // before, the bytes are the same.
+    {
+        Pos = RoughPos;
+        Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
+        Pos.y += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
+        Pos.z += CGeneral::GetRandomNumberInRange(-2.0f, 5.0f);
 
-    vel = WindDir * 25.0f;
+        CVector vel;
+        vel = WindDir * 25.0f;
 
-    g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+        g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+    }
 }
 
 static bool32 pPrevRain;
