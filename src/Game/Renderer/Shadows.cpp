@@ -1317,6 +1317,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
     const float BaseTX = BaseX * pEntity->GetMatrix().GetRight().x + BaseY * pEntity->GetMatrix().GetRight().y;
     const float BaseTY = BaseX * pEntity->GetMatrix().GetForward().x + BaseY * pEntity->GetMatrix().GetForward().y;
 
+    // FAKEMATCH (#2735): the brackets round Points[0]'s two sums (2535 bytes off without them); libGTASA's columns for
+    // 2607-2608 are Android's, with no bracket
     Points[0].x = (BaseTX + ForwardTX - SideTX);
     Points[0].y = (BaseTY + ForwardTY - SideTY);
     Points[1].x = BaseTX + ForwardTX + SideTX;
@@ -1723,9 +1725,13 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 CVector normal;
                                                 pColData->m_pTrianglePlaneArray[Tri].GetNormal(normal);
                                                 const float NormOffSet = DotProduct(normal, Vtx1);
-                                                // FAKEMATCH (#2735): the four brackets beyond Android's -(...) / normal.z
+                                                // FAKEMATCH (#2735): the four brackets beyond the original's -(...) / normal.z.
+                                                // The products' operands are the original's order, where Android has
+                                                // normal's first: libGTASA's 3030-3031 put each `*` after pToList[C]'s
+                                                // member (3030: `.x` at 42, `*` at 44, `+` at 55). Without the brackets
+                                                // it is 1 byte off (+129a).
                                                 for (int32 C = 0; C < PointsOnToList; C++)
-                                                    pToList[C].z = (((-((normal.x * pToList[C].x + normal.y * pToList[C].y -
+                                                    pToList[C].z = (((-((pToList[C].x * normal.x + pToList[C].y * normal.y -
                                                                      NormOffSet)) /
                                                                    normal.z)));
 

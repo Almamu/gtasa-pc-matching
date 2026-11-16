@@ -95,6 +95,7 @@ name,label
 ?SetPedState@CPed@@QAEXW4ePedState@@@Z,_ZN4CPed11SetPedStateE9ePedState
 ?StartAnim@CTaskSimpleArrestPed@@AAEXPAVCPed@@@Z,sub_68b7e0
 ?StopTimer@CTask@@UAEXPBVCEvent@@@Z,_ZN5CTask9StopTimerEPK6CEvent
+?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents
 ?g_LoadMonitor@@3VCLoadMonitor@@A,g_LoadMonitor
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_fArrestAssistRange@CTaskComplexArrestPed@@2MB,unk_870980

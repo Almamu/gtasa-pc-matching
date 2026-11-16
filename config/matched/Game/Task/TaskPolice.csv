@@ -52,7 +52,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 68d910,src/Game/Task/TaskPolice.cpp,?CreateSubTask@CTaskComplexPolicePursuit@@ABEPAVCTask@@HPAVCPed@@@Z,matching,416,90,846ff0,64,cc,846ff0
 68dab0,src/Game/Task/TaskPolice.cpp,??_GCTaskComplexKillCriminal@@UAEPAXI@Z,matching,32,90,,,,
 68dad0,src/Game/Task/TaskPolice.cpp,?MakeAbortable@CTaskComplexKillCriminal@@UAE_NPAVCPed@@HPBVCEvent@@@Z,matching,400,90,,,,
-68dc60,src/Game/Task/TaskPolice.cpp,?CreateFirstSubTask@CTaskComplexKillCriminal@@UAEPAVCTask@@PAVCPed@@@Z,nonmatching,2192,90,847030,112,cc,847030
+68dc60,src/Game/Task/TaskPolice.cpp,?CreateFirstSubTask@CTaskComplexKillCriminal@@UAEPAVCTask@@PAVCPed@@@Z,matching,2192,90,847030,112,cc,847030
 68e4f0,src/Game/Task/TaskPolice.cpp,?CreateNextSubTask@CTaskComplexKillCriminal@@UAEPAVCTask@@PAVCPed@@@Z,matching,1120,90,,,,
 68e950,src/Game/Task/TaskPolice.cpp,?ControlSubTask@CTaskComplexKillCriminal@@UAEPAVCTask@@PAVCPed@@@Z,matching,4256,90,8470a0,128,90,8470a0
 68f9f0,src/Game/Task/TaskPolice.cpp,??_GCTaskComplexCopInCar@@UAEPAXI@Z,matching,32,90,,,,

@@ -335,32 +335,16 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
 
             FxPrtMult_c fxMults;
-            // Each limit stores in both arms, with the sum written out in each: the original stores 1.0 and
-            // skips the test against 0, or pops the sum into the member and compares that with 0 from memory
-            if (1.0f < renderInfo.smokeRed / 255.0f + bright)
-                fxMults.m_red = 1.0f;
-            else
-                fxMults.m_red = renderInfo.smokeRed / 255.0f + bright;
-            if (0.0f > fxMults.m_red)
-            {
-                fxMults.m_red = 0.0f;
-            }
-            if (1.0f < renderInfo.smokeGreen / 255.0f + bright)
-                fxMults.m_green = 1.0f;
-            else
-                fxMults.m_green = renderInfo.smokeGreen / 255.0f + bright;
-            if (0.0f > fxMults.m_green)
-            {
-                fxMults.m_green = 0.0f;
-            }
-            if (1.0f < renderInfo.smokeBlue / 255.0f + bright)
-                fxMults.m_blue = 1.0f;
-            else
-                fxMults.m_blue = renderInfo.smokeBlue / 255.0f + bright;
-            if (0.0f > fxMults.m_blue)
-            {
-                fxMults.m_blue = 0.0f;
-            }
+            // Each limit is MIN then MAX on two lines: libGTASA puts each colour's divide, add and vmin at the right-hand
+            // side's first column (fxEmitter.cpp:701:20, 703:22, 705:21) and its vmax on the next line, a macro each.
+            // With the constant first, as the original tests 1.0 < x, it stores 1.0 and skips the test against 0, or
+            // pops the sum into the member and compares that with 0 from memory; Android's `MIN(x, 1.0f)` order doesn't
+            fxMults.m_red = MIN(1.0f, renderInfo.smokeRed / 255.0f + bright);
+            fxMults.m_red = MAX(0.0f, fxMults.m_red);
+            fxMults.m_green = MIN(1.0f, renderInfo.smokeGreen / 255.0f + bright);
+            fxMults.m_green = MAX(0.0f, fxMults.m_green);
+            fxMults.m_blue = MIN(1.0f, renderInfo.smokeBlue / 255.0f + bright);
+            fxMults.m_blue = MAX(0.0f, fxMults.m_blue);
             fxMults.m_alpha = renderInfo.smokeAlpha / 255.0f;
             fxMults.m_size = renderInfo.smokeSize;
             fxMults.m_rot = 1.0f;

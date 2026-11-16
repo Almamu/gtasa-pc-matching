@@ -369,7 +369,8 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 }
 
 // Matched with the parts tagged FAKEMATCH (#2751): a dead flag block for the C1 numbers of OurMat's translation and
-// TowardPlayerUnit's y, and the five RandomRot right-hand sides in brackets for the scheduler's nodes. The cars' z
+// TowardPlayerUnit's y, and the four car arms' RandomRot right-hand sides in brackets for the scheduler's nodes (the
+// barrier's has libGTASA's columns, see there). The cars' z
 // adjustment is PC's `(z - min) + 0.3f`, as the compact exe computes it (Android and Steam's VC10 build add
 // `0.3f - min`). Other forms read off the asm, before it matched: ModelIndex == 433 before bGangRoadBlock, AlongLine +=
 // at the top of each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f),
@@ -795,8 +796,11 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             OurMat.yz = 0.0f;
             OurMat.zz = 1.0f;
 
-            // FAKEMATCH (#2751): the brackets' scheduler node moves the block's region cut
-            RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f);
+            // libGTASA's columns (942: the multiply at 23, the subtraction at 65) are this text's, at the file's spacing:
+            // the constant first, where Android has it last, and 42 characters from the `*` to the `-`, three more
+            // than `0.003f * ((CGeneral::GetRandomNumber() & 255) - 128.0f)` has. Of the bracket placements that use
+            // those three, this one alone matches; the brackets' scheduler node moves the block's region cut.
+            RandomRot = 0.003f * ((((CGeneral::GetRandomNumber()) & 255) - 128.0f));
             OurMat.RotateZ(RandomRot);
 
             OurMat.SetTranslateOnly(Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit);

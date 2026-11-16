@@ -735,7 +735,9 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
 bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                      float fCompressionRatio, float fSuspensionBias, float &fImpulseMagnitude)
 {
-    float fCompression = 1.0f - fCompressionRatio;
+    // bracketed as in ApplySpringCollisionAlt: libGTASA's 3622 has the subtraction at 29, one character after
+    // `\tfloat fCompression = 1.0f ` (the body's tab depth from 3629's MIN at 19 and 3635's ApplyForce at 2)
+    float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
 
@@ -750,12 +752,12 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
 }
 
 // The parentheses round fCompression's value give the original's y, z, x order of the dot product's terms (without
-// them cl sums z, y, x)
+// them cl sums z, y, x). They're the original's: libGTASA's 3646 has the subtraction at 29, one character after
+// `\tfloat fCompression = 1.0f ` (the body's tab depth from 3657's MIN at 19), as in ApplySpringCollision's 3622
 bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
                                         float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
                                         float &fImpulseMagnitude)
 {
-    // FAKEMATCH (#1766): parentheses that change nothing in C++
     float fCompression = (1.0f - fCompressionRatio);
     if (fCompression <= 0.0f)
         return true;
