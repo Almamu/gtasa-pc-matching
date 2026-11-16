@@ -1397,8 +1397,12 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
 
     // the degree and the 1/50 are two multiplies, as are 1.5 degrees and the 1/19: something bracketed each product.
     // DEGTORAD does for Alpha's (Android's `YValues * 0.017453292f / 50.0f` is one multiply here)
+    // FAKEMATCH (#1766): DEGTORAD(YValues) too: the original's row has an 11-character constant first (below)
     Alpha += DEGTORAD(YValues) / 50.0f;
-    // FAKEMATCH (#1766): the brackets; DEGTORAD(XValues * 1.5f) is three multiplies
+    // FAKEMATCH (#1766): the brackets; DEGTORAD(XValues * 1.5f) is three multiplies. libGTASA's 5276-5277 are at
+    // column 1, `Alpha += <11 characters> * YValues / 50.0f;` and `Beta += <15> * XValues / 19.0f;` (one bracket
+    // more than `DEGTORAD(1.5f)`, `(DEGTORAD(1.5f) * XValues / 19.0f)` fits): that and `DEGTORAD(1) * YValues` are
+    // 477 and 489 bytes off
     Beta += (XValues * 0.02617994f) / 19.0f;
 
     if (CamTargetEntity)
@@ -8562,7 +8566,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     CVector vecTargetCoords, vecIdealSource;
     float fStickX, fStickY;
     // FAKEMATCH (#2216): the zero, which Android doesn't have and nothing reads: it numbers StickAlphaOffset early, and
-    // that turns AlphaSpeed's blend round (14 bytes without it)
+    // that turns AlphaSpeed's blend round (14 bytes without it). libGTASA's location lists start both offsets at
+    // DW_OP_constu 0 from the first statement (Android's text compiled gives none), so the original zeroes both; with
+    // StickBetaOffset's zero too it's far off (311 lines of --diff), so Beta's missing zero is what's still unbacked
     float StickAlphaOffset = 0.0f;
     float StickBetaOffset;
 
