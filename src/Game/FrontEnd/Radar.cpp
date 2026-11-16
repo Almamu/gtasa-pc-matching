@@ -873,7 +873,11 @@ int32 LineRadarBoxCollision(CVector2D &result, const CVector2D &start, const CVe
     // Android declares y and x in each block. The original keeps them in start's argument slot and the ratios in end's,
     // which the frame's list order gives only when the edge point has more references than a block's ratio (4 each in
     // one block), so they were declared for the whole function, as here (one fCoord for all four matches too)
-    // FAKEMATCH (#2503): the DWARF has y and x in each block, two unused CVectors and result = CVector2D(...) per block
+    // FAKEMATCH (#2503): the DWARF has y and x in each block and result = CVector2D(...) third in each inner block (its
+    // operator= at 3338, 3355, 3372, 3389); per-block y and x fail with the CVectors and every result form, and the
+    // result as the third statement fails with y and x here too
+    CVector vecFinalPosition;
+    CVector vecFinalNormal;
     float y, x;
     float fFinalRatio = 1.0f;
     int32 rt = -1;
@@ -961,7 +965,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
         }
         else
         {
-            before = (i - 1) & 3;
+            before = (i + 3) & 3;
             after = (i + 1) & 3;
             beforeClip = LineRadarBoxCollision(pClipVerts[num], pVerts[i], pVerts[before]);
             if (beforeClip != -1)
@@ -974,11 +978,14 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
             {
                 if (beforeClip == -1)
                 {
+                    CVector2D temp;
                     if (prevClip == -1)
                     {
                         for (j = 3; j >= i; j--)
                         {
-                            CVector2D temp;
+                            // FAKEMATCH (#2503): the DWARF has no clip local, and Android sets prevClip from one call
+                            // with `before = j == 0 ? 3 : j - 1;` (0x37a bytes, as is that with clip); the original
+                            // stores prevClip only when a clip is found
                             int32 clip;
                             if (j == 0)
                                 clip = LineRadarBoxCollision(temp, pVerts[0], pVerts[3]);
@@ -991,14 +998,10 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                             }
                         }
                     }
-                    // FAKEMATCH (#2503): the DWARF has one CVector2D temp in this block (and no clip local in the
-                    // search loop)
-                    float x = pClipVerts[num].x;
-                    float y = pClipVerts[num].y;
+                    temp = pClipVerts[num];
                     for (j = prevClip; j != afterClip; j = (j + 1) & 3)
                         pClipVerts[num++] = radarCorners[j];
-                    pClipVerts[num].x = x;
-                    pClipVerts[num].y = y;
+                    pClipVerts[num] = temp;
                 }
                 num++;
             }
@@ -1979,7 +1982,10 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         if (FrontEndMenuManager.DisplayingMap)
                         {
                             // San Fierro's runway isn't turned (Android has it as a select)
-                            // FAKEMATCH (#2331): the original copies it with fld / fstp; bare, it goes via edx
+                            // The bracket is the original's: libGTASA's 1325 has its DrawRotatingRadarSprite call at
+                            // column 10 (depth 9) and 1324's test at 14 (`if (`), so 1323's index at 38 and member at
+                            // 57 are one column past the bare form's (r15c gives 37 and 56 for it), and a space there
+                            // would compile as the bare form, which copies through edx
                             float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != 1)
                                 dir -= 90.0f;
