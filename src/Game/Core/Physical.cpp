@@ -2019,6 +2019,7 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     float fTempImpulseMag = 0.0f;
     float fStoreElasticity = m_fElasticity;
 
+    CVector vecColPt;
     CColPoint tempColPt;
     tempColPt.SetNormal(vecColNormal);
 
@@ -2026,7 +2027,7 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
         tempColPt.SetPosition(*pVecColPos);
     else
     {
-        CVector vecColPt = GetPosition();
+        vecColPt = GetPosition();
         vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
         tempColPt.SetPosition(vecColPt);
     }

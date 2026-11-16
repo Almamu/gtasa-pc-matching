@@ -2136,6 +2136,8 @@ static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
 bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 {
     CPad *pPad = NULL;
+    CVector vecTempVertex;
+    CVector vecPivot;
 
     if (GetModelIndex() == 443 || GetModelIndex() == 486 || GetModelIndex() == 406 || GetModelIndex() == 524 ||
         GetModelIndex() == 592 || GetModelIndex() == 530)
@@ -2174,8 +2176,6 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 
         int32 i;
         bool bMovedStuff = false;
-        CVector vecTempVertex;
-        CVector vecPivot;
 
         if (fScriptControl >= 0.0f || (pPad && CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f))
         {

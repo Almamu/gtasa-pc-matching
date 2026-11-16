@@ -571,8 +571,10 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
         {
             pEntity11->SetScanCode(GetCurrentScanCode());
 
-            // Diff is built in place here, where Android assigns a function-scope one: with that temporary, the two
-            // inlines' squares come out in another order on the x87 stack (#949)
+            // FAKEMATCH (#2933): Diff is built in place here, where libGTASA's DWARF declares it at function level
+            // (World.cpp:2658, after Distance) and Android assigns it on the row's line (2673). Declared there and
+            // assigned here, the 3D arm's squares come out in another order on the x87 stack (62 bytes, 10 masked
+            // instructions; #949)
             CVector Diff = Coors - pEntity11->GetPosition();
 
             if (Dist2D)
@@ -681,7 +683,9 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
 
             if (pEntity11->GetModelIndex() == ModelIndx)
             {
-                CVector Diff = Coors - pEntity11->GetPosition();  // built in place, as above (#949)
+                // FAKEMATCH (#2933): built in place, as above; the DWARF has Diff at function level (2787), and
+                // assigned here from there it's 63 bytes off (10 masked instructions)
+                CVector Diff = Coors - pEntity11->GetPosition();
 
                 if (Dist2D)
                     Distance = Diff.Magnitude2DSqr();
@@ -1904,7 +1908,9 @@ void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list,
 
             if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
             {
-                CVector Diff = Coors - pEntity->GetPosition();  // built in place, as in FindObjectsInRangeSectorList (#949)
+                // FAKEMATCH (#2933): built in place, as in FindObjectsInRangeSectorList; the DWARF has Diff at function
+                // level (3313), and assigned here from there it's 65 bytes off (14 masked instructions)
+                CVector Diff = Coors - pEntity->GetPosition();
 
                 if (Dist2D)
                     Distance = Diff.Magnitude2D();
