@@ -12017,8 +12017,14 @@ void CCamera::CamControl()
                 }
                 else if (ReqMode != CCam::MODE_TOP_DOWN_PED)
                 {
-                    float CrimToPlayerDist;
-                    float PlayerToCamAngle;
+                    float Crim_Player_Cam_Angle = 0.0f;
+                    float CurrentDistOnGround = 0.0f;
+                    float DistanceOnGround = 0.0f;
+                    float Length = 0.0f;
+                    float CrimToPlayerDist = 0.0f;
+                    float PlayerToCamDistance = 0.0f;
+                    float PlayerToCrimAngle = 0.0f;
+                    float PlayerToCamAngle = 0.0f;
                     bool TargetDyingOrDead = false;
                     CVector PlayerPos = pTargetEntity->GetPosition();
                     CVector PlayerToCrimVector = m_cvecAimingTargetCoors - PlayerPos;
@@ -12038,7 +12044,7 @@ void CCamera::CamControl()
                         CrimToPlayerDist = CMaths::Sqrt(PlayerToCrimVector.x * PlayerToCrimVector.x +
                                                         PlayerToCrimVector.y * PlayerToCrimVector.y);
                         PlayerToCamAngle = CGeneral::GetATanOfXY(PlayerToCamVector.x, PlayerToCamVector.y);
-                        CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
+                        PlayerToCrimAngle = CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
                         ReqMode = PlayerWeaponMode.Mode;
                         float SpecialFixedSyphonDist = 0.0f;
                         if (ReqMode == CCam::MODE_AIMWEAPON && TargetDyingOrDead &&
