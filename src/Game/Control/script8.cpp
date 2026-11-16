@@ -1116,7 +1116,6 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     float MinX, MinY;
     float MaxX, MaxY;
     float temp_float;
-    float temp_swap;
     CRGBA tempRGBA;
     Char AnimName[24];
     CAnimBlendAssociation *pAnim;
@@ -1315,15 +1314,15 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         MaxY = *(float *)&ScriptParams[3];
         if (MinX > MaxX)
         {
-            temp_swap = MinX;
+            temp_float = MinX;
             MinX = MaxX;
-            MaxX = temp_swap;
+            MaxX = temp_float;
         }
         if (MinY > MaxY)
         {
-            temp_swap = MinY;
+            temp_float = MinY;
             MinY = MaxY;
-            MaxY = temp_swap;
+            MaxY = temp_float;
         }
         ThePaths.MakeRequestForNodesToBeLoaded(MinX, MaxX, MinY, MaxY);
         return 0;
@@ -1694,9 +1693,10 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
         const int iCommandType = ScriptParams[1];
-        ScriptParams[0] = CPedScriptedTaskRecord::GetStatus(pPed, iCommandType);
+        const int iTaskStatus = CPedScriptedTaskRecord::GetStatus(pPed, iCommandType);
         // no record of the task: the status is past the last stage
-        if (ScriptParams[0] == -1)
+        ScriptParams[0] = iTaskStatus;
+        if (iTaskStatus == -1)
             ScriptParams[0] = CPedScriptedTaskRecordData::MAX_NUM_STAGES;
         StoreParameters(1);
         return 0;
