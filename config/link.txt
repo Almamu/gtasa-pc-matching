@@ -23540,8 +23540,8 @@ rdata/00868af0_aCscopcarsf.asm
 rdata/0086b300_unk_86b300.asm
 rdata/0086b958_unk_86b958.asm
 rdata/00870b50_vt__CTask_870B50.asm
-rdata/00879410_unk_879410.asm
-rdata/00881510_aUnableToEmmulateW.asm
+rdata/00875410_g_Targets.asm
+rdata/00882c00_a____IdRenderwareRw_4.asm
 rdata/008830b0_unk_8830b0.asm
 rdata/00883270_aDeflate1_1_3Copyrigh.asm
 rdata/008843d0_a__IdRenderwareRw36activeRwsdkToolQuatRtquat_c1.asm
@@ -23549,6 +23549,8 @@ rdata/00889520_unk_889520.asm
 rdata/00891520_eh_frames_4b17f0.asm
 rdata/00899570_eh_funcinfo_63c670.asm
 rdata/008a1570_eh_funcinfo_6d7c90.asm
+rdata/008a1dd8_eh_frames_7819ca.asm
+rdata/008a1e28_CT___R0_AVout_of_range_std___8_82123D.asm
 imports/008a2004.asm
 data/008a4000_xc_a.asm
 data/008ac160_unk_8ac160.asm
@@ -23556,7 +23558,10 @@ data/008ba100_aVoice_emg_army3.asm
 data/008c4120_specialPedsVoiceNames.asm
 data/008cc160_unk_8cc160.asm
 data/008d4190_aPolice_sf.asm
-data/008dcf10_unk_8dcf10.asm
+data/008d7490_unk_8d7490.asm
+data/008dd0cc.asm
+data/008dd0e0_unk_8dd0e0.asm
+data/008decd8_rpHAnimHierarchyFreeListBlockSize.asm
 data/008dedf4_a1_0_12.asm
 data/008e0254_unk_8e0254.asm
 data/008e02c8_aErrorDecodingC.asm
@@ -23602,6 +23607,8 @@ bss/00c72fb0_GridRefList.asm
 bss/00c7c5b0_unk_c7c5b0.asm
 bss/00c87ac0_cullZoneCount3.asm
 bss/00c920d0_arrayOfVideomode.asm
+bss/00c94c80_unk_c94c80.asm
+bss/00c97054_unk_c97054.asm
 bss/00c9a4c0_unk_c9a4c0.asm
 bss/00c9abd8_unk_c9abd8.asm
 bss/00c9abe0_unk_c9abe0.asm

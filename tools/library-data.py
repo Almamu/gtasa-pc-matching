@@ -2,7 +2,7 @@
 """Places a library's data from its own objects (libraries.py), as library-rows.py does its code: writes
 config/libraries/<library>-data.csv, brings <library>-references.csv up to date and takes the data out of asm/.
 
-usage: library-data.py <library> <map> <start>-<end> [<start>-<end> ...] [--check]
+usage: library-data.py <library> <map> <start>-<end> [<start>-<end> ...] [--check | --runs]
 
 Each range is a run of the library's data in the compact exe, between the game's: from the first byte of its first
 section to the last of its last. The map is of a build that still has that data in asm/. Every data section (.data,
@@ -19,7 +19,8 @@ placed: a row that's no longer needed goes, and one comes in for each of the dat
 
 The asm files the ranges are in are cut at the ranges' ends, by the line, and the ranges' parts removed; what's left
 after a range is a file of its own, named after its first address and label as gen-asm.py names them, with the
-externs and publics it needs, and config/link.txt has it after the removed one. --check only says what it would do.
+externs and publics it needs, and config/link.txt has it after the removed one. --check only says what it would do;
+--runs, given wide ranges, says what runs the sections found there make, to choose the ranges by.
 """
 import bisect
 import collections
@@ -41,9 +42,11 @@ DATA_FOLDERS = ("rdata", "data", "bss")
 # what's dropped at the link, or never loaded
 NOT_LOADED = 0x800 | 0x200 | 0x02000000
 PADDING = 16
+# the most a hole between sections found can be, for one whose bytes alone say where it is
+HOLE = 0x100
 LABEL_LINE = re.compile(r"^([^\s:]+):$")
 DUP = re.compile(r"^db (\d+) dup \(\?\)$")
-OFFSET = re.compile(r"^dd offset ([^\s+]+)(\+\d+)?$")
+OFFSET = re.compile(r"^dd offset ([^\s+-]+)([+-]\w+)?$")
 EXTERN = re.compile(r"^extern ([^:\s]+):(\S+)$")
 ALIGNED = 16
 
@@ -159,8 +162,8 @@ def asm_data():
 
 def main():
     args = sys.argv[1:]
-    check = "--check" in args
-    args = [a for a in args if a != "--check"]
+    check, runs = "--check" in args, "--runs" in args
+    args = [a for a in args if a not in ("--check", "--runs")]
     library, map_path = args[0], args[1]
     spans = [tuple(int(x, 16) for x in a.split("-")) for a in args[2:]]
     row = libraries.libraries()[library]
@@ -280,7 +283,7 @@ def main():
             data, mask = rows_tool.masked(section)
             at = [a for lo, hi in spans if loaded(lo) for a in rows_tool.hits(data, mask, read(lo, hi - lo), lo)]
             if len(at) > 1:
-                problems.append(f"{m} section {s + 1}: its bytes are at {[hex(a) for a in at]}")
+                # zeros, or a string that's the end of others: if it's in a range, the range has a gap there
                 continue
         for a in at:
             if a + len(section["data"]) > max(hi for lo, hi in spans if lo <= a):
@@ -293,6 +296,41 @@ def main():
                     continue
             found[a].append((m, s))
 
+    # then a section nothing says the place of, by its bytes in the holes left between the ones found, once
+    taken = {c for cs in found.values() for c in cs}
+    holes = []
+    for lo, hi in spans:
+        if not loaded(lo):
+            continue
+        p = lo
+        for a in sorted(x for x in found if lo <= x < hi):
+            if a - p > 0:
+                holes.append((p, a))
+            p = max(p, a + max(len(objects[m].sections[s]["data"]) for m, s in found[a]))
+        if hi > p:
+            holes.append((p, hi))
+    holes = [(p, a) for p, a in holes if a - p < HOLE]
+    for m, s in data_sections:
+        section = objects[m].sections[s]
+        if (m, s) in taken or section["flags"] & coff.UNINITIALIZED or not section["data"].strip(b"\0"):
+            continue
+        data, mask = rows_tool.masked(section)
+        at = [a for p, q in holes for a in rows_tool.hits(data, mask, read(p, q - p), p)]
+        if len(at) == 1:
+            found[at[0]].append((m, s))
+
+    def alignment(c):
+        """A section's alignment, from its flags."""
+        n = objects[c[0]].sections[c[1]]["flags"] >> 20 & 0xf
+        return 1 << (n - 1) if n else PADDING
+
+    def padding(p, a, c):
+        """Whether p to a is padding before section c at a: zeros, no label of the asm's, and less than its
+        alignment (or 16 bytes)."""
+        if [x for x in range(p, a) if x in asm_at]:
+            return False
+        return a - p < max(PADDING, alignment(c)) and not (read(p, a - p) if loaded(p) else b"").strip(b"\0")
+
     # one section per place, the member before's copy or else the first member's
     placed, before = {}, None
     for a in sorted(found):
@@ -304,6 +342,23 @@ def main():
         placed[a] = choice
         before = choice[0]
     size = lambda c: len(objects[c[0]].sections[c[1]]["data"])
+
+    if runs:
+        # the runs the sections found make, each with what ends it
+        run = None
+        for a in sorted(placed):
+            if run and run[1] <= a and padding(run[1], a, placed[a]):
+                run[1], run[2] = max(run[1], a + size(placed[a])), run[2] + 1
+                continue
+            if run and a < run[1]:
+                run[1] = max(run[1], a + size(placed[a]))
+                continue
+            if run:
+                print(f"{run[0]:x}-{run[1]:x} {run[2]} sections, then {a:x}")
+            run = [a, a + size(placed[a]), 1]
+        if run:
+            print(f"{run[0]:x}-{run[1]:x} {run[2]} sections")
+        return
 
     # every byte of a range is a section's, or padding
     starts = sorted(placed)
@@ -321,8 +376,7 @@ def main():
                 problems.append(f"{a:x}: {placed[a]} overlaps the section before it")
             elif a > p:
                 gap_labels = [label for x in range(p, a) for label in asm_at.get(x, ())]
-                gap = read(p, a - p) if loaded(lo) else b""
-                if a - p >= PADDING or gap.strip(b"\0") or gap_labels:
+                if not padding(p, a, placed[a]):
                     problems.append(f"{p:x}-{a:x} is in no section of {library} ({gap_labels})")
             p = max(p, a + size(placed[a]))
         if p != hi:
@@ -350,6 +404,11 @@ def main():
         for x in objects[m].symbols.values():
             if x["section"] == s + 1 and x["storage"] == coff.EXTERNAL:
                 defined[x["name"]] = a + x["value"]
+    # a name the game calls its own copy by goes to the asm's label, not to the name (libraries.ready)
+    aliased = libraries.aliased_names()
+    placed_names = collections.defaultdict(list)
+    for name, a in sorted(defined.items()):
+        placed_names[a].append(name)
     new_references = {}
     for a, (m, s) in placed.items():
         section = objects[m].sections[s]
@@ -370,7 +429,7 @@ def main():
                 continue
             if x["name"].startswith(rows_tool.IMPORT):
                 continue
-            if x["storage"] == coff.EXTERNAL and x["name"] in defined:
+            if x["storage"] == coff.EXTERNAL and x["name"] in defined and x["name"] not in aliased:
                 if defined[x["name"]] != target:
                     problems.append(f"{x['name']} is placed at {defined[x['name']]:x}, and {a:x}+{offset:x} goes to {target:x}")
                 elif x["section"] > 0:
@@ -380,7 +439,8 @@ def main():
             if key in old_references and where(old_references[key]) == target:
                 new_references[key] = old_references[key]
                 continue
-            label = (asm_at.get(target) or labels_at.get(target) or [None])[0]
+            # the linker folded identical functions (a vtable's ??_E is the ??_G placed there): the placed one's name
+            label = (asm_at.get(target) or labels_at.get(target) or placed_names.get(target) or [None])[0]
             if label is None:
                 near = max((y for y in asm_at if target - rows_tool.NEAR < y <= target), default=None)
                 label = near is not None and f"{asm_at[near][0]} + {target - near}"
@@ -402,7 +462,8 @@ def main():
                 continue
             for key in ((m, x["name"]), ("", x["name"])):
                 if key in old_references:
-                    if x["section"] == 0 and x["storage"] == coff.EXTERNAL and x["name"] in defined:
+                    if x["section"] == 0 and x["storage"] == coff.EXTERNAL and x["name"] in defined \
+                            and x["name"] not in aliased:
                         break
                     new_references.setdefault(key, old_references[key])
                     break

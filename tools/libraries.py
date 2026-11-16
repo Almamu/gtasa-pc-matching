@@ -142,7 +142,7 @@ def library_file(row):
     return path
 
 
-def ready(obj, member, placed, references):
+def ready(obj, member, placed, references, aliased=frozenset()):
     """A member with its placed sections named for the script, what they reference outside them pointed at the asm's
     labels, and the rest discarded. placed is {section index: address}."""
     used = {i for section in placed for _, i, _ in obj.sections[section]["relocations"]}
@@ -154,14 +154,25 @@ def ready(obj, member, placed, references):
             continue
         label = references.get((member, symbol["name"])) or references.get(("", symbol["name"]))
         if label:
-            if obj.data[obj.table + index * coff.SYMBOL_SIZE + 17]:
-                sys.exit(f"{member}: {symbol['name']} has auxiliary records, and can't be made a label of the asm")
+            offset = obj.table + index * coff.SYMBOL_SIZE
+            aux = obj.data[offset + 17]
             obj.externalise(index, label_name(label))
+            if aux:
+                # a function's definition record (a vtable's ??_E that the linker folded into the ??_G placed): it
+                # stays where it is, as the table counts it, emptied, as an undefined name has nothing to describe
+                obj.data[offset + 17] = aux
+                obj.data[offset + coff.SYMBOL_SIZE:offset + (1 + aux) * coff.SYMBOL_SIZE] = bytes(aux * coff.SYMBOL_SIZE)
         elif symbol["section"] > 0:
             sys.exit(f"{member}: {symbol['name']} is in a section that isn't placed, and has no row in the references")
         # an undefined one is an import, or another placed member's, or the link says it's missing
     for index, symbol in obj.symbols.items():
         if symbol["section"] > 0 and symbol["section"] - 1 not in placed and symbol["storage"] == coff.EXTERNAL:
+            obj.localise(index)
+        elif symbol["section"] > 0 and symbol["storage"] == coff.EXTERNAL and symbol["name"] in aliased \
+                and not obj.sections[symbol["section"] - 1]["flags"] & coff.EXECUTE:
+            # the game's code calls a string or constant of its own by this name too, which the script gives the
+            # asm's copy: the exe can have both (D3DX's "GenuineIntel" at 87ae44, the game's at 8e27f0), so the
+            # library's is its own, and the other members get to it by the references
             obj.localise(index)
     for i, section in enumerate(obj.sections):
         header = section["header"]
@@ -184,6 +195,7 @@ def write(rows=None):
         wanted.setdefault(library, {}).setdefault(member, {})[section - 1] = address
     objects = {}
     found = libraries()
+    aliased = aliased_names()
     for library, by_member in sorted(wanted.items()):
         references = {(row["member"], row["symbol"]): row["label"]
                       for row in read_file(os.path.join(FOLDER, library + "-references.csv"))}
@@ -207,13 +219,22 @@ def write(rows=None):
                     sys.exit(f"{library}: {name} has no {'code' if code else 'data'} section {section + 1}, "
                              f"which {address:x} is in")
             check_symbols(obj, name, by_member[name], rows, placed)
-            ready(obj, name, by_member[name], references)
+            ready(obj, name, by_member[name], references, aliased)
             save(obj, path)
             for address in by_member[name].values():
                 objects[address] = path
         for name in sorted(set(by_member) - taken):
             sys.exit(f"{library} has no member {name}")
     return objects
+
+
+def aliased_names():
+    """The names config/aliases/ gives the asm's labels, which the script defines."""
+    names = set()
+    for folder, _, files in os.walk(os.path.join(ROOT, "config", "aliases")):
+        for name in files:
+            names.update(row["name"] for row in read_file(os.path.join(folder, name)))
+    return names
 
 
 def save(obj, path):
