@@ -1262,6 +1262,11 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 // GiveDelayedWeapon calls of PICKUP_ON_STREET and the money audio events that the original keeps apart. Tried without
 // effect: other local declaration orders, the jetpack tests as m_nModelIndex, (Int16)/(UInt16)/370U, and pObject through
 // a reference
+// (dB, 2026-11-16) libGTASA's DWARF has a function-level `uint32 ModelIndex` (1100, in `if (pObject)`, with a location;
+// Android's text reads it at every model test), which this lacks. It isn't PC's form where it's read: the original
+// loads m_nModelIndex again at each test (`movsx eax, word ptr [edx+22h]`, `cmp word ptr [edx+22h], bx` for 370), which
+// a local wouldn't give. Declared and not used it leaves the count (523 sequence-diff instructions against 521, 214
+// against 212 with registers masked), so it isn't applied.
 // (asm23, 2026-11-16) libGTASA's rows: ObjectMessageAmount is `CurrentValue / 5.0f` (1075's vdiv; Android's text) where
 // this has `* 0.2f`, and the falling pickup's line is `-= CTimer::GetTimeStep() * 0.01f` (1195: `-=` at 33, the
 // multiply at 58). Either or both leave the count at 281, so neither is applied.

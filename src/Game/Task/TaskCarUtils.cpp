@@ -1194,6 +1194,19 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (dB, 2026-11-16) The blend block's `vecOffset = vecOffset - m_vInitialBlendVector * fBlendDelta;` is one statement, as
+// libGTASA has it: CVector's operator* and operator- are both inlined at 2597, whose row sits at vecOffset's `=` (column
+// 13), and vecDiffToBlend (2576) has no location, so it's declared and never used. Same bytes as Android's two lines.
+// Logging compile: pAnim and tv1778 are still 30/30 (orders 132/410). With the tie broken by a probe (`gIdaProbe++;`
+// after t in the GETOUT case: pAnim 38, tv1778 36) the registers are the original's and the 143 instructions a sequence
+// diff of `try-func --diff` counts (128 with registers masked) go to 94 (75), but three gaps are left that the tie can't
+// close: (1) fXBlend's slot ([esp+48h] against [esp+3ch]; refs 12, and floats aren't in the class-0 counts that decide
+// the tie), which `fXBlend = fXBlend;`, an unused copy and Android's initialiser leave at 12; (2) fSidePos's inlined
+// DotProduct, summed (x + z) + y here and (z + y) + x in the original, unchanged without the header's brackets or with
+// the call bracketed, worse with the arguments swapped (158); (3) the order of the copies after GetPositionToOpenCarDoor
+// (vecRoadHeight = vecOffset). Not the form: Android's `+ CTimer::GetTimeStep() * -0.008f` (the original's constant,
+// 863984, is +0.008), OPEN_OUTSIDE's `>= 10.0f` (145). Requirement: the three gaps above besides one more class-0 range
+// in the GETOUT case (or one fewer in a block pAnim spans unreferenced).
 // (asm21, 2026-11-16) 293 -> 116 masked instructions (rank-drafts). libGTASA's DWARF has one fCurrentHeading, a local
 // of the heading blend's block (2579, as Android's text has it), and none in the GETOUT block (matCar 2734 ... rwQuatPed
 // 2745), so the function-level fCurrentHeading this had is gone: declared in the blend block, with Android's member read
@@ -1558,8 +1571,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             m_vInitialBlendVector.y = 0.0f;
         }
         m_vInitialBlendVector.z = 0.0f;
-        vecDiffToBlend = m_vInitialBlendVector * fBlendDelta;
-        vecOffset = vecOffset - vecDiffToBlend;
+        vecOffset = vecOffset - m_vInitialBlendVector * fBlendDelta;
 
         if (fCurrentHeading + PI < fDesiredHeading)
             fDesiredHeading -= (2.0f * PI);
