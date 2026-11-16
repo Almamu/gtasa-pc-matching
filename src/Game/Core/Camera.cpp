@@ -3781,6 +3781,13 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
 
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
+
+// libGTASA's rows put all of `fwd *= 1.0f - 2.0f * t;`'s right-hand side (Camera.cpp:18674, the multiply by -2 and
+// the add of 1) at its first column, 10, where a written-out sum has a row at each operator (`right *= 1.0f - t;` on the
+// line above has its subtraction at 17): a macro (docs/decompiling.md, macros in the columns). Its name is ours, a
+// placeholder; its own brackets are the round bracket cl 13 needs for this block's scheduling
+#define UNK_MACRO_51CC30(t) (1.0f - 2.0f * (t))
+
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -3858,9 +3865,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     right.Normalise();
 
     right *= 1.0f - t;
-    // FAKEMATCH (#1766): the parentheses (Android has none) are one scheduler node, which puts the two region edges of
-    // this block where the original's are; round `1.0f - t` instead they do the same
-    fwd *= (1.0f - 2.0f * t);
+    fwd *= UNK_MACRO_51CC30(t);
     fwd *= dirMove3;
 
     right *= randSign2;
