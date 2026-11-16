@@ -11806,6 +11806,7 @@ void CCamera::CamControl()
                             if (pZoneLikeAGarage)
                             {
                                 CenterOfGarage = pZoneLikeAGarage->ZoneDef.FindCenter();
+                                {
                                 bool bFoundExitDirn = true;
                                 CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
                                 vecTestExitDirn.z = 0.0f;
@@ -11826,6 +11827,7 @@ void CCamera::CamControl()
                                 }
                                 if (bFoundExitDirn)
                                     CenterOfDoorOne = vecTestExitPos;
+                                }
                             }
                         }
 
