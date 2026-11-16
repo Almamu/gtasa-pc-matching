@@ -17,6 +17,8 @@ the asm's, the library's data above all: config/libraries/<library>-references.c
 label at its address, and the symbol is made an undefined one of that name, as build.ready_object does with a compiled
 file's statics. A row with no member is for the name in every member, as an external is one name to all of them; one with
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
+Data IDA gave no label of its own is a label and how far from it (unk_8793c8 - 8): the symbol is then named after both
+(unk_8793c8-8), and the script says where that is.
 """
 import csv
 import hashlib
@@ -144,7 +146,7 @@ def ready(obj, member, placed, references):
         if label:
             if obj.data[obj.table + index * coff.SYMBOL_SIZE + 17]:
                 sys.exit(f"{member}: {symbol['name']} has auxiliary records, and can't be made a label of the asm")
-            obj.externalise(index, label)
+            obj.externalise(index, label_name(label))
         elif symbol["section"] > 0:
             sys.exit(f"{member}: {symbol['name']} is in a section that isn't placed, and has no row in the references")
         # an undefined one is an import, or another placed member's, or the link says it's missing
@@ -232,10 +234,24 @@ def check_symbols(obj, member, placed, rows, slot_rows):
                 sys.exit(f"{member}: {symbol} isn't at {address - start:#x} of section {section + 1}, where {address:x} is")
 
 
+def label_name(label):
+    """The name a reference's label goes by: itself, or for one with an offset, both run together."""
+    return label.replace(" ", "")
+
+
 def labels(rows=None):
-    """What the rest of the build calls each function: the base the script places its section at, and where in it."""
+    """What the rest of the build calls each function: the base the script places its section at, and where in it.
+    Then where each label with an offset of the references is."""
     rows = read() if rows is None else rows
     lines = []
+    offsets = set()
+    for library in libraries():
+        for row in read_file(os.path.join(FOLDER, library + "-references.csv")):
+            if " " in row["label"]:
+                offsets.add(row["label"])
+    for label in sorted(offsets):
+        base, sign, offset = label.split(" ")
+        lines.append(f'"{label_name(label)}" = "{base}" {sign} {int(offset)};')
     for start, (_, _, _, _, _, addresses) in sorted(slots(rows).items()):
         for address in addresses:
             if rows[address]["label"]:

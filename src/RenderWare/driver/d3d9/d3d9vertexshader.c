@@ -1500,6 +1500,11 @@ typedef struct D3D9VSLightList
    of light, of the count or of the list pointer in the case blocks. `lit = lit ? TRUE : FALSE;` raises lit to 27 but
    costs code (212). `point.lights[point.numLights] = light; point.numLights++;` (and `= point.numLights + 1`) compile
    the same */
+/* (rwgv, 2026-11-16) Greedy VC6 volatile search over all 287 occurrences of the locals and parameters (raw / masked
+   against the SDK object; base 197 / 85). No statement stands out: the best is curLight's read in the light-tie line
+   (172 / 66, curLight in memory as rw17 found), then the directional loop's `cur != end` (179 / 74), and everything else is
+   181 or more. So no single statement is written differently in a way a read locates; what's left is
+   r76's per-arm flag priority (a colouring requirement, not a wrong statement) */
 RwV4d *
 _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *shaderConstantPtr,
                                            _rpD3D9VertexShaderDescriptor *desc)
