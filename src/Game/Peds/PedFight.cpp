@@ -166,6 +166,8 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // slots say so (docs/symptoms/2026-11-13-0726-a-local-*).
 // FAKEMATCH (#2518): one unused valued local (1 or 2 match); without it the run-over arm's distance loads its factors
 // the other way round. Android's bAffectsPed flag (the DWARF's) is one local too, but in its block it isn't enough
+// (tagm, 2026-11-16: 7 bytes off without the pad, 3 with both). The fScale statics are declared in the DWARF's order
+// (741-744, as Android has them); same bytes, and without the pad still 4 off.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     Int32 nUnused = 0;
@@ -490,9 +492,9 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
     }
 
     static float fScaleMass = 1600.0f;
-    static float fScaleOffset = 0.25f;
     static float fScaleImpact = -0.5f;
     static float fScaleImpactBikes = -0.75f;
+    static float fScaleOffset = 0.25f;
 
     if (bApplyForceToVehicle)
     {
