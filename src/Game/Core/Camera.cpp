@@ -3781,6 +3781,13 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
 
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
+
+// libGTASA's rows put all of `fwd *= 1.0f - 2.0f * t;`'s right-hand side (Camera.cpp:18674, the multiply by -2 and
+// the add of 1) at its first column, 10, where a written-out sum has a row at each operator (`right *= 1.0f - t;` on the
+// line above has its subtraction at 17): a macro (docs/decompiling.md, macros in the columns). Its name is ours, a
+// placeholder; its own brackets are the round bracket cl 13 needs for this block's scheduling
+#define UNK_MACRO_51CC30(t) (1.0f - 2.0f * (t))
+
 bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -3858,9 +3865,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     right.Normalise();
 
     right *= 1.0f - t;
-    // FAKEMATCH (#1766): the parentheses (Android has none) are one scheduler node, which puts the two region edges of
-    // this block where the original's are; round `1.0f - t` instead they do the same
-    fwd *= (1.0f - 2.0f * t);
+    fwd *= UNK_MACRO_51CC30(t);
     fwd *= dirMove3;
 
     right *= randSign2;
@@ -9692,6 +9697,12 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 // through al (cam1, #2103). PC reads zoomFOVEnd afresh in the zoom-in ease, keeps gFramesBeenOutOfSight under its default
 // with an if, works t out with an integer divisor and passes heliClip as the near clip. Android's nearClip is
 // uninitialised; PC's value comes off the x87 stack, as a nested assignment gives
+
+// a lerp from a to b (placeholder name): libGTASA's rows put each of the source lerp's subtraction, multiply and add at
+// one column, the argument's start (Camera.cpp:17760 for x and y, 17762:6 for z), where a written-out lerp has a row at
+// each operator: a macro, which Android has expanded
+#define UNK_MACRO_51A740(a, b, t) ((a) + ((b) - (a)) * (t))
+
 bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -9789,10 +9800,10 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
 
-    // FAKEMATCH (#2103): parentheses round src.x's lerp, without which the lerp's stores are scheduled differently (6 bytes)
-    src = CVector((pS->heliMoveFrom.x + (pS->heliMoveTo.x - pS->heliMoveFrom.x) * t),
-                  pS->heliMoveFrom.y + (pS->heliMoveTo.y - pS->heliMoveFrom.y) * t,
-                  pS->heliMoveFrom.z + (pS->heliMoveTo.z - pS->heliMoveFrom.z) * t);
+    // the macro's outer brackets are what schedules the lerps' stores as the original does (6 bytes without them)
+    src = CVector(UNK_MACRO_51A740(pS->heliMoveFrom.x, pS->heliMoveTo.x, t),
+                  UNK_MACRO_51A740(pS->heliMoveFrom.y, pS->heliMoveTo.y, t),
+                  UNK_MACRO_51A740(pS->heliMoveFrom.z, pS->heliMoveTo.z, t));
 
     dst += targetForward + targetForward * targetVel * pS->heliSpeedLookInFrontMul;
 
@@ -9850,8 +9861,11 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
             return false;
         }
 
-        CVector d = src - SlowPos;
-        src = SlowPos + d * slowDownDegree;
+        {
+            // libGTASA's DWARF has d in a block of its own, after the time-out test
+            CVector d = src - SlowPos;
+            src = SlowPos + d * slowDownDegree;
+        }
     }
 
     if (!pS->gbLockDest)
@@ -9931,12 +9945,19 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // search in a block of its own after Reset(), as libGTASA's DWARF has it: the block's escaping locals are live from its
 // first call, so scanPos1 shares a slot with the first scan's product temporary and scanPos2 with the other one, and the
 // whole original frame follows (`this` alone, curTime in a reload temporary's slot, ppResults1 below ppResults2). The
-// last scheduling order (the built vector's x copied after goingTo.y is loaded) needs the tagged bracket in the lerp.
+// last scheduling order (the built vector's x copied after goingTo.y is loaded) needs the lerp macro's outer bracket.
 // PC has statics for both search multipliers (2 and 1; their names are guesses), compares the lamp posts' up.z with a
 // constant 0.9, tests a height tolerance against the zero CamManCam has, checks bOK at the top of the inner loop too,
 // eases the source with the eased t written out (the t it passes on stays linear), scales toOther by toOtherScale for
 // both ends (twice for goingTo) and passes 0.3 as the near clip. nNumLamp1 is declared and zeroed at its loop, after the
 // two searches (the original's `xor ebp, ebp` is there), and nNumLamp2 at its loop keeps it in memory.
+
+// an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of the source
+// lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's start (Camera.cpp:18247:18),
+// and z's subtraction, multiply and add at 18248:7, where written out each operator has a row: a macro, which Android
+// has expanded
+#define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
+
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -10100,10 +10121,9 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
     if (!gbExitCam[camId])
     {
-        // FAKEMATCH (#2756): the bracket round the x argument puts goingTo.y's load ahead of the x copy
-        src = CVector((goingFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.x - goingFrom.x)),
-                      goingFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.y - goingFrom.y),
-                      goingFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.z - goingFrom.z));
+        // the macro's outer brackets put goingTo.y's load ahead of the x copy
+        src = CVector(UNK_MACRO_51B850(goingFrom.x, goingTo.x, t), UNK_MACRO_51B850(goingFrom.y, goingTo.y, t),
+                      UNK_MACRO_51B850(goingFrom.z, goingTo.z, t));
     }
 
     float newFOV = 70.0f;

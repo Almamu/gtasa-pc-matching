@@ -5601,6 +5601,24 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (x42, 2026-11-16) Unchanged, 292 (210 masked). The libGTASA lead isn't a source form: loops 2 and 3 have their `<`
+// at column 23 and `++` at 41 after two tabs, i.e. exactly `for (Loop = 0; Loop < Neighbours; Loop++)`, and loop 1,
+// the only one with calls in its body (FindPathDirection, IsThisAnAppropriateNode), has its steps on the `for`'s column
+// because the ARM loop-strength reduction replaced Loop by a Loop + 1 counter (the inlined FindSequenceElement adds
+// r11 + offset - 1, and the steps sit in a block only the back edge reaches), so its own `Loop++` row is gone. No other
+// counter is backed. DWARF: every local has a location and the draft sets them all; PathDirection is `= const 0` and
+// bHappyWithNode is declared on 5112, before InitSequence (5113); `PathDirection = 0` at six places and the
+// declaration before InitSequence leave the bytes. Measured on loops 1/3: `Loop += 1`, `Loop = Loop + 1`, `++Loop`,
+// declaration orders, the turn-around block's order: no change; a while form 292 (loop 1) and 344-464 otherwise;
+// `if (Loop < Neighbours) do {...} while (++Loop < Neighbours);` for loop 1 249/95 masked (Loop stays in ecx across
+// the back edge, `jge; mov ecx, eax; jmp`, where the original reloads it at the top), not backed: its test would sit
+// on the closing line, not 5114; the `(Int16)Loop` probe 237/157 (229/149 with 3+ dummy valued ints). Size: the
+// 0x30 bytes go 0x22 between loop 2's second idiv and loop 3's first, 0x19 more by the first
+// SwitchVehicleToRealPhysics call (net of other shifts); there the original keeps FoundNewLink in bp (loops 2 and 3
+// leave TempLink in [esp+58h] and the shared tail loads bp from it, loop 1 jumps past that load with TempLink already
+// in bp), where this holds it in bx (`mov bx, bp` / `mov bx, [esp+2Ch]` and a jmp inside loops 2 and 3); and the
+// original's loop 3 top has a `mov edi, edi` (a split of the region temp in edi copied into its own register) this
+// lacks. Requirement unchanged: Loop loaded once at loops 1 and 3's heads, FoundNewLink in ebp.
 // (t426, 2026-11-16) Unchanged, 292 (210 with registers masked). Measured: every combination of five Android-text
 // forms (declaration order, where bComingOutOfOneWayStreet is cleared, LanesToChooseFrom after the one-way test, `Node1
 // == CurrNode`, the one-way operands) 292-316; 1 to 40 unused valued ints 284 at best (10 and up); `Loop < Neighbours &&

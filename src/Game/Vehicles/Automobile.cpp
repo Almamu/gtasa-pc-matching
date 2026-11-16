@@ -5792,6 +5792,25 @@ static float CEMENT_ROT_SPEED_MULT = 0.02f;
    operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
+// (asm19, 2026-11-16) 436 -> 163 (284 -> 12 with the frame masked), the same instruction count as the original now.
+// Read off the bytes: the component switch after the wheel matrices is an if/else chain in its case order (the
+// original compares `ax` with 424, 486, 524, 443, 525, 531, 530, 532, 568 || 434, 432 || 601, 407, 477, where a switch
+// of those cases is a jump table); the buggy's table is PC's {CAR_MISC_B, CAR_NULL, CAR_MISC_C} (8d31f0), walked three
+// times with the empty entry skipped and line i, and its transmission is CAR_MISC_D's; the hydraulics test takes the two
+// flags one by one and only cars (`test eax, eax` on the type); the siren's case 407 sets all six colours as Android
+// does (the original's `xor cl, cl` for Blue2 there, which lets the cases share their colour stores); the siren state is
+// masked as it's assigned (`and al, 3; movzx`), and the `> 412` fade is an else of the `< 100` one (no second test after
+// the first block, whose last product cross-jumps into the second's; libGTASA's columns have it as an `if` of its own).
+// Backed by libGTASA's DWARF: the two gas-pedal tests multiply the time step in each arm (its inlined GetTimeStep is
+// on the line after each test, 7794 and 7951, not on Android's later multiply). Unbacked, read off the bytes only: the
+// tow truck's `fRotAngle *= -1.0f;` ahead of the hitch calls (the original's `fmul -1` stored back to fRotAngle's slot
+// before them, and `fadd` after the ASin), and the combine's `-CMaths::ATan2` with `fAngX + PI` (its `fchs` before the
+// store). Left: the frame (slots from the first float on, one disp32 more), the siren zeroes' registers (cl, dl, al
+// against our dl, al, cl), orien[]'s offset, the first ASin's `fadd` one place early, the second's argument stored and
+// reloaded with the dot product kept under it, and two scratch-register turns (6ac720 and the tail).
+// Not that: the colours declared at the top (the DWARF's line 7179) with or without initialisers, or every case setting
+// all six (Android's): 382-450; the DWARF's two-statement ASins (`fTempDist = DotProduct(...);` then `ASin(fTempDist /
+// ...)`) give the same bytes.
 // (steamw, 2026-11-14) Steam's VC10 build (6d8e40, certain) as a witness: both gas tests are `CMaths::Abs(GetGasPedal())
 // > 0.0f` (both exes `fabs; fcomp`, 1.0 against fZero; cl 13 444 -> 438 masked, VC10 727 -> 709). Both exes then load
 // the time step and multiply it by the constant in each arm (Steam with double constants, (double)0.5f and
@@ -6015,6 +6034,8 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.6f, 0.9f, 1.2f);
                 SirenCoorsR = CVector(-0.6f, 0.9f, 1.2f);
                 Red1 = 255;
+                Green1 = 0;
+                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
                 Blue2 = 255;
@@ -6023,8 +6044,11 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.9f, 3.2f, 1.3f);
                 SirenCoorsR = CVector(-0.9f, 3.2f, 1.3f);
                 Red1 = 255;
+                Green1 = 0;
+                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
+                Blue2 = 0;
                 break;
             }
 
@@ -6056,8 +6080,7 @@ void CAutomobile::PreRender()
                     Green *= TimeVal / 100.0f;
                     Blue *= TimeVal / 100.0f;
                 }
-
-                if (TimeVal > 412)
+                else if (TimeVal > 412)
                 {
                     Red *= (512 - TimeVal) / 100.0f;
                     Green *= (512 - TimeVal) / 100.0f;
@@ -6084,10 +6107,10 @@ void CAutomobile::PreRender()
 
                 for (SirenNum = 0; SirenNum < 4; SirenNum++)
                 {
-                    SirenState = (CTimer::GetTimeInMilliseconds() + SirenNum * 64) >> 8;
+                    SirenState = ((CTimer::GetTimeInMilliseconds() + SirenNum * 64) >> 8) & 3;
 
                     SirenCoors = (SirenCoorsL * SirenNum + SirenCoorsR * (3.0f - SirenNum)) * (1.0f / 3.0f);
-                    switch (SirenState & 3)
+                    switch (SirenState)
                     {
                     case 0:
                         CCoronas::RegisterCorona((uint32)this + 21 + SirenNum, this, Red1, Green1, Blue1, 255,
@@ -6286,32 +6309,31 @@ void CAutomobile::PreRender()
     m_vecOldMoveSpeed = m_vecMoveSpeed + m_vecMoveFriction;
     m_vecOldTurnSpeed = m_vecTurnSpeed + m_vecTurnFriction;
 
-    switch (GetModelIndex())
-    {
-    case 424:
+    if (GetModelIndex() == 424)
     {
         float fRotSpeed = 0.0f;
         if (CMaths::Abs(GetGasPedal()) > 0.0f)
-            fRotSpeed = 0.5f;
+            fRotSpeed = CTimer::GetTimeStep() * 0.5f;
         else
-            fRotSpeed = 0.3f;
-
-        fRotSpeed = CTimer::GetTimeStep() * fRotSpeed;
+            fRotSpeed = CTimer::GetTimeStep() * 0.3f;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Y, fRotSpeed, false);
         SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed * 1.5f, false);
 
-        static uint32 aBuggySuspensionComponents[3] = {CAR_MISC_B, CAR_MISC_C, CAR_MISC_D};
+        // PC's: the table (8d31f0) is {CAR_MISC_B, CAR_NULL, CAR_MISC_C}, walked for all three wheels' lines with the
+        // empty entry skipped, and the transmission is CAR_MISC_D's (the original reads m_aCarNodes[23] directly), where
+        // Android has {CAR_MISC_B, CAR_MISC_C, CAR_MISC_D}, two turns and the lines at i * 2
+        static uint32 aBuggySuspensionComponents[3] = {CAR_MISC_B, CAR_NULL, CAR_MISC_C};
         CColModel &colModel = GetColModel();
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 3; i++)
         {
-            if (m_aCarNodes[aBuggySuspensionComponents[i]])
+            if (aBuggySuspensionComponents[i] != CAR_NULL && m_aCarNodes[aBuggySuspensionComponents[i]])
             {
                 matrix.Attach(RwFrameGetMatrix(m_aCarNodes[aBuggySuspensionComponents[i]]), false);
                 posn = matrix.GetTranslate();
-                float fSuspensionWidth = pColData->m_pLineArray[i * 2].m_vecStart.y - posn.y;
+                float fSuspensionWidth = pColData->m_pLineArray[i].m_vecStart.y - posn.y;
                 float fSuspensionHeight =
-                    m_aWheelSuspensionHeights[i * 2] -
-                    (pColData->m_pLineArray[i * 2].m_vecStart.z - pHandling->fSuspensionUpperLimit);
+                    m_aWheelSuspensionHeights[i] -
+                    (pColData->m_pLineArray[i].m_vecStart.z - pHandling->fSuspensionUpperLimit);
 
                 matrix.GetForward().z = fSuspensionHeight / fSuspensionWidth;
                 matrix.UpdateRW();
@@ -6319,14 +6341,15 @@ void CAutomobile::PreRender()
         }
 
         pModelInfo->GetWheelPosn(1, posn, false);
-        SetTransmissionRotation(m_aCarNodes[aBuggySuspensionComponents[2]], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL],
+        SetTransmissionRotation(m_aCarNodes[CAR_MISC_D], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL],
                                 m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], posn, false);
-        break;
     }
-    case 486:
+    else if (GetModelIndex() == 486)
+    {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
-        break;
-    case 524:
+    }
+    else if (GetModelIndex() == 524)
+    {
         if (GetStatus() != STATUS_WRECKED)
         {
             SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, CEMENT_TILT_ANGLE, true);
@@ -6337,17 +6360,19 @@ void CAutomobile::PreRender()
             SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Y, PropRotate, true);
             SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, CEMENT_TILT_ANGLE, false);
         }
-        break;
-    case 443:
+    }
+    else if (GetModelIndex() == 443)
+    {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, m_nSuspensionHydraulics * -0.0001f, true);
-        break;
-    case 525:
+    }
+    else if (GetModelIndex() == 525)
     {
         float fRotAngle = TOWTRUCK_ROT_ANGLE * m_nSuspensionHydraulics / TOWTRUCK_HOIST_DOWN_LIMIT;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
         if (m_pVehicleBeingTowed)
         {
             CVector vecDelta, vecTemp;
+            fRotAngle *= -1.0f;
 
             if (m_pVehicleBeingTowed->GetTowHitchPos(vecDelta, true, this) &&
                 GetTowBarPos(vecTemp, true, m_pVehicleBeingTowed))
@@ -6355,7 +6380,7 @@ void CAutomobile::PreRender()
                 vecDelta -= vecTemp;
 
                 float fTempDist = CMaths::ASin(DotProduct(vecDelta, GetMatrix().GetForward()) / TOWTRUCK_WIRE_LENGTH);
-                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fTempDist - fRotAngle, true);
+                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fTempDist + fRotAngle, true);
 
                 fTempDist = CMaths::ASin(-DotProduct(vecDelta, GetMatrix().GetRight()) / TOWTRUCK_WIRE_LENGTH);
                 SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Y, fTempDist, false);
@@ -6372,15 +6397,14 @@ void CAutomobile::PreRender()
                 matrix.UpdateRW();
             }
         }
-        break;
     }
-    case 531:
+    else if (GetModelIndex() == 531)
     {
         float fRotAngle = TOWTRUCK_ROT_ANGLE * m_nSuspensionHydraulics / TOWTRUCK_HOIST_DOWN_LIMIT;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
-        break;
     }
-    case 530:
+    else if (GetModelIndex() == 530)
+    {
         if (m_aCarNodes[CAR_MISC_A])
         {
             // GetModelIndex() (its inlined copy indexes the table with the switch's register)
@@ -6393,8 +6417,8 @@ void CAutomobile::PreRender()
             matrix.SetTranslateOnly(vecMovedPos);
             matrix.UpdateRW();
         }
-        break;
-    case 532:
+    }
+    else if (GetModelIndex() == 532)
     {
         float fRotCarbAngle = 0.0f;
         if (PropRotate > TWOPI)
@@ -6416,10 +6440,10 @@ void CAutomobile::PreRender()
             (m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] + m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL]) * 0.5f;
         float fDiffWheelZ = m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] - m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL];
 
-        float fAngX = CMaths::ATan2(fAveWheelZ - wheelPosn.z, posn.y - wheelPosn.y);
+        float fAngX = -CMaths::ATan2(fAveWheelZ - wheelPosn.z, posn.y - wheelPosn.y);
         float fAngY = CMaths::ATan2(fDiffWheelZ, 2.0f * CMaths::Abs(wheelPosn.x));
 
-        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PI - fAngX, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fAngX + PI, true);
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Y, fAngY, false);
 
         float fChassisRollAngle = 0.0f;
@@ -6438,10 +6462,8 @@ void CAutomobile::PreRender()
         GunOrientation = fRate * GunOrientation + fChassisRollAngle * (1.0f - fRate);
 
         SetComponentRotation(m_aCarNodes[CAR_CHASSIS], ROT_AXIS_Y, GunOrientation, true);
-        break;
     }
-    case 434:
-    case 568:
+    else if (GetModelIndex() == 568 || GetModelIndex() == 434)
     {
         static uint32 aBanditoSuspensionComponents[4] = {CAR_MISC_A, CAR_MISC_C, CAR_MISC_B, CAR_MISC_D};
         CColModel &colModel = GetColModel();
@@ -6462,30 +6484,31 @@ void CAutomobile::PreRender()
 
         float fRotSpeed = 0.0f;
         if (CMaths::Abs(GetGasPedal()) > 0.0f)
-            fRotSpeed = 0.5f;
+            fRotSpeed = CTimer::GetTimeStep() * 0.5f;
         else
-            fRotSpeed = 0.3f;
+            fRotSpeed = CTimer::GetTimeStep() * 0.3f;
 
-        SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, CTimer::GetTimeStep() * fRotSpeed, false);
-        break;
+        SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed, false);
     }
-    case 432:
-    case 601:
+    else if (GetModelIndex() == 432 || GetModelIndex() == 601)
+    {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, GunOrientation, true);
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, GunElevation, true);
-        break;
-    case 407:
+    }
+    else if (GetModelIndex() == 407)
+    {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, GunElevation, true);
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, GunOrientation, false);
-        break;
-    case 477:
+    }
+    else if (GetModelIndex() == 477)
+    {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PropRotate, true);
-        break;
     }
 
-    if (GetModelIndex() == 495 || ((hFlagsLocal & (HF_HYDRAULICS_GEOMETRY | HF_HYDRAULICS_INSTALLED)) ==
-                                       (HF_HYDRAULICS_GEOMETRY | HF_HYDRAULICS_INSTALLED) &&
-                                   GetVehicleType() != VEHICLE_TYPE_MONSTERTRUCK))
+    // PC's: the two flags tested one by one, and only cars (the original's `test eax, eax` on the type), where Android
+    // masks both at once and excludes monster trucks
+    if (GetModelIndex() == 495 || ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
+                                   GetVehicleType() == VEHICLE_TYPE_CAR))
     {
         pModelInfo->GetWheelPosn(0, posn, false);
         SetTransmissionRotation(m_aCarNodes[CAR_MISC_A], m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL],

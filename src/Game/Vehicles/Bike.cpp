@@ -1217,8 +1217,10 @@ void CBike::ProcessControl()
                 CColPoint colTempPoint;
                 colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
                 colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
-                // FAKEMATCH (#2155): Android keeps this product in fSteerLimitNotSkid. The original has it in the stack
-                // slot fAdhesiveLimit has for the wheels, which cl only gives a variable of its own with 5 references
+                // fAdhesiveLimit, where Android has fSteerLimitNotSkid: libGTASA's location list for fAdhesiveLimit
+                // starts with d12 at 563028, right after this product's last multiply into s24 (Bike.cpp:2541), and holds
+                // it through the slippy `*=` (2545) to the asin's Min (2547), where fSteerLimitNotSkid's d0 range starts.
+                // In the frame, this is fAdhesiveLimit's slot for the wheels (esp+0x14)
                 fAdhesiveLimit = g_surfaceInfos.GetAdhesiveLimit(colTempPoint) * pBikeHandling->fSpeedSteerFrac *
                                      fAdhesiveScalar * 4.0f;
                 if (g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[nRearWheelLine].GetSurfaceTypeB()) ==

@@ -21,7 +21,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5893b0,src/Game/FrontEnd/hud.cpp,?DrawWeaponAmmo@CHud@@SAXPAVCPed@@HHM@Z,matching,672,90,,,,
 589650,src/Game/FrontEnd/hud.cpp,?DrawVitalStats@CHud@@SAXXZ,matching,2832,90,,,,
 58a160,src/Game/FrontEnd/hud.cpp,?drawTripSkipText@@YAXXZ,matching,464,90,,,,
-58a330,src/Game/FrontEnd/hud.cpp,?DrawRadar@CHud@@SAXXZ,nonmatching,1808,90,,,,
+58a330,src/Game/FrontEnd/hud.cpp,?DrawRadar@CHud@@SAXXZ,matching,1808,90,,,,
 58aa50,src/Game/FrontEnd/hud.cpp,?DrawAreaName@CHud@@SAXXZ,matching,1104,90,,,,
 58aea0,src/Game/FrontEnd/hud.cpp,?DrawVehicleName@CHud@@SAXXZ,matching,736,90,,,,
 58b180,src/Game/FrontEnd/hud.cpp,?DrawMissionTimers@CHud@@SAXXZ,matching,1376,90,,,,
