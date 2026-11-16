@@ -1,7 +1,9 @@
 # Third-party code
 
 Library code the exe links is built or taken from the library itself, not decompiled, and isn't counted
-(`tools/libraries.py`, `config/libraries.csv`, `config/libraries/<library>.csv` for where each section goes).
+(`tools/libraries.py`, `config/libraries.csv`, `config/libraries/<library>.csv` for where each code section goes and
+`<library>-data.csv` for each data section, which `tools/library-rows.py` and `tools/library-data.py` write). What a
+library's sections read that isn't placed from its objects, the asm's label for it, is in `<library>-references.csv`.
 
 ## Vendored: committed under thirdparty/
 

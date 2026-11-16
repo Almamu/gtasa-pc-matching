@@ -365,9 +365,11 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             if (renderInfo.trailId == 2)
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector *)&camMat->pos;
-                // FAKEMATCH (#2387): vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs
+                // FAKEMATCH (#2387): vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs (81 bytes: the
+                // velocity's address isn't shared). The product is Android's `CVector(m_vel) * step`: libGTASA inlines
+                // operator*(const CVector &, float) on this declaration's line (732), and it's exact either way
                 CVector vecPos = prtPtr->m_pos;
-                CVector vecPrevOffset = vecPos - CTimer::GetTimeStepInSeconds() * CVector(prtPtr->m_vel);
+                CVector vecPrevOffset = vecPos - CVector(prtPtr->m_vel) * CTimer::GetTimeStepInSeconds();
                 vecPrevOffset -= TheCamera.GetOldMatrix().GetTranslate();
 
                 prevToCurrVec = (vecCurrOffset - vecPrevOffset) * renderInfo.trailTime;

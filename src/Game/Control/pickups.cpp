@@ -1229,6 +1229,11 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) With registers and esp slots masked: 269 lines, and no statement difference was found in them. Every
+// constant, mask, call and argument agrees except 370, which is an immediate here and ebx in the original (tri3's
+// lead). The rest is where `this` and &pObject live: the original reloads `this` (`mov eax, [esp + n]; mov eax, [eax
+// + 4]`) where this keeps &pObject (`add eax, 4; mov eax, [eax]`), the mine loops enter through a `jmp` with their
+// pool values held, and the merged money/GiveDelayedWeapon tails follow from those.
 // (shape, 2026-11-15) The backward `jne 0x457bde` (457cbd) #2583's sweep counted as a loop isn't one, and no helper
 // or inline is missing: 457bde is the `if (bPickedUp)` test after the weapon block (J), and the jump comes from the
 // empty-slot arm (T: the 1500 ms test and PlayerCanPickUpThisWeaponTypeAtThisMoment, Android's then-arm
@@ -1262,6 +1267,11 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 // GiveDelayedWeapon calls of PICKUP_ON_STREET and the money audio events that the original keeps apart. Tried without
 // effect: other local declaration orders, the jetpack tests as m_nModelIndex, (Int16)/(UInt16)/370U, and pObject through
 // a reference
+// (dB, 2026-11-16) libGTASA's DWARF has a function-level `uint32 ModelIndex` (1100, in `if (pObject)`, with a location;
+// Android's text reads it at every model test), which this lacks. It isn't PC's form where it's read: the original
+// loads m_nModelIndex again at each test (`movsx eax, word ptr [edx+22h]`, `cmp word ptr [edx+22h], bx` for 370), which
+// a local wouldn't give. Declared and not used it leaves the count (523 sequence-diff instructions against 521, 214
+// against 212 with registers masked), so it isn't applied.
 // (asm23, 2026-11-16) libGTASA's rows: ObjectMessageAmount is `CurrentValue / 5.0f` (1075's vdiv; Android's text) where
 // this has `* 0.2f`, and the falling pickup's line is `-= CTimer::GetTimeStep() * 0.01f` (1195: `-=` at 33, the
 // multiply at 58). Either or both leave the count at 281, so neither is applied.

@@ -1541,6 +1541,21 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // In GetAvailableComboSet, the weapon type, the CWeapon pointer or the block name through a local, or GetWeaponInfo's
 // result used directly, leave pPed at 44 or change code. Raising tv1007 alone doesn't do: pPed must also come after
 // tv1182 (41), or it avoids ebx (ebx=3100 from the ranges left with only ebx) and takes ebp.
+// (dA, 2026-11-16) The 6 points are ONE RANGE in one block. With currentCombo declared first, x62's per-block log has
+// pPed's largest share in the idle arm's block after the inlined GetAvailableComboSet (from `movsx ecx, al` to the two
+// zero stores): n = 7 ranges (pPed, this, the constants 0, 1 and 4, the index temporary and the inline's return), and
+// pPed referenced 3 times, so +42. With one range fewer there pPed is 38, exactly the requirement. Two probes show it,
+// each taking one constant out of that block and nothing else: the stores `m_nComboSet = 77; m_nLastCommand = 99;`
+// (no zero there), or `SetMoveState((eMoveState)55)` and `m_eMoveStateAnim = (eMoveState)56` (no 1 there). Either
+// gives the original's code byte for byte but for its own two immediates (masked diff: those two lines and relocations
+// only), with tv1007 in edx, pPed in ebx, tv1182 in ebp and the zero back in ebp. Only one of the zero stores changed
+// leaves the zero in the block (102). So the original's idle arm references one range fewer than this text's at
+// colouring time, with the same code. Not found: chained stores (`m_nComboSet = m_nLastCommand = MCOMMAND_IDLE;`, both
+// orders) leave pPed at 44, and constants are bucketed by value only (one bucket for the byte and dword 0), so no
+// spelling of a 0 or a 1 is a range of its own; Android's `m_nComboSet <= MCOMBO_END` is 103. The other new levers have
+// no site: libGTASA's inlined getters and operators (GetMoveState, GetWeapon/GetWeaponType, the CVector operators at
+// 434/437/483) are this text's, and its no-location locals (SHUFFLE_SIDE_END_TIME, vecDir, vecCamFwd, currentCombo)
+// are declared here. Kit: the worktree's build/dA (x62's hooks; v.py has the probes).
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)

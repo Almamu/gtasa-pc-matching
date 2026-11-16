@@ -168,6 +168,11 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 // the other way round. Android's bAffectsPed flag (the DWARF's) is one local too, but in its block it isn't enough
 // (tagm, 2026-11-16: 7 bytes off without the pad, 3 with both). The fScale statics are declared in the DWARF's order
 // (741-744, as Android has them); same bytes, and without the pad still 4 off.
+// (inlop, 2026-11-16) libGTASA inlines Android's overloads at both products: operator*(float, const CVector &) at 746
+// (`DotProduct(...) * vecTrainMove`) and operator*(const CVector &, float) at 552 (`vecImpact * (...)`). Here the
+// first is an out-of-line call, to operator*(const CVector &, float) (40fec0), so the asm shows this binary's
+// `vecTrainMove * dot`; Android's form calls 40fe90 there (27 bytes off). Android's force product is 30 bytes off
+// (the scalars' scheduling), with or without the pad.
 void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 {
     Int32 nUnused = 0;

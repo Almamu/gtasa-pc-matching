@@ -2184,6 +2184,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 #ifdef NONMATCHING
 // PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
+// (asm27, 2026-11-16) With registers AND esp slots masked: 32 lines, and none is a statement difference. They are the five
+// `false`s pushed from a zero register, the tag's square sum (x*x then z*z in the original, z*z then x*x here: asm9's
+// numbering), and the last m_bDontAllowWeaponChange store after the pops. The latch's swapped slots don't show once
+// slots are masked.
 // (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
 // declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
 // one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
@@ -2276,6 +2280,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // the ped arm, the lock-on's `return false` jumping to the last one, 20 masked as before; the ped arm jumping to the
 // other arm's store (40) or to its SetWeaponLockOnTarget (59); the spray can's lock-on jumping to the last return
 // true (32).
+// (dA, 2026-11-16) pair2's lead (the latch tie follows the dropped ranges' first-pass ids, as in 51b850) doesn't hold
+// here: 1 to 12 unused `int32 nPadN = 0;` ahead of the ped pool, and 1 to 16 at the function's top, each with asm9's
+// dead read in place, give the dead read's own bytes exactly (the latch's slots still swapped). As asm10 found, the two
+// pieces are ordered by their drop prios (pool -176, tv1617 -182), and pads move neither.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());

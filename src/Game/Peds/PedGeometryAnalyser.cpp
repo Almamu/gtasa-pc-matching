@@ -184,6 +184,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 }
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) With registers and esp slots masked: 34 lines, and none is a statement difference. The original
+// has MainVecPerp's `fld; fchs; fstp` between the Offset blocks' last store and the ABS tests, where this has it after
+// them, though libGTASA has no row for MainVecPerp between 517/518 (the ABS sums) and 521 (corners[0]). The rest is the
+// corners' stores (`lea [.. + 0ch]`, `+ 18h`, `+ 24h` and the member copies) scheduled at other places, and the
+// sphere loop's `lea`. No change made.
 // (steam3, 2026-11-14) Steam's VC10 build (60ddc0, `likely` pair: same calls and shape, 1099 against 1093 instructions)
 // stores the FLT_MAX bounds before it computes ped_base and ped_top, and sums OffsetWidth as Android writes it
 // (Width1 + Width2): both written so, VC10 166 -> 148 against Steam and cl 13 29 -> 23 masked. The rest of VC10's
@@ -230,6 +235,12 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // the multiply is at 466:34 and the doubling at :44. The sizes and lengths are plain `float` in the DWARF. The middle
 // operator of each Offset line has 3 characters on each side (aligned text, no room for brackets). All of these
 // together leave the draft at 23 masked, as cl ranks the operands of a `*` or `+` itself, so none is applied.
+// (dA, 2026-11-16) Pass 18's levers have no site here. Every DWARF local is declared in this text at its block (the
+// function's `i`, which the DWARF has as const 0, is the corners loop's), the inlined operators sit on the lines this
+// text has them on (462, 479-480, 492-493, 505-506, 521-524; the corners' two products once each, as clang's CSE leaves
+// them), and the DWARF's `int i;` is at 395 with the box loop's row at 396, so the FLT_MAX stores have no line after the
+// locals as in Android's text: they're in the row-less 381-388, ahead of ped_base (389), as written here. Both sphere-loop swaps (5f2213, 5f230d) come from the same
+// address after strength reduction (array + i * 20, reloaded from pColData after FromMultiply), so it stays by index.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,

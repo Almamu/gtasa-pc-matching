@@ -4292,6 +4292,10 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (asm27, 2026-11-16) With registers AND esp slots masked it's 24 lines, 12 in each inlined DoHeadLightEffect(1, ...),
+// and none is a statement: lightFxId1's `lea [esi + 7]` (6 for the other side) early here and at its push in the
+// original, dotProd's bits loaded before the fcomp in the original and at each push here, and the pushes scheduled
+// round those. The constants, flags, calls and arguments all agree, so x6e's exact requirement stands as the whole gap.
 // (x6e, 2026-11-16) Still 74. libGTASA's DWARF declares lightFxId1 and lightFxId2 at function scope (10357/10358,
 // outside the lexical block of the colour locals), and the standalone copy (6e0a50) works lightFxId1 out early
 // (`lea edi, [eax + ebx*2 + 4]`), so lightFxId1 declared in a block is invented and breaks 6e0a50. The location lists
@@ -4603,6 +4607,12 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (dC, 2026-11-16) Still 64. fLimit (the RC plane's LIMIT_RC_PLANE_FORM_LIFT * 0.008f) is not in libGTASA's DWARF (only
+// the static, at 3856 with no location), but writing the product at both uses instead is 66: cl keeps one stack temp
+// ([esp+14h]) either way, so fLimit stays. pPad, nType and the accelerate-minus-brake temporary: the colour log has
+// pPad's pieces at prio 20-24 with edi ebx ebp free taking edi (the picker tries edi first), and nType's long range
+// dropped at -187, so for the original's pPad in ebx something coloured ahead of pPad has to hold edi: nType (edi in
+// the original) needs a range that survives with a priority above pPad's.
 // (asm20, 2026-11-16) 377 -> 64 instructions off (46 with the frame masked, as before): the frame is the original's
 // but for what the colouring moves. From libGTASA's DWARF and columns: the Dodo's lift is kept in fRudderForceMag,
 // not fTailPlane (fRudderForceMag's location list has d0 from line 3642's vcvt to the ApplyMoveForce; its column 53

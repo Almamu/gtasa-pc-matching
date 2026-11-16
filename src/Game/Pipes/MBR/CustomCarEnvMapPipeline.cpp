@@ -870,6 +870,11 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // (ch25, 2026-11-13) ch23's variant with `transScale.y = 0.0f;` ahead of `transScale.x = 0.0f;` in either block (154 to
 // 153 differing instructions) is not the form: the original stores x and then y in both (mov [esp+44h], 0; mov
 // [esp+48h], 0 at 5d9b67 and 5d9cdb), as this does.
+// (asm27, 2026-11-16) Masked (registers and esp slots as one token each): 53 lines, of which 31 are the inlined
+// D3D9RenderNotLit and sub_5daac0; with w16a's auto_inline probe round the four helpers, 22, and none of them a
+// statement: bSpecMap in memory (its three byte stores), the bEnvMap2 block's ebx zero, and the reloads and colour-byte
+// load order that follow from those two picks. The constants, masks, calls and their arguments all agree. A ?: for
+// bSpecMap gives the same 22.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;

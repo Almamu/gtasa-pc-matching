@@ -904,6 +904,8 @@ void CMenuManager::PrintStats()
 }
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) With registers and esp slots masked too: 10 lines, x57's two CRect products and the alignment
+// jump. No statement difference (every constant, load, store and argument agrees), so the operand rank is all of it.
 // (pm3, 2026-11-16) Code unchanged. #2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
 // measured with the commute log and #2513's pool replay (slack.py): c0 (early temps) has slack 0 and deficit 32, c1
 // (locals, $T, inline params) slack 16 and deficit 16, and the last c1 pool ahead of the late temps (1376) is opened by
