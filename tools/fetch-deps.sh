@@ -34,14 +34,4 @@ fetch vc6 vs6sp5.exe https://archive.org/download/vcpp5/vs6sp5.exe \
   10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
 fetch vc6 vcpp5.exe https://archive.org/download/vcpp5/vcpp5.exe \
   96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
-# zlib's and libpng's original releases, compiled by tools/libsource.py. libpng's md5 is SourceForge's own
-fetch zlib-1.1.3 zlib-1.1.3.tar.gz https://zlib.net/fossils/zlib-1.1.3.tar.gz \
-  cae5847bc0e1cf113d3f70d037400da3e47c2e2b7b1c96b0b08447a5fbb906f4
-fetch libpng-1.0.12 libpng-1.0.12.tar.gz \
-  https://downloads.sourceforge.net/project/libpng/libpng10/older-releases/1.0.12/libpng-1.0.12.tar.gz \
-  e2ba46d58e7a1a7034d01a27da8ac1d189ae3fb233dbf06f0cf00e4d5d33645f
-# libjpeg 6b, which the game has among its own objects: IJG's own release. tools/libsource.py reads its sources out of
-# the archive and compiles them, nothing is unpacked (gtasa-android's thirdparty/jpeg-6b is these files with its
-# patches applied)
-fetch jpeg-6b jpegsrc.v6b.tar.gz https://www.ijg.org/files/jpegsrc.v6b.tar.gz \
-  75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d
+# zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)

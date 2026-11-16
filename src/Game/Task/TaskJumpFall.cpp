@@ -3124,7 +3124,8 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
         if (fRange2D < fRangeLimit)
         {
             vecDelta.z = 0.0f;
-            vecDelta *= 1.0f / CMaths::Max(0.1f, fRange2D);
+            // Android's /=: libGTASA inlines CVector::operator/= on this line (3843); `*= 1.0f / ...` is also exact
+            vecDelta /= CMaths::Max(0.1f, fRange2D);
             vecDelta *= 3.0f * (1.0f - fRange2D / fRangeLimit);
             pPlayerPed->ApplyMoveForce(vecDelta * 0.008f * THRUST_FULL * pPlayerPed->m_fMass * CTimer::GetTimeStep());
         }

@@ -1,8 +1,10 @@
-"""Library code linked from the user's own library files in deps/, as the original's linker took it from them.
+"""Library code linked from the user's own library files in deps/, as the original's linker took it from them, or
+compiled from a library's source committed in thirdparty/.
 
-config/libraries.csv names each library, the file of deps/ it's in, that file's sha256 and, for a library whose file is
-its source (a .tar.gz: libjpeg, libpng, zlib), the cl that compiles it (toolchain) and its flags, its members then being the objects libsource.py makes
-of it (jutils.obj of jutils.c). config/libraries/<library>.csv
+config/libraries.csv names each library and its path: for a proprietary one, the file of deps/ it's in, with that
+file's sha256; for an open-source one, its folder of thirdparty/ (libjpeg, libpng, zlib; no sha256, as
+tools/vendor-thirdparty.py checks the folder against the release), with the cl that compiles it (toolchain) and its
+flags, its members then being the objects libsource.py makes of it (jutils.obj of jutils.c). config/libraries/<library>.csv
 has a row per library function the exe has: its address, the label the rest of the build calls it by (none for one
 that IDA took for part of the function before it, so that functions.csv has no row of its own for it), the member of
 the archive and the section of that member it's in (numbered from 1, as dumpbin numbers them), the library's own name
@@ -10,7 +12,7 @@ for it, its slot's size and the fill after it. A member built with /Gy has a sec
 it has one .text for several of them, and then that section takes its first function's slot and the ones after it,
 their rows naming the same section, and only the last fill counts. A file of asm/ that starts in a slot is replaced.
 
-Nothing of a library is committed, and nothing of it is changed but what the build has to: each member a row names is
+Nothing of a library of deps/ is committed, and nothing of a library is changed but what the build has to: each member a row names is
 taken out of the archive, its placed sections get the name the script places them by (.f<address>, as a compiled
 function's), and the rest of it is discarded. What the placed code references outside the placed sections is still
 the asm's, the library's data above all: config/libraries/<library>-references.csv gives each such symbol the asm's
@@ -112,8 +114,8 @@ def members(path):
 
 
 def library_members(row, wanted):
-    """(name, data) of a library's members: an archive's, or for a source archive, the objects libsource.py compiles
-    from the files wanted names."""
+    """(name, data) of a library's members: an archive's, or for a folder of thirdparty/, the objects libsource.py
+    compiles from the files wanted names."""
     if libsource.is_source(row["path"]):
         return sorted(libsource.objects(row, wanted).items())
     return members(library_file(row))

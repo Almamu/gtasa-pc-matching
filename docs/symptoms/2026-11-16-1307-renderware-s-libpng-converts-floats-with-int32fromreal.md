@@ -16,3 +16,12 @@ apart in a library function, look for the `or ah, 0Ch` / `fldcw` pair around a `
 Also, when you take a reference's label from ld's map, remember that the map shows a COFF name without its leading underscore.
 `_free` is listed as `free`, so a symbol that's already the asm's own name (`_free`, `__setjmp3`) needs no reference row.
 Pointing it at the map's spelling leaves it undefined.
+
+**Since (lib7):** it's a patch now, `config/libraries/libpng/`. Its header gives the conversion as
+`#define int32fromreal(x) int32fromfloat((float)(x))`, around an `__inline` `int32fromfloat(float)` holding the `__asm`. The
+`(float)` has to be written at the call. As the parameter's own conversion, 5 of the 9 match, but `png_set_cHRM` (7d1870,
+its last result loaded after `info_ptr->valid` instead of before), `png_write_cHRM` (the next value's `fstp dword` after
+`png_save_uint_32`'s byte stores instead of before), `png_build_gamma_table` and `png_init_read_transformations` (an
+`fstp dword` after pow's `add esp, 10h` instead of before) are off by one instruction. The header also needs
+`#pragma function(pow)`, as rwplcore.h has: without it pow is the `__CIpow` intrinsic, and the two gamma functions come
+out 112 and 160 bytes short.

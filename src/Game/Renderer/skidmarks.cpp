@@ -125,8 +125,12 @@ void CSkidmarks::Update()
 // keeps the loop rolled (the unroller still sees it); with a second pointer that left 4 bytes, the first x sum's
 // operands (both pointer temporaries tie at rank c008), and a second dead store, of the first vertex's U by index,
 // turns that round too. The second pointer is the DWARF's `vert` reassigned (fm2: libGTASA's rows, see below).
+// (epsites, 2026-11-16) With `vert` reassigned the second dead store isn't needed: either one alone matches. With no
+// dead block every pSkidmark/aSkidmarks[C] mix is unrolled (1184-1364 bytes). Of Android's by-index reads, only the
+// switch's `aSkidmarks[C].Type` keeps the bytes (each other site alone: 24-540 bytes, no pair returns to 0).
 // The cases are in the original's order (bloody, muddy, sandy, default; Android's reads the colours crossed); the
-// alpha is stored back into the Int16 Brightness before packing, and the members are read through pSkidmark.
+// alpha is stored back into the Int16 Brightness before packing, and the other members are read through Android's
+// pSkidmark.
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
@@ -145,7 +149,7 @@ void CSkidmarks::Render()
         {
             RwRGBA skidColor = {0, 0, 0, 255};
 
-            switch (pSkidmark->Type)
+            switch (aSkidmarks[C].Type)
             {
             case SKIDMARKTYPE_BLOODY:
                 skidColor = SKID_COLOR_BLOOD;
@@ -215,15 +219,13 @@ void CSkidmarks::Render()
                                    pSkidmark->aPoints[Point].z + 0.1f);
                 RwIm3DVertexSetU(vert, 1.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
-                // FAKEMATCH (#2732): a dead debug block, no code; its constant stores addressed from the counter keep
-                // cl's unroller from copying the loop four times, and they renumber the loop's pointer temporaries so
-                // the first x sum loads SidesX first
+                // FAKEMATCH (#2732): a dead debug block, no code; its constant store addressed from the counter keeps
+                // cl's unroller from copying the loop four times (either vertex's store alone matches, epsites)
                 {
                     bool bDebug = false;
                     if (bDebug)
                     {
                         RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2 + 1], 1.0f);
-                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[Point * 2], 0.0f);
                     }
                 }
             }

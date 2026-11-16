@@ -283,8 +283,6 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     return resEntry;
 }
 
-#ifdef NONMATCHING
-
 /* The declaration element of a usage, which has to be there */
 #define D3D9FINDELEMENT(_n, _usage, _usageIndex)                                                                       \
     do                                                                                                                 \
@@ -297,56 +295,13 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
     }                                                                                                                  \
     while (0)
 
-/* CURRENT (stalecom, 2026-11-15): 1245 bytes, 151 masked instructions off (rank-drafts on 0233fa941); against the SDK
-   object, 507 instructions to its 514 since solo93 (61 with registers masked). The flow and the calls are the SDK's.
-   Rule: VC6's multi-pass colouring (#2648): each failed range is split and its pieces take the first free of esi,
-   edi, ebx in later passes, and VC6's weight rule decides which ranges fail (#2677,
-   docs/symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-*). Requirement: geometry's range coloured in a pass ahead
-   of resEntryHeader's and numStreams' pieces, so that the SDK's order comes out (geometry esi, numStreams edi,
-   resEntryHeader ebx; here resEntryHeader's long piece takes esi in the 4th pass, numStreams' edi in the 5th and
-   geometry ebx in the 6th); lockedSinceLastInst then reloaded from its slot through the lock loop, and the locals'
-   slots, which should follow the colouring (#2641). Evidence: rpskin.lib's skind3d9instance.obj has the game's
-   instructions exactly (514 of 514), so the gap is this source. No form found: #2648's textual-reference lever has no
-   backed form here (rwcol3, #2652: VC6 folds local copies of parameters and addresses before counting references),
-   and vc6spill (#2677) left it unchanged. Next lever: model the colouring's retry and split passes (ida/vc6r kit).
-   History (the figures in the older notes are out of date): */
-/* (sdk) Compiled with NONMATCHING and compared with the SDK object function by function, relocations named: 406
-   instructions off it, 199 with registers masked (ours 492 instructions, the SDK object 514); the calls are the same.
-   rpskinmatfx.lib's copy of skind3d9instance.obj is byte-identical. The first difference is the stream lock loop:
-   the SDK object keeps n in a slot and works `&resEntryHeader->vertexStream[n]` out each pass (`lea eax, [ecx + 1];
-   shl eax, 4; add eax, ebx`) and `&lockedVertexBuffer[n]` as `[esp + 4*ecx + 18h]`, where VC6 here walks two pointers;
-   writing `resEntryHeader->vertexStream[n].` at each use instead of the vertexStream local compiles the same */
-/* (free5, 2026-11-13) The SDK's own rpskin.lib skind3d9instance.obj (48 build 9044, the compiler the build uses) has the original's
-   instructions exactly (514 of 514, relocations aside), so the game has the SDK's code as built and the gap is in this
-   source (334 normalised instructions off). #2308's count of differences came from its script writing `[eax + 2*eax]`
-   and `[eax + eax*2]` differently and stopping at the first jump table. Not worked further in that pass */
-/* (rw4) Under VC6 the frame is now the original's (ebp frame aligned to 8, 0x1bc bytes), but 322 of 476 instructions
-   still differ: the resource entry header is in esi in the original (edi here), atomic in ebx (esi here), and the
-   locals' slots differ (a lea of [esp+0ch] against [esp+0c4h]) */
-/* (solo93, 2026-11-15) The declaration's element count goes into n, which the stream loops then count with: the
-   original's n is in the slot GetDeclaration was given (address taken, so VC6 keeps it in memory and works
-   &resEntryHeader->vertexStream[n] and &lockedVertexBuffer[n] out from it each pass, where a numElements of its own
-   left n in a register and walked two pointers). 259 lines off to 151 (61 with registers masked, 507 instructions
-   against 514). Left: geometry in ebx where the original has esi, resEntryHeader in edi for ebx, numStreams in esi for
-   edi, lockedSinceLastInst kept in ebx through the lock loop where the original reloads it from its slot, and the
-   locals' slots (lockedVertexBuffer at 14h against 18h, skin at 2ch against 10h); hoisting the blocks' declarations to
-   the top changes nothing */
-/* (from before the VC6 build, compiled with cl; rw4 has VC6's frame the original's) The frame: the original has an
-   ebp frame aligned to 8 bytes (push ebp / mov ebp, esp / and esp, -8, 0x1bc bytes of
-   locals), where cl gives it a plain esp frame of 0x1b4 bytes, so every slot and register differs. The flow and the
-   calls are the original's */
-/* (rwsweep, 2026-11-15) COLOURING and FRAME LAYOUT from the first block (252 off, 85 masked): geometry in ebx here
-   and esi in the SDK object (and resEntryHeader's pointer in edi here, ebx there), and the slots differ at once
-   (0x2c->0x10 x3, 0x30->0x24, 0x20->0x30). Not rotation (both are callee-saved coloured ranges). Requirement:
-   geometry's range ahead of the one that takes esi here, and the SDK's slot order; neither has a backed form yet */
-/* (rwcol2, 2026-11-15) The three swapped callee-saved registers are one colouring ORDER: the SDK object colours
-   geometry first (esi), then numStreams (edi), then resEntryHeader (ebx). Here VC6 runs about ten colouring passes,
-   and each split piece takes the first free of esi/edi/ebx in turn: resEntryHeader's long piece (id 49, prio 12,
-   weight 26) in the 4th pass, numStreams' (id 10, prio 15) in the 5th, and geometry's (id 69, prio 32, live from the
-   entry through the stream loops) in the 6th, when only ebx is left. So the gap is which ranges fail and get split
-   in the earlier passes, not their final priorities. It isn't an entry overlap: geometry's load is the first
-   instruction after the pushes in both objects. Requirement: geometry's range coloured in a pass ahead of
-   resEntryHeader's and numStreams' pieces */
+/* Matches rpskin.lib's skind3d9instance.obj (the game's bytes) under VC6 (asm26, 2026-11-16). What the earlier
+   colouring passes were missing was in the source, read off the SDK object with registers masked: the tangents' lock
+   mask is VERTICES | TEXCOORDSALL (`test ..., 0FF2h`), the texture coordinates loop counts with a variable of its own
+   (n, whose address GetDeclaration is given, is never stored there; with n the loop also indexed texCoords where the
+   SDK walks a pointer, and the frame came out 4 bytes off), lockedVertexBuffer is cleared with a memset (a zero of
+   its own, eax, apart from n's), and the remap clamp reads matrixRemapIndices through skin again after its store.
+   Then 369 -> 0 lines off; the remap pointer's order and the prelight's setup are tagged (#2854) */
 void
 _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RpHAnimHierarchy *hierarchy,
                               RwUInt32 lockedSinceLastInst)
@@ -387,8 +342,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 
     /* Lock the vertex buffers */
-    lockedVertexBuffer[0] = NULL;
-    lockedVertexBuffer[1] = NULL;
+    memset(lockedVertexBuffer, 0, sizeof(lockedVertexBuffer));
 
     for (n = 0; n < numStreams; n++)
     {
@@ -468,14 +422,17 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
         /* Each bone's first constant, 3 a bone */
         if (skin->skinSplitData.meshRLECount)
         {
-            RwUInt8 *matrixRemapIndices = skin->skinSplitData.matrixRemapIndices;
+            RwUInt8 *matrixRemapIndices;
             RwUInt32 numNodes;
 
-            if (matrixRemapIndices[0] >= hierarchy->numNodes)
+            if (skin->skinSplitData.matrixRemapIndices[0] >= hierarchy->numNodes)
             {
-                matrixRemapIndices[0] = 0;
+                skin->skinSplitData.matrixRemapIndices[0] = 0;
             }
 
+            /* FAKEMATCH (#2854): the SDK object reads the pointer through skin again after the clamp's store; the
+               order of these two assignments is only what VC6 needs */
+            matrixRemapIndices = skin->skinSplitData.matrixRemapIndices;
             numNodes = hierarchy->numNodes;
 
             for (n = 0; n < numNodes; n++)
@@ -531,7 +488,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 
     /* Tangents */
     if ((usageFlags & rpD3D9GEOMETRYUSAGE_CREATETANGENTS) &&
-        (lockedSinceLastInst & (rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKNORMALS | rpGEOMETRYLOCKTEXCOORDSALL)))
+        (lockedSinceLastInst & (rpGEOMETRYLOCKVERTICES | rpGEOMETRYLOCKTEXCOORDSALL)))
     {
         D3D9FINDELEMENT(declarationIndex, D3DDECLUSAGE_TANGENT, 0);
 
@@ -546,16 +503,18 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     /* Texture coordinates */
     if (numTextureCoords && (lockedSinceLastInst & rpGEOMETRYLOCKTEXCOORDSALL))
     {
-        for (n = 0; n < (RwUInt32)numTextureCoords; n++)
+        RwUInt32 i;
+
+        for (i = 0; i < (RwUInt32)numTextureCoords; i++)
         {
-            if (lockedSinceLastInst & (rpGEOMETRYLOCKTEXCOORDS1 << n))
+            if (lockedSinceLastInst & (rpGEOMETRYLOCKTEXCOORDS1 << i))
             {
-                D3D9FINDELEMENT(declarationIndex, D3DDECLUSAGE_TEXCOORD, n);
+                D3D9FINDELEMENT(declarationIndex, D3DDECLUSAGE_TEXCOORD, i);
 
                 _rpD3D9VertexDeclarationInstV2d(
                     declaration[declarationIndex].Type,
                     lockedVertexBuffer[declaration[declarationIndex].Stream] + declaration[declarationIndex].Offset,
-                    (const RwV2d *)geometry->texCoords[n], resEntryHeader->totalNumVertex,
+                    (const RwV2d *)geometry->texCoords[i], resEntryHeader->totalNumVertex,
                     resEntryHeader->vertexStream[declaration[declarationIndex].Stream].stride);
             }
         }
@@ -572,17 +531,20 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 
         D3D9FINDELEMENT(declarationIndex, D3DDECLUSAGE_COLOR, 0);
 
-        vertexBuffer = &lockedVertexBuffer[declaration[declarationIndex].Stream];
+        /* FAKEMATCH (#2854): this order of the five assignments, and the colour pointer as a local, are only what VC6
+           needs (the SDK object works the colour argument out ahead of the vertex count) */
         offset = declaration[declarationIndex].Offset;
         stride = resEntryHeader->vertexStream[declaration[declarationIndex].Stream].stride;
-
         numMeshes = resEntryHeader->numMeshes;
         instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        vertexBuffer = &lockedVertexBuffer[declaration[declarationIndex].Stream];
 
         do
         {
+            const RwRGBA *color = geometry->preLitLum + instancedData->minVert;
+
             instancedData->vertexAlpha = _rpD3D9VertexDeclarationInstColor(
-                *vertexBuffer + offset + instancedData->minVert * stride, geometry->preLitLum + instancedData->minVert,
+                *vertexBuffer + offset + instancedData->minVert * stride, color,
                 instancedData->numVertices, stride);
 
             instancedData++;
@@ -600,6 +562,18 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
+#ifdef NONMATCHING
+/* (asm26, 2026-11-16) The tangents' stream test is `usageFlags & (DYNAMICPOSITIONS | DYNAMICTEXCOORDSALL)` (`test
+   eax, 0FF2h` in the SDK object), as in D3D9AtomicDefaultInstanceCallback; it had DYNAMICNORMALS too. What's left
+   starts in the CPU-skinned branch: the SDK object doesn't fold the normals' `stride += sizeof(RwV3d)` and
+   `geometryFlags |= rpGEOMETRYLOCKNORMALS` into the positions' stores (`add [ebp+8], eax` and `or word ptr [ebp+0ch],
+   cx`, with 12 in eax and 4 in ecx, and declaration[1].Offset from that 12), where VC6 here stores 24 and 6 as
+   immediates. With the 4 and 12 kept in registers there, numStreams loses its register to them, as in the SDK object:
+   writing the positions' two stores through resEntryHeader->vertexStream[0] stops the folding and gives numStreams
+   its edx pieces (375 -> 216 lines off), but with resEntryHeader's longer addresses (1867 bytes against 1824), so
+   it's the folding that has to stop, not the base. 162 arrangements of the bases, the Offset's source and the
+   statement order of that branch fold or are worse. Requirement: a form of the CPU-skinned positions and normals that
+   VC6 doesn't constant-fold through memory */
 /* (zcmp, 2026-11-14) The zero-compare hunks: here the destroy loop's zero (eax) lives on through the
    `skin == NULL || useVertexShader || !hasHierarchy` test (`cmp ecx, eax`, `cmp [ecx+20h], eax`, `cmp [esp+0c8h],
    eax`) and the second skin test makes another zero (`xor ecx, ecx; cmp eax, ecx`), where the SDK object loads each
@@ -770,8 +744,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         /* Tangents */
         if (usageFlags & rpD3D9GEOMETRYUSAGE_CREATETANGENTS)
         {
-            stream = (usageFlags & (rpD3D9GEOMETRYUSAGE_DYNAMICPOSITIONS | rpD3D9GEOMETRYUSAGE_DYNAMICNORMALS |
-                                    rpD3D9GEOMETRYUSAGE_DYNAMICTEXCOORDSALL))
+            stream = (usageFlags & (rpD3D9GEOMETRYUSAGE_DYNAMICPOSITIONS | rpD3D9GEOMETRYUSAGE_DYNAMICTEXCOORDSALL))
                          ? 0
                          : numStreams - 1;
 

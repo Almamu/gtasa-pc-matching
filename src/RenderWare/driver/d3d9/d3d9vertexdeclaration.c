@@ -1484,6 +1484,16 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
    greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
    History: */
+/* (asm26, 2026-11-16) With registers and slots masked, 189 lines are still off, and two of them are shapes, not
+   registers. (1) The strip arms' minVert: the SDK object loads it in each arm after the list test (`mov edi, [edi+4]`
+   in the list arm, `mov esi, [edi+4]` in the even arm) and once more where the strip arms join (`mov edx, [edi+4];
+   add esi, edx`, c's add merged by cross-jumping), where VC6 here hoists one load above the list test's `jne`. So
+   the SDK's minVert temporary is dropped and cut into reloads, with the triangle's indices pointers taking the
+   registers (n + 1's in ebp, n + 2's in edx); a shared `a/b/c += minVert` after the strip arms is 408 lines (944
+   bytes). (2) The x tangent's block stores cp.y and reads it back (`fstp [esp+40h]` ... `fmul [esp+40h]`), keeping
+   cp.x on the stack (`fdivr fOne`), where the y and z blocks store cp.x and keep cp.y, as ours does in all three;
+   bracketing cp.y there gives 179 masked, a volatile cp.y read 161 (but 960 bytes). The minVert reloads and the
+   tangents spill are both what more pressure in the inner loop gives, so the colouring requirement above stands */
 /* (zcmp, 2026-11-14) The scan's zero-compare hunk here is the loop bound (`cmp eax, ecx; jl`, a count in a
    register), not a compare with 0: nothing for the zero-compare rule; the frame and meshHeader's register come first */
 /* (rw4; its figures are old) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50,

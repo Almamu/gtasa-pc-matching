@@ -28,14 +28,6 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
 
-# zlib's and libpng's releases stay archives: tools/libsource.py reads their sources out of the archives at build time
-sha256sum -c <<'SUMS'
-cae5847bc0e1cf113d3f70d037400da3e47c2e2b7b1c96b0b08447a5fbb906f4  deps/zlib-1.1.3/zlib-1.1.3.tar.gz
-e2ba46d58e7a1a7034d01a27da8ac1d189ae3fb233dbf06f0cf00e4d5d33645f  deps/libpng-1.0.12/libpng-1.0.12.tar.gz
-SUMS
-# libjpeg 6b stays packed: tools/libsource.py reads its sources out of the archive at build time
-echo "75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d  deps/jpeg-6b/jpegsrc.v6b.tar.gz" | sha256sum -c
-
 # VC6 SP5 with the Processor Pack, RenderWare's compiler: no setup either, just the five files cl needs
 mkdir -p deps/vc6/BIN deps/vc6/image
 7zz e -y -bso0 -bsp0 -odeps/vc6/image deps/vc6/VCP600ENU1.7z "*/image/VCP600ENU1.mdf"

@@ -694,6 +694,15 @@ fail:
     return NULL;
 }
 
+/* (rw7, 2026-11-16) vc6rot's rothook picks, per arm: here `lea &version` eax, flags ecx, next arm's lea edx. The SDK
+   object has lea eax and flags edx in every arm and `lea ecx` in its one bad-version block, which on the eax-ecx-edx
+   rotor is three turns per arm in the order lea, error block, flags: an RWERROR in each arm, walked between the
+   version test and the read, then cross-jumped into one block (the deleted copies' turns are the missing ones). VC6
+   here always walks the read first when the test is one `||` (or `&&`, or `!(... && ...)`) with the error in either
+   arm, with or without `goto fail`, so the copies get different registers and merge pairwise (77); nested ifs are
+   85. Two separate ifs, one per bound, do walk their error blocks inline, ahead of the read (lea eax, errors ecx and
+   edx, flags eax: 95). Android's RwMem* statements change nothing (71). Requirement: one error block per arm, walked
+   ahead of the read. */
 /* (rwworld, 2026-11-15) VC6 canonicalises the goto graph here: 18 arrangements (each subtree's store and NULL test in
    the arms or after them; the bad-version RWERROR at one label after the success return, in every arm, or once inside
    the right plane arm's version test with the others jumping to it; success as `if (right) return`, as
