@@ -121,6 +121,11 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (asm13, 2026-11-16) The re-read limit is an address-taken parameter: `if (0) { EscapeTriPlantLocals(&numTriPlants); }`
+// (#2712's escape, to a declared function) keeps TriIdx counting up in its slot against numTriPlants re-read from
+// [esp+54h], as the original does, but still one pointer (81 masked; with v2 and v3 escaped too, 73, as slots the
+// original has; with TriIdx or v1 escaped, 101-102; as a `for`, 126; v2 and v3 non-const, 81). So an escaped
+// numTriPlants gives the limit half of the loop end; the three pointers are still open.
 // (unroll, 2026-11-15) Partial, for the pair refusal: the C824 set is filled by the loop optimiser's
 // induction-variable rewrite (C2 1074650f, which older notes call loop_unroll; it isn't the unroller), which adds two
 // symbols per rewrite at 10747f70; it starts empty for each function, and inner loops are optimised first, so an

@@ -831,6 +831,9 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // the test goes) are all straightened before the scheduler runs (the log has `merge`, `pull` and `copy` ahead of
 // `sched`; only `order final` after it), and a frame local's load never depends on stores through pMatrix, so Right
 // can't gain successors (its address stored in a static pointer changes nothing).
+// (asm13, 2026-11-16) A label after the pos copy kept by a late-folded `if (bDebug) goto CopyRest;` (after Up's
+// Normalise, before the pos copy or before pos.z): 5 bytes, and the block log's `order regs` has no label there, so the
+// blocks are joined again once the flag folds, before register allocation.
 // (asm9, 2026-11-16) An empty `__asm { }` after the pos copy or after tx's copy changes nothing (5 bytes), and `__asm nop` there rewrites the function (197 bytes).
 // (asm2, 2026-11-15) `__assume(pFrame != 0);` after the pos copy, to end the block with no instruction, rewrites the
 // whole case (it differs from +44 on).
