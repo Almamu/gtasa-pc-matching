@@ -5774,61 +5774,37 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
     matrix.UpdateRW();
 }
 
-#ifdef NONMATCHING
-// Android's: here so the matching build doesn't emit them
 float TOWTRUCK_ROT_ANGLE = 0.4f;
 float TOWTRUCK_WIRE_LENGTH = 1.0f;
-static float CEMENT_TILT_ANGLE = -0.17453294f;
-static float CEMENT_ROT_SPEED_MULT = 0.02f;
+static const float CEMENT_TILT_ANGLE = -0.17453294f;
+static const float CEMENT_ROT_SPEED_MULT = 0.02f;
 
-/* 0x23b7 bytes against the original's 0x2320. PC's (done): no MobileSettings test on the taxi light, no dummy case (an
-   arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) and the siren colours zeroed
-   inside the siren block and only the non-zero ones set in each case (which also copies both siren positions through
-   a temporary, as the original does); the wheel particles' status test is PHYSICS, PLAYER, PLAYBACKFROMBUFFER, SIMPLE
-   one by one; their flags are added (`inc`, `add 2`); the front-wheel flag 4 is set when bDoFrontSkidSmoke is false,
-   which starts false and is set when a rear wheel skids; the model tests are -2, 539, 441 and 441, -2, 432; a bouncing
-   panel is tested `> -1`. Still different: the siren colours are stored in each case, where the original keeps them
-   in registers and stores them in two shared tails, and much after that (stack slots, block order, a vector sum's
-   operand order that neither order of the source changes). PC's
-   data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
-   21, 0 and 22 where Android has CAR_MISC_B, C and D */
-// (asm19, 2026-11-16) 436 -> 163 (284 -> 12 with the frame masked), the same instruction count as the original now.
-// Read off the bytes: the component switch after the wheel matrices is an if/else chain in its case order (the
-// original compares `ax` with 424, 486, 524, 443, 525, 531, 530, 532, 568 || 434, 432 || 601, 407, 477, where a switch
-// of those cases is a jump table); the buggy's table is PC's {CAR_MISC_B, CAR_NULL, CAR_MISC_C} (8d31f0), walked three
-// times with the empty entry skipped and line i, and its transmission is CAR_MISC_D's; the hydraulics test takes the two
-// flags one by one and only cars (`test eax, eax` on the type); the siren's case 407 sets all six colours as Android
-// does (the original's `xor cl, cl` for Blue2 there, which lets the cases share their colour stores); the siren state is
-// masked as it's assigned (`and al, 3; movzx`), and the `> 412` fade is an else of the `< 100` one (no second test after
-// the first block, whose last product cross-jumps into the second's; libGTASA's columns have it as an `if` of its own).
-// Backed by libGTASA's DWARF: the two gas-pedal tests multiply the time step in each arm (its inlined GetTimeStep is
-// on the line after each test, 7794 and 7951, not on Android's later multiply). Unbacked, read off the bytes only: the
-// tow truck's `fRotAngle *= -1.0f;` ahead of the hitch calls (the original's `fmul -1` stored back to fRotAngle's slot
-// before them, and `fadd` after the ASin), and the combine's `-CMaths::ATan2` with `fAngX + PI` (its `fchs` before the
-// store). Left: the frame (slots from the first float on, one disp32 more), the siren zeroes' registers (cl, dl, al
-// against our dl, al, cl), orien[]'s offset, the first ASin's `fadd` one place early, the second's argument stored and
-// reloaded with the dot product kept under it, and two scratch-register turns (6ac720 and the tail).
-// Not that: the colours declared at the top (the DWARF's line 7179) with or without initialisers, or every case setting
-// all six (Android's): 382-450; the DWARF's two-statement ASins (`fTempDist = DotProduct(...);` then `ASin(fTempDist /
-// ...)`) give the same bytes.
-// (steamw, 2026-11-14) Steam's VC10 build (6d8e40, certain) as a witness: both gas tests are `CMaths::Abs(GetGasPedal())
-// > 0.0f` (both exes `fabs; fcomp`, 1.0 against fZero; cl 13 444 -> 438 masked, VC10 727 -> 709). Both exes then load
-// the time step and multiply it by the constant in each arm (Steam with double constants, (double)0.5f and
-// (double)0.3f); `GetTimeStep() * (Abs(...) > 0.0f ? 0.5f : 0.3f)` changes neither compiler's code. Steam keeps the
-// siren colours in registers with two shared tails as 1.0 does, and copies each siren position from a temporary per
-// case; the rest is block order and slots.
-// Triage (tri3, 2026-11-13): slots (frame sort), L. The first difference is pColData (edi, GetColModel()->m_pColData) at
-// [esp+90h] against the original's [esp+70h]; the frame is over 128 bytes, so its slots are sorted by references per
-// byte, and frame-model.py original lines up only 68 of 583 named operands (matrix alone sits in 12 of the original's
-// slots): the structure differences come first. The model 486 case now reads DOZER_COL_ANGLEMULT (ch17's lead,
-// unk_871010), which changes no instruction.
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+/* PC's, where Android's text differs (read off this binary's bytes): no MobileSettings test on the taxi light, no dummy
+   case (an arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) with only the non-zero
+   colours set (case 407 sets all six, as Android's: the original's `xor cl, cl` for Blue2), the colours zeroed inside
+   the siren block, the siren state masked as it's assigned and the `> 412` fade an else of the `< 100` one; the wheel
+   particles' status test is PHYSICS, PLAYER, PLAYBACKFROMBUFFER, SIMPLE one by one, their flags added, flag 4 set when
+   bDoFrontSkidSmoke is false; the model tests are -2, 539, 441 and 441, -2, 432; a bouncing panel is tested `> -1`; the
+   component switch is an if/else chain in its case order (the original compares `ax` with each, where a switch of
+   those cases is a jump table); the buggy's table is PC's {CAR_MISC_B, CAR_NULL, CAR_MISC_C} (8d31f0) with CAR_MISC_D's
+   transmission; the hydraulics test takes the two flags one by one and only cars. GAME_VELOCITY_CONST is a global
+   (c1bff0). Backed by libGTASA: the colours declared at the top (the DWARF's line 7179); the gas-pedal arms multiply the
+   time step (its inlined GetTimeStep on the line after each test, 7794 and 7951); the tow truck's fRotAngle is set from
+   the first ASin (its location list is s16 to the vsub, then the vsub's d0) by a compound assignment at column 15 of
+   line 7855, `fRotAngle += CMaths::ASin(fTempDist / TOWTRUCK_WIRE_LENGTH)` ('/' at 41, the constant at 43), so it was
+   negated before (PC's `fmul -1` stored back, the only row-less line ahead being 7848), with fTempDist the dot product
+   (its d0 ranges end at each vdiv and vneg) and line 7859's `-fTempDist / TOWTRUCK_WIRE_LENGTH` ('-' at 30, '/' at 41)
+   assigned to fRotAngle (fTempDist there gives 117 instructions off); the forklift's node test is the else-if's `&&`
+   (7880: the test at column 10, m_aCarNodes at 51, and its body at the chain's depth; PC's false branch is the next
+   model compare); the combine's `-CMaths::ATan2(fAveWheelZ - wheelPosn.z, posn.y - wheelPosn.y)` (7908: fAveWheelZ at
+   32 after a 15-character `-CMaths::ATan2(`) and `fAngX + PI` (7911: the add at 66); PACKER_COL_ANGLEMULT and
+   FORKLIFT_MOVE_MULT by name, first (7779, 7840, 7885: the product at their name's end, PC's reads of 87100c and
+   871014). CEMENT_TILT_ANGLE and CEMENT_ROT_SPEED_MULT are read-only (871050, 871054). */
 void CAutomobile::PreRender()
 {
     CVector SirenCoors, SirenCoorsL, SirenCoorsR;
     UInt8 SirenNum, SirenState;
+    UInt8 Red1, Green1, Blue1, Red2, Green2, Blue2;
 
     CVehicle::PreRender();
 
@@ -5853,7 +5829,8 @@ void CAutomobile::PreRender()
             if (ratio > 0.0f)
                 fHeight -= m_fSuspensionLength[i] * ratio;
 
-            if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && fHeight > m_aWheelSuspensionHeights[i])
+            // a literal 1.0f: the original reads the shared 1.0f (858624), not BILLS_EXTENSION_LIMIT's copy (870fd0)
+            if (m_aWheelRatios[i] < 1.0f && fHeight > m_aWheelSuspensionHeights[i])
             {
                 m_aWheelSuspensionHeights[i] = fHeight;
             }
@@ -6006,7 +5983,9 @@ void CAutomobile::PreRender()
     case 599:
         if (m_nVehicleFlags.bSirenOrAlarm)
         {
-            UInt8 Red1 = 0, Green1 = 0, Blue1 = 0, Red2 = 0, Green2 = 0, Blue2 = 0;
+            // FAKEMATCH (#2782): the bytes zero the colours here with Blue2's zero defined before Green2's; the text
+            // is a guess
+            Red1 = Green1 = Blue1 = Red2 = Green2 = Blue2 = 0;
             // SirenCoorsL is the one at +x: the order of the products below fixes which is which
             switch (GetModelIndex())
             {
@@ -6299,7 +6278,7 @@ void CAutomobile::PreRender()
             matrix.SetRotate(orien[0], orien[1], orien[2]);
 
             if (GetModelIndex() == 544)
-                matrix.RotateX(m_nSuspensionHydraulics * -0.0001f);
+                matrix.RotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
 
             matrix.Translate(posn);
             matrix.UpdateRW();
@@ -6363,7 +6342,7 @@ void CAutomobile::PreRender()
     }
     else if (GetModelIndex() == 443)
     {
-        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, m_nSuspensionHydraulics * -0.0001f, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
     }
     else if (GetModelIndex() == 525)
     {
@@ -6371,19 +6350,21 @@ void CAutomobile::PreRender()
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
         if (m_pVehicleBeingTowed)
         {
-            CVector vecDelta, vecTemp;
             fRotAngle *= -1.0f;
 
+            CVector vecDelta, vecTemp;
             if (m_pVehicleBeingTowed->GetTowHitchPos(vecDelta, true, this) &&
                 GetTowBarPos(vecTemp, true, m_pVehicleBeingTowed))
             {
                 vecDelta -= vecTemp;
 
-                float fTempDist = CMaths::ASin(DotProduct(vecDelta, GetMatrix().GetForward()) / TOWTRUCK_WIRE_LENGTH);
-                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fTempDist + fRotAngle, true);
+                float fTempDist = DotProduct(vecDelta, GetMatrix().GetForward());
+                fRotAngle += CMaths::ASin(fTempDist / TOWTRUCK_WIRE_LENGTH);
+                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotAngle, true);
 
-                fTempDist = CMaths::ASin(-DotProduct(vecDelta, GetMatrix().GetRight()) / TOWTRUCK_WIRE_LENGTH);
-                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Y, fTempDist, false);
+                fTempDist = DotProduct(vecDelta, GetMatrix().GetRight());
+                fRotAngle = CMaths::ASin(-fTempDist / TOWTRUCK_WIRE_LENGTH);
+                SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Y, fRotAngle, false);
             }
         }
         else
@@ -6403,20 +6384,17 @@ void CAutomobile::PreRender()
         float fRotAngle = TOWTRUCK_ROT_ANGLE * m_nSuspensionHydraulics / TOWTRUCK_HOIST_DOWN_LIMIT;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
     }
-    else if (GetModelIndex() == 530)
+    else if (GetModelIndex() == 530 && m_aCarNodes[CAR_MISC_A])
     {
-        if (m_aCarNodes[CAR_MISC_A])
-        {
-            // GetModelIndex() (its inlined copy indexes the table with the switch's register)
-            CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-            RwFrame *pTempFrame = CClumpModelInfo::GetFrameFromId((RpClump *)pModelInfo->GetRwObject(), CAR_MISC_A);
-            CVector vecMovedPos(RwFrameGetMatrix(pTempFrame)->pos);
-            vecMovedPos.z += m_nSuspensionHydraulics * 0.0006f;
+        // GetModelIndex() (its inlined copy indexes the table with the switch's register)
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+        RwFrame *pTempFrame = CClumpModelInfo::GetFrameFromId((RpClump *)pModelInfo->GetRwObject(), CAR_MISC_A);
+        CVector vecMovedPos(RwFrameGetMatrix(pTempFrame)->pos);
+        vecMovedPos.z += FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;
 
-            matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]), false);
-            matrix.SetTranslateOnly(vecMovedPos);
-            matrix.UpdateRW();
-        }
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]), false);
+        matrix.SetTranslateOnly(vecMovedPos);
+        matrix.UpdateRW();
     }
     else if (GetModelIndex() == 532)
     {
@@ -6518,7 +6496,6 @@ void CAutomobile::PreRender()
                                 m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], posn, false);
     }
 }
-#endif
 
 // PC computes the splash colour and throws it away, so only the three CTimeCycle calls and the rand are left. Its frame
 // follows the EH alias rule (docs/decompiling.md#exception-handlings-aliases): the last block in source order that

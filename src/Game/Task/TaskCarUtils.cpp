@@ -1512,9 +1512,9 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             else if (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS ||
                      pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS)
             {
-                fBlendDelta = 1.0f < 2.0f * (pAnim->GetCurrentTime() / pAnim->GetTotalTime())
-                                  ? 1.0f
-                                  : 2.0f * (pAnim->GetCurrentTime() / pAnim->GetTotalTime());
+                // Android's MIN: libGTASA puts the divide and the doubling at one column (2486:19); same code as the
+                // ternary written out
+                fBlendDelta = MIN(1.0f, 2.0f * pAnim->GetCurrentTime() / pAnim->GetTotalTime());
             }
             else
                 fBlendDelta = 0.0f;

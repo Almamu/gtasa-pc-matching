@@ -4290,6 +4290,19 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (x6e, 2026-11-16) Still 74. libGTASA's DWARF declares lightFxId1 and lightFxId2 at function scope (10357/10358,
+// outside the lexical block of the colour locals), and the standalone copy (6e0a50) works lightFxId1 out early
+// (`lea edi, [eax + ebx*2 + 4]`), so lightFxId1 declared in a block is invented and breaks 6e0a50. The location lists
+// add nothing for the inlined copies: lightFxId1 is in r0 from `adds r0, r6, #4` (lightFxId2 + 4) to the call, dotProd
+// in d8 from the dot product to the end. CORRECTION to the notes below: a DROPPED range of `this + k` is not given a
+// stack slot. Its def is done again at its use: ours drops lightFxId2 (prio -11), and its piece (prio 68, weight 4)
+// takes eax at the call, which is `lea eax, [esi + 3]`. So the original's `lea eax, [esi + 7]` is lightFxId1 dropped,
+// not lightFxId1 with no range. EXACT REQUIREMENT: lightFxId1 (prio 12, order 906/581, free ebx ebp) must lose both
+// registers before its turn, ebx to dotProd's integer range and ebp to the type's $T (`mov ebp, [esi + 594h]`). Ours has
+// the type at prio 10 (below lightFxId1), and dotProd's range already without ebx when colG (prio 34) takes ebp, so it
+// is dropped and its pieces start at each push. Probe (lightFxId1 removed, 6e0a50 75 masked off): the type falls to prio
+// 8 and loses ebp to TheCamera's global range (prio 8, order 870 > 803), and 449's piece takes ebp (84 masked).
+// Volatile bUseFR/FL/RR/RL (probe, 242) still leave `lea ebp, [esi + 7]`, so the byte ranges aren't what holds ebx.
 // (wl13b, 2026-11-16) Still 74. Dead flag blocks (DD4.3) reading plain members m_vehicleType, pHandling->hFlags,
 // matVehicle.xy/yy or TheCamera.LODDistMultiplier, singly or both orders, at the function's top or just ahead of the
 // first DoHeadLightEffect(1, ...): byte for byte the same code, so numbering isn't the lever. lightFxId1 declared in
@@ -4588,6 +4601,13 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (asm20, 2026-11-16) 377 -> 64 instructions off (46 with the frame masked, as before): the frame is the original's
+// but for what the colouring moves. From libGTASA's DWARF and columns: the Dodo's lift is kept in fRudderForceMag,
+// not fTailPlane (fRudderForceMag's location list has d0 from line 3642's vcvt to the ApplyMoveForce; its column 53
+// is a 15-character operand), and the upright wind tilt arm stores the negated clamp, `fForceOffset = -MIN(...)` (line
+// 4001: MIN at 21; 4002: `pFlyingHandling->fAttackLiftMult*fForceOffset*m_fTurnMass*` from 20, fForceOffset at
+// 53), with `float fForceOffset = 0.0f;` (its location starts as the constant 0). Those two moved fRudderForceMag
+// and fForceOffset into the original's slots. The products' order in the four tilt calls changes no byte.
 // (steam3, 2026-11-14) Steam's 712740 is this function (`likely` pair: same calls and case shapes, 3589 against VC10's
 // 3597 instructions, 152 off). Steam computes the Dodo's two angles of attack as one expression each, the dot product
 // times -1.0 divided straight by the magnitude (`fmul -1.0; fdiv [mag]`, no store between): written so, cl 13 405 ->
@@ -4686,13 +4706,13 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             (fAngleOfAttack * 0.002f + fTailPlane * 0.001f) * fRudderForceMag * m_fTurnMass * CTimer::GetTimeStep();
         ApplyTurnForce(vecRudderForce, vecRudderArm);
 
-        fTailPlane = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
+        fRudderForceMag = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
         if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE) &&
-            fTailPlane > CTimer::GetTimeStep() * 0.008f * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
+            fRudderForceMag > CTimer::GetTimeStep() * 0.008f * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
             // Capped at 90% of gravity: the original multiplies the double-converted time step by 0.9 * 0.008f folded
             // in double (0.0072000003) and the mass.
-            fTailPlane = 0.9 * 0.008f * CTimer::GetTimeStep() * m_fMass;
-        vecRudderForce = fTailPlane * GetMatrix().GetUp();
+            fRudderForceMag = 0.9 * 0.008f * CTimer::GetTimeStep() * m_fMass;
+        vecRudderForce = fRudderForceMag * GetMatrix().GetUp();
         vecRudderArm = 2.0f * GetMatrix().GetUp() + vecCOM;
         ApplyMoveForce(vecRudderForce);
         ApplyTurnForce(vecRudderForce, vecRudderArm);
@@ -4981,20 +5001,20 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             ApplyMoveForce(vecLift * 0.008f * fThrottleMult * m_fMass * CTimer::GetTimeStep());
         }
 
-        float fForceOffset;
+        float fForceOffset = 0.0f;
         if (GetMatrix().GetUp().z > 0.0f)
         {
             CVector vecTempUp(0.0f, 0.0f, 1.0f);
             vecTempUp += pFlyingHandling->fWindMult * CWeather::WindDir;
             vecTempUp.Normalise();
-            fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
-                               MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetRight(), vecTempUp)));
-            ApplyTurnForce((-fForceOffset) * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+            fForceOffset = -MIN(pFlyingHandling->fFormLiftMult,
+                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetRight(), vecTempUp)));
+            ApplyTurnForce(pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetRight() + vecCOM);
-            fForceOffset = MIN(pFlyingHandling->fFormLiftMult,
-                               MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetForward(), vecTempUp)));
-            ApplyTurnForce((-fForceOffset) * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+            fForceOffset = -MIN(pFlyingHandling->fFormLiftMult,
+                                MAX(-pFlyingHandling->fFormLiftMult, DotProduct(GetMatrix().GetForward(), vecTempUp)));
+            ApplyTurnForce(pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetForward() + vecCOM);
         }
@@ -5002,12 +5022,12 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             fForceOffset =
                 GetMatrix().GetRight().z < 0.0f ? pFlyingHandling->fFormLiftMult : -pFlyingHandling->fFormLiftMult;
-            ApplyTurnForce(fForceOffset * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+            ApplyTurnForce(pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetRight() + vecCOM);
             fForceOffset =
                 GetMatrix().GetForward().z < 0.0f ? pFlyingHandling->fFormLiftMult : -pFlyingHandling->fFormLiftMult;
-            ApplyTurnForce(fForceOffset * pFlyingHandling->fAttackLiftMult * CTimer::GetTimeStep() * m_fTurnMass *
+            ApplyTurnForce(pFlyingHandling->fAttackLiftMult * fForceOffset * m_fTurnMass * CTimer::GetTimeStep() *
                                GetMatrix().GetUp(),
                            GetMatrix().GetForward() + vecCOM);
         }

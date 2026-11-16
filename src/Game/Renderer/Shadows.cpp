@@ -778,6 +778,20 @@ void CShadows::SetRenderModeForShadowType(UInt8 ShadowType)
 }
 
 #ifdef NONMATCHING
+// (x70, 2026-11-16) Unchanged; measured with the pool hooks (sym/free). Corner 0's y members are made in C2's late split
+// pass as copy pairs (6 $Ts x y,z per dot product, the FIRST dot product statement taking the lower numbers whichever of
+// U and V it is), so each number is the live count of locals-class symbols plus its place in the pass. Moving them needs
+// a locals-class change AHEAD of the corners, and the main pass doesn't care about +-1 there (a named float local in
+// corner 0 shifts every number by 1 and stays at 750 bytes / 40 masked; the CVector local's 1551 bytes were its frame,
+// sub esp 0xf8). Two fewer such symbols give the original's V term order: declaring MaxDeltaX/MaxDeltaY once at the
+// top and assigning them in both passes takes V's y members to 1370/1362 (1370 + 2 * 1362 = 4094, rank fff0 over x's
+// c190) and every other dot product keeps its order, 750 -> 733 bytes, 40 -> 38 masked. libGTASA's DWARF declares both
+// inside the RenderShadowNum block (1659/1660), so that form is invented and isn't applied. What's left is scheduler
+// region 51 (corner 0's U): the original issues the RGBA's last `or edx, ecx` before U's `fstp [edi+28]`; ours puts it
+// a cycle later because U's assignment #615 takes the integer unit's slot in that cycle. In the simulator, the region
+// gives the original's order without the #615 between the `+ 1.0f` and the `* 0.5f` (it stays when U is split into two
+// statements) or with one more #615 before the fstp, but an extra bracket round U opens a pool (x members +32) and moves
+// the region's end, 42 masked. Tried on top: brackets on U/V, U split, U written into the setter, MaxDelta written out.
 // (w13a, 2026-11-16) Unchanged. Brackets round a bare local, a member or a constant ((Z), (SideX), (SideSqr), (0.5f),
 // one extra pair round the RGBA's product) leave no #615 node. The region cut isn't the first difference: the original
 // starts the first corner's V dot product with its y term, which the edges (fmul x -> fld y, latency 0) don't let the

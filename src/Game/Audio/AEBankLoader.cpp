@@ -149,6 +149,17 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (wl14b, 2026-11-16) Why no form of this shape can win the tie: pSound and NextOffset are both defined once in each
+// arm (the same blocks, so the same 48), and in the join block (w 2, n 14) pSound has two references (the two
+// BankOffset reads, 112) where NextOffset has three (the sub's use, the sub's result coalesced into it and the copy to
+// Size, 168), so NextOffset or Size is always coloured ahead of pSound and takes eax on the all-zero tie. The original
+// therefore needs one of: the sub's result coalesced into Size instead of NextOffset (NextOffset then 104 < 160), which
+// cl only does when NextOffset is still used after that statement (a dead bDebug read of NextOffset is folded before
+// the allocator: no change in the colour log); an ecx preference for the first of NextOffset/Size; or that range
+// interfering with an eax range coloured before it (tv294, Malloc's result, prio 224, isn't live there). Measured, no
+// closer: volatile reads of NextOffset (95 masked, frame changes), of pSound->BankOffset in Size (62) or in the Offset
+// update (66; in the colgap order 65, the same colour lines as the plain reload), and the whole join tail written in
+// both arms (not cross-jumped back: 401 bytes). PC-only, so libGTASA has no location list for this function.
 // (asm4, 2026-11-15) In sweep10's NumBytes-first order the exact need is pSound coloured before Size: Size (336, order
 // 252) is first with every register free and takes eax on the all-zero tie, so pSound needs 337 or more (it has 160:
 // four more def/uses in the join block) or Size an ecx preference. No-code probes leave it: KeepIt round pSound,
