@@ -4607,6 +4607,14 @@ float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 #ifdef NONMATCHING
+// (mA, 2026-11-16) 64 -> 20, from a read with registers and stack slots both masked (two statements): the Harrier's lift
+// in the helicopter arm is `Cos * GetForward() + Sin * GetMatrix().GetUp()` (PC's pushes &matrix.up to 40fe90, the
+// float-first operator*, where Android's `vecLift * Sin` passed the local to the vector-first one), which on its own
+// takes it to 23 and puts EVERY register in place (pPad in ebx, nType in edi: the colouring below came from that
+// statement, not from priorities); and the three speed-damping denominators are left-associated (libGTASA's columns),
+// 23 -> 20. What's left is x87 order only: the Dodo's vecRudderArm copy (stores z, y, x where the original stores y,
+// x, z) and its two dot products' sums, one fmul after MagnitudeSqr, the autogyro's DotProduct(vecAirSpeed,
+// vecRotorUp) (x, z, y in the original), and the `add esp, 4` before Max(-1.0f, ...) in the stall section.
 // (dC, 2026-11-16) Still 64. fLimit (the RC plane's LIMIT_RC_PLANE_FORM_LIFT * 0.008f) is not in libGTASA's DWARF (only
 // the static, at 3856 with no location), but writing the product at both uses instead is 66: cl keeps one stack temp
 // ([esp+14h]) either way, so fLimit stays. pPad, nType and the accelerate-minus-brake temporary: the colour log has
@@ -4984,7 +4992,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             {
                 float fNozzleAngle =
                     ((CAutomobile *)this)->m_nSuspensionHydraulics * HALFPI / CPlane::HARRIER_NOZZLE_ROTATE_LIMIT;
-                vecLift = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + vecLift * CMaths::Sin(fNozzleAngle);
+                // PC's reads the matrix's up again (`lea ecx, [edi+20h]`) where Android multiplies vecLift, through the
+                // float-first operator* (40fe90) as libGTASA's two _ZmlfRK7CVector entries on 3950 have it
+                vecLift = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() +
+                          CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
             }
 
             fSpeedThroRotor = DotProduct(vecAirSpeed, vecLift);
@@ -5146,11 +5157,14 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     else if (nType == FLIGHTMODEL_HELI || nType == FLIGHTMODEL_AUTOGYRO)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() + 1.0f;
 
+    // The denominators are left-associated, res times the speed times the speed, as libGTASA's columns order them
+    // (4135, 4143, 4151: the `+` at 45 ahead of the products, then res * x at 76 and the second * at 97), where
+    // Android brackets the second product
     if (pFlyingHandling->vecSpeedRes.x > 0.0f)
         vecSpeedDampForce.x =
             m_vecTurnSpeedTemp.x *
                 CMaths::Pow(vecResistance.x /
-                                (m_vecTurnSpeedTemp.x * (pFlyingHandling->vecSpeedRes.x * m_vecTurnSpeedTemp.x) + 1.0f),
+                                (1.0f + pFlyingHandling->vecSpeedRes.x * m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x),
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.x;
     else
@@ -5159,7 +5173,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         vecSpeedDampForce.y =
             m_vecTurnSpeedTemp.y *
                 CMaths::Pow(vecResistance.y /
-                                (m_vecTurnSpeedTemp.y * (pFlyingHandling->vecSpeedRes.y * m_vecTurnSpeedTemp.y) + 1.0f),
+                                (1.0f + pFlyingHandling->vecSpeedRes.y * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y),
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.y;
     else
@@ -5168,7 +5182,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         vecSpeedDampForce.z =
             m_vecTurnSpeedTemp.z *
                 CMaths::Pow(vecResistance.z /
-                                (m_vecTurnSpeedTemp.z * (pFlyingHandling->vecSpeedRes.z * m_vecTurnSpeedTemp.z) + 1.0f),
+                                (1.0f + pFlyingHandling->vecSpeedRes.z * m_vecTurnSpeedTemp.z * m_vecTurnSpeedTemp.z),
                             CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.z;
     else

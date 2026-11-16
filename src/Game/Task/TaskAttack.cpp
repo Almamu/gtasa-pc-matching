@@ -1556,6 +1556,21 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // no site: libGTASA's inlined getters and operators (GetMoveState, GetWeapon/GetWeaponType, the CVector operators at
 // 434/437/483) are this text's, and its no-location locals (SHUFFLE_SIDE_END_TIME, vecDir, vecCamFwd, currentCombo)
 // are declared here. Kit: the worktree's build/dA (x62's hooks; v.py has the probes).
+// (f62, 2026-11-16) None of the seven can be missing from the original's IL with its bytes. A block's n counts the
+// ranges with a reference in it, at any cost: `push 1` (SetMoveState's argument) and the index's `sub ecx, 4` flag their
+// constants at cost 0, and a constant is a range only with 2 or more costed uses in the function (a value used once,
+// like a probe's 77, isn't one). The original's block (629b44-629b9b, no jump into it) has the return in al, the index
+// in ecx, this in esi and pPed in ebx, so those four are its own ranges; the 0 (two byte stores), the 1 (push and dword
+// store) and the 4 (the sub) are each used by an instruction it has. A third probe (`- 77` for the index's 4) also gives
+// the original's code but its own immediate (5 masked), so any one of the three constants out of the block is enough.
+// Measured with currentCombo first (n, pPed): the call's result through an int8 local (7, 44); `(m_aComboData -
+// MCOMBO_UNARMED_1)[m_nComboSet]` and `+ -MCOMBO_UNARMED_1` (cl makes both `- 4`: 7, 44); the pointer sum (7, 44); an
+// int32 index local (8, 50); a tMeleeComboSet pointer local (9, 60); the call assigned inside the index (7, 44);
+// GetRwObject() for the clump (an extra this-$T: 8, 50); only the store's 1 or only the push's 1 changed (7, 44).
+// Android's `GetMoveState() < PEDMOVE_JOG` compiles to `cmp 5; jl`, not the original's `cmp 4; jle`, so this text's
+// `<= PEDMOVE_WALK` stays. So the 6 points most likely come from outside this block (or from more ranges in blocks where
+// pPed lives unreferenced: each is -1), and the block-44 probes stand in for them. Kit: the worktree's build/f62
+// (blk.py prints pPed's large blocks with their referenced ranges; vf.py has these variants).
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
