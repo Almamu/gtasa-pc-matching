@@ -33,6 +33,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import thunks
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
@@ -108,7 +109,8 @@ def read_units(fuzzy=True):
     its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete: VC10 gives the Steam
     exe's bytes for it as well, which is as far as such a function can go, and the default build links it from src/
     by way of config/dual-patch.csv (make-patch.py). One the patch refused still counts, as what it proves is the
-    same; only where it's linked from differs."""
+    same; only where it's linked from differs. An import thunk is imported: made as the linker makes it from the import
+    table (thunks.py), and complete, in a unit of Libraries/, which the figures leave out."""
     rows = build.read_rows(build.MATCHED)
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function
@@ -126,6 +128,8 @@ def read_units(fuzzy=True):
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
     remaining -= {int(row["address"], 16) for row in finished}
     remaining -= {int(a, 16) for row in finished for a in row["funclet_files"].split()}
+    imported = set(thunks.read())
+    remaining -= imported
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
         for row in csv.DictReader(f):
@@ -144,6 +148,7 @@ def read_units(fuzzy=True):
                 unit["functions_matching"] += done
                 unit["functions_equivalent"] += address in equivalent
                 unit["functions_dual"] += address in dual
+                unit["functions_imported"] += address in imported
     return units
 
 
@@ -217,7 +222,7 @@ def summary(units):
         groups[parts[0] if parts[0] != LIBRARIES else "/".join(parts[:2])].append(c)
     for name in sorted(groups):
         c = summed(groups[name])
-        kinds = [f"{c['functions_' + kind]} {kind}" for kind in ("equivalent", "dual") if c["functions_" + kind]]
+        kinds = [f"{c['functions_' + kind]} {kind}" for kind in ("equivalent", "dual", "imported") if c["functions_" + kind]]
         equivalent = f" ({', '.join(kinds)})" if kinds else ""
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "

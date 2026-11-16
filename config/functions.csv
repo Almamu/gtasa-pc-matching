@@ -18864,8 +18864,8 @@ address,size,name,unit
 8180b6,6,closesocket,Libraries/Import thunks
 8180bc,6,send,Libraries/Import thunks
 8180c2,14,recv,Libraries/Import thunks
-8180d0,32,sub_8180d0,Libraries/Import thunks
-8180f0,32,sub_8180f0,Libraries/Import thunks
+8180d0,32,sub_8180d0,Libraries/QuickTime
+8180f0,32,sub_8180f0,Libraries/QuickTime
 818110,32,sub_818110,Libraries/QuickTime
 818130,32,sub_818130,Libraries/QuickTime
 818150,32,sub_818150,Libraries/QuickTime
