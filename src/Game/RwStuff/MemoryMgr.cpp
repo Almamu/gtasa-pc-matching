@@ -286,3 +286,22 @@ void freeAlignPC(void *pMem)
 {
     CMemoryMgr::Free(*((void **)pMem - 1));
 }
+
+// CreateSemaphoreA, for fuckoff below: nothing else in this file uses the Windows API
+#include <windows.h>
+
+// FAKEMATCH (#2926): fuckoff, nullsub_470 and nullsub_471 are written as free functions with their placeholder names:
+// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
+// put them here.
+HANDLE fuckoff()
+{
+    return CreateSemaphoreA(NULL, 1, 1, NULL);
+}
+
+void nullsub_470()
+{
+}
+
+void nullsub_471()
+{
+}

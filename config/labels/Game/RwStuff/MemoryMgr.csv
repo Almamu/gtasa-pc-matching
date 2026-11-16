@@ -40,6 +40,7 @@ _sub_72F840,__placed_f72f840,0
 _sub_72F870,__placed_f72f870,0
 _sub_72F8C0,__placed_f72f8c0,0
 _sub_72F8F0,__placed_f72f8f0,0
+fuckoff,__placed_f72f380,0
 loc_72f3e7,__placed_f72f3d0,23
 loc_72f40c,__placed_f72f3f0,28
 loc_72f417,__placed_f72f3f0,39
@@ -58,6 +59,8 @@ loc_72f804,__placed_f72f7c0,68
 loc_72f8bc,__placed_f72f870,76
 loc_72f990,__placed_f72f8f0,160
 loc_72f9af,__placed_f72f8f0,191
+nullsub_470,__placed_f72f390,0
+nullsub_471,__placed_f72f3a0,0
 nullsub_58,__placed_f72f3c0,0
 sub_855650,__placed_f855650,0
 unknown_libname_133,__placed_f855670,0

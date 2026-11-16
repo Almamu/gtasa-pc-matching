@@ -97,6 +97,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5e00f0,src/Game/Peds/Ped.cpp,?Undress@CPed@@QAEXPAD@Z,matching,64,90,,,,
 5e0130,src/Game/Peds/Ped.cpp,?Dress@CPed@@QAEXXZ,matching,64,90,,,,
 5e0170,src/Game/Peds/Ped.cpp,?IsAlive@CPed@@QBE_NXZ,matching,32,90,,,,
+5e0190,src/Game/Peds/Ped.cpp,?nullsub_367@@YGXH@Z,matching,16,90,,,,
 5e01a0,src/Game/Peds/Ped.cpp,?UpdateStatEnteringVehicle@CPed@@QAEXXZ,matching,16,90,,,,
 5e01b0,src/Game/Peds/Ped.cpp,?UpdateStatLeavingVehicle@CPed@@QAEXXZ,matching,16,90,,,,
 5e01c0,src/Game/Peds/Ped.cpp,?GetTransformedBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,matching,176,90,,,,

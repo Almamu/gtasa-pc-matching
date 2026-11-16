@@ -4030,3 +4030,15 @@ void CPedIntelligence::Process()
 
     g_LoadMonitor.EndTimer(ePedAI);
 }
+
+// FAKEMATCH (#2922): sub_5FEBA0 and nullsub_402 are written as free functions with their placeholder names: nothing in
+// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
+// here.
+bool __stdcall sub_5FEBA0(int)
+{
+    return false;
+}
+
+void nullsub_402()
+{
+}

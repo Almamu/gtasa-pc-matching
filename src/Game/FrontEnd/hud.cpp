@@ -2563,3 +2563,21 @@ void CHud::DrawHelpText()
     else
         m_HelpMessageState = ZONE_OFF;
 }
+
+// FAKEMATCH (#2917): sub_588800, nullsub_344 and nullsub_345 are written as free functions with their placeholder
+// names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their
+// addresses put them here.
+int sub_588800(int n)
+{
+    if (n >= 10 && n < 16)
+        return 1;
+    return 0;
+}
+
+void nullsub_344()
+{
+}
+
+void nullsub_345()
+{
+}
