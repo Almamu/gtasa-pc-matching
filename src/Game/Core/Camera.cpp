@@ -11567,9 +11567,9 @@ void CCamera::CamControl()
                                 // PC keeps the length negated (-10) and adds it
                                 static float gLenFromDoor = -10.0f;
                                 static float gHeightFromDoor = 2.0f;
-                                posForCamera = posForCamera + doorDir * gLenFromDoor;
-                                posForCamera.z += gHeightFromDoor;
-                                SetCamPositionForFixedMode(posForCamera, CVector(0.0f, 0.0f, 0.0f));
+                                TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                                TheCamPosition.z += gHeightFromDoor;
+                                SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                                 m_bGarageFixedCamPositionSet = true;
                             }
                         }
@@ -11942,9 +11942,9 @@ void CCamera::CamControl()
                         }
                         static float gLenFromDoor = -10.0f;
                         static float gHeightFromDoor = 2.0f;
-                        posForCamera = posForCamera + doorDir * gLenFromDoor;
-                        posForCamera.z += gHeightFromDoor;
-                        SetCamPositionForFixedMode(posForCamera, CVector(0.0f, 0.0f, 0.0f));
+                        TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                        TheCamPosition.z += gHeightFromDoor;
+                        SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                         m_bGarageFixedCamPositionSet = true;
                     }
                 }
