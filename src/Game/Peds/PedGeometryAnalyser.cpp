@@ -251,6 +251,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // them), and the DWARF's `int i;` is at 395 with the box loop's row at 396, so the FLT_MAX stores have no line after the
 // locals as in Android's text: they're in the row-less 381-388, ahead of ped_base (389), as written here. Both sphere-loop swaps (5f2213, 5f230d) come from the same
 // address after strength reduction (array + i * 20, reloaded from pColData after FromMultiply), so it stays by index.
+// (bb2, 2026-11-16) The other hunk: center's `lea ecx, [esp + 60h]` for FromMultiply, which the original has just
+// before its `push ecx` (after the last centre product, ahead of that product's `fstp`), comes out second in the
+// radius block here, and the 4 bytes shift the rest. It stays there with the sum's operands turned round, `0.5f *` first,
+// `const`, world_center declared first, and the centre moved ahead of the SizeBB lines (179 bytes, the same 65 lines).
+// Passing the sum to FromMultiply as a temporary is 2681. No change made.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
