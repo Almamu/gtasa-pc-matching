@@ -1,0 +1,39 @@
+# Third-party code
+
+Library code the exe links is built or taken from the library itself, not decompiled, and isn't counted
+(`tools/libraries.py`, `config/libraries.csv`, `config/libraries/<library>.csv` for where each section goes).
+
+## Vendored: committed under thirdparty/
+
+The three open-source libraries are compiled from their upstream release's files, committed byte for byte under
+`thirdparty/`, as gtasa-android does. Nothing of them is downloaded.
+
+| Library | Folder | In the exe | Compiled with |
+|---|---|---|---|
+| zlib 1.1.3 | `thirdparty/zlib-1.1.3` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack (RenderWare's) |
+| libpng 1.0.12 | `thirdparty/libpng-1.0.12` | RenderWare's rtpng, 7cfe00-7eb5c0 | VC6 SP5 + Processor Pack (RenderWare's) |
+| IJG libjpeg 6b | `thirdparty/jpeg-6b` | the game's, 5c26b0-5d0240 | cl 13 (the game's), as C++ |
+
+- **Upstream only.** Each folder has the sources the exe has code of, the headers they include and the licence, and
+  a `VENDOR.md` with the release's URL and sha256 and what was taken and left out. `.gitattributes` keeps git from
+  converting their line endings.
+- **Our changes are patches**, in `thirdparty/patches/<folder>/`: headers that go next to the library's files
+  (libjpeg's `jconfig.h`, libpng's `pngrwreal.h`) and unified diffs (`*.patch`). `tools/libsource.py` reads the
+  folder's `.c` and `.h` files, adds the headers and applies the diffs in memory, and compiles the result into
+  `build/obj/libraries/<library>/`. libjpeg's are its configuration and the game's two changes; libpng's are
+  RenderWare's float to int conversion. zlib has none.
+- **Checking or updating a folder:** download the release from the URL in its `VENDOR.md` and run
+  `tools/vendor-thirdparty.py <tarball>`. It tells the release by its sha256, reads the files out of it as data
+  (nothing in it is run) and diffs them with the folder; `--update` writes them over it instead, keeping `VENDOR.md`.
+- `config/libraries.csv` names the folder in a library's `path` (a path under `thirdparty/` is the repository's;
+  every other is one of `deps/`), with its `toolchain` and `flags`, and no sha256: the vendor script is the check.
+
+## Proprietary: kept in deps/
+
+These are SDK binaries whose licences don't allow committing them. `tools/fetch-deps.sh` downloads them,
+`extract-deps.sh` unpacks them and `package-deps.py` packs them into the CI zip. `libraries.py` checks a library
+file `config/libraries.csv` names against its sha256 before taking its members.
+
+- **Visual Studio .NET 2002's C runtime** (`deps/vc7`), the game's own, with the compiler itself.
+- **The DirectX 9.0b SDK's `d3dx9.lib`** (`deps/dx90bsdk`): D3DX.
+- **The QuickTime 6 SDK's `qtmlClient.lib`** (`deps/qt6sdk`): QuickTime for Windows' glue.

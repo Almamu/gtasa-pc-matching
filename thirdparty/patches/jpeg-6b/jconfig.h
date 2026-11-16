@@ -1,6 +1,6 @@
 /* libjpeg 6b's configuration, Android's (gtasa-android's thirdparty/jpeg-6b/jconfig.h, recovered from libGTASA.so),
    which the PC exe's code has too: 6b ships no jconfig.h, its configure writes one. tools/libsource.py puts it next
-   to the library's files. */
+   to thirdparty/jpeg-6b's files. */
 #define HAVE_PROTOTYPES
 #define HAVE_UNSIGNED_CHAR
 #define HAVE_UNSIGNED_SHORT

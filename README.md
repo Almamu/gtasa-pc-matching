@@ -21,7 +21,8 @@ python3 tools/build.py --nonmatching
 
 The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`),
 which it runs directly on Windows and through wine elsewhere, and `i686-w64-mingw32-ld` from binutils on the `PATH`. It
-doesn't need the game.
+doesn't need the game. zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
+([docs/third-party.md](docs/third-party.md)).
 
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
