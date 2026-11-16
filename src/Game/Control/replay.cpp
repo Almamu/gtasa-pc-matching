@@ -1078,6 +1078,11 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// Matched (asm13, 2026-11-16) with asm11's second reading, `Dir *= 0.25f; CamPos += Dir;`, and Forward, Up and Right
+// declared at the top of the block (FAKEMATCH #2748, with asm8's dead CamPos read). Dir's 9 references put its slot
+// ahead of Forward's and Right's, and the first block's FindPlayerCoors temporary ($T88036 in that log) then fell into
+// Right's slot, the newest it could share; Forward and Right are address-taken, so declared at the top they're live
+// from the start of that block, turn the temporary down, and it joins Offset's and Dir's slot as in the original.
 // (asm11, 2026-11-16) The last slot, worked through with frame-model.py: the frame is sorted (132 bytes), and the
 // original's -104 slot (Offset, Dir, $T88055 and the product's z) has 17 references in the listing, so its key stays
 // under MouseY's (6/4) only if the product has at most 2 in the log: it can't move ahead of Dir's `- CamPos`
@@ -1168,6 +1173,10 @@ void CReplay::ProcessLookAroundCam()
 {
     if (bAllowLookAroundCam)
     {
+        // FAKEMATCH (#2748): declared here for the frame, as address-taken locals are live from their block's start
+        CVector Forward;
+        CVector Up;
+        CVector Right;
         float MouseX = CPad::GetPad(0)->GetAmountMouseMoved().x * 0.005f;
         float MouseY = CPad::GetPad(0)->GetAmountMouseMoved().y * 0.005f;
         if (ABS(MouseX) > 0.01f || ABS(MouseY) > 0.01f)
@@ -1212,7 +1221,8 @@ void CReplay::ProcessLookAroundCam()
             CVector Offset((CMaths::Sin(unk_97fadc) * CosPitch) * unk_97fad4, (CMaths::Cos(unk_97fadc) * CosPitch) * unk_97fad4,
                            CMaths::Sin(unk_97fad8) * unk_97fad4);
             CVector CamPos = Offset;
-            bool bDebug = false; // (asm8) probe, see the notes above: not backed
+            // FAKEMATCH (#2748): asm8's dead read, which orders the target's sums below; not backed
+            bool bDebug = false;
             if (bDebug)
             {
                 MouseX = CamPos.y;
@@ -1227,14 +1237,12 @@ void CReplay::ProcessLookAroundCam()
                 CVector Dir;
                 Dir = CVector(unk_97f678, unk_97f674, unk_97f670) - CamPos;
                 Dir.Normalise();
-                CamPos += Dir * 0.25f;
+                Dir *= 0.25f; // FAKEMATCH (#2748): the product's z in Dir.z, with the declarations above
+                CamPos += Dir;
             }
-            CVector Forward;
             Forward = CVector(unk_97f678, unk_97f674, unk_97f670) - CamPos;
             Forward.Normalise();
-            CVector Up;
             Up = CVector(0.0f, 0.0f, 1.0f);
-            CVector Right;
             Right = CrossProduct(Up, Forward);
             Right.Normalise();
             Up = CrossProduct(Forward, Right);
