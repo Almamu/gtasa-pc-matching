@@ -256,18 +256,24 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    instructions off the exe, and it guides the statements and the names of the statics (TextArray, elements,
    maskelements, replicateelements). From it, the condition codes (numTexCoords > 0), the skinning loops' mad arm
    first, each light type's loop inside its count's test with the clamp written 4-first, the effect switch's case
-   order (ENVMAP ahead of BUMPENVMAP and BUMPMAP), the -1 offsets set ahead of the descriptor's fields, and the three
-   FAKEMATCH (#2898) parts below take it from 605 to 290 masked instructions (registers and esp slots masked).
+   order (ENVMAP ahead of BUMPENVMAP and BUMPMAP), the -1 offsets set ahead of the descriptor's fields, effect read
+   first of the five fields, and the three FAKEMATCH (#2898) parts below take it from 605 to 266 masked instructions
+   (registers and esp slots masked). With effect read first (the other 119 orders are all further off) the prologue
+   has the exe's registers throughout: desc in ebx up to the memset, then dispatch in esi, and no constant 1 in ebx.
 
    Where it differs from the SDK's object (its text isn't available): the object tests the device's
    D3DPRASTERCAPS_FOGRANGE (_RwD3D9DeviceCaps.RasterCaps & 0x100000) twice, before giving fog a range constant and
-   before writing "dp4 oFog"; the exe has neither test, so neither has this. Everything else left is register
-   colouring, with the same statements in the same order: in the prologue the object keeps desc in ebx and
-   modulateMaterial in esi, where this keeps desc in esi and the constant 1 in ebx; the object keeps desc in eax
-   from the prelit test into the texture coordinate switch, so the switch's first two arms load RwEngineInstance into
-   different registers and keep two rwsprintf calls, where this reloads desc in each arm and cross-jumps the two
-   calls into one; the spot lights' first loop keeps numLightsGroup in ebx in the object and on the stack here.
-   Those shift VC6's round-robin scratch picks, which gives most of the single-register differences further down. */
+   before writing "dp4 oFog"; the exe has neither test, so neither has this. The object also keeps modulateMaterial
+   in esi in the prologue, where the exe (and this) keep it in its frame slot. Everything else left is register
+   colouring, with the same statements in the same order: the exe keeps desc in eax from the prelit test into the
+   texture coordinate switch (reloading it after each rwsprintf), so the switch's first two arms load
+   RwEngineInstance into different registers and keep two rwsprintf calls, where this reloads desc in each arm and
+   cross-jumps the two calls into one (likely a piece of desc that VC6 leaves in memory here at weight 0 or below,
+   with three reloads against three uses); the spot lights' first loop keeps numLightsGroup in ebx in the exe and
+   on the stack here, where this gives ebx to the "+ 2 + i * 4" offset that it shares with "+ 1 + i * 4" (the exe
+   works out both from the "+ 3" counter at each use; every spelling of the three offsets compiles the same). Those
+   shift VC6's round-robin scratch picks, which gives most of the single-register differences further down, and one
+   frame slot (useTangents) is placed lower here than in the exe. */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
@@ -290,10 +296,10 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     RwUInt32 numLights, base, numLightsGroup, numLightsType, i;
     RwUInt32 offset;
 
+    effect = desc->effect;
     numWeights = desc->numWeights;
     normalizeNormals = desc->normalizeNormals;
     modulateMaterial = desc->modulateMaterial;
-    effect = desc->effect;
     fogMode = desc->fogMode;
 
     /* Lighting and the effects that need normals */
