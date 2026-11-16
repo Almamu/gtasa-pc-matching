@@ -226,8 +226,8 @@ RwTexture *RwTextureCreate(RwRaster *raster)
         texture->name[0] = '\0';
         texture->mask[0] = '\0';
         texture->raster = raster;
-        /* FAKEMATCH (#1893): Android sets refCount after filterAddressing, which matches only the inlined copies.
-           Android's line table has refCount = 1 on line 1914 and filterAddressing = 0 on 1916: this order */
+        /* refCount before filterAddressing, as libGTASA's rows have them (refCount's 1 at 1914:27, the pair's store
+           at 1916:35), where Android's text swaps them; Android's order matches only the inlined copies */
         texture->refCount = 1;
         texture->filterAddressing = 0;
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSWRAP);

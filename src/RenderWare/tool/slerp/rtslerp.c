@@ -167,7 +167,9 @@ RwMatrix *RtSlerpGetMatrix(RtSlerp *spSlerp, RwMatrix *mpResultMat, RwReal nDelt
         mpResultMat->pos.y = ((RwReal)0);
         mpResultMat->pos.z = ((RwReal)0);
 
-        /* FAKEMATCH (#1936): the brackets make VC6 load the angle after the copy, as the original does */
+        /* The angle bracketed, as libGTASA's rows have it (the call's second line, 379: the angle's load at 35 and
+           the multiply at 42, one column more than the bare product gives); it makes VC6 load the angle after the
+           copy, as the original does */
         RwMatrixRotate(mpResultMat, &spSlerp->axis, (spSlerp->angle) * nDelta, rwCOMBINEPOSTCONCAT);
 
         mpResultMat->pos.x = (vEndPos.x - vStartPos.x) * nDelta + vStartPos.x;
