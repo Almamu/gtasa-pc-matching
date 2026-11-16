@@ -180,12 +180,13 @@ void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
 
 float CLoadingScreen::GetClockTime(bool bRealTime)
 {
-    // the parentheses load bRealTime after the fmul, as the original does
-    // FAKEMATCH (#1766): the parentheses only change cl's evaluation order
+    // the parentheses load bRealTime after the fmul, as the original does. They're the original's: libGTASA's 1063 has
+    // the call at 16 and the divide at 25, one character after `\tfloat time = ` and none before the `/`, and 1069's
+    // subtraction at 15 and the load at 17 are `\t\ttime = time - m_PauseTime;` (Android's `-=` puts them 3 apart)
     float time = (RsTimer() / 1000.0f);
 
     if (!bRealTime)
-        time -= m_PauseTime;
+        time = time - m_PauseTime;
 
     return time;
 }

@@ -154,6 +154,11 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 // then cut per case into weight -1 pieces (immediates). The original has the same local constants in ebx (10h, 21h,
 // 32h) and its zero keeps ebx everywhere else, so there the zero's pieces were cut away from those cases before
 // their constants took ebx (or the constants came later). No form found.
+// (wl14a, 2026-11-16) The colour log's numbers: the zero (tv0 id=1) has weight 5 and prio -52; the 50 case's constant
+// (id=57, weight 1, prio 18, free: ebx only) takes ebx and drops it, and its next piece (id=94, weight 5, prio -38) is
+// dropped by the 16 case's (id=25, prio 18). #2688's lever (one more use of the zero against a memory operand, +1
+// weight) can't help: the order is by prio, which would have to rise from -52 past 18. What the original needs is the
+// zero's pieces cut away from the 10h/21h/32h cases (a kill on every path into each) before those constants pick ebx.
 // Instruction for instruction the original's, but the original keeps 0 in ebx for the whole function (`xor ebx, ebx`
 // in the prologue, then `push ebx` for each 0 argument, `cmp word ptr [esi + 124h], bx`, `mov [esi + 80h], bx`), and
 // ebx only takes 10h, 21h or 32h in cases that no longer need the zero. This zeroes eax in the prologue and pushes

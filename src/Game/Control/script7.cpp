@@ -94,9 +94,10 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     CAnimBlock *pAnimBlock;
     int32 AnimBlockIndex;
     float fMinHeightAboveTerrain, fLowestFlightHeight;
-    // FAKEMATCH (#2351): nine more symbols turn 1289's two squares round (y's first, as in the original)
+    // FAKEMATCH (#2351): eight more symbols turn 1289's two squares round (y's first, as in the original). There were
+    // nine until case 1208 set and read AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
     Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0;
-    Int32 nUnused7 = 0, nUnused8 = 0;
+    Int32 nUnused7 = 0;
 
     switch (CurrCommand)
     {
@@ -144,7 +145,8 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         ScriptParams[0] = pPed->m_WeaponSlots[ScriptParams[1] - 1].m_eWeaponType;
-        ScriptParams[1] = pPed->m_WeaponSlots[ScriptParams[1] - 1].m_nAmmoTotal;
+        AmmoTotal = pPed->m_WeaponSlots[ScriptParams[1] - 1].m_nAmmoTotal;
+        ScriptParams[1] = AmmoTotal;
         ScriptParams[2] = CPickups::ModelForWeapon((eWeaponType)ScriptParams[0]);
         StoreParameters(3);
         return 0;

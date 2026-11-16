@@ -117,13 +117,14 @@ void CSkidmarks::Update()
     }
 }
 
-// Matched (asm9, 2026-11-16) with two invented parts, tagged FAKEMATCH (#2732). The draft was 5 bytes off: the loop's
+// Matched (asm9, 2026-11-16) with an invented part, tagged FAKEMATCH (#2732). The draft was 5 bytes off: the loop's
 // latch steps came SidesX, aPoints, vertex where the original has SidesX, vertex, aPoints (the steps follow each
 // stride's last address computation, so the second vertex's address has to be computed before the second SetPos reads
-// aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer) made cl unroll the loop four times
-// (1184-1191 bytes). A dead debug block storing a constant through an index-computed vertex address keeps the loop
-// rolled (the unroller still sees it); with `vert2` that left 4 bytes, the first x sum's operands (both pointer
-// temporaries tie at rank c008), and a second dead store, of the first vertex's U by index, turns that round too.
+// aPoints), and every form that did that (`vert + 1`, `&vert[1]`, a second pointer, `vert` reassigned) made cl unroll
+// the loop four times (1184-1191 bytes). A dead debug block storing a constant through an index-computed vertex address
+// keeps the loop rolled (the unroller still sees it); with a second pointer that left 4 bytes, the first x sum's
+// operands (both pointer temporaries tie at rank c008), and a second dead store, of the first vertex's U by index,
+// turns that round too. The second pointer is the DWARF's `vert` reassigned (fm2: libGTASA's rows, see below).
 // The cases are in the original's order (bloody, muddy, sandy, default; Android's reads the colours crossed); the
 // alpha is stored back into the Int16 Brightness before packing, and the members are read through pSkidmark.
 void CSkidmarks::Render()
@@ -201,16 +202,19 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetU(vert, 0.0f);
                 RwIm3DVertexSetV(vert, Point * 5.01f);
 
-                // FAKEMATCH (#2732): a second vertex pointer the DWARF doesn't have (it has one `vert`); it computes
-                // the second vertex's address before the second SetPos reads aPoints, which gives the original's
-                // latch steps (SidesX, vertex, aPoints)
-                RwIm3DVertex *vert2 = &TempVertexBuffer.m_3d[Point * 2 + 1];
-                RwIm3DVertexSetRGBA(vert2, skidColor.red, skidColor.green, skidColor.blue, Brightness);
-                RwIm3DVertexSetPos(vert2, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
+                // The DWARF's one `vert` (line 506) moves on to the second vertex: libGTASA's rows for its setters
+                // (515, 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), one line for
+                // the colour and three for the position, which Android's `&TempVertexBuffer.m_3d[Point * 2 + 1]`
+                // arguments don't fit, and 513-514 leave a row-less line for this assignment. It computes the second
+                // address before the second SetPos reads aPoints, which gives the original's latch steps (SidesX,
+                // vertex, aPoints).
+                vert = &TempVertexBuffer.m_3d[Point * 2 + 1];
+                RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
+                RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point],
                                    pSkidmark->aPoints[Point].z + 0.1f);
-                RwIm3DVertexSetU(vert2, 1.0f);
-                RwIm3DVertexSetV(vert2, Point * 5.01f);
+                RwIm3DVertexSetU(vert, 1.0f);
+                RwIm3DVertexSetV(vert, Point * 5.01f);
                 // FAKEMATCH (#2732): a dead debug block, no code; its constant stores addressed from the counter keep
                 // cl's unroller from copying the loop four times, and they renumber the loop's pointer temporaries so
                 // the first x sum loads SidesX first

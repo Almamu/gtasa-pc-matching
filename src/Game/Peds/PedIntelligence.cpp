@@ -2517,8 +2517,8 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                         CVector vecHitOffset = ped.GetPosition() - pVehicle->GetPosition();
                         vecHitOffset.Normalise();
                         float fHitSpeed;
-                        // FAKEMATCH (#2755): a false flag whose block cl folds late, for the store below
-                        bool bDebug = false;
+                        // Android's and the DWARF's (3338, uint16, const 0 for the whole function); the arm below tests it
+                        uint16 nForceStep = 0;
                         if (CMaths::Abs(theta2) < cornerAngle || CMaths::Abs(theta2) > PI - cornerAngle)
                             fHitSpeed = DotProduct(vecHitOffset, pVehicle->m_vecMoveSpeed);
                         else if (theta2 > 0.0f)
@@ -2532,15 +2532,18 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                             {
                                 if (DotProduct(pVehicle->GetMatrix().GetRight(), ped.GetMatrix().GetForward()) < 0.0f)
                                 {
-                                    // FAKEMATCH (#2755): live code using the pointer twice for the false flag's block
-                                    // leaves its definition as the original's store, and keeps the tests ahead of it
+                                    // FAKEMATCH (#2755): live code using the pointer twice for a block under the
+                                    // always-zero nForceStep (so cl folds it late) leaves its definition as the
+                                    // original's store, and keeps the tests ahead of it. libGTASA has no rows for
+                                    // 3354-3358, so mobile compiled the arm's code out; a block it removed takes its
+                                    // assignments' locations with it, so nForceStep's const 0 doesn't rule out one
                                     const CVector *pDbgVec = &pVehicle->m_vecMoveSpeed;
                                     float s;
                                     if (pDbgVec->x > 0.0f)
                                         s = pDbgVec->y;
                                     else
                                         s = pDbgVec->z;
-                                    if (bDebug)
+                                    if (nForceStep)
                                         fHitSpeed = s;
                                 }
                             }
@@ -2719,7 +2722,10 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                 if (CMaths::Abs(((CPhysical *)ped.GetDamageEntity())->m_vecTurnSpeed.z) > PLAYER_DOOR_SOUND_THRESHOLD &&
                     CTimer::GetTimeInMilliseconds() > nLastDoorSoundEvent + 2000)
                 {
-                    // FAKEMATCH (#2755): Android's order is the other way round; the original stores vol first
+                    // vol first, where Android has it second: libGTASA's only row in this block is the time's store at
+                    // 3667 (column 26, `nLastDoorSoundEvent = `), the second of the two lines between the braces
+                    // (3665 and 3668; the outer block closes at 3669 and the `else if(` starts 3670 at column 4), so
+                    // the row-less constant store is 3666
                     vol = 40.0f;
                     nLastDoorSoundEvent = CTimer::GetTimeInMilliseconds();
                 }
