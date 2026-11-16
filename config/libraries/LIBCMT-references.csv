@@ -76,4 +76,6 @@ member,symbol,label
 ..\build\intel\mt_obj\stdexcpt.obj,??_Ebad_typeid@@UAEPAXI@Z,??_Gbad_typeid@@UAEPAXI@Z
 ..\build\intel\mt_obj\stdexcpt.obj,??_Eexception@@UAEPAXI@Z,??_Gexception@@UAEPAXI@Z
 ..\build\intel\mt_obj\typinfo.obj,??_Etype_info@@UAEPAXI@Z,??_Gtype_info@@UAEPAXI@Z
-build\intel\mt_obj\setmode.obj,$L19850,loc_836abd + 14
+build\intel\mt_obj\setlocal.obj,___setlc_active,unk_c9c40c
+build\intel\mt_obj\setlocal.obj,___unguarded_readlc_active,unk_c9c410
+build\intel\mt_obj\setmode.obj,$T19854,unk_88def8

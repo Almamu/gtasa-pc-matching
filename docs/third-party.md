@@ -39,3 +39,12 @@ file `config/libraries.csv` names against its sha256 before taking its members.
 - **Visual Studio .NET 2002's C runtime** (`deps/vc7`), the game's own, with the compiler itself.
 - **The DirectX 9.0b SDK's `d3dx9.lib`** (`deps/dx90bsdk`): D3DX.
 - **The QuickTime 6 SDK's `qtmlClient.lib`** (`deps/qt6sdk`): QuickTime for Windows' glue.
+- **The DirectX 9.0b SDK's `dinput8.lib`** (`deps/dx90bsdk`): its `c_rgodfDIMouse2` and `c_rgodfDIJoy2` object
+  formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk.
+
+## Not on disk: kept in asm/
+
+- **Aladdin's HASP4 API** (401000-403d60, 77 functions, `Libraries/HASP`). Every code section of every `.lib` and
+  `.obj` under `deps/` (445 files, about 145,000 sections of 5 bytes or more) was looked for in that range with its
+  relocations masked (2026-11-16, lib11). None is there but one 11-byte run of VC10's `libcmt.lib` in the middle of
+  `sub_4024C0`, which is chance. Without Aladdin's own object it stays asm/.

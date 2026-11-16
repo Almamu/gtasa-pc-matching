@@ -112,6 +112,10 @@ address,label,member,section,symbol,size,fill
 822fbd,sub_822fbd,..\build\intel\mt_obj\typinfo.obj,11,??_Gtype_info@@UAEPAXI@Z,28,cc
 822fd9,unknown_libname_33,..\build\intel\mt_obj\typinfo.obj,14,??8type_info@@QBEHABV0@@Z,27,cc
 822ff4,unknown_libname_34,..\build\intel\mt_obj\typinfo.obj,17,??9type_info@@QBEHABV0@@Z,28,cc
+823010,?before@type_info@@QBEHABV1@@Z,..\build\intel\mt_obj\typinfo.obj,20,?before@type_info@@QBEHABV1@@Z,31,cc
+82302f,,..\build\intel\mt_obj\typinfo.obj,23,?raw_name@type_info@@QBEPBDXZ,4,cc
+823033,,..\build\intel\mt_obj\typinfo.obj,26,??0type_info@@AAE@ABV0@@Z,11,cc
+82303e,,..\build\intel\mt_obj\typinfo.obj,29,??4type_info@@AAEAAV0@ABV0@@Z,18,cc
 823050,_div64,build\intel\mt_obj\ulldiv.obj,1,__aulldiv,104,cc
 8230b8,_vsprintf,build\intel\mt_obj\vsprintf.obj,2,_vsprintf,87,cc
 82310f,sub_82310f,build\intel\mt_obj\vsprintf.obj,4,__vscprintf,48,cc
@@ -215,6 +219,9 @@ address,label,member,section,symbol,size,fill
 8250f1,__clearfp,..\build\intel\mt_obj\ieee87.obj,17,__clearfp,19,cc
 825104,__control87,..\build\intel\mt_obj\ieee87.obj,20,__control87,50,cc
 825136,__controlfp,..\build\intel\mt_obj\ieee87.obj,22,__controlfp,22,cc
+82514c,__strdup,build\intel\mt_obj\strdup.obj,2,__strdup,43,cc
+825177,,build\intel\mt_obj\setlocal.obj,12,____setlc_active_func,6,cc
+82517d,,build\intel\mt_obj\setlocal.obj,15,____unguarded_readlc_active_add_func,6,cc
 825183,___freetlocinfo,build\intel\mt_obj\setlocal.obj,18,___freetlocinfo,202,cc
 82524d,sub_82524d,build\intel\mt_obj\setlocal.obj,21,___updatetlocinfo_lk,194,cc
 82530f,sub_82530f,build\intel\mt_obj\setlocal.obj,24,___init_dummy,3,cc
@@ -721,6 +728,7 @@ address,label,member,section,symbol,size,fill
 836842,___crtGetLocaleInfoA,build\intel\mt_obj\a_loc.obj,3,___crtGetLocaleInfoA,334,cc
 836990,___ascii_strnicmp,build\intel\mt_obj\_strnicm.obj,1,___ascii_strnicmp,97,cc
 8369f1,__setmode_lk,build\intel\mt_obj\setmode.obj,2,__setmode_lk,98,cc
+836a53,__setmode,build\intel\mt_obj\setmode.obj,5,__setmode,157,cc
 836c58,sub_836c58,build\intel\mt_obj\strlwr.obj,2,__strlwr,276,cc
 836d6c,__validdrive,build\intel\mt_obj\getcwd.obj,2,__validdrive,55,cc
 836da3,sub_836da3,build\intel\mt_obj\getcwd.obj,4,__getdcwd_lk,238,cc
