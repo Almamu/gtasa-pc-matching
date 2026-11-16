@@ -1,4 +1,5 @@
 name,label
 __local_src_RenderWare_plugin_skin2_d3d9_skind3d9instance___RwD3D9PrimConvTable,unk_882d74
+__real@3f800000,fOne
 __rpSkinGlobals,unk_c978a0
 _meshModule,unk_c9b8c0

@@ -1,12 +1,13 @@
-"""Library code built from the library's own source in deps/, as the original's developers built it among the game's
-objects: libjpeg, from IJG's jpegsrc.v6b.tar.gz, and RenderWare's libpng and zlib, from their original releases.
+"""Library code built from the library's own source, as the original's developers built it among the game's objects:
+libjpeg 6b, and RenderWare's libpng 1.0.12 and zlib 1.1.3, each from its upstream release's files, committed byte for
+byte under thirdparty/<folder>/ (docs/third-party.md; tools/vendor-thirdparty.py checks them against the release).
 
-A row of config/libraries.csv whose file is a source archive (.tar.gz) is one of these. Its toolchain is the cl that
+A row of config/libraries.csv whose path is a folder of thirdparty/ is one of these. Its toolchain is the cl that
 compiles it (vc7, the game's, or vc6, RenderWare's) and its flags are that cl's for it. A flag {other} names another
 library of config/libraries.csv instead: that one's headers are put next to this one's files (libpng's {zlib}).
-Nothing of the archive is committed or run: its files are read out of it as data, by name, into build/, and
-config/libraries/<library>/ has what's ours or the game's: headers that go next to them (jconfig.h, which the library
-leaves to its configure) and diffs (*.patch), the game's changes and its configuration. Each .c a row of
+The folder's .c and .h files are read as they are, and thirdparty/patches/<folder>/ has what's ours or the game's:
+headers that go next to them (jconfig.h, which the library leaves to its configure) and diffs (*.patch), the game's
+changes and its configuration, applied in memory, so the folder stays upstream's. Each .c a row of
 config/libraries/<library>.csv names as its member is compiled with its row's cl, and libraries.py then takes the
 object for that member as it would take an archive's. The objects are kept under a key of everything that makes them,
 so that a link only compiles them the first time.
@@ -17,17 +18,16 @@ import os
 import re
 import shutil
 import sys
-import tarfile
 import tempfile
 
 import vc7
 
 ROOT = vc7.ROOT
-SOURCES = (".tar.gz",)
-FOLDER = os.path.join(ROOT, "config", "libraries")
+THIRDPARTY = "thirdparty/"
+PATCHES = os.path.join(ROOT, "thirdparty", "patches")
 OBJ = os.path.join(ROOT, "build", "obj", "libraries")
 TOOLCHAINS = {"vc7": vc7.VC7, "vc6": vc7.VC6}
-# what's read out of the archive: the sources and their headers, nothing else
+# what's read of the folder: the sources and their headers, nothing else
 TAKEN = (".c", ".h")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
 LAUNCH_ATTEMPTS = 3
@@ -35,19 +35,24 @@ LAUNCH_FAILURE = "ShellExecuteEx failed"
 
 
 def is_source(path):
-    return path.endswith(SOURCES)
+    return path.startswith(THIRDPARTY)
 
 
-def read_archive(path):
-    """The archive's .c and .h files, by name. Its folders aren't kept: a library's files are all in one."""
+def source_folder(row):
+    """A library's folder of thirdparty/, or a clear stop where it isn't there."""
+    path = os.path.join(ROOT, *row["path"].split("/"))
+    if not os.path.isdir(path):
+        sys.exit(f"{row['path']} isn't there: {row['library']}'s code is compiled from it")
+    return path
+
+
+def read_folder(path):
+    """The folder's .c and .h files, by name."""
     files = {}
-    with tarfile.open(path, "r:gz") as archive:
-        for member in archive.getmembers():
-            name = member.name.rsplit("/", 1)[-1]
-            if member.isfile() and name.endswith(TAKEN):
-                if name in files:
-                    sys.exit(f"{os.path.relpath(path, ROOT)} has two files named {name}")
-                files[name] = archive.extractfile(member).read()
+    for name in sorted(os.listdir(path)):
+        if name.endswith(TAKEN) and os.path.isfile(os.path.join(path, name)):
+            with open(os.path.join(path, name), "rb") as f:
+                files[name] = f.read()
     return files
 
 
@@ -99,11 +104,10 @@ def apply_patch(files, patch, name):
 
 
 def prepared(row):
-    """The library's files as they're compiled: the archive's, with ours added and the diffs applied."""
-    import libraries
-
-    files = read_archive(libraries.library_file(row))
-    own = os.path.join(FOLDER, row["library"])
+    """The library's files as they're compiled: upstream's, with ours added and the diffs applied."""
+    folder = source_folder(row)
+    files = read_folder(folder)
+    own = os.path.join(PATCHES, os.path.basename(folder))
     for path in sorted(glob.glob(os.path.join(own, "*.h"))):
         with open(path, "rb") as f:
             files[os.path.basename(path)] = f.read()

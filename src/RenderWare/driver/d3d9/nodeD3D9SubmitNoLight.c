@@ -299,6 +299,18 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    be coloured over it first. A read of primCount right after the indexed switch does nothing (225 / 442). The volatile
    `vertices` (rw17) only moves the entry. So the requirement is in the SECOND pass's piece boundaries, which come from
    the split dataflow (#2677), not from first-pass weights */
+/* (rwgv, 2026-11-16) Greedy VC6 volatile search (one volatile read at a time, raw / masked against the SDK object; base
+   226 / 448). The only big drops are the four do-while copy loops' `src++` (111 to 131 raw). A volatile src++ keeps src
+   in memory, and the entry then comes out as the SDK object's (zero in ebx, vertices' slot loaded into eax). Natural
+   forms of the same loops: writing ANY ONE of the four as `for (i = 0; i < numVertices; i++)` over vertices[i] gives
+   99 to 107 (64 to 72 masked), all four 171 / 75, but each for adds a `test; jbe` guard the SDK object doesn't have,
+   and an indexed do-while (`while (++i < numVertices)`) counts up where the SDK counts down (235). So the loops are the
+   SDK's do-while with a walking pointer, and what differs is src's web: in the SDK object the src copy is loaded from
+   vertices' slot inside each arm, and vertices never has a register, not even in the small path's loops. No change
+   (226 / 448) from the SDK's own `src = RwIm3DVertexGetNext(src)`, `++src`, `vertex = vertex + 1`, `src = vertices`
+   inside each arm, or src set once at the top. The only other drop of note is the numIndices assignment in the test
+   (186 / 92). A volatile vertices with the for-loop form is 217 / 122. Requirement unchanged: vertices' pieces get no register and the src webs don't
+   pull a vertices piece into ebx; the bytes say the loops are do-while */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;

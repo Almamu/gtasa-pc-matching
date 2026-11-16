@@ -39,6 +39,20 @@
 #include "TaskBasic.h"
 #include "../Ragdoll/IKChain.h"
 
+// Android has these in Vector2D.h; only ProcessControlInput uses them
+inline CVector2D operator*(float f, const CVector2D &v)
+{
+    return CVector2D(f * v.x, f * v.y);
+}
+inline CVector2D operator*(const CVector2D &v, float f)
+{
+    return f * v;
+}
+inline CVector2D operator/(const CVector2D &v, float f)
+{
+    return v * (1.0f / f);
+}
+
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
       m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),
@@ -1013,6 +1027,11 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 // (fmw) Android's line table puts every load of the three members on Ped.h's getter lines, none on TaskPlayer.cpp's.
 // (tagm, 2026-11-16) So that read is Android's GetWeaponLockOnTarget() (libGTASA's 1118 keeps one inlined getter for
 // the line's two reads, the second CSE'd away); the tag covers the other six reads.
+// (gpd, 2026-11-16) libGTASA has an inlined getter entry at each of the six: GetPedIntelligence at 1022 (the fight
+// task) and 1219 (the duck), GetWeaponLockOnTarget at 1072, 1093, 1118 (the break-fight test's first read) and 1203
+// (the idle count's test). So the original called the getters there too. Not exact: a getter at either of the first
+// two is 1100+ bytes off (from +20), and with those direct any getter among the other four is 6 bytes off (+56c);
+// Android's ternary steps, its LimitRadianAngle(fStickAngle - Orientation), MIN and idle-test order don't help.
 void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
 {
     CTaskSimpleFight *pFightTask = pPlayerPed->m_pPedIntelligence->GetTaskFighting();
@@ -1564,22 +1583,20 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 //   stick's x on the x87 stack through the surface strokes, and pPad in edi;
 // - the ratio's fall-off is MAX(0.0f, ...) (`fld 0.0; fcomp st(1)`);
 // - a direction the player may not go in zeroes moveBlendRatio before the stick (the store order).
-// FAKEMATCH (#2193): m_pPlayerData is read directly (CPed's friend line) in the first four reads: with GetPlayerData()
-// there the 2-player branch's forward dot product sums y, x, z for the original's y, z, x, as each inline getter's
-// result is one more of C2's symbols and those four are ahead of it (docs/symptoms/2026-11-13-0807). The ten reads
-// after the branch are Android's GetPlayerData() (libGTASA inlines it at 2124, 2166, 2173 and 2202), each and all
-// together byte-exact (tagm, 2026-11-16).
+// The stick is scaled with Android's `CVector2D(...) / 128.0f` on its declaration line (libGTASA inlines operator/ at
+// 1944, the declaration's line, where `/= 128.0f` on a line of its own had stood in for it). With it, all fourteen
+// player-data reads are Android's GetPlayerData() (libGTASA inlines it at 1938, 1954, 2060, 2124, 2166, 2173 and 2202;
+// the other reads' loads are CSE'd), where `/=` needed the first four as direct m_pPlayerData reads (#2193).
 void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 {
     if (!m_bAddedIdleAnim || !m_bAnimsReferenced)
     {
-        pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
+        pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
         return;
     }
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
-    CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
-    vec2DStickVector /= 128.0f;
+    CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown()) / 128.0f;
     float moveBlendRatio = vec2DStickVector.Magnitude();
 
     if (m_nSwimState < SWIM_CRAWL)
@@ -1589,7 +1606,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         else if (pPad->WeaponJustDown(pPlayerPed))
         {
             m_nSwimState = SWIM_DIVE;
-            pPlayerPed->m_pPlayerData->m_moveBlendRatio = 0.0f;
+            pPlayerPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
         }
     }
 
@@ -1663,8 +1680,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         m_fDiveAngle = MAX(-80.0f * PI / 180.0f, MIN(80.0f * PI / 180.0f, m_fDiveAngle));
 
-        if (pPlayerPed->m_pPlayerData->m_fSprintEnergy <= 0.0f)
-            pPlayerPed->m_pPlayerData->m_fSprintEnergy = 0.1f;
+        if (pPlayerPed->GetPlayerData()->m_fSprintEnergy <= 0.0f)
+            pPlayerPed->GetPlayerData()->m_fSprintEnergy = 0.1f;
 
         pPlayerPed->ControlButtonSprint(SPRINT_UNDER_WATER);
         break;

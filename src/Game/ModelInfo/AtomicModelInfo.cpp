@@ -143,6 +143,10 @@ struct UpgradePrefix
     int32 id;
 };
 
+// (asm25, 2026-11-16) Still the first test folded, 87 masked: each table indexed through a pointer local (one shared
+// and reassigned, or one per table), the prefix read into a local in the loop test (`(pPrefix = t[i].pPrefix) !=
+// NULL`) and used for strncmp/strlen, and a dead `if (t[0].pPrefix == NULL) i = 0;` ahead of the first loop (all the
+// same code); the first table filled from a second initialised one by memcpy (113).
 // (steamdr, 2026-11-15) VC10 against Steam's 4ce530 from this text: 350 bytes (81 masked instructions), frame 0xbc
 // against Steam's 0xc0, as steam2 found. No form tested.
 // (asm2, 2026-11-15) An invented debug flag's dead stores of NULL into both first prefixes, a dead second def of i

@@ -11177,6 +11177,28 @@ static inline void DisableControlsCamera(CPad *pPad)
     pPad->DisablePlayerControls |= 0x1;
 }
 
+// (cam4, 2026-11-16) 562 -> 8 (rank-drafts; 23 -> 8 with the frame masked, 19 -> 6 with the registers masked too).
+// THE FRAME (0xb4 now, every slot the original's but one): the original's garage tails put the end position in a
+// DIFFERENT variable from the arms' posForCamera (the arms store into one 12-byte slot, [esp+64h]; the Add's result is
+// copied into the slot CenterOfDoorOne and TheCamPosition share, [esp+30h], and that's what SetCamPositionForFixedMode
+// gets). libGTASA's DWARF has only posForCamera in those blocks and TheCamPosition at function level, both with no
+// location, so `TheCamPosition = posForCamera + doorDir * gLenFromDoor;` (invented, marked) is the one function-level
+// vector that fits; it alone took 562 to 19. Backed by the DWARF and Android's text, each neutral alone but 19 -> 12
+// together: directionOfDoor1/2 in both garage blocks, the ped block's `CVector player = PlayerPosition;` and the car
+// block's GroundZ/HeightUp. They also fixed the car zone arm's Magnitude2D (x87). Android's `CPed *PlayerPed` for the
+// arrest test (the DWARF's local, in place of an invented `int PedState`) 12 -> 10, and its `ResetStatics = true`.
+// The arrest-cam block's DWARF floats (Crim_Player_Cam_Angle .. PlayerToCamAngle, PlayerToCrimAngle assigned) are
+// restored: neutral. Invented and marked: two audio-click calls at the end (a shared call is the only form with
+// `mov ecx` ahead of the last push) 10 -> 9; a block of its own for the ped zone arm's exit-test locals (against the
+// DWARF's block, which starts at FindCenter's call) 9 -> 8, so FindCenter's $T takes the original's [esp+24h].
+// What's left: (1) the reloads after the car garage's SetCamPositionForFixedMode come out `mov ebx, 2; mov ebp, 12h`
+// (original: ebp first); in the sched log they're equal-priority nodes in insertion order, i.e. the split order of
+// 2's and 0x12's dropped pieces; (2) `mov al` for `[esi+44h]` (m_bAllowShootingWith2PlayersInCar) where the original
+// picks cl, a scratch rotation turn (Android's single pTargetEntity store after the if/else is 23); (3) the DotProduct
+// at 52aea2: the commute log has the x terms on recycled numbers ($4903/$4910, rank 2fb6) below y/z ($5136..$5142),
+// where the original's x + z, then y needs x numbered after z (~$5144/$5146); v1/v2 declaration forms, Android's
+// arrest/locals and 1-24 valued-local probes don't move it. Measured and not kept: cam3's DoorWeAreUnder order put
+// back to Android's in any of the six arms (12 to 306); Android's posForCamera/doorDir order in the no-door arms.
 // (camctl, 2026-11-15) WHY THE ORIGINAL RELOADS PretendPlayerInAGarage AT EACH TEST: it's a plain local that cl 13
 // spilled whole, not a global, a member, an escaping local or several variables. One slot ([esp+11h]) and one
 // `= false` store; 3 stores and 10 reads, the same as ours. libGTASA's DWARF gives it a const-value location list
@@ -11526,24 +11548,30 @@ void CCamera::CamControl()
                                     DoorFront = CenterOfDoorTwo - CenterOfGarage;
 
                                 bool GroundFound;
+                                float GroundZ = 0.0f;
+                                float HeightUp = 3.1f;
                                 PlayerPosition = pTargetEntity->GetPosition();
-                                CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
-                                                              &GroundFound, NULL);
+                                GroundZ = CWorld::FindGroundZFor3DCoord(PlayerPosition.x, PlayerPosition.y, PlayerPosition.z,
+                                                                        &GroundFound, NULL);
                                 DoorFront.z = 0.0f;
                                 DoorFront.Normalise();
 
                                 CVector door1(0.0f, 0.0f, 0.0f);
                                 CVector door2(0.0f, 0.0f, 0.0f);
+                                CVector directionOfDoor1;
+                                CVector directionOfDoor2;
                                 CVector doorDir;
                                 if (pDoor1)
                                 {
                                     door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                                    doorDir = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                    directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                                    doorDir = directionOfDoor1;
                                 }
                                 if (pDoor2)
                                 {
                                     door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                                    doorDir = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                    directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                                    doorDir = directionOfDoor2;
                                 }
                                 CVector posForCamera;
                                 if (pDoor1)
@@ -11567,9 +11595,13 @@ void CCamera::CamControl()
                                 // PC keeps the length negated (-10) and adds it
                                 static float gLenFromDoor = -10.0f;
                                 static float gHeightFromDoor = 2.0f;
-                                posForCamera = posForCamera + doorDir * gLenFromDoor;
-                                posForCamera.z += gHeightFromDoor;
-                                SetCamPositionForFixedMode(posForCamera, CVector(0.0f, 0.0f, 0.0f));
+                                // invented (cam4): the end position goes into TheCamPosition, not into posForCamera
+                                // as Android has it (the original's arms store posForCamera in one slot and
+                                // SetCamPositionForFixedMode reads another, the one CenterOfDoorOne and TheCamPosition
+                                // share); here and in the ped block; needs a FAKEMATCH tag if accepted
+                                TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                                TheCamPosition.z += gHeightFromDoor;
+                                SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                                 m_bGarageFixedCamPositionSet = true;
                             }
                         }
@@ -11800,26 +11832,33 @@ void CCamera::CamControl()
                             if (pZoneLikeAGarage)
                             {
                                 CenterOfGarage = pZoneLikeAGarage->ZoneDef.FindCenter();
-                                bool bFoundExitDirn = true;
-                                CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
-                                vecTestExitDirn.z = 0.0f;
-                                vecTestExitDirn.Normalise();
-                                float fMaxZoneDim = MAX(
-                                    ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X),
-                                    ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
-                                CVector vecTestExitPos =
-                                    pTargetEntity->GetPosition() + (2.0f * fMaxZoneDim) * vecTestExitDirn;
-                                if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos, true,
-                                                                   false, false, false, false, false, true))
+                                // invented block (cam4), against the DWARF: libGTASA's block for these locals starts at
+                                // FindCenter's call (9744), but only in a block of their own is FindCenter's $T not
+                                // live with vecTestExitPos, so it takes the original's slot; needs a FAKEMATCH tag if
+                                // accepted
                                 {
-                                    vecTestExitPos =
-                                        pTargetEntity->GetPosition() - (2.0f * fMaxZoneDim) * vecTestExitDirn;
+                                    bool bFoundExitDirn = true;
+                                    CVector vecTestExitDirn = pTargetEntity->GetPosition() - CenterOfGarage;
+                                    vecTestExitDirn.z = 0.0f;
+                                    vecTestExitDirn.Normalise();
+                                    float fMaxZoneDim = MAX(
+                                        ABS(pZoneLikeAGarage->ZoneDef.Vec1X) + ABS(pZoneLikeAGarage->ZoneDef.Vec2X),
+                                        ABS(pZoneLikeAGarage->ZoneDef.Vec1Y) + ABS(pZoneLikeAGarage->ZoneDef.Vec2Y));
+                                    CVector vecTestExitPos =
+                                        pTargetEntity->GetPosition() + (2.0f * fMaxZoneDim) * vecTestExitDirn;
                                     if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), vecTestExitPos,
                                                                        true, false, false, false, false, false, true))
-                                        bFoundExitDirn = false;
+                                    {
+                                        vecTestExitPos =
+                                            pTargetEntity->GetPosition() - (2.0f * fMaxZoneDim) * vecTestExitDirn;
+                                        if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(),
+                                                                           vecTestExitPos, true, false, false,
+                                                                           false, false, false, true))
+                                            bFoundExitDirn = false;
+                                    }
+                                    if (bFoundExitDirn)
+                                        CenterOfDoorOne = vecTestExitPos;
                                 }
-                                if (bFoundExitDirn)
-                                    CenterOfDoorOne = vecTestExitPos;
                             }
                         }
 
@@ -11904,8 +11943,11 @@ void CCamera::CamControl()
                         SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                         m_bGarageFixedCamPositionSet = true;
                     }
+                    CVector player = PlayerPosition;
                     CVector door1(0.0f, 0.0f, 0.0f);
                     CVector door2(0.0f, 0.0f, 0.0f);
+                    CVector directionOfDoor1;
+                    CVector directionOfDoor2;
                     CVector doorDir;
                     if (pToGarageWeAreIn)
                     {
@@ -11914,12 +11956,14 @@ void CCamera::CamControl()
                         if (pDoor1)
                         {
                             door1 = pDoor1->GetRelatedDummy()->GetPosition();
-                            doorDir = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                            directionOfDoor1 = pDoor1->GetRelatedDummy()->GetMatrix().GetRight();
+                            doorDir = directionOfDoor1;
                         }
                         if (pDoor2)
                         {
                             door2 = pDoor2->GetRelatedDummy()->GetPosition();
-                            doorDir = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                            directionOfDoor2 = pDoor2->GetRelatedDummy()->GetMatrix().GetRight();
+                            doorDir = directionOfDoor2;
                         }
                         CVector posForCamera;
                         if (pDoor1)
@@ -11935,16 +11979,17 @@ void CCamera::CamControl()
                         }
                         else
                         {
-                            posForCamera = PlayerPosition;
-                            doorDir = PlayerPosition - CenterOfGarage;
+                            posForCamera = player;
+                            doorDir = player - CenterOfGarage;
                             doorDir.z = 0.0f;
                             doorDir.Normalise();
                         }
                         static float gLenFromDoor = -10.0f;
                         static float gHeightFromDoor = 2.0f;
-                        posForCamera = posForCamera + doorDir * gLenFromDoor;
-                        posForCamera.z += gHeightFromDoor;
-                        SetCamPositionForFixedMode(posForCamera, CVector(0.0f, 0.0f, 0.0f));
+                        // invented (cam4): TheCamPosition, as in the car block
+                        TheCamPosition = posForCamera + doorDir * gLenFromDoor;
+                        TheCamPosition.z += gHeightFromDoor;
+                        SetCamPositionForFixedMode(TheCamPosition, CVector(0.0f, 0.0f, 0.0f));
                         m_bGarageFixedCamPositionSet = true;
                     }
                 }
@@ -12006,8 +12051,14 @@ void CCamera::CamControl()
                 }
                 else if (ReqMode != CCam::MODE_TOP_DOWN_PED)
                 {
-                    float CrimToPlayerDist;
-                    float PlayerToCamAngle;
+                    float Crim_Player_Cam_Angle = 0.0f;
+                    float CurrentDistOnGround = 0.0f;
+                    float DistanceOnGround = 0.0f;
+                    float Length = 0.0f;
+                    float CrimToPlayerDist = 0.0f;
+                    float PlayerToCamDistance = 0.0f;
+                    float PlayerToCrimAngle = 0.0f;
+                    float PlayerToCamAngle = 0.0f;
                     bool TargetDyingOrDead = false;
                     CVector PlayerPos = pTargetEntity->GetPosition();
                     CVector PlayerToCrimVector = m_cvecAimingTargetCoors - PlayerPos;
@@ -12027,7 +12078,7 @@ void CCamera::CamControl()
                         CrimToPlayerDist = CMaths::Sqrt(PlayerToCrimVector.x * PlayerToCrimVector.x +
                                                         PlayerToCrimVector.y * PlayerToCrimVector.y);
                         PlayerToCamAngle = CGeneral::GetATanOfXY(PlayerToCamVector.x, PlayerToCamVector.y);
-                        CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
+                        PlayerToCrimAngle = CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
                         ReqMode = PlayerWeaponMode.Mode;
                         float SpecialFixedSyphonDist = 0.0f;
                         if (ReqMode == CCam::MODE_AIMWEAPON && TargetDyingOrDead &&
@@ -12104,8 +12155,8 @@ void CCamera::CamControl()
     bool bJustArrested = false;
     static bool bPreviouslyArrested;
     bool bJustNotArrested = false;
-    int PedState = CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState();
-    if (PedState == PED_ARRESTED)
+    CPed *PlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    if (PlayerPed->GetPedState() == PED_ARRESTED)
     {
         bPreviouslyArrested = true;
     }
@@ -12115,7 +12166,7 @@ void CCamera::CamControl()
         bPreviouslyArrested = false;
     }
 
-    if (LastPedState != PED_ARRESTED && PedState == PED_ARRESTED)
+    if (LastPedState != PED_ARRESTED && PlayerPed->GetPedState() == PED_ARRESTED)
     {
         if (m_nCarZoom != ZOOM_ZERO || !pTargetEntity->GetIsTypeVehicle())
             bJustArrested = true;
@@ -12124,14 +12175,14 @@ void CCamera::CamControl()
     {
         bJustArrested = false;
     }
-    LastPedState = PedState;
+    LastPedState = PlayerPed->GetPedState();
     if (bJustArrested == true)
     {
         ReqMode = CCam::MODE_ARRESTCAM_ONE;
         ThePickedArrestMode = CCam::MODE_ARRESTCAM_ONE;
-        Cams[ActiveCam].ResetStatics = bJustArrested;
+        Cams[ActiveCam].ResetStatics = true;
     }
-    else if (PedState == PED_ARRESTED)
+    else if (PlayerPed->GetPedState() == PED_ARRESTED)
     {
         ReqMode = ThePickedArrestMode;
     }
@@ -12690,10 +12741,15 @@ void CCamera::CamControl()
     if ((OldMode != Cams[ActiveCam].Mode || JustGoneOutOfObbeCam || Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
          Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING) &&
         CPad::GetPad(0)->CycleCameraModeJustDown() && CReplay::Mode != 1 &&
-        (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) && !m_WideScreenOn &&
-        (WhoIsInControlOfTheCamera != OBBE_CAM_CONTROL ||
-         (unk_b6ec34 == true && CPad::GetPad(0)->DisablePlayerControls == 0)))
-        AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+        (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL) && !m_WideScreenOn)
+    {
+        // invented (cam4): two calls, which cl tail-merges: only a shared call has `mov ecx` ahead of the last
+        // push, as the original's has; one call under the `||` doesn't; needs a FAKEMATCH tag if accepted
+        if (WhoIsInControlOfTheCamera != OBBE_CAM_CONTROL)
+            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+        else if (unk_b6ec34 == true && CPad::GetPad(0)->DisablePlayerControls == 0)
+            AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+    }
 }
 #endif
 

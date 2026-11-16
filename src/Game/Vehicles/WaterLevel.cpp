@@ -3143,7 +3143,7 @@ void CWaterLevel::RenderBoatWakes()
     while (LoopBoats < 4 && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
     {
         {
-            vec2dDirA = CVector2D(pBoat->m_pMat->GetForward());
+            vec2dDirA = CVector2D(pBoat->GetMatrix().GetForward());
 
             fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
             // 460 is the Skimmer's model index

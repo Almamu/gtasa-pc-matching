@@ -4149,7 +4149,7 @@ void CAutomobile::Render()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 
-    if (m_nModelIndex != 441 && m_nModelIndex != -2 && m_nModelIndex != 432 && !m_nVehicleFlags.bIsRCVehicle &&
+    if (GetModelIndex() != 441 && GetModelIndex() != -2 && GetModelIndex() != 432 && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
     {
         if (m_bLightOnFR)

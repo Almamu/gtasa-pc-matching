@@ -1,8 +1,10 @@
-"""Library code linked from the user's own library files in deps/, as the original's linker took it from them.
+"""Library code linked from the user's own library files in deps/, as the original's linker took it from them, or
+compiled from a library's source committed in thirdparty/.
 
-config/libraries.csv names each library, the file of deps/ it's in, that file's sha256 and, for a library whose file is
-its source (a .tar.gz: libjpeg, libpng, zlib), the cl that compiles it (toolchain) and its flags, its members then being the objects libsource.py makes
-of it (jutils.obj of jutils.c). config/libraries/<library>.csv
+config/libraries.csv names each library and its path: for a proprietary one, the file of deps/ it's in, with that
+file's sha256; for an open-source one, its folder of thirdparty/ (libjpeg, libpng, zlib; no sha256, as
+tools/vendor-thirdparty.py checks the folder against the release), with the cl that compiles it (toolchain) and its
+flags, its members then being the objects libsource.py makes of it (jutils.obj of jutils.c). config/libraries/<library>.csv
 has a row per library function the exe has: its address, the label the rest of the build calls it by (none for one
 that IDA took for part of the function before it, so that functions.csv has no row of its own for it), the member of
 the archive and the section of that member it's in (numbered from 1, as dumpbin numbers them), the library's own name
@@ -10,13 +12,15 @@ for it, its slot's size and the fill after it. A member built with /Gy has a sec
 it has one .text for several of them, and then that section takes its first function's slot and the ones after it,
 their rows naming the same section, and only the last fill counts. A file of asm/ that starts in a slot is replaced.
 
-Nothing of a library is committed, and nothing of it is changed but what the build has to: each member a row names is
+Nothing of a library of deps/ is committed, and nothing of a library is changed but what the build has to: each member a row names is
 taken out of the archive, its placed sections get the name the script places them by (.f<address>, as a compiled
 function's), and the rest of it is discarded. What the placed code references outside the placed sections is still
 the asm's, the library's data above all: config/libraries/<library>-references.csv gives each such symbol the asm's
 label at its address, and the symbol is made an undefined one of that name, as build.ready_object does with a compiled
 file's statics. A row with no member is for the name in every member, as an external is one name to all of them; one with
 a member for that member's static. Imports (__imp_) are left as they are, as both builds have them by those names.
+Data IDA gave no label of its own is a label and how far from it (unk_8793c8 - 8): the symbol is then named after both
+(unk_8793c8-8), and the script says where that is.
 """
 import csv
 import hashlib
@@ -110,8 +114,8 @@ def members(path):
 
 
 def library_members(row, wanted):
-    """(name, data) of a library's members: an archive's, or for a source archive, the objects libsource.py compiles
-    from the files wanted names."""
+    """(name, data) of a library's members: an archive's, or for a folder of thirdparty/, the objects libsource.py
+    compiles from the files wanted names."""
     if libsource.is_source(row["path"]):
         return sorted(libsource.objects(row, wanted).items())
     return members(library_file(row))
@@ -144,7 +148,7 @@ def ready(obj, member, placed, references):
         if label:
             if obj.data[obj.table + index * coff.SYMBOL_SIZE + 17]:
                 sys.exit(f"{member}: {symbol['name']} has auxiliary records, and can't be made a label of the asm")
-            obj.externalise(index, label)
+            obj.externalise(index, label_name(label))
         elif symbol["section"] > 0:
             sys.exit(f"{member}: {symbol['name']} is in a section that isn't placed, and has no row in the references")
         # an undefined one is an import, or another placed member's, or the link says it's missing
@@ -232,10 +236,24 @@ def check_symbols(obj, member, placed, rows, slot_rows):
                 sys.exit(f"{member}: {symbol} isn't at {address - start:#x} of section {section + 1}, where {address:x} is")
 
 
+def label_name(label):
+    """The name a reference's label goes by: itself, or for one with an offset, both run together."""
+    return label.replace(" ", "")
+
+
 def labels(rows=None):
-    """What the rest of the build calls each function: the base the script places its section at, and where in it."""
+    """What the rest of the build calls each function: the base the script places its section at, and where in it.
+    Then where each label with an offset of the references is."""
     rows = read() if rows is None else rows
     lines = []
+    offsets = set()
+    for library in libraries():
+        for row in read_file(os.path.join(FOLDER, library + "-references.csv")):
+            if " " in row["label"]:
+                offsets.add(row["label"])
+    for label in sorted(offsets):
+        base, sign, offset = label.split(" ")
+        lines.append(f'"{label_name(label)}" = "{base}" {sign} {int(offset)};')
     for start, (_, _, _, _, _, addresses) in sorted(slots(rows).items()):
         for address in addresses:
             if rows[address]["label"]:
