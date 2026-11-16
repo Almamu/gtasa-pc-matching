@@ -4290,6 +4290,19 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (x6e, 2026-11-16) Still 74. libGTASA's DWARF declares lightFxId1 and lightFxId2 at function scope (10357/10358,
+// outside the lexical block of the colour locals), and the standalone copy (6e0a50) works lightFxId1 out early
+// (`lea edi, [eax + ebx*2 + 4]`), so lightFxId1 declared in a block is invented and breaks 6e0a50. The location lists
+// add nothing for the inlined copies: lightFxId1 is in r0 from `adds r0, r6, #4` (lightFxId2 + 4) to the call, dotProd
+// in d8 from the dot product to the end. CORRECTION to the notes below: a DROPPED range of `this + k` is not given a
+// stack slot. Its def is done again at its use: ours drops lightFxId2 (prio -11), and its piece (prio 68, weight 4)
+// takes eax at the call, which is `lea eax, [esi + 3]`. So the original's `lea eax, [esi + 7]` is lightFxId1 dropped,
+// not lightFxId1 with no range. EXACT REQUIREMENT: lightFxId1 (prio 12, order 906/581, free ebx ebp) must lose both
+// registers before its turn, ebx to dotProd's integer range and ebp to the type's $T (`mov ebp, [esi + 594h]`). Ours has
+// the type at prio 10 (below lightFxId1), and dotProd's range already without ebx when colG (prio 34) takes ebp, so it
+// is dropped and its pieces start at each push. Probe (lightFxId1 removed, 6e0a50 75 masked off): the type falls to prio
+// 8 and loses ebp to TheCamera's global range (prio 8, order 870 > 803), and 449's piece takes ebp (84 masked).
+// Volatile bUseFR/FL/RR/RL (probe, 242) still leave `lea ebp, [esi + 7]`, so the byte ranges aren't what holds ebx.
 // (wl13b, 2026-11-16) Still 74. Dead flag blocks (DD4.3) reading plain members m_vehicleType, pHandling->hFlags,
 // matVehicle.xy/yy or TheCamera.LODDistMultiplier, singly or both orders, at the function's top or just ahead of the
 // first DoHeadLightEffect(1, ...): byte for byte the same code, so numbering isn't the lever. lightFxId1 declared in
