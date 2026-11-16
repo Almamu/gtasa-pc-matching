@@ -597,6 +597,9 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (b4c, 2026-11-16) #2892's lever (an inlined parameter is a variable for copy propagation) doesn't admit the
+// zero at the assoc test: `assoc.pObject` through a pass-through inline, as the compared value or a pFrame copy, or a
+// NULL-test inline, all keep `test eax, eax` (the same code).
 // (asm24, 2026-11-16) A greedy search over 284 volatile-read, KeepIt and dead-read probes: volatile reads of
 // pParentWheelAtomic in the clone arm's first RpAtomicClone (27 masked) and in the collapse arm's
 // SetAtomicRenderCallback (25), then of pParentCloneAtomic in the clone (22), the most it gets, with the bytes doubled

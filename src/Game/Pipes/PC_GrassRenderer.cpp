@@ -121,6 +121,7 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (b4c, 2026-11-16) v2/v3 (or v1-v3) through a pass-through inline (#2892's lever): the same code, one pointer.
 // (g40, 2026-11-16) No better: triPlants escaped too (99, or 105 with numTriPlants), pCurrTriPlant set again before
 // v2 and v3 (#2828's lever, 83), v1-v3 as `&triPlants[TriIdx].Vn` (83), v2/v3 declared in later blocks (99-106, as the
 // const pointers fold into the call), and Android's `for` with the escaped limit (126).
