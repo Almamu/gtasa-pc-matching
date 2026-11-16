@@ -388,6 +388,18 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (asm12, 2026-11-16) More readers for #2626's reading, none exact. The store isn't the dead block's read: a dead block
+// between `RwInt32 nExclusive = vm.flags & rwVIDEOMODEEXCLUSIVE;` and the test that doesn't read it (`if (bDebug)
+// numModes = 0;`), or a dead second def there (`if (bDebug) nExclusive = 0;`, 5d8980's lever), gives the same `mov
+// [esp+8], ecx` with nExclusive tested as an int (221 bytes), and the same coloured eax with `(RwUInt8)nExclusive`,
+// `(RwUInt8)(nExclusive & 0xff)`, `| 0` or `>> 0` (102). In the colour log the int-tested local is no node at all, only
+// a frame var whose one ref is that store: after the fold its read is forwarded to the `and`, and the store stays as
+// dead-store elimination ran first; a byte read isn't forwarded and keeps it a node (weight 16, eax). A ternary on a
+// late-folded flag in the test (`(RwUInt8)(bDebug ? 0 : (vm.flags & 1))`, `(bool)(...)`, `bDebug ? vm.depth : ...`)
+// is coloured into eax too (102). Folded before the narrowing, so `test al, 1` (222): a dead assignment inside the
+// test (`(RwUInt8)(nExclusive = vm.flags & 1)`), `+ bDebug * (vm.flags & 1)`, `(f & 1) & (f & 1)` and `|`, unsigned
+// `% 2`, and an if/else storing TRUE/FALSE (or true/false) into an RwBool, bool or RwUInt8 local, with or without a
+// dead block before the test (threaded).
 // (asm10, 2026-11-16) A dead flag block gives the dword load and `and`: `RwInt32 nExclusive = vm.flags &
 // rwVIDEOMODEEXCLUSIVE;`, then `{ bool bDebug = false; if (bDebug) numModes = nExclusive; }` and `(bool)nExclusive` (or
 // nExclusive) in the test loads it into ecx, and every scratch register after it is the original's (18 -> 2 masked, 4

@@ -510,6 +510,9 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+// (asm12, 2026-11-16) SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked
+// exe, config/rewritten.csv 63f8a8-63f8ad), and this draft already gives our base's restored bytes for it; a patched
+// function is cl's everywhere else (#2526), so the register turns below are the source's (no --equivalent).
 // (steamdr, 2026-11-15) VC10 against Steam's 662780 from this text: 2607 bytes (42 masked instructions), same frame. No
 // form tested.
 // (rotsweep, 2026-11-15) cl 13's picker log (#2612's rothook): every pick up to the ALIGN case's vtable load (63ed39)

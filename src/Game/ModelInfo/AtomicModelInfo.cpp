@@ -132,7 +132,11 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
 // pName for each call, and the two found blocks share their `or word ptr [eax + 12h], cx` and epilogue; here the first
 // test is folded, `this` and pName stay in edi and ebp, and m_flags' store comes before the tables, not after (129 lines
 // of the diff). Tried: const and non-const tables, the upgrade test after the tables, and one found block reached by goto.
-// The crack rewrote the first 6 bytes (the store of `this`), so once the rest matches it's --equivalent.
+// (asm12, 2026-11-16) SecuROM patched one instruction here, the `sub esp, 0BCh` at 4c4570 (the cracked exe has `nop;
+// jmp` to its stub there, config/rewritten.csv 4c4570-4c4576), and our base has cl's instruction back: this draft's
+// first 6 bytes are already the compact's. A patched function is cl's byte for byte everywhere else (#2526's table), so
+// every difference left is the source's, none is SecuROM's, and once it matches it's an ordinary --accept, not
+// --equivalent (the `[esp+0]` store of `this` is cl's form too, 1,825 times in untouched code).
 struct UpgradePrefix
 {
     const char *pPrefix;

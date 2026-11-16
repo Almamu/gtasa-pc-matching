@@ -215,6 +215,11 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // `fld [G]; fadd [local]` operand order, a `lea ecx, [esp + 60h]` and two stores' places, MainVecPerp's
 // `fld; fchs; fstp` scheduled ahead of the corners' loads in the original, and two float slots ([esp + 14h] and
 // [esp + 18h]) read the other way round in the corners.
+// (asm12, 2026-11-16) Correction to x8g: the two SIB swaps aren't SecuROM's. It patched only one instruction of this
+// function, the `sub esp, 84h` at 5f1fa0 (`nop; jmp` to its stub in the cracked exe, config/rewritten.csv
+// 5f1fa0-5f1fa6), which this draft already gives; everywhere else a patched function is cl's byte for byte (#2526's
+// table), so `lea eax, [edx + ebx]` (5f2213) and `fld [edx + ebx]; lea ecx, [edx + ebx]` (5f230d) are cl's operand
+// order (the sphere loop's array pointer as the base), real differences like the rest, and not --equivalent's.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,

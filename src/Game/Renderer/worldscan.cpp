@@ -14,6 +14,10 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 }
 
 #ifdef NONMATCHING
+// (asm12, 2026-11-16) SecuROM patched one instruction here, `mov byte ptr [esp+38h], 0` at 72caf4 (a `jmp` to its stub
+// in the cracked exe, config/rewritten.csv 72caf4-72caf9), and this draft already gives our base's restored bytes for
+// it; a patched function is cl's everywhere else (#2526), so the sunk-merge order below is the source's (no
+// --equivalent).
 // (asm5, 2026-11-15) Gotos don't delay the i == iHighestY arm's sunk: its copy ending in `goto` a label after the
 // outer else, or the copy written after the outer else and reached by a goto, all give 485 bytes (order regs keeps
 // the copy right after the loop).

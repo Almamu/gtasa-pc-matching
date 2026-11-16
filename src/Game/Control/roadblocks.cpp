@@ -898,6 +898,9 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // blocks with their jumps, and a jcc or jmp ends a scheduler region (#2528), so no priority or region cut can move it.
 // (asm2, 2026-11-15) The outer test as gotos (an early `goto` past the loop, the else arm under a label after it, with
 // or without a `goto` over it): no change (74 masked).
+// (asm12, 2026-11-16) SecuROM patched one instruction here, `mov eax, [0A43580h]` at 462aa6 (a `jmp` to its stub in the
+// cracked exe, config/rewritten.csv 462aa6-462aab), and this draft already gives our base's restored bytes for it; a
+// patched function is cl's everywhere else (#2526), so all of the differences left are the source's (no --equivalent).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
