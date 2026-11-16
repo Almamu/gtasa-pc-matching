@@ -14513,7 +14513,7 @@ void CCam::Process_Cam_TwoPlayer()
 
 // FAKEMATCH (#2909): nullsub_292 to nullsub_307 are written as free functions with their placeholder names: nothing in
 // the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here. Camera.h's empty CCam members from the DWARF fit their pops (the issue lists them), but nothing says which.
+// here. Some of Camera.h's CCam members from the DWARF that nothing defines fit their pops (the issue lists them).
 void __stdcall nullsub_292(int, int, int, int)
 {
 }
