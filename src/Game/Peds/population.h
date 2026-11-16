@@ -172,6 +172,10 @@ public:
                             const Int32 iFemaleOccupation, const CVector vManPos);
     static void ChooseCivilianCoupleOccupations(Int32 &iPedMaleOccupation, Int32 &iPedFemaleOccupation);
     static void MoveCarsAndPedsOutOfAbandonedZones();
+    // declared only, as the DWARF has them (population.h:122-124); libGTASA defines none of the three
+    static void FindCollisionZoneForCoors(CVector *, Int32 *, eLevelName *);
+    static bool IsPointInSafeZone(CVector *);
+    static void FindClosestZoneForCoors(CVector *, Int32 *, eLevelName, eLevelName);
     static void DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, bool bAtStart);
     static Int32 GeneratePedsAtAttractors(CVector Coors, float minRad, float maxRad, float minRadClose,
                                           float maxRadClose, int32 decisionMaker, Int32 NumToCreate);

@@ -3,6 +3,9 @@
 class CEventTypes
 {
 public:
+    // user-declared in the DWARF (EventTypes.h:8-9, PedGroup.cpp's unit too), ahead of the enum
+    CEventTypes();
+    ~CEventTypes();
     enum eEventType
     {
         EVENT_NONE,

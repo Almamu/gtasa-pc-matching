@@ -1,15 +1,9 @@
 // CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (5f8180) reloads its locals in the original's order only while
 // CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
 // (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
-// and the others, #2500; Camera.h, #2502). It's still count-fragile: after a header change, check it first
-// FAKEMATCH (#2719): 15 declarations that stand for nothing in the original. The PedIntelligence.h bodies of
-// IsPedStuckInAir/ClearPedStuckInAir (+4) and GetTaskSecondarySay (+2), Pool.h's after-class GetSlot (+2), Camera.h's
-// PED_MAX_ZOOM_IN/OUT (+4), the user destructors ~CPedDamageResponse (Events.h, +6) and ~CAutoPilot (autopilot.h, +6),
-// AnimBlendAssociation.h's 13 DWARF declarations (+18) and Placeable.h's 6 (+7) put 49 more symbols ahead of the
-// constructor; these take it on to 64, which is 0 mod 64. Re-tune the count when a header change flips 5f8180
-struct PedGroupPad0; struct PedGroupPad1; struct PedGroupPad2; struct PedGroupPad3; struct PedGroupPad4;
-struct PedGroupPad5; struct PedGroupPad6; struct PedGroupPad7; struct PedGroupPad8; struct PedGroupPad9;
-struct PedGroupPad10; struct PedGroupPad11; struct PedGroupPad12; struct PedGroupPad13; struct PedGroupPad14;
+// and the others, #2500; Camera.h, #2502), and again (#2719) until population.h's three zone declarations and
+// CEventTypes' constructor and destructor came in from the DWARF. It's still count-fragile: after a header change,
+// check it first
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
