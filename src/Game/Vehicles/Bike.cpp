@@ -1521,6 +1521,10 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
+                // FAKEMATCH (#2443): split like vecOrigMoveSpeed; libGTASA declares vecTempSpeed and inlines its operator-
+                // on one line (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`.
+                // With it: 8 unused ints 15 bytes off, 9 8, 10 12 (with vecOrigMoveSpeed's one line as well: 9 15,
+                // 10 8, 11 12), each an operand order
                 CVector vecTempSpeed;
                 vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;
                 m_vecOldSpeedForPlayback = vecOrigMoveSpeed;
