@@ -28,7 +28,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 713760,src/Game/Renderer/clouds.cpp,?MovingFog_Create@CClouds@@SAXPAVCVector@@@Z,matching,368,90,,,,
 7138d0,src/Game/Renderer/clouds.cpp,?Init@CClouds@@SAXXZ,matching,128,90,,,,
 713950,src/Game/Renderer/clouds.cpp,?Render@CClouds@@SAXXZ,matching,3328,90,,,,
-714650,src/Game/Renderer/clouds.cpp,?RenderSkyPolys@CClouds@@SAXXZ,nonmatching,3680,90,,,,
+714650,src/Game/Renderer/clouds.cpp,?RenderSkyPolys@CClouds@@SAXXZ,matching,3680,90,,,,
 7154b0,src/Game/Renderer/clouds.cpp,?RenderBottomFromHeight@CClouds@@SAXXZ,matching,2704,90,,,,
 715f40,src/Game/Renderer/clouds.cpp,?VolumetricClouds_Create@CClouds@@SAHPAVCVector@@@Z,matching,1088,90,,,,
 716380,src/Game/Renderer/clouds.cpp,?VolumetricCloudsRender@CClouds@@SAXXZ,matching,1936,90,,,,
