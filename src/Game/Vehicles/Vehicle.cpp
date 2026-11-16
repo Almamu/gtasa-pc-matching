@@ -4292,6 +4292,10 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (asm27, 2026-11-16) With registers AND esp slots masked it's 24 lines, 12 in each inlined DoHeadLightEffect(1, ...),
+// and none is a statement: lightFxId1's `lea [esi + 7]` (6 for the other side) early here and at its push in the
+// original, dotProd's bits loaded before the fcomp in the original and at each push here, and the pushes scheduled
+// round those. The constants, flags, calls and arguments all agree, so x6e's exact requirement stands as the whole gap.
 // (x6e, 2026-11-16) Still 74. libGTASA's DWARF declares lightFxId1 and lightFxId2 at function scope (10357/10358,
 // outside the lexical block of the colour locals), and the standalone copy (6e0a50) works lightFxId1 out early
 // (`lea edi, [eax + ebx*2 + 4]`), so lightFxId1 declared in a block is invented and breaks 6e0a50. The location lists

@@ -5603,6 +5603,15 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (asm27, 2026-11-16) Masked (registers and esp slots one token each) 282 -> 272 lines. Two statement differences, both
+// operand orders the original's compares show (`cmp word ptr [ecx + 4], ax`: Node1 first; `cmp ax, word ptr [esi +
+// 394h]`: FromNode first), and libGTASA's rows back both: pathfind.h's operator== (line 128) has its `Region` (col 63,
+// this) at the link's `ldrh [r0, #4]`, so the three loops' tests are Android's `FindLinkPointer(TempLink)->Node1 ==
+// CurrNode`; operator!= and operator== have `Other.Region` (col 79) at `ldrh [r3, #0x398]`, NewNode, so loops 2 and
+// 3 test `FromNode != NewNode` and the turn-around `FromNode == NewNode`, where Android's text has NewNode first.
+// Left: loop 1 loads CurrNode as a dword for its compare (`mov eax, [esp + 1ch]; cmp [ecx + 4], ax`) and pushes that
+// eax as IsThisAnAppropriateNode's CurrNode, where this loads Node1 and compares it with the slot; FoundNewLink in bp
+// (x42's requirement), the link-shift stores' schedule (0x3b5 before 0x3b4) and the long-link test's x87 order.
 // (x42, 2026-11-16) Unchanged, 292 (210 masked). The libGTASA lead isn't a source form: loops 2 and 3 have their `<`
 // at column 23 and `++` at 41 after two tabs, i.e. exactly `for (Loop = 0; Loop < Neighbours; Loop++)`, and loop 1,
 // the only one with calls in its body (FindPathDirection, IsThisAnAppropriateNode), has its steps on the `for`'s column
@@ -5768,7 +5777,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
             GoingAgainstTraffic = false;
             if (ThePaths.IsRegionLoaded(TempLink) && (pVehicle->GetStatus() != STATUS_SIMPLE || !bSharpTurn))
             {
-                if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
                 {
                     if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
                         GoingAgainstTraffic = true;
@@ -5813,7 +5822,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 if (ThePaths.IsRegionLoaded(TempLink))
                 {
                     GoingAgainstTraffic = false;
-                    if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                    if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
                     {
                         if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
                             GoingAgainstTraffic = true;
@@ -5824,7 +5833,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                             GoingAgainstTraffic = true;
                     }
 
-                    if (pVehicle->AutoPilot.NewNode != FromNode && !GoingAgainstTraffic &&
+                    if (FromNode != pVehicle->AutoPilot.NewNode && !GoingAgainstTraffic &&
                         (!ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->SwitchedOff ||
                          ThePaths.FindNodePointer(FromNode)->SwitchedOff))
                     {
@@ -5854,7 +5863,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 if (ThePaths.IsRegionLoaded(TempLink))
                 {
                     GoingAgainstTraffic = false;
-                    if (CurrNode == ThePaths.FindLinkPointer(TempLink)->Node1)
+                    if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
                     {
                         if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
                             GoingAgainstTraffic = true;
@@ -5865,7 +5874,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                             GoingAgainstTraffic = true;
                     }
 
-                    if (pVehicle->AutoPilot.NewNode != FromNode && !GoingAgainstTraffic)
+                    if (FromNode != pVehicle->AutoPilot.NewNode && !GoingAgainstTraffic)
                     {
                         bHappyWithNode = true;
                         FoundNewLink = TempLink;
@@ -5883,7 +5892,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     }
 
     // turning around: switch to real physics
-    if (pVehicle->AutoPilot.NewNode == FromNode && pVehicle->GetStatus() != STATUS_PHYSICS)
+    if (FromNode == pVehicle->AutoPilot.NewNode && pVehicle->GetStatus() != STATUS_PHYSICS)
         SwitchVehicleToRealPhysics(pVehicle);
 
     switch (ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode)->SpecialFunction)
