@@ -115,7 +115,10 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
 // light's two sums are written as libGTASA's columns have them (277/278: `=` 19, `*` 42, `+` 51, `*` 74, `-` 82, which
 // is `m_OldSearchLightX[1] * Interp + m_OldSearchLightX[2] * (1.0f - Interp)`); cl gives the same bytes for either
 // operand order, so the pad is still needed (0 to 4 incremented locals: 5 masked; 1 to 8 valued: 5). The DWARF's
-// locals are all the text's (TargetSpeed has no location; `num` is GetRandomNumberInRange's)
+// locals are all the text's (TargetSpeed has no location; `num` is GetRandomNumberInRange's). (tagm, 2026-11-16)
+// pSearchLightTarget is declared in the search light's block, as the DWARF scopes it (210); same bytes, and the pad is
+// still needed with it (0 to 4 incremented locals still fail). The flags' const-0 ranges start at +0x70, ahead of
+// the block, so they keep their `= false` initialisers.
 void CHeli::ProcessControl()
 {
     Int32 nUnused0 = 0;
@@ -151,10 +154,11 @@ void CHeli::ProcessControl()
 
     bool bDoSearchLight = false;
     bool bFireSearchLightGun = false;
-    CPhysical *pSearchLightTarget;
 
     if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
     {
+        CPhysical *pSearchLightTarget;
+
         if (AutoPilot.Mission == 40 &&
             !(FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI ||
                                                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE)))

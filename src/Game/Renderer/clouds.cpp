@@ -346,30 +346,14 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-// (asm3, 2026-11-15) ch5's `* 1.0f` node probes after each vertex argument's `* 30.0f`, 0-12 per argument, greedy in
-// argument order: six on the first poly's last vertex and six on the second's first move the first difference from +30e
-// to +537, and no count on any later argument moves it further, so the second poly needs another kind of node.
-// Triage (tri3, 2026-11-13): region, M. As ch5's note below: the first difference (+30e) is the first poly's region
-// break, 6 nodes later in the original; the missing #615 nodes are what's left to find.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the inline copies of CTimeCycle::GetBelowHorizonGreyRed, Green
-// and Blue (712f50-712f70) for this function, so the matching build compiles it. Its asm is still what's linked
-// (2026-11-11-1551).
-// Draft: 1947 bytes differ, all of it the order of the same instructions. The frame (0x64), every stack slot and the
-// instructions between each pair of calls are the original's, counted by kind, since ch5 (2026-11-13) wrote the two
-// vectors the original keeps on the x87 stack as the expressions they are at each use: Right * 1.4f (no Right =
-// Right * 1.4f, which gave Right new slots and a 0x84 frame, and no local for it either, 2600 bytes) and -Forward
-// (-Forward + Right * 1.4f where Android has Right - Forward: the original negates Forward once, three fchs, and adds).
-// cl keeps both across the calls because SetUpOneSkyPoly is defined above and uses no x87 register.
-// What's left is the scheduler: from the grey colour on, the function is one block, scheduled in regions of 82 nodes
-// counted from the block's start, and the original's regions start 6 nodes later than ours in the first poly (its
-// second argument's last fxch, 71495c, starts a region there, and ends one here), so the integer instructions of the
-// colour arguments are woven in four x87 instructions earlier. The nodes that differ are C2's #615 pseudo-instructions
-// (the float copies it drops: two for each constructor an operator returns through), not instructions. A probe that
-// adds six of them to the first poly's last argument (* 1.0f six times) moves the first difference from +30e to +48c,
-// so the later polys are short of some too. Not found: the natural form that has them. Tried without a change of
-// bytes: 1.4f * Right, 30.0f * (...), (...) * 30.0f + Center, Forward + Right * 1.4f, CVector(Right * 1.4f), the grey
-// sums as products; and further off: Right * 1.4f + -Forward (1901 bytes, but 0xe3d of code), Right built already
-// scaled, CVector(Right.x * 1.4f, Right.y * 1.4f, 0.0f) at each use.
+// Matches with CMaths::MultNorm's product bracketed in Maths.h (FAKEMATCH #2818, w16a 2026-11-16). From the grey
+// colour on, the function is one block, scheduled in regions of 82 nodes, and each bracket leaves one more node at
+// each of the six inlined MultNorm calls. Those six nodes, all ahead of the first cut, put every region edge where the
+// original's is; without them the first poly's cut fell 6 nodes early.
+// The two vectors the original keeps on the x87 stack are the expressions they are, written at each use (ch5,
+// 2026-11-13): Right * 1.4f (Right = Right * 1.4f gives Right new slots and a 0x84 frame) and -Forward (-Forward +
+// Right * 1.4f where Android has Right - Forward: the original negates Forward once, three fchs, and adds). cl keeps
+// both across the calls because SetUpOneSkyPoly is defined above and uses no x87 register.
 // The clamp is Min(1.0f, ...) and Max(0.0f, ...), Android's arguments the other way round: the original stores the
 // height ratio and compares the constant with it (fld 1.0; fcomp [esp+10]), as cl does for this order, and it reads
 // the camera's position again for it where Android reads Center.z.
