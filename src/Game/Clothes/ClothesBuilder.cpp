@@ -1280,8 +1280,12 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     RwTexture *pTattoos = NULL;
     RwTexture *pTexture;
     RwTexDictionary *pTxd;
-    // FAKEMATCH (#795): one variable for each of the frame's slots, and the original probably had more
-    int32 txd10, txd18, txd14, txd1c, txd28;
+    // FAKEMATCH (#795): one variable for each of the frame's other slots, and the original probably had more; the
+    // three below are the DWARF's (1093-1095, no location in mobile's rewrite), and the feet's own gives the same code
+    int32 txd10, txd18, txd14;
+    int32 legsTxdIndex;
+    int32 faceTxdIndex;
+    int32 feetTxdIndex;
     int32 txd;
     int32 i;
 
@@ -1327,7 +1331,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     else
         BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, 108);
     CStreaming::RemoveModel(txd18 + RESOURCE_ID_TXD);
-    PutOnClothes(pTexture, txd10, CKeyGen::GetUppercaseKey(legsTxdName), &txd1c);
+    PutOnClothes(pTexture, txd10, CKeyGen::GetUppercaseKey(legsTxdName), &legsTxdIndex);
     RwTextureSetName(pTexture, clothesTextureNames[0]);
     RwTexDictionaryAddTexture(pTargetTxd, pTexture);
 
@@ -1335,26 +1339,26 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     CStreaming::LoadAllRequestedModels(true);
     txd10 = sub_5a4220(pTextureKeys[CLOTHES_TEX_TROUSERS]);
     CStreaming::LoadRequestedModels();
-    pTxd = CTxdStore::GetTxd(txd1c);
+    pTxd = CTxdStore::GetTxd(legsTxdIndex);
     pNormal = RwTexDictionaryFindNamedTexture(pTxd, legsTex);
     pFat = RwTexDictionaryFindNamedTexture(pTxd, fatLegsTex);
     pRipped = RwTexDictionaryFindNamedTexture(pTxd, rippedLegsTex);
     pTexture = CopyTexture(pNormal);
     BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, 108);
-    CStreaming::RemoveModel(txd1c + RESOURCE_ID_TXD);
+    CStreaming::RemoveModel(legsTxdIndex + RESOURCE_ID_TXD);
     if (pTextureKeys[CLOTHES_TEX_HEAD])
-        PutOnClothes(pTexture, txd10, pTextureKeys[CLOTHES_TEX_HEAD], &txd28);
+        PutOnClothes(pTexture, txd10, pTextureKeys[CLOTHES_TEX_HEAD], &faceTxdIndex);
     else
-        PutOnClothes(pTexture, txd10, CKeyGen::GetUppercaseKey(faceTxdName), &txd28);
+        PutOnClothes(pTexture, txd10, CKeyGen::GetUppercaseKey(faceTxdName), &faceTxdIndex);
     RwTextureSetName(pTexture, clothesTextureNames[3]);
     RwTexDictionaryAddTexture(pTargetTxd, pTexture);
 
     // face
     CStreaming::LoadAllRequestedModels(true);
-    txd18 = pTextureKeys[CLOTHES_TEX_SHOES] ? sub_5a4220(pTextureKeys[CLOTHES_TEX_SHOES])
-                                            : sub_5a4220(CKeyGen::GetUppercaseKey(feetTxdName));
+    feetTxdIndex = pTextureKeys[CLOTHES_TEX_SHOES] ? sub_5a4220(pTextureKeys[CLOTHES_TEX_SHOES])
+                                                   : sub_5a4220(CKeyGen::GetUppercaseKey(feetTxdName));
     CStreaming::LoadRequestedModels();
-    pTxd = CTxdStore::GetTxd(txd28);
+    pTxd = CTxdStore::GetTxd(faceTxdIndex);
     pNormal = RwTexDictionaryFindNamedTexture(pTxd, faceTex);
     pFat = RwTexDictionaryFindNamedTexture(pTxd, fatFaceTex);
     if (pNormal)
@@ -1366,12 +1370,12 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     }
     else
         pTexture = CopyTexture(GetFirstTexture(pTxd));
-    CStreaming::RemoveModel(txd28 + RESOURCE_ID_TXD);
+    CStreaming::RemoveModel(faceTxdIndex + RESOURCE_ID_TXD);
     RwTextureSetName(pTexture, clothesTextureNames[1]);
     RwTexDictionaryAddTexture(pTargetTxd, pTexture);
 
     // feet
-    pTexture = PutOnClothes(NULL, txd18, pTextureKeys[CLOTHES_TEX_NECKLACE], &txd10);
+    pTexture = PutOnClothes(NULL, feetTxdIndex, pTextureKeys[CLOTHES_TEX_NECKLACE], &txd10);
     RwTextureSetName(pTexture, clothesTextureNames[4]);
     RwTexDictionaryAddTexture(pTargetTxd, pTexture);
 

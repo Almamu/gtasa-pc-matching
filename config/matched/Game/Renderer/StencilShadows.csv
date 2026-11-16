@@ -17,7 +17,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 710bc0,src/Game/Renderer/StencilShadows.cpp,?sub_710bc0@@YAXPAPAVCStencilShadowObject@@0PAV1@@Z,matching,96,90,,,,
 710c20,src/Game/Renderer/StencilShadows.cpp,?sub_710C20@@YAX_NHH@Z,matching,160,90,,,,
 710cc0,src/Game/Renderer/StencilShadows.cpp,?sub_710cc0@@YAXHH@Z,matching,144,90,,,,
-710d50,src/Game/Renderer/StencilShadows.cpp,?sub_710d50@@YA_NABVCRGBA@@@Z,nonmatching,1040,90,,,,
+710d50,src/Game/Renderer/StencilShadows.cpp,?sub_710d50@@YA_NABVCRGBA@@@Z,matching,1040,90,,,,
 711160,src/Game/Renderer/StencilShadows.cpp,?sub_711160@@YAMPAVCEntity@@ABVCVector@@@Z,matching,144,90,,,,
 7111f0,src/Game/Renderer/StencilShadows.cpp,?sub_7111f0@@YAMPAVCEntity@@ABVCVector@@@Z,matching,144,90,,,,
 711280,src/Game/Renderer/StencilShadows.cpp,?Init@CStencilShadowObject@@QAEPAV1@PAVCEntity@@E@Z,matching,144,90,,,,

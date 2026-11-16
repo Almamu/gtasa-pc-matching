@@ -3107,6 +3107,8 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
 
 void CMenuManager::ProcessFileActions()
 {
+    bool8 action_done = false;  // unused: the DWARF's (2458, const 0), as are DeleteSuccessFull and the order below
+
     // each action waits a frame (the Currently* flags), so its warning screen is drawn before the slow work starts
     switch (CurrentScreen)
     {
@@ -3116,6 +3118,7 @@ void CMenuManager::ProcessFileActions()
             CurrentlyDeleting = true;
         else
         {
+            bool DeleteSuccessFull = false;
             if (PcSaveHelper.DeleteSlot(m_field15f))
             {
                 PcSaveHelper.PopulateSlotInfo();
@@ -3133,8 +3136,8 @@ void CMenuManager::ProcessFileActions()
             CurrentlySaving = true;
         else
         {
-            bool8 found_pack = true;
             Int8 SaveSucessFull = 0;
+            bool8 found_pack = true;
             if (CGame::bMissionPackGame > 0)
             {
                 CFileMgr::SetDirMyDocuments();
@@ -3147,7 +3150,8 @@ void CMenuManager::ProcessFileActions()
                     // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
                     // (docs/symptoms/2026-11-13-0337-*). Not an S1 copy (m1s1): found_pack assigned on every path
                     // with no initial value is 298 bytes off, and splitting either `found_pack ||` test, with or
-                    // without this store, leaves copies cl doesn't merge (0x1fd/0x1f1 against 0x1f0)
+                    // without this store, leaves copies cl doesn't merge (0x1fd/0x1f1 against 0x1f0). The DWARF's
+                    // action_done, DeleteSuccessFull and SaveSucessFull-first order don't take it away either
                     found_pack = true;
                 }
                 else

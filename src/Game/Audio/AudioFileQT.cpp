@@ -293,82 +293,14 @@ OSErr StartQuickTime()
 }
 
 // the movie in the file at the path, and its first sound track's media
-OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
-
-#ifdef NONMATCHING
-// (asm19, 2026-11-16) An inline helper returning the constant (as OSErr, long or int, through a local, or as an OSErr or
-// long parameter passed straight back) folds the same way: `mov ax`, 58 bytes.
-// (asm4, 2026-11-15) No probe keeps invalidTrack a variable to its return (all `mov ax`, 1 masked): KeepIt round it as
-// OSErr, long or through err, a bDebug reader that uses err twice (`err = err + err`), two arms of a real test
-// (`if (movie)`) assigning the same constant, and a second def under a known-false `if (track)` inside the `!track` arm
-// (err, track's value or noErr): constant propagation folds them all. A volatile local is 12.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 4f2c60 (by hand: the only close Steam function). VC10 compiles this text
-// to it byte for byte, `mov eax, 0FFFFF827h` included, and every other form recorded below takes VC10 off Steam: the
-// nested `if (err == noErr)` blocks (cl 13 9 masked, 66 bytes; VC10 70 bytes), a merged `long` result (cl 13 7, 96;
-// VC10 76), `err = invalidTrack;` with the rest in an else and one `return err;` (cl 13 2, 63; VC10 45). So Steam backs
-// the early returns and `return invalidTrack;` as written.
-// (movzx, 2026-11-15) C2's demanded-bits pass (1072C8AB) widens a 16-bit def to `mov r32, imm32` only when its dest is a
-// variable, and constant propagation (10734D48) leaves the constant a variable only when a SECOND def reaches its
-// return. invalidTrack is in eax, so that def was one of the eax call results: the original's invalidTrack shared its
-// return with the FSpGetFInfo and OpenMovieFile failures, not with NewMovieFromFile's err (esi). Nesting those two
-// calls in `if (err == noErr) { ... }` blocks that fall through to one final `return err;`, with `if (!track) err =
-// invalidTrack; else { ...; return err; }`, gives the exact `mov eax, 0FFFFF827h; pop esi; add esp; ret` path and the
-// rest of the body, but the shared return pulls esi's save to the entry (66 bytes; to just after FSpGetFInfo's test,
-// 32 bytes, when only OpenMovieFile's failure shares it). Left: the early returns must share that return yet leave
-// after the esi restore (f2598's sw_merge_restores condition). The `goto bail;` form and `if (track) {...}` first are
-// no better.
-// (fresh2, 2026-11-15) Checked against tonight's exact C2 rules. The invalidTrack path's own `pop esi; add esp; ret` is
-// the late layout pass's `copy` of the function-ending block (#2602, loop 2: cost 20 at most, no call), in ours as in
-// the original, so block layout isn't the gap. By #2612 the original's `mov eax, 0FFFFF827h` is the return value's copy
-// into eax, taken by preference (no turn). So when registers were picked, invalidTrack was still a VARIABLE's value
-// reaching its own return op: no fold by the global optimiser or copy propagation, and no second def merged into the
-// web (sweep10's reading). By #2568, a constant returned directly costs 0 and is folded into `mov ax, imm16` before
-// colouring. None of the forms listed below keeps it a variable on that path alone.
-// (sweep10, 2026-11-15) The colour log builds err's ranges per def-use web: the FSpGetFInfo and OpenMovieFile early
-// returns are webs of their own in eax, NewMovieFromFile's result and invalidMedia one web in esi (`mov esi,
-// 0FFFFF828h`, a register variable's 32-bit def). The original's `mov eax, 0FFFFF827h; pop esi` is therefore a web
-// holding invalidTrack coloured eax whose use is the return op (its 16-bit `mov ax, ax` vanishes), not a returned
-// constant (`mov ax, imm16`). A separate OSErr result merged from both arms is such a web (the track arm becomes `mov
-// eax, C`), but its copy from err is a 32-bit `mov eax, esi` where the original's last path is the return op's own `mov
-// ax, si`, and NewMovieFromFile's failure no longer shares it (95-96 bytes, either arm order). So invalidTrack's web
-// must reach a return op of its own with no second def, which the optimiser folds into `mov ax, imm` (free2): the
-// constant isn't a colouring range either (`constant ... key=-2009 refs=0`: a returned constant costs 0).
-// (asm2, 2026-11-15) A dead second def in the track arm (`err = invalidTrack;` then `if (bDebug) err = noErr;` or
-// an empty `for (i = 0; i < 0; i++)` loop, then `return err;`) is folded before the return is coloured: still `mov ax`.
-// (solo48, 2026-11-14) No DWARF: QuickTime is PC only, so libGTASA has no GetMovieMedia. The label is a placeholder, so
-// the short return is ours, but CAudioFileQT::Initialise matches testing `ax` and the last path's `mov ax, si` is a
-// 16-bit return. In scratch compiles a short constant reaches `mov eax, imm` only through a register variable (`mov
-// esi` when err is merged, symptoms/2026-11-12-1823's local merged from several arms); returned directly, through a
-// `static const OSErr`, or with the media test nested under `if (track)` (with either return), it is `mov ax`.
-// (free2, 2026-11-13) Also no change: a `long` or initialised OSErr result set only on the missing-track path with
-// `return err;` kept inside the else (cl propagates the single constant def), and `(OSErr)(long)invalidTrack`.
-// (src9, 2026-11-13) A `long` (or `int`) result merged from both arms (`if (!track) result = invalidTrack; else
-// {...; result = err;} return result;`) gives the original's `mov eax, 0xfffff827`, but the other arm then returns
-// through `movsx eax, si` and NewMovieFromFile's early return no longer shares the final `mov ax, si` (0xf9 bytes). So
-// the constant goes into eax as a 32-bit value when it's assigned to a variable, and as `mov ax` when it's returned
-// directly. `return track ? err : invalidTrack;` after the block, `(int)invalidTrack`, the media store tested inside
-// the assignment, and the whole function as nested `if (err == noErr)` blocks with one `return err` (59/60 lines off)
-// were no closer.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: code selection, no logged stage: only `mov
-// ax` against `mov eax` for invalidTrack; the blocks log copies the return block the same way in both.
-// (tiny6, 2026-11-12) Also no change: `long err` for the whole function (8 off), `track == NULL`, and an if/else for
-// the media test (19 off).
-// Also tried (tiny3, 2026-11-12): what gives `mov eax, 0xfffff827` is a returned variable merged from two arms
-// (`if (!track) result = invalidTrack; else {...; result = err;} return result;`), but then the last return becomes
-// `mov eax, esi` where the original has `mov ax, si` (8 off). Also no change: `OSErr err = noErr`, Track/Media
-// locals declared at the top (Apple's sample style), a positive track test with the error last, `if (!track) err =
-// invalidTrack; if (err != noErr) return err;`, and the success path nested under `if (err == noErr)`.
-// Also tried (gp3b, 2026-11-12, batch variants): every gen.py generator (else wrap/unwrap, swaps, call brackets, 1-8
-// valued-locals probes) and ten more return spellings (`return err = invalidTrack;`, -2009, -2009L, 0xFFFFF827,
-// unsigned short/char casts, a block-scope OSErr or int local, `invalidTrack + (long)track`): all `mov ax`. `if
-// (!track) err = invalidTrack; else {...} return err;` gives `mov esi, 0xfffff827; mov ax, si` (2 off): cl tail-
-// duplicates the shared return but doesn't fold the constant into eax as the original does.
-// 3 bytes off: the original returns invalidTrack with mov eax, cl with mov ax. Not a crack rewrite (cmpexe.py: both
-// exes have it). Tried (2026-11-11): a cast, `err = invalidTrack; return err;`, a separate local, `track == NULL`, the
-// track test turned round with one shared or two returns: still mov ax
-// Also tried (p2c, 2026-11-12): a `long` local, `(long)`/`(int)` casts, `-2009L`, `invalidTrack + 0`, a ternary, and
-// a shared `bail:` return (`err = invalidTrack; goto bail;`) or if/else forms that return err once: the goto keeps
-// esi and returns through `mov ax, si` (63 bytes), the others are worse.
+// FAKEMATCH (#2827): every error leaves through one `bail:` return. QuickTime is PC only, so libGTASA has nothing for
+// this function and only the bytes back the gotos. The original's `mov eax, 0FFFFF827h` is a variable's 32-bit def, not
+// a returned constant (`mov ax`, #2568), so invalidTrack shares its return with other defs; with all four failures on
+// that return, cl splits it per def before colouring, so FSpGetFInfo's and OpenMovieFile's results stay in eax,
+// NewMovieFromFile's leaves through the 16-bit `mov ax, si`, and esi's save stays after the early tests (#2597). The
+// direct `return err;`/`return invalidTrack;` text gives `mov ax`, and the forms with only some failures on `bail` put
+// esi's save at the entry or make the last copy `mov eax, esi`. VC10 compiles this text to Steam's copy (4f2c60) byte
+// for byte, as it did the direct returns, so Steam doesn't choose between them. Forms tried are on #127.
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;
@@ -382,28 +314,31 @@ OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
     NativePathNameToFSSpec(pPath, &file, 0);
     err = FSpGetFInfo(&file, &info);
     if (err != noErr)
-        return err;
+        goto bail;
 
     resID = 0;
     err = OpenMovieFile(&file, &refNum, 1);
     if (err != noErr)
-        return err;
+        goto bail;
     err = NewMovieFromFile(&movie, refNum, &resID, NULL, 1, &wasChanged);
     CloseMovieFile(refNum);
     if (err != noErr)
-        return err;
+        goto bail;
 
     Track track = GetMovieIndTrackType(movie, 1, 'soun', 1);
     if (!track)
-        return invalidTrack;
+    {
+        err = invalidTrack;
+        goto bail;
+    }
 
     *outMedia = GetTrackMedia(track);
     if (!*outMedia)
         err = invalidMedia;
     *outMovie = movie;
+bail:
     return err;
 }
-#endif
 
 // the sound track's format, and its decompression atom if it has one
 OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo)
