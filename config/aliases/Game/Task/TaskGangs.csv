@@ -205,6 +205,7 @@ name,label
 ?MakeAbortable@CTaskSimpleGoToPointFine@@UAE_NPAVCPed@@HPBVCEvent@@@Z,CTask_86F964__m18
 ?Max@CMaths@@SAMMM@Z,_max_0
 ?Min@CMaths@@SAMMM@Z,_ZN6CMaths3MinEff
+?Pads@@3PAVCPad@@A,Pads
 ?PlayAnim@CTaskSimpleHoldEntity@@QAEXW4AnimationId@@W4AssocGroupId@@@Z,dummy_691720
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE
@@ -228,6 +229,7 @@ name,label
 ?SetUpIK@CTaskSimpleGoTo@@IAEXPAVCPed@@@Z,sub_667ad0
 ?ShouldLoadGangAnims@CTaskComplexGangLeader@@SAEXZ,sub_65e7f0
 ?StopPlayingHandSignal@CPed@@QAEXXZ,sub_5e0480
+?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?g_fxMan@@3VFxManager_c@@A,g_fxMan
 ?g_ikChainMan@@3VIKChainManager_c@@A,g_ikChainMan
