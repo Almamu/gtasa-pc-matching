@@ -226,7 +226,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 51a6f0,src/Game/Core/Camera.cpp,?ProcessShake@CCamera@@QAEXXZ,matching,80,90,,,,
 51a740,src/Game/Core/Camera.cpp,?Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z,matching,2528,90,,,,
 51b120,src/Game/Core/Camera.cpp,?Process_DW_CamManCam@CCam@@QAE_N_N@Z,matching,1840,90,,,,
-51b850,src/Game/Core/Camera.cpp,?Process_DW_BirdyCam@CCam@@QAE_N_N@Z,nonmatching,2560,90,83c870,32,cc,83c870
+51b850,src/Game/Core/Camera.cpp,?Process_DW_BirdyCam@CCam@@QAE_N_N@Z,matching,2560,90,83c870,32,cc,83c870
 51c250,src/Game/Core/Camera.cpp,?Process_DW_PlaneSpotterCam@CCam@@QAE_N_N@Z,matching,1296,90,,,,
 51c760,src/Game/Core/Camera.cpp,?Process_DW_PlaneCam1@CCam@@QAE_N_N@Z,matching,1232,90,,,,
 51cc30,src/Game/Core/Camera.cpp,?Process_DW_PlaneCam2@CCam@@QAE_N_N@Z,matching,1232,90,,,,

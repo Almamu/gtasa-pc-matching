@@ -3448,44 +3448,10 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
     return pNextSubTask;
 }
 
-#ifdef NONMATCHING
-// (x87ks, 2026-11-15) The #2481 verdict, computed: the original's y and x differences are each stored right after
-// their fsub (where defined) and pushed later from memory with mov/push, and the force's `fmul [fRand]` comes after
-// the x store but before x's push. That is rule B ("above") refusing both: the force product F is a kept range
-// defined while each difference is live and still live at the difference's last read (its push), so F was computed
-// before the two pushes, in the order dy, dx, F, then pushes. Ours computes F at its own push, after both differences
-// are pushed, so they nest and stay on the stack. Requirement: F evaluated ahead of the pushes (a temporary of the
-// call's own statement), not at its push. Probes on the hooked log: named `float fY = ...; float fX = ...;` ahead of
-// the call stores whichever comes first (its def is in another block than the call, the `?:` between) but the second
-// is forwarded into its argument; `fForceVal = fRand * fForceVal;` between them and the call is forwarded too and
-// multiplied at the push (y stored, x on the stack); Android's text (the product as its own statement before the call,
-// CVector `?:` arms) computes F first, so both differences nest above it. None of these is the original's order.
-// (fresh, 2026-11-15) Still 64 masked. Frame read from the original's operands (frame 0x30, locals from [esp+10h]):
-// fRand -44, the turn force's y difference -36 and x difference -32 (each a 4-byte slot of its own), vVehiclePos -24,
-// vPedPos -12; ours has no slot for either difference (both stay on the x87 stack, and pWanted/fRand share -36), which
-// is the 4 bytes. So the frame gap is the x87 keep-or-spill verdict (#2481) on the two differences, not a missing
-// local: the original stores y where it is defined (fstp right after its fsub, before x's select) and keeps Max's
-// result on the stack until the force's fmul at the push. Named-argument forms (AA1) measured on current main: fX then
-// fY as locals 80, fY alone 78, Android's CVector `?:` with .x/.y 65, the two selects as named floats 65.
-// The code is the original's but for one call: the original calls CPedIntelligence::GetNearbyPeds out of line (its copy
-// is at 4893e0, in script5.cpp's range) before the scan loop and keeps the pointer on the stack, with the index in ebp and
-// a frame 4 bytes bigger. cl inlines this accessor here (C2LOG: early=-6) and walks the array in ebp, which moves every
-// [esp + N] and the loop's registers; making it a nested inline, as Android's header has it, scored the same. Past the
-// loop the PROS_02 and PROS_09 messages share their AddMessage call in the original and the PROS_01 one stores later
-// (nearmiss3: indexing pPedAI->GetNearbyPeds()[i] inside the loop, #1045's form, gives the out-of-line call before the
-// loop and takes it from 1415 differing bytes to 695; the frame is still 4 bytes smaller, 0x2c against 0x30)
-// (ncall: the original calls CMaths::Min and CMaths::Max out of line (404330, 420800) for the shake's force, as Android's
-// CMaths::Max(CMaths::Min(...)) gives; the ternaries this had were inlined. 166 differing instructions to 90, ignoring
-// stack offsets; the frame is still 4 bytes smaller, and passing fRand * fForceVal straight to ApplyTurnForce gives 75)
-// (free3, 2026-11-13: 142 -> 123 sequence-diff instructions, three forms the asm shows. The original selects each
-// FLOAT (`fld [vPedPos.y]` in one arm, `fld [pos + 4]` in the other), so the ternaries pick members, not vectors;
-// fRand * fForceVal is multiplied at the push, with Max's result still on the x87 stack; and the audio test is
-// `and ebp, 0FFFFh; cmp ebp, 0FFh`, i.e. `(iRand & 0xffff) < 255`, not a 16-bit compare. Left: the original stores
-// the y difference (`fstp [esp+1c]`) before the x select and pushes both through integer registers, as if each were
-// a named float; `float fY = ...; float fX = ...;` ahead of the call stores y but forwards x (135). And ours gives the
-// constant 3000 (refs=6 in the constants log) ebp in the quit path, so iRand is spilled to [esp+20] after rand();
-// the original keeps iRand in ebp throughout and compares 3000 as an immediate. Direct CVector arguments to
-// ApplyTurnForce are far worse (187).)
+// From Android's, with three forms the asm shows: the original calls CPedIntelligence::GetNearbyPeds out of line before
+// the scan loop (#1045's form, the index inside the loop), and CMaths::Min and Max for the shake's force (404330,
+// 420800); the force's product is multiplied at its push; and the audio test is `and ebp, 0FFFFh; cmp ebp, 0FFh`,
+// `(iRand & 0xffff) < 255` and not a 16-bit compare.
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 {
     if (m_bHavingSex && !m_bSexCamModeEnabled)
@@ -3660,26 +3626,32 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                 m_bWaitingToStopInSecludedSpot = true;
                 m_bNoMoreHealth = true;
 
-                if (bPadQuitPressed && (iRand < 0x7fffffff / 4 || m_iShagTimeLeft < 3000))
+                // FAKEMATCH (#2754): the pad test nested, where Android's chain is `bPadQuitPressed && (...)`, `else if
+                // (m_iShagTimeLeft < 3000)`, `else if (!bPadQuitPressed)`: the original's failed pad path goes straight
+                // to the 8000 store, and cl 13 keeps the chain's second pad test (and gives 3000 iRand's ebp)
+                if (bPadQuitPressed)
                 {
-                    m_bHadEnough = true;
-                    m_iShagTimeLeft = 0;
-                    char *pString = TheText.Get("PROS_09");
-                    CMessages::AddMessage(pString, 3000, 1, true);
+                    if (iRand < 0x7fffffff / 4 || m_iShagTimeLeft < 3000)
+                    {
+                        m_bHadEnough = true;
+                        m_iShagTimeLeft = 0;
+                        char *pString = TheText.Get("PROS_09");
+                        CMessages::AddMessage(pString, 3000, 1, true);
+                    }
+                    else
+                        m_iShagTimeLeft = 8000;
                 }
                 else if (m_iShagTimeLeft < 3000)
                 {
                     m_bHadEnough = true;
                     m_iShagTimeLeft = 0;
                 }
-                else if (!bPadQuitPressed)
+                else
                 {
                     char *pString = TheText.Get("PROS_01");
                     CMessages::AddMessage(pString, 3000, 1, true);
                     m_iShagTimeLeft = 8000;
                 }
-                else
-                    m_iShagTimeLeft = 8000;
             }
             else
             {
@@ -3708,9 +3680,12 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     float fPunterMass = m_pPunterPed->m_fMass;
                     float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
+                    // FAKEMATCH (#2754): each arm subtracts, where Android selects the vector: the original stores each
+                    // difference before the call and pushes it from memory, as a value with two definitions is
                     m_pPunterPed->m_pMyVehicle->ApplyTurnForce(
-                        0.0f, 0.0f, fRand * fForceVal, ((iRand & 1) ? vPedPos.x : pPed->GetPosition().x) - vVehiclePos.x,
-                        ((iRand & 1) ? vPedPos.y : pPed->GetPosition().y) - vVehiclePos.y, 0.0f);
+                        0.0f, 0.0f, fRand * fForceVal,
+                        (iRand & 1) ? vPedPos.x - vVehiclePos.x : pPed->GetPosition().x - vVehiclePos.x,
+                        (iRand & 1) ? vPedPos.y - vVehiclePos.y : pPed->GetPosition().y - vVehiclePos.y, 0.0f);
 
                     m_pPunterPed->m_pMyVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_BOUNCE, 0.0f);
 
@@ -3777,4 +3752,3 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
     return m_pSubTask;
 }
-#endif

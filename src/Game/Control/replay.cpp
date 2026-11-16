@@ -2063,6 +2063,30 @@ static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
     }
 }
 
+// (t45f, 2026-11-16) 65 -> 21 masked (rank-drafts; 2669 -> 46 bytes, same size in instructions). THE LOOP HEAD IS
+// THE ORIGINAL'S: `while (pAddress == pAddress && (pPacket = ...)[0] != 8)`. Rotation copies only the header block
+// (#2583), here the self-comparison, and global optimisation then removes both copies of it, leaving the 8 test as the
+// one test at the top with every case jumping back to it (`ja` to the head too), pTimeAdvanced read in case 9 and the
+// epilogue in the original's order. Invented: no row backs it (replay.cpp is PC-only), so a match would tag it. A dead
+// `bool bDone = false;` as the first test (any type or place, or in a `for`) gives the same head but 113 masked: it
+// makes pAddress's home slot live through the whole function (frame-var log `_pAddress$ live: 0..29`, against `0 3`),
+// so pVehicle and VehicleRef lose that slot and the frame grows by 4. `while (pPacket = ..., pAddress == pAddress &&
+// pPacket[0] != 8)` isn't rotated at all (rot.py `7`, header_exits) and gives the same code. The camera's RwMatrix
+// stores through `RwFrameGetMatrix(pFrame)` each time fold every offset into [frame + k] as the original does, where a
+// `RwMatrix *` local is worked out with `add eax, 10h` after the pos stores (10 masked lines).
+// WHAT'S LEFT (21), all numbering or colouring:
+// - the GetSlot flag tests of the Extract-style second sites in cases 2, 15, 17 and 18 (7 lines): `add $T tv1461` there,
+//   `add tv1461 $T` in cases 1 and 16. The original's orders (tv first up to case 18's `if`, $T first at its argument)
+//   need rank(tv) = rank($T at case 18's `if`) exactly (a tie keeps GetSlot's source order): tv1461 at 1565 (mod 1024),
+//   or those $Ts 208 lower;
+// - the three `unk * (1 - Interpolation)` products load unk first in the original: tv1866's rank (0xd280) has to drop
+//   under unk_97f678's (symbol 62, 0x07c0), i.e. tv1866 at 2048..2078; a named local for 1 - Interpolation keeps the
+//   order and breaks the x87 code (26), operand swaps and brackets change nothing;
+// - the first ScaleAll copy walks &xx[i + 1] where the original walks &xx[i + 2] (same code, displacements 4 apart);
+//   `[i]`, `(&xx + i)[k]` and a row pointer don't move it, the matrix.h nested-loop body is 58;
+// - the head's field_4 temp is coalesced with pPacket (`mov al, [esi + ecx]; add esi, ecx`, where the original has
+//   `lea esi, [ecx + eax]; mov al, [esi]`) and case 1's first movzx takes eax for ecx; `*(...)`, `field_0 +
+//   field_4`, two statements or pPacket declared in the loop don't change them.
 // (steamdr, 2026-11-15) VC10 against Steam's 463c50 from this text: 2205 bytes (251 masked instructions), same frame;
 // Steam's replay code differs (steam2). No form tested.
 // (misc3, 2026-11-15) Why ours is rotated, read in C2 (loop_rotate_latch_ok 1078478d, loop_rotate_header_exits
@@ -2142,11 +2166,9 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
     CVehicle *pVehicle;
     int32 VehicleRef;
     CBulletTraces::Init();
-    while (true)
+    uint8 *pPacket;
+    while (pAddress == pAddress && (pPacket = &pAddress->field_4[pAddress->field_0])[0] != 8)
     {
-        uint8 *pPacket = &pAddress->field_4[pAddress->field_0];
-        if (pPacket[0] == 8)
-            break;
         switch (pPacket[0])
         {
         case 1:
@@ -2356,19 +2378,19 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
             ScaleAllForced(NewMatrix, Interpolation);
             TheCamera.m_cameraMatrix += NewMatrix;
-            RwMatrix *pMatrix = RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera));
-            pMatrix->pos.x = TheCamera.m_cameraMatrix.tx;
-            pMatrix->pos.y = TheCamera.m_cameraMatrix.ty;
-            pMatrix->pos.z = TheCamera.m_cameraMatrix.tz;
-            pMatrix->at.x = TheCamera.m_cameraMatrix.xy;
-            pMatrix->at.y = TheCamera.m_cameraMatrix.yy;
-            pMatrix->at.z = TheCamera.m_cameraMatrix.zy;
-            pMatrix->up.x = TheCamera.m_cameraMatrix.xz;
-            pMatrix->up.y = TheCamera.m_cameraMatrix.yz;
-            pMatrix->up.z = TheCamera.m_cameraMatrix.zz;
-            pMatrix->right.x = TheCamera.m_cameraMatrix.xx;
-            pMatrix->right.y = TheCamera.m_cameraMatrix.yx;
-            pMatrix->right.z = TheCamera.m_cameraMatrix.zx;
+            RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
+            RwFrameGetMatrix(pFrame)->pos.x = TheCamera.m_cameraMatrix.tx;
+            RwFrameGetMatrix(pFrame)->pos.y = TheCamera.m_cameraMatrix.ty;
+            RwFrameGetMatrix(pFrame)->pos.z = TheCamera.m_cameraMatrix.tz;
+            RwFrameGetMatrix(pFrame)->at.x = TheCamera.m_cameraMatrix.xy;
+            RwFrameGetMatrix(pFrame)->at.y = TheCamera.m_cameraMatrix.yy;
+            RwFrameGetMatrix(pFrame)->at.z = TheCamera.m_cameraMatrix.zy;
+            RwFrameGetMatrix(pFrame)->up.x = TheCamera.m_cameraMatrix.xz;
+            RwFrameGetMatrix(pFrame)->up.y = TheCamera.m_cameraMatrix.yz;
+            RwFrameGetMatrix(pFrame)->up.z = TheCamera.m_cameraMatrix.zz;
+            RwFrameGetMatrix(pFrame)->right.x = TheCamera.m_cameraMatrix.xx;
+            RwFrameGetMatrix(pFrame)->right.y = TheCamera.m_cameraMatrix.yx;
+            RwFrameGetMatrix(pFrame)->right.z = TheCamera.m_cameraMatrix.zx;
             unk_97f678 = Interpolation * *(float *)&pPacket[0x4c] + unk_97f678 * (1.0f - Interpolation);
             unk_97f674 = Interpolation * *(float *)&pPacket[0x50] + unk_97f674 * (1.0f - Interpolation);
             unk_97f670 = Interpolation * *(float *)&pPacket[0x54] + unk_97f670 * (1.0f - Interpolation);

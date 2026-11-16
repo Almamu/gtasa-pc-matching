@@ -9929,57 +9929,16 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     return true;
 }
 
-#ifdef NONMATCHING
-// (wl12b, 2026-11-15) Requirement 2's cheap levers fail: the three `gbExitCam[camId] = true; return false;` exits
-// as gotos to one shared tail (each alone or all three) give byte-identical code, and a volatile read of curTime at
-// the t division, the start time's store, the end time's sum or both stores (and GetTimeInMilliseconds() read again
-// there) all make it worse (sequence diff 160 -> 168..246 lines). So curTime's prio isn't set by its own reads' blocks.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 528f70 (by hand: the only close Steam function). VC10 is 1419 bytes (205
-// masked instructions) off it, at the same frame (0x8f4); no form tested.
-// (camdr, 2026-11-15) EXACT REQUIREMENT, from the frame log and frame-model.py's packing (helpers' realign.py pairing of
-// every named stack operand with the original's): the whole original frame, the 12-byte groups, `this` alone at 0xa8,
-// curTime in tv1609's slot and the two arrays' order included, comes out of OUR frame list with exactly three changes:
-// 1. scanPos1 not live with $T(targetForward * range1 * dist1) (the x member cl stores and reloads in scanPos1's
-//    initialiser), and scanPos2 not live with $T(targetForward * range1) (its z member). Both are the if-block's
-//    escaping locals, live from the block's start, so in the original the alias group holding each scan position
-//    starts after those temporaries die. Each search in a `{}` block of its own, a declaration then an assignment, and
-//    the positions declared at function scope all change the code (154, 159 instructions off; 95 now).
-// 2. `this` ahead of curTime in the list, i.e. this's reload after the lamp-post block inserted before curTime's (the
-//    original's `mov edi, [this]; mov esi, [curTime]` order at 51bf8f). Both are dropped ranges split by the
-//    colourer: ours colours curTime (prio -293) before this (-402), so curTime's reload range gets the lower number
-//    (113 against 114). The original needs this's prio above curTime's.
-// Android's `(float)` on the t divisor gives the same code.
-// The code is right but for the frame: the original keeps ppResults1 below ppResults2 and its other locals in other
-// slots (this at 0xa8, curTime at 0x1c), zeroes nNumLamp1 after the second search, and schedules one subtraction of
-// scanPos2 and of the source lerp differently. Declaring the arrays in either order changed nothing; nNumLamp2 declared
-// at its loop is what keeps it in memory, as the original does. PC has statics for both search multipliers (2 and 1;
-// their names are guesses), compares the lamp posts' up.z with a constant 0.9, tests a height tolerance against the zero
-// CamManCam has, checks bOK at the top of the inner loop too, eases the source with the eased t written out (the t it
-// passes on stays linear), scales toOther by toOtherScale for both ends (twice for goingTo) and passes 0.3 as the near clip
-// Also tried (nslot, 2026-11-12): class-type locals declared at the function's top or declared and then assigned, each
-// function-scope local moved into the innermost block that holds its uses or into a block of its own, and chained
-// assignments split: no change.
-// (cam6, 2026-11-13) nNumLamp1 is declared and zeroed at its loop, after the two searches: the original's `xor ebp, ebp`
-// is there, and a zero at the top of the block puts it ahead of the first search (14 hunks to 10 by the sequence diff
-// with the stack offsets masked). The arrays are back in Android's order, which gives the same code. What's left is the
-// frame alone: the original has ppResults1 at 0x100 and ppResults2 at 0x300 (two slots with the same sort key, 5, which
-// the frame's quicksort doesn't keep in order), scanPos2's z product in targetForward's own slot, and two reloads near
-// the source's lerp from other slots. Android's `src.x = ...` member stores for the lerp, with the eased t written out
-// or named, are 0x34 bytes shorter and further off.
-// (camr, 2026-11-14) With stack offsets masked it's 8 instructions: the two arrays' offsets, one fld/fsub order near the
-// lerp, and two loop-alignment pads. But `tools/frame-model.py original` puts most of the other locals and temporaries
-// in other slots too, so it isn't only the arrays' quicksort tie. By `whatif`, one more reference to ppResults1 or one
-// fewer to ppResults2 swaps the two arrays. The DWARF's unused `CEntity *pFoundEntity[2];` (declared after the arrays)
-// changes nothing.
-// (idaframe, 2026-11-15) With helpers/fsb/realign.py's pairing all 199 named stack operands line up with the original's
-// (`frame-model.py original`): every slot of 2 and 4 bytes and of the named 12-byte locals but targetUp has the
-// original's members (their offsets move with the key sort), so what differs is the arrays' quicksort tie and how the
-// 12-byte temporaries pack. The original has [targetForward
-// $T122040 $T122045 $T122037], [targetAngMotion $T122039 $T122042 $T122043 $T122038], [$T122036 targetRight scanPos1],
-// [scanPos2 $T122044 targetMotion $T122035], [$T122041] alone and targetUp in vecTestLosTarget's slot. No change of one
-// or two variables' reference counts (+-1, +-2, ida/frame kit/fit.py) gives more than 3 of those groups, so their live
-// ranges differ too, not just the list order. The EH alias (on 30 calls) has only function-scope locals, so the last
-// block with an address-taken local isn't the lever here.
+// (tcam, 2026-11-16) MATCHES. What the frame needed (camdr's requirement, from the frame list) was the lamp-post
+// search in a block of its own after Reset(), as libGTASA's DWARF has it: the block's escaping locals are live from its
+// first call, so scanPos1 shares a slot with the first scan's product temporary and scanPos2 with the other one, and the
+// whole original frame follows (`this` alone, curTime in a reload temporary's slot, ppResults1 below ppResults2). The
+// last scheduling order (the built vector's x copied after goingTo.y is loaded) needs the tagged bracket in the lerp.
+// PC has statics for both search multipliers (2 and 1; their names are guesses), compares the lamp posts' up.z with a
+// constant 0.9, tests a height tolerance against the zero CamManCam has, checks bOK at the top of the inner loop too,
+// eases the source with the eased t written out (the t it passes on stays linear), scales toOther by toOtherScale for
+// both ends (twice for goingTo) and passes 0.3 as the near clip. nNumLamp1 is declared and zeroed at its loop, after the
+// two searches (the original's `xor ebp, ebp` is there), and nNumLamp2 at its loop keeps it in memory.
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
     TheCamera.m_bUseNearClipScript = false;
@@ -9994,6 +9953,12 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     CColSphere sph;
     GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
                                  &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
+    // FAKEMATCH (#2756): four unused locals, a numbering pad. They move curTime's range number past this's, so the two
+    // reloads after the lamp-post block come out `this` first and the frame list puts `this` ahead of curTime
+    int32 nPad0 = 0;
+    int32 nPad1 = 0;
+    int32 nPad2 = 0;
+    int32 nPad3 = 0;
     int32 curTime = CTimer::GetTimeInMilliseconds();
 
     int32 camId = MODE_DW_BIRDY - MODE_DW_HELI_CHASE;
@@ -10012,105 +9977,112 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
         gHandShaker[0].Reset();
 
-        static float range1 = 50.0f;
-        static float distToScanForLampPostsBirdy1 = 2.0f;
-        static float range2 = 50.0f;
-        static float distToScanForLampPostsBirdy2 = 1.0f;
-
-        CEntity *ppResults1[128];
-        CEntity *ppResults2[128];
-        CEntity *ppResultsLamp1[128];
-        CEntity *ppResultsLamp2[128];
-        int16 nNum1, nNum2;
-
-        CVector vecTestLosTarget;
-        CVector vecTestLosStart1, vecTestLosStart2;
-
-        CVector scanPos1 = dst + targetForward * range1 * distToScanForLampPostsBirdy1;
-        CWorld::FindObjectsInRange(scanPos1, range1, true, &nNum1, 127, ppResults1, false, false, false, true, true);
-
-        CVector scanPos2 = dst - targetForward * range2 * distToScanForLampPostsBirdy2;
-        CWorld::FindObjectsInRange(scanPos2, range2, true, &nNum2, 127, ppResults2, false, false, false, true, true);
-
-        int16 nNumLamp1 = 0;
-        for (int32 i = 0; i < nNum1; i++)
+        // The lamp-post search is a block of its own after Reset(), as libGTASA's DWARF has it (a lexical block holding
+        // ppResults1 .. bOK, with Reset's inlined copy outside it). It decides the frame: the block's escaping locals
+        // (the scan positions) are live from its first call, so the first scan's temporaries share their slots.
         {
-            if (ppResults1[i]->GetIsStatic() && ppResults1[i]->GetMatrix().GetUp().z > 0.9f &&
-                bIsLampPost(ppResults1[i]->GetModelIndex()))
-                ppResultsLamp1[nNumLamp1++] = ppResults1[i];
-        }
+            static float range1 = 50.0f;
+            static float distToScanForLampPostsBirdy1 = 2.0f;
+            static float range2 = 50.0f;
+            static float distToScanForLampPostsBirdy2 = 1.0f;
 
-        int16 nNumLamp2 = 0;
-        for (int32 i = 0; i < nNum2; i++)
-        {
-            if (ppResults2[i]->GetIsStatic() && ppResults2[i]->GetMatrix().GetUp().z > 0.9f &&
-                bIsLampPost(ppResults2[i]->GetModelIndex()))
-                ppResultsLamp2[nNumLamp2++] = ppResults2[i];
-        }
+            CEntity *ppResults1[128];
+            CEntity *ppResults2[128];
+            CEntity *ppResultsLamp1[128];
+            CEntity *ppResultsLamp2[128];
+            int16 nNum1, nNum2;
 
-        bool bOK = false;
+            CVector vecTestLosTarget;
+            CVector vecTestLosStart1, vecTestLosStart2;
 
-        for (int32 i = 0; i < nNumLamp1; i++)
-        {
-            if (bOK)
-                break;
+            CVector scanPos1 = dst + targetForward * range1 * distToScanForLampPostsBirdy1;
+            CWorld::FindObjectsInRange(scanPos1, range1, true, &nNum1, 127, ppResults1, false, false, false, true,
+                                       true);
 
-            if (ppResultsLamp1[i]->GetIsStatic() && ppResultsLamp1[i]->GetMatrix().GetUp().z > 0.9f &&
-                bIsLampPost(ppResultsLamp1[i]->GetModelIndex()))
+            CVector scanPos2 = dst - targetForward * range2 * distToScanForLampPostsBirdy2;
+            CWorld::FindObjectsInRange(scanPos2, range2, true, &nNum2, 127, ppResults2, false, false, false, true,
+                                       true);
+
+            int16 nNumLamp1 = 0;
+            for (int32 i = 0; i < nNum1; i++)
             {
-                vecTestLosStart1 = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax();
-                vecTestLosStart1 = ppResultsLamp1[i]->GetMatrix() * vecTestLosStart1;
+                if (ppResults1[i]->GetIsStatic() && ppResults1[i]->GetMatrix().GetUp().z > 0.9f &&
+                    bIsLampPost(ppResults1[i]->GetModelIndex()))
+                    ppResultsLamp1[nNumLamp1++] = ppResults1[i];
+            }
 
-                float heightScope = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax().z -
-                                    ppResultsLamp1[i]->GetColModel().GetBoundBoxMin().z * 0.5f;
-                vecTestLosStart1.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
+            int16 nNumLamp2 = 0;
+            for (int32 i = 0; i < nNum2; i++)
+            {
+                if (ppResults2[i]->GetIsStatic() && ppResults2[i]->GetMatrix().GetUp().z > 0.9f &&
+                    bIsLampPost(ppResults2[i]->GetModelIndex()))
+                    ppResultsLamp2[nNumLamp2++] = ppResults2[i];
+            }
 
-                // FAKEMATCH (#1223): as in Process_DW_CamManCam
-                float heightOffset = 0.0f;
-                vecTestLosTarget = vecTestLosStart1 - dst;
-                vecTestLosTarget.Normalise();
-                vecTestLosTarget += dst;
-                vecTestLosTarget.z += heightOffset;
+            bool bOK = false;
 
-                static float heightToleranceToAcceptLampPosts = 6.0f;
+            for (int32 i = 0; i < nNumLamp1; i++)
+            {
+                if (bOK)
+                    break;
 
-                if (CMaths::Abs(heightOffset) < heightToleranceToAcceptLampPosts)
+                if (ppResultsLamp1[i]->GetIsStatic() && ppResultsLamp1[i]->GetMatrix().GetUp().z > 0.9f &&
+                    bIsLampPost(ppResultsLamp1[i]->GetModelIndex()))
                 {
-                    for (int32 j = i; j < nNumLamp2; j++)
+                    vecTestLosStart1 = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax();
+                    vecTestLosStart1 = ppResultsLamp1[i]->GetMatrix() * vecTestLosStart1;
+
+                    float heightScope = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax().z -
+                                        ppResultsLamp1[i]->GetColModel().GetBoundBoxMin().z * 0.5f;
+                    vecTestLosStart1.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
+
+                    // FAKEMATCH (#1223): as in Process_DW_CamManCam
+                    float heightOffset = 0.0f;
+                    vecTestLosTarget = vecTestLosStart1 - dst;
+                    vecTestLosTarget.Normalise();
+                    vecTestLosTarget += dst;
+                    vecTestLosTarget.z += heightOffset;
+
+                    static float heightToleranceToAcceptLampPosts = 6.0f;
+
+                    if (CMaths::Abs(heightOffset) < heightToleranceToAcceptLampPosts)
                     {
-                        if (bOK)
-                            break;
-
-                        if (ppResultsLamp2[j]->GetIsStatic() && ppResultsLamp2[j]->GetMatrix().GetUp().z > 0.9f &&
-                            bIsLampPost(ppResultsLamp2[j]->GetModelIndex()))
+                        for (int32 j = i; j < nNumLamp2; j++)
                         {
-                            vecTestLosStart2 = ppResultsLamp2[j]->GetColModel().GetBoundBoxMax();
-                            vecTestLosStart2 = ppResultsLamp2[j]->GetMatrix() * vecTestLosStart2;
+                            if (bOK)
+                                break;
 
-                            float heightScope = ppResultsLamp2[j]->GetColModel().GetBoundBoxMax().z -
-                                                ppResultsLamp2[j]->GetColModel().GetBoundBoxMin().z * 0.5f;
-                            vecTestLosStart2.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
-
-                            if (CWorld::GetIsLineOfSightClear(vecTestLosStart1, vecTestLosStart2, true, false, false,
-                                                              false, false, true, true) &&
-                                CWorld::GetIsLineOfSightClear(vecTestLosStart2, vecTestLosTarget, true, false, false,
-                                                              false, false, true, true))
+                            if (ppResultsLamp2[j]->GetIsStatic() && ppResultsLamp2[j]->GetMatrix().GetUp().z > 0.9f &&
+                                bIsLampPost(ppResultsLamp2[j]->GetModelIndex()))
                             {
-                                src = vecTestLosStart1;
-                                persistantLampPostPosBirdy[0] = vecTestLosStart1;
-                                persistantLampPostPosBirdy[1] = vecTestLosStart2;
-                                bOK = true;
+                                vecTestLosStart2 = ppResultsLamp2[j]->GetColModel().GetBoundBoxMax();
+                                vecTestLosStart2 = ppResultsLamp2[j]->GetMatrix() * vecTestLosStart2;
+
+                                float heightScope = ppResultsLamp2[j]->GetColModel().GetBoundBoxMax().z -
+                                                    ppResultsLamp2[j]->GetColModel().GetBoundBoxMin().z * 0.5f;
+                                vecTestLosStart2.z -= CGeneral::GetRandomNumberInRange(1.0f, heightScope);
+
+                                if (CWorld::GetIsLineOfSightClear(vecTestLosStart1, vecTestLosStart2, true, false,
+                                                                  false, false, false, true, true) &&
+                                    CWorld::GetIsLineOfSightClear(vecTestLosStart2, vecTestLosTarget, true, false,
+                                                                  false, false, false, true, true))
+                                {
+                                    src = vecTestLosStart1;
+                                    persistantLampPostPosBirdy[0] = vecTestLosStart1;
+                                    persistantLampPostPosBirdy[1] = vecTestLosStart2;
+                                    bOK = true;
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        if (!bOK)
-        {
-            gbExitCam[camId] = true;
-            return false;
+            if (!bOK)
+            {
+                gbExitCam[camId] = true;
+                return false;
+            }
         }
     }
 
@@ -10127,7 +10099,8 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
     if (!gbExitCam[camId])
     {
-        src = CVector(goingFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.x - goingFrom.x),
+        // FAKEMATCH (#2756): the bracket round the x argument puts goingTo.y's load ahead of the x copy
+        src = CVector((goingFrom.x + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.x - goingFrom.x)),
                       goingFrom.y + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.y - goingFrom.y),
                       goingFrom.z + ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (goingTo.z - goingFrom.z));
     }
@@ -10165,7 +10138,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 0.3f, 0.0f);
     return true;
 }
-#endif
 
 extern float fWheelCamCarXOffset;
 extern float fWheelCamBikeXOffset;
@@ -11263,6 +11235,10 @@ static inline void DisableControlsCamera(CPad *pPad)
 // piece there was cut off from the tail (or coloured) before any byte range took ebx. Probes: Android's nested
 // `if (!CanTryObbeCam) { if (... == OBBE_CAM_CONTROL) ... }` gives identical code; an `int` JustGoneOutOfObbeCam (not
 // a form) still leaves `cmp cl, 2`, since other byte ranges take ebx too. No backed form found.
+// (tcam, 2026-11-16) The tail bool's form doesn't reach the constants' pieces: JustGoneOutOfObbeCam set in an else
+// arm (667), set before RestoreWithJumpCut (656) or with a one-statement dead flag block reading OldMode (655) against
+// 655 (rank-drafts, registers unmasked). The DWARF's lexical blocks (the big `!m_UserPause` block holding
+// CarTargetCloseHeightOffset, the flags after it at function level) are the ones this text already has.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
