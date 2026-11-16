@@ -4290,6 +4290,12 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (wl13b, 2026-11-16) Still 74. Dead flag blocks (DD4.3) reading plain members m_vehicleType, pHandling->hFlags,
+// matVehicle.xy/yy or TheCamera.LODDistMultiplier, singly or both orders, at the function's top or just ahead of the
+// first DoHeadLightEffect(1, ...): byte for byte the same code, so numbering isn't the lever. lightFxId1 declared in
+// the block of its one use (the first RegisterCorona) does give the original's `lea eax, [esi + 7]` at the call, but
+// then the constant 449 takes ebp (`mov ebp, 1C1h`) and the type ebx (84 masked), and DoHeadLightEffect (6e0a50)
+// stops matching alone. So the original folds lightFxId1 into its use while keeping 449 an immediate.
 // (colgap, 2026-11-15) Not a plain priority gap either. dotProd's integer ranges (ids 144/143, prio 16, free esi edi
 // ebx ebp) are unlinked right after colG (prio 34) takes ebp, but no range is coloured into ebx before that point
 // (the first ebx pick comes ~120 lines later), so ebx left their free set for a reason the colour lines don't show,
