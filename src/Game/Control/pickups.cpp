@@ -1229,6 +1229,14 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (p47, 2026-11-17) Still 281 (147 with registers and stack masked). The logging cl's frame lines give &pObject's
+// temporary (tv2048, defined at the prologue's lea) a stack slot of its own in ours, stored at 457976 (`mov [esp+1ch],
+// esi`) and reloaded later; the original never stores it, and rebuilds `this + 4` from `this`'s slot where it needs it
+// (457969: `mov edi, [esp+14h]` ... `add edi, 4`), so the pickup part's split of that temporary differs too. Tried
+// without effect or worse: Android's `bMineExplodes = time > RegenerationTime` (282), Android's frenzy/weapon-range
+// test as one `&&` and an `else if (weaponType > UNARMED && < LAST)` (320), bPickedUp declared at function scope (281),
+// one function-scope weaponType for both WeaponForModel calls (283), and the regeneration switch as Android's if/else
+// if (292).
 // (asm27, 2026-11-16) With registers and esp slots masked: 269 lines, and no statement difference was found in them. Every
 // constant, mask, call and argument agrees except 370, which is an immediate here and ebx in the original (tri3's
 // lead). The rest is where `this` and &pObject live: the original reloads `this` (`mov eax, [esp + n]; mov eax, [eax
