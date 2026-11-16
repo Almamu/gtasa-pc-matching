@@ -706,6 +706,8 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         if (pVehicle->m_nVehicleFlags.bIsBus)
             pPed->m_nPedFlags.bRenderPedInCar = false;
         {
+            // FAKEMATCH (#2216): Android declares iTargetDoor without an initialiser and zeroes it in an else arm,
+            // which is 1 byte longer here; libGTASA's line table leaves the zero on line 0, so it can't decide.
             int iTargetDoor = 0;
             const int iSeat = ScriptParams[3];
 
