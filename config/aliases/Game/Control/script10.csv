@@ -25,6 +25,7 @@ name,label
 ?AddEventResponse@CDecisionMakerTypes@@QAEXHHHPAMPAH@Z,sub_6044c0
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AddToWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,_ZN11CTheScripts31AddToWaitingForScriptBrainArrayEP7CEntitys
+?BriefMessages@CMessages@@2PAVCQueuedMessage@@A,unk_c1a7f0
 ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UBEPAVCTask@@XZ,?clone@CTaskComplexMoveSeekEntity@@UAEPAVCTask@@@Z
 ?Clone@CTaskSimpleCarDriveTimed@@UBEPAVCTask@@XZ,_ZNK24CTaskSimpleCarDriveTimed5CloneEv
 ?ComputeEntitySeekPos@CEntitySeekPosCalculator@@UBEXABVCPed@@ABVCEntity@@AAVCVector@@@Z,_ZNK24CEntitySeekPosCalculator20ComputeEntitySeekPosERK4CPedRK7CEntityR7CVector
@@ -37,6 +38,7 @@ name,label
 ?FindPlayerCentreOfWorld@@YAABVCVector@@H@Z,_Z23FindPlayerCentreOfWorldi
 ?FlameInAngledAreaCheckCommand@CRunningScript@@QAEXH@Z,sub_488780
 ?FlushDecisionMakerEventResponse@CDecisionMakerTypes@@QAEXHH@Z,sub_604490
+?GetIndex@?$CPool@VCObject@@VCCutsceneObject@@@@QAEHPAVCObject@@@Z,_CPool_CObject__handleOf
 ?GetIndex@?$CPool@VCPed@@VCCopPed@@@@QAEHPAVCPed@@@Z,_CPool_CPed__handleOf
 ?GetIndex@?$CPool@VCVehicle@@VCHeli@@@@QAEHPAVCVehicle@@@Z,_CPool_CVehicle__handleOf
 ?GetIndexOfScriptBrainWithThisName@CScriptsForBrains@@QAEFPBDC@Z,_ZN17CScriptsForBrains33GetIndexOfScriptBrainWithThisNameEPKca
@@ -67,6 +69,9 @@ name,label
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
 ?ReleasePickedUpEntityWithWinch@CVehicle@@QAEXXZ,_CVehicleHeli__releaseMagnet
 ?RemoveFromWaitingForScriptBrainArray@CTheScripts@@SAXPAVCEntity@@F@Z,_ZN11CTheScripts36RemoveFromWaitingForScriptBrainArrayEP7CEntitys
+?RemoveIplAndIgnore@CIplStore@@SAXH@Z,_ZN9CIplStore18RemoveIplAndIgnoreEi
+?RemoveIplWhenFarAway@CIplStore@@SAXH@Z,_ZN9CIplStore20RemoveIplWhenFarAwayEi
+?RequestIplAndIgnore@CIplStore@@SAXH@Z,_ZN9CIplStore19RequestIplAndIgnoreEi
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
 ?ScriptParams@@3PAHA,ScriptParams
 ?ScriptTaskPickUpObject@CRunningScript@@QAEXH@Z,_ZN14CRunningScript22ScriptTaskPickUpObjectEi
@@ -79,6 +84,9 @@ name,label
 ?UsedObjectArray@CTheScripts@@2PAUUsedObjects@@A,_ZN11CTheScripts15UsedObjectArrayE
 ?VehicleModelsBlockedByScript@CTheScripts@@2PAHA,_ZN11CTheScripts28VehicleModelsBlockedByScriptE
 ?ZoneInfoArray@CTheZones@@2PAVCZoneInfo@@A,_ZN9CTheZones13ZoneInfoArrayE
+?bArea51SamSiteDisabled@CObject@@2_NA,_ZN7CObject22bArea51SamSiteDisabledE
+?currArea@CGame@@2HA,_ZN5CGame8currAreaE
+?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_breakMan@@3VBreakManager_c@@A,g_breakMan
 ?m_FrameCounter@CTimer@@2IA,_ZN6CTimer14m_FrameCounterE
 ?m_bWaterFogScript@CWaterLevel@@2_NA,_ZN11CWaterLevel17m_bWaterFogScriptE
@@ -86,10 +94,15 @@ name,label
 ?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A,_ZN10CStreaming16ms_aInfoForModelE
 ?ms_effects@CScripted2dEffects@@2PAVC2dEffect@@A,unk_c3ab00
 ?ms_fEntityPosChangeThreshold@CTaskComplexSmartFleeEntity@@2MB,unk_c18cf0
+?ms_fFollowNodeThresholdHeightChange@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e34
 ?ms_fHeadingChangeRateFrac@CTaskSimpleAchieveHeading@@2MB,unk_86fc7c
 ?ms_fHeadingTolerance@CTaskSimpleAchieveHeading@@2MB,unk_86fc80
+?ms_fSlowDownDistance@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@2MB,unk_859e30
+?ms_fSlowDownDistance@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc88
+?ms_fTargetRadius@CTaskComplexGoToPointAndStandStill@@2MB,unk_86fc84
 ?ms_groups@CPedGroups@@2PAVCPedGroup@@A,_ZN10CPedGroups9ms_groupsE
 ?ms_iActiveSequence@CTaskSequences@@2HA,_ZN14CTaskSequences18ms_iActiveSequenceE
+?ms_iDesiredMoveState@CPedIntelligence@@2HA,_ZN16CPedIntelligence20ms_iDesiredMoveStateE
 ?ms_iEntityPosCheckPeriod@CTaskComplexSmartFleeEntity@@2HB,unk_86f678
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nTotalMissionPeds@CPopulation@@2HA,_ZN11CPopulation20ms_nTotalMissionPedsE
@@ -102,6 +115,7 @@ name,label
 ?ms_shopContents@CShopping@@0PAIA,_ZN9CShopping15ms_shopContentsE
 ?ms_shopLoaded@CShopping@@0PADA,_ZN9CShopping13ms_shopLoadedE
 ?ms_taskSequence@CTaskSequences@@2PAVCTaskComplexSequence@@A,_ZN14CTaskSequences15ms_taskSequenceE
+_AudioEngine,AudioEngine
 __local_src_Game_Control_script10__GAME_ACCELERATION_CONST,unk_a95154
 __local_src_Game_Control_script10__GAME_VELOCITY_CONST,unk_a9515c
 __local_src_Game_Control_script10__G_fGravity,unk_a95158
@@ -128,3 +142,4 @@ __real@42c80000,unk_858628
 __real@43b40000,unk_859e2c
 __real@c2c80000,unk_859014
 __stricmp,strcasecmp
+_strncpy,strncpy

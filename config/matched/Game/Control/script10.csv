@@ -83,7 +83,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 46b270,src/Game/Control/script10.cpp,?StartNewStreamedScriptBrain@CScriptsForBrains@@QAEXEPAVCEntity@@E@Z,matching,288,90,,,,
 46b390,src/Game/Control/script10.cpp,?StartAttractorScriptBrainWithThisName@CScriptsForBrains@@QAEXPBDPAVCEntity@@E@Z,matching,64,90,,,,
 46b3d0,src/Game/Control/script10.cpp,?IsObjectWithinBrainActivationRange@CScriptsForBrains@@QAEEPAVCObject@@ABVCVector@@@Z,matching,144,90,,,,
-46b460,src/Game/Control/script10.cpp,?ProcessCommands1900To1999@CRunningScript@@QAECH@Z,nonmatching,6432,90,837ea0,192,cc,837ea0
+46b460,src/Game/Control/script10.cpp,?ProcessCommands1900To1999@CRunningScript@@QAECH@Z,matching,6432,90,837ea0,192,cc,837ea0
 46cd80,src/Game/Control/script10.cpp,?StartOrRequestNewStreamedScriptBrain@CScriptsForBrains@@QAEXEPAVCEntity@@CE@Z,matching,336,90,,,,
 46ced0,src/Game/Control/script10.cpp,?StartOrRequestNewStreamedScriptBrainWithThisName@CScriptsForBrains@@QAEXPBDPAVCEntity@@C@Z,matching,48,90,,,,
 46cf00,src/Game/Control/script10.cpp,?ProcessWaitingForScriptBrainArray@CTheScripts@@SAXXZ,matching,336,90,,,,
