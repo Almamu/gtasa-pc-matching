@@ -239,6 +239,13 @@ void sub_710cc0(Int32 numIndices, Int32 numVertices)
 
 /* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
 #ifdef NONMATCHING
+// (asm19, 2026-11-16) The quad loop's scheduler log (region 4, from its 82nd node on) has memory edges by type: each
+// float position store through eax has an edge to every later float load of v2-v5 from the frame, but the int colour
+// stores (`mov [eax+60], esi`, prio 9216) only to the int counter temporary tv152, so they sink to the region's end.
+// The original's colour stores keep their statement place, so they had edges to later accesses ours lacks. Not that:
+// `CVector v[6]` (817 bytes), a walking `pVertices++` (515), the colour through `&TempVertexBuffer.m_3d[first + k]`
+// (568), `pVertices[k].objVertex = vk;` struct copies in the quad loop or both blocks (782, 739: the frame changes),
+// or an `if (0)` block taking the six copies' addresses (326, unchanged).
 // (gz1, 2026-11-15) Not a Z1 shape (#2531): one exit, no early returns, no Android text. Reading the vertices in the
 // calls (no v0-v5 copies, `i += 6` at the end): 159 masked instructions against 12.
 // (free1, 2026-11-13) 28 instructions off (sequence diff). The odd triangle's block (sched region r7, 77 nodes, NOT
