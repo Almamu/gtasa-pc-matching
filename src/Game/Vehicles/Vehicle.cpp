@@ -7178,6 +7178,8 @@ void CVehicle::DoSunGlare()
 
                 if (PointsNotShared == 1)
                 {
+                    // FAKEMATCH (#2933): declared here; libGTASA's DWARF has CenterCoors with Coors (5570), and
+                    // declared there it's 242 bytes off
                     CVector CenterCoors =
                         (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
                     Length =
