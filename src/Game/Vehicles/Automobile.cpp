@@ -3104,6 +3104,7 @@ void CAutomobile::SetupSuspensionLines()
     }
 
     int16 i;
+    bool bFrontWheel = true;  // unused
     for (i = 0; i < 4; i++)
     {
         CVector posn;
@@ -3119,10 +3120,10 @@ void CAutomobile::SetupSuspensionLines()
 
         posn.z += pHandling->fSuspensionUpperLimit;
         pColData->m_pLineArray[i].m_vecStart = posn;
-        // FAKEMATCH (#2011): Android has no parentheses round the right-hand side; without them (since Vector.h's
-        // Magnitude brackets its sum) the index/base order of two later [edx + eax] operands turns round (4 bytes)
-        posn.z += (pHandling->fSuspensionLowerLimit - pHandling->fSuspensionUpperLimit -
-                   pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f);
+        // the operand orders here and in the heights below are libGTASA's columns: 656 has the unary minus at 13 and
+        // the upper limit's load at 25; 678, 682 and 690 start with the negated term too, and 677/681 put 4.0f first
+        posn.z += -pHandling->fSuspensionUpperLimit + pHandling->fSuspensionLowerLimit -
+                  pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
         pColData->m_pLineArray[i].m_vecEnd = posn;
 
         m_fSuspensionLength[i] = pHandling->fSuspensionUpperLimit - pHandling->fSuspensionLowerLimit;
@@ -3135,15 +3136,15 @@ void CAutomobile::SetupSuspensionLines()
 
     float fStart = pColData->m_pLineArray[0].m_vecStart.z;
     float fLength = m_fSuspensionLength[0];
-    fLength *= 1.0f - 1.0f / (pHandling->fSuspensionForce * 4.0f);
-    m_fHeightAboveRoad = fLength + (pModelInfo->m_wheelScale * 0.5f - fStart);
+    fLength *= 1.0f - 1.0f / (4.0f * pHandling->fSuspensionForce);
+    m_fHeightAboveRoad = -fStart + fLength + pModelInfo->GetWheelScale(true) * 0.5f;
     fStart = pColData->m_pLineArray[3].m_vecStart.z;
     fLength = m_fSuspensionLength[3];
-    fLength *= 1.0f - 1.0f / (pHandling->fSuspensionForce * 4.0f);
-    m_fRearHeightAboveRoad = fLength + (pModelInfo->m_wheelScaleRear * 0.5f - fStart);
+    fLength *= 1.0f - 1.0f / (4.0f * pHandling->fSuspensionForce);
+    m_fRearHeightAboveRoad = -fStart + fLength + pModelInfo->GetWheelScale(false) * 0.5f;
 
     for (i = 0; i < 4; i++)
-        m_aWheelSuspensionHeights[i] = pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f - m_fHeightAboveRoad;
+        m_aWheelSuspensionHeights[i] = -m_fHeightAboveRoad + pModelInfo->GetWheelScale(i == 0 || i == 2) * 0.5f;
 
     if (pColData->m_pLineArray[0].m_vecEnd.z < colModel.GetBoundBox().m_vecMin.z)
         colModel.GetBoundBox().m_vecMin.z = pColData->m_pLineArray[0].m_vecEnd.z;

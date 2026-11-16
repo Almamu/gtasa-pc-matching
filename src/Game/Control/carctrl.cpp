@@ -8960,6 +8960,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 // with DirXb's movsx at a lower priority, so the movsx went first. Without that node the order is the original's.
 // Android's unbracketed Interp, with the block, folds the second lane offset's link pointer differently (750 bytes
 // for 92-99 statements), so the bracket stays on the numerator.
+// (fm3, 2026-11-16) That bracket is the original's, with no cast on the divisor (libGTASA's row 3036 has those column
+// gaps), so the dead block is the one FAKEMATCH left.
 // (probeacc, 2026-11-15) asm4's 95 dead statements reproduced (110 -> 19 bytes; 93, 94, 96 and 97 leave 110-111), as
 // a tagged pad it would still leave Interp's fstp: the original issues `fstp Interp; fild InvertDirOldLink` before
 // OldLink's DirXb movsx, this the movsx first. Not moved by Interp without its outer brackets (751 bytes), without the
@@ -9124,10 +9126,10 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
                       UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb);
         }
 
-        // FAKEMATCH (#2730): Android has no bracket here; round the numerator's cast it leaves no #615 node between
-        // the fidiv and the fstp, and gives the block above its temporary count
+        // the bracket round the numerator's cast, and no cast on the divisor, are the original's: libGTASA's row 3036
+        // has the cast at 20, the subtraction at 53, the divide at 93 and the divisor's load at 95
         Interp = ((float)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.TimeToLeaveLink)) /
-                 (float)pVehicle->AutoPilot.TimeToGetToNextLink;
+                 pVehicle->AutoPilot.TimeToGetToNextLink;
 
         OldDirX =
             UNK_MACRO_422760(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
