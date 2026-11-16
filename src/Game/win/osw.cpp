@@ -388,6 +388,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // next register (ecx) in the original and a byte in al here.
 // LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
 // byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
+// (asm13, 2026-11-16) A select on the mask itself, folded late (`(RwUInt8)(vm.flags & (bDebug ? 0 : 1))`, `? vm.depth
+// :`, `? i :`, as a bool or plain, or the select on flags), is 222 bytes: narrowed as before. With asm10's dead block,
+// readers that keep a byte (`(RwUInt8)nExclusive != 0`, an inline returning RwUInt8, `& 0xff`, `(bool)(RwUInt8)`) are the
+// coloured eax form (102), and `nExclusive == 1` or `== rwVIDEOMODEEXCLUSIVE` asm10's stored form (221).
 // (asm14, 2026-11-16) #2742's in-place def (`nExclusive = vm.flags; nExclusive &= 1;`) with the dead reader after the
 // test, in the arm: the same 2 masked (the home store); with no reader, 18. A second `vm.flags & 1` under the flag in
 // the same && chain (`|| (bDebug && ...)`, `&& (!bDebug || ...)`, last in the chain) or in the arm narrows to `test al,

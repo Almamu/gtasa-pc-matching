@@ -1150,11 +1150,11 @@ unk_c81464:
 db 4 dup (?)
 unk_c81468:
 db 304 dup (?)
-ExtraBlocksX:
+ExtraBlocksY:
 db 4 dup (?)
 unk_c8159c:
 db 12 dup (?)
-ExtraBlocksY:
+ExtraBlocksX:
 db 4 dup (?)
 unk_c815ac:
 db 12 dup (?)

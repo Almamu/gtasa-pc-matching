@@ -64,7 +64,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 45d540,src/Game/Control/replay.cpp,?CreatePlayerPed@CReplay@@SAPAVCPed@@XZ,matching,304,90,,,,
 45d670,src/Game/Control/replay.cpp,?NumberFramesAvailableToPlay@CReplay@@SAHXZ,matching,80,90,,,,
 45d6c0,src/Game/Control/replay.cpp,?FindFirstFocusCoordinate@CReplay@@SAXPAVCVector@@@Z,equivalent,160,90,,,,
-45d760,src/Game/Control/replay.cpp,?ProcessLookAroundCam@CReplay@@SAXXZ,nonmatching,1664,90,,,,
+45d760,src/Game/Control/replay.cpp,?ProcessLookAroundCam@CReplay@@SAXXZ,matching,1664,90,,,,
 45dde0,src/Game/Control/replay.cpp,?IsThisPedUsedInRecording@CReplay@@SA_NH@Z,equivalent,96,90,,,,
 45de40,src/Game/Control/replay.cpp,?IsThisVehicleUsedInRecording@CReplay@@SA_NH@Z,matching,176,90,,,,
 45def0,src/Game/Control/replay.cpp,??4CPlayerInfo@@QAEAAV0@ABV0@@Z,equivalent,768,90,,,,

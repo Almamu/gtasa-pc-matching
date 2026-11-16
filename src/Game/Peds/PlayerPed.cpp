@@ -2187,6 +2187,10 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 // (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
 // declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
 // one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
+// (asm13, 2026-11-16) The latch tie through pool's lifetime: for pool to take fWeaponRange's slot and the offset
+// fHeading's, pool would have to be live with fHeading and not with fWeaponRange, which their shared loop rules out.
+// With asm9's dead read: pool declared at the top (66 masked) or ahead of the spray test (52), `nPoolSize` assigned
+// apart from its declaration (16) and pool as a pointer (16).
 // (asm10, 2026-11-16) Read with that dead read in place (16 masked). THE LATCH is a frame tie, not colouring: its two
 // reloads already take the original's registers (the slot offset tv1617 ecx, pool edx); only their slots are swapped.
 // frame-model.py's list has pool and tv1617 tied (4 bytes, 3 references), pool first, so pool takes fHeading's slot

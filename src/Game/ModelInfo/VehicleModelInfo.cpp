@@ -597,6 +597,10 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (asm13, 2026-11-16) frame-model.py `whatif` also gives the original's slots with two changes, pParentCloneAtomic one
+// reference fewer and tv884 one more (1:-1,4:+1), and the frame is too small to be sorted (76 bytes), so it's the list
+// order alone: pParentCloneAtomic has to come after tv557 and tv884 ahead of it. No liveness change can do it, as
+// pParentCloneAtomic is packed second and makes its slot then.
 // (asm4, 2026-11-15) KeepIt round the second loop's `assoc.pObject` test (as void * or RwFrame *) keeps no variable
 // for the zero-compare admission: no change (40 masked); a volatile read of it is 54.
 // (solo65, 2026-11-14) The DWARF has no vecPos: both arms inline CVector(const RwV3d &) on the store's line (1340,

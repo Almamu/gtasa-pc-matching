@@ -47,6 +47,7 @@ name,label
 ?RemoveWeaponModel@CPed@@QAEXH@Z,_ZN4CPed17RemoveWeaponModelEi
 ?Restore@CCamera@@QAEXXZ,_ZN7CCamera7RestoreEv
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
+?Scene@@3UGlobalSceneTag@@A,Scene
 ?SetCharCreatedBy@CPed@@QAEXE@Z,_ZN4CPed16SetCharCreatedByEh
 ?SetDoorDamage@CAutomobile@@QAEXW4eDoors@@_N@Z,_ZN11CAutomobile13SetDoorDamageE6eDoorsb
 ?SetFadeColour@CCamera@@QAEXEEE@Z,_ZN7CCamera13SetFadeColourEhhh
