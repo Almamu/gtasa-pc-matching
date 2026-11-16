@@ -2188,270 +2188,198 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
     }
 }
 
-#ifdef NONMATCHING
-// PC's own (Android's is the mobile one): the spray can's tag search, the walk stick turning the search, and the two cones.
-// (asm27, 2026-11-16) With registers AND esp slots masked: 32 lines, and none is a statement difference. They are the five
-// `false`s pushed from a zero register, the tag's square sum (x*x then z*z in the original, z*z then x*x here: asm9's
-// numbering), and the last m_bDontAllowWeaponChange store after the pops. The latch's swapped slots don't show once
-// slots are masked.
-// (asm9, 2026-11-16) A dead `bool bDebug = false; if (bDebug) fBestAngle = vecDiff.y + vecDiff.z;` right after vecDiff's
-// declaration fixes the tag's square sum (z is $820 there, x $24 and y $23; 20 -> 16 masked), and every other order of
-// one to three member reads leaves 19-20. Not applied: the zero pushes and the latch pieces below are still open.
-// (asm13, 2026-11-16) The latch tie through pool's lifetime: for pool to take fWeaponRange's slot and the offset
-// fHeading's, pool would have to be live with fHeading and not with fWeaponRange, which their shared loop rules out.
-// With asm9's dead read: pool declared at the top (66 masked) or ahead of the spray test (52), `nPoolSize` assigned
-// apart from its declaration (16) and pool as a pointer (16).
-// (asm10, 2026-11-16) Read with that dead read in place (16 masked). THE LATCH is a frame tie, not colouring: its two
-// reloads already take the original's registers (the slot offset tv1617 ecx, pool edx); only their slots are swapped.
-// frame-model.py's list has pool and tv1617 tied (4 bytes, 3 references), pool first, so pool takes fHeading's slot
-// ([esp+18h]) and tv1617 fWeaponRange's ([esp+24h]); the original has them the other way round and reloads the offset
-// first. By docs/symptoms/2026-11-15-1233-* the tie follows the split order of the first colouring's dropped ranges:
-// pool is dropped at prio -176 and tv1617 at -182, so the original's tv1617 ranked higher. THE ZERO PUSHES: the zero
-// (constant id 1, 53 references) is dropped in the first colouring, the five `false`s come out as immediates and
-// pBestTag's NULL is a later tv0 piece (esi), so the piece the original has from its `xor esi, esi` through the call
-// to the NULL is cut at FindObjectsInRange here. Tried (16-18 masked, none better): the counter and pBestTag set in the
-// for's first clause, the NULL after `i = 0`, a dead flag block storing NULL into ppResults[0] ahead of the call or
-// reading pBestTag after it, a bool local for the `false`s, `(CEntity *)false`, and dead blocks reading
-// pool.GetSize() or pool.GetSlot(nPoolSize) at the ped loop's top, after the loop and ahead of the coop test.
-// CURRENT (stalecom, 2026-11-15): 93 bytes, 20 masked instructions off (rank-drafts on 0233fa941), registers only: the
-// code and its order are the original's. Rule: cl 13's register choice (scratch picker and colouring,
-// docs/symptoms/2026-11-15-0912-cl-13-hands-out-scratch-registers-*). Two gaps are left. (1) FindObjectsInRange's five
-// `false`s: the original zeroes esi just before the pushes and pushes them from it, a constant temporary (pBestTag's
-// NULL then stays in esi); here they're `push 0` and esi is zeroed after the call. (2) The ped loop's latch reloads
-// `pool` and the slot offset, split pieces that the colourer gives edx/ecx where the original has ecx/edx; no scratch
-// pick touches them. Requirement: a form that keeps a zero in a register ahead of the pushes, and a colouring change
-// for the latch's two pieces. Evidence: the pad's zero (ch25: pPad's NULL as an `else`) and the scratch turn (scratch13:
-// Android's `GetMatrix().GetForward()`, #2612) are fixed with forms Android backs. Nothing backed or invented has been
-// found for (1) or (2): probe stores, pBestTag's NULL in other places and an initialiser all fail (notes below).
-// History, oldest first:
-// (base note; 125 bytes then, 126 before #2612) All registers, slots and scheduling: the pad's `if`s compare the type
-// with esi and push esi for GetPad(0),
-// where this gives `test eax, eax` and `push eax`; FindObjectsInRange's five `false`s are pushed from esi, the zero that also
-// starts pBestTag; the ped loop keeps the pool and the slot offset in each other's spill slots ([esp+24h]/[esp+18h]); the
-// forward vector's copy and the CVector operator calls use other registers; and the last `m_bDontAllowWeaponChange = true`
-// goes after the pops. The tag's MagnitudeSqr also squares x, z, y where this squares z, x, y (written out as y, z, x it
-// matches). Tried: pPad and pBestTag declared in other places, a switch and GetPadFromPlayer for the pad, the pools'
-// variables declared at the top, and the end as an early return or an else.
-// Also tried (2026-11-11): parenthesis searches, valued-locals probes, the lock-on's range test inverted, and the end as
-// one SetWeaponLockOnTarget or an early return (no change or worse)
-// Also tried (2026-11-11, DEGTORAD sweep): each cone test as DEGTORAD(cone * 0.5f), DEGTORAD(cone / 2), DEGTORAD(cone) / 2
-// and bracketed whole, in every pair: none better (the DEGTORAD forms add instructions).
-// (ch14, 2026-11-13) The pad's zero isn't a reference short: a probe store of an integer zero (a file static) ahead of
-// the type tests, inside the first one's branch or after them leaves `test eax, eax` / `push eax`, and is itself
-// written as an immediate (or from eax in the branch), so no zero is kept in esi there at all, though pPad's NULL is
-// in it. pPad set to NULL after the first or the second statement, or declared at the top and set where it is now,
-// the type in a local passed to GetPad, and GetPad(0)'s index as a local give the same bytes. The ped loop's two
-// spill slots aren't the frame's: frame-model.py's table has only `pool` and the slot offset's temporary swapped,
-// one store and one load each, and they follow the scratch registers, which are one turn off (eax, ecx, edx for
-// ecx, edx, eax) from the cone's copy of the forward vector to the range multiplier's call. So one difference ahead
-// of the ped loop (the pad's zero or the tag search's) probably accounts for the loop's too
-// (ch25, 2026-11-13) The pad's zero is found: pPad's NULL is an `else` after the two type tests, not its initialiser.
-// The original keeps the function's zero in esi from the top down to GetPad(0)'s argument (cmp eax, esi; jne; push
-// esi) and only then puts the pad in esi. With `CPad *pPad = NULL;` ahead of the tests the zero's last use is that
-// copy, esi is pPad from there, and the test and the push fall back to eax; with the NULL assigned last the zero is
-// still live at both. 47 differing instructions of a sequence diff to 45 (the pad's two were all of that hunk).
-// The tag search's is the same picture and isn't found: the original zeroes esi ahead of FindObjectsInRange's five
-// `false`s, pushes them from it and leaves pBestTag's NULL in it; here they're immediates and esi is zeroed after the
-// call. `CEntity *pBestTag = NULL;` at its declaration is worse (62: pBestTag takes ebp from the loop's counter).
-// ch23's vector variant (vecForward member by member, 60 to 36) isn't the form, as its note says: the original
-// copies through one pointer (mov eax, [edi+14h]; add eax, 10h; mov ecx, [eax]; ...). What differs there is which
-// scratch register the copy starts with, eax in the original and ecx here, one turn that carries on to the range
-// multiplier's call; it isn't moved by the pad's form.
-// (u45, 2026-11-13) Fourth pass's U5: pBestTag's NULL written before FindObjectsInRange (as its initialiser or a
-// statement) gives the zero a register from there (ebp, 184 bytes), but the five `false`s are still pushed as
-// immediates; the original's zero (esi) is set just before the pushes, so it's a constant temporary, not pBestTag.
-// (ch27, 2026-11-13) The tag search's zero isn't a reference short either: a `gProbe = 0;` store ahead of the
-// search, after pBestTag's NULL or in the found arm leaves the five `false`s as `push 0` (the probe after the NULL is
-// stored from esi, the pointer's zero, and nothing earlier). pBestTag's NULL ahead of the call gives pBestTag ebp and
-// the loop counter another register (62 differing); `CEntity *pBestTag = NULL;` at the loop is this draft's bytes.
-// (turn, 2026-11-15) Scratch-register scan (#2578's lever): 34 renamed instructions in three spans. The first is
-// FindObjectsInRange's pushes (with the five `false`s from esi above). The other two, the cone's vecForward copy and
-// its CVector operator calls (60e17e-60e1ca) and TargetWeaponRangeMultiplier/EvaluateTarget's arguments (60e2a3-60e309),
-// are the same turn (the original's eax, ecx, edx where this has ecx, edx, eax), and the GetPosition() selects between
-// them, whose registers come from colouring, match. From the ped loop's top to the copy the code is the same
-// instruction for instruction (x87 and those selects only), so no integer move is missing ahead of the turn: the copy's
-// pointer comes in already turned (eax in the original, ecx here). `CVector vecForward(...)`, `CVector vecForward;
-// vecForward = ...;`, and vecForward declared ahead of the cone test and assigned in it give the same bytes.
-// (scratch13, 2026-11-15) cl 13's scratch picker (docs/symptoms/2026-11-15-0912-*) showed the original takes one
-// round-robin pick fewer from the pool's flags load to the copy: the flags load takes eax with ecx and edx busy from
-// any start, so the copy itself had to have one turn fewer. `GetMatrix().GetForward()` (Android's accessor, also used
-// for fOrientationOfPlayer as Android does) gives the copy's address an `lea` off the matrix pointer, which takes that
-// pointer's register by preference with no turn: the copy, the CVector calls and TargetWeaponRangeMultiplier's and
-// EvaluateTarget's arguments are now the original's (126 -> 93 bytes). Left: FindObjectsInRange's `false`s from esi
-// (above), and the loop latch's two reloads (pool and the slot offset), split pieces the colourer gives edx/ecx where
-// the original has ecx/edx, which no scratch pick touches.
-// (asm24, 2026-11-16) A greedy search over 127 volatile-read, KeepIt and dead-read probes of the locals and members:
-// nothing below 20 masked (the best single probes 21-25).
-// (asm5, 2026-11-15) Tails shared by gotos (2026-11-15-2120's lever), each alone: the final `return true` reached from
-// the ped arm, the lock-on's `return false` jumping to the last one, 20 masked as before; the ped arm jumping to the
-// other arm's store (40) or to its SetWeaponLockOnTarget (59); the spray can's lock-on jumping to the last return
-// true (32).
-// (dA, 2026-11-16) pair2's lead (the latch tie follows the dropped ranges' first-pass ids, as in 51b850) doesn't hold
-// here: 1 to 12 unused `int32 nPadN = 0;` ahead of the ped pool, and 1 to 16 at the function's top, each with asm9's
-// dead read in place, give the dead read's own bytes exactly (the latch's slots still swapped). As asm10 found, the two
-// pieces are ordered by their drop prios (pool -176, tv1617 -182), and pads move neither.
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
+    float fWeaponRange, fPedDistance;
+    float TargetValue;
+    CEntity* pTargetEntity = NULL;
+    CVector2D vec2DPedDistance;
+    float   OrientationOfPed;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
-    float fWeaponRange = pWeaponInfo->GetTargetRange();
+    fWeaponRange = pWeaponInfo->GetTargetRange();
 
-    if (m_pEntLockOnTarget)
+    if (m_pEntLockOnTarget != NULL)
     {
-        float dx = m_pEntLockOnTarget->GetPosition().x - GetPosition().x;
-        float dy = m_pEntLockOnTarget->GetPosition().y - GetPosition().y;
-        float fPedDistance = CMaths::Sqrt(dx * dx + dy * dy);
+        vec2DPedDistance.x = m_pEntLockOnTarget->GetPosition().x - GetPosition().x;
+        vec2DPedDistance.y = m_pEntLockOnTarget->GetPosition().y - GetPosition().y;
+        fPedDistance = vec2DPedDistance.Magnitude();
+
         if (fPedDistance <= pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(m_pEntLockOnTarget, this))
-            return true;
-        SetWeaponLockOnTarget(NULL);
-        return false;
-    }
-
-    CEntity *pTargetEntity = NULL;
-    float fTargetValue = -10000.0f;
-    float fOrientationOfPlayer = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
-
-    CPad *pPad;
-    if (GetPedType() == PEDTYPE_PLAYER1)
-        pPad = CPad::GetPad(0);
-    else if (GetPedType() == PEDTYPE_PLAYER2)
-        pPad = CPad::GetPad(1);
-    else
-        pPad = NULL;
-    if (CMaths::Abs(pPad->GetPedWalkLeftRight()) > 60.0f || CMaths::Abs(pPad->GetPedWalkUpDown()) > 60.0f)
-    {
-        fOrientationOfPlayer = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -pPad->GetPedWalkLeftRight(),
-                                                                     pPad->GetPedWalkUpDown()) -
-                               TheCamera.Orientation + HALFPI;
-        fOrientationOfPlayer = CGeneral::LimitRadianAngle(fOrientationOfPlayer);
-    }
-
-    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_SPRAYCAN)
-    {
-        float fHeading = GetHeading();
-        float fBestAngle = PI;
-        CEntity *pBestTag;
-        CEntity *ppResults[16];
-        int16 Num;
-        CWorld::FindObjectsInRange(GetPosition() + m_pMat->GetForward() * 8.0f, 8.0f, false, &Num, 15, ppResults,
-                                   true, false, false, false, false);
-        pBestTag = NULL;
-        for (int32 i = 0; i < Num; i++)
         {
-            if (CTagManager::IsTag(ppResults[i]) && CTagManager::GetAlpha(ppResults[i]) < 255)
+            return TRUE;
+        }
+        else
+        {
+            SetWeaponLockOnTarget(NULL);
+            return FALSE;
+        }
+    }
+
+    pTargetEntity = 0;
+    TargetValue = -10000.0f;
+    OrientationOfPed = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
+
+    CPad *pPad = GetPadFromPlayer();
+    if(CMaths::Abs(pPad->GetPedWalkLeftRight()) > 60 || CMaths::Abs(pPad->GetPedWalkUpDown()) > 60)
+    {
+        OrientationOfPed = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
+        OrientationOfPed = OrientationOfPed - TheCamera.Orientation;
+
+        OrientationOfPed = OrientationOfPed + HALFPI;
+
+        OrientationOfPed = CGeneral::LimitRadianAngle(OrientationOfPed);
+    }
+
+    if(GetWeapon()->GetWeaponType()==WEAPONTYPE_SPRAYCAN)
+    {
+        float fPlayerHeading = GetHeading();
+
+        float fRange = 8.0f;
+        float fTestAngle, fBestAngle = PI;
+        CVector vecSearchPos = GetPosition() + fRange*GetMatrix().GetForward();
+        CVector vecTargetOffset;
+        CEntity *pFoundEntity = NULL;
+        CEntity *ppResults[16];
+        int16 nNum;
+
+        CWorld::FindObjectsInRange(vecSearchPos, fRange, false, &nNum, 15, ppResults, true, false, false, false, false);
+
+        for(int32 i=0; i<nNum; i++)
+        {
+            if(CTagManager::IsTag(ppResults[i]) && CTagManager::GetAlpha(ppResults[i]) < 255)
             {
-                CVector vecDiff = ppResults[i]->GetPosition() - GetPosition();
-                if (vecDiff.MagnitudeSqr() < fWeaponRange * fWeaponRange)
+                vecTargetOffset = ppResults[i]->GetPosition() - GetPosition();
+                if(vecTargetOffset.MagnitudeSqr() < fWeaponRange*fWeaponRange)
                 {
-                    float fAngle = CMaths::ATan2(-vecDiff.x, vecDiff.y) - fHeading;
-                    if (fAngle < -PI)
-                        fAngle += TWOPI;
-                    else if (fAngle > PI)
-                        fAngle -= TWOPI;
-                    if (fAngle < fBestAngle || pBestTag == NULL)
+                    fTestAngle = CMaths::ATan2(-vecTargetOffset.x, vecTargetOffset.y);
+                    fTestAngle -= fPlayerHeading;
+                    if(fTestAngle < -PI)    fTestAngle += TWOPI;
+                    else if(fTestAngle > PI)    fTestAngle -= TWOPI;
+
+                    if(fTestAngle < fBestAngle || pFoundEntity==NULL)
                     {
-                        fBestAngle = fAngle;
-                        pBestTag = ppResults[i];
+                        fBestAngle = fTestAngle;
+                        pFoundEntity = ppResults[i];
                     }
                 }
             }
         }
-        if (pBestTag && !LOSBlockedBetweenPeds(this, pBestTag))
+
+        if(pFoundEntity && !LOSBlockedBetweenPeds(this, pFoundEntity))
         {
-            SetWeaponLockOnTarget(pBestTag);
+            SetWeaponLockOnTarget(pFoundEntity);
             GetPlayerData()->m_bDontAllowWeaponChange = true;
-            return true;
+            return TRUE;
         }
     }
 
-    CPedPool &pool = CPools::GetPedPool();
-    int32 nPoolSize = pool.GetSize();
-    while (nPoolSize--)
+    CPedPool& pool = CPools::GetPedPool();
+    CPed* pPed;
+    CPed* targetPed;
+    int32 i=pool.GetSize();
+
+    while(i--)
     {
-        CPed *pPed = pool.GetSlot(nPoolSize);
-        if (pPed && pPed != this && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD &&
-            PedCanBeTargettedVehicleWise(pPed) && !pPed->m_nPedFlags.bNeverEverTargetThisPed &&
-            ((pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2) ||
-             !CGameLogic::bPlayersCannotTargetEachother) &&
-            !CPedGroups::AreInSameGroup(pPed, this))
+        pPed = pool.GetSlot(i);
+        if(pPed && pPed != this)
         {
-            float fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - GetPosition().x,
-                                                 pPed->GetPosition().y - GetPosition().y) -
-                           fOrientationOfPlayer;
-            while (fAngle > PI)
-                fAngle -= TWOPI;
-            while (fAngle < -PI)
-                fAngle += TWOPI;
-            if (ABS(fAngle) < WiderTargetAngleCone * (PI / 360.0f))
+            if (pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD
+            && PedCanBeTargettedVehicleWise(pPed)
+            && !pPed->m_nPedFlags.bNeverEverTargetThisPed &&
+            (!((pPed->GetPedType() == PEDTYPE_PLAYER1 || pPed->GetPedType() == PEDTYPE_PLAYER2) && CGameLogic::bPlayersCannotTargetEachother)) )
             {
-                CVector vecForward = GetMatrix().GetForward();
-                vecForward.Normalise();
-                CVector vecConePos = GetPosition() - vecForward * ConeShift;
-                fAngle = CGeneral::GetATanOfXY(pPed->GetPosition().x - vecConePos.x,
-                                               pPed->GetPosition().y - vecConePos.y) -
-                         fOrientationOfPlayer;
-                while (fAngle > PI)
-                    fAngle -= TWOPI;
-                while (fAngle < -PI)
-                    fAngle += TWOPI;
-                if (ABS(fAngle) < TargetAngleCone * (PI / 360.0f))
+                if(!CPedGroups::AreInSameGroup(pPed,this))
                 {
-                    float fPedDistance = (pPed->GetPosition() - GetPosition()).Magnitude();
-                    float fRange = pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(pPed, this);
-                    if (fPedDistance < fRange)
-                        EvaluateTarget(pPed, &pTargetEntity, &fTargetValue, fRange, fOrientationOfPlayer, false);
+                    {
+                        float   Orientation2 = CGeneral::GetATanOfXY(pPed->GetPosition().x - this->GetPosition().x, pPed->GetPosition().y - this->GetPosition().y);
+                        float   OrientationDiff = Orientation2 - OrientationOfPed;
+                        while (OrientationDiff > PI) OrientationDiff -= 2.0f * PI;
+                        while (OrientationDiff < -PI) OrientationDiff += 2.0f * PI;
+
+                        if (ABS(OrientationDiff) < (WiderTargetAngleCone * ((PI/180.0f) / 2.0f)))
+                        {
+                            CVector Forward = this->GetMatrix().GetForward();
+                            Forward.Normalise();
+                            CVector TestPos = this->GetPosition() - Forward * ConeShift;
+
+                            float   Orientation3 = CGeneral::GetATanOfXY(pPed->GetPosition().x - TestPos.x, pPed->GetPosition().y - TestPos.y);
+                            float   OrientationDiff = Orientation3 - OrientationOfPed;
+
+                            while (OrientationDiff > PI) OrientationDiff -= 2.0f * PI;
+                            while (OrientationDiff < -PI) OrientationDiff += 2.0f * PI;
+
+                            if (ABS(OrientationDiff) < (TargetAngleCone * ((PI/180.0f) / 2.0f)))
+                            {
+                                float   Distance = (pPed->GetPosition() - this->GetPosition()).Magnitude();
+
+                                float   Range = pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(pPed, this);
+                                if (Distance < Range)
+                                {
+                                    EvaluateTarget(pPed, &pTargetEntity, &TargetValue, Range, OrientationOfPed, false);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 
-    CObjectPool &object_pool = CPools::GetObjectPool();
-    CObject *pObject;
-    nPoolSize = object_pool.GetSize();
-    while (nPoolSize--)
+    CObjectPool& object_pool = CPools::GetObjectPool();
+    CObject* pObj;
+    int32 j=object_pool.GetSize();
+    while(j--)
     {
-        pObject = object_pool.GetSlot(nPoolSize);
-        if (pObject && pObject->CanBeTargetted() && !pObject->m_nObjectFlags.bHasExploded && pObject->GetRwObject() &&
-            CanIKReachThisTarget(pObject->GetPosition(), GetWeapon(), true))
+        pObj = object_pool.GetSlot(j);
+
+        if (pObj && pObj->CanBeTargetted() && (!pObj->m_nObjectFlags.bHasExploded) && pObj->GetRwObject() && CanIKReachThisTarget(pObj->GetPosition(), GetWeapon(), true))
         {
-            EvaluateTarget(pObject, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
-                           fOrientationOfPlayer, true);
+            EvaluateTarget(pObj, &pTargetEntity, &TargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
         }
     }
 
     if (CGameLogic::IsCoopGameGoingOn())
     {
-        CVehiclePool &vehicle_pool = CPools::GetVehiclePool();
-        CVehicle *pVehicle;
-        nPoolSize = vehicle_pool.GetSize();
-        while (nPoolSize--)
+        CVehiclePool& vehicle_pool = CPools::GetVehiclePool();
+        CVehicle* pVeh;
+        int32 j=vehicle_pool.GetSize();
+        while(j--)
         {
-            pVehicle = vehicle_pool.GetSlot(nPoolSize);
-            if (pVehicle && !pVehicle->m_nPhysicalFlags.bRenderScorched &&
-                pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX &&
-                CanIKReachThisTarget(pVehicle->GetPosition(), GetWeapon(), true))
+            pVeh = vehicle_pool.GetSlot(j);
+
+            if (pVeh && (!pVeh->m_nPhysicalFlags.bRenderScorched) && pVeh->GetVehicleType() != VEHICLE_TYPE_BMX && CanIKReachThisTarget(pVeh->GetPosition(), GetWeapon(), true))
             {
-                EvaluateTarget(pVehicle, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(),
-                               fOrientationOfPlayer, true);
+                EvaluateTarget(pVeh, &pTargetEntity, &TargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
             }
         }
     }
 
+
     if (pTargetEntity)
     {
-        if (pTargetEntity->GetIsTypePed())
+        if(pTargetEntity->GetIsTypePed())
+        {
+
+            targetPed = (CPed *)pTargetEntity;
+            SetWeaponLockOnTarget(pTargetEntity);
+
+            GetPlayerData()->m_bDontAllowWeaponChange = true;
+            return TRUE;
+        }
+        else
         {
             SetWeaponLockOnTarget(pTargetEntity);
             GetPlayerData()->m_bDontAllowWeaponChange = true;
-            return true;
+            return TRUE;
         }
-        SetWeaponLockOnTarget(pTargetEntity);
-        GetPlayerData()->m_bDontAllowWeaponChange = true;
-        return true;
+
     }
-    return false;
+    else
+    {
+        return FALSE;
+    }
 }
 
-#endif
 
 // FAKEMATCH (#2887): sub_6096F0 and sub_609700 are written as free functions with placeholder names. Nothing in
 // the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.

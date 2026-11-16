@@ -1194,6 +1194,15 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (lineup5, 2026-11-16) Still 116 masked (71 with stack and registers masked), pAnim and tv1778 still 30/30 in the
+// colour log after each of these: fSidePos through `CVector vecDiff` (FromSubtract or `= a - b`) 130, a `const CVector`
+// local for GetRight 116, the GETOUT tests as ternaries 116 to 117 or as one `if` chain 127, `fZBlend = fXBlend = 0.0f`
+// either way 116, Android's initialiser with the later stores kept (the dead store adds no frame reference) 116, a
+// `const int animGroup` ahead of fXBlend in GETOUT 119, GetAnimGroup and the member call written out in GETOUT 527 (pAnim
+// 40, but the code changes), GETIN's fXBlend in two statements 116, and the header's ComputeCriticalBlendTime through a
+// `CVehicleAnimGroup &` 116. `default: fXBlend = 0.0f;` gives 84, as fXBlend's one more reference moves the frame to the
+// original's slots, but it stores in the default path where the original jumps straight past the switch (71 -> 81 with
+// stack and registers masked), so it isn't the form; the reference cl drops is still to find.
 // (asm27, 2026-11-16) With registers and esp slots masked: 55 lines, 33 of them the EH table after the code. None is a
 // statement. Left: the prologue's push order; the DotProduct's x87 order (the original takes z*z + y*y, then x*M,
 // where this takes x*M first); and the EH state 4, kept in ebx for a dword and a byte state store in the original and
