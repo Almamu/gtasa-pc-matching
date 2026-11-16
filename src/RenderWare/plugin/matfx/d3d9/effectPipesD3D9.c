@@ -2738,6 +2738,15 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
     }
 }
 #ifdef NONMATCHING
+/* (w16b, 2026-11-16) Greedy volatile-read search (asm22's method, #2807) over all 101 occurrences of the locals and
+   parameters (100 compiled; the declaration of fogColor can't take the cast), one per compile, scored against the SDK
+   object: nothing goes below the base's 6 lines (0 masked), so no statement stands out as wrong the way 7578c0's `|=`
+   did. The uvAnim read in the call is the only one that gives the SDK object's registers (3 masked, the kept reload, as
+   t816 found); every other read gives 6 to 336 lines. Also 6: dead-arm ?: in the call, which VC6 folds before it
+   allocates registers (`(uvAnim == NULL) ? NULL : uvAnim->baseTransform`, with or without a cast, `!= NULL` either way
+   round, matFXData as the condition, the same on the dispatch argument), and uvAnim assigned in the test (`if ((uvAnim
+   = &...) != NULL)`, with or without `!= NULL`), with dualData set first, or with matFXData or the address tested.
+   Requirement unchanged. */
 /* (t816, 2026-11-16) WHERE THE MISSING PICK IS, from rothook: at the call, uvAnim is matFXData's coloured eax, held
    until the matrix load, so no pick between the dispatch load and the matrix load can take eax while the matrix is
    read through that range. The pick must therefore be the matrix load's own base: a RELOAD of uvAnim from its slot
