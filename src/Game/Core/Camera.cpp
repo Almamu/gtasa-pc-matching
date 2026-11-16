@@ -414,13 +414,22 @@ void CCamera::ProcessVectorMoveLinear(float t)
     }
 }
 
+#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
+
+// an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of
+// Process_DW_BirdyCam's source lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's
+// start (Camera.cpp:18247:18), and z's subtraction, multiply and add at 18248:7; and each smooth FOV ease at its
+// right-hand side's first column (ProcessFOVLerp 16968:13, Process_DW_CamManCam 18040:17 and 18047:12,
+// Process_DW_PlaneSpotterCam 18382:12 and 18389:13), where written out each operator has a row: a macro, which Android
+// has expanded
+#define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
+
 void CCamera::ProcessFOVLerp(float t)
 {
     m_bFOVScript = true;
 
     if (m_bFOVLerpSmoothEnds)
-        m_MyFOV = m_FOVLerpStart +
-                  ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (m_FOVLerpEnd - m_FOVLerpStart);
+        m_MyFOV = UNK_MACRO_51B850(m_FOVLerpStart, m_FOVLerpEnd, t);
     else
         m_MyFOV = m_FOVLerpStart + t * (m_FOVLerpEnd - m_FOVLerpStart);
 }
@@ -3585,19 +3594,17 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         static float nearFOVPlane = 70.0f;
         static float farFOVPlane = 12.0f;
 
-        float nt = len / lenDivPlane;
-        nt = nt < 0.0f ? 0.0f : (nt > 1.0f ? 1.0f : nt);
-        newFOV = nearFOVPlane +
-                 ((CMaths::Sin((270.0f - nt * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (farFOVPlane - nearFOVPlane);
+        // each clamp on its declaration's line and each ease a macro, as in Process_DW_CamManCam (18381:14, 18382:12,
+        // 18388:20 and 18389:13, with no line between)
+        float nt = CLAMP(len / lenDivPlane, 0.0f, 1.0f);
+        newFOV = UNK_MACRO_51B850(nearFOVPlane, farFOVPlane, nt);
 
         static float timeToZoomInAtStart = 0.1f;
         if (t < timeToZoomInAtStart)
         {
             static float startFOV = nearFOVPlane;
-            float tToZoom = t / timeToZoomInAtStart;
-            tToZoom = tToZoom < 0.0f ? 0.0f : (tToZoom > 1.0f ? 1.0f : tToZoom);
-            newFOV = startFOV +
-                     ((CMaths::Sin((270.0f - tToZoom * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (newFOV - startFOV);
+            float tToZoom = CLAMP(t / timeToZoomInAtStart, 0.0f, 1.0f);
+            newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
         }
     }
 
@@ -9298,8 +9305,6 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
     m_bMoveCamToAvoidGeom = true;
 }
 
-#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
-
 // After every other function with statics, for its guard ($S). PC tests a height tolerance of its own against a
 // constant 0 (a double, compared as a float), clamps both zoom fractions to 0 and 1 and eases from the near FOV to the
 // far one, sets BestDist after the scan, works t out with an integer divisor, clamps the shake to 0 and 1 and passes a
@@ -9415,17 +9420,19 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     static float nearFOV = 70.0f;
     static float farFOV = 15.0f;
 
-    float nt = len / lenDiv;
-    nt = nt < 0.0f ? 0.0f : (nt > 1.0f ? 1.0f : nt);
-    float newFOV = nearFOV + ((CMaths::Sin((270.0f - nt * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (farFOV - nearFOV);
+    // libGTASA has no line between nt's (18039) and newFOV's (18040), nor between tToZoom's (18046) and its ease
+    // (18047), and puts each declaration's divide at its right-hand side's first column (18039:13, 18046:19): each clamp
+    // is a macro on its declaration's line, which Android's CLAMP fits. The bytes are the same as with the clamp on a
+    // line of its own
+    float nt = CLAMP(len / lenDiv, 0.0f, 1.0f);
+    float newFOV = UNK_MACRO_51B850(nearFOV, farFOV, nt);
 
     static float timeToZoomInAtStart = 0.1f;
     if (t < timeToZoomInAtStart)
     {
         static float startFOV = 70.0f;
-        float tToZoom = t / timeToZoomInAtStart;
-        tToZoom = tToZoom < 0.0f ? 0.0f : (tToZoom > 1.0f ? 1.0f : tToZoom);
-        newFOV = startFOV + ((CMaths::Sin((270.0f - tToZoom * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * (newFOV - startFOV);
+        float tToZoom = CLAMP(t / timeToZoomInAtStart, 0.0f, 1.0f);
+        newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
     }
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
@@ -9951,12 +9958,6 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 // eases the source with the eased t written out (the t it passes on stays linear), scales toOther by toOtherScale for
 // both ends (twice for goingTo) and passes 0.3 as the near clip. nNumLamp1 is declared and zeroed at its loop, after the
 // two searches (the original's `xor ebp, ebp` is there), and nNumLamp2 at its loop keeps it in memory.
-
-// an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of the source
-// lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's start (Camera.cpp:18247:18),
-// and z's subtraction, multiply and add at 18248:7, where written out each operator has a row: a macro, which Android
-// has expanded
-#define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
 
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {

@@ -774,8 +774,10 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
                                                      false, false, false);
         if (ResultNode.IsEmpty())
         {
-            // FAKEMATCH (#1273): the zero goes through a float's bits; which float the original used is a guess (any
-            // address-taken float local gives the same code), and Android stores 0 directly
+            // the zero goes through temp_float's bits: libGTASA's DWARF gives temp_float (script3.cpp:4328) a location
+            // of the constant 0, DW_AT_const_value 0, the only one of this function's floats with that value, and
+            // nothing in the function assigns it a 0 but these two arms. The original stores the zero once into a
+            // 4-byte float slot and copies its bits three times, as a float variable gives and literal stores don't
             temp_float = 0.0f;
             ScriptParams[0] = *(Int32 *)&temp_float;
             ScriptParams[1] = *(Int32 *)&temp_float;
@@ -814,8 +816,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         }
         else
         {
-            // FAKEMATCH (#1273): the zero goes through a float's bits; which float the original used is a guess (any
-            // address-taken float local gives the same code), and Android stores 0 directly
+            // temp_float's zero, as in case 704 (libGTASA's DW_AT_const_value 0 for temp_float)
             temp_float = 0.0f;
             ScriptParams[0] = *(Int32 *)&temp_float;
             ScriptParams[1] = *(Int32 *)&temp_float;
