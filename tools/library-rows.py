@@ -6,16 +6,20 @@ usage: library-rows.py <library> <map> <start>-<end> [<start>-<end> ...] [--only
 
 Each code section of every member of the library's file is looked for in the ranges, its relocations masked. The code is
 then walked from each range's start, taking at each address a section that matches there, with what's left between
-them fill. Where several match (D3DX's dispatch stubs, its empty constructors), the one whose name is the asm's label
-there goes first, then the one whose relocations agree with what the others say is where, then the longest, then the
-one of the member before. A section takes every row of functions.csv that starts in it; one of those rows that has no
-symbol of the library's at its offset has no row here, and its label isn't anyone's.
+them fill. Where several match (D3DX's dispatch stubs, its empty constructors), one whose relocations disagree with
+what the sections that match once say is where goes last, as does one that defines a name the rest of the build has
+(the exe has some inline functions twice); then the one whose name is the asm's label there goes first, then the one
+whose relocations agree the most, the longest, and the one of the member before. The walk is done again with what the
+last one placed says is where, until it changes nothing. A section takes every row of functions.csv that starts in it;
+one of those rows that has no symbol of the library's at its offset has no row here, and its label isn't anyone's. A
+label inside a section that other asm files use (an unwind action an exception table names) gets a row of its own.
 
 Every relocation of the placed sections is read back out of the exe. One to a placed section has to go where that
-section is placed; any other is given the asm's label at its target, found in the map (one that other asm files declare
-first), and the build makes the symbol an undefined one of that name. An external goes to one label for every member,
-a static to its member's. --only writes the rows of those ranges alone, and the references they need, for a batch.
-Prints what doesn't agree, and writes nothing if anything doesn't.
+section is placed; any other is given the asm's label at its target, found in the map (one that the asm file declares
+first), or for data IDA gave no label, the nearest label and how far it is (unk_8793c8 - 8), and the build makes the
+symbol an undefined one of that name. An external goes to one label for every member, a static to its member's.
+--only writes the rows of those ranges alone, and the references they need, for a batch. Prints what doesn't agree,
+and writes nothing if anything doesn't.
 """
 import bisect
 import collections
