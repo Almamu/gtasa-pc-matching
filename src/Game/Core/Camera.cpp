@@ -11235,6 +11235,10 @@ static inline void DisableControlsCamera(CPad *pPad)
 // piece there was cut off from the tail (or coloured) before any byte range took ebx. Probes: Android's nested
 // `if (!CanTryObbeCam) { if (... == OBBE_CAM_CONTROL) ... }` gives identical code; an `int` JustGoneOutOfObbeCam (not
 // a form) still leaves `cmp cl, 2`, since other byte ranges take ebx too. No backed form found.
+// (tcam, 2026-11-16) The tail bool's form doesn't reach the constants' pieces: JustGoneOutOfObbeCam set in an else
+// arm (667), set before RestoreWithJumpCut (656) or with a one-statement dead flag block reading OldMode (655) against
+// 655 (rank-drafts, registers unmasked). The DWARF's lexical blocks (the big `!m_UserPause` block holding
+// CarTargetCloseHeightOffset, the flags after it at function level) are the ones this text already has.
 void CCamera::CamControl()
 {
     static Int16 ReqMode;
