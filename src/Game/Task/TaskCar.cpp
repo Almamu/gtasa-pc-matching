@@ -2176,7 +2176,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed *pPed, const int iPriority, const 
             float fDoFallFrontBlend = 0.0f;
             if (bAborted)
             {
-                if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE &&
+                if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE &&
                     pEvent->GetEventType() == CEventTypes::EVENT_IN_AIR && m_pTargetVehicle->GetNumContactWheels() == 0)
                 {
                     CColPoint TestColPoint;

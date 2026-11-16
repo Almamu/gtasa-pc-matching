@@ -26,6 +26,7 @@ public:
     static float ms_fFarClipPlane;
     static float ms_lowLodDistScale;
     static void RenderOneNonRoad(CEntity *pEntity);
+    static float GetLowLodDistanceScale() { return ms_lowLodDistScale; }
 };
 
 extern UInt16 MI_GRASSHOUSE;
@@ -441,7 +442,7 @@ int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo *pModelInfo,
             fadeDist = distance / 15.0f + 10.0f;
 
         if (pEntity->m_nFlags.bIsBIGBuilding)
-            lodDist *= CRenderer::ms_lowLodDistScale;
+            lodDist *= CRenderer::GetLowLodDistanceScale();
     }
 
     float alpha = (lodDist + 20.0f - dist) / fadeDist;

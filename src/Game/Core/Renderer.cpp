@@ -1086,7 +1086,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
                 switch (visState)
                 {
                 case ENTITY_STREAM_MODEL:
-                    if (!CStreaming::ms_disableStreaming && pEntity->GetIsOnScreen() && !ms_bInTheSky)
+                    if (!CStreaming::IsStreamingDisabled() && pEntity->GetIsOnScreen() && !ms_bInTheSky)
                     {
                         bool bPriorityEntity = false;
                         if (CStreaming::HasModelLoaded(pEntity->GetModelIndex()))
@@ -1098,7 +1098,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
                             if (bPriorityEntity)
                                 m_loadingPriority = true;
                         }
-                        if (bPriorityEntity || !m_loadingPriority || CStreaming::ms_numModelsRequested < 1)
+                        if (bPriorityEntity || !m_loadingPriority || CStreaming::GetNumberModelsRequested() < 1)
                             CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
                     }
                     break;
@@ -1175,7 +1175,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
             switch (visState)
             {
             case ENTITY_STREAM_MODEL:
-                if (!CStreaming::ms_disableStreaming && bPrioritySector)
+                if (!CStreaming::IsStreamingDisabled() && bPrioritySector)
                     CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
                 break;
             case ENTITY_VISIBLE:

@@ -284,9 +284,9 @@ void CObject::Init()
 
     if (m_nPhysicalFlags.bDoorPhysics)
     {
-        CColModel &colModel = GetColModel();
-        if (colModel.m_pColData)
-            colModel.m_pColData->m_nNoOfSpheres = 0;
+        CCollisionData *pColData = GetColModel().GetCollisionData();
+        if (pColData)
+            pColData->m_nNoOfSpheres = 0;
     }
 
     m_fHealth = 1000.0f;
@@ -332,7 +332,7 @@ void CObject::Init()
     SetNeverGoStatic(false);
 
     m_pControlListNode = NULL;
-    if (m_nModelIndex == MI_SAMSITE || m_nModelIndex == MI_SAMSITE2 || m_nModelIndex == MI_TRAINCROSSING ||
+    if (GetModelIndex() == MI_SAMSITE || m_nModelIndex == MI_SAMSITE2 || m_nModelIndex == MI_TRAINCROSSING ||
         m_nModelIndex == miTraincross1 || m_nModelIndex == miMagnoCrane03 || m_nModelIndex == miTwrCraneM02 ||
         m_nModelIndex == miQuarryCranearm || CGarages::IsModelIndexADoor(m_nModelIndex))
     {

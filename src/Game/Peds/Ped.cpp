@@ -4883,7 +4883,7 @@ void CPed::ProcessControl()
 
     GetPedIntelligence()->Process();
 
-    if (m_nPedState != PED_DEAD)
+    if (GetPedState() != PED_DEAD)
         CalculateNewVelocity();
 
     UpdatePosition();

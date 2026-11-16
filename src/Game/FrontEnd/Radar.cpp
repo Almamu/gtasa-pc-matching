@@ -632,7 +632,7 @@ void CRadar::StreamRadarSections(const CVector &posn)
     int32 tileX = CMaths::Floor((posn.x + 3000.0f) / 500.0f);
     int32 tileY = CMaths::Ceil(11.0f - (posn.y + 3000.0f) / 500.0f);
 
-    if (!CStreaming::ms_disableStreaming)
+    if (!CStreaming::IsStreamingDisabled())
         StreamRadarSections(tileX, tileY);
 }
 

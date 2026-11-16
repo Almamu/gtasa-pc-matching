@@ -832,7 +832,7 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed *pPed, const int iPriority, con
                 pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
                 pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON ||
                 pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION ||
-                pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || pPed->m_nHealth < 20.0f;
+                pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || pPed->GetHealth() < 20.0f;
     }
     if (abort)
     {

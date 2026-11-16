@@ -1077,7 +1077,7 @@ void CVehicle::Shutdown()
 {
     for (int32 i = 0; i < 4; i++)
     {
-        if (m_aSpecialColModel[i].m_pColData)
+        if (m_aSpecialColModel[i].GetCollisionData())
             m_aSpecialColModel[i].RemoveCollisionVolumes();
     }
 }
@@ -3705,7 +3705,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() *
                                     CTimer::GetTimeStep() * 0.5f;
 
-            if (m_nModelIndex == 460)
+            if (GetModelIndex() == 460)
                 fAquaplaneForce *= m_fGasPedal + 1.0f;
             else if (GetGasPedal() > 0.05f)
                 fAquaplaneForce *= GetGasPedal();
@@ -3785,7 +3785,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                     pBoat->m_nBoatFlags.bBoatEngineInWater = true;
 
                 bool bDoRudderSteering = false;
-                if (CMaths::Abs(m_fGasPedal) > 0.01f && m_nModelIndex != 460)
+                if (CMaths::Abs(m_fGasPedal) > 0.01f && GetModelIndex() != 460)
                 {
                     if (CMaths::Abs(GetGasPedal()) < 0.5f)
                         bDoRudderSteering = true;
@@ -3895,7 +3895,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         if (bBoatInWater && !bBoatGrounded && !bBoatHasHitWall)
             ApplyBoatWaterResistance(pBoatHandling, fVolumeUnderWater);
 
-        if ((m_nModelIndex != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
+        if ((GetModelIndex() != 460 || m_f2ndSteerAngle == 0.0f) && !bBoatHasHitWall)
         {
             CVector TurnResistance;
             TurnResistance.x = CMaths::Pow(pBoatHandling->vecTurnResistance.x, CTimer::GetTimeStep());

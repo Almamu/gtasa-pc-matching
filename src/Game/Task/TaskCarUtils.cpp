@@ -613,7 +613,7 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
                                            CTask *pSubTask)
 {
     CPad *pPad = ((CPlayerPed &)ped).GetPadFromPlayer();
-    float fTaskHeading = ped.m_fCurrentHeading;
+    float fTaskHeading = ped.GetCurrentHeading();
     bool bResult = false;
     bool bAtTheCar = false;
 
@@ -1158,7 +1158,7 @@ bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPe
 bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle,
                                                                const CVector &door_pos)
 {
-    if (vehicle.m_nModelIndex == 577)
+    if (vehicle.GetModelIndex() == 577)
         return false;
 
     CColModel &cm = vehicle.GetColModel();
@@ -1746,7 +1746,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
         bTestBuildings = false;
     CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
                                                          false, true, false, false);
-    if (pHitEntity && !(pHitEntity->m_nModelIndex == 608 && vehicle.m_nModelIndex == 577))
+    if (pHitEntity && !(pHitEntity->GetModelIndex() == 608 && vehicle.GetModelIndex() == 577))
     {
         if (pHitEntity != vehicle.m_pAttachToEntity)
             return false;
@@ -1761,8 +1761,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
         return false;
 
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.m_nModelIndex == 460 ||
-        vehicle.m_nModelIndex == 539 || vehicle.m_nModelIndex == 447 || vehicle.m_nModelIndex == 417)
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == 460 ||
+        vehicle.GetModelIndex() == 539 || vehicle.GetModelIndex() == 447 || vehicle.GetModelIndex() == 417)
     {
         ZFloor = ZCeiling - 1.0f;
     }

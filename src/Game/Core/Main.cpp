@@ -1054,7 +1054,7 @@ void Idle(void *param)
 
         RenderEffects();
 
-        if ((TheCamera.m_BlurType == 0 || TheCamera.m_BlurType == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
+        if ((TheCamera.GetBlurType() == 0 || TheCamera.GetBlurType() == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
             TheCamera.SetMotionBlurAlpha(150);
 
         TheCamera.RenderMotionBlur();

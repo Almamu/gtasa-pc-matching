@@ -757,7 +757,9 @@ void InteriorGroup_c::SetupHousePeds()
         {
             if (CGeneral::GetRandomNumberInRange(0, 100) > 15)
                 useGangGuys = false;
-            // FAKEMATCH (#2103): Android's `4 - GetRandomTrueFalse()` and `? 3 : 4` test the inline's bool again
+            // an if/else, not Android's `numPedsToCreate = 4 - CGeneral::GetRandomTrueFalse();` (which, like `? 3 : 4`,
+            // tests the inline's bool again): libGTASA inlines GetRandomTrueFalse at 1132 and has the `4 -` select
+            // three lines on, at 1135:4, a statement one depth in from the random-range test's 1126:7 (fm5)
             else if (CGeneral::GetRandomTrueFalse())
                 numPedsToCreate = 3;
             else
