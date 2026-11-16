@@ -1078,6 +1078,14 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (asm11, 2026-11-16) The last slot, worked through with frame-model.py: the frame is sorted (132 bytes), and the
+// original's -104 slot (Offset, Dir, $T88055 and the product's z) has 17 references in the listing, so its key stays
+// under MouseY's (6/4) only if the product has at most 2 in the log: it can't move ahead of Dir's `- CamPos`
+// temporary ($T88059, 6) in the list, so in the original the busiest slot ($T88059's, made after Offset's) must have
+// turned the product down, i.e. something there was live across it. Every member of that slot is a front-end
+// temporary dead at that point in ours. The other reading, z stored into Dir itself (`Dir *= 0.25f; CamPos += Dir;`,
+// Dir 9 references), gives the original's frame only with Forward 1 and Right 2 references more (a search of
+// whatif over Up, Forward, Right and Offset: no other change does), which nothing in their statements gives.
 // (asm8, 2026-11-16) 8 masked instructions to 2, 2 bytes: a dead flag block after `CVector CamPos = Offset;` that reads
 // CamPos.y and then CamPos.z (z then y gives the same) numbers those two members ahead of the target's `$T` members, so
 // `CamPos += CVector(...)`'s y and z sums load the target first as the original does (y or z alone: 5). It's a probe

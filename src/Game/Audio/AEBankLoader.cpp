@@ -326,7 +326,12 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
     return m_pBankSlotData[BankSlotID].Sounds[SoundID].Headroom / 100.0f;
 }
 
-#ifdef NONMATCHING
+// Matched (asm11, 2026-11-16) with two dead flag blocks, FAKEMATCH #2740: asm8's block at the top (below) for the
+// address sum's wrap, and a dead read of LoopStartOffset after `LoopStartOffset *= 2;` and the call, which keeps the
+// doubled value a def of LoopStartOffset, coloured in edi: `add edi, edi; push edi` with no scratch pick, so the two
+// stores after it take the original's edx/ecx. `LoopStartOffset * 2` passed directly (or `*=` with nothing reading it
+// after) is a scratch temporary: `lea edx, [edi + edi]`. Without the top block 15 bytes are off, without the read 9
+// masked instructions. The notes below are from before.
 // (asm8, 2026-11-16) The address sum's order is a wrap: tv301 (slot offset) and tv303 (base) are 2 apart, so with the
 // slot at tv1022 or tv1023 the base's rank wraps past 1024 and the slot is added first. A dead flag block ahead of the
 // loop of 48 `pSoundLengths[i] = pLoopTimes[i] * pSoundLengths[i];` (i = 0..47; 7 temporaries each, slot 1020) and one
@@ -370,6 +375,63 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 // round each early read, compare and subtraction leave it at 16 (integer brackets add no node).
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
 {
+    // FAKEMATCH (#2740): a dead debug block, folded away with no code. Its 49 distinct statements' late temporaries
+    // put the slot offset's and the bank-slot base's on either side of the 1024 wrap, so the address is summed
+    // as the original's.
+    bool bDebug = false;
+    if (bDebug)
+    {
+        pSoundLengths[0] = pLoopTimes[0] * pSoundLengths[0];
+        pSoundLengths[1] = pLoopTimes[1] * pSoundLengths[1];
+        pSoundLengths[2] = pLoopTimes[2] * pSoundLengths[2];
+        pSoundLengths[3] = pLoopTimes[3] * pSoundLengths[3];
+        pSoundLengths[4] = pLoopTimes[4] * pSoundLengths[4];
+        pSoundLengths[5] = pLoopTimes[5] * pSoundLengths[5];
+        pSoundLengths[6] = pLoopTimes[6] * pSoundLengths[6];
+        pSoundLengths[7] = pLoopTimes[7] * pSoundLengths[7];
+        pSoundLengths[8] = pLoopTimes[8] * pSoundLengths[8];
+        pSoundLengths[9] = pLoopTimes[9] * pSoundLengths[9];
+        pSoundLengths[10] = pLoopTimes[10] * pSoundLengths[10];
+        pSoundLengths[11] = pLoopTimes[11] * pSoundLengths[11];
+        pSoundLengths[12] = pLoopTimes[12] * pSoundLengths[12];
+        pSoundLengths[13] = pLoopTimes[13] * pSoundLengths[13];
+        pSoundLengths[14] = pLoopTimes[14] * pSoundLengths[14];
+        pSoundLengths[15] = pLoopTimes[15] * pSoundLengths[15];
+        pSoundLengths[16] = pLoopTimes[16] * pSoundLengths[16];
+        pSoundLengths[17] = pLoopTimes[17] * pSoundLengths[17];
+        pSoundLengths[18] = pLoopTimes[18] * pSoundLengths[18];
+        pSoundLengths[19] = pLoopTimes[19] * pSoundLengths[19];
+        pSoundLengths[20] = pLoopTimes[20] * pSoundLengths[20];
+        pSoundLengths[21] = pLoopTimes[21] * pSoundLengths[21];
+        pSoundLengths[22] = pLoopTimes[22] * pSoundLengths[22];
+        pSoundLengths[23] = pLoopTimes[23] * pSoundLengths[23];
+        pSoundLengths[24] = pLoopTimes[24] * pSoundLengths[24];
+        pSoundLengths[25] = pLoopTimes[25] * pSoundLengths[25];
+        pSoundLengths[26] = pLoopTimes[26] * pSoundLengths[26];
+        pSoundLengths[27] = pLoopTimes[27] * pSoundLengths[27];
+        pSoundLengths[28] = pLoopTimes[28] * pSoundLengths[28];
+        pSoundLengths[29] = pLoopTimes[29] * pSoundLengths[29];
+        pSoundLengths[30] = pLoopTimes[30] * pSoundLengths[30];
+        pSoundLengths[31] = pLoopTimes[31] * pSoundLengths[31];
+        pSoundLengths[32] = pLoopTimes[32] * pSoundLengths[32];
+        pSoundLengths[33] = pLoopTimes[33] * pSoundLengths[33];
+        pSoundLengths[34] = pLoopTimes[34] * pSoundLengths[34];
+        pSoundLengths[35] = pLoopTimes[35] * pSoundLengths[35];
+        pSoundLengths[36] = pLoopTimes[36] * pSoundLengths[36];
+        pSoundLengths[37] = pLoopTimes[37] * pSoundLengths[37];
+        pSoundLengths[38] = pLoopTimes[38] * pSoundLengths[38];
+        pSoundLengths[39] = pLoopTimes[39] * pSoundLengths[39];
+        pSoundLengths[40] = pLoopTimes[40] * pSoundLengths[40];
+        pSoundLengths[41] = pLoopTimes[41] * pSoundLengths[41];
+        pSoundLengths[42] = pLoopTimes[42] * pSoundLengths[42];
+        pSoundLengths[43] = pLoopTimes[43] * pSoundLengths[43];
+        pSoundLengths[44] = pLoopTimes[44] * pSoundLengths[44];
+        pSoundLengths[45] = pLoopTimes[45] * pSoundLengths[45];
+        pSoundLengths[46] = pLoopTimes[46] * pSoundLengths[46];
+        pSoundLengths[47] = pLoopTimes[47] * pSoundLengths[47];
+        pSoundLengths[100] = 1;
+    }
+
     for (int VirtualChannel = 0; VirtualChannel < 300; VirtualChannel++)
     {
         short curBankSlot = pSettings->BankSlotIDs[VirtualChannel];
@@ -404,12 +466,20 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
                         if (LoopStartOffset == -1)
                             LoopStartTime = -1;
                         else
+                        {
+                            LoopStartOffset *= 2;
                             LoopStartTime = CAEAudioUtility::ConvertFromBytesToMS(
-                                LoopStartOffset * 2,
+                                LoopStartOffset,
                                 m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
                                     .Sounds[pSettings->SoundIDs[VirtualChannel]]
                                     .Frequency,
                                 1);
+                            // FAKEMATCH (#2740): a dead read, folded away with no code, that keeps the doubled offset
+                            // in LoopStartOffset's own register (`add edi, edi`).
+                            bool bDebugLoop = false;
+                            if (bDebugLoop)
+                                pSoundLengths[0] = LoopStartOffset;
+                        }
 
                         pSoundLengths[VirtualChannel] = SoundLength;
                         pLoopTimes[VirtualChannel] = LoopStartTime;
@@ -423,8 +493,6 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
         pLoopTimes[VirtualChannel] = -1;
     }
 }
-
-#endif
 
 Bool8 CAEBankLoader::LoadBankSlotFile()
 {

@@ -1540,7 +1540,9 @@ it, nor a copy whose source dies there (it takes its preference). Seen:
 
 - To lose a turn, make the value a coloured variable or a preference copy: `CVector vecForward = GetMatrix().GetForward();`
   in 60dc50 made the copy's address an `lea` off the matrix pointer that takes its register by preference (126 -> 93
-  bytes, every scratch span fixed).
+  bytes, every scratch span fixed). A doubled local passed on as `add edi, edi; push edi` where ours has `lea edx,
+  [edi + edi]` is the product kept as the local's own def: `x *= 2;` with a later read of `x` (4e0450 matched with a
+  dead one, FAKEMATCH #2740; [11-16-0048](symptoms/2026-11-16-0048-a-dead-read-after-x-times-2-keeps-the-doubled-value-in-xs-register.md)).
 - To gain one, find an integer move the original has just ahead of where the turn starts: `Accel = A;` written before
   the call in 738b20 is stored to its slot at once through the next scratch register (158 -> 17 masked lines;
   [11-15-0342](symptoms/2026-11-15-0342-a-static-copied-into-a-float-local-before-a-call-turns-the-scratch-registers.md)),
