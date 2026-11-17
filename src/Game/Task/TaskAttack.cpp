@@ -1588,6 +1588,29 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 // `*pPed->m_pMat`; Android's `nComboSet = MCOMBO_UNARMED_1;` and command-test order in GetAvailableComboSet (both
 // change its own copy, 23 and 3); and 46 generated NULL-test, operand-order and bracket forms (all 81). Kit: the
 // worktree's build/p62c (w.py has the variants, allblk.py and eff.py the block and per-range tables).
+// (p62d, 2026-11-17) The requirement, measured on p62c's form (currentCombo first, Android's mouse-aim arm): ONE more
+// referenced range in the block of the combo-time test (`else if (m_pAnim->GetCurrentTime() >= currentCombo.aComboTime
+// [m_nCurrentMove] && ...`, where tv1007, m_pAnim's piece in edx, is referenced and pPed only lives) is enough. A probe
+// that adds exactly that, `aComboTime[m_nCurrentMove & 11]` (11 is already a constant range, so the AND is done in
+// place on the index and references it), gives tv1007 40 and pPed 39 and the original's code byte for byte apart from
+// its own `and ecx, 0Bh` (count 5 with relocation noise); `& 14`, `& 16` and `& 3` the same. A constant that isn't a
+// range (`& 7`) changes nothing. pPed -2 anywhere also does: the block arm's trailing `if (m_nNextCommand ==
+// MCOMMAND_BLOCK) m_nNextCommand = MCOMMAND_IDLE;` written again at the end of either inner arm gives pPed 36 and
+// every register the original's, but cl doesn't merge the two copies (7: the extra test). So the original's text has
+// one more range referenced in one of the m_pAnim test blocks of the attack arm (the 0.9f test, the two fire-time
+// tests, the combo-time test), or two more in blocks where pPed lives unreferenced, with no code. cl folds every
+// other form tried before colouring (count 81, prios unchanged): KeepIt round m_pAnim, m_nIdleCounter or the mouse
+// flag; (int16)/(int32) casts on the index; a named pointer, int8 or int32 local for m_pAnim or m_nCurrentMove (in
+// the arm or in an else block round the combo-time test); a bool or float local for the compare there (computed at
+// the arm's head it's the original's registers, but the compare moves: 14); `== true` or `!= false` round the float
+// compares; the compares turned round (84 for the first fire-time and the combo-time ones); brackets round the 0.9f
+// test's terms, the time difference and the shuffle quotient; GetAnimHierarchy()->GetTotalTime(); vec, vecDir and
+// vecCamFwd declared then assigned (vec: 141) or direct-initialised; the hit-level test turned round; the second
+// SWING test nested; currentCombo as a pointer (also at function scope, with or without NULL) or a const reference;
+// and GetAvailableComboSet's Android forms (nComboSet = MCOMBO_UNARMED_1, the command-test order: ProcessPed 85/81,
+// prios unchanged). libGTASA's rows don't back any `== true`: its `cmp r0, #1` after IsPlayer (lines 329, 337, 456,
+// 487) sits on the `&&` columns, so it's clang's code for a plain test. Kit: the worktree's build/p62d (tv.py: counts
+// per variant; lv.py: counts and pPed/tv1182/tv1007 prios), also in helpers/p62d.
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
