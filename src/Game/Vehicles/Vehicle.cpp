@@ -4269,16 +4269,16 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
             lightSize *= 4.0f;
         }
+        // FAKEMATCH (#3027): Android has colR and colG as two statements in each arm. Chained, they're one range that
+        // takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd back, which matches 6e1a60
         if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
         {
-            colR = lightIntensity * 190.0f;
-            colG = lightIntensity * 190.0f;
+            colR = colG = lightIntensity * 190.0f;
             colB = lightIntensity * 255.0f;
         }
         else
         {
-            colR = lightIntensity * 210.0f;
-            colG = lightIntensity * 210.0f;
+            colR = colG = lightIntensity * 210.0f;
             colB = lightIntensity * 195.0f;
         }
         CCoronas::RegisterCorona(lightFxId2, this, colR, colG, colB, 128, lightPos, lightSize,
@@ -4288,10 +4288,16 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     return !forcedOff;
 }
 
-#ifdef NONMATCHING
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (hb, 2026-11-17) MATCHES (FAKEMATCH #3027, in DoHeadLightEffect above). Read with a logging C2 that also prints the
+// free registers of each dropped range: dotProd's integer range still had ebx when it was dropped. It went in a
+// hand-back when the second corona's colG piece (prio 34, colG's copy of colR) took ebp, together with lightFxId2 and
+// the function-wide byte ranges. So the note below that ebx had already left its free set was wrong. Written
+// `colR = colG = lightIntensity * 190.0f;` (and 210.0f), colR and colG are one range (prio 48) that takes ebp first.
+// Nothing is handed back there, dotProd keeps ebx and the type gets ebp, and lightFxId1 is dropped and worked out again
+// at its push (74 -> 0). DoHeadLightEffect (6e0a50) still matches. `colG = colR;` gives the same code.
 // (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
 // written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
 // as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its
@@ -4542,7 +4548,6 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
         }
     }
 }
-#endif
 
 static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
