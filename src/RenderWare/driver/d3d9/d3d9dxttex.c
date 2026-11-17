@@ -657,6 +657,11 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    our 1784, and its calls differ: it calls _rwD3D9ImageFindFormat and _rwD3D9FindCorrectRasterFormat where ours has
    eight _rwD3D9CheckValidTextureFormat calls), so only the exe is a target; nothing here is a register or scheduling
    gap */
+/* (arms, 2026-11-17) Still 208 / 101 masked against the exe. A generated sweep (29 sites: each statement after an
+   if/else chain written into every arm) finds one that moves the rotation: CreateTexture written in both arms of the
+   FOURCC path's levels test (202/61) gives isCubeMap ebp as in the exe, leaving raster and convert swapped, but the
+   levels select becomes two pushes. A second round on top of it gives nothing. VC6's log: raster (prio 108) finds only
+   ebx and ebp free, esi and edi taken by pixels (112) and the size/x/src ranges (144-192). */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {

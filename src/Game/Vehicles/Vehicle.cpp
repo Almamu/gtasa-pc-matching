@@ -4372,6 +4372,11 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // rows don't outweigh it. The rest are spacing (the
 // lights-off arm's rows sit at its `bForcedOff || !bUseRR`, one character off), so the line table has nothing left
 // for the inlined DoHeadLightEffect(1, ...) register ranges above.
+// (arms, 2026-11-17) Still 74 (27 masked). Statements after a join written into each arm (#3004's lever), 25
+// generated sites in this function and in DoHeadLightEffect (6e0a50): none below 74/27. Among them, the first corona
+// block or only its RegisterCorona in both halogen arms 127/88 and 323/87, the second's RegisterCorona in both arms
+// 126/89 (6e0a50 stops matching in each), dotProdTest and lightSize set in an else arm 78/31 and 77/31. The corona
+// calls' copies aren't merged: their colR/colG/colB registers differ per arm.
 void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 {
     if (ms_forceVehicleLightsOff)

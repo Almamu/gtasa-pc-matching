@@ -190,6 +190,8 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // and v3 inside the inner loop and counts down. Same bytes for: v1-v3 and pCurrTriPlant declared at function scope,
 // v1-v3 ahead of pCurrTriPlant, `triPlants + TriIdx` for v2/v3, uint32 TriIdx. An int16/uint16 TriIdx keeps the
 // index counting up in a slot (115 instructions) but drops the pointers for `imul eax, 5Ch`, so it isn't the form.
+// (arms, 2026-11-17) Still 79 (25 masked). farFadeLimit (and its continue) in both farDist arms 79/27, intensity's
+// load in both alpha arms 80/26: a join isn't where this draft differs (the induction pointers are).
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
                                      RwMatrix *pLTM)
 {
