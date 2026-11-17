@@ -2714,119 +2714,23 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
         RwD3D9SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
     }
 }
-#ifdef NONMATCHING
-/* (b81, 2026-11-16) The SDK object (rpmatfx.lib's effectPipesD3D9.obj) is byte-identical to the exe here (2160 bytes,
-   135 relocations, no other byte differs), so it is the target itself, and with 0 masked there is no wrong statement,
-   condition, immediate or callee to find. Still 6 (best 4, rwtag's ?:). Two requirements, from rothook and the colour log:
-   (1) Plain call: one more round-robin turn between the dispatch pick (edx) and the matrix pick, or eax not free at the
-   matrix pick. The picker skips a register that holds a live value or is written while the temporary is live and then
-   moves past the register it took. So eax busy there WOULD give ecx, edx, eax for the matrix, desc and the base raster.
-   But only the two pushes come between the matrix load and the call, and arguments are evaluated from the last, so no
-   later use of matFXData's eax fits without code. A redundant `uvAnim = &...uvAnim` after the load (comma in the
-   argument, or the matrix in a local) gives the matrix ecx, but VC6 keeps the store (1 masked). (2) The ?: route
-   (dispatch or dispatchArg as the condition, an `if (dispatch) m = ...` re-assignment, a ?: on uvAnim or on the dispatch
-   argument as well) makes dispatch and the matrix coloured ranges: the matrix's ?: result prefers eax (its base dies
-   at its def, `prefer: eax:1`) and dispatch then takes ecx. The SDK needs eax unavailable to the matrix range, so it
-   takes ecx and dispatch edx. Also 6: inline helpers with unused expression parameters (any position), the helper on
-   `&matFXData->...uvAnim`, identical-arms ?: in uvAnim's assignment (eight conditions; address arms fold), the uvAnim
-   test as an empty then-arm, `!(== NULL)`, `&& / ||` repeats, an inline HasUV/IsDualUV test, the test after the if/else
-   (threaded at IL time: `retarget known` runs before the registers), and `dispatch = dispatchArg` at five places. */
-/* (w16b, 2026-11-16) Greedy volatile-read search (asm22's method, #2807) over all 101 occurrences of the locals and
-   parameters (100 compiled; the declaration of fogColor can't take the cast), one per compile, scored against the SDK
-   object: nothing goes below the base's 6 lines (0 masked), so no statement stands out as wrong the way 7578c0's `|=`
-   did. The uvAnim read in the call is the only one that gives the SDK object's registers (3 masked, the kept reload, as
-   t816 found); every other read gives 6 to 336 lines. Also 6: dead-arm ?: in the call, which VC6 folds before it
-   allocates registers (`(uvAnim == NULL) ? NULL : uvAnim->baseTransform`, with or without a cast, `!= NULL` either way
-   round, matFXData as the condition, the same on the dispatch argument), and uvAnim assigned in the test (`if ((uvAnim
-   = &...) != NULL)`, with or without `!= NULL`), with dualData set first, or with matFXData or the address tested.
-   Requirement unchanged. */
-/* (t816, 2026-11-16) WHERE THE MISSING PICK IS, from rothook: at the call, uvAnim is matFXData's coloured eax, held
-   until the matrix load, so no pick between the dispatch load and the matrix load can take eax while the matrix is
-   read through that range. The pick must therefore be the matrix load's own base: a RELOAD of uvAnim from its slot
-   ([esp+10h], just stored in the arm), taken round-robin as eax once matFXData's range has died at the test. A volatile
-   read of uvAnim in the call (`(*(const MatFXUVAnimData * volatile *)&uvAnim)->baseTransform`, on the plain call with
-   no ?:) gives exactly the SDK object's registers: dispatch edx, matrix ecx, desc edx, base raster eax, everything
-   else unchanged, 3 off masked, the 3 being that reload, kept, and the push it moves. The same reload in the uvAnim
-   test, in a local, or with the test after the if/else, also keeps it (3 masked). Non-volatile reads (casts through
-   RwUInt32 or void *, `(&uvAnim)[0]`, `*&uvAnim`, `(void)&uvAnim`, matFXData's path) are all forwarded from eax and
-   give 6, and an address taken in a dead block gives 108. I found no VC6 pass after the local assignment that would
-   delete such a reload: the known deleters are cross-jumping (whole tails) and the scheduler's load-into-compare
-   folds, and the two passes read in C2 (1070d607, 1070d947, run right after vc6loc_AssignFunction) only reassign
-   registers and delete nothing. So the requirement is a load of uvAnim's slot into eax at the call that a later
-   pass removes as redundant, and no source form tried here produces one. */
-/* (close2, 2026-11-15) Still 4 (0 masked) at best, no form with a pick that leaves no instruction found. On top of the
-   matrix ?: (rwtag's), a ?: on the pointer (`(dispatch ? uvAnim : uvAnim)->baseTransform`, also with uvAnim as the
-   condition) or with the matrix as its own condition gives 6; nested identical-arms ?: in either or both arms, or one
-   on the dispatch argument with uvAnim as the condition, stay 4; the call written in both arms of `if (dispatch)`
-   gives 1237. Conditions secondPass, instancedData, `dispatch == dispatchArg` give 6, instancedData->material 7,
-   dualTexture 186, resEntryHeader 1440, `dispatch && uvAnim` and `dispatch != NULL` 4. Requirement unchanged: one
-   more round-robin pick ahead of the matrix load whose instruction a later pass deletes (or uvAnim's eax kept busy
-   through the matrix load). */
-/* (probeacc, 2026-11-15) Tagged-accept search, nothing exact. rwtag's ?: (dispatch or dispatchArg as the condition)
-   reproduced at 4 (0 masked); on top of it a second identical-arms ?: in uvAnim's or dualData's assignment, or in the
-   dispatch argument, stays 4 or gets worse (27 to 1548). No-op argument forms (`+ 0`, `&m[0]`, `uvAnim[0].`, casts
-   through RwUInt32, comma expressions), identical-arms ?: on the dispatch argument alone (nine conditions),
-   do-while(0) round the call or the arm, a goto past it and dead `if (0)` blocks leave 6. Taking an address in a dead
-   `if (0)` (passed to RwD3D9SetTexture) changes the code: dispatchArg's gives 51 bytes (3 masked), the others 11-62
-   masked. */
-/* (rwtag, 2026-11-15) Invented forms (tagged-accept policy), still 6: a ?: with identical arms anywhere in the UV call
-   (`(c) ? uvAnim->baseTransform : uvAnim->baseTransform` with c = dispatch, dispatchArg or `dispatch == NULL`) turns
-   the call's dispatch into a coloured range and gives 4 (0 masked): desc and the base raster then take the SDK
-   object's edx and eax, and only the call's two loads are left (dispatch ecx, matrix eax, against the SDK's edx and
-   ecx). Other conditions (uvAnim, desc, matFXData, dualData, baseTexture) give 6 to 119; the dispatch argument as the
-   ?: gives 8; volatile reads of the matrix, dispatchArg or desc and unreachable statements change nothing. */
-/* (rwheld, 2026-11-15) AA1 (a call's argument named in a local) doesn't move it: the matrix, the dispatch or both
-   (either order) in locals ahead of the UV call, the matrix declared at the top, an aggregate local for it,
-   `uvAnim[0].baseTransform`, a cast, `if (uvAnim)` / `NULL != uvAnim`, the UV call after the if/else, uvAnim set
-   through a void cast or pointer arithmetic, and libGTASA's raster locals (baseRaster, dualRaster) in the palette test
-   all leave the same 6; dualData set after the call or uvAnim through MATFXMATERIALGETDATA give 78. All three loads
-   are one turn of VC6's eax, ecx, edx rotation: ours goes lea ecx (dualData), edx (dispatch), then eax for the matrix
-   (matFXData's register, free at its last use), so in the original either eax was still busy at the matrix load or
-   one more turn was taken between the dispatch's load and the matrix's (an instruction generated and then removed,
-   such as a reload of uvAnim from its slot, which eax already holds). Everything after follows that one turn. */
-/* (vc6rot, 2026-11-15) VC6's scratch-register picker (symptom 2026-11-15-0625) gives this function 62 round-robin
-   picks. The 6 instructions off are picks 5, 6 and 7 (the matrix, desc and the base raster: eax, ecx and edx here, the
-   SDK's ecx, edx and eax); pick 8 is the same in both, as eax is busy there. So the SDK object needs one more
-   round-robin pick of eax after `mov edx, dispatch` and before the matrix load in IL order, or eax not freed by that
-   load. A copy (its source's register is preferred) or another coloured range doesn't do it, and the uvAnim test
-   after the if/else gives the same picks. */
-/* (rwz2, 2026-11-15) #2542's helper-parameter rule: the UV animation call (`if (uvAnim != NULL)
-   _rpD3DVertexShaderSetUVAnimMatrix(uvAnim->baseTransform, dispatch);`) in a static __inline helper taking (uvAnim,
-   dispatch), or the palette test in one taking (baseTexture, dualTexture), is inlined (sizes 34 and 69) and leaves
-   the same 6. The three loads are code-generator scratch choices, not ranges in the colour log, so no parameter
-   copy moves them. */
-/* (sdkreg, 2026-11-13) Against rpmatfx.lib's effectPipesD3D9.obj: the same 6 instructions, none with registers masked,
-   and the same FPO record (8 dwords of locals, 6 parameters, 4 registers). The three loads (uvAnim->baseTransform, desc,
-   the base raster) are the code generator's scratch temporaries, not ranges in VC6's colour log. An initialised dummy
-   local at the top, and brackets round the matrix argument or round the numTexCoords test, leave the rotation. */
-/* (rw6b) Still 6: uvAnim and secondPass set as statements (any order, before or after matFXData) instead of at their
-   declarations, dualData before uvAnim, the matrix through a local or matFXData's path, dispatch as a statement or
-   dispatchArg passed straight, the palette test with raster locals, `dualTexture != baseTexture` or `!= 0`, and
-   `!= 0` / `0 <` numTexCoords tests, in all 864 combinations. The rotation looks like VC6's round-robin scratch choice
-   skipping eax at the matrix load, as if uvAnim were still live there */
-/* (rw5b) Reading the flags, uvAnim and dualData through MATFXMATERIALGETDATA instead of matFXData, in all 15
-   combinations and with no matFXData local at all (what matched _rpMatFXD3D9AtomicMatFXDefaultRender, and Android's
-   form), gives 6 to 16 instructions, none fewer */
-/* (rw3a, VC6) Still 6 instructions: the three register choices are one rotation (eax->ecx->edx), as if the original
-   had one more temporary before the uvAnim call. No change from: the matrix through matFXData or a local, dualData set
-   first, a positive flags test, matFXData initialised where declared, no dispatch copy, secondPass/uvAnim set apart,
-   dead int probes at the top or after the call, a material local, an effect-type local, `numTexCoords != 0`. */
 /* The vertex shader pipeline's dual pass: the second texture in stage 1 (stage 0 without a base texture) where its
    blend functions have a texture stage equivalent and there's no UV animation, or else a second pass blended over the
-   first, with a vertex shader of its own.
-   Draft, 6 bytes off under VC6: the flags are read through the material's data pointer again, not through matFXData
-   (VC6 drops the uvAnim != NULL test, as the original keeps it, once matFXData has been dereferenced: 1448 bytes
-   otherwise). What's left is registers: the original loads uvAnim->baseTransform into ecx and desc into edx for the
-   numTexCoords test (VC6: eax and ecx), and the base raster into eax for the palette test (VC6: edx). The uvAnim test
-   after the if/else, a positive flags test, no dispatch copy, the second pass's locals in their block (frame 0x10),
-   nested palette tests and != 0 / > 0 numTexCoords tests didn't move them. dispatch is copied so that dualDesc keeps
-   its dead argument slot, and the second pass's locals are declared at the top for the original's frame */
+   first, with a vertex shader of its own. Written from the asm; rpmatfx.lib's effectPipesD3D9.obj has the game's
+   bytes for it. The second pass's locals are declared at the top for the original's frame.
+
+   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): three parts are
+   VC6 register forms, tagged FAKEMATCH (#2992). The object reads the UV matrix through uvAnim's own register (eax,
+   held to the call since uvAnim is read again later), so the round robin skips eax and the matrix takes ecx; a plain
+   copy into uvAnim is forwarded into every read and leaves the matrix eax (b81's 6 instructions). The merged value of
+   an identical-arms ?: isn't forwarded, and dualData read off uvAnim ends matFXData's range there so uvAnim can take
+   its register. (b81c, 2026-11-17, colour log: in the plain form the arm block has only uvAnim's definition, and a
+   piece only stays in a register after a use, #2982.) */
 void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                               RwTexture *baseTexture, RwTexture *dualTexture,
                                               const _rpD3D9VertexShaderDescriptor *desc,
-                                              const _rpD3D9VertexShaderDispatchDescriptor *dispatchArg)
+                                              const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
-    const _rpD3D9VertexShaderDispatchDescriptor *dispatch = dispatchArg;
     const rpMatFXMaterialData *matFXData;
     const MatFXUVAnimData *uvAnim = NULL;
     const MatFXDualData *dualData;
@@ -2840,14 +2744,18 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
 
     matFXData = *MATFXMATERIALGETDATA(instancedData->material);
 
+    /* FAKEMATCH (#2992): the flags read through the macro again; through matFXData VC6 drops the uvAnim test */
     if ((*MATFXMATERIALGETDATA(instancedData->material))->flags != rpMATFXEFFECTDUALUVTRANSFORM)
     {
         dualData = &matFXData->data[rpSECONDPASS].data.dual;
     }
     else
     {
-        uvAnim = &matFXData->data[rpSECONDPASS].data.uvAnim;
-        dualData = &matFXData->data[rpTHIRDPASS].data.dual;
+        /* FAKEMATCH (#2992): identical arms, so that uvAnim keeps a register of its own up to the call, and
+           dualData read off uvAnim so that matFXData's ends here */
+        uvAnim = matFXData ? &matFXData->data[rpSECONDPASS].data.uvAnim
+                           : &matFXData->data[rpSECONDPASS].data.uvAnim;
+        dualData = &((const rpMatFXMaterialData *)uvAnim)->data[rpTHIRDPASS].data.dual;
 
         if (uvAnim != NULL)
         {
@@ -3168,4 +3076,3 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
         RwD3D9SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     }
 }
-#endif
