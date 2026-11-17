@@ -14695,69 +14695,68 @@ void CCam::Process_Cam_TwoPlayer()
     ResetStatics = false;
 }
 
-// FAKEMATCH (#2909): nullsub_292 to nullsub_307 are written as free functions with their placeholder names: nothing in
-// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here. Some of Camera.h's CCam members from the DWARF that nothing defines fit their pops (the issue lists them).
-void __stdcall nullsub_292(int, int, int, int)
+// FAKEMATCH (#2909): nullsub_292 to nullsub_307 keep their placeholder names, as CCam members (Camera.h says why);
+// 50e3c0 is ProcessBetaForCar, the DWARF's one undefined CCam member that pops three arguments, as it does
+void CCam::nullsub_292(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_293(int, int, int, int)
+void CCam::nullsub_293(int32, int32, int32, int32)
 {
 }
 
-void nullsub_294()
+void CCam::nullsub_294()
 {
 }
 
-void __stdcall nullsub_295(int, int, int, int)
+void CCam::nullsub_295(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_296(int)
+void CCam::nullsub_296(int32)
 {
 }
 
-void __stdcall nullsub_297(int, int, int, int)
+void CCam::nullsub_297(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_298(int, int, int, int)
+void CCam::nullsub_298(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_299(int, int, int, int)
+void CCam::nullsub_299(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_300(int, int, int, int)
+void CCam::nullsub_300(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_301(int, int, int, int)
+void CCam::nullsub_301(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_302(int, int)
+void CCam::nullsub_302(int32, int32)
 {
 }
 
-void __stdcall nullsub_303(int, int, int, int)
+void CCam::nullsub_303(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_304(int, int, int, int)
+void CCam::nullsub_304(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_305(int, int, int, int)
+void CCam::nullsub_305(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_306(int, int, int)
+void CCam::ProcessBetaForCar(const CVector &, float, float)
 {
 }
 
-void nullsub_307()
+void CCam::nullsub_307()
 {
 }

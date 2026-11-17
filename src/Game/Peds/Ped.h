@@ -543,6 +543,7 @@ public:
     float GetBikeRidingSkill();
     void SetLookTimer(uint32 nTime);
     void Undress(char *ModelFilename);
+    void nullsub_367(int32);
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();
     void ReleaseCoverPoint();

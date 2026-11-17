@@ -821,6 +821,13 @@ bool CPed::IsAlive() const
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
 
+// FAKEMATCH (#2920): nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
+// and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
+// from the DWARF as unused; its name and parameter are unknown
+void CPed::nullsub_367(int32)
+{
+}
+
 void CPed::UpdateStatEnteringVehicle()
 {
 }
@@ -4942,8 +4949,3 @@ void CPed::ProcessControl()
     m_PedWeaponAudioEntity.Service();
 }
 
-// FAKEMATCH (#2920): nullsub_367 is written as a free function with its placeholder name: nothing in the exe
-// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void __stdcall nullsub_367(int)
-{
-}
