@@ -1229,6 +1229,24 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (hd1, 2026-11-17) Still 281/147. The DWARF has nothing more to give the weapon block: libGTASA's only locals our text
+// lacks are `ModelIndex` (dB's, above) and the mobile `vecOut`, and its inlines from the 370 test (1304) to the
+// weapon part's end are IsDisabled, WeaponForModel (with GetModelInfo/GetWeaponInfo), HasModelLoaded/GetStatus,
+// WeaponGroupSharesAmmo, PlayerCanPickUpThisWeaponTypeAtThisMoment (with GetPedIntelligence), GetPlayerData,
+// GetTimeInMilliseconds and CVector2D's ctor, all of which our text has already (inline or as PC's out-of-line
+// copies). No unknown inline marks where a range ends. Lines 1285-1297 and 1307-1323 have no rows, so they hold
+// comments or code compiled out. The ARM location lists come from another allocator, so they say nothing about where cl's ranges end.
+// The colour log, read pass by pass: dec14's "103 against 127" compares two passes. tv2048's piece (103, free: ebx) is
+// pass 2's first node, and `this`'s pass-2 piece (91, weight 162) is dropped right after it, also with only ebx left;
+// 127 is a pass-3 piece. 370 (constant id 13) isn't reached in pass 1 (the pass restarts at prio -2), is dropped in
+// pass 2 (weight 1), and in pass 3 its piece has weight -1 with free esi edi ebp (no ebx), so it goes to memory.
+// All identical, 281/147: getter against direct reads (WeaponForModel's and HasModelLoaded's
+// argument as m_nModelIndex, the 370 read, IsDisabled as DisablePlayerControls, GetPedIntelligence as the member), and
+// the two arms after the slot test swapped to Android's order and condition (`== UNARMED || (ammo == 0 &&
+// !WeaponGroupSharesAmmo)`), so cl has the same IL there whichever way it's written. Wrong-program probes: pPlayerPed
+// taken out of the weapon part (FindPlayerPed for the slot read or for both GetPlayerData reads) drops the [esp+1ch]
+// spill of tv2048, but `this` stays in edi and 370 stays an immediate; without the 370 test, or its second
+// GetPadFromPlayer, also no change there.
 // (dec14, 2026-11-17) Still 281/147. The logging cl shows the same race as pk's: tv2048's first piece (prio 103, free:
 // ebx only) is coloured before `this` (127, free: edi ebp, prefer ebx). In the weapon part the original has pPlayerPed
 // in no register (`mov eax, [esp+6ch]`, 457a69 and 457afb) and `this` in esi (4579c2), and rebuilds tv2048 from this's
