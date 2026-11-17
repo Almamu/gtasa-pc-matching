@@ -1023,6 +1023,20 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // tests folded in 107355ee, whose own run moved it out again. A `goto` into the loop kept it to the end, with the loop's
 // code changed (15 of 49 paired). So the original's chain had a way back into the loop at 1071c3bd's run, or reached its
 // place after `order regs`.
+// (hd12, 2026-11-17) The `Width == 0` branch (paired search and fallback) in an inline helper, 83 variants (inline or
+// __forceinline, free or member, before or after, five fallback forms, locals its own or passed): plain `inline` isn't
+// inlined (cl 13 or VC10); with __forceinline the store stays last at every stage (VC10 too) and the bodies change
+// (GetCoors inlined inside the helper, the MIN test's jl flipped to jge): 226 masked at best. `#pragma inline_depth(1)`
+// keeps GetCoors out but stops IsRegionLoaded, FindNodePointer, DotProduct, Abs and CVector's constructor inlining.
+// (hd11, 2026-11-17) The loop pass's membership (docs/symptoms/2026-11-17-2202-*): a block is in a loop only if it
+// reaches the latch (H's highest-numbered predecessor) going backwards without passing the preheader. Dominance isn't
+// checked, and an irreducible loop uses the number range instead. `107408e1` moves every non-member run in the span to
+// after the latch, and never moves anything in. The original's script road block (462d9f-462eb7, the create block's
+// only exit the destructors) lies in the node loop's span, so it was never a member at any run. As the loop's exit
+// target it is laid after the latch at the reverse postorder too. `1071c796`'s edge blocks go right before their
+// target (`10778a1c`). So the chain's place is made after `order regs` (rb1's J and the late pull or move), and an
+// edge removed late can only matter for J itself: J needs a way to the latch at `1071c3bd`'s run, gone after `order
+// regs` (of the late rules only `flags` and `over` drop an edge to a block that stays).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
