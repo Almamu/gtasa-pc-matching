@@ -931,6 +931,16 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // (#2983) on the Width test, the outer test, bActive and InOrOut[ListNode] give the same bytes (`NumRoadBlocks ==
 // ListNode2` is 75). The Width test as a `switch` (case 0 and default, either order) lowers to the same code; the
 // outer test as a `switch` on the && materialises the bool (`mov eax, 1` / `dec eax`), a different CFG (79).
+// (dec12, 2026-11-17) libGTASA's rows (armeabi-v7a, lines.py --cols) for where the outer else's store sits: the three
+// `InOrOut[ListNode] = false` are 287:26, 292:25 and 297:24 (five lines apart, one column less per nesting level, as in
+// Android's text), and `Int32 ScriptRoadBlock = ...` is 304:26 (CTimer at column 26: indent 1, nothing in front). So
+// 298-303 hold the three closing braces and at most three more lines, one fewer than a braced 4-line `else { ... }`
+// needs: the store is either a brace-less `else` there or the inverted test's first arm at the top, where 164-168 (five
+// lines between the outer test at 163 and `if (!bGenerateDynamicRoadBlocks)` at 169) fit `{`, the store, `}`, `else`,
+// `{` exactly. The store itself has line 0. Both forms give these bytes (the inverted one is already in the tried list),
+// so the rows don't reach the layout. Also the same bytes: the outer test's result in a bool local tested again by
+// `if (!bDynamic) bGenerateDynamicRoadBlocks = false;` after the block, and the inverted test's arm ending in `goto` to
+// a label at the script road block.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

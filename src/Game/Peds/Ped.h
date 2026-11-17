@@ -451,6 +451,9 @@ public:
     void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
+    // FAKEMATCH (#2977): whether there's a lock-on target, a placeholder name, as it's PC only and nothing names it;
+    // Camera.cpp defines it (its copy is 5098e0)
+    bool sub_5098E0();
     void GetHeadAndFootPositions(CVector &vecPedHead, CVector &vecPedFeet, bool bOffset);
     void RestoreHeadingRate();
     void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }

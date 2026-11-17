@@ -2056,7 +2056,7 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         if (ResetStatics)
         {
             // with the mouse and no lock-on target, keep the angles
-            if (CCamera::m_bUseMouse3rdPerson && ((CPed *)CamTargetEntity)->m_pEntLockOnTarget == NULL)
+            if (CCamera::m_bUseMouse3rdPerson && !((CPed *)CamTargetEntity)->sub_5098E0())
             {
                 m_fInitialPlayerOrientation = Beta;
             }
@@ -10596,6 +10596,12 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
+// Android declares it in Pad.h with no body; PC inlines it, and its copy is 509860
+inline bool CPad::GetVehicleMouseLook()
+{
+    return NewState.m_bVehicleMouseLook ? true : false;
+}
+
 // Android's text wherever PC has the same code. Three things the draft had dropped decide the x term of the FOV's first
 // speed dot product (524b2b), which follows the numbers C2 gives DotProduct's two reference temporaries: Android's
 // operand order and GetMatrix() in the heli shift and in both dot products, its `dA` and `dB` for the tolerance tests,
@@ -10956,7 +10962,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
             bMouseSteering = CVehicle::m_bEnableMouseSteering;
 
         static float unk_b70118;
-        if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->NewState.m_bVehicleMouseLook && bMouseSteering))
+        if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->GetVehicleMouseLook() && bMouseSteering))
         {
             if (unk_b70118 > 0.0f)
             {
@@ -14742,4 +14748,11 @@ void CCam::ProcessBetaForCar(const CVector &, float, float)
 
 void CCam::nullsub_307()
 {
+}
+
+// FAKEMATCH (#2977): the out-of-line copy at 5098e0 is this, which Process_Rocket's mouse test calls; the name is a
+// placeholder (Ped.h)
+inline bool CPed::sub_5098E0()
+{
+    return m_pEntLockOnTarget != NULL;
 }
