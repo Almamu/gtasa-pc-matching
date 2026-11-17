@@ -83,11 +83,8 @@ public:
 };
 extern CUserTracksStuff userTracksStuff;
 
-// Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order),
-// and libGTASA's DWARF has the class's constructor (Pad.h:71). Its empty constructor's copy is 574330.
-// FAKEMATCH (#2103): Android's Pad.h has the body in the class; it's here, behind a declaration in Pad.h, because the
-// in-class body flips Stats.cpp's count-fragile FindCriminalRatingString (55a210, 3 bytes)
-inline CMousePointerStateHelper::CMousePointerStateHelper() {}
+// Android defines MousePointerStateHelper here, ahead of FrontEndMenuManager (the original's .bss has them in that order).
+// Its empty constructor's copy is 574330.
 CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 
