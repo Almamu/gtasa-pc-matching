@@ -14,3 +14,11 @@ bracket's pseudo-instruction (`#615`) emits nothing but is still in the instruct
 scheduler, which consumes it, comes after), so the backward match stops there and the copy keeps everything ahead of it.
 72cae0 matched with the bracket in either of the two arms' copies, and not with it in both. It's invented text unless
 libGTASA's columns show the bracket, so tag it (FAKEMATCH #2749).
+
+(fm-2749, 2026-11-17) A same-type cast does the same: `CMaths::Floor((float)(leftValue - leftDelta))` in the
+i == iHighestY copy also matches 72cae0, so the cast of a float to float leaves a node in the instruction list like
+the bracket's. It's no less invented, so it isn't a cleanup. These keep `n=9` (0xaf0 bytes): a bracket round one
+operand (`(leftValue) - leftDelta`, `leftValue - (leftDelta)`), `(int32)` round the call in that copy, the outer
+else's or every one, a `floorf` call in place of `CMaths::Floor`, the bracket in the general case's copy instead, and the
+general case's if/else as one `?:` of two calls. The outer else as one `?:` of two calls breaks more (0xb01 bytes).
+libGTASA has no rows for any of the three copies, so nothing in the evidence picks between bracket and cast.
