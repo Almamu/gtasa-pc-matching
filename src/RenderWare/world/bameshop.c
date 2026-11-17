@@ -870,6 +870,18 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    bestOffset arms 177/76 (VC6 forwards the constants into it), with trisUsedTemp too 186/77; the SDK's if/else select
    with bestSize in each arm is this form's bytes; a generated sweep of the other joins (10 sites) gives nothing below
    88/36. */
+/* (r759c, 2026-11-17, logging VC6 with the gate patched in a scratch copy) Still 88 / 36. #3031's grouping is not
+   what keeps bestOffset out of a register in arms 2 to 5. The block counter is 127 or more here (with the gate's
+   100 raised to 127 the grouping still runs and the bytes don't change), so no block merging gets under it. With the
+   grouping skipped for the 16-range round only, bestOffset is split on its own: 34 masked against the SDK object (38
+   now), but arms 2 to 5 still store to the home, and the piece over the arms prints refs=0 for them (weight -20)
+   with no kill tuple at any arm. In the first pass all nine references count 2, so the split itself drops those
+   four defs, grouped or not. With no grouping at all it is 144 masked. Not kept: the join ahead of the tests through
+   gotos (VC6's block order before colouring puts it after the arms again: same bytes, or 37 masked with one shared
+   goto); trisUsedTemp = trisUsed ahead of the tests (bestOffset then drops with currentAttempt in a round of 9, and
+   some arms get eax, but 145 masked); Android's bestOffset = 0 ahead of the tests with the zero arms left empty
+   (the zero gets the SDK's register compares through the first pair, but 85 to 199 masked); bestSize = 0 just
+   before or after the i loop (44). */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
