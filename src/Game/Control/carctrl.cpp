@@ -4288,6 +4288,10 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
         ClosestNeighbour = 0;
         // FAKEMATCH (#2758): the original stores a word -1 to ClosestCandidate here (4271c7); libGTASA has no row or
         // inlined SetEmpty for it, so the spelling and place are guesses (after ClosestOrientation it's 15 bytes off)
+        // (fm-2758, 2026-11-18) Not unique: after TargetOrientation or Neighbours it matches too; before
+        // TargetOrientation and `= CNodeAddress()` don't, and without it the arm loses the store (0x838 bytes). The
+        // declaration's own -1 (426ef7) is kept, so on clang's side this store repeats the value already there, which
+        // would explain the missing row but doesn't back the spelling
         ClosestCandidate.SetEmpty();
         ClosestOrientation = 10.0f;
 
