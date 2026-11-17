@@ -342,13 +342,13 @@ bool CPad::HornJustDown()
     switch (Mode)
     {
     case 0:
-        return LeftShockJustDown();
+        return ShockButtonLJustDown();
     case 1:
         return LeftShoulder1JustDown();
     case 2:
         return RightShoulder1JustDown();
     case 3:
-        return LeftShockJustDown();
+        return ShockButtonLJustDown();
     }
     return false;
 }

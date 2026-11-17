@@ -15,7 +15,7 @@ name,label
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
 ?IsForeground@@YA_NXZ,_IsForeground
-?LeftShockJustDown@CPad@@QAE_NXZ,CPad__LeftShockJustDown
+?ShockButtonLJustDown@CPad@@QAE_NXZ,CPad__LeftShockJustDown
 ?LeftShoulder1JustDown@CPad@@QAE_NXZ,CPad__LeftShoulder1JustDown
 ?MousePointerStateHelper@@3VCMousePointerStateHelper@@A,MousePointerStateHelper
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
