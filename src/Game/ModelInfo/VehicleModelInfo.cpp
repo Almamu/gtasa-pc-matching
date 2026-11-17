@@ -695,14 +695,14 @@ void CVehicleModelInfo::PreprocessHierarchy()
         }
     }
 
-    // FAKEMATCH (#3036): the increment written in the body (at the end and in the first skip), not in the for header
-    for (i = 0; pVehicle->pAssocArray[i].pName != NULL;)
+    i = 0;
+    while (pVehicle->pAssocArray[i].pName != NULL)
     {
         RwObjectIdAssoc assoc;
 
         if (pVehicle->pAssocArray[i].flags & (0x8 | 0x200 | 0x20000))
         {
-            i++; // FAKEMATCH (#3036): this path's own copy of the increment
+            i++;
             continue;
         }
 
@@ -710,77 +710,77 @@ void CVehicleModelInfo::PreprocessHierarchy()
         assoc.id = pVehicle->pAssocArray[i].hierId;
         RwFrameForAllChildren(RpClumpGetFrame((RpClump *)m_pRwObject), FindFrameFromIdCB, &assoc);
 
-        if (assoc.pObject == NULL)
-            goto next; // FAKEMATCH (#3036): a goto to the shared increment, not Android's continue
-
-        if (pVehicle->pAssocArray[i].flags & 0x10)
-            m_numDoors++;
-
-        if (pVehicle->pAssocArray[i].flags & 0x2)
+        if (assoc.pObject != NULL)
         {
-            RpAtomic *pAtomics[2] = {NULL, NULL};
+            if (pVehicle->pAssocArray[i].flags & 0x10)
+                m_numDoors++;
 
-            RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
-            RwFrameUpdateObjects((RwFrame *)assoc.pObject);
-
-            RwFrameForAllObjects((RwFrame *)assoc.pObject, GetOkAndDamagedAtomicCB, pAtomics);
-            if (pAtomics[0] && pAtomics[1])
+            if (pVehicle->pAssocArray[i].flags & 0x2)
             {
-                RpAtomicSetRenderCallBack(pAtomics[1], RpAtomicGetRenderCallBack(pAtomics[0]));
+                RpAtomic *pAtomics[2] = {NULL, NULL};
 
-                m_pStructure->m_nFlagDamageModelsAvailable |= (1 << pVehicle->pAssocArray[i].hierId);
-            }
-        }
+                RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
+                RwFrameUpdateObjects((RwFrame *)assoc.pObject);
 
-        SetVehicleComponentFlags((RwFrame *)assoc.pObject, pVehicle->pAssocArray[i].flags);
-
-        if (pVehicle->pAssocArray[i].flags & (0x4 | 0x10000))
-        {
-            if (pParentWheelAtomic)
-            {
-                if (!(pVehicle->pAssocArray[i].flags & 0x10000))
+                RwFrameForAllObjects((RwFrame *)assoc.pObject, GetOkAndDamagedAtomicCB, pAtomics);
+                if (pAtomics[0] && pAtomics[1])
                 {
-                    pAtomic = RpAtomicClone(pParentWheelAtomic);
-                    RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
-                    RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
+                    RpAtomicSetRenderCallBack(pAtomics[1], RpAtomicGetRenderCallBack(pAtomics[0]));
 
-                    CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
+                    m_pStructure->m_nFlagDamageModelsAvailable |= (1 << pVehicle->pAssocArray[i].hierId);
+                }
+            }
 
-                    if (pVehicle->pAssocArray[i].hierId != 2 && pVehicle->pAssocArray[i].hierId != 5 &&
-                        (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
+            SetVehicleComponentFlags((RwFrame *)assoc.pObject, pVehicle->pAssocArray[i].flags);
+
+            if (pVehicle->pAssocArray[i].flags & (0x4 | 0x10000))
+            {
+                if (pParentWheelAtomic)
+                {
+                    if (!(pVehicle->pAssocArray[i].flags & 0x10000))
                     {
                         pAtomic = RpAtomicClone(pParentWheelAtomic);
-                        RwFrame *pExtraFrame = RwFrameCreate();
-                        RpAtomicSetFrame(pAtomic, pExtraFrame);
-                        RwFrameAddChild((RwFrame *)assoc.pObject, pExtraFrame);
-                        RwMatrix *pExtraMatrix = RwFrameGetMatrix(pExtraFrame);
-                        RwMatrixSetIdentityMacro(pExtraMatrix);
-                        static float DOUBLE_WHEEL_POS_MULT = 1.15f;
-                        pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
-
+                        RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
                         RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
 
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
+
+                        if (pVehicle->pAssocArray[i].hierId != 2 && pVehicle->pAssocArray[i].hierId != 5 &&
+                            (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
+                        {
+                            pAtomic = RpAtomicClone(pParentWheelAtomic);
+                            RwFrame *pExtraFrame = RwFrameCreate();
+                            RpAtomicSetFrame(pAtomic, pExtraFrame);
+                            RwFrameAddChild((RwFrame *)assoc.pObject, pExtraFrame);
+                            RwMatrix *pExtraMatrix = RwFrameGetMatrix(pExtraFrame);
+                            RwMatrixSetIdentityMacro(pExtraMatrix);
+                            static float DOUBLE_WHEEL_POS_MULT = 1.15f;
+                            pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
+
+                            RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
+
+                            CVisibilityPlugins::SetAtomicRenderCallback(pAtomic,
+                                                                        CVisibilityPlugins::RenderWheelAtomicCB);
+                        }
+                    }
+                    else
+                    {
+                        RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
+                        RwFrameUpdateObjects((RwFrame *)assoc.pObject);
+                        CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic,
+                                                                    CVisibilityPlugins::RenderWheelAtomicCB);
                     }
                 }
-                else
-                {
-                    RwFrameForAllChildren((RwFrame *)assoc.pObject, CollapseFramesCB, assoc.pObject);
-                    RwFrameUpdateObjects((RwFrame *)assoc.pObject);
-                    CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic,
-                                                                CVisibilityPlugins::RenderWheelAtomicCB);
-                }
+            }
+            else if ((pVehicle->pAssocArray[i].flags & 0x200000) && pParentCloneAtomic)
+            {
+                pAtomic = RpAtomicClone(pParentCloneAtomic);
+                RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
+                RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
+                CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
             }
         }
-        else if ((pVehicle->pAssocArray[i].flags & 0x200000) && pParentCloneAtomic)
-        {
-            pAtomic = RpAtomicClone(pParentCloneAtomic);
-            RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
-            RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
-            CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
-        }
-    next:
-        i++; // FAKEMATCH (#3036): the loop's increment, at the label
+        i++;
     }
 }
 
