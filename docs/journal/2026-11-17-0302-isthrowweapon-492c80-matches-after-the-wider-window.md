@@ -12,5 +12,9 @@ GetControllerSettingTextKeyBoard 52fe10 by 3, ConstructStatLine 55a780 by 3), so
 Android's CWeaponInfo declarations that ours lacked, added at once, moved ProcessArrestCamOne (518500) as well, before #2989.
 
 **Next:** 588800 (hud.cpp, a free function under FAKEMATCH #2917) is Android's `static bool IsWeaponAGift(eWeaponType)` in the
-same class: one more bodyless declaration may fit the same way (+2 symbols for a parameter). Worth measuring against
-the three functions above.
+same class, used by CHud::DrawWeaponAmmo's `type < WEAPONTYPE_DILDO1 || type >= WEAPONTYPE_GRENADE` test (hud.cpp:543). Measured on
+top of this: declared `static RwBool IsWeaponAGift(eWeaponType);` (the copy returns `mov eax, 1` / `xor eax, eax`, so PC's
+type is 32-bit where Android's is bool; `bool` gives `mov al, 1`), defined inline in hud.cpp and called there as
+`!CWeaponInfo::IsWeaponAGift(...)`, the copy and DrawWeaponAmmo both match. But the full build moves the same three functions as
+an in-class IsThrowWeapon body (51a740, 52fe10, 55a780: 10 bytes), so those three have room for less than 3 symbols and
+it isn't committed: those three have room for 1 symbol at least and less than 3 (2 wasn't measured).
