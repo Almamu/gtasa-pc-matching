@@ -1054,6 +1054,30 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // arm contents (stores, calls, loops, null tests) don't change which successor the walk takes first. So none reached
 // cl 13. The common requirement in both compilers (cl 13's J reaching the latch, hd11) is an edge from the chain into
 // the loop that dies after the ordering. No natural statement gives it.
+// (hd14, 2026-11-17) The two late rules that could kill such an edge (docs/symptoms/2026-11-17-2352-*): `thread` sends
+// a jump past code at its target that repeats the code before the jump, and `flags` (1075679e) sends a jcc whose
+// target starts with a bare jcc to wherever the condition codes say (tables 10852640 and 108525c0, no check of which
+// compare set the flags). `over` (10753a67) only folds a one-instruction diamond. A dead re-test after the outer test
+// dies late only through both, so it must repeat the outer test's own instruction at the jump's target, and survive the
+// earlier folds first. It doesn't: `retarget known` in 107355ee, or a pass up to 1071c3bd, folds every re-test of a
+// register, a merged bool or a plain member (toys, and `else if (bActive) goto LATCH;` at the script block, which held
+// the store in the loop until 107355ee and was gone at 1071c3bd). After the store, a re-test of the vehicle pointer goes
+// as well, and a member re-read after the store (which may alias it) stays to the end (toy). Only invented forms got
+// through, and none gave a match:
+// - `if (((volatile CWanted *)pW)->m_nChanceOnRoadBlock) goto LATCH;` heading the else arm, with hd9's two `Probe`
+//   jumps for the ordering: it compiles to the outer test's `cmp word ptr [eax+28], si` and lies right after the Width
+//   arm through all three loop passes and `order regs`. Then `thread` and `flags` resolve the `je` to the store itself
+//   (an inversion after `order regs` makes the re-test `je STORE; jmp LATCH`, or it is that way already), and the block
+//   dies whole. No `jmp` to the store is left after the Width arm, so nothing is pulled and the chain stays last.
+// - The store kept in the loop through the script block instead (`else if (volatile bActive) goto LATCH;`, with the
+//   `Probe` jumps): the store stays after the Width arm to the end, and the late pass pulls the script block up behind
+//   it. That is the original's order (one block out, hd3's ev.py) for the first time on the real text. But the
+//   volatile re-read (`cmp byte ptr [ecx], 0`) isn't the first test's code (`mov dl, ...; test dl, dl`), so it stays.
+//   The store path also gains a `mov ebp, ListNode` fixup (15 of 49 blocks paired). Both script tests volatile:
+//   the same, never threaded.
+// VC10 keeps every one of these re-tests, so its CFG changes (15 or fewer of Steam's blocks paired). What it would take:
+// a test of the outer condition that cl 13's folds don't track and whose code repeats the outer test's instruction, so
+// a bitfield or volatile. Nothing in the source reads either here.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
