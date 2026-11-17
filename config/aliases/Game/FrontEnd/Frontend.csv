@@ -99,12 +99,15 @@ name,label
 ?LoadAllRequestedModels@CStreaming@@SAX_N@Z,_ZN10CStreaming22LoadAllRequestedModelsEb
 ?LoadRequestedModels@CStreaming@@SAXXZ,_ZN10CStreaming19LoadRequestedModelsEv
 ?MakeSpaceFor@CStreaming@@SAXH@Z,_ZN10CStreaming12MakeSpaceForEi
+?MapLegendCounter@CRadar@@2GA,_ZN6CRadar16MapLegendCounterE
+?MapLegendList@CRadar@@2PAFA,_ZN6CRadar13MapLegendListE
 ?Mode@CReplay@@2EA,_ZN7CReplay4ModeE
 ?MousePointerStateHelper@@3VCMousePointerStateHelper@@A,MousePointerStateHelper
 ?NewKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11NewKeyStateE
 ?NewMouseControllerState@CPad@@2VCMouseControllerState@@A,_ZN4CPad23NewMouseControllerStateE
 ?OldKeyState@CPad@@2VCKeyboardState@@A,_ZN4CPad11OldKeyStateE
 ?PcSaveHelper@@3VC_PcSave@@A,PcSaveHelper
+?PlaceName@CUserDisplay@@2VCPlaceName@@A,_ZN12CUserDisplay9PlaceNameE
 ?PreviousBriefs@CMessages@@2PAVCPreviousMessage@@A,unk_c1a570
 ?PrintMap@CMenuManager@@QAEXXZ,_ZN12CMenuManager8PrintMapEv
 ?ProcessFade@CCamera@@QAEXXZ,_ZN7CCamera11ProcessFadeEv
@@ -126,6 +129,8 @@ name,label
 ?TheText@@3VCText@@A,TheText
 ?UnloadTextures@CMenuManager@@QAEXXZ,_ZN12CMenuManager14UnloadTexturesEv
 ?UpdateRespectStat@CStats@@SAXE@Z,_ZN6CStats17UpdateRespectStatEh
+?ZonesRevealed@CTheZones@@2IA,_ZN9CTheZones13ZonesRevealedE
+?ZonesVisited@CTheZones@@2PAY09EA,_ZN9CTheZones12ZonesVisitedE
 ?bBriefHistoryAllowedToUpdate@@3EA,bBriefHistoryAllowedToUpdate
 ?bInvertLook4Pad@CPad@@2EA,_ZN4CPad15bInvertLook4PadE
 ?bMissionPackGame@CGame@@2EA,_ZN5CGame16bMissionPackGameE

@@ -903,7 +903,14 @@ void CMenuManager::PrintStats()
     CFont::PrintString(StretchX(450.0f), StretchY(57.0f), RatingNumber);
 }
 
-#ifdef NONMATCHING
+// (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (#2970). The requirement below was met from the
+// other side: seven `KeepIt(i);` probes in the section test's block move the test's last $T to 1057 and the CRect's to
+// 1061 (a c1 pool), which needs cvt(j + 1) at tv1553-1554, i.e. 7 MORE late temps ahead of the test than the plain
+// text, with no extra early pool. The section loops are for loops again (+2), the zoom's two (MAP_OFFSET_ - 140.0f)
+// brackets are back (+2) and three float brackets ahead of the test add 3; the early slots for them come from the zone
+// loop as do-whiles (4) and the legend's second loop as a guarded do-while. So the original has about seven more c1
+// symbols in the section block (inline calls or temporaries) and seven more function-VN nodes ahead of the section
+// test than this text; what they were isn't known. The notes below are from before.
 // (asm27-c, 2026-11-16) 8 -> 4 masked: the CRect's third product is now the original's (fmul [mem]); only the fourth
 // (fld; fmul st(1), a later fstp st(0)) and the zone loop's alignment pad are left. Two changes: the zoom's
 // `(MAP_OFFSET_ - 140.0f) - ScreenPos.` brackets dropped (byte-neutral, -2 late temps) and the section loop written as
@@ -1055,6 +1062,8 @@ void CMenuManager::PrintStats()
 // all sites at once (alone and in pairs): 658 bytes at best, the same 115-odd instructions off.
 // (asm2, 2026-11-15) 1 to 24 identity inline probes (KeepIt(m_field78) or KeepIt(true)) at the end of the section test
 // change the code (13 to 178 masked).
+// FAKEMATCH (#2970): an identity inline for the probes in the section loop, as carai.cpp's (#2674)
+template <class T> inline T KeepIt(T x) { return x; }
 void CMenuManager::PrintMap()
 {
     static bool8 status;
@@ -1093,23 +1102,25 @@ void CMenuManager::PrintMap()
             NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + 140.0f);
         else if (ScreenPos.y > MAP_OFFSET_Y + 140.0f)
             NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + 140.0f);
+        // FAKEMATCH (#2970): the two redundant (MAP_OFFSET_ - 140.0f) brackets are 2 of the late temps the section test needs
         else if (ScreenPos.x < MAP_OFFSET_X - 140.0f)
-            NEW_MAP_SCALE -= MAP_OFFSET_X - 140.0f - ScreenPos.x;
+            NEW_MAP_SCALE -= (MAP_OFFSET_X - 140.0f) - ScreenPos.x;
         else if (ScreenPos.y < MAP_OFFSET_Y - 140.0f)
-            NEW_MAP_SCALE -= MAP_OFFSET_Y - 140.0f - ScreenPos.y;
+            NEW_MAP_SCALE -= (MAP_OFFSET_Y - 140.0f) - ScreenPos.y;
         if (NEW_MAP_SCALE < 70.0f)
             NEW_MAP_SCALE = 70.0f;
     }
 
-    float SECTION_SCALE = NEW_MAP_SCALE / 6.0f;
-    float SECTION_BLANK_SCALE = NEW_MAP_SCALE / 5.0f;
+    // FAKEMATCH (#2970): the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
+    float SECTION_SCALE = (NEW_MAP_SCALE / 6.0f);
+    float SECTION_BLANK_SCALE = (NEW_MAP_SCALE / 5.0f);
 
     Int32 max_n = StretchY(60.0f);
     Int32 max_s = StretchY(388.0f);
     Int32 max_w = StretchX(60.0f);
     Int32 max_e = StretchX(580.0f);
 
-    float xxx = StretchX(MAP_OFFSET_X - NEW_MAP_SCALE);
+    float xxx = StretchX((MAP_OFFSET_X - NEW_MAP_SCALE));
     float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
 
     // the full map waits 400ms after the menu opens, with a message
@@ -1144,28 +1155,30 @@ void CMenuManager::PrintMap()
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 CRGBA(111, 137, 170, 255));
-            // INVENTED (draft only): the two do-while loops stand for the original's for loops; with no entry test
-            // the loop compares are numbered after the section test, two fewer late temporaries ahead of it
-            i = 0;
-            do
+            for (i = 0; i < 12; i++)
             {
-                j = 0;
-                do
+                for (j = 0; j < 12; j++)
                 {
                     if (xxx + StretchX(SECTION_SCALE) * i > max_w - StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * j > max_n - StretchY(SECTION_SCALE) &&
                         xxx + StretchX(SECTION_SCALE) * (i + 1) < max_e + StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
                     {
+                        // FAKEMATCH (#2970): seven probes (no code) move the test's and the CRect's last $Ts to 1057/1061
+                        KeepIt(i);
+                        KeepIt(i);
+                        KeepIt(i);
+                        KeepIt(i);
+                        KeepIt(i);
+                        KeepIt(i);
+                        KeepIt(i);
                         CRadar::DrawRadarSectionMap(
                             i, j,
                             CRect(xxx + StretchX(SECTION_SCALE) * i, yyy + StretchY(SECTION_SCALE) * j,
                                   xxx + StretchX(SECTION_SCALE) * (i + 1), yyy + StretchY(SECTION_SCALE) * (j + 1)));
                     }
-                    j++;
-                } while (j < 12);
-                i++;
-            } while (i < 12);
+                }
+            }
         }
     }
     else
@@ -1191,9 +1204,12 @@ void CMenuManager::PrintMap()
         CRadar::DrawRadarGangOverlay(true);
         if (CTheZones::ZonesRevealed < 80)
         {
-            for (i = 0; i < 10; i++)
+            // FAKEMATCH (#2970): do-whiles for for loops (same bytes, 4 early temporaries fewer)
+            i = 0;
+            do
             {
-                for (j = 0; j < 10; j++)
+                j = 0;
+                do
                 {
                     if (!CTheZones::ZonesVisited[i][j])
                         CSprite2d::DrawRect(CRect(xxx + StretchX(SECTION_BLANK_SCALE) * i,
@@ -1201,8 +1217,10 @@ void CMenuManager::PrintMap()
                                                   xxx + StretchX(SECTION_BLANK_SCALE) * (i + 1),
                                                   yyy + StretchY(SECTION_BLANK_SCALE) * (j + 1)),
                                             CRGBA(111, 137, 170, 200));
-                }
-            }
+                    j++;
+                } while (j < 10);
+                i++;
+            } while (i < 10);
         }
         if (!CTheScripts::HideAllFrontEndMapBlips && !CTheScripts::bPlayerIsOffTheMap)
             CRadar::DrawBlips();
@@ -1262,17 +1280,23 @@ void CMenuManager::PrintMap()
 
                 Int32 y_position = StretchY(127.0f);
                 Int32 x_position = StretchX(160.0f);
-                for (i = 0; i < CRadar::MapLegendCounter; i++)
+                // FAKEMATCH (#2970): a guarded do-while for the for loop (same bytes, early temporaries fewer)
+                i = 0;
+                if (CRadar::MapLegendCounter > 0)
                 {
-                    CRadar::DrawLegend(x_position, y_position, CRadar::MapLegendList[i]);
-                    // two columns
-                    if (i == halfy)
+                    do
                     {
-                        x_position = StretchX(350.0f);
-                        y_position = StretchY(127.0f);
-                    }
-                    else
-                        y_position += StretchY(19.0f);
+                        CRadar::DrawLegend(x_position, y_position, CRadar::MapLegendList[i]);
+                        // two columns
+                        if (i == halfy)
+                        {
+                            x_position = StretchX(350.0f);
+                            y_position = StretchY(127.0f);
+                        }
+                        else
+                            y_position += StretchY(19.0f);
+                        i++;
+                    } while (i < CRadar::MapLegendCounter);
                 }
             }
         }
@@ -1292,7 +1316,6 @@ void CMenuManager::PrintMap()
     }
     m_field78 = true;
 }
-#endif
 
 // the brief history's arrows blink: they're drawn while this is set (the asm's label)
 bool8 bBriefHistoryAllowedToUpdate = true;
