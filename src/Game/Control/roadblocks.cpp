@@ -924,6 +924,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // of the loop's span (just before the increment), and the jump optimiser deletes it once threading has left it dead
 // (it is still in `order regs`, gone before the late pass). A live copy of the else arm reached that way lands before
 // the increment too, never between the Width arm and the paired search.
+// (rb3, 2026-11-17) Today's levers from other drafts, none of which moves the chain: the script road block written
+// out in both outer arms (#3012's copies merged after colouring; with or without a `return` closing either copy) is
+// cross-jumped, but the later copy (the else arm's, laid last) becomes a `jmp` up into the loop exit's copy, so the
+// pull's "L further down" condition fails and the order stays (145 masked, 0x998 bytes). Constant-first compares
+// (#2983) on the Width test, the outer test, bActive and InOrOut[ListNode] give the same bytes (`NumRoadBlocks ==
+// ListNode2` is 75). The Width test as a `switch` (case 0 and default, either order) lowers to the same code; the
+// outer test as a `switch` on the && materialises the bool (`mov eax, 1` / `dec eax`), a different CFG (79).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

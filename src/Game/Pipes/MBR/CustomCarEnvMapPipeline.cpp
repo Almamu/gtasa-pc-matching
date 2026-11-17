@@ -674,6 +674,11 @@ extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 base
                                             RwUInt32 numVertices, RwUInt32 startIndex, RwUInt32 primitiveCount);
 extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
 
+// FAKEMATCH (#3021): a stand-in for these four helpers' own source file. The original calls D3D9RenderNotLit and
+// sub_5daac0 from CustomPipeRenderCB (5da640, 5daac0), where cl 13 inlines both if it can see them (weighted 57 and 20
+// against the 74 limit), and has them after CustomPipeAtomicSetup, where cl would have put them ahead of their caller.
+// Which unit they belong in isn't known, so they stay here, kept out of the inliner's reach.
+#pragma auto_inline(off)
 void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {
     _rwD3D9SetPixelShader(NULL);
@@ -825,6 +830,8 @@ void sub_5daac0()
     RwD3D9SetSurfaceProperties(&surfaceProps, &unk_8d1328, rxGEOMETRY_MODULATE >> 1);
 }
 
+// FAKEMATCH (#3021): the end of the four helpers' stand-in
+#pragma auto_inline(on)
 inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 {
     return (flags & flag) != 0;
@@ -837,7 +844,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // render helpers. Out of line (auto_inline off round them) this function goes from 117 normalised instructions off to
 // 88, all of it the frame and bSpecMap's slot. So the natural fix is a separate source file for D3D9RenderNotLit,
 // D3D9RenderPreLit, sub_5da790 and sub_5daac0 (and D3D9Render's FAKEMATCH #837 may go with it); its name isn't known.
-// A draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector.
+// (Was a draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector; it matches now.)
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
 // Besides the frame (0x69b bytes against 0x680): cl inlines D3D9RenderNotLit (weighted 57 against inlT 74) and
@@ -900,6 +907,12 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // comma chain and an initialiser list leave it as it is. Not eligible or no change: #2833's case return (code follows
 // the switch), #2829's shared return (no early return here), #2896's function scope for bEnvMap1/2, bSpecMap,
 // fSpecular, fPower or transScale, the zero named in the defaults or the transScale stores, chained zero stores.
+// (d99, 2026-11-17) MATCHES (FAKEMATCH #3021, two probes standing for one fact: the four render helpers are in another
+// source file in the original). The auto_inline probe round them keeps D3D9RenderNotLit and sub_5daac0 calls (36 -> 3);
+// the last 3 were the colour's byte copy, and they come from the same cause: when cl 13 has compiled sub_5da790 in this
+// unit it knows `&color` doesn't escape, so the scheduler gives the four stores no edge to the loads through the
+// material and hoists each load above the store before it. A declaration-only callee (or a dead `if (0)` call to one,
+// which is what's tagged) makes `color` escaped, and each byte is stored before the next is loaded, as the original has.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -1090,6 +1103,15 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
                     break;
                 }
 
+                // FAKEMATCH (#3021): a stand-in for sub_5da790 being out of cl's sight. When cl 13 has compiled the
+                // callee, it knows the colour's address doesn't escape, so the copy above isn't ordered against the
+                // loads through the material and its byte loads are scheduled ahead of the stores; here, as in the
+                // original, each byte is stored before the next is loaded (#2712's escape, no code)
+                if (0)
+                {
+                    extern void EscapeColour(const RwRGBA *);
+                    EscapeColour(&color);
+                }
                 sub_5da790(&instancedData->material->surfaceProps, &color, flags, fSpecular, fPower);
             }
 

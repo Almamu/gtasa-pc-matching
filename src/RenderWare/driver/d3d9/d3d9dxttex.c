@@ -662,6 +662,25 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    FOURCC path's levels test (202/61) gives isCubeMap ebp as in the exe, leaving raster and convert swapped, but the
    levels select becomes two pushes. A second round on top of it gives nothing. VC6's log: raster (prio 108) finds only
    ebx and ebp free, esi and edi taken by pixels (112) and the size/x/src ranges (144-192). */
+/* (rlab, 2026-11-17) 208 / 101 -> 9 / 3 masked against the exe (rank-drafts), all through #3012's lever and its
+   relatives (VC6 colours before it merges identical copies; symptom 2026-11-17-0609). Invented parts, each marked
+   `invented (rlab)` below, in the order they were found: (1) the DXT1 scan's `raster->height < 4` test copied into the
+   arm before it, its bodies reached through labels (208 -> 193 plain; isCubeMap takes ebp as in the exe); (2) the
+   FOURCC path's CreateTexture in both arms of a second, `levels > 1`, test: VC6 colours with two calls (raster esi,
+   convert and rasExt edi, as in the exe) and merges them and the test away (with the MIPMAP flag as the test the
+   merged code keeps an `and` and a `test`); (3) the skip path's `levelHeight == 0` test written in both arms of the
+   `levelWidth == 0` test; (4) the RGB cube map's R8G8B8 arm as a goto into the X8R8G8B8 arm's check; (5) the
+   FOURCC read's DXT arm as a goto into the first arm's read (the frame then packs as the exe's); (6) the DXT1 scan's
+   RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one (the exe's partial loop
+   jumps into the full loop's call); (7) the skip path's levelHeight computed before levelWidth; (8) an `ext` pointer
+   for the skip path's RASTEREXTFROMRASTER (its offset load moves ahead of the zero tests, as in the exe); (9) the
+   24-bit loop's src declared before dst. Left (9 instructions): the R8G8B8 arm's `push edi` ahead of its jump (ours
+   pushes after the label), and the skip path's two products, where the exe multiplies by levelHeight first: VC6 sorts
+   them by variable number (first IL reference), so levelWidth computed first gives that order but swaps the two
+   registers (20 / 3); declaration order and scope change neither. Tried without effect: a `?:` levels, the
+   CreateTexture shared through a label after one levels test (VC6 folds the empty test before colouring), the
+   width/height declarations' scopes, the DXT1 scan's declarations, and the label generator over every other join
+   (helpers/rlab/lgen.py, with greedy.sh). */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {
@@ -781,9 +800,21 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     levels = 1;
                 }
 
-                hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
-                                                    rasExt->d3dFormat, D3DPOOL_MANAGED,
-                                                    (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+                /* the levels test again, with the call in both arms (invented, draft): VC6 colours with two calls
+                   (raster and convert take the exe's esi and edi) and merges the copies after, keeping only the test */
+                /* invented (rlab): the call in both arms of a second test, merged after colouring */
+                if (levels > 1)
+                {
+                    hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
+                                                        rasExt->d3dFormat, D3DPOOL_MANAGED,
+                                                        (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+                }
+                else
+                {
+                    hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
+                                                        rasExt->d3dFormat, D3DPOOL_MANAGED,
+                                                        (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
+                }
             }
 
             if (FAILED(hr))
@@ -802,15 +833,12 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             if (ddsh.ddspf.dwRGBBitCount == 24)
             {
                 format = D3DFMT_R8G8B8;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT888;
+                goto checkCube888; /* invented (rlab): the exe's R8G8B8 arm jumps into this one's check */
             }
             else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
             {
                 format = D3DFMT_X8R8G8B8;
+            checkCube888:
                 if (!_rwD3D9CheckValidCubeTextureFormat(format))
                 {
                     return NULL;
@@ -1249,27 +1277,36 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 {
                     /* Levels the raster doesn't have are skipped */
                     RwUInt32 levelHeight, levelWidth;
+                    _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* invented (rlab) */
 
-                    levelWidth = raster->width >> (RwUInt8)i;
+                    /* levelHeight first (rlab: the order is a choice) */
                     levelHeight = raster->height >> (RwUInt8)i;
+                    levelWidth = raster->width >> (RwUInt8)i;
 
                     if (levelWidth == 0)
                     {
                         levelWidth = 1;
+                        /* invented (rlab): the next test written in both arms */
+                        if (levelHeight == 0)
+                        {
+                            levelHeight = 1;
+                        }
                     }
-
-                    if (levelHeight == 0)
+                    else
                     {
-                        levelHeight = 1;
+                        if (levelHeight == 0)
+                        {
+                            levelHeight = 1;
+                        }
                     }
 
-                    if (!RASTEREXTFROMRASTER(raster)->compressed)
+                    if (!ext->compressed)
                     {
                         RwStreamSkip(stream, (raster->depth >> 3) * levelHeight * levelWidth);
                     }
                     else
                     {
-                        RwUInt32 blockShift = (RASTEREXTFROMRASTER(raster)->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
+                        RwUInt32 blockShift = (ext->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
 
                         levelWidth >>= 2;
                         levelHeight >>= 2;
@@ -1302,6 +1339,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             ddsh.ddspf.dwFourCC != D3DFMT_DXT5)
                         {
                             size = rasExt->lockedRect.Pitch * desc.Height;
+                        readLevel:
                             if (RwStreamRead(stream, pixels, size) != size)
                             {
                                 return NULL;
@@ -1310,10 +1348,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         else
                         {
                             size = (desc.Height / 4) * rasExt->lockedRect.Pitch;
-                            if (RwStreamRead(stream, pixels, size) != size)
-                            {
-                                return NULL;
-                            }
+                            goto readLevel; /* invented (rlab) */
                         }
                     }
                     else
@@ -1354,6 +1389,12 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         numBlocks = 1;
                         blockWidth = raster->width;
                         fullBlocks = FALSE;
+                        /* invented (rlab): the next test copied, its bodies reached through labels */
+                        if (raster->height >= 4)
+                        {
+                            goto fullHeight;
+                        }
+                        goto partHeight;
                     }
                     else
                     {
@@ -1363,11 +1404,13 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                     if (raster->height < 4)
                     {
+                    partHeight:
                         blockHeight = raster->height;
                         fullBlocks = FALSE;
                     }
                     else
                     {
+                    fullHeight:
                         numBlocks *= raster->height / 4;
                         blockHeight = 4;
                     }
@@ -1401,6 +1444,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             block++;
                         }
                         while (--numBlocks);
+                        RwRasterUnlock(raster); /* invented (rlab): in both loops, cross-jumped into one */
                     }
                     else
                     {
@@ -1431,9 +1475,8 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             block++;
                         }
                         while (--numBlocks);
+                        RwRasterUnlock(raster);
                     }
-
-                    RwRasterUnlock(raster);
                 }
 
                 hasAlpha = FALSE;
@@ -1679,8 +1722,8 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             for (y = 0; y < ddsh.dwHeight; y++)
             {
+                const RwUInt8 *src = pixels + stride * y; /* (rlab) src before dst: a choice */
                 RwUInt8 *dst = image->cpPixels + image->stride * y;
-                const RwUInt8 *src = pixels + stride * y;
 
                 for (x = 0; x < ddsh.dwWidth; x++)
                 {

@@ -163,6 +163,7 @@ name,label
 ?ms_aSectors@CWorld@@2PAVCSector@@A,_ZN6CWorld11ms_aSectorsE
 ?ms_compsUsed@CVehicleModelInfo@@2PACA,_ZN17CVehicleModelInfo12ms_compsUsedE
 ?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
+?ms_forceVehicleLightsOff@CVehicle@@2EA,_ZN8CVehicle24ms_forceVehicleLightsOffE
 ?ms_linkedUpgrades@CVehicleModelInfo@@2VCLinkedUpgradeList@1@A,_ZN17CVehicleModelInfo17ms_linkedUpgradesE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
@@ -182,6 +183,7 @@ _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RwFrameAddChild,_Z15RwFrameAddChildP7RwFrameS0_
 _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 _RwFrameForAllObjects,_Z20RwFrameForAllObjectsP7RwFramePFP8RwObjectS2_PvES3_
+__ftol2,__floor_pentium4 + 272
 __local_src_Game_Vehicles_Vehicle_?$S57@?CC@??AddExhaustParticles@CVehicle@@QAEXXZ@4IA,unk_c1cdb8
 __local_src_Game_Vehicles_Vehicle_?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,unk_8d3670
 __local_src_Game_Vehicles_Vehicle_?SEAPLANE_SPLASH_SIDE_POS_MULT_X@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,unk_8d3678

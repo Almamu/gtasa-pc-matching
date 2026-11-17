@@ -31,6 +31,11 @@ void CColAccel::startCache()
     m_colBounds = new CColDefAccelItem[256];
 }
 
+// FAKEMATCH (#3017): an unused static, only so that cl emits CColAccelItem's implicit constructor (5b2ab0) without an
+// initialiser. Android's startCache constructs them with new[], but PC's has none of that, so the original's use is in
+// code PC compiled out.
+static CColAccelItem unusedColAccelItem;
+
 bool CColAccel::isCacheLoading()
 {
     return m_iCacheState == STATE_LOADING;

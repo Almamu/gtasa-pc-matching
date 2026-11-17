@@ -56,10 +56,29 @@
 #include "Game.h"
 #include "../Task/TaskCar.h"
 #include "../Ragdoll/IKChain.h"
+// the includes this file had where its code first needed them, at the top as Android has all of its own, with Android's
+// train.h: with them here, ProcessArrestCamOne (518500) matches at almost every TheText number with "BUSTED" at 61
+// (symptom 2026-11-17-1009). Android also includes Boat.h and Stats.h, which would put gHCM at 54 and 22
+#include "../Vehicles/Heli.h"
+#include "controllerconfig.h"
+#include "Pools.h"
+#include "../Renderer/HierarchyIds.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Planes.h"
+#include "../Task/TaskGangs.h"
+#include "../Control/garages.h"
+#include "../Control/replay.h"
+#include "../Task/TaskTypes.h"
+#include "../Objects/Object.h"
+#include "../Objects/DummyObject.h"
+#include "../Renderer/weather.h"
+#include "../Animation/CutsceneMgr.h"
+#include "Renderer.h"
+#include "../Vehicles/train.h"
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 39
+// 21-63 (symptom 2026-11-12-1240), and here it's at 30
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -556,8 +575,8 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
-// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order; only the HELI_CAM_* constants
-// are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
+// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, the HELI_CAM_* constants
+// with them (Android's Camera.cpp:152-178). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
 // arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
 // (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
 CVector gTargetCoordsForLookingBehind;
@@ -570,6 +589,20 @@ float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
 float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
 float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
 float PLAYERFIGHT_TREND_SMOOTHING_CONST = 0.5f;
+static const int HELI_CAM_DIST_AWAY_ONE = 34;
+static const int HELI_CAM_DIST_AWAY_TWO = 30;
+static const int HELI_CAM_DIST_AWAY_THREE = 25;
+static const int HELI_CAM_DIST_AWAY_FOUR = 23;
+static const int HELI_CAM_MAX_DIST_AWAY_ONE = 44;
+static const int HELI_CAM_MAX_DIST_AWAY_TWO = 50;
+static const int HELI_CAM_MAX_DIST_AWAY_THREE = 50;
+static const int HELI_CAM_MAX_DIST_AWAY_FOUR = 57;
+static const int HELI_CAM_MAX_DIST_AWAY_FIVE = 36;
+static const int HELI_CAM_DIST_TOO_CLOSE_ONE = 3;
+static const int HELI_CAM_DIST_TOO_CLOSE_TWO = 3;
+static const int HELI_CAM_DIST_TOO_CLOSE_THREE = 2;
+static const int HELI_CAM_DIST_TOO_CLOSE_FOUR = 1;
+static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
 float TiltTopSpeed[5] = {0.035f, 0.035f, 0.001f, 0.005f, 0.035f};
 float TiltSpeedStep[5] = {0.016f, 0.016f, 0.0002f, 0.0014f, 0.016f};
 float TiltOverShoot[5] = {1.05f, 1.05f, 0.0f, 0.0f, 1.0f};
@@ -936,8 +969,6 @@ struct CamFollowPedData
     float fUpLimit;
     float fDownLimit;
 };
-
-#include "../Task/TaskAttack.h"
 
 // its rows are Android's FOLLOW_CAR_INCAR to FOLLOW_CAR_RCHELI
 CamFollowPedData CARCAM_SET[7] = {
@@ -1433,10 +1464,6 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
                 Front.z + Source.z);
     }
 }
-
-#include "../Control/script.h"
-#include "../Vehicles/Heli.h"
-#include "controllerconfig.h"
 
 static TweakFloat M16_1STPERSON_SOFTLIMIT_ANG = 0.75f;
 static TweakFloat M16_1STPERSON_SOFTLIMIT_MULT = 0.05f;
@@ -3612,9 +3639,9 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
 // where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
 // WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
-// while gHCM's number is 0-2 or 7-19 mod 64 (16 here), so accepting a draft above this moves it. ProcessArrestCamOne
-// (518500) follows TheCamera's number (61), TheText's (53) and the "BUSTED" string's (62): with TheCamera at 59-63 it
-// matches only with "BUSTED" at 61, 62 or 0 (symptoms 2026-11-14-2140 and 2026-11-17-0300)
+// while gHCM's number is 0-2 or 7-19 mod 64 (15 here), so accepting a draft above this moves it. ProcessArrestCamOne
+// (518500) follows TheCamera's number (61), TheText's (21) and the "BUSTED" string's (61) (symptoms 2026-11-14-2140,
+// 2026-11-17-0300 and 2026-11-17-1009)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -7462,27 +7489,6 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     return false;
 }
 
-#include "../Vehicles/Heli.h"
-#include "Pools.h"
-
-// FAKEMATCH (#2103): top-of-file declarations in the original (Android's Camera.cpp:152-178, between
-// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: in the top block
-// they'd put gHCM at 30, past Process_DW_HeliChaseCam's 7-19, and here it's at 16
-static const int HELI_CAM_DIST_AWAY_ONE = 34;
-static const int HELI_CAM_DIST_AWAY_TWO = 30;
-static const int HELI_CAM_DIST_AWAY_THREE = 25;
-static const int HELI_CAM_DIST_AWAY_FOUR = 23;
-static const int HELI_CAM_MAX_DIST_AWAY_ONE = 44;
-static const int HELI_CAM_MAX_DIST_AWAY_TWO = 50;
-static const int HELI_CAM_MAX_DIST_AWAY_THREE = 50;
-static const int HELI_CAM_MAX_DIST_AWAY_FOUR = 57;
-static const int HELI_CAM_MAX_DIST_AWAY_FIVE = 36;
-static const int HELI_CAM_DIST_TOO_CLOSE_ONE = 3;
-static const int HELI_CAM_DIST_TOO_CLOSE_TWO = 3;
-static const int HELI_CAM_DIST_TOO_CLOSE_THREE = 2;
-static const int HELI_CAM_DIST_TOO_CLOSE_FOUR = 1;
-static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
-
 float fHeliMinHeightAboveWater = 1.0f;
 float fSeaplaneMinHeightAboveWater = -2.0f;
 
@@ -9491,8 +9497,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     return true;
 }
 
-#include "../Renderer/HierarchyIds.h"
-
 int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
@@ -10586,10 +10590,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
     }
 }
 
-#include "../Vehicles/Automobile.h"
-#include "../Vehicles/Planes.h"
-#include "../Task/TaskGangs.h"
-
 
 
 
@@ -11162,15 +11162,6 @@ bool CCam::LookLeft()
     return LookRight(false);
 }
 
-#include "../Control/garages.h"
-#include "../Control/replay.h"
-#include "../Renderer/zonecull.h"
-#include "../Renderer/PostEffects.h"
-#include "../Task/TaskPolice.h"
-#include "../Task/TaskTypes.h"
-#include "../Objects/Object.h"
-#include "../Objects/DummyObject.h"
-
 extern bool gbModelViewer;
 // PC-only data CamControl reads, with no names in Android. unk_8cc824 is a file static: only CamControl refers to it,
 // and the original reuses pTargetEntity's load across its store, as an extern's store wouldn't let cl do
@@ -11179,17 +11170,6 @@ extern float unk_8cc46c;  // 30 (degrees)
 extern float unk_8ccf04;  // 4
 extern float unk_8ccf08;  // 3
 extern float unk_b6f0fc;
-
-// Android's CPad::EnableControlsCamera and DisableControlsCamera, which PC's Pad.h doesn't declare
-static inline void EnableControlsCamera(CPad *pPad)
-{
-    pPad->DisablePlayerControls &= ~0x1;
-}
-
-static inline void DisableControlsCamera(CPad *pPad)
-{
-    pPad->DisablePlayerControls |= 0x1;
-}
 
 void CCamera::CamControl()
 {
@@ -11267,7 +11247,7 @@ void CCamera::CamControl()
 
     if (m_bLookingAtPlayer==true)
     {
-        EnableControlsCamera(CPad::GetPad(0));
+        CPad::GetPad(0)->EnableControlsCamera();
         FindPlayerPed()->m_nFlags.bIsVisible=true;
     }
 
@@ -11748,7 +11728,7 @@ void CCamera::CamControl()
                 if (_pad1f[0])
                 {
                     ReqMode=CCam::MODE_1STPERSON;
-                    DisableControlsCamera(CPad::GetPad(0));
+                    CPad::GetPad(0)->DisableControlsCamera();
                 }
 
                 switch(m_nPedZoom)
@@ -12847,7 +12827,7 @@ void CCamera::CamControl()
                 {
                     m_bStartInterScript=TRUE;
                     m_iTypeOfSwitch=TRANS_JUMP_CUT;
-                    EnableControlsCamera(CPad::GetPad(0));
+                    CPad::GetPad(0)->EnableControlsCamera();
                 }
             }
          }
@@ -12967,11 +12947,6 @@ void CCamera::CamControl()
     }
 
 }
-
-#include "../Renderer/weather.h"
-#include "../Renderer/zonecull.h"
-#include "../Animation/CutsceneMgr.h"
-#include "Renderer.h"
 
 void ResetMadeInvisibleObjects();
 

@@ -39,14 +39,21 @@ public:
     static void RenderVertexBuffer();
     void Delete();
     void SetTexture(char *pFilename);
+    // SetMask, DrawTriangle and the two DrawRotated are declared as libGTASA's DWARF has them, in its order, though
+    // no PC code here calls them
+    void SetMask(char *);
     void SetTexture(char *pFilename, char *pMaskFilename);
     RwTexture *SetAddressingUV(RwTextureAddressMode addressU, RwTextureAddressMode addressV);
     RwTexture *SetAddressing(RwTextureAddressMode address);
+    void DrawTriangle(float *pFloats, float *pTc, const CRGBA &rgba);
     void Draw(float x, float y, float Width, float Height, const CRGBA &rgba);
     void Draw(const CRect &Rectangle, const CRGBA &rgba);
     void Draw(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba,
               const CRGBA &BottomRightrgba);
     void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA &rgba);
+    void DrawRotated(CRect &rect, float fRadians, const CRGBA &rgba);
+    void DrawRotated(const CVector2D &vecCenter, float fX1, float fY1, float fX2, float fY2, float fX3, float fY3,
+                     float fX4, float fY4, float fRadians, const CRGBA &rgba);
     void Draw(const CRect &Rectangle, const CRGBA &rgba, float tu1, float tv1, float tu2, float tv2, float tu3,
               float tv3, float tu4, float tv4);
     void DrawWithBilinearOffset(const CRect &Rectangle, const CRGBA &rgba);
