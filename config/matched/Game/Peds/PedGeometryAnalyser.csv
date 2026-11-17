@@ -20,7 +20,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5f1cb0,src/Game/Peds/PedGeometryAnalyser.cpp,?IsInAir@CPedGeometryAnalyser@@SA_NABVCPed@@@Z,matching,384,90,,,,
 5f1e30,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeBuildingHitPoints@CPedGeometryAnalyser@@SAHABVCVector@@0@Z,matching,64,90,,,,
 5f1e70,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputePedHitSide@CPedGeometryAnalyser@@SAHABVCPed@@ABVCVector@@@Z,matching,304,90,,,,
-5f1fa0,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxCornersUncached@CPedGeometryAnalyser@@CA_NMAAVCEntity@@PAVCVector@@@Z,nonmatching,3040,90,,,,
+5f1fa0,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxCornersUncached@CPedGeometryAnalyser@@CA_NMAAVCEntity@@PAVCVector@@@Z,matching,3040,90,,,,
 5f2b80,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxPlanesUncachedAll@CPedGeometryAnalyser@@CAXMAAVCEntity@@PAVCVector@@PAM@Z,matching,64,90,,,,
 5f2bc0,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeEntityBoundingBoxSegmentPlanesUncachedAll@CPedGeometryAnalyser@@CAXMAAVCEntity@@PAVCVector@@PAM@Z,matching,80,90,,,,
 5f2c10,src/Game/Peds/PedGeometryAnalyser.cpp,?ComputeClosestSurfacePoint@CPedGeometryAnalyser@@SA_NABVCVector@@PBV2@AAV2@@Z,matching,752,90,,,,
