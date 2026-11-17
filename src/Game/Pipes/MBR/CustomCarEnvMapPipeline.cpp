@@ -1604,6 +1604,12 @@ CustomEnvMapPipeAtomicData *CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(
     {
         *ppData = m_gEnvMapPipeAtmDataPool->New();
         // FAKEMATCH (#2981): the early return and the copy into pData aren't in libGTASA's rows or Android's text
+        // (fm, 2026-11-18) 5d96f0 needs an exit of its own in New()'s NULL arm: the original's `jne; pop esi; ret`
+        // there, with the stores at the branch target. Every single-exit form (`if (*ppData != NULL)` round the
+        // defaults through *ppData or a pData copy, `pData = *ppData` ahead of the test, `pData = *ppData = New()`,
+        // Android's text, `return *ppData;` at the end) puts the stores in the fall-through with `je` over them to one
+        // epilogue (0x3b bytes against 0x40). A return through *ppData reloads it at the shared epilogue, and one in
+        // the non-NULL arm returns a zero register on the NULL path
         if (*ppData == NULL)
             return NULL;
         pData = *ppData;
