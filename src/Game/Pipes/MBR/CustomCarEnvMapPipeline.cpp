@@ -886,6 +886,20 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // three stores: 2 * (3 - 1) = 4). A probe store of 0 in the block raises the loop piece by 2 (-4 to -2); three of them
 // recolour the whole function (149). Android's Alloc form (`if (pData) SetCustomEnvMapPipeAtomicDataDefaults(pData);`)
 // leaves this at 67 and takes 5d96f0 off (3), and `if (pAtomicData != NULL)` changes nothing.
+// (w5d, 2026-11-17) 93 -> 36 lines off (67 -> 3 with the auto_inline probe, masked 11 -> 1): AllocEnvMapPipeAtomicData
+// now stores New()'s result only into *ppData (libGTASA's rows; FAKEMATCH #2981 for its early return). The cause was
+// upstream of the zero's weight: the inlined pData preferred both eax (New's result) and edi (sub_5d8590's argument),
+// tied, and took eax. Preferring edi alone, it takes edi in the first pass, the hole it leaves in edi's ranges cuts the
+// zero's second split down to the three allocation blocks (piece weight 2, prio 12), that piece takes ebx, and bSpecMap
+// (free: ebx only) is dropped to memory: the original's picks, slots and reloads all follow. `pData = *ppData = New()`
+// gets this far too (5 with the probe; the copy into edi then comes ahead of the compare). LEFT (with the probe): the
+// colour's byte copy is scheduled load, load, store... where the original stores each byte before the next load. In the
+// scheduler log the second load is ready at cycle 1 and outranks the first store (48128 vs 14336), so the original's
+// loads must each depend on the store before them; all 24 member orders, a pointer to the colour or to the material's
+// colour, an inlined copy helper (by reference or pointer), function or loop scope for the colour, brackets, casts, a
+// comma chain and an initialiser list leave it as it is. Not eligible or no change: #2833's case return (code follows
+// the switch), #2829's shared return (no early return here), #2896's function scope for bEnvMap1/2, bSpecMap,
+// fSpecular, fPower or transScale, the zero named in the defaults or the transScale stores, chained zero stores.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -1562,15 +1576,17 @@ CustomEnvMapPipeAtomicData *CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(
     CustomEnvMapPipeAtomicData **ppData = (CustomEnvMapPipeAtomicData **)((uint8 *)pAtomic + ms_envMapAtmPluginOffset);
     CustomEnvMapPipeAtomicData *pData = *ppData;
 
-    if (pData)
-        return pData;
-
-    pData = m_gEnvMapPipeAtmDataPool->New();
-    *ppData = pData;
-    if (!pData)
-        return NULL;
-
-    SetCustomEnvMapPipeAtomicDataDefaults(pData);
+    // libGTASA's rows put New() and the store into *ppData on one line inside a block, then the test (1260-1261); the
+    // store going only into *ppData keeps the inlined pData off New()'s eax, which CustomPipeRenderCB's ebx zero needs
+    if (pData == NULL)
+    {
+        *ppData = m_gEnvMapPipeAtmDataPool->New();
+        // FAKEMATCH (#2981): the early return and the copy into pData aren't in libGTASA's rows or Android's text
+        if (*ppData == NULL)
+            return NULL;
+        pData = *ppData;
+        SetCustomEnvMapPipeAtomicDataDefaults(pData);
+    }
 
     return pData;
 }
