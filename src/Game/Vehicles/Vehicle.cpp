@@ -4300,6 +4300,11 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // `colR = colG = lightIntensity * 190.0f;` (and 210.0f), colR and colG are one range (prio 48) that takes ebp first.
 // Nothing is handed back there, dotProd keeps ebx and the type gets ebp, and lightFxId1 is dropped and worked out again
 // at its push (74 -> 0). DoHeadLightEffect (6e0a50) still matches. `colG = colR;` gives the same code.
+// (fm3027, 2026-11-18) Android's two statements, in each of the six orders of the three colour statements: only colB
+// first (BRG or BGR) gets the original's registers in 6e1a60, which is then off only by the order of the two
+// conversions (255.0f's ahead of 190.0f's, 6 bytes; 6e0a50 3 bytes); RGB, GRB 1585 bytes and RBG, GBR 1451 (6e0a50
+// 57). No change (1585): the colour locals declared in another order or one per declaration, integer constants
+// (`lightIntensity * 190`), `(int32)` casts, `190.0f * lightIntensity`. libGTASA.so isn't on this machine either.
 // (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
 // written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
 // as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its
