@@ -81,7 +81,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4c8d60,src/Game/ModelInfo/VehicleModelInfo.cpp,??0CVehicleStructure@CVehicleModelInfo@@QAE@XZ,matching,176,90,,,,
 4c8e10,src/Game/ModelInfo/VehicleModelInfo.cpp,??_GCVehicleModelInfo@@UAEPAXI@Z,matching,32,90,,,,
 4c8e30,src/Game/ModelInfo/VehicleModelInfo.cpp,?CollapseFramesCB@CVehicleModelInfo@@SAPAURwFrame@@PAU2@PAX@Z,matching,48,90,,,,
-4c8e60,src/Game/ModelInfo/VehicleModelInfo.cpp,?PreprocessHierarchy@CVehicleModelInfo@@QAEXXZ,nonmatching,1280,90,,,,
+4c8e60,src/Game/ModelInfo/VehicleModelInfo.cpp,?PreprocessHierarchy@CVehicleModelInfo@@QAEXXZ,matching,1280,90,,,,
 4c9360,src/Game/ModelInfo/VehicleModelInfo.cpp,?sub_4c9360@@YAXPBDH@Z,matching,176,90,,,,
 4c9410,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetEnvironmentMapAtomicCB@CVehicleModelInfo@@SAPAURpAtomic@@PAU2@PAX@Z,matching,32,90,,,,
 4c9430,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetEnvMapCoeffAtomicCB@CVehicleModelInfo@@SAPAURpAtomic@@PAU2@PAX@Z,matching,32,90,,,,
