@@ -696,8 +696,10 @@ CTask *CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed *pPed)
 // is set just before `deltatime = newtime - m_LastTime;` (1138/1139), the loop's point goes through pos (the original
 // copies it into pos's slot, which Add(pos) pushes), `GetSize() >= 2`, the loop is a `for` with its own `int i = 1`
 // as the DWARF has it, and the end's CreateSubTask is stored in pNewSubTask, whose slot every return path reads.
-// The original keeps the constant 1 in ebx from the top and pNewSubTask only in its slot: see #2691 for the two
-// returns written as gotos to the last one, which give that colouring.
+// The original keeps the constant 1 in ebx from the top and pNewSubTask only in its slot. Android's two
+// `return pNewSubTask;` (KeepWithin without a clear LOS, and the route arm's last `else`) give pNewSubTask a register;
+// here those paths set no task and fall through to the end, whose `newTaskType != TASK_NONE` test cl folds on every
+// other path, so all of them reach the one return without a read of their own (#2691).
 CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
@@ -745,8 +747,6 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                 m_PointRoute->Clear();
                 newTaskType = CTaskTypes::TASK_SIMPLE_STAND_STILL;
             }
-            else
-                goto done; // FAKEMATCH (#2691): Android's `return pNewSubTask;`, which gives pNewSubTask a register
         }
         else if (d2 > ms_fSeekEntityRadius * ms_fSeekEntityRadius || (d2d < 1.0f && CMaths::Abs(diff.z) > 2.0f))
         {
@@ -817,14 +817,11 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
             {
                 newTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
             }
-            else
-                goto done; // FAKEMATCH (#2691): Android's `return pNewSubTask;`
         }
     }
 
-    if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    if (newTaskType != CTaskTypes::TASK_NONE && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         pNewSubTask = CreateSubTask(newTaskType, pPed);
-done: // FAKEMATCH (#2691)
     return pNewSubTask;
 }
 
