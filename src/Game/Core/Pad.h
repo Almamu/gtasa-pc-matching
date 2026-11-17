@@ -261,9 +261,8 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
-    // libGTASA's next three (Android's order); GetVehicleMouseLook is inline on PC, defined in Camera.cpp, which has
-    // its copy (509860). The two JustDown ones are declarations only: nothing here calls them
-    bool PedWalkJustDown();
+    // libGTASA's two (Android's order); GetVehicleMouseLook is inline on PC, defined in Camera.cpp, which has its copy
+    // (509860). VehicleMouseLookJustDown is a declaration only: nothing here calls it
     bool GetVehicleMouseLook();
     bool VehicleMouseLookJustDown();
     // PC's takes an argument (Android's takes none); what it does isn't known yet

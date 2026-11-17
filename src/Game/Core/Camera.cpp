@@ -2056,7 +2056,7 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         if (ResetStatics)
         {
             // with the mouse and no lock-on target, keep the angles
-            if (CCamera::m_bUseMouse3rdPerson && ((CPed *)CamTargetEntity)->m_pEntLockOnTarget == NULL)
+            if (CCamera::m_bUseMouse3rdPerson && !((CPed *)CamTargetEntity)->sub_5098E0())
             {
                 m_fInitialPlayerOrientation = Beta;
             }
@@ -14748,4 +14748,11 @@ void CCam::ProcessBetaForCar(const CVector &, float, float)
 
 void CCam::nullsub_307()
 {
+}
+
+// FAKEMATCH (#2977): the out-of-line copy at 5098e0 is this, which Process_Rocket's mouse test calls; the name is a
+// placeholder (Ped.h)
+inline bool CPed::sub_5098E0()
+{
+    return m_pEntLockOnTarget != NULL;
 }
