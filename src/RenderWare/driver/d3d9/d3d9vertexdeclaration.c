@@ -1560,6 +1560,12 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    degenerate test 212/118, the next component's edge statements in both arms of the x and y fabs tests 214/102 and
    202/126 (189/99 with only edge1), b's load hoisted ahead of or after the n & 1 arms 205/105 and 222/91. None moves
    tangents out of its register in the triangle body. */
+/* (rlab, 2026-11-17) Still 206 / 94 masked. #3012's label form (copy the call-free TEST after a join into each arm, the
+   body reached through a label) at every join in the triangle body, with the statements up to the test copied too
+   (helpers/rlab/lgen.py --run): the list arm's edge block and x test 249/146, the strip arms' n++ and degenerate test
+   212/118, the x block's y edges and test 213/100, the y block's z edges and test 204/103. None moves tangents out
+   of its register; only the last merges back (322 instructions against our 323; the others keep 330-354). A greedy
+   round mixing these with the arms sweep's plain copies found nothing below 206/94 but the xy1 copy (189/99). */
 RwUInt32
 _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *pos, const RwTexCoords *texCoord,
                                     RxD3D9ResEntryHeader *meshHeader, RwUInt32 stride)
