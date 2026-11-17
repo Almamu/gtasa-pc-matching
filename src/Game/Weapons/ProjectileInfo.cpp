@@ -454,11 +454,17 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // - the active test is Android's `pProjInfo->m_bProjectileActive`, which gives the loop top's i * 9 scaled by 4 in
 //   both addresses, but pProjInfo only gets its home slot at [esp+30h] (stored before the je, reloaded in the heat
 //   seeker's part) when the water test's FX removal also goes through pProjInfo, not Android's gaProjectileInfo[i];
-// - vecTestPos and the teargas arm's fx, fy and fz are declared without the values the DWARF shows (line 819's
-//   GetPosition, constant 0 locations): with them moveVec's Magnitude sums z, y, x where the original sums x, z, y,
-//   a count lever (dropping vecTestPos and fz's value matches too);
+// - vecTestPos is only line 819's inlined GetPosition, without the DWARF's `+ m_vecMoveSpeed` (column 56), and the
+//   teargas arm's fx, fy and fz are declared without their constant 0 locations: with the sum, or any of the three
+//   values, moveVec's Magnitude sums z, y, x where the original sums x, z, y, a count lever. A plain copy of either
+//   operand matches; only the sum's arithmetic and the float values count (2026-11-17: Android's full form matches
+//   with 7 to 15 or 24 dead `int` probes ahead of it, the tagged form with 0, 19 or 28 to 31; const, chained, `+=` and
+//   one-line spellings are all 7 off);
 // - the teargas arm's body is in an `if (1)`: one more halving of the inline weight (56 -> 76 against 74), so
-//   CGeneral::GetRandomNumberInRange(0, 100) is called as in the original (tg738).
+//   CGeneral::GetRandomNumberInRange(0, 100) is called as in the original (tg738). Not given by an `&&` of the two
+//   tests, the time test in parentheses, a one-case switch, the random number in a local, an `if` in place of the
+//   loop's `continue` or round the replay test (all 10 off), nor by constant-first compares at any of the function's
+//   sites, which also leave the FX removal's 196 (2026-11-17).
 // The rest is backed: the super missiles' `Accel = A;` ahead of D's Pow call copies the static through edx as the
 // original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
 void CProjectileInfo::Update()
@@ -488,8 +494,9 @@ void CProjectileInfo::Update()
             pProj->m_fElasticity = 0.03f;
 
         {
-            // FAKEMATCH (#2820): the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed, and fx, fy, fz = 0
-            CVector vecTestPos;
+            // FAKEMATCH (#2820): the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed (line 819's column 56), and
+            // fx, fy, fz = 0
+            CVector vecTestPos = pProj->GetPosition();
 
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
             {
