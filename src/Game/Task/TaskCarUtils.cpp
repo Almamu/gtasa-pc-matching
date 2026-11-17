@@ -1212,6 +1212,22 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // constant's prio at or below 9. Volatile copies in the water block leave the water pointer at 9. Copy per arm (#3015's
 // form) with one arm's copy written from the fields: vecOffset 37 refs, but vecRoadHeight 39, so the order is still
 // wrong.
+// (s1f, 2026-11-17) Unchanged (54), notes. Both priorities of the s1e requirement come from code that is already the
+// original's, byte for byte (per-block priority hook, rule of #2451): the byte constant is the exception state 4
+// (`mov ebx, 4` before matCar's first call, `mov [state], bl` after matNew's destructor), prio 13 = 7 (its dword store's
+// block, 7 ranges) + 7 (its byte store's block, 7 ranges) - 1 (a block it lives through, 1 range); the water pointer
+// is prio 9 = 4 + 4 + 4 (its two defs, the null and non-null GetPosition arms, and its use after GetHeightAboveRoad,
+// 2 ranges each) - 3 (the non-null GetRight copy arm it lives through, 2 + 1 + 0). Unless the original has ranges
+// there that leave no code, those are its priorities too, so it more likely made z live across the bike pointer
+// (as the probe does) or took z's edi before the constant's pick. No change to either priority or to z's lone drop
+// from: constant-first tests at six sites (the copy's m_nZFlag test, the gravity test, both bike tests, the boat
+// test) and `vecOffset.z < m_fGroundZCoord` (58); fOriginalHeight declared ahead of fSidePos (71) or of fMinHeight
+// (65); the call arm first, `if (m_nZFlag != 2)` (71). The copy written as one `?:` puts z in x and y's drop but costs
+// 176. A `goto` and label at the join (#3038's form) adds no block: a label with one predecessor, or one both arms
+// reach, merges, and the GetPosition arm reaches the copy block first in every form, so B81's end kill stays. The
+// function is over 100 blocks (x and y's 5-range drop takes the group path, with no per-range walk), so #3038's
+// block gate is no obstacle here. With Android's `= vecOffset` and the probe, the only differences left in the copies
+// are stack offsets.
 // (s1d, 2026-11-17) Unchanged (54), notes. Why z's piece weighs 0 with Android's `= vecOffset` (constsplit's split
 // log): x's and y's pieces cover the GetPosition arm, the call arm and the copy block, each with a read (3 reads,
 // weight 2); z's covers the same blocks but has no read in the call arm, because a kill tuple right after z's def
