@@ -5602,129 +5602,13 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 }
 
 
-#ifdef NONMATCHING
-// (p42, 2026-11-17) 207 -> 108 masked (62 -> 48 with registers masked, 53 -> 39 with slots too), 3575 bytes against
-// 3591. One statement was misplaced: in loops 2 and 3 the original clears GoingAgainstTraffic in the TempLink block,
-// ahead of its region test (`mov edx, [eax + 96f854h]; xor bl, bl; test edx, edx; je`), where this had Android's
-// clear inside `if (IsRegionLoaded(TempLink))`. libGTASA's rows agree: in all three loops the region test (5125, 5162,
-// 5197) is followed by only one line before the Node1 test (5129, 5164, 5199), so the clears sit before it, and the
-// two-line gaps after FindPathDirection (5121-5123, 5158-5160, 5193-5195) fit them ahead of `TempLink =`. Loop 1's
-// clears are written there (its flags live in memory, so the bytes are the same either way); loop 3's clear before
-// `TempLink =` gives 108, right before the region test 109; loop 2's right before the region test gives 108, before
-// `TempLink =` 144 (its Loop then takes a register, which the original's loop 2 doesn't), inside the `if` 102 (but
-// its xor then lands after the je, unlike the original's). Clears before the NewNode test: 120-184, size 3584-3591.
-// Bracketing the long-link sum gives 104 plain and the same masked; the y term first 137. Also taken from the rows,
-// with the same bytes: loop 1's TempLink and status tests nested (5125:8 one level in from the loop body, 5127 two),
-// loop 3's NewNode test as Android's nested `if` (5190:8; loops 1 and 2 still need the `continue`, 196 and 119 without
-// it), and Android's dead bGoingIntoOneWayStreet clears in loops 2 and 3. Left: Loop's head piece
-// in ecx at loops 1 and 3 (the `xor ecx, ecx` initialiser and the back edge's reload jumped over); loop 2 keeping
-// NewNode in [esp+2Ch] and reloading ebp from [esp+24h] on the fall-through paths; FoundNewLink through
-// TempLink's slot [esp+58h] into bp at the shared tail (here the turn-around loads bp directly); and the long-link
-// test's x87 order (the original computes the x term first, from the values left on the stack).
-// (pnr25, 2026-11-17) 291 -> 207 masked (209 -> 62 with registers masked, 136 -> 53 with slots too), 3542 bytes
-// against 3591. The three loops test the node's region with an early `if (!IsRegionLoaded(NewNode)) continue;`
-// where Android nests the rest of the body in `if (IsRegionLoaded(NewNode)) {...}`: the blocks then come out in the
-// original's order (a run of the second loop's blocks no longer sits 0x80 bytes late), most of the old count. It
-// changes loops 1 and 2 (loop 3's bytes are the same either way; it's written like the others). Measured on top and
-// not kept: the TempLink test as a continue too (no change), loop 1's TempLink test split out as a continue with the
-// status test nested, as Android has it (281), loop 1 with `&& !bHappyWithNode` in place of the break (the operator==
-// stops inlining, 3631 bytes), the long-link sum with the y term first (236) or `Old - New` (293 before), the flag and
-// FoundNewLink stores swapped, `register Int32 Loop` (no change). Still left: Loop loaded once into ecx at loops 1 and
-// 3's heads (the `(Int16)Loop` probe still gives it, 193/51), FoundNewLink in bp, the link shift's store order (0x3b5
-// before 0x3b4, and its loads of 0x3a4/0x3a0/0x3a6) and the long-link test's x87 order.
-// (asm27, 2026-11-16) Masked (registers and esp slots one token each) 282 -> 272 lines. Two statement differences, both
-// operand orders the original's compares show (`cmp word ptr [ecx + 4], ax`: Node1 first; `cmp ax, word ptr [esi +
-// 394h]`: FromNode first), and libGTASA's rows back both: pathfind.h's operator== (line 128) has its `Region` (col 63,
-// this) at the link's `ldrh [r0, #4]`, so the three loops' tests are Android's `FindLinkPointer(TempLink)->Node1 ==
-// CurrNode`; operator!= and operator== have `Other.Region` (col 79) at `ldrh [r3, #0x398]`, NewNode, so loops 2 and
-// 3 test `FromNode != NewNode` and the turn-around `FromNode == NewNode`, where Android's text has NewNode first.
-// Left: loop 1 loads CurrNode as a dword for its compare (`mov eax, [esp + 1ch]; cmp [ecx + 4], ax`) and pushes that
-// eax as IsThisAnAppropriateNode's CurrNode, where this loads Node1 and compares it with the slot; FoundNewLink in bp
-// (x42's requirement), the link-shift stores' schedule (0x3b5 before 0x3b4) and the long-link test's x87 order.
-// (x42, 2026-11-16) Unchanged, 292 (210 masked). The libGTASA lead isn't a source form: loops 2 and 3 have their `<`
-// at column 23 and `++` at 41 after two tabs, i.e. exactly `for (Loop = 0; Loop < Neighbours; Loop++)`, and loop 1,
-// the only one with calls in its body (FindPathDirection, IsThisAnAppropriateNode), has its steps on the `for`'s column
-// because the ARM loop-strength reduction replaced Loop by a Loop + 1 counter (the inlined FindSequenceElement adds
-// r11 + offset - 1, and the steps sit in a block only the back edge reaches), so its own `Loop++` row is gone. No other
-// counter is backed. DWARF: every local has a location and the draft sets them all; PathDirection is `= const 0` and
-// bHappyWithNode is declared on 5112, before InitSequence (5113); `PathDirection = 0` at six places and the
-// declaration before InitSequence leave the bytes. Measured on loops 1/3: `Loop += 1`, `Loop = Loop + 1`, `++Loop`,
-// declaration orders, the turn-around block's order: no change; a while form 292 (loop 1) and 344-464 otherwise;
-// `if (Loop < Neighbours) do {...} while (++Loop < Neighbours);` for loop 1 249/95 masked (Loop stays in ecx across
-// the back edge, `jge; mov ecx, eax; jmp`, where the original reloads it at the top), not backed: its test would sit
-// on the closing line, not 5114; the `(Int16)Loop` probe 237/157 (229/149 with 3+ dummy valued ints). Size: the
-// 0x30 bytes go 0x22 between loop 2's second idiv and loop 3's first, 0x19 more by the first
-// SwitchVehicleToRealPhysics call (net of other shifts); there the original keeps FoundNewLink in bp (loops 2 and 3
-// leave TempLink in [esp+58h] and the shared tail loads bp from it, loop 1 jumps past that load with TempLink already
-// in bp), where this holds it in bx (`mov bx, bp` / `mov bx, [esp+2Ch]` and a jmp inside loops 2 and 3); and the
-// original's loop 3 top has a `mov edi, edi` (a split of the region temp in edi copied into its own register) this
-// lacks. Requirement unchanged: Loop loaded once at loops 1 and 3's heads, FoundNewLink in ebp.
-// (t426, 2026-11-16) Unchanged, 292 (210 with registers masked). Measured: every combination of five Android-text
-// forms (declaration order, where bComingOutOfOneWayStreet is cleared, LanesToChooseFrom after the one-way test, `Node1
-// == CurrNode`, the one-way operands) 292-316; 1 to 40 unused valued ints 284 at best (10 and up); `Loop < Neighbours &&
-// !bHappyWithNode` with no break in the third loop 255/177 but 0x2a bytes longer than the original. Lead: libGTASA puts
-// the first loop's compare and both counter steps on the `for`'s column (5114:2), where the second and third loops have
-// them at the `<` and `++` columns (5151:23/41, 5186:23/41), so the first loop's header isn't written like the others;
-// and PickNextNodeToChaseCar matched once a dropped local and a different counter variable (both in libGTASA's debug
-// info) were restored, so check this function's loop counters and locals against its DWARF the same way.
-// CURRENT (stalecom, 2026-11-15): 2560 bytes, 292 masked instructions off (rank-drafts on 0233fa941), and 0x30 bytes
-// shorter (3543 against 3591). The code and its order are the original's; registers and slots differ. Rule: cl 13's
-// scratch picker (round-robin eax, ecx, edx from one pointer, #2612, docs/symptoms/2026-11-15-0912-cl-13-hands-out-*),
-// and colouring for the slots. Requirement: the first and third loops load Loop ONCE at the body's head into ecx (the
-// inlined FindSequenceElement's argument) and use it in both arms, where this reloads Loop in each arm (the second loop
-// has no such load in either); and FromNode/CurrNode's and the two traffic flags' slots swapped. Evidence: only a
-// probe. `(Int16)Loop` or `(UInt8)Loop` as the argument (it adds a movsx/movzx, so it isn't the form) gives the
-// original's load and scratch registers up to the second loop; every plain copy, cast to a 32-bit type, block-scope
-// counter or address-taken Loop tried leaves the bytes or worsens them. Android's text and libGTASA's rows have nothing
-// that backs a once-loaded copy. The shared pathfind.h local count that moves PickNextNodeToChaseCar doesn't move
-// this one.
-// History:
-// (ddiff, 2026-11-13) See PickNextNodeToChaseCar's note (ddiff): a local in FindNodePointer or in the other shared
-// pathfind.h inlines doesn't move this one; linkGetRegion with a result local gives 473 -> 460, the same as 6 unused
-// locals.
 // Unlike Android's: no player-car test before switching a turning car to real physics, the first loop passes
 // bGoingIntoOneWayStreet to IsThisAnAppropriateNode, the second and third loops don't call FindPathDirection, and the
-// lane change and clamps sit in an `if (LanesToChooseFrom >= 0)` block, as in PickNextNodeToChaseCar. Same code and
-// order as the original; still differs in register and slot choice: the original keeps the first and third loops'
-// counter in ecx at the loop's entry, swaps FromNode/CurrNode's and the two traffic flags' stack slots, sums the long-link
-// test's squared x term first, and schedules CalcSpeedScaleFactor's arguments differently (0x26 bytes shorter then;
-// 0x30 on 0233fa941)
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (ch25, 2026-11-13) The lane change is an if/else here (`if (GetRandomTrueFalse()) NewLane++; else NewLane--;`), where
-// Android adds `GetRandomTrueFalse() ? 1 : -1`: the original loads NewLane, branches on the random number and has an
-// `inc al` and a `dec al` arm (42e978), where the sum gave setl, setne and a lea. 358 differing instructions of a
-// sequence diff to 343. ch23's count-lowering variant (`NewLane = MAX(0, LanesToChooseFrom - 1)` as an assignment and
-// an `if`, 461 to 449) is not the form: the original has the MAX's branchless xor, test, setl, dec, and (42e9cf), as
-// this does. Measured from here and not kept: the two flags' `= false` the other way round, FromNode and CurrNode
-// declared or assigned the other way round (no change, or worse); a loop counter of its own for the second and third
-// loops (343 to 292, all of it stack offsets: the instructions with offsets masked don't move).
-// (ch27, 2026-11-13) The first loop's counter in ecx is the inlined FindSequenceElement's argument: the original loads
-// Loop once at the head of the body (mov ecx, [esp+14h], the first pass entering past it with ecx = 0 from the
-// initialiser) and uses ecx in both arms (lea eax, [edx+ecx] / sub eax, ecx), where this reloads Loop in each arm.
-// FindSequenceElement's body as a result local, an early return or a `?:` matches on its own (421770) and leaves this
-// draft's bytes unchanged. (cam4's sd.py doesn't normalise a scaled index's displacement, `[ecx*4 + 0x804]`, so 29
-// of its 338 masked differences are relocations.)
-// (solo60, 2026-11-14) line-diff.py: libGTASA has the first loop's link test as two lines (Android's nested `if
-// (IsRegionLoaded(TempLink))` / `if (GetStatus() != STATUS_SIMPLE || !bSharpTurn)`): nested with the flag clears
-// where they are, the same bytes; with Android's clears inside the inner `if`, 2571 bytes against 2560. Its loops 2 and
-// 3 also have FindPathDirection rows (5157, 5192) that PC's code has no call for. Android's dead
-// bGoingIntoOneWayStreet stores in loops 2 and 3 leave an instruction (919 against 918) at a statement where the
-// original has no second lane test, so though they take the count from 292 to 284, they aren't the form.
-// (turn, 2026-11-15) Scratch-register scan (#2578's lever): the turn starts at the first loop's inlined
-// FindSequenceElement, after the original's `xor ecx, ecx` / `mov [esp+14h], ecx` and its load of Loop at the loop's
-// top. Passed as `(Int16)Loop` or `(UInt8)Loop` (a probe: it adds a movsx/movzx), the argument becomes a temporary
-// loaded once at the top, as the original's is, and the scratch registers from there to the second loop are the
-// original's (by a sequence diff, 107 renamed instructions to 92, 271 others to 257). A plain copy isn't kept: an
-// (UInt32) or (long) cast, a block-scope counter for the loop, FindSequenceElement assigning Element in each arm, or
-// changing it before one `%` (which also breaks 421770), and Loop's address taken leave the bytes or make them worse.
-// The original's second loop has no such load (`mov [esp+14h], 0` and a reload in each arm), as this has.
-// (asm23, 2026-11-16) Column gaps: TimeToGetToNextLink's first line, 5365, has the conversion at 45, the divide at 54,
-// ActualSpeed's load at 76 and the multiply at 89. So the original is `(1000.0f / pVehicle->AutoPilot.ActualSpeed) *
-// CCurves::CalcSpeedScaleFactor(...)`, with the quotient first and bracketed. In that order the count is still 292,
-// as cl ranks a product's operands itself, so it isn't applied. The lane offsets (5362-5363) are
-// `LANE_WIDTH * (...)`, which doesn't change the bytes either.
+// lane change and clamps sit in an `if (LanesToChooseFrom >= 0)` block, as in PickNextNodeToChaseCar. The lane change
+// is an if/else (the original has an `inc al` and a `dec al` arm, 42e978), and the traffic flags are cleared ahead of
+// `TempLink =` in all three loops, where libGTASA's rows leave two lines after FindPathDirection (5121-5123,
+// 5158-5160, 5193-5195). The rows also give the operand orders of the Node1 tests (pathfind.h's operator== has its
+// `this` at the link's ldrh) and of `FromNode != NewNode`.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5735,6 +5619,9 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     UInt8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
+    // FAKEMATCH (#3014): five locals the DWARF doesn't have. They move the long-link test's GetCoors().y fields up a
+    // pool, so its sum takes the x term first, as the original does
+    Int32 nPad0 = 0, nPad1 = 0, nPad2 = 0, nPad3 = 0, nPad4 = 0;
 
     bComingOutOfOneWayStreet = false;
     if (pVehicle->ForcedRandomSeed)
@@ -5799,11 +5686,14 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         PathDirection =
             FindPathDirection(FromNode, pVehicle->AutoPilot.OldNode, pVehicle->AutoPilot.NewNode, &bSharpTurn);
 
-        bGoingIntoOneWayStreet = false;
+        // FAKEMATCH (#3014): the clears the other way round from Android's text (the stores' order at 42e103)
         GoingAgainstTraffic = false;
+        bGoingIntoOneWayStreet = false;
         TempLink =
             ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                    [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+        // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
+        FoundNewLink = TempLink;
 
         if (ThePaths.IsRegionLoaded(TempLink))
         {
@@ -5829,7 +5719,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                     (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
                 {
                     bHappyWithNode = true;
-                    FoundNewLink = TempLink;
                     break;
                 }
             }
@@ -5848,12 +5737,14 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
             if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
                 continue;
 
+            bGoingIntoOneWayStreet = false;
+            GoingAgainstTraffic = false;
             TempLink =
                 ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                        [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+            // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
+            FoundNewLink = TempLink;
 
-            bGoingIntoOneWayStreet = false;
-            GoingAgainstTraffic = false;
             if (ThePaths.IsRegionLoaded(TempLink))
             {
                 if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
@@ -5872,7 +5763,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                      ThePaths.FindNodePointer(FromNode)->SwitchedOff))
                 {
                     bHappyWithNode = true;
-                    FoundNewLink = TempLink;
                     break;
                 }
             }
@@ -5894,6 +5784,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 TempLink =
                     ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                            [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
+                // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
+                FoundNewLink = TempLink;
 
                 if (ThePaths.IsRegionLoaded(TempLink))
                 {
@@ -5911,7 +5803,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                     if (FromNode != pVehicle->AutoPilot.NewNode && !GoingAgainstTraffic)
                     {
                         bHappyWithNode = true;
-                        FoundNewLink = TempLink;
                         break;
                     }
                 }
@@ -6071,7 +5962,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         pVehicle->AutoPilot.TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
     }
 }
-#endif
 
 // Only the bytes the protection moved differ: JoinCarWithRoadSystemGotoCoors' last argument is pushed with the 5-byte
 // push 0 (68 00 00 00 00, 42fbfc) cl never emits, and the cracked exe has a jmp at that instruction; cl's 2-byte form

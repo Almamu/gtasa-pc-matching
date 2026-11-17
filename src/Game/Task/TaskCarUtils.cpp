@@ -1194,6 +1194,23 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (s1d, 2026-11-17) Unchanged (54), notes. Why z's piece weighs 0 with Android's `= vecOffset` (constsplit's split
+// log): x's and y's pieces cover the GetPosition arm, the call arm and the copy block, each with a read (3 reads,
+// weight 2); z's covers the same blocks but has no read in the call arm, because a kill tuple right after z's def
+// there ends it, so it's 2 reads and weight 0. The kill comes with the call: with the call arm probed into
+// `pVehicle->GetPosition()` z weighs 2. ONE more integer read of vecOffset.z in the GetPosition arm or in the copy
+// block (a volatile int probe) gives z weight 2 and eax, with pAnim still 32/30; a float read, `vecOffset.z =
+// vecOffset.z;`, `vecOffset = vecOffset;`, a reference alias and six copy spellings all fold away (no change). The
+// one no-code form found: `vecRoadHeight = vecOffset;` written in EACH arm (vecRoadHeight declared in a block opened
+// ahead of the if; the cross-jumper merges the copies). It gives the original's registers round both calls
+// (`try-func --diff` with stack offsets masked 53 -> 42; what's left is fSidePos's DotProduct and the gravity else
+// arm), but the frame counts both arms' copies (vecRoadHeight's slot 36 -> 39 refs, vecOffset's 35 -> 34) and puts
+// vecRoadHeight first; the original's order would then need vecOffset's slot at 40+ and fXBlend at 14, so it isn't
+// the original's form either. `vecOffset = vecRoadHeight = ...` per arm, field copies per arm (vecOffset 37 to 40,
+// but x and y lose their pieces) and vecRoadHeight at function scope are no better. Removing the water block's
+// GetHeightAboveRoad call (probe) drops x and y to weight 0 too: that call is where their weight comes from.
+// Exact requirement (refined): Android's copy, one more integer read of vecOffset.z ahead of the bike test with no
+// code and no frame reference to vecRoadHeight, plus vecOffset's frame reference.
 // (s1c, 2026-11-17) Unchanged (54). The two GetPositionToOpenCarDoor calls' scratch registers are a round-robin gap
 // (scratch13's rothook replay): the walk takes the m_nZFlag == 2 arm's copy of the returned vector BEFORE the call arm,
 // and the pointer has to be at eax for fXBlend's load. With the fields form here that copy is three turns (ecx, edx,
