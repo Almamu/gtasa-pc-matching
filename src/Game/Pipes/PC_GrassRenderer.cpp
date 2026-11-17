@@ -121,6 +121,10 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (sp2, 2026-11-17) The shared-index path of symptom 2026-11-17-1500, tried: v2 and v3 off bases of their own set
+// ahead of the loop (`pB2 = (const char *)&triPlants->V2`, `v2 = (const CVector *)(pB2 + TriIdx * sizeof(PPTriPlant))`,
+// the same for v3) do reach the pairing as different bases, but the new shared index takes in the rest: one pointer
+// (`add ebp, 5Ch`) with the two others as loop-invariant differences (`sub eax, ebp`, `[eax + ebp]`), 114 masked.
 // (dad, 2026-11-17) Still 79 (25 masked). The pair hook (ivhook) on ~40 forms: the three candidates always share the
 // stride temporary, def op and block marker, with C824 empty (nothing in this file is ever added to it) and the
 // +21h&10h flag set, so they merge. What does keep pointers apart: steps in different blocks (the marker is the
