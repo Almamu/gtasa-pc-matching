@@ -330,7 +330,21 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    declared ahead of normalReg, the order of the exe's zero stores. Cut copy: 38 -> 33 masked and 124 -> 47 raw,
    which is the two desc reads, the one rotor pick after them and relocations. The desc reads still have no
    code-free replacement: copies of desc are propagated, and dead reads, empty ifs, `desc = desc`, `x && x` and
-   `?:` forms are all folded before the weights are counted (the piece stays at weight -2). */
+   `?:` forms are all folded before the weights are counted (the piece stays at weight -2).
+
+   (r75f, 2026-11-17) #2993's identical-arms `?:` (whose merged value VC6 doesn't forward) doesn't carry over here.
+   With the two reads taken out (59 masked on the cut copy), every form below compiles to the same object as no reads
+   at all, and the colour log gives desc's piece the same prio 1 and weight -2: `desc = c ? desc : desc;` before the
+   tangent test and at the switch head with c = desc, useNormals, useTangents, effect, pText, numWeights or fogMode;
+   `desc ? &desc[0] : &desc[0]` into desc or into a pointer local that the prelit test and both arms read;
+   `(const RwUInt8 *)desc + 1` arms (the shape #2993 used, address arms off the condition) into a byte pointer for the
+   arms' numTexCoords tests; `if (desc ? useTangents : useTangents)` and `switch (desc ? effect : effect)`. VC6 also
+   forwards a pointer local set from desc at the prelit test and again after each of the three prints (merges of copies
+   are forwarded as well), with or without a round trip through RwUInt32 or `^ 0`. And an if/else with identical arms
+   on desc round the tangent test, or `useTangents && desc` with an `else if (useTangents)` copy, fold too. Only a `?:`
+   with arms VC6 can't match (useTangents ? desc : (const ... *)(RwUInt32)desc) is kept, as code (786 raw). In #2993
+   the `?:` came right before an `uvAnim != NULL` test of the same value, which likely takes the `?:`'s test; this
+   stretch has no test of desc to take one, so a `?:` on desc that's kept would add a test the exe doesn't have. */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
