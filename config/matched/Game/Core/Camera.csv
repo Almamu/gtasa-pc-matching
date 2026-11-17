@@ -165,7 +165,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 50e300,src/Game/Core/Camera.cpp,?nullsub_299@CCam@@QAEXHHHH@Z,matching,16,90,,,,
 50e310,src/Game/Core/Camera.cpp,?nullsub_300@CCam@@QAEXHHHH@Z,matching,16,90,,,,
 50e320,src/Game/Core/Camera.cpp,?nullsub_301@CCam@@QAEXHHHH@Z,matching,16,90,,,,
-50e330,src/Game/Core/Camera.cpp,?nullsub_302@CCam@@QAEXHH@Z,matching,16,90,,,,
+50e330,src/Game/Core/Camera.cpp,?nullsub_302@@YGXHH@Z,matching,16,90,,,,
 50e340,src/Game/Core/Camera.cpp,?IsTargetInWater@CCam@@QAE_NABVCVector@@@Z,matching,16,90,,,,
 50e350,src/Game/Core/Camera.cpp,?DoAverageOnVector@CCam@@QAE?AVCVector@@ABV2@@Z,matching,64,90,,,,
 50e390,src/Game/Core/Camera.cpp,?nullsub_303@CCam@@QAEXHHHH@Z,matching,16,90,,,,

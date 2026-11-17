@@ -418,7 +418,6 @@ public:
     void nullsub_299(int32, int32, int32, int32);
     void nullsub_300(int32, int32, int32, int32);
     void nullsub_301(int32, int32, int32, int32);
-    void nullsub_302(int32, int32);
     void nullsub_303(int32, int32, int32, int32);
     void nullsub_304(int32, int32, int32, int32);
     void nullsub_305(int32, int32, int32, int32);
