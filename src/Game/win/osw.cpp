@@ -358,6 +358,12 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // `0 < x` gives the same code with `jle` for `je`, and `-x` gives `neg ecx` for the test. Steam's VC10 copy (779990)
 // is a changed source (other aspect list, capital Xs), so it can't back a form here. The earlier attempts are in this
 // comment's history (git log -p) and in #2978.
+// (fm-2978, 2026-11-18) Still 222 bytes with the constant on the right: C-style locals at the top (with or without
+// index), other local orders, nested ifs, a `continue` guard, `> 639`, a pointer to vm, SendMessageA's result passed
+// straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
+// constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
+// CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
+// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
