@@ -525,6 +525,14 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // CreateNextSubTask_AfterSimpleCarAlign copy gives the pick but moves pPed out of ebx (2666 bytes); any `return` for a
 // `break` is thousands of bytes off. Android's single label list for the eight cases is 2488 bytes off, every grouping
 // of them 3-300 instructions off, and Android's order 4 bytes (the second jump table's slots).
+// (2862c, 2026-11-17) Nothing backed drops either part. On Android's early-out form (64 bytes off): Android's 25
+// `== true`/`== false` tests, 17 compares written constant-first and bSkipAlignAndGoOn declared later are all 64 or 67;
+// `if (!ok) { FINISHED; break; } else { ... }` is 64 (the arm's source position is what counts). Android's one label
+// list at each of the 12 spots in the switch is 2488-3032 off (0xd25 bytes against 0xfe0); Android's FALL_AND_GET_UP
+// `return` and its non-returning vehicle test, in every combination with both forms, 2488-2748. Of the eight bodies,
+// SET_PED_IN_AS_DRIVER has to be last and WAIT_UNTIL_PED_OUT_CAR right before it: WAIT_UNTIL_PED_OUT_CAR ahead of
+// SET_PED_IN_AS_PASSENGER swaps the two FINISHED stubs (63eb5b, 63f89c), so the current order is the only exact one of
+// 16. The whole switch in task-number order is 2024 off. A third departure was untagged: the aborting switch's order.
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -533,6 +541,8 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
     {
         switch (m_pSubTask->GetTaskType())
         {
+        // FAKEMATCH (#2862): Android writes the SET_PED_IN pair (SET_PED_OUT) first; there it's one scratch turn off at
+        // 63e9ed (edx, 4 bytes), also with Android's order of the eight FINISHED-only cases below (8 bytes)
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
