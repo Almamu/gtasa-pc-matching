@@ -1257,6 +1257,23 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 // test as one `&&` and an `else if (weaponType > UNARMED && < LAST)` (320), bPickedUp declared at function scope (281),
 // one function-scope weaponType for both WeaponForModel calls (283), and the regeneration switch as Android's if/else
 // if (292).
+// (pk2, 2026-11-17) Still 281/156/147. The first colour pass drops 19 ranges at once (`this`, tv2048, pPlayerPed,
+// pPlayerVehicle, bPickedUp, ReturnValue and constants), so their kills come from the GROUP path of
+// colour_insert_region_kills (symptom 2026-11-17-1249; helpers/pk2/grphook.py). Its regions are runs of blocks where
+// some register stays unused, and in that pass nothing takes ebx before the plain arm's x87 distance blocks, so one
+// region covers the first part, the bribe arm and the light path. No kill falls between the bribe test and the plain
+// arm's read of tv2048, and the first piece runs down the light path. The pass-2 priorities (per-block hook, contrib.py)
+// make the race tv2048's piece 103 against `this` 91. Cutting the light path off that piece would RAISE it to 110, but
+// with ebp free it would no longer have to take ebx. The no-bDoPreRender probe works the other way: `this` goes to 124,
+// because three later reads of pObject become reloads from `this` (+11 each) once tv2048's second piece (bDoPreRender
+// test onwards) is gone. That matches the original, which reads pObject in the weapon part as `[this + 4]` (`mov esi,
+// [esp+14h]` ... `mov eax, [esi+4]`, 4579bc), so its second piece ends at the 370 test. Ours keeps it in esi through
+// WeaponForModel and spills it to [esp+1ch]. A second REQUIREMENT, equivalent in effect: end that piece between the
+// 370 test and WeaponForModel. With the group path that needs a block in the `if (bPickedUp)`/Type chain where ebx is
+// busy in pass 1 (370 in ebx, as in the original's final code, would do it). Probes without effect: a copy of `this`
+// for the plain arm's reads (283), a dead `Escape(&pObject)` at the plain arm or the else-block (281/154), `(*&pObject)`
+// and `this->pObject`, a `CObject *&` alias (283), the camera arm leaving through a goto, the plain test nested
+// (`if (pPlayerVehicle) ; else if (IsAlive())`), and extra 370 tests (wrong program: 278-305, the pass-2 race unchanged).
 // (asm27, 2026-11-16) With registers and esp slots masked: 269 lines, and no statement difference was found in them. Every
 // constant, mask, call and argument agrees except 370, which is an immediate here and ebx in the original (tri3's
 // lead). The rest is where `this` and &pObject live: the original reloads `this` (`mov eax, [esp + n]; mov eax, [eax
