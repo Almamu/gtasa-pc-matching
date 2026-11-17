@@ -1229,6 +1229,33 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (hd6, 2026-11-17) Still 208/136. What pass 2 needs (journal 2026-11-17-hd6). After the first drop the colourer runs
+// on down one list, and it doesn't start again. `this`'s first-part piece (168) takes ebx. Its piece over group 5 (117,
+// free ebx ebp) takes ebp: that piece runs from the x87 blocks through the join, the 370 test, the Type chain, the
+// refusal chain and the switch. pPlayerPed's group-5 piece (105, only ebx left) then takes ebx. That pick hands
+// back, and the constant 370 is dropped. 370 is range 13 (constant bucket 50, prio -113), not range 21, which is the
+// constant 4. Pass 1 ends at $T52891's ebx pick (prio -2), before it reaches 370. The constant 6 (range 14, -182) is
+// dropped at the same time, and a piece of it then takes ebx in the Type chain (`mov ebx, 6`), where the original has
+// immediates. 370 has the lowest priority, so it gets ebx only if no piece that overlaps its range (the 370 test to the
+// jetpack test) holds ebx when its turn comes. In the original nothing else does: `this` is in memory at the 370 test
+// (tv2048 rebuilt in edi), in esi over the Type chain and Frenzy arm, reloaded into scratch registers in the refusal
+// chain, and in ebx only from the shake test on (457d75). pPlayerPed is reloaded in the weapon block and the refusal
+// chain, and is in ebp from 457e23. So the original cuts `this` and pPlayerPed where the refusal chain ends (the
+// shake test's `if (bPickedUp)`, B216), and `this` again where the Type chain starts (B149). Our group 5 runs through
+// both places. In the group path, B216 leaves its predecessors' group only if that group's union covers all of its free
+// candidates (ecx edx ebx ebp esi). Group 5 leaves out only ebp, and in pass 1 ebp is held only by the mine loops'
+// ranges and by tv2437 (&m_WeaponSlots[Slot], group 6). The refusal head (B196) always takes its first predecessor's
+// group, which is the edge block of the Type-chain failures (group 5), never the weapon block's end (B192, group 6).
+// None of these moved pass 2 (the same three picks): the jetpack call `!= NULL`, the refusal chain as else-ifs, under
+// `if (!bPickedUp) ; else` or with a pPlayerPed copy (224), the shake test the same way, the 370 test nested two ways or
+// braced, the bDoPreRender and 370 tests merged with `||` or as else-if (210), the Type chain as nested ifs or with its
+// last test split off, the weaponType range test nested, PlayersWeaponInSlot read directly (224), the second
+// WeaponForModel at the top of its block (208/141), `CollectPickupBuffer == 0 ||` folded into the 1500 test or that
+// test as an else-if (210), and the revenue test as `!(>= 10.0f)` (210). `bPickedUp = bPickedUp && !bDoPreRender...`
+// (257) and `if (bPickedUp && pObject->m_nObjectFlags...)` (265) change pass 1 instead. Android's save-game form
+// (`(== || == ||) && (!Can || pPlayerVehicle)`, then the plain arm in an else, with or without `== true`) gives 328/207
+// with one `&&` and 269/194 nested. libGTASA's rows, checked again: 1282 has :10, :28 and :43, then 1284:11 three
+// times, and then a branch into the bribe arm's shared code (31dbb2). So nothing there backs the nested test.
 // (hd4, 2026-11-17) 208/136 (from 281/147), byte for byte the same up to the bDoPreRender test (457969), with the plain
 // arm's distance test as two nested ifs. That form is not backed: libGTASA merged this test's code with the bribe arm's
 // (only 1284:11 has rows; the rest are line 1252's), so its rows can't say which form PC had, and Android writes one `&&`.

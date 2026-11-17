@@ -24,6 +24,8 @@ with a wine prefix of its own. On the base draft its object scores the same 281/
   coloured before the drop), or its FIRST grouped predecessor is in another group. In the base, the bDoPreRender join
   B143 has the z-test failure edge (B116, group 1) first and the xy-test failure edge (B141, group 5) second, so B143 and
   the whole weapon part stay in group 1. The symptom 2026-11-17-1249 now says this.
+  (Note, hd6: 370 is range 13, in constant bucket 50, at prio -113. Range 21 at -890 is the constant 4. 370 isn't in the
+  first drop at all, because pass 1 ends before it gets to 370. See 2026-11-17-2040-hd6.)
 - Nesting the distance test reorders that list. B143 then takes group 5, and the group-1 predecessors get kills at their
   ends. In pass 2 `this` takes ebx in the first part, as in the original (prio 168).
 - The rest is pass 2. `this`'s piece from the join on (117, free: ebx ebp) gets ebp, and pPlayerPed's weapon-part piece
