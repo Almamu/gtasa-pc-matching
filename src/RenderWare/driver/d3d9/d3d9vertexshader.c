@@ -12,6 +12,10 @@
    colouring off). Android's driver is OpenGL, so only RenderWare's names carry over: function and global names are
    the SDK object's symbols, and the bodies come from the asm */
 
+/* The file's RCS id, as every SDK source has one ahead of its code (rpdbgerr.c's form); the exe holds this one at
+   8751d8, right ahead of _rpD3D9GenerateVertexShader's constant statics, which line up with the exe's only after it */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pipe/p2/d3d9/d3d9vertexshader.c#1 $";
+
 /* How many vertex shaders the cache keeps */
 #define VERTEXSHADERCACHESIZE 256
 
@@ -247,111 +251,24 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
     return shader;
 }
 
-#ifdef NONMATCHING
-/* D3DX's shader assembler, for the draft below only */
+/* D3DX's shader assembler */
 #include "../../../../deps/dx90bsdk/sdk/Include/d3dx9shader.h"
 
 /* Writes a vertex shader for the descriptor in assembly, works out where its constants go (dispatch) and assembles
-   it. rpworld.lib's d3d9vertexshader.obj is NOT a later revision (an older note here said so): it's 67-96 masked
-   instructions off the exe, and it guides the statements and the names of the statics (TextArray, elements,
-   maskelements, replicateelements). From it, the condition codes (numTexCoords > 0), the skinning loops' mad arm
-   first, each light type's loop inside its count's test with the clamp written 4-first, the effect switch's case
-   order (ENVMAP ahead of BUMPENVMAP and BUMPMAP), the -1 offsets set ahead of the descriptor's fields, effect read
-   first of the five fields, and the six FAKEMATCH (#2898) parts below take it from 605 to 63 masked instructions
-   (registers and esp slots masked). With effect read first (the other 119 orders are all further off) the prologue
-   has the exe's registers throughout: desc in ebx up to the memset, then dispatch in esi, and no constant 1 in ebx.
-
-   Where it differs from the SDK's object (its text isn't available): the object tests the device's
-   D3DPRASTERCAPS_FOGRANGE (_RwD3D9DeviceCaps.RasterCaps & 0x100000) twice, before giving fog a range constant and
-   before writing "dp4 oFog"; the exe has neither test, so neither has this. The object also keeps modulateMaterial
-   in esi in the prologue, where the exe (and this) keep it in its frame slot. Everything else left is register
-   colouring, with the same statements in the same order: the exe keeps desc in eax from the prelit test into the
-   texture coordinate switch (reloading it after each rwsprintf), so the switch's first two arms load
-   RwEngineInstance into different registers and keep two rwsprintf calls, where this reloads desc in each arm and
-   cross-jumps the two calls into one (likely a piece of desc that VC6 leaves in memory here at weight 0 or below,
-   with three reloads against three uses); the spot lights' first loop keeps numLightsGroup in ebx in the exe and
-   on the stack here, where this gives ebx to the "+ 2 + i * 4" offset that it shares with "+ 1 + i * 4" (the exe
-   works out both from the "+ 3" counter at each use; every spelling of the three offsets compiles the same). Those
-   shift VC6's round-robin scratch picks, which gives most of the single-register differences further down, and one
-   frame slot (useTangents) is placed lower here than in the exe.
-
-   (r75c, 2026-11-16) VC6 colour log with the spill hook, on desc's piece from the prelit test to the switch's first
-   two arms. Its blocks are the same as the exe's (the prelit test, the three prints, the two flag tests, the switch
-   head and dispatch, the two arms; the default arm and the morphing test after the switch are other pieces in both),
-   and it comes up in the second round at prio 1 with weight -2 and eax, ecx and edx free. -2 is 2 for each of its
-   three uses less 2 for each of its four loads (the entry plus one reload per print), so VC6 leaves it in memory and
-   splits it at its loads. It needs weight 1 or more, i.e. two more references to desc inside it that make no code.
-   Probes (volatile byte reads, not kept) show it: one read before the useNormals test and one before the useTangents
-   test give weight 2, and desc takes eax through the whole stretch with the exe's registers for all three prints
-   (rotor "dac"); a read placed after a print's rwsprintf, in the call's block, adds nothing. One read at the switch
-   head alone (weight 0) splits it so that the arms' piece takes eax: the two calls stop being cross-jumped and the
-   RwEngineInstance rotor matches the exe's from the first arm to the end of the function (238 -> 213 masked, the
-   probe's own load included). Splitting the texcoord0 case into three arms with the same body also gives weight 2 and
-   eax at the prelit test, but VC6 keeps the extra arms. Adding the SDK object's two FOGRANGE tests makes everything up
-   to the prelit test equal to the SDK object register for register, but desc still isn't in eax there, so the SDK's
-   text differs from this inside the stretch too. Without effect on the weight: the switch's case order (any of the
-   three arms first), the tangent test nested inside the normal one, `!= 0` on prelit, `>= 2` on the DUAL arm.
-   useTangents' slot: the exe's frame from 0x08 up is useNormals, numWeights, the two -1 offsets, modulateMaterial,
-   effect, fogMode, useTangents, normalizeNormals; this puts useTangents right after useNormals. Moving its declaration
-   (first, after the five fields, after offset, between the fields) only reorders the initialising stores.
-
-   (r75d, 2026-11-16) 266 -> 68 masked (cut copy: 238 -> 38, and 222 -> 58 against the SDK object). No natural text
-   gives desc the two references it needs: every code-free reference is folded before the weights are counted, the
-   exe has no extra instruction anywhere in the stretch, there's no SDK text and Android has no D3D9 code, and the
-   natural forms that carry code (switch (desc->effect), `useNormals && desc->normals` on one or both flag tests) are
-   all further off. So two tagged volatile reads stay: one before the useTangents test and one at the switch head.
-   Of all 21 placements of one or two reads (before the prelit, useNormals or useTangents test, at the switch head,
-   in either arm), these two give the stretch the exe's registers but for one rotor pick (the read's own byte
-   register moves the tangent print's RwEngineInstance load from ecx to edx). The pair named in r75c's note (before
-   the useNormals and useTangents tests) is weight 2 too but pulls the default arm into the piece (+37). The spot
-   loop has the same kind of cause: in the first round its numLightsGroup piece (prio 276) loses ebx to the
-   "+ 2 + i * 4" temp (prio 384; it's a common subexpression of the "+ 3" counter less 1, with "+ 1" taken from it),
-   and VC6's drop takes numLightsGroup's last free register. prio here is each reference times its block's weight
-   (ranges times loop depth) less the weights of the blocks it is only live through, so one more reference in the
-   inner loop's body (block weight 64) gives numLightsGroup 404 and ebx; the temp then gets no register and VC6 works
-   out both offsets from ebp ("+ 3") as the exe does. Every spelling of the offsets compiles the same, so the
-   reference is a third tagged volatile read, placed before the "dp3 r7.w" print (of the eight places in the body,
-   the one that moves the fewest instructions). With it numLightsGroup leaves the frame and the whole function's
-   registers match the exe's apart from the reads themselves and the scratch picks right after them (the tangent
-   print's RwEngineInstance load, and eax for edx in the spot loop's "+ 2" lea).
-   Left: the reads (3 instructions, 4 picks) and the frame, which now has the exe's 14 slots but other
-   pairings: here useNormals shares with base, numLights with useTangents, and numLightsType with numWeights and
-   offset; in the exe useNormals shares with the directional constant (the slot it sets to 6), numLights with
-   numWeights, useTangents with base and numLightsType with normalizeNormals.
-
-   (r75e, 2026-11-17) The spot loop's read is gone and the frame is the exe's. The spot loop takes the light's first
-   constant into offset and writes the other two as offset + 1 and offset + 2 (tagged above): VC6 then forms no
-   "+ 2" temp, numLightsGroup keeps ebx and the loop is the exe's instruction for instruction with no extra
-   reference. The frame came from the exe's slot sharing read through VC6's packer (each local goes, in reference
-   order, into the newest slot it doesn't conflict with): base (12 memory references) can only sit in useTangents'
-   slot (4) if it is not one variable with 12 references but three with 4 each, so numLightsType, base and
-   numLightsGroup are declared in each light type's block, as the exe's slots show (numLightsType then joins
-   normalizeNormals, numLights numWeights and the directional constant useNormals). useNormals and useTangents are
-   declared ahead of normalReg, the order of the exe's zero stores. Cut copy: 38 -> 33 masked and 124 -> 47 raw,
-   which is the two desc reads, the one rotor pick after them and relocations. The desc reads still have no
-   code-free replacement: copies of desc are propagated, and dead reads, empty ifs, `desc = desc`, `x && x` and
-   `?:` forms are all folded before the weights are counted (the piece stays at weight -2).
-
-   (r75f, 2026-11-17) #2993's identical-arms `?:` (whose merged value VC6 doesn't forward) doesn't carry over here.
-   With the two reads taken out (59 masked on the cut copy), every form below compiles to the same object as no reads
-   at all, and the colour log gives desc's piece the same prio 1 and weight -2: `desc = c ? desc : desc;` before the
-   tangent test and at the switch head with c = desc, useNormals, useTangents, effect, pText, numWeights or fogMode;
-   `desc ? &desc[0] : &desc[0]` into desc or into a pointer local that the prelit test and both arms read;
-   `(const RwUInt8 *)desc + 1` arms (the shape #2993 used, address arms off the condition) into a byte pointer for the
-   arms' numTexCoords tests; `if (desc ? useTangents : useTangents)` and `switch (desc ? effect : effect)`. VC6 also
-   forwards a pointer local set from desc at the prelit test and again after each of the three prints (merges of copies
-   are forwarded as well), with or without a round trip through RwUInt32 or `^ 0`. And an if/else with identical arms
-   on desc round the tangent test, or `useTangents && desc` with an `else if (useTangents)` copy, fold too. Only a `?:`
-   with arms VC6 can't match (useTangents ? desc : (const ... *)(RwUInt32)desc) is kept, as code (786 raw). In #2993
-   the `?:` came right before an `uvAnim != NULL` test of the same value, which likely takes the `?:`'s test; this
-   stretch has no test of desc to take one, so a `?:` on desc that's kept would add a test the exe doesn't have. */
+   it. rpworld.lib's d3d9vertexshader.obj (an older build, two fog range tests and the colouring apart) guides the
+   statements and the statics' names and sections: TextArray, elements, and the two pointer tables as const arrays
+   in .rdata after the file's rcsid, as both the object and the exe have them. The parts no text backs are tagged
+   FAKEMATCH (#3010), the last of them the texture coordinate switch's first case group written as three arms:
+   VC6 colours before it merges the identical tests, so the two copies give desc the references in call-free blocks
+   that keep it in eax from the prelit test into the switch, as in the exe (symptom 2026-11-13-1501). The drafts'
+   notes on how that was found are in git history before this change. */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
     static RwChar TextArray[4096];
     static const RwChar elements[4] = {'x', 'y', 'z', 'w'};
-    static const RwChar *maskelements[4] = {"x", "xy", "xyz", "xyzw"};
-    static const RwChar *replicateelements[4] = {"xxx", "yyy", "zzz", "www"};
+    static const RwChar *const maskelements[4] = {"x", "xy", "xyz", "xyzw"};
+    static const RwChar *const replicateelements[4] = {"xxx", "yyy", "zzz", "www"};
 
     RwBool useNormals = FALSE;
     RwBool useTangents = FALSE;
@@ -438,7 +355,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
     if (effect != rwD3D9VERTEXSHADEREFFECT_NONE)
     {
-        /* FAKEMATCH (#2898): a local the object's register shows across the byte store, name invented */
+        /* FAKEMATCH (#3010): a local the object's register shows across the byte store, name invented */
         const RwUInt32 numConstantsEffect = D3D9NumConstantsEffect[effect];
 
         if (numConstantsEffect != 0)
@@ -497,19 +414,27 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
         pText += rwsprintf(pText, "dcl_normal0 v3\n");
     }
 
-    /* FAKEMATCH (#2898): a volatile read of desc here and at the switch (two more references in blocks without a
-       call), so desc's piece from the prelit test to the switch arms has weight 2 and stays in eax as in the exe */
-    *(volatile RwUInt8 *)desc;
     if (useTangents)
     {
         pText += rwsprintf(pText, "dcl_tangent0 v13\n");
     }
 
-    *(volatile RwUInt8 *)desc;
     switch (effect)
     {
+        /* FAKEMATCH (#3010): the first case group as three arms whose tests VC6 merges back into one (the exe's), so
+           desc has two more references in call-free blocks and stays in eax from the prelit test to here */
         case rwD3D9VERTEXSHADEREFFECT_BUMPMAP:
+            if (desc->numTexCoords <= 0)
+            {
+                break;
+            }
+            goto texcoord0;
         case rwD3D9VERTEXSHADEREFFECT_ENVMAP:
+            if (desc->numTexCoords <= 0)
+            {
+                break;
+            }
+            goto texcoord0;
         case rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP:
         case rwD3D9VERTEXSHADEREFFECT_DUALREPLICATE:
         case rwD3D9VERTEXSHADEREFFECT_UVANIM:
@@ -517,6 +442,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
         case rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP:
             if (desc->numTexCoords > 0)
             {
+            texcoord0:
                 pText += rwsprintf(pText, "dcl_texcoord0 v5\n");
             }
             break;
@@ -774,13 +700,15 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             /* Directional lights, four at a time */
             if (desc->numDirectionalLights)
             {
+                /* FAKEMATCH (#3010): the count, base and group declared in each light type's block (here and in the
+                   point and spot blocks), as the exe's slot sharing shows: base is three variables, not one */
                 RwUInt32 numLightsType, base, numLightsGroup;
 
                 numLightsType = desc->numDirectionalLights;
 
                 for (base = 0; base < numLightsType; base += 4)
                 {
-                    /* FAKEMATCH (#2898): the object sets the constant up after the loop's guard and steps it by 8
+                    /* FAKEMATCH (#3010): the object sets the constant up after the loop's guard and steps it by 8
                        with base, as a strength-reduced base * 2 does */
                     constant = RWD3D9VSCONST_LIGHTS_OFFSET + 1 + base * 2;
                     numLightsGroup = 4;
@@ -887,7 +815,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                     for (i = 0; i < numLightsGroup; i++)
                     {
-                        /* FAKEMATCH (#2898): the light's first constant in offset, with the other two as offset + 1
+                        /* FAKEMATCH (#3010): the light's first constant in offset, with the other two as offset + 1
                            and + 2, so VC6 has no "+ 2" temp to give ebx and keeps numLightsGroup there as the exe
                            does; the direct "offsetSpotLights + K + i * 4" spellings all leave it on the stack */
                         offset = offsetSpotLights + 1 + i * 4;
@@ -1226,7 +1154,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     /* Assemble it */
     if (SUCCEEDED(D3DXAssembleShader(TextArray, pText - TextArray, NULL, NULL, D3DXSHADER_SKIPVALIDATION, &code, NULL)))
     {
-        /* FAKEMATCH (#2898): a local for the call the object makes ahead of pushing &shader, name invented */
+        /* FAKEMATCH (#3010): a local for the call the object makes ahead of pushing &shader, name invented */
         const RwUInt32 *function = (const RwUInt32 *)code->lpVtbl->GetBufferPointer(code);
 
         RwD3D9CreateVertexShader(function, &shader);
@@ -1239,7 +1167,6 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
     return shader;
 }
-#endif
 
 /* The version chain only picks D3D9UseVersion, and the constants' limit is set once after it, under a test of the
    version picked: VC6 threads the jumps (the 0 arm straight to the return, the others into the first arm's copy of
