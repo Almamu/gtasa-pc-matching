@@ -183,79 +183,13 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
 }
 
-#ifdef NONMATCHING
-// (bbc, 2026-11-17) MainVecPerp is now written ahead of the two ABS sums (Android has it after them, and libGTASA has no
-// row for it either way, as asm27 says): 409 -> 181 bytes, and the `fld; fchs; fstp` and every corner store fall into the original's places. What's left is the two
-// sphere-loop SIB swaps (5f2213, 5f230d/5f2310, asm14's rank note) and `lea ecx, [esp + 60h]` (&center for
-// world_center.FromMultiply), which cl schedules at the top of the join block (5f23d7) where the original has it right
-// before its `push ecx`, between the z member's `fmul` and `fstp`. For that lea, tried: `0.5f * (...)`, `(bbmin +
-// bbmax)`, brackets round the whole product, `const CVector center`, `/ 2.0f` (+4), `center = ...` after the declaration
-// and `center *= 0.5f` (both much worse), the temporary passed straight to FromMultiply (much worse), world_center
-// declared first or at the block's top, and the lengths and sizes as plain `float` (the DWARF's): no change. Removing
-// the else block's own `int i;` fixes both SIB swaps but flips three other operand orders (200 bytes); moving it first
-// among that block's locals changes nothing.
-// (asm27, 2026-11-16) With registers and esp slots masked: 34 lines, and none is a statement difference. The original
-// has MainVecPerp's `fld; fchs; fstp` between the Offset blocks' last store and the ABS tests, where this has it after
-// them, though libGTASA has no row for MainVecPerp between 517/518 (the ABS sums) and 521 (corners[0]). The rest is the
-// corners' stores (`lea [.. + 0ch]`, `+ 18h`, `+ 24h` and the member copies) scheduled at other places, and the
-// sphere loop's `lea`. No change made.
-// (steam3, 2026-11-14) Steam's VC10 build (60ddc0, `likely` pair: same calls and shape, 1099 against 1093 instructions)
-// stores the FLT_MAX bounds before it computes ped_base and ped_top, and sums OffsetWidth as Android writes it
-// (Width1 + Width2): both written so, VC10 166 -> 148 against Steam and cl 13 29 -> 23 masked. The rest of VC10's
-// difference is x87 operand order in the Offset products and the corners (Steam loads the matrix member first); a
-// greedy search over every Offset statement's operand and term orders (VC10 only) found nothing better, and the
-// statements are Android's columns, so that looks like the compilers', not the source.
-// the setup of the object branch differs: the original keeps the FLT_MAX vectors in stack slots and has a word test in ax
-// Also tried (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
-// (ch17, 2026-11-13) The height test reads a constant of the file, not the 6.0f literal: 86c6a8, right after
-// ms_fTargetRange (86c69c), ms_fInAirOffset (86c6a0) and ms_fClearTargetSearchDistance (86c6a4). Android folds it and
-// has no name for it, so it's a placeholder, defined here while only the draft reads it.
-// (free3, 2026-11-13) 2487 -> 2265 bytes. The FLT_MAX bounds are immediates stored straight into bbmin's and bbmax's
-// members z, y, x (no temporary), which is a chained assignment, not Android's CVector(...) copies. What's left is
-// mostly the twelve Min/Max updates: the original stores in BOTH outcomes (`jp L; fstp st(0); fld [bbmin.x]; L: fstp
-// [bbmin.x]`), where CMaths::Min's `?:` lets cl turn `x = Min(x, v)` into a conditional store. A Min/Max written as
-// `if (a < b) return a; return b;` gives exactly the original's code (411 bytes left, bbmin in the original's slot,
-// then a commuted lea and the corners' float order), but that body in Maths.h breaks matched functions elsewhere,
-// and the `?:`, swapped-operand, MIN/MAX-macro and reference-returning forms all make the conditional store. So the
-// original's update here is some other inline (a box-extending helper?) that nothing else in the binary shows yet.
-// (minmax, 2026-11-14) It's CMaths::Min/Max after all: libGTASA's rows show the original's Min and Max ARE that if
-// and two returns (FAKEMATCH #2426). With them in Maths.h this draft goes from 186 to 41 masked differences.
-// (solo38, 2026-11-14) Maths.h has them now: 2265 bytes to 411.
-// (x8g, 2026-11-14) line-diff (line-diff-fixup's text) has only spacing left: every line pairs with the original's in
-// order with the same columns, and the DWARF's inlines (GetMatrix, GetColModel, GetModelIndex, GetCollisionData,
-// GetType, the twelve CMaths::Min/Max, the CVector operators) are all called here, so no missing getter or node. The
-// 29 masked hunks: two `lea`/`fld` SIB swaps (5f2213, 5f230d: SecuROM's, the function is rewritten), bbmax's
-// `fld [G]; fadd [local]` operand order, a `lea ecx, [esp + 60h]` and two stores' places, MainVecPerp's
-// `fld; fchs; fstp` scheduled ahead of the corners' loads in the original, and two float slots ([esp + 14h] and
-// [esp + 18h]) read the other way round in the corners.
-// (asm14, 2026-11-16) The commute log has the sphere loop's address after strength reduction as `add tv2068
-// [tv1376+0]`, ranks 0x500 against 0x0008: the induction temporary (i * 20, ebx) outranks the m_pSphereArray load, so
-// it's the base. The original's array-first order needs tv2068 at a multiple of 1024 (rank 0: 20 temporaries fewer
-// ahead of it, or 1004 more). Not tried, as the other hunks are still open.
-// (asm12, 2026-11-16) Correction to x8g: the two SIB swaps aren't SecuROM's. It patched only one instruction of this
-// function, the `sub esp, 84h` at 5f1fa0 (`nop; jmp` to its stub in the cracked exe, config/rewritten.csv
-// 5f1fa0-5f1fa6), which this draft already gives; everywhere else a patched function is cl's byte for byte (#2526's
-// table), so `lea eax, [edx + ebx]` (5f2213) and `fld [edx + ebx]; lea ecx, [edx + ebx]` (5f230d) are cl's operand
-// order (the sphere loop's array pointer as the base), real differences like the rest, and not --equivalent's.
-// (asm23, 2026-11-16) libGTASA's column gaps give the original's operand orders in three places where they differ from
-// Android's. Each OffsetWidth1 line has `MainVec.x * mat.yy` (or `mat.yx`) first: the multiply is at 484/497/510:41,
-// 3 characters later than `mat.yy *` gives. Each TotalSize line is `float TotalSizeX = LengthXProj * SizeBBX * 2.0f;`:
-// the multiply is at 466:34 and the doubling at :44. The sizes and lengths are plain `float` in the DWARF. The middle
-// operator of each Offset line has 3 characters on each side (aligned text, no room for brackets). All of these
-// together leave the draft at 23 masked, as cl ranks the operands of a `*` or `+` itself, so none is applied.
-// (dA, 2026-11-16) Pass 18's levers have no site here. Every DWARF local is declared in this text at its block (the
-// function's `i`, which the DWARF has as const 0, is the corners loop's), the inlined operators sit on the lines this
-// text has them on (462, 479-480, 492-493, 505-506, 521-524; the corners' two products once each, as clang's CSE leaves
-// them), and the DWARF's `int i;` is at 395 with the box loop's row at 396, so the FLT_MAX stores have no line after the
-// locals as in Android's text: they're in the row-less 381-388, ahead of ped_base (389), as written here. Both sphere-loop swaps (5f2213, 5f230d) come from the same
-// address after strength reduction (array + i * 20, reloaded from pColData after FromMultiply), so it stays by index.
-// (bb2, 2026-11-16) The other hunk: center's `lea ecx, [esp + 60h]` for FromMultiply, which the original has just
-// before its `push ecx` (after the last centre product, ahead of that product's `fstp`), comes out second in the
-// radius block here, and the 4 bytes shift the rest. It stays there with the sum's operands turned round, `0.5f *` first,
-// `const`, world_center declared first, and the centre moved ahead of the SizeBB lines (179 bytes, the same 65 lines).
-// Passing the sum to FromMultiply as a temporary is 2681. No change made.
+// The four brackets are libGTASA's columns: is_tall's line (372) has its first load at column 46 and `-` at 48, the
+// second load at 76 and `>` at 79, so two `(` open before the first operand and one `)` follows the second; each
+// LengthProj line (454-456) has its loads and `*`s one column right of the unbracketed text. They move C2's late
+// temporaries (the sphere array's pointer goes from 0 to 1 mod 4 and becomes the base of `[edx + ebx]`) and the join
+// block's scheduler region edge (center's `lea` lands next to its `push`). The operand orders are Android's, which
+// the columns back. The 6.0f is a constant of the file (86c6a8), right after ms_fClearTargetSearchDistance; Android
+// folds it and has no name for it, so it's a placeholder.
 static const float unk_86c6a8 = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
@@ -277,7 +211,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
         CCollisionData *pColData = colModel.GetCollisionData();
 
-        bool is_tall = colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z > unk_86c6a8;
+        bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > unk_86c6a8);
 
         if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
             (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
@@ -287,6 +221,8 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         }
         else
         {
+            // FAKEMATCH (#3005): the original stores the immediates straight into z, y, x, where Android copies
+            // CVector(FLT_MAX, ...) after the declarations (2491 bytes off); libGTASA has no rows on 384-388
             bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
             bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
 
@@ -355,21 +291,21 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         bbmax.y += ms_fPedNominalRadius;
         bbmax.z += ms_fPedNominalRadius;
 
-        const float LengthXProj = mat.xx * mat.xx + mat.yx * mat.yx;
-        const float LengthYProj = mat.xy * mat.xy + mat.yy * mat.yy;
-        const float LengthZProj = mat.xz * mat.xz + mat.yz * mat.yz;
+        float LengthXProj = (mat.xx * mat.xx + mat.yx * mat.yx);
+        float LengthYProj = (mat.xy * mat.xy + mat.yy * mat.yy);
+        float LengthZProj = (mat.xz * mat.xz + mat.yz * mat.yz);
 
-        const float SizeBBX = (bbmax.x - bbmin.x) * 0.5f;
-        const float SizeBBY = (bbmax.y - bbmin.y) * 0.5f;
-        const float SizeBBZ = (bbmax.z - bbmin.z) * 0.5f;
+        float SizeBBX = (bbmax.x - bbmin.x) * 0.5f;
+        float SizeBBY = (bbmax.y - bbmin.y) * 0.5f;
+        float SizeBBZ = (bbmax.z - bbmin.z) * 0.5f;
 
         CVector center = (bbmax + bbmin) * 0.5f;
         CVector world_center;
         world_center.FromMultiply(mat, center);
 
-        const float TotalSizeX = SizeBBX * LengthXProj * 2.0f;
-        const float TotalSizeY = SizeBBY * LengthYProj * 2.0f;
-        const float TotalSizeZ = SizeBBZ * LengthZProj * 2.0f;
+        float TotalSizeX = LengthXProj * SizeBBX * 2.0f;
+        float TotalSizeY = LengthYProj * SizeBBY * 2.0f;
+        float TotalSizeZ = LengthZProj * SizeBBZ * 2.0f;
 
         float OffsetLength, OffsetLength1, OffsetLength2;
         float OffsetWidth, OffsetWidth1, OffsetWidth2;
@@ -384,7 +320,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             MainVec.Normalise();
 
             OffsetLength1 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
-            OffsetWidth1 = SizeBBY * (mat.yy * MainVec.x - MainVec.y * mat.xy);
+            OffsetWidth1 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
             OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
             OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
         }
@@ -396,7 +332,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             MainVec.Normalise();
 
             OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
-            OffsetWidth1 = SizeBBX * (mat.yx * MainVec.x - MainVec.y * mat.xx);
+            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
             OffsetLength2 = SizeBBZ * (MainVec.y * mat.yz + MainVec.x * mat.xz);
             OffsetWidth2 = SizeBBZ * (MainVec.x * mat.yz - MainVec.y * mat.xz);
         }
@@ -408,11 +344,13 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             MainVec.Normalise();
 
             OffsetLength1 = SizeBBX * (MainVec.y * mat.yx + MainVec.x * mat.xx);
-            OffsetWidth1 = SizeBBX * (mat.yx * MainVec.x - MainVec.y * mat.xx);
+            OffsetWidth1 = SizeBBX * (MainVec.x * mat.yx - MainVec.y * mat.xx);
             OffsetLength2 = SizeBBY * (MainVec.y * mat.yy + MainVec.x * mat.xy);
             OffsetWidth2 = SizeBBY * (MainVec.x * mat.yy - MainVec.y * mat.xy);
         }
 
+        // FAKEMATCH (#3005): ahead of the ABS sums, where Android has it after them (228 bytes off); libGTASA has no row
+        // for it, and cl doesn't move a statement across the blocks each ABS's `jp` makes
         MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
 
         OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
@@ -428,7 +366,6 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
 
     return true;
 }
-#endif
 
 void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(const float fHeight, CEntity &entity, CVector *out_normals,
                                                           float *out_ds)
