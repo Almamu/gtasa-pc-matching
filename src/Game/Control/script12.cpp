@@ -86,6 +86,8 @@
 
 // Android's is inline in PedModelInfo.h, comparing with 0 (which gives neg/sbb in place of the copy's setne, 474600);
 // it's defined here for the same reason as CCamera's script helpers below
+// FAKEMATCH (#3046): libGTASA has this body in PedModelInfo.h (line 94); defined here, likely to steer the header's
+// symbol counts
 inline bool CPedModelInfo::GetFlag(uint32 type)
 {
     return m_flags & (1 << type);
@@ -1020,26 +1022,36 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 // cHandlingDataMgr::LoadHandlingData and CEventHandler::ComputePotentialPedCollideResponse are sensitive to
 // (docs/symptoms/2026-11-09-1440-a-header-flips-two-reloads.md).
 // ProcessCommands2300To2399 calls the first two out of line.
+// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 969); defined here, likely to steer the header's symbol
+// counts
 inline bool CCamera::IsCamTrackScriptRunning()
 {
     return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
 }
 
+// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1004); defined here, likely to steer the header's symbol
+// counts
 inline bool CCamera::IsCamMoveScriptRunning()
 {
     return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
 }
 
+// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1010); defined here, likely to steer the header's symbol
+// counts
 inline void CCamera::PersistLookAt(bool bSet)
 {
     m_bPersistCamLookAt = bSet;
 }
 
+// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1011); defined here, likely to steer the header's symbol
+// counts
 inline void CCamera::PersistPosition(bool bSet)
 {
     m_bPersistCamPos = bSet;
 }
 
+// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1012); defined here, likely to steer the header's symbol
+// counts
 inline void CCamera::PersistFOV(bool bSet)
 {
     m_bPersistFOV = bSet;

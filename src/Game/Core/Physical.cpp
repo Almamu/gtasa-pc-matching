@@ -42,6 +42,8 @@
 
 // Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
 // `CTimer::GetTimeInMilliseconds() + unk_8c8148` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
+// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117); defined here, likely to steer the header's symbol
+// counts
 inline CVector operator*(const CVector &v1, const CVector &v2)
 {
     return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
@@ -79,11 +81,15 @@ static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
 static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
 static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
 }
 
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
+// counts
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();

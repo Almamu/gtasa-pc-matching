@@ -25,12 +25,16 @@
 #include "../Vehicles/Vehicle.h"
 
 // CCollisionEventScanner's inline (Android's PedIntelligence.h), defined where its copy is (5f0030)
+// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 826); defined here, likely to steer the header's
+// symbol counts
 inline void CCollisionEventScanner::SetHitByCar()
 {
     m_bAlreadyHitByCar = true;
 }
 
 // CPedIntelligence's (Android's PedIntelligence.h declares it), defined where its copy is (5f0040)
+// FAKEMATCH (#3049): libGTASA declares it in PedIntelligence.h (line 1431) with no body anywhere; defined here, not in
+// the class's header, likely to steer the header's symbol counts
 inline CCollisionEventScanner *CPedIntelligence::GetCollisionScanner()
 {
     return &m_collisionEventScanner;

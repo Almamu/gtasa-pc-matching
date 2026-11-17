@@ -28,11 +28,15 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8510f0-851190, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
 }
 
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
+// counts
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
@@ -221,8 +225,10 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         }
         else
         {
-            // FAKEMATCH (#3005): the original stores the immediates straight into z, y, x, where Android copies
-            // CVector(FLT_MAX, ...) after the declarations (2491 bytes off); libGTASA has no rows on 384-388
+            // FAKEMATCH (#3005): the chained member stores only. The original stores the immediates straight into z, y,
+            // x, where Android copies CVector(FLT_MAX, ...) (2491 bytes off, here or after the declarations). The
+            // place is backed: libGTASA's DWARF has ped_base to i on 389-395 and the box loop on 396, so nothing
+            // follows the declarations, while 384-388 have no rows
             bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
             bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
 

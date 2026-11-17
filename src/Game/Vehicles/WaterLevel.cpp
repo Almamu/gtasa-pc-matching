@@ -37,14 +37,20 @@
 
 // Android has these in Vector2D.h; there, they changed the matching build's code in EventHandler.cpp and Stats.cpp.
 // TaskJumpFall.cpp has its own copies too
+// FAKEMATCH (#3052): libGTASA has this body in Vector2D.h (line 46); defined here, likely to steer the header's symbol
+// counts
 inline CVector2D operator*(float f, const CVector2D &v)
 {
     return CVector2D(f * v.x, f * v.y);
 }
+// FAKEMATCH (#3052): libGTASA has this body in Vector2D.h (line 47); defined here, likely to steer the header's symbol
+// counts
 inline CVector2D operator*(const CVector2D &v, float f)
 {
     return f * v;
 }
+// FAKEMATCH (#3052): libGTASA has this body in Vector2D.h (line 48); defined here, likely to steer the header's symbol
+// counts
 inline CVector2D operator/(const CVector2D &v, float f)
 {
     return v * (1.0f / f);

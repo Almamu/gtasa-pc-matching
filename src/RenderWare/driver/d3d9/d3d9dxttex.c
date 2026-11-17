@@ -7,8 +7,8 @@
 #include "../../src/plcore/baerr.h"
 
 /* The D3D9 driver's DXT textures (the SDK's driver/d3d9/d3d9dxttex.obj in rwcore.lib, stamped 48 build 9044, which has
-   the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). Partial: the DXT1 decompressor and
-   RwD3D9RasterStreamReadDDS are drafts. Names are the SDK object's symbols. The decompressors are the usual DXT
+   the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). RwD3D9RasterStreamReadDDS matches with
+   invented parts (FAKEMATCH #3039). Names are the SDK object's symbols. The decompressors are the usual DXT
    decoding: per 4x4 block, two 565 end colours and 2-bit indices, with DXT3's explicit and DXT5's interpolated alpha
    blocks before them */
 
@@ -554,7 +554,6 @@ DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlo
 /* sub_81f360, a draft below */
 RwRaster *RwD3D9RasterStreamReadDDS(RwStream *stream);
 
-#ifdef NONMATCHING
 
 #include "d3d9convrt.h"
 
@@ -613,74 +612,31 @@ struct DDS_HEADER
     (DDS_CUBEMAP_POSITIVEX | DDS_CUBEMAP_NEGATIVEX | DDS_CUBEMAP_POSITIVEY | DDS_CUBEMAP_NEGATIVEY |                   \
      DDS_CUBEMAP_POSITIVEZ | DDS_CUBEMAP_NEGATIVEZ)
 
-/* The decompressors above (drafts) */
+/* The decompressors above */
 RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 void _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 
-/* (zcmp, 2026-11-14) The zero-compare scan's hunk against the SDK object (`cmp esi, ebx` there) sits in code the
-   SDK's revision has and this one doesn't (2040 instructions against 1784), so it says nothing here: compare with
-   the exe instead, as the note below does */
-/* (rwinl, 2026-11-14) Inline verdicts: against the exe (the SDK object is a later revision), 73 calls each, the same
-   named callees, only the vtable calls' registers differ (70 instructions off with registers masked). */
-/* Rockstar's version of the SDK's function: the SDK object's has palettised (P8) textures, more luminance formats and
-   _rwD3D9ImageFindFormat for the converted raster's format, where this one has A2R10G10B10, A2B10G10R10 and
-   A16B16G16R16 and picks the converted raster's format itself. What it shares with the SDK's is the same code.
+/* Rockstar's version of the SDK's function: the SDK object's (a later revision) has palettised (P8) textures, more
+   luminance formats and _rwD3D9ImageFindFormat for the converted raster's format, where this one has A2R10G10B10,
+   A2B10G10R10 and A16B16G16R16 and picks the converted raster's format itself. What it shares with the SDK's is the
+   same code, hunk by hunk (#2897).
 
-   A draft: 0x169f bytes against the original's 0x16b0, 1779 instructions each, 98.8% of them the same in the same
-   order (by mnemonic), but the registers are the original's with esi, edi and ebp rotated wherever
-   raster, isCubeMap and the FOURCC path's convert are live (the original has raster in esi, convert and rasExt in edi
-   and isCubeMap in ebp; VC6 gives this convert esi, isCubeMap edi and raster ebp, as the SDK object's version has
-   isCubeMap in edi). Declaration order, names, 32 more declarations before the function, raster = NULL and gotos for
-   the conversion path didn't move them. Besides that: the RGB cube map's R8G8B8 and X8R8G8B8 arms share their check
-   the other way round (the original's first arm jumps into the second's), the original keeps level in a slot of its
-   own above ddsh where VC6 puts it with numLevels, the pitch path computes the size in ecx before moving it to esi
-   (so it isn't shared with the FOURCC path's imul; fixed by m81 below), and the skip path loads _RwD3D9RasterExtOffset later */
-/* (fwd, 2026-11-17) Still 44 masked against the exe. Nothing round raster, convert and isCubeMap is a local-to-local
-   copy (they're set from calls and constants), so #2993's forwarding rule has little to work on. rasExt =
-   RASTEREXTFROMRASTER(raster) (raster plus a global offset) as `raster ? ... : ...` at any or all four sites folds
-   back to these bytes (raster is tested just before); under isCubeMap it keeps a compare (58-82 masked, worse).
-   `image = C ? resampled : resampled` (C = resampled, image, raster) folds too */
-/* (m81, 2026-11-16) The "later revision" note below is VERIFIED (75f0b0's turned out wrong; this one doesn't). With
-   registers and esp slots masked (helpers/mB/oc.py -M, xe.py -M), the SDK object is 614 instructions off the exe (2040
-   against 1784): 522 of them are whole blocks only one side has (422 SDK-only instructions: its palettised and
-   luminance code; 166 exe-only: the eight _rwD3D9CheckValidTextureFormat sites and the A2R10G10B10/A16B16G16R16
-   arms), and 92 are elsewhere. This draft is 44 off the exe the same way (2 of them only the masking of DDS_MAGIC's
-   immediate), and the SDK object agrees with the exe at 30 of its 32 differing hunks, but those are almost all the
-   rotated colours (raster, convert, isCubeMap) and their slots and scheduling, which the SDK's code (a different
-   function body) can't guide. Two forms it did settle: no (RwUInt8) cast in the three-colour tests (`and edx, 3;
-   cmp dl, 3` in both loops; the cast gave `mov dl, al; and dl, 3` in the full-block loop) and size before stride on
-   the pitch path (47 -> 44 masked). Tried without effect: the RGB cube arms' checks as if/else (the original's
-   R8G8B8 arm still jumps into the X8R8G8B8 arm's call, ours the other way round), and reusing the function's
-   numLevels/i for the DXT1 alpha scan's levels/level (worse: 70 -> 126 with registers unmasked) */
-/* (rwsweep, 2026-11-15) STRUCTURE: d3d9dxttex.obj is a later revision (#2312: 1214 off it, 2040 instructions against
-   our 1784, and its calls differ: it calls _rwD3D9ImageFindFormat and _rwD3D9FindCorrectRasterFormat where ours has
-   eight _rwD3D9CheckValidTextureFormat calls), so only the exe is a target; nothing here is a register or scheduling
-   gap */
-/* (arms, 2026-11-17) Still 208 / 101 masked against the exe. A generated sweep (29 sites: each statement after an
-   if/else chain written into every arm) finds one that moves the rotation: CreateTexture written in both arms of the
-   FOURCC path's levels test (202/61) gives isCubeMap ebp as in the exe, leaving raster and convert swapped, but the
-   levels select becomes two pushes. A second round on top of it gives nothing. VC6's log: raster (prio 108) finds only
-   ebx and ebp free, esi and edi taken by pixels (112) and the size/x/src ranges (144-192). */
-/* (rlab, 2026-11-17) 208 / 101 -> 9 / 3 masked against the exe (rank-drafts), all through #3012's lever and its
-   relatives (VC6 colours before it merges identical copies; symptom 2026-11-17-0609). Invented parts, each marked
-   `invented (rlab)` below, in the order they were found: (1) the DXT1 scan's `raster->height < 4` test copied into the
-   arm before it, its bodies reached through labels (208 -> 193 plain; isCubeMap takes ebp as in the exe); (2) the
-   FOURCC path's CreateTexture in both arms of a second, `levels > 1`, test: VC6 colours with two calls (raster esi,
-   convert and rasExt edi, as in the exe) and merges them and the test away (with the MIPMAP flag as the test the
-   merged code keeps an `and` and a `test`); (3) the skip path's `levelHeight == 0` test written in both arms of the
-   `levelWidth == 0` test; (4) the RGB cube map's R8G8B8 arm as a goto into the X8R8G8B8 arm's check; (5) the
-   FOURCC read's DXT arm as a goto into the first arm's read (the frame then packs as the exe's); (6) the DXT1 scan's
-   RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one (the exe's partial loop
-   jumps into the full loop's call); (7) the skip path's levelHeight computed before levelWidth; (8) an `ext` pointer
-   for the skip path's RASTEREXTFROMRASTER (its offset load moves ahead of the zero tests, as in the exe); (9) the
-   24-bit loop's src declared before dst. Left (9 instructions): the R8G8B8 arm's `push edi` ahead of its jump (ours
-   pushes after the label), and the skip path's two products, where the exe multiplies by levelHeight first: VC6 sorts
-   them by variable number (first IL reference), so levelWidth computed first gives that order but swaps the two
-   registers (20 / 3); declaration order and scope change neither. Tried without effect: a `?:` levels, the
-   CreateTexture shared through a label after one levels test (VC6 folds the empty test before colouring), the
-   width/height declarations' scopes, the DXT1 scan's declarations, and the label generator over every other join
-   (helpers/rlab/lgen.py, with greedy.sh). */
+   Matches (r81b, 2026-11-17) with seven invented parts, each tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
+   scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
+   label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
+   pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the RGB cube map's R8G8B8
+   arm written out in full and ending in a goto to the join, so cross-jumping keeps the X8R8G8B8 arm's copy (the
+   R8G8B8 arm pushes, then jumps into the other arm's call); in the skip path, a copy `w` of levelWidth for the block
+   sizes, whose dead initialiser makes it the first-referenced symbol (VC6 orders a commutative product's operands by
+   symbol number, so both products multiply by levelHeight first); and the `levelHeight == 0` test copied into the
+   `levelWidth == 0` arm through labels, which leaves rasExt edi as in the exe. One `RwStreamSkip(stream, size)` after
+   both size computations is natural: VC6 copies it into both arms, and the shared size web gives the compressed
+   path's `mov ecx, edx` before the push.
+
+   Where it differs from the SDK's text: the SDK object is a later revision with a different body, so only shared
+   hunks could guide the forms (#2897: no byte cast in the three-colour tests, size before stride on the pitch path).
+   The seven parts above have no backing in it. */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {
@@ -773,7 +729,8 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             if (isCubeMap)
             {
-                if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+                if ((_RwD3D9DeviceCaps.CubeTextureFilterCaps &
+                     (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
                     (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
                 {
                     levels = ddsh.dwMipMapCount;
@@ -800,21 +757,9 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     levels = 1;
                 }
 
-                /* the levels test again, with the call in both arms (invented, draft): VC6 colours with two calls
-                   (raster and convert take the exe's esi and edi) and merges the copies after, keeping only the test */
-                /* invented (rlab): the call in both arms of a second test, merged after colouring */
-                if (levels > 1)
-                {
-                    hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
+                hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
                                                         rasExt->d3dFormat, D3DPOOL_MANAGED,
                                                         (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
-                }
-                else
-                {
-                    hr = IDirect3DDevice9_CreateTexture(_RwD3DDevice, raster->width, raster->height, levels, 0,
-                                                        rasExt->d3dFormat, D3DPOOL_MANAGED,
-                                                        (LPDIRECT3DTEXTURE9 *)&rasExt->texture, NULL);
-                }
             }
 
             if (FAILED(hr))
@@ -833,12 +778,16 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             if (ddsh.ddspf.dwRGBBitCount == 24)
             {
                 format = D3DFMT_R8G8B8;
-                goto checkCube888; /* invented (rlab): the exe's R8G8B8 arm jumps into this one's check */
+                if (!_rwD3D9CheckValidCubeTextureFormat(format))
+                {
+                    return NULL;
+                }
+                pixelFormat = rwRASTERFORMAT888;
+                goto join888; /* FAKEMATCH (#3039): so the X8R8G8B8 arm's copy of the check is kept */
             }
             else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
             {
                 format = D3DFMT_X8R8G8B8;
-            checkCube888:
                 if (!_rwD3D9CheckValidCubeTextureFormat(format))
                 {
                     return NULL;
@@ -859,6 +808,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 return NULL;
             }
 
+        join888:
             width = ddsh.dwWidth;
             height = ddsh.dwHeight;
             _rwD3D9CheckRasterSize(&width, &height, pixelFormat | rasterFormat | rwRASTERTYPETEXTURE);
@@ -880,7 +830,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             rasExt->cube = TRUE;
 
-            if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+            if ((_RwD3D9DeviceCaps.CubeTextureFilterCaps & (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
                 (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
             {
                 levels = ddsh.dwMipMapCount;
@@ -1028,7 +978,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             rasExt->cube = TRUE;
 
-            if ((_RwD3D9DeviceCaps.TextureCaps & (D3DPTEXTURECAPS_MIPCUBEMAP | D3DPTEXTURECAPS_CUBEMAP_POW2)) &&
+            if ((_RwD3D9DeviceCaps.CubeTextureFilterCaps & (D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR)) &&
                 (ddsh.dwHeaderFlags & DDS_HEADER_FLAGS_MIPMAP))
             {
                 levels = ddsh.dwMipMapCount;
@@ -1277,43 +1227,46 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 {
                     /* Levels the raster doesn't have are skipped */
                     RwUInt32 levelHeight, levelWidth;
-                    _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* invented (rlab) */
+                    RwUInt32 w = 0; /* FAKEMATCH (#3039): a dead store, so w is referenced first */
+                    _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* FAKEMATCH (#3039): a pointer of its own */
 
-                    /* levelHeight first (rlab: the order is a choice) */
-                    levelHeight = raster->height >> (RwUInt8)i;
                     levelWidth = raster->width >> (RwUInt8)i;
+                    levelHeight = raster->height >> (RwUInt8)i;
 
                     if (levelWidth == 0)
                     {
                         levelWidth = 1;
-                        /* invented (rlab): the next test written in both arms */
-                        if (levelHeight == 0)
+                        /* FAKEMATCH (#3039): the next test copied, its body reached through labels */
+                        if (levelHeight != 0)
                         {
-                            levelHeight = 1;
+                            goto heightDone;
                         }
+                        goto heightZero;
                     }
-                    else
+
+                    if (levelHeight == 0)
                     {
-                        if (levelHeight == 0)
-                        {
-                            levelHeight = 1;
-                        }
+                    heightZero:
+                        levelHeight = 1;
                     }
+
+                heightDone:
+                    w = levelWidth; /* FAKEMATCH (#3039): a copy for the block sizes */
 
                     if (!ext->compressed)
                     {
-                        RwStreamSkip(stream, (raster->depth >> 3) * levelHeight * levelWidth);
+                        size = (raster->depth >> 3) * levelHeight * levelWidth;
                     }
                     else
                     {
                         RwUInt32 blockShift = (ext->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
 
-                        levelWidth >>= 2;
+                        w >>= 2;
                         levelHeight >>= 2;
 
-                        if (levelWidth == 0)
+                        if (w == 0)
                         {
-                            levelWidth = 1;
+                            w = 1;
                         }
 
                         if (levelHeight == 0)
@@ -1321,8 +1274,10 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             levelHeight = 1;
                         }
 
-                        RwStreamSkip(stream, (levelHeight * levelWidth) << blockShift);
+                        size = (levelHeight * w) << blockShift;
                     }
+
+                    RwStreamSkip(stream, size);
                 }
                 else
                 {
@@ -1339,16 +1294,15 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             ddsh.ddspf.dwFourCC != D3DFMT_DXT5)
                         {
                             size = rasExt->lockedRect.Pitch * desc.Height;
-                        readLevel:
-                            if (RwStreamRead(stream, pixels, size) != size)
-                            {
-                                return NULL;
-                            }
                         }
                         else
                         {
                             size = (desc.Height / 4) * rasExt->lockedRect.Pitch;
-                            goto readLevel; /* invented (rlab) */
+                        }
+
+                        if (RwStreamRead(stream, pixels, size) != size)
+                        {
+                            return NULL;
                         }
                     }
                     else
@@ -1389,7 +1343,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         numBlocks = 1;
                         blockWidth = raster->width;
                         fullBlocks = FALSE;
-                        /* invented (rlab): the next test copied, its bodies reached through labels */
+                        /* FAKEMATCH (#3039): the next test copied, its bodies reached through labels */
                         if (raster->height >= 4)
                         {
                             goto fullHeight;
@@ -1444,7 +1398,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             block++;
                         }
                         while (--numBlocks);
-                        RwRasterUnlock(raster); /* invented (rlab): in both loops, cross-jumped into one */
+                        RwRasterUnlock(raster); /* FAKEMATCH (#3039): in both loops, cross-jumped into one */
                     }
                     else
                     {
@@ -1722,7 +1676,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             for (y = 0; y < ddsh.dwHeight; y++)
             {
-                const RwUInt8 *src = pixels + stride * y; /* (rlab) src before dst: a choice */
+                const RwUInt8 *src = pixels + stride * y; /* FAKEMATCH (#3039): src before dst */
                 RwUInt8 *dst = image->cpPixels + image->stride * y;
 
                 for (x = 0; x < ddsh.dwWidth; x++)
@@ -1988,7 +1942,6 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
     return raster;
 }
 
-#endif
 
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {

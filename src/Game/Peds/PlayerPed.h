@@ -9,6 +9,7 @@ class CColPoint;
 class CEventDamage;
 class CPad;
 
+// FAKEMATCH (#3047): libGTASA has this body in Ped.h (line 1102), not PlayerPed.h
 inline CWanted *CPed::GetPlayerWanted() const
 {
     return m_pPlayerData ? m_pPlayerData->m_pWanted : NULL;

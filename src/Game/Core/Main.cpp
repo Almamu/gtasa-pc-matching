@@ -23,20 +23,28 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
+// FAKEMATCH (#3044): libGTASA has this body in Camera.h (line 827); defined here, likely to steer the header's symbol
+// counts
 inline void CCamera::UpdateViewMatrix()
 {
     m_viewMatrix.Update();
 }
 
 // CTimeCycle's inlines (Android's TimeCycle.h), defined where their copies are (53d550-53d570)
+// FAKEMATCH (#3048): libGTASA has this body in TimeCycle.h (line 382); defined here, likely to steer the header's
+// symbol counts
 inline void CTimeCycle::SetFogRed(uint16 Fog)
 {
     m_CurrentColours.m_nSkyBottomRed = Fog;
 }
+// FAKEMATCH (#3048): libGTASA declares it in TimeCycle.h (line 383) with no body anywhere; defined here, not in the
+// class's header, likely to steer the header's symbol counts
 inline void CTimeCycle::SetFogGreen(uint16 Fog)
 {
     m_CurrentColours.m_nSkyBottomGreen = Fog;
 }
+// FAKEMATCH (#3048): libGTASA has this body in TimeCycle.h (line 384); defined here, likely to steer the header's
+// symbol counts
 inline void CTimeCycle::SetFogBlue(uint16 Fog)
 {
     m_CurrentColours.m_nSkyBottomBlue = Fog;

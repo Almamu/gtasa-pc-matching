@@ -69,6 +69,8 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -3207,6 +3209,8 @@ float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
 float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
 
 // PC's, inlined into VehicleDamage: no test of the strap3 script, and the damage halved once the game is all done
+// FAKEMATCH (#3053): a second body of Vehicle.cpp's inline (libGTASA's only one, Vehicle.cpp line 2034), so that
+// VehicleDamage inlines it
 inline void CVehicle::ReduceVehicleDamage(float &fDamage)
 {
     if (GetStatus() != STATUS_PLAYER)

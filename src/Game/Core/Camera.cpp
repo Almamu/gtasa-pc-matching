@@ -383,6 +383,8 @@ void CCamera::RenderMotionBlur()
     }
 }
 
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
+// counts
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
@@ -3049,6 +3051,8 @@ bool CCam::RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientatio
     return true;
 }
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
@@ -10597,6 +10601,8 @@ extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
 // Android declares it in Pad.h with no body; PC inlines it, and its copy is 509860
+// FAKEMATCH (#3045): libGTASA declares it in Pad.h (line 565) with no body anywhere; defined here, not in the class's
+// header, likely to steer the header's symbol counts
 inline bool CPad::GetVehicleMouseLook()
 {
     return NewState.m_bVehicleMouseLook ? true : false;

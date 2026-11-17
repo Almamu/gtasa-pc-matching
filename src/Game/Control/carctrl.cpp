@@ -78,17 +78,23 @@ UInt8 CCarCtrl::CountDownToCarsAtStart;
 bool CCarCtrl::bCarsGeneratedAroundCamera;
 bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
     return *m_pColModel;
 }
 
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
+// counts
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 // Android also tests IsSet(), which PC's IsOutOfTime() does already: the copy tests m_bIsActive once
+// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 787); defined here, likely to steer the header's
+// symbol counts
 inline void CMentalState::IncrementAnger(const int iAnger)
 {
     if (m_angerTimer.IsOutOfTime())
@@ -98,6 +104,8 @@ inline void CMentalState::IncrementAnger(const int iAnger)
     }
 }
 
+// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 1420); defined here, likely to steer the
+// header's symbol counts
 inline void CPedIntelligence::IncrementAngerAtPlayer(const int iAnger)
 {
     m_mentalState.IncrementAnger(iAnger);

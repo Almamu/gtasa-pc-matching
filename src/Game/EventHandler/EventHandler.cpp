@@ -55,6 +55,8 @@
 
 // Android's inline getters, defined here where their copies are (4b85d0, 4b8600) rather than in PedIntelligence.h: as
 // header inlines they move the count-fragile CCam::ProcessArrestCamOne (518500), declarations alone don't
+// FAKEMATCH (#3049): libGTASA declares it in PedIntelligence.h (line 1343) with no body anywhere; defined here, not in
+// the class's header, likely to steer the header's symbol counts
 inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
 {
     return m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);

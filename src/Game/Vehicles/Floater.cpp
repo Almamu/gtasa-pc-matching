@@ -509,6 +509,8 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
 }
 
 // Android's Vector.h has it; defined here as Physical.cpp does
+// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117); defined here, likely to steer the header's symbol
+// counts
 inline CVector operator*(const CVector &v1, const CVector &v2)
 {
     return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);

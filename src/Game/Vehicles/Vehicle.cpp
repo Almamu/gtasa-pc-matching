@@ -83,6 +83,8 @@
 #include "../Renderer/Sprite.h"
 
 // CEntity's inline (Android's Entity.h), defined where its copy is (6d09c0)
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 187); defined here, likely to steer the header's symbol
+// counts
 inline void CEntity::SetTypeVehicle()
 {
     m_info.nType = ENTITY_TYPE_VEHICLE;

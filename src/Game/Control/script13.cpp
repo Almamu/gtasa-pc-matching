@@ -62,6 +62,8 @@
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
 // Android's Ped.h inline
+// FAKEMATCH (#3047): libGTASA has this body in Ped.h (line 949); defined here, likely to steer the header's symbol
+// counts
 inline bool CPed::IsWearingGoggles()
 {
     return m_pGogglesClump != NULL;

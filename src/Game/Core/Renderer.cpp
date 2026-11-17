@@ -22,6 +22,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/PostEffects.h"
+#include "../Renderer/glass.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/occlusion.h"
@@ -58,7 +59,6 @@ struct EntityInfo
 extern int32 PC_Scratch[16384];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
-class CGlass { public: static bool IsObjectGlass(CEntity *pEntity); };
 class CHeli { public: static void SpecialHeliPreRender(); };
 class CMirrors { public: static int32 TypeOfMirror; static void BeforeConstructRenderList(); };
 class CReplay { public: static uint8 Mode; };
@@ -1027,16 +1027,6 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
         return ENTITY_INVISIBLE;
     }
     return rt;
-}
-
-inline bool CGlass::IsObjectGlass(CEntity *pEntity)
-{
-    if (!pEntity->GetIsTypeObject())
-        return false;
-    CAtomicModelInfo *pModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->AsAtomicModelInfoPtr();
-    if (!pModel)
-        return false;
-    return pModel->GetIsCodeGlass() || pModel->GetIsArtistGlass();
 }
 
 void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
