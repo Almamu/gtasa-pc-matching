@@ -133,6 +133,13 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 // TIMER_COUNT and LOADING_TUNE_START cases, where ebx holds the case's event constant (10h, 21h, 32h) and the zeros are
 // immediates. Steam's VC10 build (4e8030) is this text's VC10 code but for the radio clicks' SetEnvironment constant
 // (0x15b, changed by the re-release), so this can't be dual.
+// 2026-11-17 (#2830): with `break;` the logging C2's pre-colouring order ("order regs") has the case's exits joined in
+// one block at the break's line after the last case (52 blocks). With `return;` the case keeps its own exit block before
+// the last case, and the switch's end and the return stay apart (54 blocks); the il and final orders are the same in
+// both. With `break;`, none of these change the code (each is 0x19c2, as plain `break;` is): braces round the
+// case, `if (Playing) break;` inside the if, the three tests in one `&&`, `break;` in the outer if, no `break;` in the
+// last case, a `default: break;`, a `return;` after the switch, a `return;` in the last case or in TIMER_COUNT's inner
+// test, and fEventVolume declared where it's set or the two scaling factors declared in the RESPRAY case.
 void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     float fEventVolume, fFrequencyScalingFactorL, fFrequencyScalingFactorR;
