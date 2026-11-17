@@ -54,6 +54,13 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 
+// FAKEMATCH (#2994): Android declares IsThrowWeapon in WeaponInfo.h with no body; this unit emits PC's copy (492c80)
+// with no caller, so it used it. An in-class body moves three other units' functions, so the body is here
+inline bool CWeaponInfo::IsThrowWeapon()
+{
+    return IsWeaponFlagSet(WEAPONINFO_THROW);
+}
+
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -1562,8 +1569,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         if (-1 != iPedID)
         {
             pPed = CPools::GetPedPool().GetAt(iPedID);
-            if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
-                    ->IsWeaponFlagSet(WEAPONINFO_THROW))
+            if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsThrowWeapon())
             {
                 pTask = new CTaskSimpleThrowControl(NULL, &TempCoors);
             }

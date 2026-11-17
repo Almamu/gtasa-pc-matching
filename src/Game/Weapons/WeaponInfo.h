@@ -245,6 +245,7 @@ public:
         return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
                                                                                             : ANIM_STD_WALK;
     }
+    bool IsThrowWeapon(); // Android's, with no body: script9.cpp defines it (FAKEMATCH #2994)
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
