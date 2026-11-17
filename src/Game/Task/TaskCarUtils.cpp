@@ -1194,6 +1194,24 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (s1e, 2026-11-17) Unchanged (54), notes. Where the call arm's kill on z comes from (C2 hooks on top of constsplit's
+// splithook): z (Android's `= vecOffset` copy) is the only one of the three field ranges DROPPED ALONE in the first
+// colouring (when the water block's GetPosition() pointer, $T at fMinHeight's line, takes edi), and a range dropped
+// alone gets its kills from colour_insert_region_kills' per-range walk (sub_1074F745 -> sub_107271B3, not
+// colour_insert_kill_tuple): blocks in block order, each unvisited one starts a region that floods FORWARD only, and a
+// block whose successor is already in an earlier region gets a kill at its end. The GetPosition arm (B80) floods into
+// the copy block first, so the call arm (B81) ends in a kill. Its line, 214, is only C2's stale current-line global.
+// x and y are dropped with pPed and two constants (the byte constant's pick of ebx), 5 at once, so they take the group
+// path, which joins predecessors as well, and get no kill there. They're dropped earlier because they lose edi to the
+// bike block's GetPosition() pointer (fFlatRoadHeight's line, prio 16), which z doesn't interfere with: z is dead
+// there, since the bike arm sets it again. Checked with a probe: an integer read of vecOffset.z after
+// fFlatRoadHeight's line puts z in x and y's drop, and all three pieces are coloured x ecx, y edx, z eax (the
+// original's). No equivalent code makes z live there: a bool or a float flag that moves the bike store after the
+// test is threaded before colouring (z is still dropped alone). Exact requirement: z empties in the same pick as x
+// and y. That needs the water pointer (prio 9, order 596) picked before that byte constant (tv0, prio 13), or the
+// constant's prio at or below 9. Volatile copies in the water block leave the water pointer at 9. Copy per arm (#3015's
+// form) with one arm's copy written from the fields: vecOffset 37 refs, but vecRoadHeight 39, so the order is still
+// wrong.
 // (s1d, 2026-11-17) Unchanged (54), notes. Why z's piece weighs 0 with Android's `= vecOffset` (constsplit's split
 // log): x's and y's pieces cover the GetPosition arm, the call arm and the copy block, each with a read (3 reads,
 // weight 2); z's covers the same blocks but has no read in the call arm, because a kill tuple right after z's def
