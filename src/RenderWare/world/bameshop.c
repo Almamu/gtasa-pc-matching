@@ -882,6 +882,15 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    some arms get eax, but 145 masked); Android's bestOffset = 0 ahead of the tests with the zero arms left empty
    (the zero gets the SDK's register compares through the first pair, but 85 to 199 masked); bestSize = 0 just
    before or after the i loop (44). */
+/* (r759d, 2026-11-17, mask and kill-tuple hook on the logging VC6) Still 88 / 36. Arms 2 to 5 lose bestOffset's
+   register to a kill tuple placed after their def, and arm 1 has none. With the grouping, that kill is a group
+   boundary. Without it, VC6 grows regions forward from the first live block in block order, so arm 1's region
+   takes the join, and each later arm then starts a region of its own and gets a kill at its exit (107453f8). The
+   piece builder counts a def only when no kill follows it, which is the refs=0 seen in the arms. No form of the
+   chain alone can change this: one region has to reach every arm, so a dropped range must be live in the test
+   blocks. The SDK object points to currentAttempt dropping in the same round as bestOffset (it keeps currentAttempt
+   in ebp through the first two tests and reloads it for arms 3 to 5), where ours gives currentAttempt ebp on its
+   own. The rule is in symptom 2026-11-17-1246. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
