@@ -948,6 +948,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // the passes known, only the loop pass moves a block reached only from the outer test, and only to just after a loop
 // it lies inside. Also tried: the outer test as `do { if (!A || !B) { store; break; } ... } while (0)` (455 masked,
 // 0xacd bytes).
+// (sp3, 2026-11-17) The else arm written inside the loop, between the Width arm and the paired search (`else if (0) {
+// ELSEARM: store; goto SCRIPT; }`, the outer test `goto`ing to it), gives these bytes, so the text's order never
+// reaches the reverse postorder. A dead `goto` to the store after a `continue` ending the Width arm (an unreachable J)
+// is dropped before the layout (same bytes). Also the same: the outer test in an inline helper with two early
+// `return false`s, ScriptRoadBlock or Reservation declared at the top, ListNode's start set before the true store. `do {
+// if (!A || !B) break; ...; goto SCRIPT; } while (0); store; SCRIPT:` is 91 masked (0x929 bytes), the chain still last.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
