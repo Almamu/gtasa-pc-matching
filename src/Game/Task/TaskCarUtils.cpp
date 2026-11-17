@@ -1194,6 +1194,20 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (sp2, 2026-11-17) Unchanged (rank-drafts 24, 10 with --registers --stack), notes. fSidePos's DotProduct order is
+// the operand sort (decompiling.md, operand order), not the expression: its last `commute ... add` line ranks x's
+// product e9b0 against z's and y's 0830 (tied; the GetRight copy's x and the difference's x are $1308/$1304, the
+// difference's z and y split late at $1550/$1548 and wrap), so x goes first. The original's z, y, x needs more symbols
+// of the locals class ahead: Android's three other DWARF flags (bBlendUpFromGround, bBlendDownToSeat,
+// bBlendToPosition, `= false`) plus two more initialised locals (probe `int zz0 = 0; int zz1 = 0;`) give exactly the
+// original's DotProduct with nothing else changed: 24 -> 19, 10 -> 5 (one hunk left, the gravity else arm, plus the
+// call-arm register turn). 5 or 8 to 16 dummies alone do it too (6 and 7 don't: the GetRight copy's x then opens a
+// new pool and ranks first), so the window is narrow. No natural +2 found: on top of the three flags and Android's
+// two-line vecDiffToBlend (same bytes), Android's stores of the four flags in `if (pAnim)`, fXBlend/fZBlend
+// initialisers, the header's Android `const int animGroup` in ComputeCriticalBlendTime, `fCurrTime` for the GETOUT
+// heading, a `float fPedZ` in the gravity block, a named `CVector vecDiff`, vecRoadHeight direct-initialised, the
+// bike arm's `= 0.0f` and the bBlendUpToGround flag as a goto (same bytes) all leave x first. The gravity test's
+// arms swapped (`>=`): 24 -> 39. DotProduct's arguments swapped: 39.
 // (s1e, 2026-11-17) Unchanged (54), notes. Where the call arm's kill on z comes from (C2 hooks on top of constsplit's
 // splithook): z (Android's `= vecOffset` copy) is the only one of the three field ranges DROPPED ALONE in the first
 // colouring (when the water block's GetPosition() pointer, $T at fMinHeight's line, takes edi), and a range dropped
