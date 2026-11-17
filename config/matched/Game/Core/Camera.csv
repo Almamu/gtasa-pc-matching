@@ -266,7 +266,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 526e20,src/Game/Core/Camera.cpp,?ProcessObbeCinemaCameraBoat@CCamera@@QAEXXZ,matching,416,90,,,,
 526fc0,src/Game/Core/Camera.cpp,?Process@CCam@@QAEXXZ,matching,4048,90,,,,
 527f90,src/Game/Core/Camera.cpp,?LookLeft@CCam@@QAE_NXZ,matching,16,90,,,,
-527fa0,src/Game/Core/Camera.cpp,?CamControl@CCamera@@QAEXXZ,nonmatching,14224,90,,,,
+527fa0,src/Game/Core/Camera.cpp,?CamControl@CCamera@@QAEXXZ,matching,14224,90,,,,
 52b730,src/Game/Core/Camera.cpp,?Process@CCamera@@QAEXXZ,matching,5728,90,,,,
 84d610,src/Game/Core/Camera.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 84d630,src/Game/Core/Camera.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,

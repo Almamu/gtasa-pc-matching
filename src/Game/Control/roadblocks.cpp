@@ -892,6 +892,26 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // increment (the second loop), so the jump that pulled the chain can't have been the Width arm's own (a pull deletes
 // its jump): it must have been a block holding only a `jmp` to the chain's head, between the Width arm and the paired
 // search. Nothing in this text makes one.
+// (rb1, 2026-11-16) The CFGs are the same: built from the absolute branch targets, the original's 49 blocks and ours
+// pair one to one with every edge and condition the same, so the difference is only block order. The 14 bytes are the
+// original's 7 bytes of padding after its 0x959 bytes of code, plus 11 for three branches the original encodes near
+// and ours short (the script's distance `jp`, its `je` on bSafeToCreate and the create block's `jmp`, which are far
+// from their targets once the paired search lies between), less 4 for the paired loop's alignment pad (7 bytes in
+// ours, 3 in the original). In C2 the pull (10761e35 -> 1076259c, then 10762672) moves what lies between the jump J
+// and its own label L (no jump forwarding) to just after E, the first unconditional `jmp` from L. It refuses unless
+// J's next item is a label other than L, L lies further down, and the last real instruction before L is
+// unconditional. So the chain lands exactly where J was. The Width arm's own `jmp` survives (it's copied later), so J
+// has to be a separate instruction straight after it with only labels between: a jump-only block. The order at `order
+// regs` is the reverse postorder taken at the start of the optimiser (10735cd3 from 1076880f), and the outer test's
+// `je` to the else arm is the first jump the depth-first walk follows, so the chain is always laid last there.
+// Nothing reached only from the outer test can come between the Width arm and the paired search, so J would have to
+// be made after that, or reached from the Width arm. A replica with the same branch structure lays out as ours. Its
+// order didn't change with one predecessor of the else arm, with no else store, with the Width test inverted, or with
+// the Width arm leaving through a label of its own. Only a jump from the Width arm's end to the else arm (`je ELSE;
+// jmp incr`, invented, a different CFG) gave the original's order (`invert`, then the pull). On this text, a
+// bottom-tested loop with a first-iteration guard keeps two loop tests (a different CFG). The five distance tests as
+// one condition ending in the shared `InOrOut[ListNode] = false` leave the pre-layout order and the bytes (0x952) as
+// they are. libGTASA has no inlined subroutine at the script block (lines 304-318 are the function's own).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

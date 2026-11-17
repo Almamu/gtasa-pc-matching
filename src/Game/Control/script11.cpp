@@ -593,7 +593,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     float NewX, NewY, NewZ;
     float XComponent, YComponent, ZComponent;
     Bool8 LatestCmpFlagResult;
-    CVector TempVec, vecTarget;
+    CVector TempVec, vCarUp, vecTarget;
     Int32 *pGlobalVar;
     CZone *pZone;
     CTask *pTask;
@@ -708,13 +708,11 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         CWorld::Add(pPed);
         return 0;
     case 2111:  // COMMAND_GET_CAR_UPRIGHT_VALUE
-    {
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        CVector vCarUp = pVehicle->GetMatrix().GetUp();
+        vCarUp = pVehicle->GetMatrix().GetUp();
         ScriptParams[0] = *(Int32 *)&vCarUp.z;
         StoreParameters(1);
-    }
         return 0;
     case 2112:  // COMMAND_SET_VEHICLE_AREA_VISIBLE
         CollectParameters(2);

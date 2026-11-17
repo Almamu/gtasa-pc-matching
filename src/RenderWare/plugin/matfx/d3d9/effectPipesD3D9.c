@@ -1088,11 +1088,6 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
     }
 }
 
-/* Static in the SDK's object; a draft (below), so declared here as an extern */
-RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                             RwUInt8 *vertexData);
-
-#ifdef NONMATCHING
 /* The bump map pass's vertex: D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2. The SDK's headers don't have
    it, so its name is ours */
 typedef struct _rpMatFXD3D9BumpVertex _rpMatFXD3D9BumpVertex;
@@ -1107,12 +1102,12 @@ struct _rpMatFXD3D9BumpVertex
 };
 
 /* One vertex of a triangle: the tangent from the triangle's edges and its texture coordinates' v, the binormal
-   from it and the normal, and the bumped coordinates from the light along the two */
-#define CALCULATEBUMPEDVERTEX(_index0, _index1, _index2)                                                  \
+   from it and the normal, and the bumped coordinates from the light along the two. _lightRecip is the variable the
+   light vector is normalised through (FAKEMATCH #2951) */
+#define CALCULATEBUMPEDVERTEX(_index0, _index1, _index2, _lightRecip)                                     \
     {                                                                                                     \
-        RwV3d pos1, pos2, edge1, edge2, lightVector, normal, tangent, binormal;                           \
-        RwTexCoords texCoords1, texCoords2;                                                               \
-        RwReal scale, du, dv;                                                                             \
+        RwV3d edge1, edge2, lightVector, tangent, binormal;                                               \
+        RwReal du, dv;                                                                                    \
                                                                                                           \
         if (posType == D3DDECLTYPE_FLOAT3)                                                                \
         {                                                                                                 \
@@ -1163,13 +1158,13 @@ struct _rpMatFXD3D9BumpVertex
         }                                                                                                 \
                                                                                                           \
         RwV3dSub(&lightVector, &lightPos, &pos);                                                          \
-        scale = _rwInvSqrt(RwV3dDotProduct(&lightVector, &lightVector));                                  \
-        RwV3dScale(&lightVector, &lightVector, scale);                                                    \
+        _lightRecip = _rwInvSqrt(RwV3dDotProduct(&lightVector, &lightVector));                            \
+        RwV3dScale(&lightVector, &lightVector, _lightRecip);                                              \
                                                                                                           \
         RwV3dSub(&edge1, &pos1, &pos);                                                                    \
         RwV3dSub(&edge2, &pos2, &pos);                                                                    \
                                                                                                           \
-        scale = texCoords2.v - texCoords.v;                                                               \
+        scale = (texCoords2.v - texCoords.v);                                                             \
         RwV3dScale(&edge1, &edge1, scale);                                                                \
         scale = texCoords1.v - texCoords.v;                                                               \
         RwV3dScale(&edge2, &edge2, scale);                                                                \
@@ -1219,49 +1214,27 @@ struct _rpMatFXD3D9BumpVertex
 /* The bumped texture coordinates: the light's position (or direction) in object space, and at each vertex its offset
    along the texture's tangent and binormal, scaled by the bump map's coefficient over its width, added to the base
    coordinates as the second set. The tangent comes from the vertex data where it has one, or else from each vertex's
-   triangle. Written from the asm (static in the SDK's effectPipesD3D9.obj, which has the game's bytes).
-   Draft under VC6: 0x1252 bytes against 0x1240, with the original's frame (0x1f0), blocks and calls; 47 of its
-   1300 instructions differ with registers and slots masked (334 before), 325 unmasked (1099). Read off the original:
+   triangle. Written from the asm; static in the SDK's effectPipesD3D9.obj, which has the game's bytes, and its frame
+   (read with ida/vc6frame2's frame log hook) gave the scopes: VC6 keeps an address-taken local live through its whole
+   scope (#2883), so locals that share a slot in the SDK's frame were declared in scopes that don't overlap.
+   - pos1, pos2, texCoords1, texCoords2 and scale are function-scope locals, one each for both triangle blocks; normal
+     is declared in each triangle loop's body (in the macro's block VC6 schedules the last block's normal copy
+     differently);
+   - the tangent block's du and dv are one 8-byte local (an RwV2d here: the SDK's slot at 88 is 8 bytes wide);
    - the light search reads the object's type through the link (rwLLLinkGetData again), not through the pointer it
      keeps, which is why the original still tests that pointer for NULL (VC6 drops the test for a pointer it has
      read through);
    - the LTM is a local in each arm (its call comes ahead of the inverse matrix's push), and the direction is
      negated through a pointer to its at vector (the offset added once);
-   - the normals' and tangents' data is assigned ahead of their type; positions and normals are copied to the vertex
-     member by member;
-   - normal and tangent belong to each per-vertex block (the tangent's and the triangles' have them at different
-     offsets, and the triangles' tangent is never stored once scaled, which a variable whose address the other block
-     passes couldn't do): that is the 12 bytes of frame;
-   - in the triangles' block one variable holds both reciprocals and both v differences (the first difference is
-     stored and read from memory, the second stays on the stack until the tangent's x is done);
+   - each data search assigns data, type, stride; positions and normals are copied to the vertex member by member;
    - the indexed block reads the vertex count from the instance each time, and reads index0 back through a pointer
      to the current index: VC6 merges every direct second read of indices[i] with the processed test's;
-   - the unlock loop counts with i again.
-   Left: the vertex pointer's integer instructions sit one x87 instruction earlier in both triangle blocks (the
-   same statements in any order after the cross product give ours); the texture coordinates' stride and type take
-   each other's register in the declaration search; the last block's normal copy loads two members ahead of the
-   first store; and the scalars' stack slots differ throughout. One counter, i, its address passed to
-   GetDeclaration, is what keeps the original's imul by the loop index at each read (a counter of its own per loop is
-   strength-reduced, 0x1397 bytes) */
-/* (rwsweep, 2026-11-15) FRAME LAYOUT (321 off, 314 masked, so registers are not the gap): the first difference is
-   the scale's slot ([esp+68h] here, [esp+64h] there), and nearly every masked line is a slot offset (0x9c->0x94,
-   0x5c->0x60, 0x48->0x54, 0x6c->0x7c ...). The calls are the SDK's. Requirement: the SDK's frame order of the bump
-   loop's vectors and scalars (our frame: scale -432 shares with processed/tangentType, lightVector/normal -492) */
-/* (vc6frame2, 2026-11-15, VC6 frame log hook ida/vc6frame2/kit/hk6.py, replayed exactly by fsim.py) The SDK object's
-   slots, named by aligning it with ours (smap2.py), are 0 i, 4 {normal (tangent block), both lightVectors},
-   16 {tangent (tangent block), both normals}, 28 pos, 40 posStride, 44 texCoords, 52 {both tangents, lightVector
-   (tangent block)}, 64 texCoordsType, 68 posType, 72 texCoordsStride, 76 normalData, 80 posData, 84 {both scales},
-   88 {numIndex, the indices, the second numVertices, du (tangent block)}, 92 dv?, 96 factor, 100 normalStride,
-   104 {tangentType, processed}, 108 normalType, 112 {both edge2}, 124 texCoordsData, 128 {direction, both binormals},
-   140 colorData, 144 {numVertices (tangent block), indices}, 148 {both pos1}, 160 {both pos2}, 172 {both
-   texCoords1}, 180 colorStride, 184 {both texCoords2}, 192 lightPos, 212 {binormal (tangent block), both edge1}.
-   Ours has 24 of those 33 slots' members; each of the two triangle blocks' variables shares with its twin in the
-   other block there. A greedy search over reference changes reaches 31 of 33 only with 5 of them (the indexed
-   block's pos2 -1 and texCoords1 +1, the other block's scale -3, the tangent block's du -1 and lightVector -2), none
-   the same in both triangle blocks, so it isn't a count lever. Declaring the triangle variables once at function
-   scope gives 1306 instructions (the SDK's count) but a 492-byte frame and 561 lines off, so not that either */
-RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
-                             RwUInt8 *vertexData)
+   - one counter, i, its address passed to GetDeclaration, is what keeps the original's imul by the loop index at
+     each read (a counter of its own per loop is strength-reduced); the unlock loop counts with i again;
+   - the brackets in `(d.x * factor) + texCoords.u` and `scale = (texCoords2.v - texCoords.v)` give VC6's
+     scheduling. */
+static RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
+                                    RwUInt8 *vertexData)
 {
     const MatFXBumpMapData *bumpMapData;
     RwReal factor;
@@ -1276,8 +1249,9 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
     RwUInt8 *posData, *normalData, *colorData, *texCoordsData, *tangentData;
     RwUInt32 posType, normalType, texCoordsType, tangentType;
     RwUInt32 posStride, normalStride, colorStride, texCoordsStride, tangentStride;
-    RwV3d pos;
-    RwTexCoords texCoords;
+    RwV3d pos, pos1, pos2;
+    RwTexCoords texCoords, texCoords1, texCoords2;
+    RwReal scale;
     _rpMatFXD3D9BumpVertex *vertex;
 
     bumpMapData = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.bumpMap;
@@ -1392,8 +1366,8 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
     for (n = 0; declaration[n].Usage != D3DDECLUSAGE_TEXCOORD || declaration[n].UsageIndex != 0; n++)
         ;
     texCoordsData = lockedVertexBuffer[declaration[n].Stream] + declaration[n].Offset;
-    texCoordsStride = resEntryHeader->vertexStream[declaration[n].Stream].stride;
     texCoordsType = declaration[n].Type;
+    texCoordsStride = resEntryHeader->vertexStream[declaration[n].Stream].stride;
 
     /* Tangents */
     for (n = 0; (declaration[n].Usage != D3DDECLUSAGE_TANGENT || declaration[n].UsageIndex != 0) &&
@@ -1417,7 +1391,8 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         for (i = 0; i < numVertices; i++)
         {
             RwV3d normal, tangent, lightVector, binormal;
-            RwReal recip, du, dv;
+            RwReal recip;
+            RwV2d d;
 
             if (posType == D3DDECLTYPE_FLOAT3)
             {
@@ -1471,8 +1446,8 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
 
             RwV3dCrossProduct(&binormal, &tangent, &normal);
 
-            du = RwV3dDotProduct(&lightVector, &tangent);
-            dv = RwV3dDotProduct(&lightVector, &binormal);
+            d.x = RwV3dDotProduct(&lightVector, &tangent);
+            d.y = RwV3dDotProduct(&lightVector, &binormal);
 
             vertex = (_rpMatFXD3D9BumpVertex *)vertexData + i;
 
@@ -1502,11 +1477,9 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                 vertex->color = 0xffffffff;
             }
 
-            du *= factor;
-            dv *= factor;
             vertex->texCoords0 = texCoords;
-            vertex->texCoords1.u = du + texCoords.u;
-            vertex->texCoords1.v = dv + texCoords.v;
+            vertex->texCoords1.u = (d.x * factor) + texCoords.u;
+            vertex->texCoords1.v = (d.y * factor) + texCoords.v;
         }
     }
     else if (resEntryHeader->indexBuffer != NULL)
@@ -1529,6 +1502,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         {
             RwUInt32 index0, index1, index2;
             const RwUInt16 *index;
+            RwV3d normal;
 
             if (processed[indices[i]])
             {
@@ -1581,7 +1555,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                 index2 = indices[b];
             }
 
-            CALCULATEBUMPEDVERTEX(index0, index1, index2);
+            CALCULATEBUMPEDVERTEX(index0, index1, index2, scale);
 
             processed[index0] = TRUE;
         }
@@ -1597,6 +1571,10 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
         for (i = 0; i < numVertices; i++)
         {
             RwUInt32 index0, index1, index2;
+            RwV3d normal;
+            /* FAKEMATCH (#2951): this block normalises the light vector through a reciprocal of its own; with
+               scale, as the indexed block does, VC6 keeps it on the x87 stack after the last multiply */
+            RwReal recip;
 
             if (resEntryHeader->primType == D3DPT_TRIANGLELIST)
             {
@@ -1638,7 +1616,7 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
                 }
             }
 
-            CALCULATEBUMPEDVERTEX(index0, index1, index2);
+            CALCULATEBUMPEDVERTEX(index0, index1, index2, recip);
         }
     }
 
@@ -1653,7 +1631,6 @@ RwBool CalculatePerturbedUVs(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9Instanc
 
     return TRUE;
 }
-#endif
 
 /* The bump map pass of the fixed function pipeline: the texture coordinates shifted towards the light in a dynamic
    vertex buffer, then one pass with the bump map's pixel shader (and the environment map's, where there is one), or
