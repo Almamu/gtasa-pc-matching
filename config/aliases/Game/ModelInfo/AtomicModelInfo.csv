@@ -40,5 +40,6 @@ _RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
 __local_src_Game_ModelInfo_AtomicModelInfo__MAX_HORIZ_MOUSE_ACCEL,unk_85bae4
 __local_src_Game_ModelInfo_AtomicModelInfo__MIN_HORIZONTAL_ACCEL,unk_a9b0b4
 __real@3d800000,unk_858620
+_strncmp,strncmp
 _strncpy,strncpy
 _strstr,strstr

@@ -3058,6 +3058,7 @@ bool CPedGroupPlacer::PlaceGroup(const ePedType eGroupType, const int iGroupSize
     return b;
 }
 
+// pedGroup is in a block of its own in libGTASA's DWARF (PedGroup.cpp:4220), the `else` after the spawn test's return
 bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vLeaderPos,
                                           const int iDefaultTaskAllocatorType) const
 {
@@ -3161,24 +3162,27 @@ bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int i
         }
         return false;
     }
-
-    CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
-    pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
-        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS);
-    pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
-    pedGroup.Process();
-    gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
-    for (i = 1; i < iNoOfSuccessfulPedSpawns; i++)
+    else
     {
-        pedGroup.GetGroupMembership()->AddFollower(gangMembers[i]);
+        CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
+        pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+            CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS);
+        pedGroup.GetGroupMembership()->SetLeader(gangMembers[0]);
         pedGroup.Process();
-        gangMembers[i]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+        gangMembers[0]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, true), false);
+        for (i = 1; i < iNoOfSuccessfulPedSpawns; i++)
+        {
+            pedGroup.GetGroupMembership()->AddFollower(gangMembers[i]);
+            pedGroup.Process();
+            gangMembers[i]->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexBeInGroup(iGroupID, false), false);
+        }
+        return true;
     }
-    return true;
 }
 
-// The rest is in an `else` after the iGroupSize test's `return false`, which keeps that test's copy of the return in
-// line for AddGroup's failure to jump back to: without it cl keeps the second copy (18 bytes).
+// libGTASA's DWARF has iGroupID to ii at function level and pedGroup in a block of its own (PedGroup.cpp:4431), so the
+// group is set up in an `else` after the spawn test's `return false`. That block keeps the iGroupSize test's copy of the
+// return in line for AddGroup's failure to jump back to: without it cl keeps the second copy (18 bytes).
 bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
                                      const int iDefaultTaskAllocatorType) const
 {
@@ -3186,144 +3190,143 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
     {
         return false;
     }
-    else
+
+    const int iGroupID = CPedGroups::AddGroup();
+    if (iGroupID < 0)
     {
+        return false;
+    }
 
-        const int iGroupID = CPedGroups::AddGroup();
-        if (iGroupID < 0)
+    const float dTheta = 2.0f * PI / iGroupSize;
+    // the formula is unconfirmed: the compiler folds fPedRadius into 0.5f
+    const float fPedRadius = 0.5f;
+    const float fRadiusSquared = fPedRadius / (1.0f - CMaths::Cos(dTheta));
+    const float fRadius = CMaths::Sqrt(fRadiusSquared);
+
+    if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
+    {
+        if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
+            CPopulation::PedCreationDistMultiplier() * 42.5f)
         {
             return false;
         }
+    }
 
-        const float dTheta = 2.0f * PI / iGroupSize;
-        // the formula is unconfirmed: the compiler folds fPedRadius into 0.5f
-        const float fPedRadius = 0.5f;
-        const float fRadiusSquared = fPedRadius / (1.0f - CMaths::Cos(dTheta));
-        const float fRadius = CMaths::Sqrt(fRadiusSquared);
+    if (!CPedPlacement::IsPositionClearForPed(vCentrePos, fRadius, -1, NULL, true, true, true))
+    {
+        return false;
+    }
 
-        if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
+    int iNoOfSuccessfulPedSpawns = 0;
+    CPed *gangMembers[CPedGroupMembership::MAX_NUM_MEMBERS];
+    CVector vZerothGangMemberPos;
+
+    int ii;
+    for (ii = 0; ii < iGroupSize; ii++)
+    {
+        const float fRandomTheta = dTheta * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+        const float fRandomRadius = fRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+        const float fTheta = ii * dTheta + fRandomTheta;
+        const float dx = (fRadius + fRandomRadius) * CMaths::Cos(fTheta);
+        const float dy = (fRadius + fRandomRadius) * CMaths::Sin(fTheta);
+
+        bool bFoundGround;
+        const float fGroundZ = CWorld::FindGroundZFor3DCoord(vCentrePos.x + dx, vCentrePos.y + dy, vCentrePos.z + 1.0f,
+                                                             &bFoundGround, NULL) +
+                               1.0f;
+        if (bFoundGround)
         {
-            if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
-                CPopulation::PedCreationDistMultiplier() * 42.5f)
+            const float z = MAX(vCentrePos.z, fGroundZ);
+            CVector vPedPos(vCentrePos.x + dx, vCentrePos.y + dy, z);
+            if (ii == 0)
             {
-                return false;
+                vZerothGangMemberPos = vPedPos;
             }
-        }
 
-        if (!CPedPlacement::IsPositionClearForPed(vCentrePos, fRadius, -1, NULL, true, true, true))
-        {
-            return false;
-        }
-
-        int iNoOfSuccessfulPedSpawns = 0;
-        CPed *gangMembers[CPedGroupMembership::MAX_NUM_MEMBERS];
-        CVector vZerothGangMemberPos;
-
-        int ii;
-        for (ii = 0; ii < iGroupSize; ii++)
-        {
-            const float fRandomTheta = dTheta * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            const float fRandomRadius = fRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            const float fTheta = ii * dTheta + fRandomTheta;
-            const float dx = (fRadius + fRandomRadius) * CMaths::Cos(fTheta);
-            const float dy = (fRadius + fRandomRadius) * CMaths::Sin(fTheta);
-
-            bool bFoundGround;
-            const float fGroundZ = CWorld::FindGroundZFor3DCoord(vCentrePos.x + dx, vCentrePos.y + dy, vCentrePos.z + 1.0f,
-                                                                 &bFoundGround, NULL) +
-                                   1.0f;
-            if (bFoundGround)
+            const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
+            if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
             {
-                const float z = MAX(vCentrePos.z, fGroundZ);
-                CVector vPedPos(vCentrePos.x + dx, vCentrePos.y + dy, z);
-                if (ii == 0)
+                CEntity *pHitObjects[9];
+                int l;
+                for (l = 0; l < 9; l++)
                 {
-                    vZerothGangMemberPos = vPedPos;
+                    pHitObjects[l] = NULL;
                 }
+                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
+                                                     pHitObjects, true, true, true);
 
-                const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
-                if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
+                int k;
+                bool bHitObject = false;
+                for (k = 0; k < 9; k++)
                 {
-                    CEntity *pHitObjects[9];
-                    int l;
-                    for (l = 0; l < 9; l++)
+                    CEntity *pHitEntity = pHitObjects[k];
+                    if (pHitEntity)
                     {
-                        pHitObjects[l] = NULL;
-                    }
-                    CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
-                                                         pHitObjects, true, true, true);
-
-                    int k;
-                    bool bHitObject = false;
-                    for (k = 0; k < 9; k++)
-                    {
-                        CEntity *pHitEntity = pHitObjects[k];
-                        if (pHitEntity)
+                        bool bIsGangMember = false;
+                        for (l = 0; l < iNoOfSuccessfulPedSpawns; l++)
                         {
-                            bool bIsGangMember = false;
-                            for (l = 0; l < iNoOfSuccessfulPedSpawns; l++)
+                            if (pHitEntity == gangMembers[l])
                             {
-                                if (pHitEntity == gangMembers[l])
-                                {
-                                    bIsGangMember = true;
-                                    break;
-                                }
-                            }
-                            if (!bIsGangMember)
-                            {
-                                bHitObject = true;
+                                bIsGangMember = true;
                                 break;
                             }
                         }
+                        if (!bIsGangMember)
+                        {
+                            bHitObject = true;
+                            break;
+                        }
                     }
+                }
 
-                    bool bCanSeeZerothGangMember;
-                    bool bIsSameHeightAsZerothGangMember;
-                    if (ii == 0)
+                bool bCanSeeZerothGangMember;
+                bool bIsSameHeightAsZerothGangMember;
+                if (ii == 0)
+                {
+                    bCanSeeZerothGangMember = true;
+                    bIsSameHeightAsZerothGangMember = true;
+                }
+                else
+                {
+                    bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
+                                                                            false, false, false, false, false);
+                    bIsSameHeightAsZerothGangMember = CMaths::Abs(vPedPos.z - vZerothGangMemberPos.z) < 1.0f;
+                }
+
+                if (!bHitObject && bCanSeeZerothGangMember && bIsSameHeightAsZerothGangMember)
+                {
+                    CPed *pNewPed = CPopulation::AddPed(eGroupType, iOccupation, vPedPos, false);
+                    if (pNewPed)
                     {
-                        bCanSeeZerothGangMember = true;
-                        bIsSameHeightAsZerothGangMember = true;
+                        gangMembers[iNoOfSuccessfulPedSpawns] = pNewPed;
+                        iNoOfSuccessfulPedSpawns++;
+                        const float fHeading =
+                            CGeneral::GetRadianAngleBetweenPoints(vCentrePos.x, vCentrePos.y, vPedPos.x, vPedPos.y);
+                        pNewPed->m_fCurrentHeading = fHeading;
+                        pNewPed->m_fDesiredHeading = fHeading;
+                        CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewPed->GetRwObject(), 0);
                     }
                     else
                     {
-                        bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
-                                                                                false, false, false, false, false);
-                        bIsSameHeightAsZerothGangMember = CMaths::Abs(vPedPos.z - vZerothGangMemberPos.z) < 1.0f;
-                    }
-
-                    if (!bHitObject && bCanSeeZerothGangMember && bIsSameHeightAsZerothGangMember)
-                    {
-                        CPed *pNewPed = CPopulation::AddPed(eGroupType, iOccupation, vPedPos, false);
-                        if (pNewPed)
-                        {
-                            gangMembers[iNoOfSuccessfulPedSpawns] = pNewPed;
-                            iNoOfSuccessfulPedSpawns++;
-                            const float fHeading =
-                                CGeneral::GetRadianAngleBetweenPoints(vCentrePos.x, vCentrePos.y, vPedPos.x, vPedPos.y);
-                            pNewPed->m_fCurrentHeading = fHeading;
-                            pNewPed->m_fDesiredHeading = fHeading;
-                            CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewPed->GetRwObject(), 0);
-                        }
-                        else
-                        {
-                            CPopulation::RemovePed(pNewPed);
-                        }
+                        CPopulation::RemovePed(pNewPed);
                     }
                 }
             }
         }
+    }
 
-        // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
-        // constant could be ms_minGangSize's 1 as well); Android only tests for none
-        if (iNoOfSuccessfulPedSpawns < 1)
+    // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
+    // constant could be ms_minGangSize's 1 as well); Android only tests for none
+    if (iNoOfSuccessfulPedSpawns < 1)
+    {
+        for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
         {
-            for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
-            {
-                CPopulation::RemovePed(gangMembers[ii]);
-            }
-            return false;
+            CPopulation::RemovePed(gangMembers[ii]);
         }
-
+        return false;
+    }
+    else
+    {
         CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
         pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
             CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL);
@@ -3340,8 +3343,8 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
     }
 }
 
-// As PlaceChatGroup: the rest is in an `else` after the iGroupSize test's `return false`, so that AddGroup's failure
-// jumps back to that copy of the return.
+// As PlaceChatGroup: pedGroup is in a block of its own in the DWARF (4642), the `else` after the spawn test's
+// `return false`, so that AddGroup's failure jumps back to the iGroupSize test's copy of the return.
 bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGroupSize, const CVector &vCentrePos,
                                        const int iDefaultTaskAllocatorType) const
 {
@@ -3349,144 +3352,143 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
     {
         return false;
     }
-    else
+
+    const int iGroupID = CPedGroups::AddGroup();
+    if (iGroupID < 0)
     {
+        return false;
+    }
 
-        const int iGroupID = CPedGroups::AddGroup();
-        if (iGroupID < 0)
+    const float dTheta = 2.0f * PI / iGroupSize;
+    // the formula is unconfirmed: the compiler folds fPedRadius into 0.5f
+    const float fPedRadius = 0.5f;
+    const float fRadiusSquared = fPedRadius / (1.0f - CMaths::Cos(dTheta));
+    const float fRadius = CMaths::Sqrt(fRadiusSquared);
+
+    if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
+    {
+        if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
+            CPopulation::PedCreationDistMultiplier() * 42.5f)
         {
             return false;
         }
+    }
 
-        const float dTheta = 2.0f * PI / iGroupSize;
-        // the formula is unconfirmed: the compiler folds fPedRadius into 0.5f
-        const float fPedRadius = 0.5f;
-        const float fRadiusSquared = fPedRadius / (1.0f - CMaths::Cos(dTheta));
-        const float fRadius = CMaths::Sqrt(fRadiusSquared);
+    if (!CPedPlacement::IsPositionClearForPed(vCentrePos, fRadius, -1, NULL, true, true, true))
+    {
+        return false;
+    }
 
-        if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
+    int iNoOfSuccessfulPedSpawns = 0;
+    CPed *gangMembers[CPedGroupMembership::MAX_NUM_MEMBERS];
+    CVector vZerothGangMemberPos;
+
+    int ii;
+    for (ii = 0; ii < iGroupSize; ii++)
+    {
+        const float fRandomTheta = dTheta * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+        const float fRandomRadius = fRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+        const float fTheta = ii * dTheta + fRandomTheta;
+        const float dx = (fRadius + fRandomRadius) * CMaths::Cos(fTheta);
+        const float dy = (fRadius + fRandomRadius) * CMaths::Sin(fTheta);
+
+        bool bFoundGround;
+        const float fGroundZ = CWorld::FindGroundZFor3DCoord(vCentrePos.x + dx, vCentrePos.y + dy, vCentrePos.z + 1.0f,
+                                                             &bFoundGround, NULL) +
+                               1.0f;
+        if (bFoundGround)
         {
-            if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
-                CPopulation::PedCreationDistMultiplier() * 42.5f)
+            const float z = MAX(vCentrePos.z, fGroundZ);
+            CVector vPedPos(vCentrePos.x + dx, vCentrePos.y + dy, z);
+            if (ii == 0)
             {
-                return false;
+                vZerothGangMemberPos = vPedPos;
             }
-        }
 
-        if (!CPedPlacement::IsPositionClearForPed(vCentrePos, fRadius, -1, NULL, true, true, true))
-        {
-            return false;
-        }
-
-        int iNoOfSuccessfulPedSpawns = 0;
-        CPed *gangMembers[CPedGroupMembership::MAX_NUM_MEMBERS];
-        CVector vZerothGangMemberPos;
-
-        int ii;
-        for (ii = 0; ii < iGroupSize; ii++)
-        {
-            const float fRandomTheta = dTheta * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            const float fRandomRadius = fRadius * CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            const float fTheta = ii * dTheta + fRandomTheta;
-            const float dx = (fRadius + fRandomRadius) * CMaths::Cos(fTheta);
-            const float dy = (fRadius + fRandomRadius) * CMaths::Sin(fTheta);
-
-            bool bFoundGround;
-            const float fGroundZ = CWorld::FindGroundZFor3DCoord(vCentrePos.x + dx, vCentrePos.y + dy, vCentrePos.z + 1.0f,
-                                                                 &bFoundGround, NULL) +
-                                   1.0f;
-            if (bFoundGround)
+            const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
+            if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
             {
-                const float z = MAX(vCentrePos.z, fGroundZ);
-                CVector vPedPos(vCentrePos.x + dx, vCentrePos.y + dy, z);
-                if (ii == 0)
+                CEntity *pHitObjects[9];
+                int l;
+                for (l = 0; l < 9; l++)
                 {
-                    vZerothGangMemberPos = vPedPos;
+                    pHitObjects[l] = NULL;
                 }
+                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
+                                                     pHitObjects, true, true, true);
 
-                const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
-                if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
+                int k;
+                bool bHitObject = false;
+                for (k = 0; k < 9; k++)
                 {
-                    CEntity *pHitObjects[9];
-                    int l;
-                    for (l = 0; l < 9; l++)
+                    CEntity *pHitEntity = pHitObjects[k];
+                    if (pHitEntity)
                     {
-                        pHitObjects[l] = NULL;
-                    }
-                    CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
-                                                         pHitObjects, true, true, true);
-
-                    int k;
-                    bool bHitObject = false;
-                    for (k = 0; k < 9; k++)
-                    {
-                        CEntity *pHitEntity = pHitObjects[k];
-                        if (pHitEntity)
+                        bool bIsGangMember = false;
+                        for (l = 0; l < iNoOfSuccessfulPedSpawns; l++)
                         {
-                            bool bIsGangMember = false;
-                            for (l = 0; l < iNoOfSuccessfulPedSpawns; l++)
+                            if (pHitEntity == gangMembers[l])
                             {
-                                if (pHitEntity == gangMembers[l])
-                                {
-                                    bIsGangMember = true;
-                                    break;
-                                }
-                            }
-                            if (!bIsGangMember)
-                            {
-                                bHitObject = true;
+                                bIsGangMember = true;
                                 break;
                             }
                         }
+                        if (!bIsGangMember)
+                        {
+                            bHitObject = true;
+                            break;
+                        }
                     }
+                }
 
-                    bool bCanSeeZerothGangMember;
-                    bool bIsSameHeightAsZerothGangMember;
-                    if (ii == 0)
+                bool bCanSeeZerothGangMember;
+                bool bIsSameHeightAsZerothGangMember;
+                if (ii == 0)
+                {
+                    bCanSeeZerothGangMember = true;
+                    bIsSameHeightAsZerothGangMember = true;
+                }
+                else
+                {
+                    bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
+                                                                            false, false, false, false, false);
+                    bIsSameHeightAsZerothGangMember = CMaths::Abs(vPedPos.z - vZerothGangMemberPos.z) < 1.0f;
+                }
+
+                if (!bHitObject && bCanSeeZerothGangMember && bIsSameHeightAsZerothGangMember)
+                {
+                    CPed *pNewPed = CPopulation::AddPed(eGroupType, iOccupation, vPedPos, false);
+                    if (pNewPed)
                     {
-                        bCanSeeZerothGangMember = true;
-                        bIsSameHeightAsZerothGangMember = true;
+                        gangMembers[iNoOfSuccessfulPedSpawns] = pNewPed;
+                        iNoOfSuccessfulPedSpawns++;
+                        const float fHeading =
+                            CGeneral::GetRadianAngleBetweenPoints(vCentrePos.x, vCentrePos.y, vPedPos.x, vPedPos.y);
+                        pNewPed->m_fCurrentHeading = fHeading;
+                        pNewPed->m_fDesiredHeading = fHeading;
+                        CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewPed->GetRwObject(), 0);
                     }
                     else
                     {
-                        bCanSeeZerothGangMember = CWorld::GetIsLineOfSightClear(vPedPos, vZerothGangMemberPos, true, false,
-                                                                                false, false, false, false, false);
-                        bIsSameHeightAsZerothGangMember = CMaths::Abs(vPedPos.z - vZerothGangMemberPos.z) < 1.0f;
-                    }
-
-                    if (!bHitObject && bCanSeeZerothGangMember && bIsSameHeightAsZerothGangMember)
-                    {
-                        CPed *pNewPed = CPopulation::AddPed(eGroupType, iOccupation, vPedPos, false);
-                        if (pNewPed)
-                        {
-                            gangMembers[iNoOfSuccessfulPedSpawns] = pNewPed;
-                            iNoOfSuccessfulPedSpawns++;
-                            const float fHeading =
-                                CGeneral::GetRadianAngleBetweenPoints(vCentrePos.x, vCentrePos.y, vPedPos.x, vPedPos.y);
-                            pNewPed->m_fCurrentHeading = fHeading;
-                            pNewPed->m_fDesiredHeading = fHeading;
-                            CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewPed->GetRwObject(), 0);
-                        }
-                        else
-                        {
-                            CPopulation::RemovePed(pNewPed);
-                        }
+                        CPopulation::RemovePed(pNewPed);
                     }
                 }
             }
         }
+    }
 
-        // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
-        // constant could be ms_minGangSize's 1 as well); Android only tests for none
-        if (iNoOfSuccessfulPedSpawns < 1)
+    // the original gives up, and takes away the peds it placed, if fewer than the smallest gang were placed (the
+    // constant could be ms_minGangSize's 1 as well); Android only tests for none
+    if (iNoOfSuccessfulPedSpawns < 1)
+    {
+        for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
         {
-            for (ii = 0; ii < iNoOfSuccessfulPedSpawns; ii++)
-            {
-                CPopulation::RemovePed(gangMembers[ii]);
-            }
-            return false;
+            CPopulation::RemovePed(gangMembers[ii]);
         }
-
+        return false;
+    }
+    else
+    {
         CPedGroup &pedGroup = CPedGroups::ms_groups[iGroupID];
         pedGroup.GetGroupIntelligence()->SetDefaultTaskAllocatorType(
             CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);

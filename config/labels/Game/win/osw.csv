@@ -123,6 +123,7 @@ _psPathnameDestroy,__placed_f7454e0,0
 _psTerminate,__placed_f7458a0,0
 _psWarningMessage,__placed_f7451f0,0
 _sub_744DB0,__placed_f744db0,0
+_sub_744DC0,__placed_f744dc0,0
 _sub_744DD0,__placed_f744dd0,0
 _sub_744DF0,__placed_f744df0,0
 _sub_744EA0,__placed_f744ea0,0
@@ -140,6 +141,8 @@ _sub_7467D0,__placed_f7467d0,0
 _sub_746800,__placed_f746800,0
 _sub_746FA0,__placed_f746fa0,0
 _sub_7470C0,__placed_f7470c0,0
+_sub_747130,__placed_f747130,0
+_sub_747140,__placed_f747140,0
 _sub_747150,__placed_f747150,0
 _sub_747160,__placed_f747160,0
 _sub_747170,__placed_f747170,0

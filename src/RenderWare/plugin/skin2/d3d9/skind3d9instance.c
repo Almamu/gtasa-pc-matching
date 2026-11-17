@@ -635,6 +635,24 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
    volatile stores in the arms, a default of 1 ahead of the if, or managed stored first are worse. */
 /* (rwcol3, 2026-11-15) Neither RpAtomicGetGeometry(atomic) for _rpD3D9AddDynamicGeometry's argument (252) nor the
    one-stream arm's managed store through resEntryHeader (605) moves numStreams out of edi */
+/* (r7c9, 2026-11-16, against the SDK object = the exe; X = registers and every esp offset masked) 246 -> 33 raw, 74 ->
+   2 masked, X 71 -> 2. The FRAME first (#2953's rules): the SDK object addresses the create loop and the meshes' base
+   index through resEntryHeader (edi; `[edi+14h]`/`div [edi+18h]`) and gives ebp to n, so vertexStream's ebp range ends
+   at the one-stream call: the create loop sets `vertexStream = &resEntryHeader->vertexStream[n]` per pass (as
+   D3D9AtomicDefaultInstanceCallback does) and the base index reads resEntryHeader->vertexStream[0]. That alone gives
+   the SDK's slot order (d3dCaps, usageFlags, numStreams, geometryFlags/texCoords pointer, numTextureCoords, skin,
+   declaration, geometry) and numStreams in memory with its edx pieces (X 36). Then the
+   one-stream call's registers (stride ecx, product eax, &offset edx): its size is the create loop's `size`, ONE
+   function-scope variable (rule 1), not an inline product. The at-push texCoords read (#2941) is now neutral-to-good
+   with the frame fixed (X 36 -> 27). The `stream = 0;` store in the CPU normals takes it to 8, and with the Offset as
+   sizeof(RwV3d), the stride through vertexStream-> and declarationIndex = 1 ahead of the stores, to 2. Those
+   CPU-normals forms are INVENTED (nothing backs `stream` there). Left, the one requirement: the SDK reads the
+   normals' Offset as the stored 12 (`mov si, ax`) but does NOT forward that store into the `+=` (`add [ebp+8], eax`);
+   every form tried here either folds it (`mov [ebp+8], 18h`, through [0] or ->) or forwards the register (`mov esi,
+   eax; add esi, eax`, through [stream]). Tried and no better: stream = 0 at every position in the block and before
+   the if, both store orders, `x = x + 12`, declaration[declarationIndex] and declarationIndex++, an element pointer
+   for the declaration (59), resEntryHeader->vertexStream[0|stream] (39), a volatile access (6), the positions' stores
+   through [stream] (5) */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {
@@ -650,6 +668,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
     RwUInt32 numStreams;
     RwUInt32 stream;
     RwUInt32 n;
+    RwUInt32 size;
 
     d3dCaps = (const D3DCAPS9 *)RwD3D9GetCaps();
 
@@ -802,13 +821,12 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         /* Texture coordinates */
         for (n = 0; n < (RwUInt32)numTextureCoords; n++)
         {
-            const RwV2d *texCoord = (const RwV2d *)geometry->texCoords[n];
-
             stream = (usageFlags & (rpD3D9GEOMETRYUSAGE_DYNAMICTEXCOORDS1 << n)) ? 0 : numStreams - 1;
 
             declaration[declarationIndex].Stream = (WORD)stream;
             declaration[declarationIndex].Offset = (WORD)vertexStream[stream].stride;
-            declaration[declarationIndex].Type = _rpD3D9FindFormatV2d(texCoord, resEntryHeader->totalNumVertex);
+            declaration[declarationIndex].Type =
+                _rpD3D9FindFormatV2d((const RwV2d *)geometry->texCoords[n], resEntryHeader->totalNumVertex);
             declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
             declaration[declarationIndex].Usage = D3DDECLUSAGE_TEXCOORD;
             declaration[declarationIndex].UsageIndex = (BYTE)n;
@@ -950,23 +968,25 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         declaration[0].Usage = D3DDECLUSAGE_POSITION;
         declaration[0].UsageIndex = 0;
 
+        declarationIndex = 1;
+
         vertexStream[0].stride = sizeof(RwV3d);
         vertexStream[0].geometryFlags = rpGEOMETRYLOCKVERTICES;
-
-        declarationIndex = 1;
 
         /* Normals */
         if (geometryFlags & rpGEOMETRYNORMALS)
         {
+            stream = 0;
+
             declaration[1].Stream = 0;
-            declaration[1].Offset = (WORD)vertexStream[0].stride;
+            declaration[1].Offset = sizeof(RwV3d);
             declaration[1].Type = D3DDECLTYPE_FLOAT3;
             declaration[1].Method = D3DDECLMETHOD_DEFAULT;
             declaration[1].Usage = D3DDECLUSAGE_NORMAL;
             declaration[1].UsageIndex = 0;
 
-            vertexStream[0].stride += sizeof(RwV3d);
-            vertexStream[0].geometryFlags |= rpGEOMETRYLOCKNORMALS;
+            vertexStream->stride += sizeof(RwV3d);
+            vertexStream[stream].geometryFlags |= rpGEOMETRYLOCKNORMALS;
 
             declarationIndex = 2;
         }
@@ -1024,8 +1044,10 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
 
     if (numStreams == 1 && vertexStream[0].managed)
     {
-        if (!RwD3D9CreateVertexBuffer(vertexStream[0].stride, vertexStream[0].stride * resEntryHeader->totalNumVertex,
-                                      &vertexStream[0].vertexBuffer, &vertexStream[0].offset))
+        size = vertexStream[0].stride * resEntryHeader->totalNumVertex;
+
+        if (!RwD3D9CreateVertexBuffer(vertexStream[0].stride, size, &vertexStream[0].vertexBuffer,
+                                      &vertexStream[0].offset))
         {
             return FALSE;
         }
@@ -1034,12 +1056,14 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
     {
         for (n = 0; n < numStreams; n++)
         {
-            const RwUInt32 size = vertexStream[n].stride * resEntryHeader->totalNumVertex;
+            vertexStream = &resEntryHeader->vertexStream[n];
 
-            if (vertexStream[n].managed && (d3dCaps->DevCaps2 & D3DDEVCAPS2_STREAMOFFSET))
+            size = vertexStream->stride * resEntryHeader->totalNumVertex;
+
+            if (vertexStream->managed && (d3dCaps->DevCaps2 & D3DDEVCAPS2_STREAMOFFSET))
             {
-                if (!RwD3D9CreateVertexBuffer(vertexStream[n].stride, size, &vertexStream[n].vertexBuffer,
-                                              &vertexStream[n].offset))
+                if (!RwD3D9CreateVertexBuffer(vertexStream->stride, size, &vertexStream->vertexBuffer,
+                                              &vertexStream->offset))
                 {
                     return FALSE;
                 }
@@ -1049,15 +1073,15 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
                 if (!skin->platformData.useVertexShader &&
                     ((d3dCaps->DevCaps2 & D3DDEVCAPS2_STREAMOFFSET) || numStreams == 1))
                 {
-                    vertexStream[n].dynamicLock = TRUE;
+                    vertexStream->dynamicLock = TRUE;
                 }
-                else if (!RwD3D9DynamicVertexBufferCreate(size, &vertexStream[n].vertexBuffer))
+                else if (!RwD3D9DynamicVertexBufferCreate(size, &vertexStream->vertexBuffer))
                 {
                     return FALSE;
                 }
 
-                vertexStream[n].managed = FALSE;
-                vertexStream[n].offset = 0;
+                vertexStream->managed = FALSE;
+                vertexStream->offset = 0;
             }
         }
 
@@ -1091,7 +1115,8 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         n = resEntryHeader->numMeshes;
         do
         {
-            instancedData->baseIndex = instancedData->minVert + vertexStream[0].offset / vertexStream[0].stride;
+            instancedData->baseIndex = instancedData->minVert +
+                                       resEntryHeader->vertexStream[0].offset / resEntryHeader->vertexStream[0].stride;
             instancedData++;
         }
         while (--n);
