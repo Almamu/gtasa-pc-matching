@@ -1194,6 +1194,21 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (s1, 2026-11-17) fXBlend's slot is fixed: the PULLOUT and CLOSE_OUTSIDE cases are two arms with the same body
+// (invented; Android has one arm, and clang's registers leave libGTASA no row for either store). The frame counts
+// both arms' references before the cross-jumper merges them, so fXBlend has 13 (key 3250) and goes below vecOffset as
+// in the original ([esp+3Ch]); vecOffset and vecRoadHeight's copies after GetPositionToOpenCarDoor follow. With the
+// CLOSE_OUTSIDE arm first, its block lands after the second jump table and LOCKED's else jumps into its fZBlend store,
+// the original's layout (PULLOUT's arm first: one block out of place). `try-func --diff` sequence count 143 -> 101
+// (93 with eax-edi masked); with dB's tie probe as well it's 55, of which ~20 are the switch table bytes after the
+// shorter code. Left: (1) the ebx/ebp swap. The colour log's picks show why tv1778 takes ebp with both free: `pick
+// id=224 ebx=2000 ebp=0`. The pick (C2 10727e97) charges 100 * weight for every uncoloured neighbour whose ONLY free
+// register is ebx, i.e. byte-valued ranges live across calls: bIsUpsideDown (weight 6) and the byte-stored constants
+// (0, 2 and 4: the EH state's byte stores and `bIsUpsideDown = false`). Taking ebx the original needs that charge gone
+// (ebx then wins the 0/0 tie by class order and pAnim gets ebp), which a `volatile` probe on bIsUpsideDown alone doesn't
+// do (1800 left, and the code changes). So the lever is the byte ranges' weights or liveness at GETOUT, not one more
+// range in its block; (2) fSidePos's DotProduct order; (3) the m_nZFlag else arm's GetPosition().z, which the original
+// loads once after the pointer `lea`/`jne` select and this loads in each arm.
 // (lineup5, 2026-11-16) Still 116 masked (71 with stack and registers masked), pAnim and tv1778 still 30/30 in the
 // colour log after each of these: fSidePos through `CVector vecDiff` (FromSubtract or `= a - b`) 130, a `const CVector`
 // local for GetRight 116, the GETOUT tests as ternaries 116 to 117 or as one `if` chain 127, `fZBlend = fXBlend = 0.0f`
@@ -1428,13 +1443,17 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
                 fZBlend = 1.0f;
             break;
         }
-        case ANIM_VEH_PULLOUT_LHS:
-        case ANIM_VEH_PULLOUT_RHS:
-        case ANIM_VEH_PULLOUT_WINDOW:
         case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
         case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
         case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
         case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+            fXBlend = 1.0f;
+            fZBlend = 0.0f;
+            break;
+        // invented: a second arm with the same body (one arm in Android), for fXBlend's frame slot (see the note)
+        case ANIM_VEH_PULLOUT_LHS:
+        case ANIM_VEH_PULLOUT_RHS:
+        case ANIM_VEH_PULLOUT_WINDOW:
             fXBlend = 1.0f;
             fZBlend = 0.0f;
             break;
