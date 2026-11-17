@@ -1194,6 +1194,26 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (s1b, 2026-11-17) 101 -> 54 (`try-func --diff` sequence count) with two invented parts, marked below. (1) The
+// ebx charge at tv1778's pick (2000) is constant 0 (weight 10), constant 2 (4) and bIsUpsideDown (6); 0 and 2 are
+// bytes because of the EH state's byte stores, which the original has too, so the charge can't go: the original takes
+// pAnim off the list FIRST (pAnim then gets ebp because of that same charge, and tv1778 ebx). The two `vecOffset.z =
+// m_fGroundZCoord + fZBlend * (...)` copies as ONE statement do it (pAnim 32 against 30; the second copy's block costs
+// pAnim one `this` range): a goto gives the same bytes as Android's DWARF-only bBlendUpToGround set in the two arms and
+// tested once, which cl threads away, so the flag is used (invented). That gives the original's registers through the
+// function, EH state 4 from bl and the GETOUT push order included, but vecOffset's slot loses a frame reference (35/12,
+// key 2916) and drops below vecRoadHeight and bIsUpsideDown. frame-model.py `whatif` wants vecOffset or vecDiff +1 (or
+// vecRoadHeight and bIsUpsideDown -1 together); (2) vecRoadHeight initialised from vecOffset's three fields (invented;
+// libGTASA's copy is one row at 2421:27, `= vecOffset`'s column, with no constructor rows) gives it +2 (37, key 3083)
+// and the original's frame. No-change forms for that reference: vecDiffToBlend as Android has it, `-=`, CVector(...)
+// copies of the whole vector, the translate copies per field or through a reference, SetPosition(x, y, z), vecDiff
+// initialised (one fewer), and a second store of vecRoadHeight.z (116). Left: (a) one round-robin turn: the field
+// copies take scratch picks where Android's form forwards vecOffset's coloured fields (helpers/s1b rot logs), so the
+// two GetPositionToOpenCarDoor calls' scratch registers are one turn off; (b) fSidePos's DotProduct order; (c) the
+// gravity else arm's GetPosition() pointer ($T, order ~704) picks ecx by `prefer: ecx:1` in the second round, so the
+// load and store after it are copied into both arms where the original selects into eax and loads once. Exact
+// requirement: one more frame reference to vecOffset or vecDiff with no code and no change to vecOffset's field
+// ranges, then (c).
 // (s1, 2026-11-17) fXBlend's slot is fixed: the PULLOUT and CLOSE_OUTSIDE cases are two arms with the same body
 // (invented; Android has one arm, and clang's registers leave libGTASA no row for either store). The frame counts
 // both arms' references before the cross-jumper merges them, so fXBlend has 13 (key 3250) and goes below vecOffset as
@@ -1326,6 +1346,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     float fTotalTime, fCurrTime;
     float fTimeleft, fBlendDelta, fTimeStep;
     float fXBlend, fZBlend;
+    // used for the draft only (invented: see the note); libGTASA's DWARF lists it, const 0, with no use
+    bool bBlendUpToGround = false;
     bool bIsUpsideDown = false;
 
     if (m_nZFlag == 0)
@@ -1523,7 +1545,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         vecOffset = GetPositionToOpenCarDoor(pVehicle, fXBlend, pAnim);
 
     {
-        CVector vecRoadHeight = vecOffset;
+        // invented (Android: `= vecOffset`): two more frame references for vecOffset's slot, see the note
+        CVector vecRoadHeight = CVector(vecOffset.x, vecOffset.y, vecOffset.z);
         if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && m_nZFlag != 2)
             vecRoadHeight = GetPositionToOpenCarDoor(pVehicle, 1.0f, pAnim);
 
@@ -1582,9 +1605,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             vecOffset.z = m_fGroundZCoord + fBlendDelta * (fFlatRoadHeight - m_fGroundZCoord);
         }
         else
-            vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
+            bBlendUpToGround = true; // invented: the two fZBlend copies as one statement, see the note
     }
     else if (m_nZFlag == 0)
+        bBlendUpToGround = true;
+    if (bBlendUpToGround)
         vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
 
     if (CTimer::GetTimeInMilliseconds() < m_iBlendTime)
