@@ -4292,6 +4292,9 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (s2, 2026-11-17) Still 74 (27 masked). Constant-first or flipped compares in DoHeadLightEffect, one at a time (the
+// two train tests' halves, the camera mode, the halogen flag tests): the same code; `0.0f < dotProd`, `dotProdTest <
+// dotProd` or `40.0f > lightToCamDist` change the x87 order (81-82, and 6e0a50 stops matching).
 // (x2, 2026-11-16) Still 74 (27 with registers and slots masked). Read again for a wrong statement: every masked
 // hunk is in the two inlined DoHeadLightEffect(1, ...) bodies and is a register or a slot; the callees (no
 // operator overloads there), the condition codes and the immediates all agree. Colour log of the first pass: dotProd's

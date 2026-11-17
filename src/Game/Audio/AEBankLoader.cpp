@@ -149,6 +149,16 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (s2, 2026-11-17) Still 15 (6 masked). A generated sweep of 248 forms: the test as `<`, constant-first `NumSounds - 1 >
+// Sound`, or `>=`/`<=` with the arms swapped; each arm's order (pSound or NextOffset first); the next offset as
+// Sounds[Sound + 1] or pSound[1]; and eight join orders (this one, NumBytes stored first with NumSectors before or after
+// the Offset update, NumSectors copied and shifted in place, `NextOffset -=`, NumSectors read back from the member, the
+// difference stored straight into NumBytes). Best is pSound first in both arms (16/5, as ras122 found). Also 56 forms
+// where each arm writes pRequest->NumBytes (or NextOffset) and the join subtracts: both arm stores stay (21/10 at best).
+// Neither preference lever has a handle here: NextOffset (or Size, with NumBytes stored first) is the first range of
+// the stretch coloured, every score 0; no neighbour still uncoloured at its pick has a `prefer:` (tv294, Malloc's eax
+// result, is coloured earlier and isn't live there), and nothing in the stretch is a fixed ecx (no memcpy count, no
+// shift by cl), so no #2984-style prefer tie or neighbour preference (11-13-1331) can send it to ecx.
 // (ras122, 2026-11-17) Still 15 masked (6 with --registers --stack). pSound first in the if arm, as the original orders
 // its two instructions there, gives that arm the original's instructions with eax/ecx swapped: 16 masked but 5 with
 // registers masked (the join's single BankOffset load is all that's left besides registers). No closer: pSound,

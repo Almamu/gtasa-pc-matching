@@ -121,6 +121,10 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (s2, 2026-11-17) Still 79 (25 masked). C2's pairing refusal by type can't be reached from the source: v2 and v3 (or all
+// three) as `(const CVector *)((const char *)pCurrTriPlant + 12)`, through uintptr_t, or cast from `&triPlants[TriIdx]`
+// give the same code as this. The block-frequency pass has the outer loop at blocks 2..19 and the inner at 13..18
+// (before inlining), far from #2682's 100-block limit.
 // (tri227, 2026-11-17) No better than 79 masked: v1-v3 as references (79), `v1 + 1`/`v1 + 2` or casts from
 // pCurrTriPlant and `&Vn.x` (79, 81 with numTriPlants escaped), the far test as an if around the rest instead of the
 // `continue` (80; with Android's `for`, 128, escaped 127), a pointer stepped by hand as `pNextTriPlant++` (104) or in
