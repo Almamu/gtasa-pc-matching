@@ -2,6 +2,7 @@ name,label
 ??_C@_00CNPNBAHC@?$AA@,gta_empty_string
 ??_C@_01EEMJAFIK@?6?$AA@,unk_874814
 ??_C@_02JDPG@rb?$AA@,mode
+??_C@_03PPOCCAPH@?$CFf?6?$AA@,aF_0
 ??_C@_04PJOLNDGD@data?$AA@,aData_1
 ??_C@_06FBJAEJGJ@WIN_95?$AA@,aWin_95
 ??_C@_06NNOKKHIA@WIN_DX?$AA@,aWin_dx
@@ -20,6 +21,7 @@ name,label
 ??_C@_0BB@BGGFBGAO@GTA?3?5San?5Andreas?$AA@,_GtaAppName
 ??_C@_0BD@HHAEAOAN@Rockstar?5North?5Ltd?$AA@,aRockstarNorthLt
 ??_C@_0BD@HPJEMCDA@DirectDrawCreateEx?$AA@,aDirectdrawcr_0
+??_C@_0BD@PNFENLCF@?$CFlu?5x?5?$CFlu?5x?5?$CFlu?5?$CFs?$AA@,aLuXLuXLuS
 ??_C@_0BF@PEIADCBM@movies?2GTAtitles?4mpg?$AA@,aMoviesGtatitle
 ??_C@_0BH@KLAMLKMF@Failed?5to?5run?5the?5MPEG?$AA@,aFailedToRunThe
 ??_C@_0BI@IOIEGFDB@movies?2GTAtitlesGER?4mpg?$AA@,aMoviesGtatit_0
@@ -37,7 +39,9 @@ name,label
 ??_C@_0FL@CPEFJOKM@Please?5check?5you?5have?5installed?5@,aPleaseCheckY_3
 ??_C@_0GE@BBHLDMFF@Please?5check?5you?5have?5installed?5@,aPleaseCheckY_0
 ??_C@_0L@MJDHKBKA@gta_sa?4set?$AA@,aGta_sa_set
+??_C@_0N@BCNDCGLE@?$CIWIDESCREEN?$CJ?$AA@,aWidescreen
 ??_C@_0N@DJPIHALE@dpnhpast?4dll?$AA@,aDpnhpast_dll
+??_C@_0N@JOPGCHIE@?$CIFULLSCREEN?$CJ?$AA@,aFullscreen
 ??_C@_0N@OMGPABKC@?2User?5Tracks?$AA@,aUserTracks_0
 ??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
@@ -163,3 +167,4 @@ __real@447a0000,unk_858c4c
 __real@4f800000,unk_858c54
 _aUnknownvendr_0,aUnknownvendr_0
 _arrayOfVideomode,arrayOfVideomode
+_printf,__NLG_Dispatch + 5

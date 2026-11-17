@@ -352,105 +352,12 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
                                 winRect.bottom - winRect.top, 0);
 }
 
-// (steamdr, 2026-11-15) Steam's VC10 copy is 779990 (by hand: the only Steam function close to VC10's code for this
-// source, same opening). It's a changed source, so it can't back a form here: Steam's aspect list is 0.75 for
-// FULLSCREEN and 0.6, 0.625, 0.5625 for WIDESCREEN, and its format string has capital Xs (16 masked instructions, 190
-// bytes off). One hint: Steam tests the flag dword-wide (`test dword ptr [vm.flags], 1`), where VC10 narrows this
-// source and `!= 0`, `== rwVIDEOMODEEXCLUSIVE` and an RwBool local alike to `test byte ptr`.
-// Not accepted, and not in NONMATCHING as sub_745cc0 and sub_745dc0 need its register argument: the original reads the
-// flags with mov ecx / and ecx, 1 / test cl, cl, and its two rwsprintf calls load their arguments in other registers
-// Also tried (n4b): the aspect tests as == chains in either order, (RwUInt8) or (RwBool) casts on the flag test: cl
-// gives the same code for all of them
-// (gp3d, 2026-11-12) Statement-level batch variants (helpers/gp3d: every sink/hoist into arms, break/return, tail-merge
-// in/out, `T x; x = e;` splits and joins, case splits, if/else flips, adjacent swaps, statement moves, lone-call brackets,
-// 1-8 valued-locals probes), greedy, scored by nd.py: no change in place (33).
-// (solo77, 2026-11-14) No other game function in the binary has `and r32, 1` followed by `test r8, r8` on it (one
-// in Ped.cpp is a bitfield store), so it's not a form the file's other code shares. In a scratch file, 50 more forms
-// all give `test al, 1`: a mask in a local, a 1-bit signed or enum field, `!!`, `== true`, `(u8)x == 1`, a `volatile`
-// read, a struct copy, an aggregate (struct or array) local for the flag, if/else assigning a flag, an inline with an
-// if and two returns, `% 256`, `^ 0`, `| 0`. The dword load and `and` come only with a second use of the int (`u8 b =
-// x; ... Out(x)`, `b && x == 1`, `b && ... && x`, `(u8)(x ? x : 0)`), and each leaves a test or store this function
-// doesn't have.
-// (solo19, 2026-11-14) In a scratch file cl 13 gives the original's dword load and `and` only when the masked value is
-// also used as an int (`int f = vm.flags & 1; bool b = f; ... out(f);`), and narrows to `test al, 1` for every
-// single-use form (bitfields, inlines taking int or bool, switches on it, `% 2` gives `and ecx, 80000001h`); in the
-// function, an int or RwBool local with a bool or RwUInt8 conversion, and a flags local, give the same 222 bytes.
-// (ch2, 2026-11-13) The flag test is all that's left (the rwsprintf registers follow from ecx being taken by it). cl
-// folds every form of it to `test al, 1`: `== rwVIDEOMODEEXCLUSIVE`, `== TRUE`, a bool, RwUInt8 or RwBool local for it
-// (cast or not), a union's byte, `? true : false`, an inline taking the flags or the mode and returning bool or RwUInt8,
-// an inline taking a bool or RwUInt8, a one-bit `unsigned` field read through a cast (alone, into a bool, by value into
-// an inline as 747130 takes its argument), the test last in the && chain, and a `continue` of its own.
-// (turn, 2026-11-15) Scratch-register scan (#2578's lever): 22 of the 26 instructions that differ in a sequence diff are
-// eax/ecx/edx renamed, one turn (the original's ecx, edx, eax where this has eax, ecx, edx) from the flag test to the
-// end: the rwsprintf loads, RwEngineInstance, the text's lea and SendMessageA's. Everything from the loop's top to the
-// flag test is the same, the last scratch register both take being the `lea eax, [esp+10h]` for
-// RwEngineGetVideoModeInfo, so no integer move is missing ahead of the turn: it's the flag test itself, a dword in the
-// next register (ecx) in the original and a byte in al here.
-// LoadAnimFile (4d47f0) turns the same way: after the `lea eax` for iFlags' RwStreamRead, `iFlags & 1` is the same
-// byte load and `and` in both, in cl in the original and al there, and its scratch registers are one turn off from there.
-// (near2, 2026-11-16) What fuses the mask into `test al, 1` isn't C2's narrowing pass: with narrow_bits_pass patched
-// out (107356db) `(RwUInt8)(vm.flags & 1)` and a one-use local are still `test al, 1`, on a dword load. The fusion
-// happens once the masked value is forwarded into the test's own tree, so the original's `and` was a separate def
-// when the test was built. Every separate def found is one of two things. A local read twice (or an inline's return
-// with a dead early return, `if (bDebug) return 0; return vm.flags & 1;` tested as `(RwUInt8)`, or `n & mask` with
-// a constant mask local) is a colour node: prio 64, coloured first with every score 0, so class order gives eax and
-// its load is coalesced into it (no turn; 102). A local whose int read is forwarded late (asm14's in-place def, 2
-// masked) is no node, so its `and` is the original's round-robin ecx, but its home store stays, as dead-store
-// elimination ran before the forward, and the int test merges into the `and`'s flags. A byte read is never forwarded
-// late. Exact requirement: the `and` must be a scratch temporary in ecx (the turn after the `lea eax`) that a byte
-// test reads, forwarded into the test only after the fusion and with no home: no source form found gives that.
-// (asm13, 2026-11-16) A select on the mask itself, folded late (`(RwUInt8)(vm.flags & (bDebug ? 0 : 1))`, `? vm.depth
-// :`, `? i :`, as a bool or plain, or the select on flags), is 222 bytes: narrowed as before. With asm10's dead block,
-// readers that keep a byte (`(RwUInt8)nExclusive != 0`, an inline returning RwUInt8, `& 0xff`, `(bool)(RwUInt8)`) are the
-// coloured eax form (102), and `nExclusive == 1` or `== rwVIDEOMODEEXCLUSIVE` asm10's stored form (221).
-// (asm14, 2026-11-16) #2742's in-place def (`nExclusive = vm.flags; nExclusive &= 1;`) with the dead reader after the
-// test, in the arm: the same 2 masked (the home store); with no reader, 18. A second `vm.flags & 1` under the flag in
-// the same && chain (`|| (bDebug && ...)`, `&& (!bDebug || ...)`, last in the chain) or in the arm narrows to `test al,
-// 1` (18).
-// (asm12, 2026-11-16) More readers for #2626's reading, none exact. The store isn't the dead block's read: a dead block
-// between `RwInt32 nExclusive = vm.flags & rwVIDEOMODEEXCLUSIVE;` and the test that doesn't read it (`if (bDebug)
-// numModes = 0;`), or a dead second def there (`if (bDebug) nExclusive = 0;`, 5d8980's lever), gives the same `mov
-// [esp+8], ecx` with nExclusive tested as an int (221 bytes), and the same coloured eax with `(RwUInt8)nExclusive`,
-// `(RwUInt8)(nExclusive & 0xff)`, `| 0` or `>> 0` (102). In the colour log the int-tested local is no node at all, only
-// a frame var whose one ref is that store: after the fold its read is forwarded to the `and`, and the store stays as
-// dead-store elimination ran first; a byte read isn't forwarded and keeps it a node (weight 16, eax). A ternary on a
-// late-folded flag in the test (`(RwUInt8)(bDebug ? 0 : (vm.flags & 1))`, `(bool)(...)`, `bDebug ? vm.depth : ...`)
-// is coloured into eax too (102). Folded before the narrowing, so `test al, 1` (222): a dead assignment inside the
-// test (`(RwUInt8)(nExclusive = vm.flags & 1)`), `+ bDebug * (vm.flags & 1)`, `(f & 1) & (f & 1)` and `|`, unsigned
-// `% 2`, and an if/else storing TRUE/FALSE (or true/false) into an RwBool, bool or RwUInt8 local, with or without a
-// dead block before the test (threaded).
-// (asm10, 2026-11-16) A dead flag block gives the dword load and `and`: `RwInt32 nExclusive = vm.flags &
-// rwVIDEOMODEEXCLUSIVE;`, then `{ bool bDebug = false; if (bDebug) numModes = nExclusive; }` and `(bool)nExclusive` (or
-// nExclusive) in the test loads it into ecx, and every scratch register after it is the original's (18 -> 2 masked, 4
-// instructions). What's left: the dead block's memory home, `mov [esp+8], ecx` into aspect's slot, where the original
-// has `test cl, cl`, and `add esp, 8` after the `and`. With `(RwUInt8)nExclusive` tested there's no store and it's
-// `and eax, 1; test al, al`, but nExclusive is then coloured (eax, prio 64, every eax/ecx/edx free) and the rest is a
-// turn off (18 masked); RwInt8, RwChar, RwBool and bool casts of it do the same. A second live test of nExclusive later
-// in the && chain gives the same store with no dead block (nExclusive left in memory). A dead read of the expression
-// itself, a dead `aspect = (float)nExclusive`, and unused live copies into aspect, text[0] or a local leave 18. So the
-// original's mask is a temporary (a round-robin pick, ecx) whose second use outlives the narrowing pass but leaves no
-// home: not found.
-// (asm5, 2026-11-15) KeepIt (#2676) round the masked flag (as a byte, a bool, an RwBool or the int), round vm.flags or
-// round &vm: the same code (18 masked).
-// (r745, 2026-11-15) Exact requirement, from rothook's pick log and try-func on 26 forms: the original's ecx is a
-// round-robin scratch pick (the next one after the `lea eax`), so the masked dword has to be a compiler temp local to the
-// flag test's block whose narrowing to a byte (#2636's demanded-bits pass) was blocked, and nothing may be left of what
-// blocked it. A local for it never gets there: an int local read through a (RwUInt8) cast and kept alive by anything cl
-// folds late (a `bool bDebug = false;` reader before or after the test, `F && F`, `bDebug ? 0 : excl`, an empty `for`)
-// gives the exact `mov / and / test al, al` but COLOURED in eax (no turn: everything after stays one off, 102 bytes);
-// with a bool conversion (`bool b = excl;` or `(bool)excl`) the local gets a stack home instead, and then the `and` is
-// picked in ecx and EVERY scratch register after it is the original's, at the price of a `mov [esp+8], ecx` store
-// (and setne for `bool b`). A byte local gets a slot and a stored `and cl, 1`. The same expression in a reader and in
-// the test isn't shared (no CSE across the blocks), so it narrows to `test al, 1` again. Nothing backs any of these
-// (PC only, no libGTASA rows), and none matches.
-// (mB, 2026-11-16) With registers and esp slots masked, the flag test is the ONLY hunk (no immediate or compare
-// differs): `mov al, byte [esp+24h]; test al, 1` here, `mov ecx, dword [esp+24h]; and ecx, 1; test cl, cl` there.
-// Still narrowed to `test al, 1` (222 bytes): a switch on `(RwUInt8)(vm.flags & 1)` (its temp is narrowed too), a
-// VOLATILE dword read of vm.flags (cl 13 narrows even a volatile load), `> 0`, `!!`, `(RwUInt8)vm.flags & (RwUInt8)1`,
-// a `RwUInt32 flags = vm.flags;` copy, a condition declaration, `* (RwUInt8)1`, `|` of the byte with itself and `>> 0`.
-// `(RwUInt8)(nExcl = <volatile read> & 1)` is the coloured eax form (102). In the whole game's matched code, the only
-// other `and r32, imm` read by `test r8, r8` of the same register is CAutomobile::VehicleDamage's `and eax, 3; test
-// al, al` (#1689's nRand), where the operand is a CALL RESULT, so there was no load to narrow; here there is one.
+// (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
+// the load and fuses the mask into the test (`mov al, byte [esp+24h]; test al, 1`), and every scratch register after
+// it is one turn off; constant-first keeps the original's dword load and `and ecx, 1` with a byte test (`test cl, cl`).
+// `0 < x` gives the same code with `jle` for `je`, and `-x` gives `neg ecx` for the test. Steam's VC10 copy (779990)
+// is a changed source (other aspect list, capital Xs), so it can't back a form here. The earlier attempts are in this
+// comment's history (git log -p) and in #2978.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -463,7 +370,8 @@ static void Resolutions(HWND wnd)
 
         RwEngineGetVideoModeInfo(&vm, i);
 
-        if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        // FAKEMATCH (#2978): constant-first; nothing backs the order, but the other order narrows the test
+        if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             aspect = (float)vm.height / vm.width;
             printf("%f\n", aspect);
