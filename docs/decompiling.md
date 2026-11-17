@@ -2089,6 +2089,11 @@ tiny cases or with tuple dumps):
    [11-15-1000](symptoms/2026-11-15-1000-a-null-test-after-an-else-if-chain-puts-its-arm-between-the-arms-and-the-join-so-the-join-is-pulled.md)).
    A register edge block that falls into the join blocks the pull: work on the register difference, not the shape
    ([11-15-0630](symptoms/2026-11-15-0630-a-register-edge-block-falling-into-a-join-stops-the-layout-pass-pulling-it.md), 457410).
+   In C2 the pull (`1076259c` finds E, `10762672` moves) takes the range between J and its own label L, with no jump
+   forwarding, to just after E. So the pulled code lands exactly where J stood: a block shown right after another
+   block's surviving `jmp` was pulled behind a separate jump-only block there. For the list as the pass gets it,
+   compile with a copy of the logging `C2.DLL` whose `push esi; call 10761e35` at `10756f30` is six `nop`s (the pass
+   ends in `ret 4`). Its listing is then the pre-layout order (4629e0, 2026-11-16 rb1 journal).
 
 So for a short tail (20 or less) a `sunk` or a fallen-into `tail` merge that leaves a `jmp` behind is undone by the
 copy, and every arm ends with its own copy; the only trace of the merge is the instruction order inside each copy

@@ -336,9 +336,8 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
         return;
 
     RwTexture *pShadowTexture = gpShadowCarTex;
-    Int16 ShadowStrength = CTimeCycle::GetShadowStrength();
 
-    if (ShadowStrength)
+    if (CTimeCycle::GetShadowStrength())
     {
         float ShadowDepth = 4.5f;
         CVector ShadowPos = pVehicle->GetPosition();
@@ -379,6 +378,7 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
         if (bDrawShadow)
         {
             const float Dist = CMaths::Sqrt(DistSqr);
+            Int16 ShadowStrength;
             if (Dist < fMAX_SHADOW_DISTANCE * 0.75f)
                 ShadowStrength = CTimeCycle::GetShadowStrength();
             else
@@ -658,54 +658,52 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
                                    float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
     CRealTimeShadow *pRealTimeShadow = pPhysical->m_pRealTimeShadow;
-    if (pRealTimeShadow)
+    if (!pRealTimeShadow)
+        return;
+
+    CVector ShadowPos = pPhysical->GetPosition();
+    if (pPhysical->GetIsTypePed())
+        ((CPed *)pPhysical)->GetBonePosition(ShadowPos, 0, false);
+
+    float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
+                    (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
+    if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR &&
+        (pPhysical == FindPlayerPed(-1) || TheCamera.IsSphereVisible(ShadowPos, 2.0f)))
     {
-        CVector ShadowPos = pPhysical->GetPosition();
-        if (pPhysical->GetIsTypePed())
-            ((CPed *)pPhysical)->GetBonePosition(ShadowPos, 0, false);
-
-        float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
-                        (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
-        if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
+        float Dist = CMaths::Sqrt(DistSqr);
+        Int16 ShadowStrength;
+        if (Dist < MAX_DISTANCE_PED_SHADOWS * 0.5f)
         {
-            if (pPhysical == FindPlayerPed(-1) || TheCamera.IsSphereVisible(ShadowPos, 2.0f))
-            {
-                float Dist = CMaths::Sqrt(DistSqr);
-                Int16 ShadowStrength;
-                if (Dist < MAX_DISTANCE_PED_SHADOWS * 0.5f)
-                {
-                    ShadowStrength = CTimeCycle::GetShadowStrength();
-                }
-                else
-                {
-                    ShadowStrength = CTimeCycle::GetShadowStrength() *
-                                     (1.0f - (Dist - MAX_DISTANCE_PED_SHADOWS * 0.5f) / (MAX_DISTANCE_PED_SHADOWS * 0.5f));
-                }
-                ShadowStrength = ShadowStrength * (pRealTimeShadow->m_fadeVal * 0.01f);
-
-                RwTexture *pTexture = pRealTimeShadow->GetShadowRwTexture();
-
-                RwRGBA borderColor = {0, 0, 0, 255};
-                pRealTimeShadow->DrawBorderAroundTexture(borderColor);
-
-                CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-                float azimuth = ((CMaths::ATan2(sunVec.x, sunVec.y)) * 180.0f / PI);
-                float elevation = ((CMaths::ATan2(sunVec.y, sunVec.z)) * 180.0f / PI);
-                RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
-
-                CVector dir(RwFrameGetMatrix(pLightFrame)->at);
-                dir.Normalise();
-
-                CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
-                                    &ShadowDisplacementX, &ShadowDisplacementY);
-                ShadowPos.x -= (ShadowDisplacementX * 2.5f);
-                ShadowPos.y -= ShadowDisplacementY * 2.5f;
-
-                StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * 1.5f, ShadowFrontY * 1.5f,
-                                        ShadowSideX * 1.5f, ShadowSideY * 1.5f, ShadowStrength, ShadowStrength,
-                                        ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
-            }
+            ShadowStrength = CTimeCycle::GetShadowStrength();
         }
+        else
+        {
+            ShadowStrength = CTimeCycle::GetShadowStrength() *
+                             (1.0f - (Dist - MAX_DISTANCE_PED_SHADOWS * 0.5f) / (MAX_DISTANCE_PED_SHADOWS * 0.5f));
+        }
+        ShadowStrength = ShadowStrength * (pRealTimeShadow->m_fadeVal * 0.01f);
+
+        RwTexture *pTexture = pRealTimeShadow->GetShadowRwTexture();
+
+        RwRGBA borderColor = {0, 0, 0, 255};
+        pRealTimeShadow->DrawBorderAroundTexture(borderColor);
+
+        CVector sunVec = -CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+        float azimuth = ((CMaths::ATan2(sunVec.x, sunVec.y)) * 180.0f / PI);
+        float elevation = ((CMaths::ATan2(sunVec.y, sunVec.z)) * 180.0f / PI);
+        RwFrame *pLightFrame = pRealTimeShadow->SetLightProperties(azimuth, -elevation, true);
+
+        CVector dir(RwFrameGetMatrix(pLightFrame)->at);
+        dir.Normalise();
+
+        CalcPedShadowValues(dir, &ShadowFrontX, &ShadowFrontY, &ShadowSideX, &ShadowSideY,
+                            &ShadowDisplacementX, &ShadowDisplacementY);
+        ShadowPos.x -= (ShadowDisplacementX * 2.5f);
+        ShadowPos.y -= ShadowDisplacementY * 2.5f;
+
+        StoreShadowToBeRendered(SHAD_TYPE_MASKCOLOR, pTexture, &ShadowPos, ShadowFrontX * 1.5f, ShadowFrontY * 1.5f,
+                                ShadowSideX * 1.5f, ShadowSideY * 1.5f, ShadowStrength, ShadowStrength,
+                                ShadowStrength, ShadowStrength, 4.0f, false, 1.0f, pRealTimeShadow, false);
     }
 }
 
@@ -1861,102 +1859,103 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
                                    float ShadowDepth, float TextureScale, CPolyBunch **ppBunch,
                                    CRealTimeShadow *pRealTimeShadow, UInt8 *lightingMult)
 {
-    if (pRealTimeShadow)
+    if (!pRealTimeShadow)
+        return;
+
+    CShadowCamera *shadowCamera = pRealTimeShadow->GetShadowCamera();
+
+    CColModel *pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
+    CCollisionData *pColData = pColModel->GetCollisionData();
+
+    if (!pColData)
+        return;
+
+    CCollision::CalculateTrianglePlanes(pColModel);
+
+    RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
+
+    // FAKEMATCH (#2933): libGTASA's DWARF lists Xaxis at function level (Shadows.cpp:3481, [no location], with a Yaxis
+    // and Zaxis PC doesn't use); declared there the frame changes (792 bytes, 6 masked instructions). The block gives
+    // PC's frame: a local whose address goes to a call is live with everything in its scope (the frame log's `live:`
+    // lists every variable without the block), and PC's Xaxis shares the slot center and collNormal use later
     {
-        CShadowCamera *shadowCamera = pRealTimeShadow->GetShadowCamera();
+        const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
+        RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);
+    }
 
-        CColModel *pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
-        CCollisionData *pColData = pColModel->GetCollisionData();
+    ProjectionParam param;
 
-        if (pColData)
+    param.at = shadowMatrix.at;
+    pEntity->GetMatrix().CopyToRwMatrix(&param.AtomicLTM);
+
+    RwMatrixInvert(&param.invShdMatrix, &shadowMatrix);
+
+    const float radius = shadowCamera->GetRwCamera()->viewWindow.x;
+
+    RwV3d scl;
+    scl.x = scl.y = -0.5f / (radius * 0.9f);
+    scl.z = 1.0f / (radius * 0.8f);
+    RwMatrixScale(&param.invShdMatrix, &scl, rwCOMBINEPOSTCONCAT);
+
+    RwV3d tr;
+    tr.x = 0.5f;
+    tr.y = 0.0f;
+    tr.z = 0.0f;
+    RwMatrixTranslate(&param.invShdMatrix, &tr, rwCOMBINEPOSTCONCAT);
+
+    param.fade = FALSE;
+    param.shadowValue = Brightness;
+
+    const float MAX_COLL_DIST = 2.0f;
+
+    RwMatrix LTMmatrix;
+    pEntity->GetMatrix().CopyToRwMatrix(&LTMmatrix);
+    RwMatrix invLTMmatrix;
+    RwMatrixInvert(&invLTMmatrix, &LTMmatrix);
+
+    RwSphere collSphereObj;
+    {
+        RwSphere *pCollSphereWorld = pRealTimeShadow->GetClumpWorldBoundingSphere();
+
+        CVector center = pCollSphereWorld->center;
+        center += CVector(ForwardX * -1.1f, ForwardY * -1.1f, -0.5f);
+
+        RwV3dTransformPoints(&collSphereObj.center, &center, 1, &invLTMmatrix);
+        collSphereObj.radius = MAX_COLL_DIST;
+    }
+
+    CColSphere collSphereObj2;
+    collSphereObj2.Set(collSphereObj.radius, CVector(collSphereObj.center), 0, 0, 255);
+
+    for (Int32 Tri = 0; Tri < pColData->m_nNoOfTriangles; Tri++)
+    {
+        CVector collTriangle[3];
+
+        const UInt16 Index1 = pColData->m_pTriangleArray[Tri].m_nIndex1;
+        const UInt16 Index2 = pColData->m_pTriangleArray[Tri].m_nIndex2;
+        const UInt16 Index3 = pColData->m_pTriangleArray[Tri].m_nIndex3;
+
+        pColData->GetTrianglePoint(collTriangle[0], Index1);
+        pColData->GetTrianglePoint(collTriangle[1], Index2);
+        pColData->GetTrianglePoint(collTriangle[2], Index3);
+
+        if (CCollision::TestSphereTriangle(collSphereObj2, pColData->m_pTriCompressedVectorArray,
+                                           pColData->m_pTriangleArray[Tri],
+                                           pColData->m_pTrianglePlaneArray[Tri]))
         {
-            CCollision::CalculateTrianglePlanes(pColModel);
+            const float NORMAL_SCALE = 0.028f;
+            CVector collNormal;
+            collNormal.x = pColData->m_pTrianglePlaneArray[Tri].GetNormalX();
+            collNormal.y = pColData->m_pTrianglePlaneArray[Tri].GetNormalY();
+            collNormal.z = pColData->m_pTrianglePlaneArray[Tri].GetNormalZ();
 
-            RwMatrix shadowMatrix = *RwFrameGetMatrix(RwCameraGetFrame(shadowCamera->GetRwCamera()));
+            CVector collNormalScaled = collNormal * NORMAL_SCALE;
+            collTriangle[0] += collNormalScaled;
+            collTriangle[1] += collNormalScaled;
+            collTriangle[2] += collNormalScaled;
 
-            // The block is the original's scope for Xaxis: a local whose address goes to a call is live with everything in
-            // its scope (the frame log's `live:` lists every variable without the block), and the original's Xaxis
-            // shares the slot center and collNormal use later, so its scope ended here
-            {
-                const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
-                RwMatrixRotate(&shadowMatrix, &Xaxis, -45.0f, rwCOMBINEPRECONCAT);
-            }
-
-            ProjectionParam param;
-
-            param.at = shadowMatrix.at;
-            pEntity->GetMatrix().CopyToRwMatrix(&param.AtomicLTM);
-
-            RwMatrixInvert(&param.invShdMatrix, &shadowMatrix);
-
-            const float radius = shadowCamera->GetRwCamera()->viewWindow.x;
-
-            RwV3d scl;
-            scl.x = scl.y = -0.5f / (radius * 0.9f);
-            scl.z = 1.0f / (radius * 0.8f);
-            RwMatrixScale(&param.invShdMatrix, &scl, rwCOMBINEPOSTCONCAT);
-
-            RwV3d tr;
-            tr.x = 0.5f;
-            tr.y = 0.0f;
-            tr.z = 0.0f;
-            RwMatrixTranslate(&param.invShdMatrix, &tr, rwCOMBINEPOSTCONCAT);
-
-            param.fade = FALSE;
-            param.shadowValue = Brightness;
-
-            const float MAX_COLL_DIST = 2.0f;
-
-            RwMatrix LTMmatrix;
-            pEntity->GetMatrix().CopyToRwMatrix(&LTMmatrix);
-            RwMatrix invLTMmatrix;
-            RwMatrixInvert(&invLTMmatrix, &LTMmatrix);
-
-            RwSphere collSphereObj;
-            {
-                RwSphere *pCollSphereWorld = pRealTimeShadow->GetClumpWorldBoundingSphere();
-
-                CVector center = pCollSphereWorld->center;
-                center += CVector(ForwardX * -1.1f, ForwardY * -1.1f, -0.5f);
-
-                RwV3dTransformPoints(&collSphereObj.center, &center, 1, &invLTMmatrix);
-                collSphereObj.radius = MAX_COLL_DIST;
-            }
-
-            CColSphere collSphereObj2;
-            collSphereObj2.Set(collSphereObj.radius, CVector(collSphereObj.center), 0, 0, 255);
-
-            for (Int32 Tri = 0; Tri < pColData->m_nNoOfTriangles; Tri++)
-            {
-                CVector collTriangle[3];
-
-                const UInt16 Index1 = pColData->m_pTriangleArray[Tri].m_nIndex1;
-                const UInt16 Index2 = pColData->m_pTriangleArray[Tri].m_nIndex2;
-                const UInt16 Index3 = pColData->m_pTriangleArray[Tri].m_nIndex3;
-
-                pColData->GetTrianglePoint(collTriangle[0], Index1);
-                pColData->GetTrianglePoint(collTriangle[1], Index2);
-                pColData->GetTrianglePoint(collTriangle[2], Index3);
-
-                if (CCollision::TestSphereTriangle(collSphereObj2, pColData->m_pTriCompressedVectorArray,
-                                                   pColData->m_pTriangleArray[Tri],
-                                                   pColData->m_pTrianglePlaneArray[Tri]))
-                {
-                    const float NORMAL_SCALE = 0.028f;
-                    CVector collNormal;
-                    collNormal.x = pColData->m_pTrianglePlaneArray[Tri].GetNormalX();
-                    collNormal.y = pColData->m_pTrianglePlaneArray[Tri].GetNormalY();
-                    collNormal.z = pColData->m_pTrianglePlaneArray[Tri].GetNormalZ();
-
-                    CVector collNormalScaled = collNormal * NORMAL_SCALE;
-                    collTriangle[0] += collNormalScaled;
-                    collTriangle[1] += collNormalScaled;
-                    collTriangle[2] += collNormalScaled;
-
-                    if (IntersectEntityRenderTriangleCB(collTriangle, &collNormal, &param) == NULL)
-                        return;
-                }
-            }
+            if (IntersectEntityRenderTriangleCB(collTriangle, &collNormal, &param) == NULL)
+                return;
         }
     }
 }
