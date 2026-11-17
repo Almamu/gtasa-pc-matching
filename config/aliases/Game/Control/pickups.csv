@@ -91,7 +91,6 @@ name,label
 ?pPlayerVehicle@CPickups@@2PAVCEntity@@A,unk_97861c
 ?vec2PlayerStartLocation@CGameLogic@@2VCVector@@A,_ZN10CGameLogic23vec2PlayerStartLocationE
 _AudioEngine,AudioEngine
-__ftol2,__floor_pentium4 + 272
 __local_src_Game_Control_pickups__GAME_ACCELERATION_CONST,unk_97d654
 __local_src_Game_Control_pickups__GAME_VELOCITY_CONST,unk_97d65c
 __local_src_Game_Control_pickups__G_fGravity,unk_97d658
