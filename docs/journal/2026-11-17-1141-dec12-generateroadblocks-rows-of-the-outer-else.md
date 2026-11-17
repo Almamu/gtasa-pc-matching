@@ -1,8 +1,8 @@
 # 2026-11-17: dec12, GenerateRoadBlocks (4629e0): libGTASA's rows around the outer else (notes only)
 
 **Done.** `CRoadBlocks::GenerateRoadBlocks` (4629e0) is unchanged (74 masked). Camera.cpp's four stubs were skipped (cam8's
-live claim on #2909), as were the drafts with live claims (457410, 4c8e60, 5dad00, 6513a0, 81f360); 759790 was released
-too late in this session's window to start.
+live claim on #2909), as were the drafts with live claims (457410, 4c8e60, 5dad00, 6513a0, 81f360); 759790 was claimed again
+(r759c) four minutes after its release.
 
 **Learned.**
 - libGTASA's armeabi-v7a rows: the three `InOrOut[ListNode] = false` are 287:26, 292:25 and 297:24 (five lines apart and a
