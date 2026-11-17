@@ -562,97 +562,21 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
     }
 }
 
-#ifdef NONMATCHING
-/* (r26a, 2026-11-16, against the SDK object = the exe; X = registers and every esp offset masked) Checked on main:
-   the tangents' 0FF2h is in. Why VC6 folds the CPU-skinned normals: it carries the constant stored to
-   vertexStream[0].stride (and geometryFlags) into the later `+=` (and `|=`) across the normals test, and a test file
-   shows no spelling of those two statements, of the bases (`->`, `[0]`, a pointer copy) or of the Offset (literal,
-   an offset local as in D3D9WorldSectorDefaultInstanceCallback) stops it. What does stop it is a store through
-   vertexStream[stream] with `stream = 0;` assigned INSIDE the normals block (assigned at the top of the branch it is
-   propagated first and changes nothing): then the normals' Offset is the 12 in a register (`mov si, ax` in the SDK
-   object) and the flags are `or word ptr [ebp+0ch], cx` with the 4 in ecx, as in the SDK object, X 71 -> 62; but the
-   stride becomes `mov edx, eax; add edx, eax` (not the SDK's `add [ebp+8], eax`) and a slot ahead of declaration
-   moves the array 4 bytes (raw 246 -> 569), so not kept; nor is it backed. Also read off the SDK object: the texture
-   coordinates' _rpD3D9FindFormatV2d argument is read at its push, after totalNumVertex's push and the Offset store
-   (`geometry->texCoords[n]` in the call, no texCoord local); written so, the push order is the SDK's but the
-   strength-reduced texCoords pointer takes ebp instead of a slot and the frame grows by 4 (X 71 -> 85), not kept */
-/* (asm26, 2026-11-16) The tangents' stream test is `usageFlags & (DYNAMICPOSITIONS | DYNAMICTEXCOORDSALL)` (`test
-   eax, 0FF2h` in the SDK object), as in D3D9AtomicDefaultInstanceCallback; it had DYNAMICNORMALS too. What's left
-   starts in the CPU-skinned branch: the SDK object doesn't fold the normals' `stride += sizeof(RwV3d)` and
-   `geometryFlags |= rpGEOMETRYLOCKNORMALS` into the positions' stores (`add [ebp+8], eax` and `or word ptr [ebp+0ch],
-   cx`, with 12 in eax and 4 in ecx, and declaration[1].Offset from that 12), where VC6 here stores 24 and 6 as
-   immediates. With the 4 and 12 kept in registers there, numStreams loses its register to them, as in the SDK object:
-   writing the positions' two stores through resEntryHeader->vertexStream[0] stops the folding and gives numStreams
-   its edx pieces (375 -> 216 lines off), but with resEntryHeader's longer addresses (1867 bytes against 1824), so
-   it's the folding that has to stop, not the base. 162 arrangements of the bases, the Offset's source and the
-   statement order of that branch fold or are worse. Requirement: a form of the CPU-skinned positions and normals that
-   VC6 doesn't constant-fold through memory */
-/* (zcmp, 2026-11-14) The zero-compare hunks: here the destroy loop's zero (eax) lives on through the
-   `skin == NULL || useVertexShader || !hasHierarchy` test (`cmp ecx, eax`, `cmp [ecx+20h], eax`, `cmp [esp+0c8h],
-   eax`) and the second skin test makes another zero (`xor ecx, ecx; cmp eax, ecx`), where the SDK object loads each
-   operand and tests it. hasHierarchy is a parameter and skin a variable in both, so it isn't the rule's admission: in
-   the SDK the zero's range ends at the destroy loop (usageFlags takes eax), the constant 1 gets edx and numStreams
-   stays in memory, the allocation the notes below describe */
-/* (tri4, 2026-11-13, VC6 logs) Allocator: the log colours numStreams (id=9, prio -7, weight 38) into edi, while the
-   original keeps it in memory, which VC6 does only for a range whose weight isn't positive; resEntryHeader and the
-   flags are split into several ranges (edi, ebx, eax, memory). No source lever found in the time given.
-   (rw27, VC6) The original's numStreams sits in memory through the declaration code (loaded into edx at each use)
-   and in ebx after RwD3D9CreateVertexDeclaration. Counting the empty streams off in a second variable from there
-   (numUsed = numStreams) puts numStreams in memory, but grows the code to 0x737 bytes and moves the other slots; not
-   kept */
-/* (rw25, VC6) The destroy loop as a for with the stream pointer set at the top of each pass gives the original's loop
-   exactly (a pointer to the streams' stride, counted down from 2; the do/while, written for cl 13, or the streams
-   indexed in a for give a pointer to the stream and the frame's slots one place off): 0x721 bytes against 0x720, 1547
-   bytes differ (1613 before). Still off: numStreams is in edi here where the original keeps it in memory and loads it
-   into edx where it's used, which leaves the original edi and ecx for the constants 4 and 12 (`add esi, edi`, `or
-   word ptr [eax + 0ch], di`) where VC6 here writes them as immediates; and the slots of geometryFlags, usageFlags and
-   numTextureCoords. RwInt32 for numStreams, stream or declarationIndex changes nothing */
-/* (rw4) Under VC6: 154 of 569 instructions off (0x732 bytes against 0x720); not tried further */
-/* Registers and slots: the original walks the old vertex streams with a pointer to their stride, keeps the resource
-   entry header in edi and loads each stream's offset before testing managed; cl uses a pointer to the stream and ebp.
-   The flow and the calls are the original's (0x727 bytes against 0x720) */
-/* (rwsweep, 2026-11-15) FRAME LAYOUT first (246 off, 113 masked): registers agree through the first 15 instructions;
-   the first difference is the slot of geometry->numVertices ([esp+18h] here, [esp+20h] there), then the usage flags
-   (0x18->0x14) and the morph-target count (0x1c->0x20). Requirement: the SDK's slot order for those three, before
-   anything else */
-/* (vc6frame2, 2026-11-15, VC6 frame log hook) The frame (172 bytes) is sorted by references per byte, and the SDK's
-   order (d3dCaps, usageFlags, numStreams, the geometryFlags slot, numTextureCoords, skin) is exactly what numStreams
-   5 -> 7 or 8 references and n 3 -> 0 give (fsim.py). Both are memory references after register allocation: the
-   original keeps numStreams in memory where VC6 here colours it into edi (the notes above), and its destroy loop
-   walks the streams with a pointer, so n has no slot. The frame follows the colouring */
-/* (rwcol2, 2026-11-15) After the stream-count if/else the SDK object keeps numStreams in edx, not a callee-saved
-   register. In the one-stream arm the constant 1 is materialised once (`mov edx, 1`), stored to numStreams' slot and
-   used as managed's byte (`mov [ebp+0eh], dl`). The two-stream arm stores 2 to the slot and reloads it into edx
-   after the _rpD3D9AddDynamicGeometry call. Each `numStreams - 1` is then `lea eax, [edx-1]`. That frees edi for the
-   constant 4 (`mov edi, 4`, `add esi, edi`, `or word ptr [eax+0ch], di`) and esi for declarationIndex's 1. Here
-   numStreams' range takes edi and the 4s stay immediates. Requirement as vc6frame2's: numStreams' main range gets no
-   register (split, with edx pieces at its uses), and the frame order follows */
-/* (asm22, 2026-11-16) Read off the SDK object: numStreams has a slot ([esp+18h] at the arms) and both arms store to
-   it. The one-stream arm's `mov edx, 1` also gives managed's byte, and the two-stream arm reloads the slot into edx
-   right after _rpD3D9AddDynamicGeometry. So the main range is split around that call, with a caller-saved piece after
-   it. A greedy search over volatile reads and stores (one occurrence at a time, as matched 7578c0) gets 375 -> 265
-   disassembly lines at best (numStreams read volatile in the prelight's stream select); all of them volatile is 492;
-   volatile stores in the arms, a default of 1 ahead of the if, or managed stored first are worse. */
-/* (rwcol3, 2026-11-15) Neither RpAtomicGetGeometry(atomic) for _rpD3D9AddDynamicGeometry's argument (252) nor the
-   one-stream arm's managed store through resEntryHeader (605) moves numStreams out of edi */
-/* (r7c9, 2026-11-16, against the SDK object = the exe; X = registers and every esp offset masked) 246 -> 33 raw, 74 ->
-   2 masked, X 71 -> 2. The FRAME first (#2953's rules): the SDK object addresses the create loop and the meshes' base
-   index through resEntryHeader (edi; `[edi+14h]`/`div [edi+18h]`) and gives ebp to n, so vertexStream's ebp range ends
-   at the one-stream call: the create loop sets `vertexStream = &resEntryHeader->vertexStream[n]` per pass (as
-   D3D9AtomicDefaultInstanceCallback does) and the base index reads resEntryHeader->vertexStream[0]. That alone gives
-   the SDK's slot order (d3dCaps, usageFlags, numStreams, geometryFlags/texCoords pointer, numTextureCoords, skin,
-   declaration, geometry) and numStreams in memory with its edx pieces (X 36). Then the
-   one-stream call's registers (stride ecx, product eax, &offset edx): its size is the create loop's `size`, ONE
-   function-scope variable (rule 1), not an inline product. The at-push texCoords read (#2941) is now neutral-to-good
-   with the frame fixed (X 36 -> 27). The `stream = 0;` store in the CPU normals takes it to 8, and with the Offset as
-   sizeof(RwV3d), the stride through vertexStream-> and declarationIndex = 1 ahead of the stores, to 2. Those
-   CPU-normals forms are INVENTED (nothing backs `stream` there). Left, the one requirement: the SDK reads the
-   normals' Offset as the stored 12 (`mov si, ax`) but does NOT forward that store into the `+=` (`add [ebp+8], eax`);
-   every form tried here either folds it (`mov [ebp+8], 18h`, through [0] or ->) or forwards the register (`mov esi,
-   eax; add esi, eax`, through [stream]). Tried and no better: stream = 0 at every position in the block and before
-   the if, both store orders, `x = x + 12`, declaration[declarationIndex] and declarationIndex++, an element pointer
-   for the declaration (59), resEntryHeader->vertexStream[0|stream] (39), a volatile access (6), the positions' stores
-   through [stream] (5) */
+/* (r7c9b, 2026-11-17) _rpD3D9SkinAtomicCreateVertexBuffer matches rpskin.lib's skind3d9instance.obj (byte-identical
+   to the exe). What got it there:
+   - (asm26) the tangents' stream test is `usageFlags & (DYNAMICPOSITIONS | DYNAMICTEXCOORDSALL)` (`test eax, 0FF2h`),
+     as in D3D9AtomicDefaultInstanceCallback;
+   - (rw25) the destroy loop is a for with the stream pointer set at the top of each pass;
+   - (r7c9) the frame follows the SDK object's base registers: the create loop sets
+     `vertexStream = &resEntryHeader->vertexStream[n]` on each pass and the meshes' base index reads
+     resEntryHeader->vertexStream[0], which keeps numStreams in memory with its edx pieces; the one-stream call's size
+     is the create loop's `size`, one function-scope variable;
+   - (r26a) the texture coordinates' _rpD3D9FindFormatV2d argument is read at its push (`geometry->texCoords[n]`);
+   - (r7c9b) the CPU normals: VC6 writes `stride += 12` as the SDK's memory add (`add [ebp+8], eax`) only when no
+     register is free for a load, add and store. With `declarationIndex++` ahead of the stride and flags updates, as
+     the prelight block writes it, declarationIndex's 2 holds esi across them, and esi was the last free register;
+     with the increment after them the add goes through esi (`mov esi, eax; add esi, eax; mov [ebp+8], esi`).
+   The invented parts are tagged FAKEMATCH (#2971) where they are. */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {
@@ -968,6 +892,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         declaration[0].Usage = D3DDECLUSAGE_POSITION;
         declaration[0].UsageIndex = 0;
 
+        /* FAKEMATCH (#2971): declarationIndex set ahead of the two stream stores is only the order VC6 needs */
         declarationIndex = 1;
 
         vertexStream[0].stride = sizeof(RwV3d);
@@ -976,19 +901,21 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         /* Normals */
         if (geometryFlags & rpGEOMETRYNORMALS)
         {
+            /* FAKEMATCH (#2971): `stream = 0;` here and the accesses through vertexStream[stream] are invented
+               (through [0] or ->, VC6 folds the positions' stored 12 into the stride); so is the increment's place
+               ahead of the stride and flags updates, though the prelight block below has the same order */
             stream = 0;
 
-            declaration[1].Stream = 0;
-            declaration[1].Offset = sizeof(RwV3d);
-            declaration[1].Type = D3DDECLTYPE_FLOAT3;
-            declaration[1].Method = D3DDECLMETHOD_DEFAULT;
-            declaration[1].Usage = D3DDECLUSAGE_NORMAL;
-            declaration[1].UsageIndex = 0;
+            declaration[declarationIndex].Stream = (WORD)stream;
+            declaration[declarationIndex].Offset = (WORD)vertexStream[stream].stride;
+            declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+            declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+            declaration[declarationIndex].Usage = D3DDECLUSAGE_NORMAL;
+            declaration[declarationIndex].UsageIndex = 0;
+            declarationIndex++;
 
-            vertexStream->stride += sizeof(RwV3d);
+            vertexStream[stream].stride += sizeof(RwV3d);
             vertexStream[stream].geometryFlags |= rpGEOMETRYLOCKNORMALS;
-
-            declarationIndex = 2;
         }
 
         /* Prelight */
@@ -1124,4 +1051,3 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
 
     return TRUE;
 }
-#endif
