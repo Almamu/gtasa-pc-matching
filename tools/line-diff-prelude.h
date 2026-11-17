@@ -3,7 +3,6 @@
 // mapped onto an Android one of the same shape (a call for a call): the rows land on the same lines either way. A line
 // here that doesn't compile in some file is commented out for that function.
 // CPad: PC's names, and Android's nearest button of the same signature
-#define LeftShockJustDown ShockButtonLJustDown
 #define CycleCameraModeUpJustDown CycleCameraModeDownJustDown
 #define TargetJustDown ShiftTargetLeftJustDown
 #define SniperModeLookLeftRight(p) LookAroundLeftRight()

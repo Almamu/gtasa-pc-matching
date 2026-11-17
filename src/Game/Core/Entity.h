@@ -178,6 +178,7 @@ public:
     void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
     void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
     bool GetHasContacted() const { return m_nFlags.bHasContacted; }
+    void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
     bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
     bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }

@@ -1417,7 +1417,7 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
 
     GetVectorsReadyForRW();
 
-    if (!CPad::GetPad(1)->LeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
+    if (!CPad::GetPad(1)->ShockButtonLJustDown() && gbBigWhiteDebugLightSwitchedOn)
     {
         CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Source, 12.0f, 0.0f, 0.0f, -12.0f,
                                           128, 128, 128, 128, 1000.0f, false, 1.0f, NULL, false);
