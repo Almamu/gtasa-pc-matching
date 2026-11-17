@@ -1026,6 +1026,7 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
 void CRadar::CalculateCachedSinCos()
 {
     CVector OriginalFrontVect;
+    float OriginalHeadingAngle = 0.0f;
 
     if (FrontEndMenuManager.DisplayingMap)
     {
@@ -1051,7 +1052,7 @@ void CRadar::CalculateCachedSinCos()
             OriginalFrontVect.Normalise();
         }
 
-        float OriginalHeadingAngle = CMaths::ATan2(-OriginalFrontVect.x, OriginalFrontVect.y);
+        OriginalHeadingAngle = CMaths::ATan2(-OriginalFrontVect.x, OriginalFrontVect.y);
         gTransformSin = CMaths::Sin(OriginalHeadingAngle);
         gTransformCos = CMaths::Cos(OriginalHeadingAngle);
         gTransformHeading = OriginalHeadingAngle;
@@ -2479,35 +2480,35 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
 
 void CRadar::SetMapCentreToPlayerCoords()
 {
-    if (FindPlayerPed(-1))
+    if (!FindPlayerPed(-1))
+        return;
+
+    float x, y;
+
+    FrontEndMenuManager.DisplayingMap = true;
+    InitFrontEndMap();
+
+    CVector2D screenPt;
+    CVector2D radarPt;
+
+    CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
+
+    if (CTheScripts::HideAllFrontEndMapBlips || CTheScripts::bPlayerIsOffTheMap)
     {
-        float x, y;
-
-        FrontEndMenuManager.DisplayingMap = true;
-        InitFrontEndMap();
-
-        CVector2D screenPt;
-        CVector2D radarPt;
-
-        CVector playerPosn = FindPlayerCentreOfWorldForMap(0);
-
-        if (CTheScripts::HideAllFrontEndMapBlips || CTheScripts::bPlayerIsOffTheMap)
-        {
-            playerPosn.x = playerPosn.y = 0.0f;
-        }
-
-        TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
-        LimitRadarPoint(radarPt);
-
-        x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
-        y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
-
-        FrontEndMenuManager.m_field70 = playerPosn.x;
-        FrontEndMenuManager.m_field74 = playerPosn.y;
-        FrontEndMenuManager.MAP_OFFSET_X = x;
-        FrontEndMenuManager.MAP_OFFSET_Y = y;
-        FrontEndMenuManager.DisplayingMap = false;
+        playerPosn.x = playerPosn.y = 0.0f;
     }
+
+    TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
+    LimitRadarPoint(radarPt);
+
+    x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
+    y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
+
+    FrontEndMenuManager.m_field70 = playerPosn.x;
+    FrontEndMenuManager.m_field74 = playerPosn.y;
+    FrontEndMenuManager.MAP_OFFSET_X = x;
+    FrontEndMenuManager.MAP_OFFSET_Y = y;
+    FrontEndMenuManager.DisplayingMap = false;
 }
 
 // FAKEMATCH (#2916): nullsub_343 is written as a free function with its placeholder name: nothing in

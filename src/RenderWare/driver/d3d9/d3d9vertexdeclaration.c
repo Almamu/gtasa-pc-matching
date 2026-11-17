@@ -1484,6 +1484,23 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
    greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
    History: */
+/* (r754, 2026-11-16) 80 instructions off with registers and esp slots masked (86 before), against the SDK object,
+   which is byte-identical to the exe. The normalise loop now matches the SDK's instruction for instruction: it goes
+   through a pointer local (`RwV3d *tangent = &tangents[i]`). Any pointer form gives the same bytes: a walking pointer,
+   or `_rwV3dNormalizeMacro(recip, tangent, tangent)` from rwplcore.h. Indexing tangents[i] directly multiplies x*x
+   before y*y and loads x before scaling it by recip. The SDK's text doesn't back the pointer, but this is a draft.
+   #2953's frame rules give no lever here. The SDK's frame (0x50, bottom up: n, &indices[n + 2], instancedData,
+   &indices[n + 1], indices, the tangents spill, numIndex, numMeshes, indexBuffer, the &texCoord[a].v temporary,
+   numVerts, cp, edge1, edge2) has one variable per slot: no twins and no 8-byte half. Its locals total under 128
+   bytes, so VC6 doesn't sort them and the order is the reference-list order. That order follows the colouring (n has
+   8 memory references there and 4 here). These made no difference: block scope against function scope for every
+   local (indices/numIndex/n, a/b/c/edge1/edge2/cp, one shared `tangent`, cp per block); the size, hint, numVerts and
+   memset forms in the prologue; the x block's tangent as (1/x)*y, through a recip local, or as `tangent *= cp.y`. Two
+   forms are worse: cp.y / cp.x (78 masked, but it loses the 1.0 load) and the index loads reordered in the arms
+   (84-95). Still needed, all colouring: tangents' register is dropped in the triangle body (the SDK spills ebx to
+   [esp+2ch] and reloads it before the x block). That lets c*12 take ebp and the strip arms' minVert be cut into
+   reloads, so the RwEngineInstance rotor reads eax,ecx. Here tangents keeps ebp for the whole function (prio 466,
+   the 7th node coloured). */
 /* (asm26, 2026-11-16) With registers and slots masked, 189 lines are still off, and two of them are shapes, not
    registers. (1) The strip arms' minVert: the SDK object loads it in each arm after the list test (`mov edi, [edi+4]`
    in the list arm, `mov esi, [edi+4]` in the even arm) and once more where the strip arms join (`mov edx, [edi+4];
@@ -1630,12 +1647,13 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
 
     for (i = 0; i < (RwInt32)numVerts; i++)
     {
-        RwReal length2 = RwV3dDotProduct(&tangents[i], &tangents[i]);
+        RwV3d *tangent = &tangents[i];
+        RwReal length2 = RwV3dDotProduct(tangent, tangent);
         RwReal recip;
 
         rwInvSqrt(&recip, length2);
 
-        RwV3dScale(&tangents[i], &tangents[i], recip);
+        RwV3dScale(tangent, tangent, recip);
     }
 
     size = _rpD3D9VertexDeclarationInstV3d(type, mem, tangents, numVerts, stride);
