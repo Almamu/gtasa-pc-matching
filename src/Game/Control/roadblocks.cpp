@@ -985,6 +985,18 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // order at `order regs` is a function of the CFG and the jcc senses alone, and the front end normalises every one of
 // these spellings to the same of both. No variant put a block reached from the outer tests after the Width arm; the
 // 35 with a jump-only block there kept the invented `if (!bGenerateDynamicRoadBlocks) goto` test, so another CFG.
+// (hd5, 2026-11-17) What runs after `order regs` (107bb222 from 1075a093 on: 107590a8, 1070c094, the jump optimiser
+// 1075632d(0), the peepholes 10758484, 10756f7a, then 10756ee4: 1075632d(1) with cross-jumps, the late pass) changes a
+// jump's label only through 10707aa3, whose callers patch-c2 logs: skip, flags, thread, over, same, swap and invert only
+// shorten a path (the new label was reachable from the jump already) or fold a one-instruction diamond (over), dead code
+// goes, and only a merge (sunk, tail, hoisted) or twin moves a label into another copy. So a block the outer tests reach
+// at the late pass was reachable from them at the reverse postorder, where their `je` is walked first and all of it is
+// laid last; the only way round is a store copy on the Width arm's path kept by a merge, whose live edge from the arm
+// nothing then removes. Tried with hd3's evaluator, same order or another CFG each: the outer test's bool (or a value
+// merged from both arms, or a local copied from a constant) tested again at the Width arm's end with a `goto` to the
+// store or with a store copy and a `goto` to the script block, either before or after the arm; a `switch` on that bool;
+// the arm in a `do { } while (--Once > 0)` run once; the loop bound tested again at its end; a shared test at the body's
+// end that the else arm `goto`s into (bodies differ). A grid of these with the loop, paired-search and Width forms too.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
