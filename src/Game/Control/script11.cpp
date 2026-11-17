@@ -71,6 +71,8 @@ static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 // declared in PedIntelligence.h (libGTASA's line 1480, returning uint8) and RecordEventForScript's counterpart. Its
 // out-of-line copy is this file's (470090), from COMMAND_GET_CHAR_HIGHEST_PRIORITY_EVENT. The body is here, not in
 // the header, as the header's two more symbols flip PedGroup.cpp's AllocateDefaultTasks (5f8180)
+// FAKEMATCH (#3049): libGTASA declares it in PedIntelligence.h (line 1480) with no body anywhere; defined here, not in
+// the class's header, likely to steer the header's symbol counts
 inline uint8 CPedIntelligence::GetRecordedEventForScript() const
 {
     return m_iHighestPriorityEventType;

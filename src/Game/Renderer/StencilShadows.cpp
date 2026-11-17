@@ -88,6 +88,8 @@ RwIm3DVertex *sub_70F930(Int32 numVertices)
     return pVertices;
 }
 
+// FAKEMATCH (#3054): these three helpers are invented: libGTASA and Android have none and read the flags directly, but
+// written out sub_70F950's bytes change
 static inline bool HasExploded(CObject *pObject) { return pObject->m_nObjectFlags.bHasExploded; }
 static inline bool HasBeenShattered(CObject *pObject) { return pObject->m_nObjectFlags.bHasBeenShattered; }
 static inline bool IsInvisible(CEntity *pEntity) { return !pEntity->GetIsVisible(); }
@@ -530,6 +532,7 @@ void sub_711730(CEntity *pEntity)
         pObject->Shutdown();
 }
 
+// FAKEMATCH (#3054): an invented helper: written out at its two sites the unit grows past its slot
 static inline bool HasShadowTriangles(CEntity *pEntity)
 {
     CColModel *pColModel = &pEntity->GetColModel();
@@ -686,6 +689,8 @@ CVector *pointIn;
 CVector *pointOut;
 
 // Android's CVector member; its copy (70f890) is at the head of this file's run
+// FAKEMATCH (#3051): libGTASA declares it in Vector.h (line 77) with no body anywhere; defined here, not in the class's
+// header, likely to steer the header's symbol counts
 inline void CVector::FromCross(const CVector &a, const CVector &b)
 {
     x = a.y * b.z - a.z * b.y;

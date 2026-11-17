@@ -45,6 +45,8 @@
 #include "../Vehicles/Vehicle.h"
 
 // CPedIntelligence's inlines (Android's PedIntelligence.h), defined in the files that use them
+// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 1407); defined here, likely to steer the
+// header's symbol counts
 inline int CPedIntelligence::GetNumEventsInQueue() const
 {
     return m_eventGroup.GetNumEventsInQueue();
@@ -1607,6 +1609,8 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
 
 // Android's inline (the body is from its inlined copy there), defined here, where its copy is (4abdf0), which
 // ComputeDamageAnim calls
+// FAKEMATCH (#3050): libGTASA has this body in TaskAttack.h (line 182); defined here, likely to steer the header's
+// symbol counts
 inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
 {
     return m_nCurrentMove <= MATTACK_3 &&

@@ -51,6 +51,8 @@
 
 extern bool gbLARiots;
 
+// FAKEMATCH (#3045): libGTASA declares it in Pad.h (line 822) with no body anywhere; defined here, not in the class's
+// header, likely to steer the header's symbol counts
 inline void CPad::DisableControlsShortCut()
 {
     DisablePlayerControls |= 0x100;

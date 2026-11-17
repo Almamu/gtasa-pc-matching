@@ -17,9 +17,18 @@
 #include "TaskCollisionResponse.h"
 #include "TaskGoTo.h"
 
-inline float GetVehicleBoundRadius(CVehicle *pVehicle)
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
+// symbol counts
+inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
 {
-    return CModelInfo::GetModelInfo(pVehicle->GetModelIndex())->GetColModel().GetBoundRadius();
+    return *m_pColModel;
+}
+
+// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
+// counts
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
 void CEntitySeekPosCalculatorXYOffset::ComputeEntitySeekPos(const CPed &ped, const CEntity &entity,
@@ -237,7 +246,7 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEEK_ENTITY)
         {
             TTaskComplexSeekEntityXYOffset *task = (TTaskComplexSeekEntityXYOffset *)m_pSubTask;
-            task->SetTargetRadius(GetVehicleBoundRadius(m_pLeader->m_pMyVehicle));
+            task->SetTargetRadius(m_pLeader->m_pMyVehicle->GetBoundRadius());
             if (m_fMaxDistanceToLeader > 0)
             {
                 CVector vDiff;
@@ -258,7 +267,7 @@ CTask *CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed *pPed)
             if (CPedGroups::GetPedsGroup(pPed) == NULL)
             {
                 const float diff2 =
-                    GetVehicleBoundRadius(m_pLeader->m_pMyVehicle) * GetVehicleBoundRadius(m_pLeader->m_pMyVehicle);
+                    m_pLeader->m_pMyVehicle->GetBoundRadius() * m_pLeader->m_pMyVehicle->GetBoundRadius();
                 CVector vDiff;
                 vDiff.FromSubtract(pPed->GetPosition(), m_pLeader->GetPosition());
                 const float d2 = vDiff.MagnitudeSqr();

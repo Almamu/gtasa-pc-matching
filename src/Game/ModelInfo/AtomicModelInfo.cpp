@@ -13,6 +13,8 @@
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
+// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 94); defined here, likely to steer the header's
+// symbol counts
 inline bool CBaseModelInfo::IsVisibleFromDistance(float dist)
 {
     return m_lodDistance * TheCamera.LODDistMultiplier > dist;
