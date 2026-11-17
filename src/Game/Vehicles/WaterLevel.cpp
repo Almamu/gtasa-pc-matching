@@ -2915,13 +2915,18 @@ void CWaterLevel::SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1,
     }
 }
 
+// Android's, but read off the original where its text differs: the outer test is `Y1 < Y3` (the original's `cmp esi,
+// edi; jge` with esi Y1 and edi Y3; cl keeps a comparison's operands in source order, and `Y3 > Y1` gives `cmp edi,
+// esi; jle` with the same registers), and the X1 == X3 arms' last vertex is X3, Y3, P3 as in the other two arms (the
+// original pushes X3's parameter slot as the seventh argument and X1's as the first; cl doesn't put one name for
+// another after an equality test, so Android's X1 there reads X1's slot for both). libGTASA can't tell either apart:
+// clang's GVN may put X1 for X3 after `cmp r8, r2; bne`, and may order the compare its own way.
 void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
                                                CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3)
 {
     Int32 SplitPointX;
     float I;
 
-    // FAKEMATCH (#2769): Android tests Y3 > Y1; only this order gives the original's cmp esi, edi; jge
     if (Y1 < Y3)
     {
         if (X1 == X3)
@@ -2932,8 +2937,6 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, Y1, SplitY, P1, CRenPar::Interpolate(P2, P1, I),
                                  CRenPar::Interpolate(P1, P3, I), CRenPar::Interpolate(P2, P3, I));
-            // FAKEMATCH (#2769): Android passes X1 as the seventh argument (equal to X3 here); with X3, cl rereads it
-            // and this tail joins the last arm's call as the original's does
             RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
         }
@@ -2959,8 +2962,6 @@ void CWaterLevel::SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1,
                                 CRenPar::Interpolate(P2, P3, I));
             RenderWaterRectangle(X1, SplitPointX, SplitY, Y1, CRenPar::Interpolate(P1, P3, I),
                                  CRenPar::Interpolate(P2, P3, I), P1, CRenPar::Interpolate(P2, P1, I));
-            // FAKEMATCH (#2769): Android passes X1 as the seventh argument (equal to X3 here); with X3, cl rereads it
-            // and this tail joins the last arm's call as the original's does
             RenderWaterTriangle(X1, SplitY, CRenPar::Interpolate(P1, P3, I), SplitPointX, SplitY,
                                 CRenPar::Interpolate(P2, P3, I), X3, Y3, P3);
         }
