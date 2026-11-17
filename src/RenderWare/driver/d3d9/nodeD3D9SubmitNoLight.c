@@ -364,6 +364,26 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    slots: what is left there is the small path's loops (vertices gets an esi piece where the SDK object reloads it
    every trip and keeps primCount in esi), the zero for `indices != NULL` and hr's own slot. Requirement unchanged: the
    SDK's threaded CFG with the colouring that the unthreaded one gets */
+/* (r80d, 2026-11-17) Which unthreaded edge gives that colouring (raw / registers masked / registers and slots masked
+   against the SDK object; base 223 / 447 / 59; probes, not kept). With hr uninitialised and `goto` to the fallback on
+   every failure path, it is the base again (223), so the source-threaded CFG is what costs the colouring. Leaving
+   exactly ONE failure path unthreaded: the `IndexBuffer3D == NULL || numIndices > 65535` path through the hr test is
+   79 / 56 / 14 (everything but the zero for `indices != NULL`, that path's own test and one reload), the small path's
+   failed lock 108 / 75 / 42, the large path's failed lock 123 / 74 / 41, the failed index-buffer lock 223. A valid
+   form with an unknown hr on that one path (`hr = -(HRESULT)numIndices;` or any non-constant) is 81 / 59 / 28. Any
+   constant there (E_FAIL, D3DERR_INVALIDCALL, an inlined function returning one, `*p = E_FAIL` through a helper) is
+   threaded at IL time and gives 223. The SDK object sends that path straight to the fallback (`je`/`ja` to the
+   fallback with primCount still in esi and numVertices in edi), so its colouring has to come from the threaded CFG:
+   the outer path's join only shows WHICH pieces have to change. In every good variant the dropped ranges' pieces over
+   the entry block (vertices, the zero, numVertices, vertexSize, useTexCoords) stop at the entry and no longer reach
+   the unindexed path: the zero's piece over the render-state calls is then weight 2 and takes ebx (the base's runs on
+   into the unindexed path at weight 0), vertices has no entry piece, and the small loops' reads join the fallback's
+   in one piece of weight -2 (memory, as in the SDK object), so the indexed primCount piece takes esi. The piece
+   dataflow, read from VC6's C2: only a USE makes a value "in a register" (a def kills it), a
+   block's first def counts as a reference for the backward half, and both halves are unions over paths. The late
+   blocks pass also threads jumps by flags (`retarget flags`), but it can't send the outer path to the fallback here,
+   since `IndexBuffer3D == NULL` sets the flags that `jge` takes to the return. Requirement unchanged, now stated per
+   piece: the zero's entry piece must end before the unindexed path */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
