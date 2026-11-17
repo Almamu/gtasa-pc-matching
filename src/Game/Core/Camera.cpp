@@ -58,7 +58,7 @@
 #include "../Ragdoll/IKChain.h"
 // the includes this file had where its code first needed them, at the top as Android has all of its own, with Android's
 // train.h: with them here, ProcessArrestCamOne (518500) matches at almost every TheText number with "BUSTED" at 61
-// (symptom 2026-11-17-1009). Android also includes Boat.h and Stats.h, which would put gHCM at 54 and 36
+// (symptom 2026-11-17-1009). Android also includes Boat.h and Stats.h, which would put gHCM at 54 and 22
 #include "../Vehicles/Heli.h"
 #include "controllerconfig.h"
 #include "Pools.h"

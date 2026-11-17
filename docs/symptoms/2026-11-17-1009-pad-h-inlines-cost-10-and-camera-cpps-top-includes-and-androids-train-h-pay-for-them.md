@@ -34,7 +34,7 @@ code first needed them, went to the end of the top list, where Android has all i
 to the top block, at the DWARF's place (FAKEMATCH #2103's Camera.cpp item); `train.h`, which Android's Camera.cpp includes,
 was added. That leaves `TheText` 21, gHandShaker 30, gHCM 15 and BUSTED 61, and Camera.cpp then matched at almost every
 `TheText` number: N pads ahead of text.h and 64 - N after it (moving `TheText` alone) matched at N = 0-43, 45 and 53-63
-from `TheText` 19. Android's Camera.cpp also includes Boat.h and Stats.h: either puts gHCM out of its window (54, 36).
+from `TheText` 19. Android's Camera.cpp also includes Boat.h and Stats.h: either puts gHCM out of its window (54, 22).
 The mid-file includes alone with the HELI_CAM move gave gHCM 7 and needed `TheText` moved by +1, -1 or -2 for 518500. For 52fe10 and 5bd830, CSprite2d's four members
 libGTASA declares and ours lacked (`SetMask`, `DrawTriangle`, both `DrawRotated`, +22 with their named parameters)
 moved both to 32, inside their windows: among the fragile units only Camera.cpp, ControllerConfig.cpp and
