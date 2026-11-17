@@ -954,6 +954,8 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // is dropped before the layout (same bytes). Also the same: the outer test in an inline helper with two early
 // `return false`s, ScriptRoadBlock or Reservation declared at the top, ListNode's start set before the true store. `do {
 // if (!A || !B) break; ...; goto SCRIPT; } while (0); store; SCRIPT:` is 91 masked (0x929 bytes), the chain still last.
+// (dec13, 2026-11-17) The Width test inverted on this text (`if (pNode->Width == 0) {paired} else {Width arm}`), which only
+// a replica had tried (rb1): 315 masked, as cl lays the paired search first and the Width arm after it.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
