@@ -11180,15 +11180,14 @@ extern float unk_8ccf04;  // 4
 extern float unk_8ccf08;  // 3
 extern float unk_b6f0fc;
 
-// Android's CPad::EnableControlsCamera and DisableControlsCamera, which PC's Pad.h doesn't declare
-static inline void EnableControlsCamera(CPad *pPad)
+inline void CPad::DisableControlsCamera()
 {
-    pPad->DisablePlayerControls &= ~0x1;
+    DisablePlayerControls |= 0x1;
 }
 
-static inline void DisableControlsCamera(CPad *pPad)
+inline void CPad::EnableControlsCamera()
 {
-    pPad->DisablePlayerControls |= 0x1;
+    DisablePlayerControls &= ~0x1;
 }
 
 void CCamera::CamControl()
@@ -11267,7 +11266,7 @@ void CCamera::CamControl()
 
     if (m_bLookingAtPlayer==true)
     {
-        EnableControlsCamera(CPad::GetPad(0));
+        CPad::GetPad(0)->EnableControlsCamera();
         FindPlayerPed()->m_nFlags.bIsVisible=true;
     }
 
@@ -11748,7 +11747,7 @@ void CCamera::CamControl()
                 if (_pad1f[0])
                 {
                     ReqMode=CCam::MODE_1STPERSON;
-                    DisableControlsCamera(CPad::GetPad(0));
+                    CPad::GetPad(0)->DisableControlsCamera();
                 }
 
                 switch(m_nPedZoom)
@@ -12847,7 +12846,7 @@ void CCamera::CamControl()
                 {
                     m_bStartInterScript=TRUE;
                     m_iTypeOfSwitch=TRANS_JUMP_CUT;
-                    EnableControlsCamera(CPad::GetPad(0));
+                    CPad::GetPad(0)->EnableControlsCamera();
                 }
             }
          }
