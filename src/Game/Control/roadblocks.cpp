@@ -997,6 +997,19 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // store or with a store copy and a `goto` to the script block, either before or after the arm; a `switch` on that bool;
 // the arm in a `do { } while (--Once > 0)` run once; the loop bound tested again at its end; a shared test at the body's
 // end that the else arm `goto`s into (bodies differ). A grid of these with the loop, paired-search and Width forms too.
+// (hd9, 2026-11-17) EH: the DWARF has every local at function scope (150-159; only Reservation and Center in blocks), and
+// _eh_frames_4629e0 has two unwind entries, the two CMatrix destructors (constructed at the top, destroyed at the end).
+// CColPoint has no destructor, so TestColPoint in the line-of-sight block gives these bytes. The matrices moved into the
+// then-arm or the Width arm, or a third one in the else arm, change the bodies and keep the store last. Between the
+// reverse postorder and `order regs` the loop pass (1070ce76) runs three times: right after the ordering, again inside
+// 107355ee after its threading and constant folding (`X = 0; if (X)` folds there), and in 1071c3bd. Each run moves a
+// block that leaves the loop out of the loop's span (docs/symptoms/2026-11-17-2125-*). An invented flag
+// (`else { Probe = 0; if (Probe == 0) { ELSEARM: store } else goto INTOTHEN; }` with `INTOTHEN:` at the then-arm's top,
+// and `if (Probe) goto ELSEARM;` ending the Width arm) laid the store right after the Width arm at the reverse postorder,
+// but the first loop pass moved it after the loop. `if (Probe) goto LATCH;` after the store kept it there until the
+// tests folded in 107355ee, whose own run moved it out again. A `goto` into the loop kept it to the end, with the loop's
+// code changed (15 of 49 paired). So the original's chain had a way back into the loop at 1071c3bd's run, or reached its
+// place after `order regs`.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
