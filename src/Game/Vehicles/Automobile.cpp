@@ -5982,8 +5982,8 @@ void CAutomobile::PreRender()
     case 599:
         if (m_nVehicleFlags.bSirenOrAlarm)
         {
-            // FAKEMATCH (#2782): the bytes zero the colours here with Blue2's zero defined before Green2's; the text
-            // is a guess
+            // one chained assignment: it stores right to left, so Blue2 is zeroed first and Green2's zero is copied
+            // from Blue2's register, as in the original (the six statements in declaration order copy it from Red2's)
             Red1 = Green1 = Blue1 = Red2 = Green2 = Blue2 = 0;
             // SirenCoorsL is the one at +x: the order of the products below fixes which is which
             switch (GetModelIndex())
