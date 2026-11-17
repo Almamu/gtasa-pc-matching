@@ -59,7 +59,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 34
+// 21-63 (symptom 2026-11-12-1240), and here it's at 39
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -556,8 +556,10 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
-// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, ahead of gHCM as the
-// original has them; only the HELI_CAM_* constants are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam)
+// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order; only the HELI_CAM_* constants
+// are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
+// arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
+// (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
 CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -3608,12 +3610,11 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     return true;
 }
 
-// declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
-// its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
-// order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
-// the class is defined just ahead of gHCM, which puts gHCM at 13 of 7-19 (symptom 2026-11-14-2140 maps the three
-// windows). ProcessArrestCamOne (518500) follows TheText's number (48 here) and the "BUSTED" string's (41): with TheText
-// at 45-62 any "BUSTED" at 8-62 matches
+// where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
+// WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
+// while gHCM's number is 0-2 or 7-19 mod 64 (16 here), so accepting a draft above this moves it. ProcessArrestCamOne
+// (518500) follows TheCamera's number (61), TheText's (53) and the "BUSTED" string's (62): with TheCamera at 59-63 it
+// matches only with "BUSTED" at 61, 62 or 0 (symptoms 2026-11-14-2140 and 2026-11-17-0300)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -7465,8 +7466,8 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
 #include "Pools.h"
 
 // FAKEMATCH (#2103): top-of-file declarations in the original (Android's Camera.cpp:152-178, between
-// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: ahead of gHCM they
-// put it at 27, past Process_DW_HeliChaseCam's 7-19, and here it's at 13
+// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: in the top block
+// they'd put gHCM at 30, past Process_DW_HeliChaseCam's 7-19, and here it's at 16
 static const int HELI_CAM_DIST_AWAY_ONE = 34;
 static const int HELI_CAM_DIST_AWAY_TWO = 30;
 static const int HELI_CAM_DIST_AWAY_THREE = 25;
@@ -14700,7 +14701,7 @@ void CCam::Process_Cam_TwoPlayer()
 }
 
 // FAKEMATCH (#2909): nullsub_292 to nullsub_307 keep their placeholder names, as CCam members (Camera.h says why);
-// 50e3c0 is ProcessBetaForCar, the DWARF's one undefined CCam member that pops three arguments, as it does
+// 50e3c0 is taken for ProcessBetaForCar, the DWARF's one undefined CCam member that pops three arguments, as it does
 void CCam::nullsub_292(int32, int32, int32, int32)
 {
 }
@@ -14741,6 +14742,9 @@ void CCam::nullsub_301(int32, int32, int32, int32)
 {
 }
 
+// FAKEMATCH (#2909): still a free function: three of the DWARF's undefined CCam members pop two arguments
+// (SaveRoutine, LoadRoutine, WorkOutCamHeightWeeCar), and as a placeholder member its 3 would take the count past
+// ControllerConfig's and Stats' windows
 void __stdcall nullsub_302(int, int)
 {
 }

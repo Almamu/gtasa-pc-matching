@@ -402,12 +402,14 @@ public:
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
-    // FAKEMATCH (#2909): PC's empty stubs at 50e290-50e330 and 50e390-50e3d0, between CCam's members, as CCam members
-    // with their placeholder names and int32 parameters for their pops: nothing in the exe refers to them, so their
-    // names and parameters are unknown, and some may be the DWARF members above that nothing defines (Process_Circle,
-    // Process_Debug, ...), which would make these declarations a pad. 50e3c0, the only `ret 0Ch` stub, is
-    // ProcessBetaForCar, the only three-argument one. Their count holds the count-fragile functions with CPed's
-    // nullsub_367 as a member (docs/symptoms/2026-11-17-0440-*)
+    // FAKEMATCH (#2909): PC's empty stubs at 50e290-50e3d0, between CCam's members, as CCam members with their
+    // placeholder names and int32 parameters for their pops: nothing in the exe refers to them, so their names and
+    // parameters are unknown, and some may be the DWARF members above that nothing defines (Process_Circle,
+    // Process_Debug, ...), which would make these declarations a pad of their cost (n + 1 each, 59 in all). 50e3c0, the
+    // only `ret 0Ch` stub, is taken for ProcessBetaForCar, the only three-argument one; 50e330 (`ret 8`, three
+    // candidates) stays a free function. The count is what holds the count-fragile functions of Camera.cpp,
+    // ControllerConfig.cpp, Stats.cpp and PedGroup.cpp with nullsub_367 and IsThrowWeapon declared
+    // (docs/symptoms/2026-11-17-0300-*)
     void nullsub_292(int32, int32, int32, int32);
     void nullsub_293(int32, int32, int32, int32);
     void nullsub_294();
