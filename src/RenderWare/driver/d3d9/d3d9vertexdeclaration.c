@@ -1484,6 +1484,25 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
    greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
    History: */
+/* (r754b, 2026-11-17) Still 80 masked. The first colouring pass, read with vc6spill's sphook (the per-block sums give
+   every logged prio): a 1112, b 1040, c 992, a*12 680 (edx), b*12 and c*12 608 (edi, ecx), tangents 466 (ebp). The
+   pass ENDS at tangents' pick: the &texCoord[a].v temporary (prio 216) loses its last register (ebp) and is
+   rematerialised (sphook's `remat`), and everything still uncoloured is split. Three facts for the requirement:
+   (1) In the SDK object the first &texCoord[a].v read is folded (`fsub [ebx+8*eax+4]`) and the lea comes after it, so
+   texCoord's piece in the edge block already held ebx when that temporary was rematerialised: the SDK's
+   rematerialisation is NOT the first pass's, so its first pass ends earlier or keeps that temporary coloured.
+   (2) Taking tangents out of the triangle body altogether (a global pointer, probe) still gives c*12 ecx (94 masked):
+   b doesn't overlap c*12, so c*12 takes ecx in the first pass whatever tangents does. c*12 gets ebp only when it is
+   coloured in a LATER pass with ecx held by the temporary's or pos's piece (the SDK's ecx in that stretch).
+   (3) Keeping b live past c*12's definition (probe) ends the first pass after b*12, but in the second pass tangents'
+   prio is 1076: the split puts 15 cost-free references in the z block (19 ranges, block weight 76), so tangents takes
+   ebp first again and c*12 gets ebx. So the requirement is both: the first pass ends before c*12's turn, and the split
+   leaves tangents below the edge block's texCoord/pos pieces and c*12. These change nothing: (1.0f / cp.x) * cp.y in
+   the x block; the updates as `x = x - tangent` or through a pointer to .z; RwInt32 a, b, c; minVert + indices[n];
+   the degenerate test bracketed or as three ifs; a block-scope copy of tangents (copy-propagated); probe reads of
+   tangents, pos or texCoord in the edge block (the first pass is unchanged). A named minVert local in the do-loop
+   gives 73 masked but loads minVert ahead of the loop (the SDK reads it in each arm), so it isn't taken. Kit:
+   ~/.cache/gtasa-pc/helpers/r754b/ (pl.py pass decisions, pp.py per-pass prio sums, blk.py block dumps). */
 /* (r754, 2026-11-16) 80 instructions off with registers and esp slots masked (86 before), against the SDK object,
    which is byte-identical to the exe. The normalise loop now matches the SDK's instruction for instruction: it goes
    through a pointer local (`RwV3d *tangent = &tangents[i]`). Any pointer form gives the same bytes: a walking pointer,
