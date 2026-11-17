@@ -956,6 +956,25 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // if (!A || !B) break; ...; goto SCRIPT; } while (0); store; SCRIPT:` is 91 masked (0x929 bytes), the chain still last.
 // (dec13, 2026-11-17) The Width test inverted on this text (`if (pNode->Width == 0) {paired} else {Width arm}`), which only
 // a replica had tried (rb1): 315 masked, as cl lays the paired search first and the Width arm after it.
+// (hd2, 2026-11-17) When the cross-jumper runs: in C2's driver 10756ee4 the jump optimiser (1075632d(1), cross-jumps in
+// its second round) runs at 10756f03, after `order regs`, and the late pass at 10756f30 right after it. A copy whose
+// 1075632d call gets eax = 0 (no cross-jumps) and no late pass lists exactly the `order regs` blocks: the store at 0x800
+// after the increment's `jmp`, the script road block falling out of it. The cross-jumper deletes and retargets but moves
+// no block (only the `tail` of 107885f4 moves a kept copy, to just before a label that follows a jump, so it falls into
+// that label), and on this text it only touches the three InOrOut = false stubs, the paired search's tests and the
+// loop's 989 line, never the Width arm. So a remnant after the Width arm needs a block there at `order regs` already;
+// the cross-jump can't place one. Also: the remnant isn't even needed: a store copy itself laid after the Width arm,
+// ending in `jmp` to the script road block, would get the script block pulled behind it (same final order and CFG), but
+// it has the same placement problem. The store in both failing arms (`if (!A) store; else if (!B) store; else {...}`)
+// lays the first copy right after the first test (the walk takes a jcc's target first, so a fall-through arm is laid
+// first); the `tail` merge leaves it a `jmp`, which the jump optimiser's `skip` folds into the test before the late
+// pass, so a remnant only lives where an unconditional `jmp` comes before it, as after the Width arm. That form gives
+// these bytes (48 of 49 blocks paired, as now); with a `Pick` flag threaded to a `goto` to the second copy at the Width
+// arm's end, the `goto`'s test folds before the ordering and the copy stays after the increment. libGTASA again: no
+// line in two places at the Width arm or after it (225, 226, 228, then the paired loop at 237:12; the Width arm and
+// the fallback share their last call in clang's code, not in the rows), no inlined subroutine of the function's own,
+// and Android's text has only the forms already listed (`== true`, `ListNode2 != ListNode`, the script block's
+// distance inline).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
