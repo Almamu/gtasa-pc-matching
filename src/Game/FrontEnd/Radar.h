@@ -97,6 +97,7 @@ public:
     static float LimitRadarPoint(CVector2D &radarPt);
     static void LimitToMap(float *pXPos, float *pYPos);
     static UInt8 CalculateBlipAlpha(float AlphaMultiplier);
+    static void TransformScreenSpaceToRadarPoint(CVector2D &screenPt, CVector2D &radarPt);
     static void TransformRadarPointToScreenSpace(CVector2D &screenPt, const CVector2D &radarPt);
     static void TransformRealWorldPointToRadarSpace(CVector2D &radarPt, const CVector2D &worldPt);
     static void TransformRadarPointToRealWorldSpace(CVector2D &worldPt, const CVector2D &radar);
@@ -156,4 +157,5 @@ public:
     static int32 ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts);
     static bool Save();
     static bool Load();
+    static Int32 GetBlipDifferenceToPlayer(const CVector);
 };

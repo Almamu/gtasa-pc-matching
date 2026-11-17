@@ -30,6 +30,7 @@ public:
     static void InitAlphaEntityList();
     static void RenderEntity(void *pObj, float dist);
     static void RenderAtomic(void *pObj, float dist);
+    static void RenderAtomicList(CLinkList<CVisibilityPlugins::AlphaObjectInfo> &);
     static void RenderAlphaAtomics();
     static void RenderBoatAlphaAtomics();
     static void RenderFadingEntities();
@@ -73,7 +74,9 @@ public:
     static RpAtomic *RenderHeliRotorAlphaCB(RpAtomic *pAtomic);
     static RpAtomic *RenderHeliTailRotorAlphaCB(RpAtomic *pAtomic);
     static RpAtomic *RenderVehicleReallyLowDetailCB_BigVehicle(RpAtomic *pAtomic);
+    static RpAtomic *RenderVehicleLowDetailCB_BigVehicle(RpAtomic *);
     static RpAtomic *RenderVehicleHiDetailCB_BigVehicle(RpAtomic *pAtomic);
+    static RpAtomic *RenderVehicleLowDetailAlphaCB_BigVehicle(RpAtomic *);
     static RpAtomic *RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *pAtomic);
     static RpAtomic *RenderVehicleHiDetailCB_Boat(RpAtomic *pAtomic);
     static RpAtomic *RenderVehicleHiDetailAlphaCB_Boat(RpAtomic *pAtomic);
