@@ -1472,100 +1472,10 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
     return D3D9VertexTypeSize[type];
 }
 
-#ifdef NONMATCHING
-/* CURRENT (stalecom, 2026-11-15): 810 bytes, 212 masked instructions off (rank-drafts on 0233fa941); against
-   d3d9vertexdeclaration.obj of the SDK, 265 lines (163 masked, rwsweep). Rule: VC6's colouring and spill decision
-   (weight decides, docs/symptoms/2026-11-15-2027-vc6-a-range-gets-no-register-*) and its frame sort, which counts only
-   operands still in memory after allocation, so the slots follow the colouring (#2641,
-   docs/symptoms/2026-11-15-1320-*). Requirement: colouring first. meshHeader in ebp, loaded after `push ebp` (ebx here,
-   loaded before it), and RwMalloc's result (tangents) in ebx and spilled to [esp+2ch], the SDK's extra 4-byte slot
-   (frame 0x50 against our 0x4c; tangents stays in ebp here); with that the 12-byte vectors should sort cp, edge1,
-   edge2 (cp needs more memory references than the edges). Evidence: the SDK object has the game's code, so the gap is
-   this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
-   greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
-   History: */
-/* (fwd, 2026-11-17) Still 80 masked (259 raw). #2993's forwarding rule doesn't reach the triangle body: it has no
-   plain local copies, and a copy of tangents as `t = C ? tangents : tangents` (per x/y/z block, per triangle or per
-   mesh; C = tangents, a, instancedData, indices, numIndex, numVerts) folds back to these bytes, since nothing tests
-   tangents after it. Kept as ranges (no extra compare) but no closer: `ta = C ? &texCoord[a] : &texCoord[a]` in the
-   edge block (C = texCoord 251 raw / 78 masked; b, c or pos 267 / 78); a plain `&texCoord[a].v` pointer read as *tv
-   is 257 / 76 (the plain copy is forwarded, but the reads change shape); C = n is worse (94-102 masked) */
-/* (r754b, 2026-11-17) Still 80 masked. The first colouring pass, read with vc6spill's sphook (the per-block sums give
-   every logged prio): a 1112, b 1040, c 992, a*12 680 (edx), b*12 and c*12 608 (edi, ecx), tangents 466 (ebp). The
-   pass ENDS at tangents' pick: the &texCoord[a].v temporary (prio 216) loses its last register (ebp) and is
-   rematerialised (sphook's `remat`), and everything still uncoloured is split. Three facts for the requirement:
-   (1) In the SDK object the first &texCoord[a].v read is folded (`fsub [ebx+8*eax+4]`) and the lea comes after it, so
-   texCoord's piece in the edge block already held ebx when that temporary was rematerialised: the SDK's
-   rematerialisation is NOT the first pass's, so its first pass ends earlier or keeps that temporary coloured.
-   (2) Taking tangents out of the triangle body altogether (a global pointer, probe) still gives c*12 ecx (94 masked):
-   b doesn't overlap c*12, so c*12 takes ecx in the first pass whatever tangents does. c*12 gets ebp only when it is
-   coloured in a LATER pass with ecx held by the temporary's or pos's piece (the SDK's ecx in that stretch).
-   (3) Keeping b live past c*12's definition (probe) ends the first pass after b*12, but in the second pass tangents'
-   prio is 1076: the split puts 15 cost-free references in the z block (19 ranges, block weight 76), so tangents takes
-   ebp first again and c*12 gets ebx. So the requirement is both: the first pass ends before c*12's turn, and the split
-   leaves tangents below the edge block's texCoord/pos pieces and c*12. These change nothing: (1.0f / cp.x) * cp.y in
-   the x block; the updates as `x = x - tangent` or through a pointer to .z; RwInt32 a, b, c; minVert + indices[n];
-   the degenerate test bracketed or as three ifs; a block-scope copy of tangents (copy-propagated); probe reads of
-   tangents, pos or texCoord in the edge block (the first pass is unchanged). A named minVert local in the do-loop
-   gives 73 masked but loads minVert ahead of the loop (the SDK reads it in each arm), so it isn't taken. Kit:
-   ~/.cache/gtasa-pc/helpers/r754b/ (pl.py pass decisions, pp.py per-pass prio sums, blk.py block dumps). */
-/* (r754, 2026-11-16) 80 instructions off with registers and esp slots masked (86 before), against the SDK object,
-   which is byte-identical to the exe. The normalise loop now matches the SDK's instruction for instruction: it goes
-   through a pointer local (`RwV3d *tangent = &tangents[i]`). Any pointer form gives the same bytes: a walking pointer,
-   or `_rwV3dNormalizeMacro(recip, tangent, tangent)` from rwplcore.h. Indexing tangents[i] directly multiplies x*x
-   before y*y and loads x before scaling it by recip. The SDK's text doesn't back the pointer, but this is a draft.
-   #2953's frame rules give no lever here. The SDK's frame (0x50, bottom up: n, &indices[n + 2], instancedData,
-   &indices[n + 1], indices, the tangents spill, numIndex, numMeshes, indexBuffer, the &texCoord[a].v temporary,
-   numVerts, cp, edge1, edge2) has one variable per slot: no twins and no 8-byte half. Its locals total under 128
-   bytes, so VC6 doesn't sort them and the order is the reference-list order. That order follows the colouring (n has
-   8 memory references there and 4 here). These made no difference: block scope against function scope for every
-   local (indices/numIndex/n, a/b/c/edge1/edge2/cp, one shared `tangent`, cp per block); the size, hint, numVerts and
-   memset forms in the prologue; the x block's tangent as (1/x)*y, through a recip local, or as `tangent *= cp.y`. Two
-   forms are worse: cp.y / cp.x (78 masked, but it loses the 1.0 load) and the index loads reordered in the arms
-   (84-95). Still needed, all colouring: tangents' register is dropped in the triangle body (the SDK spills ebx to
-   [esp+2ch] and reloads it before the x block). That lets c*12 take ebp and the strip arms' minVert be cut into
-   reloads, so the RwEngineInstance rotor reads eax,ecx. Here tangents keeps ebp for the whole function (prio 466,
-   the 7th node coloured). */
-/* (asm26, 2026-11-16) With registers and slots masked, 189 lines are still off, and two of them are shapes, not
-   registers. (1) The strip arms' minVert: the SDK object loads it in each arm after the list test (`mov edi, [edi+4]`
-   in the list arm, `mov esi, [edi+4]` in the even arm) and once more where the strip arms join (`mov edx, [edi+4];
-   add esi, edx`, c's add merged by cross-jumping), where VC6 here hoists one load above the list test's `jne`. So
-   the SDK's minVert temporary is dropped and cut into reloads, with the triangle's indices pointers taking the
-   registers (n + 1's in ebp, n + 2's in edx); a shared `a/b/c += minVert` after the strip arms is 408 lines (944
-   bytes). (2) The x tangent's block stores cp.y and reads it back (`fstp [esp+40h]` ... `fmul [esp+40h]`), keeping
-   cp.x on the stack (`fdivr fOne`), where the y and z blocks store cp.x and keep cp.y, as ours does in all three;
-   bracketing cp.y there gives 179 masked, a volatile cp.y read 161 (but 960 bytes). The minVert reloads and the
-   tangents spill are both what more pressure in the inner loop gives, so the colouring requirement above stands */
-/* (zcmp, 2026-11-14) The scan's zero-compare hunk here is the loop bound (`cmp eax, ecx; jl`, a count in a
-   register), not a compare with 0: nothing for the zero-compare rule; the frame and meshHeader's register come first */
-/* (rw4; its figures are old) Under VC6: 228 of 316 instructions off, frame 0x4c against the original's 0x50,
-   meshHeader in ebx where the original has ebp; InstV3d now compiled and hoisting the loop-scope declarations change
-   nothing */
-/* The 9044 compiler: the original keeps the mesh header in ebp and walks indices[n + 1] and indices[n + 2] with
-   pointers of their own, reloading minVert in each branch, where cl indexes them and keeps minVert in ebx; in the
-   tangent sums it keeps the edges' x and the cross product's y in memory where cl keeps them on the FPU stack, and its
-   frame is 0x50 against cl's 0x48 */
-/* (rwsweep, 2026-11-15) FRAME LAYOUT first, then COLOURING: 265 lines off d3d9vertexdeclaration.obj (163 masked).
-   The SDK object's frame is 0x50 against our 0x4c and nearly every slot is 4 bytes higher there (0x2c->0x30,
-   0x24->0x28, 0x40->0x50 ...), so the original has one more 4-byte local or temporary at the bottom of the frame;
-   and it loads meshHeader into ebp after `push ebp` (ebx here, loaded before it), with the allocation buffer then in
-   ebx (ebp here). Requirement: the extra slot first (most masked lines are slot offsets), then meshHeader coloured
-   ebp */
-/* (vc6frame2, 2026-11-15, VC6 frame log hook) The SDK object's extra 4-byte slot is a register spill, not a source
-   variable: after `mov ebx, eax` (RwMalloc's result, tangents) it stores ebx to [esp+2ch], which nothing here does
-   (tangents stays in ebp). Its 12-byte vectors also come in another order (cp, edge1, edge2 against edge1, edge2, cp),
-   which needs cp to have more memory references than the edges; both follow the colouring (meshHeader in ebp) */
-/* (arms, 2026-11-17) Still 206 / 94 masked against the exe. Statements after a join written into each arm, which VC6
-   merges back when the copies are call-free: n++ in both strip arms 200/100 (merged, 323 instructions), with the
-   degenerate test 212/118, the next component's edge statements in both arms of the x and y fabs tests 214/102 and
-   202/126 (189/99 with only edge1), b's load hoisted ahead of or after the n & 1 arms 205/105 and 222/91. None moves
-   tangents out of its register in the triangle body. */
-/* (rlab, 2026-11-17) Still 206 / 94 masked. #3012's label form (copy the call-free TEST after a join into each arm, the
-   body reached through a label) at every join in the triangle body, with the statements up to the test copied too
-   (helpers/rlab/lgen.py --run): the list arm's edge block and x test 249/146, the strip arms' n++ and degenerate test
-   212/118, the x block's y edges and test 213/100, the y block's z edges and test 204/103. None moves tangents out
-   of its register; only the last merges back (322 instructions against our 323; the others keep 330-354). A greedy
-   round mixing these with the arms sweep's plain copies found nothing below 206/94 but the xy1 copy (189/99). */
+/* Matches the SDK object (byte-identical to the exe) with two tagged parts (#3024). The pointers to the triangle's
+   three tangents are what make VC6 drop tangents' register in the triangle body (the [esp+2ch] spill, meshHeader in
+   ebp, the strip arms' minVert reloads, the z block's leas). The x block reads cp.y back from its slot. The old
+   draft's notes (206 instructions off, #2988, #3023) are in git history. */
 RwUInt32
 _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *pos, const RwTexCoords *texCoord,
                                     RxD3D9ResEntryHeader *meshHeader, RwUInt32 stride)
@@ -1602,6 +1512,8 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
         {
             RwUInt32 a, b, c;
             RwV3d edge1, edge2, cp;
+            /* FAKEMATCH (#3024): pointers to the three tangents, the SDK's text doesn't show them */
+            RwV3d *ta, *tb, *tc;
 
             if (meshHeader->primType == D3DPT_TRIANGLELIST)
             {
@@ -1634,6 +1546,10 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
                 }
             }
 
+            ta = &tangents[a];
+            tb = &tangents[b];
+            tc = &tangents[c];
+
             edge1.x = pos[b].x - pos[a].x;
             edge1.y = texCoord[b].u - texCoord[a].u;
             edge1.z = texCoord[b].v - texCoord[a].v;
@@ -1643,11 +1559,12 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             RwV3dCrossProduct(&cp, &edge1, &edge2);
             if ((RwReal)fabs(cp.x) > 1e-12f)
             {
-                const RwReal tangent = cp.y * (1.0f / cp.x);
+                /* FAKEMATCH (#3024): the SDK stores this block's cp.y and reads it back */
+                const RwReal tangent = *(volatile RwReal *)&cp.y * (1.0f / cp.x);
 
-                tangents[a].x -= tangent;
-                tangents[b].x -= tangent;
-                tangents[c].x -= tangent;
+                ta->x -= tangent;
+                tb->x -= tangent;
+                tc->x -= tangent;
             }
 
             edge1.x = pos[b].y - pos[a].y;
@@ -1657,9 +1574,9 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             {
                 const RwReal tangent = cp.y * (1.0f / cp.x);
 
-                tangents[a].y -= tangent;
-                tangents[b].y -= tangent;
-                tangents[c].y -= tangent;
+                ta->y -= tangent;
+                tb->y -= tangent;
+                tc->y -= tangent;
             }
 
             edge1.x = pos[b].z - pos[a].z;
@@ -1669,9 +1586,9 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             {
                 const RwReal tangent = cp.y * (1.0f / cp.x);
 
-                tangents[a].z -= tangent;
-                tangents[b].z -= tangent;
-                tangents[c].z -= tangent;
+                ta->z -= tangent;
+                tb->z -= tangent;
+                tc->z -= tangent;
             }
         }
 
@@ -1698,7 +1615,6 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
 
     return size;
 }
-#endif
 
 /* A 10-bit field of D3DDECLTYPE_DEC3N, sign extended */
 #define D3D9UNPACKDEC3N(value, field)                                                                                  \
