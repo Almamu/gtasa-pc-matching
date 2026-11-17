@@ -1236,8 +1236,9 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 // the first difference (`this` in edi and &pObject's temporary, tv2048, in ebx in ours; ebx and ebp in the original) is
 // tv2048's first split piece: the split log (helpers/s1d/splithook.py) has it over the first part's blocks AND the
 // non-bribe pickup tests (camera, save-game, CanPlayerStartMission/IsAlive) up to the plain arm's distance test, where
-// the original rebuilds `this + 4` (`mov eax, [esp+14h]; mov ecx, [eax+4]; add eax, 4`). Coloured after those tests'
-// ranges, it finds only ebx free, and `this` (prefer ebx) gets edi. Wrong-program probes locate it: without the
+// the original rebuilds `this + 4` (`mov eax, [esp+14h]; mov ecx, [eax+4]; add eax, 4`). There it overlaps
+// pPlayerPed's m_pMat (ebp, defined first in that block), and the light path's ranges hold esi and edi, so it finds only
+// ebx free and is picked ahead of `this` (prio 103 against 127); `this` (prefer ebx) then gets edi. Wrong-program probes locate it: without the
 // bDoPreRenderButDontRender test (227; registers and stack masked 106), or with the 370 test moved ahead of it (223/107),
 // `this` takes ebx in the first part as in the original (the first part's differences go 31 -> 10, tv2048 still edi
 // rather than ebp). Both are the wrong program: the original tests bDoPreRenderButDontRender first (457969), with
