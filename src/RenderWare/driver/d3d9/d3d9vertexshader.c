@@ -257,7 +257,7 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    maskelements, replicateelements). From it, the condition codes (numTexCoords > 0), the skinning loops' mad arm
    first, each light type's loop inside its count's test with the clamp written 4-first, the effect switch's case
    order (ENVMAP ahead of BUMPENVMAP and BUMPMAP), the -1 offsets set ahead of the descriptor's fields, effect read
-   first of the five fields, and the six FAKEMATCH (#2898) parts below take it from 605 to 68 masked instructions
+   first of the five fields, and the six FAKEMATCH (#2898) parts below take it from 605 to 63 masked instructions
    (registers and esp slots masked). With effect read first (the other 119 orders are all further off) the prologue
    has the exe's registers throughout: desc in ebx up to the memset, then dispatch in esi, and no constant 1 in ebx.
 
@@ -317,7 +317,20 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    Left: the reads (3 instructions, 4 picks) and the frame, which now has the exe's 14 slots but other
    pairings: here useNormals shares with base, numLights with useTangents, and numLightsType with numWeights and
    offset; in the exe useNormals shares with the directional constant (the slot it sets to 6), numLights with
-   numWeights, useTangents with base and numLightsType with normalizeNormals. */
+   numWeights, useTangents with base and numLightsType with normalizeNormals.
+
+   (r75e, 2026-11-17) The spot loop's read is gone and the frame is the exe's. The spot loop takes the light's first
+   constant into offset and writes the other two as offset + 1 and offset + 2 (tagged above): VC6 then forms no
+   "+ 2" temp, numLightsGroup keeps ebx and the loop is the exe's instruction for instruction with no extra
+   reference. The frame came from the exe's slot sharing read through VC6's packer (each local goes, in reference
+   order, into the newest slot it doesn't conflict with): base (12 memory references) can only sit in useTangents'
+   slot (4) if it is not one variable with 12 references but three with 4 each, so numLightsType, base and
+   numLightsGroup are declared in each light type's block, as the exe's slots show (numLightsType then joins
+   normalizeNormals, numLights numWeights and the directional constant useNormals). useNormals and useTangents are
+   declared ahead of normalReg, the order of the exe's zero stores. Cut copy: 38 -> 33 masked and 124 -> 47 raw,
+   which is the two desc reads, the one rotor pick after them and relocations. The desc reads still have no
+   code-free replacement: copies of desc are propagated, and dead reads, empty ifs, `desc = desc`, `x && x` and
+   `?:` forms are all folded before the weights are counted (the piece stays at weight -2). */
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
@@ -326,18 +339,18 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     static const RwChar *maskelements[4] = {"x", "xy", "xyz", "xyzw"};
     static const RwChar *replicateelements[4] = {"xxx", "yyy", "zzz", "www"};
 
+    RwBool useNormals = FALSE;
+    RwBool useTangents = FALSE;
     const RwChar *normalReg = NULL;
     const RwChar *posReg;
     RwChar *pText;
-    RwBool useNormals = FALSE;
-    RwBool useTangents = FALSE;
     LPD3DXBUFFER code = NULL;
     void *shader = NULL;
     RwUInt32 numWeights, normalizeNormals, modulateMaterial, effect, fogMode;
     RwUInt32 offsetPointLights = (RwUInt32)-1;
     RwUInt32 offsetSpotLights = (RwUInt32)-1;
     RwUInt32 constant;
-    RwUInt32 numLights, base, numLightsGroup, numLightsType, i;
+    RwUInt32 numLights, i;
     RwUInt32 offset;
 
     effect = desc->effect;
@@ -747,6 +760,8 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             /* Directional lights, four at a time */
             if (desc->numDirectionalLights)
             {
+                RwUInt32 numLightsType, base, numLightsGroup;
+
                 numLightsType = desc->numDirectionalLights;
 
                 for (base = 0; base < numLightsType; base += 4)
@@ -789,6 +804,8 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             /* Point lights, four at a time, each group with its ranges in a constant of its own */
             if (desc->numPointLights)
             {
+                RwUInt32 numLightsType, base, numLightsGroup;
+
                 numLightsType = desc->numPointLights;
 
                 for (base = 0; base < numLightsType; base += 4)
@@ -840,6 +857,8 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             /* Spot lights, four at a time */
             if (desc->numSpotLights)
             {
+                RwUInt32 numLightsType, base, numLightsGroup;
+
                 numLightsType = desc->numSpotLights;
 
                 for (base = 0; base < numLightsType; base += 4)
@@ -854,18 +873,19 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                     for (i = 0; i < numLightsGroup; i++)
                     {
-                        pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offsetSpotLights + 1 + i * 4,
+                        /* FAKEMATCH (#2898): the light's first constant in offset, with the other two as offset + 1
+                           and + 2, so VC6 has no "+ 2" temp to give ebx and keeps numLightsGroup there as the exe
+                           does; the direct "offsetSpotLights + K + i * 4" spellings all leave it on the stack */
+                        offset = offsetSpotLights + 1 + i * 4;
+                        pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offset,
                                            posReg);
                         pText += rwsprintf(pText, "dp3 r1.%c, r7, r7\n", elements[i]);
                         pText += rwsprintf(pText, "rsq r1.%c, r1.%c\n", elements[i], elements[i]);
                         pText += rwsprintf(pText, "dp3 r6.%c, %s, r7\n", elements[i], normalReg);
                         pText += rwsprintf(pText, "mul r7.xyz, r7.xyz, r1.%c\n", elements[i]);
-                        /* FAKEMATCH (#2898): a volatile read through numLightsGroup in the loop body, so it outranks
-                           the "+ 2 + i * 4" temp for ebx (which VC6 then works out from the "+ 3" counter) */
-                        *(volatile const RwChar *)&elements[numLightsGroup - 1];
-                        pText += rwsprintf(pText, "dp3 r7.w, r7, c[%d]\n", offsetSpotLights + 2 + i * 4);
+                        pText += rwsprintf(pText, "dp3 r7.w, r7, c[%d]\n", offset + 1);
                         pText += rwsprintf(pText, "mad r9.%c, r7.w, c[%d].x, c[%d].y\n", elements[i],
-                                           offsetSpotLights + 3 + i * 4, offsetSpotLights + 3 + i * 4);
+                                           offset + 2, offset + 2);
                     }
 
                     mask = maskelements[numLightsGroup - 1];
