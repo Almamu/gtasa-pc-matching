@@ -1229,6 +1229,26 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (pk, 2026-11-17) Still 281 (156 registers masked, 147 registers and stack masked). The masked read finds no statement
+// difference: the GetPosition selects stored per arm (`je; lea; mov [esp+1ch]; jmp`) where the original selects in a
+// register and stores once, `cmp byte [flags+i], 0` / `test byte [flags+i], 80h` in the mine loops, the memory `add` for
+// Players[0].Score and the unmerged GiveDelayedWeapon arms all follow from which values have registers. The cause of
+// the first difference (`this` in edi and &pObject's temporary, tv2048, in ebx in ours; ebx and ebp in the original) is
+// tv2048's first split piece: the split log (helpers/s1d/splithook.py) has it over the first part's blocks AND the
+// non-bribe pickup tests (camera, save-game, CanPlayerStartMission/IsAlive) up to the plain arm's distance test, where
+// the original rebuilds `this + 4` (`mov eax, [esp+14h]; mov ecx, [eax+4]; add eax, 4`). There it overlaps
+// pPlayerPed's m_pMat (ebp, defined first in that block), and the light path's ranges hold esi and edi, so it finds only
+// ebx free and is picked ahead of `this` (prio 103 against 127); `this` (prefer ebx) then gets edi. Wrong-program probes locate it: without the
+// bDoPreRenderButDontRender test (227; registers and stack masked 106), or with the 370 test moved ahead of it (223/107),
+// `this` takes ebx in the first part as in the original (the first part's differences go 31 -> 10, tv2048 still edi
+// rather than ebp). Both are the wrong program: the original tests bDoPreRenderButDontRender first (457969), with
+// identical bytes there. So the requirement is that the use of tv2048 rebuilt at that test and carried into the 370 test
+// (`add edi, 4` ... `mov edx, [edi]`) doesn't join the first part's piece. In the original 370 then holds ebx from
+// 457992 to the jetpack test at 457d27 with nothing else in ebx, and pPlayerPed is mostly reloaded from its home in the
+// pickup part. No change kept: the State test written in both arms (#3004's lever) gives 269/142 but two tails where the
+// original has one (4586fd); the camera arm left empty 280/150; Android's `|=` loop forms, `bMineExplodes =`, the
+// PlayerCanPickUp assignment, `State` before CWorld::Add, the save-game arm as Android's `&&` (319), the test duplicated
+// or given an identical else, a ternary, and a goto into the MINE_ARMED case are all equal or worse.
 // (p47, 2026-11-17) Still 281 (147 with registers and stack masked). The logging cl's frame lines give &pObject's
 // temporary (tv2048, defined at the prologue's lea) a stack slot of its own in ours, stored at 457976 (`mov [esp+1ch],
 // esi`) and reloaded later; the original never stores it, and rebuilds `this + 4` from `this`'s slot where it needs it
