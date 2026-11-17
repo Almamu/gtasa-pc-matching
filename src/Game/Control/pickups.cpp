@@ -1229,6 +1229,12 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (sp3-47, 2026-11-17) Still 281/147. pPlayerPed's cuts aren't only at Can/IsAlive: the original also reloads it inside
+// both distance tests, the bribe arm's at its `&&` (457717, `mov ecx, [esp+64h]` for the first stored select) and the
+// plain arm's for its [esp+20h]/[esp+24h] selects (4578b2, 4578dd), where ours uses esi. Same IR, so 281/147 exactly:
+// Android's `(== || == ||) && (!Can || pPlayerVehicle)` with an empty arm, and `&& pPlayerVehicle == NULL` moved into
+// the else-if; bPickedUp as Bool8 also 281. Worse: ReturnValue as Bool8 (283), `i`/pVeh scoped per mine loop
+// (288), a const copy of pPlayerPed for Can/IsAlive (283), the distance test as an inline helper (606).
 // (sp2-47, 2026-11-17) Still 281/147. Where the original's light-path region ends: it reloads pPlayerVehicle on the
 // CanPlayerStartMission edge only (`mov edi, [esp+68h]`, 4577f3, before the `test edi, edi` at 4577f7 that the
 // non-save-game path reaches with edi still loaded), and pPlayerPed both for IsAlive (`mov ecx, [esp+64h]`, 4577ff)
