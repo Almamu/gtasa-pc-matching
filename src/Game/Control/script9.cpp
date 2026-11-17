@@ -663,12 +663,13 @@ Bool8 CTheScripts::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearc
 Bool8 CTheScripts::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
 {
     int32 ActualIndex;
+    CVector EntityPos;
 
     ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
 
     if (ActualIndex >= 0)
     {
-        CVector EntityPos = pEntityToCheck->GetPosition();
+        EntityPos = pEntityToCheck->GetPosition();
 
         if (IsPointWithinSearchLight(EntityPos, ActualIndex))
         {
@@ -959,8 +960,11 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
-// The source vector is declared with the other locals: declared in its block, cl stores its z before reading
-// pLightSource's matrix pointer and x and y after it
+// FAKEMATCH (#2933): vecSearchLightSource is declared with the function's other locals, where libGTASA's DWARF has it in
+// the pLightSource arm's block (script9.cpp:734, with the row's initialiser). Declared in that block, either with the
+// initialiser or declared and then assigned, cl stores its z before reading pLightSource's matrix pointer and x and y
+// after it (15 bytes, 5 masked instructions). The arms' order is the bytes' (libGTASA's rows put the pLightSource arm
+// first; written that way it's 335 bytes off)
 void CTheScripts::RenderAllSearchLights()
 {
     UInt8 loop;

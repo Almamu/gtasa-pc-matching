@@ -1619,10 +1619,11 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
 {
     CPed *pNextCrim = NULL;
+    CVector dir;
+    float thisDist;
     float closestDist = 0.0f;
     if (!bAny && m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
     {
-        CVector dir;
         dir.FromSubtract(m_pCriminal->GetPosition(), pPed->GetPosition());
         closestDist = dir.MagnitudeSqr();
     }
@@ -1631,7 +1632,7 @@ CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
         CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal && pCriminal->m_nHealth > 0.0f && pCriminal != m_pCriminal)
         {
-            float thisDist = (pCriminal->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
+            thisDist = (pCriminal->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
             if (thisDist < closestDist || closestDist == 0.0f)
                 pNextCrim = pCriminal;
         }

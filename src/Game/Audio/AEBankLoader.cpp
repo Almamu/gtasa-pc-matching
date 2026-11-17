@@ -149,6 +149,14 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
 }
 
 #ifdef NONMATCHING
+// (ras122, 2026-11-17) Still 15 masked (6 with --registers --stack). pSound first in the if arm, as the original orders
+// its two instructions there, gives that arm the original's instructions with eax/ecx swapped: 16 masked but 5 with
+// registers masked (the join's single BankOffset load is all that's left besides registers). No closer: pSound,
+// NextOffset, Size, NumSectors and Sector at function scope, any subset (the same code in the draft's, colgap's and
+// the store-first order); pSound assigned after the if (19, the arms lose their shared lea); a Sound index local (20),
+// a LastSound local (16), `pHeader->Sounds + Sound` with `(pSound + 1)->BankOffset` (20), the test written `>=` with the
+// arms swapped (18), `Sound + 1 < NumSounds` (18), an Int32 NextOffset or Size, and `/ 2048` for the shifts (no change);
+// the Offset update through an Offset local (colgap order 51 masked, 15 with registers masked).
 // (asm25, 2026-11-16) With NumBytes stored first, as the original has it, the BankOffset reload comes back, but
 // NumSectors is then computed in the difference's own register (`shr eax, 0Bh; add eax, 2; mov edi, eax`) with no
 // `mov esi, ecx` copy: `pRequest->NumBytes = Size = NextOffset - pSound->BankOffset;` (104 masked against this one's
