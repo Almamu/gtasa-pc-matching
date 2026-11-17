@@ -28,8 +28,7 @@
 
 **Asked by the maintainer** (the ordering FAKEMATCHes): of those touching the four units, #2103's gHCM pin went;
 its HELI_CAM_* constants in the top block put gHCM at 30, past 51a740's 7-19, so they stay. #973 swaps two
-declarations (no count change), #2194 is in Pad.cpp only, and #2707's block is in its function, after 5f8180 (its issue
-says 5f8180 stays put). The others aren't in these units, and #2913's Pad stubs as members weren't measured.
+declarations (no count change), #2194 is in Pad.cpp only, and #2707's block went in #2990 (this is rebased on it). The others aren't in these units, and #2913's Pad stubs as members weren't measured.
 
 **Next.** 50e330 and the 4-argument stubs' names are still unknown; any accept above gHCM in Camera.cpp now moves it
 (window 7-19, at 16), so recheck 51a740 after one.
