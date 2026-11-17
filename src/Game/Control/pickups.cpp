@@ -1229,6 +1229,17 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (sp2-47, 2026-11-17) Still 281/147. Where the original's light-path region ends: it reloads pPlayerVehicle on the
+// CanPlayerStartMission edge only (`mov edi, [esp+68h]`, 4577f3, before the `test edi, edi` at 4577f7 that the
+// non-save-game path reaches with edi still loaded), and pPlayerPed both for IsAlive (`mov ecx, [esp+64h]`, 4577ff)
+// and after it (`mov esi, [esp+64h]`, 457810). Ours keeps esi/edi from 457613 through both calls. So the original has
+// kills on both parameters at the Can and IsAlive blocks, which the group path gives only at a group's edge or in a
+// block with no candidate register free: the original's group 1 ends there, before the plain arm's distance test.
+// Tried without effect or worse: Android's `ModelIndex` local used in the bribe..save-game chain (283; to the 370 test
+// 343, everywhere 380), the plain test as `if (!pPlayerVehicle) { if (IsAlive() && ...` (281) or one `&&` (281),
+// `IsAlive() == true` (283), the bribe arm's else as `else if` (281), its vehicle test as an assignment (283), both 370
+// tests as `370 == ...` (281), the final State test as one `&&` (281), the save-game test as `!((== || == ||) && !Can)`
+// (281), one pool reference for both mine loops (384), and the mine/pickup arms swapped under a negated test (290).
 // (pk, 2026-11-17) Still 281 (156 registers masked, 147 registers and stack masked). The masked read finds no statement
 // difference: the GetPosition selects stored per arm (`je; lea; mov [esp+1ch]; jmp`) where the original selects in a
 // register and stores once, `cmp byte [flags+i], 0` / `test byte [flags+i], 80h` in the mine loops, the memory `add` for
