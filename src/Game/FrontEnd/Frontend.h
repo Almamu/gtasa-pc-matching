@@ -310,6 +310,9 @@ public:
     bool8 CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
     void SaveStatsToFile();
     void DrawQuitGameScreen();
+    // FAKEMATCH (#2977): the copy at 52d1b0, which ControllerConfig.cpp's tests of m_field5c call; a placeholder name,
+    // as Android's menu is another and nothing names it
+    bool sub_52D1B0() { return m_field5c ? true : false; }
 };
 
 extern CMenuManager FrontEndMenuManager;

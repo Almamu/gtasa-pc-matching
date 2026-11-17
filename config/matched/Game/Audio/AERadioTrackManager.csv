@@ -6,6 +6,8 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4e7f10,src/Game/Audio/AERadioTrackManager.cpp,??1CAERadioTrackManager@@QAE@XZ,matching,16,90,,,,
 4e7f40,src/Game/Audio/AERadioTrackManager.cpp,?GetCurrentTimeInPauseMode@CTimer@@SAIXZ,matching,16,90,,,,
 4e7f50,src/Game/Audio/AERadioTrackManager.cpp,?GetAverageCameraSpeed@CCamera@@QAEMXZ,matching,16,90,,,,
+4e7f60,src/Game/Audio/AERadioTrackManager.cpp,?sub_4E7F60@CUserTracksStuff@@QAEHXZ,matching,16,90,,,,
+4e7f70,src/Game/Audio/AERadioTrackManager.cpp,?sub_4E7F70@CUserTracksStuff@@QAE_NXZ,matching,16,90,,,,
 4e7f80,src/Game/Audio/AERadioTrackManager.cpp,?Reset@CAERadioTrackManager@@QAEXXZ,matching,640,90,,,,
 4e8200,src/Game/Audio/AERadioTrackManager.cpp,?ResetStatistics@CAERadioTrackManager@@QAEXXZ,matching,144,90,,,,
 4e8290,src/Game/Audio/AERadioTrackManager.cpp,?RetuneRadio@CAERadioTrackManager@@QAEXC@Z,matching,80,90,,,,

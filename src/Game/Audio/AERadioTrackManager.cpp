@@ -120,15 +120,22 @@ enum eTalkRadioShows
 // CStats's stat index for the mission Truth 2 being passed
 #define STAT_PASSED_TRUTH2 338
 
-// PC's count of the user track player's tracks, a UInt16 in the asm's userTracksStuff (b6b970); not in Android
-extern UInt16 unk_b6b976;
-
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player, as AudioEngine.cpp and
 // Frontend.cpp declare it. 4f3250 picks the next user track by the play mode, 4f3330 returns the play mode
 // (FrontEndMenuManager.m_PrefsPlayMode) and 4f3340 takes the track playing now.
+struct tUserTrackInfo;
 class CUserTracksStuff
 {
 public:
+    tUserTrackInfo *m_pTrackInfo;  // 0x00
+    bool m_bTracksLoaded;  // 0x04
+    bool m_bInitialised;  // 0x05
+    UInt16 m_nNumTracks;  // 0x06
+
+    // FAKEMATCH (#2977): the copies at 4e7f60 and 4e7f70, the track count and whether there are any; placeholder
+    // names, as they're PC only and nothing names them. The second calling the first is what emits both
+    Int32 sub_4E7F60() { return m_nNumTracks; }
+    bool sub_4E7F70() { return sub_4E7F60() > 0; }
     Int32 sub_4f3250();
     Int8 sub_4F3330();
     void sub_4F3340(Int32 TrackID);
@@ -303,7 +310,7 @@ void CAERadioTrackManager::ResetStatistics()
 void CAERadioTrackManager::RetuneRadio(Int8 Station)
 {
     // PC only retunes to the MP3 player when it has user tracks
-    if (Station == RS_MP3 && unk_b6b976 <= 0)
+    if (Station == RS_MP3 && !userTracksStuff.sub_4E7F70())
         Station = RS_OFF;
 
     if (CTimer::m_UserPause || CTimer::m_CodePause)
@@ -2074,7 +2081,7 @@ void CAERadioTrackManager::CheckForStationRetune()
             NewStationID -= RS_OFF;
 
         // PC turns the radio off on the MP3 player when there are no user tracks, where Android skips it
-        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && unk_b6b976 <= 0))
+        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && !userTracksStuff.sub_4E7F70()))
         {
             StopRadio(NULL, false);
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_OFF, 0.0f, 1.0f);

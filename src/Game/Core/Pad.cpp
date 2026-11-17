@@ -1990,3 +1990,17 @@ bool sub_541A60()
 {
     return true;
 }
+
+// FAKEMATCH (#2977): sub_53FB60 and sub_541320 are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
+// nothing in the exe calls them and libGTASA has neither, so their names are placeholders. The first sits between
+// StopShaking and GetPad and says whether the pad's set-up has reached its last step (11, PAD_PHASE_END in Android's
+// Pad.h); the second, after ResetAverageWeapon, is the average weapon's value.
+bool CPad::sub_53FB60()
+{
+    return Phase == 11 ? true : false;
+}
+
+Int32 CPad::sub_541320()
+{
+    return AverageWeapon / AverageEntries;
+}

@@ -69,6 +69,10 @@ public:
     bool isCurrentAudioStreamAvailable();
     bool Initialise();
     CAEDataStream *GetDataStream(unsigned int TrackID);
+    // FAKEMATCH (#2977): the copies at 4d8380 and 4d8390, which CAEAudioHardware's IsStreamingFromDVD and
+    // GetDVDDriveLetter call; placeholder names, as they're PC only and nothing names them
+    bool sub_4D8380() { return m_bStreamsOnDvd; }
+    char sub_4D8390() { return m_pDvdGamePath[0]; }
 
 private:
     bool LoadStreamPackTable();

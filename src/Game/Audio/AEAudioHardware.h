@@ -117,6 +117,9 @@ public:
     Bool8 IsStreamingFromDVD();
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
+    // FAKEMATCH (#2977): the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; a placeholder name, as
+    // it's PC only and nothing names it
+    UInt8 sub_4D7880() { return m_nDA8; }
 private:
     Bool8 sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample);  // sets the primary buffer's format
     void sub_4d8490();  // AEAudioEnvironment.cpp's: what sub_4d9640 calls once the listener is set up

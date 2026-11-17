@@ -29,6 +29,15 @@ class CUserTracksStuff
 public:
     uint8 _pad00[0x18];
     int32 m_field18;  // 0x18: the media scan's result, 1 while it runs, 2 when it worked and 3 when it failed
+    // FAKEMATCH (#2977): the copy at 4d83b0, the scan's result, cleared once it's read as finished; a placeholder name,
+    // as it's PC only and nothing names it
+    int32 sub_4D83B0()
+    {
+        int32 Result = m_field18;
+        if (Result >= 2 && Result <= 3)
+            m_field18 = 0;
+        return Result;
+    }
     bool startUtraxThread();
     void InitializeUtrax();
 };
@@ -670,12 +679,12 @@ void CAEAudioHardware::SetNonStreamFaderScalingFactor(float fScalingFactor)
 
 Bool8 CAEAudioHardware::IsStreamingFromDVD()
 {
-    return m_pTrackLoader->m_bStreamsOnDvd;
+    return m_pTrackLoader->sub_4D8380();
 }
 
 char CAEAudioHardware::GetDVDDriveLetter()
 {
-    return m_pTrackLoader->m_pDvdGamePath[0];
+    return m_pTrackLoader->sub_4D8390();
 }
 
 Bool8 CAEAudioHardware::CheckDVD()
@@ -817,9 +826,7 @@ Bool8 CAEAudioHardware::Initialise()
 
         for (;;)
         {
-            ScanResult = userTracksStuff.m_field18;
-            if (ScanResult >= 2 && ScanResult <= 3)
-                userTracksStuff.m_field18 = 0;
+            ScanResult = userTracksStuff.sub_4D83B0();
             if (ScanResult != 1)
                 break;
             Sleep(100);

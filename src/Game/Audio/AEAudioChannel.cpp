@@ -124,7 +124,7 @@ Bool8 CAEAudioChannel::SetReverbAndDepth(Int8 Reverb, Int32 Depth)
     Bool8 bResult = false;
     IKsPropertySet *pPropertySet;
 
-    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.m_nDA8 == 1)
+    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.sub_4D7880() == 1)
     {
         pPropertySet = NULL;
 
@@ -147,7 +147,7 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(Bool8 bSomething)
     IKsPropertySet *pPropertySet;
     Int32 Value;
 
-    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.m_nDA8 == 1)
+    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.sub_4D7880() == 1)
     {
         pPropertySet = NULL;
 

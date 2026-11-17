@@ -188,6 +188,7 @@ public:
     void SetDrunkInputDelay(Int32 Delay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
     void StopShaking(Int16 Id);
+    bool sub_53FB60();
     static void StopPadsShaking();
     static void ClearKeyBoardHistory();
     static char *EditString(char *pString, Int32 MaxStringLength);
@@ -283,6 +284,7 @@ public:
     void StartShake_Train(float X, float Y);
     Int32 GetWeapon(CPlayerPed *pPed);
     void ResetAverageWeapon();
+    Int32 sub_541320();
     bool WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool CircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
