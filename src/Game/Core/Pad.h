@@ -173,6 +173,11 @@ public:
         return (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER) ||
                (NewKeyState.kENTER && !OldKeyState.kENTER);
     }
+    // Android's reads its touch library: PC's reads the keyboard state (EditCodesForControls's inline, Pad.cpp:4482)
+    bool GetFunctionKeyJustDown(int FunctionKeyNumOneLess)
+    {
+        return NewKeyState.kFunc[FunctionKeyNumOneLess] && !OldKeyState.kFunc[FunctionKeyNumOneLess];
+    }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     // Android's read its touch library: PC's read the keyboard state. osw.cpp's copies (744d50, 744d90) are the only
@@ -297,6 +302,9 @@ public:
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
     Int16 sub_540dc0(CPed *pPed);
     Int16 sub_540e20(CPed *pPed);
+    // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
+    void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
+    void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
     void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
     void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }

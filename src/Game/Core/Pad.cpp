@@ -1552,7 +1552,7 @@ RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
 
     for (Int32 C = 0; C < 12; C++)
     {
-        if (NewKeyState.kFunc[C] && !OldKeyState.kFunc[C])
+        if (GetPad(0)->GetFunctionKeyJustDown(C))
             *pRwKeyCode = rsF1 + C;
     }
 
