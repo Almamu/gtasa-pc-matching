@@ -690,6 +690,10 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 // (and an unset pAtomic2, Android's LOD atomic). The arm's atomic in a block-local pAtomic1 in place of the
 // function's pAtomic: no change (155 bytes). The DWARF has no vecPos in either arm (an inlined CVector(RwV3d) only),
 // and Android's `= CVector(pMatrix->pos)` in both is 891 bytes.
+// (arms, 2026-11-17) Still 40 (9 masked). Every statement after an if/else chain written into each arm (4 sites,
+// generated): the 0x2 block in both arms of the doors test 69/40, SetVehicleComponentFlags in both 0x2 arms 84/57, the
+// first loop's second assoc block in each name arm 222/79, the frame walk's destroy in both arms 86/15. cl keeps the
+// copies that hold calls, and no loop-2 join is followed by a call-free statement that uses the zero.
 void CVehicleModelInfo::PreprocessHierarchy()
 {
     VehicleDesc *pVehicle = &ms_vehicleDescs[m_vehicleType];

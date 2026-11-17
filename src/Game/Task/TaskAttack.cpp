@@ -1449,172 +1449,10 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
     return MATTACK_1;
 }
 
-#ifdef NONMATCHING
-// (asm24, 2026-11-16) Located by a greedy probe search (302 volatile-read, KeepIt and dead-read probes of pPed and the
-// members), with currentCombo declared ahead of the chainsaw test (97 masked): ONE volatile read of pPed, in the idle
-// arm's test (`VRead(pPed)->GetMoveState() <= PEDMOVE_WALK`), gives 2 masked, the whole function the original's but for
-// that one load (`mov eax, [esp+2Ch]; cmp [eax+534h], 4` where the original has `cmp [ebx+534h], 4`). The colour log
-// shows why: pPed 44 -> 38, tied with tv1007 (38, order 424 > 73), so tv1007 takes edx, pPed ebx and the zero keeps ebp,
-// x62's requirement met exactly. So the 6 points are worth exactly pPed's reference in that test's block; the original
-// has the reference (pPed in ebx there), so they come from somewhere else, and nothing else in the search (every other
-// single probe 19 or more, none added to this one below 2) gives them. Not that block's own forms: Android's `<
-// PEDMOVE_JOG` (98), IsPlayer first (99), the member m_eMoveState (97), m_pAnim tested first (97), the two stores
-// swapped (97), the test nested in the arm (97), or the whole chain under one `if (m_pIdleAnim == NULL)` (114).
-// libGTASA's rows for line 312 have Android's text (the compare's and the call's columns).
-// (asm5, 2026-11-15) With currentCombo declared ahead of the chainsaw test, `do { } while (0);` round the second SWING
-// call and KeepIt (#2676) round its index leave pPed at 44 and tv1182 at 41: neither moves a block's weight.
-// (steamdr, 2026-11-15) Steam's VC10 copy is 64ab10 (by hand). VC10 is 1494 bytes (123 masked instructions) off it,
-// largely where Steam leaves the function for code elsewhere (`jmp 64b265`) and drops a call this text makes, so the
-// re-release changed this code; no form tested.
-// (fresh2, 2026-11-15) The 7 masked instructions are one source difference. The original works out currentCombo (`movsx
-// edi, byte [esi+24h]; sub edi, 4; imul edi, 88h; add edi, m_aComboData`) in the SAME block as the chainsaw test's
-// weapon-type load, and reads m_nComboSet again for `cmp byte [esi+24h], 4` after the audio call. cl never moves a load
-// above a call, so the original's reference was assigned BEFORE the chainsaw `if`. The DWARF's currentCombo is a block
-// local of the BLOCK arm (line 383), so this is PC's own text. Declared there, it gives that shape. But by #2451's
-// colouring the zero register's ebp moves away, and the inlined GetAvailableComboSet's layout changes (97 masked). The
-// colour log shows why: pPed's prio rises from 31 to 44 (with currentCombo referenced in the chainsaw block, n goes up
-// in pPed's blocks), so pPed is coloured ahead of tv1182 (41), takes ebp, and leaves ebx to tv1182. The original has
-// pPed in ebx, so there its prio stays at 41 or below with currentCombo assigned that early.
-// (dupetail, 2026-11-15) Per-block breakdown with currentCombo declared first (kit pb.py): tv1182 lives in two
-// islands, the SWING blocks (97: +32, n=8; the two UNARMED_2 tests -3, -2; 100: +14) and the end's target/mouse arms
-// (127-138), and pPed is referenced or spanned in every one of those with the same sign, so a written-out join in
-// the end arms moves both alike (ch20's end forms: 44/48). The 3 points have to come from the 101-126 stretch or
-// ahead of blk97, where pPed lives unreferenced and tv1182 is dead: one more range in a block there lowers pPed
-// only, but the zero constant spans the same blocks. No join there has a natural written-out form
-// with the original's code (the BLOCK arm's `if (m_nNextCommand == MCOMMAND_BLOCK)` tail drops a test if written
-// into the arms).
-// (orret, 2026-11-12) Unchanged at 58 normalised instructions by: the `!m_bIsInControl && (...)` early return nested
-// and split; GetAvailableComboSet's `&&`/`||` early returns nested or split (command range, idle-flag return, the
-// extra-combo test), every combination, which leave both its own copy and this one as they are; and greedy rounds of
-// gen.py's generators.
-// Two differences left. The inlined GetAvailableComboSet(pPed, MCOMMAND_IDLE): the original keeps its
-// RequestAnimations block in line and shares one `mov al, 4` between both MCOMBO_UNARMED_1 returns, where cl moves
-// that block past the m_pAnim == NULL code and gives the idle-flag return a `mov al, 4; jmp` of its own (an early
-// return in the loaded case, the else first and a nested idle test, which match out of line, don't change it). And the
-// original works out currentCombo (edi) before the chainsaw test; declared there, cl loses the zero register (ebp)
-// the original keeps for the whole function, so it's declared after the test here, which keeps everything else.
-// (ch20, 2026-11-13) 1278 bytes to 905, 12 lines of an aligned diff from 55: the mouse-aim arm at the end has its own
-// `m_bIsInControl = false; return false;` (Android has the one store after the if). Registers are allocated before
-// cross-jumping (docs/symptoms/2026-11-13-1204-a-register-priority-*), and the second store is merged away, but with
-// it the inlined GetAvailableComboSet's block stays in line, the two `mov al, 4` are shared and the target's position
-// loads have the original's ecx and edx: the first of orret's two differences above is gone. The store in all three
-// arms (an else added) gives 20 lines, with ecx and edx swapped at the target's position. Not kept: the mouse-aim
-// test nested in an else, the move-anim test as two ifs with StartAnim in both, FightStrike in both arms of the
-// moving test (1290-1596 bytes with or without this).
-// What's left is currentCombo alone: the original works it out ahead of the chainsaw test (`movsx edi, [esi+24h]`,
-// `sub`, `imul`, `add` round the weapon type's load), and declared there the allocator's log has pPed at 44, over
-// one of C2's temporaries near the end (tv1182, 41), so pPed takes ebp where the original has ebx and the zero
-// register goes. Declared after the test, as here, pPed is at 31 and everything else is the original's. Four end
-// forms with the declaration first (the store and return in the target arm too, or in every arm with an else) leave
-// pPed at 44 or 48.
-// (ch23, 2026-11-13) Generated variants, one change each, on this form (12 differing instructions of a sequence
-// diff) and on the one with currentCombo declared ahead of the chainsaw test (118, the zero register in edi and
-// pPed in ebp): 63 comparisons turned round, 8 if/else with the arms swapped, 8 float literals as doubles, the
-// 6 getter and member swaps that compile (pPed->m_pRwObject as GetRwObject() moves both, 19 and 124), and ch20's
-// 7 splits again on the second form. Nothing comes under 12 on this one; the second form's best is the block
-// loop test's `||` as an else-if chain (100), which leaves pPed in ebp.
-// (solo29, 2026-11-14) The original's DWARF has two currentCombo references, one in the block arm (line 383) and one in
-// the attack arm (414), as Android's text does, none ahead of the chainsaw test. Written that way here (one declaration
-// at the top of each arm) it's 138 differing instructions: the zero register moves to edi and pPed to ebp, as with
-// the early declaration, and currentCombo is worked out in each arm, not ahead of the chainsaw test as the original
-// does. So the original's early `movsx edi, [esi + 24h]` isn't Android's two declarations, and the PC text differs here.
-// (solo51, 2026-11-14) With currentCombo declared ahead of the chainsaw test, the code is the original's but for the
-// allocation (97 masked), and the colour log has pPed at prio 44 against tv1182, the two SWING calls' shared
-// `&pPed->m_PedAudioEntity` (ebp in the original), at 41, so pPed is coloured first and takes ebp. Under the priority
-// rule (docs/symptoms/2026-11-14-1113-*) one more range referenced in the second SWING call's block is +2 for tv1182
-// and -1 for pPed, which lives through it: a probe (`gProbe++;` inside that `if`) gives 43 and 43, and at the tie the
-// higher order goes first (tv1182 461, pPed 73; 2026-11-14-1112), so pPed gets ebx as in the original. But the same
-// range takes one off the zero constant, which spans that block, and the zero loses ebp (79 masked). A probe ahead of
-// the second call's test, in the first call's block, gives tv1182 45 and pPed 46. Unchanged at 44 and 41: MCOMBO_END
-// for the first test, GetWeaponType() as the member, the second call's tests as nested ifs. So the original's text has
-// one more range than this in the second SWING block, or three fewer of pPed's points elsewhere, and the zero keeps its
-// register either way; no natural form found.
-// (x62, 2026-11-16) The pPed/tv1182 tie isn't the requirement: at the probe's 43/43, tv1182 is taken first as it should
-// be, so the pair is already right. The zero is lost by the PICK ORDER. With currentCombo declared first, pPed (44, then
-// 43 with the probe, 40 with GetAvailableComboSet's weapon read as the member) is coloured AHEAD of tv1007 (m_pAnim, 38,
-// order 423). With ebx then pPed's, tv1167's second piece has only edx left, its 100x-weight penalty (edx=1800) sends
-// tv1007 to ebp instead of edx, and the zero's split piece (base: id 2, weight 2, ebp) finds ebp taken and stays in
-// memory. In this text pPed is at 31, coloured after tv1007, which takes edx. Measured: with one pPed store removed
-// from the idle block (pPed 30), the zero is back in ebp with currentCombo first. So the exact requirement is pPed's
-// prio <= 38 (tv1007 wins a tie at 38 on order) with currentCombo declared first, i.e. 6 points off pPed (or onto
-// tv1007) with no code change; the probe's 3 aren't enough. Each lever below changes code or nothing: a named local
-// for the delay, the sound or the audio entity in the second SWING call, ElapsedInMilliseconds through a local, the
-// idle anim through a local, and the target position as a reference all leave pPed at 44 (97 masked); vecDir built
-// with -= gives 117; GetWeaponType() as the member in GetAvailableComboSet drops its GetWeapon this-$T (-4, pPed 40),
-// but changes that inline's code (64 masked even with currentCombo declared late) and the DWARF has GetWeapon there.
-// In GetAvailableComboSet, the weapon type, the CWeapon pointer or the block name through a local, or GetWeaponInfo's
-// result used directly, leave pPed at 44 or change code. Raising tv1007 alone doesn't do: pPed must also come after
-// tv1182 (41), or it avoids ebx (ebx=3100 from the ranges left with only ebx) and takes ebp.
-// (dA, 2026-11-16) The 6 points are ONE RANGE in one block. With currentCombo declared first, x62's per-block log has
-// pPed's largest share in the idle arm's block after the inlined GetAvailableComboSet (from `movsx ecx, al` to the two
-// zero stores): n = 7 ranges (pPed, this, the constants 0, 1 and 4, the index temporary and the inline's return), and
-// pPed referenced 3 times, so +42. With one range fewer there pPed is 38, exactly the requirement. Two probes show it,
-// each taking one constant out of that block and nothing else: the stores `m_nComboSet = 77; m_nLastCommand = 99;`
-// (no zero there), or `SetMoveState((eMoveState)55)` and `m_eMoveStateAnim = (eMoveState)56` (no 1 there). Either
-// gives the original's code byte for byte but for its own two immediates (masked diff: those two lines and relocations
-// only), with tv1007 in edx, pPed in ebx, tv1182 in ebp and the zero back in ebp. Only one of the zero stores changed
-// leaves the zero in the block (102). So the original's idle arm references one range fewer than this text's at
-// colouring time, with the same code. Not found: chained stores (`m_nComboSet = m_nLastCommand = MCOMMAND_IDLE;`, both
-// orders) leave pPed at 44, and constants are bucketed by value only (one bucket for the byte and dword 0), so no
-// spelling of a 0 or a 1 is a range of its own; Android's `m_nComboSet <= MCOMBO_END` is 103. The other new levers have
-// no site: libGTASA's inlined getters and operators (GetMoveState, GetWeapon/GetWeaponType, the CVector operators at
-// 434/437/483) are this text's, and its no-location locals (SHUFFLE_SIDE_END_TIME, vecDir, vecCamFwd, currentCombo)
-// are declared here. Kit: the worktree's build/dA (x62's hooks; v.py has the probes).
-// (f62, 2026-11-16) None of the seven can be missing from the original's IL with its bytes. A block's n counts the
-// ranges with a reference in it, at any cost: `push 1` (SetMoveState's argument) and the index's `sub ecx, 4` flag their
-// constants at cost 0, and a constant is a range only with 2 or more costed uses in the function (a value used once,
-// like a probe's 77, isn't one). The original's block (629b44-629b9b, no jump into it) has the return in al, the index
-// in ecx, this in esi and pPed in ebx, so those four are its own ranges; the 0 (two byte stores), the 1 (push and dword
-// store) and the 4 (the sub) are each used by an instruction it has. A third probe (`- 77` for the index's 4) also gives
-// the original's code but its own immediate (5 masked), so any one of the three constants out of the block is enough.
-// Measured with currentCombo first (n, pPed): the call's result through an int8 local (7, 44); `(m_aComboData -
-// MCOMBO_UNARMED_1)[m_nComboSet]` and `+ -MCOMBO_UNARMED_1` (cl makes both `- 4`: 7, 44); the pointer sum (7, 44); an
-// int32 index local (8, 50); a tMeleeComboSet pointer local (9, 60); the call assigned inside the index (7, 44);
-// GetRwObject() for the clump (an extra this-$T: 8, 50); only the store's 1 or only the push's 1 changed (7, 44).
-// Android's `GetMoveState() < PEDMOVE_JOG` compiles to `cmp 5; jl`, not the original's `cmp 4; jle`, so this text's
-// `<= PEDMOVE_WALK` stays. So the 6 points most likely come from outside this block (or from more ranges in blocks where
-// pPed lives unreferenced: each is -1), and the block-44 probes stand in for them. Kit: the worktree's build/f62
-// (blk.py prints pPed's large blocks with their referenced ranges; vf.py has these variants).
-// (p62c, 2026-11-16) Four of the 6 points are this text's own: the mouse-aim arm's `m_bIsInControl = false; return
-// false;` (ch20's written-out tail, kept for the late currentCombo) isn't Android's. With currentCombo declared first
-// and Android's arm (the one store after the if), the arm's last block references 1 range, not 3 (this and the zero
-// go with the store), so pPed is 40 (-4), and is now coloured after tv1182 (41): pPed in ebx and tv1182 in ebp, as in
-// the original (81 masked, all from tv1007 taking ebp and the zero staying in memory). The exact requirement is now
-// pPed <= 38 (2 points), or tv1007 +2 (to 40: it wins a tie on order), with no code change; dA's and f62's block-44
-// probes on top give the original's code but for their own immediates (6), so <= 38 is enough. Per range (kit eff.py:
-// pPed's change if that range had no references): pPed's GetPosition return $T (-3), the inlined GetAvailableComboSet's
-// return $T (-2), the hit level's zero-extended index (-2), the inline's nComboSet (-3) and the constant 1 (-3), each
-// with tv1182 and tv1007 unchanged. Neutral or worse with Android's arm (count 81, or code changes): the written-out
-// store in the target arm instead (pPed 44) or in both (48); `GetTarget() == true` (Android's) and `IsPlayer() ==
-// true` (+2 each: a call's bool compared to true adds the constant 1); `GetWeapon()->m_eWeaponType` in
-// GetAvailableComboSet (-4, but its weapon type loads into ecx, 36); the per-arm currentCombo declarations as copies
-// of one taken first; a local for the store or its address in the mouse arm; TheCamera.m_bUseMouse3rdPerson;
-// `*pPed->m_pMat`; Android's `nComboSet = MCOMBO_UNARMED_1;` and command-test order in GetAvailableComboSet (both
-// change its own copy, 23 and 3); and 46 generated NULL-test, operand-order and bracket forms (all 81). Kit: the
-// worktree's build/p62c (w.py has the variants, allblk.py and eff.py the block and per-range tables).
-// (p62d, 2026-11-17) The requirement, measured on p62c's form (currentCombo first, Android's mouse-aim arm): ONE more
-// referenced range in the block of the combo-time test (`else if (m_pAnim->GetCurrentTime() >= currentCombo.aComboTime
-// [m_nCurrentMove] && ...`, where tv1007, m_pAnim's piece in edx, is referenced and pPed only lives) is enough. A probe
-// that adds exactly that, `aComboTime[m_nCurrentMove & 11]` (11 is already a constant range, so the AND is done in
-// place on the index and references it), gives tv1007 40 and pPed 39 and the original's code byte for byte apart from
-// its own `and ecx, 0Bh` (count 5 with relocation noise); `& 14`, `& 16` and `& 3` the same. A constant that isn't a
-// range (`& 7`) changes nothing. pPed -2 anywhere also does: the block arm's trailing `if (m_nNextCommand ==
-// MCOMMAND_BLOCK) m_nNextCommand = MCOMMAND_IDLE;` written again at the end of either inner arm gives pPed 36 and
-// every register the original's, but cl doesn't merge the two copies (7: the extra test). So the original's text has
-// one more range referenced in one of the m_pAnim test blocks of the attack arm (the 0.9f test, the two fire-time
-// tests, the combo-time test), or two more in blocks where pPed lives unreferenced, with no code. cl folds every
-// other form tried before colouring (count 81, prios unchanged): KeepIt round m_pAnim, m_nIdleCounter or the mouse
-// flag; (int16)/(int32) casts on the index; a named pointer, int8 or int32 local for m_pAnim or m_nCurrentMove (in
-// the arm or in an else block round the combo-time test); a bool or float local for the compare there (computed at
-// the arm's head it's the original's registers, but the compare moves: 14); `== true` or `!= false` round the float
-// compares; the compares turned round (84 for the first fire-time and the combo-time ones); brackets round the 0.9f
-// test's terms, the time difference and the shuffle quotient; GetAnimHierarchy()->GetTotalTime(); vec, vecDir and
-// vecCamFwd declared then assigned (vec: 141) or direct-initialised; the hit-level test turned round; the second
-// SWING test nested; currentCombo as a pointer (also at function scope, with or without NULL) or a const reference;
-// and GetAvailableComboSet's Android forms (nComboSet = MCOMBO_UNARMED_1, the command-test order: ProcessPed 85/81,
-// prios unchanged). libGTASA's rows don't back any `== true`: its `cmp r0, #1` after IsPlayer (lines 329, 337, 456,
-// 487) sits on the `&&` columns, so it's clang's code for a plain test. Kit: the worktree's build/p62d (tv.py: counts
-// per variant; lv.py: counts and pPed/tv1182/tv1007 prios), also in helpers/p62d.
+// Matched with two forms Android doesn't have (FAKEMATCH #3008): currentCombo worked out once ahead of the chainsaw
+// test, and the double hit's command reset written in both arms of its test. cl 13 colours before the cross-jumper
+// merges the two identical resets, so the second copy's references are what move pPed and m_pAnim's piece to the
+// original's registers (symptom 2026-11-13-1204; the drafts' notes are in git history before this change).
 bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 {
     if (m_bIsFinished)
@@ -1682,9 +1520,11 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
     }
     else
     {
+        // FAKEMATCH (#3008): one currentCombo, worked out here as the original does; Android and libGTASA's DWARF declare it
+        // in the block arm and in the attack arm (lines 383 and 414), which cl 13 computes inside each arm
+        tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
         if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
             pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_ACTIVE);
-        tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
 
         if (m_nComboSet < MCOMBO_UNARMED_1)
         {
@@ -1739,12 +1579,18 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
             {
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWING, 0.0f, 1.0f, NULL, 0,
                                                      currentCombo.aHitSound[m_nCurrentMove], 0);
+                // FAKEMATCH (#3008): the command reset in both arms, where Android has it once after the test; cl merges the
+                // two copies, but registers are handed out before that, and the second copy's references move pPed and
+                // m_pAnim's piece to the original's registers (symptom 2026-11-13-1204)
                 if (m_nComboSet == MCOMBO_UNARMED_2 && m_nCurrentMove >= MATTACK_1 && m_nCurrentMove <= MATTACK_3)
+                {
                     pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWING, 0.0f, 1.0f, NULL, 0,
                                                          currentCombo.aHitSound[m_nCurrentMove],
                                                          AE_DOUBLE_HIT_DELAYS_MS[m_nCurrentMove]);
-
-                if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
+                    if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
+                        m_nNextCommand = MCOMMAND_IDLE;
+                }
+                else if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
                     m_nNextCommand = MCOMMAND_IDLE;
 
                 // MHIT_LEVEL_NUM: a move that doesn't strike
@@ -1799,14 +1645,11 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
     {
         CVector vecCamFwd = TheCamera.Cams[0].Front;
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecCamFwd.x, vecCamFwd.y);
-        m_bIsInControl = false;
-        return false;
     }
 
     m_bIsInControl = false;
     return false;
 }
-#endif
 
 float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
 

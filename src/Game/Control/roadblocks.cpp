@@ -915,6 +915,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // bottom-tested loop with a first-iteration guard keeps two loop tests (a different CFG). The five distance tests as
 // one condition ending in the shared `InOrOut[ListNode] = false` leave the pre-layout order and the bytes (0x952) as
 // they are. libGTASA has no inlined subroutine at the script block (lines 304-318 are the function's own).
+// (rb2, 2026-11-17) A block the Width arm reaches only at ordering time can't become that jump either. The optimiser
+// folds a repeated test (int or float, operands swapped too) and a float compare of a constant stored on the same path
+// before the ordering, so only a value merged from two paths survives it: `Pick` set to 1.0f or 0.0f by the Width test,
+// then `if (Pick > 0.5f) {Width arm} else if (Pick < -0.5f) goto X; else {paired}`. `retarget known` threads both paths
+// AFTER the reverse postorder, so whatever only `goto X` reached keeps its place: a replica's init loop reached that way
+// was laid out after the main loop's increment. But the loop pass moves every such block that leaves the loop to the end
+// of the loop's span (just before the increment), and the jump optimiser deletes it once threading has left it dead
+// (it is still in `order regs`, gone before the late pass). A live copy of the else arm reached that way lands before
+// the increment too, never between the Width arm and the paired search.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {

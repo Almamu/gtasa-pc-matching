@@ -854,6 +854,10 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
  * comparing with it (`cmp eax, ecx`, `cmp [esi+18h], ecx`) and using it for that count's second term; ours has the
  * zero in ebp and works currentAttempt out in eax through a slot of its own. bestOffset reaches the attempts' loop
  * in eax in the original and through a slot here. */
+/* (arms, 2026-11-17) Still 88 / 36 masked against the exe. `cacheOffset = bestOffset;` written in each of the seven
+   bestOffset arms 177/76 (VC6 forwards the constants into it), with trisUsedTemp too 186/77; the SDK's if/else select
+   with bestSize in each arm is this form's bytes; a generated sweep of the other joins (10 sites) gives nothing below
+   88/36. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {

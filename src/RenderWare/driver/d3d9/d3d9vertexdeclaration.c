@@ -1555,6 +1555,11 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    variable: after `mov ebx, eax` (RwMalloc's result, tangents) it stores ebx to [esp+2ch], which nothing here does
    (tangents stays in ebp). Its 12-byte vectors also come in another order (cp, edge1, edge2 against edge1, edge2, cp),
    which needs cp to have more memory references than the edges; both follow the colouring (meshHeader in ebp) */
+/* (arms, 2026-11-17) Still 206 / 94 masked against the exe. Statements after a join written into each arm, which VC6
+   merges back when the copies are call-free: n++ in both strip arms 200/100 (merged, 323 instructions), with the
+   degenerate test 212/118, the next component's edge statements in both arms of the x and y fabs tests 214/102 and
+   202/126 (189/99 with only edge1), b's load hoisted ahead of or after the n & 1 arms 205/105 and 222/91. None moves
+   tangents out of its register in the triangle body. */
 RwUInt32
 _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *pos, const RwTexCoords *texCoord,
                                     RxD3D9ResEntryHeader *meshHeader, RwUInt32 stride)
