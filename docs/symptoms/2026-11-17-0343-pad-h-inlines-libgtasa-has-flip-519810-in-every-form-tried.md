@@ -21,8 +21,5 @@ function (`GetPad(0)->GetFunctionKeyJustDown(C)` with PC's body `NewKeyState.kFu
 55a210 is in Stats.cpp, 5bccd0 `CStreaming::ReadIniFile` (Init_overlay.cpp). Rows 2 and 4 are byte-identical builds, so
 two bodyless declarations in Pad.h cost the same whichever they are.
 
-**After #2997** (de03a09f2, dec9's Camera.h stubs as members and gHCM at the DWARF's place), the in-class
-`GetFunctionKeyJustDown` of row 1 gives a 16-byte difference starting in 517ea0 (`CCam::Process_1stPerson`) instead.
-
 **Not tried:** `/FI` sweeps for the window of each; renaming an existing member is free (`LeftShockJustDown` to
 libGTASA's `ShockButtonLJustDown` matched), so a rename doesn't move symbol numbers.

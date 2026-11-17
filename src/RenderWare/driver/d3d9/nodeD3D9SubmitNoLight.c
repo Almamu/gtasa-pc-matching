@@ -384,6 +384,27 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    blocks pass also threads jumps by flags (`retarget flags`), but it can't send the outer path to the fallback here,
    since `IndexBuffer3D == NULL` sets the flags that `jge` takes to the return. Requirement unchanged, now stated per
    piece: the zero's entry piece must end before the unindexed path */
+/* (fwd, 2026-11-17) 223 -> 1 instruction off the SDK object (raw; 59 -> 1 with registers and esp slots masked). Three
+   changes, each read off the SDK object (= the exe):
+   - the large path's counter is `RwUInt32 i = useTexCoords ? numVertices : numVertices;` (INVENTED, identical arms;
+     223 -> 73). In the large path OR the unindexed path alone, or both, it gives the same bytes; any other condition
+     (numVertices, vertexSize, primType, primCount, vertexDecl, vertices, lockedVertices) folds back to 223, and
+     `!useTexCoords` is 221. The arms are followed by `if (useTexCoords)`, which tests the same value, so the ?:
+     costs no compare. i declared in each arm instead is 221, so it isn't the scope;
+   - one lockedVertices per path (the small path's, the large path's reused for the index lock, the unindexed path's)
+     (73 -> 31; frame now exact). The hooked frame log (vc6frame2's hk6) shows why: VC6 lists 4-byte locals by
+     references, and one indexed lockedVertices has 9, reaches 9 first (in the walk) and so takes the bottom slot
+     (0x10). The SDK's order (primCount, numVertices, vertices, vertexSize, then the lock at 0x20) needs it at 7 or
+     fewer: two sibling-scope variables (3 and 6 references) sharing one slot;
+   - the indexed path's fallback inside `if (FAILED(hr)) { ... }` (31 -> 1): with `if (SUCCEEDED(hr)) return TRUE;`
+     VC6 inverts the test and copies the epilogue in (`jl fallback; pop...ret`) where the SDK has `jge return; jmp
+     fallback`. `hr >= 0`, `!FAILED(hr)`, an else arm or a `return TRUE` after the fallback don't do it.
+   Left: `indices != NULL` is `test ebp, ebp`, the SDK's `cmp ebp, ebx` (the zero still in ebx there). With vc6spill's
+   sphook: the zero (refs 60) is dropped when indices takes ebp, and its entry piece (ebx) ends at the numVertices
+   test's block; the indices test's zero use is in no piece, so it becomes an immediate. Unchanged at 1: the test
+   spelled `!indices`, `0 != indices`, `NULL != indices`, through an assignment or `stash->indices`, identical-arms
+   copies of indices/numIndices under any condition, every constant-first flip in the function, permutations of the
+   function-level declarations, indices/numIndices at function level, primType loaded in other places (13-17) */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
@@ -459,7 +480,6 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     {
         RxVertexIndex *indices = stash->indices;
         RwUInt32 numIndices;
-        void *lockedVertices;
 
         if (indices != NULL && (numIndices = stash->numIndices) > 0)
         {
@@ -468,6 +488,8 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             if (numIndices <= numVertices && numIndices <= IM3DMAXINDEXEXPAND)
             {
                 /* A few indices: their vertices are copied out in order and drawn unindexed */
+                void *lockedVertices;
+
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numIndices, (void **)&CurrentVertexBuffer3D,
                                                   &lockedVertices, &CurrentBaseIndex3D))
                 {
@@ -517,11 +539,14 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             }
             else if (IndexBuffer3D != NULL && numIndices <= IM3DMAXINDICES)
             {
+                void *lockedVertices;
+
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numVertices, (void **)&CurrentVertexBuffer3D,
                                                   &lockedVertices, &CurrentBaseIndex3D))
                 {
                     const RwIm3DVertex *src = vertices;
-                    RwUInt32 i = numVertices;
+                    /* Invented (fwd): identical arms, FAKEMATCH if this is ever accepted */
+                    RwUInt32 i = useTexCoords ? numVertices : numVertices;
 
                     if (useTexCoords)
                     {
@@ -590,22 +615,20 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 }
             }
 
-            if (SUCCEEDED(hr))
+            if (FAILED(hr))
             {
-                return TRUE;
+                /* Anything else is drawn from the pool's own vertices */
+                RwD3D9SetVertexDeclaration(VertexDeclIm3DOld);
+
+                RwD3D9SetStreamSource(0, NULL, 0, 0);
+
+                RwD3D9SetIndices(NULL);
+
+                _rwD3D9RenderStateFlushCache();
+
+                IDirect3DDevice9_DrawIndexedPrimitiveUP(_RwD3DDevice, primType, 0, numVertices, primCount, indices,
+                                                        D3DFMT_INDEX16, vertices, sizeof(RwIm3DVertex));
             }
-
-            /* Anything else is drawn from the pool's own vertices */
-            RwD3D9SetVertexDeclaration(VertexDeclIm3DOld);
-
-            RwD3D9SetStreamSource(0, NULL, 0, 0);
-
-            RwD3D9SetIndices(NULL);
-
-            _rwD3D9RenderStateFlushCache();
-
-            IDirect3DDevice9_DrawIndexedPrimitiveUP(_RwD3DDevice, primType, 0, numVertices, primCount, indices,
-                                                    D3DFMT_INDEX16, vertices, sizeof(RwIm3DVertex));
         }
         else
         {
