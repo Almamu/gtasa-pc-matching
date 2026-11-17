@@ -50,7 +50,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 456f20,src/Game/Control/pickups.cpp,?GenerateNewOne@CPickups@@SAHVCVector@@IEII_NPAD@Z,matching,1120,90,,,,
 457380,src/Game/Control/pickups.cpp,?GenerateNewOne_WeaponType@CPickups@@SAHVCVector@@W4eWeaponType@@EI_NPAD@Z,matching,80,90,,,,
 4573d0,src/Game/Control/pickups.cpp,?RemovePickUp@CPickups@@SAXH@Z,matching,64,90,,,,
-457410,src/Game/Control/pickups.cpp,?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z,nonmatching,5280,90,,,,
+457410,src/Game/Control/pickups.cpp,?Update@CPickup@@QAE_NPAVCPlayerPed@@PAVCVehicle@@H@Z,matching,5280,90,,,,
 4588b0,src/Game/Control/pickups.cpp,?ProcessGunShot@CPickup@@QAEXPAVCVector@@0@Z,matching,192,90,,,,
 458970,src/Game/Control/pickups.cpp,?CreateSomeMoney@CPickups@@SAXVCVector@@H@Z,matching,272,90,,,,
 458a80,src/Game/Control/pickups.cpp,?CreatePickupCoorsCloseToCoors@CPickups@@SAXMMMPAM00@Z,matching,864,90,,,,

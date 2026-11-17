@@ -1228,213 +1228,11 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
     }
 }
 
-#ifdef NONMATCHING
-// (hd8, 2026-11-17) 2/0 (from 208/136): the only difference left is which of the two inlined GetCoorsX() temporaries
-// of the regeneration branch's DistanceSqr is stored first (45876f: `fst [esp+2ch]; fstp [esp+74h]` in the original,
-// the other way round here), with every register, every other stack slot and every instruction the same. Four changes
-// got it there:
-// - The refusal chain is `if (!(... || ...)) { shake test; WeaponForModel; switch }` inside `if (bPickedUp)`, not
-//   `bPickedUp = false;` followed by a third `if (bPickedUp)`. libGTASA backs this: its rows run 1437-1443 (one
-//   condition a line), 1437:11, then the shake test at 1445 and StartShake at 1446. Line 1444 has no row, so it holds
-//   the `{`, not a store of false, and there's no room for the `}`, the blank line and the `if (bPickedUp)` that
-//   Android's text has. Why it matters (a hook that prints each colour node's blocks, journal 2026-11-17-hd8): with the
-//   store, the threaded `bPickedUp = false` edges reach the State test's join through an edge block whose first
-//   predecessor is the refusal chain's last test (group 5 in the first group path), so the State test and the end join
-//   group 5, and `this`'s first-part piece and the weapon part's pieces come out as hd6 describes. Without it, that
-//   edge block's first predecessor is in group 1.
-// - The floating package's arm is `Remove(); ReturnValue = true; Report...()`: the original stores ReturnValue among
-//   the call's pushes (4586ec), which lets the revenue case's ReportFrontendAudioEvent share its call (4580cc).
-// - The 2P arm sets ReturnValue before Remove() (45823a, between the `this` load and the call).
-// - The once-only case tests `MonetaryValue != 0` first, which leaves the `mov ecx, ebp` after the merged pushes
-//   (457fde). Android has `== 0` first; either gives the same calls, and only this order gives the original's place.
-// The plain arm's distance test is still the unbacked nested form from hd4: with Android's one `&&` it's 281/155.
-// Tried for the last two instructions, with no effect: DistanceSqr declared at its use, after TempZ or on its own line,
-// `this->GetCoorsX()`, the falling pickup's `GetTimeStep() * 0.01f`, and libGTASA's `ModelIndex` declared without a
-// use. The y term first (10/1), GetCoors().x (175/62), and the x term as its own statement (85/23) are worse; the
-// DWARF's `ModelIndex` used for the model tests is 19/10. The commute log shows the two x factors sorted by C2's
-// symbol-number hashes (tv1412 and tv1419 against $T53100 and $T53104), so the order may follow a temporary's number
-// rather than the text.
-// (hd6, 2026-11-17) Still 208/136. What pass 2 needs (journal 2026-11-17-hd6). After the first drop the colourer runs
-// on down one list, and it doesn't start again. `this`'s first-part piece (168) takes ebx. Its piece over group 5 (117,
-// free ebx ebp) takes ebp: that piece runs from the x87 blocks through the join, the 370 test, the Type chain, the
-// refusal chain and the switch. pPlayerPed's group-5 piece (105, only ebx left) then takes ebx. That pick hands
-// back, and the constant 370 is dropped. 370 is range 13 (constant bucket 50, prio -113), not range 21, which is the
-// constant 4. Pass 1 ends at $T52891's ebx pick (prio -2), before it reaches 370. The constant 6 (range 14, -182) is
-// dropped at the same time, and a piece of it then takes ebx in the Type chain (`mov ebx, 6`), where the original has
-// immediates. 370 has the lowest priority, so it gets ebx only if no piece that overlaps its range (the 370 test to the
-// jetpack test) holds ebx when its turn comes. In the original nothing else does: `this` is in memory at the 370 test
-// (tv2048 rebuilt in edi), in esi over the Type chain and Frenzy arm, reloaded into scratch registers in the refusal
-// chain, and in ebx only from the shake test on (457d75). pPlayerPed is reloaded in the weapon block and the refusal
-// chain, and is in ebp from 457e23. So the original cuts `this` and pPlayerPed where the refusal chain ends (the
-// shake test's `if (bPickedUp)`, B216), and `this` again where the Type chain starts (B149). Our group 5 runs through
-// both places. In the group path, B216 leaves its predecessors' group only if that group's union covers all of its free
-// candidates (ecx edx ebx ebp esi). Group 5 leaves out only ebp, and in pass 1 ebp is held only by the mine loops'
-// ranges and by tv2437 (&m_WeaponSlots[Slot], group 6). The refusal head (B196) always takes its first predecessor's
-// group, which is the edge block of the Type-chain failures (group 5), never the weapon block's end (B192, group 6).
-// None of these moved pass 2 (the same three picks): the jetpack call `!= NULL`, the refusal chain as else-ifs, under
-// `if (!bPickedUp) ; else` or with a pPlayerPed copy (224), the shake test the same way, the 370 test nested two ways or
-// braced, the bDoPreRender and 370 tests merged with `||` or as else-if (210), the Type chain as nested ifs or with its
-// last test split off, the weaponType range test nested, PlayersWeaponInSlot read directly (224), the second
-// WeaponForModel at the top of its block (208/141), `CollectPickupBuffer == 0 ||` folded into the 1500 test or that
-// test as an else-if (210), and the revenue test as `!(>= 10.0f)` (210). `bPickedUp = bPickedUp && !bDoPreRender...`
-// (257) and `if (bPickedUp && pObject->m_nObjectFlags...)` (265) change pass 1 instead. Android's save-game form
-// (`(== || == ||) && (!Can || pPlayerVehicle)`, then the plain arm in an else, with or without `== true`) gives 328/207
-// with one `&&` and 269/194 nested. libGTASA's rows, checked again: 1282 has :10, :28 and :43, then 1284:11 three
-// times, and then a branch into the bribe arm's shared code (31dbb2). So nothing there backs the nested test.
-// (hd4, 2026-11-17) 208/136 (from 281/147), byte for byte the same up to the bDoPreRender test (457969), with the plain
-// arm's distance test as two nested ifs. That form is not backed: libGTASA merged this test's code with the bribe arm's
-// (only 1284:11 has rows; the rest are line 1252's), so its rows can't say which form PC had, and Android writes one `&&`.
-// Why it helps (a group-path hook on the first colour pass, journal 2026-11-17-hd4): in pass 1, ebx is busy only in the
-// plain arm's x87 blocks, where $T52890 takes it (prio -2) and 19 ranges drop. In phase 1, a block joins the group of its
-// FIRST predecessor (in the edge list's order) whose union still leaves one of its free registers. The bDoPreRender
-// join's predecessor list starts with the z test's failure edge (group 1, the group with everything but ebx), so the
-// join and the whole weapon part join group 1, and no kill cuts tv2048, `this` or pPlayerPed there. With the nested
-// form, the list starts with the xy test's failure edge (group 5, the x87 group, which leaves ebp free), so the join
-// and everything after it go to group 5. The group-1 predecessors get kills at their ends, and `this` takes ebx in the
-// first part as in the original. What remains is pass 2: `this`'s piece from the join on (prio 117, free ebx ebp)
-// takes ebp, and pPlayerPed's weapon-part piece (105, free: ebx only) takes ebx. The original has tv2048 rebuilt in
-// edi at the join (`add edi, 4`), 370 in ebx and pPlayerPed reloaded from its home. Searched with no further gain
-// (1,700 variants): the 370 test nested, model first, as an else-if or under `bPickedUp &&`; the Type chain merged into
-// `bPickedUp &&`, negated, as a switch or an empty-then if/else, in any order; locals for pObject and pPlayerPed in the
-// weapon part or the whole else-arm; extra scopes; bPickedUp at function scope; the bribe arm's test nested or its arms
-// swapped; the camera arm empty. `if (bPickedUp && pObject->m_nObjectFlags...)` (the 1298:9 row starts at pObject, so
-// libGTASA rules it out) with the 370 test model first gives 215/134 another way: an edge block into the 370 test
-// whose first predecessor is in group 5.
-// (hd1, 2026-11-17) Still 281/147. The DWARF has nothing more to give the weapon block: libGTASA's only locals our text
-// lacks are `ModelIndex` (dB's, above) and the mobile `vecOut`, and its inlines from the 370 test (1304) to the
-// weapon part's end are IsDisabled, WeaponForModel (with GetModelInfo/GetWeaponInfo), HasModelLoaded/GetStatus,
-// WeaponGroupSharesAmmo, PlayerCanPickUpThisWeaponTypeAtThisMoment (with GetPedIntelligence), GetPlayerData,
-// GetTimeInMilliseconds and CVector2D's ctor, all of which our text has already (inline or as PC's out-of-line
-// copies). No unknown inline marks where a range ends. Lines 1285-1297 and 1307-1323 have no rows, so they hold
-// comments or code compiled out. The ARM location lists come from another allocator, so they say nothing about where cl's ranges end.
-// The colour log, read pass by pass: dec14's "103 against 127" compares two passes. tv2048's piece (103, free: ebx) is
-// pass 2's first node, and `this`'s pass-2 piece (91, weight 162) is dropped right after it, also with only ebx left;
-// 127 is a pass-3 piece. 370 (constant id 13) isn't reached in pass 1 (the pass restarts at prio -2), is dropped in
-// pass 2 (weight 1), and in pass 3 its piece has weight -1 with free esi edi ebp (no ebx), so it goes to memory.
-// All identical, 281/147: getter against direct reads (WeaponForModel's and HasModelLoaded's
-// argument as m_nModelIndex, the 370 read, IsDisabled as DisablePlayerControls, GetPedIntelligence as the member), and
-// the two arms after the slot test swapped to Android's order and condition (`== UNARMED || (ammo == 0 &&
-// !WeaponGroupSharesAmmo)`), so cl has the same IL there whichever way it's written. Wrong-program probes: pPlayerPed
-// taken out of the weapon part (FindPlayerPed for the slot read or for both GetPlayerData reads) drops the [esp+1ch]
-// spill of tv2048, but `this` stays in edi and 370 stays an immediate; without the 370 test, or its second
-// GetPadFromPlayer, also no change there.
-// (dec14, 2026-11-17) Still 281/147. The logging cl shows the same race as pk's: tv2048's first piece (prio 103, free:
-// ebx only) is coloured before `this` (127, free: edi ebp, prefer ebx). In the weapon part the original has pPlayerPed
-// in no register (`mov eax, [esp+6ch]`, 457a69 and 457afb) and `this` in esi (4579c2), and rebuilds tv2048 from this's
-// slot (457a8c); ours has pPlayerPed in ebx from 457981 and tv2048 spilled to [esp+1ch]. Tried without effect or
-// worse: the 370 test as an `else if` of the bDoPreRender test (283/149) or joined to it with `||` (283/149), nested
-// under `if (GetPadFromPlayer())` (281), the weapon block's `if (bPickedUp)` as an `else if` after the 370 test (281;
-// with both chained 283), `bPickedUp == true` there (318/179), the Type chain as `!(== || ...)` (281) or with
-// `bPickedUp &&` in front (281), `== true` on the bribe arm's IsSphereTouchingVehicle (283), and `!= NULL` on
-// GetTaskJetPack and GetPadFromPlayer, `== true` on IsDisabled and bDoPreRender (281).
-// (sp3-47, 2026-11-17) Still 281/147. pPlayerPed's cuts aren't only at Can/IsAlive: the original also reloads it inside
-// both distance tests, the bribe arm's at its `&&` (457717, `mov ecx, [esp+64h]` for the first stored select) and the
-// plain arm's for its [esp+20h]/[esp+24h] selects (4578b2, 4578dd), where ours uses esi. Same IR, so 281/147 exactly:
-// Android's `(== || == ||) && (!Can || pPlayerVehicle)` with an empty arm, and `&& pPlayerVehicle == NULL` moved into
-// the else-if; bPickedUp as Bool8 also 281. Worse: ReturnValue as Bool8 (283), `i`/pVeh scoped per mine loop
-// (288), a const copy of pPlayerPed for Can/IsAlive (283), the distance test as an inline helper (606).
-// (sp2-47, 2026-11-17) Still 281/147. Where the original's light-path region ends: it reloads pPlayerVehicle on the
-// CanPlayerStartMission edge only (`mov edi, [esp+68h]`, 4577f3, before the `test edi, edi` at 4577f7 that the
-// non-save-game path reaches with edi still loaded), and pPlayerPed both for IsAlive (`mov ecx, [esp+64h]`, 4577ff)
-// and after it (`mov esi, [esp+64h]`, 457810). Ours keeps esi/edi from 457613 through both calls. So the original has
-// kills on both parameters at the Can and IsAlive blocks, which the group path gives only at a group's edge or in a
-// block with no candidate register free: the original's group 1 ends there, before the plain arm's distance test.
-// Tried without effect or worse: Android's `ModelIndex` local used in the bribe..save-game chain (283; to the 370 test
-// 343, everywhere 380), the plain test as `if (!pPlayerVehicle) { if (IsAlive() && ...` (281) or one `&&` (281),
-// `IsAlive() == true` (283), the bribe arm's else as `else if` (281), its vehicle test as an assignment (283), both 370
-// tests as `370 == ...` (281), the final State test as one `&&` (281), the save-game test as `!((== || == ||) && !Can)`
-// (281), one pool reference for both mine loops (384), and the mine/pickup arms swapped under a negated test (290).
-// (pk, 2026-11-17) Still 281 (156 registers masked, 147 registers and stack masked). The masked read finds no statement
-// difference: the GetPosition selects stored per arm (`je; lea; mov [esp+1ch]; jmp`) where the original selects in a
-// register and stores once, `cmp byte [flags+i], 0` / `test byte [flags+i], 80h` in the mine loops, the memory `add` for
-// Players[0].Score and the unmerged GiveDelayedWeapon arms all follow from which values have registers. The cause of
-// the first difference (`this` in edi and &pObject's temporary, tv2048, in ebx in ours; ebx and ebp in the original) is
-// tv2048's first split piece: the split log (helpers/s1d/splithook.py) has it over the first part's blocks AND the
-// non-bribe pickup tests (camera, save-game, CanPlayerStartMission/IsAlive) up to the plain arm's distance test, where
-// the original rebuilds `this + 4` (`mov eax, [esp+14h]; mov ecx, [eax+4]; add eax, 4`). There it overlaps
-// pPlayerPed's m_pMat (ebp, defined first in that block), and the light path's ranges hold esi and edi, so it finds only
-// ebx free and is picked ahead of `this` (prio 103 against 127); `this` (prefer ebx) then gets edi. Wrong-program probes locate it: without the
-// bDoPreRenderButDontRender test (227; registers and stack masked 106), or with the 370 test moved ahead of it (223/107),
-// `this` takes ebx in the first part as in the original (the first part's differences go 31 -> 10, tv2048 still edi
-// rather than ebp). Both are the wrong program: the original tests bDoPreRenderButDontRender first (457969), with
-// identical bytes there. So the requirement is that the use of tv2048 rebuilt at that test and carried into the 370 test
-// (`add edi, 4` ... `mov edx, [edi]`) doesn't join the first part's piece. In the original 370 then holds ebx from
-// 457992 to the jetpack test at 457d27 with nothing else in ebx, and pPlayerPed is mostly reloaded from its home in the
-// pickup part. No change kept: the State test written in both arms (#3004's lever) gives 269/142 but two tails where the
-// original has one (4586fd); the camera arm left empty 280/150; Android's `|=` loop forms, `bMineExplodes =`, the
-// PlayerCanPickUp assignment, `State` before CWorld::Add, the save-game arm as Android's `&&` (319), the test duplicated
-// or given an identical else, a ternary, and a goto into the MINE_ARMED case are all equal or worse.
-// (p47, 2026-11-17) Still 281 (147 with registers and stack masked). The logging cl's frame lines give &pObject's
-// temporary (tv2048, defined at the prologue's lea) a stack slot of its own in ours, stored at 457976 (`mov [esp+1ch],
-// esi`) and reloaded later; the original never stores it, and rebuilds `this + 4` from `this`'s slot where it needs it
-// (457969: `mov edi, [esp+14h]` ... `add edi, 4`), so the pickup part's split of that temporary differs too. Tried
-// without effect or worse: Android's `bMineExplodes = time > RegenerationTime` (282), Android's frenzy/weapon-range
-// test as one `&&` and an `else if (weaponType > UNARMED && < LAST)` (320), bPickedUp declared at function scope (281),
-// one function-scope weaponType for both WeaponForModel calls (283), and the regeneration switch as Android's if/else
-// if (292).
-// (pk2, 2026-11-17) Still 281/156/147. The first colour pass drops 19 ranges at once (`this`, tv2048, pPlayerPed,
-// pPlayerVehicle, bPickedUp, ReturnValue and constants), so their kills come from the GROUP path of
-// colour_insert_region_kills (symptom 2026-11-17-1249; helpers/pk2/grphook.py). Its regions are runs of blocks where
-// some register stays unused, and in that pass nothing takes ebx before the plain arm's x87 distance blocks, so one
-// region covers the first part, the bribe arm and the light path. No kill falls between the bribe test and the plain
-// arm's read of tv2048, and the first piece runs down the light path. The pass-2 priorities (per-block hook, contrib.py)
-// make the race tv2048's piece 103 against `this` 91. Cutting the light path off that piece would RAISE it to 110, but
-// with ebp free it would no longer have to take ebx. The no-bDoPreRender probe works the other way: `this` goes to 124,
-// because three later reads of pObject become reloads from `this` (+11 each) once tv2048's second piece (bDoPreRender
-// test onwards) is gone. That matches the original, which reads pObject in the weapon part as `[this + 4]` (`mov esi,
-// [esp+14h]` ... `mov eax, [esi+4]`, 4579bc), so its second piece ends at the 370 test. Ours keeps it in esi through
-// WeaponForModel and spills it to [esp+1ch]. A second REQUIREMENT, equivalent in effect: end that piece between the
-// 370 test and WeaponForModel. With the group path that needs a block in the `if (bPickedUp)`/Type chain where ebx is
-// busy in pass 1 (370 in ebx, as in the original's final code, would do it). Probes without effect: a copy of `this`
-// for the plain arm's reads (283), a dead `Escape(&pObject)` at the plain arm or the else-block (281/154), `(*&pObject)`
-// and `this->pObject`, a `CObject *&` alias (283), the camera arm leaving through a goto, the plain test nested
-// (`if (pPlayerVehicle) ; else if (IsAlive())`), and extra 370 tests (wrong program: 278-305, the pass-2 race unchanged).
-// (asm27, 2026-11-16) With registers and esp slots masked: 269 lines, and no statement difference was found in them. Every
-// constant, mask, call and argument agrees except 370, which is an immediate here and ebx in the original (tri3's
-// lead). The rest is where `this` and &pObject live: the original reloads `this` (`mov eax, [esp + n]; mov eax, [eax
-// + 4]`) where this keeps &pObject (`add eax, 4; mov eax, [eax]`), the mine loops enter through a `jmp` with their
-// pool values held, and the merged money/GiveDelayedWeapon tails follow from those.
-// (shape, 2026-11-15) The backward `jne 0x457bde` (457cbd) #2583's sweep counted as a loop isn't one, and no helper
-// or inline is missing: 457bde is the `if (bPickedUp)` test after the weapon block (J), and the jump comes from the
-// empty-slot arm (T: the 1500 ms test and PlayerCanPickUpThisWeaponTypeAtThisMoment, Android's then-arm
-// `PlayersWeaponInSlot == WEAPONTYPE_UNARMED || ...`), which the original lays out after J's code up to the bribe
-// test's `jmp 0x457cd4`. At `order regs` ours has the arms where RPO puts them (the ammo arm, T, J, the same with
-// Android's arm order and `||` condition: 3823 bytes against 3805), and so would the original. What moves T is the
-// layout pass's `pull`: the ammo arm ends in `jmp J`, and when J isn't fallen into, the pass deletes that jmp and
-// pulls J's code up behind it, so T goes down after the next unconditional jmp, as in the original. Ours can't pull:
-// T's jump to J goes through a register edge block (`mov ebx, [esp+14h]`, L52911@1575 in the log) that falls into
-// J, because `this` is in another register on the two sides. The original's T jumps straight to J. So this gap is
-// the allocation gap below (`this` in ebx from the prologue), not a structure difference: get the registers and
-// the layout should follow.
-// (solo41, 2026-11-14) VC10 against Steam's 45baa0 (certain), 357 masked instructions off: its first difference is
-// the revenue pickup's `ObjectMessageAmount = CurrentValue * 0.2f`, which Steam divides by a double (`fdiv qword`)
-// where 1.0 multiplies by the float 0.2f (`fmul dword ptr [858cc4]`) and VC10 by a double: Steam's source changed
-// there, so this can't be dual. After it, VC10 has `this` and pObject's pointers in other registers, as cl 13 does.
-// (m1s1, 2026-11-13) S1 pass: all 64 splits of the seven-test `bPickedUp = false` chain (the 370 jetpack test is one
-// of them) into `else if` arms: 58 give this draft's bytes, 6 grow it to 0x1448 (still 3802 bytes off), none moves
-// `this`. Its range is split here (_this$ ids 10/15/31/21..1), so the allocator recolours after spilling, and one
-// probe at a time over ~250 ranges wasn't tried in the time box
-// Triage (tri3, 2026-11-13): colour, M. The first difference is `this` in edi (ours) against ebx from the prologue.
-// The constants log has 370 as one temporary (bucket 50, refs=2) that gets no register in ours, where the original
-// holds it in ebx for the two jetpack tests; the merged GiveDelayedWeapon and money-event tails (0x70 bytes short) follow
-// from the registers. Lead: more references to the 370 temporary's range, or `this` used later.
-// Draft. The statements, branches and block layout follow the original (PC's help message is a switch on the pad's
-// Mode over PU_CF1/CF3/CF4, the property's needs CollectPickupBuffer, the 2P one reads CPad::GetPad(1)'s last touch),
-// but cl allocates the registers differently, and about 430 of its 1570 instructions differ from that alone: the
-// original keeps `this` in ebx and &pObject in ebp through the first part, the mine switch and the regeneration branch,
-// reloads `this` from the stack in the pickup part and keeps 370 there in ebx for its two jetpack tests (cmp word ptr
-// [..+22h], bx); ours keeps `this` in edi then ebx, compares with the immediate, and so also merges the two
-// GiveDelayedWeapon calls of PICKUP_ON_STREET and the money audio events that the original keeps apart. Tried without
-// effect: other local declaration orders, the jetpack tests as m_nModelIndex, (Int16)/(UInt16)/370U, and pObject through
-// a reference
-// (dB, 2026-11-16) libGTASA's DWARF has a function-level `uint32 ModelIndex` (1100, in `if (pObject)`, with a location;
-// Android's text reads it at every model test), which this lacks. It isn't PC's form where it's read: the original
-// loads m_nModelIndex again at each test (`movsx eax, word ptr [edx+22h]`, `cmp word ptr [edx+22h], bx` for 370), which
-// a local wouldn't give. Declared and not used it leaves the count (523 sequence-diff instructions against 521, 214
-// against 212 with registers masked), so it isn't applied.
-// (asm23, 2026-11-16) libGTASA's rows: ObjectMessageAmount is `CurrentValue / 5.0f` (1075's vdiv; Android's text) where
-// this has `* 0.2f`, and the falling pickup's line is `-= CTimer::GetTimeStep() * 0.01f` (1195: `-=` at 33, the
-// multiply at 58). Either or both leave the count at 281, so neither is applied.
+// The refusal chain is `if (!(... || ...)) { shake test; WeaponForModel; switch }` inside `if (bPickedUp)`: libGTASA's
+// rows run 1437-1443, 1437:11, then the shake test at 1445, and 1444 holds only the `{`. Three statement orders come from
+// the original's bytes, where Android's text gives the same calls: the floating package's `Remove(); ReturnValue = true;`
+// (4586ec), the 2P arm's ReturnValue before Remove() (45823a) and `MonetaryValue != 0` first in the once-only case
+// (457fde).
 bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 PlayerNum)
 {
     float DistanceSqr, TempZ;
@@ -1460,7 +1258,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
             if (CurrentValue < 10.0f)
                 pObject->ObjectMessageAmount = 0;
             else
-                pObject->ObjectMessageAmount = CurrentValue * 0.2f;
+                pObject->ObjectMessageAmount = CurrentValue / 5.0f;
         }
     }
 
@@ -1552,7 +1350,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                     break;
                 }
                 case PICKUP_FLOATINGPACKAGE:
-                    pObject->m_vecMoveSpeed.z -= 0.01f * CTimer::GetTimeStep();
+                    pObject->m_vecMoveSpeed.z -= CTimer::GetTimeStep() * 0.01f;
                     pObject->SetPosition(pObject->GetPosition() + pObject->m_vecMoveSpeed * CTimer::GetTimeStep());
                     pObject->UpdateRwMatrix();
                     pObject->UpdateRwFrame();
@@ -1619,7 +1417,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                 {
                     if (pPlayerVehicle == NULL && pPlayerPed->IsAlive())
                     {
-                        // (hd4) Android has one `&&` here; the nested form is unbacked (see the note above)
+                        // FAKEMATCH (#3090): Android has one `&&`; with it cl 13 colours the weapon part differently
                         if (ABS(pPlayerPed->GetPosition().z - pObject->GetPosition().z) < 2.0f)
                             if ((pPlayerPed->GetPosition().x - pObject->GetPosition().x) *
                                         (pPlayerPed->GetPosition().x - pObject->GetPosition().x) +
@@ -1940,7 +1738,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
     }
     else if (CTimer::GetTimeInMilliseconds() > RegenerationTime)
     {
-        DistanceSqr = (FindPlayerCoors(-1).x - GetCoorsX()) * (FindPlayerCoors(-1).x - GetCoorsX()) +
+        // FAKEMATCH (#3091): the brackets round the first `.x` order the calls and the GetCoorsX() stores as the original
+        DistanceSqr = ((FindPlayerCoors(-1).x) - GetCoorsX()) * (FindPlayerCoors(-1).x - GetCoorsX()) +
                       (FindPlayerCoors(-1).y - GetCoorsY()) * (FindPlayerCoors(-1).y - GetCoorsY());
 
         if (DistanceSqr > 100.0f || (Type == PICKUP_IN_SHOP && DistanceSqr > 2.4f))
@@ -1956,7 +1755,6 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
 
     return ReturnValue;
 }
-#endif
 
 bool CPickup::IsPickUpCloseEnoughForObjects()
 {
