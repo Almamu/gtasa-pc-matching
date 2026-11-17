@@ -1194,6 +1194,21 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (s1c, 2026-11-17) Unchanged (54). The two GetPositionToOpenCarDoor calls' scratch registers are a round-robin gap
+// (scratch13's rothook replay): the walk takes the m_nZFlag == 2 arm's copy of the returned vector BEFORE the call arm,
+// and the pointer has to be at eax for fXBlend's load. With the fields form here that copy is three turns (ecx, edx,
+// eax: pointer 0 -> 1) and with Android's `= vecOffset` it's one (x and y are coloured pieces of vecOffset's fields
+// in ecx/edx, z a scratch eax), so both leave the pointer at ecx. A three-turn copy can't be the original's either: the
+// call arm's copy (the one cross-jumping keeps) would then start at edx. So the original's copy takes NO turn: all three
+// field pieces coloured (x ecx, y edx, z eax), which also gives the second call's `lea edx` and its vecRoadHeight copy
+// (ecx, edx, eax). Here z's piece is the one that fails: weight 0 (x and y 2), so it goes to memory although it prefers
+// eax; that doesn't move with vecRoadHeight's scope or copy form (`(vecOffset)`, `= vecOffset` + `.z =`, separate
+// assignment), the arms swapped or as a ?:, or z's later uses probed away; x and y get their weight from the water
+// block's reads. Exact requirement: Android's copy with z's piece weighted >= 1, plus vecOffset's frame reference.
+// Also measured: `const CVector &` for GetRight in fSidePos 54 -> 52 (the sum becomes (x + y) + z, the original's is
+// (z + y) + x: not it); the gravity else arm's two statements swapped puts the GetPosition() pointer in eax (54 -> 51),
+// but the store order is then not the original's; one `else if` per m_nZFlag value in the gravity test gives vecOffset
+// +1 but drops pAnim to 24.
 // (s1b, 2026-11-17) 101 -> 54 (`try-func --diff` sequence count) with two invented parts, marked below. (1) The
 // ebx charge at tv1778's pick (2000) is constant 0 (weight 10), constant 2 (4) and bIsUpsideDown (6); 0 and 2 are
 // bytes because of the EH state's byte stores, which the original has too, so the charge can't go: the original takes
