@@ -4292,6 +4292,14 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
+// (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
+// written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
+// as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its
+// memory-operand compares doubled) and the identical 0.075f stores are hoisted above the halogen test, which puts
+// DoHeadLightEffect (6e0a50) 1 off (that store's place), so it isn't kept. The store in each arm after the colours is
+// hoisted the same way (70); ahead of them 106; an if/else in each arm 72; only the type test copied, the 449 test
+// shared through a label: 128; the corona test copied into the dotProdTest arms: 101 (x87 copies don't merge); the lightIntensity
+// block copied after the first corona's join: 98-113.
 // (s2, 2026-11-17) Still 74 (27 masked). Constant-first or flipped compares in DoHeadLightEffect, one at a time (the
 // two train tests' halves, the camera mode, the halogen flag tests): the same code; `0.0f < dotProd`, `dotProdTest <
 // dotProd` or `40.0f > lightToCamDist` change the x87 order (81-82, and 6e0a50 stops matching). The second corona's

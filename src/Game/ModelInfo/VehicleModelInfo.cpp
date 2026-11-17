@@ -597,6 +597,16 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (c8e, 2026-11-17) Still 40 (9 masked); the masked read finds no misplaced statement (all 9 lines are the zero).
+// #3012's label form on the 0x2 block (the 0x2 test copied into both arms of the doors test, the body shared through a
+// label; seven shapes, `if (flags & 0x2) goto damageable; goto flags;` in each arm too): 44-45 (13-14 masked). The
+// copies never merge: the no-doors path tests the flags dword it loaded for the 0x10 test (`test cl, 2`), the doors
+// path reloads it after the inc. Split log (cam6's splithook): in the pass where tv884 takes esi, the zero's
+// function-wide piece (weight 1, only esi free) is dropped and cut by kill points at the end of every block from the
+// assoc test to the damageable test, so the assoc test's read is that piece's last (`test eax, eax`) and the arm's
+// piece (to the wheel test, weight 0, free: ebp) is one reference short. A volatile zero-store probe right after the
+// assoc test puts the zero in ebp from there to the wheel test (72/12), so the requirement is that nothing cuts the
+// zero between the assoc test and the 0x2 arm, as in the original (`xor ebp, ebp` before the assoc compare).
 // (s2, 2026-11-17) Still 40 (9 masked). Constant-first on each of the second loop's tests: no change, or 51-53 where
 // `0 != (flags & 0x10)`/`& 0x2` keeps a dword load for the original's byte test. assoc or pAtomics at function scope
 // (#2896): 59 and 65, slots only (9 masked). The second loop as a guarded do-while (#2973): no change. pFrame for the
