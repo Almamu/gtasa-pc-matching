@@ -636,6 +636,11 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    the other way round (the original's first arm jumps into the second's), the original keeps level in a slot of its
    own above ddsh where VC6 puts it with numLevels, the pitch path computes the size in ecx before moving it to esi
    (so it isn't shared with the FOURCC path's imul; fixed by m81 below), and the skip path loads _RwD3D9RasterExtOffset later */
+/* (fwd, 2026-11-17) Still 44 masked against the exe. Nothing round raster, convert and isCubeMap is a local-to-local
+   copy (they're set from calls and constants), so #2993's forwarding rule has little to work on. rasExt =
+   RASTEREXTFROMRASTER(raster) (raster plus a global offset) as `raster ? ... : ...` at any or all four sites folds
+   back to these bytes (raster is tested just before); under isCubeMap it keeps a compare (58-82 masked, worse).
+   `image = C ? resampled : resampled` (C = resampled, image, raster) folds too */
 /* (m81, 2026-11-16) The "later revision" note below is VERIFIED (75f0b0's turned out wrong; this one doesn't). With
    registers and esp slots masked (helpers/mB/oc.py -M, xe.py -M), the SDK object is 614 instructions off the exe (2040
    against 1784): 522 of them are whole blocks only one side has (422 SDK-only instructions: its palettised and

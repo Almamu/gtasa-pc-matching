@@ -1484,6 +1484,12 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
    this source; no form, backed or invented, has given meshHeader ebp yet. Next lever: ida/vc6frame2's fsim.py and
    greedy6.py once the colouring moves, with ida/vc6spill's sphook.py for the spill.
    History: */
+/* (fwd, 2026-11-17) Still 80 masked (259 raw). #2993's forwarding rule doesn't reach the triangle body: it has no
+   plain local copies, and a copy of tangents as `t = C ? tangents : tangents` (per x/y/z block, per triangle or per
+   mesh; C = tangents, a, instancedData, indices, numIndex, numVerts) folds back to these bytes, since nothing tests
+   tangents after it. Kept as ranges (no extra compare) but no closer: `ta = C ? &texCoord[a] : &texCoord[a]` in the
+   edge block (C = texCoord 251 raw / 78 masked; b, c or pos 267 / 78); a plain `&texCoord[a].v` pointer read as *tv
+   is 257 / 76 (the plain copy is forwarded, but the reads change shape); C = n is worse (94-102 masked) */
 /* (r754b, 2026-11-17) Still 80 masked. The first colouring pass, read with vc6spill's sphook (the per-block sums give
    every logged prio): a 1112, b 1040, c 992, a*12 680 (edx), b*12 and c*12 608 (edi, ecx), tangents 466 (ebp). The
    pass ENDS at tangents' pick: the &texCoord[a].v temporary (prio 216) loses its last register (ebp) and is

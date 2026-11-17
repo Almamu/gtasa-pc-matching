@@ -780,6 +780,13 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
     return TRUE;
 }
 
+/* (fwd, 2026-11-17) Unchanged (176 / 38 masked). Of the copies, cacheOffset = bestOffset has a range of its own
+ * (bestOffset changes in the attempts loop, so VC6 can't forward it) and the others are loop-carried. Identical-arms
+ * forms all fold back to these bytes: `offset = C ? bestOffset : bestOffset` in the default arm even with
+ * `switch (offset)` right after it (C = bestOffset, currentAttempt, preprocess, i, cacheOffset), cacheOffset's under
+ * preprocess, i or currentAttempt, trisUsedTemp's. Under bestOffset, cacheOffset's keeps a compare (430 / 87). With the
+ * SDK's if/else select (301 / 61) they fold or get worse. bestOffset's arm defs are constants stored to its home, not
+ * copies, so #2993's lever doesn't reach them */
 /* (r759, 2026-11-16, VC6 colour log with sphook) Where it differs from the SDK's text: the select. The SDK's text
  * (`if (preprocess) currentAttempt = 0; else currentAttempt = 3;`) written at the top of the pass, ahead of
  * `bestSize = 0;`, gives the SDK object's neg/sbb/and/add in ebp and its store to [esp+34h], the slot the SDK
