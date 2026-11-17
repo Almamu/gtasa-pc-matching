@@ -941,6 +941,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // so the rows don't reach the layout. Also the same bytes: the outer test's result in a bool local tested again by
 // `if (!bDynamic) bGenerateDynamicRoadBlocks = false;` after the block, and the inverted test's arm ending in `goto` to
 // a label at the script road block.
+// (sp2, 2026-11-17) The pull leaves J's label in front of the code it brings up, so J's predecessors become the
+// store's. With the CFG the same, J can only be reached from the outer test's two `je`s: it has to be the else arm's
+// own entry (a jump-only or edge block on that edge) lying between the Width arm and the paired search when the late
+// pass runs. A J off the Width arm would leave that edge in the final CFG, and a dead one is deleted before then. Of
+// the passes known, only the loop pass moves a block reached only from the outer test, and only to just after a loop
+// it lies inside. Also tried: the outer test as `do { if (!A || !B) { store; break; } ... } while (0)` (455 masked,
+// 0xacd bytes).
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
