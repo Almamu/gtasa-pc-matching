@@ -228,183 +228,28 @@ RwBool _rwD3D9Im3DRenderOpen(void)
             break; \
     }
 
-#ifdef NONMATCHING
-/* (zcmp, 2026-11-14) The one zero-compare hunk against the SDK object (`indices != NULL`: `cmp ebp, ebx` there,
-   `test ebp, ebp` here) isn't the rule's admission: indices is a variable read again in the loops, so both admit it.
-   The SDK's zero is in ebx through that test; ours is in ebp, which indices takes, so the zero's range has already
-   ended. Every other compare with 0 agrees, so it follows from the zero's register (the entry piece below) */
-/* VC6 log (rwl2): allocator. The index-expanding loops are for loops again: VC6 doesn't unroll them (the old do-while
-   note was cl 13's), and they give the original's test before each loop and `i = 0` hoisted above the useTexCoords
-   test (252 -> 248 differing lines by nd.py). What's left starts at the entry: VC6 splits vertices, and its entry piece
-   (prio -68) is coloured before the constant 0's first range and can only take ebx, so 0 lands in ebp for all the
-   render-state calls; in the original the piece takes eax (the pool pointer dies at that load, after the stash's lea)
-   and 0 takes ebx. Declaring or assigning vertices before stash, or apart from its declaration, changes nothing.
-   Register allocation and frame: the original keeps 0 in ebx and the pool's vertices on the stack, where cl keeps them
-   in ebx and 0 in ebp, and the original reuses primType's slot for the unindexed path's locked vertices once primType
-   is in ebp. Static in the SDK's object; external while it's a draft, so that the
-   node definition below can refer to its asm */
-/* (rwsweep, 2026-11-15) COLOURING (226 off; the masked count, 448, is inflated by block shifts): the first
-   difference is the entry, where the SDK object loads the pool's [+4] into eax after the `lea edi` and clears ebx
-   for the zero, while ours loads it into ebx first and keeps the zero in ebp. The second is the primitive-conversion
-   load order at the draw (ImmPool first in the SDK). Requirement as rwl2's note: vertices' entry piece (prio -68)
-   must take eax, i.e. be coloured after the pool pointer dies, leaving ebx to the zero's first range */
-/* (rwcol2, 2026-11-15) Not a hidden overlap: in the scheduler's input the stash's `lea edi, [eax+12]` already comes
-   before the vertices load, so the pool pointer dies at that load as in the SDK object. VC6 splits vertices into two
-   pieces. Piece 84 is the entry def, live through b1-b20 and b76-b100 (the render-state calls and the paths after the
-   indexed one) and read at three of those paths' uses. Piece 83 is the indexed path. Piece 84 has weight 4, so it is
-   coloured. It crosses calls, so only ebx is free, and it takes ebx as the last node of the fourth pass. The zero's
-   entry range (tv0 id 23, prio 1) only comes up in the next pass, with ebp left. The SDK object reloads vertices from
-   its slot at those later reads and keeps 0 in ebx, so there piece 84 gets NO register. Its
-   entry load is then a scratch pick: round-robin at eax, which is free once the pool pointer dies. Requirement: the
-   zero's entry range holds ebx before piece 84 is coloured (or piece 84 isn't formed). Lowering 84's prio does nothing,
-   since it is already its pass's lowest. Beyond that, the SDK object gives primCount esi in the indexed path (a store
-   to its slot in each case) and switches on a copy of primType, which it keeps in ecx */
-/* (vc6spill, 2026-11-15) Why piece 84 is coloured: VC6 colours any range of positive WEIGHT that still has a free
-   register, and the zero's piece over the render-state calls (id 21, 35 references, prio -40, free: ebx) has weight 0,
-   so it is put back to the list's end and 84 (weight 4, prio -68) takes ebx first. Probe: one more zero use against
-   memory in that block (a store of 0 to a global) makes 21's weight 1; it then takes ebx, 84 loses its last free
-   register and is dropped, its reads become memory operands and the entry is the SDK object's (226 -> 187 off,
-   the probe's own store included). The SDK object has the same zero uses there, so the requirement is that piece 21
-   has weight >= 1: one more zero use against memory inside it (taken from a neighbouring zero piece, as boundaries
-   set upstream allow) or one reload fewer. After that: vertices' slot 14h (SDK 18h) and the PrimConv load order */
-/* (rwnat, 2026-11-15) Natural zero stores, checked against rwcore.lib's nodeD3D9SubmitNoLight.obj (226 off now):
-   `RwUInt32 primCount = 0;` gives 182 (96 masked) and the SDK object's length (585), with the zero in ebx and
-   vertices' pieces in memory as there, and `void *lockedVertices = NULL;` 197 (91 masked), but each keeps its own
-   store of 0 at the entry (`mov [esp+10h], ebx`), which the SDK object doesn't have, so neither is its form: they are
-   the "one more memory use of 0" the zero's piece needs (#2677), paid for with an extra instruction. `hr = D3D_OK`,
-   `numIndices = 0`, `vertexDecl = NULL` and a zero primType are folded (226); useTexCoords = FALSE at its declaration
-   with only the TRUE arm assigning gives 215 */
-/* (rw17, 2026-11-16) Volatile probes against the SDK object (raw / masked; base 226 / 448). The SDK object never
-   keeps vertices in a register: it reloads it from [esp+18h] at every use, even once per trip of the index-expanding
-   loops. A volatile vertices gives that entry (216 / 115) but the zero then gets no entry register at all (`mov
-   [esp+28h], 0`, then `xor ebx, ebx` later), so it isn't the form. A volatile primCount gives 219 / 82, the lowest
-   masked count. No mix of volatile vertices, volatile primCount, `primCount = 0`, `lockedVertices = NULL` and
-   `useTexCoords = FALSE` goes below 182 / 82. With the entry right (`primCount = 0`), what's left is the switches. In the
-   SDK object primCount is a REGISTER range (esi), split, with a store after each case and a reload where the default
-   edge enters the join (`mov esi, [esp+10h]` is the `ja` target). numVertices is in memory from the entry (`mov
-   [esp+14h], eax`) and reloaded after the indexed switch and in each unindexed case. Here primCount lives only in
-   memory and numVertices keeps edi */
-/* (rwcol, 2026-11-16) VC6 colour and spill log (sphook). primCount is TWO webs: the unindexed path's (prio 15,
-   weight 18) takes esi in the first pass, as in the SDK object. The indexed path's web (prio -46, weight 20) is
-   dropped in the first pass. indices (prio -4) takes ebp, the last callee-saved register, and at that pick the
-   indexed primCount, numVertices (weight 30), vertices, primType, vertexSize, useTexCoords and the zero (weight 3) all
-   lose their last register together. ebx is numIndices' (prio 105) and esi and edi are vertexDecl's and stash's. In
-   the second pass numVertices' piece (prio 23) has only ecx free and takes it (the SDK reloads numVertices into edi at
-   the join instead). The indexed primCount's cross-block piece (9 references) is popped with NO free register: no
-   node or drop line, so it stays in memory. vertexSize's piece (prio -21) then takes esi (the SDK object reloads
-   vertexSize at each use). PROBES (not kept): one more read of primCount in the index-expanding loop raises the
-   indexed web to prio 6, or 58 with one per loop. It is then coloured whole in the first pass and takes ebp ahead of
-   indices (215 / 94 and 239 / 110), so the SDK object's web is dropped in the first pass as ours is. The difference is
-   in the second pass: its piece must find esi free, which in turn means vertexSize's and numVertices' pieces must not
-   be coloured over it first. A read of primCount right after the indexed switch does nothing (225 / 442). The volatile
-   `vertices` (rw17) only moves the entry. So the requirement is in the SECOND pass's piece boundaries, which come from
-   the split dataflow (#2677), not from first-pass weights */
-/* (rwgv, 2026-11-16) Greedy VC6 volatile search (one volatile read at a time, raw / masked against the SDK object; base
-   226 / 448). The only big drops are the four do-while copy loops' `src++` (111 to 131 raw). A volatile src++ keeps src
-   in memory, and the entry then comes out as the SDK object's (zero in ebx, vertices' slot loaded into eax). Natural
-   forms of the same loops: writing ANY ONE of the four as `for (i = 0; i < numVertices; i++)` over vertices[i] gives
-   99 to 107 (64 to 72 masked), all four 171 / 75, but each for adds a `test; jbe` guard the SDK object doesn't have,
-   and an indexed do-while (`while (++i < numVertices)`) counts up where the SDK counts down (235). So the loops are the
-   SDK's do-while with a walking pointer, and what differs is src's web: in the SDK object the src copy is loaded from
-   vertices' slot inside each arm, and vertices never has a register, not even in the small path's loops. No change
-   (226 / 448) from the SDK's own `src = RwIm3DVertexGetNext(src)`, `++src`, `vertex = vertex + 1`, `src = vertices`
-   inside each arm, or src set once at the top. The only other drop of note is the numIndices assignment in the test
-   (186 / 92). A volatile vertices with the for-loop form is 217 / 122. Requirement unchanged: vertices' pieces get no register and the src webs don't
-   pull a vertices piece into ebx; the bytes say the loops are do-while */
-/* (rw80, 2026-11-16) Colour logs (sphook) of the draft, the volatile src++ (111) and the one-for variant (99). In all
-   three the first pass is the same: vertices' whole web (prio -69, weight 22, nine uses) is dropped when indices takes
-   ebp. The difference is in the PIECES made from it afterwards. In the draft, the entry def joins one piece with the
-   unindexed path's and the fallbacks' reads (weight 4, takes ebx ahead of the zero), and the small path's loop reads
-   get no piece (memory, as in the SDK object). In both better variants the entry def is in NO piece (a def and a store,
-   so memory: the SDK object's entry, zero in ebx), but the small path's loop reads get esi pieces where the SDK object
-   keeps primCount in esi and reloads vertices every trip. VC6's piece builder (C2 107448ef, fed by 1074449e and
-   10744725) joins a block into a piece when the value is in a register on some path in and is read later on some path
-   out, so the CFG decides, not only the uses: what cuts the entry def off in the one-for variant is the for's
-   UNFOLDED guard (`test edi, edi; jbe`), an extra block and edge in the textured arm. Walking pointers with only the
-   loop header changed show it: `for (i = 0; i < numVertices; i++)` is 99 / 64 (all four loops 171 / 75), while
-   `for (i = numVertices; i > 0; i--)`, `i != 0`, `while (i-- > 0)`, and the do-while inside `if (i)` or
-   `if (numVertices > 0)` compile to the draft's bytes (226), since VC6 folds a guard that the earlier
-   `numVertices > 0` test already decides. The SDK object has no guard, so this isn't its form. Declaring src and i in
-   each arm (or a static copy helper, which inlines to the same) gives 216 / 82: the masked count falls but the entry
-   stays ours. Per-arm or renamed copies of vertices, `!useTexCoords` arms, two ifs, increments in other orders or in the
-   loop test all give 226 or worse. Requirement: the SDK's CFG cuts vertices' entry def off its later reads (as the
-   guard's edge does) while the small path's loop reads stay pieceless, so the indexed primCount piece takes esi */
-/* (mB, 2026-11-16) Read with registers AND esp slots masked against the SDK object: 67 instructions, none of them an
-   immediate, a constant or a compare's operand order. One was a statement: the SDK object ends the small path's draw
-   with `jmp` into the indexed path's `test eax, eax; jge <return>; jmp <fallback>` after `IB3DOffset += numIndices`,
-   where two tests gave the small path its own `jl; epilogue`. Two tests can't be cross-jumped here: VC6's scheduler
-   always puts each test above the IB3DOffset store (a volatile store or an extra statement in that block leaves it
-   there), and in the SDK object the test sits after the store, i.e. in a block of its own. So both draws set hr and
-   ONE test follows the if/else-if, as here (226 -> 223 raw, 67 -> 59 masked; the epilogue copy is gone). The
-   failure paths reach the fallback directly, as in the SDK object, because VC6 threads the initial E_FAIL through
-   the test: its value never shows in the bytes (any constant gives the same code), and it is there so that a failure
-   path doesn't test an unset hr. Left in that block: VC6 fuses the update into `add [IB3DOffset], ebx`, where the
-   SDK object's load / add / store has primCount's split reload (`mov esi, [esp+10h]`) between them, so it follows
-   from primCount's esi. PROBES on this form (raw / regs masked / regs and slots masked; not kept): hr with NO
-   initialiser 94 / 57 / 28 (the failure paths then run through the test with hr in memory, so it isn't the SDK
-   object's code, but the zero takes ebx and primCount esi as there); `hr = -(HRESULT)numIndices` at the top of the
-   indexed block 131 / 76 / 45; one counting-up `for` in the unindexed textured arm 67 / 49 / 19 (its guard is the
-   only extra code; the SDK object has none); numIndices volatile only at `IB3DOffset += numIndices` 201 / 74 / 37,
-   with the SDK object's entry. A one-at-a-time volatile search over this form finds nothing else below 185 raw.
-   Requirement unchanged: the CFG that cuts vertices' entry def off its later reads, with no guard code */
-/* (r80c, 2026-11-16) The SDK object IS the exe: diffed instruction by instruction it differs only in relocations and
-   jump-table bytes (0 with registers and esp slots kept), so every difference left is ours, not the PC game's. Its
-   FRAME shows the out-pointers' scopes: the indexed path's two vertex-buffer locks and the index-buffer lock share one
-   slot ([esp+20h]), while the unindexed path's lock has another ([esp+24h], primType's, dead there once primType is in
-   ebp). One function-level lockedVertices plus a block-level lockedIndices can't give that (the function-level one is
-   live through the whole frame, so lockedIndices took useTexCoords' slot); one variable per path, the indexed one
-   reused for the index lock, gives the SDK object's sharing (same 223 / 57 masked, the slots' order follows the
-   colouring). PROBES (raw / registers masked / registers and slots masked; base 223 / 445 / 57; not kept): failure
-   arms assigning E_FAIL, `goto` to the fallback, `if (FAILED(hr)) { fallback }` in either path, the unindexed draw
-   tested directly, hr declared or initialised inside the indexed block, three per-path lockedVertices, any declaration
-   order, `vertices + indices[i]`, `indices && numIndices`, an assignment inside the indices test, a pool pointer local,
-   a const vertices, numVertices read before primType (220 / 443 / 55, but its loads come in the other order), all
-   unchanged or worse: VC6 threads every failure form into the same IL. hr WITHOUT an initialiser (failure paths then
-   test an unset hr in memory, so not a form) is 98 / 59 / 28 with this frame, the whole unindexed path exact but for
-   slots: what is left there is the small path's loops (vertices gets an esi piece where the SDK object reloads it
-   every trip and keeps primCount in esi), the zero for `indices != NULL` and hr's own slot. Requirement unchanged: the
-   SDK's threaded CFG with the colouring that the unthreaded one gets */
-/* (r80d, 2026-11-17) Which unthreaded edge gives that colouring (raw / registers masked / registers and slots masked
-   against the SDK object; base 223 / 447 / 59; probes, not kept). With hr uninitialised and `goto` to the fallback on
-   every failure path, it is the base again (223), so the source-threaded CFG is what costs the colouring. Leaving
-   exactly ONE failure path unthreaded: the `IndexBuffer3D == NULL || numIndices > 65535` path through the hr test is
-   79 / 56 / 14 (everything but the zero for `indices != NULL`, that path's own test and one reload), the small path's
-   failed lock 108 / 75 / 42, the large path's failed lock 123 / 74 / 41, the failed index-buffer lock 223. A valid
-   form with an unknown hr on that one path (`hr = -(HRESULT)numIndices;` or any non-constant) is 81 / 59 / 28. Any
-   constant there (E_FAIL, D3DERR_INVALIDCALL, an inlined function returning one, `*p = E_FAIL` through a helper) is
-   threaded at IL time and gives 223. The SDK object sends that path straight to the fallback (`je`/`ja` to the
-   fallback with primCount still in esi and numVertices in edi), so its colouring has to come from the threaded CFG:
-   the outer path's join only shows WHICH pieces have to change. In every good variant the dropped ranges' pieces over
-   the entry block (vertices, the zero, numVertices, vertexSize, useTexCoords) stop at the entry and no longer reach
-   the unindexed path: the zero's piece over the render-state calls is then weight 2 and takes ebx (the base's runs on
-   into the unindexed path at weight 0), vertices has no entry piece, and the small loops' reads join the fallback's
-   in one piece of weight -2 (memory, as in the SDK object), so the indexed primCount piece takes esi. The piece
-   dataflow, read from VC6's C2: only a USE makes a value "in a register" (a def kills it), a
-   block's first def counts as a reference for the backward half, and both halves are unions over paths. The late
-   blocks pass also threads jumps by flags (`retarget flags`), but it can't send the outer path to the fallback here,
-   since `IndexBuffer3D == NULL` sets the flags that `jge` takes to the return. Requirement unchanged, now stated per
-   piece: the zero's entry piece must end before the unindexed path */
-/* (fwd, 2026-11-17) 223 -> 1 instruction off the SDK object (raw; 59 -> 1 with registers and esp slots masked). Three
-   changes, each read off the SDK object (= the exe):
-   - the large path's counter is `RwUInt32 i = useTexCoords ? numVertices : numVertices;` (INVENTED, identical arms;
-     223 -> 73). In the large path OR the unindexed path alone, or both, it gives the same bytes; any other condition
-     (numVertices, vertexSize, primType, primCount, vertexDecl, vertices, lockedVertices) folds back to 223, and
-     `!useTexCoords` is 221. The arms are followed by `if (useTexCoords)`, which tests the same value, so the ?:
-     costs no compare. i declared in each arm instead is 221, so it isn't the scope;
-   - one lockedVertices per path (the small path's, the large path's reused for the index lock, the unindexed path's)
-     (73 -> 31; frame now exact). The hooked frame log (vc6frame2's hk6) shows why: VC6 lists 4-byte locals by
-     references, and one indexed lockedVertices has 9, reaches 9 first (in the walk) and so takes the bottom slot
-     (0x10). The SDK's order (primCount, numVertices, vertices, vertexSize, then the lock at 0x20) needs it at 7 or
-     fewer: two sibling-scope variables (3 and 6 references) sharing one slot;
-   - the indexed path's fallback inside `if (FAILED(hr)) { ... }` (31 -> 1): with `if (SUCCEEDED(hr)) return TRUE;`
-     VC6 inverts the test and copies the epilogue in (`jl fallback; pop...ret`) where the SDK has `jge return; jmp
-     fallback`. `hr >= 0`, `!FAILED(hr)`, an else arm or a `return TRUE` after the fallback don't do it.
-   Left: `indices != NULL` is `test ebp, ebp`, the SDK's `cmp ebp, ebx` (the zero still in ebx there). With vc6spill's
-   sphook: the zero (refs 60) is dropped when indices takes ebp, and its entry piece (ebx) ends at the numVertices
-   test's block; the indices test's zero use is in no piece, so it becomes an immediate. Unchanged at 1: the test
-   spelled `!indices`, `0 != indices`, `NULL != indices`, through an assignment or `stash->indices`, identical-arms
-   copies of indices/numIndices under any condition, every constant-first flip in the function, permutations of the
-   function-level declarations, indices/numIndices at function level, primType loaded in other places (13-17) */
+/* The Im3D submit node: the stash's state, then the pool's vertices drawn through the dynamic vertex buffer, copied out
+   by their indices (a few indices), with the index buffer (more), or in order (none), and drawn from the pool's own
+   vertices with the UP calls if a lock or the draw fails.
+
+   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): five parts are VC6
+   register and layout forms, tagged FAKEMATCH (#3002), each read off the object:
+   - the large path's counter is an identical-arms `?:` on useTexCoords, which the next `if` tests again, so it costs
+     no compare; VC6 doesn't forward the merged value as it does a plain copy (#2993), and the colouring is the
+     object's (223 -> 73, fwd);
+   - one lockedVertices per path: VC6 gives the bottom frame slot to the 4-byte local that reaches the top reference
+     count first, and the object shares its slot between two sibling-scope variables (73 -> 31, fwd);
+   - the indexed fallback inside `if (FAILED(hr))`: with `if (SUCCEEDED(hr)) return TRUE;` VC6 inverts the test and
+     copies the epilogue in where the object jumps (31 -> 1, fwd);
+   - hr starts at E_FAIL, which the threaded jumps fold away (no E_FAIL in the object), for the paths that fail
+     before a draw;
+   - a `return TRUE;` closing the indexed path (1 -> 0, r80g). Without it, when VC6 drops the twelve ranges that
+     indices takes ebp from, vc6split_GroupBlocksAndMark27 (C2 10743bda) groups the final return's block with the
+     indexed path's end (its first grouped pred), so the numVertices test's edge to it gets a kill marker (an
+     opcode-27 tuple); the marker goes after that block's last instruction, the jcc, which is the indices test's
+     fall-through, so the zero's piece ends there and `indices != NULL` is `test ebp, ebp` where the object has
+     `cmp ebp, ebx`. With the return, the final return's block joins the numVertices test's group (the unindexed
+     path's), none of its preds is in another group, and no marker cuts the zero. */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
@@ -415,6 +260,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
     D3DPRIMITIVETYPE primType;
     RwUInt32 numVertices;
     RwUInt32 primCount;
+    /* FAKEMATCH (#3002): initialised for the paths that fail before a draw; the threaded jumps fold it away */
     HRESULT hr = E_FAIL;
 
     if (stash->flags & rwIM3D_VERTEXUV)
@@ -488,6 +334,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             if (numIndices <= numVertices && numIndices <= IM3DMAXINDEXEXPAND)
             {
                 /* A few indices: their vertices are copied out in order and drawn unindexed */
+                /* FAKEMATCH (#3002): one lockedVertices per path, for the object's frame slots */
                 void *lockedVertices;
 
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numIndices, (void **)&CurrentVertexBuffer3D,
@@ -539,13 +386,14 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
             }
             else if (IndexBuffer3D != NULL && numIndices <= IM3DMAXINDICES)
             {
+                /* FAKEMATCH (#3002): one lockedVertices per path */
                 void *lockedVertices;
 
                 if (RwD3D9DynamicVertexBufferLock(vertexSize, numVertices, (void **)&CurrentVertexBuffer3D,
                                                   &lockedVertices, &CurrentBaseIndex3D))
                 {
                     const RwIm3DVertex *src = vertices;
-                    /* Invented (fwd): identical arms, FAKEMATCH if this is ever accepted */
+                    /* FAKEMATCH (#3002): identical arms, which the next if tests again, for the object's colouring */
                     RwUInt32 i = useTexCoords ? numVertices : numVertices;
 
                     if (useTexCoords)
@@ -615,6 +463,7 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 }
             }
 
+            /* FAKEMATCH (#3002): the fallback inside the test, for the object's jumps (not its own epilogue) */
             if (FAILED(hr))
             {
                 /* Anything else is drawn from the pool's own vertices */
@@ -629,6 +478,10 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
                 IDirect3DDevice9_DrawIndexedPrimitiveUP(_RwD3DDevice, primType, 0, numVertices, primCount, indices,
                                                         D3DFMT_INDEX16, vertices, sizeof(RwIm3DVertex));
             }
+
+            /* FAKEMATCH (#3002): the indexed path's own return, so that no kill marker cuts the zero's register at
+               the numVertices test (see above) */
+            return TRUE;
         }
         else
         {
@@ -700,9 +553,6 @@ RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam 
 
     return TRUE;
 }
-#else
-RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params);
-#endif
 
 static RwBool D3D9ImmInstanceNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
