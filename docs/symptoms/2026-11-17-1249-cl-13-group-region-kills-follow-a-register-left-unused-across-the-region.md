@@ -28,3 +28,14 @@ grp.py replays the unions). To end a dropped range's piece at block B in a group
 pass must make every candidate register busy at B, or make B's free candidates fall inside the group's union. A no-code
 statement change won't do it unless it changes which register some range takes in that pass. Pair it with the per-block
 priority hook (idareg's `hk.py block`, helpers/pk2/contrib.py) to see what a piece's cut does to the next pass's race.
+
+**Predecessor order (hd4, 2026-11-17):** phase 1 tries a block's predecessors in the order of its edge list (`[block+8]`,
+which is not block order), and the block joins the FIRST one whose group's union still leaves one of its free candidates.
+Only then does it try successors. So which group a join block takes depends on which incoming edge is first in the list.
+A different first edge can also be the trigger for a group change, not only a register busy at the block. In 457410's pass 1 the bDoPreRender join
+(B143) lists the plain arm's z-test failure edge first (B116, group 1) and the xy-test failure edge second (B141, group 5,
+the x87 blocks where ebx is busy). Writing that distance test as `if (dz) if (dxy)` instead of `if (dz && dxy)` puts
+B141 first. The join then takes group 5 and so does the whole weapon part, kills go on the ends of the group-1
+predecessors, and the code up to 457969 matches. Checked with a hook (scratchpad hd4/grphook.py, which logs each phase-1 block's
+predecessors and their groups as `<-B<n>:g<k>`): when a group change is expected but doesn't come, read the first
+predecessor before looking for a range that would make a register busy.

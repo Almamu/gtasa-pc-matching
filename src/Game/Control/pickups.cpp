@@ -1229,6 +1229,25 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (hd4, 2026-11-17) 208/136 (from 281/147), byte for byte the same up to the bDoPreRender test (457969), with the plain
+// arm's distance test as two nested ifs. That form is not backed: libGTASA merged this test's code with the bribe arm's
+// (only 1284:11 has rows; the rest are line 1252's), so its rows can't say which form PC had, and Android writes one `&&`.
+// Why it helps (a group-path hook on the first colour pass, journal 2026-11-17-hd4): in pass 1, ebx is busy only in the
+// plain arm's x87 blocks, where $T52890 takes it (prio -2) and 19 ranges drop. In phase 1, a block joins the group of its
+// FIRST predecessor (in the edge list's order) whose union still leaves one of its free registers. The bDoPreRender
+// join's predecessor list starts with the z test's failure edge (group 1, the group with everything but ebx), so the
+// join and the whole weapon part join group 1, and no kill cuts tv2048, `this` or pPlayerPed there. With the nested
+// form, the list starts with the xy test's failure edge (group 5, the x87 group, which leaves ebp free), so the join
+// and everything after it go to group 5. The group-1 predecessors get kills at their ends, and `this` takes ebx in the
+// first part as in the original. What remains is pass 2: `this`'s piece from the join on (prio 117, free ebx ebp)
+// takes ebp, and pPlayerPed's weapon-part piece (105, free: ebx only) takes ebx. The original has tv2048 rebuilt in
+// edi at the join (`add edi, 4`), 370 in ebx and pPlayerPed reloaded from its home. Searched with no further gain
+// (1,700 variants): the 370 test nested, model first, as an else-if or under `bPickedUp &&`; the Type chain merged into
+// `bPickedUp &&`, negated, as a switch or an empty-then if/else, in any order; locals for pObject and pPlayerPed in the
+// weapon part or the whole else-arm; extra scopes; bPickedUp at function scope; the bribe arm's test nested or its arms
+// swapped; the camera arm empty. `if (bPickedUp && pObject->m_nObjectFlags...)` (the 1298:9 row starts at pObject, so
+// libGTASA rules it out) with the 370 test model first gives 215/134 another way: an edge block into the 370 test
+// whose first predecessor is in group 5.
 // (hd1, 2026-11-17) Still 281/147. The DWARF has nothing more to give the weapon block: libGTASA's only locals our text
 // lacks are `ModelIndex` (dB's, above) and the mobile `vecOut`, and its inlines from the 370 test (1304) to the
 // weapon part's end are IsDisabled, WeaponForModel (with GetModelInfo/GetWeaponInfo), HasModelLoaded/GetStatus,
@@ -1548,13 +1567,14 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                 {
                     if (pPlayerVehicle == NULL && pPlayerPed->IsAlive())
                     {
-                        if (ABS(pPlayerPed->GetPosition().z - pObject->GetPosition().z) < 2.0f &&
-                            (pPlayerPed->GetPosition().x - pObject->GetPosition().x) *
+                        // (hd4) Android has one `&&` here; the nested form is unbacked (see the note above)
+                        if (ABS(pPlayerPed->GetPosition().z - pObject->GetPosition().z) < 2.0f)
+                            if ((pPlayerPed->GetPosition().x - pObject->GetPosition().x) *
                                         (pPlayerPed->GetPosition().x - pObject->GetPosition().x) +
                                     (pPlayerPed->GetPosition().y - pObject->GetPosition().y) *
                                         (pPlayerPed->GetPosition().y - pObject->GetPosition().y) <
                                 1.8f)
-                            bPickedUp = true;
+                                bPickedUp = true;
                     }
                 }
 
