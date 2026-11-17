@@ -54,13 +54,6 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 
-// FAKEMATCH (#2994): Android declares IsThrowWeapon in WeaponInfo.h with no body; this unit emits PC's copy (492c80)
-// with no caller, so it used it. An in-class body moves three other units' functions, so the body is here
-inline bool CWeaponInfo::IsThrowWeapon()
-{
-    return IsWeaponFlagSet(WEAPONINFO_THROW);
-}
-
 // Android's macro (Camera.cpp, Ped.cpp, PedIK.cpp...): its outer brackets change how cl schedules the product, and
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)

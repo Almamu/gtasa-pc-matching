@@ -2,8 +2,9 @@
 
 **Done.**
 - CPed's `nullsub_367` (5e0190) is a CPed member (dec8's patch), still FAKEMATCH #2920 for its name.
-- `CWeaponInfo::IsThrowWeapon` (492c80) is matched: an in-class body in WeaponInfo.h, called from
-  `COMMAND_TASK_SHOOT_AT_COORD` (dec7's and SalihOPP's form, #2991). Its asm is gone.
+- `CWeaponInfo::IsThrowWeapon` (492c80, matched in #2996 with its body in script9.cpp, FAKEMATCH #2994) is the in-class
+  inline libGTASA's declaration (WeaponInfo.h:351, defined nowhere) implies, and script9.cpp's out-of-line body is
+  gone: #2994 closes. On #2996's tree that's +2 more in every unit that includes WeaponInfo.h.
 - Camera.cpp's sixteen stubs (50e290-50e3d0): fourteen are CCam members with their placeholder names, declared after
   `Process_DW_FishCam`; 50e3c0, the only `ret 0Ch` stub, is `CCam::ProcessBetaForCar`, the DWARF's only undefined
   three-argument CCam member; 50e330 (`ret 8`, three candidates) stays a free function. All under #2909.
