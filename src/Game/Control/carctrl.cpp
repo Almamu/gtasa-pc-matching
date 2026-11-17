@@ -5603,6 +5603,24 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
 
 #ifdef NONMATCHING
+// (p42, 2026-11-17) 207 -> 108 masked (62 -> 48 with registers masked, 53 -> 39 with slots too), 3575 bytes against
+// 3591. One statement was misplaced: in loops 2 and 3 the original clears GoingAgainstTraffic in the TempLink block,
+// ahead of its region test (`mov edx, [eax + 96f854h]; xor bl, bl; test edx, edx; je`), where this had Android's
+// clear inside `if (IsRegionLoaded(TempLink))`. libGTASA's rows agree: in all three loops the region test (5125, 5162,
+// 5197) is followed by only one line before the Node1 test (5129, 5164, 5199), so the clears sit before it, and the
+// two-line gaps after FindPathDirection (5121-5123, 5158-5160, 5193-5195) fit them ahead of `TempLink =`. Loop 1's
+// clears are written there (its flags live in memory, so the bytes are the same either way); loop 3's clear before
+// `TempLink =` gives 108, right before the region test 109; loop 2's right before the region test gives 108, before
+// `TempLink =` 144 (its Loop then takes a register, which the original's loop 2 doesn't), inside the `if` 102 (but
+// its xor then lands after the je, unlike the original's). Clears before the NewNode test: 120-184, size 3584-3591.
+// Bracketing the long-link sum gives 104 plain and the same masked; the y term first 137. Also taken from the rows,
+// with the same bytes: loop 1's TempLink and status tests nested (5125:8 one level in from the loop body, 5127 two),
+// loop 3's NewNode test as Android's nested `if` (5190:8; loops 1 and 2 still need the `continue`, 196 and 119 without
+// it), and Android's dead bGoingIntoOneWayStreet clears in loops 2 and 3. Left: Loop's head piece
+// in ecx at loops 1 and 3 (the `xor ecx, ecx` initialiser and the back edge's reload jumped over); loop 2 keeping
+// NewNode in [esp+2Ch] and reloading ebp from [esp+24h] on the fall-through paths; FoundNewLink through
+// TempLink's slot [esp+58h] into bp at the shared tail (here the turn-around loads bp directly); and the long-link
+// test's x87 order (the original computes the x term first, from the values left on the stack).
 // (pnr25, 2026-11-17) 291 -> 207 masked (209 -> 62 with registers masked, 136 -> 53 with slots too), 3542 bytes
 // against 3591. The three loops test the node's region with an early `if (!IsRegionLoaded(NewNode)) continue;`
 // where Android nests the rest of the body in `if (IsRegionLoaded(NewNode)) {...}`: the blocks then come out in the
@@ -5781,36 +5799,39 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         PathDirection =
             FindPathDirection(FromNode, pVehicle->AutoPilot.OldNode, pVehicle->AutoPilot.NewNode, &bSharpTurn);
 
+        bGoingIntoOneWayStreet = false;
+        GoingAgainstTraffic = false;
         TempLink =
             ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                    [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
 
-        bGoingIntoOneWayStreet = false;
-        GoingAgainstTraffic = false;
-        if (ThePaths.IsRegionLoaded(TempLink) && (pVehicle->GetStatus() != STATUS_SIMPLE || !bSharpTurn))
+        if (ThePaths.IsRegionLoaded(TempLink))
         {
-            if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
+            if (pVehicle->GetStatus() != STATUS_SIMPLE || !bSharpTurn)
             {
-                if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
-                    GoingAgainstTraffic = true;
-                if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
-                    bGoingIntoOneWayStreet = true;
-            }
-            else
-            {
-                if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
-                    GoingAgainstTraffic = true;
-                if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
-                    bGoingIntoOneWayStreet = true;
-            }
+                if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
+                {
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                        GoingAgainstTraffic = true;
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                        bGoingIntoOneWayStreet = true;
+                }
+                else
+                {
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                        GoingAgainstTraffic = true;
+                    if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                        bGoingIntoOneWayStreet = true;
+                }
 
-            if (IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
-                                        GoingAgainstTraffic, bGoingIntoOneWayStreet) &&
-                (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
-            {
-                bHappyWithNode = true;
-                FoundNewLink = TempLink;
-                break;
+                if (IsThisAnAppropriateNode(pVehicle, FromNode, CurrNode, pVehicle->AutoPilot.NewNode,
+                                            GoingAgainstTraffic, bGoingIntoOneWayStreet) &&
+                    (PathDirection & AllowedDirs) && (!bComingOutOfOneWayStreet || !bGoingIntoOneWayStreet))
+                {
+                    bHappyWithNode = true;
+                    FoundNewLink = TempLink;
+                    break;
+                }
             }
         }
     }
@@ -5831,9 +5852,10 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                        [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
 
+            bGoingIntoOneWayStreet = false;
+            GoingAgainstTraffic = false;
             if (ThePaths.IsRegionLoaded(TempLink))
             {
-                GoingAgainstTraffic = false;
                 if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
                 {
                     if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
@@ -5865,32 +5887,33 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 ThePaths.pAdjacentNodes[CurrNode.GetRegion()]
                                        [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
 
-            if (!ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
-                continue;
-
-            TempLink =
-                ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
-                                       [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
-
-            if (ThePaths.IsRegionLoaded(TempLink))
+            if (ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode))
             {
+                bGoingIntoOneWayStreet = false;
                 GoingAgainstTraffic = false;
-                if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
-                {
-                    if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
-                        GoingAgainstTraffic = true;
-                }
-                else
-                {
-                    if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
-                        GoingAgainstTraffic = true;
-                }
+                TempLink =
+                    ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
+                                           [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
 
-                if (FromNode != pVehicle->AutoPilot.NewNode && !GoingAgainstTraffic)
+                if (ThePaths.IsRegionLoaded(TempLink))
                 {
-                    bHappyWithNode = true;
-                    FoundNewLink = TempLink;
-                    break;
+                    if (ThePaths.FindLinkPointer(TempLink)->Node1 == CurrNode)
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesFro == 0)
+                            GoingAgainstTraffic = true;
+                    }
+                    else
+                    {
+                        if (ThePaths.FindLinkPointer(TempLink)->LanesTo == 0)
+                            GoingAgainstTraffic = true;
+                    }
+
+                    if (FromNode != pVehicle->AutoPilot.NewNode && !GoingAgainstTraffic)
+                    {
+                        bHappyWithNode = true;
+                        FoundNewLink = TempLink;
+                        break;
+                    }
                 }
             }
         }
