@@ -25,7 +25,7 @@ Uniform `/FI` windows on a2897472a, shift 0 being the tree:
 | PedGroup.cpp (5f8180) | 62, 63, 0-3 |
 
 The tight ones are ControllerConfig and Stats at 61..2 and PedGroup at 62..3. Costs: CPed's `nullsub_367` member 2;
-`CWeaponInfo::IsThrowWeapon` 3; a CCam member with n parameters n + 1 (15 placeholders and `ProcessBetaForCar`'s stub,
+`CWeaponInfo::IsThrowWeapon`'s in-class body 3 (2 on 2be6020b1, which has its declaration); a CCam member with n parameters n + 1 (15 placeholders and `ProcessBetaForCar`'s stub,
 all sixteen, 66). With all three changes, P being Camera.h's share, the other units need P + 5 in 61..2 mod 64 and
 518500 needs `TheCamera` (2 + P) out of 59..63. Both can't hold: `TheCamera` would be at the shift less 3. So
 something that moves T and B but not `TheCamera` has to come in Camera.cpp.
@@ -46,3 +46,6 @@ of 51a740's 7-19.
 **Try:** when a Camera.h change and a later header's change both have to land, read 518500's `TheCamera` first: it's the
 one pin a later header doesn't move, and a Camera.cpp move of T or B (the original's declaration order) can pay for what's
 left.
+
+Re-measured on 2be6020b1 with all of it landed (uniform `/FI` shifts, 0 the tree): Camera.cpp 0, 2, 3, 48-50, 55-63;
+ControllerConfig 54-63, 0-2 and others; Stats 61-63, 0-2 and others; PedGroup 62, 63, 0-3. Joint room: -2, -1, 0, +2.
