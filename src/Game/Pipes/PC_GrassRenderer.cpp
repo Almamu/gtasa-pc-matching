@@ -121,6 +121,12 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (tri227, 2026-11-17) No better than 79 masked: v1-v3 as references (79), `v1 + 1`/`v1 + 2` or casts from
+// pCurrTriPlant and `&Vn.x` (79, 81 with numTriPlants escaped), the far test as an if around the rest instead of the
+// `continue` (80; with Android's `for`, 128, escaped 127), a pointer stepped by hand as `pNextTriPlant++` (104) or in
+// the `for`'s step (110). The last, with numTriPlants escaped (109), is the only form that gives the original's prologue
+// (TriIdx's 0 stored in its slot ahead of the `jle`) and its loop end (`inc`, the limit re-read, `jl`), but with one
+// pointer biased to +2Ch where the original has three unbiased.
 // (b4c, 2026-11-16) v2/v3 (or v1-v3) through a pass-through inline (#2892's lever): the same code, one pointer.
 // (g40, 2026-11-16) No better: triPlants escaped too (99, or 105 with numTriPlants), pCurrTriPlant set again before
 // v2 and v3 (#2828's lever, 83), v1-v3 as `&triPlants[TriIdx].Vn` (83), v2/v3 declared in later blocks (99-106, as the

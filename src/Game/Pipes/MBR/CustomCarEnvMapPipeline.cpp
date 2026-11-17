@@ -875,6 +875,17 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // statement: bSpecMap in memory (its three byte stores), the bEnvMap2 block's ebx zero, and the reloads and colour-byte
 // load order that follow from those two picks. The constants, masks, calls and their arguments all agree. A ?: for
 // bSpecMap gives the same 22.
+// (x2, 2026-11-16) With the auto_inline probe (67, 11 with registers and slots masked), the constant split log
+// (relhook's cval lines and splithook's pieces) shows ebx isn't lost on priority but on WEIGHT. In the second colouring
+// pass the loop's zero is one piece over 42 blocks (the else arm's fSpecular/fPower stores, the bEnvMap2 block's two
+// compares and three default stores, the tail's pushes and tests) with prio -152, ABOVE bSpecMap's -196, and ebx free,
+// but weight -4, so it stays in memory and bSpecMap (weight 20) takes ebx at its turn. Only in the third pass does the
+// piece of the three default stores (the New arm, weight 2) come off, with ebx gone, and take ecx (`xor ecx, ecx`).
+// EXACT REQUIREMENT: by bSpecMap's turn in the second pass, a zero piece holding the bEnvMap2 block from its first
+// compare to the three stores must have weight > 0; the original's `xor ebx, ebx` piece is exactly that (one load,
+// three stores: 2 * (3 - 1) = 4). A probe store of 0 in the block raises the loop piece by 2 (-4 to -2); three of them
+// recolour the whole function (149). Android's Alloc form (`if (pData) SetCustomEnvMapPipeAtomicDataDefaults(pData);`)
+// leaves this at 67 and takes 5d96f0 off (3), and `if (pAtomicData != NULL)` changes nothing.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
