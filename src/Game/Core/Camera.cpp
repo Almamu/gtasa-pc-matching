@@ -10596,6 +10596,11 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
+inline bool CPad::GetVehicleMouseLook()
+{
+    return NewState.m_bVehicleMouseLook ? true : false;
+}
+
 // Android's text wherever PC has the same code. Three things the draft had dropped decide the x term of the FOV's first
 // speed dot product (524b2b), which follows the numbers C2 gives DotProduct's two reference temporaries: Android's
 // operand order and GetMatrix() in the heli shift and in both dot products, its `dA` and `dB` for the tolerance tests,
@@ -10956,7 +10961,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
             bMouseSteering = CVehicle::m_bEnableMouseSteering;
 
         static float unk_b70118;
-        if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->NewState.m_bVehicleMouseLook && bMouseSteering))
+        if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->GetVehicleMouseLook() && bMouseSteering))
         {
             if (unk_b70118 > 0.0f)
             {

@@ -256,6 +256,7 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
+    bool GetVehicleMouseLook();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
@@ -388,9 +389,10 @@ public:
     bool8 GetLeftMouseButtonOn() { return NewMouseControllerState.m_bLeftButton; }
     // replay.cpp's copies of these two (45af80, 45af90) sit before its functions, after GetLeftMouseButtonOn's (45af70)
     bool8 GetRightMouseButtonOn() { return NewMouseControllerState.m_bRightButton; }
-    // PC's are inline (Android's are out of line): the wheel's state this frame
-    bool8 GetMsWheelForward() { return NewMouseControllerState.m_bWheelMovedUp; }
-    bool8 GetMsWheelBackward() { return NewMouseControllerState.m_bWheelMovedDown; }
+    // the wheel's state this frame: PC's are inline (Android's are out of line), defined in Frontend.cpp, which has
+    // their copies
+    bool8 GetMsWheelBackward();
+    bool8 GetMsWheelForward();
     float GetAmountWheelMoved() { return NewMouseControllerState.m_fWheelMoved; }
     bool8 GetLeftMouseButtonJustUp()
     {

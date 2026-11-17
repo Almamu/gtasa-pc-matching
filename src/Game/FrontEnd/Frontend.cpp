@@ -91,6 +91,16 @@ inline CMousePointerStateHelper::CMousePointerStateHelper() {}
 CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 
+inline bool8 CPad::GetMsWheelBackward()
+{
+    return NewMouseControllerState.m_bWheelMovedDown;
+}
+
+inline bool8 CPad::GetMsWheelForward()
+{
+    return NewMouseControllerState.m_bWheelMovedUp;
+}
+
 // the sprites' texture and mask names (0x8cdf28)
 extern char *FrontEndFilenames[SPRITEI_MAX_NUM][2];
 
