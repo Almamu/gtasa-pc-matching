@@ -1229,6 +1229,15 @@ void ModifyStringLabelForControlSetting(char *pTextLabel)
 }
 
 #ifdef NONMATCHING
+// (dec14, 2026-11-17) Still 281/147. The logging cl shows the same race as pk's: tv2048's first piece (prio 103, free:
+// ebx only) is coloured before `this` (127, free: edi ebp, prefer ebx). In the weapon part the original has pPlayerPed
+// in no register (`mov eax, [esp+6ch]`, 457a69 and 457afb) and `this` in esi (4579c2), and rebuilds tv2048 from this's
+// slot (457a8c); ours has pPlayerPed in ebx from 457981 and tv2048 spilled to [esp+1ch]. Tried without effect or
+// worse: the 370 test as an `else if` of the bDoPreRender test (283/149) or joined to it with `||` (283/149), nested
+// under `if (GetPadFromPlayer())` (281), the weapon block's `if (bPickedUp)` as an `else if` after the 370 test (281;
+// with both chained 283), `bPickedUp == true` there (318/179), the Type chain as `!(== || ...)` (281) or with
+// `bPickedUp &&` in front (281), `== true` on the bribe arm's IsSphereTouchingVehicle (283), and `!= NULL` on
+// GetTaskJetPack and GetPadFromPlayer, `== true` on IsDisabled and bDoPreRender (281).
 // (sp3-47, 2026-11-17) Still 281/147. pPlayerPed's cuts aren't only at Can/IsAlive: the original also reloads it inside
 // both distance tests, the bribe arm's at its `&&` (457717, `mov ecx, [esp+64h]` for the first stored select) and the
 // plain arm's for its [esp+20h]/[esp+24h] selects (4578b2, 4578dd), where ours uses esi. Same IR, so 281/147 exactly:
