@@ -263,10 +263,8 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
-    // libGTASA's two (Android's order); GetVehicleMouseLook is inline on PC, defined in Camera.cpp, which has its copy
-    // (509860). VehicleMouseLookJustDown is a declaration only: nothing here calls it
+    // inline on PC, defined in Camera.cpp, which has its copy (509860); libGTASA declares it here with no body
     bool GetVehicleMouseLook();
-    bool VehicleMouseLookJustDown();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
@@ -319,7 +317,8 @@ public:
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
-    void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
+    // with no body, as Android declares it: gamelogic.cpp defines it inline and has its copy (441100)
+    void DisableControlsShortCut();
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     void DisableControlsScript() { DisablePlayerControls |= 0x20; }
     void EnableControlsScript() { DisablePlayerControls &= ~0x20; }

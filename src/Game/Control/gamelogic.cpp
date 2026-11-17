@@ -51,6 +51,11 @@
 
 extern bool gbLARiots;
 
+inline void CPad::DisableControlsShortCut()
+{
+    DisablePlayerControls |= 0x100;
+}
+
 class CRenderer
 {
 public:
