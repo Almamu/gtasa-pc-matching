@@ -200,6 +200,11 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // index counting up in a slot (115 instructions) but drops the pointers for `imul eax, 5Ch`, so it isn't the form.
 // (arms, 2026-11-17) Still 79 (25 masked). farFadeLimit (and its continue) in both farDist arms 79/27, intensity's
 // load in both alpha arms 80/26: a join isn't where this draft differs (the induction pointers are).
+// (dad6, 2026-11-17) The pair routine's flag is on the latch copy `S = t` of each pointer's induction temporary (its
+// source operand marked as t's last use). A logging-compiler probe that treats both as unmarked, on Android's `for` with
+// TriIdx++ in the step, gives the original's head (`lea ecx, [esi+18h]; lea edx, [esi+0Ch]`) and latch (`mov eax, 5Ch`
+// and three adds) exactly; only TriIdx's count-down is left. The mark isn't from the loop's liveness walk or an operand
+// copy (copies clear it), so no source form for it is known yet (symptom 2026-11-17-1405).
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
                                      RwMatrix *pLTM)
 {
