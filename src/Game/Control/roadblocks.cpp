@@ -975,6 +975,16 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // the fallback share their last call in clang's code, not in the rows), no inlined subroutine of the function's own,
 // and Android's text has only the forms already listed (`== true`, `ListNode2 != ListNode`, the script block's
 // distance inline).
+// (hd3, 2026-11-17) A structural search instead of forms by hand: a generator writes this function from 15 knobs (the
+// outer test in 17 spellings, the init statements' order, the loop as for/while/for(;;)-break/goto/do-while(0) body,
+// nesting against `continue` and if/else inversion at seven of the tests, the Width test in six forms, the paired
+// search's exit, the script block in seven, temp bools, and three invented gotos off the Width arm), each variant
+// compiled with the stock and the NOLAYOUT C2: 2074 distinct texts (every one-knob change, the full outer x Width x
+// loop grid, then a beam), none failing to compile. 381 kept the original's CFG and bodies, and all gave the draft's
+// pre-layout order (111 with the script block's test inverted reorder only that block's own pieces). The
+// order at `order regs` is a function of the CFG and the jcc senses alone, and the front end normalises every one of
+// these spellings to the same of both. No variant put a block reached from the outer tests after the Width arm; the
+// 35 with a jump-only block there kept the invented `if (!bGenerateDynamicRoadBlocks) goto` test, so another CFG.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
