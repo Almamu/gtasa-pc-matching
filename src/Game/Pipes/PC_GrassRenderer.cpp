@@ -121,6 +121,17 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (sp3, 2026-11-17) 79 -> 3 masked: TriIdx stepped twice, in the far test's `continue` arm and at the end of the
+// body, instead of once at the top. With the counter's step in two blocks, cl keeps all three pointers (esi and the
+// two slots, set up with `lea`s ahead of the loop and stepped by one `mov eax, 5Ch` at the latch) and keeps TriIdx
+// counting up against numTriPlants re-read from its slot, so the prologue and the whole loop end are now the
+// original's, with no escape. Only the bending's x87 order differs: ours loads `m_windBending * wind_bend_scale`
+// before `fmul [variationBend]; fadd 1.0` and swaps it in with an fxch, where the original computes the left factor
+// first. No change from: the factors swapped, the left factor or the random number in a local, `+ 1.0f` last, the
+// random number first in the product, `at.y = at.x = bending`, the far test as an if/else with a step in each arm, a
+// `for (TriIdx = 0; ...;)`, `++TriIdx` (all 3); `bending *= ...` or `* m_windBending * wind_bend_scale` reassociate to
+// `fmul [scale]; fmul [m_windBending]` (2, but further from Android's text); the end step before the inner loop (75) or
+// right after the far test (104); a do-while with `++TriIdx < numTriPlants` (126).
 // (sp2, 2026-11-17) The shared-index path of symptom 2026-11-17-1500, tried: v2 and v3 off bases of their own set
 // ahead of the loop (`pB2 = (const char *)&triPlants->V2`, `v2 = (const CVector *)(pB2 + TriIdx * sizeof(PPTriPlant))`,
 // the same for v3) do reach the pairing as different bases, but the new shared index takes in the rest: one pointer
@@ -228,7 +239,6 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
         const CVector *v1 = &pCurrTriPlant->V1;
         const CVector *v2 = &pCurrTriPlant->V2;
         const CVector *v3 = &pCurrTriPlant->V3;
-        TriIdx++;
 
         CVector diff = pCurrTriPlant->center - m_vecCameraPos;
         const float dist = diff.Magnitude();
@@ -246,7 +256,10 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
         const float farFadeLimit = farDist + 20.0f;
 
         if (dist > farFadeLimit)
+        {
+            TriIdx++;
             continue;
+        }
 
         RpAtomic *pAtomic = plantModelsTab[pCurrTriPlant->model_id];
 
@@ -319,6 +332,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
 
             RpAtomicRender(pAtomic);
         }
+        TriIdx++;
     }
 
     return TRUE;
