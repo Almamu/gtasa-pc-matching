@@ -854,6 +854,18 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
  * comparing with it (`cmp eax, ecx`, `cmp [esi+18h], ecx`) and using it for that count's second term; ours has the
  * zero in ebp and works currentAttempt out in eax through a slot of its own. bestOffset reaches the attempts' loop
  * in eax in the original and through a slot here. */
+/* (r759b, 2026-11-17, grphook/t27b on the colour log) Still 88 / 36. Why bestOffset can't keep a register in the
+   arms: it is dropped together with 15 other ranges when currentAttempt takes ebp, so vc6split_GroupBlocksAndMark27
+   groups the blocks that reference them. The five arm blocks get groups 1 to 5: their preds are the EDGEAVAIL test
+   blocks, which reference none of the dropped ranges (group 0, skipped), and the join comes after them in block
+   order. The join takes arm 1's group through its first pred. So arms 2 to 5 each get a kill at their entry and at
+   their exit, their stores go straight to the home, and only arm 1's def reaches the join in a register. No
+   ordering of the arms or the tests changes that. The SDK object's `mov eax, K; jmp` arms need bestOffset dropped
+   in a round of 2 ranges or fewer, which skips the grouping, so the difference starts in an earlier pick. Not
+   kept: the whole chain as one ?: (99 / 39; it carries the zero through the second count's first half, one test
+   further than the SDK object), with the if/else or ?: select (102 / 39, 84 / 41), `<= 3` for the testResult test
+   (139 / 58), plain testResult (92 / 39), bestSize or the select moved into the else arm (89 / 37, 93 / 39, 93 / 47).
+   The declaration order, a for loop for i, and swapping the join's two copies all give the same bytes. */
 /* (arms, 2026-11-17) Still 88 / 36 masked against the exe. `cacheOffset = bestOffset;` written in each of the seven
    bestOffset arms 177/76 (VC6 forwards the constants into it), with trisUsedTemp too 186/77; the SDK's if/else select
    with bestSize in each arm is this form's bytes; a generated sweep of the other joins (10 sites) gives nothing below

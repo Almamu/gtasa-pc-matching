@@ -121,6 +121,14 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
 }
 
+// (dad, 2026-11-17) Still 79 (25 masked). The pair hook (ivhook) on ~40 forms: the three candidates always share the
+// stride temporary, def op and block marker, with C824 empty (nothing in this file is ever added to it) and the
+// +21h&10h flag set, so they merge. What does keep pointers apart: steps in different blocks (the marker is the
+// step's block) and, in one block, steps that aren't adjacent with the earlier pointer read between them (10794ebc);
+// both need pointers stepped by hand, which step with immediates (`add r, 5Ch`), where the original's `mov eax, 5Ch`
+// shared by three adds is one stride temporary with three users, i.e. counter-derived pointers refused some other
+// way. A second exit (`break`/`return` probe) keeps TriIdx counting up against numTriPlants re-read, but still one
+// pointer. Defining v2/v3 later, around the distance code or after the far test, folds them into the call (82-106).
 // (s2, 2026-11-17) Still 79 (25 masked). C2's pairing refusal by type can't be reached from the source: v2 and v3 (or all
 // three) as `(const CVector *)((const char *)pCurrTriPlant + 12)`, through uintptr_t, or cast from `&triPlants[TriIdx]`
 // give the same code as this. The block-frequency pass has the outer loop at blocks 2..19 and the inner at 13..18
