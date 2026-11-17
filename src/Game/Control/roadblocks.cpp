@@ -985,6 +985,19 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // order at `order regs` is a function of the CFG and the jcc senses alone, and the front end normalises every one of
 // these spellings to the same of both. No variant put a block reached from the outer tests after the Width arm; the
 // 35 with a jump-only block there kept the invented `if (!bGenerateDynamicRoadBlocks) goto` test, so another CFG.
+// (hd7, 2026-11-17) Not the 2005 build's compiler or flags. The compact and 1.0 exes have no Rich header (it was
+// stripped: the stub is zero up to e_lfanew 0x80, linker 7.0). The Rich headers inside the 1.0 exe are SecuROM's DLLs.
+// On the real text, no cl 13 flag (/Og, /Ox, /O1, /Os, /Ot, /Oy-, /Ob0-2, no /GX, /G3-/G7, /GB, /Op, no /J, no /Gy,
+// /Oa, /Ow, /GS, /GR, /Zi, /Ge, /QIfist, /MD, /ML, /Gf, /GA, /Oi-, /arch:SSE, /Gm, 41 variants) puts the else store
+// anywhere but after the paired search. Nor did #pragma optimize/inline_depth/auto_inline, the function first in the
+// unit, or eight more spellings of the outer test (`!= false`, `!!`, ternaries, a comma, `!= 0 && != NULL`, `else if
+// (1)`, the store after the block from a bool). VC6's C2 13.00.9044 won't run behind cl 13's C1XX. VC10 decides it:
+// on this text (dual.py --nonmatching) its CFG pairs with Steam's 467280 edge for edge with the same jcc senses, and
+// the only difference is the same chain, which Steam has after the node loop's latch and before the paired search,
+// as the compact exe does, and VC10 lays it last, as cl 13 does. Two compilers agree on both texts, so the original's
+// source differs. hd3/hd5's generator through VC10 (63 one-knob variants and 1138 random 1-4-knob ones) always put the
+// store 6 or 7 blocks from the end, and so did the paired search moved behind the script road block by `goto`. So
+// VC10 doesn't follow the text order either.
 // (hd5, 2026-11-17) What runs after `order regs` (107bb222 from 1075a093 on: 107590a8, 1070c094, the jump optimiser
 // 1075632d(0), the peepholes 10758484, 10756f7a, then 10756ee4: 1075632d(1) with cross-jumps, the late pass) changes a
 // jump's label only through 10707aa3, whose callers patch-c2 logs: skip, flags, thread, over, same, swap and invert only
