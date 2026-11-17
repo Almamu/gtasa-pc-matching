@@ -11,7 +11,7 @@ same way (#2986), three sweeps over every remaining draft, one change at a time,
 Best results: 457410 281 to 280 (`MI_PICKUP_CAMERA == ...`), 75f0b0 629 to 625 (`0 < numWeights`), 7c9680 151 to 149; none
 kept. Nothing else got closer. Most flips gave the same code, and the rest were worse.
 
-**Learned:** under VC6 the order of a compare changes the code much more often than under cl 13 (7c9680: 22 of 27 flag tests
+**Learned:** under VC6 the order of a compare changes the code much more often than under cl 13 (7c9680: 21 of 26 flag tests and compares
 change it), but none got closer here. `bytes differ` is a poor score for these sweeps: a flip that changes the function's size
 can line the tail back up (629920 went 905 to 76 bytes on a flip that changed its meaning, at the same instruction count).
 
