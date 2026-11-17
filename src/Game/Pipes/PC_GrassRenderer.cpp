@@ -205,6 +205,12 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
 // TriIdx++ in the step, gives the original's head (`lea ecx, [esi+18h]; lea edx, [esi+0Ch]`) and latch (`mov eax, 5Ch`
 // and three adds) exactly; only TriIdx's count-down is left. The mark isn't from the loop's liveness walk or an operand
 // copy (copies clear it), so no source form for it is known yet (symptom 2026-11-17-1405).
+// (dad7, 2026-11-17) The mark IS the liveness walk's: the outer loop's latch steps are made inside the unroller, and
+// the liveness run just before the second pairing marks each copy's source as a last use, since nothing reads the
+// stepped temporary after the copy (later reads are of the pointer itself). Only candidates made after that walk come
+// out unmarked, and the pairing makes those itself when two same-stride candidates have different bases (a new
+// shared index). All of this function's candidates share triPlants as their base, so no form tried here gets one
+// (symptom 2026-11-17-1500).
 RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants, RpAtomic **plantModelsTab,
                                      RwMatrix *pLTM)
 {
