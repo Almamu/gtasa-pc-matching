@@ -5616,7 +5616,9 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 // is an if/else (the original has an `inc al` and a `dec al` arm, 42e978), and the traffic flags are cleared ahead of
 // `TempLink =` in all three loops, where libGTASA's rows leave two lines after FindPathDirection (5121-5123,
 // 5158-5160, 5193-5195). The rows also give the operand orders of the Node1 tests (pathfind.h's operator== has its
-// `this` at the link's ldrh) and of `FromNode != NewNode`.
+// `this` at the link's ldrh) and of `FromNode != NewNode`. The found link stays in TempLink after the break (one
+// variable from the loops to the tail: TempLink's slot [esp+58h] reloaded into bp), where Android copies it to
+// FoundNewLink in each success block; FoundNewLink is Android's declaration, unused here but still counted.
 void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
 {
     Int32 Loop;
@@ -5700,8 +5702,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         TempLink =
             ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                    [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
-        // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
-        FoundNewLink = TempLink;
 
         if (ThePaths.IsRegionLoaded(TempLink))
         {
@@ -5750,8 +5750,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
             TempLink =
                 ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                        [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
-            // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
-            FoundNewLink = TempLink;
 
             if (ThePaths.IsRegionLoaded(TempLink))
             {
@@ -5792,8 +5790,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
                 TempLink =
                     ThePaths.pAdjacentLinks[CurrNode.GetRegion()]
                                            [ThePaths.FindNodePointer(CurrNode)->IndexAdjacentNodes + RandomNeighbour];
-                // FAKEMATCH (#3014): copied on every pass, not in the success block before the break
-                FoundNewLink = TempLink;
 
                 if (ThePaths.IsRegionLoaded(TempLink))
                 {
@@ -5821,7 +5817,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     {
         // nowhere to go: turn around
         pVehicle->AutoPilot.NewNode = FromNode;
-        FoundNewLink = pVehicle->AutoPilot.NewLink;
+        TempLink = pVehicle->AutoPilot.NewLink;
     }
 
     // turning around: switch to real physics
@@ -5873,7 +5869,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     pVehicle->AutoPilot.InvertDirVeryOldLink = pVehicle->AutoPilot.InvertDirOldLink;
     pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
     pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
-    pVehicle->AutoPilot.NewLink = FoundNewLink;
+    pVehicle->AutoPilot.NewLink = TempLink;
 
     if (CurrNode < pVehicle->AutoPilot.NewNode)
     {
