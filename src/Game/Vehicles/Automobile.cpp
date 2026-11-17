@@ -3597,14 +3597,6 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                                 CVector *pVecDamageNormal, eWeaponType weaponType)
 {
     float fPanelDamageMultiplier = 4.0f;
-    // FAKEMATCH (#1689): the original masks the random number as an int and narrows it afterwards (`and eax, 3;
-    // test al, al`), which only the assignment to nRand gets; the four pads put back the count of valued locals that
-    // nRand changes, which otherwise turns the x terms of fDamageFwd's and the up test's dot products round
-    int32 nRand;
-    int nPad1 = 0; nPad1++;
-    int nPad2 = 0; nPad2++;
-    int nPad3 = 0; nPad3++;
-    int nPad4 = 0; nPad4++;
     bool bDamageDone = false;
     float fAffectHealthMult = 0.333f;
     float fDamageThreshhold = 25.0f;
@@ -3772,7 +3764,9 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                     (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
-                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && (uint8)(nRand = CGeneral::GetRandomNumber() & 3) == 0)))
+                     // FAKEMATCH (#1689): constant-first, where Android has `(... & 3) == 0`: the other order folds the
+                     // mask into `test al, 3`, and the original masks the int and tests the byte (`and eax, 3; test al, al`)
+                     (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
                     nDamageChoices |= 1;
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&
                     fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
