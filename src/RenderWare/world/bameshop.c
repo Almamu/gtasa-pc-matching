@@ -891,6 +891,13 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    blocks. The SDK object points to currentAttempt dropping in the same round as bestOffset (it keeps currentAttempt
    in ebp through the first two tests and reloads it for arms 3 to 5), where ours gives currentAttempt ebp on its
    own. The rule is in symptom 2026-11-17-1246. */
+/* (sp2-346, 2026-11-17) Still 88 / 36. The arms' `mov eax, K; jmp` and the else's setg/inc into eax look like a
+   return value, but the chain can't be a static helper: with it in one (returns or a local, either select), VC6's
+   inliner sees this function at size 1754 against TriStripMeshGenerate's budget of 2498 and inlines it there (the
+   draft is 2776, and the exe has the call), so the original body is over 2498 nodes. The SDK's if/else select is now
+   85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
+   With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
+   `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
