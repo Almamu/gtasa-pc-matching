@@ -16,5 +16,5 @@ same class, used by CHud::DrawWeaponAmmo's `type < WEAPONTYPE_DILDO1 || type >= 
 top of this: declared `static RwBool IsWeaponAGift(eWeaponType);` (the copy returns `mov eax, 1` / `xor eax, eax`, so PC's
 type is 32-bit where Android's is bool; `bool` gives `mov al, 1`), defined inline in hud.cpp and called there as
 `!CWeaponInfo::IsWeaponAGift(...)`, the copy and DrawWeaponAmmo both match. But the full build moves the same three functions as
-an in-class IsThrowWeapon body (51a740, 52fe10, 55a780: 10 bytes), so those three have room for less than 3 symbols and
-it isn't committed: those three have room for 1 symbol at least and less than 3 (2 wasn't measured).
+an in-class IsThrowWeapon body (51a740, 52fe10, 55a780: 10 bytes), so it isn't committed: those three have room for at
+least 1 symbol and fewer than 3 (2 wasn't measured).
