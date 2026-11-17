@@ -301,6 +301,9 @@ OSErr StartQuickTime()
 // direct `return err;`/`return invalidTrack;` text gives `mov ax`, and the forms with only some failures on `bail` put
 // esi's save at the entry or make the last copy `mov eax, esi`. VC10 compiles this text to Steam's copy (4f2c60) byte
 // for byte, as it did the direct returns, so Steam doesn't choose between them. Forms tried are on #127.
+// (fm-2827, 2026-11-18) Flat `if (err == noErr) { ... }` blocks in sequence, one per call, with the track test inside
+// the last one or in a block of its own, are the nested form's 66 bytes (esi saved at the entry). The body in a
+// `do { ... break; } while (0);` with each `goto bail;` a `break;` matches, but it is the same jump spelled otherwise.
 OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
 {
     FSSpec file;
