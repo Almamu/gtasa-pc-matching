@@ -405,6 +405,19 @@ RwBool _rwD3D9Im3DRenderOpen(void)
    spelled `!indices`, `0 != indices`, `NULL != indices`, through an assignment or `stash->indices`, identical-arms
    copies of indices/numIndices under any condition, every constant-first flip in the function, permutations of the
    function-level declarations, indices/numIndices at function level, primType loaded in other places (13-17) */
+/* (r80f, 2026-11-17) Still 1 (probes, not kept; `cmp ebp, ebx` checked directly). More zero uses don't extend the
+   zero's piece: a zero store or a call with NULL arguments in the indices block, right after the numVertices test,
+   in the numIndices block or at the start of the unindexed path all come out as immediates, however many there are.
+   So the piece isn't short of uses: it is CUT at the numVertices test's exit. Read from VC6's C2: the pieces are
+   joined block to block by the anticipate/available masks, and the only thing besides a def that kills a value
+   there is an opcode-27 tuple. Those are put (1) at pressure points by the conflict builder, holding that
+   instruction's ranges, and (2) when 3 or more ranges are dropped at once (here 12, the zero among them, when indices
+   takes ebp), on every boundary between block groups, holding the whole dropped set. A logging hook shows both
+   kinds carry the zero here (two pressure tuples, twenty group-boundary ones), but not yet which block each sits in.
+   Also unchanged: primType loaded after the test, a 32-bit numVertices read, `!= 0` / plain tests of numVertices,
+   numIndices read before the test, the vertex-declaration function in place of the macro in either fallback, hr
+   assigned only in the indexed block. Requirement: no 27 tuple holding the zero between the numVertices test and
+   the indices test, i.e. that boundary moved to the numIndices block, as the SDK object's `cmp ebp, ebx` shows */
 RwBool rxD3D9SubmitNode(RxPipelineNodeInstance *self, const RxPipelineNodeParam *params)
 {
     const _rwIm3DPoolStash *stash = &_rwD3D9ImmPool->stash;
