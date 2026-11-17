@@ -2,7 +2,7 @@
 
 Family: locals
 
-**Symptom:** you add a declaration to a header every count-fragile unit reads (Pad.h here: `CPad::GetFunctionKeyJustDown`
+**Symptom:** you add a declaration to a header most count-fragile units read (Pad.h here: `CPad::GetFunctionKeyJustDown`
 and `Enable`/`DisableControlsCamera` in-class, +10 symbols), and `CCam::ProcessArrestCamOne` (518500),
 `Process_DW_HeliChaseCam` (51a740), `CControllerConfigManager::GetControllerSettingTextKeyBoard` (52fe10) and
 `cHandlingDataMgr::LoadHandlingData` (5bd830) flip. A uniform `/FI` sweep doesn't give the windows for it: Camera.cpp
