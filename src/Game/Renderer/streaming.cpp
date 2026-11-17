@@ -895,7 +895,10 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 // pHasLoaded in the model arm's tail gives `mov al, [flags]; test al, 6; lea ecx, [info]` and the colouring order
 // (pStream edi, the byte length ebp, index * 20 ebx), and in the tail's SetStatus it keeps the status store ahead of
 // the GetCdSize() load. cl also emits the inline copies of CBaseModelInfo::SetAlpha and
-// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function
+// CAnimManager::GetAnimationBlock (406df0, 406f90) for this function.
+// 2026-11-17: the TXD arm is written like the model arm, the parent test's failure as the else of the success path.
+// The early return ahead of the flags test is gone; with this shape the second arm's IsFlagSet/AddToList also
+// takes Android's pHasLoaded. pHasLoaded at the RequestModel and GetCdSize() sites still spills it to a stack slot
 bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo *pModelInfo;
@@ -982,34 +985,33 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         int32 txd = index - RESOURCE_ID_TXD;
         int32 parent = CTxdStore::GetParentTxdSlot(txd);
 
-        // FAKEMATCH (#2832): the parent test as its own early return, where `if (parent == -1 || GetTxd(parent)) { ... }
-        // else rt = false;` gives the same final code: the cross-jumper merges this copy into the `!rt` one below, but
-        // its two scratch picks keep the round-robin turn every scratch register after it needs
-        if (parent != -1 && !CTxdStore::GetTxd(parent))
+        if (parent == -1 || CTxdStore::GetTxd(parent))
         {
-            RemoveModel(index);
-            RequestModel(index, ms_aInfoForModel[index].GetFlags());
-            RwStreamClose(pStream, &memInfo);
-            return false;
-        }
+            if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
+                !sub_409a90(txd))
+            {
+                RemoveModel(index);
+                RwStreamClose(pStream, &memInfo);
+                return false;
+            }
+            if (ms_bLoadingBigModel)
+            {
+                rt = CTxdStore::StartLoadTxd(txd, pStream);
+                if (rt)
+                    ms_aInfoForModel[index].SetStatus(STREAMING_BIGFILE);
+            }
+            else
+                rt = CTxdStore::LoadTxd(txd, pStream);
 
-        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
-            !sub_409a90(txd))
-        {
-            RemoveModel(index);
-            RwStreamClose(pStream, &memInfo);
-            return false;
-        }
-        if (ms_bLoadingBigModel)
-        {
-            rt = CTxdStore::StartLoadTxd(txd, pStream);
-            if (rt)
-                ms_aInfoForModel[index].SetStatus(STREAMING_BIGFILE);
+            if (!rt)
+            {
+                RemoveModel(index);
+                RequestModel(index, ms_aInfoForModel[index].GetFlags());
+                RwStreamClose(pStream, &memInfo);
+                return false;
+            }
         }
         else
-            rt = CTxdStore::LoadTxd(txd, pStream);
-
-        if (!rt)
         {
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
@@ -1080,9 +1082,8 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     else if (index < RESOURCE_ID_COL || (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR) ||
              index >= RESOURCE_ID_SCM)
     {
-        // FAKEMATCH (#2832): ms_aInfoForModel[index] for Android's pHasLoaded here and in AddToList (3 off with it)
-        if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
-            ms_aInfoForModel[index].AddToList(ms_pStartLoadedList);
+        if (!pHasLoaded->IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED))
+            pHasLoaded->AddToList(ms_pStartLoadedList);
     }
 
     if (pHasLoaded->GetStatus() != STREAMING_BIGFILE)
