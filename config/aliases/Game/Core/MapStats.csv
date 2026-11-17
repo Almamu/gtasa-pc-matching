@@ -1,0 +1,4 @@
+name,label
+__local_src_Game_Core_MapStats__MAX_HORIZ_MOUSE_ACCEL,unk_863b38
+__local_src_Game_Core_MapStats__MIN_HORIZONTAL_ACCEL,unk_b72cac
+__real@3d800000,unk_858620

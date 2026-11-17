@@ -22427,7 +22427,7 @@ address,size,name,unit
 84e0d0,32,sub_84e0d0,Game/Core/Main.cpp
 84e0f0,16,sub_84e0f0,Game/Core/Main.cpp
 84e100,16,sub_84e100,Game/Core/Main.cpp
-84e110,32,sub_84e110,Game/Core/ModelIndices.cpp
+84e110,32,sub_84e110,Game/Core/MapStats.cpp
 84e130,32,sub_84e130,Game/Core/Pad.cpp
 84e150,32,sub_84e150,Game/Core/Pad.cpp
 84e170,32,sub_84e170,Game/Core/Pad.cpp
