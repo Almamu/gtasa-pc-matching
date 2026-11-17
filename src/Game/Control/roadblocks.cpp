@@ -1037,6 +1037,23 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // target (`10778a1c`). So the chain's place is made after `order regs` (rb1's J and the late pull or move), and an
 // edge removed late can only matter for J itself: J needs a way to the latch at `1071c3bd`'s run, gone after `order
 // regs` (of the late rules only `flags` and `over` drop an edge to a block that stays).
+// (hd13, 2026-11-18) Steam's 467280 under VC10 as the search target. VC10's order here is a reverse postorder that
+// follows each jcc's target first, then a pass that pulls each block's fall-through successor up behind it
+// (docs/symptoms/2026-11-18-*). That model gives VC10's order on this text block for block, and also on the one form
+// that moved the chain (`if (!A) ; else if (!B) ; else goto DYN;`, chain laid after the second test, which flips that
+// test's sense). It gives Steam's order only if the walk enters the then part before the store at both outer tests
+// while the then part stays their fall-through, or if the store or the script road block's hot path (Steam's 21-25)
+// has an edge into the then part or the node loop at the ordering that is gone afterwards. An edge from the loop into
+// the chain doesn't help: the outer test's `je` reaches the store first anyway. VC10 normalises everything tried
+// before that walk: about 220 variants on this text (outer tests in 8 x 8 goto/empty-statement/nested forms with the
+// store after or before by goto, 14 value-context forms, the store in both failing arms, flags tested again, the store
+// or the script first in the text, the script written into the loop's exit with `return`, the script duplicated, the
+// paired search after the script by goto, the script or the dynamic part in a __forceinline helper with early
+// `return`s, the else path sent through the loop test with a bound that fails, try/catch) and 38 toy units. Every one
+// with this CFG laid the chain last or after the second test, never after the latch. Text order, branch spelling and
+// arm contents (stores, calls, loops, null tests) don't change which successor the walk takes first. So none reached
+// cl 13. The common requirement in both compilers (cl 13's J reaching the latch, hd11) is an edge from the chain into
+// the loop that dies after the ordering. No natural statement gives it.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
