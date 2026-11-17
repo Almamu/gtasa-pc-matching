@@ -148,92 +148,6 @@ char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
     return m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
 }
 
-#ifdef NONMATCHING
-// (s2, 2026-11-17) Still 15 (6 masked). A generated sweep of 248 forms: the test as `<`, constant-first `NumSounds - 1 >
-// Sound`, or `>=`/`<=` with the arms swapped; each arm's order (pSound or NextOffset first); the next offset as
-// Sounds[Sound + 1] or pSound[1]; and eight join orders (this one, NumBytes stored first with NumSectors before or after
-// the Offset update, NumSectors copied and shifted in place, `NextOffset -=`, NumSectors read back from the member, the
-// difference stored straight into NumBytes). Best is pSound first in both arms (16/5, as ras122 found). Also 56 forms
-// where each arm writes pRequest->NumBytes (or NextOffset) and the join subtracts: both arm stores stay (21/10 at best).
-// Neither preference lever has a handle here: NextOffset (or Size, with NumBytes stored first) is the first range of
-// the stretch coloured, every score 0; no neighbour still uncoloured at its pick has a `prefer:` (tv294, Malloc's eax
-// result, is coloured earlier and isn't live there), and nothing in the stretch is a fixed ecx (no memcpy count, no
-// shift by cl), so no #2984-style prefer tie or neighbour preference (11-13-1331) can send it to ecx.
-// (ras122, 2026-11-17) Still 15 masked (6 with --registers --stack). pSound first in the if arm, as the original orders
-// its two instructions there, gives that arm the original's instructions with eax/ecx swapped: 16 masked but 5 with
-// registers masked (the join's single BankOffset load is all that's left besides registers). No closer: pSound,
-// NextOffset, Size, NumSectors and Sector at function scope, any subset (the same code in the draft's, colgap's and
-// the store-first order); pSound assigned after the if (19, the arms lose their shared lea); a Sound index local (20),
-// a LastSound local (16), `pHeader->Sounds + Sound` with `(pSound + 1)->BankOffset` (20), the test written `>=` with the
-// arms swapped (18), `Sound + 1 < NumSounds` (18), an Int32 NextOffset or Size, and `/ 2048` for the shifts (no change);
-// the Offset update through an Offset local (colgap order 51 masked, 15 with registers masked).
-// (asm25, 2026-11-16) With NumBytes stored first, as the original has it, the BankOffset reload comes back, but
-// NumSectors is then computed in the difference's own register (`shr eax, 0Bh; add eax, 2; mov edi, eax`) with no
-// `mov esi, ecx` copy: `pRequest->NumBytes = Size = NextOffset - pSound->BankOffset;` (104 masked against this one's
-// 19), `pRequest->NumBytes = NextOffset; pRequest->NumBytes -= pSound->BankOffset;` with NumSectors read from the
-// member (72), `pRequest->NumBytes = NextOffset - pSound->BankOffset;` with Offset and Sector next (67), and
-// `Size = NextOffset; Size -= ...; pRequest->NumBytes = Size;` (104). So the store-first order also needs Size to
-// stay a separate range from NumSectors, and none of these keeps it.
-// (asm24, 2026-11-16) A greedy and a beam (width 6) search over 339 volatile-read, KeepIt and dead-read probes of the
-// locals and member reads: nothing below 15 masked (the volatile reads 15-23).
-// (wl14b, 2026-11-16) Why no form of this shape can win the tie: pSound and NextOffset are both defined once in each
-// arm (the same blocks, so the same 48), and in the join block (w 2, n 14) pSound has two references (the two
-// BankOffset reads, 112) where NextOffset has three (the sub's use, the sub's result coalesced into it and the copy to
-// Size, 168), so NextOffset or Size is always coloured ahead of pSound and takes eax on the all-zero tie. The original
-// therefore needs one of: the sub's result coalesced into Size instead of NextOffset (NextOffset then 104 < 160), which
-// cl only does when NextOffset is still used after that statement (a dead bDebug read of NextOffset is folded before
-// the allocator: no change in the colour log); an ecx preference for the first of NextOffset/Size; or that range
-// interfering with an eax range coloured before it (tv294, Malloc's result, prio 224, isn't live there). Measured, no
-// closer: volatile reads of NextOffset (95 masked, frame changes), of pSound->BankOffset in Size (62) or in the Offset
-// update (66; in the colgap order 65, the same colour lines as the plain reload), and the whole join tail written in
-// both arms (not cross-jumped back: 401 bytes). PC-only, so libGTASA has no location list for this function.
-// (asm4, 2026-11-15) In sweep10's NumBytes-first order the exact need is pSound coloured before Size: Size (336, order
-// 252) is first with every register free and takes eax on the all-zero tie, so pSound needs 337 or more (it has 160:
-// four more def/uses in the join block) or Size an ecx preference. No-code probes leave it: KeepIt round pSound,
-// NextOffset or BankOffset (66 masked, as the plain order), a false bDebug flag's dead def of pSound, Size or NextOffset
-// at any of the join's statements (55: the flag's join changes the code, so it outlives some pass that shapes it). In the
-// draft's own order below the same dead defs are 19 against its 15. Also no closer: NumBytes assigned the difference (54-57), `NextOffset -=`
-// (66), NumSectors as a copy of Size (66), NextOffset as a ternary with pSound after it (59; 31 with NumBytes first),
-// `pSound[1].BankOffset` for the next offset in its arm (pSound only +12 in the colour log: 20).
-// (colgap, 2026-11-15) Computed with #2451's model (per-block hook). Written Size; NumSectors; `pRequest->NumBytes =
-// Size;`; Offset; Sector, the case-2 tail is the original's shape: Size still live at NumSectors' copy, so the shift
-// chain goes to NumSectors (`mov esi, eax; ...; shr esi; add esi, 2`), and the store before the Offset update forces
-// the BankOffset reload. Its colour log: NumSectors 336 esi, Sector 280 edi, then NextOffset 216 (order 197) -> eax,
-// Size 168 follows it by preference, pSound 160 (order 202) -> ecx: the original's registers swapped. All three are
-// in the join block (w 2, n 14, 56 points per def/use); NextOffset costs 6 there (the sub's temporary is coalesced
-// into it: sub def+use and the copy to Size), pSound 4 (two BankOffset reads); both get the same 20 + 28 in the arms.
-// So pSound needs ONE more def/use in the join block (160 -> 216, a tie it wins on order 202 > 197), or NextOffset one
-// fewer. A probe store of pSound there confirmed it (pSound eax, NextOffset ecx, Size ecx), but the original has
-// exactly two pSound reads there, and Size computed in each arm (248 vs 148), pSound set before the if (77) or Size
-// assigned in the arms and `Size -= ...` (256 vs 152) are further off. That form is 65 masked against this one's 19
-// (the swap carries into later temporaries), so it isn't kept.
-// (sweep10, 2026-11-15) The original stores NumBytes straight after Size (`mov [ebx-12h], ecx` comes before
-// BankOffset's reload `mov edx, [eax]`, which that store forces as it may alias). Written so (`pRequest->NumBytes =
-// Size;` after Size, or NumBytes assigned the difference) the colour log has pSound's priority 104 -> 160 from the
-// second read, but Size (336) is coloured first and takes eax on an all-zero tie, NextOffset (216) follows it into
-// eax by preference and pSound gets ecx (264 bytes: one byte of size moves every branch). The original has Size and
-// NextOffset in ecx, pSound in eax and NumSectors in esi by a copy (`mov esi, ecx`) where cl computes it in Size's
-// register: Size, the first of them coloured, has to prefer ecx (a negative ecx entry in its pick line, which only a
-// copy to or from an ecx range gives) for the rest to follow (#2451); no statement order of the three tried gives it
-// one.
-// (free1, 2026-11-13) Still 19 instructions off (sequence diff). The colour log shows why: NextOffset (prio 216) is
-// coloured long before pSound (prio 104) and takes eax on an all-zero tie, so pSound gets ecx; the original needs
-// pSound coloured first (or NextOffset kept out of eax). No change from: Size assigned in each arm and `Size -=
-// pSound->BankOffset` after, Size computed in each arm (S1's per-arm copies, with or without NextOffset), pSound set
-// once ahead of the test, or pSound set first in both arms. All 12 orders of the NumBytes/NumSectors/Offset/Sector
-// statements: the base order (19) is best; NumBytes stored first gives the original's BankOffset reload but 39-113 off.
-// (tri, 2026-11-13) Triage, first difference by the stage that decides it: allocator: pSound/NextOffset swap eax/ecx in
-// case 2's else arm.
-// 131 bytes differ, at the same size. The original has pSound in eax and the size in ecx in the else of the case 2
-// branch, and reuses ecx for the bank slot in case 3. About 8 forms of the size computation tried, and each moved
-// registers around the function.
-// (gp3d, statement-level batch variants) 117 -> 19 differing instructions (nd.py): the next sound's offset read as
-// Sounds[Sound + 1] and first in its arm, the Offset update after NumSectors and the NumBytes store after Sector.
-// Left: pSound and NextOffset swap eax/ecx in that arm, so the size lands in eax and BankOffset isn't reread. The
-// original's own order (NumBytes stored right after Size, then Offset) is 40-113 off in every combination with these.
-// (asm2, 2026-11-15) An identity inline probe round pSound, NextOffset, Size or BankOffset in the join block, `pSound =
-// pSound;`, `Size = NextOffset; Size -= ...`, `-BankOffset + NextOffset`, a BankOffset local and Int32 casts: all 15
-// masked, the same IL.
 void CAEBankLoader::readAudioStreams()
 {
     for (int i = 0; i < 50; i++)
@@ -291,26 +205,22 @@ void CAEBankLoader::readAudioStreams()
 
                     tBankHeader *pHeader = (tBankHeader *)pRequest->pData;
                     tSound *pSound;
-                    UInt32 NextOffset;
 
                     if (pRequest->Sound < pHeader->NumSounds - 1)
                     {
-                        NextOffset = pHeader->Sounds[pRequest->Sound + 1].BankOffset;
                         pSound = &pHeader->Sounds[pRequest->Sound];
+                        pRequest->NumBytes = pHeader->Sounds[pRequest->Sound + 1].BankOffset - pSound->BankOffset;
                     }
                     else
                     {
                         pSound = &pHeader->Sounds[pRequest->Sound];
-                        NextOffset = m_pBankLookupData[pRequest->Bank].NumBytes;
+                        pRequest->NumBytes = m_pBankLookupData[pRequest->Bank].NumBytes - pSound->BankOffset;
                     }
 
-                    UInt32 Size = NextOffset - pSound->BankOffset;
-
-                    UInt32 NumSectors = (Size >> 11) + 2;
+                    UInt32 NumSectors = (pRequest->NumBytes >> 11) + 2;
                     pRequest->Offset += pSound->BankOffset + sizeof(tBankHeader);
                     UInt32 Sector = pRequest->Offset >> 11;
 
-                    pRequest->NumBytes = Size;
                     CMemoryMgr::Free(pRequest->pBuffer);
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
@@ -342,8 +252,6 @@ void CAEBankLoader::readAudioStreams()
         }
     }
 }
-
-#endif
 
 tBankLookup *CAEBankLoader::GetBankLookup(UInt16 BankID)
 {
