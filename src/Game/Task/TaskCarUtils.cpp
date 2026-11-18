@@ -1194,6 +1194,30 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd33, 2026-11-18) Unchanged (1/1), notes. The Steam oracle (VC10, 677940, certain), compared with stack offsets
+// masked over the water block (bIsInWater's test to the boat test) and over the road-height select before it:
+// - Android's plain `pVehicle->GetPosition().z` in fMinHeight gives Steam's water block exactly (67 instructions), and
+//   the road-height select and its copies (54) too. hd16's address-first pVehPos gives 13 lines off there: Steam
+//   tests the matrix and adds 0x30 to the matrix register (`test edi, edi; je; add edi, 30h`), where the pointer form
+//   gives `lea eax, [edi + 30h]; test; jne`. So the water pointer's text is Android's, and pVehPos is contradicted.
+// - Steam doesn't inline CPlaceable::GetRight (a call to 41db90 at both sites), so it can't show the null arm's store.
+// - VC10 gives the same water bytes for these, so Steam can't choose between them: a `const CVector &` of the position
+//   taken for fMinHeight only, `CPlaceable::GetPosition()`, a const CVehicle *, split declarations, `1` for 1.0f,
+//   `GetRight().z * fSidePos`, and `(GetPosition().z - GetHeightAboveRoad())` or `(fSidePos * GetRight().z)`
+//   bracketed. Under cl 13 (on hd29's middle base, 10/3) the first six give 10/3. Every bracket in fMinHeight is
+//   worse there: 16/9 or 17/10, even one around the whole right-hand side (which reorders fSidePos's x87 code), and
+//   `(GetPosition().z)` 103/24. No bracket moves the logged priorities ($T51576, the water pointer, stays 9).
+// - Used in both statements, a `const CVector &` is 54 lines off Steam (28/25 in cl 13), and a copy is 40 (281/41).
+// - The gravity block's else arm: Steam has the same `lea; test; jne; lea` select as the first GetPosition. Android's
+//   plain getter gives VC10 a load in each arm instead (11 lines off), and hd16's pPos takes pPed into edi (25 off).
+//   The then-arm's two statements swapped, the compare reversed, `+ step * -0.008f` and `m_vecMoveSpeed = CVector(0,
+//   0, 0)` don't reach Steam's. The else's two statements swapped give the select, with ecx and edx swapped (28 off).
+// - Steam's jump table puts PULLOUT and CLOSE_OUTSIDE on one target, as Android's one arm, and lays the cases out as
+//   CLOSE_OUTSIDE/PULLOUT, LOCKED, OPEN_OUTSIDE, CLOSE_INSIDE, GETIN, GETOUT. That order costs cl 13 nothing (this
+//   draft stays 1/1, the plain getters stay 67/64; the cases reversed are 45/45) and brings VC10 from 365 to 337
+//   masked lines off with the plain getters. It isn't applied, as Android's order is the text we have.
+// Steam backs Android's water and road-height text, so the water pointer's missing priority (9 where 13 is needed)
+// most likely comes from outside the water block.
 // (hd32, 2026-11-18) Unchanged (1/1), notes. Matched precedents for the null arm, scanned in the compact exe:
 // - After `test r, r; je/jne`, on the path where r is 0, a matched game function stores a zero dword as an immediate
 //   379 times and as r 38 times (some of the 38 store the pointer's own value, not a constant).
