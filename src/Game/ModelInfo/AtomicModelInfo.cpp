@@ -197,7 +197,7 @@ CTimeInfo *CTimeInfo::FindOtherTimeModel(const char *pName)
 
     uint32 key = CKeyGen::GetUppercaseKey(otherName);
 
-    for (i = 0; i < 20000; i++)
+    for (i = 0; i < NUM_MODEL_INFOS; i++)
     {
         pModelInfo = CModelInfo::GetModelInfo(i);
         if (pModelInfo)
@@ -211,7 +211,7 @@ CTimeInfo *CTimeInfo::FindOtherTimeModel(const char *pName)
         }
     }
 
-    if (i == 20000)
+    if (i == NUM_MODEL_INFOS)
         return NULL;
 
     m_otherModel = i;
