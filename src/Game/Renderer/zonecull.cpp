@@ -283,7 +283,7 @@ void CCullZones::Update()
         {
             if (FindPlayerPed(-1)->IsAlive())
             {
-                FindPlayerPed(-1)->SetWantedLevelNoDrop(5);
+                FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL5);
             }
         }
         break;
