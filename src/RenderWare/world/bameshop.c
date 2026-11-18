@@ -898,6 +898,22 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
    With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
    `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
+/* (hd17, 2026-11-18) Still 88 / 36. The inlining is not what differs. In the logging VC6's log this function is 2772
+   nodes, and its only expanded callee is TriStripBinEntryArrayDestroy (158, go=1 against a budget of 5544).
+   TriStripBinEntryArrayCreate (365), TriStripMarkTriUsed (546) and TriStripFollow (789) have no caller lines: each is
+   175 or more with two callers (this function and TriStripStripTrisExhaustive), so VC6 never offers them. That gives
+   the exe's calls (one Create, one MarkTriUsed, two Follow) and the inlined Destroy whatever this body's size. The
+   size only matters for TriStripMeshGenerate (1249, budget 2498), which must keep the call: the body has to stay over
+   2498 nodes, the sp2 limit. So the 36 masked lines are colouring and what follows from it: the zero in ecx through
+   the first EDGEAVAIL pair, currentAttempt in ebp, bestOffset in eax in the arms, and the late layout's copy of the
+   else's join. Not kept (ranked as here): explicit `!= NULL` / `== FALSE` / `NULL !=` forms of EDGEAVAIL give this
+   form's bytes (VC6 folds them before the constant temporaries); `used != TRUE` 400 masked (diff lines);
+   bestOffset or both unsigned, currentAttempt `register` give the same bytes, an RwUInt8 currentAttempt is worse; a
+   100-variant sweep of the select's four forms and bestSize = 0 at five places each (pass top, else top, after the
+   bin search, after the chain, after trisUsedTemp) gives nothing below 88 / 36: the if/else select at the pass top
+   with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
+   top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
+   off. The cacheOffset / trisUsedTemp order changes nothing. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
