@@ -1098,7 +1098,7 @@ RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
     }
 
     /* streams before 3.4.0.1 keep the surface properties in the geometry, for its materials' defaults */
-    if (version < 0x34001)
+    if (version < rwLIBRARYVERSION34001)
     {
         if (RwStreamRead(stream, &geom, sizeof(geom)) != sizeof(geom))
         {
@@ -1250,7 +1250,7 @@ RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
         return NULL;
     }
 
-    if (version < 0x34001)
+    if (version < rwLIBRARYVERSION34001)
     {
         _rpMaterialSetDefaultSurfaceProperties(&surfProps);
     }
@@ -1261,7 +1261,7 @@ RpGeometry *RpGeometryStreamRead(RwStream *streamArg)
         return NULL;
     }
 
-    if (version < 0x34001)
+    if (version < rwLIBRARYVERSION34001)
     {
         _rpMaterialSetDefaultSurfaceProperties(NULL);
     }

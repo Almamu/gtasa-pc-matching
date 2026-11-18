@@ -48,6 +48,8 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
     Int16 Segment, NumSegments;
     Int32 StartRed, StartGreen, StartBlue, StartAlpha;
     Int32 EndRed, EndGreen, EndBlue, EndAlpha;
+    // FAKEMATCH (#3324): libGTASA's DWARF declares the eight interpolated colours Int32 (lines 64/65); with Int32 the
+    // packing differs from the first ftol on (253 bytes), so they're bytes here
     UInt8 StartRedI, StartGreenI, StartBlueI, StartAlphaI;
     UInt8 EndRedI, EndGreenI, EndBlueI, EndAlphaI;
 

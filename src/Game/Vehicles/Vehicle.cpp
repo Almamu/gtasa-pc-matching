@@ -1384,6 +1384,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
 void CVehicle::ProcessDelayedExplosion()
 {
+    // FAKEMATCH (#3324): libGTASA's DWARF declares OldDelayedExplosion UInt32 (line 2396); UInt32 is 66 bytes off
     UInt16 OldDelayedExplosion = DelayedExplosion;
     if (OldDelayedExplosion == 0)
         return;

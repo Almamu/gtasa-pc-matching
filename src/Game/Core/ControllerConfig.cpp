@@ -32,7 +32,7 @@ void CControllerConfigManager::MakeControllerActionsBlank()
     int TypeOfController;
     int ActionNum;
 
-    for (TypeOfController = KEYBOARD; TypeOfController < 4; TypeOfController++)
+    for (TypeOfController = KEYBOARD; TypeOfController < MAX_WAYS_OF_CONTROL; TypeOfController++)
     {
         for (ActionNum = 0; ActionNum < NUM_OF_CONTROLLER_ACTIONS; ActionNum++)
         {
@@ -43,7 +43,7 @@ void CControllerConfigManager::MakeControllerActionsBlank()
 
 eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
 {
-    for (int ButtonNo = 0; ButtonNo < 16; ButtonNo++)
+    for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
         if (!(m_NewJoyState.rgbButtons[ButtonNo] & 0x80) && (m_OldJoyState.rgbButtons[ButtonNo] & 0x80))
             return (eJOY_BUTTONS)(ButtonNo + 1);
@@ -53,7 +53,7 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
 
 eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
 {
-    for (int ButtonNo = 0; ButtonNo < 16; ButtonNo++)
+    for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
         if ((m_NewJoyState.rgbButtons[ButtonNo] & 0x80) && !(m_OldJoyState.rgbButtons[ButtonNo] & 0x80))
             return (eJOY_BUTTONS)(ButtonNo + 1);
@@ -68,7 +68,7 @@ void CControllerConfigManager::SaveSettings(int FileHandle)
         int ControllerAction;
         int ControlNum;
 
-        for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
+        for (ControlNum = KEYBOARD; ControlNum < MAX_WAYS_OF_CONTROL; ControlNum++)
         {
             for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
             {
@@ -90,13 +90,13 @@ bool CControllerConfigManager::LoadSettings(int FileHandle)
     {
         char FirstLine[50];
         CFileMgr::Read(FileHandle, FirstLine, 29);
-        if (strncmp(FirstLine, TopLineEmptyFile, 26) == 0)
+        if (strncmp(FirstLine, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) == 0)
         {
             FileIsValid = false;
         }
         else
         {
-            CFileMgr::Seek(FileHandle, 0, 0);
+            CFileMgr::Seek(FileHandle, 0, SEEK_SET);
             CFileMgr::Read(FileHandle, (char *)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
         }
     }
@@ -108,7 +108,7 @@ bool CControllerConfigManager::LoadSettings(int FileHandle)
         int ControlNum;
 
         ControlNum = KEYBOARD;
-        while (ControlNum < 4)
+        while (ControlNum < MAX_WAYS_OF_CONTROL)
         {
             ControllerAction = 0;
             while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
@@ -116,20 +116,20 @@ bool CControllerConfigManager::LoadSettings(int FileHandle)
                 CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
                 if (CheckControllerAction != ControllerAction)
                     return false;
-                CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), 1);
+                CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), SEEK_CUR);
                 ControllerAction++;
             }
             ControlNum++;
         }
 
-        CFileMgr::Seek(FileHandle, 4, 0);
+        CFileMgr::Seek(FileHandle, sizeof(SettingsVersionNumber), SEEK_SET);
         ControlsManager.MakeControllerActionsBlank();
 
-        for (ControlNum = KEYBOARD; ControlNum < 4; ControlNum++)
+        for (ControlNum = KEYBOARD; ControlNum < MAX_WAYS_OF_CONTROL; ControlNum++)
         {
             for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
             {
-                CFileMgr::Seek(FileHandle, 4, 1);
+                CFileMgr::Seek(FileHandle, sizeof(ControllerAction), SEEK_CUR);
                 CFileMgr::Read(FileHandle,
                                (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
                                sizeof(CControllerConfig));
@@ -271,7 +271,7 @@ void CControllerConfigManager::InitDefaultControlConfiguration()
     SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, '[', KEYBOARD);
     SetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, ']', KEYBOARD);
 
-    for (int ControllerType = 0; ControllerType < 4; ControllerType++)
+    for (int ControllerType = 0; ControllerType < MAX_WAYS_OF_CONTROL; ControllerType++)
     {
         m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
         m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = false;
@@ -619,48 +619,48 @@ void CControllerConfigManager::StoreMouseButtonState(eMouseButtons MouseButton, 
 
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber)
 {
-    if (ButtonPress != 0)
+    if (ButtonPress != NO_JOYBUTTONS)
     {
         CPad *pPad = CPad::GetPad(PadNumber);
         if (pPad)
         {
             switch (ButtonPress)
             {
-            case 16:
+            case JOYBUTTON_SIXTEEN:
                 pPad->PCTempJoyState.DPadLeft = 255;
                 break;
-            case 15:
+            case JOYBUTTON_FIFTHTEEN:
                 pPad->PCTempJoyState.DPadDown = 255;
                 break;
-            case 14:
+            case JOYBUTTON_FOURTEEN:
                 pPad->PCTempJoyState.DPadRight = 255;
                 break;
-            case 13:
+            case JOYBUTTON_THIRTEEN:
                 pPad->PCTempJoyState.DPadUp = 255;
                 break;
-            case 12:
+            case JOYBUTTON_TWELVE:
                 if (PadNumber == 1)
                     pPad->PCTempJoyState.Start = 255;
                 break;
-            case 11:
+            case JOYBUTTON_ELEVEN:
                 pPad->PCTempJoyState.ShockButtonR = 255;
                 break;
-            case 10:
+            case JOYBUTTON_TEN:
                 pPad->PCTempJoyState.ShockButtonL = 255;
                 break;
-            case 9:
+            case JOYBUTTON_NINE:
                 pPad->PCTempJoyState.Select = 255;
                 break;
-            case 8:
+            case JOYBUTTON_EIGHT:
                 pPad->PCTempJoyState.RightShoulder1 = 255;
                 break;
-            case 7:
+            case JOYBUTTON_SEVEN:
                 pPad->PCTempJoyState.LeftShoulder1 = 255;
                 break;
-            case 6:
+            case JOYBUTTON_SIX:
                 pPad->PCTempJoyState.RightShoulder2 = 255;
                 break;
-            case 5:
+            case JOYBUTTON_FIVE:
                 pPad->PCTempJoyState.LeftShoulder2 = 255;
                 break;
             }
@@ -672,16 +672,16 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
             {
                 switch (ButtonPress)
                 {
-                case 4:
+                case JOYBUTTON_FOUR:
                     pPad->PCTempJoyState.ButtonSquare = 255;
                     break;
-                case 3:
+                case JOYBUTTON_THREE:
                     pPad->PCTempJoyState.ButtonCross = 255;
                     break;
-                case 2:
+                case JOYBUTTON_TWO:
                     pPad->PCTempJoyState.ButtonCircle = 255;
                     break;
-                case 1:
+                case JOYBUTTON_ONE:
                     pPad->PCTempJoyState.ButtonTriangle = 255;
                     break;
                 }
@@ -690,16 +690,16 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
             {
                 switch (ButtonPress)
                 {
-                case 4:
+                case JOYBUTTON_FOUR:
                     pPad->PCTempJoyState.ButtonTriangle = 255;
                     break;
-                case 3:
+                case JOYBUTTON_THREE:
                     pPad->PCTempJoyState.ButtonSquare = 255;
                     break;
-                case 2:
+                case JOYBUTTON_TWO:
                     pPad->PCTempJoyState.ButtonCross = 255;
                     break;
-                case 1:
+                case JOYBUTTON_ONE:
                     pPad->PCTempJoyState.ButtonCircle = 255;
                     break;
                 }
@@ -748,13 +748,13 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
             }
         }
 
-        // camera modes: no enum in the DWARF, and PC tests them in this order
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 7 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 8 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 51 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 34 ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == 46)
+        // PC tests the camera modes in this order
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
             InFirstPersonMode = true;
         }
@@ -1160,48 +1160,48 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwI
 
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber)
 {
-    if (ButtonPress != 0)
+    if (ButtonPress != NO_JOYBUTTONS)
     {
         CPad *pPad = CPad::GetPad(PadNumber);
         if (pPad)
         {
             switch (ButtonPress)
             {
-            case 16:
+            case JOYBUTTON_SIXTEEN:
                 pPad->PCTempJoyState.DPadLeft = 0;
                 break;
-            case 15:
+            case JOYBUTTON_FIFTHTEEN:
                 pPad->PCTempJoyState.DPadDown = 0;
                 break;
-            case 14:
+            case JOYBUTTON_FOURTEEN:
                 pPad->PCTempJoyState.DPadRight = 0;
                 break;
-            case 13:
+            case JOYBUTTON_THIRTEEN:
                 pPad->PCTempJoyState.DPadUp = 0;
                 break;
-            case 12:
+            case JOYBUTTON_TWELVE:
                 if (PadNumber == 1)
                     pPad->PCTempJoyState.Start = 0;
                 break;
-            case 11:
+            case JOYBUTTON_ELEVEN:
                 pPad->PCTempJoyState.ShockButtonR = 0;
                 break;
-            case 10:
+            case JOYBUTTON_TEN:
                 pPad->PCTempJoyState.ShockButtonL = 0;
                 break;
-            case 9:
+            case JOYBUTTON_NINE:
                 pPad->PCTempJoyState.Select = 0;
                 break;
-            case 8:
+            case JOYBUTTON_EIGHT:
                 pPad->PCTempJoyState.RightShoulder1 = 0;
                 break;
-            case 7:
+            case JOYBUTTON_SEVEN:
                 pPad->PCTempJoyState.LeftShoulder1 = 0;
                 break;
-            case 6:
+            case JOYBUTTON_SIX:
                 pPad->PCTempJoyState.RightShoulder2 = 0;
                 break;
-            case 5:
+            case JOYBUTTON_FIVE:
                 pPad->PCTempJoyState.LeftShoulder2 = 0;
                 break;
             }
@@ -1213,16 +1213,16 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPre
             {
                 switch (ButtonPress)
                 {
-                case 4:
+                case JOYBUTTON_FOUR:
                     pPad->PCTempJoyState.ButtonSquare = 0;
                     break;
-                case 3:
+                case JOYBUTTON_THREE:
                     pPad->PCTempJoyState.ButtonCross = 0;
                     break;
-                case 2:
+                case JOYBUTTON_TWO:
                     pPad->PCTempJoyState.ButtonCircle = 0;
                     break;
-                case 1:
+                case JOYBUTTON_ONE:
                     pPad->PCTempJoyState.ButtonTriangle = 0;
                     break;
                 }
@@ -1231,16 +1231,16 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPre
             {
                 switch (ButtonPress)
                 {
-                case 4:
+                case JOYBUTTON_FOUR:
                     pPad->PCTempJoyState.ButtonTriangle = 0;
                     break;
-                case 3:
+                case JOYBUTTON_THREE:
                     pPad->PCTempJoyState.ButtonSquare = 0;
                     break;
-                case 2:
+                case JOYBUTTON_TWO:
                     pPad->PCTempJoyState.ButtonCross = 0;
                     break;
-                case 1:
+                case JOYBUTTON_ONE:
                     pPad->PCTempJoyState.ButtonCircle = 0;
                     break;
                 }
@@ -1368,7 +1368,7 @@ void CControllerConfigManager::AffectPadFromMouse()
 
 void CControllerConfigManager::ClearSimButtonPressCheckers()
 {
-    for (int ControllerType = 0; ControllerType < 4; ControllerType++)
+    for (int ControllerType = 0; ControllerType < MAX_WAYS_OF_CONTROL; ControllerType++)
     {
         m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
         m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = false;
@@ -2233,7 +2233,7 @@ void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAct
 char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action,
                                                                            eContSetOrder OrderSet)
 {
-    for (int ControllerTypes = KEYBOARD; ControllerTypes < 4; ControllerTypes++)
+    for (int ControllerTypes = KEYBOARD; ControllerTypes < MAX_WAYS_OF_CONTROL; ControllerTypes++)
     {
         if (ConfigurationForAction[Action][ControllerTypes].m_uiSetOrder == OrderSet)
         {
@@ -2584,10 +2584,10 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
     bool FoundMatch;
     bool FoundLower;
 
-    for (OrderToSet = FIRST; OrderToSet < 5; OrderToSet++)
+    for (OrderToSet = FIRST; OrderToSet < NUM_OR_ORDER_STATES; OrderToSet++)
     {
         FoundMatch = false;
-        for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
+        for (ArrayIn = KEYBOARD; ArrayIn < MAX_WAYS_OF_CONTROL; ArrayIn++)
         {
             if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder == OrderToSet)
                 FoundMatch = true;
@@ -2595,7 +2595,7 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
         FoundLower = false;
         if (!FoundMatch)
         {
-            for (ArrayIn = KEYBOARD; ArrayIn < 4; ArrayIn++)
+            for (ArrayIn = KEYBOARD; ArrayIn < MAX_WAYS_OF_CONTROL; ArrayIn++)
             {
                 if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder > OrderToSet &&
                     ConfigurationForAction[Action][ArrayIn].m_uiSetOrder != NO_ORDER_SET)

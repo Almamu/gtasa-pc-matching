@@ -4366,8 +4366,8 @@ void CPhysical::ProcessCollision()
             LineEnd = GetMatrix() * Line.m_vecEnd;
 
             pWheelColPoints[SuspensionLine].SetNormal(CVector(0.0f, 0.0f, 1.0f));
-            pWheelColPoints[SuspensionLine].SetSurfaceTypeA(60);
-            pWheelColPoints[SuspensionLine].SetSurfaceTypeB(1);
+            pWheelColPoints[SuspensionLine].SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+            pWheelColPoints[SuspensionLine].SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
             pWheelColPoints[SuspensionLine].SetDepth(0.0f);
 
             float GhostRoadHeight = CCarCtrl::FindGhostRoadHeight(pVeh);

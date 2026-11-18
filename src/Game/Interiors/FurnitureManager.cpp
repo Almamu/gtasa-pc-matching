@@ -168,7 +168,7 @@ void FurnitureManager_c::Exit()
 {
     m_furnitureEntityPool.RemoveAll();
 
-    for (int32 i = 0; i < 9; i++)
+    for (int32 i = 0; i < MAX_NUM_INTERIOR_TYPES; i++)
         m_groups[i].Exit();
 }
 
