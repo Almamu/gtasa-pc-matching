@@ -1194,6 +1194,26 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd37, 2026-11-18) Unchanged (1/1), notes. What a block's "ranges" are, from hd35's block hook with each referred
+// range's name added and C2's `constants` lines: every integer-class range an IL operand in the block names, whatever
+// its reference weighs. Besides the register candidates that's the constant temporaries (all print `tv0`: id 1 is the
+// 0 of every `m_pMat` null test, refs 0; id 29 the exception state 4, refs 1; ids 20-24 the anim-id compares at the
+// bike test, refs 0) and memory locals (vecOffset's pieces, refs 0 in the gravity load block). Not there: the vcall's
+// this and vtable temporaries and the integer copies of floats (`mov ecx, [eax + 8]; mov [esp + 48h], ecx`), which come
+// after colouring. So a codeless range is a constant used as an immediate or a memory local named in an existing
+// instruction. Each select arm here is one instruction (`$T = m_pMat + 30h` or `$T = p + 4`, offsets folded into the
+// address), so neither has one to add, and the use blocks only gain a range from an extra statement.
+// - One more range in a block that pAnim lives through also costs pAnim a point, so the water pointer's +4 and the
+//   gravity pointer's +1 take pAnim from 30 to 27 unless the range is pAnim's own.
+// - tv1778 (30) is referred to only in the GETOUT case block (5 ranges, refs 6), where pAnim has refs 8: one more range
+//   there would give pAnim 38 against tv1778's 36, one fewer 22 against 24.
+// Each family tried with the other two priorities forced (so a right fix alone gives 0), raw count: gravity else arm
+// as `CPlaceable::GetPosition()`, a const CPlaceable * or CPed *, a named float, braces, `+ 0.0f`, a whole
+// m_vecMoveSpeed, `+ GetTimeStep() * -0.008f` (Android), the step initialised, the test flipped (7-29; 7 is the plain
+// arm's), a reference before the store (4), a copy (gravity 20, 7); water as a const reference (renames the $T, 9), a
+// copy, `(&...)->z`, a const CVehicle *, a CPlaceable * (67, unchanged); pAnim side: Android's vecDiffToBlend, the bike
+// fBlendDelta initialised with no else, the GETOUT case's t taken from fXBlend, computed first or fXBlend last (70-481);
+// tv0 side: matCar or matPed from `*p->m_pMat`, Android's SetRotateZOnly(m_fCurrentHeading) (120-129). None is 0.
 // (hd35, 2026-11-18) Unchanged (1/1), notes. The priorities forced in a scratch cl 13 C2 (a hook on the sorted insert,
 // 107270f9, that sets a range's +0Ch), on Android's plain getters at both sites (67/64 stock), first colouring only:
 // - water $T (9 -> 13), gravity $T (12 -> 13) and pAnim (30 -> 31): 0 lines, 0 bytes, with nothing else changed. pAnim
