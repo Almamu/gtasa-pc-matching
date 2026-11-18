@@ -7563,10 +7563,12 @@ float fSeaplaneMinHeightAboveWater = -2.0f;
 // PC passes true to the DW cameras, tries the roof only when the ground isn't found, and compares FixedCoors.z with
 // the ground in MOVIECAM18 and 19. The four angles are DEGTORAD(60), (190), (145) and (28): Android's decimals for 190
 // and 28 are a bit off (0x40543b68 and 0x3efa35de where the data has ...67 and ...dd).
-// FAKEMATCH (#2246): MOVIECAM16, 18 and 19's distance test as two ifs where Android has one joined by ||: the code is the
-// same, but with || each one's return false is sunk into the function's last one and its jump goes to the front of the
-// epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the original keeps
-// MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check)
+// MOVIECAM16, 18 and 19's distance test is two ifs, as libGTASA's columns show: the > test's vcmpe is at its condition's
+// start with the constant at the > (15766, 15866 and 15917 [9 29]; these ifs give [13 33], the neighbours' -4), where
+// Android's one test joined by || puts the vcmpe at the || ([33 62/63]). The < test has no row of its own (line 0). The
+// ARM code is the same either way, but with || each return false is sunk into the function's last one and its jump goes
+// to the front of the epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the
+// original keeps MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check).
 bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
 {
     CVector FixedCoors, Speed;
