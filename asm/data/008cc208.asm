@@ -31,15 +31,6 @@ extern aPrint_redbook:byte
 extern aRights:byte
 extern aTransfer_nonsdmi:byte
 extern aTransfer_sdmi:byte
-public unk_8cc278
-public unk_8cc27c
-public unk_8cc280
-public unk_8cc284
-public unk_8cc288
-public unk_8cc28c
-public unk_8cc290
-public unk_8cc294
-public unk_8cc298
 _DATA segment byte public use32 'DATA'
 dd offset aPlay
 dd offset aPrint_redbook
@@ -69,23 +60,5 @@ dd offset aDrmheader_cid
 dd offset aDrmheader_securityversion
 dd offset aDrmheader_contentdistributor
 dd offset aDrmheader_subscriptioncontentid
-unk_8cc278:
-db 00h,00h,0C0h,040h
-unk_8cc27c:
-db 0Ah,0D7h,0E3h,03Fh
-unk_8cc280:
-db 00h,00h,00h,040h
-unk_8cc284:
-db 00h,00h,010h,0C1h
-unk_8cc288:
-db 00h,00h,00h,03Fh
-unk_8cc28c:
-db 00h,00h,00h,040h
-unk_8cc290:
-db 00h,00h,040h,0C0h
-unk_8cc294:
-db 00h,00h,080h,03Fh
-unk_8cc298:
-db 00h,00h,00h,040h
 _DATA ends
 end

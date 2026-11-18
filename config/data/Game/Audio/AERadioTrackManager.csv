@@ -12,6 +12,6 @@ address,source,symbol,size,fill
 85f3a8,src/Game/Audio/AERadioTrackManager.cpp,??_C@_07OMPCPLJB@FEA_MP3?$AA@,8,00
 85f3b0,src/Game/Audio/AERadioTrackManager.cpp,??_C@_07HDKMLHIJ@FEA_NON?$AA@,8,00
 8a4788,src/Game/Audio/AERadioTrackManager.cpp,_$S2,28,00
-8cb6f8,src/Game/Audio/AERadioTrackManager.cpp,?AERadioTrackManager@@3VCAERadioTrackManager@@A,880,00
+8c8b88,src/Game/Audio/AERadioTrackManager.cpp,?gRadioAdverts@@3PAHA,12000,00
 8cba68,src/Game/Audio/AERadioTrackManager.cpp,?OldPlayTime@?1??Service@CAERadioTrackManager@@QAEXH@Z@4HA,4,00
 b62c74,src/Game/Audio/AERadioTrackManager.cpp,_HEADER_CONST_1_50,24,00

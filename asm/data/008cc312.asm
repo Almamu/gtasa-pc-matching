@@ -29,21 +29,6 @@ extern aSelectVehicle:byte
 extern aSelected:byte
 extern aSetCameraTarget:byte
 extern aWait:byte
-public unk_8cc2a4
-public unk_8cc2a8
-public unk_8cc2ac
-public unk_8cc2b0
-public unk_8cc2b4
-public unk_8cc2b8
-public unk_8cc2bc
-public unk_8cc2c0
-public unk_8cc2c4
-public unk_8cc2cc
-public unk_8cc2d0
-public unk_8cc2e8
-public unk_8cc300
-public unk_8cc30c
-public unk_8cc310
 public unk_8cc380
 public gbCineyCamMessageDisplayed
 public unk_8cc384
@@ -195,38 +180,7 @@ public unk_8ccc6c
 public unk_8ccc70
 public unk_8ccc74
 _DATA segment byte public use32 'DATA'
-unk_8cc2a4:
-db 00h,00h,04h,0C2h
-unk_8cc2a8:
-db 09Ah,099h,019h,03Fh
-unk_8cc2ac:
-db 09Ah,099h,019h,03Fh
-unk_8cc2b0:
-db 00h,00h,0A8h,041h
-unk_8cc2b4:
-db 09Ah,099h,099h,03Fh
-unk_8cc2b8:
-db 0CDh,0CCh,0CCh,03Dh
-unk_8cc2bc:
-db 0CDh,0CCh,0CCh,03Dh
-unk_8cc2c0:
-db 01h,00h,00h,00h
-unk_8cc2c4:
-db 00h,00h,080h,03Fh,00h,00h,080h,03Fh
-unk_8cc2cc:
-db 029h,05Ch,08Fh,03Dh
-unk_8cc2d0:
-db 00h,00h,00h,00h,00h,00h,00h,00h,09Ah,099h,099h,03Eh,0CDh,0CCh,0CCh,03Eh
-db 047h,03h,080h,03Fh,00h,00h,00h,03Fh
-unk_8cc2e8:
-db 00h,00h,00h,00h,00h,00h,00h,03Fh,09Ah,099h,099h,03Eh,00h,00h,080h,03Fh
-db 047h,03h,080h,03Fh,00h,00h,080h,03Fh
-unk_8cc300:
-db 033h,033h,093h,03Fh,00h,00h,080h,03Fh,09Ah,099h,059h,03Fh
-unk_8cc30c:
-db 00h,00h,0C8h,0C2h
-unk_8cc310:
-db 02h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h
 dd offset aDoNothing
 dd offset aNewActor
 dd offset aMoveActor
