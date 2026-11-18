@@ -84,15 +84,6 @@
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// Android's is inline in PedModelInfo.h, comparing with 0 (which gives neg/sbb in place of the copy's setne, 474600);
-// it's defined here for the same reason as CCamera's script helpers below
-// FAKEMATCH (#3046): libGTASA has this body in PedModelInfo.h (line 94); defined here, likely to steer the header's
-// symbol counts
-inline bool CPedModelInfo::GetFlag(uint32 type)
-{
-    return m_flags & (1 << type);
-}
-
 // hud.cpp's width of the help message box
 extern float textBoxWidth;
 
@@ -1016,46 +1007,6 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
     return -1;
 }
 
-
-// Android has these inline in Camera.h; the original emits its copies of them from this file (474560 to 474580, 474870,
-// 4748a0), and they stay out of Camera.h, whose contents CStats::ConstructStatLine,
-// cHandlingDataMgr::LoadHandlingData and CEventHandler::ComputePotentialPedCollideResponse are sensitive to
-// (docs/symptoms/2026-11-09-1440-a-header-flips-two-reloads.md).
-// ProcessCommands2300To2399 calls the first two out of line.
-// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 969); defined here, likely to steer the header's symbol
-// counts
-inline bool CCamera::IsCamTrackScriptRunning()
-{
-    return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
-}
-
-// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1004); defined here, likely to steer the header's symbol
-// counts
-inline bool CCamera::IsCamMoveScriptRunning()
-{
-    return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
-}
-
-// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1010); defined here, likely to steer the header's symbol
-// counts
-inline void CCamera::PersistLookAt(bool bSet)
-{
-    m_bPersistCamLookAt = bSet;
-}
-
-// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1011); defined here, likely to steer the header's symbol
-// counts
-inline void CCamera::PersistPosition(bool bSet)
-{
-    m_bPersistCamPos = bSet;
-}
-
-// FAKEMATCH (#3044): libGTASA has this body in camera.h (line 1012); defined here, likely to steer the header's symbol
-// counts
-inline void CCamera::PersistFOV(bool bSet)
-{
-    m_bPersistFOV = bSet;
-}
 
 // this is what emits this file's copies of CCamera's PersistLookAt, PersistPosition, PersistFOV,
 // IsCamTrackScriptRunning and IsCamMoveScriptRunning, CPhysical's SetMass, GetMass, SetTurnMass and GetTurnMass,

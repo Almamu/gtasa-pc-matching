@@ -71,8 +71,8 @@ public:
     CColModel *GetHitColModel() { return m_pHitColModel; }
     void SetCanDriveCars(uint32 drives) { m_drivesWhichCars = drives; }
     bool CanPedDriveCars(uint32 type) { return (m_drivesWhichCars & (1 << type)) ? true : false; }
-    // Android's is inline here; script12.cpp defines it (see CCamera::IsCamTrackScriptRunning there)
-    bool GetFlag(uint32 type);
+    // Android compares with 0, which gives neg/sbb in place of the setne of script12.cpp's copy (474600)
+    bool GetFlag(uint32 type) { return m_flags & (1 << type); }
     void SetFlags(uint32 flags) { m_flags = flags; }
     void SetRadioStations(int32 radio1, int32 radio2)
     {

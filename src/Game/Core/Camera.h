@@ -775,8 +775,8 @@ public:
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
-    // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
-    const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
+    // Android declares it with no body, and libGTASA has none: Sprite.cpp, its only user, defines it (copy 70cdd0)
+    const CMatrix &GetViewMatrix() const;
     void UpdateViewMatrix() { m_viewMatrix.Update(); }
     CVector *GetGameCamPosition();
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
@@ -803,13 +803,11 @@ public:
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed *pPed);
     void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
-    // Android's are inline here; script12.cpp defines them, as it's what emits their copies (474560 to 474580, 474870,
-    // 4748a0)
-    bool IsCamTrackScriptRunning();
-    bool IsCamMoveScriptRunning();
-    void PersistLookAt(bool bSet);
-    void PersistPosition(bool bSet);
-    void PersistFOV(bool bSet);
+    bool IsCamTrackScriptRunning() { return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime; }
+    bool IsCamMoveScriptRunning() { return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime; }
+    void PersistLookAt(bool bSet) { m_bPersistCamLookAt = bSet; }
+    void PersistPosition(bool bSet) { m_bPersistCamPos = bSet; }
+    void PersistFOV(bool bSet) { m_bPersistFOV = bSet; }
     float GetAverageCameraSpeed() { return m_CameraAverageSpeed; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);
@@ -847,10 +845,11 @@ public:
     const CVector &GetRightFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_RIGHT]; }
     const CVector &GetBottomFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_BOTTOM]; }
     const CVector &GetTopFrustumNormal() const { return m_vecFrustumNormals[FRUSTUM_TOP]; }
-    const CVector *GetFrustumWorldNormals() const { return m_vecFrustumWorldNormals; }
-    const CVector *GetFrustumWorldNormals_Mirror() const { return m_vecFrustumWorldNormals_Mirror; }
-    const float *GetFrustumPlaneOffsets() const { return m_fFrustumPlaneOffsets; }
-    const float *GetFrustumPlaneOffsets_Mirror() const { return m_fFrustumPlaneOffsets_Mirror; }
+    // Android declares these with no body, and libGTASA has none: Entity.cpp, their only user, defines them
+    const CVector *GetFrustumWorldNormals() const;
+    const CVector *GetFrustumWorldNormals_Mirror() const;
+    const float *GetFrustumPlaneOffsets() const;
+    const float *GetFrustumPlaneOffsets_Mirror() const;
     bool IsSphereVisible(const CVector &posn, float radius, const CMatrix *pMat)
     {
         CVector vecCentre(posn.x, posn.y, posn.z);

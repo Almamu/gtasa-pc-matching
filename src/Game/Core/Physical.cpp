@@ -552,6 +552,12 @@ void CPhysical::SkipPhysics()
     }
 }
 
+// declared in Physical.h with no body, as Android's is: the original reads the bit through a bool, shr then test
+inline bool CPhysical::GetUsesCollisionRecords() const
+{
+    return m_nPhysicalFlags.bUsesCollisionRecords;
+}
+
 void CPhysical::AddCollisionRecord(CEntity *pEntity)
 {
     m_nPhysicalFlags.bCollidedThisFrame = true;
