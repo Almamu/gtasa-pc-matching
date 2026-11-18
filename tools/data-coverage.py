@@ -12,7 +12,8 @@ and C's commons) is looked for where the build already sends its symbols: a symb
 the name the readied object gives it (a funclet's table is _eh_funcinfo_<function>) goes through the file's
 config/aliases/ row or the map to the asm's label, and the section's start is the address most of them agree on. One
 nothing aliases is looked for by its bytes in what asm/ has, its relocations filled in where they go outside it, and
-taken where they're found once (a .CRT$XCU entry by its initialiser). Then its bytes are compared with the original's,
+taken where they're found once (a .CRT$XCU entry by its initialiser), or, found more than once (a string that ends
+another, GUIDs of the same value), where its object's section before it of the same name ends, if they're there. Then its bytes are compared with the original's,
 each relocation's target worked out as the link would (a placed function's section from the map, another data
 section's start, an alias or a label), and a .bss section only has to fall inside the asm's .bss. A section with a
 symbol the build sends elsewhere than the rest differs (its order isn't the original's), and two found on the same bytes
@@ -350,6 +351,7 @@ def measure(show=None):
 
     # then by bytes alone, for what nothing aliases, relocations filled in where they don't point into the section
     asm_bytes = {}
+    ambiguous = {}
     for address, size, _, out in asm_ranges:
         if initialised(address):
             asm_bytes[address] = read(address, size)
@@ -384,6 +386,29 @@ def measure(show=None):
                 break
         if len(found) == 1:
             bases[key] = (found[0], "by bytes")
+        elif found:
+            ambiguous[key] = want
+
+    # bytes found more than once (a string that ends another, GUIDs with the same value): taken where the object's
+    # section before it, in section order and of the same name, ends, if they're there, as the linker lays a file's
+    # sections out in that order
+    if ambiguous:
+        by_object = collections.defaultdict(list)
+        for key, entries in sections.items():
+            for entry in entries:
+                by_object[entry["stem"], entry["obj"].sections[entry["index"]]["name"]].append((entry["index"], key))
+        for found_in in by_object.values():
+            found_in.sort()
+            for (_, before), (_, key) in zip(found_in, found_in[1:]):
+                if key not in ambiguous or before not in bases:
+                    continue
+                section = sections[key][0]["obj"].sections[sections[key][0]["index"]]
+                n = section["flags"] >> 20 & 0xf
+                align = 1 << (n - 1) if n else 16
+                at = -(-(bases[before][0] + sections[before][0]["size"]) // align) * align
+                want = ambiguous[key]
+                if in_asm(at, len(want)) and read(at, len(want)) == want:
+                    bases[key] = (at, "by order")
 
     # second pass: compare
     results = {}
