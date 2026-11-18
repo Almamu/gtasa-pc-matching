@@ -815,6 +815,24 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd34, 2026-11-18) Still 88 / 36. The used flags' memory compares are not a spelling, and not the field's type:
+   - libGTASA's DWARF has TriBinEntry as declared here: tri, edge[3], next, prev, used and used2 as RwBool, adjCount
+     as RwUInt8 (no bitfield, no char). libGTASA has no macro info, so EDGEAVAIL's own text isn't there.
+   - The matched functions of this file compile the same `!p->used` text both ways. TriStripMarkTriUsed (75a250)
+     tests `tri->edge[i]->tri1 && tri->edge[i]->tri1 != tri && !tri->edge[i]->tri1->used` as `cmp eax, edi; ...;
+     cmp dword ptr [eax + 18h], edi`, with the zero in edi (newTri's NULL, live there). TriStripFollow (75a370)
+     expands EDGEFREE2 and EDGEFREE, this file's macros of EDGEAVAIL's shape, as `mov ecx, [eax + 1Ch]; test ecx,
+     ecx` for the first term (into the term's own result register) and `cmp dword ptr [eax + 1Ch], 0` for the
+     second (eax holds tri2 and becomes its result, ecx holds the first term), in one expression.
+   - So one IL compare gives all three: `cmp [mem], reg` where a register holds the zero, `cmp [mem], 0` (here,
+     where the term's result register is the pointer's) and `mov r, [mem]; test r, r` otherwise. hd17's `!= NULL`,
+     `== FALSE` and `NULL !=` forms fold to the same IL, and `used != TRUE` isn't the test.
+   - The exe's first pair also uses the zero as the second term's false value: `cmp eax, ecx; je L; cmp [eax + 18h],
+     ecx; jne L; mov ecx, 1; L: add edx, ecx`, where the first term has `xor edx, edx`. So the zero's piece ends in
+     the first pair because it becomes that term, which is VC6's own coalescing once the zero has ecx there.
+   What's left is hd33's: the zero has to get ecx from the pass top through the bin search to the first pair, and
+   currentAttempt ebp through the first two tests, which is colouring. The region growth at 10745670 isn't hooked
+   yet. */
 /* (hd33, 2026-11-18) Still 88 / 36. The logging VC6's colour log, read for this draft and for the pass-top if/else
    select (85 / 40). A range's logged prio is the sum, over the `block` lines, of the block's `weight` (already the
    loop weight times its range count) times the range's `uses` refs, less the weight of each block it's `live`
