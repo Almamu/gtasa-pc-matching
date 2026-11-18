@@ -273,11 +273,16 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
 }
 
 // Matched (asm11, 2026-11-16) with two dead flag blocks, FAKEMATCH #2740: asm8's block at the top (below) for the
-// address sum's wrap, and a dead read of LoopStartOffset after `LoopStartOffset *= 2;` and the call, which keeps the
+// address sum's wrap, and a dead read of LoopStartOffset after `LoopStartOffset *= 2;` and the call (now a dead store, below), which keeps the
 // doubled value a def of LoopStartOffset, coloured in edi: `add edi, edi; push edi` with no scratch pick, so the two
 // stores after it take the original's edx/ecx. `LoopStartOffset * 2` passed directly (or `*=` with nothing reading it
 // after) is a scratch temporary: `lea edx, [edi + edi]`. Without the top block 15 bytes are off, without the read 9
 // masked instructions. The notes below are from before.
+// (fm-2740, 2026-11-18) The dead read's flag is gone: `pLoopTimes[VirtualChannel] = LoopStartOffset;` after the
+// if/else, a store the next statements overwrite (dead-store eliminated, no code), also keeps the doubled value a def
+// of LoopStartOffset and matches. Not it: the same store inside the else arm after the call (77 bytes), the -1 arm
+// as `= LoopStartOffset`, a ternary, `!=` first, `-1 ==`, a UInt32 local, the result stored back in LoopStartOffset,
+// LoopStartTime declared -1, or pLoopTimes written -1 (or the offset) first and overwritten in an `if (!= -1)`.
 // (asm8, 2026-11-16) The address sum's order is a wrap: tv301 (slot offset) and tv303 (base) are 2 apart, so with the
 // slot at tv1022 or tv1023 the base's rank wraps past 1024 and the slot is added first. A dead flag block ahead of the
 // loop of 48 `pSoundLengths[i] = pLoopTimes[i] * pSoundLengths[i];` (i = 0..47; 7 temporaries each, slot 1020) and one
@@ -420,13 +425,11 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
                                     .Sounds[pSettings->SoundIDs[VirtualChannel]]
                                     .Frequency,
                                 1);
-                            // FAKEMATCH (#2740): a dead read, folded away with no code, that keeps the doubled offset
-                            // in LoopStartOffset's own register (`add edi, edi`).
-                            bool bDebugLoop = false;
-                            if (bDebugLoop)
-                                pSoundLengths[0] = LoopStartOffset;
                         }
 
+                        // FAKEMATCH (#2740): a dead store, overwritten below with no call between, that keeps the
+                        // doubled offset in LoopStartOffset's own register (`add edi, edi`).
+                        pLoopTimes[VirtualChannel] = LoopStartOffset;
                         pSoundLengths[VirtualChannel] = SoundLength;
                         pLoopTimes[VirtualChannel] = LoopStartTime;
                         continue;
