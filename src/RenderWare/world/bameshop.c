@@ -867,6 +867,28 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
      `(RwInt32)` casts or `!= NULL && == FALSE` (88 / 36), or `tri ? !used : 0` (246 / 147) don't give it. The function
      top (the zeroed locals, the free lists, the bin heads, before TriStripBinEntryArrayCreate) already matches: the
      first difference is at the pass top, 7598bb. */
+/* (hd44, 2026-11-18) Still 88 / 36, notes. Android's `bestOffset = 0;` read against the exe, on the pass-top
+   if/else select (85 / 40):
+   - The exe assigns bestOffset in every arm of the chain. Arm 3 is `xor eax, eax; jmp 759c46`, and the two inner
+     if/elses are `setg al; inc eax` (2 or 1) and `setle al` (0 or 1), so both of their arms are written. With every
+     arm kept, Android's `= 0` at the pass top (ahead of the select or after bestSize) is dead and gives this form's
+     bytes (85 / 40), so it can't be what makes bestOffset live in the chain's tests.
+   - The liveness needs an arm that doesn't write it, and each costs code the exe has: arm 3 left empty is 190 / 79
+     (the `xor eax, eax` arm becomes a memory store), the inner `= 0` arm left empty 186 / 50 (the setle goes, and
+     the 0 is stored to bestOffset's slot), both 200 / 53. Android's whole pass (bestSize, trisUsedTemp and the select
+     after the chain, `offset = cacheOffset`, `<= 3`, EDGEFREE2 without `> 0`) is 205 / 117, and with the exe's
+     select and bestSize at the pass top 166 / 85, with either arm empty 288 / 166.
+   - In the one-arm-empty forms the hooked VC6's drops change as hd42 wanted (bestOffset leaves the 17-range set:
+     its top piece goes in the second round's 30-range set), but the zero then takes ebp at the pass top.
+   - A permuter (hd32's, masked count first, with the select and `bestSize = 0` / `bestOffset = 0` moves) from the
+     inner-empty form went 50 -> 43 masked (43 / 80) in its first 500 variants and found nothing better in the five
+     minutes after: the empty arm's store stays.
+   - Other chain spellings on the if/else select: the inner if/elses as `?:` (alone, or the whole else, or the whole
+     chain as one `?:`) 102 / 39; the inner else's `if` lifted into the chain (`else if (e0 > e1) {...} else if (e1 >
+     e2)`) 85 / 40; the chain assigning cacheOffset and `bestOffset = cacheOffset;` after it 83 / 40 (84 / 40 with
+     the copy after trisUsedTemp), and 43 / 4 with hd42's best split forcing (path `......1..1`, its kill skips, ranges
+     66 and 67 last), against 45 / 4 for this select: the arms' register is still edx for eax.
+   So Android's text doesn't supply the liveness either; the region property hd42 found must come from elsewhere. */
 /* (hd42, 2026-11-18) Still 88 / 36, notes. Split forcing (symptom 2026-11-18-1327), on the SDK's if/else select
    (85 / 40). Two hooks on the scratch VC6 C2 send the n-th drop set to the one-by-one split or to the grouping
    (10743bf5), and skip the n-th kill the one-by-one split makes (the kill tuples at 1074560f and 1074563b, the jump
