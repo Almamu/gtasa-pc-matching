@@ -98,7 +98,7 @@ name,label
 ?ms_weaponPedsForPC@CVisibilityPlugins@@2V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
 ?pBuffer@CMirrors@@2PAURwRaster@@A,_ZN8CMirrors7pBufferE
 ?pZBuffer@CMirrors@@2PAURwRaster@@A,_ZN8CMirrors8pZBufferE
-?sub_70f9b0@@YA_NXZ,sub_70f9b0
+?AreStencilShadowsEnabled@@YA_NXZ,sub_70f9b0
 _AudioEngine,AudioEngine
 _HudColour,HudColour
 _RpAtomicClone,_Z13RpAtomicCloneP8RpAtomic
@@ -117,7 +117,7 @@ __local_src_Game_Renderer_specialfx_?AmbientL@?1??Render@C3dMarkers@@SAXXZ@4URwR
 __local_src_Game_Renderer_specialfx_?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,unk_c80434
 __local_src_Game_Renderer_specialfx_?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,unk_c803e8
 __local_src_Game_Renderer_specialfx_?Size@?BH@??Render@CBrightLights@@SAXXZ@4MA,unk_8d5e48
-__local_src_Game_Renderer_specialfx_?unk_8d5e44@?1??Render@C3dMarker@@QAEXXZ@4EA,unk_8d5e44
+__local_src_Game_Renderer_specialfx_?nLastMarkerAlpha@?1??Render@C3dMarker@@QAEXXZ@4EA,unk_8d5e44
 __local_src_Game_Renderer_specialfx__$Ed[?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A],unknown_libname_209
 __local_src_Game_Renderer_specialfx__$Ed[?m_aMarkerArray@C3dMarkers@@2PAVC3dMarker@@A],sub_856bd0
 __local_src_Game_Renderer_specialfx__GAME_ACCELERATION_CONST,unk_c7c738

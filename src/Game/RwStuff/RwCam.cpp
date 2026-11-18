@@ -510,7 +510,8 @@ extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 l
 }
 
 /* Releases up to count textures from the pools, a pool at a time */
-void sub_7305e0(RwInt32 count)
+// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_7305e0)
+void D3DPoolsReleaseTextures(RwInt32 count)
 {
     RwInt32 numEmpty = 0;
 
@@ -583,7 +584,8 @@ extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT forma
 }
 
 /* Releases up to count index buffers from the pools, the large one first */
-void sub_730740(RwInt32 count)
+// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730740)
+void D3DPoolsReleaseIndexBuffers(RwInt32 count)
 {
     RwInt32 numEmpty = 0;
 
@@ -625,7 +627,8 @@ RwInt32 GetIndexBufferPoolsMemoryUsed()
     return gLargeIndexBufferPool.GetMemoryUsed() + total;
 }
 
-void sub_730830()
+// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730830)
+void D3DPoolsInitialise()
 {
     gNumTexturePools = 1;
     gbD3DPoolsEnabled = TRUE;
@@ -635,7 +638,8 @@ void sub_730830()
     gLargeIndexBufferPool.Init(D3DFMT_INDEX16, 0, 16);
 }
 
-void sub_730900()
+// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730900)
+void D3DPoolsShutdown()
 {
     RwInt32 i;
 
@@ -648,7 +652,8 @@ void sub_730900()
     gbD3DPoolsEnabled = FALSE;
 }
 
-void sub_730a00()
+// real name unknown: named from what it does (PC only, the Direct3D resource pools) (was sub_730a00)
+void D3DPoolsClear()
 {
     RwInt32 i;
 
@@ -687,7 +692,8 @@ void IntStack::Push(RwInt32 value)
 }
 
 /* Gives a texture back to the pools, or releases it */
-extern "C" void sub_730b70(IDirect3DTexture9 *pTexture)
+// real name unknown: named from what it does (PC only, the Direct3D resource pools), after gtaD3D9CreateTexture (was sub_730b70)
+extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
 {
     RwInt32 levels = 1;
 
@@ -746,7 +752,8 @@ extern "C" void sub_730b70(IDirect3DTexture9 *pTexture)
 }
 
 /* Gives an index buffer back to the pools, or releases it */
-extern "C" void sub_730d30(IDirect3DIndexBuffer9 *pBuffer)
+// real name unknown: named from what it does (PC only, the Direct3D resource pools), after gtaD3D9IndexBufferCreate (was sub_730d30)
+extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
 {
     if (gbD3DPoolsEnabled)
     {
@@ -777,7 +784,7 @@ extern "C" void sub_730d30(IDirect3DIndexBuffer9 *pBuffer)
 }
 
 /* Nothing calls it */
-RwInt32 sub_730E40()
+RwInt32 D3DPoolsReturn5000() // real name unknown: named from what it does; nothing calls it (was sub_730E40)
 {
     return 5000;
 }

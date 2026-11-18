@@ -246,13 +246,13 @@ void InitUnknownRenderingSubsystem();
 void MessageLoop();
 bool replayNotInProgress();
 void dummy_730AC0(int32);
-void sub_7305e0(int32);
-void sub_730740(int32);
-void sub_730900();
-void sub_730a00();
-void sub_711390();
+void D3DPoolsReleaseTextures(int32);
+void D3DPoolsReleaseIndexBuffers(int32);
+void D3DPoolsShutdown();
+void D3DPoolsClear();
+void ShutdownStencilShadows();
 void CStencilShadows__Process(const CVector &);
-bool sub_710b50(const CVector &);
+bool SetStencilShadowLightDirection(const CVector &);
 
 extern "C" int32 gameTxdSlot;
 int32 gameTxdSlot;
@@ -302,7 +302,7 @@ void CGame::ShutdownRenderWare()
     Scene.world = NULL;
     Scene.camera = NULL;
 
-    sub_730900();
+    D3DPoolsShutdown();
 
     CPostEffects::Close();
 }
@@ -597,7 +597,7 @@ void CGame::Process()
 
         CVector vecShadowDir(CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue] * 2.0f,
                              CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue] * 2.0f, -1.5f);
-        sub_710b50(vecShadowDir);
+        SetStencilShadowLightDirection(vecShadowDir);
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
@@ -764,8 +764,8 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 {
     if (FindPlayerPed(0) && bWait)
     {
-        sub_7305e0(100);
-        sub_730740(200);
+        D3DPoolsReleaseTextures(100);
+        D3DPoolsReleaseIndexBuffers(200);
     }
 }
 
@@ -915,8 +915,8 @@ void CGame::InitialiseWhenRestarting()
 
 void CGame::DrasticTidyUpMemory(bool bWait)
 {
-    sub_7305e0(100);
-    sub_730740(200);
+    D3DPoolsReleaseTextures(100);
+    D3DPoolsReleaseIndexBuffers(200);
 }
 
 bool CGame::Shutdown()
@@ -927,7 +927,7 @@ bool CGame::Shutdown()
     g_waterCreatureMan.Exit();
 
     dummy_730AC0(0);
-    sub_711390();
+    ShutdownStencilShadows();
 
     CPlantMgr::Shutdown();
     CGrassRenderer::Shutdown();
@@ -1029,7 +1029,7 @@ bool CGame::Shutdown()
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();
-    sub_730a00();
+    D3DPoolsClear();
 
     return true;
 }

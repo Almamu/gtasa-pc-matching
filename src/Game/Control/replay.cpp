@@ -62,7 +62,7 @@ extern bool8 unk_c3efab;
 extern bool8 unk_b6ec20;
 extern uint32 unk_a43240;  // CReplay::Display's frame counter
 
-void sub_721d30();
+void EndSnapShot();
 void ApplyPanelDamageToCar(uint32, CAutomobile *, bool);
 // defined in RpAnimBlendClump.cpp, declared only as friends of CAnimBlendClumpData
 CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *pClump, CAnimBlendAssociation **pp2ndAnim,
@@ -1884,14 +1884,14 @@ void CReplay::PlayBackThisFrame()
 // Equivalent: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
 // and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
 // cracked exe, so these are rewritten bytes.
-// Not dual (solo32, 2026-11-14): Steam's 464970 calls 75a5f0 straight after sub_721d30's counterpart (74e180), a call
+// Not dual (solo32, 2026-11-14): Steam's 464970 calls 75a5f0 straight after EndSnapShot's counterpart (74e180), a call
 // 1.0 doesn't have; the rest is VC10's instruction for instruction (docs/symptoms/2026-11-12-1223).
 void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
 {
     if (Mode != 0)
         return;
 
-    sub_721d30();
+    EndSnapShot();
     unk_97fb30 = CamMode;
     Mode = 1;
     unk_97fb2c = CamX;

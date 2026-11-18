@@ -218,7 +218,7 @@ void FlushObrsPrintfs();
 void RenderFontBuffer();
 void SecuromStateDisplay();
 void SetLightsWithTimeOfDayColour(RpWorld *pWorld);
-void sub_7113b0();
+void RenderStencilShadows();
 
 extern uint16 version_number;
 CRGBA gColourTop;
@@ -713,7 +713,7 @@ void RenderScene()
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
     }
 
-    sub_7113b0();
+    RenderStencilShadows();
 }
 
 void RenderDebugShit()

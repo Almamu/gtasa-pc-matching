@@ -145,7 +145,7 @@ void CameraDestroy(RwCamera *camera);
 void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
 // defined in handy.cpp
 void CreateDebugFont();
-void sub_730830();  // PC only: called before CTxdStore::Initialise
+void D3DPoolsInitialise();  // PC only: called before CTxdStore::Initialise
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
@@ -233,7 +233,7 @@ bool CGame::InitialiseRenderWare()
     RwBBox bbox;
 
     ValidateVersion();
-    sub_730830();
+    D3DPoolsInitialise();
 
     CTxdStore::Initialise();
     CVisibilityPlugins::Initialise();

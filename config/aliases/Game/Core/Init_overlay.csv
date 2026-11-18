@@ -417,7 +417,7 @@ name,label
 ?pAmbient@@3PAURpLight@@A,pAmbient
 ?pDirect@@3PAURpLight@@A,pDirect
 ?pExtraDirectionals@@3PAPAURpLight@@A,pExtraDirectionals
-?sub_730830@@YAXXZ,sub_730830
+?D3DPoolsInitialise@@YAXXZ,sub_730830
 ?version_name@@3PADA,unk_b72c28
 _AudioEngine,AudioEngine
 _RpWorldCreate,_Z13RpWorldCreateP6RwBBox
