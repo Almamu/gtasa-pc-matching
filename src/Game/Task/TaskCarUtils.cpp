@@ -1194,6 +1194,31 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd34, 2026-11-18) Unchanged (1/1), notes. The gravity block's else arm under VC10 against Steam's 677940, stack
+// offsets masked. Steam's arm is `fstp st(1); lea eax, [ecx + 30h]; fstp [edx + 4Ch]; test ecx, ecx; jne; lea eax,
+// [edx + 4]; fld [eax + 8]`: the select's default address comes before the speed store, and the null test after it.
+// - Android's plain getter (with any of these, all the same bytes): a `const CVector &` or `const CVector *` taken
+//   after the store, a CPlaceable cast, braces, a comma expression, a ternary GetPosition in Placeable.h. VC10 copies
+//   the load into both arms of the getter (`je; fld [ecx + 38h]; add ecx, 30h; ...; fld [edx + 0Ch]; lea ecx, [edx +
+//   4]`), 11 lines off.
+// - The getter's reference or pointer taken BEFORE the store (`const CVector &pos = pPed->GetPosition();
+//   m_vecMoveSpeed.z = ...; vecOffset.z = pos.z;`) gives the select, but with pPed in ecx and m_pMat in edx (28).
+// - hd16's pPos with its select BEFORE the store (`CVector *pPos = &m_pMat->GetTranslate(); if (!m_pMat) pPos = ...;
+//   m_vecMoveSpeed.z = ...; vecOffset.z = pPos->z;`) is 2 lines off: only the store's place, after the select instead
+//   of inside it. It takes the whole function from 365 to 298 lines off Steam (274 with Steam's case order and one
+//   PULLOUT/CLOSE_OUTSIDE arm), the closest any form has been.
+// - The default address before the store and the test after it (the draft's form, or `CVector *pPos = ...; store; if
+//   (!m_pMat) ...`) gives Steam's order exactly, but VC10 then keeps pPed in edi after the block, where Steam has
+//   pAnim (25 lines here, 562 in all).
+// Under cl 13 the pre-store select is 5/3 on this draft (the compact exe tests m_pMat before the store and takes the
+// address after it, which is this draft's order) and 52/5 on the Steam-backed base below. So no form gives both
+// exes, and the forms Steam prefers are as invented as pPos.
+// The Steam-backed base (Android's plain water getter, Steam's case order, one PULLOUT/CLOSE_OUTSIDE arm, this draft's
+// gravity pPos and pad) is 49/3 in cl 13: fXBlend's slot moves (0x48 for 0x3c, the two-arm reference hd16's s1 note
+// found) and the call arm's registers follow the water pointer. Its logged priorities are the plain-water base's
+// (water pointer 9, gravity pPos 16, pAnim 31 against tv1778's 30). With the gravity else arm as Android's plain getter
+// it's 109/64 (pAnim 30, tied again); with the pre-store select 52/5, or 52/4 with the test after the store. The
+// water pointer stays at 9 in all of them, so the gravity arm's spelling doesn't reach it.
 // (hd33, 2026-11-18) Unchanged (1/1), notes. The Steam oracle (VC10, 677940, certain), compared with stack offsets
 // masked over the water block (bIsInWater's test to the boat test) and over the road-height select before it:
 // - Android's plain `pVehicle->GetPosition().z` in fMinHeight gives Steam's water block exactly (67 instructions), and
