@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "script.h"
 #include "carctrl.h"
 #include "garages.h"
@@ -9,7 +10,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
-#include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"

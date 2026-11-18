@@ -25,9 +25,10 @@ inline const CMatrix &CCamera::GetOldMatrix() const
     return m_cameraMatrixOld;
 }
 
-RwRaster *g_pRaster;
-RwMatrix *g_pMatrix;
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 RwIm3DVertex *g_pVertex3d;
+RwMatrix *g_pMatrix;
+RwRaster *g_pRaster;
 uint32 g_rwFlags;
 int g_numTris;
 int g_numVertices;

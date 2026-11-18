@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "Object.h"
 #include "BreakObject.h"
 #include "CutsceneObject.h"
@@ -10,7 +11,6 @@
 #include "../Control/script.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
-#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/TimeCycle.h"
 #include "../Effects/fx.h"
@@ -84,10 +84,11 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
-uint16 CObject::nNoTempObjects;
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
+bool CObject::bArea51SamSiteDisabled;
 int16 CObject::nBodyCastHealth = 1000;
 float CObject::fDistToNearestTree = 999999.9f;
-bool CObject::bArea51SamSiteDisabled;
+uint16 CObject::nNoTempObjects;
 bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
 CObject::CObject()

@@ -27,6 +27,7 @@ import collections
 import csv
 import importlib
 import os
+import re
 import struct
 import sys
 
@@ -43,6 +44,8 @@ PADDING = 16
 COMDAT_KINDS = ("string", "constant", "vtable", "rtti", "comdat")
 DATA_FIELDS = ["address", "source", "symbol", "size", "fill"]
 LABEL_FIELDS = ["label", "base", "offset"]
+# a draft's conditional, which can change what a file's own section has (not the word in a comment)
+DRAFT = re.compile(r"^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif)\b.*\bNONMATCHING\b", re.M)
 
 
 def alignment(section):
@@ -64,7 +67,7 @@ def row_symbol(entry, key, matching):
     if entry["kind"] in COMDAT_KINDS + ("eh",):
         named = [s for s in symbols if s["value"] == 0 and not s["name"].startswith("$")]
     else:
-        if "NONMATCHING" in open(os.path.join(ROOT, entry["source"]), errors="replace").read():
+        if DRAFT.search(open(os.path.join(ROOT, entry["source"]), errors="replace").read()):
             return None
         named = sorted((s for s in symbols if not s["name"].startswith(("$", "."))),
                        key=lambda s: (s["value"], s["storage"] != coff.EXTERNAL))

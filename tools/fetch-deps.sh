@@ -34,4 +34,8 @@ fetch vc6 vs6sp5.exe https://archive.org/download/vcpp5/vs6sp5.exe \
   10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
 fetch vc6 vcpp5.exe https://archive.org/download/vcpp5/vcpp5.exe \
   96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
+# the Windows Media Format 9 Series SDK, for wmsdkidl.h's GUIDs and wmsdk.h's strings (the game's osw/video code
+# includes them with initguid.h): Microsoft's own download, kept by the Wayback Machine
+fetch wmfsdk9 WMFormatSDK.exe https://web.archive.org/web/20060106061547id_/http://download.microsoft.com/download/0/9/6/096c0a87-9edc-40a5-9ebc-ee8e3605ddb2/WMFormatSDK.exe \
+  50b703ab27f03fc9e909f3ff9707cf6a81d7054bb0a761324b4b5df0b97131d5
 # zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)

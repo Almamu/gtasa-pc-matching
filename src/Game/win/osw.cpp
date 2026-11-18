@@ -3607,7 +3607,9 @@ UInt32 sub_747140(const Int8 *p)
 
 // FAKEMATCH (#2950): sub_744DC0 is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
 // among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
-// placeholder name, and `__fastcall` passes its object in ecx as `this` would be.
+// placeholder name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
+// those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
+// (journal 2026-11-18-2144).
 char __fastcall sub_744DC0(const char *p)
 {
     return *p;

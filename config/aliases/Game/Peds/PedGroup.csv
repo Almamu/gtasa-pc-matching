@@ -73,8 +73,6 @@ name,label
 ?IsPlayer@CPed@@QBE_NXZ,_ZNK4CPed8IsPlayerEv
 ?IsSimpleTask@CTaskComplex@@UBE_NXZ,_ZNK12CTaskComplex12IsSimpleTaskEv
 ?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,_ZN16IKChainManager_c6LookAtEPcP4CPedP7CEntityiiP5RwV3dhfiih
-?MI_GANG_DRINK@@3GA,MI_GANG_DRINK
-?MI_GANG_SMOKE@@3GA,MI_GANG_SMOKE
 ?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,_ZNK15CPedGroupPlacer14PlaceChatGroupE8ePedTypeiRK7CVectori
 ?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,_ZNK15CPedGroupPlacer19PlaceFormationGroupE8ePedTypeiRK7CVectori
 ?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,_ZNK15CPedGroupPlacer16PlaceRandomGroupE8ePedTypeiRK7CVectori

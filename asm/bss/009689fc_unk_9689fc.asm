@@ -3,14 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _plugin_253F2FA_TK
-public CCollisionPlugin__ms_currentModel
-public unk_9689e4
-public unk_9689e8
-public unk_9689ec
-public unk_9689f0
-public unk_9689f4
-public unk_9689f8
 public unk_9689fc
 public _ZN14CTempColModels15ms_colModelBBoxE
 public unk_968a18
@@ -80,22 +72,6 @@ public unk_968fe0
 public unk_968fe4
 public unk_968ff4
 _BSS segment byte public use32 'BSS'
-_plugin_253F2FA_TK:
-db 4 dup (?)
-CCollisionPlugin__ms_currentModel:
-db 4 dup (?)
-unk_9689e4:
-db 4 dup (?)
-unk_9689e8:
-db 4 dup (?)
-unk_9689ec:
-db 4 dup (?)
-unk_9689f0:
-db 4 dup (?)
-unk_9689f4:
-db 4 dup (?)
-unk_9689f8:
-db 4 dup (?)
 unk_9689fc:
 db 4 dup (?)
 _ZN14CTempColModels15ms_colModelBBoxE:

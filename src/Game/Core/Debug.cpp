@@ -6,6 +6,12 @@
 
 #include <stddef.h>
 
+// nothing in the original refers to b717d0-b717d3, between gString and the header constants: a placeholder for what's
+// there, defined first so that it comes last
+int32 unk_b717d0;
+char gString[352];
+char gString2[352];
+
 int16 CDebug::ms_nCurrentTextLine;
 
 void SetupExceptionHandler()

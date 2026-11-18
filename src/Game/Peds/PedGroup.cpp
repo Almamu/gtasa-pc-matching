@@ -42,6 +42,9 @@
 #include "../Task/TaskSeekEntity.h"
 #include "../Vehicles/Vehicle.h"
 
+// Android's MI_GANG_DRINK and MI_GANG_SMOKE are ModelIndices.cpp's miCjBearBottle and miCjCiggy (as in TaskGangs.cpp)
+#define MI_GANG_DRINK miCjBearBottle
+#define MI_GANG_SMOKE miCjCiggy
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
 
