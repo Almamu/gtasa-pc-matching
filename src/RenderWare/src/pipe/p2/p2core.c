@@ -4,6 +4,9 @@
 
 #include "../../plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2core.c#1 $";
+
 /* _rxHeapInitialSize (4096) and _rxPipelineMaxNodes (64) are only declared, in rwcore.h, as a C definition has the asm
  * label's own name and the build would have two of it. The asm has the same values. */
 

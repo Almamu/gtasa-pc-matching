@@ -4,6 +4,9 @@
 
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baraster.c#1 $";
+
 #define RWRASTERGLOBAL(var) (RWPLUGINOFFSET(rwRasterGlobals, RwEngineInstance, rasterModule.globalsOffset)->var)
 
 /* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has

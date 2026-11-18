@@ -3,6 +3,9 @@
 #include "pipe/p2/bapipe.h"
 #include "plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/bacamera.c#2 $";
+
 #define RWCAMERAGLOBAL(var) (RWPLUGINOFFSET(rwCameraGlobals, RwEngineInstance, cameraModule.globalsOffset)->var)
 
 /* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has

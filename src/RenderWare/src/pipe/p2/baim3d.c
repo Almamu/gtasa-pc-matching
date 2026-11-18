@@ -5,6 +5,9 @@
 #include "d3d9/im3dpipe.h"
 #include "../../plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/baim3d.c#1 $";
+
 /* The SDK's own baim3d.obj (rwcore.lib) has the game's bytes for every function here, and the same members */
 
 RwModuleInfo _rwIm3DModule;

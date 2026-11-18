@@ -513,3 +513,8 @@ sub_7f6b40,__placed_f7f6b40,0
 sub_7f7100,__placed_f7f7100,0
 sub_7f8160,__placed_f7f8160,0
 aD3d9,__placed_d8e2510,0
+a@@@@IdRenderwareR_11,__placed_d884740,0
+_BackBufferFormats,__placed_d884740,72
+unk_884794,__placed_d884740,84
+_IdentityMatrix,__placed_d884740,96
+unk_8847e0,__placed_d884740,160

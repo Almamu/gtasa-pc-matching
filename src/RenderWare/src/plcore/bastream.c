@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bastream.c#1 $";
+
 /* Android's (balibtyp.h): the file functions go through RwEngineInstance */
 #define RwFopen(_name, _mode) (RWSRCGLOBAL(fileFuncs).rwfopen(_name, _mode))
 #define RwFclose(_fptr) (RWSRCGLOBAL(fileFuncs).rwfclose(_fptr))

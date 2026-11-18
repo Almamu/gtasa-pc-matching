@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
+882fb0,src/RenderWare/tool/anim/rtanim.c,_rcsid,68,00
 8dedec,src/RenderWare/tool/anim/rtanim.c,__rtAnimAnimationFreeListBlockSize,8,00
 c97900,src/RenderWare/tool/anim/rtanim.c,_RtAnimInterpolatorInfoBlockNumEntries,4,00

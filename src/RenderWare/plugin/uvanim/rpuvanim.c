@@ -6,6 +6,9 @@
 #include <rpmatfx.h>
 #include <rpuvanim.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/uvanim/rpuvanim.c#18 $";
+
 /* the material's UV animation extension, at the offset the plugin was registered with */
 #define MATERIALUVANIMEXTFROMMATERIAL(material) \
     ((RpUVAnimMaterialExtension *)(((RwUInt8 *)(material)) + RpUVAnimMaterialGlobals.engineOffset))

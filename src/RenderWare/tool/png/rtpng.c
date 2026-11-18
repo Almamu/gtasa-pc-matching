@@ -5,6 +5,9 @@
 #include <rpcriter.h>
 #include <rtpng.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/png/rtpng.c#1 $";
+
 /* The PNG toolkit (the SDK's tool/png/rtpng.obj in rtpng.lib, which has the game's bytes). Its functions were filed
    under rtbmp's chunk (#355). */
 

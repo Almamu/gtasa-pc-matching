@@ -1,5 +1,8 @@
 #include "effectPipes.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/matfx/rpmatfx.c#1 $";
+
 /* The rest of rpmatfx.c is still in asm (#382) */
 
 static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128;

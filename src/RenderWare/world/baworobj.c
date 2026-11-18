@@ -3,6 +3,9 @@
 
 #include "baworobj.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baworobj.c#1 $";
+
 /* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID,
  * as in bamatlst.c */
 #define rwPLUGIN_ID rwID_WORLDPLUGIN

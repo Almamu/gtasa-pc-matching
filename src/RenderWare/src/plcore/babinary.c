@@ -4,6 +4,9 @@
 
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/babinary.c#1 $";
+
 /* The SDK's babinary.obj (rwcore.lib, stamped 48 build 9044) has the game's bytes for the drafts below, so what differs in
    them is that compiler's against cl 13.00.9466 */
 
