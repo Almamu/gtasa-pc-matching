@@ -8,6 +8,7 @@
 #include "../Core/player.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/CustomCarPlateMgr.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
@@ -249,9 +250,9 @@ RwObject *CVehicleModelInfo::CreateInstance()
         RwFrame *pParentFrame = NULL;
 
         if (m_vehicleType == VEHICLE_TYPE_BIKE || m_vehicleType == VEHICLE_TYPE_BMX)
-            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, 1);
+            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
         else if (m_vehicleType < VEHICLE_TYPE_BOAT)
-            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, 1);
+            pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
 
         if (pParentFrame == NULL)
             pParentFrame = RpClumpGetFrame(pClump);
@@ -563,36 +564,37 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 {
     tHandlingData *pHandling = mod_HandlingManager.GetPointer(m_handlingId);
 
-    if (flags & 0x1000)
+    if (flags & VEHCOMP_FLAT)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_FLAT);
 
-    if (flags & 0x400000)
+    if (flags & VEHCOMP_DONTCULL)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_DONTCULL);
 
-    if (flags & 0x40000)
+    if (flags & VEHCOMP_UNIQUE_MATERIALS)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_UNIQUE_MATERIALS);
 
-    if (flags & 0x80)
+    if (flags & VEHCOMP_FRONT)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_FRONT);
     else
     {
-        if ((flags & 0x100) && ((pHandling->mFlags & MF_IS_VAN) || !(flags & (0x20 | 0x40))))
+        if ((flags & VEHCOMP_REAR) && ((pHandling->mFlags & MF_IS_VAN) || !(flags & (VEHCOMP_LEFT | VEHCOMP_RIGHT))))
             RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_REAR);
-        else if (flags & 0x20)
+        else if (flags & VEHCOMP_LEFT)
             RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_LEFT);
-        else if (flags & 0x40)
+        else if (flags & VEHCOMP_RIGHT)
             RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_RIGHT);
     }
 
-    if ((flags & 0x8000) && ((pHandling->mFlags & MF_IS_HATCHBACK) || (flags & (0x2000 | 0x4000))))
+    if ((flags & VEHCOMP_TOP) &&
+        ((pHandling->mFlags & MF_IS_HATCHBACK) || (flags & (VEHCOMP_REARDOOR | VEHCOMP_FRONTDOOR))))
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_TOP);
 
-    if (flags & 0x2000)
+    if (flags & VEHCOMP_REARDOOR)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_REARDOOR);
-    else if (flags & 0x4000)
+    else if (flags & VEHCOMP_FRONTDOOR)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_FRONTDOOR);
 
-    if (flags & 0x400)
+    if (flags & VEHCOMP_ALPHA)
         RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_ALPHA);
 }
 
@@ -611,7 +613,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
     for (i = 0; pVehicle->pAssocArray[i].pName != NULL; i++)
     {
-        if (pVehicle->pAssocArray[i].flags & (0x8 | 0x200 | 0x20000))
+        if (pVehicle->pAssocArray[i].flags & (VEHCOMP_POSITION | VEHCOMP_EXTRA | VEHCOMP_UPGRADE_POSN))
         {
             RwObjectNameAssoc nameAssoc;
 
@@ -620,7 +622,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
             RwFrameForAllChildren(RpClumpGetFrame((RpClump *)m_pRwObject), FindFrameFromNameWithoutIdCB, &nameAssoc);
             if (nameAssoc.pObject)
             {
-                if (pVehicle->pAssocArray[i].flags & 0x8)
+                if (pVehicle->pAssocArray[i].flags & VEHCOMP_POSITION)
                 {
                     pFrame = (RwFrame *)nameAssoc.pObject;
                     pMatrix = RwFrameGetMatrix(pFrame);
@@ -643,7 +645,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
                     RwFrameDestroy((RwFrame *)nameAssoc.pObject);
                 }
-                else if (pVehicle->pAssocArray[i].flags & 0x20000)
+                else if (pVehicle->pAssocArray[i].flags & VEHCOMP_UPGRADE_POSN)
                 {
                     pFrame = (RwFrame *)nameAssoc.pObject;
                     const int32 id = pVehicle->pAssocArray[i].hierId;
@@ -670,7 +672,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
             }
         }
 
-        if (pVehicle->pAssocArray[i].flags & (0x10000 | 0x100000))
+        if (pVehicle->pAssocArray[i].flags & (VEHCOMP_PARENT_WHEEL | VEHCOMP_PARENT_CLONE))
         {
             RwObjectIdAssoc assoc;
 
@@ -683,7 +685,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
             {
                 if (GetFirstObject(pFrame))
                 {
-                    if (pVehicle->pAssocArray[i].flags & 0x10000)
+                    if (pVehicle->pAssocArray[i].flags & VEHCOMP_PARENT_WHEEL)
                         pParentWheelAtomic = (RpAtomic *)GetFirstObject(pFrame);
                     else
                         pParentCloneAtomic = (RpAtomic *)GetFirstObject(pFrame);
@@ -700,7 +702,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
     {
         RwObjectIdAssoc assoc;
 
-        if (pVehicle->pAssocArray[i].flags & (0x8 | 0x200 | 0x20000))
+        if (pVehicle->pAssocArray[i].flags & (VEHCOMP_POSITION | VEHCOMP_EXTRA | VEHCOMP_UPGRADE_POSN))
         {
             i++;
             continue;
@@ -712,10 +714,10 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
         if (assoc.pObject != NULL)
         {
-            if (pVehicle->pAssocArray[i].flags & 0x10)
+            if (pVehicle->pAssocArray[i].flags & VEHCOMP_DOOR)
                 m_numDoors++;
 
-            if (pVehicle->pAssocArray[i].flags & 0x2)
+            if (pVehicle->pAssocArray[i].flags & VEHCOMP_DAMAGEABLE)
             {
                 RpAtomic *pAtomics[2] = {NULL, NULL};
 
@@ -733,11 +735,11 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
             SetVehicleComponentFlags((RwFrame *)assoc.pObject, pVehicle->pAssocArray[i].flags);
 
-            if (pVehicle->pAssocArray[i].flags & (0x4 | 0x10000))
+            if (pVehicle->pAssocArray[i].flags & (VEHCOMP_WHEEL | VEHCOMP_PARENT_WHEEL))
             {
                 if (pParentWheelAtomic)
                 {
-                    if (!(pVehicle->pAssocArray[i].flags & 0x10000))
+                    if (!(pVehicle->pAssocArray[i].flags & VEHCOMP_PARENT_WHEEL))
                     {
                         pAtomic = RpAtomicClone(pParentWheelAtomic);
                         RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
@@ -745,7 +747,8 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
 
-                        if (pVehicle->pAssocArray[i].hierId != 2 && pVehicle->pAssocArray[i].hierId != 5 &&
+                        if (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF &&
+                            pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF &&
                             (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
                         {
                             pAtomic = RpAtomicClone(pParentWheelAtomic);
@@ -772,7 +775,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                     }
                 }
             }
-            else if ((pVehicle->pAssocArray[i].flags & 0x200000) && pParentCloneAtomic)
+            else if ((pVehicle->pAssocArray[i].flags & VEHCOMP_CLONE) && pParentCloneAtomic)
             {
                 pAtomic = RpAtomicClone(pParentCloneAtomic);
                 RpAtomicSetFrame(pAtomic, (RwFrame *)assoc.pObject);
@@ -784,7 +787,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
     }
 }
 
-static int32 wheelIds[4] = {5, 7, 2, 4};
+static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_RR};
 
 void CVehicleModelInfo::GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms)
 {
@@ -832,7 +835,7 @@ bool IsValidCompRule(int32 rule)
 {
     switch (rule)
     {
-    case 2:
+    case COMPRULE_ONE_OF_IF_RAIN:
         if (CWeather::OldWeatherType != WEATHER_RAINY_COUNTRYSIDE && CWeather::NewWeatherType != WEATHER_RAINY_COUNTRYSIDE &&
             CWeather::OldWeatherType != WEATHER_RAINY_SF && CWeather::NewWeatherType != WEATHER_RAINY_SF)
             return false;
@@ -851,7 +854,7 @@ int32 GetListOfComponentsNotUsedByRules(uint32 mask, int32 numComps, int32 *pArr
     // the first rule's extras (and any extra at all for rule 4, any of the first five) are taken
     if (((mask >> 12) & 0xf) && IsValidCompRule((mask >> 12) & 0xf))
     {
-        if (((mask >> 12) & 0xf) == 4)
+        if (((mask >> 12) & 0xf) == COMPRULE_ANY)
             return 0;
 
         for (i = 0; i < 3; i++)
@@ -906,21 +909,21 @@ int32 ChooseComponent(int32 rule, int32 comps)
 
     switch (rule)
     {
-    case 1:
+    case COMPRULE_ONE_OF:
         numComps = CountCompsInRule(comps);
         rnd = CGeneral::GetRandomNumberInRange(0, numComps);
         return (comps >> (4 * rnd)) & 0xf;
-    case 2:
+    case COMPRULE_ONE_OF_IF_RAIN:
         numComps = CountCompsInRule(comps);
         rnd = CGeneral::GetRandomNumberInRange(0, numComps);
         return (comps >> (4 * rnd)) & 0xf;
-    case 3:
+    case COMPRULE_ONE_OF_OR_NONE:
         numComps = CountCompsInRule(comps);
         rnd = CGeneral::GetRandomNumberInRange(-1, numComps);
         if (rnd == -1)
             return -1;
         return (comps >> (4 * rnd)) & 0xf;
-    case 4:
+    case COMPRULE_ANY:
         return CGeneral::GetRandomNumberInRange(0, 5);
     }
 
@@ -1482,7 +1485,7 @@ void CVehicleModelInfo::SetCarCustomPlate()
 {
     pCustomPlateMaterial = NULL;
     SetCustomCarPlateText(NULL);
-    SetCustomCarPlateDesign(0xff);
+    SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
 
     char plateText[9] = "DEFAULT";
     CCustomCarPlateMgr::GeneratePlateText(plateText, 8);
