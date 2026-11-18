@@ -507,6 +507,11 @@ bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float 
 // docs/decompiling.md; the cracked exe has a jmp at its start): `cmp byte ptr [esi + ebx], 0` has base and index the
 // other way round from cl's `[ebx + esi]`. Otherwise the same (a static ToBeStreamed and no RegionIndex local changed
 // nothing).
+// Not dual (hd19, 2026-11-18): the logic is the same, but Steam's 451780 has MarkRegionsForCoors inlined (its 350.0
+// clamps, a memset of each row, then this loop), where VC10 calls it from this source (0x8d bytes against 0x1ad).
+// VC10 compiles MarkRegionsForCoors itself to Steam's out-of-line 4514f0 byte for byte, which three Steam calls
+// (4546b9, 4546f2, 454791) still go to. VC10 inlines it here only with __forceinline, which cl 13 follows too (1.0
+// calls 44db60); `inline`, or the definition below this function, leaves the call under both.
 void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 {
     Int32 RegionX, RegionY;
@@ -2804,9 +2809,16 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
     bInteriorBeingBuilt = false;
 }
 
+// FAKEMATCH (#3153): CMaths::Max as a ternary, for FindNextNodeWandering's VC10 side only. Android's text calls
+// CMaths::Max (an if/else in Maths.h, as libGTASA's line table has it), which cl 13 compiles the same, but under VC10 it
+// loads the subtraction's x and y the other way round from Steam's 4557c0 (2 bytes, +c7). Probably the re-release's
+// header, not this function (docs/symptoms/2026-11-14-0927).
+static inline float FAKEMATCH_Max(float v1, float v2) { return v1 > v2 ? v1 : v2; }
+
 // Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`
 // where cl has the 5-byte `66 81 3E FF FF`, and the cracked exe has a jmp to a stub there instead (one of the single
-// instructions of docs/decompiling.md's moved functions). Otherwise the same.
+// instructions of docs/decompiling.md's moved functions). Otherwise the same. Dual (hd19, 2026-11-18): VC10 gives
+// Steam's 4557c0 (certain) byte for byte, with the Max above.
 void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
                                       CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound)
 {
@@ -2837,7 +2849,7 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
     // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
     if (!pCurrentNode || pCurrentNode->IsEmpty() ||
         (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
-            CMaths::Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
+            FAKEMATCH_Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
         StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, 999999.9f, false, false, false, false, false);
     else
         StartNode = *pCurrentNode;

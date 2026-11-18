@@ -102,7 +102,9 @@ CAddressInReplayBuffer CReplay::Record;
 uint8 CReplay::Buffers[8][100000];
 // Copying it here is what emits CPlayerInfo's and CPlayerPedData's implicit operator=s (45def0 and 45c4b0), both
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
-// loop (45e1b6). CPlayerPedData's is dual: its bit field copies at 0x34 read an esi that's never set and skip bits
+// loop (45e1b6). It isn't dual (solo35, checked again by hd19 on 2026-11-18): Steam's 462910 (certain) copies a byte at
+// 0x146 (`movzx ecx, byte ptr [edi + 0x146]; mov [esi + 0x146], cl`) that 1.0's CPlayerInfo hasn't, so Steam's class
+// differs, and VC10 from this source is 0x316 bytes against Steam's 0x326. CPlayerPedData's is dual: its bit field copies at 0x34 read an esi that's never set and skip bits
 // 0 to 8 in the compact exe, as the crack nopped the SecuROM check that stood for them (10 nops at 1561d4c in the
 // cracked exe) and our base's maker dropped the nops (config/crack-nops.csv). The rest is cl's, and (steam2) the
 // source compiles with VC10 to Steam's 460b10 (certain) byte for byte, which vouches for the bit copies too (tl1).
