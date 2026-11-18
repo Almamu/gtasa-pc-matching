@@ -2,7 +2,7 @@
 
 **Done:** `.rsrc` is built from `src/Game/win/gta_sa.rc` instead of `asm/rsrc/00cb0000.asm`. The script has the device
 selection dialog (104) that osw.cpp's `DialogFunc` runs, and the icon (group 100, icon 1). The icon is kept as text,
-`gta_sa.ico.hex`. `build.py` writes the `.ico` out next to a copy of the script, runs `rc.exe` and `cvtres.exe` of
+`gta_sa.ico` (a hex dump at first; the maintainer chose a real .ico file). `build.py` writes the `.ico` out next to a copy of the script, runs `rc.exe` and `cvtres.exe` of
 `deps/vc7` (only again when either file changed), and links the object's `.rsrc$01` and `.rsrc$02` as `.rsrc`.
 `git ls-files asm/`: one file fewer.
 

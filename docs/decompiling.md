@@ -10,7 +10,7 @@ The executable is built from `asm/`, one file per function. A function that matc
 leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it always
 was, and only the linker isn't. It has to be `ld`: Microsoft's has no way to place one function or to give it another name.
 The resources aren't in `asm/` either: `src/Game/win/gta_sa.rc` (the device selection dialog and the icon, kept as text in
-`gta_sa.ico.hex`) goes through `rc.exe` and `cvtres.exe` of `deps/vc7`, which give the original's `.rsrc` byte for byte
+`gta_sa.ico`) goes through `rc.exe` and `cvtres.exe` of `deps/vc7`, which give the original's `.rsrc` byte for byte
 once their sections are aligned to 16 bytes, as Microsoft's linker takes them to be.
 
 Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is

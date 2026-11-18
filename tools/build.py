@@ -144,9 +144,9 @@ SECTIONS = [
     (".rsrc", 0xcb0000, ["rsrc/"], [".rsrc$01", ".rsrc$02"]),
 ]
 # the resources: a script rc.exe compiles and cvtres.exe makes an object of, as Microsoft's linker has them do, in place
-# of the asm/ file. Its icon is kept as text, from which the .ico is written next to it
+# of the asm/ file, with its icon
 RESOURCE_SCRIPT = os.path.join(ROOT, "src", "Game", "win", "gta_sa.rc")
-RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico.hex")
+RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
 RESOURCE_FILE = "rsrc/00cb0000.asm"
 RESOURCE_FOLDER = os.path.join(BUILD, "rsrc")
 RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
@@ -304,13 +304,13 @@ def data_section_name(address):
 
 
 def compile_resources():
-    """The resources' object: the script compiled by rc.exe, with the icon written from its text first, and made an
+    """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
     object of by cvtres.exe. Done again only when the script or the icon changed."""
     os.makedirs(RESOURCE_FOLDER, exist_ok=True)
     with open(RESOURCE_SCRIPT, "rb") as f:
         script = f.read()
-    with open(RESOURCE_ICON) as f:
-        icon = bytes.fromhex(f.read())
+    with open(RESOURCE_ICON, "rb") as f:
+        icon = f.read()
     digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
     stamp = RESOURCE_OBJECT + ".sha256"
     if os.path.exists(RESOURCE_OBJECT) and os.path.exists(stamp) and open(stamp).read() == digest:

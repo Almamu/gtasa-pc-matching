@@ -1,6 +1,6 @@
 // The executable's resources (#2746): the device selection dialog osw.cpp's DialogFunc runs when there's more than
 // one monitor, and the icon. rc.exe and cvtres.exe of deps/vc7 give the original's .rsrc from this, the data in the
-// order the resources are here. The icon is gta_sa.ico.hex, which build.py writes out as gta_sa.ico next to this first.
+// order the resources are here. The icon is gta_sa.ico, which build.py copies next to this first.
 #include <windows.h>
 
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
