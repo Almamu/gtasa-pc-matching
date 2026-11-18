@@ -227,8 +227,9 @@ void CTheScripts::UndoEntityInvisibilitySettings()
 }
 // Android's, with PC's differences: 830 (DISPLAY_TEXT) has no line limit, label checks or aspect correction and stores
 // the script's coordinates as they are; 845 and 897 convert with single constants; the flag of 825, 845, 854, 868 and 870
-// is cleared first and set when true; 816 and 817 go through pPlayer. 825 and 854 swap through their own temporary
-// (tagged below).
+// is cleared first and set when true; 816 and 817 go through pPlayer. 845 steps fHeading itself (`+=`/`-=`), where
+// Android sets temp_float: libGTASA's location list has each arm's result in fHeading (D9), none in temp_float, which
+// holds only the 825/854 swaps (an r15c compile of that form gives libGTASA's code and lists)
 Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -242,10 +243,6 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     float MinX, MinY, MinZ;
     float MaxX, MaxY, MaxZ;
     float temp_float;
-    // FAKEMATCH (#2387): temp_swap isn't in libGTASA's DWARF, which has only temp_float for this role (Android swaps
-    // 825's and 854's bounds through temp_float). With temp_float the swap's store goes to temp_float's slot
-    // ([esp+38h], not [esp+3Ch]): 203 bytes differ from +602.
-    float temp_swap;
     Int16 NumberOfEnts;
     Int32 PickupIndex, ActualIndex;
     Int16 GarageIndex;
@@ -432,21 +429,21 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         MaxZ = *(float *)&ScriptParams[5];
         if (MinX > MaxX)
         {
-            temp_swap = MinX;
+            temp_float = MinX;
             MinX = MaxX;
-            MaxX = temp_swap;
+            MaxX = temp_float;
         }
         if (MinY > MaxY)
         {
-            temp_swap = MinY;
+            temp_float = MinY;
             MinY = MaxY;
-            MaxY = temp_swap;
+            MaxY = temp_float;
         }
         if (MinZ > MaxZ)
         {
-            temp_swap = MinZ;
+            temp_float = MinZ;
             MinZ = MaxZ;
-            MaxZ = temp_swap;
+            MaxZ = temp_float;
         }
         LatestCmpFlagResult = FALSE;
         CWorld::FindObjectsIntersectingCube(CVector(MinX, MinY, MinZ), CVector(MaxX, MaxY, MaxZ), &NumberOfEnts, 2,
@@ -548,22 +545,22 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             if (RotationDifference1 < RotationDifference2)
             {
                 if (RotationDifference1 < RotationStep)
-                    temp_float = TargetRotation;
+                    fHeading = TargetRotation;
                 else
-                    temp_float = fHeading + RotationStep;
+                    fHeading += RotationStep;
             }
             else
             {
                 if (RotationDifference2 < RotationStep)
-                    temp_float = TargetRotation;
+                    fHeading = TargetRotation;
                 else
-                    temp_float = fHeading - RotationStep;
+                    fHeading -= RotationStep;
             }
             ObjectHasCollided = FALSE;
             if (ScriptParams[3])
             {
                 TempCoors = pObj->GetPosition();
-                temp_mat.SetRotateZ(DEGTORAD(temp_float));
+                temp_mat.SetRotateZ(DEGTORAD(fHeading));
                 temp_mat.Translate(TempCoors);
                 BBoxVMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMin;
                 BBoxVMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBox().m_vecMax;
@@ -591,10 +588,10 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             }
             else
             {
-                pObj->SetHeading(temp_float * (PI / 180.0f));
+                pObj->SetHeading(fHeading * (PI / 180.0f));
                 pObj->UpdateRwMatrix();
                 pObj->UpdateRwFrame();
-                if (temp_float == TargetRotation)
+                if (fHeading == TargetRotation)
                     LatestCmpFlagResult = TRUE;
             }
         }
@@ -750,21 +747,21 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         MaxZ = *(float *)&ScriptParams[6];
         if (MinX > MaxX)
         {
-            temp_swap = MinX;
+            temp_float = MinX;
             MinX = MaxX;
-            MaxX = temp_swap;
+            MaxX = temp_float;
         }
         if (MinY > MaxY)
         {
-            temp_swap = MinY;
+            temp_float = MinY;
             MinY = MaxY;
-            MaxY = temp_swap;
+            MaxY = temp_float;
         }
         if (MinZ > MaxZ)
         {
-            temp_swap = MinZ;
+            temp_float = MinZ;
             MinZ = MaxZ;
-            MaxZ = temp_swap;
+            MaxZ = temp_float;
         }
         LatestCmpFlagResult = FALSE;
         if (CExplosion::TestForExplosionInArea(ScriptParams[0], MinX, MaxX, MinY, MaxY, MinZ, MaxZ))
