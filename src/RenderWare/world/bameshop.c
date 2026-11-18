@@ -815,6 +815,29 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd35, 2026-11-18) Still 88 / 36. Forced in a scratch copy of the logging VC6 C2. One hook on the sorted insert
+   (10708a6e: ecx = the range, edx = the list) sets a range's priority by its number and the how-manyth insert of it.
+   Others log each set of ranges dropped at once (10743bda), the one-by-one split (107453f8), the region growth
+   (10745670, with the block's source lines and its result) and the kills it makes (1074527d). All on the pass-top
+   if/else select (85 / 40):
+   - The drops: 15 ranges at once with the zero (constant id 1), then 11 with currentAttempt, bestSize, tv1241,
+     tv1251, tv1259, tv1293 and tv1301, then 17 with bestOffset, cacheOffset, trisUsedTemp and pieces of bestSize,
+     tv1241 and tv1251. All three go through the grouping (3 or more). The one-by-one path runs 8 times here,
+     never for currentAttempt, bestOffset or the zero, so 10745670 doesn't decide them in this form.
+   - currentAttempt's first-round priority (-254) forced: -200 and -100 change nothing; at 0 or more it's coloured
+     in round one (154 / 94, 167 / 94).
+   - A greedy search over every insert's priority (+-5000, then +-8 and +-60), one at a time: two of them help.
+     tv1243 (the head's address, round one, -50) put last gives 76; tv1251's piece in the 17-range drop (-48) put
+     last as well gives 70 / 25. With those, tv1251 drops later, with tv1241. Nothing else improved.
+   - What the 25 masked lines left are: the zero at the pass top (`mov [esp + S], 0` for `xor ecx, ecx`) and its
+     compares through the first EDGEAVAIL pair, bestOffset's arm stores (`mov [esp + S], K` for `mov eax, K`), the
+     four memory compares and the else's setg tail.
+   - The zero's pieces (followed by their symbol) all have a weight of 0 or less after its first drop, except two
+     in edi and esi elsewhere. So no colouring order gives it ecx through the pass top: its piece there has no
+     references to weigh. That's the split, not a priority. So the priorities alone don't reach 0, and the
+     theory is incomplete.
+   Next: the zero's piece from the pass top to the first pair. Find which IL references the exe has there that
+   this IL doesn't (hd33: refs 0 in every block of the pass top, the bin search and the first pair). */
 /* (hd34, 2026-11-18) Still 88 / 36. The used flags' memory compares are not a spelling, and not the field's type:
    - libGTASA's DWARF has TriBinEntry as declared here: tri, edge[3], next, prev, used and used2 as RwBool, adjCount
      as RwUInt8 (no bitfield, no char). libGTASA has no macro info, so EDGEAVAIL's own text isn't there.
