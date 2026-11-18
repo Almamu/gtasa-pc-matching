@@ -96,7 +96,7 @@ void CTrailer::ProcessControl()
         m_nNoOfStaticFrames = 0;
     }
 
-    if (GetStatus() == 10 || GetStatus() == 11)
+    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
     {
         m_fSupportMinRatio = MAX(TRAILER_TOWED_MINRATIO, m_fSupportExtension);
     }
@@ -178,7 +178,7 @@ bool CTrailer::BreakTowLink()
         m_pTowingVehicle = NULL;
     }
 
-    if (GetStatus() == 10 || GetStatus() == 11)
+    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
     {
         SetStatus(STATUS_ABANDONED);
 
@@ -299,7 +299,7 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 
     // the tow link inside the status test, with one `return false` after it: that keeps the original's copy of the
     // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
-    if (GetStatus() == STATUS_PHYSICS || GetStatus() == 10 || GetStatus() == STATUS_ABANDONED)
+    if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
     {
         SetStatus(10);
 
@@ -408,10 +408,10 @@ void CTrailer::SetupSuspensionLines()
         colModel.SetBoundRadius(fMaxDist);
     }
 
-    if (m_aCarNodes[20])
+    if (m_aCarNodes[CAR_MISC_A])
     {
         RwMatrix tempNodeMatrx;
-        RwFrame *pFrame = m_aCarNodes[20];
+        RwFrame *pFrame = m_aCarNodes[CAR_MISC_A];
         RwFrame *pParentFrame = pFrame;
 
         RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pFrame));
@@ -547,11 +547,11 @@ void CTrailer::ProcessSuspension()
             if (m_aSupportRatios[i] < m_fSupportMinRatio && m_fSupportMinRatio > 0.1f)
             {
                 aSpeeds[i] = GetSpeed(aOffsets[i]);
-                Damage.SetWheelStatus(i, 0);
+                Damage.SetWheelStatus(i, DT_WHEEL_INTACT);
             }
             else
             {
-                Damage.SetWheelStatus(i, 2);
+                Damage.SetWheelStatus(i, DT_WHEEL_MISSING);
             }
         }
 
@@ -573,11 +573,11 @@ void CTrailer::PreRender()
     CMatrix matrix;
     CVector posn;
 
-    if (m_aCarNodes[20] && pColData->m_nNoOfLines > 4 &&
+    if (m_aCarNodes[CAR_MISC_A] && pColData->m_nNoOfLines > 4 &&
         (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0 || m_vecTurnSpeed.x != 0.0f ||
          m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f || !m_nNoOfStaticFrames))
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[20]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]), false);
 
         posn = matrix.GetTranslate();
 
@@ -616,7 +616,7 @@ void CTrailer::PreRender()
         // declared on its own line ahead of the TWOPI test (450) and passed as the angle
         fRotCarbAngle = PropRotate = PropRotate - MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())))
                                                       * CTimer::GetTimeStep();
-        SetComponentRotation(m_aCarNodes[21], 0, fRotCarbAngle, true);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
     }
 }
 
