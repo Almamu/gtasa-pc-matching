@@ -96,3 +96,9 @@ loc_72d685,__placed_f72d5e0,165
 loc_72d6a6,__placed_f72d5e0,198
 sub_855550,__placed_f855550,0
 unk_872a94,__placed_d872a94,0
+ExtraBlocksY,__placed_dc81598,0
+unk_c8159c,__placed_dc81598,4
+ExtraBlocksX,__placed_dc81598,16
+unk_c815ac,__placed_dc81598,20
+NumExtraBlocks,__placed_dc81598,32
+unk_c815bc,__placed_dc81598,36

@@ -123,3 +123,4 @@ c18cfc,src/Game/Task/TaskGangs.cpp,?SPRINT_DIST_SQ@?1??CalcMoveRatio@CTaskComple
 c18d00,src/Game/Task/TaskGangs.cpp,?RUN_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
 c18d04,src/Game/Task/TaskGangs.cpp,?IDLE_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
 c18d08,src/Game/Task/TaskGangs.cpp,?$S13@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4IA,4,00
+c18d0c,src/Game/Task/TaskGangs.cpp,_MIN_HORIZONTAL_ACCEL,24,00

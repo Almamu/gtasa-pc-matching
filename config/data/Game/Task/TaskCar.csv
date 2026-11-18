@@ -147,3 +147,4 @@ address,source,symbol,size,fill
 8a5234,src/Game/Task/TaskCar.cpp,_$S2,24,00
 8d2e9c,src/Game/Task/TaskCar.cpp,?aTestAnimList@@3PAW4AnimationId@@A,48,00
 8d2ecc,src/Game/Task/TaskCar.cpp,?BASE_GETIN_ALPHA@?DP@??GetCameraStickModifier@CTaskComplexEnterCar@@QAEXPAVCPed@@MAAM111@Z@4MA,4,00
+c18bf0,src/Game/Task/TaskCar.cpp,_MIN_HORIZONTAL_ACCEL,24,00

@@ -212,20 +212,6 @@ public unk_b7342f
 public unk_b73430
 public unk_b73431
 public unk_b73432
-public unk_b73440
-public unk_b73444
-public unk_b73448
-public unk_b7344c
-public unk_b73450
-public unk_b73454
-public Pads
-public unk_b7345a
-public unk_b7345c
-public unk_b7345e
-public unk_b73562
-public unk_b73569
-public unk_b7356e
-public unk_b7358c
 _BSS segment para public use32 'BSS'
 _ZN4CPad12TempKeyStateE:
 db 24 dup (?)
@@ -645,33 +631,5 @@ unk_b73431:
 db 1 dup (?)
 unk_b73432:
 db 14 dup (?)
-unk_b73440:
-db 4 dup (?)
-unk_b73444:
-db 4 dup (?)
-unk_b73448:
-db 4 dup (?)
-unk_b7344c:
-db 4 dup (?)
-unk_b73450:
-db 4 dup (?)
-unk_b73454:
-db 4 dup (?)
-Pads:
-db 2 dup (?)
-unk_b7345a:
-db 2 dup (?)
-unk_b7345c:
-db 2 dup (?)
-unk_b7345e:
-db 260 dup (?)
-unk_b73562:
-db 7 dup (?)
-unk_b73569:
-db 5 dup (?)
-unk_b7356e:
-db 30 dup (?)
-unk_b7358c:
-db 308 dup (?)
 _BSS ends
 end

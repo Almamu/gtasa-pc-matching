@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 89456c,src/Game/Interiors/InteriorGroup.cpp,?UpdateOfficePeds@InteriorGroup_c@@AAEXXZ,36,00
 894590,src/Game/Interiors/InteriorGroup.cpp,?SetupHousePeds@InteriorGroup_c@@AAEXXZ,36,00
 8a4ca0,src/Game/Interiors/InteriorGroup.cpp,_$S2,24,00
+baf610,src/Game/Interiors/InteriorGroup.cpp,_MIN_HORIZONTAL_ACCEL,24,00

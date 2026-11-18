@@ -570,3 +570,12 @@ aRandom_ped,__placed_d86ab5c,0
 aPed_0,__placed_d86ab68,0
 aModelsParticle,__placed_d86ab6c,0
 unk_8d128c,__placed_d8d128c,0
+_savedD3DDeviceRestoreCallback,__placed_dbd0114,0
+unk_bd0118,__placed_dbd0114,4
+unk_bd011c,__placed_dbd0114,8
+unk_bd0120,__placed_dbd0114,12
+unk_bd0124,__placed_dbd0114,16
+unk_bd0128,__placed_dbd0114,20
+unk_bd012c,__placed_dbd0114,24
+unk_bd0130,__placed_dbd0114,28
+unk_bd0134,__placed_dbd0114,32

@@ -23,3 +23,4 @@ address,source,symbol,size,fill
 8cbb88,src/Game/Audio/UserTracks.cpp,??_R0?AVexception@@@8,24,00
 8cbba0,src/Game/Audio/UserTracks.cpp,??_R0?AVlogic_error@std@@@8,32,00
 8cbbc0,src/Game/Audio/UserTracks.cpp,??_R0?AVlength_error@std@@@8,32,00
+b6b96c,src/Game/Audio/UserTracks.cpp,_MIN_HORIZONTAL_ACCEL,32,00

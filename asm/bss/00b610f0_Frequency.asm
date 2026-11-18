@@ -23,12 +23,6 @@ public unk_b612b0
 public unk_b612b4
 public unk_b612b8
 public unk_b612bc
-public unk_b612c0
-public unk_b612c4
-public unk_b612c8
-public unk_b612cc
-public unk_b612d0
-public unk_b612d4
 _BSS segment para public use32 'BSS'
 Frequency:
 db 8 dup (?)
@@ -69,18 +63,6 @@ db 4 dup (?)
 unk_b612b8:
 db 4 dup (?)
 unk_b612bc:
-db 4 dup (?)
-unk_b612c0:
-db 4 dup (?)
-unk_b612c4:
-db 4 dup (?)
-unk_b612c8:
-db 4 dup (?)
-unk_b612cc:
-db 4 dup (?)
-unk_b612d0:
-db 4 dup (?)
-unk_b612d4:
 db 4 dup (?)
 _BSS ends
 end

@@ -160,3 +160,6 @@ unk_8d0a0c,__placed_d8d0a0c,0
 unk_8d0a10,__placed_d8d0a10,0
 unk_8d0a14,__placed_d8d0a14,0
 unk_8d0a18,__placed_d8d0a18,0
+g_BreakablePlugin,__placed_dbb4238,0
+unk_bb423c,__placed_dbb4238,4
+g_breakMan,__placed_dbb4238,8

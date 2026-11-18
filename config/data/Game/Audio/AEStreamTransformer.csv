@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 85f0b0,src/Game/Audio/AEStreamTransformer.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8a46a0,src/Game/Audio/AEStreamTransformer.cpp,_$S2,24,00
+b612c0,src/Game/Audio/AEStreamTransformer.cpp,_MIN_HORIZONTAL_ACCEL,24,00

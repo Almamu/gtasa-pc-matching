@@ -24,3 +24,4 @@ address,source,symbol,size,fill
 c19664,src/Game/Task/TaskPlayer.cpp,?timeLastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,4,00
 c19668,src/Game/Task/TaskPlayer.cpp,?fxMults@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4VFxPrtMult_c@@A,28,00
 c19684,src/Game/Task/TaskPlayer.cpp,?$S13@?EA@??ProcessEffects@CTaskSimpleSwim@@AAEXPAVCPed@@@Z@4IA,4,00
+c19688,src/Game/Task/TaskPlayer.cpp,_MIN_HORIZONTAL_ACCEL,24,00

@@ -1303,3 +1303,17 @@ _eh_funcinfo_5ef570,__placed_d895444,8
 _eh_frames_5ef980,__placed_d895468,0
 _eh_funcinfo_5ef980,__placed_d895468,80
 unk_c09840,__placed_dc09840,0
+unk_c09844,__placed_dc09844,0
+unk_c09848,__placed_dc09844,4
+unk_c0984c,__placed_dc09844,8
+unk_c09850,__placed_dc09844,12
+unk_c09854,__placed_dc09844,16
+unk_c09858,__placed_dc09844,20
+unk_c0985c,__placed_dc09844,24
+unk_c09860,__placed_dc09844,28
+unk_c09864,__placed_dc09844,32
+unk_c09868,__placed_dc09844,36
+_ZN20CPedShelterAttractor16ms_displacementsE,__placed_dc09844,40
+unk_c09870,__placed_dc09844,44
+unk_c09874,__placed_dc09844,48
+unk_c09878,__placed_dc09844,52

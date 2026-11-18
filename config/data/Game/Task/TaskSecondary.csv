@@ -39,3 +39,4 @@ address,source,symbol,size,fill
 8a0100,src/Game/Task/TaskSecondary.cpp,?SetPedPosition@CTaskSimpleHoldEntity@@UAE_NPAVCPed@@@Z,36,00
 8a53cc,src/Game/Task/TaskSecondary.cpp,_$S2,24,00
 8d2ff8,src/Game/Task/TaskSecondary.cpp,?MAX_GOTO_TIME@CTaskComplexGoPickUpEntity@@0IA,8,00
+c196b8,src/Game/Task/TaskSecondary.cpp,_MIN_HORIZONTAL_ACCEL,24,00

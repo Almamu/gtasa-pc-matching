@@ -28,3 +28,10 @@ unk_86c1f8,__placed_d86c1f0,8
 _ZTV13CEmergencyPed,__placed_d86c200,0
 _eh_frames_5de340,__placed_d894c7c,0
 _eh_funcinfo_5de340,__placed_d894c7c,8
+unk_c091c4,__placed_dc091c4,0
+unk_c091c8,__placed_dc091c4,4
+unk_c091cc,__placed_dc091c4,8
+unk_c091d0,__placed_dc091c4,12
+unk_c091d4,__placed_dc091c4,16
+unk_c091d8,__placed_dc091c4,20
+unk_c091d9,__placed_dc091c4,21

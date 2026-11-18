@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 893dc0,src/Game/Core/FileLoader.cpp,?LoadObjectInstance@CFileLoader@@SAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z,52,00
 893df4,src/Game/Core/FileLoader.cpp,?LoadCollisionFile@CFileLoader@@SA_NPAEIE@Z,36,00
 8a49c0,src/Game/Core/FileLoader.cpp,_$S2,24,00
+b71840,src/Game/Core/FileLoader.cpp,_gpRelatedModelInfoIndex,544,00

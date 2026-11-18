@@ -1965,3 +1965,13 @@ unk_8d2eec,__placed_d8d2ee0,12
 unk_8d2ef0,__placed_d8d2ee0,16
 unk_c18d24,__placed_dc18d24,0
 unk_c18d28,__placed_dc18d28,0
+unk_c18d30,__placed_dc18d30,0
+unk_c18d34,__placed_dc18d30,4
+unk_c18d38,__placed_dc18d30,8
+unk_c18d3c,__placed_dc18d30,12
+unk_c18d40,__placed_dc18d30,16
+unk_c18d44,__placed_dc18d30,20
+unk_c18d48,__placed_dc18d30,24
+unk_c18d50,__placed_dc18d30,32
+unk_c18db4,__placed_dc18d30,132
+_ZN29CTaskComplexFollowPatrolRoute14ms_patrolRouteE,__placed_dc18d30,136

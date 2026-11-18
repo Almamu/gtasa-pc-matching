@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 894674,src/Game/Objects/HandObject.cpp,?PreRender@CHandObject@@UAEXXZ,36,00
 894698,src/Game/Objects/HandObject.cpp,??0CHandObject@@QAE@HPAVCPed@@_N@Z,36,00
 8a4d84,src/Game/Objects/HandObject.cpp,_$S2,24,00
+bb4a58,src/Game/Objects/HandObject.cpp,_MIN_HORIZONTAL_ACCEL,24,00

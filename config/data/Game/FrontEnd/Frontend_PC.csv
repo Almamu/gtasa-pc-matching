@@ -133,3 +133,4 @@ ba82b0,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?GG@??UserInput@CMenuMana
 ba82b4,src/Game/FrontEnd/Frontend_PC.cpp,?LastKeyPress@?GP@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
 ba82b8,src/Game/FrontEnd/Frontend_PC.cpp,?oldScreen@?BB@??UserInput@CMenuManager@@QAEXXZ@4HA,4,00
 ba82bc,src/Game/FrontEnd/Frontend_PC.cpp,?$S13@?BB@??UserInput@CMenuManager@@QAEXXZ@4IA,4,00
+ba82c0,src/Game/FrontEnd/Frontend_PC.cpp,_MIN_HORIZONTAL_ACCEL,24,00

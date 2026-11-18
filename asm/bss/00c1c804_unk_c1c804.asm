@@ -18,12 +18,6 @@ public unk_c1c830
 public unk_c1c834
 public unk_c1c838
 public unk_c1c83c
-public unk_c1c840
-public unk_c1c844
-public unk_c1c848
-public unk_c1c84c
-public unk_c1c850
-public unk_c1c854
 _BSS segment byte public use32 'BSS'
 unk_c1c804:
 db 4 dup (?)
@@ -54,18 +48,6 @@ db 4 dup (?)
 unk_c1c838:
 db 4 dup (?)
 unk_c1c83c:
-db 4 dup (?)
-unk_c1c840:
-db 4 dup (?)
-unk_c1c844:
-db 4 dup (?)
-unk_c1c848:
-db 4 dup (?)
-unk_c1c84c:
-db 4 dup (?)
-unk_c1c850:
-db 4 dup (?)
-unk_c1c854:
 db 4 dup (?)
 _BSS ends
 end

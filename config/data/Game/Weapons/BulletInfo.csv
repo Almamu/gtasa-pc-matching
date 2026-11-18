@@ -2,3 +2,4 @@ address,source,symbol,size,fill
 872b4c,src/Game/Weapons/BulletInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 872b58,src/Game/Weapons/BulletInfo.cpp,__real@43170000,4,00
 8a5920,src/Game/Weapons/BulletInfo.cpp,_$S2,24,00
+c88728,src/Game/Weapons/BulletInfo.cpp,_MIN_HORIZONTAL_ACCEL,400,00

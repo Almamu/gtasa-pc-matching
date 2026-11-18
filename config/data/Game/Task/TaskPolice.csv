@@ -27,3 +27,4 @@ address,source,symbol,size,fill
 89fc30,src/Game/Task/TaskPolice.cpp,?ControlSubTask@CTaskComplexKillCriminal@@UAEPAVCTask@@PAVCPed@@@Z,116,00
 89fca4,src/Game/Task/TaskPolice.cpp,?ControlSubTask@CTaskComplexPolicePursuit@@UAEPAVCTask@@PAVCPed@@@Z,68,00
 8a53b4,src/Game/Task/TaskPolice.cpp,_$S2,24,00
+c196a0,src/Game/Task/TaskPolice.cpp,_MIN_HORIZONTAL_ACCEL,24,00

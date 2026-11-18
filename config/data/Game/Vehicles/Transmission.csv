@@ -8,3 +8,4 @@ c1cb34,src/Game/Vehicles/Transmission.cpp,?pGearRatio1@?1??InitGearRatios@cTrans
 c1cb38,src/Game/Vehicles/Transmission.cpp,?fAcceleration@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,4,00
 c1cb3c,src/Game/Vehicles/Transmission.cpp,?fCheat@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,4,00
 c1cb40,src/Game/Vehicles/Transmission.cpp,?fVelocity@?1??CalculateDriveAcceleration@cTransmission@@QAEMABMAAEAAM0PAM3EE@Z@4MA,4,00
+c1cb44,src/Game/Vehicles/Transmission.cpp,_HEADER_CONST_1_50,20,00

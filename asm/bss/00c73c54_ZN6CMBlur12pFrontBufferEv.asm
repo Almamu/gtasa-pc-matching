@@ -70,34 +70,6 @@ public unk_c79940
 public unk_c79944
 public unk_c79948
 public unk_c79950
-public unk_c799b0
-public unk_c799b4
-public unk_c799b8
-public unk_c799bc
-public unk_c799c0
-public unk_c799c4
-public unk_c799c8
-public unk_c799ca
-public _texParticleskid
-public unk_c79a8a
-public unk_c79a8c
-public unk_c79a90
-public unk_c79a94
-public unk_c79a98
-public unk_c79a9c
-public unk_c79aa0
-public unk_c79aa8
-public unk_c79aac
-public unk_c79ab0
-public unk_c79be8
-public unk_c79bec
-public unk_c79bf4
-public unk_c79bfc
-public unk_c79bfe
-public unk_c79bff
-public unk_c79d56
-public unk_c7c5a8
-public unk_c7c5ac
 _BSS segment byte public use32 'BSS'
 _ZN6CMBlur12pFrontBufferEv:
 db 4 dup (?)
@@ -233,61 +205,5 @@ unk_c79948:
 db 8 dup (?)
 unk_c79950:
 db 96 dup (?)
-unk_c799b0:
-db 4 dup (?)
-unk_c799b4:
-db 4 dup (?)
-unk_c799b8:
-db 4 dup (?)
-unk_c799bc:
-db 4 dup (?)
-unk_c799c0:
-db 4 dup (?)
-unk_c799c4:
-db 4 dup (?)
-unk_c799c8:
-db 2 dup (?)
-unk_c799ca:
-db 190 dup (?)
-_texParticleskid:
-db 2 dup (?)
-unk_c79a8a:
-db 2 dup (?)
-unk_c79a8c:
-db 4 dup (?)
-unk_c79a90:
-db 4 dup (?)
-unk_c79a94:
-db 4 dup (?)
-unk_c79a98:
-db 4 dup (?)
-unk_c79a9c:
-db 4 dup (?)
-unk_c79aa0:
-db 8 dup (?)
-unk_c79aa8:
-db 4 dup (?)
-unk_c79aac:
-db 4 dup (?)
-unk_c79ab0:
-db 312 dup (?)
-unk_c79be8:
-db 4 dup (?)
-unk_c79bec:
-db 8 dup (?)
-unk_c79bf4:
-db 8 dup (?)
-unk_c79bfc:
-db 2 dup (?)
-unk_c79bfe:
-db 1 dup (?)
-unk_c79bff:
-db 343 dup (?)
-unk_c79d56:
-db 10322 dup (?)
-unk_c7c5a8:
-db 4 dup (?)
-unk_c7c5ac:
-db 4 dup (?)
 _BSS ends
 end

@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 86a440,src/Game/Audio/AudioEngineInit_overlay.cpp,??_C@_0BK@EGDPBEG@AUDIO?2CONFIG?2EVENTVOL?4DAT?$AA@,28,00
 894a50,src/Game/Audio/AudioEngineInit_overlay.cpp,?Initialise@CAESoundManager@@QAEEXZ,36,00
 8a4e70,src/Game/Audio/AudioEngineInit_overlay.cpp,_$S2,24,00
+bd00f8,src/Game/Audio/AudioEngineInit_overlay.cpp,?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,28,00

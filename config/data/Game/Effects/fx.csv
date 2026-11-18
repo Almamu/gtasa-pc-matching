@@ -33,3 +33,4 @@ address,source,symbol,size,fill
 88ffc4,src/Game/Effects/fx.cpp,?CreateEntityFx@Fx_c@@QAEXPAVCEntity@@PADPAURwV3d@@PAURwMatrixTag@@@Z,36,00
 8a44c0,src/Game/Effects/fx.cpp,_$S2,28,00
 a9ade4,src/Game/Effects/fx.cpp,?debrisId@?4??AddDebris@Fx_c@@QAEXAAVCVector@@AAURwRGBA@@MH@Z@4HA,4,00
+a9ade8,src/Game/Effects/fx.cpp,_MIN_HORIZONTAL_ACCEL,112,00

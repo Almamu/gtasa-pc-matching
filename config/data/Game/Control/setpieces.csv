@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 88ff30,src/Game/Control/setpieces.cpp,?TryToGenerateCopCar@CSetPiece@@QAEPAVCAutomobile@@VCVector2D@@0@Z,36,00
 88ff54,src/Game/Control/setpieces.cpp,?Update@CSetPiece@@QAEXXZ,76,00
 8a443c,src/Game/Control/setpieces.cpp,_$S2,28,00
+a957f8,src/Game/Control/setpieces.cpp,?bDebug@CSetPieces@@2_NA,6752,00

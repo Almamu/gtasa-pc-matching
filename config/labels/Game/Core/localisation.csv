@@ -17,3 +17,6 @@ _ZN13CLocalisation4PornEv,__placed_f56d240,0
 _ZN13CLocalisation5BloodEv,__placed_f56d230,0
 _ZN13CLocalisation6MetricEv,__placed_f56d220,0
 _ZN13CLocalisation8KillPedsEv,__placed_f56d2c0,0
+_ZN13CLocalisation9nastyGameE,__placed_db9b7ec,0
+_ZN13CLocalisation10germanGameE,__placed_db9b7ec,1
+_ZN13CLocalisation10frenchGameE,__placed_db9b7ec,2

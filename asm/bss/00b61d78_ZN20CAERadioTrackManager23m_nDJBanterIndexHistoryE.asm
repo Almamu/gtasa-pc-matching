@@ -40,21 +40,6 @@ public _ZN20CAERadioTrackManager21m_nStatsPassedCasino3E
 public _ZN20CAERadioTrackManager20m_nStatsCitiesPassedE
 public _ZN20CAERadioTrackManager23m_nSpecialDJBanterIndexE
 public _ZN20CAERadioTrackManager25m_nSpecialDJBanterPendingE
-public unk_b62c74
-public unk_b62c78
-public unk_b62c7c
-public unk_b62c80
-public unk_b62c84
-public unk_b62c88
-public unk_b62c8c
-public unk_b62c90
-public unk_b62c94
-public unk_b62c98
-public unk_b62c9c
-public unk_b62ca0
-public unk_b62ca8
-public AESoundManager
-public unk_b6b96c
 _BSS segment byte public use32 'BSS'
 _ZN20CAERadioTrackManager23m_nDJBanterIndexHistoryE:
 db 56 dup (?)
@@ -130,35 +115,5 @@ _ZN20CAERadioTrackManager23m_nSpecialDJBanterIndexE:
 db 1 dup (?)
 _ZN20CAERadioTrackManager25m_nSpecialDJBanterPendingE:
 db 1 dup (?)
-unk_b62c74:
-db 4 dup (?)
-unk_b62c78:
-db 4 dup (?)
-unk_b62c7c:
-db 4 dup (?)
-unk_b62c80:
-db 4 dup (?)
-unk_b62c84:
-db 4 dup (?)
-unk_b62c88:
-db 4 dup (?)
-unk_b62c8c:
-db 4 dup (?)
-unk_b62c90:
-db 4 dup (?)
-unk_b62c94:
-db 4 dup (?)
-unk_b62c98:
-db 4 dup (?)
-unk_b62c9c:
-db 4 dup (?)
-unk_b62ca0:
-db 8 dup (?)
-unk_b62ca8:
-db 8 dup (?)
-AESoundManager:
-db 36028 dup (?)
-unk_b6b96c:
-db 4 dup (?)
 _BSS ends
 end

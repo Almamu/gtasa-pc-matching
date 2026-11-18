@@ -60,3 +60,13 @@ sub_8568b0,__placed_f8568b0,0
 unk_86cf08,__placed_d86cf08,0
 unk_86cf0c,__placed_d86cf08,4
 unk_86cf10,__placed_d86cf08,8
+unk_c0b1d0,__placed_dc0b1d0,0
+unk_c0b1d4,__placed_dc0b1d0,4
+unk_c0b1d8,__placed_dc0b1d0,8
+unk_c0b1dc,__placed_dc0b1d0,12
+unk_c0b1e0,__placed_dc0b1d0,16
+unk_c0b1e4,__placed_dc0b1d0,20
+_ZN22CPedScriptedTaskRecord16ms_scriptedTasksE,__placed_dc0b1d0,24
+unk_c0b1ec,__placed_dc0b1d0,28
+unk_c0b1f0,__placed_dc0b1d0,32
+unk_c0b1f4,__placed_dc0b1d0,36

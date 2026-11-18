@@ -24,6 +24,7 @@ address,source,symbol,size,fill
 8ae5e4,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?AE_FOG_HORN_FREQ@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4MA,4,00
 8ae5e8,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?AE_FOG_HORN_VOLUME@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4MA,4,00
 8ae5ec,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?fFogHornRadiusSqr@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4MA,4,00
+b612f0,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?pWaterfall@@3PAPAVCAESound@@A,40,00
 b61318,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?GunShots@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4HA,4,00
 b6131c,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?Weapon@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4W4eWeaponType@@A,4,00
 b61320,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?Delay@?1??ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ@4HA,4,00

@@ -24,21 +24,6 @@ public unk_c3efa9
 public unk_c3efaa
 public unk_c3efab
 public unk_c3efb4
-public unk_c3efb8
-public unk_c3efbc
-public unk_c3efc8
-public unk_c3efd4
-public unk_c3efd8
-public unk_c3efe4
-public g_objSpace3DVertices
-public unk_c3eff4
-public unk_c3eff8
-public unk_c3f008
-public unk_c3f014
-public unk_c3f018
-public unk_c3f01c
-public unk_c3f02c
-public unk_c3f038
 _BSS segment byte public use32 'BSS'
 _ZN18CCustomCarPlateMgr11pCharsetTexE:
 db 4 dup (?)
@@ -81,36 +66,6 @@ db 1 dup (?)
 unk_c3efab:
 db 9 dup (?)
 unk_c3efb4:
-db 4 dup (?)
-unk_c3efb8:
-db 4 dup (?)
-unk_c3efbc:
-db 12 dup (?)
-unk_c3efc8:
-db 12 dup (?)
-unk_c3efd4:
-db 4 dup (?)
-unk_c3efd8:
-db 12 dup (?)
-unk_c3efe4:
-db 12 dup (?)
-g_objSpace3DVertices:
-db 4 dup (?)
-unk_c3eff4:
-db 4 dup (?)
-unk_c3eff8:
-db 16 dup (?)
-unk_c3f008:
-db 12 dup (?)
-unk_c3f014:
-db 4 dup (?)
-unk_c3f018:
-db 4 dup (?)
-unk_c3f01c:
-db 16 dup (?)
-unk_c3f02c:
-db 12 dup (?)
-unk_c3f038:
 db 4 dup (?)
 _BSS ends
 end

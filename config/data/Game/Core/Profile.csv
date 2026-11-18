@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 863db8,src/Game/Core/Profile.cpp,??_C@_06IFBMDKNH@Ped?5AI?$AA@,8,00
 863dcc,src/Game/Core/Profile.cpp,??_C@_07ONFAPAAB@Physics?$AA@,8,00
 863dd4,src/Game/Core/Profile.cpp,??_C@_0L@MNBHPCEE@Frame?5rate?$AA@,12,00
+b744e0,src/Game/Core/Profile.cpp,?ms_afMaxCumulativeTime@CProfile@@0PAMA,196,00

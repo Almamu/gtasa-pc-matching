@@ -7,6 +7,7 @@ address,source,symbol,size,fill
 8a44a8,src/Game/Control/trafficlights.cpp,_$S2,24,00
 8a6214,src/Game/Control/trafficlights.cpp,?aTrafficLightColoursR@@3PAEA,8,00
 8a621c,src/Game/Control/trafficlights.cpp,?lightMult@?CG@??DisplayActualLight@CTrafficLights@@SAXPAVCEntity@@@Z@4MA,4,00
+a9ad94,src/Game/Control/trafficlights.cpp,?aTrafficLightColoursB@@3PAEA,28,00
 a9adb0,src/Game/Control/trafficlights.cpp,?ttV2@?DE@??DisplayActualLight@CTrafficLights@@SAXPAVCEntity@@@Z@4VCVector@@A,12,00
 a9adbc,src/Game/Control/trafficlights.cpp,?ttV1@?DE@??DisplayActualLight@CTrafficLights@@SAXPAVCEntity@@@Z@4VCVector@@A,12,00
 a9adc8,src/Game/Control/trafficlights.cpp,?tV2@?DA@??DisplayActualLight@CTrafficLights@@SAXPAVCEntity@@@Z@4VCVector@@A,12,00

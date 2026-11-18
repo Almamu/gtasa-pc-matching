@@ -1533,3 +1533,9 @@ _eh_frames_64dd60,__placed_d89b3c4,0
 _eh_funcinfo_64dd60,__placed_d89b3c4,8
 unk_8d2ed0,__placed_d8d2ed0,0
 unk_8d2ed4,__placed_d8d2ed0,4
+unk_c18c08,__placed_dc18c08,0
+unk_c18c0c,__placed_dc18c08,4
+unk_c18c10,__placed_dc18c08,8
+unk_c18c14,__placed_dc18c08,12
+unk_c18c18,__placed_dc18c08,16
+unk_c18c1c,__placed_dc18c08,20

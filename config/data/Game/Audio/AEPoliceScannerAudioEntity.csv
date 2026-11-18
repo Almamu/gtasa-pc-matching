@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 893398,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?PlayLoadedDialogue@CAEPoliceScannerAudioEntity@@AAEXXZ,36,00
 8a476c,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,_$S2,24,00
 8c8140,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?unk_8c8140@@3HA,2632,00
+b61cf8,src/Game/Audio/AEPoliceScannerAudioEntity.cpp,?s_fVolumeOffset@CAEPoliceScannerAudioEntity@@0MA,120,00

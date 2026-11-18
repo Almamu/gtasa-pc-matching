@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 8a572c,src/Game/Renderer/RealTimeShadow.cpp,_$S2,28,00
 8d5218,src/Game/Renderer/RealTimeShadow.cpp,?startColor@?8??MakeGradientRaster@CShadowCamera@@QAEPAURwRaster@@XZ@4HA,4,00
 8d521c,src/Game/Renderer/RealTimeShadow.cpp,?endColor@?8??MakeGradientRaster@CShadowCamera@@QAEPAURwRaster@@XZ@4HA,4,00
+c40338,src/Game/Renderer/RealTimeShadow.cpp,_MIN_HORIZONTAL_ACCEL,112,00

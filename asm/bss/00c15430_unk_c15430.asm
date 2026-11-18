@@ -36,16 +36,6 @@ public unk_c16f08
 public unk_c16f0c
 public unk_c16f10
 public unk_c16f14
-public DefaultPCSaveFileName
-public unk_c1701c
-public unk_c17020
-public unk_c17024
-public unk_c17028
-public unk_c1702c
-public unk_c17030
-public PcSaveHelper
-public Scene
-public Camera
 _BSS segment para public use32 'BSS'
 unk_c15430:
 db 4 dup (?)
@@ -112,26 +102,6 @@ db 4 dup (?)
 unk_c16f10:
 db 4 dup (?)
 unk_c16f14:
-db 4 dup (?)
-DefaultPCSaveFileName:
-db 260 dup (?)
-unk_c1701c:
-db 4 dup (?)
-unk_c17020:
-db 4 dup (?)
-unk_c17024:
-db 4 dup (?)
-unk_c17028:
-db 4 dup (?)
-unk_c1702c:
-db 4 dup (?)
-unk_c17030:
-db 4 dup (?)
-PcSaveHelper:
-db 4 dup (?)
-Scene:
-db 4 dup (?)
-Camera:
 db 4 dup (?)
 _BSS ends
 end

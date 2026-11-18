@@ -14,3 +14,4 @@ address,source,symbol,size,fill
 8a4788,src/Game/Audio/AERadioTrackManager.cpp,_$S2,28,00
 8cb6f8,src/Game/Audio/AERadioTrackManager.cpp,?AERadioTrackManager@@3VCAERadioTrackManager@@A,880,00
 8cba68,src/Game/Audio/AERadioTrackManager.cpp,?OldPlayTime@?1??Service@CAERadioTrackManager@@QAEXH@Z@4HA,4,00
+b62c74,src/Game/Audio/AERadioTrackManager.cpp,_HEADER_CONST_1_50,24,00

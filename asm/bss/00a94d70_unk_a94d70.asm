@@ -35,18 +35,6 @@ public unk_a95150
 public unk_a95154
 public unk_a95158
 public unk_a9515c
-public unk_a95160
-public unk_a95164
-public unk_a95168
-public unk_a9516c
-public unk_a95170
-public unk_a95174
-public unk_a95178
-public unk_a9517c
-public unk_a95180
-public unk_a95184
-public unk_a95188
-public unk_a9518c
 _BSS segment para public use32 'BSS'
 unk_a94d70:
 db 4 dup (?)
@@ -111,30 +99,6 @@ db 4 dup (?)
 unk_a95158:
 db 4 dup (?)
 unk_a9515c:
-db 4 dup (?)
-unk_a95160:
-db 4 dup (?)
-unk_a95164:
-db 4 dup (?)
-unk_a95168:
-db 4 dup (?)
-unk_a9516c:
-db 4 dup (?)
-unk_a95170:
-db 4 dup (?)
-unk_a95174:
-db 4 dup (?)
-unk_a95178:
-db 4 dup (?)
-unk_a9517c:
-db 4 dup (?)
-unk_a95180:
-db 4 dup (?)
-unk_a95184:
-db 4 dup (?)
-unk_a95188:
-db 4 dup (?)
-unk_a9518c:
 db 4 dup (?)
 _BSS ends
 end

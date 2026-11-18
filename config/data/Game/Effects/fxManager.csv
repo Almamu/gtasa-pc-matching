@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 890bb8,src/Game/Effects/fxManager.cpp,?Init@FxManager_c@@QAEEXZ,36,00
 890bdc,src/Game/Effects/fxManager.cpp,?UnloadFxProject@FxManager_c@@QAEXXZ,36,00
 8a44e4,src/Game/Effects/fxManager.cpp,_$S2,8,00
+a9ae78,src/Game/Effects/fxManager.cpp,_MIN_HORIZONTAL_ACCEL,196,00

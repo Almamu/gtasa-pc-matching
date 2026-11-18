@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 859ad8,src/Game/Control/pedpath.cpp,__real@41e00000,4,00
 859adc,src/Game/Control/pedpath.cpp,__real@41be6667,4,00
 8a4234,src/Game/Control/pedpath.cpp,_$S2,24,00
+977ba0,src/Game/Control/pedpath.cpp,_MIN_HORIZONTAL_ACCEL,24,00

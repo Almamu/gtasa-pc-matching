@@ -14,3 +14,4 @@ address,source,symbol,size,fill
 8ccff0,src/Game/Core/Fire.cpp,?R2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00
 8ccff1,src/Game/Core/Fire.cpp,?G2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00
 8ccff2,src/Game/Core/Fire.cpp,?B2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00
+b71f68,src/Game/Core/Fire.cpp,_MIN_HORIZONTAL_ACCEL,2428,00

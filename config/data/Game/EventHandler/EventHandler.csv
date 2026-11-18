@@ -91,3 +91,4 @@ address,source,symbol,size,fill
 892e84,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@@Z,44,00
 892eb0,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,36,00
 8a456c,src/Game/EventHandler/EventHandler.cpp,_$S2,24,00
+a9b098,src/Game/EventHandler/EventHandler.cpp,_MIN_HORIZONTAL_ACCEL,24,00

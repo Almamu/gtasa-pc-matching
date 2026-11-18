@@ -40,3 +40,9 @@ unk_864ff8,__placed_d864ff0,8
 _eh_frames_56cf20,__placed_d894264,0
 _eh_funcinfo_56cf20,__placed_d894264,8
 unk_b9b7d0,__placed_db9b7d0,0
+unk_b9b7d4,__placed_db9b7d4,0
+unk_b9b7d8,__placed_db9b7d4,4
+unk_b9b7dc,__placed_db9b7d4,8
+unk_b9b7e0,__placed_db9b7d4,12
+unk_b9b7e4,__placed_db9b7d4,16
+unk_b9b7e8,__placed_db9b7d4,20

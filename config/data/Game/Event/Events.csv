@@ -173,3 +173,4 @@ address,source,symbol,size,fill
 891c94,src/Game/Event/Events.cpp,?CloneEditable@CEventDanger@@UBEPAVCEvent@@XZ,36,00
 8a454c,src/Game/Event/Events.cpp,_$S2,32,00
 8a625c,src/Game/Event/Events.cpp,?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,12,00
+a9afa0,src/Game/Event/Events.cpp,_MIN_HORIZONTAL_ACCEL,248,00

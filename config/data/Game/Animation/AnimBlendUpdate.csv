@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 858fa0,src/Game/Animation/AnimBlendUpdate.cpp,__real@40200000,4,00
 85c6dc,src/Game/Animation/AnimBlendUpdate.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8a45f8,src/Game/Animation/AnimBlendUpdate.cpp,_$S2,24,00
+b4ea0c,src/Game/Animation/AnimBlendUpdate.cpp,_gpAnimBlendClump,28,00

@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 893278,src/Game/Audio/AEMP3BankLoader.cpp,?sub_4e0a70@CAETrackLoader@@QAEPAUtTrackHeader@@I@Z,36,00
 89329c,src/Game/Audio/AEMP3BankLoader.cpp,?GetDataStream@CAETrackLoader@@QAEPAVCAEDataStream@@I@Z,36,00
 8a46dc,src/Game/Audio/AEMP3BankLoader.cpp,_$S2,24,00
+b6136c,src/Game/Audio/AEMP3BankLoader.cpp,_MIN_HORIZONTAL_ACCEL,24,00

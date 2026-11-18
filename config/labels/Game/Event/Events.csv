@@ -2162,3 +2162,14 @@ __vt__CEventDanger,__placed_d85b848,0
 _ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E,__placed_d8a625c,0
 _ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE,__placed_d8a625c,4
 unk_8a6264,__placed_d8a625c,8
+unk_a9afa0,__placed_da9afa0,0
+unk_a9afa4,__placed_da9afa0,4
+unk_a9afa8,__placed_da9afa0,8
+unk_a9afac,__placed_da9afa0,12
+unk_a9afb0,__placed_da9afa0,16
+unk_a9afb4,__placed_da9afa0,20
+CInformFriendsEvent_obj,__placed_da9afa0,24
+_ZN24CInformFriendsEventQueue22ms_informFriendsEventsE,__placed_da9afa0,28
+_ZN22CInformGroupEventQueue20ms_informGroupEventsE,__placed_da9afa0,120
+unk_a9b01c,__placed_da9afa0,124
+unk_a9b020,__placed_da9afa0,128

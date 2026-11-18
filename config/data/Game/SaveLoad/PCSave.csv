@@ -19,3 +19,4 @@ address,source,symbol,size,fill
 86d378,src/Game/SaveLoad/PCSave.cpp,??_C@_07CLPPFJNE@FEC_SLC?$AA@,8,00
 8a5194,src/Game/SaveLoad/PCSave.cpp,_$S2,24,00
 8d2be4,src/Game/SaveLoad/PCSave.cpp,?TopLineEmptyFile@@3PADA,28,00
+c16f18,src/Game/SaveLoad/PCSave.cpp,?DefaultPCSaveFileName@@3PADA,288,00

@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 86c6ac,src/Game/Peds/PedGeometryAnalyser.cpp,__real@3e2e147b,4,00
 8a5030,src/Game/Peds/PedGeometryAnalyser.cpp,_$S2,24,00
 8d22b0,src/Game/Peds/PedGeometryAnalyser.cpp,?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,4,00
+c098b8,src/Game/Peds/PedGeometryAnalyser.cpp,_MIN_HORIZONTAL_ACCEL,24,00

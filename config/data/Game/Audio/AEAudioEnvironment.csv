@@ -10,3 +10,4 @@ address,source,symbol,size,fill
 8930d4,src/Game/Audio/AEAudioEnvironment.cpp,?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,36,00
 8a4650,src/Game/Audio/AEAudioEnvironment.cpp,_$S2,24,00
 8ac258,src/Game/Audio/AEAudioEnvironment.cpp,_AE_COS_CONE_ANGLE,5688,00
+b5f89c,src/Game/Audio/AEAudioEnvironment.cpp,_MIN_HORIZONTAL_ACCEL,28,00

@@ -40,3 +40,4 @@ address,source,symbol,size,fill
 896354,src/Game/Peds/PedType.cpp,?Initialise@CPedType@@SAXXZ,36,00
 8a50e4,src/Game/Peds/PedType.cpp,_$S2,24,00
 8d23b8,src/Game/Peds/PedType.cpp,?aPedTypeNames@@3PAPADA,128,00
+c0bbe8,src/Game/Peds/PedType.cpp,?ms_apPedTypes@CPedType@@0PAV1@A,32,00

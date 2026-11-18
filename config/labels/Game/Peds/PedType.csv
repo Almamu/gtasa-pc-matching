@@ -136,3 +136,11 @@ aDataPed_dat,__placed_d86d074,0
 _eh_frames_608e40,__placed_d896354,0
 _eh_funcinfo_608e40,__placed_d896354,8
 _pedTypes,__placed_d8d23b8,0
+_ZN8CPedType13ms_apPedTypesE,__placed_dc0bbe8,0
+_ZN9CPedStats13ms_apPedStatsE,__placed_dc0bbe8,4
+unk_c0bbf0,__placed_dc0bbe8,8
+unk_c0bbf4,__placed_dc0bbe8,12
+unk_c0bbf8,__placed_dc0bbe8,16
+unk_c0bbfc,__placed_dc0bbe8,20
+unk_c0bc00,__placed_dc0bbe8,24
+unk_c0bc04,__placed_dc0bbe8,28

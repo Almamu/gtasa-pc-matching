@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 8d0a10,src/Game/Objects/BreakObject.cpp,?speedMult@?1??DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z@4MA,4,00
 8d0a14,src/Game/Objects/BreakObject.cpp,?error@?1??DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z@4MA,4,00
 8d0a18,src/Game/Objects/BreakObject.cpp,?bounce@?1??DoCollisionResponse@BreakObject_c@@QAEXPAUBreakGroup_t@@MPAURwV3d@@M@Z@4MA,4,00
+bb4238,src/Game/Objects/BreakObject.cpp,?g_BreakablePlugin@@3HA,2056,00

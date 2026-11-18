@@ -157,3 +157,15 @@ unk_b6bc68,__placed_db6bc68,0
 unk_b6bc6c,__placed_db6bc6c,0
 unk_b6bc70,__placed_db6bc70,0
 unk_b6bc74,__placed_db6bc74,0
+unk_b6baf8,__placed_db6baf8,0
+unk_b6bafc,__placed_db6baf8,4
+unk_b6bb00,__placed_db6baf8,8
+unk_b6bb04,__placed_db6baf8,12
+unk_b6bb08,__placed_db6baf8,16
+unk_b6bb0c,__placed_db6baf8,20
+unk_b6bb10,__placed_db6baf8,24
+unk_b6bb14,__placed_db6baf8,28
+_ZN21CAEWeatherAudioEntity13m_sRainSoundLE,__placed_db6baf8,32
+unk_b6bba0,__placed_db6baf8,168
+_ZN21CAEWeatherAudioEntity13m_sRainSoundRE,__placed_db6baf8,200
+unk_b6bc48,__placed_db6baf8,336

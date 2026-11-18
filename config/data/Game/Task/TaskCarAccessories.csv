@@ -146,3 +146,4 @@ address,source,symbol,size,fill
 89b3c4,src/Game/Task/TaskCarAccessories.cpp,?ProcessPed@CTaskSimpleCarJumpOut@@UAE_NPAVCPed@@@Z,36,00
 8a524c,src/Game/Task/TaskCarAccessories.cpp,_$S2,24,00
 8d2ed0,src/Game/Task/TaskCarAccessories.cpp,?BMX_PUSHOFF_FORCE_MULT@@3MA,8,00
+c18c08,src/Game/Task/TaskCarAccessories.cpp,_MIN_HORIZONTAL_ACCEL,24,00
