@@ -12,6 +12,7 @@ usage: rank-drafts.py                          every nonmatching row of config/m
        --registers   mask the general registers but esp and ebp, so that only the instructions' shapes count
        --no-relocations   don't mask what the linker fills in, so that every reference counts as a difference
        --show N      also print each function's first N hunks as compared, ours with -, the original's with +
+       --context N   with --show, print up to N matching instructions on each side of a hunk
 
 Each file is compiled the way try-func.py compiles it, /DNONMATCHING for a draft, into build/ and its compile cache,
 and nothing tracked is changed. Run build.py first, as the original's bytes come from build/gta_sa_original.exe.
@@ -141,7 +142,13 @@ def main():
     parser.add_argument("--stack", action="store_true")
     parser.add_argument("--registers", action="store_true")
     parser.add_argument("--show", type=int, default=0, metavar="N")
+    parser.add_argument("--context", type=int, default=0, metavar="N",
+                        help="with --show, include up to N matching instructions before and after each hunk")
     options = parser.parse_args()
+    if options.context < 0:
+        parser.error("--context must be nonnegative")
+    if options.context and options.show <= 0:
+        parser.error("--context requires --show N with N greater than zero")
     options.addresses = {int(a, 16) for a in options.addresses}
     if options.unit and options.unit.startswith("src/"):
         options.unit = options.unit[len("src/"):]
@@ -201,14 +208,20 @@ def main():
         mark = "R" if address in rewritten else "-"
         print(" | ".join(str(x) for x in (count, nl, nr, len(ops), byte_count, ours_size, theirs_size, len(a), len(b), mark,
                                           f"{address:x}", row["source"][len("src/"):], row["symbol"][:60])))
-        for _, i1, i2, j1, j2 in ops[:options.show]:
+        for hunk, (_, i1, i2, j1, j2) in enumerate(ops[:options.show]):
             at_ours = f"{oi[i1].address:x}" if i1 < len(oi) else "end"
             at_theirs = f"{ti[j1].address:x}" if j1 < len(ti) else "end"
             print(f"  @@ ours {at_ours}  original {at_theirs}")
+            previous_end = ops[hunk - 1][2] if hunk else 0
+            next_start = ops[hunk + 1][1] if hunk + 1 < len(ops) else len(a)
+            for line in a[max(previous_end, i1 - options.context):i1]:
+                print(f"      {line}")
             for i in range(i1, i2):
                 print(f"    - {a[i]}")
             for j in range(j1, j2):
                 print(f"    + {b[j]}")
+            for line in a[i2:min(next_start, i2 + options.context)]:
+                print(f"      {line}")
         if options.show and len(ops) > options.show:
             print(f"  ... {len(ops) - options.show} more hunks")
     for line in failed:
