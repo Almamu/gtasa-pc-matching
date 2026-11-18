@@ -17,7 +17,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5daca0,src/Game/Pipes/PC_GrassRenderer.cpp,?GetPlantModelsTab@CPPTriPlantBuffer@@QAEPAPAURpAtomic@@I@Z,matching,32,90,,,,
 5dacc0,src/Game/Pipes/PC_GrassRenderer.cpp,?SetPlantModelsTab@CGrassRenderer@@SAEIPAPAURpAtomic@@@Z,matching,32,90,,,,
 5dace0,src/Game/Pipes/PC_GrassRenderer.cpp,?GetPlantModelsTab@CGrassRenderer@@SAPAPAURpAtomic@@I@Z,matching,32,90,,,,
-5dad00,src/Game/Pipes/PC_GrassRenderer.cpp,?DrawTriPlants@CGrassRenderer@@SAHPAUPPTriPlant@@HPAPAURpAtomic@@PAURwMatrixTag@@@Z,nonmatching,912,90,,,,
+5dad00,src/Game/Pipes/PC_GrassRenderer.cpp,?DrawTriPlants@CGrassRenderer@@SAHPAUPPTriPlant@@HPAPAURpAtomic@@PAURwMatrixTag@@@Z,matching,912,90,,,,
 5db090,src/Game/Pipes/PC_GrassRenderer.cpp,??0CPPTriPlantBuffer@@QAE@XZ,matching,48,90,,,,
 5db0c0,src/Game/Pipes/PC_GrassRenderer.cpp,?Flush@CPPTriPlantBuffer@@QAEXXZ,matching,128,90,,,,
 5db140,src/Game/Pipes/PC_GrassRenderer.cpp,?GetPPTriPlantPtr@CPPTriPlantBuffer@@QAEPAUPPTriPlant@@H@Z,matching,48,90,,,,
