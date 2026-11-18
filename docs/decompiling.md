@@ -85,9 +85,13 @@ otherwise take it, and Camera.h's draft-only members move ControllerConfig.cpp's
 SecuROM's dual and equivalent functions have no asm, so it runs the SecuROM pass on the moved exe as `build.py` does on
 its own: `securom.apply(..., moves=...)` finds each function where the moved map put it, re-assembles its code there,
 with the patched ranges moved along and the branches out going where their targets moved to, and writes
-`asm/securom/`'s bytes into the slot. It doesn't pass yet, and didn't before #3164 either: the 4305 bytes it can't
-explain on 2026-11-18 (pointer tables in `.data` from 8a4000, 80 bytes at 88df60 that `became cc`, and five operands in
-585fac-588421) were all among the 5843 it reported on 7ee937a47, and none is in a SecuROM function.
+`asm/securom/`'s bytes into the slot. It passes, with no byte it can't explain (2026-11-18, #3169). A pointer can run
+past the section of the symbol it's built from, and then it moves with that symbol, not with what's at the address it
+comes to: a loop's end one past its array (582804's `cmp esi, 8d0920`, the end of `RadarBlipSpriteFilenames`, where
+Radar.cpp's placed section starts), an array indexed from one element before its start (tag.cpp's `[a9a8b8 + eax*8]`),
+or an indexed operand whose index has a constant taken off it (`[edi*4 + 96a60c]` for `CGangWars::GangRatingStrength`
+at 96ab2c, `[ecx*2 + b724de]` for `CPad::TempKeyState`). So a pointer is explained if it moved by the shift of the
+symbol it's in or of one within 0x100 bytes of it, or 0x1000 bytes for an indexed operand's displacement.
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
 bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
