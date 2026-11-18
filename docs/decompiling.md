@@ -76,6 +76,16 @@ python3 tools/check-relocation.py       # proves the game can move, against the 
 python3 tools/playtest.py build/gta_sa_nonmatching.exe
 ```
 
+`check-relocation.py` links what the matching build links, from the same objects, with padding between files, so it
+leaves the drafts out and compiles every file without `NONMATCHING` (a file with a dual or equivalent function would
+otherwise take it, and Camera.h's draft-only members move ControllerConfig.cpp's numbers: 52fe10's arguments swap).
+SecuROM's dual and equivalent functions have no asm, so it runs the SecuROM pass on the moved exe as `build.py` does on
+its own: `securom.apply(..., moves=...)` finds each function where the moved map put it, re-assembles its code there,
+with the patched ranges moved along and the branches out going where their targets moved to, and writes
+`asm/securom/`'s bytes into the slot. It doesn't pass yet, and didn't before #3164 either: the 4305 bytes it can't
+explain on 2026-11-18 (pointer tables in `.data` from 8a4000, 80 bytes at 88df60 that `became cc`, and five operands in
+585fac-588421) were all among the 5843 it reported on 7ee937a47, and none is in a SecuROM function.
+
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
 bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
 A draft's strings and floats don't stop it, though: with no row they read address 0 at run time. `--draft` gives each `??_C@` and `__real@`

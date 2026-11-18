@@ -674,27 +674,37 @@ def compact_slot(compact, address, slot):
     return compact[offset : offset + slot]
 
 
-def apply(path, path_map, table, functions, compact=None, found=None):
+def apply(path, path_map, table, functions, compact=None, found=None, moves=None):
     """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
     config/functions.csv size by address. Returns why it couldn't for those it couldn't. Where the compact exe is
     given, each slot is compared with its, so a slot that's wrong is named; without it, only the build's sha256 says.
-    found has SecuROM's bytes by address where they aren't asm/securom/'s yet (generate())."""
+    found has SecuROM's bytes by address where they aren't asm/securom/'s yet (generate()). moves gives where a
+    function's original address is in an exe linked elsewhere (check-relocation.py's): the pass works there, with its
+    patched ranges moved along, its branches out going where the link put their targets, and its absolute operands as
+    the link moved them, and the failures are still by original address."""
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
     sizes, _ = read_map(path_map, set())
     rewritten = read_rewritten()
-    failed, jobs, pieces = {}, {}, {}
+    failed, jobs, pieces, original = {}, {}, {}, {}
     for address, row in sorted(table.items()):
-        offset = build.file_offset(ranges, address)
+        at = moves(address) if moves else address
         kind, patched = rewritten[address]
         try:
+            if at is None:
+                raise Unpredictable("the link's map doesn't say where it moved to")
+            offset = build.file_offset(ranges, at)
             pieces[address] = found.get(address, {}) if found is not None else securom_bytes.read(address)
-            jobs[address] = bytes(data[offset : offset + sizes[address]]), kind, patched, spliced(row, pieces[address])
+            patched = [(low + at - address, high + at - address) for low, high in patched]
+            # rewrite() works at the address the code is linked at
+            jobs[at] = bytes(data[offset : offset + sizes[at]]), kind, patched, spliced(row, pieces[address])
+            original[at] = address
         except (Unpredictable, securom_bytes.Malformed) as e:
             failed[address] = str(e)
-    for address, result in rewrite(jobs).items():
-        code, kind = jobs[address][:2]
+    for at, result in rewrite(jobs).items():
+        address = original[at]
+        code, kind = jobs[at][:2]
         try:
             if isinstance(result, Unpredictable):
                 raise result
@@ -707,7 +717,7 @@ def apply(path, path_map, table, functions, compact=None, found=None):
         except Unpredictable as e:
             failed[address] = str(e)
             continue
-        offset = build.file_offset(ranges, address)
+        offset = build.file_offset(ranges, at)
         data[offset : offset + len(out)] = out
     with open(path, "wb") as f:
         f.write(data)

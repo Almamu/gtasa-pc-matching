@@ -818,17 +818,18 @@ def draft_compile(rows, fixed):
     return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
 
 
-def link_with_ld(files, output, placed, fixed, padded, extra=(), name=""):
+def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_matching=False):
     """Links with a script made for this link, keeping a map of it next to the output. A link with a name has a script
-    and objects of its own, so that it doesn't take another link's."""
+    and objects of its own, so that it doesn't take another link's. as_matching compiles the files as the matching
+    build does, wherever they go."""
     readies = {}
     sources = sorted({row["source"] for row in placed.values()})
     rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
-    paths = compile_sources([(source, draft_compile(rows_of[source], fixed)) for source in sources])
+    paths = compile_sources([(source, draft_compile(rows_of[source], fixed or as_matching)) for source in sources])
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
     for source in sources:
-        nonmatching = draft_compile(rows_of[source], fixed)
+        nonmatching = draft_compile(rows_of[source], fixed or as_matching)
         path = paths[source, nonmatching]
         if not path:
             sys.exit(f"{source} didn't compile")
@@ -893,9 +894,10 @@ def import_libraries():
     return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES]
 
 
-def link_nonmatching(files, output, placed=None, padded=False):
+def link_nonmatching(files, output, placed=None, padded=False, as_matching=False):
     placed = read_placed(True) if placed is None else placed
-    link_with_ld(files, output, placed, False, padded, ["--disable-reloc-section", *import_libraries()])
+    link_with_ld(files, output, placed, False, padded, ["--disable-reloc-section", *import_libraries()],
+                 as_matching=as_matching)
     return output
 
 

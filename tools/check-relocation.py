@@ -133,17 +133,26 @@ class Mapping:
 
 def main():
     original = pefile.PE(build.ORIGINAL, fast_load=True)
-    # drafts would be differences it can't explain
-    moved_exe = build.link_nonmatching(padded_files(), OUTPUT, build.read_placed(rewritten=securom.linked(securom.read_table())), True)
+    rewritten = securom.linked(securom.read_table())
+    placed = build.read_placed(rewritten=rewritten)
+    # drafts would be differences it can't explain, and so would NONMATCHING's declarations in a file with a dual or
+    # equivalent function: Camera.h's move ControllerConfig.cpp's numbers, and 52fe10's arguments with them
+    moved_exe = build.link_nonmatching(padded_files(), OUTPUT, placed, True, as_matching=True)
+    symbols = read_map(os.path.join(OBJ, "gta_sa.map"))
+    moved_symbols = read_map(OUTPUT[:-4] + ".map")
+    links = build.asm_files(build.sources(), placed)
+    starts = [file_address(path) for path in links if not path.startswith("imports/")]
+    moves = Mapping(symbols, moved_symbols, starts)
+    # SecuROM's functions are linked from src/ as cl's code, so the pass rewrites them where they moved to, as build.py
+    # does where they were
+    failed = securom.apply(moved_exe, OUTPUT[:-4] + ".map", rewritten, securom.function_sizes(), moves=moves)
+    for address, why in sorted(failed.items()):
+        print(f"the SecuROM pass can't rewrite {address:x} where it moved to: {why}")
+    print(f"the SecuROM pass rewrote {len(rewritten) - len(failed)} of {len(rewritten)} functions where they moved to")
     moved = pefile.PE(moved_exe, fast_load=True)
     base = original.OPTIONAL_HEADER.ImageBase
     before = bytes(original.get_memory_mapped_image())
     after = bytes(moved.get_memory_mapped_image())
-    symbols = read_map(os.path.join(OBJ, "gta_sa.map"))
-    moved_symbols = read_map(OUTPUT[:-4] + ".map")
-    links = build.asm_files(build.sources(), build.read_placed(rewritten=securom.linked(securom.read_table())))
-    starts = [file_address(path) for path in links if not path.startswith("imports/")]
-    moves = Mapping(symbols, moved_symbols, starts)
     symbol_addresses = set(symbols.values())
     first, last = base + 0x1000, base + original.OPTIONAL_HEADER.SizeOfImage
 
@@ -245,7 +254,7 @@ def main():
             for address, what in items:
                 f.write(f"{name} {address:x} {what}\n")
     print(f"they're in {UNMOVED_REPORT}, for going through by hand as integers can look like addresses")
-    if unexplained or misaligned:
+    if unexplained or misaligned or failed:
         sys.exit(1)
 
 
