@@ -6096,8 +6096,10 @@ static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
 static uint32 ROTOR_LAST_COL_TIME;
 // PC reads the sound delay's range from these (Android has the literals 150 and 250)
-int32 unk_8d34f0 = 150;
-int32 unk_8d34f4 = 250;
+// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f0)
+int32 ROTOR_COL_TIME_DELAY_MIN = 150;
+// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f4)
+int32 ROTOR_COL_TIME_DELAY_MAX = 250;
 
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.
@@ -6283,7 +6285,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                                                             false, false);
 
                             ROTOR_LAST_COL_TIME =
-                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(unk_8d34f0, unk_8d34f4);
+                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_COL_TIME_DELAY_MIN, ROTOR_COL_TIME_DELAY_MAX);
                         }
                     }
 
@@ -6862,7 +6864,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
 // PC only: the suspension ratio of a wheel off the ground, read from a constant of this file (871d94, between
 // HEADER_CONST_50 and PLANE_STALL_ANGLE) and not from the literal the function's other 1.0f come from. No name known.
-static const float unk_871d94 = 1.0f;
+// real name unknown: this file's own 1.0f, a suspension ratio as Automobile.h's BILLS_EXTENSION_LIMIT (was unk_871d94)
+static const float VEHICLE_BILLS_EXTENSION_LIMIT = 1.0f;
 
 // a random value from lo to hi in steps of 1/10000, lo added last (placeholder name). libGTASA's rows put all of
 // vel.z's right-hand side (Vehicle.cpp:6994, the rand, the modulo, both multiplies and the add of 0) at its first
@@ -6879,7 +6882,7 @@ static const float unk_871d94 = 1.0f;
 //   right-hand side leave it (docs/symptoms/2026-11-13-0932-stores-after-a-call-*). Android's `+ 0.0f` is back in, as it
 //   adds nothing either way.
 // - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
-//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: unk_871d94 above.
+//   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: VEHICLE_BILLS_EXTENSION_LIMIT above.
 // SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
 // PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
 // `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
@@ -6911,7 +6914,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             doRubberParticles = false;
     }
 
-    if (fSusRatio >= unk_871d94)
+    if (fSusRatio >= VEHICLE_BILLS_EXTENSION_LIMIT)
         return 0;
 
     bool8 wheelInWater = false;

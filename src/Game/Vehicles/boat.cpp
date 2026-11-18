@@ -35,7 +35,7 @@
 
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 
-extern "C" RwRaster *unk_c228a8;  // the water's raster: Android gets it from gpWaterTex
+extern "C" RwRaster *gpWaterRaster;  // the water's raster: Android gets it from gpWaterTex
 
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
 static const float SECOND_LOD_DISTANCE = 150.0f;
@@ -396,7 +396,7 @@ void CBoat::Render()
     RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
     RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, unk_c228a8);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
 
