@@ -1194,6 +1194,31 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd51, 2026-11-18) Unchanged (1/1), notes. What merges the two m_pMat tests, and why the zero comes with it:
+// - The merge is the jump optimiser's, after register allocation, not the IL's threading: the logging cl has no
+//   `retarget known` at 1983-1986 (its two in this function are at 1780 and 2080), but `retarget thread jmp@1983`
+//   (the select's jcc goes past GetRight's identical `test eax, eax`), `retarget flags jmp@1983` (on to the copy arm)
+//   and `pull` of GetRight's null arm after it. Android's plain getter gets there the same way, with an `over` first
+//   that turns the if/else into the hoisted `lea; jne; lea`. The final code of the two is the same but for the store.
+// - In about 80 small cases (the water block alone with the game's headers, cl 13 at the game's flags, the logging cl
+//   for the priorities) the store follows the select's IL shape, never its spelling: every triangle (the pointer set
+//   before the test and only the null arm in the `if`) whose test is still merged gives eax and the pointer prio 13
+//   (a global store in the arm reloads m_pMat, so nothing merges and it's the immediate); every if/else gives the
+//   immediate and prio 9, the null arm first or second. Triangles tried: `if (!m)`, `== NULL`, `== false`, a bool or
+//   int local for the test, HasFullTransform(), `!m ? alt : p`, an empty or `(void)0` then-arm, a dead store in it,
+//   `if (m) goto L`, an out-of-line goto, a one-case switch, `while`/`for`/`do` with `break`, GetMatrix() for the
+//   address, a second statement (a float or int local) in the arm, GetPosition() or a reference local in the arm.
+//   If/elses: the pointer set again in the non-null arm (the earlier set is then dead), a copy of it, a CMatrix *
+//   local, a `?:`. So the eax isn't the threading's: it's what a triangle gives, and only a triangle gives 13.
+// - Forms that put GetRight's null arm somewhere else: a `?:` of two CVector temporaries with the pointer's
+//   assignment in its null arm (`m ? CVector(m->GetRight()) : (p = alt, m_transform.GetRight())`) stores the
+//   immediate, as its null arm is a jump target, but makes a second temporary and a pointer select (97 against 88 in
+//   the case). Writing the right vector out by hand (`if (m) r = m->GetRight(); else { p = alt; r = ...; }`) keeps
+//   the cos and sin a named CVector doesn't drop (100), and a float for the z is 110.
+// - libGTASA's rows for 2435 have GetHeightAboveRoad's call (2435:61) before GetRight's test (Placeable.h:177), the
+//   source order, with the position's z CSE'd from fSidePos; nothing there backs a reordered statement.
+// - On the draft, fOriginalHeight copied as an int (to add ranges to the water pointer's use block) is 10/3 on the
+//   plain getter, unchanged, and an int local for it changes code (83/67).
 // (hd49, 2026-11-18) Unchanged (1/1), notes. The liveness lead (#3261: the tested pointer kept live across a later
 // call turned a toy's zero stores into immediates) doesn't reach this store. In small cl 13 cases at the game's flags:
 // - With one zero (`if (!m) { o->x = h; o->y = h; o->z = 0; } else *o = m->right;`, m a parameter) the zero is an
