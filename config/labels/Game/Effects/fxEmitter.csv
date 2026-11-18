@@ -196,3 +196,10 @@ unk_85a7c0,__placed_d85a7c0,0
 unk_85a7c8,__placed_d85a7c8,0
 _eh_frames_4a2b40,__placed_d88ffe8,0
 _eh_funcinfo_4a2b40,__placed_d88ffe8,8
+unk_a9ae58,__placed_da9ae58,0
+unk_a9ae5c,__placed_da9ae58,4
+flags,__placed_da9ae58,8
+unk_a9ae64,__placed_da9ae58,12
+ltm,__placed_da9ae58,16
+unk_a9ae6c,__placed_da9ae58,20
+unk_a9ae70,__placed_da9ae58,24

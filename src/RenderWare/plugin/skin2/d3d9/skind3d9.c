@@ -573,7 +573,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
     _rwD3D9VSGetComposedTransformMatrix(_rpD3D9SkinVertexShaderConstants);
 
-    shaderConstantPtr = vertexShaderNode->lightingCallback(atomic, rpATOMIC, _rpD3D9SkinVertexShaderConstants + 4, &desc);
+    shaderConstantPtr = vertexShaderNode->lightingCallback(
+        atomic, rpATOMIC, _rpD3D9SkinVertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
     IDirect3DDevice9_SetVertexShaderConstantF(_RwD3DDevice, 0, (const float *)_rpD3D9SkinVertexShaderConstants,
                                               ((RwUInt32)shaderConstantPtr - (RwUInt32)_rpD3D9SkinVertexShaderConstants) /
@@ -670,8 +671,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
 
         if (lastAmbient != material->surfaceProps.ambient || lastDiffuse != material->surfaceProps.diffuse)
         {
-            _rpD3D9VertexShaderUpdateLightsColors(_rpD3D9SkinVertexShaderConstants + 4, &desc,
-                                                  material->surfaceProps.ambient / lastAmbient,
+            _rpD3D9VertexShaderUpdateLightsColors(_rpD3D9SkinVertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET,
+                                                  &desc, material->surfaceProps.ambient / lastAmbient,
                                                   material->surfaceProps.diffuse / lastDiffuse);
 
             lastAmbient = material->surfaceProps.ambient;

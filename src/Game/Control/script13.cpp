@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
 #include "cheat.h"
@@ -10,7 +11,6 @@
 #include "restart.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"
-#include "../Core/Camera.h"
 #include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
