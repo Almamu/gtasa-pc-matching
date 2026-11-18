@@ -10,6 +10,7 @@
 #include <rwplcore.h>
 #include <stdio.h>
 
+#include "GameState.h"
 #include "osw.h"
 #include "win.h"
 #include "../skeleton/skeleton.h"
@@ -883,12 +884,12 @@ HRESULT videoPlayerEvent()
         {
             switch (gGameState)
             {
-            case 2:
-                gGameState = 3;
+            case GS_LOGO_MPEG:
+                gGameState = GS_INIT_INTRO_MPEG;
                 break;
 
-            case 4:
-                gGameState = 5;
+            case GS_INTRO_MPEG:
+                gGameState = GS_INIT_ONCE;
                 break;
             }
 
@@ -2127,7 +2128,7 @@ RwBool psInitialize()
     C_PcSave::SetSaveDirectory(InitUserDirectories());
     InitialiseLanguage();
 
-    gGameState = 0;
+    gGameState = GS_START_UP;
 
     __asm
     {
@@ -2947,7 +2948,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
         switch (gGameState)
         {
-        case 0:
+        case GS_START_UP:
             if (!LOWORD(wParam) && PSGLOBAL(fullScreen))
             {
                 dontCreateVideoPlayer = TRUE;
@@ -2955,8 +2956,8 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
             break;
 
-        case 2:
-        case 4:
+        case GS_LOGO_MPEG:
+        case GS_INTRO_MPEG:
         {
             OAFilterState state;
 
@@ -3045,7 +3046,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
     case WM_SIZING:
     {
-        if (unk_c920e8 && gGameState == 9)
+        if (unk_c920e8 && gGameState == GS_PLAYING_GAME)
         {
             RsEventHandler(rsIDLE, (void *)TRUE);
         }
@@ -3123,7 +3124,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         break;
 
     case WM_USER + 13:
-        if (gGameState == 4 || gGameState == 2)
+        if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
         {
             videoPlayerEvent();
         }
@@ -3344,7 +3345,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             {
                 switch (gGameState)
                 {
-                case 0:
+                case GS_START_UP:
                     CLoadingScreen::LoadSplashes(true, false);
                     CLoadingScreen::Init(true, true);
                     CLoadingScreen::DoPCTitleFadeIn();
@@ -3355,22 +3356,22 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     CLoadingScreen::DoPCTitleFadeIn();
                     CLoadingScreen::DoPCTitleFadeOut();
                     CLoadingScreen::Shutdown(false);
-                    gGameState = 1;
+                    gGameState = GS_INIT_LOGO_MPEG;
                     break;
 
-                case 1:
+                case GS_INIT_LOGO_MPEG:
                     if (!dontCreateVideoPlayer)
                     {
                         CreateVideoPlayer(cmdShow, "movies\\Logo.mpg");
                     }
 
-                    gGameState = 2;
+                    gGameState = GS_LOGO_MPEG;
                     break;
 
                 // FAKEMATCH (#2252): one copy of the skip test per state, which cross-jumping merges into the one block
                 // both table entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx,
                 // eax` after the first GetPad(0) (5 bytes)
-                case 2:
+                case GS_LOGO_MPEG:
                     CPad::UpdatePads();
 
                     if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
@@ -3383,7 +3384,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     break;
 
-                case 4:
+                case GS_INTRO_MPEG:
                     CPad::UpdatePads();
 
                     if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
@@ -3396,7 +3397,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     break;
 
-                case 3:
+                case GS_INIT_INTRO_MPEG:
                     if (mediaControl)
                     {
                         mediaControl->Stop();
@@ -3413,10 +3414,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                         CreateVideoPlayer(cmdShow, "movies\\GTAtitles.mpg");
                     }
 
-                    gGameState = 4;
+                    gGameState = GS_INTRO_MPEG;
                     break;
 
-                case 5:
+                case GS_INIT_ONCE:
                     if (mediaControl)
                     {
                         mediaControl->Stop();
@@ -3434,12 +3435,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     CGame::InitialiseCoreDataAfterRW();
 
-                    gGameState = 6;
+                    gGameState = GS_INIT_FRONTEND;
 
                     isAnisotropySupported();
                     break;
 
-                case 6:
+                case GS_INIT_FRONTEND:
                     FrontEndMenuManager.m_field33 = true;
                     FrontEndMenuManager.m_MainMenu = true;
 
@@ -3450,12 +3451,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                         videoModeNotSelected = FALSE;
                     }
 
-                    gGameState = 7;
+                    gGameState = GS_FRONTEND;
 
                     CLoadingScreen::DoPCTitleFadeOut();
                     break;
 
-                case 7:
+                case GS_FRONTEND:
                     GetWindowPlacement((HWND)PSGLOBAL(m_field0), &placement);
 
                     if (placement.showCmd != SW_SHOWMINIMIZED)
@@ -3468,22 +3469,22 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                         break;
                     }
 
-                    gGameState = 8;
+                    gGameState = GS_INIT_PLAYING_GAME;
 
                     if (!FrontEndMenuManager.WantsToLoad)
                     {
                         break;
                     }
 
-                case 8:
+                case GS_INIT_PLAYING_GAME:
                     AudioEngine.StartLoadingTune();
                     InitialiseGame();
-                    gGameState = 9;
+                    gGameState = GS_PLAYING_GAME;
                     FrontEndMenuManager.m_MainMenu = false;
                     AudioEngine.InitialisePostLoading();
                     break;
 
-                case 9:
+                case GS_PLAYING_GAME:
                 {
                     float cycles = (float)CTimer::GetCurrentTimeInCycles();
                     float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
@@ -3540,7 +3541,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         else if (firstRun)
         {
             CTimer::Stop();
-            gGameState = FrontEndMenuManager.m_field5e == 1 ? 6 : 8;
+            gGameState = FrontEndMenuManager.m_field5e == 1 ? GS_INIT_FRONTEND : GS_INIT_PLAYING_GAME;
         }
         else
         {
@@ -3555,7 +3556,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         FrontEndMenuManager.m_WantsToRestartGame = false;
     }
 
-    if (gGameState == 9)
+    if (gGameState == GS_PLAYING_GAME)
     {
         CGame::Shutdown();
     }

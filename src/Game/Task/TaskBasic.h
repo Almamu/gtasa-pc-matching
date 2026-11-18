@@ -1036,6 +1036,11 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+// CTaskSimpleIKManager's slots, as IKChainManager_c uses them: the look-at, then one per pointing arm (armId 0 and 1)
+// (Android's names, not the original's (unconfirmed))
+#define IK_SLOT_LOOK_AT 0
+#define IK_SLOT_POINT_ARM 1
+
 class CTaskSimpleIKManager : public CTaskSimple
 {
     CTaskSimpleIKChain *m_pIKChainTasks[4];

@@ -622,7 +622,7 @@ void CIplStore::SetIplsRequired(const CVector &posn, int32 areaCode)
 
     entityAreaCode = areaCode;
 
-    if (areaCode != 0 && posn.z >= 900.0f)
+    if (areaCode != AREA_MAIN_MAP && posn.z >= 900.0f)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfInteriorIplIsRequired);
     else if (areaCode == CGame::currArea)
         ms_pQuadTree->ForAllMatching(CVector2D(posn), SetIfIplIsRequired);
@@ -741,7 +741,7 @@ void CIplStore::EnsureIplsAreInMemory(const CVector &posn)
             if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_IPL))
             {
                 CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
-                if (TheCamera.GetScreenFadeStatus() == 0)
+                if (TheCamera.GetScreenFadeStatus() == CLEAR_SCREEN)
                     FrontEndMenuManager.MessageScreen("LOADCOL", false, false);
                 CTimer::Suspend();
                 CStreaming::LoadAllRequestedModels(true);

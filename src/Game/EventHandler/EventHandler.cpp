@@ -314,7 +314,7 @@ void CEventHandler::RegisterKill(const CPed *pPed, const CEntity *pInflictor, co
         }
         else if (pInflictor && pInflictor->GetIsTypeVehicle() && pInflictor == FindPlayerVehicle(-1, false))
         {
-            CStats::IncrementStat(121, 1.0f);
+            CStats::IncrementStat(PEOPLE_KILLED_BY_PLAYER, 1.0f);
         }
         else
         {

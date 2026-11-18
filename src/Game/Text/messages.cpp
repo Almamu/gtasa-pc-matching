@@ -9,6 +9,18 @@
 // the original's file works out Camera.h's constants at startup (853360, #383)
 #include "../Core/Camera.h"
 
+// Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
+// its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
+// this build has seven (its BIG_MESSAGE_8 is drawn where this build draws row 6), so the last two rows and
+// NUM_BIG_MESSAGE_ROWS stay numbers
+enum
+{
+    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
+    BIG_MESSAGE_4,
+    BIG_MESSAGE_5,
+    BIG_MESSAGE_6,
+};
+
 // Android's m_arrControllerActionName, which has the two joystick states before it here
 class CControllerConfigManager
 {
@@ -32,7 +44,7 @@ void CMessages::Init()
 
     for (C = 0; C < 7; C++)
     {
-        for (Counter2 = 0; Counter2 < 4; Counter2++)
+        for (Counter2 = 0; Counter2 < MAX_NUM_BIG_MESSAGES; Counter2++)
         {
             BIGMessages[C][Counter2].pMessage = NULL;
             BIGMessages[C][Counter2].pShortMessage = NULL;
@@ -123,7 +135,8 @@ void CMessages::Process()
                 BIGMessages[BigMessageRow][0].pMessage = NULL;
 
                 CopyIndex = 0;
-                while (CopyIndex < 3 && BIGMessages[BigMessageRow][CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 &&
+                       BIGMessages[BigMessageRow][CopyIndex + 1].pMessage != NULL)
                 {
                     BIGMessages[BigMessageRow][CopyIndex] = BIGMessages[BigMessageRow][CopyIndex + 1];
                     CopyIndex++;
@@ -304,9 +317,9 @@ void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
 
     for (C = 0; C < 7; C++)
     {
-        if (!bIgnoreMissionTitle || (C != 1 && C != 4))
+        if (!bIgnoreMissionTitle || (C != BIG_MESSAGE_TITLE && C != BIG_MESSAGE_5))
         {
-            for (Counter2 = 0; Counter2 < 4; Counter2++)
+            for (Counter2 = 0; Counter2 < MAX_NUM_BIG_MESSAGES; Counter2++)
             {
                 BIGMessages[C][Counter2].pMessage = NULL;
                 BIGMessages[C][Counter2].pShortMessage = NULL;
@@ -361,10 +374,10 @@ void CMessages::AddBigMessageQ(char *pText, UInt32 Duration, UInt16 Row)
     GetGxtStringLength(TestString);
 
     Index = 0;
-    while (Index < 4 && BIGMessages[Row][Index].pMessage != NULL)
+    while (Index < MAX_NUM_BIG_MESSAGES && BIGMessages[Row][Index].pMessage != NULL)
         Index++;
 
-    if (Index < 4)
+    if (Index < MAX_NUM_BIG_MESSAGES)
     {
         BIGMessages[Row][Index].pMessage = pText;
         BIGMessages[Row][Index].Colour = 0;
@@ -761,10 +774,10 @@ void CMessages::AddBigMessageWithNumberQ(char *pText, UInt32 Duration, UInt16 Ro
     GetGxtStringLength(TestString);
 
     Index = 0;
-    while (Index < 4 && BIGMessages[Row][Index].pMessage != NULL)
+    while (Index < MAX_NUM_BIG_MESSAGES && BIGMessages[Row][Index].pMessage != NULL)
         Index++;
 
-    if (Index < 4)
+    if (Index < MAX_NUM_BIG_MESSAGES)
     {
         BIGMessages[Row][Index].pMessage = pText;
         BIGMessages[Row][Index].Colour = 0;
@@ -863,7 +876,7 @@ void CMessages::ClearThisPrint(char *pText)
         bStringsMatch = false;
         Index = 0;
 
-        while (Index < 8 && BriefMessages[Index].pMessage != NULL && !bStringsMatch)
+        while (Index < MAX_NUM_BRIEF_MESSAGES && BriefMessages[Index].pMessage != NULL && !bStringsMatch)
         {
             HandyBriefPointer = BriefMessages[Index].pMessage;
             HandyTextToClearPointer = pText;
@@ -942,7 +955,7 @@ void CMessages::ClearThisBigPrint(char *pText)
         RowIndex = 0;
         Index = 0;
 
-        while (RowIndex < 7 && Index < 4 && !bStringsMatch)
+        while (RowIndex < 7 && Index < MAX_NUM_BIG_MESSAGES && !bStringsMatch)
         {
             if (BIGMessages[RowIndex][Index].pMessage != NULL)
             {
@@ -965,7 +978,7 @@ void CMessages::ClearThisBigPrint(char *pText)
             if (!bStringsMatch)
             {
                 Index++;
-                if (Index == 4)
+                if (Index == MAX_NUM_BIG_MESSAGES)
                 {
                     Index = 0;
                     RowIndex++;
@@ -980,7 +993,7 @@ void CMessages::ClearThisBigPrint(char *pText)
                 BIGMessages[RowIndex][0].pMessage = NULL;
 
                 CopyIndex = 0;
-                while (CopyIndex < 3 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
                 {
                     BIGMessages[RowIndex][CopyIndex] = BIGMessages[RowIndex][CopyIndex + 1];
                     CopyIndex++;
@@ -995,7 +1008,7 @@ void CMessages::ClearThisBigPrint(char *pText)
                 BIGMessages[RowIndex][Index].pMessage = NULL;
 
                 CopyIndex = Index;
-                while (CopyIndex < 3 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 && BIGMessages[RowIndex][CopyIndex + 1].pMessage != NULL)
                 {
                     BIGMessages[RowIndex][CopyIndex] = BIGMessages[RowIndex][CopyIndex + 1];
                     CopyIndex++;

@@ -3,11 +3,18 @@
 #include <stddef.h>
 #include "../Core/dma.h"
 
+// Names ours, not the original's (unconfirmed); macros, as the original's compile unit has no enum for them (an
+// OCTTREE_ prefix, since QuadTree.h's CQuadTreeNode has the DWARF's own NUM_CHILDREN):
+// one child per combination of the three RGB bits
+#define OCTTREE_NUM_CHILDREN 8
+// each UInt8 RGB channel supplies one bit per level
+#define OCTTREE_COLOUR_BITS 8
+
 class COctTree
 {
     Int32 cc;
     bool leaf;
-    int16 nextIndex[8];
+    int16 nextIndex[OCTTREE_NUM_CHILDREN];
     UInt32 red;
     UInt32 green;
     UInt32 blue;

@@ -16,7 +16,7 @@ COctTree::COctTree()
     red = 0;
     green = 0;
     blue = 0;
-    for (Int32 i = 0; i < 8; i++)
+    for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
         nextIndex[i] = -1;
     leaf = false;
 }
@@ -57,7 +57,7 @@ void COctTree::empty()
     blue = 0;
     // the loop written out, as the original has it: libGTASA.so's DWARF gives empty() a loop counter of its own
     // (OctTree.cpp:104) and the loop's rows (104-109) and no inlined RemoveChildren; Android calls RemoveChildren() here
-    for (Int32 i = 0; i < 8; i++)
+    for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
     {
         if (nextIndex[i] >= 0)
         {
@@ -70,7 +70,7 @@ void COctTree::empty()
 
 void COctTree::RemoveChildren()
 {
-    for (Int32 i = 0; i < 8; i++)
+    for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
     {
         if (nextIndex[i] >= 0)
         {
@@ -84,7 +84,7 @@ Int32 COctTree::NoOfChildren()
 {
     Int32 no = 0;
 
-    for (Int32 i = 0; i < 8; i++)
+    for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
     {
         if (nextIndex[i] >= 0)
             no++;
@@ -102,7 +102,7 @@ void COctTree::ReduceTree()
 
     ms_level++;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < OCTTREE_NUM_CHILDREN; i++)
     {
         if (nextIndex[i] >= 0)
         {
@@ -131,7 +131,9 @@ void COctTree::ReduceTree()
 
 bool COctTree::InsertTree(UInt8 r, UInt8 g, UInt8 b)
 {
-    Int32 branch = (((r << ms_level) >> 5) & 4) + (((g << ms_level) >> 6) & 2) + (((b << ms_level) >> 7) & 1);
+    Int32 branch = (((r << ms_level) >> (OCTTREE_COLOUR_BITS - 3)) & 4) +
+                   (((g << ms_level) >> (OCTTREE_COLOUR_BITS - 2)) & 2) +
+                   (((b << ms_level) >> (OCTTREE_COLOUR_BITS - 1)) & 1);
 
     ms_level++;
 
@@ -140,7 +142,7 @@ bool COctTree::InsertTree(UInt8 r, UInt8 g, UInt8 b)
     blue += b;
     cc++;
 
-    if (ms_level == 8 || leaf == true)
+    if (ms_level == OCTTREE_COLOUR_BITS || leaf == true)
     {
         ms_level = 0;
         Chop();
@@ -190,7 +192,7 @@ void COctTree::FillPalette(UInt8 *pPalette)
     }
     else
     {
-        for (Int32 i = 0; i < 8; i++)
+        for (Int32 i = 0; i < OCTTREE_NUM_CHILDREN; i++)
         {
             if (nextIndex[i] >= 0)
                 octTreePool.GetSlot(nextIndex[i])->FillPalette(pPalette);
@@ -204,7 +206,8 @@ int32 COctTree::FindNearestColour(UInt8 r, UInt8 g, UInt8 b)
 
     while (!pNode->leaf)
     {
-        int32 branch = ((r >> 5) & 4) + ((g >> 6) & 2) + (b >> 7);
+        int32 branch = ((r >> (OCTTREE_COLOUR_BITS - 3)) & 4) + ((g >> (OCTTREE_COLOUR_BITS - 2)) & 2) +
+                       (b >> (OCTTREE_COLOUR_BITS - 1));
 
         pNode = octTreePool.GetSlot(pNode->nextIndex[branch]);
         r <<= 1;

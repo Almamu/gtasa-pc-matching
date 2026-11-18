@@ -1,4 +1,5 @@
 #include "BoneNode.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Maths/Maths.h"
 #include <rtslerp.h>
@@ -322,7 +323,7 @@ void BoneNode_c::Limit(float blend)
     fTempMinZ = m_minLimit.z;
     fTempMaxZ = m_maxLimit.z;
 
-    if (m_boneTag == 5)
+    if (m_boneTag == BONETAG_HEAD)
     {
         BoneInfo_t boneInfo = BoneNodeManager_c::ms_boneInfos[GetIdFromBoneTag(m_boneTag)];
         float fLimitRange = CMaths::Max(0.0f, 1.0f - CMaths::Abs(angles.x) / 45.0f);
