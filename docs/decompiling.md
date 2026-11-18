@@ -3305,6 +3305,63 @@ those, the Steam exe links its files in case-insensitive order and keeps each ob
 moves there and an uppercase one doesn't: 84f9a0-84fa40 are network.cpp's, not netload.cpp's
 ([11-15-2054](symptoms/2026-11-15-2054-the-steam-exes-case-blind-file-order-names-a-lowercase-code-less-file.md)).
 
+## Moving data to source
+
+Data is still linked from `asm/` ([globals](#globals)), and #2746 moves it to the objects. `tools/data-coverage.py`, run
+after a `build.py` that matches, says how far that can go now: it finds each data section of the linked objects where the
+build already sends its symbols (aliases, `__local_` names, `_eh_funcinfo_<function>`), or by its bytes, and compares it
+with the original, relocations followed. What it found on 2026-11-18, of the 0x421b34 bytes `asm/` had in data:
+
+| | asm/ | defined, the original's bytes | left |
+|-|-|-|-|
+| `.rdata` | 0x35d04 | 0x26d44 (72%): EH tables 0x13b30, strings 0x8979, vtables 0x6268, globals 0x3533, `__real@` 0x1060 | strings 0x6ef0, named 0x4baa (GUIDs, DirectInput's formats), unnamed 0x1b51, imports 0x140d |
+| `.data` | 0x33ed4 | 0x8700 (16%): globals 0x55f1, `.CRT$XCU` 0x1538, strings 0x11d9 (RenderWare's, VC6 puts C's in `.data`) | unnamed 0x22dd2, strings 0x43cb, named 0x4382 (the audio tables, mostly) |
+| `.bss` | 0x3b775c | 0x3156c8 (83%), C's commons 0x3bc of it | 0xa2094, with no definition in `src/` |
+| `_rwdseg` | 0x200 | 8, `baprocfp.asm`'s, the rest the section's zeros | nothing |
+| `.rsrc` | 0x600 | nothing | the dialog and the icon |
+
+Of the sections, 3103 strings, 985 constants, 544 vtables, 1728 EH tables, 252 `.CRT$XCU` entries and 711 `.bss` ones
+are the original's; 76 of the files' own `.data`/`.rdata` sections differ, by their definitions' order (a header's
+constants included in another order, handlingMgr.h's before Camera.h's) or by values; 46 `.CRT$XCU` entries are of
+header-constant blocks no row places, as the original's file has none there. Jump tables aren't data: cl 13 puts them
+in the function's section after its code (8804 references), so they're placed already. What each kind needs:
+
+- **How each is made.** cl 13 gives every string (`??_C@`, `.rdata`), `__real@` constant and vtable (`??_7`, `.rdata`) a
+  COMDAT section of its own, every function's EH table one associated with its function's (`.xdata$x`), and every
+  function's static one (`.bss`, `.data` or `.rdata`). A file's own globals share one `.data`, one `.rdata` and one `.bss`
+  section, in the order they're defined, and its `.CRT$XCU` entries one per initialiser. RenderWare's C globals with no
+  value are commons (no section, the linker gives them room), and VC6 puts its strings in `.data`.
+- **Placing them.** All of it can go where it is the way functions do: the script places a section by its name, so
+  `ready_object` can name it after its address (`.d<address>`), as it names functions `.f<address>`, from a row per
+  section in `config/data/<unit>.csv` (address, source, a symbol at its start, size, fill); an `asm/` file with a row at
+  its start is then replaced by the rows up to the next file (the `_rwdseg` change adds this). So link order and COMDAT
+  order don't have to be the original's, but
+  they mostly are, which says the sections are the original's own: by where each object's functions are in `.text`
+  (a COMDAT with the first object that has it), 92% of `.rdata`'s are in order, 89% of the EH tables, 96% of
+  `.CRT$XCU`, 86% of `.data` and 78% of `.bss` (what's out of order hasn't been gone through: RenderWare's objects
+  are a library's members, and some units' code is spread out, so the measure is rough).
+- **A file's own sections** have to be the original's whole, as their order inside is cl's: define the globals in the
+  original's order, with its values, before the section can be placed. A section that's partly another file's (a
+  header block placed by the wrong file) shows as a difference too.
+- **Commons** have no section to place: ld gives them room in `.bss` where it likes. They need `int g = 0;`-like
+  definitions, which change the code's symbol numbers (count-fragile), or a section made for them; neither is done yet.
+- **`.CRT$XCU`** goes with `.data` (the linker merges `.CRT` into it), in the order `$XCA`, `$XCU`, `$XCZ`: the
+  entries are placed one by one like any other data, and LIBCMT's `$XCA`/`$XCZ` from its objects.
+- **The import tables** are the linker's, built from import libraries: the IAT at the start of `.rdata` (`asm/imports`),
+  the descriptors, lookup tables and names at 8a2004, and DELAYIMP's tables. The `--nonmatching` build already takes
+  them from the import libraries (ld's `.idata`), but in ld's order. Matching them needs a writer like `thunks.py`,
+  laying them out from the import libraries in Microsoft's order: libraries in the order their first function is in
+  the IAT, functions in the order of their first reference.
+- **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has the
+  dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the order
+  dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
+- **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
+  whose data is around it. The GUIDs (`IID_IMediaSeeking`, `CODECAPI_*`) and DirectInput's formats
+  (`DIMouseDataFormat`) look like the SDK libraries' data, which follows the library imports (#2745); not checked yet.
+
+A section of the output can drop its `asm/` once every byte of it is placed: then the aliases that only pointed into it
+go, and labels the remaining asm uses (HASP's, the drafts') go to `config/labels/`, as a function's do.
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
