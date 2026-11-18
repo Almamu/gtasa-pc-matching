@@ -3,7 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public unk_c6a160
 public unk_c6a168
 public unk_c6a16c
 public unk_c6a170
@@ -26,9 +25,7 @@ public unk_c6a1b0
 public unk_c6a1b4
 public unk_c6a898
 public unk_c6a899
-_BSS segment para public use32 'BSS'
-unk_c6a160:
-db 8 dup (?)
+_BSS segment byte public use32 'BSS'
 unk_c6a168:
 db 4 dup (?)
 unk_c6a16c:

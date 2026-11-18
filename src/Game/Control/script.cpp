@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
 #include "../Animation/CutsceneMgr.h"
@@ -15,7 +16,6 @@
 #include "roadblocks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
-#include "../Core/Camera.h"
 #include "../Core/Debug.h"
 #include "../Core/Fire.h"
 #include "../Core/FileMgr.h"
@@ -117,18 +117,92 @@ static ScriptFunction processCommandFuncs[] = {
     &CRunningScript::ProcessCommands2600To2699,
 };
 
-// in Android's order: the ones whose structs hold a CVector emit their implicit constructors' copies (stuck_car_data
-// 463730, script_sphere_struct 463740, script_searchlight_struct 463790, CStuckCarCheck 4652a0), the initialisers
-// folding away
+// in Android's order, which the precompiled header lays out reversed (a43c78-a90834): the ones whose structs hold a
+// CVector emit their implicit constructors' copies (stuck_car_data 463730, script_sphere_struct 463740,
+// script_searchlight_struct 463790, CStuckCarCheck 4652a0), the initialisers folding away
+CRunningScript CTheScripts::ScriptsArray[96];
+CRunningScript *CTheScripts::pActiveScripts;
+CRunningScript *CTheScripts::pIdleScripts;
+UInt8 CTheScripts::ScriptSpace[269000];
+Int32 CTheScripts::LocalVariablesForCurrentMission[1024];
 CMissionCleanup CTheScripts::MissionCleanUp;
 CUpsideDownCarCheck CTheScripts::UpsideDownCars;
 CStuckCarCheck CTheScripts::StuckCars;
 CScriptsForBrains CTheScripts::ScriptsForBrains;
+CScriptResourceManager CTheScripts::ScriptResourceManager;
+CStreamedScripts CTheScripts::StreamedScripts;
+entity_waiting_for_script_brain CTheScripts::EntitiesWaitingForScriptBrain[150];
+UInt32 CTheScripts::OnAMissionFlag;
+UInt32 CTheScripts::LastMissionPassedTime;
+Int32 CTheScripts::LastRandomPedId;
+UsedObjects CTheScripts::UsedObjectArray[395];
+UInt16 CTheScripts::NumberOfUsedObjects;
 script_sphere_struct CTheScripts::ScriptSphereArray[16];
 intro_text_line CTheScripts::IntroTextLines[96];
+UInt16 CTheScripts::NumberOfIntroTextLinesThisFrame;
+UInt8 CTheScripts::UseTextCommands;
+Bool8 CTheScripts::bUseMessageFormatting;
+UInt16 CTheScripts::MessageCentre;
+UInt16 CTheScripts::MessageWidth;
 intro_script_rectangle CTheScripts::IntroRectangles[128];
+UInt16 CTheScripts::NumberOfIntroRectanglesThisFrame;
 CSprite2d CTheScripts::ScriptSprites[128];
+building_swap_struct CTheScripts::BuildingSwapArray[25];
+invisibility_setting_struct CTheScripts::InvisibilitySettingArray[20];
+Int32 CTheScripts::SuppressedVehicleModels[40];
+Int32 CTheScripts::VehicleModelsBlockedByScript[20];
+anim_group_attached_to_char CTheScripts::ScriptAttachedAnimGroups[8];
+connect_lods_objects CTheScripts::ScriptConnectLodsObjects[10];
+Int16 CTheScripts::ScriptsUpdated;
+Int16 CTheScripts::CommandsExecuted;
+Bool8 CTheScripts::StoreVehicleWasRandom;
+Int32 CTheScripts::StoreVehicleIndex;
+Bool8 CTheScripts::bUsingAMultiScriptFile;
+multi_script_struct CTheScripts::MultiScriptArray[200];
+UInt32 CTheScripts::MainScriptSize;
+UInt32 CTheScripts::LargestMissionScriptSize;
+Int16 CTheScripts::NumberOfMissionScripts;
+Int16 CTheScripts::NumberOfExclusiveMissionScripts;
+UInt32 CTheScripts::LargestNumberOfMissionScriptLocalVariables;
+Bool8 CTheScripts::bAlreadyRunningAMissionScript;
+UInt8 CTheScripts::FailCurrentMission;
+UInt32 CTheScripts::ScriptPickupCycleIndex;
+Bool8 CTheScripts::bMiniGameInProgress;
+Bool8 CTheScripts::bDisplayNonMiniGameHelpMessages;
+Bool8 CTheScripts::bPlayerHasMetDebbieHarry;
+UInt8 CTheScripts::RiotIntensity;
+Bool8 CTheScripts::bPlayerIsOffTheMap;
+UInt8 CTheScripts::RadarZoomValue;
+bool8 CTheScripts::RadarShowBlipOnAllLevels;
+bool8 CTheScripts::HideAllFrontEndMapBlips;
+Bool8 CTheScripts::bDisplayHud;
+float CTheScripts::fCameraHeadingWhenPlayerIsAttached;
+float CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+Bool8 CTheScripts::bEnableCraneRaise;
+Bool8 CTheScripts::bEnableCraneLower;
+Bool8 CTheScripts::bEnableCraneRelease;
+EScriptCrossHair CTheScripts::bDrawCrossHair;
+Int32 CTheScripts::ForceRandomCarModel;
+Bool8 CTheScripts::bAddNextMessageToPreviousBriefs;
+Bool8 CTheScripts::bScriptHasFadedOut;
+Bool8 CTheScripts::bDrawOddJobTitleBeforeFade;
+Bool8 CTheScripts::bDrawSubtitlesBeforeFade;
+Int16 CTheScripts::CardStack[312];
+Int16 CTheScripts::CardStackPosition;
+script_effect_struct CTheScripts::ScriptEffectSystemArray[32];
 script_searchlight_struct CTheScripts::ScriptSearchLightArray[8];
+UInt16 CTheScripts::NumberOfScriptSearchLights;
+script_checkpoint_struct CTheScripts::ScriptCheckpointArray[20];
+UInt16 CTheScripts::NumberOfScriptCheckpoints;
+script_unique_thing_struct CTheScripts::ScriptSequenceTaskArray[64];
+UInt16 CTheScripts::NumberOfEntriesStillToReadForSwitch;
+Int32 CTheScripts::ValueToCheckInSwitchStatement;
+Bool8 CTheScripts::SwitchDefaultExists;
+Int32 CTheScripts::SwitchDefaultAddress;
+UInt16 CTheScripts::NumberOfEntriesInSwitchTable;
+jump_table_entry CTheScripts::SwitchJumpTable[75];
+
+Int32 ScriptParams[32];
 
 CMissionCleanup::CMissionCleanup()
 {

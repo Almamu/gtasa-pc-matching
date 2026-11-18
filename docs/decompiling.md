@@ -3507,8 +3507,10 @@ definitions reversed; ours puts last whatever a header's inline reads, whatever 
 keeps streaming.cpp, AnimManager.cpp and ColStore.cpp out of the original's order
 ([2026-11-18-2114](journal/2026-11-18-2114-hd57-bss-definitions.md)). The dynamically initialised header constants
 come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h`'s, as the original has them, only if
-`Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and an array of a class of 8
-bytes or more is 8-aligned where a single object isn't.
+`Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and any object of 64 bytes or
+more is 8-aligned, whatever its type (an `int[16]`, a struct, a single class object or an array of them; 60 bytes and
+less keep their natural alignment). `#pragma pack` or `__declspec(align(4))` on the type doesn't change that,
+`__declspec(align(4))` on the variable does ([2026-11-19-0130](journal/2026-11-19-0130-hd61-bss-script-sprite.md)).
 
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching

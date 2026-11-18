@@ -24256,9 +24256,7 @@ bss/00a43248_ZN8CRestart35bOverrideRespawnBasePointForMissionE.asm
 bss/00a43438_ZN11CRoadBlocks7InOrOutE.asm
 bss/00a43588_unk_a43588.asm
 bss/00a43c78_ScriptParams.asm
-bss/00a7a6a0_unk_a7a6a0.asm
-bss/00a8b430_ZN11CTheScripts12ScriptsArrayE.asm
-bss/00a94d70_unk_a94d70.asm
+bss/00a95148_unk_a95148.asm
 bss/00a95160_unk_a95160.asm
 bss/00a95178_unk_a95178.asm
 bss/00a95190_unk_a95190.asm
@@ -24504,8 +24502,7 @@ bss/00c403a8_unk_c403a8.asm
 bss/00c4a030_staticShadows.asm
 bss/00c4b6b8_unk_c4b6b8.asm
 bss/00c4b8d0_ZN7CSprite21m_fRecipNearClipPlaneE.asm
-bss/00c5f960_unk_c5f960.asm
-bss/00c6a160_unk_c6a160.asm
+bss/00c6a168_unk_c6a168.asm
 bss/00c6a8a0_unk_c6a8a0.asm
 bss/00c6aa58_unk_c6aa58.asm
 bss/00c6e954_unk_c6e954.asm

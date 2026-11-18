@@ -8,13 +8,17 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 
+// Android's definitions, in the order the precompiled header lays out reversed as the original has them (c4b8d0-c6a160)
+bool32 CSprite::m_bFlushSpriteBufferSwitchZTest;
+static int32 nSpriteBufferIndex;
+VertexBuffer TempVertexBuffer;
+RwImVertexIndex TempBufferRenderIndexList[TEMPBUFFERINDEXSIZE];
+Int32 TempBufferIndicesStored;
+Int32 TempBufferVerticesStored;
+static RwIm2DVertex verts[4];
 float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
 float CSprite::m_fRecipNearClipPlane;
-bool32 CSprite::m_bFlushSpriteBufferSwitchZTest;
-
-static int32 nSpriteBufferIndex;
-static RwIm2DVertex verts[4];
 
 // declared in Camera.h with no body, as Android's is
 inline const CMatrix &CCamera::GetViewMatrix() const
