@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+87281c,src/Game/Renderer/birds.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+872820,src/Game/Renderer/birds.cpp,__real@3eccccce,4,00
+872824,src/Game/Renderer/birds.cpp,__real@3dccccd0,4,00
+872828,src/Game/Renderer/birds.cpp,__real@40c8f5c3,4,00
+8a1a84,src/Game/Renderer/birds.cpp,?Render@CBirds@@SAXXZ,36,00

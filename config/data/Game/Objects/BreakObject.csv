@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+866e5c,src/Game/Objects/BreakObject.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+866e60,src/Game/Objects/BreakObject.cpp,__real@cb18967f,4,00
+866e64,src/Game/Objects/BreakObject.cpp,__real@c2000000,4,00

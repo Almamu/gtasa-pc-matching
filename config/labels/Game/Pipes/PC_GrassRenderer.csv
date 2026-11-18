@@ -66,3 +66,6 @@ sub_850860,__placed_f850860,0
 sub_850880,__placed_f850880,0
 sub_8508a0,__placed_f8508a0,0
 sub_8508c0,__placed_f8508c0,0
+unk_86bf04,__placed_d86bf04,0
+unk_86bf08,__placed_d86bf04,4
+unk_86bf0c,__placed_d86bf04,8

@@ -1194,6 +1194,19 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd41, 2026-11-18) Unchanged (1/1), notes. The inlined code is the same as libGTASA's, so it isn't the difference:
+// - libGTASA's DWARF for ProcessPed has no game inline where ours expands an SDK macro. Both slerps are lexical blocks
+//   with the SDK's locals (rSclFrom and rSclTo, and RwSinMinusPiToPiMacro's z, v and r), and both conversions to a
+//   matrix have RtQuatConvertToMatrixMacro's rS, rV, square, rW and cross. RtQuatConvertFromMatrix and
+//   RtQuatSetupSlerpCache are calls, as here. The inlined subroutines are GetMatrix (CPhysical's `*m_pMat`, as ours),
+//   GetHeading, GetPosition, GetRight, the CVector operators, CMatrix's constructor and operator*=, SetPosition and
+//   SetOrientation: no CQuaternion, no CMatrix::SetRotate and no game macro.
+// - Android's text of the macros differs from RW 3.6's only in its plain braces where 3.6 has MACRO_START/MACRO_STOP
+//   (`do ... while (0)`) and in RtQuatConvertToMatrixMacro's declaration order (cross before rW). On the plain getters
+//   (67 lines), both spellings together and each alone give 67, with the same priorities (water 9, gravity 12, pAnim
+//   30, the exception state's 4 unchanged). The slerp's copies written member by member are 345.
+// - In the GETOUT branch, Android's `matPed.SetRotateZOnly(pPed->m_fCurrentHeading)` is 120 (fTimeStep is the
+//   DWARF's, with no location), and the slerp given fFrac's expression is 248.
 // (hd40, 2026-11-18) Unchanged (1/1), notes. Where an integer-class store could give the three priorities their points
 // (plain getters; per block, + where a range is referred to, - where it lives through unreferred to):
 // - Water (9, needs 13): +4 in each arm of fMinHeight's GetPosition select ($T with m_pMat, $T with pVehicle), -2 in

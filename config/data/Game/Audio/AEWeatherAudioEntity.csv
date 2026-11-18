@@ -1,0 +1,12 @@
+address,source,symbol,size,fill
+858f9c,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3eb33333,4,00
+859918,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3fa66666,4,00
+859b60,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@c2480000,4,00
+862e20,src/Game/Audio/AEWeatherAudioEntity.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+862e2c,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3fe00000,4,00
+862e30,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3f86bca2,8,00
+862e38,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3fd0000000000000,8,00
+862e40,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3d19999a,4,00
+862e44,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3eb674d2,4,00
+893a28,src/Game/Audio/AEWeatherAudioEntity.cpp,?Service@CAEWeatherAudioEntity@@QAEXXZ,36,00
+893a4c,src/Game/Audio/AEWeatherAudioEntity.cpp,?AddAudioEvent@CAEWeatherAudioEntity@@QAEXH@Z,36,00

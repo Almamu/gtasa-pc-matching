@@ -1,0 +1,11 @@
+address,source,symbol,size,fill
+86500c,src/Game/Core/player.cpp,_MAX_HORIZ_MOUSE_ACCEL,20,00
+865020,src/Game/Core/player.cpp,??_C@_04NNCJDDJC@DEAD?$AA@,8,00
+865028,src/Game/Core/player.cpp,??_C@_06EGHPCILP@NOTEAT?$AA@,8,00
+865030,src/Game/Core/player.cpp,__real@39aec33e,4,00
+865034,src/Game/Core/player.cpp,__real@3bc90fdb,4,00
+865038,src/Game/Core/player.cpp,__real@42fa0000,4,00
+86503c,src/Game/Core/player.cpp,__real@42780000,4,00
+865040,src/Game/Core/player.cpp,__real@43790000,4,00
+894288,src/Game/Core/player.cpp,?Process@CPlayerInfo@@QAEXH@Z,92,00
+8942e4,src/Game/Core/player.cpp,?AllocateData@CPlayerPedData@@QAEXXZ,36,00

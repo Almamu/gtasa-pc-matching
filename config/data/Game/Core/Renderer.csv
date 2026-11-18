@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+863dfc,src/Game/Core/Renderer.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
+863e0c,src/Game/Core/Renderer.cpp,__real@3d888889,4,00
+863e10,src/Game/Core/Renderer.cpp,__real@3eb851ec,4,00
+863e14,src/Game/Core/Renderer.cpp,__real@479c4000,4,00
+863e18,src/Game/Core/Renderer.cpp,__real@3f7ae148,4,00

@@ -97,3 +97,8 @@ sub_84b830,__placed_f84b830,0
 sub_84b850,__placed_f84b850,0
 sub_84b870,__placed_f84b870,0
 sub_84b890,__placed_f84b890,0
+unk_85aaa4,__placed_d85aaa4,0
+unk_85aaa8,__placed_d85aaa4,4
+unk_85aaac,__placed_d85aaa4,8
+_ZTV11CEventGroup,__placed_d85aab0,0
+_ZTV17CEventGlobalGroup,__placed_d85aab4,0

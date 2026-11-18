@@ -205,3 +205,10 @@ sub_84ae20,__placed_f84ae20,0
 sub_84ae40,__placed_f84ae40,0
 sub_84ae60,__placed_f84ae60,0
 sub_84ae80,__placed_f84ae80,0
+unk_859f54,__placed_d859f54,0
+unk_859f58,__placed_d859f54,4
+unk_859f5c,__placed_d859f54,8
+unk_859f60,__placed_d859f60,0
+aDataScriptMain,__placed_d859f64,0
+_eh_frames_489500,__placed_d88f630,0
+_eh_funcinfo_489500,__placed_d88f630,8

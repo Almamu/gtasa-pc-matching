@@ -79,3 +79,8 @@ loc_4a8d88,__placed_f4a8d70,24
 loc_4a8da8,__placed_f4a8d90,24
 sub_4a85c0,__placed_f4a85c0,0
 sub_4a8800,__placed_f4a8800,0
+_ZTV14FxInterpInfo_c,__placed_d85a968,0
+_ZTV19FxInterpInfoFloat_c,__placed_d85a970,0
+_ZTV18FxInterpInfoU255_c,__placed_d85a978,0
+_ZTV16FxInterpInfo32_c,__placed_d85a980,0
+_ZTV17FxInterpInfo255_c,__placed_d85a988,0

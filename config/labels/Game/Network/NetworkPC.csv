@@ -20,3 +20,8 @@ loc_59cc31,__placed_f59cbd0,97
 loc_59cd25,__placed_f59cd10,21
 loc_59cd3d,__placed_f59cd10,45
 loc_59cd68,__placed_f59cd50,24
+_ZTV15CBugstarNetwork,__placed_d866db0,0
+_ZTV10CNetworkPC,__placed_d866dc4,0
+aWinsock_dllDoes,__placed_d866dd8,0
+aNoUsableWinsock,__placed_d866e04,0
+aStartingWinsock,__placed_d866e24,0

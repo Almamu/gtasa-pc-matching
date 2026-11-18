@@ -1,0 +1,7 @@
+address,source,symbol,size,fill
+866d14,src/Game/Interiors/Interior.cpp,__real@c1700000,4,00
+894414,src/Game/Interiors/Interior.cpp,??1Interior_c@@QAE@XZ,36,00
+894438,src/Game/Interiors/Interior.cpp,??0Interior_c@@QAE@XZ,36,00
+89445c,src/Game/Interiors/Interior.cpp,?PlaceFurniture@Interior_c@@AAEPAVCEntity@@PAVFurniture_c@@HHMHHPAH1E@Z,124,00
+8944d8,src/Game/Interiors/Interior.cpp,?PlaceObject@Interior_c@@AAEPAVCEntity@@EPAVFurniture_c@@MMMM@Z,68,00
+89451c,src/Game/Interiors/Interior.cpp,?Init@Interior_c@@QAEHPAURwV3d@@@Z,36,00

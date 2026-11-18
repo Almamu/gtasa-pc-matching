@@ -1,0 +1,5 @@
+address,source,symbol,size,fill
+86505c,src/Game/Core/zones.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+865060,src/Game/Core/zones.cpp,__real@3ada740e,4,00
+865064,src/Game/Core/zones.cpp,??_C@_06GEIMIIFO@THEMAP?$AA@,8,00
+86506c,src/Game/Core/zones.cpp,??_C@_07OBKAIMOL@SAN_AND?$AA@,8,00

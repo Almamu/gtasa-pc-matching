@@ -1,0 +1,9 @@
+address,source,symbol,size,fill
+858b54,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_00CNPNBAHC@?$AA@,4,00
+85a53c,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_01KDCPPGHE@r?$AA@,4,00
+85f178,src/Game/Audio/AEMP3BankLoader.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+85f184,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_0BK@LNBNIBPG@AUDIO?2CONFIG?2STRMPAKS?4DAT?$AA@,28,00
+85f1a0,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_0BK@HPBIMIFD@AUDIO?2CONFIG?2TRAKLKUP?4DAT?$AA@,28,00
+85f1bc,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_0P@MLJHJEKI@AUDIO?2STREAMS?2?$AA@,16,00
+893278,src/Game/Audio/AEMP3BankLoader.cpp,?sub_4e0a70@CAETrackLoader@@QAEPAUtTrackHeader@@I@Z,36,00
+89329c,src/Game/Audio/AEMP3BankLoader.cpp,?GetDataStream@CAETrackLoader@@QAEPAVCAEDataStream@@I@Z,36,00

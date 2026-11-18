@@ -24,3 +24,9 @@ sub_84fae0,__placed_f84fae0,0
 sub_84fb00,__placed_f84fb00,0
 sub_84fb20,__placed_f84fb20,0
 sub_84fb40,__placed_f84fb40,0
+unk_866e68,__placed_d866e68,0
+unk_866e6c,__placed_d866e68,4
+unk_866e70,__placed_d866e68,8
+_ZTV12CDummyObject,__placed_d866e78,0
+_eh_frames_59ea20,__placed_d89462c,0
+_eh_funcinfo_59ea20,__placed_d89462c,8

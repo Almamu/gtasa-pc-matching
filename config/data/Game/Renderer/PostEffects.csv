@@ -1,0 +1,8 @@
+address,source,symbol,size,fill
+86f990,src/Game/Renderer/PostEffects.cpp,__real@4000000000000000,8,00
+872620,src/Game/Renderer/PostEffects.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+87262c,src/Game/Renderer/PostEffects.cpp,__real@42500000,4,00
+872630,src/Game/Renderer/PostEffects.cpp,??_C@_0BE@KANBKAHL@Error?5subrastering?6?$AA@,20,00
+872644,src/Game/Renderer/PostEffects.cpp,??_C@_0BG@EEKNBNEN@Gallery?2gallery?$CFd?4jpg?$AA@,24,00
+87265c,src/Game/Renderer/PostEffects.cpp,__real@3d2aaaab,4,00
+872660,src/Game/Renderer/PostEffects.cpp,__real@43380000,4,00

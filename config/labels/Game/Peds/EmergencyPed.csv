@@ -22,3 +22,9 @@ sub_850c40,__placed_f850c40,0
 sub_850c60,__placed_f850c60,0
 sub_850c80,__placed_f850c80,0
 sub_850ca0,__placed_f850ca0,0
+unk_86c1f0,__placed_d86c1f0,0
+unk_86c1f4,__placed_d86c1f0,4
+unk_86c1f8,__placed_d86c1f0,8
+_ZTV13CEmergencyPed,__placed_d86c200,0
+_eh_frames_5de340,__placed_d894c7c,0
+_eh_funcinfo_5de340,__placed_d894c7c,8

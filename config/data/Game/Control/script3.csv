@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+859f10,src/Game/Control/script3.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+859f1c,src/Game/Control/script3.cpp,__real@463b8400,4,00
+88f520,src/Game/Control/script3.cpp,?ProcessCommands500To599@CRunningScript@@QAECH@Z,44,00

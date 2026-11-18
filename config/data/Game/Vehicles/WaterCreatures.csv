@@ -1,0 +1,5 @@
+address,source,symbol,size,fill
+871fe0,src/Game/Vehicles/WaterCreatures.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a16a8,src/Game/Vehicles/WaterCreatures.cpp,??0WaterCreatureManager_c@@QAE@XZ,44,00
+8a16d4,src/Game/Vehicles/WaterCreatures.cpp,??1WaterCreatureManager_c@@QAE@XZ,44,00
+8a1700,src/Game/Vehicles/WaterCreatures.cpp,?Init@WaterCreature_c@@QAEEHPAVCVector@@PAV1@MM@Z,36,00

@@ -1,0 +1,7 @@
+address,source,symbol,size,fill
+872ac4,src/Game/RwStuff/TxdLoad.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+872ac8,src/Game/RwStuff/TxdLoad.cpp,??_C@_0O@PDDGDIJB@DATA?2CAPS?4DAT?$AA@,16,00
+872ad8,src/Game/RwStuff/TxdLoad.cpp,__real@3fdccccccccccccd,8,00
+872ae0,src/Game/RwStuff/TxdLoad.cpp,__real@43780000,4,00
+872ae4,src/Game/RwStuff/TxdLoad.cpp,__real@43dc0000,4,00
+8a1c28,src/Game/RwStuff/TxdLoad.cpp,?CreateTxdImageForVideoCard@@YA_NXZ,36,00

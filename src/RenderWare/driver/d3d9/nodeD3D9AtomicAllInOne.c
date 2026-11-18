@@ -354,6 +354,11 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
    takes ebx) and then the lock loop's lockedSinceLastInst, whose store the SDK object makes to lockedSinceLastInst's
    own slot: written as `lockedSinceLastInst |= ...` (no tag) that leaves two hunks, the clamp's zero order and the
    stream count's lea after the first test. The notes below are the history. */
+/* (fm-b5, 2026-11-18) Two of the three forms are gone: the stream count written as skind3d9instance.c's matched copy
+   of the same "Count the streams" loop (`i = 0; while (declaration[i].Type != D3DDECLTYPE_UNUSED) ... i++;`) gives
+   the SDK object's lea after the first test (VC6's strength-reduced pointer starts in the rotated loop's preheader),
+   and with it geometry's plain argument to _rpD3D9AddDynamicGeometry matches too (no volatile reload). Left: the
+   clamp's zero order (`startMorphTarget = 0; endMorphTarget = 0;` still differs). */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 1 is a relocation operand). The managed
    buffer's creation now comes first, as in the SDK object, with the stream's kind worked out into a managed flag first
    and the flag tested again to pick the call (#2294's tested-twice form; a chain of else-ifs setting it is the same):
@@ -465,8 +470,7 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
             dynamic = TRUE;
             numStreams = 2;
 
-            /* FAKEMATCH (#2805): the SDK object reloads geometry from its slot here, which ends its register piece */
-            _rpD3D9AddDynamicGeometry(*(RpGeometry * volatile *)&geometry);
+            _rpD3D9AddDynamicGeometry(geometry);
         }
         else
         {
@@ -664,27 +668,20 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
     }
     else
     {
-        D3DVERTEXELEMENT9 *element;
-
         IDirect3DVertexDeclaration9_GetDeclaration((LPDIRECT3DVERTEXDECLARATION9)resEntryHeader->vertexDeclaration,
                                                    declaration, &i);
 
         /* Count the streams */
         numStreams = 0;
-        /* FAKEMATCH (#2805): the SDK object sets element after the first test, which a plain while doesn't */
-        if (declaration[0].Type != D3DDECLTYPE_UNUSED)
+        i = 0;
+        while (declaration[i].Type != D3DDECLTYPE_UNUSED)
         {
-            element = declaration;
-            do
+            if (declaration[i].Stream >= numStreams)
             {
-                if (element->Stream >= numStreams)
-                {
-                    numStreams = element->Stream + 1;
-                }
-
-                element++;
+                numStreams = declaration[i].Stream + 1;
             }
-            while (element->Type != D3DDECLTYPE_UNUSED);
+
+            i++;
         }
     }
 

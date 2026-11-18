@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+86c650,src/Game/Peds/PedFight.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+86c65c,src/Game/Peds/PedFight.cpp,??_C@_0BP@GIHLMLAI@Trying?5to?5remove?5ped?5component?$AA@,36,00
+86c680,src/Game/Peds/PedFight.cpp,__real@3ff8000000000000,8,00
+86c688,src/Game/Peds/PedFight.cpp,__real@48435000,4,00
+8954d4,src/Game/Peds/PedFight.cpp,?KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z,60,00

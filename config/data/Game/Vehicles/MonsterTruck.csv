@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+8717d8,src/Game/Vehicles/MonsterTruck.cpp,??_7CMonsterTruck@@6B@,284,00
+8a12c8,src/Game/Vehicles/MonsterTruck.cpp,?PreRender@CMonsterTruck@@UAEXXZ,36,00
+8a12ec,src/Game/Vehicles/MonsterTruck.cpp,??0CMonsterTruck@@QAE@HE@Z,36,00

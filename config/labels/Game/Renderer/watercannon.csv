@@ -135,3 +135,12 @@ sub_8553c0,__placed_f8553c0,0
 sub_8553e0,__placed_f8553e0,0
 sub_855400,__placed_f855400,0
 sub_856bf0,__placed_f856bf0,0
+unk_872a1c,__placed_d872a1c,0
+unk_872a20,__placed_d872a1c,4
+unk_872a24,__placed_d872a1c,8
+_ZTV25CAEWaterCannonAudioEntity,__placed_d872a60,0
+unk_872a64,__placed_d872a64,0
+_eh_frames_728ab0,__placed_d8a1be0,0
+_eh_funcinfo_728ab0,__placed_d8a1be0,8
+_eh_frames_7295e0,__placed_d8a1c04,0
+_eh_funcinfo_7295e0,__placed_d8a1c04,8

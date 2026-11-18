@@ -97,3 +97,16 @@ sub_4ce040,__placed_f4ce040,0
 sub_4ce090,__placed_f4ce090,0
 sub_4ce0b0,__placed_f4ce0b0,0
 sub_4ce6e0,__placed_f4ce6e0,0
+unk_858620,__placed_d858620,0
+_eh_frames_4ce0b0,__placed_d892f40,0
+_eh_funcinfo_4ce0b0,__placed_d892f40,8
+_eh_frames_4ce130,__placed_d892f64,0
+_eh_funcinfo_4ce130,__placed_d892f64,8
+_eh_frames_4ce220,__placed_d892f88,0
+_eh_funcinfo_4ce220,__placed_d892f88,8
+_eh_frames_4ce3b0,__placed_d892fac,0
+_eh_funcinfo_4ce3b0,__placed_d892fac,8
+_eh_frames_4ce5c0,__placed_d892fd0,0
+_eh_funcinfo_4ce5c0,__placed_d892fd0,8
+_eh_frames_4ce6e0,__placed_d892ff4,0
+_eh_funcinfo_4ce6e0,__placed_d892ff4,8

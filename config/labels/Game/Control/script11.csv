@@ -440,3 +440,13 @@ sub_84a8e0,__placed_f84a8e0,0
 sub_84a900,__placed_f84a900,0
 sub_84a920,__placed_f84a920,0
 sub_84a940,__placed_f84a940,0
+unk_859e74,__placed_d859e74,0
+unk_859e78,__placed_d859e74,4
+unk_859e7c,__placed_d859e74,8
+unk_859e80,__placed_d859e74,12
+aUnkown,__placed_d859e84,0
+aCommand_task_g,__placed_d859e8c,0
+_eh_frames_470a90,__placed_d88f360,0
+_eh_funcinfo_470a90,__placed_d88f360,48
+_eh_frames_472310,__placed_d88f3ac,0
+_eh_funcinfo_472310,__placed_d88f3ac,80

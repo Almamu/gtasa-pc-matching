@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+863de0,src/Game/Core/PtrList.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
