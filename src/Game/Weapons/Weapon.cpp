@@ -128,8 +128,8 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
     Reload(pOwnerPed);
     m_nTimer = 0;
 
-    int32 id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetModelId();
-    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetModelId2();
+    int32 id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
+    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();
     if (id != -1)
     {
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(id);
@@ -148,10 +148,10 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
 
 void CWeapon::Shutdown()
 {
-    int32 id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetModelId();
+    int32 id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
     if (id != -1)
         CModelInfo::GetModelInfo(id)->RemoveRef();
-    id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetModelId2();
+    id = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();
     if (id != -1)
         CModelInfo::GetModelInfo(id)->RemoveRef();
 
@@ -169,7 +169,7 @@ void CWeapon::Reload(CPed *pOwnerPed)
 
     uint32 nClipSize =
         pOwnerPed ? (int32)CWeaponInfo::GetWeaponInfo(m_eWeaponType, pOwnerPed->GetWeaponSkill(m_eWeaponType))->GetWeaponAmmo()
-                  : (int32)CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetWeaponAmmo();
+                  : (int32)CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetWeaponAmmo();
 
     if ((uint32)m_nAmmoTotal < nClipSize)
         m_nAmmoInClip = m_nAmmoTotal;
@@ -179,7 +179,7 @@ void CWeapon::Reload(CPed *pOwnerPed)
 
 bool CWeapon::IsTypeMelee() const
 {
-    return CWeaponInfo::GetWeaponInfo(m_eWeaponType, 1)->GetWeaponFireType() == FIRETYPE_MELEE;
+    return CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_MELEE;
 }
 
 bool CWeapon::IsType2Handed()
