@@ -4823,7 +4823,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                 ((CAutomobile *)this)->m_nSuspensionHydraulics * HALFPI / CPlane::HARRIER_NOZZLE_ROTATE_LIMIT;
             vecThrust = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
         }
-        ApplyMoveForce(vecThrust * 0.008f * fThrottleControl * m_fMass * CTimer::GetTimeStep());
+        // Android's operand order: libGTASA's columns for this line (3771) are its text's, not the vector-first order
+        ApplyMoveForce(fThrottleControl * (vecThrust * 0.008f) * m_fMass * CTimer::GetTimeStep());
 
         float fSideSlipAngle = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight());
         CVector vecRudderForce = GetMatrix().GetRight();
@@ -4878,8 +4879,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                        GetMatrix().GetUp() + vecCOM);
 
         vecRudderForce = GetMatrix().GetUp();
-        float fAngleOfAttack = DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetUp());
-        fAngleOfAttack *= -1.0f;
+        // Android's one statement: libGTASA's columns for 3839 are its text's (a separate `*= -1.0f`, same code)
+        float fAngleOfAttack = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetUp());
         // A unary minus on the pitch term: the line table has fPitchMult's load (col 40) and its multiplies before the
         // operator (col 77, folded into the vsub) and fPitchStabilise (col 96) after it, and the original computes
         // stabilise minus pitch.
@@ -5071,7 +5072,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                     fYawControl = pPad->GetLookRight();
                     if (pPad->GetLookLeft())
                         fYawControl = -1.0f;
-                    if (CMaths::Abs(pPad->GetCarGunLeftRight()) > 1.0f)
+                    // the DWARF's fCarGun (4045; libGTASA's rows 4045-4047 are Android's), but PC calls the getter
+                    // again for the division where Android divides fCarGun
+                    float fCarGun = pPad->GetCarGunLeftRight();
+                    if (CMaths::Abs(fCarGun) > 1.0f)
                         fYawControl = pPad->GetCarGunLeftRight() / 128.0f;
                 }
             }
@@ -5217,7 +5221,9 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     // with no code. It stands in for the early temporaries the original had and this text lacks (one more pool of 32
     // ahead of the late split): with it vecAirSpeed's, both vecRudderArms' and vecRotorUp's y and z are numbered 33
     // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
-    // stores with them) and the autogyro's in x, z, y
+    // stores with them) and the autogyro's in x, z, y. (dead, 2026-11-18) Still needed: without it 24 bytes at
+    // +163, also with Android's column-backed forms above (thrust order, -1.0f * DotProduct, fCarGun) and with
+    // Android's else-arm zeroes (which change the code)
     bool bDebug = false;
     if (bDebug)
         fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
