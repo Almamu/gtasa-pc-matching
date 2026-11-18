@@ -3626,21 +3626,17 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                 m_bWaitingToStopInSecludedSpot = true;
                 m_bNoMoreHealth = true;
 
-                // FAKEMATCH (#2754): the pad test nested, where Android's chain is `bPadQuitPressed && (...)`, `else if
-                // (m_iShagTimeLeft < 3000)`, `else if (!bPadQuitPressed)`: the original's failed pad path goes straight
-                // to the 8000 store, and cl 13 keeps the chain's second pad test (and gives 3000 iRand's ebp)
-                if (bPadQuitPressed)
+                // Android's chain has the pad's 8000 store last (`else if (!bPadQuitPressed) {...} else`): the
+                // original's failed pad path goes straight to it, which cl 13 gives only with it ahead of the 3000 test
+                if (bPadQuitPressed && (iRand < 0x7fffffff / 4 || m_iShagTimeLeft < 3000))
                 {
-                    if (iRand < 0x7fffffff / 4 || m_iShagTimeLeft < 3000)
-                    {
-                        m_bHadEnough = true;
-                        m_iShagTimeLeft = 0;
-                        char *pString = TheText.Get("PROS_09");
-                        CMessages::AddMessage(pString, 3000, 1, true);
-                    }
-                    else
-                        m_iShagTimeLeft = 8000;
+                    m_bHadEnough = true;
+                    m_iShagTimeLeft = 0;
+                    char *pString = TheText.Get("PROS_09");
+                    CMessages::AddMessage(pString, 3000, 1, true);
                 }
+                else if (bPadQuitPressed)
+                    m_iShagTimeLeft = 8000;
                 else if (m_iShagTimeLeft < 3000)
                 {
                     m_bHadEnough = true;
@@ -3681,7 +3677,9 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
                     // FAKEMATCH (#2754): each arm subtracts, where Android selects the vector: the original stores each
-                    // difference before the call and pushes it from memory, as a value with two definitions is
+                    // difference before the call and pushes it from memory, as a value with two definitions is.
+                    // 2026-11-18: also not it (26 to 97 masked): member selects `(c ? a.x : b.x) - v.x`, both or one as
+                    // named floats, a CVector offset (initialised, if/else, `-=`), a CVector or reference target
                     m_pPunterPed->m_pMyVehicle->ApplyTurnForce(
                         0.0f, 0.0f, fRand * fForceVal,
                         (iRand & 1) ? vPedPos.x - vVehiclePos.x : pPed->GetPosition().x - vVehiclePos.x,
