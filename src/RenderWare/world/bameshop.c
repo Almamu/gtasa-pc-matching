@@ -770,6 +770,15 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
    With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
    `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
+/* (hd29, 2026-11-18) Still 88 / 36. The SDK's own bameshop.obj (rpworld.lib) is this function's bytes, all 0x900 of
+   them with relocations masked, so it can't say anything the exe doesn't. Its compile record gives the same tools as
+   deps/vc6 (front end 12.00.8867, back end 9044), and it carries no locals: its .debug$S is just the object's name
+   and that record, its .debug$F is FPO data (19 dwords of locals, 4 registers, a 15-byte prologue, as ours), and
+   this function's section has no $L labels. The headers have no EDGEAVAIL. What it does show is the file's order:
+   TriStripJoin comes after this function, which libGTASA's line table backs too (this function 1056-1403, Join
+   1733-1899, TriStripMeshGenerate 1916-2149), so Join now follows it here. That changes no bytes. With the chain in
+   a static helper and this function defined after TriStripMeshGenerate, VC6 still inlines it there (it inlines a
+   static defined after its caller), so the order doesn't lift sp2's size limit. */
 /* (hd28, 2026-11-18) Still 88 / 36. With the if/else select at the pass top (85 / 40, the exe's `neg; sbb; and ebp,
    -3; add ebp, 3` with currentAttempt's home at [esp + 34h], which the exe shares with bestOffset's home from the
    join on), these give that form's bytes: bestOffset declared in the else block (before or after `source`),
