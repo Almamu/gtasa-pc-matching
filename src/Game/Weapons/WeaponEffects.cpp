@@ -31,7 +31,7 @@ void CWeaponEffects::Init()
         gCrossHair[C].m_fScale = 1.0f;
         gCrossHair[C].m_fRotate = 0.0f;
         gCrossHair[C].clearTargetTimer = 0;
-        gCrossHair[C].m_type = 0;
+        gCrossHair[C].m_type = TARGET_STANDARD;
         gCrossHair[C].m_bLockedOn = 0.0f;
     }
     CTxdStore::PushCurrentTxd();
