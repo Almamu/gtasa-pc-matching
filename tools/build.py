@@ -21,9 +21,11 @@ compact exe itself: it's what try-func.py compares against. That one links the d
 config/securom.csv says the SecuROM pass handles from src/ as well, placed as matching ones are, and then rewrites their
 slots in the linked exe with SecuROM's re-encoding of cl's code (tools/securom.py), which is the compact exe's bytes:
 cl's code disassembled and assembled again by ML, all of it in one run, as SecuROM's was by an ML of the time.
-What ML doesn't give, SecuROM's inline sequences and its bytes after a moved function's code, the pass takes from the
-function's own asm object, which is assembled anyway, at the offsets the table has; the rest are linked from asm/. No
-game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there.
+What ML doesn't give, SecuROM's inline sequences and its bytes after a moved function's code, the pass takes from
+asm/securom/, data at the offsets the table has (securom_bytes.py). The patched build takes the equivalent functions,
+and any dual one the patch has no bytes for, through the pass as well, as these functions have no other asm. No game
+exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down to the
+slot for what the pass writes.
 --original only does the second, and leaves it in build/gta_sa.exe as well.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
@@ -943,15 +945,27 @@ def main():
     if problems:
         open(DOESNT_MATCH, "w").close()
         sys.exit("config/securom.csv isn't up to date with config/matched/: run tools/securom.py")
-    # SecuROM's sequences and the bytes after a moved function's code come from its asm object, not from a game exe
+    # SecuROM's sequences and the bytes after a moved function's code come from asm/securom/, not from a game exe
     rewritten = securom.linked(table)
     placed = read_placed(rewritten=rewritten)
-    # what either build links from asm/ is some of this
-    common = read_placed()
+    # the patched build takes the dual functions the patch has bytes for from it, and the rest through the pass too
+    patched_rewritten = {} if original_only else securom.not_patched(rewritten, patch)
+    patched_placed = None if original_only else read_placed(patch=patch, rewritten=patched_rewritten)
+    # what either build links from asm/
+    common = asm_files(files, placed)
+    if patched_placed is not None:
+        known = set(common)
+        common += [path for path in asm_files(files, patched_placed) if path not in known]
+    missing = [path for path in common if not os.path.exists(os.path.join(ROOT, "asm", path))]
+    if missing:
+        open(DOESNT_MATCH, "w").close()
+        sys.exit(f"{len(missing)} functions have no asm/ file and aren't linked from src/, the first {missing[0]}: a dual "
+                 "or equivalent one config/securom.csv refuses needs its source put right, as its asm is gone")
     if "--link-only" not in sys.argv:
-        assemble(asm_files(files, common))
+        assemble(common)
+    compact = read_original()
     link(files, placed, REFERENCE_LINK, REFERENCE)
-    failed = securom.apply(REFERENCE, REFERENCE_LINK[:-4] + ".map", rewritten, securom.function_sizes())
+    failed = securom.apply(REFERENCE, REFERENCE_LINK[:-4] + ".map", rewritten, securom.function_sizes(), compact)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     matches = compare(REFERENCE, TARGET, read_original) and not failed
@@ -960,8 +974,11 @@ def main():
     if original_only:
         shutil.copyfile(REFERENCE, OUTPUT)
     else:
-        link(files, read_placed(patch=patch), PATCHED_LINK, OUTPUT, "patched")
-        if not compare(OUTPUT, PATCHED_TARGET, patched_original):
+        link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched")
+        failed = securom.apply(OUTPUT, PATCHED_LINK[:-4] + ".map", patched_rewritten, securom.function_sizes(), compact)
+        for address, why in sorted(failed.items()):
+            print(f"the SecuROM pass can't rewrite {address:x} in the patched build: {why}")
+        if not compare(OUTPUT, PATCHED_TARGET, patched_original) or failed:
             print("if a dual function's code changed, tools/make-patch.py makes the patch again")
             matches = False
     # try-func.py takes the original's bytes from build/gta_sa_original.exe, which says nothing unless both match
@@ -973,12 +990,13 @@ def main():
     if not original_only:
         print(f"{os.path.relpath(REFERENCE, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
               f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
-              f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/), and "
-              f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(PATCHED_TARGET, ROOT)} with "
-              f"{sum(bool(row['bytes']) for row in patch.values())} of {len(patch)} dual ones from src/")
+              f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/), "
+              f"and {os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(PATCHED_TARGET, ROOT)} with "
+              f"{sum(bool(row['bytes']) for row in patch.values())} of {len(patch)} dual ones from src/ by the patch and "
+              f"{len(patched_rewritten)} more through the pass")
     print("matches")
     if OBJECT_CACHE:
-        store_objects(asm_files(files, common))
+        store_objects(common)
 
 
 if __name__ == "__main__":

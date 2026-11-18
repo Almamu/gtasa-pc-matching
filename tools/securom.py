@@ -3,8 +3,8 @@
 src/ and still be the compact exe byte for byte, with no game exe there.
 
 usage: securom.py            writes config/securom.csv: which dual and equivalent functions the pass links from src/,
-                             with SecuROM's sequences and tails it takes from their asm objects, and why the others
-                             stay linked from asm/
+                             with the offsets of SecuROM's sequences and tails, and why any can't be, and asm/securom/,
+                             the bytes of those sequences and tails, from the compact exe
        securom.py --check    says the same without writing anything
 
 SecuROM moved 500 functions into its own section and patched single instructions of 707 more, and our base's maker put
@@ -20,21 +20,26 @@ That's the whole function in a moved one. In a patched one, only the instruction
 are re-assembled, each on its own: an instruction that gets shorter starts where the range does (where the crack's jmp
 to SecuROM's stub was), or ends where cl's did if it doesn't fit from there, with nops round it.
 
-What ML doesn't give comes from the function's own asm object, which the build assembles anyway and which is the
-compact exe's slot byte for byte (its relocations done against the link's map). Nothing comes from a game exe:
+What ML doesn't give is SecuROM's own bytes, kept in asm/securom/<address>.asm (securom_bytes.py), data only, at
+their offsets in the slot; these functions have no other asm. Nothing comes from a game exe to build:
 - SecuROM's inline sequences, which the maker collapsed: a long push of a small value, a branch it laid out near, a pad
-  it dropped or put in, 470510's folded cmp, 49af10's shr ebp, 0. find_sequences() aligns ML's output with the asm's
-  instruction by instruction, and each place they differ has to be one such sequence: one of cl's instructions at
-  most, pads aside, for at most MOST_SPLICED bytes of SecuROM's. The table's sequences column has them as offsets:
-  near@<cl's offset> for a branch laid out near (ML's near ptr), and <low>-<high>=<low>-<high> for cl's bytes between
-  two offsets of its code replaced by the asm's between two offsets of the slot (put in as db; a pad dropped has an
-  empty asm range, one put in an empty cl range). The function's own code is still cl's, and ML lays it out round them.
+  it dropped or put in, 470510's folded cmp, 49af10's shr ebp, 0. find_sequences() aligns ML's output with the compact
+  exe's slot instruction by instruction, and each place they differ has to be one such sequence: one of cl's
+  instructions at most, pads aside, for at most MOST_SPLICED bytes of SecuROM's. The table's sequences column has them
+  as offsets: near@<cl's offset> for a branch laid out near (ML's near ptr), and <low>-<high>=<low>-<high> for cl's
+  bytes between two offsets of its code replaced by SecuROM's between two offsets of the slot (put in as db; a pad
+  dropped has an empty range of SecuROM's, one put in an empty cl range). The function's own code is still cl's, and
+  ML lays it out round them. The one longer run is 45c4b0's, where the crack nopped a SecuROM check
+  (config/crack-nops.csv) and the maker dropped the nops: there cl's instructions for the check are left out, for
+  nothing.
 - the bytes after a moved function's code where SecuROM's code doesn't fill its slot: SecuROM's own (its stubs), which
   go exactly as far as cl's code does (as the original's did), with nops after them. The tail column has their offsets.
-Each slot is checked against the asm object byte for byte, in the build too, and a function that isn't is refused, as
-one with a jump table or another absolute reference into its own code is (nothing moves those). No byte of the game is
-kept in config/securom.csv. The compact exe is only an extra check here: where it's there, securom.py compares the
-whole build with it.
+securom.py finds them against the compact exe and writes them; without it, it keeps the table's and asm/securom/'s,
+and only checks that they apply. It compares each slot, the funclets and the whole build with the compact exe, and
+refuses a function that isn't its bytes, as one with a jump table or another absolute reference into its own code is
+(nothing moves those). A refused function has no asm to fall back on any more, so build.py fails until its source is
+put right. In the build, the pass compares each slot with the compact exe only where it's there; without it, the
+build's sha256 is the check.
 """
 import argparse
 import csv
@@ -51,6 +56,7 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import securom_bytes
 import vc7
 
 TABLE = os.path.join(build.ROOT, "config", "securom.csv")
@@ -488,6 +494,12 @@ def linked(table):
     return {address: row for address, row in table.items() if not row["refused"]}
 
 
+def not_patched(rows, patch):
+    """Of the rows the pass links, those the patched build takes through it too: all but the dual functions
+    config/dual-patch.csv has bytes for, as their asm is gone."""
+    return {address: row for address, row in rows.items() if not patch.get(address, {}).get("bytes")}
+
+
 def parse_range(text):
     low, _, high = text.partition("-")
     return int(low, 16), int(high, 16)
@@ -514,31 +526,6 @@ def format_sequences(sequences):
     )
 
 
-def asm_objects(addresses):
-    """The assembled asm/ object of each of these functions, by address: what the build assembles anyway."""
-    found = {}
-    for path in build.sources():
-        name = os.path.basename(path)
-        if path.endswith(build.ASM) and re.match(r"[0-9a-f]{8}_", name) and int(name[:8], 16) in addresses:
-            found[int(name[:8], 16)] = build.object_path(path)
-    missing = set(addresses) - set(found)
-    if missing:
-        sys.exit(f"no asm/ file for {', '.join(f'{a:x}' for a in sorted(missing))}")
-    return found
-
-
-def external_names(objects):
-    """What the objects' relocations refer to that they don't define, which a link's map has the address of."""
-    names = set()
-    for path in objects.values():
-        obj = coff.Object(path)
-        for section in obj.sections:
-            for _, symbol, _ in section["relocations"]:
-                if obj.symbols[symbol]["section"] <= 0:
-                    names.add(obj.symbols[symbol]["name"])
-    return names
-
-
 def read_map(path_map, names):
     """How much of each placed function is cl's code, by its address, and the addresses of those names, from a link's
     map."""
@@ -560,34 +547,6 @@ def read_map(path_map, names):
     return sizes, {name: found.pop() for name, found in symbols.items() if len(found) == 1}
 
 
-def asm_slot(path, address, symbols):
-    """The function's slot as its asm object has it, which is the compact exe's: the object's code at the function's
-    address, with its relocations done against what the link put where."""
-    obj = coff.Object(path)
-    code = [n for n, section in enumerate(obj.sections) if section["flags"] & coff.EXECUTE]
-    if len(code) != 1:
-        raise Unpredictable(f"{os.path.basename(path)} has {len(code)} code sections")
-    section = obj.sections[code[0]]
-    data = bytearray(section["data"])
-    for offset, index, kind in section["relocations"]:
-        symbol = obj.symbols[index]
-        if symbol["section"] == code[0] + 1:
-            target = address + symbol["value"]
-        elif symbol["section"] <= 0 and symbol["name"] in symbols:
-            target = symbols[symbol["name"]] + symbol["value"]
-        else:
-            raise Unpredictable(f"{os.path.basename(path)} refers to {symbol['name']}, which the link doesn't have")
-        addend = struct.unpack_from("<i", data, offset)[0]
-        if kind == REL32:
-            value = target + addend - (address + offset + 4)
-        elif kind == DIR32:
-            value = target + addend
-        else:
-            raise Unpredictable(f"{os.path.basename(path)} has a relocation of type {kind}")
-        struct.pack_into("<I", data, offset, value & 0xFFFFFFFF)
-    return bytes(data)
-
-
 def is_pad(i, starts, address):
     """One of cl's pads: padding, or the short jmp over padding kept with nops after it."""
     if is_padding(i):
@@ -601,10 +560,12 @@ def key(i):
     return ("branch", i.mnemonic) if branch_of(i) else (i.mnemonic, i.op_str)
 
 
-def find_sequences(address, asm, ours, items):
-    """Where SecuROM's code, the function's asm object's, differs from ML's re-assembly of cl's (ours and its items,
+def find_sequences(address, asm, ours, items, nopped=None):
+    """Where SecuROM's code, the compact exe's slot (asm), differs from ML's re-assembly of cl's (ours and its items,
     with no sequences): its sequences, as parse_sequences has them. The two are aligned instruction by instruction;
-    each place they differ has to be one sequence of a known kind, or the function is refused."""
+    each place they differ has to be one sequence of a known kind, or the function is refused. nopped is the offset
+    where config/crack-nops.csv has the crack's nopped check, which our base's maker dropped: there, any run of cl's
+    instructions without a branch may be left out, for nothing of SecuROM's."""
     mine = decode(ours, address)
     theirs = list(_md.disasm(asm[: len(asm.rstrip(bytes([NOP])))], address))
     starts = {item.offset: item for item in items}
@@ -647,48 +608,58 @@ def find_sequences(address, asm, ours, items):
                 bytes(theirs[j1 - 1].bytes[:1]) == b"\xeb" and theirs[j1 - 1].size == 2:
             # the pad a short jmp skips, dropped: SecuROM's jmp goes in with it (eb 00, #2526)
             low, a_low = low - 2, theirs[j1 - 1].address - address
-        if len(taken) > 1 or a_high - a_low > MOST_SPLICED:
+        dropped = low == nopped and a_high == a_low
+        if (len(taken) > 1 and not dropped) or a_high - a_low > MOST_SPLICED:
             raise Unpredictable(f"SecuROM's code differs from ML's at +{low:x} by more than a sequence: "
                                 f"{len(taken)} of cl's instructions, {a_high - a_low} bytes of its own")
         sequences.append((SPLICE, *cl_span(low, high), a_low, a_high))
     return sequences
 
 
-def spliced(row, asm):
-    """The table's sequences of a function, as plan() takes them: with the asm object's bytes for each splice."""
-    found = []
-    for s in parse_sequences(row["sequences"]):
-        if s[0] == SPLICE and not (0 <= s[3] <= s[4] <= len(asm)):
-            raise Unpredictable(f"a sequence at +{s[3]:x}-{s[4]:x} is outside the slot")
-        found.append(s if s[0] == NEAR else (SPLICE, s[1], s[2], asm[s[3] : s[4]]))
-    return found
+def piece(pieces, low, high):
+    """SecuROM's bytes from one offset of the slot to another, as asm/securom/ has them (securom_bytes)."""
+    if high == low:
+        return b""
+    if pieces.get(low) is None or len(pieces[low]) != high - low:
+        raise Unpredictable(f"asm/securom/ has no {high - low} bytes at +{low:x}")
+    return pieces[low]
 
 
-def slot_bytes(code, address, kind, asm, row, out, items):
-    """A function's slot as the pass makes it from what rewrite() made of cl's code (out, and its items), with the tail
-    the table has. Checked byte for byte against the asm object's slot: an Unpredictable says where it isn't."""
+def spliced(row, pieces):
+    """The table's sequences of a function, as plan() takes them: with asm/securom/'s bytes for each splice (pieces,
+    by offset)."""
+    return [s if s[0] == NEAR else (SPLICE, s[1], s[2], piece(pieces, s[3], s[4])) for s in parse_sequences(row["sequences"])]
+
+
+def slot_bytes(code, address, kind, pieces, row, slot, out, items):
+    """A function's slot as the pass makes it from what rewrite() made of cl's code (out, and its items): with the
+    tail the table has, its bytes from asm/securom/ (pieces, by offset), and nops after cl's code. A patched function's
+    is its code alone, as the rest of its slot is the link's. Every piece asm/securom/ has must be used."""
     if kind != MOVED:
-        if out != asm[: len(out)]:
-            raise Unpredictable("ML's code isn't SecuROM's")
+        if pieces:
+            raise Unpredictable("asm/securom/ has bytes for it, and it's patched")
         return out
-    # each spliced range is where the asm has it
+    used = {s[3] for s in parse_sequences(row["sequences"]) if s[0] == SPLICE}
+    # each spliced range is where SecuROM had it
     at = {item.sequence: item.offset for item in items if item.sequence is not None}
     for n, s in enumerate(parse_sequences(row["sequences"])):
         if s[0] == SPLICE and at.get(n) != s[3]:
             raise Unpredictable(f"the sequence from +{s[3]:x} isn't where SecuROM had it")
-    if out != asm[: len(out)]:
-        first = next((n for n in range(len(out)) if n >= len(asm) or out[n] != asm[n]), len(out))
-        raise Unpredictable(f"SecuROM's bytes differ from ML's at +{first:#x}"
-                            + (": one of its sequences" if not row["sequences"] else ""))
     # SecuROM's own bytes after the code go as far as cl's code did, with nops after them
     end = max(len(out), len(code))
-    if asm[end:] != bytes([NOP]) * (len(asm) - end):
-        raise Unpredictable(f"the slot isn't nops after +{end:x}, where cl's code ends")
-    tail = tail_of(code, asm, out)
-    if tail != row["tail"]:
-        raise Unpredictable(f"the bytes after the code are {tail or 'nops'}, where config/securom.csv has "
-                            f"{row['tail'] or 'nops'}")
-    return out + asm[len(out) :]
+    if end > slot:
+        raise Unpredictable(f"the code is {end:#x} bytes, and the slot {slot:#x}")
+    if row["tail"]:
+        low, high = parse_range(row["tail"])
+        if (low, high) != (len(out), end):
+            raise Unpredictable(f"the tail is {row['tail']}, where SecuROM's code ends at +{len(out):x} and cl's at "
+                                f"+{end:x}")
+        out += piece(pieces, low, high)
+        used.add(low)
+    unused = sorted(set(pieces) - used)
+    if unused:
+        raise Unpredictable(f"asm/securom/ has bytes at +{unused[0]:x}, which config/securom.csv doesn't use")
+    return out + bytes([NOP]) * (slot - len(out))
 
 
 def tail_of(code, asm, out):
@@ -697,33 +668,42 @@ def tail_of(code, asm, out):
     return f"{len(out):x}-{end:x}" if asm[len(out) : end].strip(bytes([NOP])) else ""
 
 
-def apply(path, path_map, table, functions):
+def compact_slot(compact, address, slot):
+    """The function's slot in the compact exe."""
+    offset = build.file_offset(build.file_ranges(compact), address)
+    return compact[offset : offset + slot]
+
+
+def apply(path, path_map, table, functions, compact=None, found=None):
     """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
-    config/functions.csv size by address. Returns why it couldn't for those it couldn't."""
+    config/functions.csv size by address. Returns why it couldn't for those it couldn't. Where the compact exe is
+    given, each slot is compared with its, so a slot that's wrong is named; without it, only the build's sha256 says.
+    found has SecuROM's bytes by address where they aren't asm/securom/'s yet (generate())."""
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
-    objects = asm_objects(set(table))
-    sizes, symbols = read_map(path_map, external_names(objects))
+    sizes, _ = read_map(path_map, set())
     rewritten = read_rewritten()
-    failed, jobs, asms = {}, {}, {}
+    failed, jobs, pieces = {}, {}, {}
     for address, row in sorted(table.items()):
         offset = build.file_offset(ranges, address)
         kind, patched = rewritten[address]
         try:
-            asm = asm_slot(objects[address], address, symbols)
-            if len(asm) != functions[address]:
-                raise Unpredictable(f"its asm object is {len(asm)} bytes, and its slot {functions[address]}")
-            jobs[address] = bytes(data[offset : offset + sizes[address]]), kind, patched, spliced(row, asm)
-            asms[address] = asm
-        except Unpredictable as e:
+            pieces[address] = found.get(address, {}) if found is not None else securom_bytes.read(address)
+            jobs[address] = bytes(data[offset : offset + sizes[address]]), kind, patched, spliced(row, pieces[address])
+        except (Unpredictable, securom_bytes.Malformed) as e:
             failed[address] = str(e)
     for address, result in rewrite(jobs).items():
         code, kind = jobs[address][:2]
         try:
             if isinstance(result, Unpredictable):
                 raise result
-            out = slot_bytes(code, address, kind, asms[address], table[address], *result)
+            out = slot_bytes(code, address, kind, pieces[address], table[address], functions[address], *result)
+            if compact is not None:
+                theirs = compact_slot(compact, address, functions[address])
+                if out != theirs[: len(out)]:
+                    first = next(n for n in range(len(out)) if out[n] != theirs[n])
+                    raise Unpredictable(f"the pass's bytes differ from the compact exe's at +{first:#x}")
         except Unpredictable as e:
             failed[address] = str(e)
             continue
@@ -741,76 +721,97 @@ def function_sizes():
 
 def generate(write):
     """Links the original build with every dual and equivalent function from src/, finds each one's sequences and tail
-    against its asm object, rewrites them, and says which come out as the asm's bytes. The compact exe isn't needed;
-    where it's there, the whole build is compared with it too."""
+    against the compact exe's slot, rewrites them, and says which come out as its bytes, then writes the table and
+    asm/securom/, SecuROM's bytes the pass takes. Without the compact exe nothing new can be found: the table's
+    sequences and tails and asm/securom/'s bytes are kept as they are, and only checked to apply."""
     compact = build.read_original()
+    old = read_table() if os.path.exists(TABLE) else {}
     rows = candidates()
     functions = function_sizes()
     rewritten = read_rewritten()
+    nopped = crack_nops()
     files = build.sources()
-    build.assemble(build.asm_files(files, build.read_placed()))
     table = {}
     for address, row in sorted(rows.items()):
         out = {"address": row["address"], "tail": "", "sequences": "", "funclet_fill": row["funclet_fill"] if row["funclets"] else "",
                "refused": ""}
         if address not in rewritten:
             out["refused"] = "it isn't in config/rewritten.csv"
+        elif compact is None and address in old:
+            out.update(tail=old[address]["tail"], sequences=old[address]["sequences"])
         table[address] = out
     trial = {address: row for address, row in table.items() if not row["refused"]}
+    placed = build.read_placed(rewritten=trial)
+    build.assemble(build.asm_files(files, placed))
     linked_exe = os.path.join(build.OBJ, "gta_sa_securom.exe")
     output = os.path.join(build.OBJ, "gta_sa_securom_headers.exe")
-    build.link(files, build.read_placed(rewritten=trial), linked_exe, output, "securom")
+    build.link(files, placed, linked_exe, output, "securom")
     with open(output, "rb") as f:
         result = f.read()
     ours = build.file_ranges(result)
     funclets = {address: [int(a, 16) for a in rows[address]["funclet_files"].split()] for address in trial}
-    objects = asm_objects(set(trial) | {a for found in funclets.values() for a in found})
-    sizes, symbols = read_map(linked_exe[:-4] + ".map", external_names(objects))
-    codes, asms = {}, {}
-    for address, row in trial.items():
+    sizes, _ = read_map(linked_exe[:-4] + ".map", set())
+    codes = {}
+    for address in trial:
         offset = build.file_offset(ours, address)
         codes[address] = result[offset : offset + sizes[address]]
-        try:
-            asms[address] = asm_slot(objects[address], address, symbols)
-        except Unpredictable as e:
-            row["refused"] = str(e)
-    # ML's re-assembly of each moved one as it is, whose differences from the asm's are SecuROM's sequences
-    plain = rewrite({address: (codes[address], MOVED, (), ()) for address in asms if rewritten[address][0] == MOVED})
-    for address, found in plain.items():
-        try:
-            if isinstance(found, Unpredictable):
-                raise found
-            trial[address]["sequences"] = format_sequences(find_sequences(address, asms[address], *found))
-        except Unpredictable as e:
-            trial[address]["refused"] = str(e)
+    found = {}
+    if compact is not None:
+        theirs = {address: compact_slot(compact, address, functions[address]) for address in trial}
+        # ML's re-assembly of each moved one as it is, whose differences from the compact exe's are SecuROM's sequences
+        plain = rewrite({address: (codes[address], MOVED, (), ()) for address in trial if rewritten[address][0] == MOVED})
+        for address, made in plain.items():
+            try:
+                if isinstance(made, Unpredictable):
+                    raise made
+                sequences = find_sequences(address, theirs[address], *made, nopped.get(address))
+                trial[address]["sequences"] = format_sequences(sequences)
+                found[address] = {s[3]: theirs[address][s[3] : s[4]] for s in sequences if s[0] == SPLICE and s[4] > s[3]}
+            except Unpredictable as e:
+                trial[address]["refused"] = str(e)
     jobs = {}
-    for address in asms:
-        row = trial[address]
+    for address, row in trial.items():
         if not row["refused"]:
             try:
-                jobs[address] = codes[address], rewritten[address][0], rewritten[address][1], spliced(row, asms[address])
-            except Unpredictable as e:
+                if compact is None:
+                    found[address] = securom_bytes.read(address)
+                found.setdefault(address, {})
+                jobs[address] = codes[address], rewritten[address][0], rewritten[address][1], spliced(row, found[address])
+            except (Unpredictable, securom_bytes.Malformed) as e:
                 row["refused"] = str(e)
-    for address, found in rewrite(jobs).items():
+    for address, made in rewrite(jobs).items():
         row, kind = trial[address], rewritten[address][0]
         try:
-            if isinstance(found, Unpredictable):
-                raise found
-            if kind == MOVED:
-                row["tail"] = tail_of(codes[address], asms[address], found[0])
-            slot_bytes(codes[address], address, kind, asms[address], row, *found)
-            for start in funclets[address]:
-                theirs = asm_slot(objects[start], start, symbols)
-                at = build.file_offset(ours, start)
-                if result[at : at + len(theirs)] != theirs:
-                    raise Unpredictable(f"its funclets at {start:x} aren't the asm's")
+            if isinstance(made, Unpredictable):
+                raise made
+            if kind == MOVED and compact is not None:
+                row["tail"] = tail_of(codes[address], theirs[address], made[0])
+                if row["tail"]:
+                    low, high = parse_range(row["tail"])
+                    found[address][low] = theirs[address][low:high]
+            out = slot_bytes(codes[address], address, kind, found[address], row, functions[address], *made)
+            if compact is not None:
+                if out != theirs[address][: len(out)]:
+                    first = next(n for n in range(len(out)) if out[n] != theirs[address][n])
+                    raise Unpredictable(f"SecuROM's bytes differ from ML's at +{first:#x}"
+                                        + (": one of its sequences" if not row["sequences"] else ""))
+                for start in funclets[address]:
+                    at = build.file_offset(ours, start)
+                    if result[at : at + functions[start]] != compact_slot(compact, start, functions[start]):
+                        raise Unpredictable(f"its funclets at {start:x} aren't the compact exe's")
         except Unpredictable as e:
             row["refused"] = str(e)
-    for row in table.values():
+    for address, row in table.items():
         if row["refused"]:
             row["tail"] = row["sequences"] = ""
+            found.pop(address, None)
+    found = {address: pieces for address, pieces in found.items() if pieces}
+    for address, pieces in found.items():
+        # what's written is what the build will read back
+        if securom_bytes.parse(securom_bytes.text(address, "", pieces, piece_notes(table[address], pieces))) != pieces:
+            sys.exit(f"{address:x}'s bytes don't read back from asm/securom/ as written")
     done = {address: row for address, row in table.items() if not row["refused"]}
-    failed = apply(output, linked_exe[:-4] + ".map", done, functions)
+    failed = apply(output, linked_exe[:-4] + ".map", done, functions, compact, found)
     if failed:
         sys.exit("the pass doesn't make what it was checked to: " + "; ".join(f"{a:x} {why}" for a, why in failed.items()))
     if compact is not None:
@@ -819,9 +820,6 @@ def generate(write):
             result = f.read()
         if len(result) != len(compact):
             sys.exit(f"the build is {len(result)} bytes, and the compact exe {len(compact)}")
-        spans = [(start, start + functions[start]) for start in trial]
-        spans += [(int(rows[a]["funclets"], 16), int(rows[a]["funclets"], 16) + int(rows[a]["funclet_size"]))
-                  for a in trial if rows[a]["funclets"]]
         outside = []
         for i in (i for i in range(len(result)) if result[i] != compact[i]):
             at = next((s + i - r for s, e, r in ours if r <= i < r + e - s), None)
@@ -831,19 +829,43 @@ def generate(write):
             sys.exit(f"{len(outside)} bytes differ from the compact exe outside what the pass refused, the first at "
                      f"{', '.join(outside[:8])}: nothing was written")
     print(f"{len(done)} of {len(table)} dual and equivalent functions come out of the pass as SecuROM's bytes: "
-          f"{sum(bool(row['sequences']) for row in done.values())} with sequences from asm/, "
-          f"{sum(bool(row['tail']) for row in done.values())} with SecuROM's bytes after the code from asm/"
-          + ("" if compact is not None else " (not compared with the compact exe, which isn't there)"))
+          f"{sum(bool(row['sequences']) for row in done.values())} with sequences, "
+          f"{sum(bool(row['tail']) for row in done.values())} with SecuROM's bytes after the code, "
+          f"{sum(len(p) for pieces in found.values() for p in pieces.values())} bytes from asm/securom/ in "
+          f"{len(found)} files"
+          + ("" if compact is not None else " (as the table and asm/securom/ had them: the compact exe isn't there)"))
     for address, row in sorted(table.items()):
         if row["refused"]:
-            print(f"  {address:x} {rows[address]['symbol']} ({rows[address]['status']}) stays asm: {row['refused']}")
+            print(f"  {address:x} {rows[address]['symbol']} ({rows[address]['status']}) is refused: {row['refused']}")
     if write:
         with open(TABLE, "w", newline="") as f:
             writer = csv.DictWriter(f, FIELDS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(table[a] for a in sorted(table))
         print(f"wrote {os.path.relpath(TABLE, build.ROOT)}")
+        if compact is not None:
+            securom_bytes.write_all({address: (rows[address]["symbol"], pieces, piece_notes(table[address], pieces))
+                                     for address, pieces in found.items()})
+            print(f"wrote {os.path.relpath(securom_bytes.FOLDER, build.ROOT)}/")
     return table
+
+
+def piece_notes(row, pieces):
+    """What the table calls each of a function's pieces, for its file's comments."""
+    notes = {}
+    if row["tail"]:
+        notes[parse_range(row["tail"])[0]] = f"tail {row['tail']}: SecuROM's bytes after its code, to where cl's code ends"
+    for s in parse_sequences(row["sequences"]):
+        if s[0] == SPLICE and s[3] in pieces:
+            notes[s[3]] = f"sequence {s[1]:x}-{s[2]:x}={s[3]:x}-{s[4]:x}: SecuROM's in place of cl's +{s[1]:x}-+{s[2]:x}"
+    return notes
+
+
+def crack_nops():
+    """The functions where the crack nopped one of SecuROM's checks (config/crack-nops.csv), by address: the offset
+    of the instruction the nops stood before in the compact exe."""
+    with open(os.path.join(build.ROOT, "config", "crack-nops.csv")) as f:
+        return {int(row["address"], 16): int(row["at"], 16) - int(row["address"], 16) for row in csv.DictReader(f)}
 
 
 def address_of(at, done, functions, rows):

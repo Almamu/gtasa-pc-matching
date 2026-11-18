@@ -19,6 +19,7 @@ from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, Cs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import securom
 import vc7
 
 OBJ = build.OBJ
@@ -133,14 +134,14 @@ class Mapping:
 def main():
     original = pefile.PE(build.ORIGINAL, fast_load=True)
     # drafts would be differences it can't explain
-    moved_exe = build.link_nonmatching(padded_files(), OUTPUT, build.read_placed(), True)
+    moved_exe = build.link_nonmatching(padded_files(), OUTPUT, build.read_placed(rewritten=securom.linked(securom.read_table())), True)
     moved = pefile.PE(moved_exe, fast_load=True)
     base = original.OPTIONAL_HEADER.ImageBase
     before = bytes(original.get_memory_mapped_image())
     after = bytes(moved.get_memory_mapped_image())
     symbols = read_map(os.path.join(OBJ, "gta_sa.map"))
     moved_symbols = read_map(OUTPUT[:-4] + ".map")
-    links = build.asm_files(build.sources(), build.read_placed())
+    links = build.asm_files(build.sources(), build.read_placed(rewritten=securom.linked(securom.read_table())))
     starts = [file_address(path) for path in links if not path.startswith("imports/")]
     moves = Mapping(symbols, moved_symbols, starts)
     symbol_addresses = set(symbols.values())

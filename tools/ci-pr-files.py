@@ -8,8 +8,9 @@ above all, and nothing changes if any of it looks wrong: no links or special fil
 reach outside src/ or say anything but a name in the linker script, as their fields end up there. Also the dual
 functions' patch and its sha256 (make-patch.py), as try-func.py --dual writes them: hex and numbers only, but for why a
 function was refused, which nothing reads. And config/securom.csv, which says which of them the SecuROM pass links
-from src/ (securom.py): an address, the offsets of the tail and the sequences taken from its asm object or nothing, a
-fill byte and why a function is refused.
+from src/ (securom.py): an address, the offsets of the tail and the sequences taken from asm/securom/ or nothing, a
+fill byte and why a function is refused. asm/securom/'s files, SecuROM's bytes the pass reads as text, have to be
+comments, org, db and end lines only (securom_bytes.py).
 """
 import csv
 import os
@@ -17,6 +18,9 @@ import re
 import shutil
 import stat
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import securom_bytes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREES = ("src", "asm", "config/matched", "config/aliases", "config/labels")
@@ -130,6 +134,7 @@ def main():
     checkout = os.path.abspath(sys.argv[1])
     problems = [problem for tree in TREES for problem in problems_in_tree(checkout, tree)]
     problems += list(problems_in_patch(checkout))
+    problems += list(securom_bytes.problems(os.path.join(checkout, "asm", "securom")))
     problems += [problem for directory, columns in LISTS.items() for problem in problems_in_lists(checkout, directory, columns)]
     if os.path.lexists(os.path.join(checkout, "config", "matched.csv")):
         problems.append("config/matched.csv has become config/matched/: merge main into the branch")

@@ -5,13 +5,14 @@ usage: make-patch.py              writes config/dual-patch.csv and config/gta_sa
        make-patch.py --apply OUT  writes the compact exe with the patch applied to OUT
 
 A dual function (try-func.py --dual) is cl 13's code but for what SecuROM re-encoded, so the compact exe can't have cl's
-bytes for it. This links the build with every dual function compiled, as a matching one is, and its asm left out, and
-diffs that against deps/compact/gta_sa_compact.exe. Every byte that differs has to be inside a dual function's slot
+bytes for it. This links the build with every dual function compiled, as a matching one is, the equivalent ones
+through the SecuROM pass (securom.py), as the matching build links them, and diffs that against deps/compact/gta_sa_compact.exe. Every byte that differs has to be inside a dual function's slot
 (its address and size in config/functions.csv) or its funclets', or nothing is written. Each dual function gets a row of
 config/dual-patch.csv: its slot as our build fills it, which is cl's output and the padding only, and its funclets' if it
 has any, or why it was refused. config/gta_sa_patched.sha256 is the compact exe with all of it applied.
 
-A function is refused, which leaves its asm linked and its row without bytes, when
+A function is refused, which leaves it to the SecuROM pass (securom.py) in the patched build, as in the matching one,
+and its row without bytes, when
 - what cl gives for it, or for its funclets, is longer than the original's slot, or it has funclets and the original
   hasn't or the other way round: the rest of a slot is padded with the byte the original pads it with, 90 or cc, or 90
   where the original's code runs to the end;
@@ -32,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import securom
 
 LINKED = os.path.join(build.OBJ, "gta_sa_patch.exe")
 OUTPUT = os.path.join(build.OBJ, "gta_sa_patch_headers.exe")
@@ -175,8 +177,13 @@ def references(rsp, path_map):
     return found, unresolved
 
 
-def link(files, placed):
+def link(files, placed, rewritten):
+    """The link, with the dual and equivalent functions it takes through the SecuROM pass rewritten (securom.py), as
+    their asm is gone."""
     build.link(files, placed, LINKED, OUTPUT, "patch")
+    failed = securom.apply(OUTPUT, MAP, rewritten, securom.function_sizes())
+    if failed:
+        sys.exit("the SecuROM pass can't rewrite " + "; ".join(f"{a:x}: {why}" for a, why in sorted(failed.items())))
     with open(OUTPUT, "rb") as f:
         return f.read()
 
@@ -187,7 +194,8 @@ def generate():
         sys.exit(f"the patch is made against {os.path.relpath(build.ORIGINAL, build.ROOT)}, which isn't there")
     image = Image(original)
     files = build.sources()
-    base = build.read_placed()
+    passed = securom.linked(securom.read_table())
+    base = build.read_placed(rewritten=passed)
     duals = {int(row["address"], 16): row for row in build.read_rows(build.MATCHED) if row["status"] == build.DUAL}
     build.assemble(build.asm_files(files, base))
     sources = sorted({row["source"] for row in duals.values()})
@@ -209,7 +217,8 @@ def generate():
     while True:
         candidates = {a: dict(duals[a], **fills[a]) for a in sorted(duals) if a not in refused}
         print(f"linking {len(candidates)} dual functions from src/")
-        patched = link(files, {**base, **candidates})
+        rest = {a: row for a, row in passed.items() if a not in candidates}
+        patched = link(files, {**build.read_placed(rewritten=rest), **candidates}, rest)
         if len(patched) != len(original):
             sys.exit(f"the patched build is {len(patched)} bytes, and the compact exe {len(original)}")
         slots = {}

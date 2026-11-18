@@ -65,7 +65,7 @@ def build_reads():
     pairs = set()
     patch = build.read_patch()
     rewritten = {address: row for address, row in securom.read_table().items() if not row["refused"]}
-    for placed, fixed in ((build.read_placed(rewritten=rewritten), True), (build.read_placed(patch=patch), True),
+    for placed, fixed in ((build.read_placed(rewritten=rewritten), True), (build.read_placed(patch=patch, rewritten=securom.not_patched(rewritten, patch)), True),
                           (build.read_placed(True), False)):
         rows = {}
         for row in placed.values():

@@ -64,7 +64,8 @@ has to be certain, as VC10's side is then all that vouches for that code (cut_no
 The build links a dual function from src/, by way of a patch to the compact exe: recording one runs make-patch.py, which
 writes the patch again, or says why it couldn't and fails, as build.py does then until it's run. The matching build
 links dual and equivalent functions from src/ too, through the SecuROM pass: recording a dual one, or anything that
-changes which functions are dual or equivalent, runs securom.py, which writes config/securom.csv again.
+changes which functions are dual or equivalent, runs securom.py, which writes config/securom.csv and asm/securom/ again.
+A function in the table has no asm/text/ file any more: once one is recorded and securom.py takes it, its asm can go.
 """
 import argparse
 import bisect

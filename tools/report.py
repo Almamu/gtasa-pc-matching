@@ -110,13 +110,13 @@ def read_units(fuzzy=True):
     the SecuROM pass gives the compact exe's bytes for (securom.py, config/securom.csv). A dual or equivalent
     function (try-func.py --dual, --equivalent) is matched either way, as its source is cl's code but for how SecuROM
     encoded it, and one the pass leaves to asm/ is matched but not complete. One whose code is cl's with only
-    SecuROM's inline sequences spliced in from its asm object is complete, and --summary counts those apart. An
+    SecuROM's inline sequences spliced in from asm/securom/ is complete, and --summary counts those apart. An
     import thunk is imported: made as the linker makes it from the import table (thunks.py), and complete, in a unit of
     Libraries/, which the figures leave out. So is a function linked from a library's own object (libraries.py)."""
     rows = build.read_rows(build.MATCHED)
     table = securom.read_table()
     rewritten = securom.passed(table)
-    # complete, as their code is cl's, but with SecuROM's own inline sequences spliced in from their asm objects
+    # complete, as their code is cl's, but with SecuROM's own inline sequences spliced in from asm/securom/
     sequenced = {address for address in rewritten if table[address]["sequences"]}
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function
@@ -238,7 +238,7 @@ def summary(units):
         c = summed(groups[name])
         kinds = [f"{c['functions_' + kind]} {kind}" for kind in ("equivalent", "dual", "imported") if c["functions_" + kind]]
         if c["functions_sequences"]:
-            kinds.append(f"{c['functions_sequences']} complete with SecuROM sequences from asm/")
+            kinds.append(f"{c['functions_sequences']} complete with SecuROM sequences from asm/securom/")
         equivalent = f" ({', '.join(kinds)})" if kinds else ""
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
