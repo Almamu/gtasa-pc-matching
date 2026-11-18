@@ -133,19 +133,19 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
 
     if (nModelIndex == 520 || nModelIndex == 476 || nModelIndex == 512)
     {
-        Damage.SetDoorStatus((eDoors)2, 0);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
     }
     else if (nModelIndex == 519)
     {
-        Damage.SetDoorStatus((eDoors)2, 0);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[2].Init(-PI * 0.75f, 0.0f, 2, 1, 16);
         RwObject *pRwObject = GetFirstObject(m_aCarNodes[5]);
         pRwObject->flags = 0;
     }
     else if (nModelIndex == 553)
     {
-        Damage.SetDoorStatus((eDoors)2, 0);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[2].Init(-PI * 0.4f, 0.0f, 4, 2, 16);
     }
     else if (nModelIndex == 539)
@@ -155,7 +155,7 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     }
     else if (nModelIndex == 513)
     {
-        Damage.SetDoorStatus((eDoors)2, 0);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
         Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
         RwObject *pRwObject = GetFirstObject(m_aCarNodes[7]);
         pRwObject->flags = 0;
@@ -244,7 +244,7 @@ void CPlane::ProcessControl()
     if (GetModelIndex() == 460)
     {
         for (int i = 0; i < 4; i++)
-            Damage.SetWheelStatus(i, 2);
+            Damage.SetWheelStatus(i, DT_WHEEL_MISSING);
     }
 
     CAutomobile::ProcessControl();
@@ -375,10 +375,10 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         {
             m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
 
-            Damage.m_Wheel[0] = 2;
-            Damage.m_Wheel[1] = 2;
-            Damage.m_Wheel[2] = 2;
-            Damage.m_Wheel[3] = 2;
+            Damage.m_Wheel[0] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[1] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[2] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[3] = DT_WHEEL_MISSING;
         }
         else if (m_fLGearAngle == 1.0f)
         {
@@ -1524,10 +1524,10 @@ void CPlane::Fix()
 
     if (pHandling->mFlags & 0x100)
     {
-        Damage.SetDoorStatus((eDoors)2, 4);
-        Damage.SetDoorStatus((eDoors)3, 4);
-        Damage.SetDoorStatus((eDoors)4, 4);
-        Damage.SetDoorStatus((eDoors)5, 4);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(FRONT_RIGHT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_LEFT_DOOR, DT_DOOR_MISSING);
+        Damage.SetDoorStatus(REAR_RIGHT_DOOR, DT_DOOR_MISSING);
     }
 
     m_nVehicleFlags.bIsDamaged = false;
@@ -1543,10 +1543,10 @@ void CPlane::SetGearUp()
     m_fLGearAngle = 1.0f;
     m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / unk_871900 * 0.5f);
 
-    Damage.m_Wheel[0] = 2;
-    Damage.m_Wheel[1] = 2;
-    Damage.m_Wheel[2] = 2;
-    Damage.m_Wheel[3] = 2;
+    Damage.m_Wheel[0] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[1] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[2] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[3] = DT_WHEEL_MISSING;
 }
 
 void CPlane::SetGearDown()
@@ -1554,10 +1554,10 @@ void CPlane::SetGearDown()
     m_fLGearAngle = 0.0f;
     m_fAirResistance = pHandling->fDragCoeff / unk_871900 * 0.5f;
 
-    Damage.m_Wheel[0] = 0;
-    Damage.m_Wheel[1] = 0;
-    Damage.m_Wheel[2] = 0;
-    Damage.m_Wheel[3] = 0;
+    Damage.m_Wheel[0] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[1] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[2] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[3] = DT_WHEEL_INTACT;
 }
 
 // nothing here writes it, as with CBmx's: the name is lost
