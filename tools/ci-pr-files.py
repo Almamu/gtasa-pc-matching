@@ -8,7 +8,8 @@ above all, and nothing changes if any of it looks wrong: no links or special fil
 reach outside src/ or say anything but a name in the linker script, as their fields end up there. Also the dual
 functions' patch and its sha256 (make-patch.py), as try-func.py --dual writes them: hex and numbers only, but for why a
 function was refused, which nothing reads. And config/securom.csv, which says which of them the SecuROM pass links
-from src/ (securom.py): an address, "compact" or nothing, a fill byte and why a function is refused.
+from src/ (securom.py): an address, the offsets of the tail and the sequences taken from its asm object or nothing, a
+fill byte and why a function is refused.
 """
 import csv
 import os
@@ -40,7 +41,11 @@ PATCH_COLUMNS = {
 PATCH_SHA256 = "config/gta_sa_patched.sha256"
 # which dual and equivalent functions the SecuROM pass links from src/ (securom.py), which try-func.py writes with the patch
 SECUROM = "config/securom.csv"
-SECUROM_COLUMNS = {"address": r"[0-9a-f]+", "tail": r"(compact)?", "funclet_fill": r"([0-9a-f]{2})?", "refused": r"[ -~]*"}
+SECUROM_COLUMNS = {
+    "address": r"[0-9a-f]+", "tail": r"([0-9a-f]+-[0-9a-f]+)?",
+    "sequences": r"((near@[0-9a-f]+|[0-9a-f]+-[0-9a-f]+=[0-9a-f]+-[0-9a-f]+)( (near@[0-9a-f]+|[0-9a-f]+-[0-9a-f]+=[0-9a-f]+-[0-9a-f]+))*)?",
+    "funclet_fill": r"([0-9a-f]{2})?", "refused": r"[ -~]*",
+}
 SHA256 = re.compile(r"[0-9a-f]{64}\n?")
 
 

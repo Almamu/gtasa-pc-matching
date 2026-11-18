@@ -418,32 +418,49 @@ and is linked as before.
   referring into the middle of the code would go to cl's offset, not SecuROM's, but `securom.py` stops if any byte
   outside the slots differs, which that would make. It's
   pure Python on capstone, with no other tool, and takes about 2 seconds.
-- **What the rules can't give.**
+- **What the rules can't give** comes from the function's own asm object, which the build assembles anyway: it is the
+  compact exe's slot byte for byte (204 of 204, its relocations done against the link's map), and built from the
+  repository. No game exe is read to build: `deps/compact/gta_sa_compact.exe` is only an extra check (below), as it is
+  for saying where a build differs.
   - *The bytes after a moved function's code.* Where SecuROM's code doesn't fill the slot, the compact exe has
-    the cracked exe's bytes there (SecuROM's stubs) instead of nops. The table's `tail` is `compact` for those, and the
-    build reads them from `deps/compact/gta_sa_compact.exe`, checked against its sha256, as it reads it to say where a
-    build differs. Only the table, which has no byte of the game, is in the repository. Without the compact exe those
-    functions are linked from their asm, and the build still matches.
-  - *SecuROM's inline sequences*, which our base's maker collapsed (a long `push` of a small value, a near branch
-    across one, dropped nops, 470510's folded `cmp`, 49af10's `shr ebp, 0`): no rule says where they were, so those
-    functions are refused and stay linked from their asm. So is a function with a jump table or another absolute
-    reference into its own code, which the rules don't move (none yet).
-- **The table.** `tools/securom.py` writes `config/securom.csv` (`--check` only prints it): it links the matching build
-  with every dual and equivalent function from `src/`, rewrites them, and compares each slot, and its funclets', with the
-  compact exe; a function whose slot differs is refused, with the first offset that does, and the run stops without
-  writing anything if a byte outside those slots differs. `build.py` fails until the table has a row for each dual and
-  equivalent function and none for anything else, and `try-func.py` runs `securom.py` after recording a dual function
-  or anything that leaves the table out of date. A change to such a function's source that the rules no longer turn into
-  the compact exe's bytes makes `build.py` say `doesn't match` for the original: `securom.py` then refuses it.
+    SecuROM's own bytes there (its stubs, the cracked exe's) instead of nops. They go exactly as far as cl's code does,
+    as the original's code did (70 of 70: from SecuROM's end to cl's, then nops to the slot's end), and no layout of
+    cl's code gives them (all branches near, the sizing pass stopped early, zero displacements kept, pads kept: 1 of
+    the first 65, by chance). The table's `tail` has the slot offsets they're taken from the asm object between, and
+    the build checks the rest of the slot is nops.
+  - *SecuROM's inline sequences*, which our base's maker collapsed: a long `push` of a small value, a branch laid out
+    near, a pad dropped (a nop, an `eb 03` and its pad, or its pad alone with SecuROM's `eb 00`) or put in
+    (`mov esi, esi`, 49af10's `shr ebp, 0`), 470510's folded `cmp`, 406460's `31 c0`. `find_sequences()` aligns the
+    rules' output with the asm's instruction by instruction (branches by kind, not displacement), and each place they
+    differ has to be one sequence: at most one of cl's instructions, pads aside, replaced by at most 16 bytes of
+    SecuROM's. The table's `sequences` column has them as offsets: `near@<cl's offset>` for a branch laid out near
+    (its bytes are still the rules', from cl's target), and `<low>-<high>=<low>-<high>` for cl's code between two
+    offsets replaced by the asm's between two offsets of the slot (an empty asm range for a dropped pad, an empty cl
+    range for one put in, which takes the branches to the instruction it's put before). The function's own code is
+    still cl's, and the layout is done again round what's put in.
+  - The pass refuses a function where that isn't so, and it stays linked from its asm: 45c4b0, where the compact exe
+    has no code for [the crack's nopped check](#the-cracks-nopped-check) (46 of cl's instructions from +5c). So would a
+    function with a jump table or another absolute reference into its own code, which the rules don't move (none yet).
+- **The checks.** In the build, each slot the pass writes is compared byte for byte with the asm object's, and a
+  function whose isn't is reported and the build doesn't match. `tools/securom.py` writes `config/securom.csv`
+  (`--check` only prints it): it links the matching build with every dual and equivalent function from `src/`, finds
+  each one's sequences and tail against its asm object, and refuses a function that doesn't come out as the asm's slot,
+  or whose funclets aren't the asm's. Where the compact exe is there, it also compares the whole build with it, and
+  stops without writing anything if a byte outside the refused functions differs. `build.py` fails until the table has
+  a row for each dual and equivalent function and none for anything else, and `try-func.py` runs `securom.py` after
+  recording a dual function or anything that leaves the table out of date. A change to such a function's source that
+  the rules no longer turn into SecuROM's bytes makes `build.py` say the pass can't rewrite it: `securom.py` then
+  finds its sequences again or refuses it.
 - **In the report.** `report.py` counts a function as complete when the matching build links it from `src/`: matching
-  ones, and dual and equivalent ones the table doesn't refuse. A refused one is matched but not complete.
+  ones, and dual and equivalent ones the table doesn't refuse, those with SecuROM's sequences from their asm included
+  (`--summary` counts them as `complete with SecuROM sequences from asm/`). A refused one is matched but not complete.
 
-On 2026-11-18 the pass handled 175 of the 204 dual and equivalent functions (168 of 195 dual, 7 of 9 equivalent; 164
-moved and all 11 patched), 65 of them with the cracked exe's bytes after the code, and refused 29 moved ones, each
-differing where SecuROM had one of its sequences (near branches, long pushes, dropped pads, as
-[11-14-2207](symptoms/2026-11-14-2207-securoms-re-encoding-is-a-deterministic-reassembly.md)'s 28 did). The patched
-one the prototype didn't have, 451b70, put the case of an instruction that gets shorter: `66 81 3e ff ff` became
-`66 83 3e ff` at the range's start, with the nop after it, where 5674e3's starts a byte in and has it before.
+On 2026-11-18 the pass first handled 175 of the 204 dual and equivalent functions, reading 65 tails from the compact
+exe, and refused 29 with sequences. Since the sequences and tails come from the asm objects it handles 203 (194 of 195
+dual, all 9 equivalent; 192 moved and all 11 patched): 28 with sequences, 70 with SecuROM's bytes after the code, and
+the build matches with no game exe there. The patched one the prototype didn't have, 451b70, put the case of an
+instruction that gets shorter: `66 81 3e ff ff` became `66 83 3e ff` at the range's start, with the nop after it, where
+5674e3's starts a byte in and has it before.
 
 ## Closing a near miss
 
