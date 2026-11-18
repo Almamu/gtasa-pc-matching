@@ -2775,7 +2775,15 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
    returning the format, RwInt32/RwInt8/RwUInt16/RwInt16 casts, `>> 8` on both sides, == 0, two single-bit tests.
    (asm2, 2026-11-15) Matches with the palette test's format in a local and an invented debug flag's join between the
    shift and the test, so the demanded-bits pass (symptoms/2026-11-15-1257) never sees the test with the shift and
-   keeps `xor eax, eax; mov ah` (a volatile byte read still folds). Tagged with the RwInt16 cast under #2670. */
+   keeps `xor eax, eax; mov ah` (a volatile byte read still folds). Tagged with the RwInt16 cast under #2670.
+   (r6, 2026-11-18) The SDK's rwcore.lib d3d9raster.obj (VC6), whose code for the first two cases is ours compiled
+   with VC6, numbers its case labels $L52749, 52758, 52781: by the front end's counter (each declaration, cast and
+   `if` costs one, symptom 2026-11-18-1436) the palette case's text costs 9, ours 12, and the camera texture case's 23,
+   ours 23. So the original's palette case has no local, flag or extra `if` (the join below stays invented; the
+   plain test has its count but VC6 then folds it into the memory test too, so the SDK's register-keeping text is
+   still unknown). The mip test's one RwInt16 conversion is the SDK's: without it the count is 22 and VC6 gives
+   `mov dl; not dl; and edx, 80h; shr edx, 7`, with it (or with a `const RwInt16` local, the same count) the SDK's
+   `xor edx, edx; mov dh; not edi; shr edi, 0Fh`; RwUInt16, RwInt32 and RwUInt32 casts give the former. */
 /* Gives every raster in video memory back what _rxD3D9VideoMemoryRasterListRelease took, after a device reset */
 RwBool
 _rxD3D9VideoMemoryRasterListRestore(void)
@@ -2799,7 +2807,8 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             case rwRASTERTYPETEXTURE:
             {
                 /* FAKEMATCH (#2670): the format in a local and an invented debug flag's join between the shift and
-                   the palette test, which keeps the shifted format in a register */
+                   the palette test, which keeps the shifted format in a register; the SDK object's labels count no
+                   declaration or `if` here (9 front-end numbers, these 12) */
                 RwInt32 format = RwRasterGetFormat(raster);
                 RwBool bDebug = FALSE;
                 if (bDebug)
@@ -2826,7 +2835,7 @@ _rxD3D9VideoMemoryRasterListRestore(void)
             case rwRASTERTYPECAMERATEXTURE:
                 if (rasExt->texture == NULL)
                 {
-                    /* FAKEMATCH (#2670): the RwInt16 cast keeps the mipmap flag as the shifted format's sign bit */
+                    /* The mipmap flag tested as the 16-bit format's sign bit: the SDK object's count and code (above) */
                     const RwUInt32 levels = ((RwInt16)RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) ? 0 : 1;
 
                     if (rasExt->cube)
