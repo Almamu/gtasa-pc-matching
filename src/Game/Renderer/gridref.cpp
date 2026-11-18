@@ -15,7 +15,7 @@ sGridRefList GridRefList[10];
 void CGridRef::Init()
 {
     char name[32];
-    uint8 NewGridX = 0;
+    char NewGridX = 0;
     int32 NewGridY = 0;
     char *pLine;
 

@@ -159,7 +159,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
     // PC pads a save to SAVE_FILE_SIZE, writing out whole work buffers until the rest fits in this one
     while (ms_FilePos + ms_WorkBufferPos < SAVE_FILE_SIZE - 4)
     {
-        uint32 diff = SAVE_FILE_SIZE - 4 - (ms_FilePos + ms_WorkBufferPos);
+        int32 diff = SAVE_FILE_SIZE - 4 - (ms_FilePos + ms_WorkBufferPos);
         if (ms_WorkBufferPos + diff >= SAVE_WORK_BUFFER_SIZE)
         {
             ms_WorkBufferPos = SAVE_WORK_BUFFER_SIZE;
@@ -483,7 +483,7 @@ bool CGenericGameStorage::SaveWorkBuffer(bool bWithChecksum)
 
     if (ms_WorkBufferPos > 0)
     {
-        for (uint32 i = 0; i < ms_WorkBufferPos; i++)
+        for (int32 i = 0; i < ms_WorkBufferPos; i++)
             ms_CheckSum += ms_WorkBuffer[i];
 
         if (bWithChecksum)
@@ -707,7 +707,7 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
 {
     int32 OurCheckSum = 0;
     int32 RealCheckSum;
-    uint32 i;
+    int32 i;
     bool bFailed = false;
 
     ms_bFailed = false;

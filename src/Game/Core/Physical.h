@@ -143,8 +143,8 @@ public:
     void SetTurnSpeed(const CVector &vecTurnSpeed) { m_vecTurnSpeed = vecTurnSpeed; }
     const CVector &GetTurnSpeed() const { return m_vecTurnSpeed; }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
-    // inline here (declared only in Android's header): the original reads the bit through a bool, shr then test
-    bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
+    // Android declares it with no body, and libGTASA has none: Physical.cpp, its only user, defines it
+    bool GetUsesCollisionRecords() const;
     float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }

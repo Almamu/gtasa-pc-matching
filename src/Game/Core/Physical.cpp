@@ -552,6 +552,12 @@ void CPhysical::SkipPhysics()
     }
 }
 
+// declared in Physical.h with no body, as Android's is: the original reads the bit through a bool, shr then test
+inline bool CPhysical::GetUsesCollisionRecords() const
+{
+    return m_nPhysicalFlags.bUsesCollisionRecords;
+}
+
 void CPhysical::AddCollisionRecord(CEntity *pEntity)
 {
     m_nPhysicalFlags.bCollidedThisFrame = true;
@@ -884,7 +890,7 @@ void CPhysical::DettachEntityFromEntity(float height, float direction, float str
         CCollisionData *pColData = thisCol.GetCollisionData();
         if (pColData)
         {
-            Int32 nNumLines = pColData->m_nNoOfLines;
+            uint32 nNumLines = pColData->m_nNoOfLines;
             pColData->m_nNoOfLines = 0;
             if (CCollision::ProcessColModels(GetMatrix(), thisCol, pTempEnt->GetMatrix(), pTempEnt->GetColModel(),
                                              CWorld::m_aTempColPts, NULL, NULL, false))

@@ -983,17 +983,18 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                     {
                         for (j = 3; j >= i; j--)
                         {
-                            // FAKEMATCH (#2503): the DWARF has no clip local, and Android sets prevClip from one call
-                            // with `before = j == 0 ? 3 : j - 1;` (0x37a bytes, as is that with clip); the original
-                            // stores prevClip only when a clip is found
-                            int32 clip;
+                            // beforeClip again: libGTASA's location list has it in lr from right after the call
+                            // (0x4436ae) and prevClip only after the loop, with `if (j == 0)` at 3451 and the else
+                            // arm's call at 3454 as its rows. This text, with pVerts[j] in both arms, gives r15c
+                            // libGTASA's code and location lists exactly (pVerts[0] in the first doesn't).
+                            // Android sets prevClip from one call with `before = j == 0 ? 3 : j - 1;` (0x37a bytes)
                             if (j == 0)
-                                clip = LineRadarBoxCollision(temp, pVerts[0], pVerts[3]);
+                                beforeClip = LineRadarBoxCollision(temp, pVerts[j], pVerts[3]);
                             else
-                                clip = LineRadarBoxCollision(temp, pVerts[j], pVerts[j - 1]);
-                            if (clip != -1)
+                                beforeClip = LineRadarBoxCollision(temp, pVerts[j], pVerts[j - 1]);
+                            if (beforeClip != -1)
                             {
-                                prevClip = clip;
+                                prevClip = beforeClip;
                                 break;
                             }
                         }

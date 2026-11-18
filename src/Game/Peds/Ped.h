@@ -459,8 +459,7 @@ public:
     void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
     void SetDesiredHeading(const float fDesiredHeading) { m_fDesiredHeading = fDesiredHeading; }
     float GetHealth() const { return m_nHealth; }
-    // Android's inline; defined in script13.cpp, whose copy is the original's (479d10)
-    bool IsWearingGoggles();
+    bool IsWearingGoggles() { return m_pGogglesClump != NULL; }
     int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
     void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammoQuantity);
     void ClearWeapons();

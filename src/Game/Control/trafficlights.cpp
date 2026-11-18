@@ -19,14 +19,6 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 
-// Android's TimeCycle.h inline
-// FAKEMATCH (#3048): libGTASA has this body in TimeCycle.h (line 346); defined here, likely to steer the header's
-// symbol counts
-inline float CTimeCycle::GetLightsOnGroundBrightness()
-{
-    return m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f;
-}
-
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1
 #define LIGHT_RED 2

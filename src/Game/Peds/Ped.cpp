@@ -83,14 +83,6 @@
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// CEntity's inline (Android's Entity.h), defined where its copy is (5de750)
-// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 188); defined here, likely to steer the header's symbol
-// counts
-inline void CEntity::SetTypePed()
-{
-    m_info.nType = ENTITY_TYPE_PED;
-}
-
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
@@ -2896,6 +2888,11 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // written in each arm it's the same code (cl merges the two calls) with one more reference to vecNormal, which is what
 // sorted the 20-byte vector slot ahead of the 8-byte one (docs/symptoms/2026-11-13-0710-code-cl-merges-*).
 // Its out-of-line copy of CEntity::GetCollisionProcessed (5de760) is emitted here.
+inline bool CEntity::GetCollisionProcessed() const
+{
+    return m_nFlags.bCollisionProcessed;
+}
+
 int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 {
     float aLegLineRatios[2] = {1.0f, 1.0f};

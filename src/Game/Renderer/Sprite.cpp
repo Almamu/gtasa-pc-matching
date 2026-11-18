@@ -16,6 +16,12 @@ bool32 CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;
 static RwIm2DVertex verts[4];
 
+// declared in Camera.h with no body, as Android's is
+inline const CMatrix &CCamera::GetViewMatrix() const
+{
+    return m_viewMatrix;
+}
+
 void CSprite::Initialise()
 {
 }

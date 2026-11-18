@@ -167,10 +167,9 @@ public:
     static uint16 GetFogRed() { return m_CurrentColours.m_nSkyBottomRed; }
     static uint16 GetFogGreen() { return m_CurrentColours.m_nSkyBottomGreen; }
     static uint16 GetFogBlue() { return m_CurrentColours.m_nSkyBottomBlue; }
-    // inline in Android; defined in Main.cpp, where their copies are
-    static void SetFogRed(uint16 Fog);
-    static void SetFogGreen(uint16 Fog);
-    static void SetFogBlue(uint16 Fog);
+    static void SetFogRed(uint16 Fog) { m_CurrentColours.m_nSkyBottomRed = Fog; }
+    static void SetFogGreen(uint16 Fog) { m_CurrentColours.m_nSkyBottomGreen = Fog; }
+    static void SetFogBlue(uint16 Fog) { m_CurrentColours.m_nSkyBottomBlue = Fog; }
     static uint16 GetLowCloudsRed() { return m_CurrentColours.m_nLowCloudsRed; }
     static uint16 GetLowCloudsGreen() { return m_CurrentColours.m_nLowCloudsGreen; }
     static uint16 GetLowCloudsBlue() { return m_CurrentColours.m_nLowCloudsBlue; }
@@ -225,8 +224,7 @@ public:
     static float GetLODMultiplier() { return m_CurrentColours.m_fLODMultiplier; }
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
-    // Android's inline; defined in trafficlights.cpp, whose copy is the original's (49d210)
-    static float GetLightsOnGroundBrightness();
+    static float GetLightsOnGroundBrightness() { return m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f; }
     // FAKEMATCH (#973): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
     // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green. Android's DWARF
     // declares them Red, Green, Blue (TimeCycle.h 313-315) and its line table has the sum as a flat R + G + B

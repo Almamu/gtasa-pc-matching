@@ -88,16 +88,18 @@ RwIm3DVertex *sub_70F930(Int32 numVertices)
     return pVertices;
 }
 
-// FAKEMATCH (#3054): these three helpers are invented: libGTASA and Android have none and read the flags directly, but
-// written out sub_70F950's bytes change
-static inline bool HasExploded(CObject *pObject) { return pObject->m_nObjectFlags.bHasExploded; }
-static inline bool HasBeenShattered(CObject *pObject) { return pObject->m_nObjectFlags.bHasBeenShattered; }
-static inline bool IsInvisible(CEntity *pEntity) { return !pEntity->GetIsVisible(); }
-
+/* True for an object that's invisible, has exploded or has been shattered. The three flags are read into bools first,
+   as the original's shift-and-test of each shows; tested straight in the return, cl tests the bits in place (2026-11-18) */
 inline bool sub_70F950(CEntity *pEntity)
 {
     if (pEntity->GetIsTypeObject())
-        return IsInvisible(pEntity) || HasExploded((CObject *)pEntity) || HasBeenShattered((CObject *)pEntity);
+    {
+        CObject *pObject = (CObject *)pEntity;
+        bool bInvisible = !pEntity->GetIsVisible();
+        bool bExploded = pObject->m_nObjectFlags.bHasExploded;
+        bool bShattered = pObject->m_nObjectFlags.bHasBeenShattered;
+        return bInvisible || bExploded || bShattered;
+    }
     return false;
 }
 
@@ -532,14 +534,6 @@ void sub_711730(CEntity *pEntity)
         pObject->Shutdown();
 }
 
-// FAKEMATCH (#3054): an invented helper: written out at its two sites the unit grows past its slot
-static inline bool HasShadowTriangles(CEntity *pEntity)
-{
-    CColModel *pColModel = &pEntity->GetColModel();
-
-    return pColModel && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_hasShadowTris;
-}
-
 /* Gives the list's entities near vecCentre a shadow; false once there are no free shadows left */
 // FAKEMATCH (#1525): a plain inline isn't inlined into ListEntities, so the original may have had this written out
 // twice, or as a macro
@@ -552,7 +546,10 @@ __forceinline bool ListEntitiesInList(CPtrList &list, const CVector &vecCentre)
         CEntity *pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity->m_nFlags.bIsProcObject || sub_70F950(pEntity) || !HasShadowTriangles(pEntity))
+        if (pEntity->m_nFlags.bIsProcObject || sub_70F950(pEntity))
+            continue;
+        CColModel *pColModel = &pEntity->GetColModel();
+        if (!pColModel || !pColModel->GetCollisionData() || !pColModel->GetCollisionData()->m_hasShadowTris)
             continue;
         if (pEntity->GetScanCode() == CWorld::GetCurrentScanCode())
             continue;
@@ -628,8 +625,12 @@ bool CStencilShadows__ListEntities(const CVector &vecCentre, bool bCleanUpOnly)
             {
                 CVehicle *pVehicle = pPool->GetSlot(i);
 
-                if (pVehicle && HasShadowTriangles(pVehicle) && pVehicle->m_listEntryInfo.GetHeadPtr() &&
-                    !sub_710ba0(pVehicle) && sub_7111f0(pVehicle, vecCentre) <= 2500.0f)
+                if (!pVehicle)
+                    continue;
+                CColModel *pColModel = &pVehicle->GetColModel();
+                if (pColModel && pColModel->GetCollisionData() && pColModel->GetCollisionData()->m_hasShadowTris &&
+                    pVehicle->m_listEntryInfo.GetHeadPtr() && !sub_710ba0(pVehicle) &&
+                    sub_7111f0(pVehicle, vecCentre) <= 2500.0f)
                 {
                     if (!pFreeStencilShadowObjects)
                         return false;

@@ -244,7 +244,7 @@ int32 CPickups::GetActualPickupIndex(int32 Index)
         return -1;
 
     int32 ArrayIndex = Index & 0xffff;
-    UInt16 ReferenceIndexOfThisPickup = (UInt32)Index >> 16;
+    UInt32 ReferenceIndexOfThisPickup = (UInt32)Index >> 16;
 
     if (ReferenceIndexOfThisPickup != aPickUps[ArrayIndex].ReferenceIndex)
         return -1;

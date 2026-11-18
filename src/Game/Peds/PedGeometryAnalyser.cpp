@@ -1281,6 +1281,12 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
 // The last loop counts at its top against (int)(...) + 1, as the original does: with Android's `<=` and the count at
 // the bottom, cl keeps bClear in bl and swaps vStart's and the counters' registers through the whole function. The
 // fRadius local loads the radius once, as the original does
+// declared in PedIntelligence.h with no body, as Android's is
+inline int CPedIntelligence::GetMaxNumVehiclesInRange() const
+{
+    return CEntityScanner::MAX_NUM_ENTITIES;
+}
+
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
 {
     vClearTarget = vTarget;

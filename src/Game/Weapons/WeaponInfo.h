@@ -245,8 +245,9 @@ public:
         return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
                                                                                             : ANIM_STD_WALK;
     }
-    // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere; PC's copy is script9.cpp's 492c80
-    bool IsThrowWeapon() { return IsWeaponFlagSet(WEAPONINFO_THROW); }
+    // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere, and Android declares it with no body: script9.cpp,
+    // its only user, defines it (copy 492c80)
+    bool IsThrowWeapon();
     AssocGroupId GetAnimGroup() { return m_animGroup; }
     CVector GetWeaponFireOffset() { return m_vecFireOffset; }
     float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
