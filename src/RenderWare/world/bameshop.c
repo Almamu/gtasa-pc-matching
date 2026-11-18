@@ -845,6 +845,28 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    So no zeroed local supplies the reference. The exe's only store in that region is bestSize's
    (`mov [esp + 24h], ecx`), the same as ours. It would count if bestSize were a memory variable in the IL, as an
    address-taken local is. Nothing in this function takes its address, so this is a guess, not a lead. */
+/* (hd40, 2026-11-18) Still 88 / 36, notes. Other flags as a clue to a pragma (raw / masked for this function, and how
+   many of the file's 33 matched functions stop matching):
+   - The same 88 / 36 with all others matching: /G3, /G4, /GB, no /G, /G7, /Ox, /Ot, /Gs-, /Gs4096, /GF, /Gf, /Gd, /J,
+     /Zp4, /Zp8, /Zp16, /Zi, /Z7, /GA, /GR, /Gi, /Gm, /GX-, /ML, /arch:SSE, /QI0f, the /O2 switches spelt out. /Op,
+     /QIfdiv and /QIfist are 88 / 36 with 1 or 2 others off; /MD with 4.
+   - Worse: /G6 170 / 109, /Ob1 or /Ob0 123 / 71, /Oy- 315, /Og- 1014, /Oa 331, /Ow 299, /Oi- 237, /O1 and /Os 547,
+     /Zp1 or /Zp2 99 / 47, /Ge and /Gs0 90 / 38 (15 others off), /Gh 89 / 37 (all others off). /Gr, /Gz and /Za don't
+     compile.
+   - In the file, around this function only: `#pragma inline_depth(1 to 255)`, `inline_recursion(on)`,
+     `optimize("p"/"t"/"y"/"g"/"", on)` and `pack(1)` give 88 / 36; inline_depth(0) 123 / 71, optimize("s", on)
+     547 / 433. `#pragma function(memset, memcpy)` at the top is 237 / 128. The SDK headers' own pragmas are a
+     `pack(push, 1)` / `pack(pop)` pair in rwcore.h, `function(acos, ...)` in rwplcore.h and warnings: none is in effect
+     here. So nothing points to a pragma or to other flags.
+   - The maintainer's Hex-Rays reading: the exe doesn't compute currentAttempt's select twice. It stores it at the pass
+     top (`mov [esp + 34h], ebp`) and reloads it at the join of arms 3 to 5 (`mov ebp, [esp + 34h]`, 759c46) before the
+     slot is reused for bestOffset; Hex-Rays reads the reload as the expression. The select written again at the end
+     of arms 3 to 5 is 162 / 85 (if/else), 215 / 108 (`?:`), 170 / 70 (`?:` at both places).
+   - The first pair's `mov ecx, 1` with the zero left in ecx is the colouring (hd34): EDGEAVAIL spelt with `? 1 : 0`
+     on both terms (114 / 35), the second only (88 / 36), the first only (114 / 35), with the terms swapped (95 / 49),
+     `(RwInt32)` casts or `!= NULL && == FALSE` (88 / 36), or `tri ? !used : 0` (246 / 147) don't give it. The function
+     top (the zeroed locals, the free lists, the bin heads, before TriStripBinEntryArrayCreate) already matches: the
+     first difference is at the pass top, 7598bb. */
 /* (hd35, 2026-11-18) Still 88 / 36. Forced in a scratch copy of the logging VC6 C2. One hook on the sorted insert
    (10708a6e: ecx = the range, edx = the list) sets a range's priority by its number and the how-manyth insert of it.
    Others log each set of ranges dropped at once (10743bda), the one-by-one split (107453f8), the region growth
