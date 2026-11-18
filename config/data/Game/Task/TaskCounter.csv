@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+86f428,src/Game/Task/TaskCounter.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00

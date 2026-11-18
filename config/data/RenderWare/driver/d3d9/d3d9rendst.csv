@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8848f0,src/RenderWare/driver/d3d9/d3d9rendst.c,__RwD3D9ShadeModeConvTable,248,00

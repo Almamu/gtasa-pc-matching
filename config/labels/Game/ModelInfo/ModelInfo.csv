@@ -241,3 +241,13 @@ unknown_libname_159,__placed_f856260,0
 unknown_libname_160,__placed_f856270,0
 unknown_libname_162,__placed_f856290,0
 vehicleModels_int,__placed_f84bcd0,0
+_ZTV16CAtomicModelInfo,__placed_d85bbf0,0
+_ZTV22CDamageAtomicModelInfo,__placed_d85bc30,0
+_ZTV19CLodAtomicModelInfo,__placed_d85bc70,0
+_ZTV14CTimeModelInfo,__placed_d85bcb0,0
+_ZTV17CLodTimeModelInfo,__placed_d85bcf0,0
+_ZTV15CClumpModelInfo,__placed_d85bd30,0
+_ZTV16CWeaponModelInfo,__placed_d85bd78,0
+_eh_frames_4c62f0,__placed_d892ed4,0
+_eh_funcinfo_4c62f0,__placed_d892ed4,8
+_ZTV13CPedModelInfo,__placed_d85bdc0,0

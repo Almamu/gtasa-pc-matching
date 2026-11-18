@@ -9,3 +9,7 @@ sub_850b80,__placed_f850b80,0
 sub_850ba0,__placed_f850ba0,0
 sub_850bc0,__placed_f850bc0,0
 sub_850be0,__placed_f850be0,0
+unk_86c188,__placed_d86c188,0
+unk_86c18c,__placed_d86c188,4
+unk_86c190,__placed_d86c188,8
+_ZTV9CDummyPed,__placed_d86c198,0

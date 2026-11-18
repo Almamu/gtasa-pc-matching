@@ -214,3 +214,10 @@ sub_853680,__placed_f853680,0
 sub_8536a0,__placed_f8536a0,0
 sub_8536c0,__placed_f8536c0,0
 sub_8536e0,__placed_f8536e0,0
+_ZTV4CBmx,__placed_d871528,0
+_eh_frames_6bf820,__placed_d8a1144,0
+_eh_funcinfo_6bf820,__placed_d8a1144,8
+_eh_frames_6bf9d0,__placed_d8a1168,0
+_eh_funcinfo_6bf9d0,__placed_d8a1168,8
+_eh_frames_6c0810,__placed_d8a118c,0
+_eh_funcinfo_6c0810,__placed_d8a118c,24

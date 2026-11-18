@@ -242,3 +242,9 @@ sub_84e840,__placed_f84e840,0
 sub_84e860,__placed_f84e860,0
 sub_84e880,__placed_f84e880,0
 sub_84e8a0,__placed_f84e8a0,0
+unk_864e24,__placed_d864e24,0
+unk_864e28,__placed_d864e24,4
+unk_864e2c,__placed_d864e24,8
+unk_864e30,__placed_d864e30,0
+aCoppursuitPoint,__placed_d864e34,0
+aCoppursuitTotal,__placed_d864e64,0

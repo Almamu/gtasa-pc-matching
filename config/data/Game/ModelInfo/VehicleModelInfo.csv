@@ -1,0 +1,16 @@
+address,source,symbol,size,fill
+85bf74,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_08LGENPHEA@toprotor?$AA@,12,00
+85c1a4,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_0O@PAGDPGNE@moving_rotor2?$AA@,16,00
+85c1c4,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_0N@KELCMBBA@moving_rotor?$AA@,16,00
+85c5b4,src/Game/ModelInfo/VehicleModelInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+85c5c0,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_05PGGDPNJE@remap?$AA@,8,00
+85c5c8,src/Game/ModelInfo/VehicleModelInfo.cpp,??_7CVehicleModelInfo@@6B@,68,00
+85c60c,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_03IIFHABGG@_ok?$AA@,4,00
+85c610,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_04KOJMIEFB@_dam?$AA@,8,00
+85c618,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_0L@MHPLJOJA@windscreen?$AA@,12,00
+85c624,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_04GOGCOKJE@_vlo?$AA@,8,00
+85c62c,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_07NLICHECO@boat_hi?$AA@,8,00
+85c634,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_09HINMILBE@rearrotor?$AA@,12,00
+85c640,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_05PMAELIEO@white?$AA@,8,00
+85c654,src/Game/ModelInfo/VehicleModelInfo.cpp,__real@be800000,4,00
+892f1c,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetClump@CVehicleModelInfo@@UAEXPAURpClump@@@Z,36,00

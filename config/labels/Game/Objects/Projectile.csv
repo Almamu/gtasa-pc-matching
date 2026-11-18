@@ -6,3 +6,7 @@ _eh_handler_5a4030,__placed_x5a4030,8
 _eh_unwind_5a4030_0,__placed_x5a4030,0
 loc_5a4108,__placed_f5a40f0,24
 sub_84fde0,__placed_f84fde0,0
+unk_86702c,__placed_d86702c,0
+_ZTV11CProjectile,__placed_d867030,0
+_eh_frames_5a4030,__placed_d8948b4,0
+_eh_funcinfo_5a4030,__placed_d8948b4,8

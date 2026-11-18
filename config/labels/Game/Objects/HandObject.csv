@@ -31,3 +31,13 @@ sub_84fba0,__placed_f84fba0,0
 sub_84fbc0,__placed_f84fbc0,0
 sub_84fbe0,__placed_f84fbe0,0
 sub_84fc00,__placed_f84fc00,0
+unk_866ed0,__placed_d866ed0,0
+unk_866ed4,__placed_d866ed0,4
+unk_866ed8,__placed_d866ed0,8
+_ZTV11CHandObject,__placed_d866ee0,0
+_eh_frames_59ec40,__placed_d894650,0
+_eh_funcinfo_59ec40,__placed_d894650,8
+_eh_frames_59ecd0,__placed_d894674,0
+_eh_funcinfo_59ecd0,__placed_d894674,8
+_eh_frames_59eeb0,__placed_d894698,0
+_eh_funcinfo_59eeb0,__placed_d894698,8

@@ -31,3 +31,8 @@ sub_84a400,__placed_f84a400,0
 sub_84a420,__placed_f84a420,0
 sub_84a440,__placed_f84a440,0
 sub_84a460,__placed_f84a460,0
+unk_859c04,__placed_d859c04,0
+unk_859c08,__placed_d859c04,4
+unk_859c0c,__placed_d859c04,8
+_eh_frames_45ab10,__placed_d88eb38,0
+_eh_funcinfo_45ab10,__placed_d88eb38,24

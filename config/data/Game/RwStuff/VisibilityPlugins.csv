@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+872b00,src/Game/RwStuff/VisibilityPlugins.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00

@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+871c28,src/Game/Vehicles/Trailer.cpp,??_7CTrailer@@6B@,284,00
+8a1470,src/Game/Vehicles/Trailer.cpp,?PreRender@CTrailer@@UAEXXZ,36,00
+8a1494,src/Game/Vehicles/Trailer.cpp,??0CTrailer@@QAE@HE@Z,36,00

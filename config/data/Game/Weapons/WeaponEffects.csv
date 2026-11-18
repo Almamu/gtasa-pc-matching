@@ -1,0 +1,8 @@
+address,source,symbol,size,fill
+872c90,src/Game/Weapons/WeaponEffects.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+872c9c,src/Game/Weapons/WeaponEffects.cpp,??_C@_0L@JHFHHAAH@lockonFire?$AA@,12,00
+872ca8,src/Game/Weapons/WeaponEffects.cpp,??_C@_0M@HHJBLMJH@lockonFireA?$AA@,12,00
+872cb4,src/Game/Weapons/WeaponEffects.cpp,??_C@_06FNGHAMDE@lockon?$AA@,8,00
+872cbc,src/Game/Weapons/WeaponEffects.cpp,??_C@_07MIILONPN@lockonA?$AA@,8,00
+872cc4,src/Game/Weapons/WeaponEffects.cpp,??_C@_09KNFOJNMI@target256?$AA@,12,00
+872cd0,src/Game/Weapons/WeaponEffects.cpp,??_C@_0L@EFEBABPF@target256m?$AA@,12,00

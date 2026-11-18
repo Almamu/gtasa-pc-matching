@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+870f48,src/Game/Text/pager.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00

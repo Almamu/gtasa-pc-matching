@@ -1186,15 +1186,13 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
     return TRUE;
 }
 
-extern "C" const GUID IID_DirectInput8A;
-
 HRESULT unused_DiCreate8()
 {
     HRESULT hr;
 
     if (!PSGLOBAL(m_field18))
     {
-        hr = DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_DirectInput8A, &PSGLOBAL(m_field18), NULL);
+        hr = DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, &PSGLOBAL(m_field18), NULL);
 
         if (FAILED(hr))
         {
@@ -1204,8 +1202,6 @@ HRESULT unused_DiCreate8()
 
     return S_OK;
 }
-
-extern "C" const DIDATAFORMAT DIMouseDataFormat;
 
 #define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
@@ -1231,7 +1227,7 @@ HRESULT DInput_InitMouseDevice(bool exclusive)
         return hr;
     }
 
-    hr = PSMOUSE->SetDataFormat(&DIMouseDataFormat);
+    hr = PSMOUSE->SetDataFormat(&c_dfDIMouse2);
 
     if (FAILED(hr))
     {

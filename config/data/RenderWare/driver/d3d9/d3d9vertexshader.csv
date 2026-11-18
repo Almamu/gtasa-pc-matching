@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+8751d8,src/RenderWare/driver/d3d9/d3d9vertexshader.c,_rcsid,184,00
+875290,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__real@4479ffff,4,00
+875294,src/RenderWare/driver/d3d9/d3d9vertexshader.c,__real@3fb8aa3b,4,00

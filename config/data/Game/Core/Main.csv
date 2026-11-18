@@ -1,0 +1,9 @@
+address,source,symbol,size,fill
+863adc,src/Game/Core/Main.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+863ae8,src/Game/Core/Main.cpp,??_C@_07EECLAHMI@splash3?$AA@,8,00
+863af0,src/Game/Core/Main.cpp,??_C@_07FNDADGIJ@splash2?$AA@,8,00
+863af8,src/Game/Core/Main.cpp,??_C@_07HGBNGFEK@splash1?$AA@,8,00
+863b00,src/Game/Core/Main.cpp,??_C@_0O@KIKILBFO@Starting?5Game?$AA@,16,00
+863b10,src/Game/Core/Main.cpp,??_C@_0N@POMODHLE@DATA?2GTA?4DAT?$AA@,16,00
+863b20,src/Game/Core/Main.cpp,??_C@_0BB@CHDFPFAN@Into?5TheGame?$CB?$CB?$CB?6?$AA@,20,00
+863b34,src/Game/Core/Main.cpp,__real@43520000,4,00

@@ -294,3 +294,12 @@ sub_84c860,__placed_f84c860,0
 sub_84c880,__placed_f84c880,0
 sub_84c8a0,__placed_f84c8a0,0
 sub_84c8c0,__placed_f84c8c0,0
+unk_858b18,__placed_d858b18,0
+unk_859024,__placed_d859024,0
+unk_859060,__placed_d859060,0
+aPara_decel,__placed_d85f1d8,0
+aFall_skydive_ac,__placed_d85f1e4,0
+_eh_frames_4e2a90,__placed_d8932c0,0
+_eh_funcinfo_4e2a90,__placed_d8932c0,8
+_eh_frames_4e2bb0,__placed_d8932e4,0
+_eh_funcinfo_4e2bb0,__placed_d8932e4,8

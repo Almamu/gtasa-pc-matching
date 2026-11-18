@@ -386,3 +386,17 @@ sub_853a60,__placed_f853a60,0
 sub_853a80,__placed_f853a80,0
 sub_853aa0,__placed_f853aa0,0
 sub_853ac0,__placed_f853ac0,0
+_ZTV6CPlane,__placed_d871948,0
+aJetthrust,__placed_d871a64,0
+unk_871a70,__placed_d871a70,0
+unk_871a74,__placed_d871a74,0
+_eh_frames_6c8e20,__placed_d8a1310,0
+_eh_funcinfo_6c8e20,__placed_d8a1310,8
+_eh_frames_6c9160,__placed_d8a1334,0
+_eh_funcinfo_6c9160,__placed_d8a1334,8
+_eh_frames_6c94a0,__placed_d8a1358,0
+_eh_funcinfo_6c94a0,__placed_d8a1358,40
+_eh_frames_6cacb0,__placed_d8a139c,0
+_eh_funcinfo_6cacb0,__placed_d8a139c,8
+_eh_frames_6cd2f0,__placed_d8a13c0,0
+_eh_funcinfo_6cd2f0,__placed_d8a13c0,32

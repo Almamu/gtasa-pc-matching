@@ -1,0 +1,10 @@
+address,source,symbol,size,fill
+8721a0,src/Game/Vehicles/boat.cpp,??_7CBoat@@6B@,264,00
+8722a8,src/Game/Vehicles/boat.cpp,??_C@_0BE@LDIAGFPP@Rudder?5Angle?5?5?$CF3?42f?$AA@,20,00
+8722bc,src/Game/Vehicles/boat.cpp,??_C@_0N@GKAEHBGF@Thrust?5?$CF3?42f?$AA@,16,00
+8722cc,src/Game/Vehicles/boat.cpp,??_C@_09OHFDJOLN@boat_prop?$AA@,12,00
+8a176c,src/Game/Vehicles/boat.cpp,??1CBoat@@UAE@XZ,36,00
+8a1790,src/Game/Vehicles/boat.cpp,?PreRender@CBoat@@UAEXXZ,36,00
+8a17b4,src/Game/Vehicles/boat.cpp,?ProcessControl@CBoat@@UAEXXZ,36,00
+8a17d8,src/Game/Vehicles/boat.cpp,?BlowUpCar@CBoat@@UAEXPAVCEntity@@E@Z,36,00
+8a17fc,src/Game/Vehicles/boat.cpp,??0CBoat@@QAE@HE@Z,36,00

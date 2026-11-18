@@ -93,3 +93,17 @@ sub_84c580,__placed_f84c580,0
 sub_84c5a0,__placed_f84c5a0,0
 sub_84c5c0,__placed_f84c5c0,0
 sub_84c5e0,__placed_f84c5e0,0
+unk_859000,__placed_d859000,0
+_ZTV14CAEAudioEntity,__placed_d859988,0
+unk_85f108,__placed_d85f108,0
+unk_85f10c,__placed_d85f108,4
+unk_85f110,__placed_d85f108,8
+unk_85f114,__placed_d85f114,0
+_ZTV26CAEGlobalWeaponAudioEntity,__placed_d862e5c,0
+_ZTV20CAEWeaponAudioEntity,__placed_d862e68,0
+_eh_frames_4df210,__placed_d893254,0
+_eh_funcinfo_4df210,__placed_d893254,8
+_eh_frames_506c50,__placed_d893ac8,0
+_eh_funcinfo_506c50,__placed_d893ac8,8
+_eh_frames_5075b0,__placed_d893b28,0
+_eh_funcinfo_5075b0,__placed_d893b28,16

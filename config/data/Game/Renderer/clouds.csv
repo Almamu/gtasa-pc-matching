@@ -1,0 +1,12 @@
+address,source,symbol,size,fill
+87282c,src/Game/Renderer/clouds.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+872838,src/Game/Renderer/clouds.cpp,__real@3f333334,4,00
+87283c,src/Game/Renderer/clouds.cpp,__real@42e80000,4,00
+872840,src/Game/Renderer/clouds.cpp,??_C@_09LHNMOCJC@cloudhigh?$AA@,12,00
+87284c,src/Game/Renderer/clouds.cpp,??_C@_0L@MOOFDLGA@cloudhighm?$AA@,12,00
+872858,src/Game/Renderer/clouds.cpp,??_C@_05IPNMMEJB@lunar?$AA@,8,00
+872860,src/Game/Renderer/clouds.cpp,??_C@_06FHNEGKPM@lunarm?$AA@,8,00
+872868,src/Game/Renderer/clouds.cpp,??_C@_0M@HLEAEIBO@cloudmasked?$AA@,12,00
+872874,src/Game/Renderer/clouds.cpp,??_C@_06GJPLGNKE@cloud1?$AA@,8,00
+87287c,src/Game/Renderer/clouds.cpp,__real@3d042108,4,00
+872880,src/Game/Renderer/clouds.cpp,__real@c2b80000,4,00

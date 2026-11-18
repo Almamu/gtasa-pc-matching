@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+859f00,src/Game/Control/script13.cpp,__real@3c75c28f,4,00
+88f48c,src/Game/Control/script13.cpp,?ProcessCommands2600To2699@CRunningScript@@QAECH@Z,36,00
+88f4b0,src/Game/Control/script13.cpp,?ProcessCommands2500To2599@CRunningScript@@QAECH@Z,52,00

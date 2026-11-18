@@ -268,3 +268,17 @@ sub_854050,__placed_f854050,0
 sub_854070,__placed_f854070,0
 sub_854090,__placed_f854090,0
 sub_8540b0,__placed_f8540b0,0
+_ZTV5CBoat,__placed_d8721a0,0
+aRudderAngle3_2f,__placed_d8722a8,0
+aThrust3_2f,__placed_d8722bc,0
+aBoat_prop,__placed_d8722cc,0
+_eh_frames_6f00f0,__placed_d8a176c,0
+_eh_funcinfo_6f00f0,__placed_d8a176c,8
+_eh_frames_6f1180,__placed_d8a1790,0
+_eh_funcinfo_6f1180,__placed_d8a1790,8
+_eh_frames_6f1770,__placed_d8a17b4,0
+_eh_funcinfo_6f1770,__placed_d8a17b4,8
+_eh_frames_6f21b0,__placed_d8a17d8,0
+_eh_funcinfo_6f21b0,__placed_d8a17d8,8
+_eh_frames_6f2940,__placed_d8a17fc,0
+_eh_funcinfo_6f2940,__placed_d8a17fc,8

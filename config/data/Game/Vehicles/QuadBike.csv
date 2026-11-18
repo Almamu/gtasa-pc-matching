@@ -1,0 +1,5 @@
+address,source,symbol,size,fill
+871ae8,src/Game/Vehicles/QuadBike.cpp,??_7CQuadBike@@6B@,284,00
+8a13fc,src/Game/Vehicles/QuadBike.cpp,??1CQuadBike@@UAE@XZ,36,00
+8a1420,src/Game/Vehicles/QuadBike.cpp,??0CQuadBike@@QAE@HE@Z,44,00
+8a144c,src/Game/Vehicles/QuadBike.cpp,?PreRender@CQuadBike@@UAEXXZ,36,00

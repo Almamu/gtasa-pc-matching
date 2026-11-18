@@ -54,3 +54,10 @@ sub_4dfb20,__placed_f4dfb20,0
 sub_4dfb60,__placed_f4dfb60,0
 sub_4dfba0,__placed_f4dfba0,0
 sub_4e08f0,__placed_f4e08f0,0
+aAudioConfigB_0,__placed_d85f118,0
+aAudioSfx,__placed_d85f134,0
+unk_85f138,__placed_d85f134,4
+unk_85f13c,__placed_d85f134,8
+unk_85f13e,__placed_d85f134,10
+aAudioConfigPak,__placed_d85f140,0
+aAudioConfigBan,__placed_d85f15c,0

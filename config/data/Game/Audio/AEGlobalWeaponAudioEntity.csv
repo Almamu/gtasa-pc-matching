@@ -1,0 +1,10 @@
+address,source,symbol,size,fill
+859000,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,__real@41000000,4,00
+859988,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??_7CAEAudioEntity@@6B@,4,00
+85f108,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+85f114,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,__real@41c00000,4,00
+862e5c,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??_7CAEGlobalWeaponAudioEntity@@6B@,4,00
+862e68,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??_7CAEWeaponAudioEntity@@6B@,4,00
+893254,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,?ServiceAmbientGunFire@CAEGlobalWeaponAudioEntity@@QAEXXZ,36,00
+893ac8,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??1CAEGlobalWeaponAudioEntity@@QAE@XZ,36,00
+893b28,src/Game/Audio/AEGlobalWeaponAudioEntity.cpp,??0CAEGlobalWeaponAudioEntity@@QAE@XZ,44,00

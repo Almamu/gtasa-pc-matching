@@ -606,3 +606,16 @@ sub_84a020,__placed_f84a020,0
 sub_84a040,__placed_f84a040,0
 sub_84a060,__placed_f84a060,0
 sub_84a080,__placed_f84a080,0
+unk_859a80,__placed_d859a80,0
+unk_859a84,__placed_d859a80,4
+unk_859a88,__placed_d859a80,8
+unk_859a8c,__placed_d859a8c,0
+unk_859a90,__placed_d859a90,0
+unk_859a94,__placed_d859a94,0
+unk_859a98,__placed_d859a98,0
+unk_859a9c,__placed_d859a9c,0
+unk_859aa0,__placed_d859aa0,0
+unk_859aa4,__placed_d859aa4,0
+unk_859aa8,__placed_d859aa8,0
+unk_859ab0,__placed_d859ab0,0
+aDataPathsNodes,__placed_d859ab4,0

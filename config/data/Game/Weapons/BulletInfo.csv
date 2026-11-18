@@ -1,0 +1,3 @@
+address,source,symbol,size,fill
+872b4c,src/Game/Weapons/BulletInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+872b58,src/Game/Weapons/BulletInfo.cpp,__real@43170000,4,00

@@ -1,0 +1,7 @@
+address,source,symbol,size,fill
+86be90,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,__real@437e0000,4,00
+86bea4,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,__real@3feccccd,4,00
+86bea8,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,??_C@_0CC@MIFNGGKM@CustomSpecMapPipeMaterialDataPoo@,36,00
+86becc,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,??_C@_0BM@HOLBNAFL@CustomEnvMapPipeAtmDataPool?$AA@,28,00
+86bee8,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,??_C@_0BM@HPKBFPHB@CustomEnvMapPipeMatDataPool?$AA@,28,00
+894bdc,src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp,?CreatePipe@CCustomCarEnvMapPipeline@@SAHXZ,52,00

@@ -106,3 +106,15 @@ sub_84fd80,__placed_f84fd80,0
 sub_84fda0,__placed_f84fda0,0
 sub_84fdc0,__placed_f84fdc0,0
 unknown_libname_183,__placed_f856670,0
+unk_866fdc,__placed_d866fdc,0
+unk_866fe0,__placed_d866fdc,4
+unk_866fe4,__placed_d866fdc,8
+aSSFFDDFFFFFFDD,__placed_d866fe8,0
+aDataProcobj_da,__placed_d867014,0
+unk_867028,__placed_d867028,0
+_eh_frames_5a3090,__placed_d894820,0
+_eh_funcinfo_5a3090,__placed_d894820,16
+_eh_frames_5a32d0,__placed_d89484c,0
+_eh_funcinfo_5a32d0,__placed_d89484c,32
+_eh_frames_5a3e20,__placed_d894888,0
+_eh_funcinfo_5a3e20,__placed_d894888,16

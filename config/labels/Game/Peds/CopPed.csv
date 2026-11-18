@@ -53,3 +53,11 @@ sub_850ac0,__placed_f850ac0,0
 sub_850ae0,__placed_f850ae0,0
 sub_850b00,__placed_f850b00,0
 sub_850b20,__placed_f850b20,0
+unk_86c110,__placed_d86c110,0
+unk_86c114,__placed_d86c110,4
+unk_86c118,__placed_d86c110,8
+_ZTV7CCopPed,__placed_d86c120,0
+_eh_frames_5ddc60,__placed_d894c34,0
+_eh_funcinfo_5ddc60,__placed_d894c34,8
+_eh_frames_5de0d0,__placed_d894c58,0
+_eh_funcinfo_5de0d0,__placed_d894c58,8

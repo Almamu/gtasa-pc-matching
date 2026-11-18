@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+866fd8,src/Game/Objects/ObjectData.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00

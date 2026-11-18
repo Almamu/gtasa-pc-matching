@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+872520,src/Game/Renderer/Coronas.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+87252c,src/Game/Renderer/Coronas.cpp,__real@3b490fdb,4,00
+872530,src/Game/Renderer/Coronas.cpp,__real@40554fdf,4,00
+872534,src/Game/Renderer/Coronas.cpp,__real@402ef1aa,4,00
+872538,src/Game/Renderer/Coronas.cpp,__real@3a6bf405,4,00

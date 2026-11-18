@@ -1,0 +1,12 @@
+address,source,symbol,size,fill
+85aa74,src/Game/Core/Fire.cpp,??_C@_0L@NNGIFKIM@fire_large?$AA@,12,00
+85aa80,src/Game/Core/Fire.cpp,??_C@_08OGGHCHKI@fire_med?$AA@,12,00
+85aa8c,src/Game/Core/Fire.cpp,??_C@_04CGHOBBFK@fire?$AA@,8,00
+863a30,src/Game/Core/Fire.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+863a3c,src/Game/Core/Fire.cpp,__real@7f7fffff,4,00
+863a40,src/Game/Core/Fire.cpp,__real@3e999998,4,00
+863a44,src/Game/Core/Fire.cpp,__real@3b000000,4,00
+863a48,src/Game/Core/Fire.cpp,__real@3995cbec,4,00
+863a4c,src/Game/Core/Fire.cpp,__real@40266666,4,00
+863a50,src/Game/Core/Fire.cpp,__real@bf99999a,4,00
+863a54,src/Game/Core/Fire.cpp,??_C@_0L@LCMAFCDP@riot_smoke?$AA@,12,00
