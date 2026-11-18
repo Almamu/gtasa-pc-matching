@@ -6,6 +6,7 @@
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
 #include "../Control/cheat.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -105,7 +106,7 @@ void CBmx::ProcessControl()
         if (pAnimSprint && pAnimSprint->GetBlendAmount() > 0.01f)
         {
             float fSprintMult = BMX_SPRINT_LEANMULT;
-            if (GetModelIndex() == 510)
+            if (GetModelIndex() == MODEL_MTBIKE)
                 fSprintMult = MTB_SPRINT_LEANMULT;
 
             m_fSprintLeanAngle =
@@ -115,7 +116,7 @@ void CBmx::ProcessControl()
         else
         {
             float fPedalLeanMult = BMX_PEDAL_LEANMULT;
-            if (GetModelIndex() == 510)
+            if (GetModelIndex() == MODEL_MTBIKE)
                 fPedalLeanMult = MTB_PEDAL_LEANMULT;
 
             pAnimSprint = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_PEDAL);
@@ -306,7 +307,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
         {
             float fPedalSpeed;
             float fSprintSpeedMax;
-            if (GetModelIndex() == 510)
+            if (GetModelIndex() == MODEL_MTBIKE)
             {
                 if (m_nCurrentGear < 1)
                     fPedalSpeed = 0.0f;
@@ -796,7 +797,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
 
                 if ((GetBrakePedal() == 0.0f && !GetIsHandbrakeOn()) || nNoOfContactWheels == 0)
                 {
-                    if (GetModelIndex() == 468)
+                    if (GetModelIndex() == MODEL_SANCHEZ)
                         fLeanForce = (0.3f + 0.7f * GetGasPedal()) * pBikeHandling->fLeanBakForceMult * m_fTurnMass *
                                      RideAnimData.m_fLeanFwd * MIN(0.1f, m_vecMoveSpeed.Magnitude());
                     else

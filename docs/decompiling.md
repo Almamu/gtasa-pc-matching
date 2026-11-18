@@ -3221,6 +3221,20 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
 `cl` decorates as `?RequestModel@CStreaming@@SAXHH@Z`. `try-func.py` lists the decorated ones. Nothing has to be renamed
 for a comparison, as it goes by address.
 
+### Model IDs
+
+`src/Game/Core/ModelIds.h` is an enum of every model's ID, `MODEL_<NAME>` from its IDE: `GetModelIndex() == 525` is
+`GetModelIndex() == MODEL_TOWTRUCK`. `tools/model-ids.py` writes it from the game's data in `deps/game`, following
+`data/default.dat` and then `data/gta.dat`'s IDE lines as the game loads them, and reading the sections that give IDs
+(objs, tobj, anim, weap, hier, cars, peds). The header is committed: the build never runs the tool or needs the game's
+files. `model-ids.py --check` writes nothing and fails if the committed header isn't what it would write. The tool's
+docstring says how odd names are made identifiers and what happens to a name two IDs share (the lowest ID keeps it:
+`clothes01` is 384, and 385 to 393 are `MODEL_CLOTHES01_385`...).
+
+It's only an enum, so including it adds no symbols, and an enumerator compiles as the literal did. Still, include it
+only in the files that use it, as with any new declaration, and run the gates. It's for IDs the IDEs fix, the vehicles,
+the peds and the weapons, not for the `MI_*` globals of ModelIndices.h, which the game looks up by name at run time.
+
 ## Exception handling
 
 A function with a `try`, or a local with a destructor, comes with funclets in `.text$x` and a table in `.xdata$x`, which
