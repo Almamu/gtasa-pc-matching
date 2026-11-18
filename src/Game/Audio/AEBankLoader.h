@@ -4,6 +4,9 @@
 #include "IOPAudioRPC.h"
 #include "../Core/dma.h"
 
+// Android's AEBankLoader.h (its name, unconfirmed): the most sounds a bank holds
+#define SFX_BANK_MAX_SOUNDS 400
+
 typedef struct
 {
     int BankOffset;
@@ -20,7 +23,7 @@ typedef struct
     int PlaySemaID;
     short Bank;
     short NumSounds;
-    tSound Sounds[400];
+    tSound Sounds[SFX_BANK_MAX_SOUNDS];
 } tBankSlot;
 
 typedef struct
@@ -53,7 +56,7 @@ typedef struct
 typedef struct
 {
     Int16 NumSounds;
-    tSound Sounds[400];
+    tSound Sounds[SFX_BANK_MAX_SOUNDS];
 } tBankHeader;
 
 // Android's loader reads its banks another way, so what's past m_bInitialised comes from this binary, with placeholder

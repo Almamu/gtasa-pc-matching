@@ -23,7 +23,7 @@ CAESmoothFadeThread::~CAESmoothFadeThread()
 
 void CAESmoothFadeThread::InitialiseRequestSlots()
 {
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
         m_fadeRequests[i].state = AE_FADE_STATE_IDLE;
         m_fadeRequests[i].oalSource = NULL;
@@ -51,7 +51,7 @@ void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
     if (m_bSmoothFadesDisabled)
         return;
 
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
             m_fadeRequests[i].state = AE_FADE_STATE_CANCELLED;
@@ -158,7 +158,7 @@ void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer *oalSource, float v
 {
     if (!m_bSmoothFadesDisabled)
     {
-        for (int i = 0; i < 64; i++)
+        for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
         {
             if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
             {
@@ -184,7 +184,7 @@ void CAESmoothFadeThread::Service()
 
     m_currentTime = CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource)
         {
