@@ -23,6 +23,8 @@ extern char TopLineEmptyFile[27];
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes *ks, int);
 
+// nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
+int32 unk_b70178;
 CControllerConfigManager ControlsManager;
 
 void CControllerConfigManager::MakeControllerActionsBlank()

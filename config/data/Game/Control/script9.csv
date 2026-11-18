@@ -16,3 +16,4 @@ address,source,symbol,size,fill
 88fc2c,src/Game/Control/script9.cpp,?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@IBEPAVCTask@@HPAVCPed@@@Z,108,00
 88fc98,src/Game/Control/script9.cpp,?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z,436,00
 88fe4c,src/Game/Control/script9.cpp,?ProcessCommands1700To1799@CRunningScript@@QAECH@Z,156,00
+a957dc,src/Game/Control/script9.cpp,_MIN_HORIZONTAL_ACCEL,24,00

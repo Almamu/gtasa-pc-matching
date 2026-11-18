@@ -20,3 +20,4 @@ address,source,symbol,size,fill
 88e394,src/Game/Control/carai.cpp,?AddAmbulanceOccupants@CCarAI@@SAXPAVCVehicle@@@Z,60,00
 88e3d0,src/Game/Control/carai.cpp,?AddFiretruckOccupants@CCarAI@@SAXPAVCVehicle@@@Z,60,00
 88e438,src/Game/Control/carai.cpp,?UpdateCarAI@CCarAI@@SAXPAVCVehicle@@@Z,60,00
+969058,src/Game/Control/carai.cpp,_MIN_HORIZONTAL_ACCEL,24,00

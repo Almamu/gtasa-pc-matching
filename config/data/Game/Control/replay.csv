@@ -17,3 +17,4 @@ address,source,symbol,size,fill
 88eb6c,src/Game/Control/replay.cpp,?Extract@CPacketVehicleUpdate@@QAEXPAVCVehicle@@M@Z,44,00
 88eb98,src/Game/Control/replay.cpp,?ProcessPedUpdate@CReplay@@SAXPAVCPed@@MPAVCAddressInReplayBuffer@@@Z,44,00
 88ebf0,src/Game/Control/replay.cpp,?PlayBackThisFrameInterpolation@CReplay@@SA_NPAVCAddressInReplayBuffer@@MPAI@Z,124,00
+97f668,src/Game/Control/replay.cpp,?unk_97f668@@3IA,801752,00
