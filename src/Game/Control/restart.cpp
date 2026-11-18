@@ -4,12 +4,12 @@
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84a560)
 #include "../Core/Camera.h"
 
-CVector CRestart::HospitalRestartPoints[10];
-float CRestart::HospitalRestartHeadings[10];
-Int32 CRestart::HospitalRestartWhenToUse[10];
-CVector CRestart::PoliceRestartPoints[10];
-float CRestart::PoliceRestartHeadings[10];
-Int32 CRestart::PoliceRestartWhenToUse[10];
+CVector CRestart::HospitalRestartPoints[MAX_RESTART_POINTS];
+float CRestart::HospitalRestartHeadings[MAX_RESTART_POINTS];
+Int32 CRestart::HospitalRestartWhenToUse[MAX_RESTART_POINTS];
+CVector CRestart::PoliceRestartPoints[MAX_RESTART_POINTS];
+float CRestart::PoliceRestartHeadings[MAX_RESTART_POINTS];
+Int32 CRestart::PoliceRestartWhenToUse[MAX_RESTART_POINTS];
 UInt16 CRestart::NumberOfHospitalRestarts;
 UInt16 CRestart::NumberOfPoliceRestarts;
 Bool8 CRestart::bOverrideRestart;
@@ -30,13 +30,13 @@ void CRestart::Initialise()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 10; loop++)
+    for (loop = 0; loop < MAX_RESTART_POINTS; loop++)
     {
         HospitalRestartPoints[loop] = CVector(0.0f, 0.0f, 0.0f);
         HospitalRestartHeadings[loop] = 0.0f;
     }
 
-    for (loop = 0; loop < 10; loop++)
+    for (loop = 0; loop < MAX_RESTART_POINTS; loop++)
     {
         PoliceRestartPoints[loop] = CVector(0.0f, 0.0f, 0.0f);
         PoliceRestartHeadings[loop] = 0.0f;
@@ -109,7 +109,7 @@ void CRestart::FindClosestHospitalRestartPoint(CVector TestPoint, CVector *Close
         ClosestMag = 10000000.0f;
         for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
         {
-            if (HospitalRestartWhenToUse[loop] > CStats::GetStatValue(181))
+            if (HospitalRestartWhenToUse[loop] > CStats::GetStatValue(CITIES_PASSED))
                 continue;
 
             DiffDist = (TestPoint - HospitalRestartPoints[loop]).Magnitude();
@@ -168,7 +168,7 @@ void CRestart::FindClosestPoliceRestartPoint(CVector TestPoint, CVector *Closest
         ClosestMag = 99999.9f;
         for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
         {
-            if (PoliceRestartWhenToUse[loop] > CStats::GetStatValue(181))
+            if (PoliceRestartWhenToUse[loop] > CStats::GetStatValue(CITIES_PASSED))
                 continue;
 
             DiffDist = (TestPoint - PoliceRestartPoints[loop]).Magnitude();

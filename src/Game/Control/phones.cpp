@@ -71,7 +71,7 @@ void PhonePutDownCB(CAnimBlendAssociation *pAnim, void *pData)
 {
     CPed *pPed = (CPed *)pData;
 
-    pAnim->SetFlag(4);
+    pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
     pAnim->SetBlendDelta(-1000.0f);
     CPad::GetPad(0)->EnableControlsPhones();
 
