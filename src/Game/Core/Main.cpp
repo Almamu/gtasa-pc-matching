@@ -68,6 +68,15 @@ class CMessages { public: static void Display(uint8 bAfterFade); };
 class CMirrors
 {
 public:
+    // TypeOfMirror's values: the DWARF's anonymous enum (specialfx.h has it too)
+    enum
+    {
+        MIRTYPE_NONE,
+        MIRTYPE_WALL,
+        MIRTYPE_FLOOR,
+        MIRTYPE_SPHEREMAP,
+    };
+
     static int32 TypeOfMirror;
     static bool bRenderingReflection;
     static void BeforeMainRender();
@@ -632,7 +641,7 @@ void RenderScene()
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 
-    if (CMirrors::TypeOfMirror == 0)
+    if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
         CMovingThings::Render_BeforeClouds();
         CClouds::Render();
@@ -690,7 +699,7 @@ void RenderScene()
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-    if (CMirrors::TypeOfMirror == 0)
+    if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
         CClouds::RenderBottomFromHeight();
         CWeather::RenderRainStreaks();
@@ -790,14 +799,16 @@ void Render2dStuff()
 
     Int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
     bool bFirstPersonWeapon = false;
-    if (mode == 7 || mode == 39 || mode == 8 || mode == 40 || mode == 46 || mode == 45)
+    if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER ||
+        mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_CAMERA ||
+        mode == CCam::MODE_HELICANNON_1STPERSON)
         bFirstPersonWeapon = true;
 
-    if ((weaponType == 34 || weaponType == 19) && bFirstPersonWeapon)
+    if ((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKET) && bFirstPersonWeapon)
     {
         CRGBA black(0, 0, 0, 255);
 
-        if (weaponType == 19)
+        if (weaponType == WEAPONTYPE_ROCKET)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
                                       RsGlobal.screenHeight / 2 - HUD_Y(180.0f)),
@@ -987,7 +998,7 @@ void Idle(void *param)
     if (param == NULL)
         return;
 
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != 2)
+    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
     {
         RwV2d pos;
         pos.x = RsGlobal.screenWidth * 0.5f;

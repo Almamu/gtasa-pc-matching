@@ -2316,13 +2316,16 @@ void CBike::Render()
 
 static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering: these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called
-static const float flt_871304 = -0.0035f;
-static const float flt_871308 = 0.35f;
-static const float flt_87130c = 0.98f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871304)
+static const float BIKE_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871308)
+static const float BIKE_MOUSE_STEER_RETURN_LIMIT = 0.35f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_87130c)
+static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
 
-// the steering's square, kept with its sign: only this function uses it (unk_c1c804, in this file's .bss after
+// the steering's square, kept with its sign: only this function uses it (fBikeSteerSquared, in this file's .bss after
 // ProcessEntityCollision's static), and nothing says what it was called
-static float unk_c1c804;
+static float fBikeSteerSquared; // real name unknown: named from its use in CBike::ProcessControlInputs (was unk_c1c804)
 
 // PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. The mouse is
 // read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (#1207): reading
@@ -2349,15 +2352,15 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * flt_871304;
-                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * flt_871304;
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * BIKE_MOUSE_STEER_MULT;
+                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * BIKE_MOUSE_STEER_MULT;
             }
 
-            if (CMaths::Abs(fSteer) < flt_871308 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer *= CMaths::Pow(flt_87130c, CTimer::GetTimeStep());
+            if (CMaths::Abs(fSteer) < BIKE_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(BIKE_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
 
-            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < flt_871308 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                RideAnimData.m_fLeanFwd *= CMaths::Pow(flt_87130c, CTimer::GetTimeStep());
+            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < BIKE_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                RideAnimData.m_fLeanFwd *= CMaths::Pow(BIKE_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 ||
                  CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
@@ -2426,10 +2429,10 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
         }
     }
 
-    unk_c1c804 = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
+    fBikeSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
 
     if (AutoPilot.RecordingNumber < 0 || CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
-        SetSteerAngle(unk_c1c804 * DEGTORAD(pHandling->fSteeringLock));
+        SetSteerAngle(fBikeSteerSquared * DEGTORAD(pHandling->fSteeringLock));
 
     if (m_nVehicleFlags.bComedyControls)
     {

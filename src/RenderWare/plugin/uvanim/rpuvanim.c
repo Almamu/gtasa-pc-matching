@@ -29,7 +29,7 @@ RtDictSchema _rpUVAnimDictSchema = {
     "UVAnim",
     rwID_UVANIMDICT,
     rwID_ANIMANIMATION,
-    0x36000,
+    rwLIBRARYVERSION36000,
     NULL,
     NULL,
     (RtDictEntryAddRefCallBack *)RpUVAnimAddRef,

@@ -90,7 +90,7 @@ gh issue create --label cleanup --title "FAKEMATCH: <function> <what>" --body "<
 Then mark the code with `// FAKEMATCH (#<issue>): <why>`, and keep trying for a natural form first: don't bend the code
 into nonsense to reach a match.
 
-Names: use Android's where it has them, and keep a placeholder otherwise. Never invent one.
+Names: use Android's (or libGTASA's DWARF, or the RenderWare SDK's) where they have them. Otherwise give a name that fits, following the code's conventions (`m_`/`ms_` with type prefixes, `PascalCase` functions, RW's own style in RW files), based on what the code does with it, with a comment at the declaration saying the real name is unknown and giving the old placeholder, e.g. `// real name unknown: named from its use in CFoo::Bar (was unk_8a1234)`. Don't invent class membership or types beyond the evidence.
 
 ## 4. Verify
 

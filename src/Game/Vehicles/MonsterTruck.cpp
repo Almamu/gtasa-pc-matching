@@ -17,7 +17,8 @@ public:
 };
 
 // Android has the literal 1.0f, but this isn't fOne
-const float unk_8717d4 = 1.0f;
+// real name unknown: this file's own copy of BILLS_EXTENSION_LIMIT, which Android reads here (was unk_8717d4)
+const float MTRUCK_BILLS_EXTENSION_LIMIT = 1.0f;
 
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;
@@ -264,7 +265,7 @@ void CMonsterTruck::ProcessSuspension()
             aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
         }
 
-        if (m_aWheelRatios[i] < unk_8717d4 && m_aWheelColPoints[i].GetNormal().z > 0.35f)
+        if (m_aWheelRatios[i] < MTRUCK_BILLS_EXTENSION_LIMIT && m_aWheelColPoints[i].GetNormal().z > 0.35f)
         {
             aWheelDirections[i] = -m_aWheelColPoints[i].GetNormal();
         }

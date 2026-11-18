@@ -443,6 +443,7 @@ void CWeather::Update()
     WindDir.y = WindClipped * 0.7f;
     WindDir.z = 0.0f;
 
+    // FAKEMATCH (#3324): libGTASA's DWARF declares VarIndex Int32 (line 794); with Int32 the function is 793 bytes off
     UInt32 VarIndex;
     float VarInterp, Erratic;
 

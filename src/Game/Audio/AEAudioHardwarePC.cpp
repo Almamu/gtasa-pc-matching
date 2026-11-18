@@ -797,6 +797,8 @@ Bool8 CAEAudioHardware::Initialise()
 
     if (field_DAC.dwFreeHw3DAllBuffers >= 24)
     {
+        // FAKEMATCH (#3324): libGTASA's DWARF declares actualNumHardwareChannels an int (line 310; weak, as mobile's is
+        // OpenAL's constant 32); an int is 1 byte off (the 64 clamp's jump)
         UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;
         if (actualNumHardwareChannels >= 64)
             actualNumHardwareChannels = 64;

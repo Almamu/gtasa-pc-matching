@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 85f03c,src/Game/Audio/AEAudioChannel.cpp,??_7CAEAudioChannel@@6B@,36,00
+8ac198,src/Game/Audio/AEAudioChannel.cpp,?unk_8ac198@@3PAHA,192,00
 b5f898,src/Game/Audio/AEAudioChannel.cpp,?g_numSoundChannelsUsed@@3HA,4,00

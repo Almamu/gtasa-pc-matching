@@ -16,8 +16,8 @@ float FIRST_GEAR_EXTRA_VEL = 0.5f;
 float MAX_SPEED_LIMIT_RANGE = 0.05f;
 
 // In the file's read-only data, so they aren't folded into the expressions that use them
-extern "C" const float unk_871d4c;
-extern "C" const float unk_871d50;
+extern "C" const float CHANGE_DOWN_RATIO;
+extern "C" const float CHANGE_UP_RATIO;
 
 cTransmission::cTransmission()
 {
@@ -46,8 +46,8 @@ void cTransmission::InitGearRatios()
 
         if (i < m_nNumberOfGears)
         {
-            m_GearRatio[i + 1].fChangeDownVelocity = pGearRatio0->fMaxVelocity + fIntermediate * unk_871d4c;
-            pGearRatio1->fChangeUpVelocity = pGearRatio0->fMaxVelocity + fIntermediate * unk_871d50;
+            m_GearRatio[i + 1].fChangeDownVelocity = pGearRatio0->fMaxVelocity + fIntermediate * CHANGE_DOWN_RATIO;
+            pGearRatio1->fChangeUpVelocity = pGearRatio0->fMaxVelocity + fIntermediate * CHANGE_UP_RATIO;
         }
         else
         {
@@ -185,12 +185,12 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
 
             if (nCurrentGear == 0)
             {
-                fTempCalc = (1.0f - unk_871d50) * (m_fMaxVelocity / m_nNumberOfGears);
+                fTempCalc = (1.0f - CHANGE_UP_RATIO) * (m_fMaxVelocity / m_nNumberOfGears);
                 fNewRevs = (fTempCalc - fVelocity) / (fTempCalc - m_GearRatio[0].fChangeDownVelocity);
             }
             else if (nCurrentGear == 1)
             {
-                fTempCalc = (1.0f - unk_871d50) * (m_fMaxVelocity / m_nNumberOfGears);
+                fTempCalc = (1.0f - CHANGE_UP_RATIO) * (m_fMaxVelocity / m_nNumberOfGears);
                 fNewRevs = (fVelocity + fTempCalc) / (fTempCalc + m_GearRatio[1].fChangeUpVelocity);
             }
             else

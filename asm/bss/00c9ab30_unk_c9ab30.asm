@@ -33,9 +33,6 @@ public unk_c9abbc
 public unk_c9abc0
 public unk_c9abc4
 public unk_c9abc8
-public unk_c9abcc
-public unk_c9abd0
-public unk_c9abd4
 _BSS segment para public use32 'BSS'
 unk_c9ab30:
 db 4 dup (?)
@@ -96,12 +93,6 @@ db 4 dup (?)
 unk_c9abc4:
 db 4 dup (?)
 unk_c9abc8:
-db 4 dup (?)
-unk_c9abcc:
-db 4 dup (?)
-unk_c9abd0:
-db 4 dup (?)
-unk_c9abd4:
 db 4 dup (?)
 _BSS ends
 end

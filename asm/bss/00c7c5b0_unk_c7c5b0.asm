@@ -201,13 +201,6 @@ public unk_c80314
 public unk_c803d8
 public unk_c803dc
 public unk_c803e0
-public unk_c803e8
-public unk_c803ec
-public unk_c80428
-public unk_c8042c
-public unk_c80430
-public unk_c80434
-public color
 _BSS segment para public use32 'BSS'
 unk_c7c5b0:
 db 4 dup (?)
@@ -605,19 +598,5 @@ unk_c803dc:
 db 4 dup (?)
 unk_c803e0:
 db 8 dup (?)
-unk_c803e8:
-db 4 dup (?)
-unk_c803ec:
-db 60 dup (?)
-unk_c80428:
-db 4 dup (?)
-unk_c8042c:
-db 4 dup (?)
-unk_c80430:
-db 4 dup (?)
-unk_c80434:
-db 16 dup (?)
-color:
-db 20 dup (?)
 _BSS ends
 end

@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "../Effects/fxList.h"
+#include "../Renderer/2DEffect.h"
 
 class CEntity;
 class Furniture_c;
@@ -120,7 +121,7 @@ public:
 class FurnitureManager_c
 {
 public:
-    FurnitureGroup_c m_groups[9];
+    FurnitureGroup_c m_groups[MAX_NUM_INTERIOR_TYPES];
     FurnitureEntity_c m_furnitureEntities[512];
     List_c m_furnitureEntityPool;
     int32 Init();

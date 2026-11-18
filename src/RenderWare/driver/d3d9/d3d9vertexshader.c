@@ -336,7 +336,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
         constant++;
     }
 
-    if ((RwInt32)fogMode > 0)
+    if ((RwInt32)fogMode > rwD3D9VERTEXSHADERFOG_NONE)
     {
         dispatch->offsetFogRange = (RwUInt8)constant;
         constant++;
@@ -646,7 +646,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     }
 
     /* Fog */
-    if ((RwInt32)fogMode > 0)
+    if ((RwInt32)fogMode > rwD3D9VERTEXSHADERFOG_NONE)
     {
         offset = dispatch->offsetFogRange;
 
@@ -1272,7 +1272,7 @@ _rxD3D9VertexShaderDefaultBeginCallBack(void *object, RwUInt32 type, _rpD3D9Vert
 
             desc->normals = 1;
 
-            if (usageFlags & 0xfff)
+            if (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICMASK)
             {
                 desc->normalizeNormals = 1;
             }
