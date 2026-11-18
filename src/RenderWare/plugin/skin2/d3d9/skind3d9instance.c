@@ -576,6 +576,8 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
      register is free for a load, add and store. With `declarationIndex++` ahead of the stride and flags updates, as
      the prelight block writes it, declarationIndex's 2 holds esi across them, and esi was the last free register;
      with the increment after them the add goes through esi (`mov esi, eax; add esi, eax; mov [ebp+8], esi`).
+     Every CPU-skinned block has that order: the positions too fill declaration[declarationIndex] from 0 and
+     increment it ahead of their two stream stores (#2971).
    The invented parts are tagged FAKEMATCH (#2971) where they are. */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
@@ -885,15 +887,15 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
     else
     {
         /* Positions */
-        declaration[0].Stream = 0;
-        declaration[0].Offset = (WORD)vertexStream[0].stride;
-        declaration[0].Type = D3DDECLTYPE_FLOAT3;
-        declaration[0].Method = D3DDECLMETHOD_DEFAULT;
-        declaration[0].Usage = D3DDECLUSAGE_POSITION;
-        declaration[0].UsageIndex = 0;
+        declarationIndex = 0;
 
-        /* FAKEMATCH (#2971): declarationIndex set ahead of the two stream stores is only the order VC6 needs */
-        declarationIndex = 1;
+        declaration[declarationIndex].Stream = 0;
+        declaration[declarationIndex].Offset = (WORD)vertexStream[0].stride;
+        declaration[declarationIndex].Type = D3DDECLTYPE_FLOAT3;
+        declaration[declarationIndex].Method = D3DDECLMETHOD_DEFAULT;
+        declaration[declarationIndex].Usage = D3DDECLUSAGE_POSITION;
+        declaration[declarationIndex].UsageIndex = 0;
+        declarationIndex++;
 
         vertexStream[0].stride = sizeof(RwV3d);
         vertexStream[0].geometryFlags = rpGEOMETRYLOCKVERTICES;
@@ -902,8 +904,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         if (geometryFlags & rpGEOMETRYNORMALS)
         {
             /* FAKEMATCH (#2971): `stream = 0;` here and the accesses through vertexStream[stream] are invented
-               (through [0] or ->, VC6 folds the positions' stored 12 into the stride); so is the increment's place
-               ahead of the stride and flags updates, though the prelight block below has the same order */
+               (through [0] or ->, VC6 folds the positions' stored 12 into the stride) */
             stream = 0;
 
             declaration[declarationIndex].Stream = (WORD)stream;
