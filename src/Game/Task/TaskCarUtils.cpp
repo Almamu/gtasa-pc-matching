@@ -1194,6 +1194,30 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd49, 2026-11-18) Unchanged (1/1), notes. The liveness lead (#3261: the tested pointer kept live across a later
+// call turned a toy's zero stores into immediates) doesn't reach this store. In small cl 13 cases at the game's flags:
+// - With one zero (`if (!m) { o->x = h; o->y = h; o->z = 0; } else *o = m->right;`, m a parameter) the zero is an
+//   immediate while m is read nowhere else, and m's register once m is used after the join (`call(); use(m);` or
+//   `use(m);`). With two zero fields both versions take an `xor ecx, ecx` zero register, so a pair of zeros can't
+//   show it. And with m read BEFORE the test (`V *p = &pp->m->pos; if (!pp->m) { p = &pp->t; r.z = 0; }`) it's m's
+//   register with m dead after the join. So what a later use changes is hd22's second condition (m a variable at
+//   the test, not a load folded into it), not liveness at the store.
+// - Here m_pMat is a variable at the test anyway: fSidePos's GetPosition and GetRight test it first, and eax holds it
+//   from there on. The water block alone (fSidePos to FindZCoorForPed, the real headers) gives eax with this draft's
+//   select and the immediate with Android's plain getter, and neither moves with: a `CMatrix *` local for the select
+//   used after the call (`+ m->xx`, `(m ? 1 : 0)`), stored to a global after fMinHeight, the select's pointer used
+//   after FindZCoorForPed, `pVehicle->m_pMat` or GetPosition() read again after the call, or a `const CVector &` of
+//   the position used in fMinHeight and after the call.
+// - On this draft: a `CMatrix *` local for the select 1/1 (eax); the vehicle's matrix as a function-level local used
+//   in the water select 102/75; the select's pointer used after FindZCoorForPed (a global store) 91/17; the test
+//   written on the select's pointer 16/16. On the plain getters a `const CVector &` held for fMinHeight is 10/3, as the
+//   plain getter itself.
+// - One form does store the immediate with this draft's select: GetRight's z taken ahead of it (`float fRightZ =
+//   pVehicle->GetRight().z;`, 12/12; a CVector copy or the product 17/17). GetRight's null arm is then the else of its
+//   own `if (m_pMat)`, so it isn't threaded into the select: its non-null arm jumps back to the select's test where the
+//   original's jumps past it to the call block (the original's one test for both selects needs the null path to
+//   carry `m == 0`, which is what gives the register). libGTASA's DWARF has no local for the position, the matrix or
+//   the right vector, so no natural reuse of either pointer is backed.
 // (hd46, 2026-11-18) Unchanged (1/1), notes. Looked for a second integer 4 that would give the exception state's 4
 // (tv0 id 29: dropped at 13 in round one on the plain getters, coloured at 9 later) a long range, as the 5 has:
 // - The exe has no other 4 in this function. Its only `mov r, imm` of 4 is `mov ebx, 4`; no `push 4` (the pushed
