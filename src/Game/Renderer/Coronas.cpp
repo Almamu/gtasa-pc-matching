@@ -204,7 +204,7 @@ void CCoronas::Update()
         CamLook |= 2;
     if (TheCamera.Cams[TheCamera.ActiveCam].LookingBehind)
         CamLook |= 4;
-    if (TheCamera.GetLookDirection() == 0)
+    if (TheCamera.GetLookDirection() == LOOKING_BEHIND)
         CamLook |= 8;
 
     if (CamLook != LastCamLook)
@@ -390,7 +390,7 @@ void CCoronas::Render()
                             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 
                             if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS &&
-                                CWeather::HeadLightsSpectrum != 0.0f && CGame::currArea == 0)
+                                CWeather::HeadLightsSpectrum != 0.0f && CGame::currArea == AREA_MAIN_MAP)
                             {
                                 pFlareDef = HeadLightsFlareDef;
                                 while (pFlareDef->Sprite)
@@ -851,15 +851,15 @@ void CCoronas::DoSunAndMoon()
         {
             RegisterCorona(CORONA_ID_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(),
                            CTimeCycle::GetSunCoreBlue(), 255, SunOffset, CTimeCycle::GetSunSize() * 27.335f,
-                           999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, 0, LOSCHECK_OFF, TRAIL_OFF, 0.0f, false,
-                           1.5f, false, 15.0f, false, false);
+                           999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF,
+                           0.0f, false, 1.5f, false, 15.0f, false, false);
 
             if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > 0.0f && !CGame::currArea)
             {
                 RegisterCorona(CORONA_ID_SUN, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(),
                                CTimeCycle::GetSunCoronaBlue(), 255, SunOffset, CTimeCycle::GetSunSize() * 60.0f,
-                               999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, 0, LOSCHECK_ON, TRAIL_OFF, 0.0f, false,
-                               1.5f, false, 15.0f, false, false);
+                               999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF,
+                               0.0f, false, 1.5f, false, 15.0f, false, false);
             }
         }
 
@@ -1180,7 +1180,8 @@ void CEntity::ProcessLightsForEntity()
                     if (pEffect->attr.l.m_colour.red || pEffect->attr.l.m_colour.green || pEffect->attr.l.m_colour.blue)
                     {
                         float ColourMultL = LightFade * ColourMult / 256.0f;
-                        CPointLights::AddLight(0, Pos, CVector(0.0f, 0.0f, 0.0f), pEffect->attr.l.m_size,
+                        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Pos, CVector(0.0f, 0.0f, 0.0f),
+                                               pEffect->attr.l.m_size,
                                                ColourMultL * pEffect->attr.l.m_colour.red,
                                                ColourMultL * pEffect->attr.l.m_colour.green,
                                                ColourMultL * pEffect->attr.l.m_colour.blue,
@@ -1189,8 +1190,9 @@ void CEntity::ProcessLightsForEntity()
                     }
                     else
                     {
-                        CPointLights::AddLight(2, Pos, CVector(0.0f, 0.0f, 0.0f), pEffect->attr.l.m_size, 0.0f, 0.0f,
-                                               0.0f, 0, true, NULL);
+                        CPointLights::AddLight(CPointLights::PLTYPE_ANTILIGHT, Pos, CVector(0.0f, 0.0f, 0.0f),
+                                               pEffect->attr.l.m_size, 0.0f, 0.0f, 0.0f, CPointLights::FOGEFF_OFF,
+                                               true, NULL);
                     }
                 }
 
@@ -1198,17 +1200,20 @@ void CEntity::ProcessLightsForEntity()
                 {
                     if (pEffect->attr.l.m_flags & 4)
                     {
-                        CPointLights::AddLight(3, Pos, CVector(0.0f, 0.0f, 0.0f), 0.0f,
+                        CPointLights::AddLight(CPointLights::PLTYPE_ONLYFOGEFFECT_ALWAYS, Pos,
+                                               CVector(0.0f, 0.0f, 0.0f), 0.0f,
                                                pEffect->attr.l.m_colour.red / 256.0f,
                                                pEffect->attr.l.m_colour.green / 256.0f,
-                                               pEffect->attr.l.m_colour.blue / 256.0f, 2, true, NULL);
+                                               pEffect->attr.l.m_colour.blue / 256.0f, CPointLights::FOGEFF_ALWAYS,
+                                               true, NULL);
                     }
                     else if ((pEffect->attr.l.m_flags & 2) && ApplyOnVersion && pEffect->attr.l.m_size == 0.0f)
                     {
-                        CPointLights::AddLight(4, Pos, CVector(0.0f, 0.0f, 0.0f), 0.0f,
-                                               pEffect->attr.l.m_colour.red / 256.0f,
+                        CPointLights::AddLight(CPointLights::PLTYPE_ONLYFOGEFFECT, Pos, CVector(0.0f, 0.0f, 0.0f),
+                                               0.0f, pEffect->attr.l.m_colour.red / 256.0f,
                                                pEffect->attr.l.m_colour.green / 256.0f,
-                                               pEffect->attr.l.m_colour.blue / 256.0f, 1, true, NULL);
+                                               pEffect->attr.l.m_colour.blue / 256.0f, CPointLights::FOGEFF_ON, true,
+                                               NULL);
                     }
                 }
             }
@@ -1222,8 +1227,8 @@ void CEntity::ProcessLightsForEntity()
                 if (ApplyOnVersion)
                 {
                     CShadows::StoreStaticShadow(
-                        (UInt32)this + C, 2, pEffect->attr.l.m_pShadowTex, &Pos, pEffect->attr.l.m_shadowSize, 0.0f,
-                        0.0f, -pEffect->attr.l.m_shadowSize, 128,
+                        (UInt32)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex, &Pos,
+                        pEffect->attr.l.m_shadowSize, 0.0f, 0.0f, -pEffect->attr.l.m_shadowSize, 128,
                         pEffect->attr.l.m_colour.red * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
                         pEffect->attr.l.m_colour.green * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
                         pEffect->attr.l.m_colour.blue * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
@@ -1231,9 +1236,10 @@ void CEntity::ProcessLightsForEntity()
                 }
                 else if (ApplyOffVersion)
                 {
-                    CShadows::StoreStaticShadow((UInt32)this + C, 2, pEffect->attr.l.m_pShadowTex, &Pos,
-                                                pEffect->attr.l.m_shadowSize, 0.0f, 0.0f, -pEffect->attr.l.m_shadowSize,
-                                                0, 0, 0, 0, ShadowDepth, 1.0f, 40.0f, false, 0.0f);
+                    CShadows::StoreStaticShadow((UInt32)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex,
+                                                &Pos, pEffect->attr.l.m_shadowSize, 0.0f, 0.0f,
+                                                -pEffect->attr.l.m_shadowSize, 0, 0, 0, 0, ShadowDepth, 1.0f, 40.0f,
+                                                false, 0.0f);
                 }
             }
             break;
@@ -1266,9 +1272,9 @@ void CEntity::ProcessLightsForEntity()
 
                     CCoronas::RegisterCorona((UInt32)this + C + 33, NULL, ColourR, ColourG, ColourB, 255, Pos,
                                              CWeather::SunGlare * 0.5f * CMaths::Sqrt(DistToPoint), 120.0f,
-                                             CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, 0,
-                                             CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false,
-                                             15.0f, false, false);
+                                             CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                                             CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f,
+                                             false, 1.5f, false, 15.0f, false, false);
                 }
             }
             break;

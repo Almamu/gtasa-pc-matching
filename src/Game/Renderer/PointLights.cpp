@@ -109,7 +109,7 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                         Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY + DeltaZ * DeltaZ);
                         if (Distance < Range)
                         {
-                            if (aLights[Light].Type == 2)
+                            if (aLights[Light].Type == PLTYPE_ANTILIGHT)
                             {
                                 // The division is in both arms, where Android works DistScaled out once ahead of the
                                 // test (#2164): the original's line table (libGTASA.so) has its one vdiv at line 0,
@@ -143,7 +143,8 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                     DirY = DeltaY * RDistance;
                                     DirZ = DeltaZ * RDistance;
 
-                                    if (aLights[Light].Type == 1 && aLights[Light].pCastingEntity != pEntity)
+                                    if (aLights[Light].Type == PLTYPE_DIRECTIONAL &&
+                                        aLights[Light].pCastingEntity != pEntity)
                                     {
                                         DotPr = DirX * aLights[Light].Dir.x + DirY * aLights[Light].Dir.y +
                                                 DirZ * aLights[Light].Dir.z;
@@ -196,7 +197,7 @@ float CPointLights::GetLightMultiplier(const CVector *pCoors)
                         if (Distance < Range)
                         {
                             DistScaled = Distance / Range;
-                            if (aLights[Light].Type == 2)
+                            if (aLights[Light].Type == PLTYPE_ANTILIGHT)
                             {
                                 lightMult *= DistScaled;
                             }
