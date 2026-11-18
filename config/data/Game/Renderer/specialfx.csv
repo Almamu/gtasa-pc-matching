@@ -1,5 +1,6 @@
 address,source,symbol,size,fill
 8717a8,src/Game/Renderer/specialfx.cpp,__real@3c75c290,4,00
+8729b0,src/Game/Renderer/specialfx.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8729bc,src/Game/Renderer/specialfx.cpp,??_C@_04KNCIGIPG@Done?$AA@,8,00
 8729c4,src/Game/Renderer/specialfx.cpp,??_C@_09DKPGJBDG@diamond_3?$AA@,12,00
 8729d0,src/Game/Renderer/specialfx.cpp,??_C@_04JPGOCGNA@hoop?$AA@,8,00
@@ -17,6 +18,7 @@ address,source,symbol,size,fill
 8a1b5c,src/Game/Renderer/specialfx.cpp,?Render@C3dMarker@@QAEXXZ,44,00
 8a1b88,src/Game/Renderer/specialfx.cpp,?AddWeaponStreak@CSpecialFX@@SAXH@Z,52,00
 8a1bbc,src/Game/Renderer/specialfx.cpp,?BeforeConstructRenderList@CMirrors@@SAXXZ,36,00
+8a585c,src/Game/Renderer/specialfx.cpp,_$S2,28,00
 8d5e44,src/Game/Renderer/specialfx.cpp,?unk_8d5e44@?1??Render@C3dMarker@@QAEXXZ@4EA,4,00
 8d5e48,src/Game/Renderer/specialfx.cpp,?Size@?BH@??Render@CBrightLights@@SAXXZ@4MA,8,00
 c803e8,src/Game/Renderer/specialfx.cpp,?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,72,00

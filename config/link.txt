@@ -23636,12 +23636,14 @@ rdata/00859ef8_unk_859ef8.asm
 rdata/00859f04_unk_859f04.asm
 rdata/00859f10_unk_859f10.asm
 rdata/00859f20_unk_859f20.asm
+rdata/00859f2c.asm
 rdata/00859f30_a_txd_0.asm
 rdata/00859f84_unk_859f84.asm
 rdata/0085a0c4_unk_85a0c4.asm
 rdata/0085a198_vt__CEventLeaderEnteredCarAsDriver.asm
 rdata/0085a1dc_7CTaskSimpleSay__6B.asm
 rdata/0085a320_unk_85a320.asm
+rdata/0085a32c.asm
 rdata/0085a334_7CTaskSimpleTogglePedThreatScanner__6B.asm
 rdata/0085a358_7CTaskComplexDiveFromAttachedEntityAndGetUp__6B.asm
 rdata/0085a384_7CEntitySeekPosCalculatorRadiusAngleOffset__6B.asm
@@ -23719,6 +23721,7 @@ rdata/00863ba0_ZTV9CPhysical.asm
 rdata/00863e48_unk_863e48.asm
 rdata/00863e9c_aStat_i_D.asm
 rdata/00865074_aCrosshaira.asm
+rdata/008651a8_unk_8651a8.asm
 rdata/008651b4_aModelsFronte_0.asm
 rdata/008665b0_unk_8665b0.asm
 rdata/008665bc_unk_8665bc.asm
@@ -23771,6 +23774,7 @@ rdata/0086db48_vt__CTask_86DB48.asm
 rdata/0086e6b0_vmt_CEvent_86E6B0.asm
 rdata/0086e6f0_ZTV20CTaskComplexEnterCar.asm
 rdata/0086f0ec_unk_86f0ec.asm
+rdata/0086f0f8.asm
 rdata/0086f168_vt__CTaskSimpleHitFromBehind.asm
 rdata/0086f424_unk_86f424.asm
 rdata/0086f428_unk_86f428.asm
@@ -23891,6 +23895,7 @@ rdata/00882d90.asm
 rdata/00882de4_unk_882de4.asm
 rdata/00882df0_a____IdRenderwareDe_0.asm
 rdata/00882e90_a____IdRenderwareDe_1.asm
+rdata/00882eec_a____IdRenderwareDevRwsdkPluginHanimStdkey_c27.asm
 rdata/00882f2c_unk_882f2c.asm
 rdata/00882f30_a____IdRenderwareDe_2.asm
 rdata/00882fb0_a____IdRenderwareRw_8.asm
@@ -23905,6 +23910,7 @@ rdata/008845f0_a__IdRenderwareRw36_8.asm
 rdata/00884634_unk_884634.asm
 rdata/00884638_a__IdRenderwareRw36_9.asm
 rdata/00884674_aCoreBuiltAtSep420030.asm
+rdata/0088469c_a__IdRenderwareRw3_10.asm
 rdata/008846f0_a____IdRenderwareDe_5.asm
 rdata/00884840_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d92drend.asm
 rdata/00884888_unk_884888.asm
@@ -23988,6 +23994,8 @@ data/008a42cc.asm
 data/008a42ec.asm
 data/008a4330.asm
 data/008a4348.asm
+data/008a4360.asm
+data/008a4378.asm
 data/008a4390.asm
 data/008a43a8.asm
 data/008a43c0.asm
@@ -24052,6 +24060,8 @@ data/008a596c.asm
 data/008a59f0.asm
 data/008a5a10_xc_z.asm
 data/008a5a4c.asm
+data/008a5a80_ZN10CStreaming18ms_memoryAvailableE.asm
+data/008a5b0c.asm
 data/008a5b10_unk_8a5b10.asm
 data/008a5b20_ZN8CCarCtrl20CarDensityMultiplierE.asm
 data/008a5b2c_unk_8a5b2c.asm
@@ -24059,6 +24069,8 @@ data/008a5e38_unk_8a5e38.asm
 data/008a5e48_ZN10CGameLogic23bPenaltyForDeathAppliesE.asm
 data/008a5f40_ZN9CGangWars19ZoneInfoForTrainingE.asm
 data/008a5f44_EmptyNodeAddress.asm
+data/008a6160_ZN7CReplay14bReplayEnabledE.asm
+data/008a6161.asm
 data/008a6168_opcodeHandlerTable.asm
 data/008a61d4.asm
 data/008a61d8_unk_8a61d8.asm
@@ -24105,10 +24117,11 @@ data/008cdf0c_unk_8cdf0c.asm
 data/008cdf28_FrontEndFilenames.asm
 data/008cdff0_unk_8cdff0.asm
 data/008ce008_aScreens.asm
-data/008d0920_fRadarLoadedTilesUprX.asm
+data/008d06e0_airstrip_table.asm
 data/008d0f90_pedAnim.asm
 data/008d128c_unk_8d128c.asm
 data/008d12c4_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE.asm
+data/008d12d8_material.asm
 data/008d132c_ZN14CGrassRenderer9m_farDistE.asm
 data/008d1330_unk_8d1330.asm
 data/008d21dc_unk_8d21dc.asm
@@ -24180,6 +24193,10 @@ data/008d6110_unk_8d6110.asm
 data/008d612c.asm
 data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
+data/008d6220_GcurSelVM.asm
+data/008d6224_AppClassName.asm
+data/008d62e8_rpTieFreeListBlockSize.asm
+data/008d62f8_lightTKList.asm
 data/008d6310_rpLightFreeListBlockSize.asm
 data/008d736c_sectorTKList.asm
 data/008d7490_unk_8d7490.asm

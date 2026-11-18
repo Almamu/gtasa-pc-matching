@@ -3,10 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE
-public _ZN24CCustomCarEnvMapPipeline24ms_envMapAtmPluginOffsetE
-public _ZN24CCustomCarEnvMapPipeline26ms_specularMapPluginOffsetE
-public _ZN24CCustomCarEnvMapPipeline20m_EnvMapLightingMultE_
 public material
 public unk_8d12dc
 public unk_8d12e0
@@ -24,14 +20,6 @@ public unk_8d1318
 public surfaceProps
 public unk_8d1328
 _DATA segment byte public use32 'DATA'
-_ZN24CCustomCarEnvMapPipeline21ms_envMapPluginOffsetE:
-db 0FFh,0FFh,0FFh,0FFh
-_ZN24CCustomCarEnvMapPipeline24ms_envMapAtmPluginOffsetE:
-db 0FFh,0FFh,0FFh,0FFh
-_ZN24CCustomCarEnvMapPipeline26ms_specularMapPluginOffsetE:
-db 0FFh,0FFh,0FFh,0FFh
-_ZN24CCustomCarEnvMapPipeline20m_EnvMapLightingMultE_:
-db 00h,00h,080h,03Fh,00h,00h,00h,00h
 material:
 db 00h,00h,00h,00h
 unk_8d12dc:

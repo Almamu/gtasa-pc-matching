@@ -571,3 +571,8 @@ unk_c18c78,__placed_dc18c20,88
 unk_c18c7c,__placed_dc18c20,92
 unk_c18c80,__placed_dc18c20,96
 unk_8d2ed8,__placed_d8d2ed8,0
+unk_86f0ec,__placed_d86f0ec,0
+unk_86f0f0,__placed_d86f0ec,4
+unk_86f0f4,__placed_d86f0ec,8
+_eh_frames_6513a0,__placed_d89b4b4,0
+_eh_funcinfo_6513a0,__placed_d89b4b4,64

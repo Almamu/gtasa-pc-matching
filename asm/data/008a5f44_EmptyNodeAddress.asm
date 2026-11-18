@@ -9,7 +9,6 @@ public unk_8a5f50
 public ?pickupTypeData
 public unk_8a5fb1
 public unk_8a5fb2
-public _ZN7CReplay14bReplayEnabledE
 _DATA segment byte public use32 'DATA'
 EmptyNodeAddress:
 db 0FFh,0FFh,00h,00h
@@ -54,7 +53,5 @@ db 045h,00h,00h,00h,080h,03Fh,0FFh,064h,064h,00h,00h,00h,080h,03Fh,080h,0FFh
 db 080h,00h,00h,00h,080h,03Fh,064h,064h,0FFh,00h,00h,00h,080h,03Fh,0FFh,0FFh
 db 064h,00h,00h,00h,080h,03Fh,0FFh,064h,064h,00h,00h,00h,080h,03Fh,036h,068h
 db 02Ch,00h,00h,00h,080h,03Fh,036h,068h,02Ch,00h,00h,00h,080h,03Fh
-_ZN7CReplay14bReplayEnabledE:
-db 01h,0FFh,00h,00h,00h,00h,00h,00h
 _DATA ends
 end
