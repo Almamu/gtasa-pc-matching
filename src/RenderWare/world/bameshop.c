@@ -815,6 +815,22 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd37, 2026-11-18) Still 88 / 36, notes. The zero's references counted block by block, with a hook that adds each
+   block's source lines to VC6's `block` lines (10707b6e; the block is [esp + 30h] there, its tuples +1Ch to +20h). In
+   round one the zero (range 1) weighs only where 0 is stored to memory: the seven initialisations of binListArray's
+   heads, meshOpFreeLists and edgelist (refs 7), the two `stripLen = 0` (2), `binListArray[0].head->prev = NULL` (1),
+   the loop's `->prev = NULL` and three later ones. Every compare against 0 is `refs=0`, and so is every 0 given to a
+   register-candidate local: the pass top's `currentAttempt = 0` and `bestSize = 0` are refs 0. So from the pass top
+   (955) through the first pair (994) the zero has no positive block at all (+0 at each use, -4 to -8 at each block it
+   lives through, -54 in all), in this form and in the `?:` one (-82).
+   - Natural zeros added at the pass top, on the `?:` select and on the if/else: `bestOffset = 0`, `offset = 0`,
+     `cacheOffset = 0`, `testResult = FALSE`, `newStrip = NULL`, `trisUsedTemp = 0`, `nextEdge = firstEdge = NULL`,
+     `bestSize = 0` first. None adds a reference: they're constant copies or dead (84 / 41 on `?:`, 88 / 36 on
+     if/else, 86 / 43 for the edges). bestSize as a one-element array is scalar-replaced too (unchanged).
+   - `volatile RwUInt32 bestSize` makes the pass top's store count (+6 at 960), but with code (114 / 56).
+   So no zeroed local supplies the reference. The exe's only store in that region is bestSize's
+   (`mov [esp + 24h], ecx`), the same as ours. It would count if bestSize were a memory variable in the IL, as an
+   address-taken local is. Nothing in this function takes its address, so this is a guess, not a lead. */
 /* (hd35, 2026-11-18) Still 88 / 36. Forced in a scratch copy of the logging VC6 C2. One hook on the sorted insert
    (10708a6e: ecx = the range, edx = the list) sets a range's priority by its number and the how-manyth insert of it.
    Others log each set of ranges dropped at once (10743bda), the one-by-one split (107453f8), the region growth
