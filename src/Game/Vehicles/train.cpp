@@ -1605,9 +1605,10 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
 void CTrain::DoTrainGenerationAndRemoval()
 {
-    // FAKEMATCH (#2101): 22 unused locals (20 to 24 work). Without them the SF track's search loop squares the y
-    // difference first and pops it, where the original keeps it on the x87 stack; that follows the function's count of
-    // symbols (one CVector temporary more or less moves it too, docs/symptoms/2026-11-12-1609)
+    // FAKEMATCH (#2101): 20 unused locals, the fewest that match (20 to 24 work; re-measured 2026-11-18, and 1 to 8
+    // CVectors don't). Without them the SF track's search loop squares the y difference first and pops it, where the
+    // original keeps it on the x87 stack; that follows the function's count of symbols (one CVector temporary more or
+    // less moves it too, docs/symptoms/2026-11-12-1609)
     int32 nUnused0 = 0;
     int32 nUnused1 = 0;
     int32 nUnused2 = 0;
@@ -1628,8 +1629,6 @@ void CTrain::DoTrainGenerationAndRemoval()
     int32 nUnused17 = 0;
     int32 nUnused18 = 0;
     int32 nUnused19 = 0;
-    int32 nUnused20 = 0;
-    int32 nUnused21 = 0;
     float CamFromTrackToCreateTrain, Dist;
     Int32 SearchFreq;
     static bool bPlayerNearStation;
