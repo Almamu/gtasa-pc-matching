@@ -22,7 +22,7 @@ static CStore<CPedModelInfo, 278> ms_pedModelStore;
 // Android's ms_2dEffectStore; this binary's label is d2fxModels
 CStore<C2dEffect, 100> d2fxModels;
 
-CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[20000];
+CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[NUM_MODEL_INFOS];
 int32 CModelInfo::ms_lastPositionSearched;
 
 // Android's
@@ -131,7 +131,7 @@ CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)
     uint32 key = CKeyGen::GetUppercaseKey(pName);
     int32 i;
 
-    for (i = ms_lastPositionSearched; i < 20000; i++)
+    for (i = ms_lastPositionSearched; i < NUM_MODEL_INFOS; i++)
     {
         pModelInfo = ms_modelInfoPtrs[i];
 
@@ -166,7 +166,7 @@ CBaseModelInfo *CModelInfo::GetModelInfoFromHashKey(uint32 key, int32 *pIndex)
 {
     CBaseModelInfo *pModelInfo;
 
-    for (int32 i = 0; i < 20000; i++)
+    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
     {
         pModelInfo = ms_modelInfoPtrs[i];
 
@@ -392,7 +392,7 @@ Bool8 CModelInfo::IsTrailerModel(int32 index)
 
 int32 CModelInfo::IsVehicleModelType(int32 index)
 {
-    if (index >= 20000)
+    if (index >= NUM_MODEL_INFOS)
         return -1;
 
     CBaseModelInfo *pModelInfo = GetModelInfo(index);
