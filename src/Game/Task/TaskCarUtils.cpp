@@ -1194,6 +1194,19 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd29, 2026-11-18) Unchanged (1/1), notes. A middle base: hd16's gravity form with Android's plain water getter
+// is 10/3 (logging cl with /J). pAnim is 31 there, over tv1778's 30, so only the water pointer ($T, order 596, 9)
+// needs to reach 13. Its only diff is the call arm's registers: the water block, the GetRight null arm's immediate z
+// store included, is the original's. In the original that block at 6519b0 (the virtual call and `fsubr [edi + 8]`)
+// is the GetRight select's join: the null arm falls into it and the non-null arm (651a05) jumps back to it. hd25's
+// lead (a) on that base: the whole water block written in both arms of the road-height select (227), the
+// m_fGroundZCoord store in both arms of the height test (165), and fMinHeight written into the test (143). None
+// raises the water pointer. The forms that do raise it change code: the z read into fMinHeight in a statement of
+// its own (14, 110) and the sum split after the call (16, 43; GetRight's select then follows the call). Codeless
+// spellings that leave it at 9 with the base's bytes: `GetRight().z * fSidePos`, `+ 1.0f` moved ahead of the
+// product, and a `const CVector &` for the position after fSidePos (a name adds no range). Brackets round either half
+// of the sum (17), a CVector or reference for GetRight or the position ahead of fSidePos (178, 281; the GetRight copy
+// gives 12) and DotProduct's arguments swapped (31) change code.
 // (hd28, 2026-11-18) Unchanged (1/1), notes. On Android's plain getters (67/64), none of these moves the water
 // pointer from 9, the gravity one from 12 or pAnim from 30: a named `CVector vecDiff` for fSidePos's difference (89),
 // `fMinHeight - 0.5f > vecRoadHeight.z` (67), fOriginalHeight ahead of fSidePos (87), FindZCoorForPed's result in an
