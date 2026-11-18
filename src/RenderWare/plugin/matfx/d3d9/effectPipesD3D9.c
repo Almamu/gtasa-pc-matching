@@ -2719,13 +2719,10 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
    first, with a vertex shader of its own. Written from the asm; rpmatfx.lib's effectPipesD3D9.obj has the game's
    bytes for it. The second pass's locals are declared at the top for the original's frame.
 
-   Where it differs from the SDK's text (not available; its object is byte-identical to the exe): three parts are
-   VC6 register forms, tagged FAKEMATCH (#2992). The object reads the UV matrix through uvAnim's own register (eax,
-   held to the call since uvAnim is read again later), so the round robin skips eax and the matrix takes ecx; a plain
-   copy into uvAnim is forwarded into every read and leaves the matrix eax (b81's 6 instructions). The merged value of
-   an identical-arms ?: isn't forwarded, and dualData read off uvAnim ends matFXData's range there so uvAnim can take
-   its register. (b81c, 2026-11-17, colour log: in the plain form the arm block has only uvAnim's definition, and a
-   piece only stays in a register after a use, #2982.) */
+   uvAnim is read through MATFXMATERIALGETDATA again, as _rpMatFXD3D9AtomicMatFXDefaultRender reads it, not through
+   matFXData: VC6 then holds it in a register of its own up to the call (eax, so the matrix takes ecx) and keeps its
+   NULL test. Through matFXData, as the fixed function dual pass has it, the copy is forwarded into every read and
+   the test dropped; dualData assigned before it, as there, or the two swap places (#2992). */
 void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData,
                                               RwTexture *baseTexture, RwTexture *dualTexture,
                                               const _rpD3D9VertexShaderDescriptor *desc,
@@ -2744,18 +2741,14 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
 
     matFXData = *MATFXMATERIALGETDATA(instancedData->material);
 
-    /* FAKEMATCH (#2992): the flags read through the macro again; through matFXData VC6 drops the uvAnim test */
-    if ((*MATFXMATERIALGETDATA(instancedData->material))->flags != rpMATFXEFFECTDUALUVTRANSFORM)
+    if (matFXData->flags != rpMATFXEFFECTDUALUVTRANSFORM)
     {
         dualData = &matFXData->data[rpSECONDPASS].data.dual;
     }
     else
     {
-        /* FAKEMATCH (#2992): identical arms, so that uvAnim keeps a register of its own up to the call, and
-           dualData read off uvAnim so that matFXData's ends here */
-        uvAnim = matFXData ? &matFXData->data[rpSECONDPASS].data.uvAnim
-                           : &matFXData->data[rpSECONDPASS].data.uvAnim;
-        dualData = &((const rpMatFXMaterialData *)uvAnim)->data[rpTHIRDPASS].data.dual;
+        dualData = &matFXData->data[rpTHIRDPASS].data.dual;
+        uvAnim = &(*MATFXMATERIALGETDATA(instancedData->material))->data[rpSECONDPASS].data.uvAnim;
 
         if (uvAnim != NULL)
         {

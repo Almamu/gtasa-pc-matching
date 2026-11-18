@@ -20,3 +20,10 @@ through the local instead. In `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80
 preference, dispatch edx, the matrix ecx, desc edx, the base raster eax. Only a condition VC6 can't settle keeps the
 `?:` (matFXData, the arms' own base; under dispatch, desc, the textures or a NULL arm the arms fold and the copy is
 forwarded again), and through matFXData the later read gives an extra `mov ecx, eax`.
+
+**Natural form first (2026-11-18, #2992):** before an invented `?:`, read the local's source again through its
+accessor instead of through the local that copied it. In 816a80 `uvAnim = &(*MATFXMATERIALGETDATA(material))->
+data[rpSECONDPASS].data.uvAnim;`, the way `_rpMatFXD3D9AtomicMatFXDefaultRender` reads it, matched with the flags and
+`dualData` through `matFXData` as in the fixed function dual pass: VC6 merges the loads but doesn't forward the
+re-read into uvAnim's reads as it does a copy of `matFXData`, so uvAnim gets its own register, and its NULL test stays.
+Order mattered: dualData assigned first matched, uvAnim first was 1377 bytes off.
