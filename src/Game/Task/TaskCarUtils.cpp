@@ -1194,6 +1194,24 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd42, 2026-11-18) Unchanged (1/1), notes. Every forced set searched exhaustively on Android's plain getters (67/64),
+// with hd35's insert hook driven by a script (1,070 + 347 + 2 x ~340 compiles), to find all the minimal sets of
+// first-colouring changes that give 0 lines:
+// - Singles: every one of the 63 first-colouring ranges at its priority -8..+8, and every neighbour swap in the sorted
+//   list. None gives 0. Only pAnim up (31..38), tv1778 down (22..29) or the two swapped help (17/8); everything else is
+//   67/64 or worse (pVehicle -6..-8 and tv1693 +6..+8 137/64, `this` swapped with the water pointer 170/88).
+// - So every route needs pAnim ahead of tv1778. On top of pAnim at 31, each other range moved to each distinct place
+//   within +-8 (347 runs): the only 0 is the exception state's 4 (tv0, id 29) at 9 or less. The water pointer at 13 or
+//   more is 7/5, the gravity pointer at 13 or more 10/3, and the 4 at 12 is 10/3, the same as the gravity pointer up.
+// - On top of pAnim and the water pointer at 13: 0 for the gravity pointer at 13+ or the 4 at 12. On top of pAnim and
+//   the gravity pointer at 13: 0 only for the water pointer at 13+ or the 4 at 9.
+// So the minimal sets are {pAnim, the 4 at 9}, {pAnim, water, gravity} and {pAnim, water, the 4 at 12}, and they say
+// one thing: the 4 has to be coloured after both $T pointers (at 9 it's behind the water pointer, 9 with order 596,
+// and both gravity ones at 12; or the pointers rise past it), plus pAnim's tie with tv1778. No other range (no scratch temporary, no vecOffset piece, no `this`, no pVehicle) is a
+// substitute for any of them. The 4 is +7 in each of the GETOUT branch's two blocks (1956-1974: pAnim, both GetMatrix
+// temporaries, pVehicle, pPed, the 4 and the constant range 19; 1976-2001: the 4, 19, pPed, vecOffset's three
+// pieces, the 0) and -1 in the slerp's nearlyZeroOm block. A const CMatrix & for the car's matrix (67, unchanged),
+// fTimeStep read before matCar (75/70) and both matrices as `*p->m_pMat` (4 at 11, pAnim 22, 125/75) don't do it.
 // (hd41, 2026-11-18) Unchanged (1/1), notes. The inlined code is the same as libGTASA's, so it isn't the difference:
 // - libGTASA's DWARF for ProcessPed has no game inline where ours expands an SDK macro. Both slerps are lexical blocks
 //   with the SDK's locals (rSclFrom and rSclTo, and RwSinMinusPiToPiMacro's z, v and r), and both conversions to a
