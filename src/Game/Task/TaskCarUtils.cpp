@@ -1194,6 +1194,32 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd52, 2026-11-18) Unchanged (1/1), notes. The memory locals of the region the exception state's 4 spans (GETOUT,
+// matCar's constructor to matPed's destructor), on Android's plain getters (67/64), with hd35's block hook:
+// - The frame log lists them all as kind-4 frame variables: matCar, rwMatrixCar, rwQuatCar, matPed, fTimeStep,
+//   rwMatrixPed, rwQuatPed, fFrac, rwQuatSlerp, slerpCache, matNew, rwNewMatrix and the conversion macro's rV, square,
+//   rW and cross. Of these only vecOffset (three pieces, in the matNew block) is a colouring range. The quaternions,
+//   the cache and the matrices have their address passed to a call; rwQuatSlerp and the macro's RwV3ds aren't
+//   address-taken but are only read by x87 loads, and in small cases (the game's headers) a struct becomes three or
+//   four ranges only when it's read whole by an integer copy (`*g = s`), as vecOffset is into matNew's position.
+//   Written by a struct copy and read as floats, it stays one memory object. The exe's slots agree: rwQuatSlerp at
+//   [esp + 2ch] is written by the copy arms' dword moves and the general arm's fstps and read only by flds.
+//   libGTASA's DWARF declares the same locals, with the same types (RtQuat, RtQuatSlerpCache, RwMatrix, CMatrix), and
+//   no pointer local.
+// - So the six slerp blocks can't name a range without code: their only integer operand is nearlyZeroOm's 0. Tried
+//   (the 4 stays 13 in all): a dead or self copy of rwQuatSlerp (67), a copy read by the conversion (74), pointer
+//   locals for the cache, the result, the operands or rwNewMatrix (74-83), and the slerp macro written out with
+//   its copies as the macro's (67, no change), as `*(RwInt32 *)&` field copies (74: they're mem-to-mem moves, whose
+//   temporary comes after colouring) or field by field (220-374).
+// - What does take the 4 below 9 is a block boundary in the GETOUT tail before the state stores: the stores of 5
+//   and 4 then sit in a block of two ranges, and the 4 lives through the vecOffset copy and SetMatrix blocks. The
+//   tail written as `if (bIsUpsideDown) {copy; SetMatrix} else {copy; SetMatrix}` gives the 4 -2, `if (fFrac <=
+//   0.0f)` -1, a `try` 3. With hd38's `*(int *)&fZBlend = 0;` in CRAWLOUT for pAnim (34, codeless), the `fFrac` form
+//   is 70/20: what's left is its own test and duplicated arm, plus a reordered x87 sequence in fSidePos's DotProduct
+//   that any extra statement in the tail gives (a `for` around it is 22/13, 7/7 with the 4 forced to 9). No form
+//   tried makes the boundary without code: an empty `if (pAnim)`, `if (pPed)`, `do {} while (0)`, `switch (0)`, a
+//   goto to the next line, a `for`/`while` run once, `return false;` at the end of one or every branch, an inner
+//   scope for matNew, and identical arms on a known-non-null pAnim all leave the 4's two blocks as they were (13).
 // (hd51, 2026-11-18) Unchanged (1/1), notes. What merges the two m_pMat tests, and why the zero comes with it:
 // - The merge is the jump optimiser's, after register allocation, not the IL's threading: the logging cl has no
 //   `retarget known` at 1983-1986 (its two in this function are at 1780 and 2080), but `retarget thread jmp@1983`
