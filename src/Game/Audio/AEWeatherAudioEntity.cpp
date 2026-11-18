@@ -1,4 +1,8 @@
 #include "AEWeatherAudioEntity.h"
+#include "PC/GameAudioEvents.h"
+#include "PC/SoundBankSlots.h"
+#include "PC/SoundBanks.h"
+#include "PC/Sounds.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
@@ -19,7 +23,7 @@
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
 float CAEWeatherAudioEntity::m_sfRainVolume = -100.0f;
-Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = 2;
+Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
 
@@ -46,46 +50,50 @@ void CAEWeatherAudioEntity::Service()
     CVector vRainDropPosition;
     CAESound newSound;
 
-    if (CGame::currArea == 0)
+    if (CGame::currArea == AREA_MAIN_MAP)
     {
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(3, this))
         {
-            if (AEAudioHardware.IsSoundBankLoaded(59, 0))
+            if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
             {
-                newSound.Initialise(0, 0, this, vLeft65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
+                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, this,
+                                    vLeft65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
                 newSound.SetAudioEvent(3);
                 AESoundManager.RequestNewSound(&newSound);
 
-                newSound.Initialise(0, 0, this, vRight65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 50);
+                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, this,
+                                    vRight65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 50);
                 newSound.SetAudioEvent(3);
                 AESoundManager.RequestNewSound(&newSound);
             }
             else
-                AEAudioHardware.LoadSoundBank(59, 0);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
 
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(4, this))
         {
-            if (AEAudioHardware.IsSoundBankLoaded(59, 0))
+            if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
             {
-                newSound.Initialise(0, 29, this, vLeft65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
+                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_WIND_L, this,
+                                    vLeft65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
                 newSound.SetAudioEvent(4);
                 AESoundManager.RequestNewSound(&newSound);
             }
             else
-                AEAudioHardware.LoadSoundBank(59, 0);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
 
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(5, this))
         {
-            if (AEAudioHardware.IsSoundBankLoaded(59, 0))
+            if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
             {
-                newSound.Initialise(0, 30, this, vRight65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 50);
+                newSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_WIND_R, this,
+                                    vRight65, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 50);
                 newSound.SetAudioEvent(5);
                 AESoundManager.RequestNewSound(&newSound);
             }
             else
-                AEAudioHardware.LoadSoundBank(59, 0);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
         }
     }
 
@@ -94,7 +102,8 @@ void CAEWeatherAudioEntity::Service()
     else
     {
         m_sfRainVolume = m_sfRainVolume > -50.0f ? m_sfRainVolume : -50.0f;
-        fNewRainVolume = m_pAudioEventVolumes[143] + CMaths::Log10(CMaths::Max(CWeather::Rain - 0.2f, 0.0f) / 0.8f) * 20.0f;
+        fNewRainVolume = m_pAudioEventVolumes[AUDIO_EVENT_RAIN] +
+                         CMaths::Log10(CMaths::Max(CWeather::Rain - 0.2f, 0.0f) / 0.8f) * 20.0f;
     }
 
     if (fNewRainVolume < m_sfRainVolume)
@@ -115,13 +124,14 @@ void CAEWeatherAudioEntity::Service()
     {
         if (!m_sRainSoundL.GetCurrentlyInUse())
         {
-            if (!AEAudioHardware.IsSoundBankLoaded(105, 6))
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER))
             {
-                AEAudioHardware.LoadSoundBank(105, 6);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER);
                 return;
             }
 
-            m_sRainSoundL.Initialise(6, 1, 0, this, 65, 350, 0, 0);
+            m_sRainSoundL.Initialise(SND_BANK_SLOT_WEATHER, SND_GENRL_RAIN_RAINSHORT, SND_GENRL_RAIN_RAINLONG, this,
+                                     65, 350, 0, 0);
             m_sRainSoundL.PlayTwinLoopSound(vLeft65, m_sfRainVolume, 1.0f, 1.0f, 1.0f, 35);
         }
         else
@@ -131,8 +141,8 @@ void CAEWeatherAudioEntity::Service()
             if (m_sRainSoundL.DoSoundsSwitchThisFrame())
             {
                 RainDropSoundID = m_snLastRainDropSoundID + 1;
-                if (RainDropSoundID > 11)
-                    RainDropSoundID = 2;
+                if (RainDropSoundID > SND_GENRL_RAIN_DROP10)
+                    RainDropSoundID = SND_GENRL_RAIN_DROP01;
 
                 fRainDropVolume = m_sfRainVolume + -15.0f + CAEAudioUtility::GetRandomNumberInRange(-6.0f, 6.0f);
 
@@ -141,7 +151,8 @@ void CAEWeatherAudioEntity::Service()
                 else
                     vRainDropPosition = vLeft115;
 
-                newSound.Initialise(6, RainDropSoundID, this, vRainDropPosition, fRainDropVolume, 1.0f, 1.0f, 1.0f, 0,
+                newSound.Initialise(SND_BANK_SLOT_WEATHER, RainDropSoundID, this,
+                                    vRainDropPosition, fRainDropVolume, 1.0f, 1.0f, 1.0f, 0,
                                     0, 0.0f, 0);
                 newSound.SetEnvironment(3);
                 AESoundManager.RequestNewSound(&newSound);
@@ -152,13 +163,14 @@ void CAEWeatherAudioEntity::Service()
 
         if (!m_sRainSoundR.GetCurrentlyInUse())
         {
-            if (!AEAudioHardware.IsSoundBankLoaded(105, 6))
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER))
             {
-                AEAudioHardware.LoadSoundBank(105, 6);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER);
                 return;
             }
 
-            m_sRainSoundR.Initialise(6, 0, 1, this, 65, 350, 50, 50);
+            m_sRainSoundR.Initialise(SND_BANK_SLOT_WEATHER, SND_GENRL_RAIN_RAINLONG, SND_GENRL_RAIN_RAINSHORT, this,
+                                     65, 350, 50, 50);
             m_sRainSoundR.PlayTwinLoopSound(vRight65, m_sfRainVolume, 1.0f, 1.0f, 1.0f, 35);
         }
         else
@@ -168,8 +180,8 @@ void CAEWeatherAudioEntity::Service()
             if (m_sRainSoundR.DoSoundsSwitchThisFrame())
             {
                 RainDropSoundID = m_snLastRainDropSoundID + 1;
-                if (RainDropSoundID > 11)
-                    RainDropSoundID = 2;
+                if (RainDropSoundID > SND_GENRL_RAIN_DROP10)
+                    RainDropSoundID = SND_GENRL_RAIN_DROP01;
 
                 fRainDropVolume = m_sfRainVolume + -15.0f + CAEAudioUtility::GetRandomNumberInRange(-6.0f, 6.0f);
 
@@ -178,7 +190,8 @@ void CAEWeatherAudioEntity::Service()
                 else
                     vRainDropPosition = vRight115;
 
-                newSound.Initialise(6, RainDropSoundID, this, vRainDropPosition, fRainDropVolume, 1.0f, 1.0f, 1.0f, 0,
+                newSound.Initialise(SND_BANK_SLOT_WEATHER, RainDropSoundID, this,
+                                    vRainDropPosition, fRainDropVolume, 1.0f, 1.0f, 1.0f, 0,
                                     0, 0.0f, 0);
                 newSound.SetEnvironment(3);
                 AESoundManager.RequestNewSound(&newSound);
@@ -189,12 +202,7 @@ void CAEWeatherAudioEntity::Service()
     }
 }
 
-// The weather's own tags for its sounds (CAESound::SetAudioEvent), as Android's file names them
-#define AE_WEATHER_SOUND_THUNDER_NEAR 1
-#define AE_WEATHER_SOUND_THUNDER_DISTANT 2
-#define AE_WEATHER_SOUND_CITY_NOISE 3
-#define AE_WEATHER_SOUND_WIND_LEFT 4
-#define AE_WEATHER_SOUND_WIND_RIGHT 5
+// Per-sound tags 1-5 stay numeric: Android marks its AE_WEATHER_SOUND_* names unconfirmed.
 
 // .data (8cc2a4 on) and .bss (b6baf8, b6bafc), in Android's order
 static float AE_WIND_MIN_VOLUME = -33.0f;
@@ -237,9 +245,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     if (PlayTime <= 0)
         return;
 
-    if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_THUNDER_NEAR)
+    if (pSound->GetAudioEvent() == 1)
     {
-        fEventVolume = m_pAudioEventVolumes[141] +
+        fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_THUNDER] +
                        CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f + 0.25)) * 20.0f;
         FadeInMs = (1 - CWeather::LightningDuration / 20) * 500 + 100;
 
@@ -255,8 +263,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             pSound->SetEmittedVolume(fEventVolume < 0.0f ? fEventVolume : 0.0f);
         return;
     }
-    else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_WIND_LEFT ||
-             pSound->GetAudioEvent() == AE_WEATHER_SOUND_WIND_RIGHT)
+    else if (pSound->GetAudioEvent() == 4 || pSound->GetAudioEvent() == 5)
     {
         fHeightRatio =
             0.0f > ((TheCamera.GetPosition().z / 500.0f) > 1.0f ? 1.0f : (TheCamera.GetPosition().z / 500.0f))
@@ -294,11 +301,11 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             return;
         }
     }
-    else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_CITY_NOISE)
+    else if (pSound->GetAudioEvent() == 3)
     {
         if (CGame::currArea == AREA_MAIN_MAP)
         {
-            fMaxCityNoiseVolume = m_pAudioEventVolumes[144];
+            fMaxCityNoiseVolume = m_pAudioEventVolumes[AUDIO_EVENT_CITY_NOISE];
 
             CVector vCentre = TheCamera.GetPosition();
             CPlayerPed *pPlayerPed = FindPlayerPed(-1);
@@ -446,36 +453,40 @@ void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
     CVector vRight65(0.906f, 0.423f, 0.0f);
     CAESound LocalSound;
 
-    if (AudioEvent == 141)
+    if (AudioEvent == AUDIO_EVENT_THUNDER)
     {
-        if (CGame::currArea == 0 && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
+        if (CGame::currArea == AREA_MAIN_MAP && !CCullZones::PlayerNoRain() && !CCullZones::CamNoRain())
         {
-            if (!AEAudioHardware.IsSoundBankLoaded(52, 4))
-                AEAudioHardware.LoadSoundBank(52, 4);
+            if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS))
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
             else
             {
-                fEventVolume = m_pAudioEventVolumes[141] +
+                fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_THUNDER] +
                                CMaths::Log10((CWeather::LightningDuration * 0.75f / 20.0f) + 0.25) * 20.0f;
 
                 ThunderFrequencyIndex = (m_nLastThunderFrequencyIndex + 1) % 3;
                 m_nLastThunderFrequencyIndex = ThunderFrequencyIndex;
 
-                LocalSound.Initialise(4, 4, this, vLeft65, -100.0f, 1.0f,
+                LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_NEAR_L, this,
+                                      vLeft65, -100.0f, 1.0f,
                                       gfThunderFrequencyVariations[ThunderFrequencyIndex] * 0.4f * 0.8909f, 1.0f, 0, 7,
                                       0.0f, 0);
                 LocalSound.SetAudioEvent(1);
                 AESoundManager.RequestNewSound(&LocalSound);
-                LocalSound.Initialise(4, 4, this, vRight65, -100.0f, 1.0f,
+                LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_NEAR_L, this,
+                                      vRight65, -100.0f, 1.0f,
                                       gfThunderFrequencyVariations[ThunderFrequencyIndex] * 0.4f, 1.0f, 0, 7, 0.0f, 0);
                 LocalSound.SetAudioEvent(1);
                 AESoundManager.RequestNewSound(&LocalSound);
 
-                LocalSound.Initialise(4, 1, this, vLeft65, fEventVolume < 0.0f ? fEventVolume : 0.0f, 1.0f,
+                LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_DISTANT_L, this,
+                                      vLeft65, fEventVolume < 0.0f ? fEventVolume : 0.0f, 1.0f,
                                       gfThunderFrequencyVariations[ThunderFrequencyIndex] * 0.4f * 0.8909f, 1.0f, 0,
                                       0x407, 0.0f, 0);
                 LocalSound.SetAudioEvent(2);
                 AESoundManager.RequestNewSound(&LocalSound);
-                LocalSound.Initialise(4, 1, this, vRight65, fEventVolume < 0.0f ? fEventVolume : 0.0f, 1.0f,
+                LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_DISTANT_L, this,
+                                      vRight65, fEventVolume < 0.0f ? fEventVolume : 0.0f, 1.0f,
                                       gfThunderFrequencyVariations[ThunderFrequencyIndex] * 0.4f, 1.0f, 0, 0x407, 0.0f,
                                       0);
                 LocalSound.SetAudioEvent(2);
