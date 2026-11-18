@@ -3420,6 +3420,21 @@ in the function's section after its code (8804 references), so they're placed al
   d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60) and stdkey.c.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
   whose data is around it.
+- **A unit with only data** (Menus.cpp's `aScreens`, as Android and the DWARF have it; AnimManagerData.cpp's tables)
+  has no function to be linked for: a file of `config/data/` with only the header line names it (by its path, as
+  `config/data/Game/FrontEnd/Menus.csv` names `src/Game/FrontEnd/Menus.cpp`), and `build.data_sources()` then links it
+  for its data alone, and data-coverage.py and data-rows.py take it as they take a placed source (since 2026-11-18,
+  hd59).
+- **The order for a table with pointers to strings:** define it, `build.py`, `data-rows.py rdata` (which places the
+  strings, as COMDATs by their names, once the source has them), `build.py`, then `data-rows.py data`. The other way
+  round, data-coverage.py finds the table with the original's bytes, since its strings' bytes are in asm/, but the link
+  sends its pointers to the object's own unplaced copies, and the build stops matching. A section placed already that
+  grows (Radar.cpp's, which now starts at `airstrip_table`) needs its row, labels and asm moved by hand, and its strings'
+  aliases written first, as the build doesn't match until then.
+- **A file's own `.data` is one section**, and its function statics are COMDATs of their own, so a global between two
+  functions' statics in the original's `.data` isn't the file's own global: Frontend.cpp's `bBriefHistoryAllowedToUpdate`
+  (8cdff9, between `PrintStats`'s statics and `DrawBackground`'s) is `PrintBrief`'s static, which leaves the file's own
+  section to `FrontEndFilenames` (8cdf28).
 
 A section of the output can drop its `asm/` once every byte of it is placed: then the aliases that only pointed into it
 go, and labels the remaining asm uses (HASP's, the drafts') go to `config/labels/`, as a function's do.

@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 8585b8,src/Game/Buildings/Building.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
 8585c8,src/Game/Buildings/Building.cpp,??_7CBuilding@@6B@,88,00
+8a4008,src/Game/Buildings/Building.cpp,_$S2,24,00

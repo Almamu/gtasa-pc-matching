@@ -138,6 +138,89 @@ enum
 // Slots in the txd store, where Android's has textures
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
+struct sAirStripStruct
+{
+    float pos_x;
+    float pos_y;
+    float direction;
+    float length;
+};
+
+// the file's .data, in the original's order (8d06e0), before m_radarRect; the values are Android's
+sAirStripStruct airstrip_table[RADAR_AIRSTRIP_MAX] = {
+    {1750.0f, -2494.0f, 180.0f, 1000.0f},
+    {-1373.0f, 120.0f, 315.0f, 1500.0f},
+    {1478.0f, 1461.0f, 90.0f, 1200.0f},
+    {175.0f, 2502.0f, 180.0f, 1000.0f},
+};
+
+sFilename RadarBlipSpriteFilenames[MAX_RADAR_SPRITE_BLIPS] = {
+    {"", ""},
+    {"", ""},
+    {"radar_centre", ""},
+    {"arrow", ""},
+    {"radar_north", ""},
+    {"radar_airYard", ""},
+    {"radar_ammugun", ""},
+    {"radar_barbers", ""},
+    {"radar_BIGSMOKE", ""},
+    {"radar_boatyard", ""},
+    {"radar_burgerShot", ""},
+    {"radar_bulldozer", ""},
+    {"radar_CATALINAPINK", ""},
+    {"radar_CESARVIAPANDO", ""},
+    {"radar_chicken", ""},
+    {"radar_CJ", ""},
+    {"radar_CRASH1", ""},
+    {"radar_diner", ""},
+    {"radar_emmetGun", ""},
+    {"radar_enemyAttack", ""},
+    {"radar_fire", ""},
+    {"radar_girlfriend", ""},
+    {"radar_hostpitaL", ""},
+    {"radar_LocoSyndicate", ""},
+    {"radar_MADDOG", ""},
+    {"radar_mafiaCasino", ""},
+    {"radar_MCSTRAP", ""},
+    {"radar_modGarage", ""},
+    {"radar_OGLOC", ""},
+    {"radar_pizza", ""},
+    {"radar_police", ""},
+    {"radar_propertyG", ""},
+    {"radar_propertyR", ""},
+    {"radar_race", ""},
+    {"radar_RYDER", ""},
+    {"radar_saveGame", ""},
+    {"radar_school", ""},
+    {"radar_qmark", ""},
+    {"radar_SWEET", ""},
+    {"radar_tattoo", ""},
+    {"radar_THETRUTH", ""},
+    {"radar_waypoint", ""},
+    {"radar_TorenoRanch", ""},
+    {"radar_triads", ""},
+    {"radar_triadsCasino", ""},
+    {"radar_tshirt", ""},
+    {"radar_WOOZIE", ""},
+    {"radar_ZERO", ""},
+    {"radar_dateDisco", ""},
+    {"radar_dateDrink", ""},
+    {"radar_dateFood", ""},
+    {"radar_truck", ""},
+    {"radar_cash", ""},
+    {"radar_flag", ""},
+    {"radar_gym", ""},
+    {"radar_impound", ""},
+    {"radar_light", ""},
+    {"radar_runway", ""},
+    {"radar_gangB", ""},
+    {"radar_gangP", ""},
+    {"radar_gangY", ""},
+    {"radar_gangN", ""},
+    {"radar_gangG", ""},
+    {"radar_spray", ""},
+};
+
 Int16 CRadar::MapLegendList[NUM_RADAR_TRACES];
 UInt16 CRadar::MapLegendCounter;
 CRGBA CRadar::ArrowBlipColour[6];
@@ -158,16 +241,6 @@ static float gTransformHeading;
 static float gTransformSin;
 static float gTransformCos;
 
-extern sFilename RadarBlipSpriteFilenames[MAX_RADAR_SPRITE_BLIPS];
-
-struct sAirStripStruct
-{
-    float pos_x;
-    float pos_y;
-    float direction;
-    float length;
-};
-extern sAirStripStruct airstrip_table[RADAR_AIRSTRIP_MAX];
 
 void CRadar::LoadTextures()
 {

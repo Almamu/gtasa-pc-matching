@@ -4,4 +4,5 @@ address,source,symbol,size,fill
 859f38,src/Game/Control/script4.cpp,??_C@_0M@OFICFOHP@models?2txd?2?$AA@,12,00
 88f54c,src/Game/Control/script4.cpp,?ProcessCommands800To899@CRunningScript@@QAECH@Z,76,00
 88f598,src/Game/Control/script4.cpp,?ProcessCommands900To999@CRunningScript@@QAECH@Z,92,00
+8a43a8,src/Game/Control/script4.cpp,_$S2,24,00
 a951dc,src/Game/Control/script4.cpp,_MIN_HORIZONTAL_ACCEL,28,00
