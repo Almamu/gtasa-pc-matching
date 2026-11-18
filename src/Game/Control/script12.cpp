@@ -1018,7 +1018,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 
 
 // Android has these inline in Camera.h; the original emits its copies of them from this file (474560 to 474580, 474870,
-// 4748a0), and they stay out of Camera.h, which doesn't see CTimer and whose contents CStats::ConstructStatLine,
+// 4748a0), and they stay out of Camera.h, whose contents CStats::ConstructStatLine,
 // cHandlingDataMgr::LoadHandlingData and CEventHandler::ComputePotentialPedCollideResponse are sensitive to
 // (docs/symptoms/2026-11-09-1440-a-header-flips-two-reloads.md).
 // ProcessCommands2300To2399 calls the first two out of line.
