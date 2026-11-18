@@ -1,4 +1,7 @@
 #include "AEWaterCannonAudioEntity.h"
+#include "PC/SoundBankSlots.h"
+#include "PC/SoundBanks.h"
+#include "PC/Sounds.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "../Renderer/watercannon.h"
@@ -23,7 +26,7 @@ void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
 
 void CAEWaterCannonAudioEntity::Terminate()
 {
-    for (Int16 i = 0; i < 4; i++)
+    for (Int16 i = 0; i < AE_WATER_CANNON_MAX; i++)
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, -100.0f, m_vSplashPosition, 1.0f);
 }
 
@@ -31,7 +34,7 @@ void CAEWaterCannonAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTim
 {
     if (PlayTime == -1)
     {
-        for (Int16 i = 0; i < 4; i++)
+        for (Int16 i = 0; i < AE_WATER_CANNON_MAX; i++)
         {
             if (m_WaterCannonSounds[i].SoundPtr == pSound)
                 m_WaterCannonSounds[i].SoundPtr = NULL;
@@ -47,21 +50,25 @@ void CAEWaterCannonAudioEntity::Service()
     if (!m_bInitialised)
         return;
 
-    if (!AEAudioHardware.IsSoundBankLoaded(59, 0))
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
         return;
-    if (!AEAudioHardware.IsSoundBankLoaded(39, 2))
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS))
         return;
 
     if (pWaterCannon->aPointsUsed[pWaterCannon->PointClosestToOrigin] && pWaterCannon->ID)
         bSquirt = true;
 
-    UpdateGenericWaterCannonSound(bSquirt, 0, 0, 0, unk_8cc27c, unk_8cc278,
+    UpdateGenericWaterCannonSound(bSquirt, AE_WATER_CANNON_SQUIRT_1, SND_BANK_SLOT_FRONTEND_GAME,
+                                  SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, unk_8cc27c, unk_8cc278,
                                   pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc280);
-    UpdateGenericWaterCannonSound(bSquirt, 1, 2, 3, unk_8cc288, unk_8cc284,
+    UpdateGenericWaterCannonSound(bSquirt, AE_WATER_CANNON_SQUIRT_2, SND_BANK_SLOT_COLLISIONS,
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc288, unk_8cc284,
                                   pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc28c);
-    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, 2, 2, 3, unk_8cc294, unk_8cc290, m_vSplashPosition, unk_8cc298);
-    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, 3, 2, 3, unk_8cc294 * 0.5f, unk_8cc290 - 6.0f, m_vSplashPosition,
-                                  unk_8cc298);
+    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, AE_WATER_CANNON_SPLASH_1, SND_BANK_SLOT_COLLISIONS,
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc294, unk_8cc290, m_vSplashPosition, unk_8cc298);
+    UpdateGenericWaterCannonSound(m_bCurrentlySplashing, AE_WATER_CANNON_SPLASH_2, SND_BANK_SLOT_COLLISIONS,
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc294 * 0.5f, unk_8cc290 - 6.0f,
+                                  m_vSplashPosition, unk_8cc298);
 }
 
 void CAEWaterCannonAudioEntity::ClearSplashInfo()
