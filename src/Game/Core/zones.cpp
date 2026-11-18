@@ -39,6 +39,28 @@ GxtChar *CZone::GetTranslatedName()
     return TheText.Get((char *)&TextLabel);
 }
 
+// CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
+// Here, not in zones.h: there it changes Init_overlay.cpp's count-fragile code (cHandlingDataMgr::LoadHandlingData)
+enum
+{
+    POPRACE_NONE,
+    POPRACE_B,
+    POPRACE_W,
+    POPRACE_WB,
+    POPRACE_O,
+    POPRACE_OB,
+    POPRACE_OW,
+    POPRACE_OWB,
+    POPRACE_H,
+    POPRACE_HB,
+    POPRACE_HW,
+    POPRACE_HWB,
+    POPRACE_HO,
+    POPRACE_HOB,
+    POPRACE_HOW,
+    POPRACE_HOWB,
+};
+
 void CTheZones::InitZonesPopulationSettings()
 {
     for (Int32 C = 0; C < 380; C++)
