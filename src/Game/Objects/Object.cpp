@@ -95,7 +95,7 @@ CObject::CObject()
     m_pRelatedDummy = NULL;
     Init();
 
-    ObjectCreatedBy = 0;
+    ObjectCreatedBy = UNUSED_OBJECT;
 }
 
 CObject::CObject(int32 nModelIndex, bool bCreateRW)
@@ -141,11 +141,11 @@ CObject::CObject(CDummyObject *pDummy)
 
 CObject::~CObject()
 {
-    if (m_nObjectFlags.ScriptBrainStatus != 0)
+    if (m_nObjectFlags.ScriptBrainStatus != OBJECT_DOESNT_USE_SCRIPT_BRAIN)
     {
         CStreaming::SetMissionDoesntRequireScript(
             CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
-        m_nObjectFlags.ScriptBrainStatus = 0;
+        m_nObjectFlags.ScriptBrainStatus = OBJECT_DOESNT_USE_SCRIPT_BRAIN;
         CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
         StreamedScriptBrainToLoad = -1;
     }
@@ -230,8 +230,8 @@ void CObject::Init()
 {
     SetTypeObject();
     m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
-    m_nCollisionDamageEffect = 0;
-    m_nStoredCollisionDamageEffect = 0;
+    m_nCollisionDamageEffect = D_EFFECT_NONE;
+    m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
 
     ObjectCreatedBy = RANDOM_OBJECT;
 
@@ -257,7 +257,7 @@ void CObject::Init()
     m_nObjectFlags.bScaled = false;
     m_nObjectFlags.bWinchCanPickMeUp = true;
     m_nObjectFlags.bLandedOnMovingCol = false;
-    m_nObjectFlags.ScriptBrainStatus = 0;
+    m_nObjectFlags.ScriptBrainStatus = OBJECT_DOESNT_USE_SCRIPT_BRAIN;
     m_nObjectFlags.bFadeOut = false;
     m_nObjectFlags.bCalculateLighting = false;
     m_nObjectFlags.bEnableDisabledAttractors = false;
@@ -329,7 +329,7 @@ void CObject::Init()
         m_nObjectFlags.bLampPostCollision = false;
     }
 
-    SetAreaCode(13);
+    SetAreaCode(AREA_EVERYWHERE);
     m_nObjectFlags.bCanBeTargettedByPlayer = false;
     m_remapTxdIndex = -1;
     m_pRemapTexture = NULL;
@@ -515,7 +515,7 @@ void CObject::DeleteAllMissionObjects()
     for (int32 i = 0; i < size; i++)
     {
         CObject *pObject = pool.GetSlot(i);
-        if (pObject && (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == 6))
+        if (pObject && (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == MISSION_BRAIN_OBJECT))
         {
             CWorld::Remove(pObject);
             delete pObject;
