@@ -228,7 +228,8 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             // FAKEMATCH (#3005): the chained member stores only. The original stores the immediates straight into z, y,
             // x, where Android copies CVector(FLT_MAX, ...) (2491 bytes off, here or after the declarations). The
             // place is backed: libGTASA's DWARF has ped_base to i on 389-395 and the box loop on 396, so nothing
-            // follows the declarations, while 384-388 have no rows
+            // follows the declarations, while 384-388 have no rows. Six separate stores in z, y, x order give the same
+            // bytes; x, y, z order or Set(FLT_MAX, ...) is 19 bytes off (the first store goes to x)
             bbmin.x = bbmin.y = bbmin.z = FLT_MAX;
             bbmax.x = bbmax.y = bbmax.z = -FLT_MAX;
 
@@ -356,7 +357,8 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         }
 
         // FAKEMATCH (#3005): ahead of the ABS sums, where Android has it after them (228 bytes off); libGTASA has no row
-        // for it, and cl doesn't move a statement across the blocks each ABS's `jp` makes
+        // for it, and cl doesn't move a statement across the blocks each ABS's `jp` makes. After the sums, Set, member
+        // stores (either order), a declaration there or `+=` sums are all 224-228 off; in each arm, 781 or 2272
         MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
 
         OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
