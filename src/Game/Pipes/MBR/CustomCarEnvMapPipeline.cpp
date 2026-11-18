@@ -7,6 +7,8 @@
 #include <string.h>
 // the original's file works out Camera.h's constants at startup (8507e0, #383)
 #include "../../Core/Camera.h"
+#include "../../Effects/fx.h"
+#include "../../ModelInfo/VehicleModelInfo.h"
 
 // What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it (they aren't on the include
 // path); the interfaces as src/RenderWare/world/pipe/p2/mbr/native.c has them
@@ -155,14 +157,6 @@ public:
     static int32 GetAtomicId(RpAtomic *pAtomic);
 };
 
-class Fx_c
-{
-public:
-    int32 GetFxQuality();
-};
-
-extern Fx_c g_fx;
-
 // in clouds.cpp's chunk
 RwBool IsEnvirinmentMappingSupprted();
 
@@ -217,17 +211,17 @@ RpMaterial *CCustomCarEnvMapPipeline::CustomPipeMaterialSetup(RpMaterial *pMater
         if (pEnvMapTex)
         {
             if (IsTextureUsingEnvMap2FX(GetFxEnvTexture(pMaterial)))
-                passMask = 2;
+                passMask = CARFX_ENVMAP2_PASS_BIT;
             else
-                passMask = 1;
+                passMask = CARFX_ENVMAP1_PASS_BIT;
         }
     }
 
     if (GetFxSpecSpecularity(pMaterial) != 0.0f && GetFxSpecTexture(pMaterial))
-        passMask |= 4;
+        passMask |= CARFX_SPECMAP_PASS_BIT;
 
     uint32 matPassMask = CARFX_GET_PASS_CFG(pMaterial);
-    matPassMask &= ~0x7;
+    matPassMask &= ~CARFX_PASS_BITS;
     matPassMask |= passMask;
     CARFX_SET_PASS_CFG(pMaterial, matPassMask);
 
@@ -923,7 +917,8 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     float fLightingMult = m_EnvMapLightingMult * 1.85f;
     RpAtomic *atomic = (RpAtomic *)object;
     const RwUInt32 geometryFlags = RpGeometryGetFlags(RpAtomicGetGeometry(atomic));
-    const bool bNoExtraPasses = (CVisibilityPlugins::GetAtomicId(atomic) & 0x6000) != 0;
+    const bool bNoExtraPasses = (CVisibilityPlugins::GetAtomicId(atomic) &
+                                 (VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD | VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES)) != 0;
 
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
@@ -966,7 +961,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         float fSpecular;
         float fPower;
 
-        if (g_fx.GetFxQuality() >= 2)
+        if (g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
             bSpecMap = (passMask >> 2) & 1;
         else
             bSpecMap = (passMask & CARFX_SPECMAP_PASS_BIT) && !bNoExtraPasses;
@@ -1390,12 +1385,12 @@ float CCustomCarEnvMapPipeline::GetFxSpecSpecularity(RpMaterial *pMaterial)
 RwBool CCustomCarEnvMapPipeline::RegisterPlugin()
 {
     ms_envMapPluginOffset =
-        RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData *), 0x253F2FC, pluginEnvMatConstructorCB,
-                                 pluginEnvMatDestructorCB, pluginEnvMatCopyConstructorCB);
+        RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData *), rwID_CUSTOMENVMAPMATPLUGIN,
+                                 pluginEnvMatConstructorCB, pluginEnvMatDestructorCB, pluginEnvMatCopyConstructorCB);
     if (ms_envMapPluginOffset < 0)
         return FALSE;
 
-    if (RpMaterialRegisterPluginStream(0x253F2FC, pluginEnvMatStreamReadCB, pluginEnvMatStreamWriteCB,
+    if (RpMaterialRegisterPluginStream(rwID_CUSTOMENVMAPMATPLUGIN, pluginEnvMatStreamReadCB, pluginEnvMatStreamWriteCB,
                                        pluginEnvMatStreamGetSizeCB) < 0)
     {
         ms_envMapPluginOffset = -1;
@@ -1405,18 +1400,18 @@ RwBool CCustomCarEnvMapPipeline::RegisterPlugin()
     SetCustomEnvMapPipeMaterialDataDefaults(&fakeEnvMapPipeMatData);
 
     ms_envMapAtmPluginOffset =
-        RpAtomicRegisterPlugin(sizeof(CustomEnvMapPipeAtomicData *), 0x253F2F4, pluginEnvAtmConstructorCB,
-                               pluginEnvAtmDestructorCB, pluginEnvAtmCopyConstructorCB);
+        RpAtomicRegisterPlugin(sizeof(CustomEnvMapPipeAtomicData *), rwID_CUSTOMENVMAPATMPLUGIN,
+                               pluginEnvAtmConstructorCB, pluginEnvAtmDestructorCB, pluginEnvAtmCopyConstructorCB);
     if (ms_envMapAtmPluginOffset < 0)
         return FALSE;
 
     ms_specularMapPluginOffset =
-        RpMaterialRegisterPlugin(sizeof(CustomSpecMapPipeMaterialData *), 0x253F2F6, pluginSpecMatConstructorCB,
-                                 pluginSpecMatDestructorCB, pluginSpecMatCopyConstructorCB);
+        RpMaterialRegisterPlugin(sizeof(CustomSpecMapPipeMaterialData *), rwID_CUSTOMSPECMAPMATPLUGIN,
+                                 pluginSpecMatConstructorCB, pluginSpecMatDestructorCB, pluginSpecMatCopyConstructorCB);
     if (ms_specularMapPluginOffset < 0)
         return FALSE;
 
-    if (RpMaterialRegisterPluginStream(0x253F2F6, pluginSpecMatStreamReadCB, pluginSpecMatStreamWriteCB,
+    if (RpMaterialRegisterPluginStream(rwID_CUSTOMSPECMAPMATPLUGIN, pluginSpecMatStreamReadCB, pluginSpecMatStreamWriteCB,
                                        pluginSpecMatStreamGetSizeCB) < 0)
     {
         ms_specularMapPluginOffset = -1;
@@ -1762,7 +1757,7 @@ RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamWriteCB(RwStream *pStream
     {
         diskData.fSpecularity = pExtData->fSpecularity;
         if (pExtData->pSpecularTexture)
-            strncpy(diskData.cName, pExtData->pSpecularTexture->name, 24);
+            strncpy(diskData.cName, pExtData->pSpecularTexture->name, sizeof(diskData.cName));
     }
 
     RwStreamWrite(pStream, &diskData, len);

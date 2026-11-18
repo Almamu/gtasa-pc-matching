@@ -9,7 +9,7 @@ name,label
 ??_C@_0CC@MIFNGGKM@CustomSpecMapPipeMaterialDataPoo@,aCustomspecmapp
 ?CustomPipeRenderCB@CCustomCarEnvMapPipeline@@CAXPAURwResEntry@@PAXEI@Z,_ZN24CCustomCarEnvMapPipeline18CustomPipeRenderCBEP10RwResEntryPvhj
 ?GetAtomicId@CVisibilityPlugins@@SAHPAURpAtomic@@@Z,_ZN18CVisibilityPlugins11GetAtomicIdEP8RpAtomic
-?GetFxQuality@Fx_c@@QAEHXZ,_ZN4Fx_c12GetFxQualityEv
+?GetFxQuality@Fx_c@@QAE?AW4FxQuality_e@@XZ,_ZN4Fx_c12GetFxQualityEv
 ?IsEnvirinmentMappingSupprted@@YAHXZ,_IsEnvirinmentMappingSupprted
 ?New@?$CPool@UCustomEnvMapPipeAtomicData@@U1@@@QAEPAUCustomEnvMapPipeAtomicData@@XZ,CPool_CustomEnvMapPipeAtmData__allocate
 ?New@?$CPool@UCustomEnvMapPipeMaterialData@@U1@@@QAEPAUCustomEnvMapPipeMaterialData@@XZ,_ZN5CPoolI28CustomEnvMapPipeMaterialDataS0_E3NewEv
