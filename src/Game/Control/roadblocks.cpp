@@ -1078,6 +1078,13 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // VC10 keeps every one of these re-tests, so its CFG changes (15 or fewer of Steam's blocks paired). What it would take:
 // a test of the outer condition that cl 13's folds don't track and whose code repeats the outer test's instruction, so
 // a bitfield or volatile. Nothing in the source reads either here.
+// (hd18, 2026-11-18) The edge put straight into C2's IL (docs/symptoms/2026-11-18-0108-*): a do-nothing probe's goto
+// retargeted to a chosen label at a chosen pass and deleted at a later one, in a scratch C2. 17 targets were tried: the
+// loop test, the latch, the body's top, each arm and join, and the paired search. Alive when 107355ee runs (in the source,
+// before the optimiser's flow graph, before the reverse postorder or before 107355ee), an edge into the node loop
+// changes the loop's code: the bound isn't hoisted, the test flips, 8-15 of 49 blocks pair. Added after 107355ee, the
+// bodies and registers stay intact even through register allocation, and the order stays the draft's. So no edge from
+// the else path into the loop, alive over one interval, gives the original's layout.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
