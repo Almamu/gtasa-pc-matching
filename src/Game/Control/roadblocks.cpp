@@ -1095,6 +1095,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // Width arm, which the probe's early edge causes; this text gets them right. So this text is the original's apart from
 // that one jump. It must exist at the late pass and not before register allocation, so it comes from `order regs` or
 // the cross-jumping jump optimiser.
+// (hd24, 2026-11-18) What makes that jump (docs/symptoms/2026-11-18-0230-*). The tuple lists were dumped at four points
+// from register allocation to the late pass, on this text, three variants and 13 toys. Only two things made a new jump:
+// register allocation's edge blocks (stacked right before their target, with a `jmp` there in each one not next to it)
+// and the tail call. Neither jump optimiser run made one here. Cross-jumping only gives old jumps new targets, and a
+// remnant still reached by a `jcc` or a table lives to the late pass. hd21's J put in before `1075632d(1)` is deleted as
+// dead code (0x952, the draft's order). So J was a cross-jump remnant: a second copy of the else store (`store; jmp
+// SCRIPT`) that an outer test reaches, lying right after the Width arm at `order regs`, merged into the store before the
+// script road block. That needs the same placement no form here gives: a store per outer test lays each copy right
+// after its test.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
