@@ -8,41 +8,41 @@ usage: securom.py            writes config/securom.csv: which dual and equivalen
        securom.py --check    says the same without writing anything
 
 SecuROM moved 500 functions into its own section and patched single instructions of 707 more, and our base's maker put
-them back. What it did to cl's code is a deterministic reassembly (docs/decompiling.md#securoms-re-encoding-pass,
-#2526), so layout() turns cl's linked bytes of a function into SecuROM's:
-
-- a scale-1 [base + index] has its base and index swapped (esp, which can't be an index, stays the base);
-- a zero displacement is dropped, but an ebp base keeps (or takes) a zero disp8: cl's padding leas get shorter;
-- cmp r8, r8 is 38 /r, not cl's 3a /r, and test r, r has its ModRM fields swapped;
-- a 16-bit immediate that fits in a signed byte is 66 83 /x ib;
-- the bytes a short jmp skips, cl's padding, are nops;
-- relative branches are laid out again, short where the displacement fits and near otherwise.
+them back. The moved code is a disassembly of cl's re-assembled by an ML 6/7-era MASM (docs/decompiling.md#securoms-re-
+encoding-pass), so the pass does just that: capstone's text of cl's linked code, as MASM spells it, with a label for
+each instruction and the branches to labels, assembled in one run of deps/vc7/BIN/ML.EXE, the ML that assembles asm/.
+ML is what turns a scale-1 [base + index] round (it takes the second register as the base), drops a zero displacement
+but an ebp base's, encodes cmp r8, r8 as 38 /r and test r, r with its operands the other way round, a 16-bit immediate
+that fits in a byte as 66 83 /x ib, and sizes the branches, short where they fit. Two things are SecuROM's own, not
+ML's, and stay here: the padding a short jmp skips is nops, and so is padding in a patched range.
 
 That's the whole function in a moved one. In a patched one, only the instructions config/rewritten.csv's ranges touch
-are re-encoded: padding becomes nops, and an instruction that gets shorter starts where the range does (where the
-crack's jmp to SecuROM's stub was), or ends where cl's did if it doesn't fit from there, with nops round it.
+are re-assembled, each on its own: an instruction that gets shorter starts where the range does (where the crack's jmp
+to SecuROM's stub was), or ends where cl's did if it doesn't fit from there, with nops round it.
 
-What no rule gives comes from the function's own asm object, which the build assembles anyway and which is the compact
-exe's slot byte for byte (its relocations done against the link's map). Nothing comes from a game exe:
+What ML doesn't give comes from the function's own asm object, which the build assembles anyway and which is the
+compact exe's slot byte for byte (its relocations done against the link's map). Nothing comes from a game exe:
 - SecuROM's inline sequences, which the maker collapsed: a long push of a small value, a branch it laid out near, a pad
-  it dropped or put in, 470510's folded cmp, 49af10's shr ebp, 0. find_sequences() aligns the rules' output with the
-  asm's instruction by instruction, and each place they differ has to be one such sequence: one of cl's instructions
-  at most, pads aside, for at most MOST_SPLICED bytes of SecuROM's. The table's sequences column has them as offsets:
-  near@<cl's offset> for a branch laid out near (its bytes are the rules', from cl's target), and
-  <low>-<high>=<low>-<high> for cl's bytes between two offsets of its code replaced by the asm's between two offsets of
-  the slot (a pad dropped has an empty asm range, one put in an empty cl range). The function's own code is still cl's.
+  it dropped or put in, 470510's folded cmp, 49af10's shr ebp, 0. find_sequences() aligns ML's output with the asm's
+  instruction by instruction, and each place they differ has to be one such sequence: one of cl's instructions at
+  most, pads aside, for at most MOST_SPLICED bytes of SecuROM's. The table's sequences column has them as offsets:
+  near@<cl's offset> for a branch laid out near (ML's near ptr), and <low>-<high>=<low>-<high> for cl's bytes between
+  two offsets of its code replaced by the asm's between two offsets of the slot (put in as db; a pad dropped has an
+  empty asm range, one put in an empty cl range). The function's own code is still cl's, and ML lays it out round them.
 - the bytes after a moved function's code where SecuROM's code doesn't fill its slot: SecuROM's own (its stubs), which
   go exactly as far as cl's code does (as the original's did), with nops after them. The tail column has their offsets.
 Each slot is checked against the asm object byte for byte, in the build too, and a function that isn't is refused, as
-one with a jump table or another absolute reference into its own code is (the rules don't move those). No byte of the
-game is kept in config/securom.csv. The compact exe is only an extra check here: where it's there, securom.py compares
-the whole build with it.
+one with a jump table or another absolute reference into its own code is (nothing moves those). No byte of the game is
+kept in config/securom.csv. The compact exe is only an extra check here: where it's there, securom.py compares the
+whole build with it.
 """
 import argparse
 import csv
 import difflib
+import hashlib
 import os
 import re
+import shutil
 import struct
 import sys
 
@@ -51,6 +51,7 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
+import vc7
 
 TABLE = os.path.join(build.ROOT, "config", "securom.csv")
 FIELDS = ["address", "tail", "sequences", "funclet_fill", "refused"]
@@ -66,34 +67,37 @@ REL32 = 0x14
 NOP = 0x90
 MOVED = "moved"
 PATCHED = "patched"
-# 66 + one of these with an imm16 is an ALU op on ax: add, or, adc, sbb, and, sub, xor, cmp
-AX_IMMEDIATE = (0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D)
 JCC_SHORT = range(0x70, 0x80)
 SHORT_ONLY = range(0xE0, 0xE4)
-OPERAND_SIZE = 0x66
 # a function placed from src/, in a link's map
 PLACED = re.compile(r"^ \.f[0-9a-f]{6}\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) ")
 # a symbol and its address, in a link's map
 MAP_SYMBOL = re.compile(r"^\s+0x([0-9a-f]+)\s+([^\s=]+)(\s+=\s+(?:([^\s()+]+)$)?)?")
+# ML's batch: asm/'s header, and where its objects are kept, by the text's hash, as asm/'s are by theirs
+ML_HEADER = [
+    ".686p", ".xmm", "option dotname", "option casemap:none",
+    "assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing",
+]
+ML_OBJECTS = os.path.join(build.OBJ, "securom")
+# objects kept: one for the build's table, and a few for securom.py's own runs
+ML_KEPT = 8
+ML_ERROR = re.compile(r"\.asm\((\d+)\) : (?:fatal )?error (A\d+: .*)")
+HEX = re.compile(r"0x[0-9a-f]+")
+# a memory operand with no register, which MASM takes as an immediate without a segment
+ABSOLUTE = re.compile(r"(?<![a-z]s:)\[(0x[0-9a-f]+)\]")
+STRING = re.compile(r"(rep |repne |repe )?(stos|movs|scas|cmps|lods)[bwd]")
+FPU_ARITHMETIC = ("fadd", "fmul", "fsub", "fsubr", "fdiv", "fdivr")
 
 _md = Cs(CS_ARCH_X86, CS_MODE_32)
 _md.detail = True
 
 
 class Unpredictable(Exception):
-    """The rules can't give this function's bytes."""
+    """The pass can't give this function's bytes."""
 
 
 def signed(data):
     return int.from_bytes(data, "little", signed=True) if data else 0
-
-
-def fits8(value):
-    return -128 <= value < 128
-
-
-def one_byte_opcode(i):
-    return i.opcode[1] == 0 and i.opcode[0] != 0x0F
 
 
 def is_padding(i):
@@ -105,59 +109,27 @@ def is_padding(i):
         i.operands[1].mem.disp == 0 and i.operands[0].reg == i.operands[1].mem.base
 
 
-def reencode(i):
-    """One instruction that isn't a relative branch, as SecuROM encodes it."""
-    b = bytes(i.bytes)
-    mo = i.modrm_offset
-    prefixes = b[: len(b) - len(b.lstrip(bytes([OPERAND_SIZE, 0xF2, 0xF3, 0x2E, 0x36, 0x3E, 0x26, 0x64, 0x65, 0xF0])))]
-    wide16 = OPERAND_SIZE in prefixes
-    if not mo:
-        op = b[len(prefixes)] if len(b) > len(prefixes) else None
-        if wide16 and op in AX_IMMEDIATE and len(b) == len(prefixes) + 3 and fits8(signed(b[-2:])):
-            return prefixes + bytes([0x83, 0xC0 | (op & 0x38), b[-2] & 0xFF])
-        return b
-    head, modrm = b[:mo], b[mo]
-    mod, reg, rm = modrm >> 6, (modrm >> 3) & 7, modrm & 7
-    pos = mo + 1
-    sib = None
-    if mod != 3 and rm == 4:
-        sib = b[pos]
-        pos += 1
-    if mod == 1:
-        size = 1
-    elif mod == 2 or (mod == 0 and (rm == 5 or (sib is not None and sib & 7 == 5))):
-        size = 4
-    else:
-        size = 0
-    disp = signed(b[pos : pos + size])
-    rest = b[pos + size :]
-    op = i.opcode[0] if one_byte_opcode(i) else None
-    if wide16 and op == 0x81 and len(rest) == 2 and fits8(signed(rest)):
-        head, rest = head[:-1] + b"\x83", rest[:1]
-    if mod == 3:
-        if op == 0x3A:
-            return head[:-1] + b"\x38" + bytes([0xC0 | rm << 3 | reg]) + rest
-        if op == 0x85:
-            return head + bytes([0xC0 | rm << 3 | reg]) + rest
-        return head + bytes([modrm]) + rest
-    if sib is not None:
-        scale, index, base = sib >> 6, (sib >> 3) & 7, sib & 7
-        no_base = mod == 0 and base == 5
-        if scale == 0 and index != 4 and not no_base and base != 4:
-            index, base = base, index
-    else:
-        base, no_base = rm, mod == 0 and rm == 5
-    if not no_base and disp == 0:
-        # an ebp base can't go without one
-        mod, size = (1, 1) if base == 5 else (0, 0)
-    out = head + bytes([mod << 6 | reg << 3 | (4 if sib is not None else base)])
-    if sib is not None:
-        out += bytes([scale << 6 | index << 3 | base])
-    if size == 1:
-        out += struct.pack("<b", disp)
-    elif size == 4:
-        out += struct.pack("<i", disp)
-    return out + rest
+def masm(i):
+    """An instruction that isn't a relative branch, as a disassembler prints it for MASM: capstone's text, with MASM's
+    numbers, ds: on an absolute memory operand, and what ML spells otherwise (as gen-asm.py has it, but with no *1
+    to keep cl's base and index, and so no size on a branch: what ML makes of that is SecuROM's)."""
+    mnemonic, ops = i.mnemonic, i.op_str
+    mnemonic = {"pushal": "pushad", "popal": "popad"}.get(mnemonic, mnemonic)
+    if mnemonic == "int3":
+        return "int 3"
+    if STRING.fullmatch(mnemonic):
+        ops = ""
+    if re.fullmatch(r"st\(\d\)", ops):
+        if mnemonic in FPU_ARITHMETIC:
+            ops = "st(0), " + ops
+        elif mnemonic[:-1] in FPU_ARITHMETIC and mnemonic.endswith("p"):
+            ops += ", st(0)"
+    ops = ABSOLUTE.sub(r"ds:[\1]", ops.replace("xword ptr", "tbyte ptr"))
+    return f"{mnemonic} {HEX.sub(lambda m: f'0{int(m[0], 16):X}h', ops)}".strip()
+
+
+def db(data):
+    return ["db " + ",".join(f"0{b:X}h" for b in data[n : n + 16]) for n in range(0, len(data), 16)]
 
 
 def decode(code, address):
@@ -197,35 +169,26 @@ def branch_of(i):
     return None
 
 
-def branch_bytes(kind, condition, near, displacement):
-    if kind == "call":
-        return b"\xe8" + struct.pack("<i", displacement)
-    if kind == "short":
-        return bytes([condition]) + struct.pack("<b", displacement)
-    if kind == "jmp":
-        return b"\xe9" + struct.pack("<i", displacement) if near else b"\xeb" + struct.pack("<b", displacement)
-    return bytes([0x0F, 0x80 | condition]) + struct.pack("<i", displacement) if near else \
-        bytes([0x70 | condition]) + struct.pack("<b", displacement)
+class Item:
+    """One of cl's instructions as the pass puts it back, or one of SecuROM's sequences put in for some. address is
+    cl's, what a branch to it goes to, and end cl's end (None for what's put in before an instruction); text is its
+    MASM, or branch [kind, mnemonic, target, near] it, and pads the nops after a short jmp over cl's padding. Once ML
+    has assembled it, offset is where it is in the function and data its bytes."""
+
+    def __init__(self, address, end, text=(), branch=None, pads=0, sequence=None):
+        self.address, self.end, self.text, self.branch, self.pads, self.sequence = \
+            address, end, list(text), branch, pads, sequence
+        self.offset = self.data = None
 
 
-def branch_size(kind, near):
-    if kind == "call":
-        return 5
-    if kind == "short" or not near:
-        return 2
-    return 5 if kind == "jmp" else 6
-
-
-def layout(code, address, sequences=()):
-    """A moved function's code, cl's linked bytes, as SecuROM re-assembled it at the same address, with SecuROM's
-    sequences (parse_sequences) put in: a branch it laid out near, and cl's instructions from one offset to another
-    replaced by bytes it had there (the function's asm object's), nothing for a dropped pad, or put in before an
-    instruction. Returns the bytes and the items, [cl's address, bytes or None, branch, cl's end] and the sequence's
-    index for what a sequence put in, with their new offsets."""
+def plan(code, address, sequences=()):
+    """A moved function's code, cl's linked bytes, as items for ML, with SecuROM's sequences (parse_sequences) put in:
+    a branch it laid out near, and cl's instructions from one offset to another replaced by bytes it had there (the
+    function's asm object's), nothing for a dropped pad, or put in before an instruction."""
     found = decode(code, address)
     end = address + len(code)
     internal_references(found, address, end)
-    items = []  # [original address, bytes or None, branch, original end]
+    items = []
     skip_until = None
     for n, i in enumerate(found):
         if skip_until is not None and i.address < skip_until:
@@ -235,102 +198,212 @@ def layout(code, address, sequences=()):
         if branch and branch[0] == "jmp" and i.bytes[0] == 0xEB and branch[2] > i.address + i.size:
             skipped = [j for j in found[n + 1 :] if j.address < branch[2]]
             if skipped and skipped[-1].address + skipped[-1].size == branch[2] and all(is_padding(j) for j in skipped):
-                # the padding a jmp skips is nops, the jmp as it was
-                items.append([i.address, bytes(i.bytes) + bytes([NOP]) * (branch[2] - i.address - i.size), None, branch[2]])
+                # the padding a jmp skips is nops: SecuROM's, as ML would shorten the leas
+                items.append(Item(i.address, branch[2], branch=["jmp", "jmp", branch[2], False],
+                                  pads=branch[2] - i.address - i.size))
                 skip_until = branch[2]
                 continue
         if branch:
-            items.append([i.address, None, list(branch) + [False], i.address + i.size])
+            items.append(Item(i.address, i.address + i.size, branch=[branch[0], i.mnemonic, branch[2], False]))
         else:
-            items.append([i.address, reencode(i), None, i.address + i.size])
-    starts = {item[0] for item in items}
+            items.append(Item(i.address, i.address + i.size, [masm(i)]))
+    starts = {item.address for item in items}
     for item in items:
-        if item[2] and address <= item[2][2] < end and item[2][2] not in starts:
-            raise Unpredictable(f"{item[0]:x} branches to {item[2][2]:x}, which isn't an instruction")
+        if item.branch and address <= item.branch[2] < end and item.branch[2] not in starts:
+            raise Unpredictable(f"{item.address:x} branches to {item.branch[2]:x}, which isn't an instruction")
     for n, sequence in enumerate(sequences):
         if sequence[0] == NEAR:
-            item = next((item for item in items if item[0] == address + sequence[1]), None)
-            if item is None or not item[2] or item[2][0] not in ("jmp", "jcc"):
+            item = next((item for item in items if item.address == address + sequence[1]), None)
+            if item is None or not item.branch or item.pads or item.branch[0] not in ("jmp", "jcc"):
                 raise Unpredictable(f"{address + sequence[1]:x} isn't a branch SecuROM can lay out near")
-            item[2][3] = True
+            item.branch[3] = True
             continue
         _, low, high, spliced = sequence
-        first = next((n for n, item in enumerate(items) if item[0] == address + low), None)
-        last = next((n for n, item in enumerate(items) if item[3] == address + high), None) if high > low else None
+        first = next((n for n, item in enumerate(items) if item.address == address + low), None)
+        last = next((n for n, item in enumerate(items) if item.end == address + high), None) if high > low else None
         if first is None or (high > low and (last is None or last < first)):
             raise Unpredictable(f"{address + low:x}-{address + high:x} isn't whole instructions of cl's")
         # a branch to what's replaced goes to the start of what's put there, and to what something's put in before
         # goes to what's put in
-        key = address + low
-        items[first : last + 1 if high > low else first] = [[key, spliced, None, address + high if high > low else None, n]]
-    keyed = [item for item in items if item[0] is not None]
+        items[first : last + 1 if high > low else first] = \
+            [Item(address + low, address + high if high > low else None, db(spliced), sequence=n)]
+    keys = {item.address for item in items}
     for item in items:
-        if item[2] and address <= item[2][2] < end and item[2][2] not in {k[0] for k in keyed}:
-            raise Unpredictable(f"{item[0]:x} branches to {item[2][2]:x}, which a sequence replaces")
+        if item.branch and address <= item.branch[2] < end and item.branch[2] not in keys:
+            raise Unpredictable(f"{item.address:x} branches to {item.branch[2]:x}, which a sequence replaces")
+    return items
 
-    def moved_to(target):
-        """Where a branch's target is once the code is laid out again: the code's own end is its new end."""
-        return new.get(target, new_end if target == end else target) if address <= target <= end else target
 
-    # short wherever it fits: start short and make near what doesn't, until nothing changes
-    while True:
-        new = {}
-        at = address
-        offsets = []
-        for item in items:
-            if item[0] is not None:
-                new.setdefault(item[0], at)
-            offsets.append(at)
-            at += len(item[1]) if item[1] is not None else branch_size(item[2][0], item[2][3])
-        new_end = at
-        changed = False
-        for n, item in enumerate(items):
-            if not item[2] or item[2][3] or item[2][0] in ("call", "short"):
-                continue
-            if not fits8(moved_to(item[2][2]) - (offsets[n] + 2)):
-                item[2][3] = True
-                changed = True
-        if not changed:
-            break
-    out = bytearray()
-    placed = []
+def masm_function(address, end, items, externs):
+    """A moved function's MASM: F<address> at its start, E<address> at its end, and I<address>_<n> at each item, so
+    their offsets are in the object; a branch out of the function goes to X<target>, which reassemble() resolves."""
+    first = {}
     for n, item in enumerate(items):
-        placed.append((item, offsets[n] - address))
-        if item[1] is not None:
-            out += item[1]
+        first.setdefault(item.address, n)
+
+    def label(target):
+        # a branch to the code's own end goes to its new end
+        if target == end:
+            return f"E{address:x}"
+        if address <= target < end:
+            return f"I{address:x}_{first[target]:x}"
+        externs.add(f"X{target:x}")
+        return f"X{target:x}"
+
+    lines = [f"F{address:x}:"]
+    for n, item in enumerate(items):
+        lines.append(f"I{address:x}_{n:x}:")
+        if not item.branch:
+            lines += item.text
             continue
-        kind, condition, target, near = item[2]
-        displacement = moved_to(target) - (offsets[n] + branch_size(kind, near))
-        if kind == "short" and not fits8(displacement):
-            raise Unpredictable(f"{item[0]:x}: a loop or jecxz doesn't reach")
-        out += branch_bytes(kind, condition, near, displacement)
-    return bytes(out), placed
+        kind, mnemonic, target, near = item.branch
+        if item.pads:
+            lines += [f"jmp short {label(target)}"] + db(bytes([NOP]) * item.pads)
+        elif kind in ("jmp", "jcc") and near:
+            lines.append(f"{mnemonic} near ptr {label(target)}")
+        else:
+            lines.append(f"{mnemonic} {label(target)}")
+    return lines + [f"E{address:x}:"]
 
 
-def rewrite_moved(code, address, sequences=()):
-    """A moved function's code, cl's linked bytes, as SecuROM re-assembled it at the same address."""
-    return layout(code, address, sequences)[0]
+def run_ml(lines):
+    """Assembles a batch with ML, or takes its object from an earlier run of the same text. Returns the object's path,
+    or None, and what ML printed."""
+    text = "\n".join(lines) + "\n"
+    key = hashlib.sha256(text.encode()).hexdigest()[:32]
+    os.makedirs(ML_OBJECTS, exist_ok=True)
+    obj = os.path.join(ML_OBJECTS, key + ".obj")
+    cached = os.path.join(build.OBJECT_CACHE, "securom", key + ".obj") if build.OBJECT_CACHE else None
+    if not os.path.exists(obj) and cached and os.path.exists(cached):
+        shutil.copyfile(cached, obj)
+    if os.path.exists(obj):
+        os.utime(obj)
+        return obj, ""
+    source = os.path.join(ML_OBJECTS, key + ".asm")
+    with open(source, "w", newline="\n") as f:
+        f.write(text)
+    # a partial object from a run that died is never kept
+    partial = os.path.join(ML_OBJECTS, key + ".partial.obj")
+    result = vc7.run("ML.EXE", vc7.ML_FLAGS + [f"/Fo{key}.partial.obj", key + ".asm"], ML_OBJECTS)
+    os.remove(source)
+    if result.returncode or not os.path.exists(partial):
+        if os.path.exists(partial):
+            os.remove(partial)
+        return None, result.stdout + result.stderr
+    os.replace(partial, obj)
+    if cached:
+        build.store_in_cache(obj, cached)
+    kept = sorted((os.path.join(ML_OBJECTS, name) for name in os.listdir(ML_OBJECTS) if name.endswith(".obj")),
+                  key=os.path.getmtime)
+    for old in kept[:-ML_KEPT]:
+        os.remove(old)
+    return obj, result.stdout
 
 
-def rewrite_patched(code, address, ranges):
-    """A patched function's code with the instructions in its patched ranges re-encoded, the rest left as cl's."""
-    out = bytearray(code)
+def resolved(section, symbols, low, high, address):
+    """The object's bytes from one offset to another, placed at an address, with its branches out resolved."""
+    data = bytearray(section["data"][low:high])
+    for offset, index, kind in section["relocations"]:
+        if not low <= offset < high:
+            continue
+        name = symbols[index]["name"]
+        if kind != REL32 or not name.startswith("X"):
+            raise Unpredictable(f"ML's object refers to {name} with a relocation of type {kind}")
+        at = offset - low
+        displacement = int(name[1:], 16) + struct.unpack_from("<i", data, at)[0] - (address + at + 4)
+        struct.pack_into("<I", data, at, displacement & 0xFFFFFFFF)
+    return bytes(data)
+
+
+def reassemble(moved, patched):
+    """One ML run for everything: moved has (items, end) by a function's address, patched the instructions to
+    re-assemble by its. Fills in each moved item's offset and data. Returns the moved functions' bytes by address, the
+    patched instructions' by theirs, and why ML refused a function, by address. A function ML has an error in is
+    taken out of the batch, which is run again without it."""
+    failed = {}
+    while True:
+        externs, body, spans = set(), [], []
+        for address, (items, end) in sorted(moved.items()):
+            if address not in failed:
+                start = len(body)
+                body += masm_function(address, end, items, externs)
+                spans.append((start, len(body), address))
+        for address, found in sorted(patched.items()):
+            if address not in failed:
+                start = len(body)
+                for i in found:
+                    body += [f"P{i.address:x}:", masm(i), f"Q{i.address:x}:"]
+                spans.append((start, len(body), address))
+        if not spans:
+            return {}, {}, failed
+        labels = [line[:-1] for line in body if line.endswith(":")]
+        head = ML_HEADER + [f"extern {name}:near" for name in sorted(externs)] + [f"public {name}" for name in labels]
+        head.append(".text segment byte public use32 'CODE'")
+        obj, printed = run_ml(head + body + [".text ends", "end"])
+        if obj:
+            break
+        errors = [(int(m[1]) - 1 - len(head), m[2]) for m in ML_ERROR.finditer(printed)]
+        found = {address: why for line, why in errors for start, stop, address in spans if start <= line < stop}
+        if not found:
+            sys.exit(f"ML assembled nothing for the SecuROM pass: {printed[-500:]}")
+        for address, why in found.items():
+            failed[address] = f"ML: {why}"
+    o = coff.Object(obj)
+    code = next(n for n, section in enumerate(o.sections) if section["flags"] & coff.EXECUTE)
+    section = o.sections[code]
+    offsets = {s["name"]: s["value"] for s in o.symbols.values() if s["section"] == code + 1}
+    functions, instructions = {}, {}
+    for address, (items, end) in moved.items():
+        if address in failed:
+            continue
+        low = offsets[f"F{address:x}"]
+        try:
+            data = resolved(section, o.symbols, low, offsets[f"E{address:x}"], address)
+        except Unpredictable as e:
+            failed[address] = str(e)
+            continue
+        starts = [offsets[f"I{address:x}_{n:x}"] - low for n in range(len(items))] + [len(data)]
+        for n, item in enumerate(items):
+            item.offset, item.data = starts[n], data[starts[n] : starts[n + 1]]
+        functions[address] = data
+    for address, found in patched.items():
+        if address in failed:
+            continue
+        for i in found:
+            instructions[i.address] = resolved(section, o.symbols, offsets[f"P{i.address:x}"],
+                                               offsets[f"Q{i.address:x}"], i.address)
+    return functions, instructions, failed
+
+
+def patched_instructions(code, address, ranges):
+    """The instructions of a patched function's code that its ranges touch and ML re-assembles: all but padding."""
     # cl puts a function's jump tables after its code, where capstone stops, and the crack only patched code
     found = list(_md.disasm(code, address))
     decoded = address + sum(i.size for i in found)
     if any(high > decoded for low, high in ranges):
         raise Unpredictable(f"{address:x}: a patched range is past what decodes as code, at {decoded:x}")
+    touched = []
     for i in found:
-        start, end = i.address, i.address + i.size
-        if not any(low < end and start < high for low, high in ranges):
+        if not any(low < i.address + i.size and i.address < high for low, high in ranges):
             continue
         if branch_of(i):
-            raise Unpredictable(f"{start:x}: a patched branch")
+            raise Unpredictable(f"{i.address:x}: a patched branch")
+        touched.append(i)
+    return touched
+
+
+def rewrite_patched(code, address, ranges, touched, instructions):
+    """A patched function's code with the instructions in its patched ranges as ML re-assembled them, the rest left as
+    cl's."""
+    out = bytearray(code)
+    for i in touched:
+        start, end = i.address, i.address + i.size
         offset = start - address
         if is_padding(i):
+            # SecuROM's, as ML would shorten the leas
             out[offset : offset + i.size] = bytes([NOP]) * i.size
             continue
-        new = reencode(i)
+        new = instructions[start]
         if len(new) > i.size:
             raise Unpredictable(f"{start:x}: SecuROM's form is longer than cl's")
         # it starts where the crack's jmp did, or ends where cl's did if it can't, with nops round it
@@ -339,6 +412,35 @@ def rewrite_patched(code, address, ranges):
         out[offset : offset + i.size] = bytes([NOP]) * i.size
         out[at : at + len(new)] = new
     return bytes(out)
+
+
+def rewrite(functions):
+    """Each function's code as SecuROM had it, in one ML run: functions has (code, kind, ranges, sequences) by address,
+    sequences as plan() takes them. Returns (bytes, items) by address, items None for a patched function, or the
+    Unpredictable that says why it can't."""
+    results, moved, patched = {}, {}, {}
+    for address, (code, kind, ranges, sequences) in functions.items():
+        try:
+            if kind == MOVED:
+                moved[address] = plan(code, address, sequences), address + len(code)
+            else:
+                patched[address] = patched_instructions(code, address, ranges)
+        except Unpredictable as e:
+            results[address] = e
+    done, instructions, failed = reassemble(moved, patched)
+    for address, why in failed.items():
+        results[address] = Unpredictable(why)
+    for address in done:
+        results[address] = done[address], moved[address][0]
+    for address, touched in patched.items():
+        if address in failed:
+            continue
+        code, _, ranges, _ = functions[address]
+        try:
+            results[address] = rewrite_patched(code, address, ranges, touched, instructions), None
+        except Unpredictable as e:
+            results[address] = e
+    return results
 
 
 def read_rewritten():
@@ -486,12 +588,12 @@ def asm_slot(path, address, symbols):
     return bytes(data)
 
 
-def is_pad(i, placed, address):
-    """One of cl's pads: padding, or the short jmp over padding the rules keep with nops after it."""
+def is_pad(i, starts, address):
+    """One of cl's pads: padding, or the short jmp over padding kept with nops after it."""
     if is_padding(i):
         return True
-    item = next((item for item, at in placed if at == i.address - address), None)
-    return bool(item and item[2] is None and item[1] and item[1][0] == 0xEB and len(item[1]) > 2)
+    item = starts.get(i.address - address)
+    return bool(item and item.pads)
 
 
 def key(i):
@@ -499,22 +601,20 @@ def key(i):
     return ("branch", i.mnemonic) if branch_of(i) else (i.mnemonic, i.op_str)
 
 
-def find_sequences(code, address, asm):
-    """Where SecuROM's code, the function's asm object's, differs from what the rules make of cl's: its sequences, as
-    parse_sequences has them. The two are aligned instruction by instruction; each place they differ has to be one
-    sequence of a known kind, or the function is refused."""
-    ours, placed = layout(code, address)
+def find_sequences(address, asm, ours, items):
+    """Where SecuROM's code, the function's asm object's, differs from ML's re-assembly of cl's (ours and its items,
+    with no sequences): its sequences, as parse_sequences has them. The two are aligned instruction by instruction;
+    each place they differ has to be one sequence of a known kind, or the function is refused."""
     mine = decode(ours, address)
     theirs = list(_md.disasm(asm[: len(asm.rstrip(bytes([NOP])))], address))
-    starts = {at: item for item, at in placed}
-    ends = {at + (len(item[1]) if item[1] is not None else branch_size(item[2][0], item[2][3])): item
-            for item, at in placed}
+    starts = {item.offset: item for item in items}
+    ends = {item.offset + len(item.data): item for item in items}
 
     def cl_span(low, high):
         """cl's offsets of the items that are ours between two offsets."""
         if low not in starts or (high > low and high not in ends):
-            raise Unpredictable(f"SecuROM's code differs from the rules' at +{low:x} inside one of cl's instructions")
-        return starts[low][0] - address, (ends[high][3] - address if high > low else starts[low][0] - address)
+            raise Unpredictable(f"SecuROM's code differs from ML's at +{low:x} inside one of cl's instructions")
+        return starts[low].address - address, (ends[high].end - address if high > low else starts[low].address - address)
 
     sequences = []
     matcher = difflib.SequenceMatcher(None, [key(i) for i in mine], [key(i) for i in theirs], autojunk=False)
@@ -526,7 +626,7 @@ def find_sequences(code, address, asm):
                         continue
                     if a.size != 2 or b.size not in (5, 6) or branch_of(a)[0] not in ("jmp", "jcc"):
                         raise Unpredictable(f"+{a.address - address:x}: a branch SecuROM laid out other than short or near")
-                    sequences.append((NEAR, starts[a.address - address][0] - address))
+                    sequences.append((NEAR, starts[a.address - address].address - address))
                 elif bytes(a.bytes) != bytes(b.bytes):
                     # a long push of a small value, and the like
                     low, high = cl_span(a.address - address, a.address - address + a.size)
@@ -537,81 +637,98 @@ def find_sequences(code, address, asm):
             break
         low = mine[i1].address - address
         high = mine[i2 - 1].address + mine[i2 - 1].size - address if i2 > i1 else low
-        if any(branch_of(i) and not is_pad(i, placed, address) for i in mine[i1:i2]):
+        if any(branch_of(i) and not is_pad(i, starts, address) for i in mine[i1:i2]):
             raise Unpredictable(f"+{low:x}: a sequence in place of one of cl's branches")
-        taken = [i for i in mine[i1:i2] if not is_pad(i, placed, address)]
+        taken = [i for i in mine[i1:i2] if not is_pad(i, starts, address)]
         a_low = theirs[j1].address - address if j1 < len(theirs) else len(asm)
         a_high = theirs[j2 - 1].address + theirs[j2 - 1].size - address if j2 > j1 else a_low
         before = starts.get(low - 2)
-        if low not in starts and before and is_pad(mine[i1 - 1], placed, address) and j1 and \
+        if low not in starts and before and is_pad(mine[i1 - 1], starts, address) and j1 and \
                 bytes(theirs[j1 - 1].bytes[:1]) == b"\xeb" and theirs[j1 - 1].size == 2:
             # the pad a short jmp skips, dropped: SecuROM's jmp goes in with it (eb 00, #2526)
             low, a_low = low - 2, theirs[j1 - 1].address - address
         if len(taken) > 1 or a_high - a_low > MOST_SPLICED:
-            raise Unpredictable(f"SecuROM's code differs from the rules' at +{low:x} by more than a sequence: "
+            raise Unpredictable(f"SecuROM's code differs from ML's at +{low:x} by more than a sequence: "
                                 f"{len(taken)} of cl's instructions, {a_high - a_low} bytes of its own")
         sequences.append((SPLICE, *cl_span(low, high), a_low, a_high))
     return sequences
 
 
-def slot_bytes(code, address, kind, ranges, asm, row):
-    """A function's slot as the pass makes it: cl's code re-encoded by the rules, with SecuROM's sequences the table
-    has from the asm object, and the tail it has. Checked byte for byte against the asm object's slot: an Unpredictable
-    says where it isn't."""
-    if kind != MOVED:
-        out = rewrite_patched(code, address, ranges)
-        if out != asm[: len(out)]:
-            raise Unpredictable("the rules' code isn't SecuROM's")
-        return out
-    sequences = []
+def spliced(row, asm):
+    """The table's sequences of a function, as plan() takes them: with the asm object's bytes for each splice."""
+    found = []
     for s in parse_sequences(row["sequences"]):
         if s[0] == SPLICE and not (0 <= s[3] <= s[4] <= len(asm)):
             raise Unpredictable(f"a sequence at +{s[3]:x}-{s[4]:x} is outside the slot")
-        sequences.append(s if s[0] == NEAR else (SPLICE, s[1], s[2], asm[s[3] : s[4]]))
-    out, placed = layout(code, address, sequences)
+        found.append(s if s[0] == NEAR else (SPLICE, s[1], s[2], asm[s[3] : s[4]]))
+    return found
+
+
+def slot_bytes(code, address, kind, asm, row, out, items):
+    """A function's slot as the pass makes it from what rewrite() made of cl's code (out, and its items), with the tail
+    the table has. Checked byte for byte against the asm object's slot: an Unpredictable says where it isn't."""
+    if kind != MOVED:
+        if out != asm[: len(out)]:
+            raise Unpredictable("ML's code isn't SecuROM's")
+        return out
     # each spliced range is where the asm has it
-    at = {item[4]: offset for item, offset in placed if len(item) > 4}
+    at = {item.sequence: item.offset for item in items if item.sequence is not None}
     for n, s in enumerate(parse_sequences(row["sequences"])):
         if s[0] == SPLICE and at.get(n) != s[3]:
             raise Unpredictable(f"the sequence from +{s[3]:x} isn't where SecuROM had it")
     if out != asm[: len(out)]:
         first = next((n for n in range(len(out)) if n >= len(asm) or out[n] != asm[n]), len(out))
-        raise Unpredictable(f"SecuROM's bytes differ from the rules' at +{first:#x}"
+        raise Unpredictable(f"SecuROM's bytes differ from ML's at +{first:#x}"
                             + (": one of its sequences" if not row["sequences"] else ""))
     # SecuROM's own bytes after the code go as far as cl's code did, with nops after them
     end = max(len(out), len(code))
     if asm[end:] != bytes([NOP]) * (len(asm) - end):
         raise Unpredictable(f"the slot isn't nops after +{end:x}, where cl's code ends")
-    tail = f"{len(out):x}-{end:x}" if asm[len(out) : end].strip(bytes([NOP])) else ""
+    tail = tail_of(code, asm, out)
     if tail != row["tail"]:
         raise Unpredictable(f"the bytes after the code are {tail or 'nops'}, where config/securom.csv has "
                             f"{row['tail'] or 'nops'}")
     return out + asm[len(out) :]
 
 
+def tail_of(code, asm, out):
+    """The tail column: the slot's offsets of SecuROM's bytes after its code, as far as cl's code goes."""
+    end = max(len(out), len(code))
+    return f"{len(out):x}-{end:x}" if asm[len(out) : end].strip(bytes([NOP])) else ""
+
+
 def apply(path, path_map, table, functions):
-    """Rewrites the functions the table has in a linked exe, in place. functions has their config/functions.csv size by
-    address. Returns why it couldn't for those it couldn't."""
+    """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
+    config/functions.csv size by address. Returns why it couldn't for those it couldn't."""
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
     objects = asm_objects(set(table))
     sizes, symbols = read_map(path_map, external_names(objects))
     rewritten = read_rewritten()
-    failed = {}
+    failed, jobs, asms = {}, {}, {}
     for address, row in sorted(table.items()):
-        slot = functions[address]
         offset = build.file_offset(ranges, address)
         kind, patched = rewritten[address]
         try:
             asm = asm_slot(objects[address], address, symbols)
-            if len(asm) != slot:
-                raise Unpredictable(f"its asm object is {len(asm)} bytes, and its slot {slot}")
-            code = slot_bytes(bytes(data[offset : offset + sizes[address]]), address, kind, patched, asm, row)
+            if len(asm) != functions[address]:
+                raise Unpredictable(f"its asm object is {len(asm)} bytes, and its slot {functions[address]}")
+            jobs[address] = bytes(data[offset : offset + sizes[address]]), kind, patched, spliced(row, asm)
+            asms[address] = asm
+        except Unpredictable as e:
+            failed[address] = str(e)
+    for address, result in rewrite(jobs).items():
+        code, kind = jobs[address][:2]
+        try:
+            if isinstance(result, Unpredictable):
+                raise result
+            out = slot_bytes(code, address, kind, asms[address], table[address], *result)
         except Unpredictable as e:
             failed[address] = str(e)
             continue
-        data[offset : offset + len(code)] = code
+        offset = build.file_offset(ranges, address)
+        data[offset : offset + len(out)] = out
     with open(path, "wb") as f:
         f.write(data)
     return failed
@@ -649,21 +766,39 @@ def generate(write):
     funclets = {address: [int(a, 16) for a in rows[address]["funclet_files"].split()] for address in trial}
     objects = asm_objects(set(trial) | {a for found in funclets.values() for a in found})
     sizes, symbols = read_map(linked_exe[:-4] + ".map", external_names(objects))
+    codes, asms = {}, {}
     for address, row in trial.items():
-        kind = rewritten[address][0]
         offset = build.file_offset(ours, address)
-        code = result[offset : offset + sizes[address]]
+        codes[address] = result[offset : offset + sizes[address]]
         try:
-            asm = asm_slot(objects[address], address, symbols)
+            asms[address] = asm_slot(objects[address], address, symbols)
+        except Unpredictable as e:
+            row["refused"] = str(e)
+    # ML's re-assembly of each moved one as it is, whose differences from the asm's are SecuROM's sequences
+    plain = rewrite({address: (codes[address], MOVED, (), ()) for address in asms if rewritten[address][0] == MOVED})
+    for address, found in plain.items():
+        try:
+            if isinstance(found, Unpredictable):
+                raise found
+            trial[address]["sequences"] = format_sequences(find_sequences(address, asms[address], *found))
+        except Unpredictable as e:
+            trial[address]["refused"] = str(e)
+    jobs = {}
+    for address in asms:
+        row = trial[address]
+        if not row["refused"]:
+            try:
+                jobs[address] = codes[address], rewritten[address][0], rewritten[address][1], spliced(row, asms[address])
+            except Unpredictable as e:
+                row["refused"] = str(e)
+    for address, found in rewrite(jobs).items():
+        row, kind = trial[address], rewritten[address][0]
+        try:
+            if isinstance(found, Unpredictable):
+                raise found
             if kind == MOVED:
-                row["sequences"] = format_sequences(find_sequences(code, address, asm))
-                out, _ = layout(code, address, [
-                    s if s[0] == NEAR else (SPLICE, s[1], s[2], asm[s[3] : s[4]]) for s in parse_sequences(row["sequences"])
-                ])
-                end = max(len(out), len(code))
-                if asm[len(out) : end].strip(bytes([NOP])):
-                    row["tail"] = f"{len(out):x}-{end:x}"
-            slot_bytes(code, address, kind, rewritten[address][1], asm, row)
+                row["tail"] = tail_of(codes[address], asms[address], found[0])
+            slot_bytes(codes[address], address, kind, asms[address], row, *found)
             for start in funclets[address]:
                 theirs = asm_slot(objects[start], start, symbols)
                 at = build.file_offset(ours, start)
@@ -684,7 +819,6 @@ def generate(write):
             result = f.read()
         if len(result) != len(compact):
             sys.exit(f"the build is {len(result)} bytes, and the compact exe {len(compact)}")
-        theirs = build.file_ranges(compact)
         spans = [(start, start + functions[start]) for start in trial]
         spans += [(int(rows[a]["funclets"], 16), int(rows[a]["funclets"], 16) + int(rows[a]["funclet_size"]))
                   for a in trial if rows[a]["funclets"]]

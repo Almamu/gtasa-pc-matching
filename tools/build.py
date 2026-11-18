@@ -19,8 +19,9 @@ matching ones are, and that build, build/gta_sa.exe, is held to config/gta_sa_pa
 patch applied (tools/make-patch.py). The build also links build/gta_sa_original.exe, held to config/gta_sa.sha256, the
 compact exe itself: it's what try-func.py compares against. That one links the dual and equivalent functions
 config/securom.csv says the SecuROM pass handles from src/ as well, placed as matching ones are, and then rewrites their
-slots in the linked exe with SecuROM's re-encoding of cl's code (tools/securom.py), which is the compact exe's bytes.
-What no rule gives, SecuROM's inline sequences and its bytes after a moved function's code, the pass takes from the
+slots in the linked exe with SecuROM's re-encoding of cl's code (tools/securom.py), which is the compact exe's bytes:
+cl's code disassembled and assembled again by ML, all of it in one run, as SecuROM's was by an ML of the time.
+What ML doesn't give, SecuROM's inline sequences and its bytes after a moved function's code, the pass takes from the
 function's own asm object, which is assembled anyway, at the offsets the table has; the rest are linked from asm/. No
 game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there.
 --original only does the second, and leaves it in build/gta_sa.exe as well.

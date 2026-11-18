@@ -234,7 +234,8 @@ out again, and patched instructions as described above. No covered instruction i
 function. A prototype `rewrite(cl_bytes, address)` with these rules gives 164 of the 192 moved pairs and 11 of 11
 patched ones byte for byte and changes none of the 957; the 28 it misses all hold one of SecuROM's inline sequences
 (about 5% of candidates, unpredictable from cl's bytes), which only the cracked exe shows, and where our base's maker
-reassembled the function around them. `tools/securom.py` is that rewriter now, and the matching build runs it
+reassembled the function around them. Those rules turned out to be what an ML 6/7-era MASM makes of a disassembly
+of cl's code, and `tools/securom.py` now does just that, in the matching build
 ([SecuROM's re-encoding pass](#securoms-re-encoding-pass)).
 
 ### Dual matches
@@ -403,22 +404,31 @@ sha256s, and `build.py` uses the same to say where a patched build differs.
 ### SecuROM's re-encoding pass
 
 The patched exe is defined by our own output, so it can't show that a dual function's source is the compact exe's. The
-pass does that for most of them: since SecuROM's re-encoding is a deterministic reassembly
-([where the rewritten forms come from](#where-the-rewritten-forms-come-from)), `tools/securom.py` applies its rules to
-cl 13's linked code, and the matching build, the one held to `config/gta_sa.sha256`, links each dual and equivalent
-function it handles from `src/` and still comes out as the compact exe byte for byte. The patched build doesn't use it
-and is linked as before.
+pass does that for most of them: SecuROM's moved code is a disassembly of cl's assembled again by an ML 6/7-era MASM
+([below](#the-moved-code-is-an-ml-67-re-assembly)), so `tools/securom.py` disassembles cl 13's linked code and
+assembles it with `deps/vc7/BIN/ML.EXE`, and the matching build, the one held to `config/gta_sa.sha256`, links each
+dual and equivalent function it handles from `src/` and still comes out as the compact exe byte for byte. The patched
+build doesn't use it and is linked as before.
 
 - **In the build.** `build.py` places the functions `config/securom.csv` doesn't refuse as matching ones are, links,
-  and then rewrites each one's slot in the linked exe: a moved function as a whole (base and index swapped, zero
-  displacements dropped but an `ebp` base's, `cmp r8, r8` as `38`, `test r, r` turned round, 16-bit immediates as
-  `66 83`, the padding a short `jmp` skips as nops, and its branches laid out again, short where they fit), and in a
-  patched one only the instructions `config/rewritten.csv`'s ranges touch (padding as nops, a shorter form starting
-  where the range does, or ending where cl's did when it doesn't fit from there, with nops round it). The slot is the same size whatever the rules do to the code inside it, so nothing else moves. Something
-  referring into the middle of the code would go to cl's offset, not SecuROM's, but `securom.py` stops if any byte
-  outside the slots differs, which that would make. It's
-  pure Python on capstone, with no other tool, and takes about 2 seconds.
-- **What the rules can't give** comes from the function's own asm object, which the build assembles anyway: it is the
+  and then rewrites each one's slot in the linked exe: a moved function as a whole, and in a patched one only the
+  instructions `config/rewritten.csv`'s ranges touch. Each moved function is capstone's text of cl's linked code as
+  MASM spells it (`masm()`, gen-asm.py's spelling but with no `*1` keeping cl's base and index and no size on a
+  branch), with a public label at each instruction, the branches inside it to those labels and those out of it to
+  externs; each patched instruction is a piece of its own. All of them go to ML in one batch, with asm/'s header and
+  flags (under wine on Linux, directly on Windows), and its object is read back with the externs resolved to the
+  function's address. ML does the base and index (it takes the second register as the base), the zero displacements
+  (dropped but an `ebp` base's), `cmp r8, r8` as `38`, `test r, r` turned round, 16-bit immediates as `66 83`, and the
+  branches, short where they fit. Two things stay in Python, as no text gives them from ML: the padding a short `jmp`
+  skips is nops (`db 90h` in the batch; ML would shorten the `lea`s), and so is padding in a patched range, which
+  with ML's `lea`s would lose 12 moved and 3 patched functions that come out as SecuROM's; and a patched instruction that gets shorter starts where the range does, or ends where
+  cl's did when it doesn't fit from there, with nops round it. The slot is the same size whatever ML does to the code
+  inside it, so nothing else moves. Something referring into the middle of the code would go to cl's offset, not
+  SecuROM's, but `securom.py` stops if any byte outside the slots differs, which that would make. ML's object is kept
+  in `build/obj/securom/` by the hash of the batch's text (and in `GTASA_OBJ_CACHE`), so it's assembled again only
+  when a function's code or its row changes; a cold run of the batch takes about a second, and a function ML has an
+  error in is taken out of the batch and refused.
+- **What ML doesn't give** comes from the function's own asm object, which the build assembles anyway: it is the
   compact exe's slot byte for byte (204 of 204, its relocations done against the link's map), and built from the
   repository. No game exe is read to build: `deps/compact/gta_sa_compact.exe` is only an extra check (below), as it is
   for saying where a build differs.
@@ -430,17 +440,17 @@ and is linked as before.
     the build checks the rest of the slot is nops.
   - *SecuROM's inline sequences*, which our base's maker collapsed: a long `push` of a small value, a branch laid out
     near, a pad dropped (a nop, an `eb 03` and its pad, or its pad alone with SecuROM's `eb 00`) or put in
-    (`mov esi, esi`, 49af10's `shr ebp, 0`), 470510's folded `cmp`, 406460's `31 c0`. `find_sequences()` aligns the
-    rules' output with the asm's instruction by instruction (branches by kind, not displacement), and each place they
+    (`mov esi, esi`, 49af10's `shr ebp, 0`), 470510's folded `cmp`, 406460's `31 c0`. `find_sequences()` aligns
+    ML's output with the asm's instruction by instruction (branches by kind, not displacement), and each place they
     differ has to be one sequence: at most one of cl's instructions, pads aside, replaced by at most 16 bytes of
     SecuROM's. The table's `sequences` column has them as offsets: `near@<cl's offset>` for a branch laid out near
-    (its bytes are still the rules', from cl's target), and `<low>-<high>=<low>-<high>` for cl's code between two
-    offsets replaced by the asm's between two offsets of the slot (an empty asm range for a dropped pad, an empty cl
-    range for one put in, which takes the branches to the instruction it's put before). The function's own code is
-    still cl's, and the layout is done again round what's put in.
+    (given to ML as `near ptr`, so its bytes are still ML's, from cl's target), and `<low>-<high>=<low>-<high>` for
+    cl's code between two offsets replaced by the asm's between two offsets of the slot (an empty asm range for a
+    dropped pad, an empty cl range for one put in, which takes the branches to the instruction it's put before). The function's own code is
+    still cl's: what's put in goes to ML as `db`, and ML lays the code out again round it.
   - The pass refuses a function where that isn't so, and it stays linked from its asm: 45c4b0, where the compact exe
     has no code for [the crack's nopped check](#the-cracks-nopped-check) (46 of cl's instructions from +5c). So would a
-    function with a jump table or another absolute reference into its own code, which the rules don't move (none yet).
+    function with a jump table or another absolute reference into its own code, which nothing moves (none yet).
 - **The checks.** In the build, each slot the pass writes is compared byte for byte with the asm object's, and a
   function whose isn't is reported and the build doesn't match. `tools/securom.py` writes `config/securom.csv`
   (`--check` only prints it): it links the matching build with every dual and equivalent function from `src/`, finds
@@ -449,7 +459,7 @@ and is linked as before.
   stops without writing anything if a byte outside the refused functions differs. `build.py` fails until the table has
   a row for each dual and equivalent function and none for anything else, and `try-func.py` runs `securom.py` after
   recording a dual function or anything that leaves the table out of date. A change to such a function's source that
-  the rules no longer turn into SecuROM's bytes makes `build.py` say the pass can't rewrite it: `securom.py` then
+  ML no longer turns into SecuROM's bytes makes `build.py` say the pass can't rewrite it: `securom.py` then
   finds its sequences again or refuses it.
 - **In the report.** `report.py` counts a function as complete when the matching build links it from `src/`: matching
   ones, and dual and equivalent ones the table doesn't refuse, those with SecuROM's sequences from their asm included
@@ -461,6 +471,34 @@ dual, all 9 equivalent; 192 moved and all 11 patched): 28 with sequences, 70 wit
 the build matches with no game exe there. The patched one the prototype didn't have, 451b70, put the case of an
 instruction that gets shorter: `66 81 3e ff ff` became `66 83 3e ff` at the range's start, with the nop after it, where
 5674e3's starts a byte in and has it before.
+
+#### The moved code is an ML 6/7 re-assembly
+
+The maintainer and the user found it on 2026-11-18: SecuROM disassembled the moved bodies and assembled them again with
+an ML of the time. The text a disassembler prints for cl's bytes, assembled by the ML that builds asm/
+(`deps/vc7/BIN/ML.EXE`, 7.00.9466), gives SecuROM's encoding of each, and ML 10 and GNU as don't:
+
+| cl's bytes | A disassembler prints | ML 7 | ML 10 | GNU as | SecuROM |
+|---|---|---|---|---|---|
+| `8d a4 24 00 00 00 00` | `lea esp, [esp]` | `8d 24 24` | `8d 24 24` | `8d 24 24` | `8d 24 24` |
+| `8d 49 00` | `lea ecx, [ecx]` | `8d 09` | `8d 09` | `8d 09` | `8d 09` |
+| `88 14 0e` | `mov byte ptr [esi + ecx], dl` | `88 14 31` | `88 14 31` | `88 14 0e` | `88 14 31` |
+| `8b 04 28` | `mov eax, dword ptr [eax + ebp]` | `8b 44 05 00` | `8b 44 05 00` | `8b 04 28` | `8b 44 05 00` |
+| `3a d3` | `cmp dl, bl` | `38 da` | `3a d3` | `38 da` | `38 da` |
+| `3b c1` | `cmp eax, ecx` | `3b c1` | `3b c1` | `39 c8` | `3b c1` |
+| `85 c7` | `test edi, eax` | `85 f8` | `85 f8` | `85 c7` | `85 f8` |
+| `66 3d 01 00` | `cmp ax, 1` | `66 83 f8 01` | `66 83 f8 01` | `66 83 f8 01` | `66 83 f8 01` |
+
+ML takes the second register of `[r1 + r2]` as the base, which is SecuROM's swap (and why gen-asm.py writes `*1` to
+keep cl's order in asm/); ML 10 has cl's `3a` for `cmp r8, r8`, and GNU as keeps the base and the `test`'s order and
+encodes a 32-bit `cmp` as `39`. Only ML 6/7 gives all of them. Over everything the pass covers, ML 7's re-assembly
+(`masm()`'s text, with the two things that stay in Python, above) and #2526's hand-written rules give the same bytes
+for every function: all 204 dual and equivalent ones before their sequences and tails (164 moved and 11 patched are
+SecuROM's as they come, the other 29 differ only by their sequences and 45c4b0's missing check), and all 982
+rewritten functions that already match as compiled (297 moved, 685 patched) come out unchanged, so nothing ML does is
+a change the rules didn't make. So the pass is ML now, and the rules are gone. ML doesn't explain SecuROM's sequences:
+its long `push`es (ML gives `6a 10` for `push 10h`), the branches it laid out near, which ML sizes short as the rules
+did, or the padding a `jmp` skips as nops ([hd26](journal/2026-11-18-0340-hd26-securom-pass-is-an-ml-7-re-assembly.md)).
 
 ## Closing a near miss
 

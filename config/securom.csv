@@ -127,7 +127,7 @@ address,tail,sequences,funclet_fill,refused
 45a980,,near@38,,
 45ae80,,,,
 45afb0,36-38,,,
-45c4b0,,,,"SecuROM's code differs from the rules' at +5c by more than a sequence: 46 of cl's instructions, 0 bytes of its own"
+45c4b0,,,,"SecuROM's code differs from ML's at +5c by more than a sequence: 46 of cl's instructions, 0 bytes of its own"
 45cd10,,,,
 45cea0,,5d-5f=5d-62 near@ec,cc,
 45d4b0,,,,
