@@ -1110,6 +1110,18 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // `if (0)` block after the loop, or after the dynamic part with a `goto` over it; the store as the unbraced then-arm;
 // the dynamic part ending in a `goto` to the script label; and `!(a && b)`. None leaves a store copy after the Width
 // arm: the output is the same byte for byte.
+// (hd31, 2026-11-18) Code compiled out on PC. libGTASA's rows leave lines with no code between statements that do:
+// 177-185 (nine lines after the InOrOut reset, before Batch at 186:11), 204-207 (inside the Distance test, before
+// `if (!InOrOut[ListNode])` at 208:12), 211-216 (after `InOrOut[ListNode] = true` at 210:27, before the random test at
+// 217:13) and 233-236 (the Width == 0 arm's top, before its loop at 237:12). Their columns put every statement at
+// Android's nesting (one tab a level). Neither bGenerateDynamicRoadBlocks store has a line: the true one is `0:25`
+// in the loop's preheader, and the false one, on both outer tests' `beq`, is in a line-0 run that clang lays right
+// before the Width == 0 arm. Seven code-free constructs were put at five places: the four gaps and the Width arm's
+// end. They were an empty static inline, one taking pNode, one taking `pNode->GetCoors()`, `if (0) HdExt(1);`,
+// `if (0) bGenerateDynamicRoadBlocks = false;`, an inline with an empty `if` on bGenerateDynamicRoadBlocks, and
+// `do { } while (0);`. All 35 give this text's bytes exactly (74 masked, the same with stack and registers). A real
+// call at the Width arm's end moves the count (79), so each form was compiled. Whatever such a statement leaves is gone
+// before the reverse postorder, so it can't be hd24's store copy after the Width arm.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
