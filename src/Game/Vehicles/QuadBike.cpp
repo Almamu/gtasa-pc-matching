@@ -63,10 +63,10 @@ CVector vecQuadResistance(0.995f, 0.995f, 1.0f);
 bool bDoQuadDamping = true;
 
 // these sit just before CQuadBike's vtable, and nothing says what they were called
-static const float flt_871abc = 0.995f;
-static const float flt_871ac0 = 0.5f;
-static const float flt_871ac4 = 1.0f;
-static const float flt_871ac8 = 1.0f;
+static const float QUAD_RESISTANCE_INAIR_X = 0.995f;
+static const float QUAD_SPEED_DAMP_X = 0.5f;
+static const float QUAD_SPEED_DAMP_Y = 1.0f;
+static const float QUAD_SPEED_DAMPEXTRA_Y = 1.0f;
 
 // The turn forces are the DWARF's: TurnResistance reused for each force and the TurnOffset local (line 160) for each
 // offset, where a force local of our own needed m_pMat for the second offset's forward vector; the wheelie's MIN takes
@@ -75,14 +75,14 @@ void CQuadBike::ProcessControl()
 {
     if (GetStatus() == STATUS_PLAYER && bDoQuadDamping)
     {
-        float fSpeedMultX = flt_871ac0;
-        float fSpeedMultY = flt_871ac4;
+        float fSpeedMultX = QUAD_SPEED_DAMP_X;
+        float fSpeedMultY = QUAD_SPEED_DAMP_Y;
         CVector TurnResistance = vecQuadResistance;
         CVector m_vecTurnSpeedTemp = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
         if (m_aWheelRatios[0] == 1.0f && m_aWheelRatios[2] == 1.0f)
         {
-            fSpeedMultX = flt_871abc;
+            fSpeedMultX = QUAD_RESISTANCE_INAIR_X;
 
             if ((m_aWheelRatios[1] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
             {
@@ -91,13 +91,13 @@ void CQuadBike::ProcessControl()
             }
             else
             {
-                fSpeedMultY = flt_871ac8;
-                TurnResistance.x = flt_871abc;
+                fSpeedMultY = QUAD_SPEED_DAMPEXTRA_Y;
+                TurnResistance.x = QUAD_RESISTANCE_INAIR_X;
             }
         }
         else if (m_aWheelCounts[1] == 1.0f && m_aWheelCounts[3] == 1.0f)
         {
-            fSpeedMultX = flt_871abc;
+            fSpeedMultX = QUAD_RESISTANCE_INAIR_X;
 
             if (GetMatrix().GetForward().z < 0.0f)
             {
@@ -129,9 +129,12 @@ void CQuadBike::ProcessControl()
 }
 
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
-static const float flt_871ad8 = -0.0035f;
-static const float flt_871adc = 0.35f;
-static const float flt_871ae0 = 0.98f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ad8)
+static const float QUAD_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871adc)
+static const float QUAD_MOUSE_STEER_RETURN_LIMIT = 0.35f;
+// real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ae0)
+static const float QUAD_MOUSE_STEER_RETURN_RATE = 0.98f;
 
 // the mouse is read through CPad::GetAmountMouseMoved(), as in CBike's (#1207): reading NewMouseControllerState
 // directly loads the lean's product the other way round
@@ -150,12 +153,12 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * flt_871ad8;
+                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * QUAD_MOUSE_STEER_MULT;
             }
 
-            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < flt_871adc || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < QUAD_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                RideAnimData.m_fLeanFwd *= CMaths::Pow(flt_871ae0, CTimer::GetTimeStep());
+                RideAnimData.m_fLeanFwd *= CMaths::Pow(QUAD_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
             }
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)

@@ -24,15 +24,17 @@ public:
 };
 
 // 0.04f / 10.0f in Android
-extern float unk_c1cb28;
+// real name unknown: named from its use in CTrailer::ProcessSuspension (was unk_c1cb28)
+extern float fTrailerAdhesiveMult;
 
 // Android has literals, but these are constants of this file: other files' 0.002f, 1.0f and so on are elsewhere, and two of
 // these hold the same value
-const float unk_871c10 = 1.0f;
-const float unk_871c14 = 0.002f;
-const float unk_871c18 = 0.002f;
-const float unk_871c1c = 0.0005f;
-const float unk_871c20 = -0.05f;
+// real name unknown: this file's own copy of BILLS_EXTENSION_LIMIT, read where Android does (was unk_871c10)
+const float TRAILER_BILLS_EXTENSION_LIMIT = 1.0f;
+const float TRAILER_SUPPORT_RETRACTION_RATE = 0.002f;
+const float TRAILER_SUPPORT_EXTENSION_RATE = 0.002f;
+const float TRAILER_SUPPORT_WAIT_EXTENSION_RATE = 0.0005f;
+const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 
 float CTrailer::m_fTrailerSuspensionForce = 1.5f;
 float CTrailer::m_fTrailerDampingForce = 0.1f;
@@ -80,17 +82,17 @@ void CTrailer::ProcessControl()
 
     if (m_pTowingVehicle && m_fSupportExtension > 0.0f)
     {
-        m_fSupportExtension = CMaths::Max(0.0f, m_fSupportExtension - CTimer::GetTimeStep() * unk_871c14);
+        m_fSupportExtension = CMaths::Max(0.0f, m_fSupportExtension - CTimer::GetTimeStep() * TRAILER_SUPPORT_RETRACTION_RATE);
     }
     else if (!m_pTowingVehicle && m_fSupportExtension < 1.0f)
     {
         if (m_fSupportExtension > 0.1f)
         {
-            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + CTimer::GetTimeStep() * unk_871c18);
+            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + CTimer::GetTimeStep() * TRAILER_SUPPORT_EXTENSION_RATE);
         }
         else
         {
-            m_fSupportExtension += CTimer::GetTimeStep() * unk_871c1c;
+            m_fSupportExtension += CTimer::GetTimeStep() * TRAILER_SUPPORT_WAIT_EXTENSION_RATE;
         }
 
         m_nNoOfStaticFrames = 0;
@@ -279,7 +281,7 @@ bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     if (bGenericPosOk || GetModelIndex() == 606 || GetModelIndex() == 607)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().y - unk_871c20;
+        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
         vecResult.z = 0.5f - m_fHeightAboveRoad;
 
         vecResult = GetMatrix() * vecResult;
@@ -555,7 +557,7 @@ void CTrailer::ProcessSuspension()
             }
         }
 
-        float fAdhesiveScalar = unk_c1cb28 * pHandling->fTractionMultiplier * 0.25f;
+        float fAdhesiveScalar = fTrailerAdhesiveMult * pHandling->fTractionMultiplier * 0.25f;
 
         ProcessCarWheelPair(0, 1, 0.0f, aSpeeds, aOffsets, fAdhesiveScalar, 0.0f, 1000.0f, true);
 
@@ -685,7 +687,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         {
             for (int32 i = 0; i < 4; i++)
             {
-                if (aWheelRatios[i] < unk_871c10 && aWheelRatios[i] < m_aWheelRatios[i])
+                if (aWheelRatios[i] < TRAILER_BILLS_EXTENSION_LIMIT && aWheelRatios[i] < m_aWheelRatios[i])
                 {
                     nNoOfWheelCollisions++;
 
@@ -715,7 +717,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             // the support lines are 4 and 5
             for (int i = 0; i < 2; i++)
             {
-                if (aWheelRatios[i + 4] < unk_871c10 && aWheelRatios[i + 4] < m_aSupportRatios[i])
+                if (aWheelRatios[i + 4] < TRAILER_BILLS_EXTENSION_LIMIT && aWheelRatios[i + 4] < m_aSupportRatios[i])
                 {
                     nNoOfWheelCollisions++;
 

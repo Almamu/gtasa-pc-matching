@@ -4898,8 +4898,9 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 }
 
 CColPoint aAutomobileColPoints[12];
-// a .bss float only ProcessEntityCollision reads (unk_c1c214, after vecTURBAR): zero, as nothing writes it
-static float unk_c1c214;
+// a .bss float only ProcessEntityCollision reads (fLineColChangeOffset, after vecTURBAR): zero, as nothing writes it
+// real name unknown: named from its use in CAutomobile::ProcessEntityCollision (was unk_c1c214)
+static float fLineColChangeOffset;
 
 // PC tests STATUS_GHOST the other way round from Android's
 int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
@@ -5092,7 +5093,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                     aColPoints[nNoOfCollisions] = m_aWheelColPoints[i];
 
                     float fChange = MIN(TEST_CAR_LINE_COL_MAX_CHANGE,
-                                        (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - unk_c1c214);
+                                        (oldRatio - m_aWheelRatios[i]) * m_fLineLength[i] - fLineColChangeOffset);
                     fChange *= CMaths::Abs(DotProduct(aColPoints[nNoOfCollisions].GetNormal(), GetMatrix().GetUp())) *
                                MIN(0.3f, CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()))) /
                                0.3f;
@@ -5124,9 +5125,10 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
-// the steering's square, kept with its sign: only ProcessControlInputs uses it (unk_c1c218, in this file's .bss
-// after unk_c1c214), and nothing says what it was called, as Bike.cpp's unk_c1c804
-static float unk_c1c218;
+// the steering's square, kept with its sign: only ProcessControlInputs uses it (fSteerSquared, in this file's .bss
+// after fLineColChangeOffset), and nothing says what it was called, as Bike.cpp's fBikeSteerSquared
+// real name unknown: named from its use in CAutomobile::ProcessControlInputs (was unk_c1c218)
+static float fSteerSquared;
 
 static const float CAR_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering (names ours: Android has none of it)
@@ -5279,9 +5281,9 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetGasPedal(0.0f);
     }
 
-    unk_c1c218 = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
+    fSteerSquared = fSteer >= 0.0f ? fSteer * fSteer : -(fSteer * fSteer);
 
-    SetSteerAngle(unk_c1c218 * DEGTORAD(pHandling->fSteeringLock));
+    SetSteerAngle(fSteerSquared * DEGTORAD(pHandling->fSteeringLock));
 
     if (pHandling->hFlags & HF_HANDBRAKE_REARWHEELSTEER)
     {
