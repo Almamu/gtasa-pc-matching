@@ -319,6 +319,9 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha)
 {
+    // FAKEMATCH (#2808): the whole-product bracket. libGTASA's one column on 1169 is the multiply at 51; with the
+    // original's tab, Android's unbracketed text puts it at 49 and this bracket at 50, so nothing backs it. Without it
+    // (or with `(CDraw::GetFOV()) *`, which would put the multiply at 51) it's 7 bytes off at +18
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
     CDraw::CalculateAspectRatio();
