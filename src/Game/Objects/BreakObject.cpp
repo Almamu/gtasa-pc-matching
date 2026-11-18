@@ -23,6 +23,9 @@
 #undef RADTODEG
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
+// the breakable plugin's ID: Android's name, which it marks as its own and not confirmed as the original's
+#define rwID_BREAKABLEPLUGIN 0x253F2FD
+
 BreakManager_c g_breakMan;
 RwInt32 g_BreakablePlugin;
 
@@ -171,12 +174,12 @@ RwInt32 BreakableStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
 
 RwBool BreakablePluginAttach()
 {
-    g_BreakablePlugin =
-        RpGeometryRegisterPlugin(sizeof(BreakInfo_t *), 0x253F2FD, BreakableConstructor, BreakableDestructor, NULL);
+    g_BreakablePlugin = RpGeometryRegisterPlugin(sizeof(BreakInfo_t *), rwID_BREAKABLEPLUGIN, BreakableConstructor,
+                                                 BreakableDestructor, NULL);
 
     if (g_BreakablePlugin != -1)
     {
-        if (RpGeometryRegisterPluginStream(0x253F2FD, BreakableStreamRead, BreakableStreamWrite,
+        if (RpGeometryRegisterPluginStream(rwID_BREAKABLEPLUGIN, BreakableStreamRead, BreakableStreamWrite,
                                            BreakableStreamGetSize) < 0)
         {
             g_BreakablePlugin = -1;
@@ -265,17 +268,17 @@ void BreakObject_c::CalcGroupCenter(BreakGroup_t *group)
 
     if (lenX <= lenY && lenX <= lenZ)
     {
-        group->m_restAxisId = 0;
+        group->m_restAxisId = BREAK_REST_AXIS_RIGHT;
         group->m_restHeight = lenX * 0.5f;
     }
     else if (lenY <= lenX && lenY <= lenZ)
     {
-        group->m_restAxisId = 1;
+        group->m_restAxisId = BREAK_REST_AXIS_UP;
         group->m_restHeight = lenY * 0.5f;
     }
     else if (lenZ <= lenY && lenZ <= lenX)
     {
-        group->m_restAxisId = 2;
+        group->m_restAxisId = BREAK_REST_AXIS_AT;
         group->m_restHeight = lenZ * 0.5f;
     }
 }
@@ -318,7 +321,7 @@ void BreakObject_c::SetGroupData(RwMatrix *objMat, RwV3d *vel, float error)
 
 void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
 {
-    if (breakStyle == 1)
+    if (breakStyle == BREAKSTYLE_SMASH)
         m_numGroups = pInfo->numTris;
     else
         m_numGroups = pInfo->numGroups;
@@ -332,7 +335,7 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
 
         int32 numSpaceReqd = 0;
 
-        if (breakStyle == 1)
+        if (breakStyle == BREAKSTYLE_SMASH)
         {
             numSpaceReqd = 1;
         }
@@ -354,7 +357,7 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
     {
         int32 groupId;
 
-        if (breakStyle == 1)
+        if (breakStyle == BREAKSTYLE_SMASH)
         {
             groupId = i;
         }
@@ -382,7 +385,7 @@ void BreakObject_c::SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle)
 
         int32 groupId2;
 
-        if (breakStyle == 1)
+        if (breakStyle == BREAKSTYLE_SMASH)
         {
             groupId2 = pInfo->groupId[i];
         }
@@ -649,11 +652,11 @@ void BreakObject_c::Update(float timeStep)
             {
                 RwV3d *objVec;
 
-                if (m_groups[j].m_restAxisId == 0)
+                if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_RIGHT)
                     objVec = &m_groups[j].m_mat.right;
-                else if (m_groups[j].m_restAxisId == 1)
+                else if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_UP)
                     objVec = &m_groups[j].m_mat.up;
-                else if (m_groups[j].m_restAxisId == 2)
+                else if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_AT)
                     objVec = &m_groups[j].m_mat.at;
 
                 RwV3d upAlignVec = m_groundNormal;

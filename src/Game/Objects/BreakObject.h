@@ -101,4 +101,9 @@ private:
 #define BREAKSTYLE_GROUPS 0
 #define BREAKSTYLE_SMASH 1
 
+// BreakGroup_t::m_restAxisId, the group's matrix axis along its shortest extent: Android's names
+#define BREAK_REST_AXIS_RIGHT 0
+#define BREAK_REST_AXIS_UP 1
+#define BREAK_REST_AXIS_AT 2
+
 extern BreakManager_c g_breakMan;
