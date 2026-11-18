@@ -1,3 +1,4 @@
+#include "Camera.h"
 #include "Physical.h"
 #include "EntryInfoList.h"
 #include "EntryInfoNode.h"

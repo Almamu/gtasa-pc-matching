@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "menusystem.h"
 #include "Frontend.h"
 #include "hud_colour.h"
@@ -15,8 +16,9 @@
 
 #include <string.h>
 
-bool8 CMenuSystem::MenuInUse[2];
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int8 CMenuSystem::CurrentMenuInUse;
+bool8 CMenuSystem::MenuInUse[2];
 uint8 CMenuSystem::num_menus_in_use;
 
 CSelectableMenu *MenuNumber[2];

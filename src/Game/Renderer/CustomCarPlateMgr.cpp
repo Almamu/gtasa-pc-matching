@@ -14,13 +14,14 @@
 bool RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
                                                  RpMaterial *pNewMaterial);
 
-RwTexture *CCustomCarPlateMgr::pCharsetTex;
-RwTexture *CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
-uint16 *CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
-
-static uint8 *pLockedCharsetRaster;
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 static uint8 currentCarPlateDesign;
 static RpMaterial *pPlateMaterial;
+static uint8 *pLockedCharsetRaster;
+uint16 *CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
+RwTexture *CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
+RwTexture *CCustomCarPlateMgr::pCharsetTex;
+
 
 bool8 CCustomCarPlateMgr::Initialise()
 {

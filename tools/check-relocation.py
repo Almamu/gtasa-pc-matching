@@ -19,6 +19,8 @@ from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, Cs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import imports
+import libraries
 import securom
 import vc7
 
@@ -186,6 +188,14 @@ def main():
 
     tables = [
         (file_address(path), file_address(links[i + 1])) for i, path in enumerate(links) if path.startswith("imports/")
+    ]
+    # and the tables imports.py writes, which this link leaves to ld (build.linked_library_rows), to the next file, as
+    # the section's zeros after them are ld's too
+    file_starts = sorted(file_address(path) for path in links)
+    tables += [
+        (address, next((a for a in file_starts if a > address), address + int(row["size"])))
+        for address, row in libraries.read().items()
+        if (row["library"], row["member"]) == (imports.LIBRARY, imports.TABLES)
     ]
     skipped = lambda address: any(a <= address < b for a, b in tables)
 

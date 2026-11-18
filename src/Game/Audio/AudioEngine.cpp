@@ -2,6 +2,9 @@
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
 #include "../Core/Camera.h"
 #include "AudioEngine.h"
+#include "PC/GameAudioEvents.h"
+#include "PC/SoundBankSlots.h"
+#include "PC/SoundBanks.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
@@ -39,10 +42,10 @@ void CAudioEngine::Service()
 {
     int TrackPlayTime;
 
-    ReportFrontendAudioEvent(31, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_WAKEUP_AMPLIFIER, 0.0f, 1.0f);
 
     if (!CTimer::m_UserPause && !CTimer::m_CodePause)
-        ReportFrontendAudioEvent(36, 0.0f, 1.0f);
+        ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
 
     TrackPlayTime = AEAudioHardware.GetTrackPlayTime();
     AEAudioHardware.GetChannelPlayTimes(m_nAudioStreamClientHandle, NULL);
@@ -109,7 +112,7 @@ Bool8 CAudioEngine::IsLoadingTuneActive()
 
 void CAudioEngine::InitialisePostLoading()
 {
-    m_FrontendAudioEntity.AddAudioEvent(51, 0.0f, 1.0f);
+    m_FrontendAudioEntity.AddAudioEvent(AUDIO_EVENT_FRONTEND_LOADING_TUNE_STOP, 0.0f, 1.0f);
     AudioEngine.Service();
 
     m_CollisionAudioEntity.InitialisePostLoading();
@@ -117,12 +120,18 @@ void CAudioEngine::InitialisePostLoading()
     m_pGlobalWeaponAudioEntity = new CAEGlobalWeaponAudioEntity;
     m_pGlobalWeaponAudioEntity->Initialise();
 
-    while (!(AEAudioHardware.IsSoundBankLoaded(39, 2) && AEAudioHardware.IsSoundBankLoaded(27, 3) &&
-             AEAudioHardware.IsSoundBankLoaded(138, 19) && AEAudioHardware.IsSoundBankLoaded(0, 41) &&
-             AEAudioHardware.IsSoundBankLoaded(59, 0) && AEAudioHardware.IsSoundBankLoaded(52, 4) &&
-             AEAudioHardware.IsSoundBankLoaded(143, 5) && AEAudioHardware.IsSoundBankLoaded(51, 31) &&
-             AEAudioHardware.IsSoundBankLoaded(105, 6) && AEAudioHardware.IsSoundBankLoaded(74, 17) &&
-             AEAudioHardware.IsSoundBankLoaded(128, 32) && AEAudioHardware.IsSoundBankLoaded(13, 18)))
+    while (!(AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING) &&
+             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI)))
     {
         AEAudioHardware.Service();
     }
@@ -162,8 +171,8 @@ void CAudioEngine::Reset()
     AERadioTrackManager.Reset();
     AEAmbienceTrackManager.Reset();
 
-    ReportFrontendAudioEvent(36, 0.0f, 1.0f);
-    ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
     m_FrontendAudioEntity.Reset();
 
     m_ScriptAudioEntity.Reset();
@@ -192,8 +201,8 @@ void CAudioEngine::ResetSoundEffects()
 
     m_CollisionAudioEntity.Reset();
 
-    ReportFrontendAudioEvent(36, 0.0f, 1.0f);
-    ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
     m_FrontendAudioEntity.Reset();
 
     m_ScriptAudioEntity.Reset();
@@ -229,8 +238,8 @@ void CAudioEngine::Shutdown()
     m_CollisionAudioEntity.Reset();
     AERadioTrackManager.Reset();
 
-    ReportFrontendAudioEvent(36, 0.0f, 1.0f);
-    ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
+    ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
     m_FrontendAudioEntity.Reset();
 
     m_ScriptAudioEntity.Reset();
@@ -337,7 +346,7 @@ void CAudioEngine::ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponT
 
 void CAudioEngine::ReportDoorMovement(CPhysical *pDoor)
 {
-    m_GlobalDoorAudioEntity.AddAudioEvent(163, pDoor);
+    m_GlobalDoorAudioEntity.AddAudioEvent(AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, pDoor);
 }
 
 void CAudioEngine::StartRadio(Int8 Station, Int8 BassSetting)
@@ -438,7 +447,7 @@ void CAudioEngine::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitForPreload)
     {
         m_nActiveRadioStationBeforeCutscene = AERadioTrackManager.GetCurrentRadioStationID();
         AERadioTrackManager.StopRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio(), true);
-        ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+        ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
 
         while (IsRadioOn())
         {
@@ -517,7 +526,7 @@ void CAudioEngine::PreloadBeatTrack(Int16 BeatTrack)
     {
         m_nActiveRadioStationBeforeCutscene = AERadioTrackManager.GetCurrentRadioStationID();
         AERadioTrackManager.StopRadio(CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio(), true);
-        ReportFrontendAudioEvent(35, 0.0f, 1.0f);
+        ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
 
         while (IsRadioOn())
         {
@@ -713,7 +722,7 @@ void CAudioEngine::StopPoliceScanner(Bool8 bInstantStop)
 
 void CAudioEngine::StartLoadingTune()
 {
-    m_FrontendAudioEntity.AddAudioEvent(50, 0.0f, 1.0f);
+    m_FrontendAudioEntity.AddAudioEvent(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, 0.0f, 1.0f);
     AESoundManager.Service();
 }
 

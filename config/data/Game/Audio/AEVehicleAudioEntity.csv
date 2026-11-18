@@ -58,6 +58,7 @@ address,source,symbol,size,fill
 893998,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummySeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,36,00
 8939bc,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessGenericJet@CAEVehicleAudioEntity@@AAEXEAAVcVehicleParams@@MMMMM@Z,36,00
 8a47cc,src/Game/Audio/AEVehicleAudioEntity.cpp,_$S2,188,00
+8cbbe0,src/Game/Audio/AEVehicleAudioEntity.cpp,_AE_FADE_OUT_IDLE_STEP,1252,00
 8cc0c4,src/Game/Audio/AEVehicleAudioEntity.cpp,?fIdleVolumeChangeUp@?1??GetVolumeForDummyIdle@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
 8cc0ec,src/Game/Audio/AEVehicleAudioEntity.cpp,?fIdleFrequencyChangeUp@?1??GetFrequencyForDummyIdle@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
 8cc114,src/Game/Audio/AEVehicleAudioEntity.cpp,?fRevVolumeChangeUp@?1??GetVolumeForDummyRev@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00

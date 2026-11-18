@@ -10,3 +10,4 @@ address,source,symbol,size,fill
 85a7c8,src/Game/Effects/fxEmitter.cpp,__real@3f50624de0000000,8,00
 88ffe8,src/Game/Effects/fxEmitter.cpp,?CreateInstance@FxEmitterBP_c@@UAEPAVFxPrim_c@@XZ,36,00
 8a44dc,src/Game/Effects/fxEmitter.cpp,_$S2,4,00
+a9ae58,src/Game/Effects/fxEmitter.cpp,?g_numVertices@@3HA,28,00

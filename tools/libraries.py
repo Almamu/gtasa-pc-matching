@@ -15,6 +15,8 @@ A row inside a section with no name of the library's is a label the asm left ref
 a call that doesn't return). A row with no label at a file's start is one whose label, IDA's name for it, is the
 library's name for another function, and that nothing left refers to: the script would give that name to this address
 over the library's own (the C runtime's _getenv, which IDA put on __getenv_lk).
+A row whose path is tools/imports.py is the import tables, whose members that writes as the linker writes them from
+import libraries (imports.obj, delayimp.obj).
 config/libraries/<library>-data.csv has the library's data sections the same way (library-data.py writes it): a row
 where each starts and one for each label of the asm inside it, as the rest of the build still calls the data by those,
 with the library's name there if it has one.
@@ -38,6 +40,7 @@ import struct
 import sys
 
 import coff
+import imports
 import libsource
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +55,8 @@ BACKSLASH = "\\"
 # <library>-data.csv has the data placed from the objects, as <library>.csv has the code (tools/library-data.py)
 DATA_SUFFIX = "-data.csv"
 CODE, DATA = "code", "data"
+# the import tables are a library whose members imports.py writes, as the linker writes them from import libraries
+GENERATED = "tools/imports.py"
 
 
 def libraries():
@@ -131,6 +136,8 @@ def library_members(row, wanted):
     compiles from the files wanted names."""
     if libsource.is_source(row["path"]):
         return sorted(libsource.objects(row, wanted).items())
+    if row["path"] == GENERATED:
+        return imports.members()
     return members(library_file(row))
 
 

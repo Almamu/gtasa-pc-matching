@@ -1,5 +1,8 @@
 #include <rwcore.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baresamp.c#1 $";
+
 /* The SDK's baresamp.obj (rwcore.lib, stamped 48 build 9044) has the same bytes as the game. Android's (baresamp.cpp) */
 
 /* The fixed point conversions are rwplcore.h's RwFixedToInt and RwFixedToReal (Android's own rwFIXEDTOREAL, without
