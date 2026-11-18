@@ -1105,3 +1105,6 @@ sub_8490f0,__placed_f8490f0,0
 sub_849110,__placed_f849110,0
 sub_849130,__placed_f849130,0
 aRequestedDMemo,__placed_d858b5c,0
+unk_858b04,__placed_d858b04,0
+unk_858b08,__placed_d858b04,4
+unk_858b0c,__placed_d858b04,8

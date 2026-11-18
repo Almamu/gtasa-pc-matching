@@ -27,6 +27,7 @@ import collections
 import csv
 import importlib
 import os
+import re
 import struct
 import sys
 
@@ -43,6 +44,8 @@ PADDING = 16
 COMDAT_KINDS = ("string", "constant", "vtable", "rtti", "comdat")
 DATA_FIELDS = ["address", "source", "symbol", "size", "fill"]
 LABEL_FIELDS = ["label", "base", "offset"]
+# a draft: a directive on NONMATCHING, not a comment that names it
+DRAFT = re.compile(r"^\s*#\s*(?:if|ifdef|ifndef|elif)\b.*\bNONMATCHING\b", re.M)
 
 
 def alignment(section):
@@ -64,7 +67,7 @@ def row_symbol(entry, key, matching):
     if entry["kind"] in COMDAT_KINDS + ("eh",):
         named = [s for s in symbols if s["value"] == 0 and not s["name"].startswith("$")]
     else:
-        if "NONMATCHING" in open(os.path.join(ROOT, entry["source"]), errors="replace").read():
+        if DRAFT.search(open(os.path.join(ROOT, entry["source"]), errors="replace").read()):
             return None
         named = sorted((s for s in symbols if not s["name"].startswith(("$", "."))),
                        key=lambda s: (s["value"], s["storage"] != coff.EXTERNAL))
@@ -128,7 +131,8 @@ def main():
     matching = set()
     for row in build.read_rows(build.MATCHED):
         stems[row["source"].replace("/", "_").rsplit(".", 1)[0]] = row["source"]
-        if row["status"] == build.MATCHING:
+        # dual and equivalent functions are placed in every build too (build.read_placed), so their tables can be
+        if row["status"] in (build.MATCHING, build.DUAL, build.EQUIVALENT):
             matching.add((row["source"], row["symbol"]))
     placed_sources = {source for source, _ in matching}
     if "--aliases" in sys.argv:

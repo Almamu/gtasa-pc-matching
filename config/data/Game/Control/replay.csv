@@ -16,4 +16,5 @@ address,source,symbol,size,fill
 859c60,src/Game/Control/replay.cpp,??_C@_0L@KNBHIOCD@replay?4rep?$AA@,12,00
 88eb6c,src/Game/Control/replay.cpp,?Extract@CPacketVehicleUpdate@@QAEXPAVCVehicle@@M@Z,44,00
 88eb98,src/Game/Control/replay.cpp,?ProcessPedUpdate@CReplay@@SAXPAVCPed@@MPAVCAddressInReplayBuffer@@@Z,44,00
+88ebc4,src/Game/Control/replay.cpp,?DealWithNewPedPacket@CReplay@@SAPAVCPed@@PAVCPacketNewPed@@_NPAVCPacketPlayerClothes@@@Z,44,00
 88ebf0,src/Game/Control/replay.cpp,?PlayBackThisFrameInterpolation@CReplay@@SA_NPAVCAddressInReplayBuffer@@MPAI@Z,124,00

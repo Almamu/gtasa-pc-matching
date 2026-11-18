@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
+858b04,src/Game/Renderer/streaming.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 858b5c,src/Game/Renderer/streaming.cpp,??_C@_0BP@DPIKILBB@Requested?5?$CFd?0?5memory?5size?5?$CFdK?6?$AA@,32,00
