@@ -35,11 +35,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
 import libsource
 import libraries
+import thunks
 
 rows_tool = importlib.import_module("library-rows")
 ROOT = libraries.ROOT
 LINK = os.path.join(ROOT, "config", "link.txt")
-DATA_FOLDERS = ("rdata", "data", "bss")
+DATA_FOLDERS = ("imports", "rdata", "data", "bss")
 # what's dropped at the link, or never loaded
 NOT_LOADED = 0x800 | 0x200 | 0x02000000
 PADDING = 16
@@ -50,6 +51,11 @@ DUP = re.compile(r"^db (\d+) dup \(\?\)$")
 OFFSET = re.compile(r"^dd offset ([^\s+-]+)([+-]\w+)?$")
 EXTERN = re.compile(r"^extern ([^:\s]+):(\S+)$")
 ALIGNED = 16
+# an RVA, the import tables' (imports.py)
+DIR32NB = 7
+IMAGE_BASE = 0x400000
+# a delay-loaded import's thunk, which isn't an import of its own but thunks.py's code
+LOAD_THUNK = "__imp_load_"
 
 
 class AsmFile:
@@ -264,6 +270,9 @@ def main():
     for a, r in libraries.read().items():
         if r["library"] != library and r["label"]:
             labels_at[a].append(r["label"])
+    # and the import thunks' (thunks.py), which a delay-loaded import's IAT entry starts out at
+    for a, r in thunks.read().items():
+        labels_at[a].append(r["label"])
 
     code_rows = libraries.read_file(os.path.join(libraries.FOLDER, library + ".csv"))
     code_at = {}
@@ -345,6 +354,8 @@ def main():
             value = struct.unpack_from("<I", read(a + offset, 4))[0]
             if kind == rows_tool.DIR32:
                 yield objects[m].symbols[index], (value - field) & 0xffffffff
+            elif kind == DIR32NB:
+                yield objects[m].symbols[index], (value + IMAGE_BASE - field) & 0xffffffff
             elif kind == rows_tool.REL32:
                 yield objects[m].symbols[index], (value + a + offset + 4 - field) & 0xffffffff
 
@@ -386,9 +397,10 @@ def main():
                 target = known[m, x["section"] - 1] + x["value"]
             else:
                 target = known_names.get(x["name"]) if x["storage"] == coff.EXTERNAL else None
-            if kind == rows_tool.DIR32 and target is not None:
+            if kind in (rows_tool.DIR32, DIR32NB) and target is not None:
                 field = struct.unpack_from("<I", data, offset)[0]
-                struct.pack_into("<I", data, offset, (target + field) & 0xffffffff)
+                base = IMAGE_BASE if kind == DIR32NB else 0
+                struct.pack_into("<I", data, offset, (target + field - base) & 0xffffffff)
                 mask[offset:offset + 4] = bytes(4)
         return bytes(data), bytes(mask)
 
@@ -434,7 +446,8 @@ def main():
     for m, s in data_sections:
         section = objects[m].sections[s]
         data, mask = filled(m, s)
-        if (m, s) in taken or section["flags"] & coff.UNINITIALIZED or not data.strip(b"\0"):
+        # one whose symbols are said to be somewhere is there or nowhere (imports.py's IAT, which the exe has bound)
+        if (m, s) in taken or section["flags"] & coff.UNINITIALIZED or not data.strip(b"\0") or votes.get((m, s)):
             continue
         at = [a for p, q in holes for a in rows_tool.hits(data, mask, read(p, q - p), p)]
         if len(at) == 1:
@@ -548,17 +561,17 @@ def main():
         for offset, index, kind in section["relocations"]:
             field = struct.unpack_from("<I", section["data"], offset)[0]
             value = struct.unpack_from("<I", read(a + offset, 4))[0]
-            if kind != rows_tool.DIR32:
+            if kind not in (rows_tool.DIR32, DIR32NB):
                 problems.append(f"{m} section {s + 1}: relocation type {kind}")
                 continue
-            target = (value - field) & 0xffffffff
+            target = (value - field + (IMAGE_BASE if kind == DIR32NB else 0)) & 0xffffffff
             x = objects[m].symbols[index]
             if x["section"] > 0 and (m, x["section"] - 1) in home_of:
                 if home_of[m, x["section"] - 1] + x["value"] != target:
                     problems.append(f"{m}: {x['name']} is placed at {home_of[m, x['section'] - 1] + x['value']:x}, and "
                                     f"{a:x}+{offset:x} goes to {target:x}")
                 continue
-            if x["name"].startswith(rows_tool.IMPORT):
+            if x["name"].startswith(rows_tool.IMPORT) and not x["name"].startswith(LOAD_THUNK):
                 continue
             if x["storage"] == coff.EXTERNAL and x["name"] in defined and x["name"] not in aliased:
                 if defined[x["name"]] != target:
@@ -607,6 +620,9 @@ def main():
     # the rows
     out = []
     for lo, hi in spans:
+        if (lo, hi) not in ends:
+            # a problem said why already
+            continue
         here = [a for a in starts if lo <= a < hi]
         for i, a in enumerate(here):
             m, s = placed[a]
@@ -617,18 +633,18 @@ def main():
                 label = next((l for l in asm_at.get(x, ()) if l in publics), (asm_at.get(x) or [""])[0])
                 out.append((x, label, m, s + 1, symbol_at(m, s, x - a), nxt - x, "00"))
         for x in asm_at:
-            if lo <= x < ends[(lo, hi)] and x not in {r[0] for r in out}:
+            if lo <= x < ends.get((lo, hi), hi) and x not in {r[0] for r in out}:
                 problems.append(f"{asm_at[x]} ({x:x}) is in {lo:x}-{hi:x} and in no section")
     labelled = {r[1] for r in out}
     for x, found_labels in asm_at.items():
         for label in found_labels:
-            if label in publics and label not in labelled and any(lo <= x < ends[(lo, hi)] for lo, hi in spans):
+            if label in publics and label not in labelled and any(lo <= x < ends.get((lo, hi), hi) for lo, hi in spans):
                 problems.append(f"{label} ({x:x}) is a second label of its address, which the rows can't give")
 
     # the asm files, cut
     cuts = []
     for lo, hi in spans:
-        e = ends[(lo, hi)]
+        e = ends.get((lo, hi), hi)
         for f in files:
             if f.start < e and lo < f.end:
                 cuts.append((f, lo, e))

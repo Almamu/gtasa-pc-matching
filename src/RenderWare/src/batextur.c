@@ -1,5 +1,6 @@
 #include <rwcore.h>
 
+#include "batextur.h"
 #include "plcore/baerr.h"
 
 /* The file's RCS id, which the exe holds with these bytes */
@@ -7,25 +8,6 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/batextu
 
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names of statics from the SDK's batextur.obj. What
  * isn't in the headers keeps a plain name of ours. */
-
-typedef struct rwTextureGlobals rwTextureGlobals;
-
-struct rwTextureGlobals
-{
-    RwLinkList texDictList;
-    RwFreeList *textureFreeList;
-    RwFreeList *texDictFreeList;
-    RwTexDictionary *currentTexDict;
-    RwTextureCallBackRead textureReadFunc;
-    RwTextureCallBackFind textureFindFunc;
-    RwBool mipmapping;
-    RwBool autoMipmapping;
-    RwUInt8 *scratchMem;
-    RwInt16 scratchMemSize;
-    RwInt16 pad;
-    RwTextureCallBackMipmapGeneration mipmapGenerationFunc;
-    RwTextureCallBackMipmapName mipmapNameFunc;
-};
 
 #define RWTEXTUREGLOBAL(var) (((rwTextureGlobals *)(((RwUInt8 *)RwEngineInstance) + textureModule.globalsOffset))->var)
 

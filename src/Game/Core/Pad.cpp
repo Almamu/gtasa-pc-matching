@@ -15,7 +15,10 @@
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
 
-CPad Pads[2];
+// Android's (Pad.cpp:55)
+#define MAX_PADS 2
+
+CPad Pads[MAX_PADS];
 
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
 {
@@ -1797,7 +1800,7 @@ char *CPad::EditString(char *pString, Int32 MaxStringLength)
 
 void CPad::Initialise()
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < MAX_PADS; C++)
     {
         Pads[C].Clear(true, true);
         Pads[C].Mode = 0;

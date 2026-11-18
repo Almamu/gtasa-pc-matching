@@ -131,7 +131,7 @@ void CPools::CheckPoolsEmpty()
     while (i--)
     {
         pObject = pool.GetSlot(i);
-        if (pObject && pObject->ObjectCreatedBy == 5)
+        if (pObject && pObject->ObjectCreatedBy == GAME_OBJECT)
         {
             printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x,
                    pObject->GetPosition().y, pObject->GetPosition().z);

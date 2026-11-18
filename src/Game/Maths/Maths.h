@@ -55,7 +55,8 @@ public:
     // FAKEMATCH (#2968): two bodies, and the switch is invented. The kept copies (4a1340/4a1360, fxEmitter.obj's) take
     // radians, as Android's do, with the cosine's product bracketed (libGTASA's columns, Maths.h:93); sprite2d.cpp's
     // DrawCircleAtNearClip and WaterLevel.cpp's CalculateWavesForCoordinate only match against the table-unit body, so
-    // only fxEmitter.cpp defines SINTABEL_RADIANS
+    // only fxEmitter.cpp defines SINTABEL_RADIANS. 6e6ef0 does match Android's text (radians at the calls) against a
+    // radians cosine without the brackets, which 4a1780 needs, so that would be a third body (#2968)
 #ifdef SINTABEL_RADIANS
     static float SinTabel(float Arg) { return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff]; }
     static float CosTabel(float Arg) { return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff]; }

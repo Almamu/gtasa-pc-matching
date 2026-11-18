@@ -108,7 +108,7 @@ int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pe
         deskX = tileX + 1;
     }
 
-    pFurn = g_furnitureMan.GetFurniture(1, 0, type, m_box->m_status);
+    pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_DESKS, type, m_box->m_status);
 
     CEntity *pDeskEntity = PlaceFurniture(pFurn, deskX, deskY, 0.0f, 1, furnDir, &w, &d, false);
 
@@ -141,7 +141,7 @@ int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pe
             bSideChairY = tileY + 1;
         }
 
-        pFurn = g_furnitureMan.GetFurniture(1, 1, m_style2, m_box->m_status);
+        pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_CHAIRS, m_style2, m_box->m_status);
         CEntity *pChairEntity = PlaceFurniture(pFurn, chairX, chairY, 0.0f, 1, furnDir, &w, &d, true);
 
         float posX = chairX;
@@ -361,7 +361,7 @@ void Interior_c::FurnishOffice()
     SetTilesStatus(m_box->m_width - 2, 0, 2, 2, 2, false);
     SetTilesStatus(m_box->m_width - 2, m_box->m_depth - 2, 2, 2, 2, false);
 
-    m_style = g_furnitureMan.GetRandomId(1, 0, m_box->m_status);
+    m_style = g_furnitureMan.GetRandomId(IT_OFFICE, OFFICE_DESKS, m_box->m_status);
     m_style2 = g_furnitureMan.GetRandomId(IT_OFFICE, OFFICE_CHAIRS, m_box->m_status);
 
     Office_FurnishEdges();

@@ -80,6 +80,11 @@ extern UInt8 gaGangColoursR[];
 extern UInt8 gaGangColoursG[];
 extern UInt8 gaGangColoursB[];
 
+bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
+// nothing in the original refers to c0bc14, between unk_c0bc10 and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:
+// a placeholder for what's there. These three are in the reverse of the original's order, as the precompiled
+// header lays out the last defined first
+bool unk_c0bc14;
 // only written, in the constructor
 int unk_c0bc10;
 

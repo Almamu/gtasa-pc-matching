@@ -1,3 +1,4 @@
+#include "../Core/Camera.h"
 #include "AEScriptAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

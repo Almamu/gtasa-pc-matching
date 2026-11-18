@@ -11,3 +11,4 @@ dinput8,dx90bsdk/sdk/Lib/dinput8.lib,1aefd62d9df8a26aa312817bd98b2fc3340477b238c
 dxguid,dx90bsdk/sdk/Lib/dxguid.lib,3500a371e8da50973d9c56cc4d8fdaf296458f128a293e8348590765addcc7ed,,
 strmiids,dx90bsdk/sdk/Lib/strmiids.lib,11049ebe22f538fd6ca0d6231012c01bf7b867ee181c976fdeba2a666926ae24,,
 uuid,vc7/PLATFORMSDK/lib/Uuid.Lib,89bc37c453ac94b903478c4901ea41dacb61b3b6c7972dfcfd0e8309abfd526b,,
+imports,tools/imports.py,,,
