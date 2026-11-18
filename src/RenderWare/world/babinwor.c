@@ -622,7 +622,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             }
 
             /* Before 3.6.0.2 the material came first */
-            if (version < 0x36002)
+            if (version < rwLIBRARYVERSION36002)
             {
                 for (i = 0; i < ws.numTriangles; i++)
                 {
@@ -855,7 +855,7 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
 
     memset(&w, 0, sizeof(w));
 
-    if (version < 0x34001)
+    if (version < rwLIBRARYVERSION34001)
     {
         rpWorldChunkInfo34000 old;
 
@@ -1133,7 +1133,7 @@ _rpWorld *_rpWorldChunkInfoRead(RwStream *stream, _rpWorld *worldChunkInfo, RwIn
 
     memset(worldChunkInfo, 0, sizeof(_rpWorld));
 
-    if (version < 0x34001)
+    if (version < rwLIBRARYVERSION34001)
     {
         rpWorldChunkInfo34000 old;
 

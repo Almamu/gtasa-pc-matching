@@ -202,7 +202,7 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size)
         return NULL;
     }
 
-    RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
+    RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXOPTIMIZE_IDENTITY;
 
     tolerance.Normal = 0.01f;
     tolerance.Orthogonal = 0.01f;

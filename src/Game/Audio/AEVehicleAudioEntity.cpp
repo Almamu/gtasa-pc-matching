@@ -357,12 +357,19 @@ static float AE_DUMMY_IDLE_FREQ_RANGE = AE_DUMMY_IDLE_MAX_FREQ - AE_DUMMY_IDLE_M
 static float AE_DUMMY_IDLE_MIN_VOL = -3.0f;
 static float AE_DUMMY_IDLE_MAX_VOL = 0.0f;
 static float AE_DUMMY_IDLE_VOL_RANGE = AE_DUMMY_IDLE_MAX_VOL - AE_DUMMY_IDLE_MIN_VOL;
+// unused: nothing reads these, and Android has nothing there
+static float unk_8cbc04 = 1.5f;
+static float unk_8cbc08 = 0.05f;
 static float AE_DUMMY_REV_MIN_FREQ = 0.9f;
 static float AE_DUMMY_REV_MAX_FREQ = 1.5f;
 static float AE_DUMMY_REV_FREQ_RANGE = AE_DUMMY_REV_MAX_FREQ - AE_DUMMY_REV_MIN_FREQ;
 static float AE_DUMMY_REV_MIN_VOL = -4.5f;
 static float AE_DUMMY_REV_MAX_VOL = 0.0f;
 static float AE_DUMMY_REV_VOL_RANGE = AE_DUMMY_REV_MAX_VOL - AE_DUMMY_REV_MIN_VOL;
+// unused: nothing reads these, and Android has nothing there
+static float unk_8cbc18 = 1.5f;
+static float unk_8cbc1c = 0.05f;
+static float unk_8cbc20 = 0.08f;
 // UpdateGasPedalAudio's steps, which Android has as literals. They sit where Android's unused
 // AE_CAR_ENGINE_IN_AIR_STEP_UP and AE_CAR_ENGINE_IN_AIR_STEP_DOWN would be, which is unconfirmed
 static float unk_8cbc24 = 0.09f;
@@ -378,6 +385,9 @@ static float AE_DROWNING_FREQ_FACTOR = 0.7f;
 static float AE_NITRO_VOLUME_BOOST = 3.0f;
 static float AE_NITRO_FREQ_BOOST = 0.12f;
 static Int16 AE_FULL_ACCEL_MIN_THRESHOLD = 150;
+// unused: nothing reads these (Android's unused AE_FULL_ACCEL is around here, which is unconfirmed)
+static Int32 unk_8cbc58 = 255;
+static Int32 unk_8cbc5c = 220;
 static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
 static float unk_8cbc64 = 1.25f;
 static float unk_b6ba30 = unk_8cbc64 - AE_PLAYER_AC_BASE_FREQ;
@@ -423,6 +433,8 @@ static float AE_WHEELSPIN_FREQ_RANGE = AE_WHEELSPIN_MAX_FREQ - AE_WHEELSPIN_MIN_
 static float AE_MAX_ACC_SLIDE_FREQ = 0.25f;
 static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
+// unused: nothing reads it, and Android has nothing there
+static Int32 unk_8cbcc4 = 1000;
 static Int16 AE_ACC_MAX_LOOP_RESTART_PERCENT = 80;
 static UInt32 AE_AC_REMEMBER_TIME = 1000;
 static float AE_MIN_ACC_SPEED = 0.1f;
@@ -457,8 +469,12 @@ static float AE_STEEP_HILL = 0.2f;
 static float AE_Z_OVER_SPEED_FREQ_RANGE = 0.15f;
 static float AE_MAX_Z_OVER_SPEED = 0.2f;
 static float AE_MIN_Z_OVER_SPEED = -0.2f;
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbd48 = 0.2f;
 static Int16 TailRotorID = 14;
 static float AE_DUMMY_VEHICLE_VOLUME_REDUCTION = 1.5f;
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbd54 = 0.1f;
 static float AE_BICYCLE_TYRE_MIN_FREQ = 0.95f;
 static float AE_BICYCLE_TYRE_MAX_FREQ = 1.05f;
 static float AE_BICYCLE_TYRE_FREQ_RANGE = AE_BICYCLE_TYRE_MAX_FREQ - AE_BICYCLE_TYRE_MIN_FREQ;
@@ -471,9 +487,17 @@ static float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static float AE_MIN_WAVE_STRENGTH = 450.0f;
 static float AE_MAX_WAVE_STRENGTH = 800.0f;
 static UInt32 AE_SPLASH_REPEAT_TIME = 1500;
+// GetVehicleDriveWheelSkidValue's factors, here as the original's .data has them, and a value nothing reads
+static bool bDriveSkidOn = true;
+static bool bNonDriveSkidOn = true;
+static float fSkiddingFactor = 1.0f;
+static float fSpinningFactor = 1.0f;
+static float fLockedFactor = 1.2f;
+static float unk_8cbd90 = 1.0f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
 static float AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE = 0.67f;
-// 8cbd9c, between these two, holds -10.0: unused, and Android has nothing there
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbd9c = -10.0f;
 static float AE_DUMMY_APACHE_VOLUME = 6.0f;
 static Int32 AE_MIN_STALL_SHORT_PLAYING_TIME = 25;
 static Int32 AE_MAX_STALL_SHORT_PLAYING_TIME = 75;
@@ -563,8 +587,12 @@ static float AE_TRAM_TRACK_MAX_FREQ = 1.2f;
 static float AE_TRAM_TRACK_MIN_FREQ = 0.8f;
 static float AE_TRAM_TRACK_FREQ_RANGE = AE_TRAM_TRACK_MAX_FREQ - AE_TRAM_TRACK_MIN_FREQ;
 static float AE_TRAM_ENGINE_VOLUME = 11.0f;
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbf34 = 3.0f;
 static float AE_TRAM_TRACK_VOLUME = 10.0f;
 static float AE_TRAIN_BRAKE_MAX_VOLUME = 9.0f;
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbf40 = 0.6f;
 static float AE_TRAIN_BRAKE_MIN_FREQUENCY = 0.68f;
 static float AE_TRAIN_BRAKE_MAX_FREQUENCY = 1.0f;
 static float AE_TRAIN_BRAKE_FREQUENCY_RANGE = AE_TRAIN_BRAKE_MAX_FREQUENCY - AE_TRAIN_BRAKE_MIN_FREQUENCY;
@@ -573,8 +601,13 @@ static float AE_TRAM_PITCH_ON_HILL = -0.35f;
 float gfCarriageFrequencyVariations[5] = {1.08f, 0.96f, 1.04f, 0.92f, 1.0f};
 static float AE_RC_HELI_MAX_VOL = -6.0f;
 static float AE_MAX_RC_ANGLE = 0.07f;
+// unused: nothing reads it, and Android has nothing there
+static float unk_8cbf70 = -0.02f;
 static float AE_RC_CAR_MIN_VOL = -8.0f;
 static float AE_RC_CAR_MAX_VOL = -5.0f;
+// unused: nothing reads these, and Android has nothing there
+static float unk_8cbf7c = 0.9f;
+static float unk_8cbf80 = 0.25f;
 static float unk_b6ba8c = AE_RC_CAR_MAX_VOL - AE_RC_CAR_MIN_VOL;
 static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
@@ -589,6 +622,9 @@ static float AE_HOVERCRAFT_MIN_FREQ = 0.8f;
 static float AE_HOVERCRAFT_MAX_FREQ = 1.15f;
 static float AE_HOVERCRAFT_FREQ_RANGE = AE_HOVERCRAFT_MAX_FREQ - AE_HOVERCRAFT_MIN_FREQ;
 static float AE_HOVERCRAFT_ANGLE_FREQ_ADJUST = 0.15f;
+// unused: nothing reads these, and Android has nothing there
+static float unk_8cbfc0 = 0.05f;
+static float unk_8cbfc4 = -9.0f;
 static float unk_8cbfc8 = -9.0f;
 static float AE_GOLFCART_MAX_VOL = -3.0f;
 static float unk_b6ba98 = AE_GOLFCART_MAX_VOL - unk_8cbfc8;
@@ -1444,12 +1480,6 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle *pVehicle, Int32 nVehic
     else
         *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - unk_8cbc28, fAbsGas);
 }
-
-static bool bDriveSkidOn = true;
-static bool bNonDriveSkidOn = true;
-static float fSkiddingFactor = 1.0f;
-static float fSpinningFactor = 1.0f;
-static float fLockedFactor = 1.2f;
 
 float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, int32 WheelState,
                                                            float fGasPedalAudioRevs, cTransmission *pTransmission,

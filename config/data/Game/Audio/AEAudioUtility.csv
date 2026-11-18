@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 85f084,src/Game/Audio/AEAudioUtility.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8a4670,src/Game/Audio/AEAudioUtility.cpp,_$S2,24,00
 8ad890,src/Game/Audio/AEAudioUtility.cpp,?gScriptBanksLookup@@3PAHA,120,00
+b610f0,src/Game/Audio/AEAudioUtility.cpp,?Frequency@@3T_LARGE_INTEGER@@A,440,00

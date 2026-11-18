@@ -38,3 +38,4 @@ b73710,src/Game/Core/Physical.cpp,?aColPoints@?1??ProcessCollisionSectorList@CPh
 b73c90,src/Game/Core/Physical.cpp,?$S13@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4IA,8,00
 b73c98,src/Game/Core/Physical.cpp,?aColPoints@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4PAVCColPoint@@A,1408,00
 b74218,src/Game/Core/Physical.cpp,?$S14@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,4,00
+b7421c,src/Game/Core/Physical.cpp,_MIN_HORIZONTAL_ACCEL,28,00

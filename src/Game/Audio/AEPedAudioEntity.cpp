@@ -72,33 +72,37 @@ static float AE_GAS_INC = 6.0f;
 static float AE_THRUST_DEC = 5.0f;
 static float AE_THRUST_INC = 15.0f;
 
-// More ranges worked out at startup (84c840 to 84c8c0), from values that only Service (4e2ee0) reads, which Android
-// has as literals. Only the values the ranges are made from are here.
-static float unk_8ae658 = 0.8f;
-static float unk_8ae65c = 1.2f;
-static float unk_b613bc = unk_8ae65c - unk_8ae658;
-static float unk_8ae668 = 0.8f;
-static float unk_8ae66c = 1.6f;
-static float unk_b613c0 = unk_8ae66c - unk_8ae668;
-static float unk_8ae67c = 0.8f;
-static float unk_8ae680 = 1.2f;
-static float unk_b613c4 = unk_8ae680 - unk_8ae67c;
-static float unk_8ae68c = 1.0f;
-static float unk_8ae690 = 1.6f;
-static float unk_b613c8 = unk_8ae690 - unk_8ae68c;
-static float unk_8ae69c = 0.5f;
-static float unk_b613cc = 1.0f - unk_8ae69c;
-
-// Service's other tuning values (8ae644 to 8ae6a4), also loads from .data where Android has literals
+// Service's other tuning values (8ae644 to 8ae6a4), also loads from .data where Android has literals, and more ranges
+// worked out at startup (84c840 to 84c8c0) from those only Service (4e2ee0) reads. They're defined in the original's
+// .data order; 8ae678, 8ae684, 8ae688, 8ae694 and 8ae698 are values nothing reads.
 static float unk_8ae644 = 0.5f;
 static float unk_8ae648 = 4.0f;
 static float unk_8ae64c = -6.0f;
 static float unk_8ae650 = -10.0f;
 static float unk_8ae654 = -17.0f;
+static float unk_8ae658 = 0.8f;
+static float unk_8ae65c = 1.2f;
+static float unk_b613bc = unk_8ae65c - unk_8ae658;
 static float unk_8ae660 = -16.0f;
 static float unk_8ae664 = -7.0f;
+static float unk_8ae668 = 0.8f;
+static float unk_8ae66c = 1.6f;
+static float unk_b613c0 = unk_8ae66c - unk_8ae668;
 static float unk_8ae670 = 5.0f;
 static float unk_8ae674 = 2.0f;
+static float unk_8ae678 = 4.0f;
+static float unk_8ae67c = 0.8f;
+static float unk_8ae680 = 1.2f;
+static float unk_b613c4 = unk_8ae680 - unk_8ae67c;
+static float unk_8ae684 = -4.0f;
+static float unk_8ae688 = -6.0f;
+static float unk_8ae68c = 1.0f;
+static float unk_8ae690 = 1.6f;
+static float unk_b613c8 = unk_8ae690 - unk_8ae68c;
+static float unk_8ae694 = 5.0f;
+static float unk_8ae698 = 2.0f;
+static float unk_8ae69c = 0.5f;
+static float unk_b613cc = 1.0f - unk_8ae69c;
 static float unk_8ae6a0 = -20.0f;
 static float unk_8ae6a4 = 0.7f;
 
