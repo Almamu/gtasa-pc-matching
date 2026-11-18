@@ -3375,11 +3375,19 @@ in the function's section after its code (8804 references), so they're placed al
   definitions, which change the code's symbol numbers (count-fragile), or a section made for them; neither is done yet.
 - **`.CRT$XCU`** goes with `.data` (the linker merges `.CRT` into it), in the order `$XCA`, `$XCU`, `$XCZ`: the
   entries are placed one by one like any other data, and LIBCMT's `$XCA`/`$XCZ` from its objects.
-- **The import tables** are the linker's, built from import libraries: the IAT at the start of `.rdata` (`asm/imports`),
-  the descriptors, lookup tables and names at 8a2004, and DELAYIMP's tables. The `--nonmatching` build already takes
-  them from the import libraries (ld's `.idata`), but in ld's order. Matching them needs a writer like `thunks.py`,
-  laying them out from the import libraries in Microsoft's order: libraries in the order their first function is in
-  the IAT, functions in the order of their first reference.
+- **The import tables** are the linker's, built from import libraries, and `tools/imports.py` writes them as it does
+  (since 2026-11-18, hd56): from the import libraries of `deps/` and `config/imports/*.def` (hints, ordinals, name
+  types) and `config/import-tables.csv`, a row per import in the order the linker met them (the hint/name table's) with
+  its slot in its DLL's IAT. The directory has the DLLs in the order of their first row, the IAT and lookup tables in
+  ASCII order of their names, and each DLL's name follows its first run of rows (KERNEL32's come in two, the C
+  runtime's after ole32's). Its two objects are the members of the library `imports` (`config/libraries.csv`), placed
+  by `config/libraries/imports-data.csv` as any library's data: the directory, lookup tables and names at 8a2004, and
+  the delay-load descriptors, lookup and bound tables, IAT (`.data`), DLL names (among `.rdata`'s strings) and module
+  handles (`.bss`). Two of the exe's tables aren't the linker's and stay asm: **the IAT** (`asm/imports`), as the
+  compact exe is a dump of the running game and the loader had put the addresses of the dumping machine's functions
+  there (Windows XP's `KERNEL32.dll` at 7c800000, `EAX.DLL` moved to 330000), and the delay-load hint/names at 8a1fa4,
+  whose padding after an odd-length name is `d` and `l`, not zero. The `--nonmatching` build leaves `imports.obj` out
+  and takes ld's `.idata` from the import libraries.
 - **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has the
   dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the order
   dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
@@ -3404,7 +3412,7 @@ in the function's section after its code (8804 references), so they're placed al
   [third-party.md](third-party.md)). `asm/rdata` went from 0x35d04 bytes to 0x93e9, and 1,935,642 bytes of text to
   about 260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the
   Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0: no `wmvcore.lib` in `deps/`), the import tables
-  (0x140d, which need a writer), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
+  (0x140d, which `imports.py` writes since, but for the dump's IAT), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
   with drafts, and data IDA gave no name.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
   whose data is around it.

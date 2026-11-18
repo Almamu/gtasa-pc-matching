@@ -3,14 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _sub_807C10:near
-extern sub_817508:near
-extern sub_818020:near
-extern sub_818041:near
-public __imp_DirectDrawCreateEx
-public __imp_DirectInput8Create
-public __imp_DSOUND_11
-public __imp_Direct3DCreate9
 public unk_8e3ee0
 public unk_8e3ee4
 public unk_8e3ee8
@@ -41,19 +33,7 @@ public _requestQueueHead
 public _requestQueueTail
 public _requestQueueSize
 public _streams
-_DATA segment byte public use32 'DATA'
-__imp_DirectDrawCreateEx:
-dd offset sub_818041
-db 00h,00h,00h,00h
-__imp_DirectInput8Create:
-dd offset sub_817508
-db 00h,00h,00h,00h
-__imp_DSOUND_11:
-dd offset sub_818020
-db 00h,00h,00h,00h
-__imp_Direct3DCreate9:
-dd offset _sub_807C10
-db 00h,00h,00h,00h,00h,00h,00h,00h
+_DATA segment para public use32 'DATA'
 unk_8e3ee0:
 db 00h,00h,00h,00h
 unk_8e3ee4:

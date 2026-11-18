@@ -23913,6 +23913,7 @@ rdata/008848f0_RwD3D9ShadeModeConvTable.asm
 rdata/008849e8_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d9convrt.asm
 rdata/00884a30_a__IdRenderwareRw36activeRwsdkSrcPlcoreBamemory_c2.asm
 rdata/00884c30_aD3d9_dll.asm
+rdata/00884c39_aC_1.asm
 rdata/00884c40_a__IdRenderwareRw3_11.asm
 rdata/00884f28_a__IdRenderwareRw3_21.asm
 rdata/00884f6a_nullString.asm
@@ -23930,6 +23931,7 @@ rdata/008852f0_unk_8852f0.asm
 rdata/00885650_aDinput8_dll.asm
 rdata/00885660.asm
 rdata/00885a70_aDsound_dll.asm
+rdata/00885a80_aDdraw_dll.asm
 rdata/00885a8c.asm
 rdata/00886ffc.asm
 rdata/0088700c_IID_IGraphBuilder.asm
@@ -23966,7 +23968,8 @@ rdata/0089b510_eh_frames_652f10.asm
 rdata/008a1dd8_eh_frames_7819ca.asm
 rdata/008a1e28_CT___R0_AVout_of_range_std___8_82123D.asm
 rdata/008a1ee4_d3d9_dll_import_table.asm
-imports/008a2004.asm
+rdata/008a1fa4_unk_8a1fa4.asm
+rdata/008a1fe4_d3d9_dll_dbiat.asm
 data/008a4000_xc_a.asm
 data/008a4008.asm
 data/008a4020.asm
@@ -24212,6 +24215,7 @@ data/008e2b24_a_dds.asm
 data/008e2b2c_R0_AVout_of_range_std___8.asm
 data/008e2b68_unk_8e2b68.asm
 data/008e3ebc_imp_DirectDrawCreateEx.asm
+data/008e3ee0_unk_8e3ee0.asm
 bss/008e4000_streamingThreadId.asm
 bss/00946750_unk_946750.asm
 bss/009601f0_unk_9601f0.asm
@@ -24551,8 +24555,10 @@ bss/00c980e0_unk_c980e0.asm
 bss/00c9a4c0_unk_c9a4c0.asm
 bss/00c9a638_unk_c9a638.asm
 bss/00c9a6bc_unk_c9a6bc.asm
+bss/00c9a6c0_unk_c9a6c0.asm
 bss/00c9a6f0_unk_c9a6f0.asm
 bss/00c9ab30_unk_c9ab30.asm
+bss/00c9abcc_unk_c9abcc.asm
 bss/00c9abd8_unk_c9abd8.asm
 bss/00c9abe0_unk_c9abe0.asm
 bss/00c9abec_unk_c9abec.asm
