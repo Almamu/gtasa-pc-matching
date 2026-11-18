@@ -1194,6 +1194,27 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd46, 2026-11-18) Unchanged (1/1), notes. Looked for a second integer 4 that would give the exception state's 4
+// (tv0 id 29: dropped at 13 in round one on the plain getters, coloured at 9 later) a long range, as the 5 has:
+// - The exe has no other 4 in this function. Its only `mov r, imm` of 4 is `mov ebx, 4`; no `push 4` (the pushed
+//   immediates are 0, 1.0f and PI), no `cmp`/`test`/`and` with 4 (the x87 tests are `test ah, 5`, `41h` and `1`), no
+//   shift. The 4s in `[r + 4]`, `lea r, [r + 4]` and `[r*4 + table]` are addresses and jump tables, not IL constants.
+// - Android's text and libGTASA's DWARF have none either. The integer constants are the doors (8, 9, 12h), m_nZFlag's
+//   0/1/2, the vehicle types (9, 5, quad bike 2), model 577, the anim ids and the exception states 0-7. The inlined
+//   helpers (GetMatrix, GetHeading, GetAnimId, GetPosition, GetRight, the CVector operators, CMatrix's constructor,
+//   operator*=, SetPosition, SetOrientation, the static ComputeCriticalBlendTime and GetAnimGroup,
+//   RunSpecialLockedDoor) add none: GetGroup and the member ComputeCriticalBlendTime (its `m_criticalBlendTimes[4]`)
+//   are calls (6e3c80), and RunSpecialLockedDoor's 0x20 is `shr edx, 5; test dl, 1`. The SDK macros' only integer is
+//   RtQuatConvertToMatrixMacro's flags, rwMATRIXTYPEORTHONORMAL & ~rwMATRIXINTERNALIDENTITY = 3.
+// - That 3 is how the GETIN branch's state 3 gets a register: `mov eax, 3`, then `mov byte ptr [esp + 2a4h], al` and
+//   rwNewMatrix's flags `mov [esp + 0c8h], eax` share one constant range. The GETOUT branch's flags store is the
+//   immediate `mov dword ptr [esp + 0cch], 3`. So the exe does share a state with another use of its value, but for 3,
+//   not 4, and both are already in this draft's IL.
+// So the 4 has no second use to lengthen it, and the lever stays a priority one (hd44's). The source order of the
+// switch's cases in libGTASA's rows is ALIGN (2165), LOCKED (2234), OPEN (2249), GETIN (2290), GETOUT (2350), CRAWLOUT
+// (2403), as Android's; this draft's LOCKED and second PULLOUT arm after CLOSE_OUTSIDE are its own. On the plain
+// getters, LOCKED moved back to second is 70/67 (67/64), Android's one PULLOUT arm 109/64 and both 111/67, with the
+// 4 (13 in round one), pAnim and tv1778 (both 30) unchanged in all three.
 // (hd44, 2026-11-18) Unchanged (1/1), notes. The two levers hd42's sets need, read in the IL (plain getters, 67/64):
 // - (a) The tie. tv1778 is the inlined ComputeCriticalBlendTime's `&m_vehicleAnimGroups[group]` (the exe's `lea ebx,
 //   [eax + m_vehicleAnimGroups]`, then `mov ecx, ebx` for GetGroup and 6e3c80) in the GETOUT case. Its order (415)

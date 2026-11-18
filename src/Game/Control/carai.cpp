@@ -711,6 +711,9 @@ void CCarAI::MellowOutChaseSpeedBoat(CVehicle *pVehicle)
 // care). Everything else VC10 differs from Steam in is the same GetPosition() pairing in the Sqrt distances (which
 // pointer each factor of a square subtracts, and their slots), at the same kind of sites as cl 13: so VC10 numbers the
 // four inlined copies by the same count, and the original's count differs in both compilers.
+// (dead, 2026-11-18) Re-measured: without the probes 8 bytes (41f137's slots). Android's `?:` for fStaticTimeToGetOut
+// (libGTASA's columns at 786 are its text's, not this if) moves another site: 24 bytes with all the probes, 9 to 58
+// with every subset of them, so it isn't kept.
 // FAKEMATCH (#2674): an invented identity inline; each call holds one c1 number and adds no code, which gives the
 // original's GetPosition() pairings in three of UpdateCarAI's Sqrt distances
 template <class T> inline T KeepIt(T x) { return x; }

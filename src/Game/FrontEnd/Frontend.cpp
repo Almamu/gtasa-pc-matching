@@ -2719,7 +2719,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
             if (m_field30 < 0)
             {
                 // the waypoint
-                if (CPad::GetPad(CurrentPadInUse)->CircleJustDown() ||
+                if (CPad::GetPad(CurrentPadInUse)->ButtonCircleJustDown() ||
                     (CPad::GetPad(CurrentPadInUse)->GetRightMouseButtonJustDown() &&
                      !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()) ||
                     (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['T'] &&
