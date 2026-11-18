@@ -50,9 +50,9 @@ bool8 CStats::m_byteB794D4;
 // ConstructStatLine, which inlines it. ConstructStatLine's registers follow several of its string literals' symbol numbers
 // mod 64 (docs/symptoms/2026-11-12-1349-*): in this order it matches with no pad, at 37 of 64 counts, with room for 1
 // more symbol ahead of it and 2 fewer.
-float CStats::StatTypesFloat[82];
+float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[223];
-float CStats::StatReactionValue[59];
+float CStats::StatReactionValue[MAX_REACTION_STATS];
 uint16 CStats::m_ThisStatIsABarChart;
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
@@ -126,8 +126,8 @@ void CStats::Init()
     for (i = 0; i < 223; i++)
         StatTypesInt[i] = 0;
 
-    SetStatValue(24, 569.0f);
-    SetStatValue(22, 100.0f);
+    SetStatValue(MAX_HEALTH, 569.0f);
+    SetStatValue(STAMINA, 100.0f);
 
     for (i = 0; i < 32; i++)
         PedsKilledOfThisType[i] = 0;
@@ -155,7 +155,7 @@ void CStats::Init()
 
 char *CStats::GetStatID(UInt16 index)
 {
-    if (index < 82)
+    if (index < MAX_FLOAT_STATS)
         sprintf(gString, "stat_f_%d", index);
     else
         sprintf(gString, "stat_i_%d", index);
@@ -165,14 +165,14 @@ char *CStats::GetStatID(UInt16 index)
 
 bool8 CStats::GetStatType(UInt16 index)
 {
-    if (index < 82)
+    if (index < MAX_FLOAT_STATS)
         return true;
     return false;
 }
 
 float CStats::GetStatValue(UInt16 index)
 {
-    if (index < 82)
+    if (index < MAX_FLOAT_STATS)
         return StatTypesFloat[index];
     return (float)StatTypesInt[index - 120];
 }
@@ -189,7 +189,7 @@ void CStats::IncrementStat(UInt16 index, float amount)
 {
     if (amount > 0.0f)
     {
-        if (index < 82)
+        if (index < MAX_FLOAT_STATS)
         {
             StatTypesFloat[index] += amount;
             if (IsStatCapped(index))
@@ -241,7 +241,7 @@ void CStats::DecrementStat(UInt16 index, float amount)
 {
     if (amount > 0.0f)
     {
-        if (index < 82)
+        if (index < MAX_FLOAT_STATS)
         {
             // Where this is inlined with a constant index (ProcessReactionStatsOnIncrement, UpdateFatAndMuscleStats), the
             // original keeps the clamped value on the x87 stack through the select and stores it once before the call.
@@ -270,7 +270,7 @@ void CStats::SetNewRecordStat(UInt16 index, float NewLevel)
 
 void CStats::SetStatValue(UInt16 index, float NewValue)
 {
-    if (index < 82)
+    if (index < MAX_FLOAT_STATS)
     {
         StatTypesFloat[index] = NewValue;
         CheckForStatsMessage();
@@ -551,10 +551,10 @@ float CStats::GetPercentageProgress()
 {
     float Percentage;
 
-    if (GetStatValue(1) == 0.0f)
+    if (GetStatValue(TOTAL_PROGRESS) == 0.0f)
         Percentage = 0.0f;
     else
-        Percentage = GetStatValue(0) * 100.0f / GetStatValue(1);
+        Percentage = GetStatValue(PROGRESS_MADE) * 100.0f / GetStatValue(TOTAL_PROGRESS);
 
     Percentage = MIN(100.0f, Percentage);
     return Percentage;
@@ -1247,14 +1247,14 @@ void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
 {
     switch (index)
     {
-    case 22:
-    case 225:
-        if (GetStatValue(165) < 0.0f)
-            DecrementStat(21, 23.0f);
+    case STAMINA:
+    case UNDERWATER_BREATH_STAMINA:
+        if (GetStatValue(ENERGY) < 0.0f)
+            DecrementStat(FAT, 23.0f);
         break;
-    case 165:
-        if (GetStatValue(165) > 1000.0f)
-            IncrementStat(21, GetStatValue(165) - 1000.0f);
+    case ENERGY:
+        if (GetStatValue(ENERGY) > 1000.0f)
+            IncrementStat(FAT, GetStatValue(ENERGY) - 1000.0f);
         break;
     }
 }
@@ -1291,9 +1291,9 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 {
     switch (index)
     {
-    case 165:
-        if (GetStatValue(165) < 0.0f)
-            DecrementStat(21, 23.0f);
+    case ENERGY:
+        if (GetStatValue(ENERGY) < 0.0f)
+            DecrementStat(FAT, 23.0f);
         break;
     }
 }
@@ -1473,7 +1473,7 @@ void CStats::LoadActionReactionStats()
 
 Int32 CStats::FindMaxNumberOfGroupMembers()
 {
-    float Respect = GetStatValue(64);
+    float Respect = GetStatValue(RESPECT_TOTAL);
     if (Respect < 10.0f)
         return 0;
     if (Respect < 60.0f)
@@ -1624,14 +1624,14 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
     // StatReactionValue: [42] STAT_TIMELIMIT_FAT_ADJUST, [23] STAT_DEC_FAT, [9] STAT_INC_BODY_MUSCLE,
     // [24] STAT_DEC_BODY_MUSCLE, [45] STAT_TIMELIMIT_MAX_HEALTH, [11] STAT_INC_MAX_HEALTH; stats 21 FAT, 23 BODY_MUSCLE
     // and 24 MAX_HEALTH
-    if (m_FatCounter > StatReactionValue[42] * 1000.0f)
+    if (m_FatCounter > StatReactionValue[STAT_TIMELIMIT_FAT_ADJUST] * 1000.0f)
     {
         m_FatCounter = 0;
 
-        if (GetStatValue(21) > 0.0f)
+        if (GetStatValue(FAT) > 0.0f)
         {
-            DecrementStat(21, StatReactionValue[23]);
-            IncrementStat(23, StatReactionValue[9]);
+            DecrementStat(FAT, StatReactionValue[STAT_DEC_FAT]);
+            IncrementStat(BODY_MUSCLE, StatReactionValue[STAT_INC_BODY_MUSCLE]);
 
             if (dispMessage == 1)
                 dispMessage = 2;
@@ -1639,24 +1639,24 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
                 dispMessage = 1;
 
             if (dispMessage == 1)
-                DisplayScriptStatUpdateMessage(0, 21, StatReactionValue[23]);
+                DisplayScriptStatUpdateMessage(0, FAT, StatReactionValue[STAT_DEC_FAT]);
             else
-                DisplayScriptStatUpdateMessage(1, 23, StatReactionValue[9]);
+                DisplayScriptStatUpdateMessage(1, BODY_MUSCLE, StatReactionValue[STAT_INC_BODY_MUSCLE]);
         }
         else
         {
-            DecrementStat(23, StatReactionValue[24]);
+            DecrementStat(BODY_MUSCLE, StatReactionValue[STAT_DEC_BODY_MUSCLE]);
             dispMessage = 3;
-            DisplayScriptStatUpdateMessage(0, 23, StatReactionValue[24]);
+            DisplayScriptStatUpdateMessage(0, BODY_MUSCLE, StatReactionValue[STAT_DEC_BODY_MUSCLE]);
         }
     }
     else
         m_FatCounter += CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10;
 
-    if (m_MaxHealthCounter > StatReactionValue[45] * 1000.0f)
+    if (m_MaxHealthCounter > StatReactionValue[STAT_TIMELIMIT_MAX_HEALTH] * 1000.0f)
     {
-        IncrementStat(24, StatReactionValue[11]);
-        DisplayScriptStatUpdateMessage(1, 24, StatReactionValue[11]);
+        IncrementStat(MAX_HEALTH, StatReactionValue[STAT_INC_MAX_HEALTH]);
+        DisplayScriptStatUpdateMessage(1, MAX_HEALTH, StatReactionValue[STAT_INC_MAX_HEALTH]);
         m_MaxHealthCounter = 0;
     }
     else
@@ -1665,13 +1665,13 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
 
 void CStats::UpdateStatsWhenSprinting()
 {
-    UpdateFatAndMuscleStats(StatReactionValue[30]);
+    UpdateFatAndMuscleStats(StatReactionValue[STAT_EXERCISE_RATE_SPRINT]);
 
-    if (m_SprintStaminaCounter > StatReactionValue[35] * 1000.0f)
+    if (m_SprintStaminaCounter > StatReactionValue[STAT_TIMELIMIT_SPRINT_STAMINA] * 1000.0f)
     {
         m_SprintStaminaCounter = 0;
-        IncrementStat(22, StatReactionValue[2]);
-        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[2]);
+        IncrementStat(STAMINA, StatReactionValue[STAT_INC_SPRINT_STAMINA]);
+        DisplayScriptStatUpdateMessage(1, STAMINA, StatReactionValue[STAT_INC_SPRINT_STAMINA]);
     }
     else
         m_SprintStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -1679,13 +1679,13 @@ void CStats::UpdateStatsWhenSprinting()
 
 void CStats::UpdateStatsWhenRunning()
 {
-    UpdateFatAndMuscleStats(StatReactionValue[31]);
+    UpdateFatAndMuscleStats(StatReactionValue[STAT_EXERCISE_RATE_RUN]);
 
-    if (m_RunningCounter > StatReactionValue[36] * 1000.0f)
+    if (m_RunningCounter > StatReactionValue[STAT_TIMELIMIT_RUNNING] * 1000.0f)
     {
         m_RunningCounter = 0;
-        IncrementStat(22, StatReactionValue[3]);
-        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[3]);
+        IncrementStat(STAMINA, StatReactionValue[STAT_INC_RUNNING]);
+        DisplayScriptStatUpdateMessage(1, STAMINA, StatReactionValue[STAT_INC_RUNNING]);
     }
     else
         m_RunningCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -1698,23 +1698,24 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
     // CYCLE_SKILL. PC takes the gas pedal's absolute value, and tests fIncMult before adding it
     if (CMaths::Abs(pBmx->m_fGasPedal) > 0.0f || bSprinting)
     {
-        UpdateFatAndMuscleStats(bSprinting ? StatReactionValue[27] : StatReactionValue[26]);
+        UpdateFatAndMuscleStats(bSprinting ? StatReactionValue[STAT_EXERCISE_RATE_CYCLE_SPRINT]
+                                           : StatReactionValue[STAT_EXERCISE_RATE_CYCLE]);
 
-        if (m_CycleStaminaCounter > StatReactionValue[33] * 1000.0f)
+        if (m_CycleStaminaCounter > StatReactionValue[STAT_TIMELIMIT_CYCLE_STAMINA] * 1000.0f)
         {
             m_CycleStaminaCounter = 0;
-            IncrementStat(22, StatReactionValue[0]);
-            DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[0]);
+            IncrementStat(STAMINA, StatReactionValue[STAT_INC_CYCLE_STAMINA]);
+            DisplayScriptStatUpdateMessage(1, STAMINA, StatReactionValue[STAT_INC_CYCLE_STAMINA]);
         }
         else
             m_CycleStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
     }
 
-    if (m_CycleSkillCounter > StatReactionValue[39] * 1000.0f)
+    if (m_CycleSkillCounter > StatReactionValue[STAT_TIMELIMIT_CYCLE_SKILL] * 1000.0f)
     {
         m_CycleSkillCounter = 0;
-        IncrementStat(230, StatReactionValue[6]);
-        DisplayScriptStatUpdateMessage(1, 230, StatReactionValue[6]);
+        IncrementStat(CYCLE_SKILL, StatReactionValue[STAT_INC_CYCLE_SKILL]);
+        DisplayScriptStatUpdateMessage(1, CYCLE_SKILL, StatReactionValue[STAT_INC_CYCLE_SKILL]);
     }
     else
     {
@@ -1739,24 +1740,25 @@ const float CYCLE_SKILL_INC_SPECIAL = 3.0f;
 void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
 {
     // StatReactionValue[29] and [28]: STAT_EXERCISE_RATE_SWIM_SPRINT and STAT_EXERCISE_RATE_SWIM
-    UpdateFatAndMuscleStats((bUnderWater || bSprinting) ? StatReactionValue[29] : StatReactionValue[28]);
+    UpdateFatAndMuscleStats((bUnderWater || bSprinting) ? StatReactionValue[STAT_EXERCISE_RATE_SWIM_SPRINT]
+                                                        : StatReactionValue[STAT_EXERCISE_RATE_SWIM]);
 
-    if (m_SwimStaminaCounter > StatReactionValue[34] * 1000.0f)
+    if (m_SwimStaminaCounter > StatReactionValue[STAT_TIMELIMIT_SWIM_STAMINA] * 1000.0f)
     {
         m_SwimStaminaCounter = 0;
-        IncrementStat(22, StatReactionValue[1]);
-        DisplayScriptStatUpdateMessage(1, 22, StatReactionValue[1]);
+        IncrementStat(STAMINA, StatReactionValue[STAT_INC_SWIM_STAMINA]);
+        DisplayScriptStatUpdateMessage(1, STAMINA, StatReactionValue[STAT_INC_SWIM_STAMINA]);
     }
     else
         m_SwimStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
 
     if (bUnderWater)  // no == true here
     {
-        if (m_SwimUnderWaterCounter > StatReactionValue[44] * 1000.0f)
+        if (m_SwimUnderWaterCounter > StatReactionValue[STAT_TIMELIMIT_BREATH_UNDERWATER] * 1000.0f)
         {
             m_SwimUnderWaterCounter = 0;
-            IncrementStat(UNDERWATER_BREATH_STAMINA, StatReactionValue[10]);
-            DisplayScriptStatUpdateMessage(1, UNDERWATER_BREATH_STAMINA, StatReactionValue[10]);
+            IncrementStat(UNDERWATER_BREATH_STAMINA, StatReactionValue[STAT_INC_BREATH_UNDERWATER]);
+            DisplayScriptStatUpdateMessage(1, UNDERWATER_BREATH_STAMINA, StatReactionValue[STAT_INC_BREATH_UNDERWATER]);
         }
         else
             m_SwimUnderWaterCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -1766,14 +1768,14 @@ void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
 void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
 {
     CAutomobile *pCar = NULL;
-    if (pVehicle->GetBaseVehicleType() == 0)
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         pCar = (CAutomobile *)pVehicle;
 
-    if (m_DrivingCounter > StatReactionValue[37] * 1000.0f)
+    if (m_DrivingCounter > StatReactionValue[STAT_TIMELIMIT_DRIVING_SKILL] * 1000.0f)
     {
         m_DrivingCounter = 0;
-        IncrementStat(160, StatReactionValue[4]);
-        DisplayScriptStatUpdateMessage(1, 160, StatReactionValue[4]);
+        IncrementStat(DRIVING_SKILL, StatReactionValue[STAT_INC_DRIVING_SKILL]);
+        DisplayScriptStatUpdateMessage(1, DRIVING_SKILL, StatReactionValue[STAT_INC_DRIVING_SKILL]);
     }
     else
     {
@@ -1787,15 +1789,15 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
 
 void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
 {
-    if (pVehicle->GetBaseVehicleType() == 0)
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
 
-        if (m_FlyingCounter > StatReactionValue[38] * 1000.0f)
+        if (m_FlyingCounter > StatReactionValue[STAT_TIMELIMIT_FLYING_SKILL] * 1000.0f)
         {
             m_FlyingCounter = 0;
-            IncrementStat(FLYING_SKILL, StatReactionValue[5]);
-            DisplayScriptStatUpdateMessage(1, FLYING_SKILL, StatReactionValue[5]);
+            IncrementStat(FLYING_SKILL, StatReactionValue[STAT_INC_FLYING_SKILL]);
+            DisplayScriptStatUpdateMessage(1, FLYING_SKILL, StatReactionValue[STAT_INC_FLYING_SKILL]);
         }
         else if (pCar->nNoOfContactWheels == 0)
         {
@@ -1810,11 +1812,11 @@ void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
 
 void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
 {
-    if (m_BikeCounter > StatReactionValue[40] * 1000.0f)
+    if (m_BikeCounter > StatReactionValue[STAT_TIMELIMIT_MOTORBIKE_SKILL] * 1000.0f)
     {
         m_BikeCounter = 0;
-        IncrementStat(BIKE_SKILL, StatReactionValue[7]);
-        DisplayScriptStatUpdateMessage(1, BIKE_SKILL, StatReactionValue[7]);
+        IncrementStat(BIKE_SKILL, StatReactionValue[STAT_INC_MOTORBIKE_SKILL]);
+        DisplayScriptStatUpdateMessage(1, BIKE_SKILL, StatReactionValue[STAT_INC_MOTORBIKE_SKILL]);
     }
     else
     {
@@ -1841,23 +1843,24 @@ const float MOTORBIKE_STD_STAT_SPEED_MIN = 0.1f;
 void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
 {
     int32 nStatIndex = CWeaponInfo::GetSkillStatIndex((eWeaponType)nWeaponType);
-    int32 nWeaponIndex = nStatIndex - 69;  // WEAPONTYPE_PISTOL_SKILL
+    int32 nWeaponIndex = nStatIndex - WEAPONTYPE_PISTOL_SKILL;
     float fOldSkill = GetStatValue(nStatIndex);
 
     if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < 1000.0f)
     {
         // the skill's STAT_INC_*_SKILL and STAT_TIMELIMIT_*_SKILL rows, by weapon index here where Android counts back
         // from nStatIndex (- 57 and - 23), and the miss first
-        IncrementStat(nStatIndex, StatReactionValue[nWeaponIndex + 12]);
+        IncrementStat(nStatIndex, StatReactionValue[nWeaponIndex + STAT_INC_PISTOL_SKILL]);
 
         if (m_LastWeaponTypeFired != nWeaponIndex)
         {
             m_WeaponCounter = 0;
             m_LastWeaponTypeFired = nWeaponIndex;
         }
-        else if (m_WeaponCounter > StatReactionValue[nWeaponIndex + 46])
+        else if (m_WeaponCounter > StatReactionValue[nWeaponIndex + STAT_TIMELIMIT_PISTOL_SKILL])
         {
-            DisplayScriptStatUpdateMessage(1, nStatIndex, StatReactionValue[nWeaponIndex + 12] * m_WeaponCounter);
+            DisplayScriptStatUpdateMessage(1, nStatIndex,
+                                           StatReactionValue[nWeaponIndex + STAT_INC_PISTOL_SKILL] * m_WeaponCounter);
             m_WeaponCounter = 0;
         }
         else
@@ -1867,17 +1870,17 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
 
 void CStats::UpdateStatsWhenFighting()
 {
-    UpdateFatAndMuscleStats(StatReactionValue[32]);
+    UpdateFatAndMuscleStats(StatReactionValue[STAT_EXERCISE_RATE_FIGHT]);
 }
 
 void CStats::UpdateStatsOnRespawn()
 {
-    if (m_DeathCounter > StatReactionValue[57])
+    if (m_DeathCounter > StatReactionValue[STAT_TIMELIMIT_DEATH_HEALTH])
     {
-        if (GetStatValue(24) > 400.0f)
+        if (GetStatValue(MAX_HEALTH) > 400.0f)
         {
-            IncrementStat(24, StatReactionValue[25]);
-            DisplayScriptStatUpdateMessage(0, 24, StatReactionValue[25]);
+            IncrementStat(MAX_HEALTH, StatReactionValue[STAT_DEC_MAX_HEALTH]);
+            DisplayScriptStatUpdateMessage(0, MAX_HEALTH, StatReactionValue[STAT_DEC_MAX_HEALTH]);
         }
         m_DeathCounter = 0;
     }
@@ -1889,10 +1892,10 @@ void CStats::UpdateStatsAddToHealth(uint32 nAdd)
 {
     m_AddToHealthCounter += nAdd;
 
-    if (m_AddToHealthCounter > StatReactionValue[58])
+    if (m_AddToHealthCounter > StatReactionValue[STAT_TIMELIMIT_ADD_TO_HEALTH])
     {
-        IncrementStat(24, StatReactionValue[11]);
-        DisplayScriptStatUpdateMessage(1, 24, StatReactionValue[11]);
+        IncrementStat(MAX_HEALTH, StatReactionValue[STAT_INC_MAX_HEALTH]);
+        DisplayScriptStatUpdateMessage(1, MAX_HEALTH, StatReactionValue[STAT_INC_MAX_HEALTH]);
         m_AddToHealthCounter = 0;
     }
 }
