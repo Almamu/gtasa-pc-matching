@@ -14,11 +14,14 @@ config/aliases/ row or the map to the asm's label, and the section's start is th
 nothing aliases is looked for by its bytes in what asm/ has, its relocations filled in where they go outside it, and
 taken where they're found once (a .CRT$XCU entry by its initialiser). Then its bytes are compared with the original's,
 each relocation's target worked out as the link would (a placed function's section from the map, another data
-section's start, an alias or a label), and a .bss section only has to fall inside the asm's .bss. A COMDAT many objects
-have (a string, a __real@, a vtable) is one section, and so is a function's EH table, with its function's.
+section's start, an alias or a label), and a .bss section only has to fall inside the asm's .bss. A section with a
+symbol the build sends elsewhere than the rest differs (its order isn't the original's), and two found on the same bytes
+both count as on another's. A COMDAT many objects have (a string, a __real@, a vtable) is one section, and so is a
+function's EH table, with its function's.
 
 What's printed: the compiled sections by kind, found with the original's bytes, found but different (a header's
-constants in another order, a table whose source isn't right yet), found where asm/ no longer is (placed already), or
+constants in another order, a table whose source isn't right yet), found on another's bytes, found where asm/ no
+longer is (placed already), or
 not found (what the original doesn't have where the source has it: a header constant block no file's row places); then,
 per output section, how many of the bytes asm/ still has they define, what's left by the kind of label the asm has
 there (imports for asm/imports, the linker's), and the order: of the sections found, how many would be in the
@@ -285,6 +288,7 @@ def main():
         return names.get(name)
 
     bases = {}
+    elsewhere = {}
 
     def symbol_address(entry, index):
         """Where the link sends a symbol: by the name the readied object gives it (a funclet's table is
@@ -317,6 +321,8 @@ def main():
                     voters[id(entry)] += 1
         if votes:
             bases[key] = (votes.most_common(1)[0][0], "aliased")
+            # a symbol the build sends elsewhere than the rest says the section's order isn't the original's
+            elsewhere[key] = sum(votes.values()) - votes.most_common(1)[0][1]
             # the copy compared is one the build sends somewhere, as only that one's names are the link's
             entries.sort(key=lambda entry: -voters[id(entry)])
     def target(entry, index):
@@ -383,6 +389,9 @@ def main():
             inside = asm_range(base) or asm_range(base + size - 1)
             results[key] = ("outside" if inside is None else "straddles", base, how, 0)
             continue
+        if elsewhere.get(key):
+            results[key] = ("differ", base, how, 0, f"{elsewhere[key]} of its symbols go elsewhere")
+            continue
         if section["flags"] & coff.UNINITIALIZED:
             results[key] = ("match" if not initialised(base) else "differ", base, how, 0 if not initialised(base) else size)
             continue
@@ -411,6 +420,17 @@ def main():
         status = "match" if not differ else "differ"
         results[key] = (status, base, how, differ, unresolved) if unresolved else (status, base, how, differ)
 
+    # two sections found on the same bytes can't both be right (a .bss section is only checked for where it is)
+    found = sorted((result[1], key) for key, result in results.items() if result[0] == "match")
+    end, last = 0, None
+    for base, key in found:
+        size = sections[key][0]["size"]
+        if base < end:
+            results[key] = ("overlaps",) + results[key][1:]
+            results[last] = ("overlaps",) + results[last][1:]
+        if base + size > end:
+            end, last = base + size, key
+
     # coverage, by output section and kind
     covered = {}
     by_kind = collections.defaultdict(lambda: collections.Counter())
@@ -431,10 +451,11 @@ def main():
             counts[entries[0]["kind"]]["unlocated"] += 1
 
     label_starts = [a for a, _ in labels]
-    print("compiled data sections, by kind: found and the same / differ / outside asm/ / not found")
+    print("compiled data sections, by kind: found and the same / differ / on another's bytes / outside asm/ / not found")
     for kind in sorted(counts):
         c = counts[kind]
-        print(f"  {kind:13} {c['match']:6} {c['differ']:6} {c['outside'] + c['straddles']:6} {c['unlocated']:6}")
+        print(f"  {kind:13} {c['match']:6} {c['differ']:6} {c['overlaps']:6} {c['outside'] + c['straddles']:6} "
+              f"{c['unlocated']:6}")
     print()
     total_asm = total_covered = 0
     for out in DATA_SECTIONS:
@@ -509,7 +530,8 @@ def main():
             if result[0] == "match" or (only_differ and result[0] != "differ"):
                 continue
             where = f" at {result[1]:x} ({result[2]})" if len(result) > 1 else ""
-            extra = f", {result[3]} bytes differ" if result[0] == "differ" else ""
+            extra = f", {result[3]} bytes differ" if result[0] == "differ" and not isinstance(result[-1], str) else \
+                f", {result[-1]}" if isinstance(result[-1], str) else ""
             print(f"{result[0]}{where}{extra}: {entry['stem']} section {entry['index'] + 1} {key[1] if key[0] != entry['stem'] else ''}")
 
 
