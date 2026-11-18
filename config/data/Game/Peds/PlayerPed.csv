@@ -38,3 +38,4 @@ address,source,symbol,size,fill
 8d24e4,src/Game/Peds/PlayerPed.cpp,?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,4,00
 8d24e8,src/Game/Peds/PlayerPed.cpp,?SCOPE_RANGE_BASE@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,4,00
 8d24ec,src/Game/Peds/PlayerPed.cpp,?PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT@?CE@??SetRealMoveAnim@CPlayerPed@@QAEXXZ@4MA,4,00
+c0bc08,src/Game/Peds/PlayerPed.cpp,?abTempNeverLeavesGroup@@3PA_NA,40,00

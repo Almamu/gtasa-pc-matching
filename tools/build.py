@@ -56,6 +56,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
+import imports
 import libraries
 import thunks
 import vc7
@@ -891,7 +892,8 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     }
     imported = thunks.read()
     thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
-    slots = libraries.slots()
+    library_rows = linked_library_rows(fixed)
+    slots = libraries.slots(library_rows)
     slot_starts = sorted(slots)
     file_starts = sorted(int(os.path.basename(path)[:8], 16) for path in files)
     data = read_data()
@@ -982,8 +984,18 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     for row in read_rows(LABELS):
         if row["base"] in bases:
             lines.append(f'"{row["label"]}" = {row["base"]} + {row["offset"]};')
-    lines += libraries.labels()
+    lines += libraries.labels(library_rows)
     return lines
+
+
+def linked_library_rows(fixed):
+    """The library rows a link places: in the non-matching build, not the import tables imports.py writes, as ld writes
+    its own from the import libraries there (the delay-load ones are still placed, as ld has none)."""
+    rows = libraries.read()
+    if fixed:
+        return rows
+    return {address: row for address, row in rows.items()
+            if (row["library"], row["member"]) != (imports.LIBRARY, imports.TABLES)}
 
 
 def draft_compile(rows, fixed):
@@ -1016,7 +1028,7 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source])
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     os.makedirs(OBJ, exist_ok=True)
-    library_objects = libraries.write()
+    library_objects = libraries.write(linked_library_rows(fixed))
     script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
     with open(script, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
