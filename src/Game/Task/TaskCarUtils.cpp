@@ -1194,6 +1194,19 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd22, 2026-11-18) Unchanged (1/1), notes. Why the eax store comes with pVehPos's prio (symptom 2026-11-18-0203): cl
+// replaces a 0 on the path into the then-arm of `if (!x)` with x's register when x is a variable at the test, and
+// `&m_pMat->GetTranslate()` ahead of the test turns m_pMat into one. That's before register allocation (the scheduler's
+// log already has `mov [esp + 28h], eax`). The else-arm of `if (m_pMat)` with a non-empty then-arm, a ternary and the
+// getter all store the immediate. But every select spelling with no pointer definition in the non-null arm (the prio
+// hd16 needs) is that `!x` then-arm, so the two can't be split: in 24 small forms prio 13 always came with eax, prio 9
+// always with the immediate. Measured here, none better than 1: the plain getter, a `const CVector &`, a getter
+// pointer, an if/else and a ternary (10/3); the null address first and `if (m_pMat)` for the other (10/10, the arms the
+// other way round); a pointer copied in the then-arm (68-77); the address before fSidePos and the test after it (13);
+// GetRight().z named before the select (12-17); GetRight in both arms of an if/else (17-239); the plain getter with
+// fMinHeight or fOriginalHeight declared elsewhere or split in two (10-43); `HasFullTransform()` with an empty
+// then-arm (8). So the original's water select is most likely the getter (its null path an else), and the priority
+// comes from somewhere else, as hd16's last paragraph says.
 // (hd16, 2026-11-18) rank-drafts 24 -> 1, and 10 -> 1 with --registers --stack. One instruction is left: the null-matrix
 // arm of fMinHeight's GetRight() stores its z as `mov [esp + 28h], eax` (eax, the matrix pointer, known to be 0 there)
 // where the original has `mov dword ptr [esp + 28h], 0`, which moves the rest of the function by 4 bytes. Two of the
