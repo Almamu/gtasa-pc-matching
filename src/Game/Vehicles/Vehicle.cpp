@@ -2632,7 +2632,7 @@ void CVehicle::SetupRender()
                 m_colour1 = 1;
         }
         else
-            CStreaming::RequestTxd(m_newRemapTxdIndex, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(m_newRemapTxdIndex + RESOURCE_ID_TXD, STRFLAG_FORCE_LOAD);
     }
     else
     {

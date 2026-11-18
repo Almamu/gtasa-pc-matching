@@ -562,7 +562,7 @@ void CRadar::RequestMapSection(int32 x, int32 y)
     {
         int32 tex = x + y * 12;
         if (gRadarTextures[tex] != -1)
-            CStreaming::RequestTxd(gRadarTextures[tex], 10);
+            CStreaming::RequestModel(gRadarTextures[tex] + RESOURCE_ID_TXD, 10);
     }
 }
 
@@ -572,7 +572,7 @@ void CRadar::RemoveMapSection(int32 x, int32 y)
     {
         int32 tex = x + y * 12;
         if (gRadarTextures[tex] != -1)
-            CStreaming::RemoveTxd(gRadarTextures[tex]);
+            RemoveTxd(gRadarTextures[tex]);
     }
 }
 

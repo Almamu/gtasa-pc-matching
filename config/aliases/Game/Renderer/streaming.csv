@@ -58,7 +58,7 @@ name,label
 ?RemoveThisPed@CTheScripts@@SAXPAVCPed@@@Z,_ZN11CTheScripts13RemoveThisPedEP4CPed
 ?RequestModel@CStreaming@@SAXHH@Z,_ZN10CStreaming12RequestModelEii
 ?RequestModelStream@CStreaming@@SAXH@Z,_ZN10CStreaming18RequestModelStreamEi
-?RequestTxd@CStreaming@@SAXHH@Z,?RequestTxd@CStreaming@@QAEXII@Z
+?RequestTxd@@YAXHH@Z,?RequestTxd@CStreaming@@QAEXII@Z
 ?SortBasedOnUsage@CLoadedCarGroup@@QAEXXZ,sub_611e10
 ?StopPadsShaking@CPad@@SAXXZ,_ZN4CPad15StopPadsShakingEv
 ?StreamCopModels@CStreaming@@SAXH@Z,_ZN10CStreaming15StreamCopModelsEi

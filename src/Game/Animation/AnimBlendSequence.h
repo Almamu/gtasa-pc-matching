@@ -50,7 +50,10 @@ public:
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
-    // the name is ours; Android has IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK)
+    // FAKEMATCH (#3258): libGTASA's CAnimBlendSequence has no such member; the DWARF and Android's text test
+    // IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK) in place, as every other caller now does. CAnimBlendHierarchy::MoveMemory
+    // (4cf800) alone still needs it: IsFlagSet there (with or without `i` at the top, as libGTASA declares it) is
+    // 57 bytes off and the bitfield read in place 40, both in the copy loop's registers
     bool KeyFramesInBlock() { return m_bKeyFramesInBlock; }
     void SetName(const char *pName);
     void SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem);

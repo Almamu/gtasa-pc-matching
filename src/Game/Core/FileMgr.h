@@ -3,6 +3,11 @@
 
 #include "dma.h"
 
+// windows.h defines this as a macro, and a file can include it before this header
+#ifdef GetCurrentDirectory
+#undef GetCurrentDirectory
+#endif
+
 class CFileMgr
 {
 public:
@@ -35,8 +40,8 @@ public:
     static int32 IsDVDDualLayer() { return ms_dualLayer; }
     // declared without a body in Android; streaming.cpp's copy (407050) follows IsDVDDualLayer's
     static uint32 GetDVDLayer1Start() { return ms_layerStart; }
-    // Android's GetCurrentDirectory, which windows.h's macro would rename; UserTracks.cpp has the copy (4f2f70)
-    static char *GetDirName() { return ms_dirName; }
+    // declared without a body in Android; UserTracks.cpp has the copy (4f2f70)
+    static char *GetCurrentDirectory() { return ms_dirName; }
     static int32 ms_dualLayer;
     static uint32 ms_layerStart;
 

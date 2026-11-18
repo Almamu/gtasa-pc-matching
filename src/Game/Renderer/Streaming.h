@@ -222,8 +222,6 @@ public:
     static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
     static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }
     static uint32 GetCollisionFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_COL); }
-    static void RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
-    static void RemoveTxd(int32 index) { RemoveModel(index + RESOURCE_ID_TXD); }
     static void RequestIpl(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IPL, flags); }
     static void RemoveIpl(int32 index) { RemoveModel(index + RESOURCE_ID_IPL); }
     static uint32 GetIplFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_IPL); }
@@ -329,3 +327,10 @@ public:
     static bool m_bStreamHarvesterModelsThisFrame;
     static CLoadedCarGroup ms_vehiclesLoaded;
 };
+
+// FAKEMATCH (#3258): placeholder names, as free functions: libGTASA's CStreaming declares neither (mobile streams
+// no txds), but the exe has both, RequestModel calling RequestTxd's copy (407100) and ProcessLoadingChannel and
+// CRadar::RemoveMapSection calling RemoveTxd's (40c180). RemoveTxd's body written in place is 14 bytes off in
+// RemoveMapSection and 211 in ProcessLoadingChannel; RequestTxd's matched in place in its other callers
+inline void RequestTxd(int32 index, int32 flags) { CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags); }
+inline void RemoveTxd(int32 index) { CStreaming::RemoveModel(index + RESOURCE_ID_TXD); }

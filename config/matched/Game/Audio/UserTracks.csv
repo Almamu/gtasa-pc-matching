@@ -5,7 +5,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4f2f40,src/Game/Audio/UserTracks.cpp,?move@?$char_traits@D@std@@SAPADPADPBDI@Z,matching,16,90,,,,
 4f2f50,src/Game/Audio/UserTracks.cpp,??2@YAPAXIPAX@Z,matching,16,90,,,,
 4f2f60,src/Game/Audio/UserTracks.cpp,?SetScanState@CUserTracksStuff@@QAEXH@Z,matching,16,90,,,,
-4f2f70,src/Game/Audio/UserTracks.cpp,?GetDirName@CFileMgr@@SAPADXZ,matching,16,90,,,,
+4f2f70,src/Game/Audio/UserTracks.cpp,?GetCurrentDirectory@CFileMgr@@SAPADXZ,matching,16,90,,,,
 4f2f80,src/Game/Audio/UserTracks.cpp,??0CUserTracksStuff@@QAE@XZ,matching,32,90,,,,
 4f2fa0,src/Game/Audio/UserTracks.cpp,??1CUserTracksStuff@@QAE@XZ,matching,16,90,,,,
 4f2fb0,src/Game/Audio/UserTracks.cpp,?Func4f2fb0@CUserTracksStuff@@QAEXXZ,matching,32,90,,,,

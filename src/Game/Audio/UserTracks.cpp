@@ -505,9 +505,9 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
         return 0;
     }
 
-    char *pPath = new char[lstrlenA(CFileMgr::GetDirName()) + 15];
+    char *pPath = new char[lstrlenA(CFileMgr::GetCurrentDirectory()) + 15];
 
-    lstrcpyA(pPath, CFileMgr::GetDirName());
+    lstrcpyA(pPath, CFileMgr::GetCurrentDirectory());
     lstrcatA(pPath, "\\User Tracks\\");
     Int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
     delete[] pPath;

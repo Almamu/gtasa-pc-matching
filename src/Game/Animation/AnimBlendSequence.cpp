@@ -130,7 +130,7 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
             DecompressAnimTranslationVector(pKeys[i].m_vecTranslation, pCompKeys[i].m_vecTranslation);
         }
 
-        if (!KeyFramesInBlock())
+        if (!IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
             CMemoryMgr::Free(m_pKeyFrames);
         m_pKeyFrames = (uint8 *)pKeys;
     }
@@ -150,7 +150,7 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
             pKeys[i].m_fDeltaTime = DecompressKeyframeTimeFloat(pCompKeys[i].m_fDeltaTime);
         }
 
-        if (!KeyFramesInBlock())
+        if (!IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
             CMemoryMgr::Free(m_pKeyFrames);
         m_pKeyFrames = (uint8 *)pKeys;
     }
@@ -194,7 +194,7 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
             CompressAnimTranslationVector(pCompKeys[i].m_vecTranslation, pKeys[i].m_vecTranslation);
         }
 
-        if (!KeyFramesInBlock())
+        if (!IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
             CMemoryMgr::Free(m_pKeyFrames);
         m_pKeyFrames = (uint8 *)pCompKeys;
     }
@@ -214,7 +214,7 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
             pCompKeys[i].m_fDeltaTime = CompressKeyframeTimeFloat(pKeys[i].m_fDeltaTime);
         }
 
-        if (!KeyFramesInBlock())
+        if (!IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
             CMemoryMgr::Free(m_pKeyFrames);
         m_pKeyFrames = (uint8 *)pCompKeys;
     }
@@ -228,7 +228,7 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
 
 bool CAnimBlendSequence::MoveMemory()
 {
-    if (!KeyFramesInBlock())
+    if (!IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK))
     {
         if (m_pKeyFrames)
         {
