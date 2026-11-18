@@ -8,6 +8,10 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/color.h"
 
+// the triangle skip mask that processes every triangle (else only those whose index & 7 equals the mask) (name ours,
+// not the original's (unconfirmed))
+#define PLANTMGR_PROCESS_ALL_TRIS 0xFAFAFAFA
+
 class CAtomicModelInfo;
 class CEntity;
 class CPlantLocTri;

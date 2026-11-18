@@ -248,17 +248,17 @@ void CPPTriPlantBuffer::Flush()
 
         switch (m_plantModelsSet)
         {
-        case 0:
-            plantModels = m_pPlantModelsTab[0];
+        case PPPLANTBUF_MODEL_SET0:
+            plantModels = m_pPlantModelsTab[PPPLANTBUF_MODEL_SET0];
             break;
-        case 1:
-            plantModels = m_pPlantModelsTab[1];
+        case PPPLANTBUF_MODEL_SET1:
+            plantModels = m_pPlantModelsTab[PPPLANTBUF_MODEL_SET1];
             break;
-        case 2:
-            plantModels = m_pPlantModelsTab[2];
+        case PPPLANTBUF_MODEL_SET2:
+            plantModels = m_pPlantModelsTab[PPPLANTBUF_MODEL_SET2];
             break;
-        case 3:
-            plantModels = m_pPlantModelsTab[3];
+        case PPPLANTBUF_MODEL_SET3:
+            plantModels = m_pPlantModelsTab[PPPLANTBUF_MODEL_SET3];
             break;
         default:
             plantModels = NULL;
@@ -276,7 +276,7 @@ void CPPTriPlantBuffer::Flush()
 
 PPTriPlant *CPPTriPlantBuffer::GetPPTriPlantPtr(int32 amountToAdd)
 {
-    if (m_currentIndex + amountToAdd > 32)
+    if (m_currentIndex + amountToAdd > PPTRIPLANT_BUFFER_SIZE)
         Flush();
 
     return &m_Buffer[m_currentIndex];
@@ -297,7 +297,7 @@ void CPPTriPlantBuffer::IncreaseBufferIndex(int32 pipeMode, int32 amount)
         return;
 
     m_currentIndex += amount;
-    if (m_currentIndex >= 32)
+    if (m_currentIndex >= PPTRIPLANT_BUFFER_SIZE)
         Flush();
 }
 

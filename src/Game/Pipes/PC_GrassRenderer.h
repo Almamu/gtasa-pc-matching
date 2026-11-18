@@ -37,10 +37,22 @@ public:
     static void SetCurrentScanCode(uint16 currScanCode);
 };
 
+// The plant model sets (CPPTriPlantBuffer's m_pPlantModelsTab), from the DWARF (an anonymous enum)
+enum
+{
+    PPPLANTBUF_MODEL_SET0,
+    PPPLANTBUF_MODEL_SET1,
+    PPPLANTBUF_MODEL_SET2,
+    PPPLANTBUF_MODEL_SET3,
+};
+
+// the plants CPPTriPlantBuffer holds before it draws them (name ours, not the original's (unconfirmed))
+#define PPTRIPLANT_BUFFER_SIZE 32
+
 class CPPTriPlantBuffer
 {
     int32 m_currentIndex;
-    PPTriPlant m_Buffer[32];
+    PPTriPlant m_Buffer[PPTRIPLANT_BUFFER_SIZE];
     int32 m_plantModelsSet;
     RpAtomic **m_pPlantModelsTab[4];
 
@@ -50,7 +62,7 @@ public:
     CPPTriPlantBuffer()
     {
         m_currentIndex = 0;
-        SetPlantModelsSet(0);
+        SetPlantModelsSet(PPPLANTBUF_MODEL_SET0);
         for (int32 i = 0; i < 4; i++)
             m_pPlantModelsTab[i] = NULL;
     }

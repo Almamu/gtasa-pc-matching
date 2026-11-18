@@ -130,7 +130,7 @@ bool8 CPlantMgr::PreUpdateOnceForNewCameraPos(const CVector &newCameraPos)
 
     _ColEntityCache_Update(newCameraPos, false);
 
-    _UpdateLocTris(newCameraPos, 0xFAFAFAFA);
+    _UpdateLocTris(newCameraPos, PLANTMGR_PROCESS_ALL_TRIS);
 
     return true;
 }
@@ -241,21 +241,21 @@ void CPlantMgr::Render()
     {
         RwTexture **ppTextures = PC_PlantSlotTextureTab[slot];
         CPlantLocTri *pLocTri = m_CloseLocTriListHead[slot];
-        int32 ePlantModelSet = 0;
+        int32 ePlantModelSet = PPPLANTBUF_MODEL_SET0;
 
         switch (slot)
         {
         case 0:
-            ePlantModelSet = 0;
+            ePlantModelSet = PPPLANTBUF_MODEL_SET0;
             break;
         case 1:
-            ePlantModelSet = 1;
+            ePlantModelSet = PPPLANTBUF_MODEL_SET1;
             break;
         case 2:
-            ePlantModelSet = 2;
+            ePlantModelSet = PPPLANTBUF_MODEL_SET2;
             break;
         case 3:
-            ePlantModelSet = 3;
+            ePlantModelSet = PPPLANTBUF_MODEL_SET3;
             break;
         }
 
@@ -545,7 +545,7 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_RemoveLocTris(CPlantColEntEnt
             }
         }
 
-        if (iTriProcessSkipMask != 0xFAFAFAFA)
+        if (iTriProcessSkipMask != PLANTMGR_PROCESS_ALL_TRIS)
         {
             if (iTriProcessSkipMask != (i & 7))
                 continue;
@@ -596,7 +596,7 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_AddLocTris(CPlantColEntEntry 
 
     for (int32 i = colStartIndex; i <= colEndIndex; i++)
     {
-        if (iTriProcessSkipMask != 0xFAFAFAFA)
+        if (iTriProcessSkipMask != PLANTMGR_PROCESS_ALL_TRIS)
         {
             if (iTriProcessSkipMask != (i & 7))
                 continue;
