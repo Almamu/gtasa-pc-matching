@@ -15,13 +15,23 @@ typedef struct
     CAESound *SoundPtr;
 } tWaterCannonSound;
 
+// The water cannon sound indices, from libGTASA's AEWaterCannonAudioEntity.h:26.
+enum
+{
+    AE_WATER_CANNON_SQUIRT_1,
+    AE_WATER_CANNON_SQUIRT_2,
+    AE_WATER_CANNON_SPLASH_1,
+    AE_WATER_CANNON_SPLASH_2,
+    AE_WATER_CANNON_MAX,
+};
+
 class CAEWaterCannonAudioEntity : public CAEAudioEntity
 {
     Bool8 m_bInitialised;
     Bool8 m_bCurrentlySplashing;
     CVector m_vSplashPosition;
     float m_fSplashStrength;
-    tWaterCannonSound m_WaterCannonSounds[4];
+    tWaterCannonSound m_WaterCannonSounds[AE_WATER_CANNON_MAX];
 public:
     CAEWaterCannonAudioEntity() { m_bInitialised = false; }
     ~CAEWaterCannonAudioEntity() { Terminate(); }
