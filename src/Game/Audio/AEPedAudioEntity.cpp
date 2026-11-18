@@ -1332,9 +1332,13 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // the same IL condition (107043ad; an inverse condition is refused for floats). A bare `!` in a `?:` condition
 // swaps the arms, which turns the retest's condition round, so `!(1.0f < x) ? x : 1.0f` in the retest leaves the
 // first jnp at the retest. `!(1.0f < x) == 0` (or `!= 0`, `== false`) keeps the condition. MIN/MAX also thread the
-// path through 0.0 <= x past the retest (symptom 2026-11-15-2040). The bike's `(fForwardSpeed - 0.0f)` is Steam's
-// `fldz; fsub` (4edce0, weak evidence). Without the brackets, or as `fRatio = fForwardSpeed;`, cl keeps the speed
-// in st(0) and compares against it. Android has `MIN(fForwardSpeed, 1.0f)`, and its clamps are MAX(MIN(x, 1.0f), 0.0f).
+// path through 0.0 <= x past the retest (symptom 2026-11-15-2040). Tried 2026-11-18: MAX(MIN(x, 1.0f), 0.0f),
+// CLAMP via MAX(lo, MIN(hi, x)), CMaths::Min/Max/Clamp, MIN/MAX spelled with <=, >= or swapped operands, and a MIN
+// written `!((a) < (b)) ? (b) : (a)` (3 bytes, the same jnp at the retest) all miss. The bike's ratio is the same
+// normalise as the air noise's `(fRatio - unk_8ae69c) / unk_b613cc` (unk_b613cc = 1.0f - unk_8ae69c), with literal
+// bounds 0.0 and 1.0: cl folds the divide by (1.0 - 0.0) but keeps Steam's `fldz; fsub` (4edce0). As
+// `fRatio = fForwardSpeed;` (or `+ 0.0f`, `* 1.0f`) cl keeps the speed in st(0) and compares against it (32 bytes).
+// Android has `MIN(fForwardSpeed, 1.0f)`, and its clamps are MAX(MIN(x, 1.0f), 0.0f).
 // PC loads its tuning values from .data, its bike clamp has a lower bound, and the skydive and parachute clamps are
 // inside their `if`s.
 void CAEPedAudioEntity::Service()
@@ -1371,7 +1375,7 @@ void CAEPedAudioEntity::Service()
             else
                 fShirtFlapMaxVol = unk_8ae650;
 
-            fRatio = (fForwardSpeed - 0.0f);
+            fRatio = (fForwardSpeed - 0.0f) / (1.0f - 0.0f);
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
             fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 
