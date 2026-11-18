@@ -1194,6 +1194,29 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd53, 2026-11-18) Unchanged (1/1), notes. A block split at the GETOUT tail that leaves no code, on Android's plain
+// getters (67/64) with hd38's `*(int *)&fZBlend = 0;` lever (17/8, pAnim 34):
+// - The rule (symptom 2026-11-18-1922): an if/else with the same statements in both arms, on a condition the early
+//   folds can't decide, reaches colouring as two arm blocks and a join. After `order regs` the jump optimiser's
+//   `hoisted` and `sunk` move the arms' identical code above the branch or into the join, and `skip` then deletes the
+//   empty branch with its test. Only the code computing the condition's operands is left, so it's codeless when the
+//   arms load the operand anyway. A pointer that's been dereferenced (pPed, pVehicle, pAnim) or `this` is folded
+//   early, as hd52 found. Arms whose temporaries come out different after colouring (`pPed->SetMatrix(matNew)`'s lea is
+//   edx in one arm, eax in the other) only merge in part, and the test stays: that's hd52's fFrac and bIsUpsideDown
+//   forms.
+// - The codeless form: `if (*(int *)&vecOffset.z == 5) { *(CVector *)&matNew.tx = vecOffset; } else { same }` before
+//   `pPed->SetMatrix(matNew);`. The arms' copy reuses the condition's load of z, so the test, the jump and the second
+//   arm all go. The 4 is then at 1 (13 before), and with the lever it's 4/0: only the tail's z and y swap registers
+//   (z eax, y ecx where the original has z ecx, y eax). z is a range from the test to its store in the arm, and the
+//   second colouring picks eax for it (all costs 0, first free wins). y's temporary then skips eax. Needed: a reason
+//   for z to prefer ecx, which no codeless form gave.
+// - What else was tried (raw/masked, all with the lever): `!= 0` 10/0, because the 0 is then live across UpdateMatrix
+//   and goes to edi (`xor edi, edi`); `== 4`, `== -1`, `!= 4`, `< 4`, unsigned `> 5u`, a two-case switch, `==
+//   (int)pPed` all 4/0 with the same swap; `matNew.GetTranslate()` in an arm 17/7, as the extra inline expansion
+//   changes fSidePos's x87 order (hd52's "any extra statement" effect); the copy and SetMatrix both in the arms 16 to 37;
+//   x or y in the test 28 to 37 (y: arms not merged, and the x87 change again); `z == y` 26/7 (z ecx, y eax and x
+//   edx as the original, but the lea goes to eax and the x87 change is back); `z == x` 13/7; `& 1`/`& 5` 50/3; a char
+//   load 55/8.
 // (hd52, 2026-11-18) Unchanged (1/1), notes. The memory locals of the region the exception state's 4 spans (GETOUT,
 // matCar's constructor to matPed's destructor), on Android's plain getters (67/64), with hd35's block hook:
 // - The frame log lists them all as kind-4 frame variables: matCar, rwMatrixCar, rwQuatCar, matPed, fTimeStep,
