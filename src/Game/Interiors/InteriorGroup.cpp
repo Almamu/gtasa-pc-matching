@@ -284,11 +284,11 @@ CEntryExit *InteriorGroup_c::GetEntryExitPtr()
 
 void InteriorGroup_c::Setup()
 {
-    if (ContainsInteriorType(2))
+    if (ContainsInteriorType(IT_LOUNGE))
         m_groupType = 0;
     else if (ContainsInteriorType(IT_SHOP) || ContainsInteriorType(IT_OFFLICENSE))
         m_groupType = 1;
-    else if (ContainsInteriorType(1))
+    else if (ContainsInteriorType(IT_OFFICE))
         m_groupType = 2;
     else
         m_groupType = -1;
