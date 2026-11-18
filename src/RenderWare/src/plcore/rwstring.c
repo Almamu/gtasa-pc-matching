@@ -7,6 +7,9 @@
 #include <stdio.h>
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/rwstring.c#1 $";
+
 /* The SDK's rwstring.obj (rwcore.lib, stamped 48 build 9044) has the same bytes as the game. Android's rwstring.cpp has
    the string vector and its helpers; the string chunk functions come from the asm */
 

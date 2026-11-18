@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 8d22a4,src/Game/Peds/PedFight.cpp,?fScaleOffset@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
 8d22a8,src/Game/Peds/PedFight.cpp,?fScaleImpact@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
 8d22ac,src/Game/Peds/PedFight.cpp,?fScaleImpactBikes@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
+c09894,src/Game/Peds/PedFight.cpp,?pNastyClump@@3PAURpClump@@A,36,00

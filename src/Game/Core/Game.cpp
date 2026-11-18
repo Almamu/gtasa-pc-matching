@@ -387,7 +387,7 @@ void CGame::ReInitGameObjectVariables()
     CDraw::SetFOV(120.0f);
 
     CDraw::SetLODDistance(500.0f);
-    currArea = 0;
+    currArea = AREA_MAIN_MAP;
 
     CPed::Initialise();
 
@@ -752,12 +752,12 @@ bool TidyUpModelInfo2(CEntity *pEntity, bool bQuit)
 
 bool CGame::CanSeeOutSideFromCurrArea()
 {
-    return currArea == 0;
+    return currArea == AREA_MAIN_MAP;
 }
 
 bool CGame::CanSeeWaterFromCurrArea()
 {
-    return currArea == 0 || currArea == 5;
+    return currArea == AREA_MAIN_MAP || currArea == AREA_STRIP_CLUB;
 }
 
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)

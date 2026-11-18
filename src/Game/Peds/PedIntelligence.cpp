@@ -52,6 +52,11 @@
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
+uint32 CEventScanner::m_sDeadPedWalkingTimer;
+float CPedAcquaintanceScanner::ms_fThresholdDotProduct;
+CDecisionMakerTypes *CDecisionMakerTypes::m_pPedDecisionTypes;
+
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
@@ -3483,7 +3488,6 @@ int CPedAcquaintanceScanner::ScanAcquaintanceTypes(const CPed &ped, const int iA
     return -1;
 }
 
-float CPedAcquaintanceScanner::ms_fThresholdDotProduct;
 
 void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive,
                                                       CEntity **ppNearbyPeds, const int iMaxNumPeds,
@@ -3907,7 +3911,6 @@ int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, cons
     return CDecisionMakerTypes::GetDecisionMakerTypes()->AddDecisionMaker(d, iType, bDecisionMakerForMission);
 }
 
-uint32 CEventScanner::m_sDeadPedWalkingTimer;
 
 void CEventScanner::ScanForEvents(CPed &ped)
 {

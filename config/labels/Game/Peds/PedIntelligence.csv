@@ -1312,3 +1312,17 @@ unk_8d23a4,__placed_d8d23a4,0
 unk_8d23a8,__placed_d8d23a8,0
 unk_8d23ac,__placed_d8d23ac,0
 unk_8d23b0,__placed_d8d23b0,0
+_ZN19CDecisionMakerTypes19m_pPedDecisionTypesE,__placed_dc0b030,0
+unk_c0b034,__placed_dc0b030,4
+unk_c0b038,__placed_dc0b030,8
+unk_c0b03c,__placed_dc0b030,12
+unk_c0b040,__placed_dc0b030,16
+unk_c0b044,__placed_dc0b030,20
+unk_c0b048,__placed_dc0b030,24
+unk_c0b04c,__placed_dc0b030,28
+unk_c0b050,__placed_dc0b030,32
+g_InterestingEvents,__placed_dc0b030,40
+unk_c0b060,__placed_dc0b030,48
+unk_c0b184,__placed_dc0b030,340
+unk_c0b1b0,__placed_dc0b1b0,0
+unk_c0b1b4,__placed_dc0b1b4,0

@@ -1190,7 +1190,8 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                 _rwD3D9VSGetComposedTransformMatrix(_rxD3D9VertexShaderConstants);
 
                 shaderConstantPtr =
-                    privateData->lightingCallback(atomic, rpATOMIC, _rxD3D9VertexShaderConstants + 4, &desc);
+                    privateData->lightingCallback(atomic, rpATOMIC,
+                                                  _rxD3D9VertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
                 /* Too many constants: drop lights, then the fog, until they fit */
                 while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - 10)
@@ -1209,7 +1210,7 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                     }
                     else if (desc.fogMode)
                     {
-                        desc.fogMode = 0;
+                        desc.fogMode = rwD3D9VERTEXSHADERFOG_NONE;
                     }
                     else
                     {
@@ -1259,8 +1260,8 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                     if (*(const RwUInt32 *)&lastAmbient != *(const RwUInt32 *)&material->surfaceProps.ambient ||
                         *(const RwUInt32 *)&lastDiffuse != *(const RwUInt32 *)&material->surfaceProps.diffuse)
                     {
-                        _rpD3D9VertexShaderUpdateLightsColors(_rxD3D9VertexShaderConstants + 4, &desc,
-                                                              material->surfaceProps.ambient / lastAmbient,
+                        _rpD3D9VertexShaderUpdateLightsColors(_rxD3D9VertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET,
+                                                              &desc, material->surfaceProps.ambient / lastAmbient,
                                                               material->surfaceProps.diffuse / lastDiffuse);
 
                         lastAmbient = material->surfaceProps.ambient;

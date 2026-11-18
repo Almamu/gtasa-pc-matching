@@ -3,6 +3,9 @@
 
 #include <math.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bamatrix.c#1 $";
+
 /* The SDK's own bamatrix.obj (rwcore.lib, stamped 48 build 9044) has the game's bytes for every function here, so where a
  * draft below differs, it's that compiler's code generation against cl 13's, as noted at each one. */
 
@@ -202,7 +205,7 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size)
         return NULL;
     }
 
-    RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
+    RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXOPTIMIZE_IDENTITY;
 
     tolerance.Normal = 0.01f;
     tolerance.Orthogonal = 0.01f;

@@ -42,6 +42,7 @@ file `config/libraries.csv` names against its sha256 before taking its members.
 - **The DirectX 9.0b SDK's `dinput8.lib`** (`deps/dx90bsdk`): its `c_rgodfDIMouse2` and `c_rgodfDIJoy2` object
   formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk, and
   their `c_dfDIMouse2` and `c_dfDIJoystick2` data formats in `.rdata` (885660-885a6c).
+- **The Windows Media Format 9 Series SDK** (`deps/wmfsdk9`, Microsoft's `WMFormatSDK.exe` from the Wayback Machine): `wmsdkidl.h`'s 139 GUIDs and `wmsdk.h`'s strings at 85f440-86010c come from a source that includes them after `<initguid.h>` (each GUID a `selectany` COMDAT, placed one by one), not from `wmvcore.lib`, which has none of them.
 - **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
   `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s
   `GUID_DEVINTERFACE_*` among them, which nothing in the game uses: the linker took the whole member). They're data

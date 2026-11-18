@@ -6,12 +6,13 @@
 #include "../Maths/Vector.h"
 #include "../RwStuff/TxdStore.h"
 
-RwTexture *CCustomRoadsignMgr::pCharsetTex;
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
+// PC only: Shutdown unlocks the charset's palette if this is set, but nothing in this build sets it
+static RwUInt8 *unk_c3ef8c;
 
 static RwUInt8 *pLockedCharsetRaster;
 
-// PC only: Shutdown unlocks the charset's palette if this is set, but nothing in this build sets it
-static RwUInt8 *unk_c3ef8c;
+RwTexture *CCustomRoadsignMgr::pCharsetTex;
 
 bool8 CCustomRoadsignMgr::Initialise()
 {

@@ -93,13 +93,13 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
         // nothing writes this, so it's always 0 and the last arm is the one taken, which is all Android's source has
         static int32 unitId;
         if (unitId > 50)
-            Shop_Place3PieceUnit(0, x, y, dir, len);
+            Shop_Place3PieceUnit(SHOP_UNIT1_L, x, y, dir, len);
         else if (unitId > 25)
-            Shop_Place3PieceUnit(3, x, y, dir, len);
+            Shop_Place3PieceUnit(SHOP_UNIT2_L, x, y, dir, len);
         else if (unitId > 10)
-            Shop_Place3PieceUnit(6, x, y, dir, len);
+            Shop_Place3PieceUnit(SHOP_UNIT3_L, x, y, dir, len);
         else
-            Shop_Place3PieceUnit(9, x, y, dir, len);
+            Shop_Place3PieceUnit(SHOP_UNIT4_L, x, y, dir, len);
     }
     else
     {
@@ -113,7 +113,7 @@ int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
 {
     int32 w, d;
     Furniture_c *pCheckout = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_CHECKOUTS, -1, m_box->m_status);
-    Furniture_c *pBasket = g_furnitureMan.GetFurniture(0, 13, -1, m_box->m_status);
+    Furniture_c *pBasket = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_BASKETS, -1, m_box->m_status);
     int32 dir = CGeneral::GetRandomNumberInRange(0, 4);
 
     if (onLeft)
@@ -168,19 +168,19 @@ int32 Interior_c::Shop_GetRandomUnitType()
 
     if (unitId > 50)
     {
-        unitId = 0;
+        unitId = SHOP_UNIT1_L;
     }
     else if (unitId > 25)
     {
-        unitId = 3;
+        unitId = SHOP_UNIT2_L;
     }
     else if (unitId > 10)
     {
-        unitId = 6;
+        unitId = SHOP_UNIT3_L;
     }
     else
     {
-        unitId = 9;
+        unitId = SHOP_UNIT4_L;
     }
 
     return unitId;

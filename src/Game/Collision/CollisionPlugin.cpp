@@ -15,8 +15,9 @@ extern int32 PC_Scratch[16384];
 #define rwID_COLLISIONPLUGIN 0x253F2FA
 
 // what RpClumpRegisterPlugin returns, which Android doesn't keep
-static int32 unk_9689dc;
+// in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 static CClumpModelInfo *gpCollisionModelInfo;
+static int32 unk_9689dc;
 
 void *ClumpCollisionConstructor(void *object, int32 offsetInObject, int32 sizeInObject)
 {

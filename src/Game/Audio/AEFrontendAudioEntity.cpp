@@ -46,12 +46,12 @@ void CAEFrontendAudioEntity::Reset()
     m_BulletPassCount = 0;
     m_nLastRetuneSoundID = -1;
 
-    AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(47, this);
+    AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_START, this);
 }
 
 Bool8 CAEFrontendAudioEntity::IsLoadingTuneActive()
 {
-    return AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(50, this);
+    return AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, this);
 }
 
 void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
@@ -64,7 +64,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     {
         switch (pSound->GetAudioEvent())
         {
-        case 27:
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_REAR:
             if (PlayTime >= 0 && PlayTime <= 350)
             {
                 ProportionThrough = PlayTime / 350.0f;
@@ -72,7 +72,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 pSound->SetPosition(BulletPassPosition);
             }
             break;
-        case 28:
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_LEFT_FRONT:
             if (PlayTime >= 0 && PlayTime <= 350)
             {
                 ProportionThrough = PlayTime / 350.0f;
@@ -80,7 +80,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 pSound->SetPosition(BulletPassPosition);
             }
             break;
-        case 29:
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_REAR:
             if (PlayTime >= 0 && PlayTime <= 350)
             {
                 ProportionThrough = PlayTime / 350.0f;
@@ -88,7 +88,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 pSound->SetPosition(BulletPassPosition);
             }
             break;
-        case 30:
+        case AUDIO_EVENT_FRONTEND_BULLET_PASS_RIGHT_FRONT:
             if (PlayTime >= 0 && PlayTime <= 350)
             {
                 ProportionThrough = PlayTime / 350.0f;
@@ -96,7 +96,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 pSound->SetPosition(BulletPassPosition);
             }
             break;
-        case 16:
+        case AUDIO_EVENT_FRONTEND_CAR_RESPRAY:
             if (PlayTime > 0)
             {
                 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
@@ -104,7 +104,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     pSound->StopSoundAndForget();
             }
             break;
-        case 33:
+        case AUDIO_EVENT_FRONTEND_TIMER_COUNT:
             if (PlayTime > 0)
             {
                 CurrentTimeMs = CTimer::GetTimeInMilliseconds();

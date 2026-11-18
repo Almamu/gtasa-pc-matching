@@ -1660,8 +1660,8 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
         RwUInt32 baseIndex;
         RwUInt32 zWriteEnable;
 
-        if (RwD3D9DynamicVertexBufferLock(44, instancedData->numVertices, (void **)&vertexBuffer, (void **)&vertexData,
-                                          &baseIndex))
+        if (RwD3D9DynamicVertexBufferLock(sizeof(_rpMatFXD3D9BumpVertex), instancedData->numVertices,
+                                          (void **)&vertexBuffer, (void **)&vertexData, &baseIndex))
         {
             CalculatePerturbedUVs(resEntryHeader, instancedData, vertexData);
 
@@ -1671,7 +1671,7 @@ void _rpMatFXD3D9AtomicMatFXBumpMapRender(RxD3D9ResEntryHeader *resEntryHeader, 
 
             RwD3D9SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2);
 
-            RwD3D9SetStreamSource(0, vertexBuffer, 0, 44);
+            RwD3D9SetStreamSource(0, vertexBuffer, 0, sizeof(_rpMatFXD3D9BumpVertex));
 
             RwD3D9SetVertexShader(instancedData->vertexShader);
 
@@ -2623,7 +2623,7 @@ void _rpMatFXD3D9VertexShaderAtomicEnvRender(RxD3D9ResEntryHeader *resEntryHeade
 
         envMapDesc = *desc;
         envMapDesc.numTexCoords = 0;
-        envMapDesc.effect = 2;
+        envMapDesc.effect = rwD3D9VERTEXSHADEREFFECT_ENVMAP;
 
         instancedData->vertexShader = _rpD3D9GetVertexShader(&envMapDesc, &dispatch);
 
@@ -2944,7 +2944,7 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
             if (desc->numTexCoords == 1)
             {
                 dualDesc = *desc;
-                dualDesc.effect = 5;
+                dualDesc.effect = rwD3D9VERTEXSHADEREFFECT_DUALREPLICATE;
 
                 instancedData->vertexShader = _rpD3D9GetVertexShader(&dualDesc, &dualDispatch);
             }
@@ -2975,22 +2975,22 @@ void _rpMatFXD3D9VertexShaderAtomicDualRender(RxD3D9ResEntryHeader *resEntryHead
         {
             if (desc->numTexCoords > 1)
             {
-                dualDesc.effect = 7;
+                dualDesc.effect = rwD3D9VERTEXSHADEREFFECT_DUALUVANIM;
             }
             else
             {
-                dualDesc.effect = 6;
+                dualDesc.effect = rwD3D9VERTEXSHADEREFFECT_UVANIM;
             }
         }
         else
         {
             if (desc->numTexCoords > 1)
             {
-                dualDesc.effect = 4;
+                dualDesc.effect = rwD3D9VERTEXSHADEREFFECT_DUAL;
             }
             else
             {
-                dualDesc.effect = 0;
+                dualDesc.effect = rwD3D9VERTEXSHADEREFFECT_NONE;
             }
         }
 

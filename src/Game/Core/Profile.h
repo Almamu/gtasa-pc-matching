@@ -16,13 +16,13 @@ enum eProfile
 
 class CProfile
 {
-    static float ms_afStartTime[7];
-    static float ms_afEndTime[7];
-    static float ms_afCumulativeTime[7];
-    static uint32 ms_aBarColours[7];
-    static char *ms_pProfileString[7];
-    static float ms_afMaxEndTime[7];
-    static float ms_afMaxCumulativeTime[7];
+    static float ms_afStartTime[PROFILE_LAST_PROFILE];
+    static float ms_afEndTime[PROFILE_LAST_PROFILE];
+    static float ms_afCumulativeTime[PROFILE_LAST_PROFILE];
+    static uint32 ms_aBarColours[PROFILE_LAST_PROFILE];
+    static char *ms_pProfileString[PROFILE_LAST_PROFILE];
+    static float ms_afMaxEndTime[PROFILE_LAST_PROFILE];
+    static float ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
 public:
     static void Initialise();
     static void StartProfile(eProfile);

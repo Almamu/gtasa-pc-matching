@@ -174,6 +174,10 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     if (m_pSecondSoundPtr)
         m_pSecondSoundPtr->StopSoundAndForget();
 
+    // FAKEMATCH (#3324): conditional expressions for Android's `SoundStartPos = m_StartPercentFirst; if (SoundStartPos ==
+    // -1) SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);` (its original import), here and for the
+    // second sound; libGTASA's rows put the test (275) and the call (278) on different lines, where these put them on
+    // one. Android's form is 320 bytes off (the note above the function)
     StartPercent = m_StartPercentFirst != -1 ? m_StartPercentFirst : CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,

@@ -1,4 +1,5 @@
 #include "script.h"
+#include "commands.h"
 #include "carctrl.h"
 #include "record.h"
 #include "../Animation/AnimManager.h"
@@ -945,12 +946,12 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
-    case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
-    case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
-    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
-    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
-    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+    case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
+    case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
+    case COMMAND_LOCATE_CHAR_IN_CAR_3D:
+    case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
+    case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
+    case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -972,12 +973,12 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
-    case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
-    case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
-    case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
-    case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
-    case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+    case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
+    case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
+    case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
+    case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
+    case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
+    case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
         if (CTheScripts::IsPedStopped(pPed) == FALSE)
         {
             LatestCmpFlagResult = FALSE;
@@ -1033,23 +1034,23 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 236:  // COMMAND_LOCATE_CHAR_ANY_MEANS_2D
-        case 239:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D
-        case 254:  // COMMAND_LOCATE_CHAR_ANY_MEANS_3D
-        case 257:  // COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_2D:
+        case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
+        case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 237:  // COMMAND_LOCATE_CHAR_ON_FOOT_2D
-        case 240:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D
-        case 255:  // COMMAND_LOCATE_CHAR_ON_FOOT_3D
-        case 258:  // COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D
+        case COMMAND_LOCATE_CHAR_ON_FOOT_2D:
+        case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
+        case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
+        case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
             if (!pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 238:  // COMMAND_LOCATE_CHAR_IN_CAR_2D
-        case 241:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D
-        case 256:  // COMMAND_LOCATE_CHAR_IN_CAR_3D
-        case 259:  // COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D
+        case COMMAND_LOCATE_CHAR_IN_CAR_2D:
+        case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
+        case COMMAND_LOCATE_CHAR_IN_CAR_3D:
+        case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
             if (pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -1098,9 +1099,9 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
-    case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
-    case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+    case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D:
+    case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D:
+    case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1169,17 +1170,17 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 242:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D
-        case 260:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_2D:
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 243:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D
-        case 261:  // COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D
+        case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_2D:
+        case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D:
             if (!pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 244:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D
-        case 262:  // COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D
+        case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_2D:
+        case COMMAND_LOCATE_CHAR_IN_CAR_CHAR_3D:
             if (pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -1229,9 +1230,9 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 517:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D
-    case 518:  // COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D
-    case 519:  // COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D
+    case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D:
+    case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D:
+    case COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1298,17 +1299,17 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 514:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_2D
-        case 517:  // COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_2D:
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 515:  // COMMAND_LOCATE_CHAR_ON_FOOT_CAR_2D
-        case 518:  // COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D
+        case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_2D:
+        case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D:
             if (!pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 516:  // COMMAND_LOCATE_CHAR_IN_CAR_CAR_2D
-        case 519:  // COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D
+        case COMMAND_LOCATE_CHAR_IN_CAR_CAR_2D:
+        case COMMAND_LOCATE_CHAR_IN_CAR_CAR_3D:
             if (pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -1358,9 +1359,9 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1140:  // COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D
-    case 1141:  // COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D
-    case 1142:  // COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D
+    case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
+    case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
+    case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1427,17 +1428,17 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 1137:  // COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D
-        case 1140:  // COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_2D:
+        case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 1138:  // COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D
-        case 1141:  // COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D
+        case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_2D:
+        case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
             if (!pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 1139:  // COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D
-        case 1142:  // COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D
+        case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_2D:
+        case COMMAND_LOCATE_CHAR_IN_CAR_OBJECT_3D:
             if (pFirstPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -1487,8 +1488,8 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 431:  // COMMAND_LOCATE_CAR_3D
-    case 432:  // COMMAND_LOCATE_STOPPED_CAR_3D
+    case COMMAND_LOCATE_CAR_3D:
+    case COMMAND_LOCATE_STOPPED_CAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1505,8 +1506,8 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 430:  // COMMAND_LOCATE_STOPPED_CAR_2D
-    case 432:  // COMMAND_LOCATE_STOPPED_CAR_3D
+    case COMMAND_LOCATE_STOPPED_CAR_2D:
+    case COMMAND_LOCATE_STOPPED_CAR_3D:
         if (CTheScripts::IsVehicleStopped(pVehicle) == FALSE)
         {
             LatestCmpFlagResult = FALSE;
@@ -1594,7 +1595,7 @@ void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1254:  // COMMAND_LOCATE_OBJECT_3D
+    case COMMAND_LOCATE_OBJECT_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1708,12 +1709,12 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1532:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_3D
-    case 1533:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_3D
-    case 1534:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_3D
-    case 1535:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D
-    case 1536:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D
-    case 1537:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D
+    case COMMAND_IS_CHAR_IN_ANGLED_AREA_3D:
+    case COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -1730,12 +1731,12 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1529:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_2D
-    case 1530:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D
-    case 1531:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_2D
-    case 1535:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D
-    case 1536:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D
-    case 1537:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
         if (CTheScripts::IsPedStopped(pPed) == FALSE)
         {
             LatestCmpFlagResult = FALSE;
@@ -1828,23 +1829,23 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 1526:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_2D
-        case 1529:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_2D
-        case 1532:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_3D
-        case 1535:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_2D:
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 1527:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_2D
-        case 1530:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D
-        case 1533:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_3D
-        case 1536:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_2D:
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_ON_FOOT_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_ON_FOOT_3D:
             if (!pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 1528:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_2D
-        case 1531:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_2D
-        case 1534:  // COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_3D
-        case 1537:  // COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_2D:
+        case COMMAND_IS_CHAR_IN_ANGLED_AREA_IN_CAR_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_ANGLED_AREA_IN_CAR_3D:
             if (pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -1910,7 +1911,7 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 2276:  // COMMAND_IS_OBJECT_IN_ANGLED_AREA_3D
+    case COMMAND_IS_OBJECT_IN_ANGLED_AREA_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -2056,7 +2057,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1838:  // COMMAND_IS_FLAME_IN_ANGLED_AREA_3D
+    case COMMAND_IS_FLAME_IN_ANGLED_AREA_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -2197,12 +2198,12 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 164:  // COMMAND_IS_CHAR_IN_AREA_3D
-    case 422:  // COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D
-    case 423:  // COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D
-    case 424:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_3D
-    case 425:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D
-    case 426:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D
+    case COMMAND_IS_CHAR_IN_AREA_3D:
+    case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -2224,12 +2225,12 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 419:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_2D
-    case 420:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D
-    case 421:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D
-    case 424:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_3D
-    case 425:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D
-    case 426:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
+    case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
         if (CTheScripts::IsPedStopped(pPed) == FALSE)
         {
             LatestCmpFlagResult = FALSE;
@@ -2300,23 +2301,23 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
     {
         switch (CurrCommand)
         {
-        case 163:  // COMMAND_IS_CHAR_IN_AREA_2D
-        case 164:  // COMMAND_IS_CHAR_IN_AREA_3D
-        case 419:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_2D
-        case 424:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_3D
+        case COMMAND_IS_CHAR_IN_AREA_2D:
+        case COMMAND_IS_CHAR_IN_AREA_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
             LatestCmpFlagResult = TRUE;
             break;
-        case 417:  // COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D
-        case 420:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D
-        case 422:  // COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D
-        case 425:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D
+        case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
+        case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
             if (!pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
-        case 418:  // COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D
-        case 421:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D
-        case 423:  // COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D
-        case 426:  // COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D
+        case COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
+        case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
+        case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
             if (pPed->m_nPedFlags.bInVehicle)
                 LatestCmpFlagResult = TRUE;
             break;
@@ -2365,8 +2366,8 @@ void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 177:  // COMMAND_IS_CAR_IN_AREA_3D
-    case 428:  // COMMAND_IS_CAR_STOPPED_IN_AREA_3D
+    case COMMAND_IS_CAR_IN_AREA_3D:
+    case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
         Do3dCheck = TRUE;
         break;
     default:
@@ -2383,8 +2384,8 @@ void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 427:  // COMMAND_IS_CAR_STOPPED_IN_AREA_2D
-    case 428:  // COMMAND_IS_CAR_STOPPED_IN_AREA_3D
+    case COMMAND_IS_CAR_STOPPED_IN_AREA_2D:
+    case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
         if (CTheScripts::IsVehicleStopped(pVehicle) == FALSE)
         {
             LatestCmpFlagResult = FALSE;
@@ -2493,7 +2494,7 @@ void CRunningScript::ObjectInAreaCheckCommand(Int32 CurrCommand)
 
     switch (CurrCommand)
     {
-    case 1258:  // COMMAND_IS_OBJECT_IN_AREA_3D
+    case COMMAND_IS_OBJECT_IN_AREA_3D:
         Do3dCheck = TRUE;
         break;
     default:

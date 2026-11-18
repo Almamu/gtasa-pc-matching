@@ -89,8 +89,8 @@ extern CHandShaker gHandShaker[6];
 void CCamera::ClearPlayerWeaponMode()
 {
     PlayerWeaponMode.Mode = CCam::MODE_NONE;
-    PlayerWeaponMode.MaxZoom = 1;  // CCam::PED_MAX_ZOOM_OUT
-    PlayerWeaponMode.MinZoom = -1;  // CCam::PED_MAX_ZOOM_IN
+    PlayerWeaponMode.MaxZoom = CCam::PED_MAX_ZOOM_OUT;
+    PlayerWeaponMode.MinZoom = CCam::PED_MAX_ZOOM_IN;
     PlayerWeaponMode.Duration = 0.0f;
 }
 
@@ -1036,7 +1036,18 @@ struct CamFollowPedData
     float fDownLimit;
 };
 
-// its rows are Android's FOLLOW_CAR_INCAR to FOLLOW_CAR_RCHELI
+// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
+enum
+{
+    FOLLOW_CAR_INCAR,
+    FOLLOW_CAR_ONBIKE,
+    FOLLOW_CAR_INHELI,
+    FOLLOW_CAR_INPLANE,
+    FOLLOW_CAR_INBOAT,
+    FOLLOW_CAR_RCCAR,
+    FOLLOW_CAR_RCHELI,
+};
+
 CamFollowPedData CARCAM_SET[7] = {
     {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
     {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
@@ -1092,6 +1103,10 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     CVector VecDistance;
     float DistMagnitude = 0.0f;
 
+    // FAKEMATCH (#3324): Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
+    // this, #2447). The exe loads the vehicle once (ebx) and only reads its matrix pointer again; a second object
+    // expression is what stops cl sharing that read (the note above the function), and through pVehicle it's 2425
+    // bytes off
     CVector TargetCoors = CWorld::Players[0].pPed->m_pMyVehicle->GetPosition();
     float TargetOrientation = pVehicle->GetHeading() - HALFPI;
 
@@ -1211,7 +1226,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         TargetCoors += fTestShiftHeliCamTarget * pVehicle->GetMatrix().GetUp() * CarHeight;
     else
     {
-        float fTargetZMod = CarHeight * CARCAM_SET[0].fTargetOffsetZ - CARCAM_SET[0].fBaseCamZ;
+        float fTargetZMod =
+            CarHeight * CARCAM_SET[FOLLOW_CAR_INCAR].fTargetOffsetZ - CARCAM_SET[FOLLOW_CAR_INCAR].fBaseCamZ;
         if (fTargetZMod > 0.0f)
         {
             TargetCoors.z += fTargetZMod;
@@ -2529,6 +2545,13 @@ enum eArrestCam
     ARRESTCAM_FROMLAMPPOST,
 };
 
+// Android's big-message row after messages.h's two (messages.h stays as it is: hud.cpp, which keeps Android's next rows
+// itself, says why)
+enum
+{
+    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
+};
+
 int32 nUsingWhichCamera;
 CPed *pStoredCopPed;
 
@@ -2617,10 +2640,10 @@ bool CCam::ProcessArrestCamOne()
         else
             return false;
 
-        if (CHud::m_BigMessage[2][0] == 0)
+        if (CHud::m_BigMessage[BIG_MESSAGE_WASTED][0] == 0)
         {
             char *pText = TheText.Get("BUSTED");
-            CMessages::AddBigMessage(pText, 5000, 2);
+            CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);
         }
 
         int32 nTryCam = 0;
@@ -4277,18 +4300,6 @@ enum
     FOLLOW_PED_INSIDE,
     FOLLOW_PED_2PLAYER,
     FOLLOW_PED_NUMSETTTINGS,
-};
-
-// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
-enum
-{
-    FOLLOW_CAR_INCAR,
-    FOLLOW_CAR_ONBIKE,
-    FOLLOW_CAR_INHELI,
-    FOLLOW_CAR_INPLANE,
-    FOLLOW_CAR_INBOAT,
-    FOLLOW_CAR_RCCAR,
-    FOLLOW_CAR_RCHELI,
 };
 
 void CCamera::SetColVarsAimWeapon(int32 nAimType)
@@ -6326,11 +6337,17 @@ Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MO
 
 Int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
 
+static const int NUM_CAMS_HELI = 7;
+
 int32 SequenceOfHeliCams[8] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM23, MOVIECAM20,
                                MOVIECAM22,     MOVIECAMPLANE3, MOVIECAM23, MOVIECAM0};
 
+static const int NUM_CAMS_PLANE = 6;
+
 int32 SequenceOfPlaneCams[7] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM20, MOVIECAM22,
                                 MOVIECAMPLANE3, MOVIECAM23,     MOVIECAM0};
+
+static const int NUM_CAMS_BOAT = 3;
 
 int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
 
@@ -6462,25 +6479,25 @@ void CCamera::ProcessObbeCinemaCameraHeli()
 
     if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfHeliCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_HELI;
         if (OldMode < 0)
-            OldMode = 7 - 1;
-        else if (OldMode > 7 - 1)
+            OldMode = NUM_CAMS_HELI - 1;
+        else if (OldMode > NUM_CAMS_HELI - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfHeliCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 7)
+        while (!TryToStartNewCamMode(SequenceOfHeliCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_HELI)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_HELI;
             if (OldMode < 0)
-                OldMode = 7 - 1;
-            else if (OldMode > 7 - 1)
+                OldMode = NUM_CAMS_HELI - 1;
+            else if (OldMode > NUM_CAMS_HELI - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 7)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_HELI)
         {
-            OldMode = 7;
+            OldMode = NUM_CAMS_HELI;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
@@ -6519,25 +6536,25 @@ void CCamera::ProcessObbeCinemaCameraPlane()
 
     if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfPlaneCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_PLANE;
         if (OldMode < 0)
-            OldMode = 6 - 1;
-        else if (OldMode > 6 - 1)
+            OldMode = NUM_CAMS_PLANE - 1;
+        else if (OldMode > NUM_CAMS_PLANE - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 6)
+        while (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_PLANE)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_PLANE;
             if (OldMode < 0)
-                OldMode = 6 - 1;
-            else if (OldMode > 6 - 1)
+                OldMode = NUM_CAMS_PLANE - 1;
+            else if (OldMode > NUM_CAMS_PLANE - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 6)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_PLANE)
         {
-            OldMode = 6;
+            OldMode = NUM_CAMS_PLANE;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
@@ -6576,25 +6593,25 @@ void CCamera::ProcessObbeCinemaCameraBoat()
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfBoatCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_BOAT;
         if (OldMode < 0)
-            OldMode = 3 - 1;
-        else if (OldMode > 3 - 1)
+            OldMode = NUM_CAMS_BOAT - 1;
+        else if (OldMode > NUM_CAMS_BOAT - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfBoatCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 3)
+        while (!TryToStartNewCamMode(SequenceOfBoatCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_BOAT)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_BOAT;
             if (OldMode < 0)
-                OldMode = 3 - 1;
-            else if (OldMode > 3 - 1)
+                OldMode = NUM_CAMS_BOAT - 1;
+            else if (OldMode > NUM_CAMS_BOAT - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 3)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_BOAT)
         {
-            OldMode = 3;
+            OldMode = NUM_CAMS_BOAT;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
@@ -10920,6 +10937,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     StickAlphaOffset = CMaths::Abs(StickAlphaOffset) * (fFOVScale * (0.6f / 14.0f)) * StickAlphaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
 
     bool bFixAlphaAngle = true;
+    // FAKEMATCH (#3324): libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
+    // off
     int16 ModelIndex = pVehicle->GetModelIndex();
     if (ModelIndex == 443 || ModelIndex == 486 || ModelIndex == 406 || ModelIndex == 524 || ModelIndex == 592 ||
         ModelIndex == 520 || ModelIndex == 525 || ModelIndex == 530 || ModelIndex == 531)
