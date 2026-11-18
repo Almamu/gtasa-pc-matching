@@ -1,0 +1,8 @@
+address,source,symbol,size,fill
+858b18,src/Game/Audio/AEPedAudioEntity.cpp,__real@c0000000,4,00
+859024,src/Game/Audio/AEPedAudioEntity.cpp,__real@c0400000,4,00
+859060,src/Game/Audio/AEPedAudioEntity.cpp,__real@3fe0000000000000,8,00
+85f1d8,src/Game/Audio/AEPedAudioEntity.cpp,??_C@_0L@KJBKOOKN@Para_decel?$AA@,12,00
+85f1e4,src/Game/Audio/AEPedAudioEntity.cpp,??_C@_0BD@GONEECK@FALL_SkyDive_accel?$AA@,20,00
+8932c0,src/Game/Audio/AEPedAudioEntity.cpp,?PlayShirtFlap@CAEPedAudioEntity@@AAEXMM@Z,36,00
+8932e4,src/Game/Audio/AEPedAudioEntity.cpp,?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,36,00

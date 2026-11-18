@@ -131,3 +131,5 @@ loc_7c784c,__placed_f7c7830,28
 loc_7c7863,__placed_f7c7830,51
 loc_7c7868,__placed_f7c7830,56
 loc_7c7894,__placed_f7c7880,20
+__rpSkinFreeListBlockSize,__placed_d8dece0,0
+__rpSkinFreeListPreallocBlocks,__placed_d8dece0,4

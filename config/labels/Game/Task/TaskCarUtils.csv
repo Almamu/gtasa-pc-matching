@@ -535,3 +535,13 @@ sub_852300,__placed_f852300,0
 sub_852320,__placed_f852320,0
 sub_852340,__placed_f852340,0
 sub_852360,__placed_f852360,0
+_eh_frames_64f540,__placed_d89b3e8,0
+_eh_funcinfo_64f540,__placed_d89b3e8,8
+_eh_frames_64f600,__placed_d89b40c,0
+_eh_funcinfo_64f600,__placed_d89b40c,8
+_eh_frames_650280,__placed_d89b430,0
+_eh_funcinfo_650280,__placed_d89b430,32
+_eh_frames_650a80,__placed_d89b46c,0
+_eh_funcinfo_650a80,__placed_d89b46c,8
+_eh_frames_651210,__placed_d89b490,0
+_eh_funcinfo_651210,__placed_d89b490,8

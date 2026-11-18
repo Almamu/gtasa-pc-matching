@@ -153,7 +153,7 @@ void CBmx::ProcessBunnyHop()
             pAnimHop = CAnimManager::BlendAnimation((RpClump *)pDriver->m_pRwObject, RideAnimData.m_animGroup,
                                                     ANIM_BIKE_BUNNYHOP, 8.0f);
             pAnimHop->SetCurrentTime(0.0f);
-            pAnimHop->ClearFlag(1);
+            pAnimHop->ClearFlag(ABA_FLAG_ISPLAYING);
         }
 
         if (m_fControlJump > 0.0f)
@@ -163,16 +163,16 @@ void CBmx::ProcessBunnyHop()
                 m_fControlJump = 0.0f;
                 if (pAnimHop)
                 {
-                    pAnimHop->SetFlag(1);
+                    pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
                     pAnimHop->SetBlendDelta(-8.0f);
-                    pAnimHop->SetFlag(4);
+                    pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
                 }
             }
             else if (pAnimHop == NULL)
             {
                 m_fControlJump = 0.0f;
             }
-            else if (pPad->NewState.LeftShoulder1 && !pAnimHop->IsFlagSet(1))
+            else if (pPad->NewState.LeftShoulder1 && !pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
             {
                 m_fControlJump += CTimer::GetTimeStep();
                 if (m_fControlJump > unk_871514)
@@ -180,7 +180,7 @@ void CBmx::ProcessBunnyHop()
 
                 pAnimHop->SetCurrentTime(m_fControlJump / unk_871514 * unk_871518);
             }
-            else if (!pAnimHop->IsFlagSet(1))
+            else if (!pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
             {
                 if (pAnimHop->GetCurrentTime() < unk_871518)
                 {
@@ -191,15 +191,15 @@ void CBmx::ProcessBunnyHop()
                 }
 
                 pAnimHop->SetSpeed(unk_871524);
-                pAnimHop->SetFlag(1);
+                pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
                 pAnimHop->SetFinishCallback(LaunchBunnyHopCB, this);
             }
         }
         else if (pAnimHop)
         {
-            pAnimHop->SetFlag(1);
+            pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
             pAnimHop->SetBlendDelta(-8.0f);
-            pAnimHop->SetFlag(4);
+            pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
         }
 
         if (pAnimHop && pAnimHop->GetBlendAmount() > 0.5f)
@@ -214,9 +214,9 @@ void CBmx::ProcessBunnyHop()
     }
     else if (pAnimHop)
     {
-        pAnimHop->SetFlag(1);
+        pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
         pAnimHop->SetBlendDelta(-8.0f);
-        pAnimHop->SetFlag(4);
+        pAnimHop->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
     }
 }
 
@@ -332,10 +332,10 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                     bJustBlendedAnim = true;
                 }
 
-                pAnimSprint->SetFlag(1);
+                pAnimSprint->SetFlag(ABA_FLAG_ISPLAYING);
                 if (pAnimPedal)
                 {
-                    pAnimPedal->SetFlag(1);
+                    pAnimPedal->SetFlag(ABA_FLAG_ISPLAYING);
                     pAnimPedal->SetSpeed(fPedalSpeed);
                 }
                 else
@@ -353,7 +353,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                     bJustBlendedAnim = true;
                 }
 
-                pAnimPedal->SetFlag(1);
+                pAnimPedal->SetFlag(ABA_FLAG_ISPLAYING);
                 pAnimPedal->SetSpeed(fPedalSpeed);
             }
             else
@@ -365,7 +365,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                     bJustBlendedAnim = true;
                 }
 
-                pAnimPedal->ClearFlag(1);
+                pAnimPedal->ClearFlag(ABA_FLAG_ISPLAYING);
 
                 if (!GetIsHandbrakeOn() && (m_aRatioHistory[0] < 1.0f || m_aRatioHistory[1] < 1.0f ||
                                             m_aRatioHistory[2] < 1.0f || m_aRatioHistory[3] < 1.0f))
@@ -418,13 +418,13 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                 if (pAnimPedal)
                 {
                     pAnimPedal->SetBlendDelta(-8.0f);
-                    pAnimPedal->ClearFlag(1);
+                    pAnimPedal->ClearFlag(ABA_FLAG_ISPLAYING);
                 }
 
                 if (pAnimSprint)
                 {
                     pAnimSprint->SetBlendDelta(-8.0f);
-                    pAnimSprint->ClearFlag(1);
+                    pAnimSprint->ClearFlag(ABA_FLAG_ISPLAYING);
                 }
 
                 RideAnimData.m_fAnimLeanLeft *= unk_8714e8;

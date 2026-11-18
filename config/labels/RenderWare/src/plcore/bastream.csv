@@ -83,3 +83,7 @@ loc_7ed093,__placed_f7ecef0,419
 loc_7ed0a6,__placed_f7ecef0,438
 loc_7ed0c7,__placed_f7ecef0,471
 loc_7ed0d4,__placed_f7ecef0,484
+__rwStreamFreeListBlockSize,__placed_d8e2218,0
+__rwStreamFreeListPreallocBlocks,__placed_d8e2218,4
+aWb_0,__placed_d8e2224,0
+aAb,__placed_d8e2228,0

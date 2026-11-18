@@ -54,3 +54,7 @@ loc_4f1722,__placed_f4f1680,162
 loc_4f1724,__placed_f4f1680,164
 sub_4f1230,__placed_f4f1230,0
 sub_4f1590,__placed_f4f1590,0
+_eh_frames_4f1290,__placed_d893428,0
+_eh_funcinfo_4f1290,__placed_d893428,16
+_eh_frames_4f1680,__placed_d893454,0
+_eh_funcinfo_4f1680,__placed_d893454,8

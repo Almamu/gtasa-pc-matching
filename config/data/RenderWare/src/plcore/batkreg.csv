@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8e26ac,src/RenderWare/src/plcore/batkreg.c,__rwPluginRegFreeListBlockSize,8,00

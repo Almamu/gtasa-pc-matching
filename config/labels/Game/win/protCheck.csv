@@ -20,3 +20,13 @@ sub_855e80,__placed_f855e80,0
 sub_855ea0,__placed_f855ea0,0
 sub_855ec0,__placed_f855ec0,0
 sub_855ee0,__placed_f855ee0,0
+unk_872ea4,__placed_d872ea4,0
+unk_872ea8,__placed_d872ea4,4
+unk_872eac,__placed_d872ea4,8
+aThisIsATest,__placed_d872eb0,0
+unk_872eb4,__placed_d872eb0,4
+unk_872eb8,__placed_d872eb0,8
+unk_872ebc,__placed_d872eb0,12
+unk_872ebe,__placed_d872eb0,14
+aTrapD,__placed_d872ec0,0
+aTriggerD,__placed_d872ecc,0

@@ -330,19 +330,18 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
     return true;
 }
 
-// ViewWindow's product is bracketed whole: without, cl loads the aspect ratio ahead of the fld and pushes it before the fptan
+// ViewWindow's product is bracketed whole: without, cl loads the aspect ratio ahead of the fld and pushes it before the
+// fptan (7 bytes). With it, Android's and the DWARF's form (the tangent in ViewWindow's initialiser, inlined at 1169)
+// matches: cl folds the one-use float into CameraSize's argument past CalculateAspectRatio (fm-b5, #2808). libGTASA has
+// one column on the line (1169:51, the multiply), which a bracket shifts like any other character
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha)
 {
-    float ViewWindow = (CDraw::GetFOV() * (PI / 360.0f));
+    float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
     CDraw::CalculateAspectRatio();
 
-    // FAKEMATCH (#2808): the DWARF has no ViewTan; libGTASA takes the tangent in ViewWindow's own initialiser (1169),
-    // before CalculateAspectRatio, but PC takes it after the call (7 bytes differ in Android's form)
-    float ViewTan = CMaths::Tan(ViewWindow);
-
-    CameraSize(Scene.camera, NULL, ViewTan, CDraw::GetAspectRatio());
+    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 

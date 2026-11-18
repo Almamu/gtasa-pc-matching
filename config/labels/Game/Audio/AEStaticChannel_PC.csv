@@ -52,3 +52,6 @@ loc_4f11ae,__placed_f4f10d0,222
 loc_4f11ba,__placed_f4f10d0,234
 loc_4f11c1,__placed_f4f10d0,241
 sub_4f0c40,__placed_f4f0c40,0
+_ZTV16CAEStaticChannel,__placed_d85f3cc,0
+_eh_frames_4f0b50,__placed_d893404,0
+_eh_funcinfo_4f0b50,__placed_d893404,8

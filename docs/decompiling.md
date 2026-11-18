@@ -3375,12 +3375,31 @@ in the function's section after its code (8804 references), so they're placed al
 - **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has the
   dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the order
   dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
-- **Whole `asm/` files** can go as soon as every byte of theirs is a section found: three are now, the EH tables at
-  88e24c, 891520 and 8a1570 (0xbb8c bytes). Each EH table is known by its function, not by its `$T<n>` symbol, which is
-  numbered through the file. 8decd8's file is one byte short.
+- **Placing what's found: `tools/data-rows.py`.** After a matching `build.py`, it takes what data-coverage.py finds
+  with the original's bytes in one of asm/'s data folders (rdata by default) and places it, as `try-func.py --accept`
+  does a function:
+  - a row of `config/data/<unit>.csv` per section, its size running to the next one (the zeros between are its fill);
+  - a row of `config/labels/<unit>.csv` (base `__placed_d<address>`) for each label the asm had inside it;
+  - the asm cut out by the bytes, not at its labels, as `library-data.py` cuts it, so a run of sections replaces
+    exactly what's between two cuts. `config/link.txt` keeps an entry where each run starts.
+
+  A row's symbol finds its section however the source is compiled. A COMDAT (string, `__real@`, vtable, throw info, a
+  function's static) goes by its own name. A function's EH table goes by the function's name, as its `$T<n>` symbols
+  are numbered through the file, and only once the function is placed as matching. A file's own section goes by its
+  first named symbol, and only in a source with no draft, as `#ifdef NONMATCHING` can add to it. A section whose
+  relocations data-coverage.py can't work out stays asm, and so does one that refers to its object's statics in
+  another data section that isn't placed. `--aliases` first adds rows to `config/aliases/` for what a found section
+  refers to and the build has no name for, from the original's pointer. data-coverage.py follows a weak external to
+  its default: a vtable's `??_E` is cl's `??_G` when nothing defines it.
+- **Where `.rdata` is (2026-11-18, hd39):** data-rows.py placed 6,402 sections (0x277fb bytes), library-data.py
+  placed dinput8.lib's data formats and the GUIDs of `dxguid.lib`, `strmiids.lib` and `Uuid.Lib` (1,236 sections,
+  [third-party.md](third-party.md)). `asm/rdata` went from 0x35d04 bytes to 0x93e9, and 1,935,642 bytes of text to
+  about 260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the
+  Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0: no `wmvcore.lib` in `deps/`), the import tables
+  (0x140d, which need a writer), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
+  with drafts, and data IDA gave no name.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
-  whose data is around it. The GUIDs (`IID_IMediaSeeking`, `CODECAPI_*`) and DirectInput's formats
-  (`DIMouseDataFormat`) look like the SDK libraries' data, which follows the library imports (#2745); not checked yet.
+  whose data is around it.
 
 A section of the output can drop its `asm/` once every byte of it is placed: then the aliases that only pointed into it
 go, and labels the remaining asm uses (HASP's, the drafts') go to `config/labels/`, as a function's do.

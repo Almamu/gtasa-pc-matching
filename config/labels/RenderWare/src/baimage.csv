@@ -204,3 +204,8 @@ sub_803bc0,__placed_f803bc0,0
 sub_803d00,__placed_f803d00,0
 sub_803dd0,__placed_f803dd0,0
 sub_803fc0,__placed_f803fc0,0
+unk_8e2670,__placed_d8e2670,0
+entriesPerBlock,__placed_d8e2670,24
+numBlocksToPreallocate,__placed_d8e2670,28
+unk_8e2690,__placed_d8e2670,32
+unk_8e2694,__placed_d8e2670,36

@@ -60,3 +60,11 @@ sub_850300,__placed_f850300,0
 sub_850320,__placed_f850320,0
 sub_850340,__placed_f850340,0
 sub_850360,__placed_f850360,0
+unk_86a410,__placed_d86a410,0
+unk_86a414,__placed_d86a410,4
+unk_86a418,__placed_d86a410,8
+aInitialisedSou,__placed_d86a41c,0
+unk_86a438,__placed_d86a438,0
+aAudioConfigEve,__placed_d86a440,0
+_eh_frames_5b9690,__placed_d894a50,0
+_eh_funcinfo_5b9690,__placed_d894a50,8

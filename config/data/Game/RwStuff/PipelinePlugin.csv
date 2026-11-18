@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8d6080,src/Game/RwStuff/PipelinePlugin.cpp,_gPluginOffset,4,00

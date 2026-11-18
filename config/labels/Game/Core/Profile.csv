@@ -29,3 +29,9 @@ loc_55203e,__placed_f551e70,462
 loc_55205f,__placed_f551e70,495
 loc_552065,__placed_f551e70,501
 loc_552089,__placed_f551e70,537
+aTotal,__placed_d863d90,0
+aRenderingTime,__placed_d863d98,0
+aProcessingTime,__placed_d863da8,0
+aPedAi,__placed_d863db8,0
+aPhysics,__placed_d863dcc,0
+aFrameRate,__placed_d863dd4,0

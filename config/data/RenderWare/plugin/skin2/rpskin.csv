@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8dece0,src/RenderWare/plugin/skin2/rpskin.c,__rpSkinFreeListBlockSize,8,00

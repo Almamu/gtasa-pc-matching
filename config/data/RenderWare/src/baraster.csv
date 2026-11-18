@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8e2530,src/RenderWare/src/baraster.c,__rwRasterFreeListBlockSize,8,00

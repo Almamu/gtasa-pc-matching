@@ -31,3 +31,7 @@ sub_84daf0,__placed_f84daf0,0
 sub_84db10,__placed_f84db10,0
 sub_84db30,__placed_f84db30,0
 sub_84db50,__placed_f84db50,0
+unk_8638b0,__placed_d8638b0,0
+unk_8638b4,__placed_d8638b0,4
+unk_8638b8,__placed_d8638b0,8
+_ZTV6CDummy,__placed_d8638c0,0

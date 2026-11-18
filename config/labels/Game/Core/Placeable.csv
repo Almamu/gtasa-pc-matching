@@ -108,3 +108,9 @@ loc_54f679,__placed_f54f610,105
 sub_84e2e0,__placed_f84e2e0,0
 sub_856490,__placed_f856490,0
 unknown_libname_174,__placed_f856480,0
+aFreeDUsedDUsed2,__placed_d863c24,0
+_ZTV10CPlaceable,__placed_d863c40,0
+_eh_frames_54eb70,__placed_d893fc0,0
+_eh_funcinfo_54eb70,__placed_d893fc0,40
+_eh_frames_54f0d0,__placed_d894004,0
+_eh_funcinfo_54f0d0,__placed_d894004,8

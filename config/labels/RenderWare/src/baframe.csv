@@ -144,3 +144,5 @@ loc_7f114e,__placed_f7f10b0,158
 loc_7f11e2,__placed_f7f1170,114
 loc_7f1220,__placed_f7f1200,32
 loc_7f1236,__placed_f7f1200,54
+__rwFrameFreeListBlockSize,__placed_d8e2288,0
+__rwFrameFreeListPreallocBlocks,__placed_d8e2288,4
