@@ -106,8 +106,10 @@ void LittleTest();
 // PC keeps each texture's raster too (names unknown; Android reads them from the textures)
 extern "C"
 {
-    RwRaster *unk_c228a8;
-    RwRaster *unk_c228b0;
+    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpWaterTex's raster (was unk_c228a8)
+    RwRaster *gpWaterRaster;
+    // real name unknown: named from its use in CWaterLevel::WaterLevelInitialise, gpSeaBedTex's raster (was unk_c228b0)
+    RwRaster *gpSeaBedRaster;
     RwRaster *texWaterwakeRaster;
 }
 
@@ -200,13 +202,13 @@ void CWaterLevel::WaterLevelInitialise()
     {
         gpWaterTex = RwTextureRead("waterclear256", NULL);
     }
-    unk_c228a8 = RwTextureGetRaster(gpWaterTex);
+    gpWaterRaster = RwTextureGetRaster(gpWaterTex);
 
     if (!gpSeaBedTex)
     {
         gpSeaBedTex = RwTextureRead("seabd32", NULL);
     }
-    unk_c228b0 = RwTextureGetRaster(gpSeaBedTex);
+    gpSeaBedRaster = RwTextureGetRaster(gpSeaBedTex);
 
     if (!gpWaterWakeTex)
     {
@@ -858,8 +860,10 @@ const float SmallWavesMult1 = 1.0f;
 const float SmallWavesMult2 = 0.5f;
 
 // PC's shading scale and offset (0.65 and 0.27 in Android's code) are variables here; their names are unknown
-extern float unk_8d3920;
-extern float unk_8d3924;
+// real name unknown: named from its use in CWaterLevel::CalculateWavesForCoordinate (was unk_8d3920)
+extern float fShadingOffset;
+// real name unknown: named from its use in CWaterLevel::CalculateWavesForCoordinate (was unk_8d3924)
+extern float fShadingScale;
 
 static float MultX[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f};
 static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
@@ -918,7 +922,7 @@ void CWaterLevel::CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAm
     float Shad2;
 
     // the macro, not Android's CMaths::Max: the original's DWARF has the DotProduct inlined on this line but no Max
-    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * unk_8d3924 + unk_8d3920;
+    *pResultShading = MAX(0.0f, DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal)) * fShadingScale + fShadingOffset;
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
@@ -1937,8 +1941,8 @@ CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
 static int32 AlphaMain = 160;
 extern "C"
 {
-    int32 unk_8d380c = 90;
-    int32 unk_8d3810 = 255;
+    int32 AlphaSecond = 90;
+    int32 HighLightAlpha = 255;
     float TextureShiftU;
     float TextureShiftV;
     float TextureShiftSecondU;
@@ -1958,12 +1962,16 @@ extern "C"
     float CurrentTextureShiftV = 0.5f;
     float CurrentTextureShiftSecondU = 0.5f;
     float CurrentTextureShiftSecondV = 0.5f;
-    extern float unk_8d3834;
-    float unk_8d3928 = 0.01f;
-    float unk_8d392c = 0.04f;
-    int32 unk_8d3930 = 1;
-    float unk_8d3934 = 600.0f;
-    bool unk_c228dc;
+    extern float TEXTURE_SCALE_HIGHLIGHT;
+    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3928)
+    float fHighLightRandomRange = 0.01f;
+    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d392c)
+    float fTextureScrollSpeed = 0.04f;
+    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3930)
+    int32 nWaterTextureAddress = 1;
+    // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_8d3934)
+    float fDetailedSeaBedDist = 600.0f;
+    bool bColourQuadsByIndex; // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_c228dc)
 }
 
 void CWaterLevel::RenderWater()
@@ -1978,7 +1986,7 @@ void CWaterLevel::RenderWater()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, unk_c228b0);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpSeaBedRaster);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
@@ -1991,7 +1999,7 @@ void CWaterLevel::RenderWater()
         Int32 BlockY = m_BlocksToBeRenderedOutsideWorldY[Block];
         bool bDetailed = (TheCamera.GetPosition() -
                           CVector((BlockX + 0.5f) * 500.0f - 3000.0f, (BlockY + 0.5f) * 500.0f - 3000.0f, 0.0f))
-                             .Magnitude2D() < unk_8d3934;
+                             .Magnitude2D() < fDetailedSeaBedDist;
         bool bBlockOne = true;
         bool bBlockTwo = false;
         float BlockOneXMin = 0.0f, BlockOneXMax = 1.0f;
@@ -2047,17 +2055,17 @@ void CWaterLevel::RenderWater()
     RenderAndEmptyRenderBuffer();
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)unk_8d3930);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)nWaterTextureAddress);
 
-    CurrentTextureShiftU += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowX * 0.08f;
-    CurrentTextureShiftV += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowY * 0.08f;
+    CurrentTextureShiftU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.08f;
+    CurrentTextureShiftV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.08f;
     if (CurrentTextureShiftU > 1.0f)
         CurrentTextureShiftU -= 1.0f;
     if (CurrentTextureShiftV > 1.0f)
         CurrentTextureShiftV -= 1.0f;
 
-    CurrentTextureShiftSecondU += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowX * 0.04f;
-    CurrentTextureShiftSecondV += CTimer::GetTimeStep() * unk_8d392c * m_CurrentFlowY * 0.04f;
+    CurrentTextureShiftSecondU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.04f;
+    CurrentTextureShiftSecondV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.04f;
     if (CurrentTextureShiftSecondU > 1.0f)
         CurrentTextureShiftSecondU -= 1.0f;
     if (CurrentTextureShiftSecondV > 1.0f)
@@ -2070,10 +2078,10 @@ void CWaterLevel::RenderWater()
     TextureShiftSecondU = CurrentTextureShiftSecondU;
     TextureShiftSecondV = CurrentTextureShiftSecondV + CMaths::Cos(Arg) * 0.04f * 0.6f;
 
-    TextureShiftHighLightU = CGeneral::GetRandomNumberInRange(0.0f, unk_8d3928);
-    TextureShiftHighLightV = CGeneral::GetRandomNumberInRange(0.0f, unk_8d3928);
-    TextureShiftHighLightU += CMaths::Sin(Arg) * unk_8d3834;
-    TextureShiftHighLightV += CMaths::Cos(Arg) * unk_8d3834;
+    TextureShiftHighLightU = CGeneral::GetRandomNumberInRange(0.0f, fHighLightRandomRange);
+    TextureShiftHighLightV = CGeneral::GetRandomNumberInRange(0.0f, fHighLightRandomRange);
+    TextureShiftHighLightU += CMaths::Sin(Arg) * TEXTURE_SCALE_HIGHLIGHT;
+    TextureShiftHighLightV += CMaths::Cos(Arg) * TEXTURE_SCALE_HIGHLIGHT;
 
     WaterColor.red = CTimeCycle::GetWaterRed();
     WaterColor.green = CTimeCycle::GetWaterGreen();
@@ -2081,8 +2089,8 @@ void CWaterLevel::RenderWater()
 
     WaterColorDebug = WaterColor;
 
-    unk_8d380c = CTimeCycle::GetWaterAlpha() * 0.5f;
-    Int32 Alpha = (unk_8d380c << 8) / (256 - unk_8d380c);
+    AlphaSecond = CTimeCycle::GetWaterAlpha() * 0.5f;
+    Int32 Alpha = (AlphaSecond << 8) / (256 - AlphaSecond);
     AlphaMain = 255;
     if (Alpha <= 255)
         AlphaMain = Alpha;
@@ -2090,7 +2098,7 @@ void CWaterLevel::RenderWater()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, unk_c228a8);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
@@ -2112,7 +2120,7 @@ void CWaterLevel::RenderWater()
     {
         if (m_aQuads[Quad].bToBeRendered)
         {
-            if (unk_c228dc)
+            if (bColourQuadsByIndex)
             {
                 WaterColor.red = 255.0f * ((Quad & 15) / 16.0f);
                 WaterColor.green = 255.0f * (((Quad / 16) & 15) / 16.0f);
@@ -2178,7 +2186,7 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int3
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
         DiffTexture = 0.04f;
-        Alpha = unk_8d380c;
+        Alpha = AlphaSecond;
         HeightOffset = 0.0f;
         break;
     }
@@ -2258,7 +2266,7 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P
         BaseTextureU = BaseTextureU - CMaths::Floor(BaseTextureU);
         BaseTextureV = BaseTextureV - CMaths::Floor(BaseTextureV);
         DiffTexture = 0.04f;
-        Alpha = unk_8d380c;
+        Alpha = AlphaSecond;
         HeightOffset = 0.0f;
         break;
     }
@@ -2305,10 +2313,11 @@ extern "C"
     UInt8 TempColourBufferB[TEMPBUFFERVERTSIZE];
     Int32 TempColourBufferIndex;
     // a flag PC tests before storing each vertex of the detailed rectangles; nothing writes it, name unknown
-    extern bool unk_c278e0;
+    // real name unknown: named from its use in CWaterLevel::RenderHighDetailWaterRectangle_OneLayer (was unk_c278e0)
+    extern bool bSkipDetailedIndices;
 }
 // the highlight layer's texture scale (Android's 0.1f), a variable on PC; name unknown
-extern "C" float unk_8d3834;
+extern "C" float TEXTURE_SCALE_HIGHLIGHT;
 void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
                                                          Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
                                                          Int32 PolysNeeded, Int32 VerticesNeeded, Int32 SizeInPolys)
@@ -2424,18 +2433,18 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
                                  BaseTextureV + YLoop * DeltaCoorsYDirY * 0.04f);
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
                                     TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
-                                    TempColourBufferB[TempColourBufferIndex], unk_8d380c);
+                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
                 TempColourBufferIndex++;
                 break;
             case WATERLAYER_HIGHLIGHT:
                 RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 XLoop * DeltaCoorsXDirX * unk_8d3834 + TextureShiftHighLightU);
+                                 XLoop * DeltaCoorsXDirX * TEXTURE_SCALE_HIGHLIGHT + TextureShiftHighLightU);
                 RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
-                                 YLoop * DeltaCoorsYDirY * unk_8d3834 + TextureShiftHighLightV);
+                                 YLoop * DeltaCoorsYDirY * TEXTURE_SCALE_HIGHLIGHT + TextureShiftHighLightV);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], CalculatedCoorsX, CalculatedCoorsY,
                                    CalculatedCoorsZ + 0.1f);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(HighLight * unk_8d3810),
-                                    (UInt8)(HighLight * unk_8d3810), (UInt8)(HighLight * unk_8d3810), 255);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], (UInt8)(HighLight * HighLightAlpha),
+                                    (UInt8)(HighLight * HighLightAlpha), (UInt8)(HighLight * HighLightAlpha), 255);
                 break;
             }
 
@@ -2609,12 +2618,12 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX
                                  BaseTextureV + YLoop * DeltaCoorsYDir1Y * 0.04f);
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored],
                                     TempColourBufferR[TempColourBufferIndex], TempColourBufferG[TempColourBufferIndex],
-                                    TempColourBufferB[TempColourBufferIndex], unk_8d380c);
+                                    TempColourBufferB[TempColourBufferIndex], AlphaSecond);
                 TempColourBufferIndex++;
                 break;
             }
 
-            if (!unk_c278e0)
+            if (!bSkipDetailedIndices)
             {
                 if (YLoop != 0 && XLoop != 0)
                 {
@@ -2995,8 +3004,8 @@ void CWaterLevel::SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 
 }
 
 // the wake texture's shifts (Android adds 0.0f there); nothing in this file writes them, names unknown
-extern "C" float unk_c228d4;
-extern "C" float unk_c228d8;
+extern "C" float TEXTURE_ADDWAKEU;
+extern "C" float TEXTURE_ADDWAKEV;
 
 extern "C"
 {
@@ -3056,10 +3065,10 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
         vecSegD.x = (1.0f - fCurrentWakeFractionA) * vecD.x + fCurrentWakeFractionA * vecC.x;
         vecSegD.y = (1.0f - fCurrentWakeFractionA) * vecD.y + fCurrentWakeFractionA * vecC.y;
 
-        float fTexUA = vecSegA.x * 0.25f + unk_c228d4, fTexVA = vecSegA.y * 0.25f + unk_c228d8;
-        float fTexUB = vecSegB.x * 0.25f + unk_c228d4, fTexVB = vecSegB.y * 0.25f + unk_c228d8;
-        float fTexUC = vecSegC.x * 0.25f + unk_c228d4, fTexVC = vecSegC.y * 0.25f + unk_c228d8;
-        float fTexUD = vecSegD.x * 0.25f + unk_c228d4, fTexVD = vecSegD.y * 0.25f + unk_c228d8;
+        float fTexUA = vecSegA.x * 0.25f + TEXTURE_ADDWAKEU, fTexVA = vecSegA.y * 0.25f + TEXTURE_ADDWAKEV;
+        float fTexUB = vecSegB.x * 0.25f + TEXTURE_ADDWAKEU, fTexVB = vecSegB.y * 0.25f + TEXTURE_ADDWAKEV;
+        float fTexUC = vecSegC.x * 0.25f + TEXTURE_ADDWAKEU, fTexVC = vecSegC.y * 0.25f + TEXTURE_ADDWAKEV;
+        float fTexUD = vecSegD.x * 0.25f + TEXTURE_ADDWAKEU, fTexVD = vecSegD.y * 0.25f + TEXTURE_ADDWAKEV;
 
         float fMinU = CMaths::Floor(CMaths::Min(fTexUA, CMaths::Min(fTexUB, CMaths::Min(fTexUC, fTexUD))));
 

@@ -60,12 +60,15 @@ Int32 CPlane::GenPlane_ModelIndex;
 UInt32 CPlane::GenPlane_LastTimeGenerated;
 
 // this file's constants, in .rdata in the order they're read: literals in Android, and cl doesn't fold these
-static const float unk_871900 = 1000.0f;
+static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
 static const float PLANE_RETRACT_GEAR_RATE = 0.02f;  // m_fLGearAngle's change per time step
 // PC's mouse flying: Android has none of it, so no names
-static const float unk_871908 = 0.0015f;
-static const float unk_87190c = 0.15f;
-static const float unk_871910 = 0.99f;
+// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_871908)
+static const float PLANE_MOUSE_CONTROL_MULT = 0.0015f;
+// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_87190c)
+static const float PLANE_MOUSE_CONTROL_RETURN_LIMIT = 0.15f;
+// real name unknown: named from its use in the mouse flying of CPlane::ProcessControlInputs (was unk_871910)
+static const float PLANE_MOUSE_CONTROL_RETURN_RATE = 0.99f;
 // the control surfaces' full deflections (degrees) and the flaps
 static const float PLANE_RUDDER_ANGLE = 40.0f;
 static const float PLANE_ELEVATOR_ANGLE = 25.0f;
@@ -80,20 +83,34 @@ static const float HARRIER_UNDERCARRIGE_ANGLE_F1 = -80.0f * PI / 180.0f;
 static const float HARRIER_UNDERCARRIGE_ANGLE_F2 = 130.0f * PI / 180.0f;
 static const float ANDROM_UNDERCARRIGE_ANGLE = 130.0f * PI / 180.0f;
 static const float NEVADA_UNDERCARRIGE_ANGLE = 75.0f * PI / 180.0f;
-static const float unk_871a78 = 1118.0f;
-static const float unk_871a7c = 541.0f;
-static const float unk_871a80 = -1122.0f;
-static const float unk_871a84 = -1668.0f;
-static const float unk_871a88 = 2200.0f;
-static const float unk_871a8c = 1300.0f;
-static const float unk_871a90 = -2626.0f;
-static const float unk_871a94 = -2743.0f;
-static const float unk_871a98 = -675.0f;
-static const float unk_871a9c = -1073.0f;
-static const float unk_871aa0 = 659.0f;
-static const float unk_871aa4 = -1836.0f;
-static const float unk_871aa8 = -1237.0f;
-static const float unk_871aac = 1522.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a78)
+static const float NO_PLANE_ZONE2_MAX_Y = 1118.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a7c)
+static const float NO_PLANE_ZONE2_MIN_Y = 541.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a80)
+static const float NO_PLANE_ZONE2_MAX_X = -1122.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a84)
+static const float NO_PLANE_ZONE2_MIN_X = -1668.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a88)
+static const float NO_PLANE_ZONE1_MAX_Y = 2200.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a8c)
+static const float NO_PLANE_ZONE1_MIN_Y = 1300.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a90)
+static const float NO_PLANE_ZONE1_MAX_X = -2626.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a94)
+static const float NO_PLANE_ZONE1_MIN_X = -2743.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a98)
+static const float NO_PLANE_SPHERE_Y = -675.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoPlaneZone (was unk_871a9c)
+static const float NO_PLANE_SPHERE_X = -1073.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa0)
+static const float NO_BIG_PLANE_ZONE2_Y = 659.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa4)
+static const float NO_BIG_PLANE_ZONE2_X = -1836.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aa8)
+static const float NO_BIG_PLANE_ZONE1_Y = -1237.0f;
+// real name unknown: named from its use in CPlane::AreWeInNoBigPlaneZone (was unk_871aac)
+static const float NO_BIG_PLANE_ZONE1_X = 1522.0f;
 
 CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, true)
@@ -305,15 +322,15 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                m_fRollControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * unk_871908;
-                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * unk_871908;
+                m_fRollControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * PLANE_MOUSE_CONTROL_MULT;
+                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * PLANE_MOUSE_CONTROL_MULT;
             }
 
-            if (CMaths::Abs(m_fRollControl) < unk_87190c)
-                m_fRollControl *= CMaths::Pow(unk_871910, CTimer::GetTimeStep());
+            if (CMaths::Abs(m_fRollControl) < PLANE_MOUSE_CONTROL_RETURN_LIMIT)
+                m_fRollControl *= CMaths::Pow(PLANE_MOUSE_CONTROL_RETURN_RATE, CTimer::GetTimeStep());
 
-            if (CMaths::Abs(m_fPitchControl) < unk_87190c)
-                m_fPitchControl *= CMaths::Pow(unk_871910, CTimer::GetTimeStep());
+            if (CMaths::Abs(m_fPitchControl) < PLANE_MOUSE_CONTROL_RETURN_LIMIT)
+                m_fPitchControl *= CMaths::Pow(PLANE_MOUSE_CONTROL_RETURN_RATE, CTimer::GetTimeStep());
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 ||
                  CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
@@ -1544,7 +1561,7 @@ void CPlane::SetupDamageAfterLoad()
 void CPlane::SetGearUp()
 {
     m_fLGearAngle = 1.0f;
-    m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / unk_871900 * 0.5f);
+    m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f);
 
     Damage.m_Wheel[0] = DT_WHEEL_MISSING;
     Damage.m_Wheel[1] = DT_WHEEL_MISSING;
@@ -1555,7 +1572,7 @@ void CPlane::SetGearUp()
 void CPlane::SetGearDown()
 {
     m_fLGearAngle = 0.0f;
-    m_fAirResistance = pHandling->fDragCoeff / unk_871900 * 0.5f;
+    m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
 
     Damage.m_Wheel[0] = DT_WHEEL_INTACT;
     Damage.m_Wheel[1] = DT_WHEEL_INTACT;
@@ -1564,13 +1581,13 @@ void CPlane::SetGearDown()
 }
 
 // nothing here writes it, as with CBmx's: the name is lost
-static bool unk_c1cafc;
+static bool bSlidingDoors; // real name unknown: named from its use in CPlane::OpenDoor (was unk_c1cafc)
 
 void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
 {
     CAutomobile::OpenDoor(pPed, index, DoorID, timeRatio, bPlaySoundSample);
 
-    if (GetModelIndex() == 513 && unk_c1cafc)
+    if (GetModelIndex() == 513 && bSlidingDoors)
     {
         CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
         CVector posn = matrix.GetTranslate();
@@ -1652,13 +1669,13 @@ bool CPlane::AreWeInNoPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
-    if (CVector(TestCoors.x - unk_871a9c, TestCoors.y - unk_871a98, TestCoors.z - 50.0f).Magnitude() < 200.0f)
+    if (CVector(TestCoors.x - NO_PLANE_SPHERE_X, TestCoors.y - NO_PLANE_SPHERE_Y, TestCoors.z - 50.0f).Magnitude() < 200.0f)
         return true;
 
-    if (TestCoors.x > unk_871a94 && TestCoors.x < unk_871a90 && TestCoors.y > unk_871a8c && TestCoors.y < unk_871a88)
+    if (TestCoors.x > NO_PLANE_ZONE1_MIN_X && TestCoors.x < NO_PLANE_ZONE1_MAX_X && TestCoors.y > NO_PLANE_ZONE1_MIN_Y && TestCoors.y < NO_PLANE_ZONE1_MAX_Y)
         return true;
 
-    if (TestCoors.x > unk_871a84 && TestCoors.x < unk_871a80 && TestCoors.y > unk_871a7c && TestCoors.y < unk_871a78)
+    if (TestCoors.x > NO_PLANE_ZONE2_MIN_X && TestCoors.x < NO_PLANE_ZONE2_MAX_X && TestCoors.y > NO_PLANE_ZONE2_MIN_Y && TestCoors.y < NO_PLANE_ZONE2_MAX_Y)
         return true;
 
     return false;
@@ -1668,10 +1685,10 @@ bool CPlane::AreWeInNoBigPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
-    if (CVector2D(TestCoors.x - unk_871aac, TestCoors.y - unk_871aa8).Magnitude() < 800.0f)
+    if (CVector2D(TestCoors.x - NO_BIG_PLANE_ZONE1_X, TestCoors.y - NO_BIG_PLANE_ZONE1_Y).Magnitude() < 800.0f)
         return true;
 
-    if (CVector2D(TestCoors.x - unk_871aa4, TestCoors.y - unk_871aa0).Magnitude() < 800.0f)
+    if (CVector2D(TestCoors.x - NO_BIG_PLANE_ZONE2_X, TestCoors.y - NO_BIG_PLANE_ZONE2_Y).Magnitude() < 800.0f)
         return true;
 
     return false;

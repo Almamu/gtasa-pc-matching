@@ -130,11 +130,11 @@ void CBmx::ProcessControl()
 }
 
 // the same value as a literal in Android: this file's own constants, which cl reads rather than folds
-static const float unk_871514 = 25.0f;
-static const float unk_871518 = 0.2f;
-static const float unk_87151c = 0.06f;
-static const float unk_871520 = 0.01f;
-static const float unk_871524 = 1.5f;
+static const float MAX_JUMP_CONTROL = 25.0f;
+static const float MAX_CROUCH_ANIM_POS = 0.2f;
+static const float BMX_BUNNYHOP_FORCE = 0.06f;
+static const float BMX_BUNNYHOP_TURNF = 0.01f;
+static const float BMX_BUNNYHOP_JUMPPLAYSPEED = 1.5f;
 
 void CBmx::ProcessBunnyHop()
 {
@@ -175,22 +175,22 @@ void CBmx::ProcessBunnyHop()
             else if (pPad->NewState.LeftShoulder1 && !pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
             {
                 m_fControlJump += CTimer::GetTimeStep();
-                if (m_fControlJump > unk_871514)
-                    m_fControlJump = unk_871514;
+                if (m_fControlJump > MAX_JUMP_CONTROL)
+                    m_fControlJump = MAX_JUMP_CONTROL;
 
-                pAnimHop->SetCurrentTime(m_fControlJump / unk_871514 * unk_871518);
+                pAnimHop->SetCurrentTime(m_fControlJump / MAX_JUMP_CONTROL * MAX_CROUCH_ANIM_POS);
             }
             else if (!pAnimHop->IsFlagSet(ABA_FLAG_ISPLAYING))
             {
-                if (pAnimHop->GetCurrentTime() < unk_871518)
+                if (pAnimHop->GetCurrentTime() < MAX_CROUCH_ANIM_POS)
                 {
-                    float fNewTime = (unk_871518 - pAnimHop->GetCurrentTime()) / unk_871518;
-                    fNewTime *= pAnimHop->GetTotalTime() - unk_871518;
-                    fNewTime += unk_871518;
+                    float fNewTime = (MAX_CROUCH_ANIM_POS - pAnimHop->GetCurrentTime()) / MAX_CROUCH_ANIM_POS;
+                    fNewTime *= pAnimHop->GetTotalTime() - MAX_CROUCH_ANIM_POS;
+                    fNewTime += MAX_CROUCH_ANIM_POS;
                     pAnimHop->SetCurrentTime(fNewTime);
                 }
 
-                pAnimHop->SetSpeed(unk_871524);
+                pAnimHop->SetSpeed(BMX_BUNNYHOP_JUMPPLAYSPEED);
                 pAnimHop->SetFlag(ABA_FLAG_ISPLAYING);
                 pAnimHop->SetFinishCallback(LaunchBunnyHopCB, this);
             }
@@ -227,7 +227,7 @@ void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
     if ((pBmx->m_aWheelCounts[0] > 0.0f || pBmx->m_aWheelCounts[1] > 0.0f) &&
         (pBmx->m_aWheelCounts[2] > 0.0f || pBmx->m_aWheelCounts[3] > 0.0f))
     {
-        float fJumpForce = CMaths::Min(1.0f, pBmx->m_fControlJump / unk_871514) + 1.0f;
+        float fJumpForce = CMaths::Min(1.0f, pBmx->m_fControlJump / MAX_JUMP_CONTROL) + 1.0f;
 
         if (pBmx->GetStatus() == STATUS_PLAYER)
             fJumpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BMX_BUNNYHOP);
@@ -235,8 +235,8 @@ void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
         if (CCheat::IsCheatActive(49))
             fJumpForce *= 5.0f;
 
-        pBmx->ApplyMoveForce(unk_87151c * pBmx->m_fMass * fJumpForce * pBmx->GetMatrix().GetUp());
-        pBmx->ApplyTurnForce(unk_871520 * pBmx->m_fTurnMass * fJumpForce * pBmx->GetMatrix().GetUp(),
+        pBmx->ApplyMoveForce(BMX_BUNNYHOP_FORCE * pBmx->m_fMass * fJumpForce * pBmx->GetMatrix().GetUp());
+        pBmx->ApplyTurnForce(BMX_BUNNYHOP_TURNF * pBmx->m_fTurnMass * fJumpForce * pBmx->GetMatrix().GetUp(),
                              pBmx->GetMatrix().GetForward());
     }
 }
@@ -250,19 +250,19 @@ void CBmx::GetFrameOffset(float &fZOffset, float &fAngleOffset)
 }
 
 // this file's other constants: see above
-static const float unk_8714e0 = 0.4f;
-static const float unk_8714e4 = 0.7f;
-static const float unk_8714e8 = 0.95f;
-static const float unk_8714ec = 0.01f;
-static const float unk_8714f0 = 3.0f;
-static const float unk_8714f4 = 2.5f;
-static const float unk_8714f8 = 5.0f;
-static const float unk_8714fc = 2.0f;
-static const float unk_871500 = 0.0f;
-static const float unk_871504 = PI;
-static const float unk_871508 = 0.0f;
-static const float unk_87150c = PI / 2.0f;
-static const float unk_871510 = 0.97f;
+static const float BMX_PEDAL_BLENDOUTLIMIT = 0.4f;
+static const float BMX_PEDAL_BLENDOUTLIMIT_SPRINT = 0.7f;
+static const float BMX_PEDAL_BLENDOUTLEAN = 0.95f;
+static const float BMX_PEDAL_SPEEDLOWLIM = 0.01f;
+static const float BMX_PEDAL_ANIMSPEEDMULT = 3.0f;
+static const float BMX_PEDAL_SPRINTSPEEDLIMIT = 2.5f;
+static const float MTB_PEDAL_ANIMSPEEDMULT = 5.0f;
+static const float MTB_PEDAL_SPRINTSPEEDLIMIT = 2.0f;
+static const float BMX_CRANK_PEDALSTARTPOS = 0.0f;
+static const float BMX_CRANK_TURNLEFTPOS = PI;
+static const float BMX_CRANK_TURNRIGHTPOS = 0.0f;
+static const float BMX_CRANK_BUNNYHOPPOS = PI / 2.0f;
+static const float BMX_CRANK_RETURNRATE = 0.97f;
 
 void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
@@ -275,7 +275,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     CAnimBlendAssociation *pAnimHop = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_BUNNYHOP);
     if (pAnimHop)
     {
-        m_fCrankAngle = (1.0f - pAnimHop->GetBlendAmount()) * m_fCrankAngle + unk_87150c * pAnimHop->GetBlendAmount();
+        m_fCrankAngle = (1.0f - pAnimHop->GetBlendAmount()) * m_fCrankAngle + BMX_CRANK_BUNNYHOPPOS * pAnimHop->GetBlendAmount();
         m_fPedalAngleL = -m_fCrankAngle;
         m_fPedalAngleR = -m_fCrankAngle;
     }
@@ -299,10 +299,10 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
             pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 204);
 
         float fLeanBlendLimit;
-        fLeanBlendLimit = m_fControlPedaling > 5.0f ? unk_8714e4 : unk_8714e0;
+        fLeanBlendLimit = m_fControlPedaling > 5.0f ? BMX_PEDAL_BLENDOUTLIMIT_SPRINT : BMX_PEDAL_BLENDOUTLIMIT;
 
         if (CMaths::Abs(RideAnimData.m_fLeanAngle) < fLeanBlendLimit && RideAnimData.m_fLeanFwd < fLeanBlendLimit &&
-            fForwardSpeed > unk_8714ec && pAnimDriveBy == NULL)
+            fForwardSpeed > BMX_PEDAL_SPEEDLOWLIM && pAnimDriveBy == NULL)
         {
             float fPedalSpeed;
             float fSprintSpeedMax;
@@ -312,13 +312,13 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                     fPedalSpeed = 0.0f;
                 else
                     fPedalSpeed =
-                        unk_8714f8 * fForwardSpeed / (m_nCurrentGear * pHandling->Transmission.m_fMaxFlatVelocity - 0.25f);
-                fSprintSpeedMax = unk_8714fc;
+                        MTB_PEDAL_ANIMSPEEDMULT * fForwardSpeed / (m_nCurrentGear * pHandling->Transmission.m_fMaxFlatVelocity - 0.25f);
+                fSprintSpeedMax = MTB_PEDAL_SPRINTSPEEDLIMIT;
             }
             else
             {
-                fPedalSpeed = unk_8714f0 * fForwardSpeed;
-                fSprintSpeedMax = unk_8714f4;
+                fPedalSpeed = BMX_PEDAL_ANIMSPEEDMULT * fForwardSpeed;
+                fSprintSpeedMax = BMX_PEDAL_SPRINTSPEEDLIMIT;
             }
 
             bool bJustBlendedAnim = false;
@@ -378,16 +378,16 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                 if (bJustBlendedAnim)
                 {
                     if (pAnimLeanLeft && pAnimLeanLeft->GetBlendAmount() > 0.5f)
-                        fDesiredCrankAngle = unk_871504;
+                        fDesiredCrankAngle = BMX_CRANK_TURNLEFTPOS;
                     else if (pAnimLeanRight && pAnimLeanRight->GetBlendAmount() > 0.5f)
-                        fDesiredCrankAngle = unk_871508;
+                        fDesiredCrankAngle = BMX_CRANK_TURNRIGHTPOS;
                     else if (pAnimLeanFwd && pAnimLeanFwd->GetBlendAmount() > 0.5f)
-                        fDesiredCrankAngle = unk_87150c;
+                        fDesiredCrankAngle = BMX_CRANK_BUNNYHOPPOS;
                 }
 
                 if (fDesiredCrankAngle > -1000.0f)
                 {
-                    fDesiredCrankAngle = (unk_871500 - fDesiredCrankAngle) / TWOPI;
+                    fDesiredCrankAngle = (BMX_CRANK_PEDALSTARTPOS - fDesiredCrankAngle) / TWOPI;
                     if (fDesiredCrankAngle < 0.0f)
                         fDesiredCrankAngle += 1.0f;
 
@@ -396,18 +396,18 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                 }
                 else
                 {
-                    m_fCrankAngle = unk_871500 - pAnimPedal->GetCurrentTime() / pAnimPedal->GetTotalTime() * TWOPI;
+                    m_fCrankAngle = BMX_CRANK_PEDALSTARTPOS - pAnimPedal->GetCurrentTime() / pAnimPedal->GetTotalTime() * TWOPI;
                 }
             }
             else
             {
-                m_fCrankAngle = CMaths::Pow(unk_871510, CTimer::GetTimeStep()) * m_fCrankAngle;
+                m_fCrankAngle = CMaths::Pow(BMX_CRANK_RETURNRATE, CTimer::GetTimeStep()) * m_fCrankAngle;
             }
 
             if (CMaths::Abs(RideAnimData.m_fAnimLeanLeft) > 0.05f || CMaths::Abs(RideAnimData.m_fAnimLeanFwd) > 0.05f)
             {
-                RideAnimData.m_fAnimLeanLeft *= unk_8714e8;
-                RideAnimData.m_fAnimLeanFwd *= unk_8714e8;
+                RideAnimData.m_fAnimLeanLeft *= BMX_PEDAL_BLENDOUTLEAN;
+                RideAnimData.m_fAnimLeanFwd *= BMX_PEDAL_BLENDOUTLEAN;
             }
         }
         else
@@ -427,8 +427,8 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                     pAnimSprint->ClearFlag(ABA_FLAG_ISPLAYING);
                 }
 
-                RideAnimData.m_fAnimLeanLeft *= unk_8714e8;
-                RideAnimData.m_fAnimLeanFwd *= unk_8714e8;
+                RideAnimData.m_fAnimLeanLeft *= BMX_PEDAL_BLENDOUTLEAN;
+                RideAnimData.m_fAnimLeanFwd *= BMX_PEDAL_BLENDOUTLEAN;
             }
             else
             {
@@ -440,7 +440,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
                 if (pAnimPedal == NULL)
                     pAnimPedal = pAnimSprint;
 
-                m_fCrankAngle = unk_871500 - pAnimPedal->GetCurrentTime() / pAnimPedal->GetTotalTime() * TWOPI;
+                m_fCrankAngle = BMX_CRANK_PEDALSTARTPOS - pAnimPedal->GetCurrentTime() / pAnimPedal->GetTotalTime() * TWOPI;
             }
             else
             {
@@ -450,23 +450,23 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
             if (pAnimLeanLeft && pAnimLeanLeft->GetBlendAmount() > 0.1f)
             {
                 m_fCrankAngle = (1.0f - pAnimLeanLeft->GetBlendAmount()) * m_fCrankAngle +
-                                unk_871504 * pAnimLeanLeft->GetBlendAmount();
+                                BMX_CRANK_TURNLEFTPOS * pAnimLeanLeft->GetBlendAmount();
                 m_bIsFreewheeling = true;
             }
             else if (pAnimLeanRight && pAnimLeanRight->GetBlendAmount() > 0.1f)
             {
                 m_fCrankAngle = (1.0f - pAnimLeanRight->GetBlendAmount()) * m_fCrankAngle +
-                                unk_871508 * pAnimLeanRight->GetBlendAmount();
+                                BMX_CRANK_TURNRIGHTPOS * pAnimLeanRight->GetBlendAmount();
                 m_bIsFreewheeling = true;
             }
             else if (pAnimLeanFwd && pAnimLeanFwd->GetBlendAmount() > 0.1f)
             {
                 m_fCrankAngle = (1.0f - pAnimLeanFwd->GetBlendAmount()) * m_fCrankAngle +
-                                unk_87150c * pAnimLeanFwd->GetBlendAmount();
+                                BMX_CRANK_BUNNYHOPPOS * pAnimLeanFwd->GetBlendAmount();
             }
             else
             {
-                m_fCrankAngle = CMaths::Pow(unk_871510, CTimer::GetTimeStep()) * m_fCrankAngle;
+                m_fCrankAngle = CMaths::Pow(BMX_CRANK_RETURNRATE, CTimer::GetTimeStep()) * m_fCrankAngle;
             }
 
             if (pAnimDriveBy)
@@ -501,10 +501,12 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
     }
 }
 
-static const float unk_8714bc = 1.0f;
-static const float unk_8714c0 = -0.05f;
+// real name unknown: this file's own copy of Automobile.h's BILLS_EXTENSION_LIMIT, which Android reads here (was unk_8714bc)
+static const float BMX_BILLS_EXTENSION_LIMIT = 1.0f;
+static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;
 // what Android has left of it is an unused local, bMoveWheels: nothing here writes it
-static bool unk_c1c83c;
+// real name unknown: named after Android's unused local bMoveWheels in this function (was unk_c1c83c)
+static bool bMoveWheels;
 
 void CBmx::PreRender()
 {
@@ -556,13 +558,13 @@ void CBmx::PreRender()
             if (i == 0)
             {
                 nUseWheelLine = 0;
-                if (m_aRatioHistory[0] >= unk_8714bc && m_aRatioHistory[1] < unk_8714bc)
+                if (m_aRatioHistory[0] >= BMX_BILLS_EXTENSION_LIMIT && m_aRatioHistory[1] < BMX_BILLS_EXTENSION_LIMIT)
                     nUseWheelLine = 1;
             }
             else
             {
                 nUseWheelLine = 3;
-                if (m_aRatioHistory[3] >= unk_8714bc && m_aRatioHistory[2] < unk_8714bc)
+                if (m_aRatioHistory[3] >= BMX_BILLS_EXTENSION_LIMIT && m_aRatioHistory[2] < BMX_BILLS_EXTENSION_LIMIT)
                     nUseWheelLine = 2;
             }
             nWheelParticleFlags = 0;
@@ -685,7 +687,7 @@ void CBmx::PreRender()
 
     matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[4]), false);
     posn = matrix.GetTranslate();
-    if (unk_c1c83c)
+    if (bMoveWheels)
     {
         posn.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
         posn.y = (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f -
@@ -700,7 +702,7 @@ void CBmx::PreRender()
 
     matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[5]), false);
     posn = matrix.GetTranslate();
-    if (unk_c1c83c && m_aBikeNodes[3] == NULL)
+    if (bMoveWheels && m_aBikeNodes[3] == NULL)
         posn.z = m_aWheelSuspensionHeights[1];
     if (m_nWheelStatus[1] == 1)
         matrix.SetRotate(m_aWheelPitchAngles[1], 0.0f, CMaths::Sin(m_aWheelPitchAngles[1]) * 0.04f);
@@ -713,13 +715,13 @@ void CBmx::PreRender()
     {
         float fMoveChassisZ = 0.0f;
         float fRotateChassisX = 0.0f;
-        if (!unk_c1c83c)
+        if (!bMoveWheels)
             GetFrameOffset(fMoveChassisZ, fRotateChassisX);
 
         matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[1]), false);
         posn = matrix.GetTranslate();
         posn.z = fMoveChassisZ + colModel.GetBoundBoxMin().z * 0.9f * (1.0f - CMaths::Cos(RideAnimData.m_fLeanAngle));
-        matrix.SetRotateX(CMaths::Abs(RideAnimData.m_fLeanAngle) * unk_8714c0 + fRotateChassisX);
+        matrix.SetRotateX(CMaths::Abs(RideAnimData.m_fLeanAngle) * BMX_LEAN_TO_PITCH_SCALE + fRotateChassisX);
         matrix.RotateY(RideAnimData.m_fLeanAngle + m_fSprintLeanAngle);
         matrix.Translate(posn);
         matrix.UpdateRW();
