@@ -518,10 +518,10 @@ int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
 
 void CCreepingFire::SetReadyToBurn()
 {
-    for (Int32 X = 0; X < 32; X++)
+    for (Int32 X = 0; X < CRFIRE_GRIDSIZE; X++)
     {
-        for (Int32 Y = 0; Y < 32; Y++)
-            m_aFireStatus[X][Y] = 0;
+        for (Int32 Y = 0; Y < CRFIRE_GRIDSIZE; Y++)
+            m_aFireStatus[X][Y] = CRFRSTAT_READY;
     }
 }
 
@@ -529,16 +529,16 @@ void CCreepingFire::Update()
 {
     Int32 X, Y;
 
-    X = CTimer::m_FrameCounter & 31;
-    Y = (CTimer::m_FrameCounter >> 5) & 31;
+    X = CTimer::m_FrameCounter & (CRFIRE_GRIDSIZE - 1);
+    Y = (CTimer::m_FrameCounter >> 5) & (CRFIRE_GRIDSIZE - 1);
 
     switch (m_aFireStatus[X][Y])
     {
-    case 4:
-        m_aFireStatus[X][Y] = 0;
+    case CRFRSTAT_BURNT1:
+        m_aFireStatus[X][Y] = CRFRSTAT_READY;
         break;
-    case 5:
-    case 6:
+    case CRFRSTAT_BURNT2:
+    case CRFRSTAT_BURNT3:
         m_aFireStatus[X][Y]--;
         break;
     }
@@ -687,7 +687,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
         pNewFire->CreateFxSysForStrength((RwV3d *)&Coors, NULL);
 
     FireIndex = pNewFire - m_Fires;
-    UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, 5);
+    UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
 
     return UniqueID;
 }

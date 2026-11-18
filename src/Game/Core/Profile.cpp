@@ -1,13 +1,13 @@
 #include "Profile.h"
 #include "Debug.h"
 
-float CProfile::ms_afStartTime[7];
-float CProfile::ms_afEndTime[7];
-float CProfile::ms_afCumulativeTime[7];
-uint32 CProfile::ms_aBarColours[7];
-char *CProfile::ms_pProfileString[7];
-float CProfile::ms_afMaxEndTime[7];
-float CProfile::ms_afMaxCumulativeTime[7];
+float CProfile::ms_afStartTime[PROFILE_LAST_PROFILE];
+float CProfile::ms_afEndTime[PROFILE_LAST_PROFILE];
+float CProfile::ms_afCumulativeTime[PROFILE_LAST_PROFILE];
+uint32 CProfile::ms_aBarColours[PROFILE_LAST_PROFILE];
+char *CProfile::ms_pProfileString[PROFILE_LAST_PROFILE];
+float CProfile::ms_afMaxEndTime[PROFILE_LAST_PROFILE];
+float CProfile::ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
 
 void CProfile::Initialise()
 {

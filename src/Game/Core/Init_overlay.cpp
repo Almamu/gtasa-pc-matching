@@ -675,14 +675,14 @@ void CFont::Initialise()
     SetSlantRefPoint(RsGlobal.screenWidth, 0.0f);
     SetSlant(0.0f);
     SetColor(CRGBA(255, 255, 255, 0));
-    SetOrientation(1);
+    SetOrientation(FO_LEFT);
     SetJustify(false);
     SetWrapx(RsGlobal.screenWidth);
     SetCentreSize(RsGlobal.screenWidth);
     SetBackground(false, false);
     SetBackgroundColor(CRGBA(128, 128, 128, 128));
     SetProportional(true);
-    SetFontStyle(0);
+    SetFontStyle(FO_FONT_STYLE_BANK);
     SetRightJustifyWrap(0.0f);
     SetAlphaFade(255.0f);
     SetDropShadowPosition(0);
@@ -873,8 +873,8 @@ void cHandlingDataMgr::Initialise()
     LoadHandlingData();
     m_fCoefficientOfRestitution = 0.1f;
     m_fWheelFriction = 0.9f;
-    m_aResistanceTable[0] = 1.0f;
-    m_aResistanceTable[1] = 0.8f;
+    m_aResistanceTable[RT_AIR] = 1.0f;
+    m_aResistanceTable[RT_WATER] = 0.8f;
     m_aResistanceTable[RT_ROLLING] = 0.98f;
 }
 
@@ -1130,9 +1130,9 @@ void cHandlingDataMgr::LoadHandlingData()
             int secondGroup;
             int flags;
             int specialFlags;
-            float criticalAnimTimes[5];
-            float processDoorStartTimes[4];
-            float processDoorStopTimes[4];
+            float criticalAnimTimes[CVehicleAnimGroup::MAX_INOUT];
+            float processDoorStartTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
+            float processDoorStopTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
 
             token = strtok(pLine, seps);
             flags = 0;
@@ -1223,43 +1223,43 @@ void cHandlingDataMgr::LoadHandlingData()
                         flags |= (int)CMaths::Pow(2.0f, 17.0f);
                     break;
                 case 22:
-                    criticalAnimTimes[0] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::GET_IN] = atof(token);
                     break;
                 case 23:
-                    criticalAnimTimes[1] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::JUMP_OUT] = atof(token);
                     break;
                 case 24:
-                    criticalAnimTimes[2] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::GET_OUT] = atof(token);
                     break;
                 case 25:
-                    criticalAnimTimes[3] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::JACKED_OUT] = atof(token);
                     break;
                 case 26:
-                    criticalAnimTimes[4] = atof(token);
+                    criticalAnimTimes[CVehicleAnimGroup::FALL_OUT] = atof(token);
                     break;
                 case 27:
-                    processDoorStartTimes[0] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE] = atof(token);
                     break;
                 case 28:
-                    processDoorStopTimes[0] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_OUTSIDE] = atof(token);
                     break;
                 case 29:
-                    processDoorStartTimes[1] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE] = atof(token);
                     break;
                 case 30:
-                    processDoorStopTimes[1] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_INSIDE] = atof(token);
                     break;
                 case 31:
-                    processDoorStartTimes[2] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE] = atof(token);
                     break;
                 case 32:
-                    processDoorStopTimes[2] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_OPEN_INSIDE] = atof(token);
                     break;
                 case 33:
-                    processDoorStartTimes[3] = atof(token);
+                    processDoorStartTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE] = atof(token);
                     break;
                 case 34:
-                    processDoorStopTimes[3] = atof(token);
+                    processDoorStopTimes[CVehicleAnimGroup::DOOR_TIME_CLOSE_OUTSIDE] = atof(token);
                     break;
                 case 35:
                     specialFlags = atoi(token);
@@ -1475,7 +1475,7 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 {
     int i;
 
-    for (i = 0; i < 96; i++)
+    for (i = 0; i < CEventTypes::MAX_NUM_EVENT_TYPES; i++)
     {
         pMap[i] = 0;
     }

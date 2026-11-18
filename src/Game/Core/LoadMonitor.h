@@ -28,27 +28,27 @@ enum ELoadMonitorDisplay
 
 class CLoadMonitor
 {
-    uint32 m_bInFrame;                              // 0x0
-    uint32 m_bUseLoadMonitor;                       // 0x4
-    uint32 m_bForceProcLevel;                       // 0x8
-    ELoadMonitorDisplay m_DisplayType;              // 0xc
-    UInt32 m_VarConsoleDisplayType;                 // 0x10
-    EProcessingLevel m_eProcLevel;                  // 0x14
-    EProcessingLevel m_eProcLevelToForce;           // 0x18
-    bool m_bEnableAmbientCrime;                     // 0x1c
-    uint32 m_LastTime;                              // 0x20
-    uint32 m_NumFramesThisSec;                      // 0x24
-    uint32 m_FPS;                                   // 0x28
-    uint32 m_iStartTimes[4];                        // 0x2c
-    uint32 m_iCyclesThisFrame[4];                   // 0x3c
-    uint32 m_iMaxCycles[4];                         // 0x4c
-    float m_fSmoothedValues[4];                     // 0x5c
-    float m_fPeakLevels[4];                         // 0x6c
-    float m_fNormalizedPeakRangeValues[4];          // 0x7c
-    float m_fAveragedCyclesThisSecond[4];           // 0x8c
-    uint32 m_iCyclesHistory[4][8];                  // 0x9c
-    uint8 m_GraphPoints[4][100];                    // 0x11c
-    int m_iCurrentGraphIndex;                       // 0x2ac
+    uint32 m_bInFrame;                                 // 0x0
+    uint32 m_bUseLoadMonitor;                          // 0x4
+    uint32 m_bForceProcLevel;                          // 0x8
+    ELoadMonitorDisplay m_DisplayType;                 // 0xc
+    UInt32 m_VarConsoleDisplayType;                    // 0x10
+    EProcessingLevel m_eProcLevel;                     // 0x14
+    EProcessingLevel m_eProcLevelToForce;              // 0x18
+    bool m_bEnableAmbientCrime;                        // 0x1c
+    uint32 m_LastTime;                                 // 0x20
+    uint32 m_NumFramesThisSec;                         // 0x24
+    uint32 m_FPS;                                      // 0x28
+    uint32 m_iStartTimes[eNumLoadTypes];               // 0x2c
+    uint32 m_iCyclesThisFrame[eNumLoadTypes];          // 0x3c
+    uint32 m_iMaxCycles[eNumLoadTypes];                // 0x4c
+    float m_fSmoothedValues[eNumLoadTypes];            // 0x5c
+    float m_fPeakLevels[eNumLoadTypes];                // 0x6c
+    float m_fNormalizedPeakRangeValues[eNumLoadTypes]; // 0x7c
+    float m_fAveragedCyclesThisSecond[eNumLoadTypes];  // 0x8c
+    uint32 m_iCyclesHistory[eNumLoadTypes][8];         // 0x9c
+    uint8 m_GraphPoints[eNumLoadTypes][100];           // 0x11c
+    int m_iCurrentGraphIndex;                          // 0x2ac
 public:
     CLoadMonitor();
     ~CLoadMonitor();
