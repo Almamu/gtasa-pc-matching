@@ -135,8 +135,9 @@ _rpSkinD3D9CreatePlainPipe(void)
 
     _rpSkinGlobals.platform.hardwareTL = (d3dCaps->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
 
-    if (_rpSkinGlobals.platform.hardwareTL && (d3dCaps->VertexShaderVersion & 0xffff) >= 0x101 &&
-        (d3dCaps->PixelShaderVersion & 0xffff) >= 0x101)
+    if (_rpSkinGlobals.platform.hardwareTL &&
+        (d3dCaps->VertexShaderVersion & 0xffff) >= (D3DVS_VERSION(1, 1) & 0xffff) &&
+        (d3dCaps->PixelShaderVersion & 0xffff) >= (D3DPS_VERSION(1, 1) & 0xffff))
     {
         _rpSkinGlobals.platform.hardwareVS = TRUE;
         _rpSkinGlobals.platform.maxNumConstants = d3dCaps->MaxVertexShaderConst;

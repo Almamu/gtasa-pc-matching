@@ -10,6 +10,7 @@ address,source,symbol,size,fill
 859d78,src/Game/Control/script.cpp,??_C@_0BI@LALHNHKE@MPACK?1?1MPACK?$CFd?1?1SCR?4SCM?$AA@,24,00
 88ed78,src/Game/Control/script.cpp,?Clone@CTaskSimpleNone@@UBEPAVCTask@@XZ,36,00
 88ed9c,src/Game/Control/script.cpp,?Clone@CTaskSimpleFinishBrain@@UBEPAVCTask@@XZ,36,00
+88edc0,src/Game/Control/script.cpp,??0CDecisionMakerTypes@@AAE@XZ,36,00
 88ede4,src/Game/Control/script.cpp,?ShutdownThisScript@CRunningScript@@QAEXXZ,36,00
 88ee08,src/Game/Control/script.cpp,?GivePedScriptedTask@CRunningScript@@QAEXHPAVCTask@@H@Z,36,00
 88ee2c,src/Game/Control/script.cpp,?ProcessCommands0To99@CRunningScript@@QAECH@Z,36,00

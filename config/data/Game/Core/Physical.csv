@@ -1,5 +1,6 @@
 address,source,symbol,size,fill
 85a7d0,src/Game/Core/Physical.cpp,__real@3951b717,4,00
+863b4c,src/Game/Core/Physical.cpp,_MAX_HORIZ_MOUSE_ACCEL,84,00
 863ba0,src/Game/Core/Physical.cpp,??_7CPhysical@@6B@,92,00
 863bfc,src/Game/Core/Physical.cpp,__real@bc03126f,4,00
 863c00,src/Game/Core/Physical.cpp,__real@3c83126f,4,00
