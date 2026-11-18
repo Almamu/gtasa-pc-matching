@@ -5,3 +5,5 @@ address,source,symbol,size,fill
 872ae0,src/Game/RwStuff/TxdLoad.cpp,__real@43780000,4,00
 872ae4,src/Game/RwStuff/TxdLoad.cpp,__real@43dc0000,4,00
 8a1c28,src/Game/RwStuff/TxdLoad.cpp,?CreateTxdImageForVideoCard@@YA_NXZ,36,00
+8a58e8,src/Game/RwStuff/TxdLoad.cpp,_$S2,4,00
+8d6088,src/Game/RwStuff/TxdLoad.cpp,_numberTextures,4,00

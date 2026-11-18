@@ -90,3 +90,4 @@ address,source,symbol,size,fill
 892e50,src/Game/EventHandler/EventHandler.cpp,?ComputeSeenPanickedPedResponse@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@1@Z,52,00
 892e84,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@AAEXPAVCEvent@@PAVCTask@@@Z,44,00
 892eb0,src/Game/EventHandler/EventHandler.cpp,?ComputeEventResponseTask@CEventHandler@@SAPAVCTask@@ABVCPed@@ABVCEvent@@@Z,36,00
+8a456c,src/Game/EventHandler/EventHandler.cpp,_$S2,24,00

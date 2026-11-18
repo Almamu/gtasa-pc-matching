@@ -13,3 +13,8 @@ address,source,symbol,size,fill
 894794,src/Game/Objects/Object.cpp,??0CObject@@QAE@PAVCDummyObject@@@Z,36,00
 8947b8,src/Game/Objects/Object.cpp,?Create@CObject@@SAPAV1@H_N@Z,60,00
 8947f4,src/Game/Objects/Object.cpp,?Create@CObject@@SAPAV1@PAVCDummyObject@@@Z,44,00
+8d0a1c,src/Game/Objects/Object.cpp,?nBodyCastHealth@CObject@@2FA,12,00
+8d0a28,src/Game/Objects/Object.cpp,?TEST_STEALABLE_SPEED_LIMIT_MULT@?CG@??SpecialEntityCalcCollisionSteps@CObject@@UAEEAA_N0@Z@4MA,4,00
+8d0a2c,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ROT_FORCE@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00
+8d0a30,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00
+8d0a34,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ANGLE_LIMIT@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00

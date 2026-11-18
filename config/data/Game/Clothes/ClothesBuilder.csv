@@ -27,3 +27,5 @@ address,source,symbol,size,fill
 867158,src/Game/Clothes/ClothesBuilder.cpp,??_C@_04PFPJPEHL@?4TXD?$AA@,8,00
 867160,src/Game/Clothes/ClothesBuilder.cpp,??_C@_06IKLLLDHL@normal?$AA@,8,00
 867168,src/Game/Clothes/ClothesBuilder.cpp,??_C@_06OLPPFICK@ripped?$AA@,8,00
+8a4dd8,src/Game/Clothes/ClothesBuilder.cpp,_$S2,12,00
+8d0a38,src/Game/Clothes/ClothesBuilder.cpp,?torsoDffName@@3PBDB,112,00

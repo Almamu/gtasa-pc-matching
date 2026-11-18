@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 85f1bc,src/Game/Audio/AEMP3BankLoader.cpp,??_C@_0P@MLJHJEKI@AUDIO?2STREAMS?2?$AA@,16,00
 893278,src/Game/Audio/AEMP3BankLoader.cpp,?sub_4e0a70@CAETrackLoader@@QAEPAUtTrackHeader@@I@Z,36,00
 89329c,src/Game/Audio/AEMP3BankLoader.cpp,?GetDataStream@CAETrackLoader@@QAEPAVCAEDataStream@@I@Z,36,00
+8a46dc,src/Game/Audio/AEMP3BankLoader.cpp,_$S2,24,00

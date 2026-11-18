@@ -60,3 +60,7 @@ sub_855840,__placed_f855840,0
 unk_872b0c,__placed_d872b0c,0
 unk_872b10,__placed_d872b0c,4
 unk_872b14,__placed_d872b0c,8
+FullLight,__placed_d8d60c0,0
+IndicateR,__placed_d8d60c0,16
+IndicateG,__placed_d8d60c0,24
+IndicateB,__placed_d8d60c0,32

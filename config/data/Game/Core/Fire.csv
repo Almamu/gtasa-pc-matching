@@ -10,3 +10,7 @@ address,source,symbol,size,fill
 863a4c,src/Game/Core/Fire.cpp,__real@40266666,4,00
 863a50,src/Game/Core/Fire.cpp,__real@bf99999a,4,00
 863a54,src/Game/Core/Fire.cpp,??_C@_0L@LCMAFCDP@riot_smoke?$AA@,12,00
+8a49d8,src/Game/Core/Fire.cpp,_$S2,28,00
+8ccff0,src/Game/Core/Fire.cpp,?R2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00
+8ccff1,src/Game/Core/Fire.cpp,?G2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00
+8ccff2,src/Game/Core/Fire.cpp,?B2@?CN@??Update@CFireManager@@QAEXXZ@4EA,1,00

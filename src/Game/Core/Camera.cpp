@@ -78,7 +78,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 30
+// 21-63 (symptom 2026-11-12-1240), and here it's at 37; Process_DW_BirdyCam (51b850) fails a few further on
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -619,6 +619,70 @@ extern int8 gCinematicModeSwitchDir;
 extern int32 gDWLastModeForCineyCam;
 static float AvoidTheWallsFraction;
 static float AvoidTheWallsFractionSpeed;
+
+// the DWARF's lines 1535-6741 (BOAT_1STPERSON_* to the wheel camera's offsets), in its order: the original has these
+// ahead of ProcessArrestCamOne (its 7004), as PC's data does (all before CARCAM_SET, 8cc600). With them here, "BUSTED"
+// and gHCM are 43 further on, which Camera.h's Timer.h (Android's include) pays for: ProcessArrestCamOne (518500)
+// follows TheCamera's number (39), "BUSTED"'s (47) and TheText's (26) (symptom 2026-11-17-1220)
+float BOAT_1STPERSON_LR_OFFSETZ = 0.2f;
+float BOAT_1STPERSON_L_OFFSETX = 0.7f;
+float BOAT_1STPERSON_R_OFFSETX = 0.3f;
+
+float AIMWEAPON_STICK_SENS = 0.007f;
+// PC's lock-on turn rate, where Android has a static of Process_AimWeapon with this name (0.033)
+float AIMWEAPON_TARGET_SENS = 0.1f;
+float AIMWEAPON_FREETARGET_SENS = 0.1f;
+float AIMWEAPON_DRIVE_SENS_MULT = 0.25f;
+float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
+float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
+float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
+
+// rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa here, an ulp under Android's 0.6108653f and 1.2217306f: the angles
+// worked out by the compiler from 35 and 70 degrees
+float AIMWEAPON_SETTINGS[4][7] = {
+    {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
+    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
+    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
+    {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
+};
+
+static bool ACQUIRED_FREEAIM_DIRECTION;
+static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
+static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
+static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
+int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
+int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
+
+static TweakFloat fTweakFOV = 1.1f;
+static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
+static TweakFloat fTweakPedAimDirn = -0.05f;
+static TweakFloat AIMWEAPON_FOV_ZOOM_RATE = 1.0f;
+static TweakFloat AIMWEAPON_EXTRA_MELEE_TARGETING_ALPHA = 3.0f;
+static TweakFloat AIMWEAPON_EXTRA_MELEE_TARGETING_BETA = 20.0f;
+static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_ALPHA = 0.0f;
+static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_BETA = 70.0f;
+static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
+
+float gLastCamDist;
+bool gForceCamBehindPlayer;
+
+static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
+static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
+static TweakFloat JETPACK_CAM_ALPHA_FORCE = 3.0f;
+static TweakFloat JETPACK_CAM_ALPHA_EXTRA = -0.34906587f;
+
+extern float fBaseDist;
+extern float fAngleDist;
+extern float fFalloff;
+extern float fStickSens;
+extern float fTranslateCamUp;
+extern uint16 nFadeControlThreshhold;
+extern float fDefaultAlphaOrient;
+
+extern float fWheelCamCarXOffset;
+extern float fWheelCamBikeXOffset;
+extern CVector vecWheelCamBoatOffset;
+extern CVector vecWheelCamBoatOffsetAlt;
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -3643,9 +3707,9 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
 // where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
 // WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
-// while gHCM's number is 0-2 or 7-19 mod 64 (15 here), so accepting a draft above this moves it. ProcessArrestCamOne
-// (518500) follows TheCamera's number (61), TheText's (21) and the "BUSTED" string's (61) (symptoms 2026-11-14-2140,
-// 2026-11-17-0300 and 2026-11-17-1009)
+// while gHCM's number is 0-2 or 7-19 mod 64 (1 here), so accepting a draft above this moves it. ProcessArrestCamOne
+// (518500) follows TheCamera's number (39), TheText's (26) and the "BUSTED" string's (47): with TheCamera at 61,
+// "BUSTED" had to be at 61, 62 or 0 (symptoms 2026-11-14-2140, 2026-11-17-0300, 2026-11-17-1009 and 2026-11-17-1220)
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
@@ -8387,12 +8451,6 @@ bool CCam::LookBehind()
     return true;
 }
 
-float BOAT_1STPERSON_LR_OFFSETZ = 0.2f;
-
-float BOAT_1STPERSON_L_OFFSETX = 0.7f;
-
-float BOAT_1STPERSON_R_OFFSETX = 0.3f;
-
 bool CCam::LookRight(bool bIsRight)
 {
     bool bIsCar = (Mode == MODE_CAM_ON_A_STRING || Mode == MODE_BEHINDBOAT || Mode == MODE_BEHINDCAR) &&
@@ -8538,39 +8596,6 @@ bool CCam::LookRight(bool bIsRight)
 
     return true;
 }
-
-float AIMWEAPON_STICK_SENS = 0.007f;
-// PC's lock-on turn rate, where Android has a static of Process_AimWeapon with this name (0.033)
-float AIMWEAPON_TARGET_SENS = 0.1f;
-float AIMWEAPON_FREETARGET_SENS = 0.1f;
-float AIMWEAPON_DRIVE_SENS_MULT = 0.25f;
-float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
-float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
-float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
-
-// rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa here, an ulp under Android's 0.6108653f and 1.2217306f: the angles
-// worked out by the compiler from 35 and 70 degrees
-float AIMWEAPON_SETTINGS[4][7] = {
-    {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
-    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
-    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
-    {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
-};
-
-static bool ACQUIRED_FREEAIM_DIRECTION;
-static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER;
-static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
-static uint32 FREEAIM_INCAR_TARGET_TAP_TIME;
-int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
-int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
-
-static TweakFloat fTweakPedAimDirn = -0.05f;
-static TweakFloat AIMWEAPON_FOV_ZOOM_RATE = 1.0f;
-static TweakFloat AIMWEAPON_EXTRA_MELEE_TARGETING_ALPHA = 3.0f;
-static TweakFloat AIMWEAPON_EXTRA_MELEE_TARGETING_BETA = 20.0f;
-static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_ALPHA = 0.0f;
-static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_BETA = 70.0f;
-static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 
 // PC's input is its own: CCamera::m_bUseMouse3rdPerson picks the mouse (scaled by the mouse accelerations) over the pad,
 // whose look is squared and scaled as PS2's; a passenger's double tap of the target button turns round
@@ -9167,14 +9192,6 @@ CamFollowPedData PEDCAM_SET[FOLLOW_PED_NUMSETTTINGS] = {
     {0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, DEGTORAD(45.0f), DEGTORAD(45.0f)},
     {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, DEGTORAD(45.0f), DEGTORAD(85.0f)},
 };
-
-float gLastCamDist;
-bool gForceCamBehindPlayer;
-
-static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
-static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
-static TweakFloat JETPACK_CAM_ALPHA_FORCE = 3.0f;
-static TweakFloat JETPACK_CAM_ALPHA_EXTRA = -0.34906587f;
 
 float fAvoidProbTimerDamp = 0.9f;
 float fAvoidTweakFOV = 1.15f;
@@ -10182,11 +10199,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     return true;
 }
 
-extern float fWheelCamCarXOffset;
-extern float fWheelCamBikeXOffset;
-extern CVector vecWheelCamBoatOffset;
-extern CVector vecWheelCamBoatOffsetAlt;
-
 bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                             float SpeedVarDesired)
 {
@@ -10331,17 +10343,6 @@ bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientati
 
     return bReturnOk;
 }
-
-extern float fBaseDist;
-extern float fAngleDist;
-extern float fFalloff;
-extern float fStickSens;
-extern float fTranslateCamUp;
-extern uint16 nFadeControlThreshhold;
-extern float fDefaultAlphaOrient;
-
-static TweakFloat fTweakFOV = 1.1f;
-static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
 // Android's text and declarations (its unused vecIdealSource and pPed, and bUsingMouse, which only PC uses), with PC's
 // input code: the mouse or the pad read in one if/else and turned into the offsets in a second one on bUsingMouse, as

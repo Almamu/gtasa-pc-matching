@@ -38,3 +38,5 @@ address,source,symbol,size,fill
 86d06c,src/Game/Peds/PedType.cpp,??_C@_04JJLGNEGC@Hate?$AA@,8,00
 86d074,src/Game/Peds/PedType.cpp,??_C@_0N@BJNEAJEP@DATA?2PED?4DAT?$AA@,16,00
 896354,src/Game/Peds/PedType.cpp,?Initialise@CPedType@@SAXXZ,36,00
+8a50e4,src/Game/Peds/PedType.cpp,_$S2,24,00
+8d23b8,src/Game/Peds/PedType.cpp,?aPedTypeNames@@3PAPADA,128,00

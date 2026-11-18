@@ -1607,17 +1607,6 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
     }
 }
 
-// Android's inline (the body is from its inlined copy there), defined here, where its copy is (4abdf0), which
-// ComputeDamageAnim calls
-// FAKEMATCH (#3050): libGTASA has this body in TaskAttack.h (line 182); defined here, likely to steer the header's
-// symbol counts
-inline bool CTaskSimpleFight::GetNoHitFallFlagSet()
-{
-    return m_nCurrentMove <= MATTACK_3 &&
-           (m_aComboData[m_nComboSet - MCOMBO_UNARMED_1 < 0 ? 0 : m_nComboSet - MCOMBO_UNARMED_1].nFlags &
-            (MCOMBO_FLAG_NO_HIT_FALL << m_nCurrentMove)) != 0;
-}
-
 // It also emits this file's copy of CWeaponInfo::GetWeaponDamage (4abb80). bShotgun is one initialiser (an if/else or
 // `? true : false` give the same), which puts its false store before the last compare as the original does. The skip
 // branch only sets bSkipAnim, and `if (bSkipAnim) m_nAnimId = ANIM_STD_NUM; else { ... }` stores after the flag's

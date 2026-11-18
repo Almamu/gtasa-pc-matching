@@ -11,3 +11,4 @@ address,source,symbol,size,fill
 893aec,src/Game/Audio/AudioEngine.cpp,??1CAudioEngine@@QAE@XZ,60,00
 893b54,src/Game/Audio/AudioEngine.cpp,??0CAudioEngine@@QAE@XZ,52,00
 893b88,src/Game/Audio/AudioEngine.cpp,?InitialisePostLoading@CAudioEngine@@QAEXXZ,36,00
+8a48c4,src/Game/Audio/AudioEngine.cpp,_$S2,28,00

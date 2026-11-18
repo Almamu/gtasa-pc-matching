@@ -8,3 +8,5 @@ address,source,symbol,size,fill
 85f070,src/Game/Audio/AEAudioEnvironment.cpp,__real@420c0000,4,00
 85f074,src/Game/Audio/AEAudioEnvironment.cpp,__real@43aa0000,4,00
 8930d4,src/Game/Audio/AEAudioEnvironment.cpp,?GetPositionRelativeToCamera@CAEAudioEnvironment@@SAXPAVCVector@@0@Z,36,00
+8a4650,src/Game/Audio/AEAudioEnvironment.cpp,_$S2,24,00
+8ac258,src/Game/Audio/AEAudioEnvironment.cpp,_AE_COS_CONE_ANGLE,5688,00

@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 872350,src/Game/Vehicles/handlingMgr.cpp,__real@3fc5555555555554,8,00
+8a5678,src/Game/Vehicles/handlingMgr.cpp,_$S2,28,00

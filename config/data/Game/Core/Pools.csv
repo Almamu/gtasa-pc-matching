@@ -23,3 +23,4 @@ address,source,symbol,size,fill
 863d78,src/Game/Core/Pools.cpp,??_C@_0BH@NFBMKCMC@Shutdown?5pool?5started?6?$AA@,24,00
 894028,src/Game/Core/Pools.cpp,?MakeSureSlotInObjectPoolIsEmpty@CPools@@SAXH@Z,36,00
 89404c,src/Game/Core/Pools.cpp,?Initialise@CPools@@SAXXZ,164,00
+8a4a88,src/Game/Core/Pools.cpp,_$S2,24,00

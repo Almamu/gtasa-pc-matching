@@ -171,3 +171,5 @@ address,source,symbol,size,fill
 891c4c,src/Game/Event/Events.cpp,?CloneEditable@CEventSeenPanickedPed@@UBEPAVCEvent@@XZ,36,00
 891c70,src/Game/Event/Events.cpp,?Clone@CEventAreaCodes@@UBEPAVCEvent@@XZ,36,00
 891c94,src/Game/Event/Events.cpp,?CloneEditable@CEventDanger@@UBEPAVCEvent@@XZ,36,00
+8a454c,src/Game/Event/Events.cpp,_$S2,32,00
+8a625c,src/Game/Event/Events.cpp,?ms_fGunShotSenseRangeForRiot2@CEventGunShot@@2MA,12,00

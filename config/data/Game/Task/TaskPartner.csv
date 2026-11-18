@@ -45,3 +45,4 @@ address,source,symbol,size,fill
 89f4f0,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexPartnerChat@@UBEPAVCTask@@XZ,36,00
 89f514,src/Game/Task/TaskPartner.cpp,?Clone@CTaskComplexPartnerShove@@UBEPAVCTask@@XZ,36,00
 89f538,src/Game/Task/TaskPartner.cpp,?CreateSubTask@CTaskComplexWalkAlongsidePed@@ABEPAVCTask@@HPAVCPed@@@Z,52,00
+8a5384,src/Game/Task/TaskPartner.cpp,_$S2,24,00

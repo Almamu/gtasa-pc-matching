@@ -25,3 +25,4 @@ _ZTV10CNetworkPC,__placed_d866dc4,0
 aWinsock_dllDoes,__placed_d866dd8,0
 aNoUsableWinsock,__placed_d866e04,0
 aStartingWinsock,__placed_d866e24,0
+_ZN10CNetworkPC13sm_network_upE,__placed_dbb4218,0

@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 872984,src/Game/Renderer/rubbish.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a582c,src/Game/Renderer/rubbish.cpp,_$S2,24,00

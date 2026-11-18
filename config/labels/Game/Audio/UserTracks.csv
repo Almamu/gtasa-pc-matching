@@ -264,3 +264,9 @@ __CT??_R0?AVlogic_error@std@@@8_4F4230,__placed_d8935ec,0
 __CT??_R0?AVlength_error@std@@@8_4F42A0,__placed_d893608,0
 __CTA3?AVlength_error@std@@,__placed_d893624,0
 __TI3?AVlength_error@std@@,__placed_d893634,0
+??_R0?AVexception@@@8,__placed_d8cbb88,0
+a_?avexception@@,__placed_d8cbb88,8
+??_R0?AVlogic_error@std@@@8,__placed_d8cbba0,0
+a_?avlogic_error@std@@,__placed_d8cbba0,8
+??_R0?AVlength_error@std@@@8,__placed_d8cbbc0,0
+a_?avlength_error@std@@,__placed_d8cbbc0,8

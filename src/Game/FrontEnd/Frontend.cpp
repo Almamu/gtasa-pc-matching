@@ -908,6 +908,8 @@ void CMenuManager::PrintStats()
 // loop as do-whiles (4) and the legend's second loop as a guarded do-while. So the original has about seven more c1
 // symbols in the section block (inline calls or temporaries) and seven more function-VN nodes ahead of the section
 // test than this text; what they were isn't known. The notes below are from before.
+// (pads, 2026-11-18) The file's numbering has moved since: ONE probe now matches (0 doesn't), and with 1 to 3 probes
+// the zoom brackets, the scale brackets, the zone do-whiles and the legend's guarded do-while are each still needed.
 // (asm27-c, 2026-11-16) 8 -> 4 masked: the CRect's third product is now the original's (fmul [mem]); only the fourth
 // (fld; fmul st(1), a later fstp st(0)) and the zone loop's alignment pad are left. Two changes: the zoom's
 // `(MAP_OFFSET_ - 140.0f) - ScreenPos.` brackets dropped (byte-neutral, -2 late temps) and the section loop written as
@@ -1161,13 +1163,8 @@ void CMenuManager::PrintMap()
                         xxx + StretchX(SECTION_SCALE) * (i + 1) < max_e + StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
                     {
-                        // FAKEMATCH (#2970): seven probes (no code) move the test's and the CRect's last $Ts to 1057/1061
-                        KeepIt(i);
-                        KeepIt(i);
-                        KeepIt(i);
-                        KeepIt(i);
-                        KeepIt(i);
-                        KeepIt(i);
+                        // FAKEMATCH (#2970): a probe (no code) for the test's and the CRect's last $Ts; it was
+                        // seven, but one is now the fewest that matches (pads, 2026-11-18: 1 to 6 match, 0 doesn't)
                         KeepIt(i);
                         CRadar::DrawRadarSectionMap(
                             i, j,

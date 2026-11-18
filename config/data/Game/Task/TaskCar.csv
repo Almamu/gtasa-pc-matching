@@ -144,3 +144,6 @@ address,source,symbol,size,fill
 89a210,src/Game/Task/TaskCar.cpp,?Clone@CTaskComplexDrivePointRoute@@UBEPAVCTask@@XZ,36,00
 89a234,src/Game/Task/TaskCar.cpp,?CreateFirstSubTask@CTaskComplexEnterCar@@UAEPAVCTask@@PAVCPed@@@Z,44,00
 89a260,src/Game/Task/TaskCar.cpp,?ProcessPed@CTaskSimpleCarDrive@@UAE_NPAVCPed@@@Z,108,00
+8a5234,src/Game/Task/TaskCar.cpp,_$S2,24,00
+8d2e9c,src/Game/Task/TaskCar.cpp,?aTestAnimList@@3PAW4AnimationId@@A,48,00
+8d2ecc,src/Game/Task/TaskCar.cpp,?BASE_GETIN_ALPHA@?DP@??GetCameraStickModifier@CTaskComplexEnterCar@@QAEXPAVCPed@@MAAM111@Z@4MA,4,00

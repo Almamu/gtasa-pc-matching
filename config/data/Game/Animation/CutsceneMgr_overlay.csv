@@ -181,3 +181,4 @@ address,source,symbol,size,fill
 868a4c,src/Game/Animation/CutsceneMgr_overlay.cpp,??_C@_03IGMLMDNA@?$CG?$CK?$CF?$AA@,4,00
 8948d8,src/Game/Animation/CutsceneMgr_overlay.cpp,?CreateCutsceneObject@CCutsceneMgr@@SAPAVCObject@@H@Z,36,00
 8948fc,src/Game/Animation/CutsceneMgr_overlay.cpp,?LoadCutsceneData_preload@CCutsceneMgr@@CAXXZ,36,00
+8d0aa8,src/Game/Animation/CutsceneMgr_overlay.cpp,_musicNameIdAssoc,1216,00

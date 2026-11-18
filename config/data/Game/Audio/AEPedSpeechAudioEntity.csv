@@ -28,3 +28,5 @@ address,source,symbol,size,fill
 893308,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?UpdateParameters@CAEPedSpeechAudioEntity@@UAEXPAVCAESound@@F@Z,36,00
 89332c,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?UpdateParameters@CAEPedlessSpeechAudioEntity@@UAEXPAVCAESound@@F@Z,36,00
 893350,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?PlayLoadedSound@CAEPedSpeechAudioEntity@@UAEXXZ,36,00
+8c8134,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?fRollOffFactor@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,4,00
+8c8138,src/Game/Audio/AEPedSpeechAudioEntity.cpp,?fVolume@?1??PlayLoadedSound@CAEPedlessSpeechAudioEntity@@UAEXXZ@4MA,8,00

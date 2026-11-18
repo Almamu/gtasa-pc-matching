@@ -42,3 +42,5 @@ address,source,symbol,size,fill
 872e7c,src/Game/Weapons/WeaponInfo.cpp,??_C@_0M@HLFNIGMA@BASEBALLBAT?$AA@,12,00
 872e88,src/Game/Weapons/WeaponInfo.cpp,??_C@_0L@CFDMILBA@NIGHTSTICK?$AA@,12,00
 872e94,src/Game/Weapons/WeaponInfo.cpp,??_C@_0N@GIGIKEED@BRASSKNUCKLE?$AA@,16,00
+8a59bc,src/Game/Weapons/WeaponInfo.cpp,_$S2,28,00
+8d6150,src/Game/Weapons/WeaponInfo.cpp,?ms_aWeaponNames@CWeaponInfo@@2PAPADA,196,00

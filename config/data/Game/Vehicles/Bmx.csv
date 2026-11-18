@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 8a1144,src/Game/Vehicles/Bmx.cpp,??0CBmx@@QAE@HE@Z,36,00
 8a1168,src/Game/Vehicles/Bmx.cpp,??1CBmx@@UAE@XZ,36,00
 8a118c,src/Game/Vehicles/Bmx.cpp,?PreRender@CBmx@@UAEXXZ,52,00
+8d328c,src/Game/Vehicles/Bmx.cpp,?BMX_SPRINT_LEANSTART@@3MA,20,00

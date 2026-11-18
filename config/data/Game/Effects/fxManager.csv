@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 890b94,src/Game/Effects/fxManager.cpp,?CreateFxSystem@FxManager_c@@QAEPAVFxSystem_c@@PAVFxSystemBP_c@@PAURwV3d@@PAURwMatrixTag@@E@Z,36,00
 890bb8,src/Game/Effects/fxManager.cpp,?Init@FxManager_c@@QAEEXZ,36,00
 890bdc,src/Game/Effects/fxManager.cpp,?UnloadFxProject@FxManager_c@@QAEXXZ,36,00
+8a44e4,src/Game/Effects/fxManager.cpp,_$S2,8,00

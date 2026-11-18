@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 894650,src/Game/Objects/HandObject.cpp,?ProcessControl@CHandObject@@UAEXXZ,36,00
 894674,src/Game/Objects/HandObject.cpp,?PreRender@CHandObject@@UAEXXZ,36,00
 894698,src/Game/Objects/HandObject.cpp,??0CHandObject@@QAE@HPAVCPed@@_N@Z,36,00
+8a4d84,src/Game/Objects/HandObject.cpp,_$S2,24,00

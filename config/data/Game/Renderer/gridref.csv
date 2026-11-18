@@ -2,3 +2,4 @@ address,source,symbol,size,fill
 872948,src/Game/Renderer/gridref.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 872954,src/Game/Renderer/gridref.cpp,??_C@_07DAGAFONE@?$CFc?$CFd?5?$CFs?$AA@,8,00
 87295c,src/Game/Renderer/gridref.cpp,??_C@_0BB@ELOKBAAJ@DATA?2GRIDREF?4DAT?$AA@,20,00
+8a57f4,src/Game/Renderer/gridref.cpp,_$S2,24,00

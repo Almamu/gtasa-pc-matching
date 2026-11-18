@@ -450,10 +450,10 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
             float particlesPerMeter = 1.0f;
             CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
             float vehSpeed = moveVec.Magnitude();
-            // FAKEMATCH (#2808): the DWARF has no count, only numParticles (876); Android's text assigns numParticles
-            // and clamps it in place, which is 298 bytes off (so are the `<`, `>=` and `if` clamps)
-            int32 count = vehSpeed * particlesPerMeter;
-            int32 numParticles = count < 1 ? 1 : count;
+            // a macro clamp (#2808): libGTASA has the conversion and the integer clamp on one row, 876:25, the
+            // initialiser's first column, which r15c gives MAX() but not Android's two statements or a written-out
+            // ternary; MAX((int32)..., 1) is 9 bytes off here
+            int32 numParticles = MAX(1, (int32)(vehSpeed * particlesPerMeter));
 
             for (int32 i = 0; i < numParticles; i++)
             {
