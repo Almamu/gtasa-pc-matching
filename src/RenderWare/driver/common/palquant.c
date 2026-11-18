@@ -1,5 +1,8 @@
 #include <rwcore.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/common/palquant.c#1 $";
+
 /* The octree palette quantiser (the SDK's driver/common/palquant.obj in rwcore.lib, stamped 48 build 9044, which has the
    same bytes as the game). Android's palquant.cpp is another version of it (a fixed depth of 5, its own structures), so
    PC's comes from the asm, with the SDK header's structures and the SDK object's names, following Android's where the
@@ -419,7 +422,7 @@ static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight
     RwRGBA low;
     RwRGBAReal c;
 
-    mask = (1 << (8 - QuantDepth)) - 1;
+    mask = (1 << (RWPALQUANT_MAXDEPTH - QuantDepth)) - 1;
     low.red = color->red & mask;
     low.green = color->green & mask;
     low.blue = color->blue & mask;
@@ -440,7 +443,7 @@ static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight
 /* The pixel's octant address at every level of the tree (Android's GetOctAdr), inlined into RwPalQuantAddImage */
 static OctantMap GetOctAdr(RwRGBA *c)
 {
-    int cs = 8 - QuantDepth;
+    int cs = RWPALQUANT_MAXDEPTH - QuantDepth;
 
     return (splice[c->red >> cs] << 3) | (splice[c->green >> cs] << 2) | (splice[c->blue >> cs] << 1) |
            splice[c->alpha >> cs];

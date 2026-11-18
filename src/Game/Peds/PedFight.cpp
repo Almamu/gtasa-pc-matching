@@ -53,6 +53,9 @@ enum
     PED_FRAME_HEAD = 2,
 };
 
+// nothing in the original refers to c09898-c0989b, after pNastyClump in .bss: a placeholder for what's there, defined
+// first so that it comes last
+int32 unk_c09898;
 RpClump *pNastyClump;
 
 RwObject *SetPedAtomicVisibilityCB(RwObject *pObject, void *pData)

@@ -12,7 +12,11 @@ int g_numSoundChannelsUsed;
 // the property sets of the two calls below, and the values of the first's property 2. All have no name yet
 extern const GUID unk_85efdc;
 extern const GUID unk_85ef9c;
-extern Int32 unk_8ac198[];
+// (the second's values are the original's .data, 48 of them: 0 to 22 and 2, then 1 to 23 and 3)
+Int32 unk_8ac198[48] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2,
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 3,
+};
 
 CAEAudioChannel::CAEAudioChannel(IDirectSound *pDirectSound, UInt16 channelID, UInt32 frequency, UInt16 bitsPerSample)
 {

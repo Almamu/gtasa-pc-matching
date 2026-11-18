@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 86c268,src/Game/Peds/Gangs.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
 8a4fa8,src/Game/Peds/Gangs.cpp,_$S2,8,00
+c091e0,src/Game/Peds/Gangs.cpp,?GangAttackWithCops@CGangs@@2PA_NA,176,00

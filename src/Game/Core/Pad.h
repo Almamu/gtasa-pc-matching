@@ -422,6 +422,8 @@ public:
     bool GetDownArrowJustDown() { return NewKeyState.kDOWN && !OldKeyState.kDOWN; }
     bool GetLeftArrowJustDown() { return NewKeyState.kLEFT && !OldKeyState.kLEFT; }
     bool GetRightArrowJustDown() { return NewKeyState.kRIGHT && !OldKeyState.kRIGHT; }
+    // Android declares this with no body, and libGTASA has none: Frontend_PC.cpp, its only user, defines it
+    bool GetLeftArrow();
     bool DPadLeftDown() { return NewState.DPadLeft ? true : false; }
     bool DPadRightDown() { return NewState.DPadRight ? true : false; }
     bool ButtonCrossJustUp() { return !NewState.ButtonCross && OldState.ButtonCross; }

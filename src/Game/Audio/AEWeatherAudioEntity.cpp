@@ -20,10 +20,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 
-float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
-
-float CAEWeatherAudioEntity::m_sfRainVolume = -100.0f;
-Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
 
@@ -216,9 +212,17 @@ static float sfWindOffset;
 static bool sbWindOffset = true;
 static float sfWindFreq;
 static float sfOldFreqLeft = 1.0f;
+// 1.0 too, which nothing reads (Android has nothing here)
+static float unk_8cc2c8 = 1.0f;
 static float AE_SWITCH_PROBABILITY = 0.07f;
 static float fWindRatioLowerRange[3][2] = {{0.0f, 0.0f}, {0.3f, 0.4f}, {1.0001f, 0.5f}};
 static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f, 1.0f}};
+
+// the original's .data has these after the wind's values (8cc300 on)
+float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
+
+float CAEWeatherAudioEntity::m_sfRainVolume = -100.0f;
+Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 
 // Written from Android's source and the asm. PC's events are tested with an if chain, each case returns, the
 // city noise's boost and frequency scaling are set at the top, and the volume steps down by

@@ -65,3 +65,10 @@ if [ -f deps/ida-android/gta_sa_ifarbod_compact.i64 ]; then
   python tools/idb-dump.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android
 fi
 
+# the Windows Media Format 9 Series SDK: a self-extracting cabinet holding an MSI; only its include and lib folders,
+# nothing is installed or run
+7zz e -y -bso0 -bsp0 -odeps/wmfsdk9/x deps/wmfsdk9/WMFormatSDK.exe WMFormatSDK.msi
+rm -rf deps/wmfsdk9/msi && mkdir -p deps/wmfsdk9/msi
+(cd deps/wmfsdk9/msi && msiextract ../x/WMFormatSDK.msi >/dev/null)
+rm -rf deps/wmfsdk9/sdk && mkdir -p deps/wmfsdk9/sdk
+cp -r deps/wmfsdk9/msi/WMSDK/WMFSDK9/include deps/wmfsdk9/msi/WMSDK/WMFSDK9/lib deps/wmfsdk9/msi/WMSDK/WMFSDK9/WMFormatSDK_eula.txt deps/wmfsdk9/sdk/
