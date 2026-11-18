@@ -15,6 +15,10 @@ typedef struct
     uint32 m_hashKey;
 } TxdDef;
 
+// the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD); Android's name, which its text marks as its own
+// and not confirmed
+#define TXDSTORE_SIZE 5000
+
 class CTxdStore
 {
 public:
