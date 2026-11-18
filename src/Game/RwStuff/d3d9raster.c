@@ -3053,7 +3053,7 @@ _rwD3D9RasterCreate(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 flags)
     rasExt->face = 0;
     rasExt->lockedMipLevel = 0xFF;
     rasExt->lockedSurface = NULL;
-    rasExt->d3dFormat = (D3DFORMAT)0;
+    rasExt->d3dFormat = D3DFMT_UNKNOWN;
 
     if (!sub_4cc5c0(raster, flags))
     {
