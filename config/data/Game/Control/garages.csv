@@ -35,3 +35,4 @@ address,source,symbol,size,fill
 859a58,src/Game/Control/garages.cpp,??_C@_04GDCNLPFO@GA_3?$AA@,8,00
 88ea74,src/Game/Control/garages.cpp,?RestoreCar@CStoredCar@@QAEPAVCVehicle@@XZ,100,00
 8a41dc,src/Game/Control/garages.cpp,_$S2,28,00
+96ea78,src/Game/Control/garages.cpp,?GarageToBeTidied@?1??Update@CGarages@@SAXXZ@4IA,4,00

@@ -39,3 +39,4 @@ address,source,symbol,size,fill
 88ea1c,src/Game/Control/gangwars.cpp,?CreateDefendingGroup@CGangWars@@SA_NH@Z,52,00
 8a41c4,src/Game/Control/gangwars.cpp,_$S2,24,00
 8a5f40,src/Game/Control/gangwars.cpp,?ZoneInfoForTraining@CGangWars@@2HA,4,00
+96abd4,src/Game/Control/gangwars.cpp,?ModelToTry@?1??PickStreamedInPedForThisGang@CGangWars@@SA_NHPAH@Z@4HA,4,00

@@ -71,3 +71,7 @@ address,source,symbol,size,fill
 8d2f88,src/Game/Task/TaskJumpFall.cpp,?JETPACK_STATIC_NOZZLE_HEADING_LIMIT@?9??RenderJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z@4MA,4,00
 8d2f8c,src/Game/Task/TaskJumpFall.cpp,?CLIMB_VAULT_FALL_SPEED_Z@?DK@??ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z@4MA,4,00
 8d2f90,src/Game/Task/TaskJumpFall.cpp,?CLIMB_VAULT_FALL_SPEED_Y@?DK@??ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z@4MA,4,00
+c195d8,src/Game/Task/TaskJumpFall.cpp,?offset@?BB@??DoJetPackEffect@CTaskSimpleJetPack@@AAEXPAVCPed@@@Z@4VCVector@@A,12,00
+c195e4,src/Game/Task/TaskJumpFall.cpp,?$S29@?BB@??DoJetPackEffect@CTaskSimpleJetPack@@AAEXPAVCPed@@@Z@4IA,4,00
+c195e8,src/Game/Task/TaskJumpFall.cpp,?matTestForEdge@?1??ScanToGrabSectorList@CTaskSimpleClimb@@SAPAVCEntity@@AAVCPtrList@@PAVCPed@@AAVCVector@@AAMAAE_N55@Z@4VCMatrix@@A,72,00
+c19630,src/Game/Task/TaskJumpFall.cpp,?$S27@?1??ScanToGrabSectorList@CTaskSimpleClimb@@SAPAVCEntity@@AAVCPtrList@@PAVCPed@@AAVCVector@@AAMAAE_N55@Z@4IA,4,00

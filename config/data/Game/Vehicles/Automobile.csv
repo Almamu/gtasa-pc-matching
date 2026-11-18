@@ -58,3 +58,5 @@ address,source,symbol,size,fill
 8d320c,src/Game/Vehicles/Automobile.cpp,?HYDRAULIC_Y_ROTATION_SPEED_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 8d3210,src/Game/Vehicles/Automobile.cpp,?HYDRAULIC_Y_ROTATION_DAMPING@?BEL@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
 8d3214,src/Game/Vehicles/Automobile.cpp,?fDoSpeepSteerFrac@?PB@??ProcessControl@CAutomobile@@UAEXXZ@4MA,4,00
+c1c220,src/Game/Vehicles/Automobile.cpp,?matW2B@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4VCMatrix@@A,72,00
+c1c268,src/Game/Vehicles/Automobile.cpp,?$S15@?1??RcbanditCheck1CarWheels@CAutomobile@@QBEGAAVCPtrList@@@Z@4IA,4,00

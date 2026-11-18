@@ -171,17 +171,6 @@ public unk_c0fcc8
 public unk_c0fccc
 public unk_c0fcd0
 public unk_c0fcd4
-public unk_c0fd00
-public unk_c10280
-public unk_c10288
-public unk_c1028c
-public unk_c10290
-public unk_c10294
-public unk_c10298
-public unk_c1029c
-public unk_c102a0
-public g_boneNodeMan
-public unk_c1542c
 _BSS segment para public use32 'BSS'
 unk_c0ace0:
 db 8 dup (?)
@@ -519,27 +508,5 @@ unk_c0fcd0:
 db 4 dup (?)
 unk_c0fcd4:
 db 44 dup (?)
-unk_c0fd00:
-db 1408 dup (?)
-unk_c10280:
-db 8 dup (?)
-unk_c10288:
-db 4 dup (?)
-unk_c1028c:
-db 4 dup (?)
-unk_c10290:
-db 4 dup (?)
-unk_c10294:
-db 4 dup (?)
-unk_c10298:
-db 4 dup (?)
-unk_c1029c:
-db 4 dup (?)
-unk_c102a0:
-db 1408 dup (?)
-g_boneNodeMan:
-db 19468 dup (?)
-unk_c1542c:
-db 4 dup (?)
 _BSS ends
 end

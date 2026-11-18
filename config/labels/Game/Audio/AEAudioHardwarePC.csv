@@ -226,3 +226,9 @@ unk_85f07c,__placed_d85f07c,0
 unk_85f080,__placed_d85f080,0
 _eh_frames_4d9930,__placed_d8930f8,0
 _eh_funcinfo_4d9930,__placed_d8930f8,32
+AEAudioHardware,__placed_db5f8b8,0
+unk_b5f944,__placed_db5f8b8,140
+unk_b5f948,__placed_db5f8b8,144
+unk_b60660,__placed_db5f8b8,3496
+AESmoothFadeThread,__placed_db5f8b8,4120
+unk_b610e8,__placed_db5f8b8,6192

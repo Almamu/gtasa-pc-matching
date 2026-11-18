@@ -44,3 +44,12 @@ address,source,symbol,size,fill
 8d368c,src/Game/Vehicles/Vehicle.cpp,?redLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00
 8d3690,src/Game/Vehicles/Vehicle.cpp,?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00
 8d3694,src/Game/Vehicles/Vehicle.cpp,?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00
+c1cdac,src/Game/Vehicles/Vehicle.cpp,?bAlreadySkidding@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,1,00
+c1cdad,src/Game/Vehicles/Vehicle.cpp,?bDriving@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,1,00
+c1cdae,src/Game/Vehicles/Vehicle.cpp,?bBraking@?1??ProcessWheel@CVehicle@@QAEXAAVCVector@@000HMMMDPAMPAW4tWheelState@@G@Z@4_NA,1,00
+c1cdaf,src/Game/Vehicles/Vehicle.cpp,?bAlreadySkidding@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,1,00
+c1cdb0,src/Game/Vehicles/Vehicle.cpp,?bReversing@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,1,00
+c1cdb1,src/Game/Vehicles/Vehicle.cpp,?bDriving@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,1,00
+c1cdb2,src/Game/Vehicles/Vehicle.cpp,?bBraking@?1??ProcessBikeWheel@CVehicle@@QAEXAAVCVector@@000HMMMMDPAMPAW4tWheelState@@W4eBikeWheelSpecial@@G@Z@4_NA,2,00
+c1cdb4,src/Game/Vehicles/Vehicle.cpp,?speed@?CC@??AddExhaustParticles@CVehicle@@QAEXXZ@4MA,4,00
+c1cdb8,src/Game/Vehicles/Vehicle.cpp,?$S57@?CC@??AddExhaustParticles@CVehicle@@QAEXXZ@4IA,8,00

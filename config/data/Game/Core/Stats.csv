@@ -167,3 +167,5 @@ address,source,symbol,size,fill
 8cdec0,src/Game/Core/Stats.cpp,?BASE_FAT_LEVEL@?1??GetFatAndMuscleModifier@CStats@@SAMW4eStatModAbilities@@@Z@4MA,4,00
 8cdec4,src/Game/Core/Stats.cpp,?old_diff_value@?1??UpdateRespectStat@CStats@@SAXE@Z@4MA,4,00
 8cdec8,src/Game/Core/Stats.cpp,?oldRespect_Total@?1??UpdateRespectStat@CStats@@SAXE@Z@4MA,4,00
+b79530,src/Game/Core/Stats.cpp,?pLastVehicle@?1??UpdateSexAppealStat@CStats@@SAXXZ@4PAVCVehicle@@A,4,00
+b79534,src/Game/Core/Stats.cpp,?dispMessage@?1??UpdateFatAndMuscleStats@CStats@@SAXI@Z@4EA,4,00

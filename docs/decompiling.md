@@ -3340,8 +3340,11 @@ definitions' order (a header's constants included in another order, handlingMgr.
 `Buffers`, which the original has after `m_VehiclePoolConversion`, `m_PedPoolConversion`, `Record` and `Mode`, and
 neither is the order the file defines them in. cl 13 doesn't lay `.bss` out by definition or by reference: seven
 globals came out in one order however they were defined or referenced, and five more added kept that order among them,
-which looks like its symbol table's hash order (tried 2026-11-18). Why replay.cpp's isn't the original's is still to
-find out. 46
+which looks like its symbol table's hash order (tried 2026-11-18). It's the front end's: the records of `gl` are in
+that order, by a hash of each name and its scope (and a class-typed static member's type name), the last defined
+first within a bucket; definition order, symbol numbers and added declarations don't move it, and C1 and C1XX agree
+([2026-11-18-1610](journal/2026-11-18-1610-hd43-bss-placed-and-its-order.md); the key itself is still to find in
+C1XX). Why replay.cpp's isn't the original's is still to find out. 46
 `.CRT$XCU` entries are of header-constant blocks no row places, as the original's file has none there. Jump tables aren't data: cl 13 puts them
 in the function's section after its code (8804 references), so they're placed already. What each kind needs:
 

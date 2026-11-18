@@ -124,3 +124,5 @@ address,source,symbol,size,fill
 89e4d0,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexWanderCop@@UAEPAVCTask@@PAVCPed@@@Z,36,00
 8a5304,src/Game/Task/TaskGoTo.cpp,_$S2,40,00
 8d2ee0,src/Game/Task/TaskGoTo.cpp,_unk_8d2ee0,20,00
+c18d24,src/Game/Task/TaskGoTo.cpp,?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,4,00
+c18d28,src/Game/Task/TaskGoTo.cpp,?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,8,00

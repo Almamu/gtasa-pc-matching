@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 88500c,src/RenderWare/driver/common/palquant.c,__real@40a4c59d,4,00
 885010,src/RenderWare/driver/common/palquant.c,__real@3ffb4a7d,4,00
 8e26e0,src/RenderWare/driver/common/palquant.c,_QuantDepth,4,00
+c9a730,src/RenderWare/driver/common/palquant.c,_splice,1024,00

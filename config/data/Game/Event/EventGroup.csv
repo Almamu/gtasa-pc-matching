@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 85aab0,src/Game/Event/EventGroup.cpp,??_7CEventGroup@@6B@,4,00
 85aab4,src/Game/Event/EventGroup.cpp,??_7CEventGlobalGroup@@6B@,4,00
 8a451c,src/Game/Event/EventGroup.cpp,_$S2,24,00
+a9af6c,src/Game/Event/EventGroup.cpp,?pEventGlobalGroup@?1??GetEventGlobalGroup@@YAPAVCEventGlobalGroup@@XZ@4PAV2@A,4,00

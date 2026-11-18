@@ -103,3 +103,6 @@ address,source,symbol,size,fill
 863850,src/Game/Core/ControllerConfig.cpp,??_C@_07DOMDADMA@FEC_SPC?$AA@,8,00
 863858,src/Game/Core/ControllerConfig.cpp,??_C@_07MDBGKGBL@FEC_AST?$AA@,8,00
 8a492c,src/Game/Core/ControllerConfig.cpp,_$S2,28,00
+b7147c,src/Game/Core/ControllerConfig.cpp,?NewStringWithNumber@?1??GetControllerSettingTextJoystick@CControllerConfigManager@@QAEPADW4e_ControllerAction@@@Z@4PADA,32,00
+b7149c,src/Game/Core/ControllerConfig.cpp,?NewStringWithNumber@?BO@??GetControllerSettingTextKeyBoard@CControllerConfigManager@@QAEPADW4e_ControllerAction@@W4eControllerType@@@Z@4PADA,32,00
+b714bc,src/Game/Core/ControllerConfig.cpp,?ActionText@?1??GetControllerSettingTextKeyBoard@CControllerConfigManager@@QAEPADW4e_ControllerAction@@W4eControllerType@@@Z@4PADA,52,00

@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 867030,src/Game/Objects/Projectile.cpp,??_7CProjectile@@6B@,92,00
 8948b4,src/Game/Objects/Projectile.cpp,??0CProjectile@@QAE@H@Z,36,00
 8a4dd4,src/Game/Objects/Projectile.cpp,_$S2,4,00
+bbc8c4,src/Game/Objects/Projectile.cpp,_MIN_HORIZONTAL_ACCEL,4,00

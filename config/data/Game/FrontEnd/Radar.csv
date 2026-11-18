@@ -77,3 +77,13 @@ address,source,symbol,size,fill
 8a4c20,src/Game/FrontEnd/Radar.cpp,_$S2,32,00
 8d0920,src/Game/FrontEnd/Radar.cpp,?m_radarRect@CRadar@@2VCRect@@A,16,00
 8d0930,src/Game/FrontEnd/Radar.cpp,?ToDisplayPlayer@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4EA,4,00
+baa350,src/Game/FrontEnd/Radar.cpp,?WhichToDisplay@?8??DrawLegend@CRadar@@SAXHHH@Z@4EA,4,00
+baa354,src/Game/FrontEnd/Radar.cpp,?LastFlash@?8??DrawLegend@CRadar@@SAXHHH@Z@4IA,4,00
+baa358,src/Game/FrontEnd/Radar.cpp,?LastFlash@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4IA,4,00
+baa35c,src/Game/FrontEnd/Radar.cpp,?rect@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4VCRect@@A,16,00
+baa36c,src/Game/FrontEnd/Radar.cpp,?$S25@?1??DrawRadarGangOverlay@CRadar@@SAX_N@Z@4IA,4,00
+baa370,src/Game/FrontEnd/Radar.cpp,?dont_display@?BA@??DrawEntityBlip@CRadar@@SAXHE@Z@4EA,4,00
+baa374,src/Game/FrontEnd/Radar.cpp,?RunwayLightCounter@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,4,00
+baa378,src/Game/FrontEnd/Radar.cpp,?old_offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,4,00
+baa37c,src/Game/FrontEnd/Radar.cpp,?offset_pos@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4FA,4,00
+baa380,src/Game/FrontEnd/Radar.cpp,?$S26@?CI@??DrawEntityBlip@CRadar@@SAXHE@Z@4IA,8,00

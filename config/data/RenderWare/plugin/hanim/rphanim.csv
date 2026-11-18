@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 8decd8,src/RenderWare/plugin/hanim/rphanim.c,__rpHAnimHierarchyFreeListBlockSize,8,00
+c97054,src/RenderWare/plugin/hanim/rphanim.c,__rpHAnimHierarchyFreeList,36,00

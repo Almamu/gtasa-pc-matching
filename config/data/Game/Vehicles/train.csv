@@ -21,3 +21,5 @@ address,source,symbol,size,fill
 8d44f8,src/Game/Vehicles/train.cpp,_TrainConfigs,1096,00
 8d4940,src/Game/Vehicles/train.cpp,?BendyLimit@?GH@??ProcessControl@CTrain@@UAEXXZ@4MA,4,00
 8d4944,src/Game/Vehicles/train.cpp,?DerailSpeed@?FN@??ProcessControl@CTrain@@UAEXXZ@4MA,4,00
+c38064,src/Game/Vehicles/train.cpp,?DeterministicTrainConfig@?DI@??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4HA,4,00
+c38068,src/Game/Vehicles/train.cpp,?bPlayerNearStation@?1??DoTrainGenerationAndRemoval@CTrain@@SAXXZ@4_NA,8,00

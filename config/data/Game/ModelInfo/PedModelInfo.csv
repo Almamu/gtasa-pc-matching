@@ -15,3 +15,4 @@ address,source,symbol,size,fill
 892ef8,src/Game/ModelInfo/PedModelInfo.cpp,?CreateHitColModelSkinned@CPedModelInfo@@QAEXPAURpClump@@@Z,36,00
 8a45c0,src/Game/ModelInfo/PedModelInfo.cpp,_$S2,4,00
 8a6268,src/Game/ModelInfo/PedModelInfo.cpp,?m_pPedIds@CPedModelInfo@@1PAURwObjectNameIdAssocation@@A,496,00
+b4dbe0,src/Game/ModelInfo/PedModelInfo.cpp,_MIN_HORIZONTAL_ACCEL,8,00

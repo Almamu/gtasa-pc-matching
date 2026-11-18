@@ -6,3 +6,8 @@ address,source,symbol,size,fill
 871664,src/Game/Vehicles/Floater.cpp,__real@3f06bca2,4,00
 8a5510,src/Game/Vehicles/Floater.cpp,_$S2,28,00
 8d32bc,src/Game/Vehicles/Floater.cpp,?fTweakLimitMaxY@@3MA,208,00
+c1c858,src/Game/Vehicles/Floater.cpp,?fRemainingSlice@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,4,00
+c1c85c,src/Game/Vehicles/Floater.cpp,?fFraction@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,4,00
+c1c860,src/Game/Vehicles/Floater.cpp,?AverageOfWaterLevel@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4V3@A,12,00
+c1c86c,src/Game/Vehicles/Floater.cpp,?fThisVolume@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4MA,4,00
+c1c870,src/Game/Vehicles/Floater.cpp,?$S13@?1??SimpleSumBuoyancyData@cBuoyancy@@AAEMAAVCVector@@W4tWaterLevel@@@Z@4IA,8,00

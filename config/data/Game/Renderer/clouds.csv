@@ -14,3 +14,8 @@ address,source,symbol,size,fill
 8d579c,src/Game/Renderer/clouds.cpp,?LTrailIndices@?1??Render@CClouds@@SAXXZ@4PAGA,4,00
 8d57a0,src/Game/Renderer/clouds.cpp,?FluffyCloudsY@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,120,00
 8d5818,src/Game/Renderer/clouds.cpp,?FluffyCloudsX@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,120,00
+c6e954,src/Game/Renderer/clouds.cpp,?WindShift@?6??RenderBottomFromHeight@CClouds@@SAXXZ@4MA,4,00
+c6e958,src/Game/Renderer/clouds.cpp,?gPosLastPlayer@?BL@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,12,00
+c6e964,src/Game/Renderer/clouds.cpp,?gPosLastCamera@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4VCVector@@A,12,00
+c6e970,src/Game/Renderer/clouds.cpp,?gfVolumetricCloudFader@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4MA,4,00
+c6e974,src/Game/Renderer/clouds.cpp,?$S23@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4IA,4,00
