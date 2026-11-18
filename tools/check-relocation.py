@@ -107,6 +107,11 @@ def read_map(path):
             m = re.match(r"\s+0x([0-9a-f]{8,16})\s+(\S+)(\s*$| = )", line)
             if m and (m[3].strip() == "" or m[2].startswith("__placed_")):
                 symbols[m[2]] = int(m[1], 16)
+                continue
+            # and where each asm file is, as one cut out of a bigger one can start with no label (data-rows.py)
+            m = re.match(r"^ (\S+)\s+0x([0-9a-f]{8,16})\s+0x([0-9a-f]+) (build/obj/[0-9a-f]{8}\S*\.obj)$", line)
+            if m and int(m[2], 16) and int(m[3], 16):
+                symbols[f"{m[4]}({m[1]})"] = int(m[2], 16)
     return symbols
 
 

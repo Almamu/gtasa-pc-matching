@@ -722,7 +722,23 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
     aliases = read_rows(ALIASES) if aliases is None else aliases
     obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
     functions = obj.functions()
-    placed = {}
+    # a data section by a symbol of its own, which is then the object's own, as its functions are, or a function's
+    # EH table by its function's, as its $T symbols are numbered through the file
+    placed_data = {}
+    for row in data:
+        if row["symbol"] in functions:
+            found = [i for i, s in enumerate(obj.sections) if s["name"] == coff.TABLE
+                     and s["parent"] == functions[row["symbol"]]]
+        else:
+            found = [s["section"] - 1 for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
+        if len(found) != 1 or obj.sections[found[0]]["flags"] & coff.EXECUTE:
+            sys.exit(f"{row['symbol']} isn't in a data section of {row['source']}")
+        # a draft can add to a file's own section, which only has to link then
+        if len(obj.sections[found[0]]["data"]) > int(row["size"]) and not nonmatching:
+            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
+                     f"and config/data/ has {row['size']} for it")
+        placed_data[found[0]] = data_section_name(int(row["address"], 16))
+    placed = dict(placed_data)
     for row in rows:
         if row["symbol"] not in functions:
             why = obj.missing(row["symbol"]) or "cl drops a static function nothing here calls"
@@ -736,20 +752,9 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
             # the funclets get to the table through a symbol of its section, which the asm's stands in for
             for _, index, _ in obj.sections[funclets]["relocations"]:
                 symbol = obj.symbols[index]
-                if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE:
+                if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE \
+                        and symbol["section"] - 1 not in placed_data:
                     obj.externalise(index, f"_eh_funcinfo_{address:x}")
-    # a data section by a symbol at its start, which is then the object's own, as its functions are
-    placed_data = set()
-    for row in data:
-        found = [s["section"] - 1 for s in obj.symbols.values()
-                 if s["name"] == row["symbol"] and s["section"] > 0 and s["value"] == 0]
-        if not found or obj.sections[found[0]]["flags"] & coff.EXECUTE:
-            sys.exit(f"{row['symbol']} doesn't start a data section of {row['source']}")
-        if len(obj.sections[found[0]]["data"]) != int(row["size"]):
-            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
-                     f"and config/data/ says {row['size']}")
-        placed[found[0]] = data_section_name(int(row["address"], 16))
-        placed_data.add(found[0])
     # a static variable is local to the object, and the asm's copy of it is the one that's used
     for section in placed:
         for _, index, _ in obj.sections[section]["relocations"]:
@@ -781,6 +786,9 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
         if i in placed:
             if i not in placed_data:
                 obj.trim(i)
+            else:
+                # where it goes is its row's address, whatever cl aligns it to
+                obj.align(i, coff.ALIGN_1)
             obj.rename(i, placed[i])
         elif section["name"] in coff.UNPLACED:
             obj.rename(i, coff.UNUSED)
@@ -900,6 +908,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     # labels of a draft are only there in the builds it's in
     bases = {f"__placed_{section_name(address)[1:]}" for address in placed}
     bases |= {f"__placed_{funclet_name(address)[1:]}" for address in placed}
+    bases |= {f"__placed_{data_section_name(address)[1:]}" for address in data}
     for row in read_rows(LABELS):
         if row["base"] in bases:
             lines.append(f'"{row["label"]}" = {row["base"]} + {row["offset"]};')
