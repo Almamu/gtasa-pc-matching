@@ -884,7 +884,7 @@ void CPhysical::DettachEntityFromEntity(float height, float direction, float str
         CCollisionData *pColData = thisCol.GetCollisionData();
         if (pColData)
         {
-            Int32 nNumLines = pColData->m_nNoOfLines;
+            uint32 nNumLines = pColData->m_nNoOfLines;
             pColData->m_nNoOfLines = 0;
             if (CCollision::ProcessColModels(GetMatrix(), thisCol, pTempEnt->GetMatrix(), pTempEnt->GetColModel(),
                                              CWorld::m_aTempColPts, NULL, NULL, false))
