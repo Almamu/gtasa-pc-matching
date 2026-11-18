@@ -10,9 +10,9 @@ name,label
 ?ms_extraVertColourPluginOffset@CCustomBuildingDNPipeline@@2HA,_ZN25CCustomBuildingDNPipeline30ms_extraVertColourPluginOffsetE
 ?pAmbient@@3PAURpLight@@A,pAmbient
 ?pDirect@@3PAURpLight@@A,pDirect
-?sub_5d6850@@YAXPAURpAtomic@@M@Z,sub_5d6850
-?unk_86be90@@3MB,unk_86be90
-?unk_c02c28@@3PAY03MA,unk_c02c28
+?UpdateAtomicPrelitColours@@YAXPAURpAtomic@@M@Z,sub_5d6850
+?SHININESS_SCALE@@3MB,unk_86be90
+?envMatrixDN@@3PAY03MA,unk_c02c28
 _MatFXMaterialDataOffset,unk_c9ab74
 _RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_
 _RpGeometryForAllMaterials,_Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_

@@ -102,7 +102,7 @@ struct IDirect3DVertexBuffer9
 
 // 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
 // literal would be folded into the shininess's 1/255)
-extern const float unk_86be90;
+extern const float SHININESS_SCALE;
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
@@ -114,7 +114,8 @@ extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 
 // 0xC02C70: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
-extern RwReal unk_c02c70[4][4];
+// real name unknown: named from its use in CCustomBuildingPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c70)
+extern RwReal envMatrixBuilding[4][4];
 
 // 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined
 // further down after it, so CreatePipe, CustomPipeMaterialSetup and CustomPipeAtomicSetup come out last and these two
@@ -178,9 +179,10 @@ RpAtomic *CCustomBuildingPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 }
 
 // 0x5D73A0: PC's D3D9 instancing of a building's vertices (positions, texture coordinates, normals and prelit colours in
-// one stream). Not in Android's source, which has OpenGL's, so it keeps its placeholder. Nothing refers to it:
+// one stream). Not in Android's source, which has OpenGL's, so its name is invented. Nothing refers to it:
 // CreateCustomObjPipe keeps the all-in-one node's own instance callback
-RwBool sub_5D73A0(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+// real name unknown: named from what it is: a D3D9 instance callback (not in Android, which has OpenGL's); nothing refers to it (was sub_5D73A0)
+RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
     RpAtomic *atomic = (RpAtomic *)object;
     RpGeometry *geometry = RpAtomicGetGeometry(atomic);
@@ -403,8 +405,9 @@ RwBool sub_5D73A0(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     return TRUE;
 }
 
-// 0x5D77A0: the all-in-one node's reinstance callback. Not in Android's source, so it keeps its placeholder
-static RwBool sub_5d77a0(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
+// 0x5D77A0: the all-in-one node's reinstance callback. Not in Android's source, so its name is invented
+// real name unknown: named from what it is: the all-in-one node's reinstance callback (was sub_5d77a0)
+static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
 {
     if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader *)(resEntry + 1), TRUE))
         return FALSE;
@@ -471,13 +474,13 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
         {
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 
-            unk_c02c70[0][0] = pData->GetfEnvScaleX();
-            unk_c02c70[1][1] = pData->GetfEnvScaleY();
-            unk_c02c70[2][2] = unk_c02c70[3][3] = 1.0f;
+            envMatrixBuilding[0][0] = pData->GetfEnvScaleX();
+            envMatrixBuilding[1][1] = pData->GetfEnvScaleY();
+            envMatrixBuilding[2][2] = envMatrixBuilding[3][3] = 1.0f;
 
             RwD3D9SetTexture(pData->pEnvTexture, 1);
 
-            int32 shininess = pData->GetfShininess() * unk_86be90;
+            int32 shininess = pData->GetfShininess() * SHININESS_SCALE;
             if (shininess > 255)
                 shininess = 255;
 
@@ -534,7 +537,7 @@ RxPipeline *CCustomBuildingPipeline::CreateCustomObjPipe()
             RxPipelineNode *allinone = RxPipelineFindNodeByName(pipe, nodedef->name, NULL, NULL);
 
             RxD3D9AllInOneSetInstanceCallBack(allinone, RxD3D9AllInOneGetInstanceCallBack(allinone));
-            RxD3D9AllInOneSetReinstanceCallBack(allinone, sub_5d77a0);
+            RxD3D9AllInOneSetReinstanceCallBack(allinone, CustomPipeReinstanceCB);
             RxD3D9AllInOneSetRenderCallBack(allinone, CustomPipeRenderCB);
 
             pipe->pluginId = CUSTOM_BUILDING_PIPE_ID;

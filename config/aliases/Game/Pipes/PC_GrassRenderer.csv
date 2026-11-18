@@ -7,7 +7,7 @@ name,label
 ?m_farDist@CGrassRenderer@@0MA,_ZN14CGrassRenderer9m_farDistE
 ?m_vecCameraPos@CGrassRenderer@@0VCVector@@A,_ZN14CGrassRenderer14m_vecCameraPosE
 ?m_windBending@CGrassRenderer@@0MA,_ZN14CGrassRenderer13m_windBendingE
-?unk_8d1330@@3GA,unk_8d1330
+?m_currScanCode@@3GA,unk_8d1330
 _RpGeometryForAllMaterials,_Z25RpGeometryForAllMaterialsP10RpGeometryPFP10RpMaterialS2_PvES3_
 __ftol2,__floor_pentium4 + 272
 __local_src_Game_Pipes_PC_GrassRenderer_?setMatColourAndTextureCB@@YAPAURpMaterial@@PAU1@PAX@Z,_Z24setMatColourAndTextureCBP10RpMaterialPv

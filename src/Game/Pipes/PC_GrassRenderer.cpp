@@ -7,8 +7,8 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// its name is unknown
-extern uint16 unk_8d1330;
+// libGTASA's DWARF has it as this file's static m_currScanCode (uint16); the asm's copy is linked
+extern uint16 m_currScanCode;
 
 float CGrassRenderer::m_windBending;
 float CGrassRenderer::m_closeDist;
@@ -32,7 +32,7 @@ void CGrassRenderer::Shutdown()
 
 void CGrassRenderer::SetCurrentScanCode(uint16 currScanCode)
 {
-    unk_8d1330 = currScanCode;
+    m_currScanCode = currScanCode;
 }
 
 void CGrassRenderer::AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet)

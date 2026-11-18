@@ -162,14 +162,16 @@ RwBool IsEnvirinmentMappingSupprted();
 
 // 0xC02CB0, 0xC02D38, 0xC02D78: the zeroed light the specular pass sets, and the texture transforms of the two environment
 // map stages
-extern uint8 unk_c02cb0[0x68];
+// real name unknown: named from its use: the light the specular pass sets (was unk_c02cb0)
+extern uint8 specularLight[0x68];
 extern RwReal matrix2[4][4];
 extern RwReal matrix[4][4];
 
-// 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material sub_5da790 fills in, and the surface sub_5daac0 puts back
+// 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface RestoreSurfaceProperties puts back
 extern D3DMATERIAL9 material;
 extern RwSurfaceProperties surfaceProps;
-extern RwRGBA unk_8d1328;
+// real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
+extern RwRGBA whiteColour;
 
 // names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
 #define ENVMAPPIPEDATAPTRPTR(_material) \
@@ -240,10 +242,11 @@ RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 }
 
 // 0x5D80D0: PC's D3D9 instancing of a car's vertices (positions, both sets of texture coordinates and normals in one
-// stream): CustomBuildingPipeline.cpp's sub_5D73A0, with a second set of texture coordinates in place of the colours. Not
-// in Android's source, which has OpenGL's, so it keeps its placeholder. Nothing refers to it: CreateCustomD3D9ObjPipe
+// stream): CustomBuildingPipeline.cpp's CustomBuildingPipeInstanceD3D9CB, with a second set of texture coordinates in place of the colours. Not
+// in Android's source, which has OpenGL's, so its name is invented. Nothing refers to it: CreateCustomD3D9ObjPipe
 // keeps the all-in-one node's own instance callback
-RwBool sub_5D80D0(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+// real name unknown: named from what it is: a D3D9 instance callback (not in Android, which has OpenGL's); nothing refers to it (was sub_5D80D0)
+RwBool CustomCarPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
     RpAtomic *atomic = (RpAtomic *)object;
     RpGeometry *geometry = RpAtomicGetGeometry(atomic);
@@ -503,7 +506,7 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // re-release changed this code, and Steam can't settle the dot product's x term.
 // A draft, compiled as CustomPipeRenderCB calls it. The code lines up, but for its frame: the original keeps the sizes and their
 // inverses in other slots, and fst where this has fstp
-// 0x5D8590: not in Android's source, which only has one environment map pass, so it keeps its placeholder. Slides the second
+// 0x5D8590: not in Android's source, which only has one environment map pass, so its name is invented. Slides the second
 // pass's map along as the vehicle moves
 // Tried (n4a): a parentheses search (scored by instruction count) found nothing; WIDTH/DEPTH not const, without the
 // TransScl locals, in the other order, and both inverses ahead of the ftols are no better (36-44 instructions).
@@ -558,7 +561,8 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // gives another frame, and the one-arm forms (`fU = Abs(d); if (!(n & 1)) fU = 1.0f - fU;`, or a ternary on fU) stay
 // 36 bytes off. For vecMove, MagnitudeSqr matches; assigning its fields one by one, building it as a difference of two
 // CVectors and testing `x != 0.0f || y != 0.0f` don't.
-static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
+// real name unknown: named from its use in CCustomCarEnvMapPipeline::CustomPipeRenderCB (was sub_5d8590)
+static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
     RpClump *currentClump = RpAtomicGetClump(pAtomic);
@@ -659,7 +663,7 @@ extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 base
 extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
 
 // FAKEMATCH (#3021): a stand-in for these four helpers' own source file. The original calls D3D9RenderNotLit and
-// sub_5daac0 from CustomPipeRenderCB (5da640, 5daac0), where cl 13 inlines both if it can see them (weighted 57 and 20
+// RestoreSurfaceProperties from CustomPipeRenderCB (5da640, 5daac0), where cl 13 inlines both if it can see them (weighted 57 and 20
 // against the 74 limit), and has them after CustomPipeAtomicSetup, where cl would have put them ahead of their caller.
 // Which unit they belong in isn't known, so they stay here, kept out of the inliner's reach.
 #pragma auto_inline(off)
@@ -711,8 +715,9 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
 }
 
 // 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
-// RwD3D9SetSurfaceProperties does it. Not in Android's source, so it keeps its placeholder
-RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
+// RwD3D9SetSurfaceProperties does it. Not in Android's source, so its name is invented
+// real name unknown: named from what it does, after RwD3D9SetSurfaceProperties (was sub_5da790)
+RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
                   float fPower)
 {
     material.Specular.b = fSpecular;
@@ -808,10 +813,10 @@ RwBool sub_5da790(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor
     return TRUE;
 }
 
-// 0x5DAAC0: not in Android's source, so it keeps its placeholder
-void sub_5daac0()
+// 0x5DAAC0: not in Android's source, so its name is invented
+void RestoreSurfaceProperties() // real name unknown: named from what it does (was sub_5daac0)
 {
-    RwD3D9SetSurfaceProperties(&surfaceProps, &unk_8d1328, rxGEOMETRY_MODULATE >> 1);
+    RwD3D9SetSurfaceProperties(&surfaceProps, &whiteColour, rxGEOMETRY_MODULATE >> 1);
 }
 
 // FAKEMATCH (#3021): the end of the four helpers' stand-in
@@ -824,23 +829,23 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
     return (flags & flag) != 0;
 }
 
-// inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and sub_5daac0 (early 20, weighted 20)
+// inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and RestoreSurfaceProperties (early 20, weighted 20)
 // probably aren't in this file in the original: cl emits a caller after every callee it can see, wherever the callee is
 // defined (moving the four helpers below CustomPipeAtomicSetup still puts their sections ahead of this function), yet
 // the original has 5da640-5daac0 after CustomPipeAtomicSetup (5da610), and the building pipelines call the same two
 // render helpers. Out of line (auto_inline off round them) this function goes from 117 normalised instructions off to
 // 88, all of it the frame and bSpecMap's slot. So the natural fix is a separate source file for D3D9RenderNotLit,
-// D3D9RenderPreLit, sub_5da790 and sub_5daac0 (and D3D9Render's FAKEMATCH #837 may go with it); its name isn't known.
+// D3D9RenderPreLit, SetSurfacePropertiesWithSpecular and RestoreSurfaceProperties (and D3D9Render's FAKEMATCH #837 may go with it); its name isn't known.
 // (Was a draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector; it matches now.)
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
 // Besides the frame (0x69b bytes against 0x680): cl inlines D3D9RenderNotLit (weighted 57 against inlT 74) and
-// sub_5daac0 (weighted 20) here, where the original calls both (5da640, 5daac0), and the original copies the
+// RestoreSurfaceProperties (weighted 20) here, where the original calls both (5da640, 5daac0), and the original copies the
 // material's colour byte by byte (mov al, [ecx + 4]; mov [esp + 14h], al ... then mov eax, [esp + 14h]) where this
 // copies the dword; and this keeps bSpecMap in bl. noLighting set before the if, and moving the loop's declarations,
 // didn't change any of it
 // (zcmp, 2026-11-14) The zero-compare hunk in the bEnvMap2 block: the original loads *ppData of the inlined
-// AllocEnvMapPipeAtomicData straight into edi (the register sub_5d8590 takes pAtomicData in) and compares it with a
+// AllocEnvMapPipeAtomicData straight into edi (the register CalculateEnvMapTransScale takes pAtomicData in) and compares it with a
 // fresh zero (`xor ebx, ebx; cmp edi, ebx`, then `cmp eax, ebx` after New and the three zero stores through edi);
 // this loads it into eax and tests it. A single-exit Alloc (`if (!pData) { ...; if (!pData) return NULL; ... }
 // return pData;`, so both assignments reach one use) keeps 5d96f0 matching but leaves this copy as it was (994 bytes
@@ -865,7 +870,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // 153 differing instructions) is not the form: the original stores x and then y in both (mov [esp+44h], 0; mov
 // [esp+48h], 0 at 5d9b67 and 5d9cdb), as this does.
 // (asm27, 2026-11-16) Masked (registers and esp slots as one token each): 53 lines, of which 31 are the inlined
-// D3D9RenderNotLit and sub_5daac0; with w16a's auto_inline probe round the four helpers, 22, and none of them a
+// D3D9RenderNotLit and RestoreSurfaceProperties; with w16a's auto_inline probe round the four helpers, 22, and none of them a
 // statement: bSpecMap in memory (its three byte stores), the bEnvMap2 block's ebx zero, and the reloads and colour-byte
 // load order that follow from those two picks. The constants, masks, calls and their arguments all agree. A ?: for
 // bSpecMap gives the same 22.
@@ -882,7 +887,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // leaves this at 67 and takes 5d96f0 off (3), and `if (pAtomicData != NULL)` changes nothing.
 // (w5d, 2026-11-17) 93 -> 36 lines off (67 -> 3 with the auto_inline probe, masked 11 -> 1): AllocEnvMapPipeAtomicData
 // now stores New()'s result only into *ppData (libGTASA's rows; the early return is theirs too, #2981). The cause was
-// upstream of the zero's weight: the inlined pData preferred both eax (New's result) and edi (sub_5d8590's argument),
+// upstream of the zero's weight: the inlined pData preferred both eax (New's result) and edi (CalculateEnvMapTransScale's argument),
 // tied, and took eax. Preferring edi alone, it takes edi in the first pass, the hole it leaves in edi's ranges cuts the
 // zero's second split down to the three allocation blocks (piece weight 2, prio 12), that piece takes ebx, and bSpecMap
 // (free: ebx only) is dropped to memory: the original's picks, slots and reloads all follow. `pData = *ppData = New()`
@@ -895,8 +900,8 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // the switch), #2829's shared return (no early return here), #2896's function scope for bEnvMap1/2, bSpecMap,
 // fSpecular, fPower or transScale, the zero named in the defaults or the transScale stores, chained zero stores.
 // (d99, 2026-11-17) MATCHES (FAKEMATCH #3021, two probes standing for one fact: the four render helpers are in another
-// source file in the original). The auto_inline probe round them keeps D3D9RenderNotLit and sub_5daac0 calls (36 -> 3);
-// the last 3 were the colour's byte copy, and they come from the same cause: when cl 13 has compiled sub_5da790 in this
+// source file in the original). The auto_inline probe round them keeps D3D9RenderNotLit and RestoreSurfaceProperties calls (36 -> 3);
+// the last 3 were the colour's byte copy, and they come from the same cause: when cl 13 has compiled SetSurfacePropertiesWithSpecular in this
 // unit it knows `&color` doesn't escape, so the scheduler gives the four stores no edge to the loads through the
 // material and hoists each load above the store before it. A declaration-only callee (or a dead `if (0)` call to one,
 // which is what's tagged) makes `color` escaped, and each byte is stored before the next is loaded, as the original has.
@@ -963,7 +968,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         {
             CustomSpecMapPipeMaterialData *pSpecMatData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
 
-            RwD3D9SetLight(1, unk_c02cb0);
+            RwD3D9SetLight(1, specularLight);
             RwD3D9EnableLight(1, TRUE);
 
             fSpecular = fLightingMult * pSpecMatData->fSpecularity * 2.0f;
@@ -1036,7 +1041,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
 
             CustomEnvMapPipeAtomicData *pAtomicData = AllocEnvMapPipeAtomicData(atomic);
             if (pAtomicData)
-                sub_5d8590(atomic, pEnvMatData, pAtomicData, &transScale);
+                CalculateEnvMapTransScale(atomic, pEnvMatData, pAtomicData, &transScale);
 
             matrix2[0][0] = matrix2[1][1] = matrix2[2][2] = matrix2[3][3] = 1.0f;
             matrix2[2][0] = transScale.x;
@@ -1091,7 +1096,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
                     break;
                 }
 
-                // FAKEMATCH (#3021): a stand-in for sub_5da790 being out of cl's sight. When cl 13 has compiled the
+                // FAKEMATCH (#3021): a stand-in for SetSurfacePropertiesWithSpecular being out of cl's sight. When cl 13 has compiled the
                 // callee, it knows the colour's address doesn't escape, so the copy above isn't ordered against the
                 // loads through the material and its byte loads are scheduled ahead of the stores; here, as in the
                 // original, each byte is stored before the next is loaded (#2712's escape, no code)
@@ -1100,7 +1105,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
                     extern void EscapeColour(const RwRGBA *);
                     EscapeColour(&color);
                 }
-                sub_5da790(&instancedData->material->surfaceProps, &color, flags, fSpecular, fPower);
+                SetSurfacePropertiesWithSpecular(&instancedData->material->surfaceProps, &color, flags, fSpecular, fPower);
             }
 
             D3D9RenderPreLit(resEntryHeader, instancedData, flags, instancedData->material->texture);
@@ -1119,7 +1124,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         instancedData++;
     }
 
-    sub_5daac0();
+    RestoreSurfaceProperties();
 
     RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
     RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
@@ -1169,7 +1174,7 @@ RwBool CCustomCarEnvMapPipeline::CreatePipe()
     if (!IsEnvirinmentMappingSupprted())
         return FALSE;
 
-    memset(unk_c02cb0, 0, sizeof(unk_c02cb0));
+    memset(specularLight, 0, sizeof(specularLight));
 
     m_gEnvMapPipeMatDataPool = new CustomEnvMapPipeMaterialDataPool(4096, "CustomEnvMapPipeMatDataPool");
     m_gEnvMapPipeAtmDataPool = new CustomEnvMapPipeAtomicDataPool(1024, "CustomEnvMapPipeAtmDataPool");

@@ -34,8 +34,8 @@ name,label
 ?pluginEnvMatStreamWriteCB@CCustomCarEnvMapPipeline@@CAPAURwStream@@PAU2@HPBXHH@Z,_ZN24CCustomCarEnvMapPipeline25pluginEnvMatStreamWriteCBEP8RwStreamiPKvii
 ?pluginSpecMatStreamReadCB@CCustomCarEnvMapPipeline@@CAPAURwStream@@PAU2@HPAXHH@Z,_ZN24CCustomCarEnvMapPipeline25pluginSpecMatStreamReadCBEP8RwStreamiPvii
 ?surfaceProps@@3URwSurfaceProperties@@A,surfaceProps
-?unk_8d1328@@3URwRGBA@@A,unk_8d1328
-?unk_c02cb0@@3PAEA,unk_c02cb0
+?whiteColour@@3URwRGBA@@A,unk_8d1328
+?specularLight@@3PAEA,unk_c02cb0
 _MatFXMaterialDataOffset,unk_c9ab74
 _RpMatFXMaterialGetEffects,_Z25RpMatFXMaterialGetEffectsPK10RpMaterial
 _RxD3D9AllInOneSetInstanceCallBack,_Z33RxD3D9AllInOneSetInstanceCallBackP14RxPipelineNodePFiPvP22RxD3D9MeshInstanceDataiiE

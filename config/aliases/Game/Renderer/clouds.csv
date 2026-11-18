@@ -70,7 +70,7 @@ name,label
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?ms_vc@CClouds@@2UvolumeClouds@1@A,unk_c6aab0
 ?pDirect@@3PAURpLight@@A,pDirect
-?unk_c02cb0@@3U_D3DLIGHT9@@A,unk_c02cb0
+?specularLight@@3U_D3DLIGHT9@@A,unk_c02cb0
 _RwTextureDestroy,_Z16RwTextureDestroyP9RwTexture
 _RwTextureRead,_Z13RwTextureReadPKcS0_
 __local_src_Game_Renderer_clouds_?$S23@?M@??VolumetricCloudsRender@CClouds@@SAXXZ@4IA,unk_c6e974

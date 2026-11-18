@@ -84,5 +84,5 @@ void CCustomBuildingRenderer::UpdateDayNightBalanceParam()
 void CCustomBuildingRenderer::Update()
 {
     UpdateDayNightBalanceParam();
-    sub_5d6830(0);
+    UpdateDNWorkingIndex(0);
 }

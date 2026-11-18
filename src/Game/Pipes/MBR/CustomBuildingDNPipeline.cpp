@@ -111,7 +111,8 @@ struct IDirect3DVertexBuffer9
 
 // 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
 // literal would be folded into the shininess's 1/255)
-extern const float unk_86be90;
+// real name unknown: named from its use in the render callbacks (254.0f) (was unk_86be90)
+extern const float SHININESS_SCALE;
 
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
@@ -133,7 +134,8 @@ RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
 RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 
 // 0xC02C28: a texture transform for the environment map's stage, which CustomPipeRenderCB fills in and nothing reads
-extern RwReal unk_c02c28[4][4];
+// real name unknown: named from its use in CCustomBuildingDNPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c28)
+extern RwReal envMatrixDN[4][4];
 
 CCustomBuildingDNPipeline::CCustomBuildingDNPipeline()
 {
@@ -424,8 +426,9 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     return TRUE;
 }
 
-// 0x5D63E0: the all-in-one node's reinstance callback. Not in Android's source, so it keeps its placeholder
-static RwBool sub_5d63e0(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
+// 0x5D63E0: the all-in-one node's reinstance callback. Not in Android's source, so its name is invented
+// real name unknown: named from what it is: the all-in-one node's reinstance callback (was sub_5d63e0)
+static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
 {
     if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader *)(resEntry + 1), TRUE))
         return FALSE;
@@ -434,8 +437,9 @@ static RwBool sub_5d63e0(void *object, RwResEntry *resEntry, RxD3D9AllInOneInsta
 }
 
 // 0x5D6410: lights a building from the game's own ambient and directional lights, the way the D3D9 lighting callbacks do.
-// Not in Android's source, so it keeps its placeholder. Nothing refers to it
-void sub_5D6410(RpAtomic *pAtomic)
+// Not in Android's source, so its name is invented. Nothing refers to it
+// real name unknown: named from what it does: lights a building from the game's lights; nothing refers to it (was sub_5D6410)
+void SetupBuildingLighting(RpAtomic *pAtomic)
 {
     if (RpGeometryGetFlags(RpAtomicGetGeometry(pAtomic)) & rpGEOMETRYLIGHT)
     {
@@ -512,13 +516,13 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
         {
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 
-            unk_c02c28[0][0] = pData->GetfEnvScaleX();
-            unk_c02c28[1][1] = pData->GetfEnvScaleY();
-            unk_c02c28[2][2] = unk_c02c28[3][3] = 1.0f;
+            envMatrixDN[0][0] = pData->GetfEnvScaleX();
+            envMatrixDN[1][1] = pData->GetfEnvScaleY();
+            envMatrixDN[2][2] = envMatrixDN[3][3] = 1.0f;
 
             RwD3D9SetTexture(pData->pEnvTexture, 1);
 
-            int32 shininess = pData->GetfShininess() * unk_86be90;
+            int32 shininess = pData->GetfShininess() * SHININESS_SCALE;
             if (shininess > 255)
                 shininess = 255;
 
@@ -577,7 +581,7 @@ RxPipeline *CCustomBuildingDNPipeline::CreateCustomObjPipe()
             if (m_bDeviceSupportsVS11)
             {
                 RxD3D9AllInOneSetInstanceCallBack(allinone, RxD3D9AllInOneGetInstanceCallBack(allinone));
-                RxD3D9AllInOneSetReinstanceCallBack(allinone, sub_5d63e0);
+                RxD3D9AllInOneSetReinstanceCallBack(allinone, CustomPipeReinstanceCB);
             }
             else
             {
@@ -599,19 +603,20 @@ RxPipeline *CCustomBuildingDNPipeline::CreateCustomObjPipe()
     return NULL;
 }
 
-// 0x5D6830: not in Android's source, so it keeps its placeholder
-void sub_5d6830(uint32 index)
+// 0x5D6830: not in Android's source, so its name is invented
+void UpdateDNWorkingIndex(uint32 index)
 {
     CCustomBuildingDNPipeline::m_bCameraChange = (CCustomBuildingDNPipeline::m_bCameraChange + 1) & 0xF;
     CCustomBuildingDNPipeline::m_AtmDNWorkingIndex = index;
 }
 
-void sub_5d6850(RpAtomic *pAtomic, float fBalance);
+// real name unknown: named from what it does: blends the day and night tables into the prelit colours (was sub_5d6850)
+void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance);
 
 // 0x5D6850: blends the night and day tables into the geometry's prelit colours. Not in Android's source, where a shader
-// does it, so it keeps its placeholder. Without the parentheses round the products, the fourth copy of the loop cl unrolls
+// does it, so its name is invented. Without the parentheses round the products, the fourth copy of the loop cl unrolls
 // loads day[3].red after the first fild, and moves one store past one fmul
-void sub_5d6850(RpAtomic *pAtomic, float fBalance)
+void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
     DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
@@ -889,21 +894,23 @@ void nvc(RpAtomic *pAtomic, RwBool bForce)
     {
         if ((((uint32)pAtomic / sizeof(RpAtomic)) & 0xF) == CCustomBuildingDNPipeline::m_bCameraChange ||
             CCustomBuildingDNPipeline::m_AtmDNWorkingIndex || bForce || fDifference > 0.3f)
-            sub_5d6850(pAtomic, CCustomBuildingDNPipeline::m_fDNBalanceParam);
+            UpdateAtomicPrelitColours(pAtomic, CCustomBuildingDNPipeline::m_fDNBalanceParam);
     }
 }
 
-// 0x5D72A0: not in Android's source, so it keeps its placeholder
-static RpAtomic *sub_5d72a0(RpAtomic *pAtomic, void *pData)
+// 0x5D72A0: not in Android's source, so its name is invented
+// real name unknown: named after nvc, which it calls for each atomic (was sub_5d72a0)
+static RpAtomic *nvcCB(RpAtomic *pAtomic, void *pData)
 {
     nvc(pAtomic, *(RwBool *)pData);
     return pAtomic;
 }
 
-// 0x5D72C0: not in Android's source, so it keeps its placeholder
-void sub_5d72c0(RpClump *pClump, RwBool bForce)
+// 0x5D72C0: not in Android's source, so its name is invented
+// real name unknown: named after nvc: the clump's version (was sub_5d72c0)
+void nvcClump(RpClump *pClump, RwBool bForce)
 {
-    RpClumpForAllAtomics(pClump, sub_5d72a0, &bForce);
+    RpClumpForAllAtomics(pClump, nvcCB, &bForce);
 }
 
 RwBool CCustomBuildingDNPipeline::ExtraVertColourPluginAttach()
