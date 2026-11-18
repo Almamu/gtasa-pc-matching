@@ -10,8 +10,8 @@ run both ways on c67ed16bf.
 
 **Learned:**
 - **Code.** `GTASA_PCH=1 try-func.py --all` ends in `3 failed` (18,436 lines say `matches`, the dual and equivalent
-  ones as without); the 3, all count-fragile ones whose tie-breaks follow symbol
-  numbers (decompiling.md's windows), and the build is 18 bytes off in them alone:
+  ones as without); the 3 are all count-fragile ones whose tie-breaks follow symbol
+  numbers (decompiling.md's windows), and the build is 18 bytes off, 16 of them in these:
   - 51a740 `CCam::Process_DW_HeliChaseCam`: at +430 `mov edi, [esp+0x44]` and `mov ebx, [esp+0x18]` swap (4 bytes);
   - 52fe10 `CControllerConfigManager::GetControllerSettingTextKeyBoard`: the two arguments' loads swap registers,
     `lea eax, [eax+ecx*4]` for the original's `[ecx+eax*4]` (3 bytes);
@@ -33,8 +33,8 @@ run both ways on c67ed16bf.
   and 50 that straddled), 0x2b7 to 0x3aa6f bytes defined where the original has them (0x683 to 0x3ae3b with C's
   commons), `.bss` in link order 63 of 103 to 199 of 244. `.data` and `.rdata`: no change (initialised data's order
   isn't the walk's). Of the 296 game `.bss` sections config/data/ places (#3235), only PlayerSkin.cpp's at c3f03c
-  changes: `gpPlayerClump` before `m_txdSlot`, which moves RenderFrontendSkinEdit's two reads of `m_txdSlot` from
-  c3f040 to c3f03c (the build's other 6 bytes off; `try-func.py` follows the label and doesn't see it). With the two
+  changes: `gpPlayerClump` before `m_txdSlot`, which moves RenderFrontendSkinEdit's two reads of `gpPlayerClump` from
+  c3f040 to c3f03c (the build's other 2 bytes off; `try-func.py` follows the label and doesn't see it). With the two
   definitions swapped, PlayerSkin.cpp gives the original's order with and without PCH.
 - **Other.** Build time: a cold build 3m59s without, 4m03s with (the compiles are a small part of it); a cached one the
   same. `build.py --nonmatching --link-only --pch` builds. `check-relocation.py` under PCH: 22 bytes differ with no
