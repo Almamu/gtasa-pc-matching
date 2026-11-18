@@ -867,6 +867,26 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
      `(RwInt32)` casts or `!= NULL && == FALSE` (88 / 36), or `tri ? !used : 0` (246 / 147) don't give it. The function
      top (the zeroed locals, the free lists, the bin heads, before TriStripBinEntryArrayCreate) already matches: the
      first difference is at the pass top, 7598bb. */
+/* (hd42, 2026-11-18) Still 88 / 36, notes. Split forcing (symptom 2026-11-18-1327), on the SDK's if/else select
+   (85 / 40). Two hooks on the scratch VC6 C2 send the n-th drop set to the one-by-one split or to the grouping
+   (10743bf5), and skip the n-th kill the one-by-one split makes (the kill tuples at 1074560f and 1074563b, the jump
+   bits at 107455f2 and 10745623). A greedy over those and hd35's priorities, over 4,000 compiles:
+   - The drop path alone: only the 17-range set (bestOffset, cacheOffset, trisUsedTemp, pieces of bestSize, tv1241
+     and tv1251) sent one by one helps, 57 / 22, and 48 / 15 with a later one too. The zero then keeps ecx from the
+     pass top through the first EDGEAVAIL pair, compared against the flags as in the exe (`cmp [esi + 18h], ecx`),
+     which no priority did. On this draft's select the best path is 79 / 34 (everything one by one is 210 / 133,
+     everything grouped 93 / 41), and on the `?:` select nothing beats 84 / 41.
+   - Then bestOffset: its first one-by-one region starts at arm 1 and floods the join, and the later arms start
+     regions of their own, with kills at their exits (a kill tuple, then five jump bits). Skipping the tuple and the
+     first four jump bits lets those arms' defs count, and the arms get a register (`mov edx, K` for `mov [esp +
+     10h], K`): 50 / 4. The five jump bits without the tuple, four of them, or any one alone change nothing.
+   - With two first-round priorities forced as well (temporaries tv532 and tv533 put last), 45 / 4. No path, kill or
+     priority move (+-8, +-60, +-5000) improves on that. Left: edx where the exe has eax in the arms and the else's
+     setg tail, the zero's `xor ecx, ecx` one instruction ahead of bestSize's store, and the frame's slots.
+   So the split is the difference, and these knobs don't reach a forced 0. The IL property they point to is
+   bestOffset live in the chain's test blocks, so that one region reaches all five arms, plus a drop set the
+   grouping doesn't take. Android's `bestOffset = 0;` at the pass top with the two `= 0` arms left empty makes
+   bestOffset live there, but it's 200 / 53 stock and no better than 113 / 23 forced. */
 /* (hd41, 2026-11-18) Still 88 / 36, notes. Precedents in matched VC6 code (RenderWare's .c functions that match,
    with a scanner that follows a `xor r, r`'s zero through the control flow until r is written):
    - No matched function uses a zero register as the false value of a boolean term. Of the 16 terms of the form
