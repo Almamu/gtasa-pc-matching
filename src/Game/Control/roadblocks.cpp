@@ -1085,6 +1085,16 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // changes the loop's code: the bound isn't hoisted, the test flips, 8-15 of 49 blocks pair. Added after 107355ee, the
 // bodies and registers stay intact even through register allocation, and the order stays the draft's. So no edge from
 // the else path into the loop, alive over one interval, gives the original's layout.
+// (hd21, 2026-11-18) The loop pass's flag 4 needs a try (docs/symptoms/2026-11-18-0201-*). The function's +84h bit
+// 40000h comes only from `try`/`catch`, the symbol's +20h bit 1000h only from SEH, and the block +0A8h only from
+// try-region ops. This function has none of them: maxState 2, no try blocks, an ESP frame. Forced on at the first two
+// loop passes, flag 4 unoptimises every loop (12 of 49 pair). The late pass, by contrast, gives the original's layout.
+// One `jmp STORE` was put right after the Width arm's `jmp INC` (the arm's `mov ebp, ListNode` kept) just before
+// 10761e35, through a probe in a hooked C2. The chain is then pulled behind it and the increment copied: all 49 blocks
+// come out in order, 0x959 bytes, with 6 bytes off when relocations are masked. Those 6 are an ebx/ebp swap in the
+// Width arm, which the probe's early edge causes; this text gets them right. So this text is the original's apart from
+// that one jump. It must exist at the late pass and not before register allocation, so it comes from `order regs` or
+// the cross-jumping jump optimiser.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
