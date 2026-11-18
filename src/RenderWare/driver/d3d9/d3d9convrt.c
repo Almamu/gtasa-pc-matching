@@ -1298,7 +1298,9 @@ _rwD3D9RasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 flags)
 
     if (raster->cType == rwRASTERTYPENORMAL)
     {
-        rasExt->alpha = _rwRasterConvTable[(_rwD3D9ImageFindFormat((RwImage *)imageIn) >> 8) & 0xf].alpha;
+        rasExt->alpha =
+            _rwRasterConvTable[(_rwD3D9ImageFindFormat((RwImage *)imageIn) >> 8) & (rwRASTERFORMATPIXELFORMATMASK >> 8)]
+                .alpha;
     }
     else if (rasExt->d3dFormat == D3DFMT_P8)
     {

@@ -419,7 +419,7 @@ static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight
     RwRGBA low;
     RwRGBAReal c;
 
-    mask = (1 << (8 - QuantDepth)) - 1;
+    mask = (1 << (RWPALQUANT_MAXDEPTH - QuantDepth)) - 1;
     low.red = color->red & mask;
     low.green = color->green & mask;
     low.blue = color->blue & mask;
@@ -440,7 +440,7 @@ static void LeafAddPixel(_rwPalQuantLeafNode *Leaf, RwRGBA *color, RwReal weight
 /* The pixel's octant address at every level of the tree (Android's GetOctAdr), inlined into RwPalQuantAddImage */
 static OctantMap GetOctAdr(RwRGBA *c)
 {
-    int cs = 8 - QuantDepth;
+    int cs = RWPALQUANT_MAXDEPTH - QuantDepth;
 
     return (splice[c->red >> cs] << 3) | (splice[c->green >> cs] << 2) | (splice[c->blue >> cs] << 1) |
            splice[c->alpha >> cs];
