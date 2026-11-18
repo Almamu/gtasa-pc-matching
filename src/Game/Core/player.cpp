@@ -1267,7 +1267,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     if (!pTaskActive || pTaskActive->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
                     {
                         CTask *pTask = new CTaskComplexGoPickUpEntity(pStealObject, ANIM_CARRY_BOX);
-                        CEventScriptCommand cEvent(TASK_PRIMARY_PRIMARY, pTask, false);
+                        CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
                         FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(cEvent, false);
                     }
                 }

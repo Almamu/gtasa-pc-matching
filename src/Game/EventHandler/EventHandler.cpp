@@ -57,7 +57,7 @@
 // defines it, where its copy is (4b85d0)
 inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
 {
-    return m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+    return m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
 }
 
 CEventHandlerHistory::~CEventHandlerHistory()
@@ -1014,7 +1014,7 @@ void CEventHandler::ComputeScriptCommandResponse(CEvent *pEvent, CTask *pTaskAct
     CEventScriptCommand *pEventScriptCommand = (CEventScriptCommand *)pEvent;
     const int iPriority = pEventScriptCommand->GetTaskPriority();
 
-    if (iPriority == TASK_PRIMARY_PRIMARY)
+    if (iPriority == TASK_PRIORITY_PRIMARY)
     {
         CTask *pTaskPrimary = m_pPed->GetPedIntelligence()->GetTaskPrimary();
         if (pTaskPrimary && !pTaskPrimary->MakeAbortable(m_pPed, ABORT_PRIORITY_URGENT, pEvent))

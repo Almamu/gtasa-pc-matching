@@ -1234,7 +1234,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                             pTaskSeq->AddTask(new CTaskComplexEnterCarAsDriver(pVehicle));
                             pTaskSeq->AddTask(new CTaskSimpleGangDriveBy(FindPlayerPed(-1), NULL, 50.0f, 50,
                                                                          DRIVEBY_AI_ALL_DIRN, false));
-                            CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTaskSeq,
+                            CEventScriptCommand eventScriptCommand(TASK_PRIORITY_PRIMARY, pTaskSeq,
                                                                    false);
                             pVehicle->pDriver->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
                             pVehicle->pDriver->SetCurrentWeapon(WEAPONTYPE_PISTOL);

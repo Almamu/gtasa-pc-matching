@@ -2030,7 +2030,7 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
         }
         else
         {
-            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
             if (pEvent)
             {

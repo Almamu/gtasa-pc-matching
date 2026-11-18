@@ -3058,7 +3058,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
             pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed))
         {
             CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, false);
-            CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEventScriptCommand eventScriptCommand(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
         }
 
@@ -3135,7 +3135,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
             if (m_pTargetVehicle->pPassengers[1] == pPed)
                 bRhsSeat = false;
             CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, bRhsSeat);
-            CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEventScriptCommand eventScriptCommand(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
         }
     }
@@ -3177,7 +3177,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
                 CTaskComplexSequence *pSeq = new CTaskComplexSequence();
                 pSeq->AddTask(new CTaskComplexLeaveCar(m_pTargetVehicle, 0, 0, true, false));
                 pSeq->AddTask(new CTaskComplexCarDriveWander(m_pTargetVehicle, 0, 10.0f));
-                CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pSeq, false);
+                CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pSeq, false);
                 pPed->GetPedIntelligence()->AddEvent(event, false);
             }
         }
@@ -3220,7 +3220,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(CPed *pPed)
     if (m_bFirstTime)
     {
         CTaskSimpleCarDrive *pDefault = (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->GetTaskManager().FindTaskByType(
-            TASK_PRIMARY_DEFAULT, CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+            TASK_PRIORITY_DEFAULT, CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
         if (pDefault && pDefault != this)
         {
             if (pDefault->m_pUtility)

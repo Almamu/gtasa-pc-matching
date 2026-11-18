@@ -8,7 +8,7 @@ CTaskManager::CTaskManager(CPed *pPed)
     : m_pPed(pPed)
 {
     int i;
-    for (i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         m_tasks[i] = NULL;
     }
@@ -21,7 +21,7 @@ CTaskManager::CTaskManager(CPed *pPed)
 CTaskManager::~CTaskManager()
 {
     int i;
-    for (i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         delete m_tasks[i];
         m_tasks[i] = NULL;
@@ -60,7 +60,7 @@ void CTaskManager::SetTask(CTask *pTask, const int iPriority, const bool bForceN
 
 CTask *CTaskManager::GetActiveTask() const
 {
-    for (int i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (int i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         if (m_tasks[i])
         {
@@ -174,13 +174,13 @@ bool CTaskManager::HasTaskSecondary(const CTask *pTaskSecondary) const
 
 void CTaskManager::ClearTaskEventResponse()
 {
-    if (m_tasks[TASK_PRIMARY_EVENT_RESPONSE_TEMP])
+    if (m_tasks[TASK_PRIORITY_EVENT_RESPONSE_TEMP])
     {
-        SetTask(NULL, TASK_PRIMARY_EVENT_RESPONSE_TEMP, false);
+        SetTask(NULL, TASK_PRIORITY_EVENT_RESPONSE_TEMP, false);
     }
-    else if (m_tasks[TASK_PRIMARY_EVENT_RESPONSE_NONTEMP])
+    else if (m_tasks[TASK_PRIORITY_EVENT_RESPONSE_NONTEMP])
     {
-        SetTask(NULL, TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, false);
+        SetTask(NULL, TASK_PRIORITY_EVENT_RESPONSE_NONTEMP, false);
     }
 }
 
@@ -208,7 +208,7 @@ void CTaskManager::ManageTasks()
     CTask *pSimplestTask;
     int iPriority = -1;
 
-    for (i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         if (m_tasks[i])
         {
@@ -313,7 +313,7 @@ void CTaskManager::ManageTasks()
 void CTaskManager::Flush()
 {
     int i;
-    for (i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         delete m_tasks[i];
         m_tasks[i] = NULL;
@@ -328,7 +328,7 @@ void CTaskManager::Flush()
 void CTaskManager::FlushImmediately()
 {
     int i;
-    for (i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         if (m_tasks[i])
         {
@@ -404,7 +404,7 @@ void CTaskManager::ParentsControlChildren(CTask *pTask)
 
 void CTaskManager::StopTimers(const CEvent *pEvent)
 {
-    for (int i = 0; i < TASK_PRIMARY_MAX; i++)
+    for (int i = 0; i < TASK_PRIORITY_MAX; i++)
     {
         CTask *pTask = m_tasks[i];
         if (pTask)

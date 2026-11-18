@@ -523,7 +523,7 @@ void CTheScripts::CleanUpThisPed(CPed *pPed)
                             CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
                             pTaskSequence->AddTask(pTaskLeaveAnyCar);
                             pTaskSequence->AddTask(pTaskWander);
-                            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskSequence, false);
+                            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskSequence, false);
                             pPed->GetPedIntelligence()->AddEvent(event, false);
                         }
                     }
@@ -550,7 +550,7 @@ void CTheScripts::CleanUpThisPed(CPed *pPed)
                         if (!bAlreadyAdded)
                         {
                             CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
-                            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskWander, false);
+                            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskWander, false);
                             pPed->GetPedIntelligence()->AddEvent(event, false);
                         }
                     }

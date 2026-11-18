@@ -560,7 +560,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 ((CPlayerPed *)pPed)->GetPadFromPlayer()->ExitVehicleJustDown())
             {
                 CTask *pTask = new CTaskSimplePutDownEntity();
-                CEventScriptCommand cEvent(TASK_PRIMARY_PRIMARY, pTask, false);
+                CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
                 pPed->GetPedIntelligence()->AddEvent(cEvent, false);
             }
             break;
