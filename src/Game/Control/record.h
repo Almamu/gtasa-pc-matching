@@ -4,6 +4,7 @@
 #include <rwcore.h>
 
 #define MAX_PLAYBACKS 16
+#define MAX_RECORDINGS 475
 #define VEHICLE_RECORDING_MATRIX_SCALE 127.0f
 #define VEHICLE_RECORDING_STEER_SCALE 20.0f
 #define VEHICLE_RECORDING_PEDAL_SCALE 100.0f
@@ -55,19 +56,19 @@ public:
 class CVehicleRecording
 {
 public:
-    static CVehicle *pVehicleForPlayback[16];
-    static UInt8 *pPlaybackBuffer[16];
-    static Int32 PlaybackIndex[16];
-    static Int32 PlaybackBufferSize[16];
-    static float PlaybackRunningTime[16];
-    static float PlaybackSpeed[16];
-    static bool bPlaybackGoingOn[16];
-    static bool bPlaybackLooped[16];
-    static bool bPlaybackPaused[16];
-    static bool bUseCarAI[16];
-    static UInt8 DisplayMode[16];
-    static Int32 PlayBackStreamingIndex[16];
-    static CVehicleRecordingStreaming StreamingArray[475];
+    static CVehicle *pVehicleForPlayback[MAX_PLAYBACKS];
+    static UInt8 *pPlaybackBuffer[MAX_PLAYBACKS];
+    static Int32 PlaybackIndex[MAX_PLAYBACKS];
+    static Int32 PlaybackBufferSize[MAX_PLAYBACKS];
+    static float PlaybackRunningTime[MAX_PLAYBACKS];
+    static float PlaybackSpeed[MAX_PLAYBACKS];
+    static bool bPlaybackGoingOn[MAX_PLAYBACKS];
+    static bool bPlaybackLooped[MAX_PLAYBACKS];
+    static bool bPlaybackPaused[MAX_PLAYBACKS];
+    static bool bUseCarAI[MAX_PLAYBACKS];
+    static UInt8 DisplayMode[MAX_PLAYBACKS];
+    static Int32 PlayBackStreamingIndex[MAX_PLAYBACKS];
+    static CVehicleRecordingStreaming StreamingArray[MAX_RECORDINGS];
     static Int32 NumPlayBackFiles;
     static void InitAtStartOfGame();
     static void Init();
