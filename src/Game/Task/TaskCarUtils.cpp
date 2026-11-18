@@ -1194,6 +1194,26 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd38, 2026-11-18) Unchanged (1/1), notes. Block by block on Android's plain getters (hd35's and hd37's hooks): what
+// each block the water pointer, the gravity pointer and pAnim refer to could name with no code.
+// - Water: each def arm is one address (`$T = m_pMat + 30h`, `$T = p + 4`). Its use block has the pointer, pVehicle
+//   (the virtual call's this), &vecRoadHeight and x87 operands only (fSidePos, GetRight's z, 1.0f, 0.5f, fMinHeight,
+//   fOriginalHeight, vecRoadHeight.z). Gravity: the arms likewise, and the use block has the pointer and vecOffset.z's
+//   piece. None of them has an integer constant or a class-0 memory local that could be added.
+// - Float constants never name a range. 1.0f, PI and 0.0f are constant temporaries (`constants`, kind 7), but no block
+//   refers to them, even where one is stored as an immediate (`fXBlend = 1.0f`). An integer store of the same
+//   immediate does: `*(int *)&fZBlend = 0;` in the CRAWLOUT case (same bytes) names the 0 there. That gives pAnim
+//   30 -> 34 with nothing else changed, and 0 lines with the water and gravity priorities forced, or with the
+//   exception state's 4 forced to 9. So pAnim has a codeless (invented) lever. Water and gravity have none.
+// - No change (67): integer copies (`*(int *)&a = *(int *)&b`) for fOriginalHeight, vecOffset.z or the speed store;
+//   the select's arms as integer sums (`(const CVector *)((int)p + 4)`, which the front end folds); `(&v.x)[2]` for
+//   `.z` on either side. With code: an int fOriginalHeight (water 11, 83), `vecOffset = CVector(x, y, z)` in the
+//   gravity arm (gravity 16, pAnim 28, 128), and the position and GetRight's z in one if/else (water 12 to 20, pAnim
+//   33, but 18 to 34 masked: the non-null address isn't hoisted ahead of the test and GetRight's copy moves).
+// - The exception state's route: `*p->m_pMat` for either GetMatrix() takes a range out of the first CMatrix block
+//   (its 4 goes 13 -> 12, or 11 with both), but with the 4 at 9 and pAnim at 31 forced that's 55 to 62. The
+//   original's `mov esi, [esi + 14h]` there is GetMatrix's temporary. The Slerp blocks between the two CMatrix
+//   blocks are the SDK's macro.
 // (hd37, 2026-11-18) Unchanged (1/1), notes. What a block's "ranges" are, from hd35's block hook with each referred
 // range's name added and C2's `constants` lines: every integer-class range an IL operand in the block names, whatever
 // its reference weighs. Besides the register candidates that's the constant temporaries (all print `tv0`: id 1 is the

@@ -90,6 +90,14 @@ enum VehiclePartPosn
     VEHICLE_MAX_POSNS,
 };
 
+// CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low
+// nibbles (15: none) and its kind in the top nibble (0: no rule). Android's names, not confirmed as the original's;
+// defines, as VehicleModelInfo.cpp's DWARF has no enum for them
+#define COMPRULE_ONE_OF 1  // one of the listed extras
+#define COMPRULE_ONE_OF_IF_RAIN 2  // the same, only while it rains (IsValidCompRule)
+#define COMPRULE_ONE_OF_OR_NONE 3  // one of the listed extras or none
+#define COMPRULE_ANY 4  // any of the first five extras
+
 class CVehicle;
 
 void sub_4c9360(const char *pName, int32 txdIndex);

@@ -11,7 +11,9 @@ section of its own (coff.split_functions), after which it's placed as cl's code 
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
 and they're placed the same way. Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
 own library files in deps/ at each link, or libsource.py compiles it from the library's source in thirdparty/, and it's placed by
-section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py).
+section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py). Nor are the
+resources: src/Game/win/gta_sa.rc is compiled by rc.exe and made an object by cvtres.exe, as Microsoft's linker has them
+do, and that object's .rsrc$01 and .rsrc$02 are .rsrc (compile_resources).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
@@ -141,6 +143,14 @@ SECTIONS = [
     ("_rwdseg", 0xcaf000, ["rwdseg/"], ["_rwdseg"]),
     (".rsrc", 0xcb0000, ["rsrc/"], [".rsrc$01", ".rsrc$02"]),
 ]
+# the resources: a script rc.exe compiles and cvtres.exe makes an object of, as Microsoft's linker has them do, in place
+# of the asm/ file, with its icon
+RESOURCE_SCRIPT = os.path.join(ROOT, "src", "Game", "win", "gta_sa.rc")
+RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
+RESOURCE_FILE = "rsrc/00cb0000.asm"
+RESOURCE_FOLDER = os.path.join(BUILD, "rsrc")
+RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
+ALIGN_16 = 0x00500000
 IMPORT_SECTIONS = ".idata$2 .idata$3 .idata$4 .idata$5 .idata$6 .idata$7".split()
 DISCARDED = [".debug$S", ".debug$F", ".drectve", coff.UNUSED]
 ASSEMBLE_ATTEMPTS = 3
@@ -293,9 +303,49 @@ def data_section_name(address):
     return f".d{address & 0xffffff:06x}"
 
 
+def compile_resources():
+    """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
+    object of by cvtres.exe. Done again only when the script or the icon changed."""
+    os.makedirs(RESOURCE_FOLDER, exist_ok=True)
+    with open(RESOURCE_SCRIPT, "rb") as f:
+        script = f.read()
+    with open(RESOURCE_ICON, "rb") as f:
+        icon = f.read()
+    digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
+    stamp = RESOURCE_OBJECT + ".sha256"
+    if os.path.exists(RESOURCE_OBJECT) and os.path.exists(stamp) and open(stamp).read() == digest:
+        return RESOURCE_OBJECT
+    for name, data in (("gta_sa.rc", script), ("gta_sa.ico", icon)):
+        with open(os.path.join(RESOURCE_FOLDER, name), "wb") as f:
+            f.write(data)
+    for path in (RESOURCE_OBJECT, stamp, os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+        if os.path.exists(path):
+            os.remove(path)
+    result = vc7.run("RC.EXE", ["/fo", "gta_sa.res", "gta_sa.rc"], RESOURCE_FOLDER)
+    if result.returncode or not os.path.exists(os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+        sys.exit(f"rc.exe failed on {os.path.relpath(RESOURCE_SCRIPT, ROOT)}: {result.stdout[-1500:]}")
+    os.makedirs(OBJ, exist_ok=True)
+    result = vc7.run("CVTRES.EXE", ["/NOLOGO", "/MACHINE:X86", f"/OUT:{vc7.winpath(RESOURCE_OBJECT)}", "gta_sa.res"],
+                     RESOURCE_FOLDER)
+    if result.returncode or not os.path.exists(RESOURCE_OBJECT):
+        sys.exit(f"cvtres.exe failed: {result.stdout[-1500:]}")
+    # cvtres.exe gives its sections no alignment, which Microsoft's linker takes for 16 bytes and ld for 1: the
+    # resources' data starts at cb00f0, after the 0xe8 bytes of the directory
+    obj = coff.Object(RESOURCE_OBJECT)
+    for section in obj.sections:
+        flags = struct.unpack_from("<I", obj.data, section["header"] + 36)[0]
+        if not flags & coff.ALIGNMENT:
+            struct.pack_into("<I", obj.data, section["header"] + 36, flags | ALIGN_16)
+    obj.save(RESOURCE_OBJECT)
+    with open(stamp, "w") as f:
+        f.write(digest)
+    return RESOURCE_OBJECT
+
+
 def asm_files(files, placed):
     """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
-    from a library (libraries.py), nor the data config/data/ places."""
+    from a library (libraries.py), nor the data config/data/ places, nor the resources (compile_resources)."""
+    files = [path for path in files if path != RESOURCE_FILE]
     replaced = set(placed) | set(thunks.read()) | set(read_data())
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
@@ -824,6 +874,11 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
             elif start in imported:
                 row = imported[start]
                 lines += placement(thunk_object, thunks.section_name(start), int(row["size"]) * padded, row["fill"])
+            elif path == RESOURCE_FILE:
+                obj = os.path.relpath(RESOURCE_OBJECT, ROOT).replace(os.sep, "/")
+                # named as a placed function's start is, which check-relocation.py maps addresses by
+                lines.append("    __placed_resources = .;")
+                lines += [f'    "{obj}"({section})' for section in inputs]
             elif start not in funclet_files:
                 # the same spelling as the response file's, or ld on Windows loads the object a second time
                 obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
@@ -888,6 +943,8 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
     objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
+    if RESOURCE_FILE in files:
+        objects.append(os.path.relpath(compile_resources(), ROOT).replace(os.sep, "/"))
     objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:

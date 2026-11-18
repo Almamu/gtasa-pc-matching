@@ -2,6 +2,7 @@
 #include "VisibilityPlugins.h"
 #include "handy.h"
 #include "lights.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
@@ -14,6 +15,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIK.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
 #include <rphanim.h>
@@ -236,12 +238,12 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         {
             pPed->SetupLighting();
 
-            int32 boneId = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? 3 : 24;
+            int32 boneId = pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE ? BONETAG_SPINE1 : BONETAG_R_HAND;
 
             pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
             RwMatrix *pBoneMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, boneId)];
 
-            // PC's: the bone can't be 0 here, as it's 3 or 24
+            // PC's: the bone can't be 0 here, as it's BONETAG_SPINE1 or BONETAG_R_HAND
             if (boneId == 0)
                 pBoneMatrix = pPed->m_pRwObject ? RwFrameGetMatrix(RpClumpGetFrame((RpClump *)pPed->m_pRwObject)) : NULL;
 
@@ -264,7 +266,7 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
             if (CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())
                     ->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
             {
-                *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, 34)];
+                *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND)];
 
                 static RwV3d axis = {1.0f, 0.0f, 0.0f};
                 RwMatrixRotate(pMatrix, &axis, 180.0f, rwCOMBINEPRECONCAT);
@@ -982,7 +984,7 @@ void CVisibilityPlugins::SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pMo
     {
         int32 type = ((CVehicleModelInfo *)pModelInfo)->GetVehicleClass();
 
-        if (type == 6 /* VEHICLE_TYPE_TRAIN */ || type == 8 /* VEHICLE_TYPE_FAKE_PLANE */)
+        if (type == VEHICLE_TYPE_TRAIN || type == VEHICLE_TYPE_FAKE_PLANE)
             CLUMPPLG(pClump, m_visibilityCB) = VehicleVisibilityCB_BigVehicle;
         else
             CLUMPPLG(pClump, m_visibilityCB) = VehicleVisibilityCB;

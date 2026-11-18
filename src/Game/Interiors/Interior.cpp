@@ -52,7 +52,7 @@ int32 Interior_c::Init(RwV3d *pos)
     ResetTiles();
 
     CMatrix entityMat(m_pInteriorGroup->GetEntity()->GetMatrix());
-    if (m_box->m_type != 99)
+    if (m_box->m_type != IT_TESTROOM)
     {
         if (g_interiorMan.m_pEntryExit)
         {
@@ -87,7 +87,7 @@ int32 Interior_c::Init(RwV3d *pos)
         }
     }
 
-    if (m_box->m_type == 2 || m_box->m_type == 3)
+    if (m_box->m_type == IT_LOUNGE || m_box->m_type == IT_BEDROOM)
         AddPickups();
 
     return true;
@@ -429,15 +429,15 @@ void Interior_c::Furnish()
 {
     int32 interiorType = m_box->m_type;
 
-    if (interiorType == 0)
+    if (interiorType == IT_SHOP)
         FurnishShop(0);
-    else if (interiorType == 1)
+    else if (interiorType == IT_OFFICE)
         FurnishOffice();
-    else if (interiorType == 2)
+    else if (interiorType == IT_LOUNGE)
         FurnishLounge();
-    else if (interiorType == 3)
+    else if (interiorType == IT_BEDROOM)
         FurnishBedroom();
-    else if (interiorType == 4)
+    else if (interiorType == IT_KITCHEN)
         FurnishKitchen();
 }
 

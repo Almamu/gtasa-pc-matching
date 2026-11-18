@@ -179,7 +179,7 @@ _rwD3D9NativeTextureWrite(void *streamIn, void *textureIn, RwInt32 unused3 __RWU
     nativeTexture.filterAndAddress = ((((texture->filterAddressing >> 12) & 0x0F) << 4 |
                                        ((texture->filterAddressing >> 8) & 0x0F))
                                       << 8) |
-                                     (texture->filterAddressing & 0xFF);
+                                     (texture->filterAddressing & rwTEXTUREFILTERMODEMASK);
     memcpy(nativeTexture.name, texture->name, rwTEXTUREBASENAMELENGTH);
     memcpy(nativeTexture.mask, texture->mask, rwTEXTUREBASENAMELENGTH);
 
@@ -651,7 +651,7 @@ _rwD3D9NativeTextureRead(void *streamIn, void *textureIn, RwInt32 unused3 __RWUN
         return FALSE;
     }
 
-    RwTextureSetFilterMode(texture, nativeTexture.filterAndAddress & 0xFF);
+    RwTextureSetFilterMode(texture, nativeTexture.filterAndAddress & rwTEXTUREFILTERMODEMASK);
     RwTextureSetAddressingU(texture, nativeTexture.filterAndAddress >> 8);
     RwTextureSetAddressingV(texture, nativeTexture.filterAndAddress >> 12);
     RwTextureSetName(texture, nativeTexture.name);
