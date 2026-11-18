@@ -20,6 +20,17 @@ public:
 // defined in Pad.cpp; where the original declared it is unknown
 void LittleTest();
 
+// CActiveSkidmark's Status values: the DWARF's anonymous enum in the class (the original's skidmarks.h, line 60), as
+// Android has it. Here at file scope: in skidmarks.h, which Automobile.h includes, its enumerators renumber Camera.cpp's
+// count-fragile functions (CCamera's constructor, Process_DW_HeliChaseCam). An active skidmark is still being laid; an
+// inactive one fades out and is removed
+enum
+{
+    EMPTY,
+    ACTIVE,
+    INACTIVE,
+};
+
 CActiveSkidmark CSkidmarks::aSkidmarks[32];
 
 RwRGBA SKID_COLOR_DEFAULT = {0, 0, 0, 255};
@@ -41,7 +52,7 @@ void CSkidmarks::Init()
 
     for (int32 i = 0; i < 32; i++)
     {
-        aSkidmarks[i].Status = 0;
+        aSkidmarks[i].Status = EMPTY;
         aSkidmarks[i].bUpdatedThisFrame = false;
     }
 
@@ -67,7 +78,7 @@ void CSkidmarks::Clear()
 {
     for (int32 i = 0; i < 32; i++)
     {
-        aSkidmarks[i].Status = 0;
+        aSkidmarks[i].Status = EMPTY;
         aSkidmarks[i].bUpdatedThisFrame = false;
     }
 }
@@ -83,10 +94,10 @@ void CSkidmarks::Update()
 
         switch (aSkidmarks[C].Status)
         {
-        case 1:
+        case ACTIVE:
             if (!aSkidmarks[C].bUpdatedThisFrame)
             {
-                aSkidmarks[C].Status = 2;
+                aSkidmarks[C].Status = INACTIVE;
 
                 if (aSkidmarks[C].NumPoints < 4)
                 {
@@ -105,10 +116,10 @@ void CSkidmarks::Update()
                 }
             }
             break;
-        case 2:
+        case INACTIVE:
             if (CTimer::GetTimeInMilliseconds() > aSkidmarks[C].RemoveTime)
             {
-                aSkidmarks[C].Status = 0;
+                aSkidmarks[C].Status = EMPTY;
             }
             break;
         }
@@ -145,7 +156,7 @@ void CSkidmarks::Render()
     {
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
-        if (pSkidmark->Status != 0 && pSkidmark->NumPoints >= 1)
+        if (pSkidmark->Status != EMPTY && pSkidmark->NumPoints >= 1)
         {
             RwRGBA skidColor = {0, 0, 0, 255};
 
@@ -176,7 +187,7 @@ void CSkidmarks::Render()
 
             Int16 OverAllI;
 
-            if (pSkidmark->Status == 1 || CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
+            if (pSkidmark->Status == ACTIVE || CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
             {
                 OverAllI = 255;
             }
@@ -192,7 +203,7 @@ void CSkidmarks::Render()
             {
                 Int16 Brightness = 128;
 
-                if (Point == 0 || (Point == numPoints && pSkidmark->Status == 2))
+                if (Point == 0 || (Point == numPoints && pSkidmark->Status == INACTIVE))
                     Brightness = 0;
 
                 Brightness = (Brightness * OverAllI) >> 8;
@@ -270,7 +281,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     // table has each loop's exit at its keyword's column and the second's C++ on a line of its own (706:5), and its
     // bound is a 16-character name, not 32 (columns 704:11 to :30 and 714:24 to :48)
     C = 0;
-    while (C < 32 && !(aSkidmarks[C].Status == 1 && aSkidmarks[C].ID == ID))
+    while (C < 32 && !(aSkidmarks[C].Status == ACTIVE && aSkidmarks[C].ID == ID))
         C++;
 
     if (C < 32)
@@ -279,7 +290,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 
         if ((pSkidmark->Type == SKIDMARKTYPE_BLOODY) != *pBloody)
         {
-            pSkidmark->Status = 2;
+            pSkidmark->Status = INACTIVE;
             pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + 10000;
             pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + 20000;
         }
@@ -348,7 +359,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                 }
                 else
                 {
-                    pSkidmark->Status = 2;
+                    pSkidmark->Status = INACTIVE;
                     pSkidmark->LastPointStoredTime = CTimer::GetTimeInMilliseconds();
                     pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + 10000;
                     pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + 20000;
@@ -365,7 +376,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     {
         int32 C = 0;
 
-        while (C < 32 && aSkidmarks[C].Status != 0)
+        while (C < 32 && aSkidmarks[C].Status != EMPTY)
         {
             C++;
         }
@@ -402,7 +413,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
         {
             CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
-            pSkidmark->Status = 1;
+            pSkidmark->Status = ACTIVE;
             pSkidmark->ID = ID;
             pSkidmark->aPoints[0] = Coors;
             pSkidmark->SidesX[0] = 0.0f;
