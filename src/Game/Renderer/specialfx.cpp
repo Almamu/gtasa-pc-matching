@@ -2001,7 +2001,12 @@ void CBrightLights::Render()
 }
 
 
-// (asm8, 2026-11-15) Matches with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
+// (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of
+// m_cameraMatrix, which Android's Camera.h has and ten of its units call as TheCamera.GetMatrix()) and no dead blocks:
+// the getter's inlined level is what moved the rows' numbers the notes below measure, so the two dead debug blocks
+// (FAKEMATCH #2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
+// one's are y up and z forward, so the PC text was written differently here anyway.
+// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
 // shows what they do: reading the right row's z then y in the first one numbers right.y $46 against z's $44 (it was $54
 // against $55), which gives Point2's x sum y, z, x; its six statements, copied 16 times by the unroller, each open one
 // pool of late temporaries ahead of the up and forward rows' overflow pool (rows 677 -> 837, the $T members unmoved);
@@ -2071,21 +2076,6 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
     NumUsed = 0;
     for (C = 0; C < 16; C++)
     {
-        // FAKEMATCH (#2733): a dead debug block, folded away with no code. Its reads number the right row's y after
-        // its z, and its statements, copied by the unroller, open the late temporaries' pools that move the up and
-        // forward rows' numbers (the dot products' term orders below)
-        bool bDebug = false;
-        if (bDebug)
-        {
-            SizeArg = TheCamera.m_cameraMatrix.GetRight().z;
-            SizeArg = TheCamera.m_cameraMatrix.GetRight().y;
-            NumUsed = NumUsed * 0 + C;
-            NumUsed = NumUsed * 1 + C;
-            NumUsed = NumUsed * 2 + C;
-            NumUsed = NumUsed * 3 + C;
-            NumUsed = NumUsed * 4 + C;
-            NumUsed = NumUsed * 5 + C;
-        }
         if (aTraces[C].bIsUsed)
             NumUsed++;
     }
@@ -2115,12 +2105,12 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
         float Inter, Dist;
         float fLinearVolumeScalingFactor, fVolumeScalingFactorDB;
 
-        Point1InCamSpace.x = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetRight());
-        Point1InCamSpace.y = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetUp());
-        Point1InCamSpace.z = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetForward());
-        Point2InCamSpace.x = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetRight());
-        Point2InCamSpace.y = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetUp());
-        Point2InCamSpace.z = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.m_cameraMatrix.GetForward());
+        Point1InCamSpace.x = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
+        Point1InCamSpace.y = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
+        Point1InCamSpace.z = DotProduct(*pStart - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
+        Point2InCamSpace.x = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetRight());
+        Point2InCamSpace.y = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetUp());
+        Point2InCamSpace.z = DotProduct(*pEnd - TheCamera.GetPosition(), TheCamera.GetMatrix().GetForward());
 
         if (Point1InCamSpace.z * Point2InCamSpace.z < 0.0f)
         {
@@ -2165,29 +2155,6 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
         }
     }
 
-    {
-        // FAKEMATCH (#2733): a second dead debug block, with no code: its 60 statements' late temporaries move the
-        // rows' and the dot products' y and z members' pools to where the original's numbers put them
-        bool bDebug = false;
-        if (bDebug)
-        {
-            C = C * 0 + NumUsed; C = C * 1 + NumUsed; C = C * 2 + NumUsed; C = C * 3 + NumUsed; C = C * 4 + NumUsed;
-            C = C * 5 + NumUsed; C = C * 6 + NumUsed; C = C * 7 + NumUsed; C = C * 8 + NumUsed; C = C * 9 + NumUsed;
-            C = C * 10 + NumUsed; C = C * 11 + NumUsed; C = C * 12 + NumUsed; C = C * 13 + NumUsed;
-            C = C * 14 + NumUsed; C = C * 15 + NumUsed; C = C * 16 + NumUsed; C = C * 17 + NumUsed;
-            C = C * 18 + NumUsed; C = C * 19 + NumUsed; C = C * 20 + NumUsed; C = C * 21 + NumUsed;
-            C = C * 22 + NumUsed; C = C * 23 + NumUsed; C = C * 24 + NumUsed; C = C * 25 + NumUsed;
-            C = C * 26 + NumUsed; C = C * 27 + NumUsed; C = C * 28 + NumUsed; C = C * 29 + NumUsed;
-            C = C * 30 + NumUsed; C = C * 31 + NumUsed; C = C * 32 + NumUsed; C = C * 33 + NumUsed;
-            C = C * 34 + NumUsed; C = C * 35 + NumUsed; C = C * 36 + NumUsed; C = C * 37 + NumUsed;
-            C = C * 38 + NumUsed; C = C * 39 + NumUsed; C = C * 40 + NumUsed; C = C * 41 + NumUsed;
-            C = C * 42 + NumUsed; C = C * 43 + NumUsed; C = C * 44 + NumUsed; C = C * 45 + NumUsed;
-            C = C * 46 + NumUsed; C = C * 47 + NumUsed; C = C * 48 + NumUsed; C = C * 49 + NumUsed;
-            C = C * 50 + NumUsed; C = C * 51 + NumUsed; C = C * 52 + NumUsed; C = C * 53 + NumUsed;
-            C = C * 54 + NumUsed; C = C * 55 + NumUsed; C = C * 56 + NumUsed; C = C * 57 + NumUsed;
-            C = C * 58 + NumUsed; C = C * 59 + NumUsed;
-        }
-    }
 }
 
 
