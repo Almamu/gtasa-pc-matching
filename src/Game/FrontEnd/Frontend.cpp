@@ -2691,6 +2691,17 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
 // Android's handles only the brief. PC's also saves the stats (S) and has the map's controls, which Android's
 // Menu_MapUpdate (MobileMenuMap.cpp) took over, hence its names: zooming, moving the map and the cursor (MAP_AREA,
 // m_field70) with the keys, the pad or the mouse, the waypoint and the legend's blip menu
+// declared in Pad.h with no body, as Android's are: PC's calls are inlined, the wheel's state this frame
+inline bool8 CPad::GetMsWheelForward()
+{
+    return NewMouseControllerState.m_bWheelMovedUp;
+}
+
+inline bool8 CPad::GetMsWheelBackward()
+{
+    return NewMouseControllerState.m_bWheelMovedDown;
+}
+
 void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
 {
     switch (CurrentScreen)

@@ -83,14 +83,6 @@
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// CEntity's inline (Android's Entity.h), defined where its copy is (5de750)
-// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 188); defined here, likely to steer the header's symbol
-// counts
-inline void CEntity::SetTypePed()
-{
-    m_info.nType = ENTITY_TYPE_PED;
-}
-
 uint16 CPed::m_sGunFlashBlendStart = 10000;
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
