@@ -553,6 +553,11 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // move test, which then takes y = $31 (the pool's last) and x = $256; vecForward's fields come from the DotProduct
 // inline ($268, $271, $272). Left: the dot product's x term, as $256 < $268, so vecMove.x has to be read for the
 // first time after vecForward.x is; both are late, and the move test comes first in every walk order seen.
+// (fm-2659, 2026-11-18) Each fraction as one ternary, `(n & 1) ? Abs(d) : 1.0f - Abs(d)`, matches as the both-arm
+// if/else did (both arms count the shared Abs's references), as do the if/else with its test negated or `== 0`; `% 2`
+// gives another frame, and the one-arm forms (`fU = Abs(d); if (!(n & 1)) fU = 1.0f - fU;`, or a ternary on fU) stay
+// 36 bytes off. For vecMove, MagnitudeSqr matches; assigning its fields one by one, building it as a difference of two
+// CVectors and testing `x != 0.0f || y != 0.0f` don't.
 static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatData,
                        CustomEnvMapPipeAtomicData *pAtomicData, RwV2d *outVec)
 {
@@ -579,20 +584,11 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
         int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
 
-        // FAKEMATCH (#2659): each fraction written in both arms, so the shared Abs counts its frame references twice
-        // before cl hoists it, which gives the original's slots (one-arm forms are 36 bytes off)
-        float fU;
-        if (nSectorX & 1)
-            fU = CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
-        else
-            fU = 1.0f - CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
-
-        float fV;
-        if (nSectorY & 1)
-            fV = CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
-        else
-            fV = 1.0f - CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
-
+        // Each sector's fraction counts up across an odd sector and down across an even one
+        float fU = (nSectorX & 1) ? CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR))
+                                  : 1.0f - CMaths::Abs((nSectorX * WIDTH_OF_SECTOR - MapPos.x) * (1.0f / WIDTH_OF_SECTOR));
+        float fV = (nSectorY & 1) ? CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR))
+                                  : 1.0f - CMaths::Abs((nSectorY * DEPTH_OF_SECTOR - MapPos.y) * (1.0f / DEPTH_OF_SECTOR));
         float fDist = fV + fU;
 
         float fPrevX = pAtomicData->fPrevMapPosX;
@@ -601,16 +597,10 @@ static bool sub_5d8590(RpAtomic *pAtomic, CustomEnvMapPipeMaterialData *pEnvMatD
         int32 nPrevSectorY = (1.0f / DEPTH_OF_SECTOR) * fPrevY;
         int32 nPrevSectorX = (1.0f / WIDTH_OF_SECTOR) * fPrevX;
 
-        if (nPrevSectorX & 1)
-            fU = CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
-        else
-            fU = 1.0f - CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
-
-        if (nPrevSectorY & 1)
-            fV = CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
-        else
-            fV = 1.0f - CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
-
+        fU = (nPrevSectorX & 1) ? CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR))
+                                : 1.0f - CMaths::Abs((nPrevSectorX * WIDTH_OF_SECTOR - fPrevX) * (1.0f / WIDTH_OF_SECTOR));
+        fV = (nPrevSectorY & 1) ? CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR))
+                                : 1.0f - CMaths::Abs((nPrevSectorY * DEPTH_OF_SECTOR - fPrevY) * (1.0f / DEPTH_OF_SECTOR));
         float fPrevDist = fV + fU;
 
         // FAKEMATCH (#2659): vecMove by its constructor and the test through Magnitude2DSqr, so its fields are numbered
