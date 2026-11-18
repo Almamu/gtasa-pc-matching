@@ -18,6 +18,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Event/EventGroup.h"
 #include "../Event/EventTypes.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
@@ -636,7 +637,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
 {
     if (m_pAnimHierarchy)
     {
-        m_nAnimFlags |= 0x400 | ASSOC_PARTIAL | ASSOC_DELETEFADEDOUT;
+        m_nAnimFlags |= ASSOC_PARTIAL_NO_BLEND_WEIGHT | ASSOC_PARTIAL | ASSOC_DELETEFADEDOUT;
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pAnimHierarchy, m_nAnimFlags, 4.0f);
     }
     else
@@ -661,7 +662,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_nAnimGroup, m_nAnimId, 4.0f);
         m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
         if (GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
-            m_pAnim->SetFlag(0x400);
+            m_pAnim->SetFlag(ASSOC_PARTIAL_NO_BLEND_WEIGHT);
     }
 
     if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY)
@@ -681,7 +682,7 @@ void CTaskSimpleHoldEntity::ReleaseEntity()
 
 bool CTaskSimpleHoldEntity::CanThrowEntity()
 {
-    if (m_pHoldEntity && m_nOrientateFlags == 0x10 && m_nBoneId == 6)
+    if (m_pHoldEntity && m_nOrientateFlags == 0x10 && m_nBoneId == PED_HANDR)
         return true;
     return false;
 }
@@ -873,7 +874,7 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVect
 }
 
 CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
-    : CTaskSimpleHoldEntity(NULL, NULL, 6, 1, ANIM_STD_NUM, ANIM_STD_PED, false),
+    : CTaskSimpleHoldEntity(NULL, NULL, PED_HANDR, 1, ANIM_STD_NUM, ANIM_STD_PED, false),
       m_fTimeToDrop(fConst_870a68)
 {
 }

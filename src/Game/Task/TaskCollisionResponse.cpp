@@ -16,6 +16,8 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColSphere.h"
 #include "../Control/Route.h"
 #include "../Core/General.h"
@@ -152,7 +154,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(CPed *pPed)
     if (!m_pAnim)
     {
         if (m_pTargetEntity->GetType() == ENTITY_TYPE_VEHICLE)
-            pPed->Say(74, 0, 1.0f, 0, 0, 0);
+            pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
         StartAnim(pPed);
     }
     return false;
@@ -289,7 +291,7 @@ bool CTaskSimpleEvasiveDive::ProcessPed(CPed *pPed)
 
 void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
 {
-    pPed->Say(74, 0, 1.0f, 0, 0, 0);
+    pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_DIVE, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimEvasiveDiveCB, this);
     if (m_pTargetVehicle && pPed->GetPedType() == PEDTYPE_COP && m_pTargetVehicle->pDriver &&
@@ -621,7 +623,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
             pPed->m_vecMoveSpeed = m_pVehicle->m_vecMoveSpeed * 0.9f;
             pPed->m_vecMoveSpeed.z = 0.0f;
             if (CLocalisation::KnockDownPeds())
-                m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
+                m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             if (iPedHitSide == 1 || iPedHitSide == 3)
                 iPedHitSide = 0;
         }
@@ -691,7 +693,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed *pPed)
         if (iPedHitSide == 1 || iPedHitSide == 3)
             iPedHitSide = 0;
         if (CLocalisation::KnockDownPeds())
-            m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(119, 0.0f);
+            m_pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
     }
 
     CEventVehicleHitAndRun globalEvent(pPed, m_pVehicle);

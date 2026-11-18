@@ -2371,7 +2371,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(const CPed &ped
 {
     int i;
     bool bNearbyPedInSphere = false;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         CPed *pPed = nearbyPeds[i];
         if (pPed)
@@ -2380,7 +2380,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(const CPed &ped
             otherSphere.Set(ms_fPedAvoidRadius, pPed->GetPosition(), 0, 0, 255);
             if (sphere.IntersectSphere(otherSphere))
             {
-                for (int j = 0; j < 16; j++)
+                for (int j = 0; j < CEntityScanner::MAX_NUM_ENTITIES; j++)
                 {
                     if (!accountedPeds[j])
                     {
@@ -2402,7 +2402,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
     CVector vCentre(0.0f, 0.0f, 0.0f);
     int iNoOfAccountedPeds = 0;
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         if (accountedPeds[i])
         {
@@ -2412,7 +2412,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
     }
     vCentre *= 1.0f / iNoOfAccountedPeds;
     float fMaxRadius2 = 0.0f;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         if (accountedPeds[i])
         {
@@ -2435,11 +2435,11 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
-    CPed *nearbyPeds[16];
-    CPed *accountedPeds[16];
+    CPed *nearbyPeds[CEntityScanner::MAX_NUM_ENTITIES];
+    CPed *accountedPeds[CEntityScanner::MAX_NUM_ENTITIES];
     sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, 255);
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         CPed *pPed = (CPed *)ppNearbyPeds[i];
         if (pPed != m_pOtherPed && !CPedGroups::AreInSameGroup(&ped, pPed))
@@ -2706,7 +2706,7 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
     CVector vCentre(0.0f, 0.0f, 0.0f);
     int iNoOfAccountedEntities = 0;
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         if (accountedEntities[i])
         {
@@ -2717,7 +2717,7 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
     vCentre *= 1.0f / iNoOfAccountedEntities;
     vCentre.z = 0.0f;
     float fMaxRadius2 = 0.0f;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         if (accountedEntities[i])
         {
@@ -2737,10 +2737,10 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
 
 void CTaskComplexAvoidEntity::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)
 {
-    CEntity *accountedEntities[16];
+    CEntity *accountedEntities[CEntityScanner::MAX_NUM_ENTITIES];
     accountedEntities[0] = m_pEntity;
     int i;
-    for (i = 1; i < 16; i++)
+    for (i = 1; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         accountedEntities[i] = NULL;
     ComputeSphere(sphere, accountedEntities);
     sphere.m_vecCentre.z = ped.GetPosition().z;

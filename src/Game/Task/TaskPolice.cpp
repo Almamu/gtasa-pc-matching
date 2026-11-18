@@ -2,6 +2,7 @@
 #include "TaskPolice.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
@@ -140,7 +141,7 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
     m_pAnim->SetDeleteCallback(FinishAnimArrestPedCB, this);
 
     if (m_pArrestedPed->IsPlayer())
-        pPed->Say(13, 0, 1.0f, true, true, true);
+        pPed->Say(CONTEXT_GLOBAL_ARREST, 0, 1.0f, true, true, true);
 
     if (m_pArrestedPed->CanSetPedState())
         m_pArrestedPed->SetPedState(PED_ARRESTED);
@@ -568,7 +569,7 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
     if (m_pTargetPed && m_pTargetPed->IsPlayer())
     {
         if (FindPlayerWanted(-1)->m_nCopsInPursuit == 1)
-            pPed->Say(199, 0, 1.0f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false);
         else if (FindPlayerWanted(-1)->m_nCopsInPursuit > 1)
         {
         }
@@ -640,7 +641,7 @@ CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
             {
                 if (pPed->m_pMyVehicle)
                 {
-                    if (pWanted->GetWantedLevel() == 0)
+                    if (pWanted->GetWantedLevel() == WANTED_CLEAN)
                         newTaskType = CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER;
                     else
                     {
@@ -773,7 +774,7 @@ bool CTaskComplexPolicePursuit::PersistPursuit(CPed *pPed)
         m_bPlayerInCullZone = false;
         ClearPursuit(pPed);
     }
-    else if (pWanted->GetWantedLevel() == 0 && m_bRoadBlockCop && !m_bPlayerInCullZone)
+    else if (pWanted->GetWantedLevel() == WANTED_CLEAN && m_bRoadBlockCop && !m_bPlayerInCullZone)
     {
         m_bRoadBlockCop = false;
         m_bPlayerInCullZone = false;
@@ -960,7 +961,7 @@ CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPe
         pSubTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
         break;
     case CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY:
-        pSubTask = new CTaskSimpleGangDriveBy(m_pCriminal, NULL, 70.0f, 70, 8, false);
+        pSubTask = new CTaskSimpleGangDriveBy(m_pCriminal, NULL, 70.0f, 70, DRIVEBY_AI_ALL_DIRN, false);
         pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
@@ -1510,8 +1511,8 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                         float stopDist = 16.0f;
                         if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                             stopDist = 5.0f;
-                        if ((pPed->m_pMyVehicle->AutoPilot.Mission != 55 &&
-                             pPed->m_pMyVehicle->AutoPilot.Mission != 54) ||
+                        if ((pPed->m_pMyVehicle->AutoPilot.Mission != CAutoPilot::MISSION_KILLPED_CLOSE &&
+                             pPed->m_pMyVehicle->AutoPilot.Mission != CAutoPilot::MISSION_KILLPED_FARAWAY) ||
                             DistToTarget < stopDist)
                             newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
                     }
@@ -1591,7 +1592,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 {
                     if (!pPassenger->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY))
                     {
-                        CTask *pTask = new CTaskSimpleGangDriveBy(pPed, NULL, 70.0f, 70, 8, false);
+                        CTask *pTask = new CTaskSimpleGangDriveBy(pPed, NULL, 70.0f, 70, DRIVEBY_AI_ALL_DIRN, false);
                         pPassenger->GetPedIntelligence()->AddTaskPrimary(pTask, false);
                     }
                 }
@@ -1811,7 +1812,7 @@ CTask *CTaskComplexCopInCar::CreateNextSubTask(CPed *pPed)
     {
         CTaskComplexPolicePursuit *taskPursuit = (CTaskComplexPolicePursuit *)m_pSubTask;
         CWanted *pWanted = FindPlayerWanted(-1);
-        if (pWanted->GetWantedLevel() == 0)
+        if (pWanted->GetWantedLevel() == WANTED_CLEAN)
             return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         if (pWanted->CanCopJoinPursuit((CCopPed *)pPed) && taskPursuit->CouldJoinPursuit())
         {

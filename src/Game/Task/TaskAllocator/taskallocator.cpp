@@ -622,7 +622,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 {
                     if (pMember->m_nPedFlags.bInVehicle)
                     {
-                        CTaskSimpleGangDriveBy task(pClosestPeds[i], NULL, 60.0f, 90, 8, false);
+                        CTaskSimpleGangDriveBy task(pClosestPeds[i], NULL, 60.0f, 90, DRIVEBY_AI_ALL_DIRN, false);
                         pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                     }
                     else
@@ -647,7 +647,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 {
                     if (pMember->m_nPedFlags.bInVehicle)
                     {
-                        CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, 60.0f, 90, 8, false);
+                        CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, 60.0f, 90, DRIVEBY_AI_ALL_DIRN, false);
                         pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                     }
                     else

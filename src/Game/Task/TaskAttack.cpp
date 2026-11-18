@@ -628,7 +628,7 @@ CPed *CTaskSimpleFight::FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPo
     }
 
     if (pPed->IsPlayer())
-        pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, 0, 0, 0);
+        pPed->Say(CONTEXT_GLOBAL_FIGHT, 0, 1.0f, false, false, false);
 
     CEventSoundQuiet eventNoise(pPed, 55.0f, -1, CVector(0.0f, 0.0f, 0.0f));
     GetEventGlobalGroup()->Add(eventNoise, false);
@@ -844,7 +844,7 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
         float fStoredHeading = 0.0f;
         float fStoredHeadingDiff = PI;
         CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
             pTestPed = (CPed *)ppClosePeds[i];
             if (pTestPed == NULL)
@@ -1392,7 +1392,7 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
         float fBestHeading = -1000.0f, fHeading;
         float fBestHeadingDiff = 1000.0f, fHeadingDiff;
         CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
             if (ppClosePeds[i] && ((CPed *)ppClosePeds[i])->IsAlive() &&
                 (ppClosePeds[i]->GetPosition() - pPed->GetPosition()).MagnitudeSqr() <
@@ -1802,14 +1802,14 @@ bool CTaskSimpleUseGun::RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt)
     {
         // only the given target: one pass of the loop
         pTestPed = (CPed *)pTargetEnt;
-        i = 16 - 1;
+        i = CEntityScanner::MAX_NUM_ENTITIES - 1;
     }
 
     CTaskSimpleUseGun *pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun();
     if (pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
         return false;
 
-    for (; i < 16; i++)
+    for (; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
         if (pTestPed == NULL && ppClosePeds[i])
             pTestPed = (CPed *)ppClosePeds[i];

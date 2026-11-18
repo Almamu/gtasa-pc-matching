@@ -745,7 +745,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
     if (randNum < 5)
     {
         CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyVehicles();
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
             CEntity *pEntity = ppEntitiesInRange[i];
             if (pEntity)
@@ -770,7 +770,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
     else if (randNum == 20)
     {
         CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyPeds();
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
         {
             CEntity *pEntity = ppEntitiesInRange[i];
             if (pEntity)
@@ -3546,7 +3546,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             m_iNextTimeToScanForPeds = iTimeInMs + ms_iScanForPedsFreq;
 
             CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
             {
                 CPed *pNearbyPed = (CPed *)pPedAI->GetNearbyPeds()[i];
                 if (pNearbyPed && pNearbyPed != m_pPunterPed && pNearbyPed->GetPedType() != PEDTYPE_PROSTITUTE)

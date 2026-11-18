@@ -571,21 +571,21 @@ void CTaskComplexDie::SayDeathSample(CPed *pPed) const
     {
     // PC's block order puts drowning first
     case WEAPONTYPE_DROWNING:
-        pPed->Say(341, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_PAIN_DEATH_DROWN
+        pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_DROWN, 0, 1.0f, false, false, false);
         break;
     case WEAPONTYPE_RAMMEDBYCAR:
     case WEAPONTYPE_RUNOVERBYCAR:
-        pPed->Say(342, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_PAIN_DEATH_HIGH
+        pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_HIGH, 0, 1.0f, false, false, false);
         break;
     case WEAPONTYPE_EXPLOSION:
         break;
     case WEAPONTYPE_FALL:
-        pPed->Say(342, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_PAIN_DEATH_HIGH
+        pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_HIGH, 0, 1.0f, false, false, false);
         if (CLocalisation::Blood())
             pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f, 1.0f, pPed, 0, 0, 0);
         break;
     default:
-        pPed->Say(343, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_PAIN_DEATH_LOW
+        pPed->Say(CONTEXT_GLOBAL_PAIN_DEATH_LOW, 0, 1.0f, false, false, false);
         break;
     }
 }
@@ -756,7 +756,7 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
         else
             fBloodRadius = (TimeSinceDeath - 2000) * 0.00015f;
         int i;
-        const int N = 16;  // CEntityScanner::MAX_NUM_ENTITIES, not declared yet
+        const int N = CEntityScanner::MAX_NUM_ENTITIES;
         CEntity **ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
         for (i = 0; i < N; i++)
         {
@@ -1699,7 +1699,7 @@ CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
 {
     switch (m_pAttractor->GetType())
     {
-    case 0:  // QT_ATM
+    case QT_ATM:
     {
         // a withdrawal: 20 to 1000, in twenties
         const int iRandom = CGeneral::GetRandomNumberInRange(0, 50);
@@ -1707,7 +1707,7 @@ CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
         pPed->m_MoneyCarried += iMoney;
         break;
     }
-    case 3:  // QT_PIZZA
+    case QT_PIZZA:
         // pays for the pizza
         if (pPed->m_MoneyCarried > 10)
             pPed->m_MoneyCarried -= 10;
@@ -1811,7 +1811,7 @@ CTaskSimpleWaitForBus::~CTaskSimpleWaitForBus()
 bool CTaskSimpleWaitForBus::ProcessPed(CPed *pPed)
 {
     CEntity **pVehicles = pPed->GetPedIntelligence()->GetNearbyVehicles();
-    const int N = 16;
+    const int N = CEntityScanner::MAX_NUM_ENTITIES;
     int i = 0;
     for (i = 0; i < N; i++)
     {
@@ -1952,32 +1952,32 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
 
     switch (m_pAttractor->GetType())
     {
-    case 0:  // QT_ATM
+    case QT_ATM:
         pFirstSubTask = new CTaskSimpleUseAtm();
         break;
-    case 1:  // QT_SEAT
-    case 9:  // QT_STEP
+    case QT_SEAT:
+    case QT_STEP:
     {
         int32 timeToSit;
         if (CGeneral::GetRandomNumberInRange(0, 100) > 40)
             timeToSit = 9999999;
         else
             timeToSit = CGeneral::GetRandomNumberInRange(15000, 60000);
-        pFirstSubTask = new CTaskComplexSitDownThenIdleThenStandUp(timeToSit, m_pAttractor->GetType() == 9,
+        pFirstSubTask = new CTaskComplexSitDownThenIdleThenStandUp(timeToSit, m_pAttractor->GetType() == QT_STEP,
                                                                    pPed->m_nPedFlags.bUseAttractorInstantly);
         break;
     }
-    case 2:  // QT_BUS_STOP
+    case QT_BUS_STOP:
         pFirstSubTask = new CTaskComplexWaitForBus();
         break;
-    case 3:  // QT_PIZZA
+    case QT_PIZZA:
         timeToDo = CGeneral::GetRandomNumberInRange(6000, 12000);
         pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
         break;
-    case 4:  // QT_SHELTER
+    case QT_SHELTER:
         pFirstSubTask = new CTaskComplexWaitForDryWeather();
         break;
-    case 5:  // QT_TRIGGER_SCRIPT
+    case QT_TRIGGER_SCRIPT:
         if (!pPed->m_nPedFlags.bHasAScriptBrain)
         {
             if (CTheScripts::ScriptsForBrains.HasAttractorScriptBrainWithThisNameLoaded(
@@ -1993,14 +1993,14 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
             }
         }
         break;
-    case 6:  // QT_LOOK_AT
+    case QT_LOOK_AT:
         timeToDo = CGeneral::GetRandomNumberInRange(3000, 6000);
         pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
         break;
-    case 7:  // QT_SCRIPTED
+    case QT_SCRIPTED:
         pFirstSubTask = new CTaskComplexUseScriptedAttractor(m_pAttractor);
         break;
-    case 8:  // QT_PARK
+    case QT_PARK:
         pFirstSubTask = new CTaskComplexSunbathe(NULL, true);
         break;
     }
@@ -3592,7 +3592,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
             if (!m_bAddedDamageEvent)
             {
                 if (CLocalisation::PedsOnFire())
-                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, 0, 0, 0);
+                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
                 CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FLAMETHROWER, PED_SPHERE_CHEST, 0,
                                    false, pPed->m_nPedFlags.bInVehicle);
                 event.m_pedDamageResponse = damageResponse;
@@ -3606,7 +3606,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
         else
         {
             if (CLocalisation::PedsOnFire())
-                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, 0, 0, 0);
+                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
         }
     }
     return false;

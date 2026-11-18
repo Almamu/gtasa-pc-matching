@@ -388,7 +388,7 @@ void CTaskComplexPartner::StreamRequiredAnims()
         CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
         if (pAnimBlock->m_loaded != true)
         {
-            CStreaming::RequestAnimations(blockIndex, 8);
+            CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
             return;
         }
         CAnimManager::AddAnimBlockRef(blockIndex);
@@ -437,7 +437,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims()
             CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
             if (pAnimBlock->m_loaded != true)
             {
-                CStreaming::RequestAnimations(blockIndex, 8);
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
             }
             else
             {
@@ -505,7 +505,7 @@ void CTaskComplexPartnerGreet::StreamRequiredAnims()
             CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
             if (pAnimBlock->m_loaded != true)
             {
-                CStreaming::RequestAnimations(blockIndex, 8);
+                CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
             }
             else
             {
@@ -1412,7 +1412,8 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
             if (CGeneral::GetRandomNumberInRange(0, 100) > 80)
             {
                 int32 time = CGeneral::GetRandomNumberInRange(2000, 4000);
-                g_ikChainMan.LookAt("TaskBeInCouple", pPed, m_pPed, time, 5, NULL, false, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskBeInCouple", pPed, m_pPed, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                                    false);
             }
         }
 
@@ -1421,7 +1422,8 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
             if (CGeneral::GetRandomNumberInRange(0, 100) > 80)
             {
                 int32 time = CGeneral::GetRandomNumberInRange(2000, 4000);
-                g_ikChainMan.LookAt("TaskBeInCouple", m_pPed, pPed, time, 5, NULL, false, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskBeInCouple", m_pPed, pPed, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
+                                    false);
             }
         }
     }

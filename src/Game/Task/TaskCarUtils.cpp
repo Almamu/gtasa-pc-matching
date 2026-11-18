@@ -702,12 +702,12 @@ void CCarEnterExit::MakeUndraggedDriverPedLeaveCar(const CVehicle &vehicle, cons
 
 void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
 {
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, 0x1000);
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_USER5);
     while (pAnim)
     {
         pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
         pAnim->SetBlendDelta(-1000.0f);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim, 0x1000);
+        pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
     }
 
     CAnimManager::BlendAnimation((RpClump *)ped.m_pRwObject, ped.m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);

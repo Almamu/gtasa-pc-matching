@@ -4,6 +4,7 @@
 #include "TaskBasic.h"
 #include "TaskCar.h"
 #include "TaskManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Event/EventGroup.h"
@@ -143,7 +144,7 @@ CTask *CTaskComplexFleePoint::ControlSubTask(CPed *pPed)
         m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
     {
         if (m_bScream)
-            pPed->Say(347, 0, 0.1f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_PAIN_PANIC, 0, 0.1f, false, false, false);
         if (m_bNewFleePoint)
         {
             m_bNewFleePoint = false;
@@ -423,7 +424,7 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
     {
         if (m_bScream)
-            pPed->Say(347, 0, 0.1f, false, false, false);
+            pPed->Say(CONTEXT_GLOBAL_PAIN_PANIC, 0, 0.1f, false, false, false);
         CTaskComplexWander *pTaskWander = (CTaskComplexWander *)m_pSubTask;
         pTaskWander->SetMoveState(m_iMoveState);
         if (m_bNewFleePoint)

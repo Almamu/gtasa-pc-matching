@@ -2816,7 +2816,7 @@ CTask *CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed *pPed)
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
     {
         pReturnTask = m_pSubTask;
-        pPed->Say(227, 0, 1.0f, false, false, false);  // CONTEXT_GLOBAL_TRAPPED
+        pPed->Say(CONTEXT_GLOBAL_TRAPPED, 0, 1.0f, false, false, false);
         return pReturnTask;
     }
     return m_pSubTask;
@@ -3057,7 +3057,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
             pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType != WEAPONTYPE_UNARMED &&
             pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_nAmmoTotal > 0 && m_pTargetVehicle->CanPedLeanOut(pPed))
         {
-            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, 8, false);  // 8: DRIVEBY_AI_ALL_DIRN
+            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, false);
             CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
         }
@@ -3134,7 +3134,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
             bool bRhsSeat = true;
             if (m_pTargetVehicle->pPassengers[1] == pPed)
                 bRhsSeat = false;
-            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, 8, bRhsSeat);  // 8: DRIVEBY_AI_ALL_DIRN
+            CTask *pTask = new CTaskSimpleGangDriveBy(NULL, NULL, 100.0f, 100, DRIVEBY_AI_ALL_DIRN, bRhsSeat);
             CEventScriptCommand eventScriptCommand(TASK_PRIMARY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(eventScriptCommand, false);
         }
@@ -3935,9 +3935,9 @@ bool CTaskComplexDriveToPoint::IsTargetBlocked(CPed *pPed) const
         return false;
     // 16 is CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
     CPedIntelligence *pIntelligence = pPed->GetPedIntelligence();
-    if (IsTargetBlocked(pPed, pIntelligence->GetNearbyPeds(), 16))
+    if (IsTargetBlocked(pPed, pIntelligence->GetNearbyPeds(), CEntityScanner::MAX_NUM_ENTITIES))
         return true;
-    if (IsTargetBlocked(pPed, pIntelligence->GetNearbyVehicles(), 16))
+    if (IsTargetBlocked(pPed, pIntelligence->GetNearbyVehicles(), CEntityScanner::MAX_NUM_ENTITIES))
         return true;
     return false;
 }
@@ -4047,7 +4047,7 @@ CTask *CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(CPed *pPed)
         CEntity **ppVehicles = pPed->GetPedIntelligence()->GetNearbyVehicles();
         float fDist2 = FLT_MAX;
         int i;
-        const int N = 16;  // CEntityScanner::MAX_NUM_ENTITIES: CEntityScanner isn't declared yet
+        const int N = CEntityScanner::MAX_NUM_ENTITIES;
         for (i = 0; i < N; i++)
         {
             CEntity *p = ppVehicles[i];

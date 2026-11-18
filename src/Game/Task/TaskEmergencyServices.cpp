@@ -5,6 +5,7 @@
 #include "TaskCar.h"
 #include "TaskGoTo.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -163,7 +164,7 @@ CTask *CTaskComplexTreatAccident::CreateFirstSubTask(CPed *pPed)
     if (m_pAccident->m_pInjuredPed && !m_pAccident->m_pInjuredPed->m_nPedFlags.bFadeOut)
     {
         m_pAccident->m_pInjuredPed->m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
-        pPed->Say(232, 0, 1.0f, false, false, false);
+        pPed->Say(CONTEXT_GLOBAL_VICTIM, 0, 1.0f, false, false, false);
         g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, 5000, 5 /* head */, NULL, true,
                             0.25f, 500, 3, false);
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
@@ -414,7 +415,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
                 const float fDiffSqr = vDiff.MagnitudeSqr();
                 if (fDiffSqr < ms_fDriveDist * ms_fDriveDist)
                 {
-                    pPed->Say(231, 0, 1.0f, false, false, false);
+                    pPed->Say(CONTEXT_GLOBAL_VAN, 0, 1.0f, false, false, false);
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
                 }
             }
@@ -481,7 +482,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
                     const float fDiffSqr = vDiff.MagnitudeSqr();
                     if (fDiffSqr < ms_fDriveDist * ms_fDriveDist)
                     {
-                        pPed->Say(231, 0, 1.0f, false, false, false);
+                        pPed->Say(CONTEXT_GLOBAL_VAN, 0, 1.0f, false, false, false);
                         pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
                     }
                 }
@@ -547,7 +548,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
                                                           false, false);
         break;
     case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
-        pSubTask = new CTaskComplexEnterCarAsPassenger(m_pAmbulance, 11, false);
+        pSubTask = new CTaskComplexEnterCarAsPassenger(m_pAmbulance, CAR_DOOR_LR, false);
         break;
     case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
         pSubTask = new CTaskComplexEnterCarAsDriver(m_pAmbulance);
@@ -587,7 +588,7 @@ CTask *CTaskComplexPresentIDToCop::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        pPed->Say(69, 0, 1.0f, false, false, false);
+        pPed->Say(CONTEXT_GLOBAL_CRIMINAL_PLEAD, 0, 1.0f, false, false, false);
         pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_HANDS_UP, pPed);
         break;
     case CTaskTypes::TASK_SIMPLE_HANDS_UP:
@@ -909,7 +910,7 @@ CTask *CTaskComplexUseSwatRope::ControlSubTask(CPed *pPed)
                 const float fNewHeading = fCurrentHeading + CTimer::GetTimeStep() * ms_fAbseilTurnSpeed;
                 pPed->SetDesiredHeading(fNewHeading);
                 pPed->m_vecMoveSpeed.z = ms_fAbseilSpeed;
-                pPed->Say(177, 0, 1.0f, false, false, false);
+                pPed->Say(CONTEXT_GLOBAL_ROPE, 0, 1.0f, false, false, false);
             }
             else if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {

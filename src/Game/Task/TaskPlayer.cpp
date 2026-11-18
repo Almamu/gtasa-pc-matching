@@ -996,8 +996,8 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
                 timeLastIdlePlayed = howLongAgo;
                 lastIdlePlayed = anim;
                 // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
-                if (CStats::GetStatValue(303) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
-                    pPlayerPed->Say(336, 0, 0.2f, 0, 0, 0);
+                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
+                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, 0.2f, false, false, false);
                 }
             }
         }
@@ -2335,7 +2335,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
         // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
         if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
             pPed->GetPlayerData()->m_fBreath < (CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f))
-            pPed->Say(356, 0, 1.0f, 0, 0, 0);
+            pPed->Say(CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP, 0, 1.0f, false, false, false);
 
         pPed->SetMoveState(PEDMOVE_NONE);
     }
