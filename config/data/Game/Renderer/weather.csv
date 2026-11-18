@@ -1,0 +1,10 @@
+address,source,symbol,size,fill
+870750,src/Game/Renderer/weather.cpp,__real@3f8147ae,4,00
+872a68,src/Game/Renderer/weather.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+872a74,src/Game/Renderer/weather.cpp,??_7CAEWeatherAudioEntity@@6B@,4,00
+872a78,src/Game/Renderer/weather.cpp,__real@44b2c000,4,00
+872a7c,src/Game/Renderer/weather.cpp,__real@c4110000,4,00
+872a80,src/Game/Renderer/weather.cpp,__real@c4b2c000,4,00
+872a84,src/Game/Renderer/weather.cpp,__real@44a00000,4,00
+872a88,src/Game/Renderer/weather.cpp,__real@c4548000,4,00
+872a8c,src/Game/Renderer/weather.cpp,__real@44638000,4,00

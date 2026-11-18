@@ -122,8 +122,12 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
 // n)` and the constant first in the wander-path compare. It matches, and VC10 compiles it to the Steam exe's 606ff0
 // byte for byte, where the written-out sums this draft had were 169 bytes off there (Steam keeps d in a slot of its
 // own; steamdr, 2026-11-15).
-// FAKEMATCH (#2658): the DotProduct form isn't Android's text; read from libGTASA's columns and chosen with the Steam
-// witness, which is weak evidence
+// (b4, 2026-11-18) Backed, no tag: libGTASA's columns give each DotProduct's argument order (DotProduct's line,
+// Vector.h:33, loads v1.x at column 77 and v2.x at 84: vv's and vPedPos's fields load at 84, so n is v1 in the plane's
+// two, and w's at 77, so w is v1 in fDot) and the constant first (1775: the compare at column 16, ahead of the
+// IsWanderPathClear call at 57 on the same line); Android's text has the same form. The one difference from Android,
+// d negated and added where Android subtracts it (libGTASA's vsub at 1765:44), is the original's own `fchs` after the
+// first dot product and `fadd` in the plane distance: Android's subtraction gives an `fsub` and no `fchs` (144 bytes).
 bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat, const int iSlot, CPed *pPed)
 {
     if (pEffect->attr.q.m_type == QT_SHELTER)

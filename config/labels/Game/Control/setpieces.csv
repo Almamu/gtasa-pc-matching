@@ -110,3 +110,17 @@ sub_84b160,__placed_f84b160,0
 sub_84b180,__placed_f84b180,0
 sub_84b1a0,__placed_f84b1a0,0
 sub_84b1c0,__placed_f84b1c0,0
+unk_85a41c,__placed_d85a41c,0
+unk_85a420,__placed_d85a41c,4
+unk_85a424,__placed_d85a41c,8
+_ZTV17CTaskComplexBeCop,__placed_d85a428,0
+_eh_frames_460d80,__placed_d88ec90,0
+_eh_funcinfo_460d80,__placed_d88ec90,8
+_eh_frames_499440,__placed_d88fee8,0
+_eh_funcinfo_499440,__placed_d88fee8,8
+_eh_frames_499690,__placed_d88ff0c,0
+_eh_funcinfo_499690,__placed_d88ff0c,8
+_eh_frames_4998a0,__placed_d88ff30,0
+_eh_funcinfo_4998a0,__placed_d88ff30,8
+_eh_frames_499a80,__placed_d88ff54,0
+_eh_funcinfo_499a80,__placed_d88ff54,48

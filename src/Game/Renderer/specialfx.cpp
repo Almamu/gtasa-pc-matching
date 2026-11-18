@@ -912,17 +912,11 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
     }
 }
 
-// FAKEMATCH (#2038): distSq, sizeSq and minZ are locals only for cl. The three adds' x87 load order follows a count
-// over the whole function, period 4 (symptoms 2026-11-12-1543-cl13-... and the na12 one): Android's form (three plain
-// +=) gives y's and z's adds the other way round, and these five locals, which compile to the same code, give the
-// original's. Of the 32 subsets of the five (with plain += or z's sum bracketed), these match: distSq in both blocks
-// and minZ, with sizeSq in one block or both; and, with the bracket, distSq in both blocks and minZ alone. None without
-// minZ does. What the original has in their place isn't known. Before (na8, gp3a, p2c): every form of the adds, 1 to 8
-// dummy locals, struct pads, selects for the if/elses and brackets round z's sum (2 bytes left)
-// (fmE3, #2579's tvorigin log) the adds rank [tvN+0] by N mod 4: pointDir.z's pointer is an unroller IV temporary, the
-// x/y/multiSize ones strength-reduction groups made after the loop copy's re-numbering. With a = new nodes anywhere in
-// the function's value numbering and b = new nodes in the copied type 5-7 blocks, the original's orders need (a, b) =
-// (2, 2) or (3, 1) mod 4; these locals give (6, 2). No single bracket and no pair of the distance lines' brackets does.
+// The brackets round both sides of the type 7 and 8 distance tests and round `playerPos.z - 0.75f` are libGTASA's
+// (#2038): on 4158 the compare starts at :8 with the multiplies at :10/:14 and the add at :12, i.e. `((x*x+y*y)`, and
+// m_fSize's load at :41 puts a `(` after ` <= `; 4182 is the same with `>` (one column less); on 4188 playerPos.z is
+// at :48 and the add at :49, i.e. `(playerPos.z-0.75f)`. cl needs them: Android's unbracketed form gives the type 5
+// adds of pointDir.y and .z their operands the other way round (their order follows the function's temporaries).
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors(-1);
@@ -968,9 +962,7 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            float distSq = x * x + y * y;
-            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
-            if (distSq <= sizeSq)
+            if ((x * x + y * y) <= (m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize))
             {
                 m_aCheckPtArray[i].m_nType = 8;
                 m_aCheckPtArray[i].m_multiSize = -0.1f;
@@ -997,17 +989,14 @@ void CCheckpoints::Update()
                 x *= -1.0f;
             if (y < 0.0f)
                 y *= -1.0f;
-            float distSq = x * x + y * y;
-            float sizeSq = m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize;
-            if (distSq > sizeSq)
+            if ((x * x + y * y) > (m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize))
             {
                 m_aCheckPtArray[i].m_nType = 7;
                 m_aCheckPtArray[i].m_rotFlag = true;
                 m_aCheckPtArray[i].m_multiSize = 0.02f;
             }
 
-            float minZ = playerPos.z - 0.75f;
-            if (m_aCheckPtArray[i].m_pos.z > minZ)
+            if (m_aCheckPtArray[i].m_pos.z > (playerPos.z - 0.75f))
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             else
                 printf("Done");

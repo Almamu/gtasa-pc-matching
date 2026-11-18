@@ -497,3 +497,11 @@ sub_84a9a0,__placed_f84a9a0,0
 sub_84a9c0,__placed_f84a9c0,0
 sub_84a9e0,__placed_f84a9e0,0
 sub_84aa00,__placed_f84aa00,0
+??_7CTaskSimpleSetCharIgnoreWeaponRangeFlag@@6B@,__placed_d859ebc,0
+aDummy,__placed_d859ee0,0
+_eh_frames_474640,__placed_d88f418,0
+_eh_funcinfo_474640,__placed_d88f418,8
+_eh_frames_474900,__placed_d88f43c,0
+_eh_funcinfo_474900,__placed_d88f43c,16
+_eh_frames_478000,__placed_d88f468,0
+_eh_funcinfo_478000,__placed_d88f468,8

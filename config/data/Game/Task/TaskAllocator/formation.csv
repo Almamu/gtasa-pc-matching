@@ -1,0 +1,3 @@
+address,source,symbol,size,fill
+870e14,src/Game/Task/TaskAllocator/formation.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+870e20,src/Game/Task/TaskAllocator/formation.cpp,__real@40080000,4,00

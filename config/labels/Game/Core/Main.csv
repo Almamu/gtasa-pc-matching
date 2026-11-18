@@ -150,3 +150,13 @@ sub_84e0b0,__placed_f84e0b0,0
 sub_84e0d0,__placed_f84e0d0,0
 sub_84e0f0,__placed_f84e0f0,0
 sub_84e100,__placed_f84e100,0
+unk_863adc,__placed_d863adc,0
+unk_863ae0,__placed_d863adc,4
+unk_863ae4,__placed_d863adc,8
+aSplash3,__placed_d863ae8,0
+aSplash2,__placed_d863af0,0
+aSplash1,__placed_d863af8,0
+aStartingGame,__placed_d863b00,0
+aDataGta_dat,__placed_d863b10,0
+aIntoThegame,__placed_d863b20,0
+unk_863b34,__placed_d863b34,0

@@ -1,0 +1,16 @@
+address,source,symbol,size,fill
+871680,src/Game/Vehicles/Heli.cpp,??_7CHeli@@6B@,284,00
+87179c,src/Game/Vehicles/Heli.cpp,__real@3b902de0,4,00
+8717a0,src/Game/Vehicles/Heli.cpp,__real@3e1db22d,4,00
+8717a4,src/Game/Vehicles/Heli.cpp,__real@3bf5c290,4,00
+8717b4,src/Game/Vehicles/Heli.cpp,__real@3e20d97c,4,00
+8717b8,src/Game/Vehicles/Heli.cpp,__real@440c0000,4,00
+8717bc,src/Game/Vehicles/Heli.cpp,__real@c4cea000,4,00
+8717c0,src/Game/Vehicles/Heli.cpp,__real@c5112000,4,00
+8717c4,src/Game/Vehicles/Heli.cpp,__real@42440000,4,00
+8a11c0,src/Game/Vehicles/Heli.cpp,??0CHeli@@QAE@HE@Z,36,00
+8a11e4,src/Game/Vehicles/Heli.cpp,??1CHeli@@UAE@XZ,36,00
+8a1208,src/Game/Vehicles/Heli.cpp,?ProcessFlyingCarStuff@CHeli@@UAEXXZ,52,00
+8a123c,src/Game/Vehicles/Heli.cpp,?PreRender@CHeli@@UAEXXZ,36,00
+8a1260,src/Game/Vehicles/Heli.cpp,?GenerateHeli@CHeli@@SAPAV1@PAVCPed@@_N@Z,44,00
+8a128c,src/Game/Vehicles/Heli.cpp,?SendDownSwat@CHeli@@QAE_NXZ,60,00

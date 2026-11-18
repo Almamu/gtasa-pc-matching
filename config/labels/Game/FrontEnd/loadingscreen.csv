@@ -126,3 +126,13 @@ sub_84f290,__placed_f84f290,0
 sub_84f2b0,__placed_f84f2b0,0
 sub_84f2d0,__placed_f84f2d0,0
 sub_8565e0,__placed_f8565e0,0
+unk_866cb8,__placed_d866cb8,0
+unk_866cbc,__placed_d866cb8,4
+unk_866cc0,__placed_d866cb8,8
+aLoadscs,__placed_d866cc4,0
+aLoadscD,__placed_d866ccc,0
+aTitle_pc_us,__placed_d866cd8,0
+aEax,__placed_d866ce4,0
+aNvidia,__placed_d866ce8,0
+aLoadscs_txd,__placed_d866cf0,0
+aModelsTxd,__placed_d866cfc,0

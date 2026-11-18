@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+872ac0,src/Game/RwStuff/MemoryMgr.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00

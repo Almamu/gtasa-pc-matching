@@ -114,13 +114,11 @@ name,label
 _AppClassName,AppClassName
 _AudioEngine,AudioEngine
 _CLSID_FilgraphManager,CLSID_FilgraphManager
-_DIMouseDataFormat,DIMouseDataFormat
 _Direct3DCreate9@4,Direct3DCreate9
 _DirectDrawCreateEx@16,DirectDrawCreateEx
 _DirectInput8Create@20,DirectInput8Create
 _DirectSoundCreate@12,DSOUND_11
 _GUID_SysMouse,GUID_SysMouse
-_IID_DirectInput8A,IID_DirectInput8A
 _IID_IDirectDraw7,IID_IDirectDraw7
 _IID_IGraphBuilder,IID_IGraphBuilder
 _IID_IMediaControl,IID_IMediaControl

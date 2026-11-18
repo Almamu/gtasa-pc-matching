@@ -102,3 +102,11 @@ sub_84cad0,__placed_f84cad0,0
 sub_84caf0,__placed_f84caf0,0
 sub_84cb10,__placed_f84cb10,0
 sub_84cb30,__placed_f84cb30,0
+unk_85f35c,__placed_d85f35c,0
+unk_85f360,__placed_d85f35c,4
+unk_85f364,__placed_d85f35c,8
+_ZTV27CAEPoliceScannerAudioEntity,__placed_d85f368,0
+_eh_frames_4e6e00,__placed_d893374,0
+_eh_funcinfo_4e6e00,__placed_d893374,8
+_eh_frames_4e6f60,__placed_d893398,0
+_eh_funcinfo_4e6f60,__placed_d893398,8

@@ -71,3 +71,11 @@ sub_84f350,__placed_f84f350,0
 sub_856600,__placed_f856600,0
 sub_856620,__placed_f856620,0
 unknown_libname_180,__placed_f856640,0
+_eh_frames_590e20,__placed_d894374,0
+_eh_funcinfo_590e20,__placed_d894374,8
+_eh_frames_590e70,__placed_d894398,0
+_eh_funcinfo_590e70,__placed_d894398,8
+_eh_frames_591260,__placed_d8943bc,0
+_eh_funcinfo_591260,__placed_d8943bc,16
+_eh_frames_5912e0,__placed_d8943e8,0
+_eh_funcinfo_5912e0,__placed_d8943e8,16

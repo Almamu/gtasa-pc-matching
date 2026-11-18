@@ -1,0 +1,3 @@
+address,source,symbol,size,fill
+859c04,src/Game/Control/remote.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+88eb38,src/Game/Control/remote.cpp,?GivePlayerRemoteControlledCar@CRemote@@SAXMMMMG@Z,52,00

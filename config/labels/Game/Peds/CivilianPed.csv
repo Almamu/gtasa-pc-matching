@@ -14,3 +14,9 @@ sub_850a00,__placed_f850a00,0
 sub_850a20,__placed_f850a20,0
 sub_850a40,__placed_f850a40,0
 sub_850a60,__placed_f850a60,0
+unk_86c098,__placed_d86c098,0
+unk_86c09c,__placed_d86c098,4
+unk_86c0a0,__placed_d86c098,8
+_ZTV12CCivilianPed,__placed_d86c0a8,0
+_eh_frames_5ddb70,__placed_d894c10,0
+_eh_funcinfo_5ddb70,__placed_d894c10,8

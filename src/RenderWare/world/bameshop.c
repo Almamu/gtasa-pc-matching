@@ -867,6 +867,26 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
      `(RwInt32)` casts or `!= NULL && == FALSE` (88 / 36), or `tri ? !used : 0` (246 / 147) don't give it. The function
      top (the zeroed locals, the free lists, the bin heads, before TriStripBinEntryArrayCreate) already matches: the
      first difference is at the pass top, 7598bb. */
+/* (hd41, 2026-11-18) Still 88 / 36, notes. Precedents in matched VC6 code (RenderWare's .c functions that match,
+   with a scanner that follows a `xor r, r`'s zero through the control flow until r is written):
+   - No matched function uses a zero register as the false value of a boolean term. Of the 16 terms of the form
+     `(p && !p->f)` that end in `jne L; mov r, 1` (TriStripFollow's 8, BuildMeshGenerateExhaustiveTriStrip's 4,
+     RwD3D9RasterStreamReadDDS's 3, RwD3D9SetTextureStageState's 1), 14 load the flag and test it, and 2 compare it
+     with an immediate 0. None compares it with a register. The exe's first pair (`cmp [esi + 18h], ecx` and `cmp [eax
+     + 18h], ecx; jne; mov ecx, 1`) has no precedent, even in the Exhaustive function, which has the same struct and
+     macros.
+   - A zero register compared with memory is common: 60 functions. In each of them the zero has several stores or
+     compares near its compares with memory. Examples are TriStripMarkTriUsed's edi (`prev = NULL` stores, the NULL
+     tests and `!...->used`, across its loop), the D3D9 render-state caches (rendst.c's ZWrite and ZTest:
+     a zero global stored and compared), and p2altmdl.c's packet clears. In 759790 the zero's uses from the pass top to
+     the first pair are one store (bestSize) and three compares (the head test and the bin search's two), in ours
+     and in the exe. With
+     currentAttempt's if, ours adds a store of currentAttempt's 0.
+   - The select changes which range gets ebp. With `preprocess ? 0 : 3` (84 / 41), the zero gets ebp and
+     currentAttempt goes to memory, where the exe has the zero in ecx and currentAttempt in ebp. On that form none of
+     `bestOffset = 0;` at the pass top, a `for` bin search, bestSize and currentAttempt declared in the loop (either
+     order), bestSize first, no bestSize initialiser (all 84 / 41) or an unsigned currentAttempt (87 / 44) changes
+     it. `(!preprocess) * 3` is 77 / 40, which isn't a natural form and is worse masked. */
 /* (hd35, 2026-11-18) Still 88 / 36. Forced in a scratch copy of the logging VC6 C2. One hook on the sorted insert
    (10708a6e: ecx = the range, edx = the list) sets a range's priority by its number and the how-manyth insert of it.
    Others log each set of ranges dropped at once (10743bda), the one-by-one split (107453f8), the region growth

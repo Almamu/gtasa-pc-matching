@@ -46,3 +46,11 @@ sub_851df0,__placed_f851df0,0
 sub_851e10,__placed_f851e10,0
 sub_851e30,__placed_f851e30,0
 sub_851e50,__placed_f851e50,0
+unk_86d480,__placed_d86d480,0
+unk_86d484,__placed_d86d480,4
+unk_86d488,__placed_d86d480,8
+_ZTV5CTask,__placed_d86d48c,0
+_ZTV11CTaskSimple,__placed_d86d4a8,0
+_ZTV12CTaskComplex,__placed_d86d4cc,0
+_eh_frames_61a3d0,__placed_d89692c,0
+_eh_funcinfo_61a3d0,__placed_d89692c,8

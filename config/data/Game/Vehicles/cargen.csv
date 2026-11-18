@@ -1,0 +1,3 @@
+address,source,symbol,size,fill
+8722e8,src/Game/Vehicles/cargen.cpp,__real@3f360b60,4,00
+8a1820,src/Game/Vehicles/cargen.cpp,?DoInternalProcessing@CCarGenerator@@QAEXXZ,124,00

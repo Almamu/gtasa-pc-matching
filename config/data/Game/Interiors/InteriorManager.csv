@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+866d6c,src/Game/Interiors/InteriorManager.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8945b4,src/Game/Interiors/InteriorManager.cpp,??0InteriorManager_c@@QAE@XZ,60,00
+8945f0,src/Game/Interiors/InteriorManager.cpp,??1InteriorManager_c@@QAE@XZ,60,00

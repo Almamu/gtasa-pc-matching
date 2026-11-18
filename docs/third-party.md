@@ -40,7 +40,12 @@ file `config/libraries.csv` names against its sha256 before taking its members.
 - **The DirectX 9.0b SDK's `d3dx9.lib`** (`deps/dx90bsdk`): D3DX.
 - **The QuickTime 6 SDK's `qtmlClient.lib`** (`deps/qt6sdk`): QuickTime for Windows' glue.
 - **The DirectX 9.0b SDK's `dinput8.lib`** (`deps/dx90bsdk`): its `c_rgodfDIMouse2` and `c_rgodfDIJoy2` object
-  formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk.
+  formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk, and
+  their `c_dfDIMouse2` and `c_dfDIJoystick2` data formats in `.rdata` (885660-885a6c).
+- **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
+  `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s
+  `GUID_DEVINTERFACE_*` among them, which nothing in the game uses: the linker took the whole member). They're data
+  alone, so these libraries have no code rows, only `-data.csv`.
 
 ## Not on disk: kept in asm/
 

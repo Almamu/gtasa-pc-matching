@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+885050,src/RenderWare/src/baresamp.c,__real@47800000,8,00

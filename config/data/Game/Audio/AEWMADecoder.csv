@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+862d90,src/Game/Audio/AEWMADecoder.cpp,??_7CAEWMADecoder@@6B@,32,00
+862db0,src/Game/Audio/AEWMADecoder.cpp,??_C@_0BD@KNNEHDN@WMCreateSyncReader?$AA@,20,00
+862dc4,src/Game/Audio/AEWMADecoder.cpp,??_C@_0M@LJDEMIEI@wmvcore?4dll?$AA@,12,00
+862dd0,src/Game/Audio/AEWMADecoder.cpp,??_C@_1BC@CGFFANJJ@?$AAD?$AAu?$AAr?$AAa?$AAt?$AAi?$AAo?$AAn?$AA?$AA@,20,00
+893a04,src/Game/Audio/AEWMADecoder.cpp,??1CAEWMADecoder@@UAE@XZ,36,00

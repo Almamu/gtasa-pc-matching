@@ -188,6 +188,49 @@ def data_members(objects, members):
     return sorted(found)
 
 
+def cut_asm(cuts, label_at):
+    """Takes the ranges (file, lo, hi) out of the asm files they're in, by the line: what's left after a range is a file
+    of its own, named after its first address and label, with the externs and publics it needs, and config/link.txt has
+    it after the removed one. A removed part keeps an entry where it starts in the file, named after label_at's label
+    there, as the script places what replaces it from there."""
+    link = open(LINK).read().split("\n")
+    by_file = collections.defaultdict(list)
+    for f, lo, hi in cuts:
+        by_file[f].append((lo, hi))
+    for f, ranges in by_file.items():
+        keep, p = [], f.start
+        for lo, hi in sorted(ranges):
+            if lo > p:
+                keep.append((p, lo))
+            p = max(p, hi)
+        if p < f.end:
+            keep.append((p, f.end))
+        entry = f"{f.folder}/{f.name}"
+        index = link.index(entry)
+        new_entries = []
+        os.remove(os.path.join(ROOT, "asm", f.folder, f.name))
+        # a label one part uses of another is public
+        crossing = set(f.publics) | {m[1] for _, _, line, _ in f.body for m in [OFFSET.match(line)] if m}
+        for lo, hi in keep:
+            name, text = f.write(lo, hi, crossing)
+            if lo == f.start:
+                name = f.name
+            with open(os.path.join(ROOT, "asm", f.folder, name), "w", newline="\n") as w:
+                w.write(text)
+            new_entries.append((lo, f"{f.folder}/{name}"))
+        # a removed part keeps an entry where it starts in the file, as the script places the slots from there
+        for lo, hi in ranges:
+            if lo == f.start:
+                new_entries.append((lo, entry))
+            elif lo > f.start:
+                label = label_at.get(lo, "")
+                stem = re.sub(r"[^A-Za-z0-9_]", "_", label)[:60].strip("_")
+                new_entries.append((lo, f"{f.folder}/{lo:08x}_{stem}.asm" if stem else f"{f.folder}/{lo:08x}.asm"))
+        link[index:index + 1] = [e for _, e in sorted(new_entries)]
+    with open(LINK, "w", newline="\n") as w:
+        w.write("\n".join(link))
+
+
 def main():
     args = sys.argv[1:]
     check, runs = "--check" in args, "--runs" in args
@@ -241,6 +284,9 @@ def main():
             objects[name] = coff.Object(temporary)
             os.remove(temporary)
     members += data_members(objects, members)
+    if not code_rows:
+        # a library of data alone (dxguid.lib's GUIDs): every member of it
+        members = sorted(objects)
     objects = {name: objects[name] for name in members}
 
     def where(label):
@@ -597,42 +643,7 @@ def main():
             print(f"{a:x} {size(placed[a]):5x} {m} {s + 1} {objects[m].sections[s]['name']} {symbol_at(m, s, 0)}")
         return
 
-    link = open(LINK).read().split("\n")
-    by_file = collections.defaultdict(list)
-    for f, lo, hi in cuts:
-        by_file[f].append((lo, hi))
-    for f, ranges in by_file.items():
-        keep, p = [], f.start
-        for lo, hi in sorted(ranges):
-            if lo > p:
-                keep.append((p, lo))
-            p = max(p, hi)
-        if p < f.end:
-            keep.append((p, f.end))
-        entry = f"{f.folder}/{f.name}"
-        index = link.index(entry)
-        new_entries = []
-        os.remove(os.path.join(ROOT, "asm", f.folder, f.name))
-        # a label one part uses of another is public
-        crossing = publics | {m[1] for _, _, line, _ in f.body for m in [OFFSET.match(line)] if m}
-        for lo, hi in keep:
-            name, text = f.write(lo, hi, crossing)
-            if lo == f.start:
-                name = f.name
-            with open(os.path.join(ROOT, "asm", f.folder, name), "w", newline="\n") as w:
-                w.write(text)
-            new_entries.append((lo, f"{f.folder}/{name}"))
-        # a removed part keeps an entry where it starts in the file, as the script places the slots from there
-        for lo, hi in ranges:
-            if lo == f.start:
-                new_entries.append((lo, entry))
-            elif lo > f.start:
-                label = next((r[1] for r in out if r[0] == lo), "")
-                stem = re.sub(r"[^A-Za-z0-9_]", "_", label)[:60].strip("_")
-                new_entries.append((lo, f"{f.folder}/{lo:08x}_{stem}.asm" if stem else f"{f.folder}/{lo:08x}.asm"))
-        link[index:index + 1] = [e for _, e in sorted(new_entries)]
-    with open(LINK, "w", newline="\n") as w:
-        w.write("\n".join(link))
+    cut_asm(cuts, {r[0]: r[1] for r in reversed(out)})
 
     with open(os.path.join(libraries.FOLDER, library + "-data.csv"), "w", newline="") as w:
         writer = csv.writer(w, lineterminator="\n")

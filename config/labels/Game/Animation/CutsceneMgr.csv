@@ -52,3 +52,9 @@ sub_84c060,__placed_f84c060,0
 sub_84c080,__placed_f84c080,0
 sub_84c0a0,__placed_f84c0a0,0
 sub_84c0c0,__placed_f84c0c0,0
+unk_85eea4,__placed_d85eea4,0
+unk_85eea8,__placed_d85eea4,4
+unk_85eeac,__placed_d85eea4,8
+data,__placed_d85eeb0,0
+_eh_frames_4d5a20,__placed_d8930b0,0
+_eh_funcinfo_4d5a20,__placed_d8930b0,8

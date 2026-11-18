@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8852f0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_dwBumpMapPixelShader,864,00

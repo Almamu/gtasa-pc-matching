@@ -14,3 +14,6 @@ sub_850fb0,__placed_f850fb0,0
 sub_850fd0,__placed_f850fd0,0
 sub_850ff0,__placed_f850ff0,0
 sub_851010,__placed_f851010,0
+unk_86c644,__placed_d86c644,0
+unk_86c648,__placed_d86c644,4
+unk_86c64c,__placed_d86c644,8

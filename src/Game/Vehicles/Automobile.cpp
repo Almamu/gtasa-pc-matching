@@ -2607,7 +2607,7 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
                                 (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS))))
     {
         CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
-        CVector posn = matrix.GetTranslate();
+        CVector posn(matrix.GetTranslate());
 
         if ((Status == DT_DOOR_INTACT || Status == DT_DOOR_BASHED) && CanDoorsBeDamaged())
         {
@@ -2622,7 +2622,7 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
         if (Status == DT_DOOR_SWINGING_FREE || Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
         {
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[index]), false);
-            CVector posn = matrix.GetTranslate();
+            CVector posn(matrix.GetTranslate());
             // FAKEMATCH (#1640): Android's {0.0f, 0.0f, 0.0f} gives the same three stores, but the last DotProduct then
             // loads m_vecMoveSpeed.x after the forward vector's x, where the original loads it first
             float orien[3];
@@ -2632,9 +2632,10 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 
             if (DoorID == BONNET && (Door[BONNET].m_nDirn & 0xf) == 1)
             {
-                Door[BONNET].m_fAngVel += DotProduct((CMaths::Sin(Door[BONNET].m_fAngle) + 0.1f) * BONNET_DRAG_MULT *
-                                                         GetMatrix().GetForward(),
-                                                     m_vecMoveSpeed);
+                // libGTASA's 6816: the multiply at :74 ahead of the add at :80 (`BONNET_DRAG_MULT*(0.1f+...)`), and
+                // DotProduct's v1 loads (Vector.h:33:77) are m_vecMoveSpeed's
+                Door[BONNET].m_fAngVel += DotProduct(
+                    m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
             }
 
             CVector vecDoorOffset = Multiply3x3(GetMatrix(), posn);

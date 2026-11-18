@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+86cf08,src/Game/Peds/PedTaskRecord.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00

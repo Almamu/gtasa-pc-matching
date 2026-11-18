@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+85f0b0,src/Game/Audio/AEStreamTransformer.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00

@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+870e08,src/Game/Task/cover.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00

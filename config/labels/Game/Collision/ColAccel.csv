@@ -68,3 +68,10 @@ sub_850180,__placed_f850180,0
 sub_8501a0,__placed_f8501a0,0
 sub_8501c0,__placed_f8501c0,0
 sub_8501e0,__placed_f8501e0,0
+unk_858fd8,__placed_d858fd8,0
+aModelsCinfo_bi,__placed_d868b14,0
+unk_868b28,__placed_d868b28,0
+unk_868b2c,__placed_d868b28,4
+unk_868b30,__placed_d868b28,8
+_eh_frames_5b2cc0,__placed_d89499c,0
+_eh_funcinfo_5b2cc0,__placed_d89499c,8

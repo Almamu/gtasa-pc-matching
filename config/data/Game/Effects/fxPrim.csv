@@ -1,0 +1,6 @@
+address,source,symbol,size,fill
+85a9c4,src/Game/Effects/fxPrim.cpp,??_7FxPrimBP_c@@6B@,28,00
+85a9e0,src/Game/Effects/fxPrim.cpp,??_7FxPrim_c@@6B@,24,00
+86b2c0,src/Game/Effects/fxPrim.cpp,__real@46fffe00,4,00
+86b2c4,src/Game/Effects/fxPrim.cpp,??_C@_0CH@HPDFEJGO@?$CFs?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf?5?$CFf@,40,00
+890c00,src/Game/Effects/fxPrim.cpp,??1FxPrimBP_c@@MAE@XZ,36,00

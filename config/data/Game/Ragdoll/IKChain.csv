@@ -1,0 +1,7 @@
+address,source,symbol,size,fill
+86d2bc,src/Game/Ragdoll/IKChain.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+86d2c8,src/Game/Ragdoll/IKChain.cpp,__real@3f7f3b64,4,00
+89687c,src/Game/Ragdoll/IKChain.cpp,??0IKChainManager_c@@QAE@XZ,44,00
+8968a8,src/Game/Ragdoll/IKChain.cpp,??1IKChainManager_c@@QAE@XZ,44,00
+8968d4,src/Game/Ragdoll/IKChain.cpp,?LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z,44,00
+896900,src/Game/Ragdoll/IKChain.cpp,?PointArm@IKChainManager_c@@QAEXPADHPAVCPed@@PAVCEntity@@HPAURwV3d@@MHM@Z,44,00

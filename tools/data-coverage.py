@@ -199,13 +199,11 @@ def longest_in_order(values):
     return len(tails)
 
 
-def main():
+def measure(show=None):
+    """Every compiled data section found, and how: results by section key, (status, base, how, bytes differing[,
+    relocations not worked out]), with sections, each key's copies, and what asm/ has (asm_ranges, labels, read)."""
     if os.path.exists(build.DOESNT_MATCH) or not os.path.exists(MAP):
         sys.exit("run build.py first: it has to end in matches")
-    listing = sys.argv[sys.argv.index("--list") + 1] if "--list" in sys.argv else None
-    only_differ = "--differ" in sys.argv
-    show = sys.argv[sys.argv.index("--show") + 1] if "--show" in sys.argv else None
-    largest = int(sys.argv[sys.argv.index("--left") + 1]) if "--left" in sys.argv else 0
     outputs, inputs, placed, names, labels = read_map(MAP)
     read, initialised = read_exe(EXE)
     # what asm/ still has, by address, and in which output section
@@ -304,8 +302,16 @@ def main():
                     return address
         return None
 
-    # first pass: where the build already sends each section's symbols
+    # first pass: where the build already sends each section's symbols, or puts it, a section config/data/ places
     for key, entries in sections.items():
+        placed_here = [entry for entry in entries
+                       if entry["index"] < len(entry["ready"].sections)
+                       and re.match(r"^\.d[0-9a-f]{6}$", entry["ready"].sections[entry["index"]]["name"])]
+        if placed_here:
+            bases[key] = (int(placed_here[0]["ready"].sections[placed_here[0]["index"]]["name"][2:], 16), "placed")
+            elsewhere[key] = 0
+            entries.sort(key=lambda entry: entry is not placed_here[0])
+            continue
         votes = collections.Counter()
         voters = collections.Counter()
         for entry in entries:
@@ -328,6 +334,8 @@ def main():
     def target(entry, index):
         obj = entry["obj"]
         s = obj.symbols[index]
+        if s["storage"] == coff.WEAK_EXTERNAL and "default" in s and name_address(entry, s["name"]) is None:
+            return target(entry, s["default"])
         if s["section"] > 0:
             home = s["section"] - 1
             if obj.sections[home]["flags"] & coff.EXECUTE:
@@ -431,6 +439,19 @@ def main():
         if base + size > end:
             end, last = base + size, key
 
+    return {"results": results, "sections": sections, "asm_ranges": asm_ranges, "labels": labels, "read": read,
+            "initialised": initialised, "asm_range": asm_range, "order_of": order_of, "names": names,
+            "inputs": inputs, "target": target}
+
+
+def main():
+    listing = sys.argv[sys.argv.index("--list") + 1] if "--list" in sys.argv else None
+    only_differ = "--differ" in sys.argv
+    show = sys.argv[sys.argv.index("--show") + 1] if "--show" in sys.argv else None
+    largest = int(sys.argv[sys.argv.index("--left") + 1]) if "--left" in sys.argv else 0
+    found = measure(show)
+    results, sections, asm_ranges, labels = found["results"], found["sections"], found["asm_ranges"], found["labels"]
+    read, initialised, asm_range, order_of = found["read"], found["initialised"], found["asm_range"], found["order_of"]
     # coverage, by output section and kind
     covered = {}
     by_kind = collections.defaultdict(lambda: collections.Counter())

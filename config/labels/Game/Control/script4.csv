@@ -497,3 +497,12 @@ sub_84aca0,__placed_f84aca0,0
 sub_84acc0,__placed_f84acc0,0
 sub_84ace0,__placed_f84ace0,0
 sub_84ad00,__placed_f84ad00,0
+a_txd_0,__placed_d859f30,0
+unk_859f34,__placed_d859f30,4
+aModelsTxd_0,__placed_d859f38,0
+unk_859f3c,__placed_d859f38,4
+unk_859f40,__placed_d859f38,8
+_eh_frames_481300,__placed_d88f54c,0
+_eh_funcinfo_481300,__placed_d88f54c,48
+_eh_frames_483bd0,__placed_d88f598,0
+_eh_funcinfo_483bd0,__placed_d88f598,64

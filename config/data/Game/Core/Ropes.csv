@@ -1,0 +1,10 @@
+address,source,symbol,size,fill
+863e1c,src/Game/Core/Ropes.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+863e28,src/Game/Core/Ropes.cpp,__real@41f80000,4,00
+863e2c,src/Game/Core/Ropes.cpp,__real@3f7fbe77,4,00
+863e30,src/Game/Core/Ropes.cpp,__real@3a5a740e,4,00
+863e34,src/Game/Core/Ropes.cpp,__real@3f570a3d,4,00
+863e38,src/Game/Core/Ropes.cpp,__real@3ac49ba6,8,00
+863e40,src/Game/Core/Ropes.cpp,__real@3fe99999a0000000,8,00
+894138,src/Game/Core/Ropes.cpp,?CreateHookObjectForRope@CRope@@QAEXXZ,36,00
+89415c,src/Game/Core/Ropes.cpp,?Update@CRope@@QAEXXZ,36,00

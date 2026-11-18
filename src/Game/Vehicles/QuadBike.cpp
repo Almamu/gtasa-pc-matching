@@ -396,19 +396,20 @@ void CQuadBike::Fix()
 {
     Damage.ResetDamageStatus();
 
-    Damage.SetDoorStatus(FRONT_LEFT_DOOR, 4);
-    Damage.SetDoorStatus(FRONT_RIGHT_DOOR, 4);
-    Damage.SetDoorStatus(REAR_LEFT_DOOR, 4);
-    Damage.SetDoorStatus(REAR_RIGHT_DOOR, 4);
+    Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_MISSING);
+    Damage.SetDoorStatus(FRONT_RIGHT_DOOR, DT_DOOR_MISSING);
+    Damage.SetDoorStatus(REAR_LEFT_DOOR, DT_DOOR_MISSING);
+    Damage.SetDoorStatus(REAR_RIGHT_DOOR, DT_DOOR_MISSING);
 
     m_nVehicleFlags.bIsDamaged = false;
 
-    RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void *)2);
+    RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB,
+                         (void *)VEHICLE_ATOMIC_DAMAGED);
 
-    Damage.SetWheelStatus(0, 0);
-    Damage.SetWheelStatus(1, 0);
-    Damage.SetWheelStatus(2, 0);
-    Damage.SetWheelStatus(3, 0);
+    Damage.SetWheelStatus(FRONT_LEFT_WHEEL, DT_WHEEL_INTACT);
+    Damage.SetWheelStatus(REAR_LEFT_WHEEL, DT_WHEEL_INTACT);
+    Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, DT_WHEEL_INTACT);
+    Damage.SetWheelStatus(REAR_RIGHT_WHEEL, DT_WHEEL_INTACT);
 }
 
 void CQuadBike::SetupDamageAfterLoad()

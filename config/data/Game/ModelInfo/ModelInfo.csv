@@ -1,0 +1,10 @@
+address,source,symbol,size,fill
+85bbf0,src/Game/ModelInfo/ModelInfo.cpp,??_7CAtomicModelInfo@@6B@,64,00
+85bc30,src/Game/ModelInfo/ModelInfo.cpp,??_7CDamageAtomicModelInfo@@6B@,64,00
+85bc70,src/Game/ModelInfo/ModelInfo.cpp,??_7CLodAtomicModelInfo@@6B@,64,00
+85bcb0,src/Game/ModelInfo/ModelInfo.cpp,??_7CTimeModelInfo@@6B@,64,00
+85bcf0,src/Game/ModelInfo/ModelInfo.cpp,??_7CLodTimeModelInfo@@6B@,64,00
+85bd30,src/Game/ModelInfo/ModelInfo.cpp,??_7CClumpModelInfo@@6B@,72,00
+85bd78,src/Game/ModelInfo/ModelInfo.cpp,??_7CWeaponModelInfo@@6B@,72,00
+85bdc0,src/Game/ModelInfo/ModelInfo.cpp,??_7CPedModelInfo@@6B@,68,00
+892ed4,src/Game/ModelInfo/ModelInfo.cpp,??1CPedModelInfo@@UAE@XZ,36,00

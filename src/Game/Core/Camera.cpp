@@ -10003,15 +10003,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     CColSphere sph;
     GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
                                  &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
-    // FAKEMATCH (#2756): four unused locals, a numbering pad. They move curTime's range number past this's, so the two
-    // reloads after the lamp-post block come out `this` first and the frame list puts `this` ahead of curTime.
-    // (padcheck, 2026-11-16) libGTASA's distToAcceptLampPostsBirdy (18135, no location; Android's static 0.9f) as a
-    // plain `float ... = 0.9f;` local read by the four up.z tests stands in for one pad local ONLY declared here, ahead
-    // of curTime (3 pads: 0); at its DWARF place after the statics, or in the block, it does nothing (48 masked)
-    int32 nPad0 = 0;
-    int32 nPad1 = 0;
-    int32 nPad2 = 0;
-    int32 nPad3 = 0;
     int32 curTime = CTimer::GetTimeInMilliseconds();
 
     int32 camId = MODE_DW_BIRDY - MODE_DW_HELI_CHASE;
@@ -10433,10 +10424,11 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         }
         else
         {
-            // FAKEMATCH (#1766): Android brackets only the product, `(FOV / 80.0f * (5.0f / 70.0f))`, where cl 13
-            // folds the two constants into one (1155 bytes differ); the original keeps FOV / 80 apart
-            StickBetaOffset = fStickSens * fStickX * ((FOV / 80.0f) * (5.0f / 70.0f)) * CTimer::GetTimeStep();
-            StickAlphaOffset = fStickSens * fStickY * ((FOV / 80.0f) * (3.0f / 70.0f)) * CTimer::GetTimeStep();
+            // libGTASA's order (#1766): Camera.cpp:5708-5709 have the constant's multiply at :55/:56, ahead of
+            // FOV's load and the divide (:58/:61), i.e. `(5.0f/70.0f * (FOV/80.0f))`. Android's
+            // `(FOV / 80.0f * (5.0f / 70.0f))` lets cl 13 fold the two constants into one (1155 bytes differ)
+            StickBetaOffset = fStickSens * fStickX * (5.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
+            StickAlphaOffset = fStickSens * fStickY * (3.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
         }
     }
 
