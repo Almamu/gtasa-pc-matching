@@ -7,6 +7,22 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The floats per point of a spline (the DWARF's constants, cutscenecamera.cpp:14-15). A vector path's point is its time,
+// its position and the Bezier control points before and after it; a float path's point is its time, its value and the
+// control values before and after it. Each path starts with its number of points.
+const int NO_OF_ELEMENTS_IN_VECTOR_PATH = 10;
+const int NO_OF_ELEMENTS_IN_FLOAT_PATH = 4;
+
+// m_arrPathArray's splines, the DWARF's anonymous enum (cutscenecamera.cpp:17): the field of view, the roll (up),
+// the camera's position and the point it looks at
+enum
+{
+    SPLINE_FOV,
+    SPLINE_UP,
+    SPLINE_SOURCE,
+    SPLINE_FRONT,
+};
+
 float MAX_CUTJUMP_TIME = 32.0f;
 
 void CCamera::LoadPathSplines(int32 fid)
@@ -30,14 +46,14 @@ void CCamera::LoadPathSplines(int32 fid)
             if (finished)
             {
                 loading++;
-                if (loading > 3)
+                if (loading > SPLINE_FRONT)
                     break;
 
                 sscanf(pLine, "%d", &num);
-                if (loading == 0 || loading == 1)
-                    m_arrPathArray[loading].m_arr_PathData = new float[num * 4 + 1];
+                if (loading == SPLINE_FOV || loading == SPLINE_UP)
+                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_FLOAT_PATH + 1];
                 else
-                    m_arrPathArray[loading].m_arr_PathData = new float[num * 10 + 1];
+                    m_arrPathArray[loading].m_arr_PathData = new float[num * NO_OF_ELEMENTS_IN_VECTOR_PATH + 1];
 
                 m_arrPathArray[loading].m_arr_PathData[0] = num;
                 pData = &m_arrPathArray[loading].m_arr_PathData[1];
@@ -71,27 +87,27 @@ void FindSplinePathPositionVector(CVector *pResult, float *pPath, float Timer, U
     UInt32 PointsInPath = pPath[0];
     CVector VectorDiff;
 
-    float TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - 10]) * 1000.0f;
-    float TotalFinishTime = pPath[PointsInPath * 10 - 9] * 1000.0f;
+    float TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - NO_OF_ELEMENTS_IN_VECTOR_PATH]) * 1000.0f;
+    float TotalFinishTime = pPath[PointsInPath * NO_OF_ELEMENTS_IN_VECTOR_PATH - 9] * 1000.0f;
 
     if (Timer < TotalFinishTime)
     {
         bool NotAtEnd = true;
-        if ((ArrayMarker - 1) / 10 > PointsInPath)
+        if ((ArrayMarker - 1) / NO_OF_ELEMENTS_IN_VECTOR_PATH > PointsInPath)
         {
             NotAtEnd = false;
-            ArrayMarker = (PointsInPath - 1) * 10 + 1;
+            ArrayMarker = (PointsInPath - 1) * NO_OF_ELEMENTS_IN_VECTOR_PATH + 1;
         }
 
         if (TimeBetClosestPoints <= MAX_CUTJUMP_TIME && NotAtEnd == true)
         {
-            ArrayMarker += 10;
-            if ((ArrayMarker - 1) / 10 > PointsInPath)
-                ArrayMarker = (PointsInPath - 1) * 10 + 1;
+            ArrayMarker += NO_OF_ELEMENTS_IN_VECTOR_PATH;
+            if ((ArrayMarker - 1) / NO_OF_ELEMENTS_IN_VECTOR_PATH > PointsInPath)
+                ArrayMarker = (PointsInPath - 1) * NO_OF_ELEMENTS_IN_VECTOR_PATH + 1;
         }
     }
 
-    PsuedoTime = pPath[ArrayMarker - 10] * 1000.0f;
+    PsuedoTime = pPath[ArrayMarker - NO_OF_ELEMENTS_IN_VECTOR_PATH] * 1000.0f;
     TimerFraction = (Timer - PsuedoTime) / TimeBetClosestPoints;
     if (TimerFraction > 1.0f)
         TimerFraction = 1.0f;
@@ -154,28 +170,28 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
     UInt32 PointsInPath = pPath[0];
     CVector VectorDiff;
 
-    float TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - 4]) * 1000.0f;
-    float TotalFinishTime = pPath[PointsInPath * 4 - 3] * 1000.0f;
+    float TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - NO_OF_ELEMENTS_IN_FLOAT_PATH]) * 1000.0f;
+    float TotalFinishTime = pPath[PointsInPath * NO_OF_ELEMENTS_IN_FLOAT_PATH - 3] * 1000.0f;
 
     if (Timer < TotalFinishTime)
     {
         bool NotAtEnd = true;
-        if ((ArrayMarker - 1) / 4 > PointsInPath)
+        if ((ArrayMarker - 1) / NO_OF_ELEMENTS_IN_FLOAT_PATH > PointsInPath)
         {
             NotAtEnd = false;
-            ArrayMarker = PointsInPath * 4 - 3;
+            ArrayMarker = PointsInPath * NO_OF_ELEMENTS_IN_FLOAT_PATH - 3;
         }
 
         if (TimeBetClosestPoints <= MAX_CUTJUMP_TIME && NotAtEnd == true)
         {
-            ArrayMarker += 4;
-            if ((ArrayMarker - 1) / 4 > PointsInPath)
-                ArrayMarker = PointsInPath * 4 - 3;
+            ArrayMarker += NO_OF_ELEMENTS_IN_FLOAT_PATH;
+            if ((ArrayMarker - 1) / NO_OF_ELEMENTS_IN_FLOAT_PATH > PointsInPath)
+                ArrayMarker = PointsInPath * NO_OF_ELEMENTS_IN_FLOAT_PATH - 3;
         }
     }
 
-    TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - 4]) * 1000.0f;
-    PsuedoTime = pPath[ArrayMarker - 4] * 1000.0f;
+    TimeBetClosestPoints = (pPath[ArrayMarker] - pPath[ArrayMarker - NO_OF_ELEMENTS_IN_FLOAT_PATH]) * 1000.0f;
+    PsuedoTime = pPath[ArrayMarker - NO_OF_ELEMENTS_IN_FLOAT_PATH] * 1000.0f;
     TimerFraction = (Timer - PsuedoTime) / TimeBetClosestPoints;
     if (TimerFraction > 1.0f)
         TimerFraction = 1.0f;
@@ -224,21 +240,6 @@ void CCamera::DeleteCutSceneCamDataMemory()
         }
     }
 }
-
-// The floats per point of a spline: a vector path's point is its time, its position and the Bezier control points
-// before and after it; a float path's point is its time, its value and the control values before and after it. Each
-// path starts with its number of points.
-const int NO_OF_ELEMENTS_IN_VECTOR_PATH = 10;
-const int NO_OF_ELEMENTS_IN_FLOAT_PATH = 4;
-
-// m_arrPathArray's splines: the field of view, the roll (up), the camera's position and the point it looks at
-enum
-{
-    SPLINE_FOV,
-    SPLINE_UP,
-    SPLINE_SOURCE,
-    SPLINE_FRONT,
-};
 
 void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired)
 {

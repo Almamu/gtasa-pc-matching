@@ -6,6 +6,7 @@
 #include "player.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#include "../Peds/PopCycle.h"
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84ed60)
 #include "Camera.h"
 #include <string.h>
@@ -42,11 +43,11 @@ void CTheZones::InitZonesPopulationSettings()
 {
     for (Int32 C = 0; C < 380; C++)
     {
-        ZoneInfoArray[C].ZonePopulationType = 5;
-        ZoneInfoArray[C].ZonePopulationRace = 15;
+        ZoneInfoArray[C].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
+        ZoneInfoArray[C].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[C].DealerStrength = 0;
         memset(ZoneInfoArray[C].aGangStrengths, 0, 10);
-        ZoneInfoArray[C].RadarMode = 0;
+        ZoneInfoArray[C].RadarMode = RADARMODE_OFF;
         ZoneInfoArray[C].bNoCops = false;
     }
 }
@@ -212,9 +213,9 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
         }
 
         if (TotalGangStrength != 0 && !bSwitchOff && CGangWars::CanPlayerStartAGangWarHere(&ZoneInfoArray[I]))
-            ZoneInfoArray[I].RadarMode = 1;
+            ZoneInfoArray[I].RadarMode = RADARMODE_ON;
         else
-            ZoneInfoArray[I].RadarMode = 0;
+            ZoneInfoArray[I].RadarMode = RADARMODE_OFF;
 
         ZoneInfoArray[I].RadarAlpha = MIN(120, TotalGangStrength * 3);
         if (TotalGangStrength)
@@ -256,6 +257,7 @@ float CTheZones::Calc2DDistanceBetween2Zones(CZone *pZone1, CZone *pZone2)
 void CTheZones::Init()
 {
     UInt16 loop;
+    float MaxZCoord;
 
     for (loop = 0; loop < 380; loop++)
     {
@@ -286,6 +288,8 @@ void CTheZones::Init()
         }
     }
 
+    MaxZCoord = 2000.0f;
+
     strcpy((char *)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
     strcpy((char *)&NavigationZoneArray[0].TextLabel, "SAN_AND");
     NavigationZoneArray[0].x1 = -3000;
@@ -293,7 +297,7 @@ void CTheZones::Init()
     NavigationZoneArray[0].z1 = -3000 + 1000;
     NavigationZoneArray[0].x2 = 3000;
     NavigationZoneArray[0].y2 = 3000;
-    NavigationZoneArray[0].z2 = 2000;
+    NavigationZoneArray[0].z2 = MaxZCoord;
     NavigationZoneArray[0].Level = LEVEL_GENERIC;
     NavigationZoneArray[0].ZoneType = ZONE_NAVIGATION;
 
@@ -322,7 +326,7 @@ void CTheZones::Init()
     MapZoneArray[0].z1 = -3000 + 1000;
     MapZoneArray[0].x2 = 3000;
     MapZoneArray[0].y2 = 3000;
-    MapZoneArray[0].z2 = 2000;
+    MapZoneArray[0].z2 = MaxZCoord;
     MapZoneArray[0].Level = LEVEL_GENERIC;
 }
 

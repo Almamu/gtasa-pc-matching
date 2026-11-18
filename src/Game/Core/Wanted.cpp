@@ -90,8 +90,8 @@ void CWanted::Update()
     }
     else if (m_bTimeCounting)
     {
-        CStats::SetNewRecordStat(51, current_chase_time);
-        CStats::SetStatValue(52, current_chase_time);
+        CStats::SetNewRecordStat(LONGEST_CHASE_TIME, current_chase_time);
+        CStats::SetStatValue(LAST_CHASE_TIME, current_chase_time);
         m_bTimeCounting = false;
     }
 
@@ -106,7 +106,7 @@ void CWanted::Update()
         bool bInCountrySide =
             CWeather::WeatherRegion == WEATHER_REGION_DEFAULT || CWeather::WeatherRegion == WEATHER_REGION_DESERT;
 
-        if ((GetWantedLevel() <= WANTED_LEVEL1 || (bInCountrySide && CGame::currArea == 0)) &&
+        if ((GetWantedLevel() <= WANTED_LEVEL1 || (bInCountrySide && CGame::currArea == AREA_MAIN_MAP)) &&
             (FindPlayerVehicle(-1, false) == NULL ||
              (!FindPlayerVehicle(-1, false)->IsLawEnforcementVehicle() &&
               FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
@@ -253,7 +253,7 @@ void CWanted::UpdateWantedLevel()
     else
     {
         if (OldWantedLevel == WANTED_LEVEL1)
-            CStats::IncrementStat(132, 1.0f);
+            CStats::IncrementStat(WANTED_STARS_EVADED, 1.0f);
         m_WantedLevel = WANTED_CLEAN;
         m_nMaxCopCarsInPursuit = 0;
         m_nMaxCopsInPursuit = 0;
@@ -550,7 +550,7 @@ void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bP
     if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
         return;
 
-    if (CDarkel::Status == 1)
+    if (CDarkel::Status == CDarkel::DARKSTAT_FRENZYONGOING)
         Multiplier = CMaths::Max(0.0f, m_fMultiplier * 0.3f);
     else
         Multiplier = CMaths::Max(0.0f, m_fMultiplier);

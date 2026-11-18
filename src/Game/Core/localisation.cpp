@@ -1,14 +1,5 @@
 #include "localisation.h"
-
-// partial: unk_ba67cc is 0x84 past FrontEndMenuManager
-class CMenuManager
-{
-public:
-    uint8 _pad00[0x84];
-    int8 m_PrefsLanguage;  // 0x84
-};
-
-extern CMenuManager FrontEndMenuManager;
+#include "../FrontEnd/Frontend.h"
 
 bool8 CLocalisation::frenchGame;
 bool8 CLocalisation::germanGame;
@@ -55,7 +46,7 @@ bool8 CLocalisation::FrenchGame()
 
 bool8 CLocalisation::Metric()
 {
-    return FrontEndMenuManager.m_PrefsLanguage != 0;
+    return FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH;
 }
 
 bool8 CLocalisation::Blood()
