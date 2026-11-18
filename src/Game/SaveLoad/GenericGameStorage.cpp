@@ -168,7 +168,7 @@ void CGenericGameStorage::DoGameSpecificStuffAfterSucessLoad()
     CGame::TidyUpMemory(true, false);
     JustLoadedDontFadeInYet = true;
     StillToFadeOut = true;
-    TheCamera.Fade(0.0f, 0);
+    TheCamera.Fade(0.0f, CCamera::FADE_OUT);
     CTheScripts::Process();
     CTagManager::UpdateNumTagged();
     CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
