@@ -3,6 +3,7 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Core/Stats.h"
 
 CWeaponInfo aWeaponInfo[80];
 
@@ -34,9 +35,9 @@ CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel
     else if (nSkillLevel == WEAPONSKILL_STD)
         WeaponTypeSlot = WeaponType;
     else if (nSkillLevel == WEAPONSKILL_PRO)
-        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 11;
+        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + NUM_WEAPON_TYPES_WITH_SKILL;
     else if (nSkillLevel == WEAPONSKILL_SPECIAL)
-        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 22;
+        WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 2 * NUM_WEAPON_TYPES_WITH_SKILL;
 
     return &aWeaponInfo[WeaponTypeSlot];
 }
@@ -67,7 +68,7 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
     else
         nWeaponIndex = WeaponType - WEAPONTYPE_PISTOL;
 
-    return nWeaponIndex + 69; // WEAPONTYPE_PISTOL_SKILL (Stats.h)
+    return nWeaponIndex + WEAPONTYPE_PISTOL_SKILL;
 }
 
 eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
