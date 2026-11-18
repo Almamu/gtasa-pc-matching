@@ -54,7 +54,7 @@ int32 FurnitureManager_c::Init()
         m_furnitureEntityPool.AddItem(&m_furnitureEntities[i]);
     }
 
-    for (int32 i = 0; i < 9; i++)
+    for (int32 i = 0; i < MAX_NUM_INTERIOR_TYPES; i++)
     {
         m_groups[i].Init();
     }

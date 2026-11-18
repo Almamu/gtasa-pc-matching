@@ -20,6 +20,7 @@ FUNCTION_TYPE = 0x20
 # what a compiled object has that isn't placed: data, tables and the functions nobody asked for are the asm's for now
 UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve", ".CRT$XCU", ".text$yc", ".text$yd")
 UNUSED = ".unused"
+WEAK_EXTERNAL = 105
 # a dynamic initialiser, and what it has atexit call: cl's _$E<n>, numbered through the file, headers included
 INITIALISERS = ".text$yc"
 FINALISERS = ".text$yd"
@@ -58,6 +59,9 @@ class Object:
             value, section, kind, storage, aux = struct.unpack_from("<IhHBB", data, offset + 8)
             name = self.name_at(offset)
             self.symbols[i] = {"name": name, "section": section, "value": value, "storage": storage, "type": kind}
+            if storage == WEAK_EXTERNAL and aux:
+                # what it stands for when nothing defines it: a vtable's ??_E is cl's ??_G
+                self.symbols[i]["default"] = struct.unpack_from("<I", data, offset + SYMBOL_SIZE)[0]
             if storage == STATIC and aux and name == self.sections[section - 1]["name"]:
                 number, selection = struct.unpack_from("<HB", data, offset + SYMBOL_SIZE + 12)
                 if selection == ASSOCIATIVE:
@@ -181,6 +185,12 @@ class Object:
         header = self.sections[section]["header"]
         struct.pack_into("<I", self.data, header + 16, self.code_size(section))
         flags = struct.unpack_from("<I", self.data, header + 36)[0] & ~ALIGNMENT | ALIGN_1
+        struct.pack_into("<I", self.data, header + 36, flags)
+
+    def align(self, section, alignment):
+        """Gives a section another alignment (ALIGN_1 and the like)."""
+        header = self.sections[section]["header"]
+        flags = struct.unpack_from("<I", self.data, header + 36)[0] & ~ALIGNMENT | alignment
         struct.pack_into("<I", self.data, header + 36, flags)
 
     def rename(self, section, name):

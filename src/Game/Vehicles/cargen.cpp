@@ -46,7 +46,7 @@ void CSpecialPlateHandler::Init()
 {
     m_nSpecialPlates = 0;
 
-    for (int32 i = 0; i < 15; i++)
+    for (int32 i = 0; i < MAX_SPECIAL_PLATES; i++)
     {
         m_aSpecialPlates[i].nCarIndex = -1;
         m_aSpecialPlates[i].szNumPlate[0] = '\0';
@@ -59,7 +59,7 @@ int32 CSpecialPlateHandler::Find(int32 nIndex, char *str)
     if (IsEmpty())
         return -1;
 
-    for (int32 i = 0; i < 15; i++)
+    for (int32 i = 0; i < MAX_SPECIAL_PLATES; i++)
     {
         if (m_aSpecialPlates[i].nCarIndex == nIndex)
         {
@@ -73,7 +73,7 @@ int32 CSpecialPlateHandler::Find(int32 nIndex, char *str)
 
 void CSpecialPlateHandler::Add(int32 nCarIndex, char *szNumPlate)
 {
-    if (m_nSpecialPlates == 15)
+    if (m_nSpecialPlates == MAX_SPECIAL_PLATES)
         return;
 
     m_aSpecialPlates[m_nSpecialPlates].nCarIndex = nCarIndex;

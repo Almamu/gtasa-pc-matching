@@ -174,7 +174,7 @@ void CAcquaintance::SetAsAcquaintance(int32 AcquaintanceType, uint32 Acquaintanc
     {
         m_nAcquaintances[AcquaintanceType] |= AcquaintancePedTypeFlag;
 
-        for (int32 i = 0; i < 5; i++)
+        for (int32 i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
         {
             if (i != AcquaintanceType)
                 ClearAsAcquaintance(i, AcquaintancePedTypeFlag);

@@ -1,4 +1,5 @@
 #include "Gangs.h"
+#include "PopCycle.h"
 #include "population.h"
 #include "../Control/carctrl.h"
 #include "../Renderer/Streaming.h"
@@ -64,16 +65,16 @@ uint32 CGangs::ChooseGangPedModel(Int16 GangIndex)
 {
     if (Gang[GangIndex].PedModelOverride == -1)
     {
-        CCarCtrl::InitSequence(CPopulation::GetNumPedsInGroup(GangIndex + 18, 0));
-        for (Int32 i = 0; i < CPopulation::GetNumPedsInGroup(GangIndex + 18, 0); i++)
+        CCarCtrl::InitSequence(CPopulation::GetNumPedsInGroup(GangIndex + POPCYCLE_TYPEGROUPS, 0));
+        for (Int32 i = 0; i < CPopulation::GetNumPedsInGroup(GangIndex + POPCYCLE_TYPEGROUPS, 0); i++)
         {
             Int32 ModelInArray = CCarCtrl::FindSequenceElement(i);
             if (CStreaming::HasModelLoaded(
-                    CPopulation::GetPedGroupPed(GangIndex + 18, ModelInArray, CPopulation::CurrentWorldZone)))
-                return CPopulation::GetPedGroupPed(GangIndex + 18, ModelInArray, CPopulation::CurrentWorldZone);
+                    CPopulation::GetPedGroupPed(GangIndex + POPCYCLE_TYPEGROUPS, ModelInArray, CPopulation::CurrentWorldZone)))
+                return CPopulation::GetPedGroupPed(GangIndex + POPCYCLE_TYPEGROUPS, ModelInArray, CPopulation::CurrentWorldZone);
         }
         return -1;
     }
 
-    return CPopulation::GetPedGroupPed(GangIndex + 18, 0, CPopulation::CurrentWorldZone);
+    return CPopulation::GetPedGroupPed(GangIndex + POPCYCLE_TYPEGROUPS, 0, CPopulation::CurrentWorldZone);
 }

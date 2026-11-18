@@ -11,7 +11,9 @@ section of its own (coff.split_functions), after which it's placed as cl's code 
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
 and they're placed the same way. Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
 own library files in deps/ at each link, or libsource.py compiles it from the library's source in thirdparty/, and it's placed by
-section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py).
+section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py). Nor are the
+resources: src/Game/win/gta_sa.rc is compiled by rc.exe and made an object by cvtres.exe, as Microsoft's linker has them
+do, and that object's .rsrc$01 and .rsrc$02 are .rsrc (compile_resources).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
@@ -141,6 +143,14 @@ SECTIONS = [
     ("_rwdseg", 0xcaf000, ["rwdseg/"], ["_rwdseg"]),
     (".rsrc", 0xcb0000, ["rsrc/"], [".rsrc$01", ".rsrc$02"]),
 ]
+# the resources: a script rc.exe compiles and cvtres.exe makes an object of, as Microsoft's linker has them do, in place
+# of the asm/ file, with its icon
+RESOURCE_SCRIPT = os.path.join(ROOT, "src", "Game", "win", "gta_sa.rc")
+RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
+RESOURCE_FILE = "rsrc/00cb0000.asm"
+RESOURCE_FOLDER = os.path.join(BUILD, "rsrc")
+RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
+ALIGN_16 = 0x00500000
 IMPORT_SECTIONS = ".idata$2 .idata$3 .idata$4 .idata$5 .idata$6 .idata$7".split()
 DISCARDED = [".debug$S", ".debug$F", ".drectve", coff.UNUSED]
 ASSEMBLE_ATTEMPTS = 3
@@ -293,9 +303,49 @@ def data_section_name(address):
     return f".d{address & 0xffffff:06x}"
 
 
+def compile_resources():
+    """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
+    object of by cvtres.exe. Done again only when the script or the icon changed."""
+    os.makedirs(RESOURCE_FOLDER, exist_ok=True)
+    with open(RESOURCE_SCRIPT, "rb") as f:
+        script = f.read()
+    with open(RESOURCE_ICON, "rb") as f:
+        icon = f.read()
+    digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
+    stamp = RESOURCE_OBJECT + ".sha256"
+    if os.path.exists(RESOURCE_OBJECT) and os.path.exists(stamp) and open(stamp).read() == digest:
+        return RESOURCE_OBJECT
+    for name, data in (("gta_sa.rc", script), ("gta_sa.ico", icon)):
+        with open(os.path.join(RESOURCE_FOLDER, name), "wb") as f:
+            f.write(data)
+    for path in (RESOURCE_OBJECT, stamp, os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+        if os.path.exists(path):
+            os.remove(path)
+    result = vc7.run("RC.EXE", ["/fo", "gta_sa.res", "gta_sa.rc"], RESOURCE_FOLDER)
+    if result.returncode or not os.path.exists(os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+        sys.exit(f"rc.exe failed on {os.path.relpath(RESOURCE_SCRIPT, ROOT)}: {result.stdout[-1500:]}")
+    os.makedirs(OBJ, exist_ok=True)
+    result = vc7.run("CVTRES.EXE", ["/NOLOGO", "/MACHINE:X86", f"/OUT:{vc7.winpath(RESOURCE_OBJECT)}", "gta_sa.res"],
+                     RESOURCE_FOLDER)
+    if result.returncode or not os.path.exists(RESOURCE_OBJECT):
+        sys.exit(f"cvtres.exe failed: {result.stdout[-1500:]}")
+    # cvtres.exe gives its sections no alignment, which Microsoft's linker takes for 16 bytes and ld for 1: the
+    # resources' data starts at cb00f0, after the 0xe8 bytes of the directory
+    obj = coff.Object(RESOURCE_OBJECT)
+    for section in obj.sections:
+        flags = struct.unpack_from("<I", obj.data, section["header"] + 36)[0]
+        if not flags & coff.ALIGNMENT:
+            struct.pack_into("<I", obj.data, section["header"] + 36, flags | ALIGN_16)
+    obj.save(RESOURCE_OBJECT)
+    with open(stamp, "w") as f:
+        f.write(digest)
+    return RESOURCE_OBJECT
+
+
 def asm_files(files, placed):
     """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
-    from a library (libraries.py), nor the data config/data/ places."""
+    from a library (libraries.py), nor the data config/data/ places, nor the resources (compile_resources)."""
+    files = [path for path in files if path != RESOURCE_FILE]
     replaced = set(placed) | set(thunks.read()) | set(read_data())
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
@@ -672,7 +722,23 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
     aliases = read_rows(ALIASES) if aliases is None else aliases
     obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
     functions = obj.functions()
-    placed = {}
+    # a data section by a symbol of its own, which is then the object's own, as its functions are, or a function's
+    # EH table by its function's, as its $T symbols are numbered through the file
+    placed_data = {}
+    for row in data:
+        if row["symbol"] in functions:
+            found = [i for i, s in enumerate(obj.sections) if s["name"] == coff.TABLE
+                     and s["parent"] == functions[row["symbol"]]]
+        else:
+            found = [s["section"] - 1 for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
+        if len(found) != 1 or obj.sections[found[0]]["flags"] & coff.EXECUTE:
+            sys.exit(f"{row['symbol']} isn't in a data section of {row['source']}")
+        # a draft can add to a file's own section, which only has to link then
+        if len(obj.sections[found[0]]["data"]) > int(row["size"]) and not nonmatching:
+            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
+                     f"and config/data/ has {row['size']} for it")
+        placed_data[found[0]] = data_section_name(int(row["address"], 16))
+    placed = dict(placed_data)
     for row in rows:
         if row["symbol"] not in functions:
             why = obj.missing(row["symbol"]) or "cl drops a static function nothing here calls"
@@ -686,20 +752,9 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
             # the funclets get to the table through a symbol of its section, which the asm's stands in for
             for _, index, _ in obj.sections[funclets]["relocations"]:
                 symbol = obj.symbols[index]
-                if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE:
+                if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE \
+                        and symbol["section"] - 1 not in placed_data:
                     obj.externalise(index, f"_eh_funcinfo_{address:x}")
-    # a data section by a symbol at its start, which is then the object's own, as its functions are
-    placed_data = set()
-    for row in data:
-        found = [s["section"] - 1 for s in obj.symbols.values()
-                 if s["name"] == row["symbol"] and s["section"] > 0 and s["value"] == 0]
-        if not found or obj.sections[found[0]]["flags"] & coff.EXECUTE:
-            sys.exit(f"{row['symbol']} doesn't start a data section of {row['source']}")
-        if len(obj.sections[found[0]]["data"]) != int(row["size"]):
-            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
-                     f"and config/data/ says {row['size']}")
-        placed[found[0]] = data_section_name(int(row["address"], 16))
-        placed_data.add(found[0])
     # a static variable is local to the object, and the asm's copy of it is the one that's used
     for section in placed:
         for _, index, _ in obj.sections[section]["relocations"]:
@@ -731,6 +786,9 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
         if i in placed:
             if i not in placed_data:
                 obj.trim(i)
+            else:
+                # where it goes is its row's address, whatever cl aligns it to
+                obj.align(i, coff.ALIGN_1)
             obj.rename(i, placed[i])
         elif section["name"] in coff.UNPLACED:
             obj.rename(i, coff.UNUSED)
@@ -824,6 +882,11 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
             elif start in imported:
                 row = imported[start]
                 lines += placement(thunk_object, thunks.section_name(start), int(row["size"]) * padded, row["fill"])
+            elif path == RESOURCE_FILE:
+                obj = os.path.relpath(RESOURCE_OBJECT, ROOT).replace(os.sep, "/")
+                # named as a placed function's start is, which check-relocation.py maps addresses by
+                lines.append("    __placed_resources = .;")
+                lines += [f'    "{obj}"({section})' for section in inputs]
             elif start not in funclet_files:
                 # the same spelling as the response file's, or ld on Windows loads the object a second time
                 obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
@@ -845,6 +908,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     # labels of a draft are only there in the builds it's in
     bases = {f"__placed_{section_name(address)[1:]}" for address in placed}
     bases |= {f"__placed_{funclet_name(address)[1:]}" for address in placed}
+    bases |= {f"__placed_{data_section_name(address)[1:]}" for address in data}
     for row in read_rows(LABELS):
         if row["base"] in bases:
             lines.append(f'"{row["label"]}" = {row["base"]} + {row["offset"]};')
@@ -888,6 +952,8 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
     objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
+    if RESOURCE_FILE in files:
+        objects.append(os.path.relpath(compile_resources(), ROOT).replace(os.sep, "/"))
     objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:

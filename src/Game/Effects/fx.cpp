@@ -154,12 +154,12 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
 
     if ((m_randomizer & 7) == 5)
     {
-        CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecTemp, 0.1f, 0.0f, 0.0f, -0.1f, 255, 200, 0, 0, 4.0f,
+        CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vecTemp, 0.1f, 0.0f, 0.0f, -0.1f, 255, 200, 0, 0, 4.0f,
                                      2000 + (CGeneral::GetRandomNumber() & 4095), 1.0f);
     }
     else if ((m_randomizer & 7) == 2)
     {
-        CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecTemp, 0.2f, 0.0f, 0.0f, -0.2f, 255, 200, 0, 0, 4.0f,
+        CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vecTemp, 0.2f, 0.0f, 0.0f, -0.2f, 255, 200, 0, 0, 4.0f,
                                      8000 + (CGeneral::GetRandomNumber() & 4095), 1.0f);
     }
 }
@@ -259,12 +259,12 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
     CVector vec = TheCamera.GetPosition() - pos;
     float magSqr = vec.MagnitudeSqr();
 
-    if (bulletFx == 0 || magSqr > 150.0f * 150.0f)
+    if (bulletFx == BULLETFX_NONE || magSqr > 150.0f * 150.0f)
     {
         return;
     }
 
-    if (bulletFx == 1)
+    if (bulletFx == BULLETFX_SPARKS)
     {
         CVector vecMoveSpeed(0.0f, 0.0f, 0.0f);
         float sparkSpeed = 3.0f;
@@ -284,11 +284,11 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
             g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.0f + i * 0.05f, &fxMultsSmoke, -1.0f, lightMult, 0.6f, false);
         }
     }
-    else if (bulletFx == 2 || bulletFx == 4)
+    else if (bulletFx == BULLETFX_SAND || bulletFx == BULLETFX_DUST)
     {
         FxPrtMult_c fxMultsDust(0.81f, 0.67f, 0.57f, 0.15f, 0.4f, 0.0f, 0.3f);
 
-        if (bulletFx == 4)
+        if (bulletFx == BULLETFX_DUST)
         {
             fxMultsDust.m_red = fxMultsDust.m_green = fxMultsDust.m_blue = 0.6f;
         }
@@ -306,7 +306,7 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
             g_fx.m_fxSysSand->AddParticle(&pos, &speed, 0.0f + i * 0.05f, &fxMultsDust, -1.0f, lightMult, 0.6f, false);
         }
     }
-    else if (bulletFx == 3)
+    else if (bulletFx == BULLETFX_WOOD)
     {
         g_fx.AddWood(pos, dir, num * 0.5f, 1.0f);
     }
