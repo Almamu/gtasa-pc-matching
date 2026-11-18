@@ -2383,7 +2383,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CollectParameters(7);
 
         Bool8 bStuckFlag, bUpsideDownFlag, bInWaterFlag;
-        Int8 NumberOfNodesToCheck;
+        Int32 NumberOfNodesToCheck;
 
         bStuckFlag = FALSE;
         if (ScriptParams[3])

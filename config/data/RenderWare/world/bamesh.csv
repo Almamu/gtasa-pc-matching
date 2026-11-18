@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
+8750b0,src/RenderWare/world/bamesh.c,_rcsid,60,00
 c926f0,src/RenderWare/world/bamesh.c,_MeshStatic,8,00

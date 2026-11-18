@@ -3425,27 +3425,58 @@ value}`), `& 0x3ff`. The name is:
   `struct` or a `class` (`U`/`V`) all do: `CReplay::Record` is 0x6f77 as `UCAddressInReplayBuffer@@`, 0x130d as
   `VCAddressInReplayBuffer@@`.
 
-The value is a hash of the text, the same in every file (`?Buffers@CReplay@@2PAY0BIGKA@EA` is 0x9109 alone and in
-replay.cpp); the hash function itself isn't known yet. Its values are below 0x30000, and none of one-at-a-time,
-quickhash (from 0xb170a1bf, `* 0x19660d + 0x3c6ef35f`), `h * 9 + c` (C1XX's string maps), FNV, CRC32, djb2, sdbm, PJW
-or `h * k + c` for k up to 300 gives them modulo any size up to 0x100000 (2026-11-18).
+The value's low 16 bits are the hash C1XX's name table keeps the text under, the same in every file: 10401292 hashes it
+as quickhash does, one-at-a-time but a dword at a time (`h = (h + dword) * 0x401; h ^= h >> 6`, from 0xb170a1bf), then
+the bytes left over as signed chars the same way, then `h = h * 0x19660d + 0x3c6ef35f`, and 1040120e folds it to 16
+bits as `(h ^ h >> 16) & 0xffff` (and takes `h & 0xfff` as the name table's own bucket); the bits above 16 are flags.
+It gives every value of 2,434 names (1 to 12 characters, globals and decorated names: `?Buffers@CReplay@@2PAY0BIGKA@EA`
+0x9109, `?Record@CReplay@@2VCAddressInReplayBuffer@@A` 0x130d). hd45's search missed it for the fold. `bss-order.py
+--hash TEXT` prints a text's value and bucket with no compile (2026-11-18, hd47).
 
 At the end of the file, 104271b7 walks that table bucket by bucket from 0 up, each from its head. A data symbol that
-can be written at once is written to `gl` then; one with an initialiser (`= 0`, `= {0}`, a constructor) goes on a
-list, and the list is gone through after the walk, as many times as it takes, writing each that's ready. C2 lays out
-`.bss` in the order it reads the records. So a file's `.bss` is its plain zero globals in bucket order, then those with
-initialisers in bucket order (a pass of the list each, if they wait on each other), the dynamically initialised ones
-(header constants, `CReplay::PlayerInfo`) among those. A class's own table (kind 1ah) is walked where the class's name
-is in it, by the look of the walk (not tried).
+can be written at once is written to `gl` then; one with an initialiser goes on a list (a circular one, at the walk's
+own stack), which is gone through after the walk, as many times as it takes, writing each that's ready. C2 lays out
+`.bss` in the order it reads the records. So a file's `.bss` is its plain zero globals in bucket order, then the rest:
+statics with `= 0` in definition order (Clock.cpp's fourteen, tried), the dynamically initialised ones (header constants,
+`CReplay::PlayerInfo`) in an order that isn't their buckets' and changes with the definition order of everything
+around them (40 `static const float x = n / H;` give a permutation that's mostly the same for any names, and a few pairs
+swap when the names change): the order C1XX allocated their records in, hashed.
+
+#### The original was built with a precompiled header
+
+That's all without a precompiled header, as build.py compiles. With one, the walk is another, and it's the original's:
+
+- With `/Yu` (even of an empty header, given by `/FI`, made by `/Yc` from a file that includes only it), plain globals
+  and static members come out in reverse definition order, as one chain: `gd, sd, gc, sc, gb, sb, ga, sa` for `S::sa;
+  ga; S::sb; gb; ...`, whatever their buckets. With the class's declaration in the header too, Clock.cpp's statics come
+  out in exactly the reverse of its (and Android's) definitions, the original's order at b70144-b7015f; with CClock in
+  Clock.h, as ours is, all but two do.
+- Every file's header constants come out as the original has them (`MIN_HORIZONTAL_ACCEL`, `HEADER_CONST_1_50`,
+  `HEADER_CONST_100_3_6`, `GAME_ACCELERATION_CONST`, `G_fGravity`, `GAME_VELOCITY_CONST`: Clock, gamelogic and script2
+  checked), which no order of their buckets gives.
+- gamelogic.cpp's statics at 96a890-96a8bb are its definitions reversed too, 76 to 67.
+- The code is the same: Clock.cpp's object differs only in `.debug$S` and the `.bss` order.
+
+So the original's sources were compiled with a precompiled header, and that's what the `.bss` orders that aren't
+bucket order (192 sections in data-coverage.py) come from: of the 181 game files among them, compiled both ways, 162 come
+out closer to the original's order with an empty precompiled header, 102 wholly in it with no change to their source,
+10 the same and 9 further (2026-11-18). `bss-order.py SOURCE --pch` compiles a file that way. What
+the original's header held, and which of its classes were declared in it, decides the rest of the order (Clock.cpp's
+two), so a build with an empty one gets the order right only where the file's definitions are close together.
 
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
-build's map, so an order can be checked against the original's without guessing: the original's sequence has to be
-runs of rising buckets. replay.cpp's isn't with the names it has now. The original has `m_VehiclePoolConversion`
-(258), `m_PedPoolConversion` (34b), the statics at 97fa68-97fadf with placeholder names, `bAllowLookAroundCam` (346),
-`bPlayingBackFromFile` (1e4), `pStoredCam` (314), `Record` (30d), `Buffers` (109), `Mode` (222), then `PlayerInfo`
-(3f7, dynamically initialised): three rising runs, which the list's passes could give if the second and third groups
-have initialisers, or their names or types differ from ours.
+build's map (a static's by its `__local_` name). `--explain` lays out the original's `.bss` of the file, with asm/'s
+labels between what we define: its rising runs of buckets, what of ours would need an initialiser (in the bucket
+model), the range of buckets a name could have at each label we don't define, and the struct/class and file-scope
+variants of a member's name that would fit where its bucket doesn't; `--candidate TEXT` says which labels a name's
+bucket fits. replay.cpp's original order (`m_VehiclePoolConversion`, `m_PedPoolConversion`, the placeholders at
+97fa68-97fadf, `bAllowLookAroundCam`, `bPlayingBackFromFile`, `pStoredCam`, `Record`, `Buffers`, `Mode`, `PlayerInfo`)
+is five runs of buckets; with `--pch` ours is its definitions reversed (`m_VehiclePoolConversion`,
+`m_PedPoolConversion`, `Buffers`, `Record`, `pStoredCam`, `bPlayingBackFromFile`, `bAllowLookAroundCam`, `Mode`), so
+the original defined `Mode`, `Buffers`, `Record`, `pStoredCam`, `bPlayingBackFromFile`, `bAllowLookAroundCam`, the
+placeholders (which nothing names: Android's replay.cpp compiles to nothing, and libGTASA has no CReplay), then
+`m_PedPoolConversion` and `m_VehiclePoolConversion`.
 
 ## Inline copies and function order
 

@@ -5,6 +5,9 @@
 #include "../skin.h"
 #include "skind3d9.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/skin2/d3d9/skind3d9plain.c#13 $";
+
 /* The skin plugin's plain D3D9 pipeline (the SDK's plugin/skin2/d3d9/skind3d9plain.obj in rpskin.lib, which has the
    game's bytes). Android's skinmbrmatfx.cpp is its OpenGL driver's, so only the names and signatures come from it, and
    the bodies come from the asm. */

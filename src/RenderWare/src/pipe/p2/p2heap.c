@@ -4,6 +4,9 @@
 
 #include "../../plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2heap.c#1 $";
+
 /* Static, as in Android and the SDK's p2heap.obj. (#458: the callers reached the asm's copy of
  * HeapFreeBlocksNewEntry through an alias while it was a draft) */
 static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);

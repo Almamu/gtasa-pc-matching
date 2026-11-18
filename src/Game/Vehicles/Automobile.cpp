@@ -3187,7 +3187,7 @@ void CAutomobile::SetupSuspensionLines()
     {
         for (int nSide = 0; nSide < 2; nSide++)
         {
-            for (int16 nLine = 0; nLine < 4; nLine++)
+            for (int nLine = 0; nLine < 4; nLine++)
             {
                 // Android has fMinMult first and fMaxMult = 1.0f - fMinMult. The original's fxch after the fsub needs a
                 // third value on the x87 stack besides the two multipliers: the product's common-subexpression
@@ -6510,12 +6510,13 @@ void CAutomobile::ProcessBuoyancy()
     CVector BuoyancyForce;
     bool bMessingAboutInWater = false;
 
-    // PC throws the colour away and only the calls are left: no conversion to bytes, so floats here
+    // PC throws the colour away and only the calls are left: the conversions to libGTASA's DWARF's uint8 (Red, Green
+    // and Blue, Automobile.cpp 4123-4125) are dead and cl drops them
     const float COLOR_SCALE = 0.45f;
-    float Red = (CTimeCycle::GetAmbientRed_Obj() + CTimeCycle::GetDirectionalRed() * 0.5f) * (COLOR_SCALE * 255.0f);
-    float Green =
+    uint8 Red = (CTimeCycle::GetAmbientRed_Obj() + CTimeCycle::GetDirectionalRed() * 0.5f) * (COLOR_SCALE * 255.0f);
+    uint8 Green =
         (CTimeCycle::GetAmbientGreen_Obj() + CTimeCycle::GetDirectionalGreen() * 0.5f) * (COLOR_SCALE * 255.0f);
-    float Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
+    uint8 Blue = (CTimeCycle::GetAmbientBlue_Obj() + CTimeCycle::GetDirectionalBlue() * 0.5f) * (COLOR_SCALE * 255.0f);
 
     uint8 Alpha = CGeneral::GetRandomNumberInRange(128, 160);
 

@@ -802,9 +802,15 @@ uint32 CReplay::FindSizeOfPacket(uint8 Type)
 // (pMatrix), a block-scope one's don't (even with its address stored in a static pointer), so Right.z's load gets the
 // twelve pMatrix stores as successors (38 + 14 against tx's 37 + 13) and goes first. Right alone at the top matches
 // too. The draft's earlier notes (regions, block ends, brackets, copy orders) are in this file's history.
+// (fm-2895, 2026-11-18) The rule is the pointer's scope, not the function's: Right needs to be declared in the scope
+// that declares pMatrix (or an outer one). The whole body inside one extra block, Right with pFrame and pMatrix,
+// matches; Right in a block round the switch only, in the switch body (case 2 without braces) or in case 2's block
+// beside a block-local copy of pMatrix (propagated away) is the same 5 bytes off. ProcessLookAroundCam's CamPos fits
+// it: declared in pMatrix's block, its loads wait for the stores. pMatrix is used after the switch, so with this
+// switch Right can't go into case 2's block, and its function-scope declaration stays unbacked.
 void sub_45d060()
 {
-    CVector Forward, Up, Right; // FAKEMATCH (#2895): at function scope for Right.z's load order; not backed
+    CVector Forward, Up, Right; // FAKEMATCH (#2895): in pMatrix's scope for Right.z's load order; not backed
     RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
     RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
     switch (unk_97fb30)

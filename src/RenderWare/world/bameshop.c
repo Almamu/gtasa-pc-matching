@@ -867,6 +867,27 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
      `(RwInt32)` casts or `!= NULL && == FALSE` (88 / 36), or `tri ? !used : 0` (246 / 147) don't give it. The function
      top (the zeroed locals, the free lists, the bin heads, before TriStripBinEntryArrayCreate) already matches: the
      first difference is at the pass top, 7598bb. */
+/* (hd46, 2026-11-18) Still 88 / 36, notes.
+   - Three permuters ran side by side for about 85 minutes, about 22,000 variants each, with hd32's natural mutations
+     and hd44's select and `bestSize = 0` moves. Each was scored by masked count first and raw count second. The bases
+     were this draft (88 / 36), the pass-top if/else select (85 / 40) and the chain assigning cacheOffset (83 / 40).
+     None improved on its base. The if/else run's first step went to this draft's 88 / 36, a third of every run's
+     variants scored the base's own count, and nothing went lower.
+   - The inner if/elses' spellings, on all three bases: the if/else with `<=` and its arms swapped compiles to the
+     same bytes. `(a > b) + 1` / `(c <= d)`, `1 + (a > b)` / `!(c > d)`, `?: 2 : 1` / `?: 0 : 1` and their `<=` forms
+     all compile alike, to setg/inc and setle, but are worse: draft 99 / 39, if/else 102 / 39, cacheOffset 114 / 52.
+     They move the pass-top select (the 3 takes ebp, and neg/sbb come first), and don't change the zero.
+     Writing `b < a` for `a > b` is 131 / 75 on all three. So the plain if/else is the arms' form, and it already
+     gives setg/inc and setle.
+   - Android's `> 1` for `>= 2` in the chain's tests: draft 100 / 48, if/else 97 / 52, cacheOffset 95 / 52. The exe
+     has `cmp r, 2; jl`.
+   - The exe's first inner if/else copies its tail (`add; add; [xor]; cmp; setg al; inc eax; jmp 759c46`) into both
+     arms of the last EDGEAVAIL term, whose 0/1 is in eax, the result register. Ours keeps one tail after a join.
+     hd42's forced results (45 / 4) don't list it among what's left, so it most likely follows the colouring and
+     isn't a separate source difference.
+   - libGTASA's DWARF (inlined into TriStripMeshGenerate): bestOffset and currentAttempt are RwInt32, offset and
+     bestSize RwUInt32 as here, and cacheOffset has no location. That fits a cacheOffset copied from bestOffset and
+     propagated away, but doesn't rule out the cacheOffset chain. */
 /* (hd44, 2026-11-18) Still 88 / 36, notes. Android's `bestOffset = 0;` read against the exe, on the pass-top
    if/else select (85 / 40):
    - The exe assigns bestOffset in every arm of the chain. Arm 3 is `xor eax, eax; jmp 759c46`, and the two inner

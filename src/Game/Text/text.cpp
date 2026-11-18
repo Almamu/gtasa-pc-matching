@@ -648,7 +648,7 @@ void CText::Unload(bool8 bKeepMissionText)
         MissionTextData.Unload();
 
         bMissionTextIsLoaded = false;
-        for (Int32 loop = 0; loop < 8; loop++)
+        for (UInt16 loop = 0; loop < 8; loop++)
             LoadedMissionTextName[loop] = 0;
     }
 }
