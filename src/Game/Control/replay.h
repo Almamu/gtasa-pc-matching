@@ -23,7 +23,7 @@ public:
 };
 
 // 0x34 bytes (CReplay::FindSizeOfPacket's size for type 1, and the derived packets' members start there). What each
-// member holds is from sub_45b730, which fills one from a vehicle, and Extract, which puts it back.
+// member holds is from Fill, which fills one from a vehicle, and Extract, which puts it back.
 class CPacketVehicleUpdate
 {
 public:
@@ -49,22 +49,35 @@ public:
     uint8 field_30;  // 0x30: m_vehicleType
     uint8 _pad31[0x3];
 
-    void sub_45b730(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does, after Extract, which puts it back (was sub_45b730)
+    void Fill(CVehicle *pVehicle, uint8 Index);
     void Extract(CVehicle *pVehicle, float Interpolation);
     // The packets of the other vehicle types are this one with members after it, and these fill and extract them. Their
     // classes have no names, so the functions are declared here and reach those members by offset.
-    void sub_45BF70(CVehicle *pVehicle, uint8 Index);
-    void sub_45BF80(CVehicle *pVehicle, float Interpolation);
-    void sub_45bf90(CVehicle *pVehicle, uint8 Index);
-    void sub_45bff0(CVehicle *pVehicle, float Interpolation);
-    void sub_45c070(CVehicle *pVehicle, uint8 Index);
-    void sub_45c0d0(CVehicle *pVehicle, float Interpolation);
-    void sub_45C150(CVehicle *pVehicle, uint8 Index);
-    void sub_45C180(CVehicle *pVehicle, float Interpolation);
-    void sub_45C1B0(CVehicle *pVehicle, uint8 Index);
-    void sub_45C1E0(CVehicle *pVehicle, float Interpolation);
-    void sub_45cd10(CVehicle *pVehicle, uint8 Index);
-    void sub_45cdb0(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a car (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45BF70)
+    void FillCar(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a car (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45BF80)
+    void ExtractCar(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a BMX (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45bf90)
+    void FillBmx(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a BMX (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45bff0)
+    void ExtractBmx(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a bike (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45c070)
+    void FillBike(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a bike (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45c0d0)
+    void ExtractBike(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a plane (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45C150)
+    void FillPlane(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a plane (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45C180)
+    void ExtractPlane(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a heli (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45C1B0)
+    void FillHeli(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a heli (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45C1E0)
+    void ExtractHeli(CVehicle *pVehicle, float Interpolation);
+    // real name unknown: named from what it does for a train (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45cd10)
+    void FillTrain(CVehicle *pVehicle, uint8 Index);
+    // real name unknown: named from what it does for a train (RecordThisFrame's dispatch; each Extract is its Fill's neighbour) (was sub_45cdb0)
+    void ExtractTrain(CVehicle *pVehicle, float Interpolation);
 };
 
 // 8 bytes, type 3
@@ -78,7 +91,7 @@ public:
     uint8 _pad5[0x3];
 };
 
-// 0x78 bytes, type 19: the player's clothes, as sub_45c750 fills it from a CPedClothesDesc and sub_45c7d0 puts it back
+// 0x78 bytes, type 19: the player's clothes, as StorePlayerClothes fills it from a CPedClothesDesc and RestorePlayerClothes puts it back
 class CPacketPlayerClothes
 {
 public:

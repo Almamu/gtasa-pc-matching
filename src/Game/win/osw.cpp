@@ -3088,7 +3088,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
                     CCutsceneMgr::SkipCutscene();
                 }
 
-                FrontEndMenuManager.sub_57C5E0();
+                FrontEndMenuManager.DisplayNoCDScreen();
 
                 while (true)
                 {
@@ -3105,7 +3105,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
                         break;
                     }
 
-                    FrontEndMenuManager.sub_57C5E0();
+                    FrontEndMenuManager.DisplayNoCDScreen();
                 }
             }
         }

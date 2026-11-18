@@ -4,7 +4,8 @@
 // before Camera.h's MAX_HORIZ_MOUSE_ACCEL, which comes before handlingMgr.h's constants (AudioEngine.h brings that): any
 // other order leaves padding after the last of them before ControllerActionsAvailableOnFoot, and the data check of
 // 84ee60 or 84eea0 (#383) fails
-const int32 unk_865588 = 6;
+// real name unknown: named from its use: the first thing CMenuManager::SaveSettings writes (was unk_865588)
+const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/Camera.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -175,7 +176,7 @@ void CMenuManager::CentreMousePointer()
 }
 
 // PC only: MainWndProc calls it on FrontEndMenuManager while it waits for the CD, until Esc quits the game
-void CMenuManager::sub_57C5E0()
+void CMenuManager::DisplayNoCDScreen()
 {
     DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 0);
 
@@ -208,7 +209,7 @@ void CMenuManager::SaveSettings()
 
     if (fid)
     {
-        CFileMgr::Write(fid, (char *)&unk_865588, 4);
+        CFileMgr::Write(fid, (char *)&SETTINGS_FILE_VERSION, 4);
         ControlsManager.SaveSettings(fid);
         CFileMgr::Write(fid, (char *)&CCamera::m_fMouseAccelHorzntl, 4);
         CFileMgr::Write(fid, (char *)&MousePointerStateHelper.m_bUpAndDownInverted, 1);
