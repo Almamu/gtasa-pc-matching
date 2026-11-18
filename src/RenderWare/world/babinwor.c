@@ -668,24 +668,22 @@ fail:
    (vc6rot's rothook) take three round-robin turns per subtree arm: `lea eax, &version`, the bad-version error block's
    `lea ecx`, then the flags push in edx. So every arm has its own RWERROR, which VC6 walks between the version test
    and the read, and the cross-jumper then keeps only the last copy (in the right plane arm, where the SDK has it).
-   VC6 walks a `||` test's then-block after the code that follows it; one inlined test keeps it inline. The left
+   VC6 walks a `||` test's then-block after the code that follows it; a test of one value keeps it inline. The left
    world arm's store and test stay apart from the left plane arm's (`jne right; jmp fail`) only with an empty
    then-arm (asm22's find). The arms' FindChunk failures are as before: the left plane arm returns NULL, the others
    go to the cleanup. */
-/* FAKEMATCH (#2864): invented helper. The SDK object needs each arm's bad-version block walked ahead of the read,
-   which VC6 does for one test but not for a `||` written in the arm (or `&&`, nested ifs, an else arm or a ?:). The
-   function's first version check keeps the `||` (with the helper there it's 128 off). */
-static RwBool VersionBad(RwUInt32 version)
-{
-    return (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
-}
-
 static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwUInt32 flags)
 {
     RwUInt32 size;
     RwUInt32 version;
     _rpPlaneSector ps;
     RpPlaneSector *planeSector;
+    /* FAKEMATCH (#2864): the subtree arms' version tests go through this flag. The SDK object needs each arm's
+       bad-version block walked ahead of the read, which VC6 does when the `||` is a value (this flag, or an inlined
+       helper, or `if ((... || ...) != FALSE)`) but not for a `||` tested in the arm (or `&&`, nested ifs, an else arm,
+       an else-if after the FindChunk test or a ?:). The function's first version check keeps the plain `||` (with the
+       flag there too it's 536 bytes off). */
+    RwBool badVersion;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
     {
@@ -733,7 +731,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if (VersionBad(version))
+        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
+        if (badVersion)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -757,7 +756,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             return NULL;
         }
 
-        if (VersionBad(version))
+        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
+        if (badVersion)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -778,7 +778,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if (VersionBad(version))
+        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
+        if (badVersion)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;
@@ -793,7 +794,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             goto fail;
         }
 
-        if (VersionBad(version))
+        badVersion = (version < rwLIBRARYBASEVERSION) || (version > rwLIBRARYCURRENTVERSION);
+        if (badVersion)
         {
             RWERROR((E_RW_BADVERSION));
             goto fail;

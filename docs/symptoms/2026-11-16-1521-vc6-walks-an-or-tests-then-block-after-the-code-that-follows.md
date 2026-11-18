@@ -10,8 +10,9 @@ then-block only after the statements that follow the `if`, so its pick comes aft
 into one, but each copy has already taken its turn, so where the SDK object's turns sit tells you where the blocks were
 walked.
 
-**Try:** if the SDK object needs the block walked first, put the condition in a static function VC6 inlines
-(`if (VersionBad(version))`) and tag it. A `goto` into the second of two single-comparison ifs gives the same bytes.
+**Try:** if the SDK object needs the block walked first, make the `||` a value: set a local flag to it and test the
+flag (`badVersion = (a) || (b); if (badVersion)`), and tag it. An inlined static helper returning the `||`, or
+`if ((a || b) != FALSE)`, give the same bytes; an else-if after the test before it doesn't (fm-2864). A `goto` into the second of two single-comparison ifs gives the same bytes.
 Two plain ifs, one per comparison, walk two blocks and take two turns. In PlaneSectorStreamRead (763310, FAKEMATCH
 #2864) each of the four subtree arms needed its bad-version RWERROR walked between the version test and the read
 (`lea eax, &version`, then the error block's `lea ecx`, then the flags push in edx). That took it from 71 lines to 53,
