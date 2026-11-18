@@ -1042,6 +1042,16 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
     }
 }
 
+// (fm-2748b, 2026-11-18) Still both FAKEMATCHes. The logging compiler's commute lines show what the dead read does: it
+// gives CamPos.y and .z the locals pool's freed numbers $24 and $26, under the target's $556 and $558, so the target's
+// members rank first; without it they're $559 and $561 (CamPos.x is $491 against the target's $489 either way, which
+// is the original's order already). So the original referred to CamPos.y and .z, but not x, ahead of the `+=`, or
+// split them earlier. Not it, without the dead read (masked count, 6 without it): CamPos copied member by member in
+// either order (85, 91), `CVector CamPos(Offset.x, Offset.y, Offset.z)` (74), the sums member by member from Offset
+// (55), the target built first and Offset added (96), `CamPos.c += unk_...` in x,y,z (8), y,z,x (11) or z,y,x (10)
+// order, `+= CVector(...) * 1.0f` (6). The declarations: Dir declared with the other three at the top and `CamPos +=
+// Dir * 0.25f` (66, the frame), Dir at the top with `Dir *= 0.25f` (37), Up at its first use (59), Dir initialised
+// in its declaration (115).
 // Matched (asm13, 2026-11-16) with asm11's second reading, `Dir *= 0.25f; CamPos += Dir;`, and Forward, Up and Right
 // declared at the top of the block (FAKEMATCH #2748, with asm8's dead CamPos read). Dir's 9 references put its slot
 // ahead of Forward's and Right's, and the first block's FindPlayerCoors temporary ($T88036 in that log) then fell into
