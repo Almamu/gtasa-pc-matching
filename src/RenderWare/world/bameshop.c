@@ -5,6 +5,9 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+/* The file's RCS id, which rpworld.lib's bameshop.obj has as _rcsid at .rdata+0 and the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bameshop.c#1 $";
+
 /* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID,
  * as in bamatlst.c */
 #define rwPLUGIN_ID rwID_WORLDPLUGIN
@@ -770,6 +773,15 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
    With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
    `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
+/* (hd31, 2026-11-18) Still 88 / 36. Nothing outside this function's body moves it. Our object and rpworld.lib's
+   bameshop.obj have the same symbol table, entry for entry: .data's testFrame and MeshopStatic, every function in the
+   same order with the same storage class, the same externals first referenced at the same places, the same __real
+   constant and no COMDATs. The only differences were the SDK's _rcsid (.rdata+0, now above, with the exe's bytes)
+   and our .drectve, as the SDK was built with /Zl. The compile records are byte for byte the same (/G5, C, same C1
+   and C2), and /Zl gives the same bytes. The logging VC6's `constants` line for this function has only value
+   constants, all of them referenced, and no symbol: so no declaration count can move it. Measured, all 88 / 36: 0 to
+   63 extern pads ahead of the file, 40 extern variables and functions, 20 static functions defined ahead of it, and
+   the prototype list removed. What's left is in the body. */
 /* (hd29, 2026-11-18) Still 88 / 36. The SDK's own bameshop.obj (rpworld.lib) is this function's bytes, all 0x900 of
    them with relocations masked, so it can't say anything the exe doesn't. Its compile record gives the same tools as
    deps/vc6 (front end 12.00.8867, back end 9044), and it carries no locals: its .debug$S is just the object's name
