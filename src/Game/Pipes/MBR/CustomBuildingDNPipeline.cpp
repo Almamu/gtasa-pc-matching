@@ -446,11 +446,11 @@ void sub_5D6410(RpAtomic *pAtomic)
         AmbientSaturated.alpha = 1.0f;
 
         RwBool bLighting = _rwD3D9LightDirectionalEnable(pDirect);
-        _rwD3D9LightsEnable(bLighting, 1);
+        _rwD3D9LightsEnable(bLighting, rpATOMIC);
     }
     else
     {
-        _rwD3D9LightsEnable(FALSE, 1);
+        _rwD3D9LightsEnable(FALSE, rpATOMIC);
         RwD3D9SetRenderState(D3DRS_AMBIENT, 0);
     }
 }
@@ -911,11 +911,11 @@ RwBool CCustomBuildingDNPipeline::ExtraVertColourPluginAttach()
     ms_extraVertColourPluginOffset = -1;
 
     ms_extraVertColourPluginOffset =
-        RpGeometryRegisterPlugin(sizeof(CDNGeomExtension), 0x253F2F9, pluginExtraVertColourConstructorCB,
-                                 pluginExtraVertColourDestructorCB, NULL);
+        RpGeometryRegisterPlugin(sizeof(CDNGeomExtension), rwID_EXTRAVERTCOLOURPLUGIN,
+                                 pluginExtraVertColourConstructorCB, pluginExtraVertColourDestructorCB, NULL);
     if (ms_extraVertColourPluginOffset != -1)
     {
-        if (RpGeometryRegisterPluginStream(0x253F2F9, pluginExtraVertColourStreamReadCB,
+        if (RpGeometryRegisterPluginStream(rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourStreamReadCB,
                                            pluginExtraVertColourStreamWriteCB, pluginExtraVertColourStreamGetSizeCB) < 0)
             ms_extraVertColourPluginOffset = -1;
     }

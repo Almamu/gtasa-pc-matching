@@ -5,8 +5,9 @@
 
 #include "../../Core/dma.h"
 
-// the pipeline's ID (GetPipelineID) (name ours, not the original's (unconfirmed))
+// the pipeline's ID (GetPipelineID) and its plugin's (names ours, not the original's (unconfirmed))
 #define CUSTOM_BUILDING_DN_PIPE_ID 0x53F20098
+#define rwID_EXTRAVERTCOLOURPLUGIN 0x253F2F9
 
 struct CDNGeomExtension
 {
