@@ -1194,6 +1194,29 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd35, 2026-11-18) Unchanged (1/1), notes. The priorities forced in a scratch cl 13 C2 (a hook on the sorted insert,
+// 107270f9, that sets a range's +0Ch), on Android's plain getters at both sites (67/64 stock), first colouring only:
+// - water $T (9 -> 13), gravity $T (12 -> 13) and pAnim (30 -> 31): 0 lines, 0 bytes, with nothing else changed. pAnim
+//   at 30 with its order 416 (over tv1778's 415) does it too. So the theory is right and complete.
+// - One short: water 12 (or 10) with the other two is 10/3; gravity 12, even with order 800, 7/5; pAnim 30 with order
+//   132 67/64; water and pAnim alone 7/5, gravity and pAnim alone 10/3. Each must beat the exception state's tv0 (id
+//   29, 13, order 0) and pAnim tv1778.
+// - The other route: tv0 forced to 9 or less, with pAnim 31, is 0 too (10 is 10/3), with the two pointers at 9 and 12.
+// Where each priority comes from, from a second hook on the priority pass (block 10725dc4, uses 107258b9/107258d8,
+// live 10725e0c), every block weight 1:
+// - water $T, 9: +4 in each arm of fMinHeight's GetPosition select (2 ranges each, the pointer and m_pMat or
+//   pVehicle), +4 in its use block (GetHeightAboveRoad's call to FindZCoorForPed's, 2 ranges), -2 -1 -0 for the three blocks of
+//   GetRight's select it lives through. 13 needs one more range in each def arm (+2 +2), or two more in the use block.
+// - gravity $T, 12: +4 in each of the else arm's three blocks (both select arms and the load, 2 ranges each). One
+//   more range in any of them gives 14.
+// - tv0 (the state 4), 13: +7 in the matCar block and +7 in the matNew block (7 ranges each, one reference), -1 for a
+//   block it lives through. 9 would take two ranges fewer in both blocks.
+// - pAnim, 30: +12 +8 +4 +4 +12 +4 +40 +14 +8 +4 +6 +8 +4 +4 +6 +10 +16 +28 +16 against 130 lost in the live
+//   blocks, the select blocks at fMinHeight (-2 -2 -2 -1 -0 -2) and in the gravity arm (-2 -2 -2) among them.
+// Swept with the logs (raw count, then the water/gravity/pAnim priorities): GetHeightAboveRoad or the GetRight
+// product first in fMinHeight (169, 173; water stays 9), a CEntity cast or a const CVehicle * (67, unchanged),
+// fMinHeight declared then assigned (67), and in the gravity arm a whole `vecOffset = CVector(x, y, GetPosition().z)`
+// (128: gravity 16 but pAnim 28), `GetMoveSpeed().z =` (74) and a CEntity cast (67). None supplies them.
 // (hd34, 2026-11-18) Unchanged (1/1), notes. The gravity block's else arm under VC10 against Steam's 677940, stack
 // offsets masked. Steam's arm is `fstp st(1); lea eax, [ecx + 30h]; fstp [edx + 4Ch]; test ecx, ecx; jne; lea eax,
 // [edx + 4]; fld [eax + 8]`: the select's default address comes before the speed store, and the null test after it.
