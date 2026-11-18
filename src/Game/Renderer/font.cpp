@@ -25,12 +25,42 @@ public:
     static void FlushSpriteBuffer();
 };
 
+// The DWARF's anonymous enums (font.h:24 and font.h:161), as Android's font.h has them: the sub-font
+// CFontDetails::ExtraFont selects, and the button icons PS2Symbol selects (the `~u~`, `~x~`... tokens). Here, not in
+// font.h, which many units read: a header's enumerators renumber the count-fragile functions of the units that read it
+enum
+{
+    SUBFONT_NOT_USED,
+    SUBFONT_STANDARD,
+    SUBFONT_LETTERS_ONLY,
+};
+
+enum
+{
+    FO_PS2_NONE,
+    FO_PS2_DPAD_UP,
+    FO_PS2_DPAD_DOWN,
+    FO_PS2_DPAD_LEFT,
+    FO_PS2_DPAD_RIGHT,
+    FO_PS2_CROSS,
+    FO_PS2_CIRCLE,
+    FO_PS2_SQUARE,
+    FO_PS2_TRIANGLE,
+    FO_PS2_L1,
+    FO_PS2_L2,
+    FO_PS2_L3,
+    FO_PS2_R1,
+    FO_PS2_R2,
+    FO_PS2_R3,
+    FO_MAX_PS2_SYMBOLS,
+};
+
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
 CFontDetails CFont::Details;
 CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[2];
-CSprite2d CFont::PS2Sprite[15];
+CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 
 extern "C" UInt16 foreign_table[128];
 
@@ -155,17 +185,17 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     edge = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
     switch (CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
     {
-    case 3:
-        new_font = 1;
-        extrafont = 1;
+    case FO_FONT_STYLE_HEADING:
+        new_font = FO_FONT_STYLE_STANDARD;
+        extrafont = SUBFONT_STANDARD;
         break;
-    case 2:
-        new_font = 0;
-        extrafont = 2;
+    case FO_FONT_STYLE_SPACEAGE:
+        new_font = FO_FONT_STYLE_BANK;
+        extrafont = SUBFONT_LETTERS_ONLY;
         break;
     default:
         new_font = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
-        extrafont = 0;
+        extrafont = SUBFONT_NOT_USED;
         break;
     }
 
@@ -275,7 +305,7 @@ void CFont::InitPerFrame()
 {
     SetDropShadowPosition(0);
     NewLine = false;
-    PS2Symbol = 0;
+    PS2Symbol = FO_PS2_NONE;
     RenderState.Style = -1;
     pFontBufferPosn = fontBuffer;
     CSprite::InitSpriteBuffer();
@@ -319,7 +349,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
         Texx = Character & 0xF;
         Texx = Texx / 16.0f;
 
-        if (RenderState.Style == 0 || RenderState.Style == 1)
+        if (RenderState.Style == FO_FONT_STYLE_BANK || RenderState.Style == FO_FONT_STYLE_STANDARD)
         {
             Texy = Texy / 12.8;
             if (!CharacterIsSpace && RenderState.Slope == 0.0f)
@@ -467,7 +497,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
 
     while (*pNewStringChars != '\0' && *pNewStringChars)
     {
-        PS2Symbol = 0;
+        PS2Symbol = FO_PS2_NONE;
 
         float WordWidth = GetStringWidth(pNewStringChars, false, false);
 
@@ -590,7 +620,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
         }
 
         if (PS2Symbol)
-            PS2Symbol = 0;
+            PS2Symbol = FO_PS2_NONE;
     }
 
     if (PrintTheString)
@@ -786,22 +816,22 @@ void CFont::SetScale(float fWidth, float fHeight)
     Details.ScaleY = fHeight;
 }
 
-// One case per language, 1 to 4, each with its own body: the jump table has four entries
+// One case per language, French to Spanish, each with its own body: the jump table has four entries
 // that go to one block, which cases sharing a body don't give (they compile to a range check)
 void CFont::SetScaleLang(float fWidth, float fHeight)
 {
     switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
     {
-    case 1:
+    case LANGUAGE_FRENCH:
         fWidth *= 0.8f;
         break;
-    case 2:
+    case LANGUAGE_GERMAN:
         fWidth *= 0.8f;
         break;
-    case 3:
+    case LANGUAGE_ITALIAN:
         fWidth *= 0.8f;
         break;
-    case 4:
+    case LANGUAGE_SPANISH:
         fWidth *= 0.8f;
         break;
     }
@@ -838,17 +868,17 @@ void CFont::SetFontStyle(uint8 NewStyle)
 {
     switch (NewStyle)
     {
-    case 2:
-        Details.Style = 0;
-        Details.ExtraFont = 2;
+    case FO_FONT_STYLE_SPACEAGE:
+        Details.Style = FO_FONT_STYLE_BANK;
+        Details.ExtraFont = SUBFONT_LETTERS_ONLY;
         break;
-    case 3:
-        Details.Style = 1;
-        Details.ExtraFont = 1;
+    case FO_FONT_STYLE_HEADING:
+        Details.Style = FO_FONT_STYLE_STANDARD;
+        Details.ExtraFont = SUBFONT_STANDARD;
         break;
     default:
         Details.Style = NewStyle;
-        Details.ExtraFont = 0;
+        Details.ExtraFont = SUBFONT_NOT_USED;
         break;
     }
 }
@@ -925,15 +955,15 @@ void CFont::SetOrientation(uint8 orientation)
 {
     switch (orientation)
     {
-    case 0:
+    case FO_CENTRE:
         Details.Centre = true;
         Details.RightJustify = false;
         break;
-    case 1:
+    case FO_LEFT:
         Details.Centre = false;
         Details.RightJustify = false;
         break;
-    case 2:
+    case FO_RIGHT:
         Details.Centre = false;
         Details.RightJustify = true;
         break;
@@ -997,7 +1027,7 @@ void CFont::RenderFontBuffer()
             pBufferPosn += sizeof(CFontRenderState);
         }
 
-        PS2Symbol = 0;
+        PS2Symbol = FO_PS2_NONE;
 
         while (*pBufferPosn == '~' && !PS2Symbol)
         {
@@ -1035,7 +1065,7 @@ void CFont::RenderFontBuffer()
 
         if (PS2Symbol)
         {
-            PS2Symbol = 0;
+            PS2Symbol = FO_PS2_NONE;
             Sprite[RenderState.Style].SetRenderState();
         }
     }
@@ -1158,7 +1188,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
                 ColourInUse = Details.Color;
             }
 
-            PS2Symbol = 0;
+            PS2Symbol = FO_PS2_NONE;
 
             while (pCharacterStart != pTokenEnd)
                 *pFontBufferPosn++ = *pCharacterStart++;
@@ -1190,28 +1220,28 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
     case 'R':
     case 'r':
         if (!shadow)
-            color = HudColour.GetRGB(0, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'G':
     case 'g':
         if (!shadow)
-            color = HudColour.GetRGB(1, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'B':
     case 'b':
         if (!shadow)
-            color = HudColour.GetRGB(2, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'W':
     case 'w':
         if (!shadow)
-            color = HudColour.GetRGB(4, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
@@ -1236,83 +1266,83 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
     case 'Y':
     case 'y':
         if (!shadow)
-            color = HudColour.GetRGB(11, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'P':
     case 'p':
         if (!shadow)
-            color = HudColour.GetRGB(7, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'l':
         if (!shadow)
-            color = HudColour.GetRGB(5, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'S':
     case 's':
         if (!shadow)
-            color = HudColour.GetRGB(4, color.alpha);
+            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
         if (latest_token)
             *latest_token = *pCharacters;
         break;
     case 'Q':
     case 'q':
-        PS2Symbol = 7;
+        PS2Symbol = FO_PS2_SQUARE;
         break;
     case 'T':
     case 't':
-        PS2Symbol = 8;
+        PS2Symbol = FO_PS2_TRIANGLE;
         break;
     case 'O':
     case 'o':
-        PS2Symbol = 6;
+        PS2Symbol = FO_PS2_CIRCLE;
         break;
     case 'X':
     case 'x':
-        PS2Symbol = 5;
+        PS2Symbol = FO_PS2_CROSS;
         break;
     case '<':
-        PS2Symbol = 3;
+        PS2Symbol = FO_PS2_DPAD_LEFT;
         break;
     case '>':
-        PS2Symbol = 4;
+        PS2Symbol = FO_PS2_DPAD_RIGHT;
         break;
     case 'U':
     case 'u':
-        PS2Symbol = 1;
+        PS2Symbol = FO_PS2_DPAD_UP;
         break;
     case 'D':
     case 'd':
-        PS2Symbol = 2;
+        PS2Symbol = FO_PS2_DPAD_DOWN;
         break;
     case 'K':
     case 'k':
-        PS2Symbol = 9;
+        PS2Symbol = FO_PS2_L1;
         break;
     case 'M':
     case 'm':
-        PS2Symbol = 10;
+        PS2Symbol = FO_PS2_L2;
         break;
     case 'A':
     case 'a':
-        PS2Symbol = 11;
+        PS2Symbol = FO_PS2_L3;
         break;
     case 'J':
     case 'j':
-        PS2Symbol = 12;
+        PS2Symbol = FO_PS2_R1;
         break;
     case 'V':
     case 'v':
-        PS2Symbol = 13;
+        PS2Symbol = FO_PS2_R2;
         break;
     case 'C':
     case 'c':
-        PS2Symbol = 14;
+        PS2Symbol = FO_PS2_R3;
         break;
     case 'N':
     case 'n':
