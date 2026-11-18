@@ -106,7 +106,7 @@ void CPickups::Init()
 
 Int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
 {
-    return CWeaponInfo::GetWeaponInfo(WeaponType, 1)->GetModelId();
+    return CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetModelId();
 }
 
 Int32 CPickups::GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value,
@@ -316,7 +316,7 @@ Int32 CPickups::GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UIn
         return -1;
 
     aPickUps[FreeSlot].Type = Type;
-    aPickUps[FreeSlot].State = PICKUP_STATE_ON;
+    aPickUps[FreeSlot].State = PUSTATE_ON;
     aPickUps[FreeSlot].MonetaryValue = ArgMonetaryValue;
     aPickUps[FreeSlot].MoneyPerDay = ArgMoneyPerDay;
     aPickUps[FreeSlot].CurrentValue = 0.0f;
@@ -443,19 +443,19 @@ void CPickups::PickedUpOyster()
     // stats 243 OYSTERS_COLLECTED and 244 TOTAL_OYSTERS
     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
 
-    CStats::IncrementStat(243, 1.0f);
+    CStats::IncrementStat(OYSTERS_COLLECTED, 1.0f);
 
     CWorld::Players[0].Score += 100;
 
-    if (CStats::GetStatValue(243) == CStats::GetStatValue(244))
+    if (CStats::GetStatValue(OYSTERS_COLLECTED) == CStats::GetStatValue(TOTAL_OYSTERS))
     {
         CGarages::TriggerMessage("OY_ALL", -1, 5000, -1);
         CWorld::Players[0].Score += 100000;
     }
     else
     {
-        CGarages::TriggerMessage("OY_ONE", CStats::GetStatValue(243), 5000,
-                                 CStats::GetStatValue(244));
+        CGarages::TriggerMessage("OY_ONE", CStats::GetStatValue(OYSTERS_COLLECTED), 5000,
+                                 CStats::GetStatValue(TOTAL_OYSTERS));
     }
 }
 
@@ -464,20 +464,20 @@ void CPickups::PickedUpHorseShoe()
     // stats 241 HORSESHOES_COLLECTED, 242 TOTAL_HORSESHOES and 233 LUCK
     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
 
-    CStats::IncrementStat(241, 1.0f);
-    CStats::IncrementStat(233, 1000.0f / CStats::GetStatValue(242));
+    CStats::IncrementStat(HORSESHOES_COLLECTED, 1.0f);
+    CStats::IncrementStat(LUCK, 1000.0f / CStats::GetStatValue(TOTAL_HORSESHOES));
 
     CWorld::Players[0].Score += 100;
 
-    if (CStats::GetStatValue(241) == CStats::GetStatValue(242))
+    if (CStats::GetStatValue(HORSESHOES_COLLECTED) == CStats::GetStatValue(TOTAL_HORSESHOES))
     {
         CGarages::TriggerMessage("HO_ALL", -1, 5000, -1);
         CWorld::Players[0].Score += 100000;
     }
     else
     {
-        CGarages::TriggerMessage("HO_ONE", CStats::GetStatValue(241), 5000,
-                                 CStats::GetStatValue(242));
+        CGarages::TriggerMessage("HO_ONE", CStats::GetStatValue(HORSESHOES_COLLECTED), 5000,
+                                 CStats::GetStatValue(TOTAL_HORSESHOES));
     }
 }
 
@@ -491,7 +491,7 @@ void CPickup::Remove()
     CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
     GetRidOfObjects();
     Type = PICKUP_NONE;
-    State = PICKUP_STATE_OFF;
+    State = PUSTATE_OFF;
 }
 
 void CPickups::RemoveMissionPickUps()
@@ -590,16 +590,16 @@ void CPickups::PictureTaken()
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_COLLECTABLE1, 0.0f, 1.0f);
 
         // stats 231 SNAPSHOTS_TAKEN and 232 TOTAL_SNAPSHOTS
-        CStats::IncrementStat(231, 1.0f);
+        CStats::IncrementStat(SNAPSHOTS_TAKEN, 1.0f);
 
-        if (CStats::GetStatValue(231) == CStats::GetStatValue(232))
+        if (CStats::GetStatValue(SNAPSHOTS_TAKEN) == CStats::GetStatValue(TOTAL_SNAPSHOTS))
         {
             CGarages::TriggerMessage("SN_ALL", -1, 5000, -1);
             CWorld::Players[CWorld::PlayerInFocus].Score += 100000;
         }
         else
         {
-            CGarages::TriggerMessage("SN_ONE", CStats::GetStatValue(231), 5000, CStats::GetStatValue(232));
+            CGarages::TriggerMessage("SN_ONE", CStats::GetStatValue(SNAPSHOTS_TAKEN), 5000, CStats::GetStatValue(TOTAL_SNAPSHOTS));
         }
     }
 }
@@ -619,7 +619,7 @@ void CPickups::Update()
             if (aPickUps[Index].IsPickUpCloseEnoughForObjects())
             {
                 aPickUps[Index].bIsPickupNearby = true;
-                if (aPickUps[Index].State == PICKUP_STATE_ON && !aPickUps[Index].pObject)
+                if (aPickUps[Index].State == PUSTATE_ON && !aPickUps[Index].pObject)
                 {
                     aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject, -1);
                     if (aPickUps[Index].pObject)
@@ -1268,7 +1268,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
         }
     }
 
-    if (State == PICKUP_STATE_ON)
+    if (State == PUSTATE_ON)
     {
         if (pObject == NULL)
         {
@@ -1618,7 +1618,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
 
                             ReturnValue = true;
                             GetRidOfObjects();
-                            State = PICKUP_STATE_OFF;
+                            State = PUSTATE_OFF;
                             break;
                         case PICKUP_ONCE:
                         case PICKUP_ONCE_TIMEOUT:
@@ -1734,7 +1734,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                 }
             }
 
-            if (State == PICKUP_STATE_ON)
+            if (State == PUSTATE_ON)
             {
                 if ((Type == PICKUP_ONCE_TIMEOUT || Type == PICKUP_ONCE_TIMEOUT_SLOW || Type == PICKUP_MONEY) &&
                     CTimer::GetTimeInMilliseconds() > RegenerationTime)
@@ -1754,7 +1754,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
             if (pObject)
             {
                 CWorld::Add(pObject);
-                State = PICKUP_STATE_ON;
+                State = PUSTATE_ON;
             }
         }
     }
