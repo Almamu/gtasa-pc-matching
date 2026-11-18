@@ -3097,8 +3097,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
             CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL);
 
-            CVector vecLandSpeed;
-            vecLandSpeed = m_vecMoveSpeed;
+            CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
@@ -3140,7 +3139,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     GetPedIntelligence()->AddEvent(event, false);
                 }
             }
-            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < CTimer::GetTimeStep() * -0.016f &&
+            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < -0.016f * CTimer::GetTimeStep() &&
                      m_pMyVehicle != pEntity)
             {
                 CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2,
