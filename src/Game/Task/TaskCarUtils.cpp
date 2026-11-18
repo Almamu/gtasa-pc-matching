@@ -1194,6 +1194,13 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd28, 2026-11-18) Unchanged (1/1), notes. On Android's plain getters (67/64), none of these moves the water
+// pointer from 9, the gravity one from 12 or pAnim from 30: a named `CVector vecDiff` for fSidePos's difference (89),
+// `fMinHeight - 0.5f > vecRoadHeight.z` (67), fOriginalHeight ahead of fSidePos (87), FindZCoorForPed's result in an
+// empty `if` (74), `bIsInWater == false` (67), and eight valued pad locals instead of six (67). On hd16's form: a
+// GetRight() CVector named before the select is 17, named after it 7, still with the eax store (the select's `!m`
+// then-arm still dominates GetRight's null path), GetRight in an if/else of its own around the null address 236, and
+// the water z as `(m ? m->GetTranslate() : m_transform.GetTranslate()).z` 16 (its $T is 9 as well).
 // (hd25, 2026-11-18) Unchanged (1/1), notes. Android's plain getter at both sites (first colouring, logging cl):
 // rank-drafts 67/64. The water pointer ($T, order 596) is 9 and the gravity one (order 704) 12, against the
 // exception state's tv0 at 13, and pAnim drops to 30, tied with tv1778 (30, order 415 > 132), so the old ebx/ebp
