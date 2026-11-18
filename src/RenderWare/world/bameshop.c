@@ -898,6 +898,14 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
    With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
    `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
+/* (hd28, 2026-11-18) Still 88 / 36. With the if/else select at the pass top (85 / 40, the exe's `neg; sbb; and ebp,
+   -3; add ebp, 3` with currentAttempt's home at [esp + 34h], which the exe shares with bestOffset's home from the
+   join on), these give that form's bytes: bestOffset declared in the else block (before or after `source`),
+   offset and cacheOffset there too, `currentAttempt, bestOffset` swapped, bestOffset RwUInt32, bestSize ahead of the
+   select, and `if (!preprocess)` with the arms swapped. The pass-top `?:` (84 / 41) keeps a spilled temporary of its
+   own (`mov [esp + 3ch], eax; mov ecx, [esp + 3ch]; mov [esp + 40h], ecx`), which the if/else doesn't, and there the
+   zero takes ebp. What's left on the if/else is hd17's: the zero in ecx through the first EDGEAVAIL pair and
+   bestOffset in eax in the arms. */
 /* (hd17, 2026-11-18) Still 88 / 36. The inlining is not what differs. In the logging VC6's log this function is 2772
    nodes, and its only expanded callee is TriStripBinEntryArrayDestroy (158, go=1 against a budget of 5544).
    TriStripBinEntryArrayCreate (365), TriStripMarkTriUsed (546) and TriStripFollow (789) have no caller lines: each is
