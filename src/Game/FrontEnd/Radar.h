@@ -9,6 +9,20 @@
 // 175 here, against Android's 250 (the name is ours)
 #define NUM_RADAR_TRACES 175
 
+// the radar map's tiles per side (gRadarTextures holds RADAR_NUM_TILES * RADAR_NUM_TILES); name Android's, not the
+// original's (unconfirmed)
+#define RADAR_NUM_TILES 12
+
+// sRadarTrace::nColour's indices (CRadar::GetRadarTraceColour; 5 and 6 repeat red and blue): names Android's, not the
+// original's (unconfirmed). Any other value is an RGBA colour
+#define BLIP_COLOUR_RED 0
+#define BLIP_COLOUR_GREEN 1
+#define BLIP_COLOUR_BLUE 2
+#define BLIP_COLOUR_WHITE 3
+#define BLIP_COLOUR_YELLOW 4
+#define BLIP_COLOUR_THREAT 7  // red, or blue for a friendly blip
+#define BLIP_COLOUR_DESTINATION 8
+
 class CEntryExit;
 class CRGBA;
 class CSprite2d;

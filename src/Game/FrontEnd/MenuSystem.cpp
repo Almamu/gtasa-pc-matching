@@ -2,6 +2,7 @@
 #include "Frontend.h"
 #include "hud_colour.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Rect.h"
@@ -44,7 +45,7 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
 
     switch (type)
     {
-    case 0:
+    case MENU_TYPE_STANDARD:
         MenuNumber[this_menu_id]->TotalItemsInThisMenu = 0;
         MenuNumber[this_menu_id]->TotalColumnsInThisMenu = num_columns < 4 ? num_columns : 4;
         MenuNumber[this_menu_id]->CurrentSelectedItem = 0;
@@ -77,7 +78,7 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
             }
         }
         break;
-    case 1:
+    case MENU_TYPE_GRID:
         MenuNumber[this_menu_id]->ColumnSize[0] = column_size;
         MenuNumber[this_menu_id]->border = border;
         MenuNumber[this_menu_id]->InputEnabled = input;
@@ -169,10 +170,10 @@ void CMenuSystem::Input(uint8 id)
 {
     switch (MenuNumber[id]->type)
     {
-    case 0:
+    case MENU_TYPE_STANDARD:
         InputStandardMenu(id);
         break;
-    case 1:
+    case MENU_TYPE_GRID:
         InputGridMenu(id);
         break;
     }
@@ -195,7 +196,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
     if (CPad::GetPad(0)->ButtonTriangleJustDown())
     {
         if (!CTimer::m_UserPause && !CTimer::m_CodePause)
-            AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
     }
 
     if (CPad::GetPad(0)->ButtonCrossJustDown() ||
@@ -203,7 +204,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
          !CPad::GetPad(0)->OldKeyState.kENTER))
     {
         if (!CTimer::m_UserPause && !CTimer::m_CodePause)
-            AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
 
         if (MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem])
             MenuNumber[id]->CurrentOptionInUse = MenuNumber[id]->CurrentSelectedItem;
@@ -219,7 +220,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         (MenuNumber[id]->UseDPad && CPad::GetPad(0)->DPadUpJustDown()) ||
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP))
     {
-        AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem--;
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
@@ -231,7 +232,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
         (MenuNumber[id]->UseDPad && CPad::GetPad(0)->DPadDownJustDown()) ||
         ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN))
     {
-        AudioEngine.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem++;
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
@@ -305,10 +306,10 @@ void CMenuSystem::Display(uint8 id, bool8 selected)
 {
     switch (MenuNumber[id]->type)
     {
-    case 0:
+    case MENU_TYPE_STANDARD:
         DisplayStandardMenu(id, selected);
         break;
-    case 1:
+    case MENU_TYPE_GRID:
         DisplayGridMenu(id, selected);
         break;
     }
@@ -351,11 +352,11 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
             MenuNumber[id]->MainHeader, colour_fade, CRGBA(0, 0, 0, 190), false, true);
     }
 
-    CFont::SetFontStyle(1);
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
     CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), (RsGlobal.screenHeight * (1.0f / 448.0f)));
     CFont::SetDropShadowPosition(2);
     CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-    CFont::SetOrientation(0);
+    CFont::SetOrientation(FO_CENTRE);
 
     for (uint8 Column = 0; Column < MenuNumber[id]->TotalColumnsInThisMenu; Column++)
     {
@@ -377,13 +378,13 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 
             switch (CurrentOrientation)
             {
-            case 2:
+            case FO_RIGHT:
                 CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
                                        MenuNumber[id]->ColumnSize[Column],
                                    MenuNumber[id]->y_pos + 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
                                    TheText.Get(MenuNumber[id]->ColumnHeader[Column]));
                 break;
-            case 0:
+            case FO_CENTRE:
                 CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
                                        MenuNumber[id]->ColumnSize[Column] * 0.5f,
                                    MenuNumber[id]->y_pos + 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
@@ -468,12 +469,12 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 
                     switch (MenuNumber[id]->ItemOrientation[Column])
                     {
-                    case 2:
+                    case FO_RIGHT:
                         CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                                total_column_width + MenuNumber[id]->ColumnSize[Column],
                                            MenuNumber[id]->y_pos + y, TempString);
                         break;
-                    case 0:
+                    case FO_CENTRE:
                         CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                                total_column_width + MenuNumber[id]->ColumnSize[Column] * 0.5f,
                                            MenuNumber[id]->y_pos + y, TempString);

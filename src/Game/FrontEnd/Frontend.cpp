@@ -3,6 +3,7 @@
 #include "../Audio/AEAudioUtility.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/RadioStations.h"
 #include "../Control/cheat.h"
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
@@ -458,9 +459,9 @@ void CMenuManager::ScrollRadioStations(Int8 direction)
     {
         m_PrefsRadioStation += direction;
         if (m_PrefsRadioStation <= 0)
-            m_PrefsRadioStation = 13;
+            m_PrefsRadioStation = RS_OFF;
         if (m_PrefsRadioStation >= 14)
-            m_PrefsRadioStation = 1;
+            m_PrefsRadioStation = RS_CLASSIC_HIP_HOP;
         AudioEngine.RetuneRadio(m_PrefsRadioStation);
         SaveSettings();
     }
@@ -490,7 +491,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         m_PrefsUseBass = true;
         m_PrefsAutoRetune = true;
         m_PrefsAutoMediaScan = false;
-        m_PrefsPlayMode = 0;
+        m_PrefsPlayMode = AE_PLAY_MODE_RADIO;
         AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
         AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
         AudioEngine.SetBassEnhanceOnOff(FrontEndMenuManager.m_PrefsUseBass);
@@ -700,7 +701,7 @@ CMenuManager::CMenuManager()
     m_field34 = false;
     SetDefaultPreferences(SCR_AUDIO);
     SetDefaultPreferences(SCR_DISPLAY);
-    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(1, 13);
+    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_field5a = false;
     m_field5b = false;
     bFrontEnd_ReloadObrTxtGxt = false;

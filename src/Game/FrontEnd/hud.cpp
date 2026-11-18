@@ -1,5 +1,6 @@
 #include "hud.h"
 #include "../Animation/CutsceneMgr.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Control/garages.h"
 #include "../Core/Debug.h"
 #include "../Core/Game.h"
@@ -44,6 +45,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
+// its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
+// this build has seven (its BIG_MESSAGE_8 is drawn where this build draws row 6), so the last two rows and
+// NUM_BIG_MESSAGE_ROWS stay numbers
+enum
+{
+    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
+    BIG_MESSAGE_4,
+    BIG_MESSAGE_5,
+    BIG_MESSAGE_6,
+};
 
 class CReplay
 {
@@ -263,7 +276,8 @@ void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
 
     for (Counter = 0; Counter < 7; Counter++)
     {
-        if (BigMessageInUse[Counter] == 0.0f && (!bIgnoreMissionTitle || (Counter != 1 && Counter != 4)))
+        if (BigMessageInUse[Counter] == 0.0f &&
+            (!bIgnoreMissionTitle || (Counter != BIG_MESSAGE_TITLE && Counter != BIG_MESSAGE_5)))
         {
             for (Counter2 = 0; Counter2 < 128; Counter2++)
                 m_BigMessage[Counter][Counter2] = 0;
@@ -288,13 +302,14 @@ float CHud::GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster)
 
 void CHud::SetZoneName(char *pZoneName, bool8 forced)
 {
-    if (forced || (CGame::currArea == 0 && m_ZoneState == ZONE_OFF))
+    if (forced || (CGame::currArea == AREA_MAIN_MAP && m_ZoneState == ZONE_OFF))
         m_pZoneName = pZoneName;
 }
 
 void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
 {
-    if (m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 || CCutsceneMgr::IsCutsceneRunning())
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+        CCutsceneMgr::IsCutsceneRunning())
         return;
 
     memset(m_HelpMessageToPrint, 0, sizeof(m_HelpMessageToPrint));
@@ -334,7 +349,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
 {
-    if (m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -363,7 +378,7 @@ void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent)
 {
     char String[800];
 
-    if (CHud::m_BigMessage[4][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -419,7 +434,7 @@ void CHud::SetBigMessage(char *pMessage, UInt16 Row)
         UInt16 loop = 0;
 
         // a changed odd-job message restarts its slide-in
-        if (Row == 5)
+        if (Row == BIG_MESSAGE_6)
         {
             while (loop < 128 && pMessage[loop] != 0)
             {
@@ -452,11 +467,11 @@ void CHud::SetBigMessage(char *pMessage, UInt16 Row)
 
 void CHud::ResetWastedText()
 {
-    BigMessageInUse[2] = 0.0f;
-    m_BigMessage[2][0] = 0;
+    BigMessageInUse[BIG_MESSAGE_WASTED] = 0.0f;
+    m_BigMessage[BIG_MESSAGE_WASTED][0] = 0;
 
-    BigMessageInUse[0] = 0.0f;
-    m_BigMessage[0][0] = 0;
+    BigMessageInUse[BIG_MESSAGE_COMPLETE] = 0.0f;
+    m_BigMessage[BIG_MESSAGE_COMPLETE][0] = 0;
 }
 
 // the labels' names (CHud__PrintArmourForPlayer...): Android draws these with its widgets
@@ -570,7 +585,7 @@ void CHud::DrawAfterFade()
         !bScriptDontDisplayAreaName)
         DrawAreaName();
 
-    if (!m_BigMessage[0][0])
+    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
         DrawScriptText(false);
 
     if (!CTheScripts::bDrawSubtitlesBeforeFade)
@@ -665,14 +680,14 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
 
 void CHud::DrawBustedWastedMessage()
 {
-    if (m_BigMessage[2][0])
+    if (m_BigMessage[BIG_MESSAGE_WASTED][0])
     {
         static float wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
 
-        if (BigMessageInUse[2] == 0.0f)
+        if (BigMessageInUse[BIG_MESSAGE_WASTED] == 0.0f)
         {
-            BigMessageInUse[2] = 1.0f;
-            BigMessageAlpha[2] = 0.0f;
+            BigMessageInUse[BIG_MESSAGE_WASTED] = 1.0f;
+            BigMessageAlpha[BIG_MESSAGE_WASTED] = 0.0f;
 
             if (m_VehicleState != ZONE_OFF)
                 m_VehicleState = ZONE_OFF;
@@ -680,16 +695,16 @@ void CHud::DrawBustedWastedMessage()
                 m_ZoneState = ZONE_OFF;
 
             // the original tests the mission-complete message and does the same either way
-            if (m_BigMessage[0][0])
+            if (m_BigMessage[BIG_MESSAGE_COMPLETE][0])
                 wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
             else
                 wasted_y_position = RsGlobal.screenHeight / 2 - HUD_Y(30.0f);
         }
         else
         {
-            BigMessageAlpha[2] += CTimer::GetTimeElapsedInMilliseconds() * 0.4f;
-            if (BigMessageAlpha[2] > 255.0f)
-                BigMessageAlpha[2] = 255.0f;
+            BigMessageAlpha[BIG_MESSAGE_WASTED] += CTimer::GetTimeElapsedInMilliseconds() * 0.4f;
+            if (BigMessageAlpha[BIG_MESSAGE_WASTED] > 255.0f)
+                BigMessageAlpha[BIG_MESSAGE_WASTED] = 255.0f;
 
             CFont::SetBackground(false, false);
             CFont::SetScale(HUD_X(2.1f), HUD_Y(2.1f));
@@ -698,14 +713,14 @@ void CHud::DrawBustedWastedMessage()
             CFont::SetOrientation(FO_CENTRE);
             CFont::SetFontStyle(FO_FONT_STYLE_BANK);
             CFont::SetEdge(3);
-            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[2]));
-            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_WHITE, BigMessageAlpha[2]));
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[BIG_MESSAGE_WASTED]));
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_WHITE, BigMessageAlpha[BIG_MESSAGE_WASTED]));
 
-            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, wasted_y_position, m_BigMessage[2]);
+            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, wasted_y_position, m_BigMessage[BIG_MESSAGE_WASTED]);
         }
     }
     else
-        BigMessageInUse[2] = 0.0f;
+        BigMessageInUse[BIG_MESSAGE_WASTED] = 0.0f;
 }
 
 void CHud::Draw()
@@ -780,7 +795,7 @@ void CHud::Draw()
     if (CTimer::m_UserPause)
         return;
 
-    if (!m_BigMessage[0][0])
+    if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])
     {
         if (CMenuSystem::NumMenusInUse())
             CMenuSystem::Process(-99);
@@ -799,12 +814,12 @@ void CHud::Draw()
 
 void CHud::DrawMissionTitle()
 {
-    if (m_BigMessage[1][0])
+    if (m_BigMessage[BIG_MESSAGE_TITLE][0])
     {
-        if (BigMessageInUse[1] == 0.0f)
+        if (BigMessageInUse[BIG_MESSAGE_TITLE] == 0.0f)
         {
-            BigMessageX[1] = -60.0f;
-            BigMessageInUse[1] = 1.0f;
+            BigMessageX[BIG_MESSAGE_TITLE] = -60.0f;
+            BigMessageInUse[BIG_MESSAGE_TITLE] = 1.0f;
 
             m_ZoneState = ZONE_OFF;
             m_ZoneFadeTimer = 0;
@@ -823,41 +838,41 @@ void CHud::DrawMissionTitle()
 
             CFont::SetScale(RsGlobal.screenWidth / 640.0f, HUD_Y(1.3f));
 
-            if (RsGlobal.screenWidth - 20 > BigMessageX[1])
+            if (RsGlobal.screenWidth - 20 > BigMessageX[BIG_MESSAGE_TITLE])
             {
-                BigMessageX[1] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
-                BigMessageAlpha[1] = 255.0f;
+                BigMessageX[BIG_MESSAGE_TITLE] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageAlpha[BIG_MESSAGE_TITLE] = 255.0f;
             }
             else
             {
-                BigMessageInUse[1] += CTimer::ms_fTimeStep;
+                BigMessageInUse[BIG_MESSAGE_TITLE] += CTimer::ms_fTimeStep;
 
-                if (BigMessageInUse[1] >= 120.0f)
+                if (BigMessageInUse[BIG_MESSAGE_TITLE] >= 120.0f)
                 {
-                    BigMessageInUse[1] = 120.0f;
-                    BigMessageAlpha[1] -= CTimer::GetTimeElapsedInMilliseconds();
+                    BigMessageInUse[BIG_MESSAGE_TITLE] = 120.0f;
+                    BigMessageAlpha[BIG_MESSAGE_TITLE] -= CTimer::GetTimeElapsedInMilliseconds();
                 }
 
-                if (BigMessageAlpha[1] <= 0.0f)
+                if (BigMessageAlpha[BIG_MESSAGE_TITLE] <= 0.0f)
                 {
-                    BigMessageAlpha[1] = 0.0f;
-                    m_BigMessage[1][0] = 0;
-                    BigMessageInUse[1] = 0.0f;
+                    BigMessageAlpha[BIG_MESSAGE_TITLE] = 0.0f;
+                    m_BigMessage[BIG_MESSAGE_TITLE][0] = 0;
+                    BigMessageInUse[BIG_MESSAGE_TITLE] = 0.0f;
                 }
             }
 
             CFont::SetEdge(2);
-            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[1]));
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[BIG_MESSAGE_TITLE]));
 
-            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[1]));
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[BIG_MESSAGE_TITLE]));
 
             CFont::PrintStringFromBottom(RsGlobal.screenWidth - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(115.0f),
-                                         m_BigMessage[1]);
+                                         m_BigMessage[BIG_MESSAGE_TITLE]);
             CFont::SetEdge(0);
         }
     }
     else
-        BigMessageInUse[1] = 0.0f;
+        BigMessageInUse[BIG_MESSAGE_TITLE] = 0.0f;
 }
 
 // The HUD items that fade (the wanted level, health lost, the money, the weapon), each with its own state and timers
@@ -1721,7 +1736,7 @@ void CHud::DrawVitalStats()
 // the fpatan before `??_H`. An fThumbY local is 0x700, and the thumb's CRect set field by field 4 bytes longer.
 void CHud::DrawRadar()
 {
-    if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
+    if (CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
         return;
 
     // the menu's radar mode: 2 is off, 1 the blips only
@@ -1838,7 +1853,7 @@ void CHud::DrawAreaName()
             {
             case ZONE_OFF:
                 if ((!CTheScripts::bPlayerIsOffTheMap && CTheScripts::bDisplayHud) ||
-                    CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
+                    CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == 2)
                 {
                     m_ZoneState = ZONE_FADEIN;
                     m_ZoneNameTimer = 0;
@@ -1879,7 +1894,7 @@ void CHud::DrawAreaName()
             switch (m_ZoneState)
             {
             case ZONE_FADEIN:
-                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
                     m_ZoneFadeTimer += CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer > 1000.0f)
@@ -1888,7 +1903,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_ON;
                 }
 
-                if (TheCamera.GetScreenFadeStatus() == 2)
+                if (TheCamera.GetScreenFadeStatus() == DARK_SCREEN)
                 {
                     ZoneTextAlpha = 255.0f;
                     m_ZoneState = ZONE_FADEOUT;
@@ -1898,7 +1913,7 @@ void CHud::DrawAreaName()
                     ZoneTextAlpha = 255.0f * (m_ZoneFadeTimer / 1000.0f);
                 break;
             case ZONE_FADEOUT:
-                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != 2)
+                if (!TheCamera.GetFading() && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
                     m_ZoneFadeTimer -= CTimer::GetTimeElapsedInMilliseconds();
 
                 if (m_ZoneFadeTimer < 0.0f)
@@ -1907,7 +1922,7 @@ void CHud::DrawAreaName()
                     m_ZoneState = ZONE_OFF;
                 }
 
-                if (TheCamera.GetScreenFadeStatus() == 2)
+                if (TheCamera.GetScreenFadeStatus() == DARK_SCREEN)
                 {
                     m_ZoneFadeTimer = 1000;
                     ZoneTextAlpha = 255.0f;
@@ -1939,7 +1954,8 @@ void CHud::DrawAreaName()
                 break;
             }
 
-            if (!m_Message[0] && BigMessageInUse[1] == 0.0f && BigMessageInUse[2] == 0.0f)
+            if (!m_Message[0] && BigMessageInUse[BIG_MESSAGE_TITLE] == 0.0f &&
+                BigMessageInUse[BIG_MESSAGE_WASTED] == 0.0f)
             {
                 m_ZoneNameTimer += CTimer::GetTimeElapsedInMilliseconds();
 
@@ -1975,7 +1991,7 @@ void CHud::DrawAreaName()
 // tools/logging-cl.py show it): that was the 43 bytes this was off by, with HUD_X/HUD_Y at each of the three sites.
 void CHud::DrawSubtitles()
 {
-    if (m_Message[0] && (!m_BigMessage[2][0] || CGameLogic::IsCoopGameGoingOn()))
+    if (m_Message[0] && (!m_BigMessage[BIG_MESSAGE_WASTED][0] || CGameLogic::IsCoopGameGoingOn()))
     {
         if (m_VehicleState != ZONE_OFF)
             m_VehicleState = ZONE_FADEOUT;
@@ -2056,19 +2072,19 @@ void CHud::DrawSuccessFailedMessage()
 
     // BigMessageInUse is 0 until the message starts, then counts frames: the message fades in while BigMessageX
     // runs to the right edge, stays 120 frames, then fades out and clears itself
-    if (m_BigMessage[0][0])
+    if (m_BigMessage[BIG_MESSAGE_COMPLETE][0])
     {
-        if (BigMessageInUse[0] == 0.0f)
+        if (BigMessageInUse[BIG_MESSAGE_COMPLETE] == 0.0f)
         {
-            BigMessageX[0] = -60.0f;
-            BigMessageInUse[0] = 1.0f;
-            BigMessageAlpha[0] = 0.0f;
+            BigMessageX[BIG_MESSAGE_COMPLETE] = -60.0f;
+            BigMessageInUse[BIG_MESSAGE_COMPLETE] = 1.0f;
+            BigMessageAlpha[BIG_MESSAGE_COMPLETE] = 0.0f;
 
-            if (m_BigMessage[3][0] || m_BigMessage[5][0])
+            if (m_BigMessage[BIG_MESSAGE_4][0] || m_BigMessage[BIG_MESSAGE_6][0])
                 complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f) + HUD_Y(25.0f);
-            else if (!m_BigMessage[2][0] &&
+            else if (!m_BigMessage[BIG_MESSAGE_WASTED][0] &&
                      CFont::GetNumberLines(RsGlobal.screenWidth / 2, RsGlobal.screenHeight / 2 - HUD_Y(10.0f),
-                                           m_BigMessage[0]) > 1)
+                                           m_BigMessage[BIG_MESSAGE_COMPLETE]) > 1)
                 complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f) - HUD_Y(15.0f);
             else
                 complete_y_position = RsGlobal.screenHeight / 2 - HUD_Y(10.0f);
@@ -2083,46 +2099,46 @@ void CHud::DrawSuccessFailedMessage()
             CFont::SetCentreSize(HUD_X(590.0f));
             CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
             CFont::SetEdge(2);
-            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
-            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[0]));
+            CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[BIG_MESSAGE_COMPLETE]));
+            CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[BIG_MESSAGE_COMPLETE]));
 
-            if (RsGlobal.screenWidth - 20 > BigMessageX[0])
+            if (RsGlobal.screenWidth - 20 > BigMessageX[BIG_MESSAGE_COMPLETE])
             {
-                BigMessageX[0] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
-                BigMessageAlpha[0] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageX[BIG_MESSAGE_COMPLETE] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                BigMessageAlpha[BIG_MESSAGE_COMPLETE] += CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
 
-                if (BigMessageAlpha[0] > 255.0f)
-                    BigMessageAlpha[0] = 255.0f;
+                if (BigMessageAlpha[BIG_MESSAGE_COMPLETE] > 255.0f)
+                    BigMessageAlpha[BIG_MESSAGE_COMPLETE] = 255.0f;
             }
             else
             {
-                BigMessageInUse[0] += CTimer::ms_fTimeStep;
+                BigMessageInUse[BIG_MESSAGE_COMPLETE] += CTimer::ms_fTimeStep;
 
-                if (BigMessageInUse[0] >= 120.0f)
+                if (BigMessageInUse[BIG_MESSAGE_COMPLETE] >= 120.0f)
                 {
-                    BigMessageInUse[0] = 120.0f;
-                    BigMessageAlpha[0] -= CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
+                    BigMessageInUse[BIG_MESSAGE_COMPLETE] = 120.0f;
+                    BigMessageAlpha[BIG_MESSAGE_COMPLETE] -= CTimer::GetTimeElapsedInMilliseconds() * 0.3f;
                 }
 
-                if (BigMessageAlpha[0] <= 0.0f)
+                if (BigMessageAlpha[BIG_MESSAGE_COMPLETE] <= 0.0f)
                 {
-                    BigMessageAlpha[0] = 0.0f;
-                    m_BigMessage[0][0] = 0;
+                    BigMessageAlpha[BIG_MESSAGE_COMPLETE] = 0.0f;
+                    m_BigMessage[BIG_MESSAGE_COMPLETE][0] = 0;
                 }
             }
 
-            CFont::PrintString(RsGlobal.screenWidth / 2, complete_y_position, m_BigMessage[0]);
+            CFont::PrintString(RsGlobal.screenWidth / 2, complete_y_position, m_BigMessage[BIG_MESSAGE_COMPLETE]);
         }
     }
     else
-        BigMessageInUse[0] = 0.0f;
+        BigMessageInUse[BIG_MESSAGE_COMPLETE] = 0.0f;
 }
 
 void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 {
     if (bBeforeFade == CTheScripts::bDrawOddJobTitleBeforeFade)
     {
-        if (!m_BigMessage[1][0] && m_BigMessage[4][0])
+        if (!m_BigMessage[BIG_MESSAGE_TITLE][0] && m_BigMessage[BIG_MESSAGE_5][0])
         {
             CFont::SetBackground(false, false);
             CFont::SetJustify(false);
@@ -2134,7 +2150,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             CFont::SetEdge(2);
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, HUD_Y(140.0f), m_BigMessage[4]);
+            CFont::PrintStringFromBottom(RsGlobal.screenWidth / 2, HUD_Y(140.0f), m_BigMessage[BIG_MESSAGE_5]);
         }
     }
 
@@ -2155,7 +2171,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(60.0f), m_BigMessage[6]);
         }
 
-        if (m_BigMessage[3][0])
+        if (m_BigMessage[BIG_MESSAGE_4][0])
         {
             CFont::SetBackground(false, false);
             CFont::SetJustify(false);
@@ -2167,13 +2183,13 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             CFont::SetEdge(2);
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(155.0f), m_BigMessage[3]);
+            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(155.0f), m_BigMessage[BIG_MESSAGE_4]);
         }
 
         if (OddJob2OffTimer > 0.0f)
             OddJob2OffTimer -= CTimer::GetTimeElapsedInMilliseconds();
 
-        if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f)
+        if (m_BigMessage[BIG_MESSAGE_6][0] && OddJob2OffTimer <= 0.0f)
         {
             // the message slides in from the right, stays 1.5 s, slides out to the left and then rests 5 s
             switch (OddJob2On)
@@ -2218,7 +2234,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             }
             }
 
-            if (!m_BigMessage[1][0])
+            if (!m_BigMessage[BIG_MESSAGE_TITLE][0])
             {
                 CFont::SetBackground(false, false);
                 CFont::SetScaleLang(HUD_X(0.6f), HUD_Y(1.35f));
@@ -2231,7 +2247,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
                 CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
-                CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(217.0f), m_BigMessage[5]);
+                CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(217.0f), m_BigMessage[BIG_MESSAGE_6]);
             }
         }
     }
@@ -2248,7 +2264,7 @@ void CHud::DrawMissionTimers()
 {
     char string[200];
 
-    if (m_BigMessage[4][0] && !bScriptForceDisplayWithCounters)
+    if (m_BigMessage[BIG_MESSAGE_5][0] && !bScriptForceDisplayWithCounters)
         return;
 
     if (CGarages::MessageIDString[0])
@@ -2406,7 +2422,7 @@ void CHud::DrawHelpText()
                 CHud__HelpMessageDisplayTime =
                     CFont::GetNumberLines(HUD_X(34.0f), HUD_Y(28.0f), m_HelpMessageToPrint) + 3;
                 CFont::SetWrapx(RsGlobal.screenWidth);
-                AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_DISPLAY_INFO, 0.0f, 1.0f);
                 break;
             case ZONE_ON:
                 m_HelpMessageState = ZONE_FADEOUT_NEW_WAITING;
@@ -2492,7 +2508,8 @@ void CHud::DrawHelpText()
 
         if (statid == 0)
         {
-            if (!m_BigMessage[0][0] && !m_BigMessage[4][0] && !CGarages::MessageIDString[0])
+            if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0] && !m_BigMessage[BIG_MESSAGE_5][0] &&
+                !CGarages::MessageIDString[0])
             {
                 CFont::SetOrientation(FO_LEFT);
                 CFont::SetJustify(false);

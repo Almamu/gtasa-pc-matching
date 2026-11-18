@@ -559,9 +559,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     case MENUOPT_PLAY_MODE:
         m_PrefsPlayMode += LeftRight;
         if (m_PrefsPlayMode < 0)
-            m_PrefsPlayMode = 2;
-        if (m_PrefsPlayMode > 2)
-            m_PrefsPlayMode = 0;
+            m_PrefsPlayMode = AE_PLAY_MODE_SEQUENTIAL;
+        if (m_PrefsPlayMode > AE_PLAY_MODE_SEQUENTIAL)
+            m_PrefsPlayMode = AE_PLAY_MODE_RADIO;
         SaveSettings();
         break;
     case MENUOPT_RESUME:
