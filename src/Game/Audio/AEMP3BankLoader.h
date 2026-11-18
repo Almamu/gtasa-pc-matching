@@ -65,14 +65,17 @@ class CAETrackLoader
 public:
     CAETrackLoader();
     ~CAETrackLoader();
-    tTrackHeader *sub_4e0a70(unsigned int TrackID);
+    // real name unknown: named from what it does: reads a track's tTrackHeader from its stream pack (was sub_4e0a70)
+    tTrackHeader *ReadTrackHeader(unsigned int TrackID);
     bool isCurrentAudioStreamAvailable();
     bool Initialise();
     CAEDataStream *GetDataStream(unsigned int TrackID);
     // FAKEMATCH (#2977): the copies at 4d8380 and 4d8390, which CAEAudioHardware's IsStreamingFromDVD and
-    // GetDVDDriveLetter call; placeholder names, as they're PC only and nothing names them
-    bool sub_4D8380() { return m_bStreamsOnDvd; }
-    char sub_4D8390() { return m_pDvdGamePath[0]; }
+    // GetDVDDriveLetter call; invented names, as they're PC only and nothing names them
+    // real name unknown: named after CAEAudioHardware::IsStreamingFromDVD, which returns it (was sub_4D8380)
+    bool IsStreamingFromDVD() { return m_bStreamsOnDvd; }
+    // real name unknown: named after CAEAudioHardware::GetDVDDriveLetter, which returns it (was sub_4D8390)
+    char GetDVDDriveLetter() { return m_pDvdGamePath[0]; }
 
 private:
     bool LoadStreamPackTable();

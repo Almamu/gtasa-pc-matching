@@ -26,7 +26,7 @@ CAEBankLoader::~CAEBankLoader()
     }
 }
 
-void CAEBankLoader::sub_4dfb60()
+void CAEBankLoader::InitialiseBankRequests()
 {
     for (int i = 0; i < 50; i++)
     {
@@ -42,7 +42,7 @@ void CAEBankLoader::sub_4dfb60()
     field_668 = 0;
 }
 
-void CAEBankLoader::sub_4dfba0()
+void CAEBankLoader::CalculateBankSlotAddresses()
 {
     UInt32 Address = 0;
 
@@ -133,7 +133,7 @@ Bool8 CAEBankLoader::LoadSFXPakLookupFile()
     return true;
 }
 
-char *CAEBankLoader::sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes)
+char *CAEBankLoader::GetBankSlotBuffer(UInt16 BankSlotID, UInt32 *pNumBytes)
 {
     if (!m_bInitialised)
         return NULL;
@@ -482,7 +482,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
 
     CFileMgr::CloseFile(hFile);
 
-    sub_4dfba0();
+    CalculateBankSlotAddresses();
 
     field_18 = m_pBankSlotData[m_nBankSlotCount - 1].SRAMAddress + m_pBankSlotData[m_nBankSlotCount - 1].NumBytes;
     field_1c = (char *)CMemoryMgr::Malloc(field_18, 0);
@@ -492,7 +492,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
 
 Bool8 CAEBankLoader::Initialise()
 {
-    sub_4dfb60();
+    InitialiseBankRequests();
 
     if (!LoadBankSlotFile())
         return false;

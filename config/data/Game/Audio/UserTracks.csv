@@ -8,7 +8,7 @@ address,source,symbol,size,fill
 860ac4,src/Game/Audio/UserTracks.cpp,??_C@_04FGAJMCLA@?2?$CK?4?$CK?$AA@,8,00
 860acc,src/Game/Audio/UserTracks.cpp,??_C@_0O@CODKLPJN@?2User?5Tracks?2?$AA@,16,00
 860adc,src/Game/Audio/UserTracks.cpp,??_C@_02GMLFBBN@wb?$AA@,4,00
-8934e4,src/Game/Audio/UserTracks.cpp,?sub_4f35f0@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,68,00
+8934e4,src/Game/Audio/UserTracks.cpp,?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,68,00
 893528,src/Game/Audio/UserTracks.cpp,?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXII@Z,132,00
 8935ac,src/Game/Audio/UserTracks.cpp,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,36,00
 8935d0,src/Game/Audio/UserTracks.cpp,__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,28,00

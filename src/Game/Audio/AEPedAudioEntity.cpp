@@ -42,26 +42,32 @@ enum
 // loads from .data. PC's values aren't all Android's: the decrements are positive and subtracted, and the thrust's
 // frequencies are the other way round (1.0 at its minimum, 0.93 at its maximum), with the same range. PC also works out a
 // range for each pair at startup (the file's static initializers, 84c780 to 84c820), where Android has only the thrust's;
-// those Android doesn't name keep placeholders, from the addresses of their values.
+// those Android doesn't name are named after their neighbours in the DWARF's order.
 static float AE_JETPACK_MASTER_VOLUME = 0.0f;
 static float AE_JETPACK_GAS_MIN_VOLUME = -100.0f;
 static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
-static float unk_b613a4 = AE_JETPACK_GAS_MAX_VOLUME - AE_JETPACK_GAS_MIN_VOLUME;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a4)
+static float AE_JETPACK_GAS_VOLUME_RANGE = AE_JETPACK_GAS_MAX_VOLUME - AE_JETPACK_GAS_MIN_VOLUME;
 static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
-static float unk_8ae5fc = 0.56f;
-static float unk_b613a8 = unk_8ae5fc - AE_JETPACK_GAS_MIN_FREQ;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8ae5fc)
+static float AE_JETPACK_GAS_MAX_FREQ = 0.56f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a8)
+static float AE_JETPACK_GAS_FREQ_RANGE = AE_JETPACK_GAS_MAX_FREQ - AE_JETPACK_GAS_MIN_FREQ;
 static float AE_JETPACK_THRUST_MIN_VOLUME = -100.0f;
 static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
-static float unk_b613ac = AE_JETPACK_THRUST_MAX_VOLUME - AE_JETPACK_THRUST_MIN_VOLUME;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613ac)
+static float AE_JETPACK_THRUST_VOLUME_RANGE = AE_JETPACK_THRUST_MAX_VOLUME - AE_JETPACK_THRUST_MIN_VOLUME;
 static float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
 static float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
 static float AE_JETPACK_THRUST_FREQ_RANGE = AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ;
 static float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
 static float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
-static float unk_b613b4 = AE_JETPACK_ROAR_MAX_VOLUME - AE_JETPACK_ROAR_MIN_VOLUME;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613b4)
+static float AE_JETPACK_ROAR_VOLUME_RANGE = AE_JETPACK_ROAR_MAX_VOLUME - AE_JETPACK_ROAR_MIN_VOLUME;
 static float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
 static float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
-static float unk_b613b8 = AE_JETPACK_ROAR_MAX_FREQ - AE_JETPACK_ROAR_MIN_FREQ;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613b8)
+static float AE_JETPACK_ROAR_FREQ_RANGE = AE_JETPACK_ROAR_MAX_FREQ - AE_JETPACK_ROAR_MIN_FREQ;
 static float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
 static float AE_ROAR_DEC = 0.3f;
 static float AE_ROAR_INC = 0.3f;
@@ -75,36 +81,47 @@ static float AE_THRUST_INC = 15.0f;
 // Service's other tuning values (8ae644 to 8ae6a4), also loads from .data where Android has literals, and more ranges
 // worked out at startup (84c840 to 84c8c0) from those only Service (4e2ee0) reads. They're defined in the original's
 // .data order; 8ae678, 8ae684, 8ae688, 8ae694 and 8ae698 are values nothing reads.
-static float unk_8ae644 = 0.5f;
-static float unk_8ae648 = 4.0f;
-static float unk_8ae64c = -6.0f;
-static float unk_8ae650 = -10.0f;
-static float unk_8ae654 = -17.0f;
-static float unk_8ae658 = 0.8f;
-static float unk_8ae65c = 1.2f;
-static float unk_b613bc = unk_8ae65c - unk_8ae658;
-static float unk_8ae660 = -16.0f;
-static float unk_8ae664 = -7.0f;
-static float unk_8ae668 = 0.8f;
-static float unk_8ae66c = 1.6f;
-static float unk_b613c0 = unk_8ae66c - unk_8ae668;
-static float unk_8ae670 = 5.0f;
-static float unk_8ae674 = 2.0f;
-static float unk_8ae678 = 4.0f;
-static float unk_8ae67c = 0.8f;
-static float unk_8ae680 = 1.2f;
-static float unk_b613c4 = unk_8ae680 - unk_8ae67c;
-static float unk_8ae684 = -4.0f;
-static float unk_8ae688 = -6.0f;
-static float unk_8ae68c = 1.0f;
-static float unk_8ae690 = 1.6f;
-static float unk_b613c8 = unk_8ae690 - unk_8ae68c;
-static float unk_8ae694 = 5.0f;
-static float unk_8ae698 = 2.0f;
-static float unk_8ae69c = 0.5f;
-static float unk_b613cc = 1.0f - unk_8ae69c;
-static float unk_8ae6a0 = -20.0f;
-static float unk_8ae6a4 = 0.7f;
+static float AE_SHIRT_FLAP_SKYDIVE_FREQ = 0.5f;
+static float AE_SHIRT_FLAP_SKYDIVE_VOLUME = 4.0f;
+static float AE_SHIRT_FLAP_PARA_DECEL_VOLUME = -6.0f;
+static float AE_SHIRT_FLAP_BIKE_MAX_VOL = -10.0f;
+static float AE_SHIRT_FLAP_BMX_MAX_VOL = -17.0f;
+static float AE_SHIRT_FLAP_BIKE_MIN_FREQ = 0.8f;
+static float AE_SHIRT_FLAP_BIKE_MAX_FREQ = 1.2f;
+static float AE_SHIRT_FLAP_BIKE_FREQ_RANGE = AE_SHIRT_FLAP_BIKE_MAX_FREQ - AE_SHIRT_FLAP_BIKE_MIN_FREQ;
+static float AE_SHIRT_FLAP_ON_FOOT_MAX_VOL = -16.0f;
+static float AE_SHIRT_FLAP_PARACHUTE_MAX_VOL = -7.0f;
+static float AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ = 0.8f;
+static float AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ = 1.6f;
+static float AE_SHIRT_FLAP_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ;
+static float AE_SHIRT_FLAP_INC = 5.0f;
+static float AE_SHIRT_FLAP_DEC = 2.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae678)
+static float AE_SHIRT_FLAP2_SKYDIVE_VOLUME = 4.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae67c)
+static float AE_SHIRT_FLAP2_BIKE_MIN_FREQ = 0.8f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae680)
+static float AE_SHIRT_FLAP2_BIKE_MAX_FREQ = 1.2f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_b613c4)
+static float AE_SHIRT_FLAP2_BIKE_FREQ_RANGE = AE_SHIRT_FLAP2_BIKE_MAX_FREQ - AE_SHIRT_FLAP2_BIKE_MIN_FREQ;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae684)
+static float AE_SHIRT_FLAP2_ON_FOOT_MAX_VOL = -4.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae688)
+static float AE_SHIRT_FLAP2_PARACHUTE_MAX_VOL = -6.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae68c)
+static float AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ = 1.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae690)
+static float AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ = 1.6f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_b613c8)
+static float AE_SHIRT_FLAP2_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae694)
+static float AE_SHIRT_FLAP2_INC = 5.0f;
+// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae698)
+static float AE_SHIRT_FLAP2_DEC = 2.0f;
+static float MIN_AUDIO_FLAP_SPEED_ON_FOOT = 0.5f;
+static float AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOOT;
+static float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
+static float AE_MAX_PED_SPEED = 0.7f;
 
 void CAEPedAudioEntity::Initialise(CEntity *pPed)
 {
@@ -1339,7 +1356,7 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // path through 0.0 <= x past the retest (symptom 2026-11-15-2040). Tried 2026-11-18: MAX(MIN(x, 1.0f), 0.0f),
 // CLAMP via MAX(lo, MIN(hi, x)), CMaths::Min/Max/Clamp, MIN/MAX spelled with <=, >= or swapped operands, and a MIN
 // written `!((a) < (b)) ? (b) : (a)` (3 bytes, the same jnp at the retest) all miss. The bike's ratio is the same
-// normalise as the air noise's `(fRatio - unk_8ae69c) / unk_b613cc` (unk_b613cc = 1.0f - unk_8ae69c), with literal
+// normalise as the air noise's `(fRatio - MIN_AUDIO_FLAP_SPEED_ON_FOOT) / AUDIO_FLAP_SPEED_RANGE_ON_FOOT` (AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOOT), with literal
 // bounds 0.0 and 1.0: cl folds the divide by (1.0 - 0.0) but keeps Steam's `fldz; fsub` (4edce0). As
 // `fRatio = fForwardSpeed;` (or `+ 0.0f`, `* 1.0f`) cl keeps the speed in st(0) and compares against it (32 bytes).
 // Android has `MIN(fForwardSpeed, 1.0f)`, and its clamps are MAX(MIN(x, 1.0f), 0.0f).
@@ -1375,16 +1392,16 @@ void CAEPedAudioEntity::Service()
         if (fForwardSpeed > 0.0f)
         {
             if (m_pParentPed->m_pMyVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
-                fShirtFlapMaxVol = unk_8ae654;
+                fShirtFlapMaxVol = AE_SHIRT_FLAP_BMX_MAX_VOL;
             else
-                fShirtFlapMaxVol = unk_8ae650;
+                fShirtFlapMaxVol = AE_SHIRT_FLAP_BIKE_MAX_VOL;
 
             fRatio = (fForwardSpeed - 0.0f) / (1.0f - 0.0f);
             fRatio = MAX(0.0f, MIN(1.0f, fRatio));
             fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 
             fShirtFlapVolume = fShirtFlapMaxVol + fLogRatio * 20.0f;
-            fShirtFlapFrequency = unk_b613bc * fRatio + unk_8ae658;
+            fShirtFlapFrequency = AE_SHIRT_FLAP_BIKE_FREQ_RANGE * fRatio + AE_SHIRT_FLAP_BIKE_MIN_FREQ;
         }
     }
 
@@ -1393,21 +1410,21 @@ void CAEPedAudioEntity::Service()
 
     if (bAllowAirNoise)
     {
-        fRatio = m_pParentPed->m_vecMoveSpeed.Magnitude() / unk_8ae6a4;
+        fRatio = m_pParentPed->m_vecMoveSpeed.Magnitude() / AE_MAX_PED_SPEED;
         if (!bIsParachuting)
         {
-            fShirtFlapMaxVol = unk_8ae660;
-            if (fRatio < unk_8ae69c)
+            fShirtFlapMaxVol = AE_SHIRT_FLAP_ON_FOOT_MAX_VOL;
+            if (fRatio < MIN_AUDIO_FLAP_SPEED_ON_FOOT)
                 fRatio = 0.0f;
             else
             {
-                fRatio = (fRatio - unk_8ae69c) / unk_b613cc;
+                fRatio = (fRatio - MIN_AUDIO_FLAP_SPEED_ON_FOOT) / AUDIO_FLAP_SPEED_RANGE_ON_FOOT;
                 fRatio = 0.0f > (!(1.0f < fRatio) ? fRatio : 1.0f) ? 0.0f : (!(1.0f < fRatio) == 0 ? 1.0f : fRatio);
             }
         }
         else
         {
-            fShirtFlapMaxVol = unk_8ae664;
+            fShirtFlapMaxVol = AE_SHIRT_FLAP_PARACHUTE_MAX_VOL;
 
             CAnimBlendAssociation *pAnim =
                 RpAnimBlendClumpGetAssociation((RpClump *)m_pParentPed->m_pRwObject, "FALL_SkyDive_accel");
@@ -1430,19 +1447,19 @@ void CAEPedAudioEntity::Service()
         fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 
         fShirtFlapVolume = fShirtFlapMaxVol + fLogRatio * 20.0f;
-        fShirtFlapFrequency = unk_b613c0 * fRatio + unk_8ae668;
+        fShirtFlapFrequency = AE_SHIRT_FLAP_PARACHUTE_FREQ_RANGE * fRatio + AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ;
     }
 
-    fShirtFlapFrequency *= unk_8ae644 * fSkydiveRatio + 1.0f;
-    fShirtFlapVolume += unk_8ae648 * fSkydiveRatio;
-    fShirtFlapVolume += unk_8ae64c * fParaDecelRatio;
+    fShirtFlapFrequency *= AE_SHIRT_FLAP_SKYDIVE_FREQ * fSkydiveRatio + 1.0f;
+    fShirtFlapVolume += AE_SHIRT_FLAP_SKYDIVE_VOLUME * fSkydiveRatio;
+    fShirtFlapVolume += AE_SHIRT_FLAP_PARA_DECEL_VOLUME * fParaDecelRatio;
 
     if (fShirtFlapVolume > m_fCurrentShirtFlapVolume)
-        m_fCurrentShirtFlapVolume = MIN(m_fCurrentShirtFlapVolume + unk_8ae670, fShirtFlapVolume);
+        m_fCurrentShirtFlapVolume = MIN(m_fCurrentShirtFlapVolume + AE_SHIRT_FLAP_INC, fShirtFlapVolume);
     else if (fShirtFlapVolume <= m_fCurrentShirtFlapVolume)
-        m_fCurrentShirtFlapVolume = MAX(m_fCurrentShirtFlapVolume - unk_8ae674, fShirtFlapVolume);
+        m_fCurrentShirtFlapVolume = MAX(m_fCurrentShirtFlapVolume - AE_SHIRT_FLAP_DEC, fShirtFlapVolume);
 
-    if (fShirtFlapVolume < unk_8ae6a0 && m_fCurrentShirtFlapVolume < unk_8ae6a0)
+    if (fShirtFlapVolume < AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME && m_fCurrentShirtFlapVolume < AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME)
         m_fCurrentShirtFlapVolume = fShirtFlapVolume;
 
     if (m_fCurrentShirtFlapVolume <= -100.0f)

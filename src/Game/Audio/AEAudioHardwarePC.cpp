@@ -19,9 +19,9 @@ bool IsForeground();
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,
                                                                       IUnknown *pUnkOuter);
 
-// the property sets sub_4d8490 sets, as AEAudioChannel.cpp declares the second. Neither has a name yet
+// the property sets InitialiseEAX sets, as AEAudioChannel.cpp declares the second. The second takes the EAX 4.0 SDK's name
 extern const GUID EAX_GUIDS;
-extern const GUID unk_85efdc;
+extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
 
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
 class CUserTracksStuff
@@ -29,9 +29,10 @@ class CUserTracksStuff
 public:
     uint8 _pad00[0x18];
     int32 m_field18;  // 0x18: the media scan's result, 1 while it runs, 2 when it worked and 3 when it failed
-    // FAKEMATCH (#2977): the copy at 4d83b0, the scan's result, cleared once it's read as finished; a placeholder name,
+    // FAKEMATCH (#2977): the copy at 4d83b0, the scan's result, cleared once it's read as finished; an invented name,
     // as it's PC only and nothing names it
-    int32 sub_4D83B0()
+    // real name unknown: named from what it does: the media scan's result, cleared once read as finished (was sub_4D83B0)
+    int32 GetScanResult()
     {
         int32 Result = m_field18;
         if (Result >= 2 && Result <= 3)
@@ -83,8 +84,8 @@ CAEAudioHardware::CAEAudioHardware()
 // with them: the original stores it after dwSize, so the GUID is copied right after dwSize. Any order with that and
 // nChannels before wFormatTag matches (56 of 264 tried).
 // PC only, not in Android: makes a 3D buffer and sets EAX's properties through it, which leaves m_nDA8 1 if they
-// were set and 2 if not. The property sets have no name yet
-void CAEAudioHardware::sub_4d8490()
+// were set and 2 if not
+void CAEAudioHardware::InitialiseEAX()
 {
     IDirectSoundBuffer *pDirectSoundBuffer;
     IDirectSound3DBuffer *pDirectSound3DBuffer;
@@ -121,11 +122,11 @@ void CAEAudioHardware::sub_4d8490()
         {
             Environment = 2;
             Room = -1000;
-            PropertySet = unk_85efdc;
+            PropertySet = EAXPROPERTYID_EAX40_FXSlot0;
 
             if (pPropertySet->Set(EAX_GUIDS, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
-                pPropertySet->Set(unk_85efdc, 2, NULL, 0, &Environment, 4) >= 0 &&
-                pPropertySet->Set(unk_85efdc, 5, NULL, 0, &Room, 4) >= 0)
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 &&
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
                 m_nDA8 = 1;
 
             if (pPropertySet)
@@ -527,7 +528,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
         return;
     }
 
-    tTrackHeader *header = m_pTrackLoader->sub_4e0a70(GetActiveTrackID());
+    tTrackHeader *header = m_pTrackLoader->ReadTrackHeader(GetActiveTrackID());
 
     tBeatInfoBeat *pTrackBeatInfo = header->BeatInfoList;
 
@@ -679,12 +680,12 @@ void CAEAudioHardware::SetNonStreamFaderScalingFactor(float fScalingFactor)
 
 Bool8 CAEAudioHardware::IsStreamingFromDVD()
 {
-    return m_pTrackLoader->sub_4D8380();
+    return m_pTrackLoader->IsStreamingFromDVD();
 }
 
 char CAEAudioHardware::GetDVDDriveLetter()
 {
-    return m_pTrackLoader->sub_4D8390();
+    return m_pTrackLoader->GetDVDDriveLetter();
 }
 
 Bool8 CAEAudioHardware::CheckDVD()
@@ -708,7 +709,7 @@ void CAEAudioHardware::ResumeAllSounds()
 }
 
 // Not in Android: the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
-Bool8 CAEAudioHardware::sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
+Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
 {
     IDirectSoundBuffer *pPrimaryBuffer = NULL;
     DSBUFFERDESC desc;
@@ -754,7 +755,7 @@ Bool8 CAEAudioHardware::sub_4d9640(UInt16 nChannels, UInt32 nSamplesPerSec, UInt
         pPrimaryBuffer->Release();
     pPrimaryBuffer = NULL;
 
-    sub_4d8490();
+    InitialiseEAX();
 
     return true;
 }
@@ -787,7 +788,7 @@ Bool8 CAEAudioHardware::Initialise()
     if (FAILED(hr))
         return false;
 
-    if (!sub_4d9640(2, 48000, 16))
+    if (!InitialisePrimaryBuffer(2, 48000, 16))
         return false;
 
     field_DA0->GetSpeakerConfig(&field_DA4);
@@ -828,7 +829,7 @@ Bool8 CAEAudioHardware::Initialise()
 
         for (;;)
         {
-            ScanResult = userTracksStuff.sub_4D83B0();
+            ScanResult = userTracksStuff.GetScanResult();
             if (ScanResult != 1)
                 break;
             Sleep(100);

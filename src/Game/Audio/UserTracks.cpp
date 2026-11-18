@@ -119,13 +119,16 @@ public:
     char *GetTrackPath(Int32 TrackID);
     char *RetrievePathFromShortcutFile(const char *pShortcut);
     Int32 getAudioFileTypeByName(const char *pName);
-    Int32 sub_4f3250();
+    // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
+    Int32 GetNextTrackID();
     bool IsShortcutFile(const char *pName);
     void CancelScan();
-    Int8 sub_4F3330();
-    void sub_4F3340(Int32 TrackID);
+    // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
+    Int8 GetPlayMode();
+    void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
     bool InitializeUtrax();
-    CAEStreamingDecoder *sub_4f35f0(Int32 TrackID);
+    // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
+    CAEStreamingDecoder *CreateDecoder(Int32 TrackID);
     Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file, Int32 *pOffset,
                           Int32 depth);
     bool startUtraxThread();
@@ -249,7 +252,7 @@ Int32 CUserTracksStuff::getAudioFileTypeByName(const char *pName)
 }
 
 // the next track by the play mode, or -1
-Int32 CUserTracksStuff::sub_4f3250()
+Int32 CUserTracksStuff::GetNextTrackID()
 {
     if (m_nNumTracks == 0)
         return -1;
@@ -293,12 +296,12 @@ void CUserTracksStuff::CancelScan()
     m_nScanState = 0;
 }
 
-Int8 CUserTracksStuff::sub_4F3330()
+Int8 CUserTracksStuff::GetPlayMode()
 {
     return FrontEndMenuManager.m_PrefsPlayMode;
 }
 
-void CUserTracksStuff::sub_4F3340(Int32 TrackID)
+void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
 {
     if (TrackID != -1)
         FrontEndMenuManager.m_PrefsLastUserTrackID = TrackID;
@@ -342,7 +345,7 @@ bool CUserTracksStuff::startUtraxThread()
 }
 
 // a decoder for one of the tracks, or NULL
-CAEStreamingDecoder *CUserTracksStuff::sub_4f35f0(Int32 TrackID)
+CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;

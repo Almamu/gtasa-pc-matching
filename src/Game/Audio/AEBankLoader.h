@@ -56,7 +56,7 @@ typedef struct
     tSound Sounds[400];
 } tBankHeader;
 
-// Android's loader reads its banks another way, so what's past m_bInitialised comes from this binary, with placeholder
+// Android's loader reads its banks another way, so what's past m_bInitialised comes from this binary, with invented
 // names.
 class CAEBankLoader
 {
@@ -84,7 +84,8 @@ public:
     ~CAEBankLoader();
     Bool8 Initialise();
     void readAudioStreams();
-    char *sub_4DFDE0(UInt16 BankSlotID, UInt32 *pNumBytes);
+    // real name unknown: named from what it does: a bank slot's buffer and size (was sub_4DFDE0)
+    char *GetBankSlotBuffer(UInt16 BankSlotID, UInt32 *pNumBytes);
     float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
     void UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes);
 
@@ -93,6 +94,8 @@ protected:
     Bool8 LoadBankSlotFile();
     Bool8 LoadBankLookupFile();
     Bool8 LoadSFXPakLookupFile();
-    void sub_4dfb60();
-    void sub_4dfba0();
+    // real name unknown: named from what it does: empties the 50 bank requests (was sub_4dfb60)
+    void InitialiseBankRequests();
+    // real name unknown: named from what it does: lays the bank slots out in SRAMAddress order (was sub_4dfba0)
+    void CalculateBankSlotAddresses();
 };

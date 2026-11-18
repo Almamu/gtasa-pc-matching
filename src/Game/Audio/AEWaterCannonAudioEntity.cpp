@@ -13,9 +13,9 @@
 #include "../Core/Camera.h"
 
 // The sounds' settings: Android has them as constants, and this build as data
-extern "C" float unk_8cc278 = 6.0f, unk_8cc27c = 1.78f, unk_8cc280 = 2.0f;
-extern "C" float unk_8cc284 = -9.0f, unk_8cc288 = 0.5f, unk_8cc28c = 2.0f;
-extern "C" float unk_8cc290 = -3.0f, unk_8cc294 = 1.0f, unk_8cc298 = 2.0f;
+extern "C" float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f, AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f, AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;
+extern "C" float AE_WATER_CANNON_SQUIRT_2_VOLUME = -9.0f, AE_WATER_CANNON_SQUIRT_2_FREQUENCY = 0.5f, AE_WATER_CANNON_SQUIRT_2_ROLL_OFF = 2.0f;
+extern "C" float AE_WATER_CANNON_SPLASH_VOLUME = -3.0f, AE_WATER_CANNON_SPLASH_FREQUENCY = 1.0f, AE_WATER_CANNON_SPLASH_ROLL_OFF = 2.0f;
 
 void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
 {
@@ -61,16 +61,16 @@ void CAEWaterCannonAudioEntity::Service()
         bSquirt = true;
 
     UpdateGenericWaterCannonSound(bSquirt, AE_WATER_CANNON_SQUIRT_1, SND_BANK_SLOT_FRONTEND_GAME,
-                                  SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, unk_8cc27c, unk_8cc278,
-                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc280);
+                                  SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, AE_WATER_CANNON_SQUIRT_1_FREQUENCY, AE_WATER_CANNON_SQUIRT_1_VOLUME,
+                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], AE_WATER_CANNON_SQUIRT_1_ROLL_OFF);
     UpdateGenericWaterCannonSound(bSquirt, AE_WATER_CANNON_SQUIRT_2, SND_BANK_SLOT_COLLISIONS,
-                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc288, unk_8cc284,
-                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], unk_8cc28c);
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, AE_WATER_CANNON_SQUIRT_2_FREQUENCY, AE_WATER_CANNON_SQUIRT_2_VOLUME,
+                                  pWaterCannon->aPoints[pWaterCannon->PointClosestToOrigin], AE_WATER_CANNON_SQUIRT_2_ROLL_OFF);
     UpdateGenericWaterCannonSound(m_bCurrentlySplashing, AE_WATER_CANNON_SPLASH_1, SND_BANK_SLOT_COLLISIONS,
-                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc294, unk_8cc290, m_vSplashPosition, unk_8cc298);
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, AE_WATER_CANNON_SPLASH_FREQUENCY, AE_WATER_CANNON_SPLASH_VOLUME, m_vSplashPosition, AE_WATER_CANNON_SPLASH_ROLL_OFF);
     UpdateGenericWaterCannonSound(m_bCurrentlySplashing, AE_WATER_CANNON_SPLASH_2, SND_BANK_SLOT_COLLISIONS,
-                                  SND_GENRL_COLLISIONS_WATER_LOOP, unk_8cc294 * 0.5f, unk_8cc290 - 6.0f,
-                                  m_vSplashPosition, unk_8cc298);
+                                  SND_GENRL_COLLISIONS_WATER_LOOP, AE_WATER_CANNON_SPLASH_FREQUENCY * 0.5f, AE_WATER_CANNON_SPLASH_VOLUME - 6.0f,
+                                  m_vSplashPosition, AE_WATER_CANNON_SPLASH_ROLL_OFF);
 }
 
 void CAEWaterCannonAudioEntity::ClearSplashInfo()

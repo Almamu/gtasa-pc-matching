@@ -31,9 +31,10 @@ int gScriptBanksLookup[30] = {
 
 float CAEAudioUtility::m_sfLogLookup[50][2];
 
-// Placeholders: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
+// Invented names: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
 // precompiled header lays out the last defined first
-uint64 unk_b610f8;
+// real name unknown: named from its use in CAEAudioUtility::GetCurrentTimeInMilliseconds (was unk_b610f8)
+uint64 StartTimeInMilliseconds;
 LARGE_INTEGER Frequency;
 
 Int32 CAEAudioUtility::GetRandomNumberInRange(Int32 Min, Int32 Max)
@@ -139,7 +140,7 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 
     QueryPerformanceCounter(&Counter);
 
-    return (uint64)((float)Counter.QuadPart / (float)Frequency.QuadPart * 1000.0f - unk_b610f8);
+    return (uint64)((float)Counter.QuadPart / (float)Frequency.QuadPart * 1000.0f - StartTimeInMilliseconds);
 }
 
 Int32 CAEAudioUtility::ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSecond, UInt16 NumChannels)

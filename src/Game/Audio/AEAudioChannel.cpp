@@ -9,11 +9,15 @@
 
 int g_numSoundChannelsUsed;
 
-// the property sets of the two calls below, and the values of the first's property 2. All have no name yet
-extern const GUID unk_85efdc;
-extern const GUID unk_85ef9c;
+// the property sets of the two calls below, and the values of the first's property 2. The GUIDs take the EAX 4.0
+// SDK's names; the table's is invented
+// real name unknown: the EAX 4.0 SDK's name for this GUID (eax.h), not from libGTASA (was unk_85efdc)
+extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
+// real name unknown: the EAX 4.0 SDK's name for this GUID (eax.h), not from libGTASA (was unk_85ef9c)
+extern const GUID EAXPROPERTYID_EAX40_Source;
 // (the second's values are the original's .data, 48 of them: 0 to 22 and 2, then 1 to 23 and 3)
-Int32 unk_8ac198[48] = {
+// real name unknown: named from its use in CAEAudioChannel::SetReverbAndDepth (was unk_8ac198)
+Int32 aReverbEnvironments[48] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2,
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 3,
 };
@@ -128,14 +132,14 @@ Bool8 CAEAudioChannel::SetReverbAndDepth(Int8 Reverb, Int32 Depth)
     Bool8 bResult = false;
     IKsPropertySet *pPropertySet;
 
-    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.sub_4D7880() == 1)
+    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.GetEAXState() == 1)
     {
         pPropertySet = NULL;
 
         if (m_pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) >= 0)
         {
-            if (pPropertySet->Set(unk_85efdc, 2, NULL, 0, &unk_8ac198[Reverb], 4) >= 0 &&
-                pPropertySet->Set(unk_85efdc, 5, NULL, 0, &ScaledDepth, 4) >= 0)
+            if (pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &aReverbEnvironments[Reverb], 4) >= 0 &&
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &ScaledDepth, 4) >= 0)
                 bResult = true;
 
             if (pPropertySet)
@@ -151,7 +155,7 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(Bool8 bSomething)
     IKsPropertySet *pPropertySet;
     Int32 Value;
 
-    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.sub_4D7880() == 1)
+    if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer && AEAudioHardware.GetEAXState() == 1)
     {
         pPropertySet = NULL;
 
@@ -161,7 +165,7 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(Bool8 bSomething)
             if (bSomething)
                 Value = 0;
 
-            pPropertySet->Set(unk_85ef9c, 7, NULL, 0, &Value, 4);
+            pPropertySet->Set(EAXPROPERTYID_EAX40_Source, 7, NULL, 0, &Value, 4);
 
             if (pPropertySet)
                 pPropertySet->Release();

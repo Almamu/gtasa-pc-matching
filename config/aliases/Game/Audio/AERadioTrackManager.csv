@@ -81,9 +81,9 @@ name,label
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMonths@CClock@@2EA,_ZN6CClock19ms_nGameClockMonthsE
 ?s_bForceAudible@CAEPedSpeechAudioEntity@@2EA,unk_b613e4
-?sub_4F3330@CUserTracksStuff@@QAECXZ,_sub_4F3330
-?sub_4F3340@CUserTracksStuff@@QAEXH@Z,dummy_4F3340
-?sub_4f3250@CUserTracksStuff@@QAEHXZ,sub_4f3250
+?GetPlayMode@CUserTracksStuff@@QAECXZ,_sub_4F3330
+?SetLastTrackID@CUserTracksStuff@@QAEXH@Z,dummy_4F3340
+?GetNextTrackID@CUserTracksStuff@@QAEHXZ,sub_4f3250
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _AudioEngine,AudioEngine
 _HudColour,HudColour
