@@ -815,6 +815,20 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd38, 2026-11-18) Still 88 / 36, notes. hd37's lead (bestSize a memory variable in the IL) checked on the exe and
+   tried, all 88 / 36 with the zero's pass-top block still refs 0:
+   - The exe never takes bestSize's address. Its slot, [esp + 24h] after the four pushes (local +14h), has five
+     references, all direct: the pass top's `mov [esp + 24h], ecx` and the two `cmp edi, [esp + 24h]; jbe; mov
+     [esp + 24h], edi`. The function's only frame addresses are &edgelist (+30h) and &meshOpFreeLists (+34h), pushed to
+     TriStripBinEntryArrayCreate, &binListArray (+3Ch), pushed to TriStripMarkTriUsed and both TriStripFollow calls,
+     and &binListArray[i], cached at +0Ch. Those calls push the same arguments as this draft's, every scalar by value;
+     no helper here or in rpworld.lib's exports takes an RwUInt32 * or RwInt32 *. bestSize is no field either: no
+     aggregate is next to its slot.
+   - An inlined static helper given &bestSize (with &bestOffset, or returning the offset) for the two `trisUsed >
+     bestSize` tests: VC6 inlines it (size 37) and scalar-replaces bestSize again, so the IL is this form's. So do
+     `(void)&bestSize;`, a pointer to it in a block, a one-field struct, and 8 to 100 unused locals ahead of it. A
+     two-field struct with bestOffset is 114 / 43.
+   So nothing natural makes bestSize memory: only an address that reaches a call would, and the exe has none. */
 /* (hd37, 2026-11-18) Still 88 / 36, notes. The zero's references counted block by block, with a hook that adds each
    block's source lines to VC6's `block` lines (10707b6e; the block is [esp + 30h] there, its tuples +1Ch to +20h). In
    round one the zero (range 1) weighs only where 0 is stored to memory: the seven initialisations of binListArray's
