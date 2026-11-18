@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 859aec,src/Game/Control/phones.cpp,__real@45c80000,4,00
 859af0,src/Game/Control/phones.cpp,__real@bf59999a,4,00
 859af4,src/Game/Control/phones.cpp,__real@3883126f,4,00
+8a424c,src/Game/Control/phones.cpp,_$S2,28,00

@@ -40,6 +40,11 @@ SEGMENTS = {
 }
 REPORT = 40
 TABLE_REACH = 0x10000
+# how far before or after its symbol a pointer may be computed: an array indexed from one element before its start, a
+# loop's end past its last element. An indexed operand's index can have a constant taken off it (a key code's table
+# from its first key), so its base may be further from its array
+BASE_REACH = 0x100
+INDEXED_REACH = 0x1000
 ALIGNMENT = 16
 UNMOVED_REPORT = os.path.join(build.BUILD, "unmoved.txt")
 BRANCHES = {
@@ -135,6 +140,24 @@ class Mapping:
         i = bisect.bisect_right(self.starts, address) - 1
         return address + self.shifts[i] if i >= 0 else None
 
+    def near(self, address, reach=BASE_REACH):
+        """The shifts of the symbols a pointer to this address may have been built from: the one it's in, and those
+        within reach of it."""
+        i = bisect.bisect_left(self.starts, address - reach)
+        j = bisect.bisect_right(self.starts, address + reach)
+        return set(self.shifts[max(i - 1, 0) : j])
+
+
+def indexed_displacement(md, image, base, at):
+    """Whether the dword at this address is the displacement of an instruction's indexed memory operand."""
+    for start in range(at - 1, at - 12, -1):
+        for i in md.disasm(image[start - base : start - base + 16], start, 1):
+            if i.address + i.disp_offset == at and any(
+                op.type == CS_OP_MEM and op.mem.index for op in i.operands
+            ):
+                return True
+    return False
+
 
 def main():
     original = pefile.PE(build.ORIGINAL, fast_load=True)
@@ -196,8 +219,17 @@ def main():
                 target = moves(value) if first <= value < last else None
                 rva = moves(value + base) if first <= value + base < last else None
                 relative = moves((at + 4 + value) & 0xffffffff) if first <= (at + 4 + value) & 0xffffffff < last else None
+                # a pointer past the end of its symbol's section, or before its start, moved with that symbol
+                # rather than with whatever is at the address it comes to
+                built = first <= value < last and (
+                    got - value in moves.near(value)
+                    or code
+                    and got - value in moves.near(value, INDEXED_REACH)
+                    and indexed_displacement(md, before, base, at)
+                )
                 if (
                     target == got
+                    or built
                     or (rva is not None and rva - base == got)
                     or (relative is not None and (relative - moves(at) - 4) & 0xffffffff == got)
                 ):

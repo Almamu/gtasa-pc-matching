@@ -32,16 +32,6 @@ public unk_bd0140
 public unk_bd0144
 public unk_bd0148
 public unk_bd014c
-public unk_bd0150
-public pDst
-public unk_bd0170
-public unk_bd0171
-public unk_bd0172
-public unk_bd0b70
-public _screenshotFileHandle
-public _screenshotFileBuf
-public g_tmp_buffer
-public g_tmp_buffer_size
 _BSS segment para public use32 'BSS'
 __iplInst:
 db 16384 dup (?)
@@ -100,26 +90,6 @@ db 4 dup (?)
 unk_bd0148:
 db 4 dup (?)
 unk_bd014c:
-db 4 dup (?)
-unk_bd0150:
-db 16 dup (?)
-pDst:
-db 16 dup (?)
-unk_bd0170:
-db 1 dup (?)
-unk_bd0171:
-db 1 dup (?)
-unk_bd0172:
-db 2558 dup (?)
-unk_bd0b70:
-db 4 dup (?)
-_screenshotFileHandle:
-db 4 dup (?)
-_screenshotFileBuf:
-db 204800 dup (?)
-g_tmp_buffer:
-db 4 dup (?)
-g_tmp_buffer_size:
 db 4 dup (?)
 _BSS ends
 end

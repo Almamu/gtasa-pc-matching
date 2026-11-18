@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 872ba4,src/Game/Weapons/Explosion.cpp,??_C@_0BC@IEEOCBBN@explosion_molotov?$AA@,20,00
 872bb8,src/Game/Weapons/Explosion.cpp,??_C@_0BA@IDHGOFHJ@explosion_small?$AA@,16,00
 872bc8,src/Game/Weapons/Explosion.cpp,??_C@_0BD@OHAHKJJH@explosion_fuel_car?$AA@,20,00
+8a5938,src/Game/Weapons/Explosion.cpp,_$S2,28,00

@@ -6,3 +6,5 @@ address,source,symbol,size,fill
 872894,src/Game/Renderer/fluff.cpp,__real@4521e000,4,00
 872898,src/Game/Renderer/fluff.cpp,__real@bea00000,4,00
 8a1aa8,src/Game/Renderer/fluff.cpp,?Update@CEscalator@@QAEXXZ,44,00
+8a57a8,src/Game/Renderer/fluff.cpp,_$S2,28,00
+8d5b98,src/Game/Renderer/fluff.cpp,?TrailIndices@@3PAGA,64,00

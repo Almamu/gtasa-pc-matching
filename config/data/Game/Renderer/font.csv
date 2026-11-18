@@ -12,3 +12,4 @@ address,source,symbol,size,fill
 872920,src/Game/Renderer/font.cpp,__real@3b09a027,8,00
 872928,src/Game/Renderer/font.cpp,__real@3fb4000000000000,8,00
 872930,src/Game/Renderer/font.cpp,??_C@_04BDPOCIEB@?$HO?$CFc?$HO?$AA@,8,00
+8a57c4,src/Game/Renderer/font.cpp,_$S2,20,00

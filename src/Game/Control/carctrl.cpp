@@ -4430,13 +4430,13 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 // Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*)
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
-    // FAKEMATCH (#2104): 15 unused valued locals and an increment of one give the original's long-link test (its
-    // squared distance's term order and registers). Before GetPosition() was the original's if/return after the class,
-    // 11 or 13 to 17 locals did it; now no count of them alone does (0 to 21 tried). The original's own extra locals or
-    // symbols haven't been found (ddiff, 2026-11-13: not Android's locals, which are the draft's, nor file-level symbols;
-    // see PickNextNodeToChaseCar)
+    // FAKEMATCH (#2104): 11 unused valued locals and an increment of one give the original's long-link test (its
+    // squared distance's term order and registers); 11 is the fewest (re-measured 2026-11-18: 11 to 15 with the
+    // increment match, 0 to 10 don't, and no count without it does). The original's own extra locals or symbols haven't
+    // been found (ddiff, 2026-11-13: not Android's locals, which are the draft's, nor file-level symbols; see
+    // PickNextNodeToChaseCar)
     Int32 nUnused0 = 0, nUnused1 = 0, nUnused2 = 0, nUnused3 = 0, nUnused4 = 0, nUnused5 = 0, nUnused6 = 0, nUnused7 = 0,
-          nUnused8 = 0, nUnused9 = 0, nUnused10 = 0, nUnused11 = 0, nUnused12 = 0, nUnused13 = 0, nUnused14 = 0;
+          nUnused8 = 0, nUnused9 = 0, nUnused10 = 0;
     nUnused0++;
     Int16 Link;
     CNodeAddress FromNode, CurrNode;

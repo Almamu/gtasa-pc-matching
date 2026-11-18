@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 88513c,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,__RwD3D9PrimConv,24,00
+8e2908,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,?_ImmInstance_csl@?1??RxNodeDefinitionGetD3D9ImmInstance@@9@9,176,00

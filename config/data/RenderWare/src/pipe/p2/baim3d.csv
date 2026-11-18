@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+c97968,src/RenderWare/src/pipe/p2/baim3d.c,__rwIm3DGlobals,4,00

@@ -10,3 +10,5 @@ address,source,symbol,size,fill
 893d30,src/Game/Core/Entity.cpp,?ModifyMatrixForCrane@CEntity@@QAEXXZ,36,00
 893d54,src/Game/Core/Entity.cpp,?GetIsBoundingBoxOnScreen@CEntity@@QAE_NXZ,36,00
 893d78,src/Game/Core/Entity.cpp,??1CEntity@@UAE@XZ,36,00
+8a4990,src/Game/Core/Entity.cpp,_$S2,24,00
+8ccf30,src/Game/Core/Entity.cpp,?WindTabel@@3PAMA,192,00

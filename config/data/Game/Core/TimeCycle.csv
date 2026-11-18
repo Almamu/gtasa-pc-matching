@@ -7,3 +7,5 @@ address,source,symbol,size,fill
 864e18,src/Game/Core/TimeCycle.cpp,__real@41228000,4,00
 864e1c,src/Game/Core/TimeCycle.cpp,__real@41bffdf4,4,00
 864e20,src/Game/Core/TimeCycle.cpp,__real@3991a2b4,4,00
+8a4b04,src/Game/Core/TimeCycle.cpp,_$S2,36,00
+8cded8,src/Game/Core/TimeCycle.cpp,?GreyValuesDuringDay@?GC@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4PAEA,8,00

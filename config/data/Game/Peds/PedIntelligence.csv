@@ -59,3 +59,9 @@ address,source,symbol,size,fill
 896298,src/Game/Peds/PedIntelligence.cpp,??0CPedIntelligence@@QAE@PAVCPed@@@Z,44,00
 8962c4,src/Game/Peds/PedIntelligence.cpp,??1CPedIntelligence@@QAE@XZ,68,00
 896308,src/Game/Peds/PedIntelligence.cpp,?ScanForEvents@CEventScanner@@QAEXAAVCPed@@@Z,76,00
+8d239c,src/Game/Peds/PedIntelligence.cpp,?PLAYER_BUMP_SOUND_THRESHOLD_MED@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
+8d23a0,src/Game/Peds/PedIntelligence.cpp,?PLAYER_BUMP_SOUND_THRESHOLD_LOW@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
+8d23a4,src/Game/Peds/PedIntelligence.cpp,?PLAYER_DOOR_SOUND_THRESHOLD@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
+8d23a8,src/Game/Peds/PedIntelligence.cpp,?OBJECT_COLLISION_DAMAGE_MULTIPLIER@?GL@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
+8d23ac,src/Game/Peds/PedIntelligence.cpp,?PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD@?GG@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
+8d23b0,src/Game/Peds/PedIntelligence.cpp,?PED_OBJECT_COLLISION_DAMAGE_THRESHOLD@?GG@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,8,00

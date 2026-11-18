@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 86c120,src/Game/Peds/CopPed.cpp,??_7CCopPed@@6B@,104,00
 894c34,src/Game/Peds/CopPed.cpp,??0CCopPed@@QAE@W4eCopType@@@Z,36,00
 894c58,src/Game/Peds/CopPed.cpp,??1CCopPed@@UAE@XZ,36,00
+8a4f60,src/Game/Peds/CopPed.cpp,_$S2,24,00

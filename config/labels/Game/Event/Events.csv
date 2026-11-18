@@ -2159,3 +2159,6 @@ __vt__CEventGunShotWhizzedBy,__placed_d85b730,0
 __vt__CEventSeenPanickedPed,__placed_d85b778,0
 unk_85b800,__placed_d85b800,0
 __vt__CEventDanger,__placed_d85b848,0
+_ZN13CEventGunShot29ms_fGunShotSenseRangeForRiot2E,__placed_d8a625c,0
+_ZN28CPedDamageResponseCalculator21ms_fStealthKillDamageE,__placed_d8a625c,4
+unk_8a6264,__placed_d8a625c,8

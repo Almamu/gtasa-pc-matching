@@ -53,6 +53,9 @@ def alignment(section):
 def row_symbol(entry, key, matching):
     """The name that finds a section in its object however the source is compiled, or None."""
     obj, index = entry["obj"], entry["index"]
+    if entry["kind"] == "common":
+        # C's common has no section in its object: the linker gives it room where it likes
+        return None
     section = obj.sections[index]
     if entry["kind"] == "eh" and section["parent"] is not None:
         # a table's $T symbols are numbered through the file: it goes by its function, which has to be placed

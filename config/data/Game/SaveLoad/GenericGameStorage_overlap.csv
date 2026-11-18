@@ -35,3 +35,4 @@ address,source,symbol,size,fill
 86bae8,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,??_C@_04HDOCAJNK@?$CFs?$CFs?$AA@,8,00
 86baf0,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,??_C@_0M@FHNLMJJI@Apr?528?52005?$AA@,12,00
 86bafc,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,??_C@_08GOIGDOEI@10?328?355?$AA@,12,00
+8a4edc,src/Game/SaveLoad/GenericGameStorage_overlap.cpp,_$S2,24,00

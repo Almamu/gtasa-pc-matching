@@ -116,3 +116,5 @@ address,source,symbol,size,fill
 86ab5c,src/Game/Core/Init_overlay.cpp,??_C@_0L@CFJDNIFJ@RANDOM?4ped?$AA@,12,00
 86ab68,src/Game/Core/Init_overlay.cpp,??_C@_03PKAJCHBH@ped?$AA@,4,00
 86ab6c,src/Game/Core/Init_overlay.cpp,??_C@_0BE@IJMHOBNI@MODELS?2PARTICLE?4TXD?$AA@,20,00
+8a4e88,src/Game/Core/Init_overlay.cpp,_$S2,32,00
+8d128c,src/Game/Core/Init_overlay.cpp,_WeaponFilenames,48,00

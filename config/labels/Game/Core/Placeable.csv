@@ -114,3 +114,16 @@ _eh_frames_54eb70,__placed_d893fc0,0
 _eh_funcinfo_54eb70,__placed_d893fc0,40
 _eh_frames_54f0d0,__placed_d894004,0
 _eh_funcinfo_54f0d0,__placed_d894004,8
+numMatrices,__placed_db74238,0
+gDummyMatrix,__placed_db74238,8
+gMatrixList,__placed_db74238,80
+unk_b742d8,__placed_db74238,160
+unk_b742dc,__placed_db74238,164
+unk_b74328,__placed_db74238,240
+unk_b74330,__placed_db74238,248
+unk_b74380,__placed_db74238,328
+unk_b74384,__placed_db74238,332
+unk_b743d8,__placed_db74238,416
+unk_b74428,__placed_db74238,496
+unk_b7442c,__placed_db74238,500
+unk_b74480,__placed_db74238,584

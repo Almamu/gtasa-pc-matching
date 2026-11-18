@@ -71,3 +71,17 @@ address,source,symbol,size,fill
 88e5c8,src/Game/Control/carctrl.cpp,?CreateCarForScript@CCarCtrl@@SAPAVCVehicle@@HVCVector@@E@Z,36,00
 88e5ec,src/Game/Control/carctrl.cpp,?SteerAICarParkParallel@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,44,00
 88e618,src/Game/Control/carctrl.cpp,?SteerAICarParkPerpendicular@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,44,00
+8a4130,src/Game/Control/carctrl.cpp,_$S2,24,00
+8a5b2c,src/Game/Control/carctrl.cpp,?AnglesToTest@?1??FindFlightHeight@@YAMPAVCPlane@@M@Z@4PAMA,24,00
+8a5b44,src/Game/Control/carctrl.cpp,?Tweak3@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b48,src/Game/Control/carctrl.cpp,?Mult@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b4c,src/Game/Control/carctrl.cpp,?Tweak@?EJ@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b50,src/Game/Control/carctrl.cpp,?Tweak2@?DH@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b54,src/Game/Control/carctrl.cpp,?TAKEOFFSPEED_RCBARON@?BN@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+9690e8,src/Game/Control/carctrl.cpp,?UpdateTime@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4IA,4,00
+9690ec,src/Game/Control/carctrl.cpp,?UpdateCoors@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V3@A,12,00
+9690f8,src/Game/Control/carctrl.cpp,?StoredSecondNearestNode_IncludingSwitchedOff@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,4,00
+9690fc,src/Game/Control/carctrl.cpp,?StoredNearestNode_IncludingSwitchedOff@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,4,00
+969100,src/Game/Control/carctrl.cpp,?StoredSecondNearestNode@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,4,00
+969104,src/Game/Control/carctrl.cpp,?StoredNearestNode@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4V4@A,4,00
+969108,src/Game/Control/carctrl.cpp,?$S13@?1??GenerateCarCreationCoors2@CCarCtrl@@SA_NVCVector@@MMM_NMMPAV3@PAVCNodeAddress@@3PAM11@Z@4IA,8,00

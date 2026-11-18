@@ -30,3 +30,4 @@ address,source,symbol,size,fill
 8a046c,src/Game/Task/TaskSeekEntity.cpp,?CreateSubTask@CTaskComplexFollowLeaderInFormation@@IAEPAVCTask@@HPBVCPed@@@Z,92,00
 8a04c8,src/Game/Task/TaskSeekEntity.cpp,?CreateSubTask@CTaskComplexFollowLeaderAnyMeans@@ABEPAVCTask@@HPBVCPed@@@Z,60,00
 8a0504,src/Game/Task/TaskSeekEntity.cpp,?ControlSubTask@CTaskComplexFollowLeaderInFormation@@UAEPAVCTask@@PAVCPed@@@Z,228,00
+8a53e4,src/Game/Task/TaskSeekEntity.cpp,_$S2,28,00

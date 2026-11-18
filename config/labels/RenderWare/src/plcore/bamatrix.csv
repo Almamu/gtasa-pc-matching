@@ -86,3 +86,6 @@ loc_7f29ac,__placed_f7f2930,124
 loc_7f29cf,__placed_f7f2930,159
 loc_7f2aa2,__placed_f7f2a50,82
 unk_884634,__placed_d884634,0
+aInvalidCombina,__placed_d8e21fc,0
+__rwMatrixFreeListBlockSize,__placed_d8e2290,0
+__rwMatrixFreeListPreallocBlocks,__placed_d8e2290,4

@@ -19,3 +19,7 @@ address,source,symbol,size,fill
 893644,src/Game/Audio/UserTracks.cpp,?_Xlen@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@IBEXXZ,36,00
 89368c,src/Game/Audio/UserTracks.cpp,?_Insert_n@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@IAEXV?$_Ptrit@PAUtUserTrackInfo@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@IABQAUtUserTrackInfo@@@Z,132,00
 893710,src/Game/Audio/UserTracks.cpp,?writeUtraxThread@@YGKPAX@Z,36,00
+8a47c4,src/Game/Audio/UserTracks.cpp,_$S2,8,00
+8cbb88,src/Game/Audio/UserTracks.cpp,??_R0?AVexception@@@8,24,00
+8cbba0,src/Game/Audio/UserTracks.cpp,??_R0?AVlogic_error@std@@@8,32,00
+8cbbc0,src/Game/Audio/UserTracks.cpp,??_R0?AVlength_error@std@@@8,32,00

@@ -59,3 +59,4 @@ address,source,symbol,size,fill
 895c70,src/Game/Peds/PedGroup.cpp,?PlaceFormationGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,44,00
 895c9c,src/Game/Peds/PedGroup.cpp,?PlaceChatGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,44,00
 895cc8,src/Game/Peds/PedGroup.cpp,?PlaceRandomGroup@CPedGroupPlacer@@ABE_NW4ePedType@@HABVCVector@@H@Z,44,00
+8a5048,src/Game/Peds/PedGroup.cpp,_$S2,52,00

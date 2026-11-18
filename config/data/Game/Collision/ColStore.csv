@@ -11,3 +11,4 @@ address,source,symbol,size,fill
 858bdc,src/Game/Collision/ColStore.cpp,??_C@_07NNEOLLCA@procobj?$AA@,8,00
 858be4,src/Game/Collision/ColStore.cpp,??_C@_0P@PCEKCHJB@CollisionFiles?$AA@,16,00
 88e278,src/Game/Collision/ColStore.cpp,?Initialise@CColStore@@SAXXZ,44,00
+8a4068,src/Game/Collision/ColStore.cpp,_$S2,24,00
