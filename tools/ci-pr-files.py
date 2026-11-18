@@ -7,7 +7,8 @@ That's src/, asm/ and the three lists try-func.py writes, a directory each. Noth
 above all, and nothing changes if any of it looks wrong: no links or special files, plain names only, and rows that can't
 reach outside src/ or say anything but a name in the linker script, as their fields end up there. Also the dual
 functions' patch and its sha256 (make-patch.py), as try-func.py --dual writes them: hex and numbers only, but for why a
-function was refused, which nothing reads.
+function was refused, which nothing reads. And config/securom.csv, which says which of them the SecuROM pass links
+from src/ (securom.py): an address, "compact" or nothing, a fill byte and why a function is refused.
 """
 import csv
 import os
@@ -37,6 +38,9 @@ PATCH_COLUMNS = {
     "funclet_bytes": r"([0-9a-f]{2})*", "refused": r"[ -~]*",
 }
 PATCH_SHA256 = "config/gta_sa_patched.sha256"
+# which dual and equivalent functions the SecuROM pass links from src/ (securom.py), which try-func.py writes with the patch
+SECUROM = "config/securom.csv"
+SECUROM_COLUMNS = {"address": r"[0-9a-f]+", "tail": r"(compact)?", "funclet_fill": r"([0-9a-f]{2})?", "refused": r"[ -~]*"}
 SHA256 = re.compile(r"[0-9a-f]{64}\n?")
 
 
@@ -91,21 +95,23 @@ def problems_in_list(path, name, columns):
 
 
 def problems_in_patch(checkout):
-    for name in (PATCH, PATCH_SHA256):
+    for name in (PATCH, PATCH_SHA256, SECUROM):
         if os.path.lexists(os.path.join(checkout, name)) and not stat.S_ISREG(os.lstat(os.path.join(checkout, name)).st_mode):
             yield f"a link or special file: {name}"
             return
-    path = os.path.join(checkout, PATCH)
-    if os.path.exists(path):
+    for name, columns in ((PATCH, PATCH_COLUMNS), (SECUROM, SECUROM_COLUMNS)):
+        path = os.path.join(checkout, name)
+        if not os.path.exists(path):
+            continue
         with open(path, encoding="utf-8", newline="") as f:
             reader = csv.DictReader(f)
-            if reader.fieldnames != list(PATCH_COLUMNS):
-                yield f"{PATCH}: unexpected columns {reader.fieldnames}"
-                return
+            if reader.fieldnames != list(columns):
+                yield f"{name}: unexpected columns {reader.fieldnames}"
+                continue
             for row in reader:
-                for column, pattern in PATCH_COLUMNS.items():
+                for column, pattern in columns.items():
                     if not re.fullmatch(pattern, row[column] or ""):
-                        yield f"{PATCH} line {reader.line_num}: unsupported {column}"
+                        yield f"{name} line {reader.line_num}: unsupported {column}"
     path = os.path.join(checkout, PATCH_SHA256)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -133,7 +139,7 @@ def main():
         shutil.rmtree(os.path.join(ROOT, tree), ignore_errors=True)
         if os.path.isdir(os.path.join(checkout, tree)):
             shutil.copytree(os.path.join(checkout, tree), os.path.join(ROOT, tree))
-    for name in (PATCH, PATCH_SHA256):
+    for name in (PATCH, PATCH_SHA256, SECUROM):
         if os.path.exists(os.path.join(checkout, name)):
             shutil.copyfile(os.path.join(checkout, name), os.path.join(ROOT, name))
     print("took src/, asm/, config's lists and the dual functions' patch from the pull request")
