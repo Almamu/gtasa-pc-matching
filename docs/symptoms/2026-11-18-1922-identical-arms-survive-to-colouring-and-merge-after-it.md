@@ -21,3 +21,11 @@ other. Then only part merges and the test stays. In `CTaskUtilityLineUpPedWithCa
 state's 4 from 13 to 1. A compare with 0 there makes the 0 constant live across the earlier call, so it goes to a
 callee-saved register. An inline call in the arms (`matNew.GetTranslate()`) changes x87 code elsewhere in the
 function.
+
+**Added (hd55):** a condition that loads nothing leaves no code at all, and doesn't make a coloured range of what the
+arms copy. In the same function, `if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW)` (a `cmp` with a memory operand)
+or `if ((int)pPed == 5)` (pPed in esi; an integer compare, so not a null test the early folds remove), with the struct
+copy in both arms, matches: the copy's pieces stay scratch picks (edx, eax, ecx by the round robin, the original's),
+where hd53's test on z made z a range that took eax. But the frame counts both arms' references before they merge:
+vecOffset's slot gained one, tied with fXBlend's key, and the tie went the wrong way, so the split can move the frame as
+well as the colouring.

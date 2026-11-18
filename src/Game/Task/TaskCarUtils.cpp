@@ -1194,6 +1194,20 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd55, 2026-11-18) Matches. hd53's 4/0 form had z as a coloured range from the test's load to its store in the arm,
+// and the second colouring gave it eax (all costs 0). A test that loads nothing leaves the copy as three scratch picks,
+// which the round robin gives edx, eax and ecx, the original's. `(int)pPed == 5` (pPed is in esi, and an integer
+// compare isn't a null test, so the early folds keep it), `(int)pAnim == 5` and `pAnim->GetAnimId() ==
+// ANIM_VEH_GETOUT_WINDOW` (or GETOUT_FRONT_LHS: a `cmp` with a memory operand, no load) all leave no code. That's 42/0:
+// only the frame differs, as both arms' copies count as references to vecOffset before the arms merge, so vecOffset
+// and vecDiff's slot has 39 references (key 3250) and ties fXBlend's 13 (3250), and the tie goes the wrong way. A third
+// arm with the PULLOUT body (PULLOUT_WINDOW on its own) gives fXBlend 14 and the original's frame: 0/0. Splitting
+// CLOSE_OUTSIDE instead is 72/69 (layout). Still needed: hd38's lever (67/64 without it) and the locals pad (7/7
+// without it). Tried for the split's condition, all with the lever: z == 0..8 and other compares 4/0 (the z range
+// again), `pPed == 0` 17/8 (folded), `& 1` on a pointer 96 to 109, `(int)this == 5` 264/2, `(int)pVehicle == 5` 48/0;
+// z == x 13/7 (z gets ecx, but y's scratch differs between the arms, so they stay); the arms' copy as three integer
+// stores 28 to 31; `m_nZFlag == 2` 276/3. The anim id form is used, as the least unlikely.
+// `matNew.GetTranslate()` in its arms is 7/7 (hd53's extra inline expansion).
 // (hd53, 2026-11-18) Unchanged (1/1), notes. A block split at the GETOUT tail that leaves no code, on Android's plain
 // getters (67/64) with hd38's `*(int *)&fZBlend = 0;` lever (17/8, pAnim 34):
 // - The rule (symptom 2026-11-18-1922): an if/else with the same statements in both arms, on a condition the early
@@ -1798,8 +1812,8 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // (ddiff, 2026-11-13) Android's fCurrTime, fTimeStep and four bBlend flags change nothing. `CMatrix Matrix; Matrix =
 // pVehicle->GetMatrix();` (Android: `CMatrix Matrix(...)`) gives 81 -> 48 normalised instructions but more stack
 // offsets (355 -> 400): a count effect, like the 18-to-27-locals hit.
-// Draft, but outside #ifdef NONMATCHING: cl only emits the copy of CVehicleAnimGroupData::ComputeCriticalBlendTime
-// (64e4b0) for this function, so the matching build compiles it. Its asm is still what's linked
+// Matches (hd55), with four FAKEMATCH parts tagged in the body: the locals pad (#3285), the switch arms (#3284), the
+// integer store of fZBlend (#3283) and the split at the GETOUT tail (#3281). The notes below are the draft's history.
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
 // them the other way round (and so uses ebx for the inlined ComputeCriticalBlendTime's group and the exception state 4,
 // and reloads pPed into esi in the GETOUT branch), which shifts the code from there on by the longer [ebp] forms. The
@@ -1839,7 +1853,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     bool bBlendUpFromGround = false;
     bool bBlendDownToSeat = false;
     bool bBlendToPosition = false;
-    // invented: a pad of six valued locals for fSidePos's DotProduct order (the locals count, see hd16's note)
+    // FAKEMATCH (#3285): a pad of six valued locals for fSidePos's DotProduct order (the locals count, see hd16's note)
     int nUnused0 = 0;
     int nUnused1 = 0;
     int nUnused2 = 0;
@@ -1970,9 +1984,13 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             fXBlend = 1.0f;
             fZBlend = 0.0f;
             break;
-        // invented: a second arm with the same body (one arm in Android), for fXBlend's frame slot (see the note)
+        // FAKEMATCH (#3284): three arms with the same body where Android has one; the cross-jumper merges them, but the
+        // frame counts each arm's references first, so fXBlend has 14 and its slot goes below vecOffset's
         case ANIM_VEH_PULLOUT_LHS:
         case ANIM_VEH_PULLOUT_RHS:
+            fXBlend = 1.0f;
+            fZBlend = 0.0f;
+            break;
         case ANIM_VEH_PULLOUT_WINDOW:
             fXBlend = 1.0f;
             fZBlend = 0.0f;
@@ -2030,7 +2048,9 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         case ANIM_STD_CRAWLOUT_LHS:
         case ANIM_STD_CRAWLOUT_RHS:
             fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            fZBlend = 0.0f;
+            // FAKEMATCH (#3283): Android's `fZBlend = 0.0f;` as an integer store, same bytes; it raises pAnim's
+            // colouring priority to 34, so pAnim takes ebp and the inlined ComputeCriticalBlendTime's pointer ebx
+            *(int *)&fZBlend = 0;
             break;
         default:
             break;
@@ -2050,14 +2070,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         if (!pVehicle->m_nPhysicalFlags.bIsInWater)
         {
             float fSidePos = DotProduct(vecRoadHeight - pVehicle->GetPosition(), pVehicle->GetRight());
-            // invented (Android: `pVehicle->GetPosition().z` in fMinHeight), as pPos below: the pointer's prio 9 ->
-            // 13, so vecOffset.z's piece drops with x's and y's and the call arm takes the original's registers (hd16's
-            // note)
-            CVector *pVehPos = &pVehicle->m_pMat->GetTranslate();
-            if (!pVehicle->m_pMat)
-                pVehPos = &pVehicle->m_transform.GetTranslate();
             float fMinHeight =
-                pVehPos->z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
+                pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
             float fOriginalHeight = vecRoadHeight.z;
             CPedPlacement::FindZCoorForPed(&vecRoadHeight);
             if (vecRoadHeight.z < fMinHeight - 0.5f)
@@ -2083,12 +2097,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         else
         {
             pPed->m_vecMoveSpeed.z = fGravityZStep;
-            // invented (Android: `vecOffset.z = pPed->GetPosition().z;`): the matrix's address taken ahead of the test
-            // gives the pointer prio 16, so it's coloured before the exception state's pick and takes eax (hd16's note)
-            CVector *pPos = &pPed->m_pMat->GetTranslate();
-            if (!pPed->m_pMat)
-                pPos = &pPed->m_transform.GetTranslate();
-            vecOffset.z = pPos->z;
+            vecOffset.z = pPed->GetPosition().z;
         }
     }
 
@@ -2213,7 +2222,13 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         RwMatrix rwNewMatrix;
         RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
         matNew.UpdateMatrix(&rwNewMatrix);
-        matNew.GetTranslate() = vecOffset;
+        // FAKEMATCH (#3281): Android's `matNew.GetTranslate() = vecOffset;` in both arms of a test with a memory
+        // operand. The arms are merged and the test deleted after colouring, so no code is left, but the block
+        // boundary takes the exception state's 4 off ebx's priority list (13 -> 1)
+        if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW)
+            *(CVector *)&matNew.tx = vecOffset;
+        else
+            *(CVector *)&matNew.tx = vecOffset;
         pPed->SetMatrix(matNew);
     }
     else if (fXBlend <= 0.2f && !bIsUpsideDown && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&

@@ -55,6 +55,7 @@ name,label
 ?m_vehicleAnimGroups@CVehicleAnimGroupData@@2PAVCVehicleAnimGroup@@A,_ZN21CVehicleAnimGroupData19m_vehicleAnimGroupsE
 ?ms_bPedOffsetsCalculated@CCarEnterExit@@2_NA,unk_c18c20
 ?ms_fPlayerMinQuitTime@CCarEnterExit@@2MA,unk_8d2ed8
+?ms_fTimeStep@CTimer@@2MA,_ZN6CTimer12ms_fTimeStepE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_vecPedBedLAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c54
 ?ms_vecPedBedRAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c60
@@ -62,6 +63,7 @@ name,label
 ?ms_vecPedDeskAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c6c
 ?ms_vecPedGetUpAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c3c
 ?ms_vecPedQuickDraggedOutCarAnimOffset@CCarEnterExit@@2VCVector@@A,unk_c18c48
+___CxxFrameHandler,?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z + 82
 __local_src_Game_Task_TaskCarUtils__GAME_ACCELERATION_CONST,unk_c18c30
 __local_src_Game_Task_TaskCarUtils__GAME_VELOCITY_CONST,unk_c18c38
 __local_src_Game_Task_TaskCarUtils__G_fGravity,unk_c18c34
@@ -72,9 +74,17 @@ __local_src_Game_Task_TaskCarUtils__HEADER_CONST_50,unk_86f0f4
 __local_src_Game_Task_TaskCarUtils__MAX_HORIZ_MOUSE_ACCEL,unk_86f0ec
 __local_src_Game_Task_TaskCarUtils__MIN_HORIZONTAL_ACCEL,unk_c18c24
 __real@00000000,fZero
+__real@2f2ec9d3,unk_86d2b0
+__real@32d72f34,unk_86d2ac
+__real@3638ef1b,unk_86d2a8
+__real@39500d01,unk_86d2a4
+__real@3ada740e,unk_865060
 __real@3c000000,unk_858b88
+__real@3c03126f,gravity
+__real@3c088889,unk_864e0c
 __real@3d800000,unk_858620
 __real@3dcccccd,unk_858b1c
+__real@3e2aaaab,unk_85f0a0
 __real@3e4ccccd,unk_858cc4
 __real@3e8e38eb,unk_858630
 __real@3eb33333,unk_858f9c
@@ -87,11 +97,14 @@ __real@3f733333,unk_858ef0
 __real@3f800000,fOne
 __real@3fc00000,unk_858ce8
 __real@3fc90fdb,unk_858fe4
+__real@40000000,unk_858ca0
 __real@40490fdb,_Pi
 __real@40c90fdb,_twoPi
 __real@41200000,unk_85862c
+__real@41300000,unk_858fbc
 __real@42c80000,unk_858628
 __real@44160000,unk_858edc
 __real@4f800000,unk_858c54
+__real@bf4ccccd,unk_858c9c
 __real@bf800000,fMinusOne
 __real@c0490fdb,_minusPi

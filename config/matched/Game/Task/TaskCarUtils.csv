@@ -42,7 +42,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 650bb0,src/Game/Task/TaskCarUtils.cpp,?GetNearestCarPassengerDoor@CCarEnterExit@@SA_NABVCPed@@ABVCVehicle@@AAVCVector@@AAH_N44@Z,matching,1312,90,,,,
 6510d0,src/Game/Task/TaskCarUtils.cpp,?IsVehicleStealable@CCarEnterExit@@SA_NABVCVehicle@@ABVCPed@@@Z,matching,320,90,,,,
 651210,src/Game/Task/TaskCarUtils.cpp,?IsPathToDoorBlockedByVehicleCollisionModel@CCarEnterExit@@SA_NABVCPed@@AAVCVehicle@@ABVCVector@@@Z,matching,400,90,843280,32,cc,843280
-6513a0,src/Game/Task/TaskCarUtils.cpp,?ProcessPed@CTaskUtilityLineUpPedWithCar@@QAE_NPAVCPed@@PAVCVehicle@@PAVCAnimBlendAssociation@@@Z,nonmatching,5456,00,8432a0,112,cc,8432a0
+6513a0,src/Game/Task/TaskCarUtils.cpp,?ProcessPed@CTaskUtilityLineUpPedWithCar@@QAE_NPAVCPed@@PAVCVehicle@@PAVCAnimBlendAssociation@@@Z,matching,5456,90,8432a0,112,cc,8432a0
 6528f0,src/Game/Task/TaskCarUtils.cpp,?GetNearestCarDoor@CCarEnterExit@@SA_NABVCPed@@ABVCVehicle@@AAVCVector@@AAH@Z,matching,1504,90,,,,
 8522c0,src/Game/Task/TaskCarUtils.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
 8522e0,src/Game/Task/TaskCarUtils.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
