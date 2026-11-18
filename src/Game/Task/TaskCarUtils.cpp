@@ -1194,6 +1194,15 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd31, 2026-11-18) Unchanged (1/1), notes. CPlaceable::GetRight's shape, ranked on this draft and on hd29's middle
+// base (10/3). libGTASA's DWARF has GetRight declared in the class (Placeable.h:86) and defined after it (175, test row
+// 177:5, then 178:10), like GetPosition (76, 137). Its inlined entries in the water block are GetPosition, operator-,
+// GetRight and DotProduct at 2434 (fSidePos), and GetRight alone at 2435 (fMinHeight): no GetPosition there, so clang
+// CSE'd the second position. These give the same bytes on both bases: GetRight defined after the class with this
+// body, an `else` before its second return (in the class or out of it), and an `else` in GetPosition. A ternary
+// GetRight (ours, Android's `*(CVector *)&m_pMat->xx`, in the class or out of it) is 194 on both. `if (!m_pMat)
+// return m_transform.GetRight();` first is 21 / 30. A ternary non-const GetPosition is 8 / 16, and the const one
+// changes nothing, as ProcessPed doesn't use it. So the getter's body isn't what keeps the water pointer at 9.
 // (hd29, 2026-11-18) Unchanged (1/1), notes. A middle base: hd16's gravity form with Android's plain water getter
 // is 10/3 (logging cl with /J). pAnim is 31 there, over tv1778's 30, so only the water pointer ($T, order 596, 9)
 // needs to reach 13. Its only diff is the call arm's registers: the water block, the GetRight null arm's immediate z
