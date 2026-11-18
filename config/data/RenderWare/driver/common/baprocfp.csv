@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+caf000,src/RenderWare/driver/common/baprocfp.asm,_rwFPUCtrl,8,00

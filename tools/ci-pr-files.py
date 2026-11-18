@@ -3,7 +3,7 @@
 
 usage: ci-pr-files.py PR_CHECKOUT
 
-That's src/, asm/ and the three lists try-func.py writes, a directory each. Nothing else of a pull request is used, its tools and workflows
+That's src/, asm/, the three lists try-func.py writes and config/data/'s, a directory each. Nothing else of a pull request is used, its tools and workflows
 above all, and nothing changes if any of it looks wrong: no links or special files, plain names only, and rows that can't
 reach outside src/ or say anything but a name in the linker script, as their fields end up there. Also the dual
 functions' patch and its sha256 (make-patch.py), as try-func.py --dual writes them: hex and numbers only, but for why a
@@ -23,12 +23,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import securom_bytes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TREES = ("src", "asm", "config/matched", "config/aliases", "config/labels")
+TREES = ("src", "asm", "config/matched", "config/aliases", "config/labels", "config/data")
 LISTS = {
     "config/matched": ["address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill",
                            "funclet_files"],
     "config/aliases": ["name", "label"],
     "config/labels": ["label", "base", "offset"],
+    "config/data": ["address", "source", "symbol", "size", "fill"],
 }
 PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 SOURCE = re.compile(r"src/[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(c|cpp|asm)")

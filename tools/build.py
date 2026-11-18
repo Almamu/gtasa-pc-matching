@@ -109,6 +109,8 @@ INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
+# data placed from src/, a section at a time, as config/matched/ places functions (#2746)
+DATA = os.path.join(ROOT, "config", "data")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
@@ -280,10 +282,21 @@ def library_slot(address, slots):
     return None
 
 
+def read_data():
+    """The data sections placed from src/, by address: config/data/<unit>.csv has a row for each, with the source, a
+    symbol defined at its start, its size and what fills the rest of its slot. An asm/ file with a row at its start is
+    replaced by the rows from there to the next file."""
+    return {int(row["address"], 16): row for row in read_rows(DATA)}
+
+
+def data_section_name(address):
+    return f".d{address & 0xffffff:06x}"
+
+
 def asm_files(files, placed):
     """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
-    from a library (libraries.py)."""
-    replaced = set(placed) | set(thunks.read())
+    from a library (libraries.py), nor the data config/data/ places."""
+    replaced = set(placed) | set(thunks.read()) | set(read_data())
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
     slots = libraries.slots()
@@ -652,10 +665,10 @@ def contested_aliases(rows=None):
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows, suffix="", aliases=None, nonmatching=False):
-    """Gives each of a compiled object's functions the section name the script places it by. A link that places other
-    functions of the file than another link does gives its object a suffix of its own. Compiles nothing, but for keys
-    (keyed_object)."""
+def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()):
+    """Gives each of a compiled object's functions, and each data section config/data/ has (data, its rows), the
+    section name the script places it by. A link that places other functions of the file than another link does gives
+    its object a suffix of its own. Compiles nothing, but for keys (keyed_object)."""
     aliases = read_rows(ALIASES) if aliases is None else aliases
     obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
     functions = obj.functions()
@@ -675,6 +688,18 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False):
                 symbol = obj.symbols[index]
                 if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE:
                     obj.externalise(index, f"_eh_funcinfo_{address:x}")
+    # a data section by a symbol at its start, which is then the object's own, as its functions are
+    placed_data = set()
+    for row in data:
+        found = [s["section"] - 1 for s in obj.symbols.values()
+                 if s["name"] == row["symbol"] and s["section"] > 0 and s["value"] == 0]
+        if not found or obj.sections[found[0]]["flags"] & coff.EXECUTE:
+            sys.exit(f"{row['symbol']} doesn't start a data section of {row['source']}")
+        if len(obj.sections[found[0]]["data"]) != int(row["size"]):
+            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
+                     f"and config/data/ says {row['size']}")
+        placed[found[0]] = data_section_name(int(row["address"], 16))
+        placed_data.add(found[0])
     # a static variable is local to the object, and the asm's copy of it is the one that's used
     for section in placed:
         for _, index, _ in obj.sections[section]["relocations"]:
@@ -704,7 +729,8 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False):
             obj.externalise(index, own[symbol["name"]])
     for i, section in enumerate(obj.sections):
         if i in placed:
-            obj.trim(i)
+            if i not in placed_data:
+                obj.trim(i)
             obj.rename(i, placed[i])
         elif section["name"] in coff.UNPLACED:
             obj.rename(i, coff.UNUSED)
@@ -740,6 +766,8 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     slots = libraries.slots()
     slot_starts = sorted(slots)
     file_starts = sorted(int(os.path.basename(path)[:8], 16) for path in files)
+    data = read_data()
+    data_starts = sorted(data)
     emitted = set()
     lines = ["SECTIONS", "{"]
     for name, address, prefixes, inputs in SECTIONS:
@@ -769,6 +797,18 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                     lines += placement(obj, libraries.section_name(slot), size * padded, fill)
                 continue
             if library_slot(start, slots) is not None:
+                continue
+            if start in data:
+                # the rows from here to the next file, a data section each, the last of a section's padded by the
+                # section's own zeros, as a function's is
+                beyond = file_starts[bisect.bisect_right(file_starts, start):]
+                end = beyond[0] if beyond else 1 << 32
+                rows = [data[a] for a in data_starts[bisect.bisect_left(data_starts, start):bisect.bisect_left(data_starts, end)]]
+                for row in rows:
+                    last = path == here[-1] and row is rows[-1] and int(row["fill"], 16) == 0
+                    size = 0 if last else int(row["size"]) * padded
+                    lines += placement(readies[row["source"]], data_section_name(int(row["address"], 16)), size,
+                                       row["fill"])
                 continue
             if start in placed:
                 row = placed[start]
@@ -825,6 +865,11 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     readies = {}
     sources = sorted({row["source"] for row in placed.values()})
     rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
+    data_of = collections.defaultdict(list)
+    for row in read_data().values():
+        if row["source"] not in rows_of:
+            sys.exit(f"{row['source']} has data in config/data/ but no function placed from it")
+        data_of[row["source"]].append(row)
     paths = compile_sources([(source, draft_compile(rows_of[source], fixed or as_matching)) for source in sources])
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
@@ -834,7 +879,7 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         if not path:
             sys.exit(f"{source} didn't compile")
         suffix = f".{name or 'original'}" if any(row["status"] != MATCHING for row in rows_of[source]) else ""
-        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching)
+        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source])
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     os.makedirs(OBJ, exist_ok=True)
     library_objects = libraries.write()

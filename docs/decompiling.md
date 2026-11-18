@@ -137,9 +137,9 @@ section flags say (4-byte alignment).
   `[ebx].RwMatrix.pos.x` and not `[ebx + 030h]`; flags and masks as `equ`s (`PRECISION_CONTROL equ 0300h`).
 - Names from Android, the SDK headers' declarations or the library's symbol table (`_rwX86AsmMatMul`, `_rwFPUCtrl`),
   never a placeholder.
-- Data of the file is its own, as a C file's statics are: `_rwFPUCtrl dd 0` in `_rwdseg`. What's linked is still the
-  asm's, at its address, and `--accept` gives it an alias (`__local_<file>_<name>`), as for a C global, after comparing its
-  initial value.
+- Data of the file is its own, as a C file's statics are: `_rwFPUCtrl dd 0` in `_rwdseg`. `--accept` gives it an alias
+  (`__local_<file>_<name>`) to the asm's label, as for a C global, after comparing its initial value; `baprocfp.asm`'s
+  `_rwdseg` is placed from the object instead, by its row in `config/data/` ([globals](#globals)).
 - No `include`: the build only knows a C file's headers changed, and nothing of these needs one.
 - Padding the original's linker added between objects (`0CCh`) isn't written: it's the slot's fill.
 
@@ -3259,6 +3259,14 @@ like those in code, so each entry of a vtable has to go to the right function, b
 
 A global that doesn't exist in the original has nowhere to go yet, as there's no asm for it to stand in for, and a draft
 can't use one.
+
+Data whose `asm/` file is gone is placed from the object, a section at a time, as functions are (#2746).
+`config/data/<unit>.csv` has a row per section: its address, the source, a symbol defined at its start, its size and the
+fill after it. An `asm/` file of `config/link.txt` with a row at its start is replaced by the rows from there to the next
+file. `ready_object` names the section `.d<address>` and keeps its symbols the object's own, so it needs no aliases, and
+the script places it as it does `.f<address>`, the last of an output section with the section's own zeros after it.
+`_rwdseg` is the first: `baprocfp.asm`'s two words at caf000, the rest of its 0x200 bytes the file alignment's zeros.
+A row's size has to be the section's, and a source with data rows has to have a function placed from it.
 
 ## Static initialisers
 
