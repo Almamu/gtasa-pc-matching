@@ -89,8 +89,8 @@ extern CHandShaker gHandShaker[6];
 void CCamera::ClearPlayerWeaponMode()
 {
     PlayerWeaponMode.Mode = CCam::MODE_NONE;
-    PlayerWeaponMode.MaxZoom = 1;  // CCam::PED_MAX_ZOOM_OUT
-    PlayerWeaponMode.MinZoom = -1;  // CCam::PED_MAX_ZOOM_IN
+    PlayerWeaponMode.MaxZoom = CCam::PED_MAX_ZOOM_OUT;
+    PlayerWeaponMode.MinZoom = CCam::PED_MAX_ZOOM_IN;
     PlayerWeaponMode.Duration = 0.0f;
 }
 
@@ -1036,7 +1036,18 @@ struct CamFollowPedData
     float fDownLimit;
 };
 
-// its rows are Android's FOLLOW_CAR_INCAR to FOLLOW_CAR_RCHELI
+// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
+enum
+{
+    FOLLOW_CAR_INCAR,
+    FOLLOW_CAR_ONBIKE,
+    FOLLOW_CAR_INHELI,
+    FOLLOW_CAR_INPLANE,
+    FOLLOW_CAR_INBOAT,
+    FOLLOW_CAR_RCCAR,
+    FOLLOW_CAR_RCHELI,
+};
+
 CamFollowPedData CARCAM_SET[7] = {
     {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
     {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
@@ -1211,7 +1222,8 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
         TargetCoors += fTestShiftHeliCamTarget * pVehicle->GetMatrix().GetUp() * CarHeight;
     else
     {
-        float fTargetZMod = CarHeight * CARCAM_SET[0].fTargetOffsetZ - CARCAM_SET[0].fBaseCamZ;
+        float fTargetZMod =
+            CarHeight * CARCAM_SET[FOLLOW_CAR_INCAR].fTargetOffsetZ - CARCAM_SET[FOLLOW_CAR_INCAR].fBaseCamZ;
         if (fTargetZMod > 0.0f)
         {
             TargetCoors.z += fTargetZMod;
@@ -4277,18 +4289,6 @@ enum
     FOLLOW_PED_INSIDE,
     FOLLOW_PED_2PLAYER,
     FOLLOW_PED_NUMSETTTINGS,
-};
-
-// CARCAM_SET's rows: the DWARF's anonymous enum (camera.cpp:4078)
-enum
-{
-    FOLLOW_CAR_INCAR,
-    FOLLOW_CAR_ONBIKE,
-    FOLLOW_CAR_INHELI,
-    FOLLOW_CAR_INPLANE,
-    FOLLOW_CAR_INBOAT,
-    FOLLOW_CAR_RCCAR,
-    FOLLOW_CAR_RCHELI,
 };
 
 void CCamera::SetColVarsAimWeapon(int32 nAimType)
