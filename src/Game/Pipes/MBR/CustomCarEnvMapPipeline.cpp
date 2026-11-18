@@ -888,7 +888,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // recolour the whole function (149). Android's Alloc form (`if (pData) SetCustomEnvMapPipeAtomicDataDefaults(pData);`)
 // leaves this at 67 and takes 5d96f0 off (3), and `if (pAtomicData != NULL)` changes nothing.
 // (w5d, 2026-11-17) 93 -> 36 lines off (67 -> 3 with the auto_inline probe, masked 11 -> 1): AllocEnvMapPipeAtomicData
-// now stores New()'s result only into *ppData (libGTASA's rows; FAKEMATCH #2981 for its early return). The cause was
+// now stores New()'s result only into *ppData (libGTASA's rows; the early return is theirs too, #2981). The cause was
 // upstream of the zero's weight: the inlined pData preferred both eax (New's result) and edi (sub_5d8590's argument),
 // tied, and took eax. Preferring edi alone, it takes edi in the first pass, the hole it leaves in edi's ranges cuts the
 // zero's second split down to the three allocation blocks (piece weight 2, prio 12), that piece takes ebx, and bSpecMap
@@ -1598,13 +1598,15 @@ CustomEnvMapPipeAtomicData *CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(
     if (pData == NULL)
     {
         *ppData = m_gEnvMapPipeAtmDataPool->New();
-        // FAKEMATCH (#2981): the early return and the copy into pData aren't in libGTASA's rows or Android's text
-        // (fm, 2026-11-18) 5d96f0 needs an exit of its own in New()'s NULL arm: the original's `jne; pop esi; ret`
-        // there, with the stores at the branch target. Every single-exit form (`if (*ppData != NULL)` round the
-        // defaults through *ppData or a pData copy, `pData = *ppData` ahead of the test, `pData = *ppData = New()`,
-        // Android's text, `return *ppData;` at the end) puts the stores in the fall-through with `je` over them to one
-        // epilogue (0x3b bytes against 0x40). A return through *ppData reloads it at the shared epilogue, and one in
-        // the non-NULL arm returns a zero register on the NULL path
+        // The early return and the copy into pData are libGTASA's (#2981). Every return row is the closing brace's
+        // (1271:1), which r15c gives only for a function with several returns: with one (`if (*ppData != NULL)
+        // { pData = *ppData; ...}` or the copy after the test, then `return pData;`) the row moves to the return's
+        // line. pData's location list is R1, then R2 from the store into *ppData, then R1: r15c gives that for this
+        // text, and only R1 at the entry without the copy (`SetCustomEnvMapPipeAtomicDataDefaults(*ppData); return
+        // *ppData;`). The rows can't tell `return NULL;` from `return pData;` there. On PC, 5d96f0 needs this exit:
+        // the original's `jne; pop esi; ret` in New()'s NULL arm, with the stores at the branch target. Every
+        // single-exit form puts the stores in the fall-through with `je` over them to one epilogue (0x3b bytes
+        // against 0x40)
         if (*ppData == NULL)
             return NULL;
         pData = *ppData;
