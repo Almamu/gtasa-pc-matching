@@ -2541,6 +2541,13 @@ enum eArrestCam
     ARRESTCAM_FROMLAMPPOST,
 };
 
+// Android's big-message row after messages.h's two (messages.h stays as it is: hud.cpp, which keeps Android's next rows
+// itself, says why)
+enum
+{
+    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
+};
+
 int32 nUsingWhichCamera;
 CPed *pStoredCopPed;
 
@@ -2629,10 +2636,10 @@ bool CCam::ProcessArrestCamOne()
         else
             return false;
 
-        if (CHud::m_BigMessage[2][0] == 0)
+        if (CHud::m_BigMessage[BIG_MESSAGE_WASTED][0] == 0)
         {
             char *pText = TheText.Get("BUSTED");
-            CMessages::AddBigMessage(pText, 5000, 2);
+            CMessages::AddBigMessage(pText, 5000, BIG_MESSAGE_WASTED);
         }
 
         int32 nTryCam = 0;
