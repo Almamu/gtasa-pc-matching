@@ -35,3 +35,8 @@ original's prologue (TriIdx's 0 stored in its slot ahead of the `jle`) and its l
 second step has to be the last statement of the body: moving it to before the inner loop (75) or right after the far
 test (104) loses it. Not yet checked with the pairing hooks, so which part of the merge the second step defeats (the
 latch copy's mark or the counter's rewrite) is open.
+
+Also (fm-3138, [journal 11-18-2004](../journal/2026-11-18-2004-fm3138-drawtriplants-loop-forms.md)): no single-step spelling gets there (`continue`,
+`goto` to the step, an inverted `if` or an `else` round the body, a guarded do-while, pointer loops: 86 to 101). Two
+steps match however the loop is spelled (`for(;;)` with no step, an if/else with a step per arm), so the lever is the
+second back edge with its own step.
