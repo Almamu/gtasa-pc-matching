@@ -98,34 +98,6 @@ public unk_96594c
 public unk_965950
 public unk_965954
 public colLinksSpool
-public m
-public unk_9659a0
-public unk_9659a4
-public unk_9659a8
-public unk_9659b0
-public unk_9659f0
-public unk_9659f4
-public unk_9659f8
-public unk_9659fc
-public unk_965a20
-public unk_965a28
-public unk_965a30
-public unk_965b30
-public unk_966490
-public unk_9664d0
-public unk_9664e0
-public unk_9664e4
-public unk_9664e8
-public unk_9666d0
-public unk_9666e0
-public unk_967040
-public unk_967140
-public unk_967340
-public unk_96734c
-public unk_967350
-public unk_967d40
-public unk_967f40
-public unk_967f4c
 _BSS segment para public use32 'BSS'
 unk_9601f0:
 db 5090 dup (?)
@@ -317,61 +289,5 @@ unk_965954:
 db 8 dup (?)
 colLinksSpool:
 db 4 dup (?)
-m:
-db 64 dup (?)
-unk_9659a0:
-db 4 dup (?)
-unk_9659a4:
-db 4 dup (?)
-unk_9659a8:
-db 8 dup (?)
-unk_9659b0:
-db 64 dup (?)
-unk_9659f0:
-db 4 dup (?)
-unk_9659f4:
-db 4 dup (?)
-unk_9659f8:
-db 4 dup (?)
-unk_9659fc:
-db 36 dup (?)
-unk_965a20:
-db 8 dup (?)
-unk_965a28:
-db 8 dup (?)
-unk_965a30:
-db 256 dup (?)
-unk_965b30:
-db 2400 dup (?)
-unk_966490:
-db 64 dup (?)
-unk_9664d0:
-db 16 dup (?)
-unk_9664e0:
-db 4 dup (?)
-unk_9664e4:
-db 4 dup (?)
-unk_9664e8:
-db 488 dup (?)
-unk_9666d0:
-db 16 dup (?)
-unk_9666e0:
-db 2400 dup (?)
-unk_967040:
-db 256 dup (?)
-unk_967140:
-db 512 dup (?)
-unk_967340:
-db 12 dup (?)
-unk_96734c:
-db 4 dup (?)
-unk_967350:
-db 2544 dup (?)
-unk_967d40:
-db 512 dup (?)
-unk_967f40:
-db 12 dup (?)
-unk_967f4c:
-db 2548 dup (?)
 _BSS ends
 end

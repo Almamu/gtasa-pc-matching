@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 865044,src/Game/Core/references.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a4ba0,src/Game/Core/references.cpp,_$S2,24,00

@@ -89,19 +89,12 @@ static RwInt32 _rpClumpLightExtOffset;
 
 /* FAKEMATCH (#2663): unused declarations standing in for the ones the SDK's internal headers put here. They move
    DestroyClumpCamera's symbol number (mod 64) below atomicTKList's, which sets the order of RpClumpClone's two reloads
-   where its atomic loop's exits join (#2606); 5 to 20 of them give 0, 12 is the middle of that window */
+   where its atomic loop's exits join (#2606); 5 to 20 of them give 0, and 5 is the fewest (re-measured 2026-11-18) */
 extern RwInt32 _rpClumpPad0;
 extern RwInt32 _rpClumpPad1;
 extern RwInt32 _rpClumpPad2;
 extern RwInt32 _rpClumpPad3;
 extern RwInt32 _rpClumpPad4;
-extern RwInt32 _rpClumpPad5;
-extern RwInt32 _rpClumpPad6;
-extern RwInt32 _rpClumpPad7;
-extern RwInt32 _rpClumpPad8;
-extern RwInt32 _rpClumpPad9;
-extern RwInt32 _rpClumpPad10;
-extern RwInt32 _rpClumpPad11;
 
 /* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
 typedef struct rpClumpGlobals rpClumpGlobals;

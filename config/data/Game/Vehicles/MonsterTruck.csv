@@ -2,3 +2,7 @@ address,source,symbol,size,fill
 8717d8,src/Game/Vehicles/MonsterTruck.cpp,??_7CMonsterTruck@@6B@,284,00
 8a12c8,src/Game/Vehicles/MonsterTruck.cpp,?PreRender@CMonsterTruck@@UAEXXZ,36,00
 8a12ec,src/Game/Vehicles/MonsterTruck.cpp,??0CMonsterTruck@@QAE@HE@Z,36,00
+8d33a8,src/Game/Vehicles/MonsterTruck.cpp,?DUMPER_COL_ANGLEMULT@CMonsterTruck@@2MA,8,00
+8d33b0,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_CAP_RATIOS@?6??ProcessControl@CMonsterTruck@@UAEXXZ@4_NA,4,00
+8d33b4,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_WHEEL_FORCE_MULT@?CA@??ProcessSuspension@CMonsterTruck@@UAEXXZ@4MA,4,00
+8d33b8,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_WHEEL_DAMAGE_MULT@?CA@??ProcessSuspension@CMonsterTruck@@UAEXXZ@4MA,4,00

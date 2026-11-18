@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+c92528,src/RenderWare/world/baworld.c,__rpWorldListFreeList,44,00

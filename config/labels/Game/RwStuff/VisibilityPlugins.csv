@@ -258,3 +258,9 @@ sub_855780,__placed_f855780,0
 unk_872b00,__placed_d872b00,0
 unk_872b04,__placed_d872b00,4
 unk_872b08,__placed_d872b00,8
+_ZN18CVisibilityPlugins21ms_atomicPluginOffsetE,__placed_d8d608c,0
+_ZN18CVisibilityPlugins20ms_framePluginOffsetE,__placed_d8d608c,4
+_ZN18CVisibilityPlugins20ms_clumpPluginOffsetE,__placed_d8d608c,8
+unk_8d6098,__placed_d8d6098,0
+unk_8d60a4,__placed_d8d60a4,0
+unk_8d60b0,__placed_d8d60b0,0

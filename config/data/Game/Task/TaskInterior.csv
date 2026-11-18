@@ -38,3 +38,4 @@ address,source,symbol,size,fill
 89e81c,src/Game/Task/TaskInterior.cpp,?CreateFirstSubTask@CTaskInteriorShopKeeper@@UAEPAVCTask@@PAVCPed@@@Z,44,00
 89e848,src/Game/Task/TaskInterior.cpp,?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z,44,00
 89e874,src/Game/Task/TaskInterior.cpp,?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAVCTask@@PAVCPed@@@Z,116,00
+8a532c,src/Game/Task/TaskInterior.cpp,_$S2,24,00

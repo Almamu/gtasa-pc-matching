@@ -416,19 +416,23 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
-// FAKEMATCH (#2647): two forms rest on the original's asm, not on any source.
-// - The loop's second term, `&& *pNewStringChars`, is redundant, and it gives the original's second `cmp byte ptr
-//   [esi], 0; je` on the way into the loop, with its own load. libGTASA's loop line (1561) has rows [9 41~]: the load at
-//   column 9 and the compare and branch at 41. r15c puts that branch on an `&&` column only when the `&&`'s
-//   right-hand term is one LLVM folds away (an always-true flag, a repeated test); with one test it's on the keyword.
-//   So the original's condition has a folded second term, but its text isn't known: this text's `&&` is at column
-//   34, so the original's first term is 7 characters longer, and a folded term leaves no rows. cl 13 folds a
-//   constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as const 1) before it makes any code, so on
-//   PC the term is a real second read. An `if` round the loop shares one load with the loop's test instead.
-// - colour2's (#2632) store placement: every store comes after the branch it follows (cl moves no store across a
-//   branch). The newline arm's LineCharStart/NumberSpaces/LastWordEndx/FirstWord resets come after the fCurrentX
-//   if/else; TempCoorx = x and fCurrentX's 0 are in else arms; FirstWord, PreviousColourTokenUsed and LastWordEndx are
-//   set ahead of the fCurrentX test. That's what keeps FirstWord in bl (Details.Centre's range drops from -38 to -58).
+// FAKEMATCH (#2647): the loop's second term, `&& *pNewStringChars`, rests on the original's asm, not on any source.
+// It's redundant, and it gives the original's second `cmp byte ptr [esi], 0; je` on the way into the loop, with its
+// own load. libGTASA's loop line (1561) has rows [9 41~]: the load at column 9 and the compare and branch at 41. r15c
+// puts that branch on an `&&` column only when the `&&`'s right-hand term is one LLVM folds away (an always-true flag,
+// a repeated test); with one test it's on the keyword. So the original's condition has a folded second term, but its
+// text isn't known: this text's `&&` is at column 34, so the original's first term is 7 characters longer, and a
+// folded term leaves no rows. cl 13 folds a constant flag (`bool isAscii = true;`, which the DWARF lists at 1553 as
+// const 1) before it makes any code, so on PC the term is a real second read. An `if` round the loop shares one load
+// with the loop's test instead.
+// colour2's (#2632) store placement is the original's: the newline arm's LineCharStart/NumberSpaces/LastWordEndx/
+// FirstWord resets after the fCurrentX if/else; TempCoorx = x in else arms; FirstWord, PreviousColourTokenUsed and
+// LastWordEndx set ahead of the fCurrentX test; and fCurrentX zeroed at its declaration and again in the else arm.
+// (ccv, 2026-11-18) Android's text with these placements, compiled with r15c, gives libGTASA's location lists for all
+// of the function's variables exactly (and its code); Android's own placements leave TempCoorx in d9 where libGTASA
+// has no location, LastWordEndx's zero starting at +0x88/+0x500 for libGTASA's +0x48/+0x4d2, and without the
+// declaration's zero (either test form) fCurrentX lacks or adds a range. That's what keeps FirstWord in bl
+// (Details.Centre's range drops from -38 to -58).
 // PC's: no Japanese text and no punctuation test before a line break, and a colour token carried over to the next
 // line is always copied into NewTempChars ahead of the rest of the string. The space after a word is PC's own: the
 // original pushes 0 for GetCharacterSize and steps past the space with no test (GetNextSpace only stops at ' ', '\0'
@@ -452,7 +456,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     PreviousColourTokenUsed = 0;
     LastWordEndx = 0.0f;
 
-    float fCurrentX;
+    float fCurrentX = 0.0f;
     LineCharStart = pNewStringChars;
     if (!Details.Centre && !Details.RightJustify)
         fCurrentX = x;

@@ -5,6 +5,7 @@
 #include "Placeable.h"
 #include "dma.h"
 #include "../Renderer/Draw.h"
+#include "Timer.h"  // as Android's Camera.h
 
 struct RwCamera;
 class CEntity;
@@ -776,8 +777,7 @@ public:
     operator RwCamera *() { return m_pRwCamera; }
     // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
     const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
-    // inline: defined in Main.cpp, which has its copy (53d490)
-    void UpdateViewMatrix();
+    void UpdateViewMatrix() { m_viewMatrix.Update(); }
     CVector *GetGameCamPosition();
     void CalculateDerivedValues(bool bMirror, bool bUpdateOrientation);
     void Init();

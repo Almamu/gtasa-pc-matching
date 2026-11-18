@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 8753d0,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_D3D9IdentityMatrix,64,00
+c94c70,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_D3D9ActiveTransform,16,00

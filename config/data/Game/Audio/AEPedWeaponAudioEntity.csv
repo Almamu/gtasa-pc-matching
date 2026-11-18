@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 85f350,src/Game/Audio/AEPedWeaponAudioEntity.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a4754,src/Game/Audio/AEPedWeaponAudioEntity.cpp,_$S2,24,00

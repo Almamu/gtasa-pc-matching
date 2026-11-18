@@ -293,11 +293,13 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
 
                 if (GetIsHandbrakeOn())
                 {
-                    // FAKEMATCH (#2808): the DWARF has no fRotUp or fRotFwd; Android's text writes the DotProduct
-                    // in both tests. That form: 389 bytes differ here, 293 below (430 both)
-                    float fRotUp = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
+                    // fRotSpeed again, as in the other arm: libGTASA's DWARF gives fRotSpeed (declared at 241) a
+                    // location right after each arm's DotProduct (272 and 279, inlined once each). Android's text
+                    // writes the DotProduct in both tests: 389 bytes differ here, 293 below (430 both)
+                    fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
 
-                    if ((fRotUp < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotUp > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) ||
+                        (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
                     {
                         ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
                                            GetMatrix().GetRight(),
@@ -306,10 +308,10 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                 }
                 else if (!pPad->GetAccelerate())
                 {
-                    // FAKEMATCH (#2808): see fRotUp
-                    float fRotFwd = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
+                    fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
 
-                    if ((fRotFwd < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotFwd > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) ||
+                        (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
                     {
                         ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
                                            GetMatrix().GetRight(),

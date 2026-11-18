@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 85f3f0,src/Game/Audio/AEStreamingChannel.cpp,??_7CAEStreamingChannel@@6B@,36,00
 85f414,src/Game/Audio/AEStreamingChannel.cpp,__real@48c00000,4,00
 893478,src/Game/Audio/AEStreamingChannel.cpp,??1CAEStreamingChannel@@UAE@XZ,36,00
+8cba70,src/Game/Audio/AEStreamingChannel.cpp,?unk_8cba70@@3PAY01U_DSFXParamEq@@A,72,00

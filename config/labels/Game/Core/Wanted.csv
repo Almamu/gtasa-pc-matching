@@ -248,3 +248,5 @@ unk_864e2c,__placed_d864e24,8
 unk_864e30,__placed_d864e30,0
 aCoppursuitPoint,__placed_d864e34,0
 aCoppursuitTotal,__placed_d864e64,0
+_ZN7CWanted18MaximumWantedLevelE,__placed_d8cdee4,0
+_ZN7CWanted19nMaximumWantedLevelE,__placed_d8cdee4,4

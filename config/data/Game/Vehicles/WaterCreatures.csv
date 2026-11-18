@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 8a16a8,src/Game/Vehicles/WaterCreatures.cpp,??0WaterCreatureManager_c@@QAE@XZ,44,00
 8a16d4,src/Game/Vehicles/WaterCreatures.cpp,??1WaterCreatureManager_c@@QAE@XZ,44,00
 8a1700,src/Game/Vehicles/WaterCreatures.cpp,?Init@WaterCreature_c@@QAEEHPAVCVector@@PAV1@MM@Z,36,00
+8a55e0,src/Game/Vehicles/WaterCreatures.cpp,_$S2,28,00

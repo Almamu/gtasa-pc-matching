@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8e266c,src/RenderWare/src/plcore/bamemory.c,_FreeListsEnabled,4,00

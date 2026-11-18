@@ -15,3 +15,7 @@ address,source,symbol,size,fill
 8941d0,src/Game/Core/World.cpp,?TestSphereAgainstSectorList@CWorld@@SAPAVCEntity@@AAVCPtrList@@VCVector@@MPAV2@_N@Z,44,00
 8941fc,src/Game/Core/World.cpp,?ProcessLineOfSightSectorList@CWorld@@SA_NAAVCPtrList@@ABVCColLine@@AAVCColPoint@@AAMAAPAVCEntity@@_N55@Z,36,00
 894220,src/Game/Core/World.cpp,?TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z,68,00
+8a4b40,src/Game/Core/World.cpp,_$S2,48,00
+8cdeec,src/Game/Core/World.cpp,?WORLD_PLAYER_SHIFT_DAMPING@@3MA,8,00
+8cdf0c,src/Game/Core/World.cpp,?VEHICLE_EXPLOSION_STD_MASS@?EH@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,4,00
+8cdf10,src/Game/Core/World.cpp,?VEHICLE_EXPLOSION_THIS_EXPLODING_MULT@?EF@??TriggerExplosionSectorList@CWorld@@SAXAAVCPtrList@@ABVCVector@@MMPAVCEntity@@2_NM@Z@4MA,4,00

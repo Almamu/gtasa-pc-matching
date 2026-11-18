@@ -97,3 +97,5 @@ unk_865068,__placed_d865064,4
 unk_86506a,__placed_d865064,6
 globalZoneName,__placed_d86506c,0
 unk_865070,__placed_d86506c,4
+CTheZones__UpdateTimer,__placed_dba6720,0
+CTheZones__TimerFlags,__placed_dba6724,0

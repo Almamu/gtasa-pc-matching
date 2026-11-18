@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 8722ec,src/Game/Vehicles/cranes.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a5648,src/Game/Vehicles/cranes.cpp,_$S2,24,00

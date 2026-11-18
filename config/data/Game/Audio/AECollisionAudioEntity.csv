@@ -17,3 +17,4 @@ address,source,symbol,size,fill
 893134,src/Game/Audio/AECollisionAudioEntity.cpp,?PlayOneShotCollisionSound@CAECollisionAudioEntity@@AAEXPAVCEntity@@0EEMAAVCVector@@@Z,36,00
 893158,src/Game/Audio/AECollisionAudioEntity.cpp,?PlayLoopingCollisionSound@CAECollisionAudioEntity@@AAEXPAVCEntity@@0EEMAAVCVector@@E@Z,36,00
 89317c,src/Game/Audio/AECollisionAudioEntity.cpp,?PlayBulletHitCollisionSound@CAECollisionAudioEntity@@AAEXEAAVCVector@@M@Z,36,00
+8ad908,src/Game/Audio/AECollisionAudioEntity.cpp,?gCollisionLookup@@3PAY03HA,3120,00

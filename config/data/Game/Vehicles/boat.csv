@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 8a17b4,src/Game/Vehicles/boat.cpp,?ProcessControl@CBoat@@UAEXXZ,36,00
 8a17d8,src/Game/Vehicles/boat.cpp,?BlowUpCar@CBoat@@UAEXPAVCEntity@@E@Z,36,00
 8a17fc,src/Game/Vehicles/boat.cpp,??0CBoat@@QAE@HE@Z,36,00
+8d3938,src/Game/Vehicles/boat.cpp,?MAX_WAKE_LENGTH@CBoat@@2MA,24,00

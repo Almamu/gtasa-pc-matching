@@ -35,3 +35,4 @@ address,source,symbol,size,fill
 89c5c8,src/Game/Task/TaskFlee.cpp,?Clone@CTaskComplexFleeAnyMeans@@UBEPAVCTask@@XZ,36,00
 89c5ec,src/Game/Task/TaskFlee.cpp,?CreateSubTask@CTaskComplexFleeAnyMeans@@ABEPAVCTask@@HPAVCPed@@@Z,68,00
 89c630,src/Game/Task/TaskFlee.cpp,?ControlSubTask@CTaskComplexFleeAnyMeans@@UAEPAVCTask@@PAVCPed@@@Z,84,00
+8a52c4,src/Game/Task/TaskFlee.cpp,_$S2,40,00

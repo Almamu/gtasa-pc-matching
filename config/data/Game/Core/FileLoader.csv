@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 893d9c,src/Game/Core/FileLoader.cpp,?LoadCollisionModel@CFileLoader@@SAXPAEAAVCColModel@@PBD@Z,36,00
 893dc0,src/Game/Core/FileLoader.cpp,?LoadObjectInstance@CFileLoader@@SAPAVCEntity@@PAVCFileObjectInstance@@PBD@Z,52,00
 893df4,src/Game/Core/FileLoader.cpp,?LoadCollisionFile@CFileLoader@@SA_NPAEIE@Z,36,00
+8a49c0,src/Game/Core/FileLoader.cpp,_$S2,24,00

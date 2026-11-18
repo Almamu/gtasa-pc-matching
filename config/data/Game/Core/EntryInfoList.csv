@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 863998,src/Game/Core/EntryInfoList.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a49a8,src/Game/Core/EntryInfoList.cpp,_$S2,24,00

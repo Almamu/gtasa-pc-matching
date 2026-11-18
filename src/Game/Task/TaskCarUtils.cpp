@@ -1194,6 +1194,40 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd44, 2026-11-18) Unchanged (1/1), notes. The two levers hd42's sets need, read in the IL (plain getters, 67/64):
+// - (a) The tie. tv1778 is the inlined ComputeCriticalBlendTime's `&m_vehicleAnimGroups[group]` (the exe's `lea ebx,
+//   [eax + m_vehicleAnimGroups]`, then `mov ecx, ebx` for GetGroup and 6e3c80) in the GETOUT case. Its order (415)
+//   against pAnim's (132) is where each range's last reference is, so no renumbering reaches it: pAnim is read after
+//   the switch and tv1778 isn't. Only a priority point does it.
+// - (b) The 4 is the exception state after matCar's constructor (`mov ebx, 4; mov [esp + 2a8h], ebx`) and after
+//   matNew's destructor (`mov byte ptr [esp + 2a4h], bl`, before matPed's). It's constant tv0 id 29 (key 4, refs 2),
+//   referred to in exactly two blocks: matCar through SetupSlerpCache (pAnim, both GetMatrix $Ts, pVehicle, pPed, the
+//   4 and the 5) and matNew to the end (the 4, the 5, pPed, vecOffset's three pieces, the 0 of matNew's constructor),
+//   7 ranges each, and it lives through the Slerp macro's six blocks (0 ranges but the nearlyZeroOm test's 0). The
+//   5 (id 19) is in the same two blocks but is -121, as `test ah, 5` uses it all over the function: a constant's
+//   range is every use of its value. The function has no other integer 4, so the 4's range can't get longer, and no
+//   statement in those two blocks can lose a range without changing code (every one there is an argument, a store or
+//   a copy the exe has).
+// - Forced with pAnim at 31 (force.py), the 4 at 1, 5, 9, -10 or -100 gives 0, and at 0, -30 or -60 4/1 (ties
+//   with other ranges there), so a long-lived 4 would do as well as a low one.
+// (hd42, 2026-11-18) Unchanged (1/1), notes. Every forced set searched exhaustively on Android's plain getters (67/64),
+// with hd35's insert hook driven by a script (1,070 + 347 + 2 x ~340 compiles), to find all the minimal sets of
+// first-colouring changes that give 0 lines:
+// - Singles: every one of the 63 first-colouring ranges at its priority -8..+8, and every neighbour swap in the sorted
+//   list. None gives 0. Only pAnim up (31..38), tv1778 down (22..29) or the two swapped help (17/8); everything else is
+//   67/64 or worse (pVehicle -6..-8 and tv1693 +6..+8 137/64, `this` swapped with the water pointer 170/88).
+// - So every route needs pAnim ahead of tv1778. On top of pAnim at 31, each other range moved to each distinct place
+//   within +-8 (347 runs): the only 0 is the exception state's 4 (tv0, id 29) at 9 or less. The water pointer at 13 or
+//   more is 7/5, the gravity pointer at 13 or more 10/3, and the 4 at 12 is 10/3, the same as the gravity pointer up.
+// - On top of pAnim and the water pointer at 13: 0 for the gravity pointer at 13+ or the 4 at 12. On top of pAnim and
+//   the gravity pointer at 13: 0 only for the water pointer at 13+ or the 4 at 9.
+// So the minimal sets are {pAnim, the 4 at 9}, {pAnim, water, gravity} and {pAnim, water, the 4 at 12}, and they say
+// one thing: the 4 has to be coloured after both $T pointers (at 9 it's behind the water pointer, 9 with order 596,
+// and both gravity ones at 12; or the pointers rise past it), plus pAnim's tie with tv1778. No other range (no scratch temporary, no vecOffset piece, no `this`, no pVehicle) is a
+// substitute for any of them. The 4 is +7 in each of the GETOUT branch's two blocks (1956-1974: pAnim, both GetMatrix
+// temporaries, pVehicle, pPed, the 4 and the constant range 19; 1976-2001: the 4, 19, pPed, vecOffset's three
+// pieces, the 0) and -1 in the slerp's nearlyZeroOm block. A const CMatrix & for the car's matrix (67, unchanged),
+// fTimeStep read before matCar (75/70) and both matrices as `*p->m_pMat` (4 at 11, pAnim 22, 125/75) don't do it.
 // (hd41, 2026-11-18) Unchanged (1/1), notes. The inlined code is the same as libGTASA's, so it isn't the difference:
 // - libGTASA's DWARF for ProcessPed has no game inline where ours expands an SDK macro. Both slerps are lexical blocks
 //   with the SDK's locals (rSclFrom and rSclTo, and RwSinMinusPiToPiMacro's z, v and r), and both conversions to a

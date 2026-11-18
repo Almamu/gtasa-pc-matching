@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+c97934,src/RenderWare/src/plcore/bavector.c,_vectorModule,8,00

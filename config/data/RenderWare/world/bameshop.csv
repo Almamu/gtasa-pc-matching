@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 8750ec,src/RenderWare/world/bameshop.c,_rcsid,68,00
+8d6378,src/RenderWare/world/bameshop.c,_MeshopStatic,32,00

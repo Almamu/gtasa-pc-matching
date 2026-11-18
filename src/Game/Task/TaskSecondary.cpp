@@ -334,8 +334,9 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
     else if (pTask)
     {
         pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-        // FAKEMATCH (#1751): Android returns bReturn from both failure paths; this single return and the redundant
-        // store keep the original's bl for the urgent abort's false and the constant for this one
+        // FAKEMATCH (#1751): the redundant store keeps the original's bl for the urgent abort's false and the constant
+        // for this one (3 bytes at +37 without it). The single return is the original's: libGTASA's return row is
+        // 702:2, a return one tab in, where Android's four returns give the closing brace's row
         bReturn = false;
     }
     else

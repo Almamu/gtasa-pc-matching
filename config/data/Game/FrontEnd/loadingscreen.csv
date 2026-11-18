@@ -7,3 +7,5 @@ address,source,symbol,size,fill
 866ce8,src/Game/FrontEnd/loadingscreen.cpp,??_C@_06HPOHCGME@nvidia?$AA@,8,00
 866cf0,src/Game/FrontEnd/loadingscreen.cpp,??_C@_0M@IBBMELIA@loadscs?4txd?$AA@,12,00
 866cfc,src/Game/FrontEnd/loadingscreen.cpp,??_C@_0M@NJPGBGDD@MODELS?2TXD?2?$AA@,12,00
+8a4c60,src/Game/FrontEnd/loadingscreen.cpp,_$S2,28,00
+8d093c,src/Game/FrontEnd/loadingscreen.cpp,?m_currDisplayedSplash@CLoadingScreen@@0HA,12,00

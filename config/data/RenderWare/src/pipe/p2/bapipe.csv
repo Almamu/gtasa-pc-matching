@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+c9bc60,src/RenderWare/src/pipe/p2/bapipe.c,__rxPipelineGlobalsOffset,4,00

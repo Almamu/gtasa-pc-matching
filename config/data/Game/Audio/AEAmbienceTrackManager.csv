@@ -11,3 +11,4 @@ address,source,symbol,size,fill
 85eed0,src/Game/Audio/AEAmbienceTrackManager.cpp,__real@3f124925,4,00
 85eed4,src/Game/Audio/AEAmbienceTrackManager.cpp,__real@41100000,4,00
 85eed8,src/Game/Audio/AEAmbienceTrackManager.cpp,__real@44ab8000,4,00
+8ac15c,src/Game/Audio/AEAmbienceTrackManager.cpp,?AEAmbienceTrackManager@@3VCAEAmbienceTrackManager@@A,60,00

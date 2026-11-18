@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 859e8c,src/Game/Control/script11.cpp,??_C@_0BL@MKJDKGI@COMMAND_TASK_GREET_PARTNER?$AA@,28,00
 88f360,src/Game/Control/script11.cpp,?ProcessCommands2100To2199@CRunningScript@@QAECH@Z,76,00
 88f3ac,src/Game/Control/script11.cpp,?ProcessCommands2000To2099@CRunningScript@@QAECH@Z,108,00
+8a4330,src/Game/Control/script11.cpp,_$S2,24,00

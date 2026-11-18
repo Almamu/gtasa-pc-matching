@@ -9,3 +9,4 @@ address,source,symbol,size,fill
 88ecb4,src/Game/Control/roadblocks.cpp,?GenerateRoadBlockPedsForCar@CRoadBlocks@@SA_NPAVCVehicle@@HW4ePedType@@@Z,92,00
 88ed10,src/Game/Control/roadblocks.cpp,?CreateRoadBlockBetween2Points@CRoadBlocks@@SAXVCVector@@0I@Z,60,00
 88ed4c,src/Game/Control/roadblocks.cpp,?GenerateRoadBlocks@CRoadBlocks@@SAXXZ,44,00
+8a42d0,src/Game/Control/roadblocks.cpp,_$S2,28,00

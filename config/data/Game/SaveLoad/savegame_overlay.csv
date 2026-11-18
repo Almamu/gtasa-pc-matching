@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 894b70,src/Game/SaveLoad/savegame_overlay.cpp,?Load@CPed@@UAE_NXZ,36,00
 894b94,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CVehicle@@UAE_NXZ,36,00
 894bb8,src/Game/SaveLoad/savegame_overlay.cpp,?Save@CPed@@UAE_NXZ,36,00
+8a4ef4,src/Game/SaveLoad/savegame_overlay.cpp,_$S2,24,00

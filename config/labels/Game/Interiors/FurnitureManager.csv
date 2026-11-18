@@ -79,3 +79,10 @@ _eh_frames_591260,__placed_d8943bc,0
 _eh_funcinfo_591260,__placed_d8943bc,16
 _eh_frames_5912e0,__placed_d8943e8,0
 _eh_funcinfo_5912e0,__placed_d8943e8,16
+g_currFurnitureId,__placed_dbab378,0
+g_currSubGroupId,__placed_dbab378,4
+g_furnitureMan,__placed_dbab378,8
+unk_bab3ec,__placed_dbab378,116
+unk_bad3ec,__placed_dbab378,8308
+g_subGroupStore,__placed_dbab378,8320
+g_furnitureStore,__placed_dbab378,11904

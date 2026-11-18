@@ -533,6 +533,9 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 // SET_PED_IN_AS_DRIVER has to be last and WAIT_UNTIL_PED_OUT_CAR right before it: WAIT_UNTIL_PED_OUT_CAR ahead of
 // SET_PED_IN_AS_PASSENGER swaps the two FINISHED stubs (63eb5b, 63f89c), so the current order is the only exact one of
 // 16. The whole switch in task-number order is 2024 off. A third departure was untagged: the aborting switch's order.
+// (cols, 2026-11-18) libGTASA's line counts back the aborting switch's order and the HasAchievedDoor if/else (both
+// untagged, evidence where they are); the eight FINISHED-only cases stay tagged: libGTASA's rows leave room for them
+// only as Android's one label list or one line per case.
 CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -541,8 +544,12 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
     {
         switch (m_pSubTask->GetTaskType())
         {
-        // FAKEMATCH (#2862): Android writes the SET_PED_IN pair (SET_PED_OUT) first; there it's one scratch turn off at
-        // 63e9ed (edx, 4 bytes), also with Android's order of the eight FINISHED-only cases below (8 bytes)
+        // The SET_PED_IN pair (SET_PED_OUT) last, where Android writes it first (one scratch turn off at 63e9ed, edx, 4
+        // bytes), as libGTASA's line counts have it: the switch is at TaskCar.cpp:2390 and the pair's CreateSubTask,
+        // inlined (its DW_TAG_inlined_subroutine builds CTaskSimpleCarSetPedOut, reached only from 811/812's jump-table
+        // slots), at 2421, 31 lines in, with the `else if` test at 2435. Android's order would put that call 4 lines
+        // in and need the 20 FINISHED labels, their call and break after it, past 2435. r15c gives an inlined call the
+        // line of its own call site in either order (Android's text compiled: 515; with the two groups swapped: 537)
         case CTaskTypes::TASK_NONE:
         case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
@@ -589,8 +596,12 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
         {
             CTaskComplexGoToCarDoorAndStandStill *p = (CTaskComplexGoToCarDoorAndStandStill *)m_pSubTask;
             bool bSkipAlignAndGoOn = false;
-            // FAKEMATCH (#2862): Android tests !HasAchievedDoor() first (FINISHED; break;); as this if's else, its
-            // FINISHED arm is walked after the door-not-ready one, which is the original's one extra scratch turn
+            // Android tests !HasAchievedDoor() first (FINISHED; break;); as this if's else, its FINISHED arm is walked
+            // after the door-not-ready one, which is the original's one extra scratch turn. libGTASA's line counts fit
+            // this form: the test is at TaskCar.cpp:2477 and m_iTargetDoor's store at 2480, and the function puts
+            // braces on lines of their own (2510's IsPlayer test, 2512's store; 2514, then the else arm's 2518), so
+            // Android's braced two-statement early-out would put the store at 2482. The other form that fits, `if
+            // (!p->HasAchievedDoor()) return CreateSubTask(TASK_FINISHED, pPed);`, is 0xdb5 bytes against 0xfe0
             if (p->HasAchievedDoor())
             {
                 m_iTargetDoor = p->GetTargetDoor();
@@ -898,7 +909,10 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;
         // FAKEMATCH (#2862): Android has these eight in one label list; written apart, in Android's order but with
-        // WAIT_UNTIL_PED_OUT_CAR ahead of SET_PED_IN_AS_DRIVER, for the FINISHED stub each one reaches
+        // WAIT_UNTIL_PED_OUT_CAR ahead of SET_PED_IN_AS_DRIVER, for the FINISHED stub each one reaches. libGTASA's rows
+        // CONTRADICT this layout here: FALL_AND_GET_UP's CreateFirstSubTask is at TaskCar.cpp:2926 and the
+        // function's closing brace at 2949, where these 24 lines need it at 2958 or later; Android's list fits (5
+        // lines spare), and so would the cases written apart one line each
         case CTaskTypes::TASK_NONE:
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
             break;

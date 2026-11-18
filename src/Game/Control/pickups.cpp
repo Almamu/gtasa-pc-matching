@@ -1144,11 +1144,15 @@ void CPickups::DoMoneyEffects(CEntity *pEntity)
 }
 
 // FAKEMATCH (#2610): `volatile` keeps the original's dead WeaponType store (in the scale conversion's slot, the kind a
-// late-folded reader leaves: docs/symptoms/2026-11-15-0143-*), and Android's `else continue;` is a NULL test on
-// StringToPrint. Jump threading turns that test into the original's branches, which puts the store arm between the
-// insert arm and the Amount arm at order regs, so the late layout pass pulls the shared gGxtString copy and the font
-// calls up behind the Amount arm as the original has them (docs/symptoms/2026-11-15-0711-*). With the store dropped the
-// arm is a bare `continue` and nothing is pulled. The increments are swapped for the latch's `add esi, 24h` order.
+// late-folded reader leaves: docs/symptoms/2026-11-15-0143-*). The NULL test on StringToPrint, where Android has
+// `else continue;`, is the original's: (ccv, 2026-11-18) Android's text compiled with r15c gives libGTASA's location
+// list for StringToPrint exactly only with the NULL test (cleared at the loop's top, or in a last else arm) and the
+// insert arm passing pGxtString itself with the plain copy in its else; Android's `else continue;` adds an r4 range at
+// the PrintString call (+0x128) and its pGxtString-first arm one at the load (+0x62), which libGTASA lacks. Jump
+// threading turns that test into the original's branches, which puts the store arm between the insert arm and the
+// Amount arm at order regs, so the late layout pass pulls the shared gGxtString copy and the font calls up behind the
+// Amount arm as the original has them (docs/symptoms/2026-11-15-0711-*). With the store dropped the arm is a bare
+// `continue` and nothing is pulled. The increments are swapped for the latch's `add esi, 24h` order.
 // (deadst, 2026-11-15) Not an escape: `&WeaponType` in `if (0)` or under a false flag keeps the store but gives the
 // local a slot of its own (`sub esp, 14h`, 4 bytes off). A late-folded reader whose LIVE code uses the value twice
 // matches with no volatile: `bool bDebug = false;` and, after the load, `if (WeaponType) s = aMessages[WeaponType].Amount;
@@ -1177,12 +1181,14 @@ void CPickups::RenderPickUpText()
             }
             else if (pPickUpMsg->pGxtString)
             {
-                StringToPrint = pPickUpMsg->pGxtString;
                 if (pPickUpMsg->bInsertAmountInString)
                 {
-                    CMessages::InsertNumberInString(StringToPrint, pPickUpMsg->Amount, 0, 0, 0, 0, 0, gGxtString);
+                    CMessages::InsertNumberInString(pPickUpMsg->pGxtString, pPickUpMsg->Amount, 0, 0, 0, 0, 0,
+                                                    gGxtString);
                     StringToPrint = gGxtString;
                 }
+                else
+                    StringToPrint = pPickUpMsg->pGxtString;
             }
             if (!StringToPrint)
             {

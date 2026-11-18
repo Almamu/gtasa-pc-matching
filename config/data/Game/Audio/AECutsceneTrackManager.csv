@@ -1,0 +1,4 @@
+address,source,symbol,size,fill
+8a46b8,src/Game/Audio/AECutsceneTrackManager.cpp,_$S3,4,00
+8ae538,src/Game/Audio/AECutsceneTrackManager.cpp,?gBeatTrackLookup@@3PAFA,80,00
+8ae588,src/Game/Audio/AECutsceneTrackManager.cpp,?OldPlayTime@?1??Service@CAECutsceneTrackManager@@QAEXH@Z@4HA,4,00

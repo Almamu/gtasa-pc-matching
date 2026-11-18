@@ -14,3 +14,5 @@ address,source,symbol,size,fill
 85c640,src/Game/ModelInfo/VehicleModelInfo.cpp,??_C@_05PMAELIEO@white?$AA@,8,00
 85c654,src/Game/ModelInfo/VehicleModelInfo.cpp,__real@be800000,4,00
 892f1c,src/Game/ModelInfo/VehicleModelInfo.cpp,?SetClump@CVehicleModelInfo@@UAEXPAURpClump@@@Z,36,00
+8a45c4,src/Game/ModelInfo/VehicleModelInfo.cpp,_$S2,24,00
+8a7784,src/Game/ModelInfo/VehicleModelInfo.cpp,?DOUBLE_WHEEL_POS_MULT@?EG@??PreprocessHierarchy@CVehicleModelInfo@@QAEXXZ@4MA,4,00

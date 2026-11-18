@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 862e14,src/Game/Audio/AEWeaponAudioEntity.cpp,__real@3e95f6fe,4,00
 862e18,src/Game/Audio/AEWeaponAudioEntity.cpp,__real@3f4b2fec,4,00
 862e1c,src/Game/Audio/AEWeaponAudioEntity.cpp,__real@3f59999a,4,00
+8cc29c,src/Game/Audio/AEWeaponAudioEntity.cpp,?gfWeaponPlaneFrequencyVariations@@3PAMA,8,00
