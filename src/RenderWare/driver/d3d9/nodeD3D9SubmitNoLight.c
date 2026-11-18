@@ -209,7 +209,10 @@ RwBool _rwD3D9Im3DRenderOpen(void)
     return result;
 }
 
-/* How many primitives of a type the vertices or indices make */
+/* How many primitives of a type the vertices or indices make. The strip and the fan are cases of their own, as in
+   _rxD3D9SkinInstance's switch: the SDK object (rwcore.lib's nodeD3D9SubmitNoLight.obj, the original's bytes) numbers
+   the shared target's $L two after the triangle list's in both expansions, which a `case D3DPT_TRIANGLESTRIP: case
+   D3DPT_TRIANGLEFAN:` pair numbers one after (rwsdk, 2026-11-18) */
 #define IM3DPRIMCOUNT(_primCount, _primType, _num) \
     switch (_primType) \
     { \
@@ -223,6 +226,8 @@ RwBool _rwD3D9Im3DRenderOpen(void)
             _primCount = (_num) / 3; \
             break; \
         case D3DPT_TRIANGLESTRIP: \
+            _primCount = (_num) - 2; \
+            break; \
         case D3DPT_TRIANGLEFAN: \
             _primCount = (_num) - 2; \
             break; \
