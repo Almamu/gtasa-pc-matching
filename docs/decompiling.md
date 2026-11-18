@@ -3486,6 +3486,18 @@ only: that build doesn't match. What it changes:
   `.data` and `.rdata` don't change). Of the game `.bss` sections config/data/ placed before the switch, only
   PlayerSkin.cpp's (c3f03c) changed order, and its two definitions are swapped to give the original's.
 
+**What the reverse order is of: the first touch.** Under `/Yu`, plain globals come out in the reverse of the order each
+was first touched, by its definition or by a reference before it: code in the `.cpp`, or an inline function's body in a
+header included before the definitions, called or not (`struct S {static int a, b, c, d; static int gc() { return c;
+}}; int S::a, S::b, S::c, S::d;` gives d, b, a, c). References inside the precompiled header don't count (the same S in
+the header gives d, c, b, a). The original's headers were in its precompiled header, so its order is the `.cpp`'s
+definitions reversed; ours puts last whatever a header's inline reads, whatever the definitions' order, which is what
+keeps streaming.cpp, AnimManager.cpp and ColStore.cpp out of the original's order
+([2026-11-18-2114](journal/2026-11-18-2114-hd57-bss-definitions.md)). The dynamically initialised header constants
+come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h`'s, as the original has them, only if
+`Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and an array of a class of 8
+bytes or more is 8-aligned where a single object isn't.
+
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
 build's map (a static's by its `__local_` name), with the precompiled header unless `--no-pch`. `--explain` (whose

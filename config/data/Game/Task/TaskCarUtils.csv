@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 89b430,src/Game/Task/TaskCarUtils.cpp,?SetPedInCarDirect@CCarEnterExit@@SA_NPAVCPed@@PAVCVehicle@@H_N@Z,60,00
 89b46c,src/Game/Task/TaskCarUtils.cpp,?GetPositionToOpenCarDoor@CTaskUtilityLineUpPedWithCar@@QAE?AVCVector@@PAVCVehicle@@MPAVCAnimBlendAssociation@@@Z,36,00
 89b490,src/Game/Task/TaskCarUtils.cpp,?IsPathToDoorBlockedByVehicleCollisionModel@CCarEnterExit@@SA_NABVCPed@@AAVCVehicle@@ABVCVector@@@Z,36,00
+c18c20,src/Game/Task/TaskCarUtils.cpp,?ms_bPedOffsetsCalculated@CCarEnterExit@@2_NA,100,00

@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 872574,src/Game/Renderer/CustomCarPlateMgr.cpp,__real@c1b80000,4,00
 872578,src/Game/Renderer/CustomCarPlateMgr.cpp,??_C@_08LMHMEJII@carpback?$AA@,12,00
 872584,src/Game/Renderer/CustomCarPlateMgr.cpp,??_C@_08IEKGGPJC@carplate?$AA@,12,00
+c3ef5c,src/Game/Renderer/CustomCarPlateMgr.cpp,?pCharsetTex@CCustomCarPlateMgr@@0PAURwTexture@@A,40,00
