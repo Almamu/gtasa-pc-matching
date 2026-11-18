@@ -4,6 +4,9 @@
 #include <rpcriter.h>
 #include <rtbmp.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/bmp/rtbmp.c#1 $";
+
 /* The BMP toolkit (the SDK's tool/bmp/rtbmp.obj in rtbmp.lib, which has the game's bytes). PC's toolkit isn't Android's:
    it writes 4- and 8-bit images with their palette, and reads 32-bit images and compressed 24-bit ones uncompressed,
    so the bodies come from the asm, and the names from Android and from rtbmp.obj's symbols. */

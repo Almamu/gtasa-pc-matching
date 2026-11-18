@@ -4,6 +4,9 @@
 #include "balight.h"
 #include "pipe/p2/mbr/wrldpipe.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/baworld.c#2 $";
+
 /* RenderWare's release RWERROR (rpdbgerr.h, which needs an rpplugin.h the SDK doesn't ship), with the world plugin's ID,
  * as in bamatlst.c */
 #define rwPLUGIN_ID rwID_WORLDPLUGIN

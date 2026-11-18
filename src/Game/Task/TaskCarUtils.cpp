@@ -1194,6 +1194,43 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd46, 2026-11-18) Unchanged (1/1), notes. Looked for a second integer 4 that would give the exception state's 4
+// (tv0 id 29: dropped at 13 in round one on the plain getters, coloured at 9 later) a long range, as the 5 has:
+// - The exe has no other 4 in this function. Its only `mov r, imm` of 4 is `mov ebx, 4`; no `push 4` (the pushed
+//   immediates are 0, 1.0f and PI), no `cmp`/`test`/`and` with 4 (the x87 tests are `test ah, 5`, `41h` and `1`), no
+//   shift. The 4s in `[r + 4]`, `lea r, [r + 4]` and `[r*4 + table]` are addresses and jump tables, not IL constants.
+// - Android's text and libGTASA's DWARF have none either. The integer constants are the doors (8, 9, 12h), m_nZFlag's
+//   0/1/2, the vehicle types (9, 5, quad bike 2), model 577, the anim ids and the exception states 0-7. The inlined
+//   helpers (GetMatrix, GetHeading, GetAnimId, GetPosition, GetRight, the CVector operators, CMatrix's constructor,
+//   operator*=, SetPosition, SetOrientation, the static ComputeCriticalBlendTime and GetAnimGroup,
+//   RunSpecialLockedDoor) add none: GetGroup and the member ComputeCriticalBlendTime (its `m_criticalBlendTimes[4]`)
+//   are calls (6e3c80), and RunSpecialLockedDoor's 0x20 is `shr edx, 5; test dl, 1`. The SDK macros' only integer is
+//   RtQuatConvertToMatrixMacro's flags, rwMATRIXTYPEORTHONORMAL & ~rwMATRIXINTERNALIDENTITY = 3.
+// - That 3 is how the GETIN branch's state 3 gets a register: `mov eax, 3`, then `mov byte ptr [esp + 2a4h], al` and
+//   rwNewMatrix's flags `mov [esp + 0c8h], eax` share one constant range. The GETOUT branch's flags store is the
+//   immediate `mov dword ptr [esp + 0cch], 3`. So the exe does share a state with another use of its value, but for 3,
+//   not 4, and both are already in this draft's IL.
+// So the 4 has no second use to lengthen it, and the lever stays a priority one (hd44's). The source order of the
+// switch's cases in libGTASA's rows is ALIGN (2165), LOCKED (2234), OPEN (2249), GETIN (2290), GETOUT (2350), CRAWLOUT
+// (2403), as Android's; this draft's LOCKED and second PULLOUT arm after CLOSE_OUTSIDE are its own. On the plain
+// getters, LOCKED moved back to second is 70/67 (67/64), Android's one PULLOUT arm 109/64 and both 111/67, with the
+// 4 (13 in round one), pAnim and tv1778 (both 30) unchanged in all three.
+// (hd44, 2026-11-18) Unchanged (1/1), notes. The two levers hd42's sets need, read in the IL (plain getters, 67/64):
+// - (a) The tie. tv1778 is the inlined ComputeCriticalBlendTime's `&m_vehicleAnimGroups[group]` (the exe's `lea ebx,
+//   [eax + m_vehicleAnimGroups]`, then `mov ecx, ebx` for GetGroup and 6e3c80) in the GETOUT case. Its order (415)
+//   against pAnim's (132) is where each range's last reference is, so no renumbering reaches it: pAnim is read after
+//   the switch and tv1778 isn't. Only a priority point does it.
+// - (b) The 4 is the exception state after matCar's constructor (`mov ebx, 4; mov [esp + 2a8h], ebx`) and after
+//   matNew's destructor (`mov byte ptr [esp + 2a4h], bl`, before matPed's). It's constant tv0 id 29 (key 4, refs 2),
+//   referred to in exactly two blocks: matCar through SetupSlerpCache (pAnim, both GetMatrix $Ts, pVehicle, pPed, the
+//   4 and the 5) and matNew to the end (the 4, the 5, pPed, vecOffset's three pieces, the 0 of matNew's constructor),
+//   7 ranges each, and it lives through the Slerp macro's six blocks (0 ranges but the nearlyZeroOm test's 0). The
+//   5 (id 19) is in the same two blocks but is -121, as `test ah, 5` uses it all over the function: a constant's
+//   range is every use of its value. The function has no other integer 4, so the 4's range can't get longer, and no
+//   statement in those two blocks can lose a range without changing code (every one there is an argument, a store or
+//   a copy the exe has).
+// - Forced with pAnim at 31 (force.py), the 4 at 1, 5, 9, -10 or -100 gives 0, and at 0, -30 or -60 4/1 (ties
+//   with other ranges there), so a long-lived 4 would do as well as a low one.
 // (hd42, 2026-11-18) Unchanged (1/1), notes. Every forced set searched exhaustively on Android's plain getters (67/64),
 // with hd35's insert hook driven by a script (1,070 + 347 + 2 x ~340 compiles), to find all the minimal sets of
 // first-colouring changes that give 0 lines:

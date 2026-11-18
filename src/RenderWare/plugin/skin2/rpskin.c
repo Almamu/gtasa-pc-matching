@@ -3,6 +3,9 @@
 #include "skin.h"
 #include "bsplit.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/skin2/rpskin.c#1 $";
+
 static RwBool MatfxPluginIsAttached(void)
 {
     return RwEngineGetPluginOffset(rwID_MATERIALEFFECTSPLUGIN) != -1;

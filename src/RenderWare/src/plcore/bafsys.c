@@ -2,6 +2,9 @@
 
 #include <stdio.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bafsys.c#1 $";
+
 RwFileFunctions *RwOsGetFileInterface(void)
 {
     return &RWSRCGLOBAL(fileFuncs);

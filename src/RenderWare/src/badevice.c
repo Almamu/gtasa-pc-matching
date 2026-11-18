@@ -12,6 +12,9 @@
 #include "plcore/batkreg.h"
 #include "plcore/bavector.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/badevice.c#2 $";
+
 /* not declared by the SDK's headers, and their own files have no header here yet (Android's declarations) */
 RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs);
 void _rwMemoryClose(void);

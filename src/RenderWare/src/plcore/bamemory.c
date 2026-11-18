@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bamemory.c#2 $";
+
 /* The name of _freeListModuleOpen, which Android doesn't have, comes from the SDK's bamemory.obj */
 static RwBool FreeListsEnabled = TRUE;
 

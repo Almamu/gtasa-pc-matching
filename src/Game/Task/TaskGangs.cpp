@@ -3676,10 +3676,11 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                     float fPunterMass = m_pPunterPed->m_fMass;
                     float fForceVal = CMaths::Max(CMaths::Min(150.0f, fVehicleMass / 15.0f), fPunterMass);
 
-                    // FAKEMATCH (#2754): each arm subtracts, where Android selects the vector: the original stores each
-                    // difference before the call and pushes it from memory, as a value with two definitions is.
-                    // 2026-11-18: also not it (26 to 97 masked): member selects `(c ? a.x : b.x) - v.x`, both or one as
-                    // named floats, a CVector offset (initialised, if/else, `-=`), a CVector or reference target
+                    // each arm subtracts, where Android selects the vector (#2754): libGTASA's offset loads and
+                    // subtractions (51c264-51c274) have no rows of their own, as r15c gives this form (clang sinks the
+                    // two arms' copies into one with a merged location); Android's select gives each its own row. The
+                    // columns agree: the product at 5291:13 and the test at 5293:7 put `fRand * fForceVal` and the
+                    // unbracketed `(iRand & 1) ?` each at the start of an argument line
                     m_pPunterPed->m_pMyVehicle->ApplyTurnForce(
                         0.0f, 0.0f, fRand * fForceVal,
                         (iRand & 1) ? vPedPos.x - vVehiclePos.x : pPed->GetPosition().x - vVehiclePos.x,

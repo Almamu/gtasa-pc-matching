@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
+8845b4,src/RenderWare/src/baframe.c,_rcsid,60,00
 8e2288,src/RenderWare/src/baframe.c,__rwFrameFreeListBlockSize,8,00
 c9796c,src/RenderWare/src/baframe.c,_frameModule,44,00

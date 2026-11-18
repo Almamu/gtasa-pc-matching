@@ -195,6 +195,57 @@ sub_81e720_inline(const DXTColBlock *pBlock, Color8888 *col_0, Color8888 *col_1,
     return TRUE;
 }
 
+/* DXT1's three-colour blocks: DecodeColorBlock's loop, saying whether a texel took col_3, the transparent colour. The
+   SDK object's switch labels (rwcore.lib's d3d9dxttex.obj, the original's bytes) say this loop was an inlined
+   function's and not DXT1's own text: VC6 numbers a function's own case labels as it reads it (two apart, ~1000 below
+   the function's later labels), and an inlined copy's as it compiles the caller (one apart). The object's three-colour
+   cases are $L53048-53051, one apart, twenty below DecodeColorBlock's copy (53068-53071), and with this helper defined
+   ahead of DecodeColorBlock every $L of the file is the object's, offset by one constant (cases 0-3, +20, +46 the
+   tables, DXT3's +69 and +104, DXT5's +126 and +143); defined after it, cases 2 and 3 are one further on, and written
+   in DXT1, 974 below. The name is a placeholder: an inlined helper leaves no symbol, and libGTASA has no CU for this
+   file. Walking its own parameter, it also gives the registers that a copy of the texel pointer in DXT1 had to
+   (rwsdk, 2026-11-18) */
+static __inline RwBool
+sub_81e720_inline2(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width, const RwUInt32 *col_0,
+                   const RwUInt32 *col_1, const RwUInt32 *col_2, const RwUInt32 *col_3)
+{
+    RwBool usedAlpha = FALSE;
+    RwUInt32 bits;
+    RwInt32 r, n;
+
+    for (r = 0; r < 4; r++, pImPos += width - 4)
+    {
+        bits = pColorBlock->row[r];
+
+        for (n = 0; n < 4; n++)
+        {
+            switch (bits & 0x3)
+            {
+                case 0:
+                    *pImPos++ = *col_0;
+                    break;
+                case 1:
+                    *pImPos++ = *col_1;
+                    break;
+                case 2:
+                    *pImPos++ = *col_2;
+                    break;
+                case 3:
+                    *pImPos++ = *col_3;
+                    usedAlpha = TRUE;
+                    break;
+                default:
+                    pImPos++;
+                    break;
+            }
+
+            bits >>= 2;
+        }
+    }
+
+    return usedAlpha;
+}
+
 /* Each case steps the texel pointer itself, and a default steps it too (the original's out-of-range jump goes to the
    step): VC6 merges the five steps into one, but colours the registers before it does, with the pointer referred to
    in each case block and not in the inner loop's last one. In DXT1 the logging VC6 then has the row counters r at
@@ -284,8 +335,8 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
    instructions exactly (free5) */
 /* Matches under VC6 (solo97, 2026-11-15): the colours through DXT1's copy of GetColorBlockColors
    (sub_81e720_inline, solo93), the four-colour blocks through the inlined DecodeColorBlock, as DXT3 and DXT5 do, and
-   the three-colour ones walking a copy of the block's texel pointer, with each case stepping the pointer (as
-   DecodeColorBlock's do), which gives r esi in both loops. The three-colour arm written first is what lays its case
+   the three-colour ones through sub_81e720_inline2, with each case stepping the pointer (as DecodeColorBlock's
+   do), which gives r esi in both loops. The three-colour arm written first is what lays its case
    blocks out ahead of the four-colour loop's, as the original has them: with the four-colour arm first, VC6 pulls only
    each loop's head up behind its colours, and the four-colour cases came first */
 RwBool
@@ -313,47 +364,8 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 
             if (sub_81e720_inline(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
             {
-                /* FAKEMATCH (#2547): a copy of the texel pointer for VC6's registers (pImPos itself: 238 lines off) */
-                RwUInt32 *pTexel = pImPos;
-                RwBool usedAlpha = FALSE;
-                RwInt32 r, n;
-                RwUInt32 bits;
-
-                for (r = 0; r < 4; r++, pTexel += width - 4)
-                {
-                    bits = pBlock->row[r];
-
-                    for (n = 0; n < 4; n++)
-                    {
-                        switch (bits & 0x3)
-                        {
-                            case 0:
-                                *pTexel = *(RwUInt32 *)&col_0;
-                                pTexel++;
-                                break;
-                            case 1:
-                                *pTexel = *(RwUInt32 *)&col_1;
-                                pTexel++;
-                                break;
-                            case 2:
-                                *pTexel = *(RwUInt32 *)&col_2;
-                                pTexel++;
-                                break;
-                            case 3:
-                                *pTexel = *(RwUInt32 *)&col_3;
-                                pTexel++;
-                                usedAlpha = TRUE;
-                                break;
-                            default:
-                                pTexel++;
-                                break;
-                        }
-
-                        bits >>= 2;
-                    }
-                }
-
-                hasAlpha |= usedAlpha;
+                hasAlpha |= sub_81e720_inline2(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1,
+                                               (RwUInt32 *)&col_2, (RwUInt32 *)&col_3);
             }
             else
             {

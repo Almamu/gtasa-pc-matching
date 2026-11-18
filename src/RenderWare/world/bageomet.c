@@ -3,6 +3,9 @@
 #include <rwcore.h>
 #include <rpworld.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bageomet.c#1 $";
+
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names from the SDK's bageomet.obj */
 
 /* RenderWare's release RWERROR, with the world plugin's ID, as in bamatlst.c */

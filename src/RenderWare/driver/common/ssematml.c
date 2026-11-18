@@ -1,5 +1,8 @@
 #include <rwcore.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/common/ssematml.c#1 $";
+
 /* Intel SSE matrix and vector multiplies (the SDK's driver/common/ssematml.obj in rwcore.lib, stamped 48 build 9044, which
    has the same bytes as the game). Android has no x86 code, so these are the asm, as inline assembly; the names are the
    SDK object's symbols and the signatures the SDK's rwMatrixMultFn, rwVectorMultFn and rwVectorsMultFn. A matrix that
