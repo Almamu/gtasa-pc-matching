@@ -6326,11 +6326,17 @@ Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MO
 
 Int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
 
+static const int NUM_CAMS_HELI = 7;
+
 int32 SequenceOfHeliCams[8] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM23, MOVIECAM20,
                                MOVIECAM22,     MOVIECAMPLANE3, MOVIECAM23, MOVIECAM0};
 
+static const int NUM_CAMS_PLANE = 6;
+
 int32 SequenceOfPlaneCams[7] = {MOVIECAMPLANE1, MOVIECAMPLANE2, MOVIECAM20, MOVIECAM22,
                                 MOVIECAMPLANE3, MOVIECAM23,     MOVIECAM0};
+
+static const int NUM_CAMS_BOAT = 3;
 
 int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
 
@@ -6462,25 +6468,25 @@ void CCamera::ProcessObbeCinemaCameraHeli()
 
     if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfHeliCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_HELI;
         if (OldMode < 0)
-            OldMode = 7 - 1;
-        else if (OldMode > 7 - 1)
+            OldMode = NUM_CAMS_HELI - 1;
+        else if (OldMode > NUM_CAMS_HELI - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfHeliCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 7)
+        while (!TryToStartNewCamMode(SequenceOfHeliCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_HELI)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 7;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_HELI;
             if (OldMode < 0)
-                OldMode = 7 - 1;
-            else if (OldMode > 7 - 1)
+                OldMode = NUM_CAMS_HELI - 1;
+            else if (OldMode > NUM_CAMS_HELI - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 7)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_HELI)
         {
-            OldMode = 7;
+            OldMode = NUM_CAMS_HELI;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
@@ -6519,25 +6525,25 @@ void CCamera::ProcessObbeCinemaCameraPlane()
 
     if (!bDidWeProcessAnyCinemaCam || CameraObscuredByWaterLevel() || IsItTimeForNewcam(SequenceOfPlaneCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_PLANE;
         if (OldMode < 0)
-            OldMode = 6 - 1;
-        else if (OldMode > 6 - 1)
+            OldMode = NUM_CAMS_PLANE - 1;
+        else if (OldMode > NUM_CAMS_PLANE - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 6)
+        while (!TryToStartNewCamMode(SequenceOfPlaneCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_PLANE)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_PLANE;
             if (OldMode < 0)
-                OldMode = 6 - 1;
-            else if (OldMode > 6 - 1)
+                OldMode = NUM_CAMS_PLANE - 1;
+            else if (OldMode > NUM_CAMS_PLANE - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 6)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_PLANE)
         {
-            OldMode = 6;
+            OldMode = NUM_CAMS_PLANE;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
@@ -6576,25 +6582,25 @@ void CCamera::ProcessObbeCinemaCameraBoat()
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfBoatCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_BOAT;
         if (OldMode < 0)
-            OldMode = 3 - 1;
-        else if (OldMode > 3 - 1)
+            OldMode = NUM_CAMS_BOAT - 1;
+        else if (OldMode > NUM_CAMS_BOAT - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfBoatCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 3)
+        while (!TryToStartNewCamMode(SequenceOfBoatCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_BOAT)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 3;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_BOAT;
             if (OldMode < 0)
-                OldMode = 3 - 1;
-            else if (OldMode > 3 - 1)
+                OldMode = NUM_CAMS_BOAT - 1;
+            else if (OldMode > NUM_CAMS_BOAT - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
-        if (InfiniteLoopSafetyCounterTwo >= 3)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_BOAT)
         {
-            OldMode = 3;
+            OldMode = NUM_CAMS_BOAT;
             if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
             {
                 TryToStartNewCamMode(CCam::MODE_PED_DEAD_BABY);
