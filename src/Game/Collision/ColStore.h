@@ -22,6 +22,8 @@ typedef struct
     bool interior;
 } ColDef;
 
+#define NUM_COL_SLOTS 255  // the collision file pool's size; Android's name, not the original's (unconfirmed)
+
 class CColStore
 {
     static CPool<ColDef, ColDef> *ms_pColPool;
@@ -31,7 +33,7 @@ public:
     static void Initialise();
     static void Shutdown();
     // ColStore.h:41 in the original's DWARF, without a body; this file's copy (410300) returns the pool's size
-    static int32 GetSize() { return 255; }
+    static int32 GetSize() { return NUM_COL_SLOTS; }
     static int32 AddColSlot(const char *pName);
     static void RemoveColSlot(int32 index);
     static bool IsValidSlot(int32 index) { return ms_pColPool->GetSlot(index) != NULL; }
