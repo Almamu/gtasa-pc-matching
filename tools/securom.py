@@ -377,8 +377,7 @@ def stale(table):
 
 
 def passed(table):
-    """The addresses the pass gives the compact exe's bytes for, which the matching build links from src/ where the
-    compact exe is there."""
+    """The addresses the pass gives the compact exe's bytes for, which the matching build links from src/."""
     return {address for address, row in table.items() if not row["refused"]}
 
 
