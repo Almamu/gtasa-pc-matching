@@ -20,6 +20,12 @@ enum eWantedLevel
     WANTED_LEVEL6,
 };
 
+// the sizes of CWanted's crime queue and pursuit list (Android's names)
+// real name unknown: named from its use in CWanted::AddCrimeToQ (was 16)
+#define MAX_CRIMES_QD 16
+// real name unknown: named from its use in CWanted::SetPursuitCop (was 10)
+#define MAX_COPS_IN_PURSUIT 10
+
 class CCrimeBeingQd
 {
 public:
@@ -59,8 +65,8 @@ public:
     static eWantedLevel MaximumWantedLevel;
     static int32 nMaximumWantedLevel;
     static bool bUseNewsHeliInAdditionToPolice;
-    CCrimeBeingQd CrimesBeingQd[16];
-    CCopPed *m_pCopsInPursuit[10];
+    CCrimeBeingQd CrimesBeingQd[MAX_CRIMES_QD];
+    CCopPed *m_pCopsInPursuit[MAX_COPS_IN_PURSUIT];
     CAEPoliceScannerAudioEntity m_PoliceScannerAudioEntity;
 private:
     bool m_bStoredPoliceBackOff;
