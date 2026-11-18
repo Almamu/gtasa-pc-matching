@@ -32,6 +32,15 @@ enum
     MAX_CAR_NODES,
 };
 
+// the trucks' extra frames, after the car's first 18 (one anonymous enum with the car's in Android's HierarchyIds.h;
+// defines here, as an enum or enumerators of the car's renumber Camera.cpp's and Stats.cpp's count-fragile statics)
+#define TRUCK_NULL 18
+#define TRUCK_TRANSMISSION_F 19
+#define TRUCK_TRANSMISSION_R 20
+#define TRUCK_LOADBAY 21
+#define TRUCK_MISC_A 22
+#define MAX_TRUCK_NODES 23
+
 // the planes' frames, after the car's first 11 (one enum with the car's in Android's HierarchyIds.h)
 enum
 {
