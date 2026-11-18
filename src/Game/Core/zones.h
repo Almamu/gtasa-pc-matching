@@ -15,14 +15,6 @@ enum eZoneType
     ZONE_MAP,
 };
 
-// CZoneInfo's RadarMode (the DWARF's enumerators, as Android's zones.h)
-enum
-{
-    RADARMODE_OFF,
-    RADARMODE_ON,
-    RADARMODE_FLASHING,
-};
-
 // CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56)
 enum
 {

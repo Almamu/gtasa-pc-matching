@@ -47,7 +47,7 @@ void CTheZones::InitZonesPopulationSettings()
         ZoneInfoArray[C].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[C].DealerStrength = 0;
         memset(ZoneInfoArray[C].aGangStrengths, 0, 10);
-        ZoneInfoArray[C].RadarMode = RADARMODE_OFF;
+        ZoneInfoArray[C].RadarMode = 0;
         ZoneInfoArray[C].bNoCops = false;
     }
 }
@@ -213,9 +213,9 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
         }
 
         if (TotalGangStrength != 0 && !bSwitchOff && CGangWars::CanPlayerStartAGangWarHere(&ZoneInfoArray[I]))
-            ZoneInfoArray[I].RadarMode = RADARMODE_ON;
+            ZoneInfoArray[I].RadarMode = 1;
         else
-            ZoneInfoArray[I].RadarMode = RADARMODE_OFF;
+            ZoneInfoArray[I].RadarMode = 0;
 
         ZoneInfoArray[I].RadarAlpha = MIN(120, TotalGangStrength * 3);
         if (TotalGangStrength)
