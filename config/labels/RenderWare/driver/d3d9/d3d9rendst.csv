@@ -289,3 +289,13 @@ unk_884954,__placed_d8848f0,100
 __RwD3D9CullModeConvTable,__placed_d8848f0,160
 __RwD3D9StencilOpConvTable,__placed_d8848f0,176
 __RwD3D9CmpFuncConvTable,__placed_d8848f0,212
+d3dmaterial,__placed_d8e2538,0
+unk_8e253c,__placed_d8e2538,4
+unk_8e2540,__placed_d8e2538,8
+unk_8e2544,__placed_d8e2538,12
+unk_8e2548,__placed_d8e2538,16
+unk_8e254c,__placed_d8e2538,20
+unk_8e2550,__placed_d8e2538,24
+unk_8e2568,__placed_d8e2538,48
+unk_8e256c,__placed_d8e2538,52
+unk_8e2570,__placed_d8e2538,56

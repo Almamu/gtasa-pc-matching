@@ -64,3 +64,4 @@ address,source,symbol,size,fill
 86af6c,src/Game/Interiors/InteriorInit_overlay.cpp,??_C@_09LCKEEJKB@SUBGROUP?3?$AA@,12,00
 86af78,src/Game/Interiors/InteriorInit_overlay.cpp,??_C@_06MNBMACEL@GROUP?3?$AA@,8,00
 86af80,src/Game/Interiors/InteriorInit_overlay.cpp,??_C@_0BC@OOKELDBN@data?2furnitur?4dat?$AA@,20,00
+8a4ea8,src/Game/Interiors/InteriorInit_overlay.cpp,_$S2,24,00

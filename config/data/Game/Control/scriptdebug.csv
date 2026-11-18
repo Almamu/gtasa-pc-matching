@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 85a418,src/Game/Control/scriptdebug.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+8a4438,src/Game/Control/scriptdebug.cpp,_$S2,4,00

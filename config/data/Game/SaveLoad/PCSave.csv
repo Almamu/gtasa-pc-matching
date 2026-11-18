@@ -17,3 +17,5 @@ address,source,symbol,size,fill
 86d368,src/Game/SaveLoad/PCSave.cpp,??_C@_06IJBEHKFF@MONTH2?$AA@,8,00
 86d370,src/Game/SaveLoad/PCSave.cpp,??_C@_06KCDJCJJG@MONTH1?$AA@,8,00
 86d378,src/Game/SaveLoad/PCSave.cpp,??_C@_07CLPPFJNE@FEC_SLC?$AA@,8,00
+8a5194,src/Game/SaveLoad/PCSave.cpp,_$S2,24,00
+8d2be4,src/Game/SaveLoad/PCSave.cpp,?TopLineEmptyFile@@3PADA,28,00

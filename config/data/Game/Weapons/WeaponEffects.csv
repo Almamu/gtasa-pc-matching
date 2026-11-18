@@ -6,3 +6,7 @@ address,source,symbol,size,fill
 872cbc,src/Game/Weapons/WeaponEffects.cpp,??_C@_07MIILONPN@lockonA?$AA@,8,00
 872cc4,src/Game/Weapons/WeaponEffects.cpp,??_C@_09KNFOJNMI@target256?$AA@,12,00
 872cd0,src/Game/Weapons/WeaponEffects.cpp,??_C@_0L@EFEBABPF@target256m?$AA@,12,00
+8a59a0,src/Game/Weapons/WeaponEffects.cpp,_$S2,28,00
+8d6140,src/Game/Weapons/WeaponEffects.cpp,?TEST_EXTRA_TRI_SIZE@?CK@??Render@CWeaponEffects@@SAXXZ@4MA,4,00
+8d6144,src/Game/Weapons/WeaponEffects.cpp,?increFlag@?3??Render@CWeaponEffects@@SAXXZ@4PA_NA,4,00
+8d6148,src/Game/Weapons/WeaponEffects.cpp,?TARGET_AIM_RADIUS_MULT@?DB@??Render@CWeaponEffects@@SAXXZ@4MA,8,00

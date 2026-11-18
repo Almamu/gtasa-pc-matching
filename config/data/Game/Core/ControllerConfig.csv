@@ -102,3 +102,4 @@ address,source,symbol,size,fill
 863848,src/Game/Core/ControllerConfig.cpp,??_C@_07EPLMCKBH@FEC_FNC?$AA@,8,00
 863850,src/Game/Core/ControllerConfig.cpp,??_C@_07DOMDADMA@FEC_SPC?$AA@,8,00
 863858,src/Game/Core/ControllerConfig.cpp,??_C@_07MDBGKGBL@FEC_AST?$AA@,8,00
+8a492c,src/Game/Core/ControllerConfig.cpp,_$S2,28,00

@@ -6,3 +6,5 @@ address,source,symbol,size,fill
 858f44,src/Game/Audio/AEAudioUtility.cpp,__real@3b03126f,4,00
 858fc8,src/Game/Audio/AEAudioUtility.cpp,__real@c0a00000,4,00
 85f084,src/Game/Audio/AEAudioUtility.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a4670,src/Game/Audio/AEAudioUtility.cpp,_$S2,24,00
+8ad890,src/Game/Audio/AEAudioUtility.cpp,?gScriptBanksLookup@@3PAHA,120,00

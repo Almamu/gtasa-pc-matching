@@ -47,3 +47,5 @@ address,source,symbol,size,fill
 866ca8,src/Game/FrontEnd/hud.cpp,__real@429a0000,4,00
 866cac,src/Game/FrontEnd/hud.cpp,__real@3f0ccccd,4,00
 866cb0,src/Game/FrontEnd/hud.cpp,??_C@_06CKGCHCKB@SKIP_1?$AA@,8,00
+8a4c40,src/Game/FrontEnd/hud.cpp,_$S2,28,00
+8d0934,src/Game/FrontEnd/hud.cpp,?textBoxWidth@@3MA,8,00

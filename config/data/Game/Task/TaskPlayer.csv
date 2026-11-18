@@ -19,3 +19,5 @@ address,source,symbol,size,fill
 89f6d0,src/Game/Task/TaskPlayer.cpp,?Clone@CTaskSimplePlayerOnFoot@@UBEPAVCTask@@XZ,36,00
 89f6f4,src/Game/Task/TaskPlayer.cpp,?Clone@CTaskSimpleSwim@@UBEPAVCTask@@XZ,36,00
 89f718,src/Game/Task/TaskPlayer.cpp,?ProcessPed@CTaskSimpleSwim@@UAE_NPAVCPed@@@Z,44,00
+8a539c,src/Game/Task/TaskPlayer.cpp,_$S2,24,00
+8d2fec,src/Game/Task/TaskPlayer.cpp,?lastIdlePlayed@?5??PlayIdleAnimations@CTaskSimplePlayerOnFoot@@AAEXPAVCPlayerPed@@@Z@4HA,4,00

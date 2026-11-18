@@ -22,3 +22,7 @@ address,source,symbol,size,fill
 88e8c8,src/Game/Control/entryexits.cpp,?TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z,76,00
 88e914,src/Game/Control/entryexits.cpp,?TransitionFinished@CEntryExit@@QAE_NPAVCPed@@@Z,60,00
 88e950,src/Game/Control/entryexits.cpp,?Update@CEntryExitManager@@SAXXZ,44,00
+8a4190,src/Game/Control/entryexits.cpp,_$S2,24,00
+8a5e38,src/Game/Control/entryexits.cpp,?fUp@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,4,00
+8a5e3c,src/Game/Control/entryexits.cpp,?fInfront@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,4,00
+8a5e40,src/Game/Control/entryexits.cpp,?fBehind@?BM@??TransitionStarted@CEntryExit@@QAE_NPAVCPed@@@Z@4MA,8,00

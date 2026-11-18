@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 8725c4,src/Game/Renderer/PlayerSkin.cpp,??_C@_0BK@DCDHCLCE@models?2generic?2player?4bmp?$AA@,28,00
 8725e0,src/Game/Renderer/PlayerSkin.cpp,??_C@_0N@BBLIACOK@skins?2?$CFs?4bmp?$AA@,16,00
 8725f0,src/Game/Renderer/PlayerSkin.cpp,??_C@_04LOLHGNOB@$$?$CC?$CC?$AA@,8,00
+8a56f0,src/Game/Renderer/PlayerSkin.cpp,_$S2,4,00

@@ -193,3 +193,4 @@ address,source,symbol,size,fill
 864db4,src/Game/Core/SurfaceTable.cpp,??_C@_0BC@FAFOFMNF@data?2surfinfo?4dat?$AA@,20,00
 864dc8,src/Game/Core/SurfaceTable.cpp,??_C@_0BO@CLINLHMO@?$CFs?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?5?$CFd?$AA@,32,00
 864de8,src/Game/Core/SurfaceTable.cpp,??_C@_0BB@FHPFMDIA@data?2surfaud?4dat?$AA@,20,00
+8a4b00,src/Game/Core/SurfaceTable.cpp,_$S3,4,00

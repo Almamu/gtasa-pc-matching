@@ -147,3 +147,7 @@ address,source,symbol,size,fill
 897b80,src/Game/Task/TaskAttack.cpp,?CreateNextSubTask@CTaskComplexKillPedOnFootArmed@@UAEPAVCTask@@PAVCPed@@@Z,76,00
 897bcc,src/Game/Task/TaskAttack.cpp,?CreateFirstSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,68,00
 897c10,src/Game/Task/TaskAttack.cpp,?ControlSubTask@CTaskComplexSeekCoverUntilTargetDead@@UAEPAVCTask@@PAVCPed@@@Z,84,00
+8a51f4,src/Game/Task/TaskAttack.cpp,_$S2,32,00
+8d2e88,src/Game/Task/TaskAttack.cpp,?nDuration@?BP@??FireGun@CTaskSimpleUseGun@@AAEXPAVCPed@@_N@Z@4GA,4,00
+8d2e8c,src/Game/Task/TaskAttack.cpp,?PLAYER_MELEE_SNAP_DISTANCE@?DN@??ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z@4MA,4,00
+8d2e94,src/Game/Task/TaskAttack.cpp,?SHUFFLE_SIDE_END_TIME@?CO@??ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z@4MA,4,00

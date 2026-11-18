@@ -45,3 +45,6 @@ aSmid,__placed_d85be78,0
 unk_85be80,__placed_d85be80,0
 _eh_frames_4c6d90,__placed_d892ef8,0
 _eh_funcinfo_4c6d90,__placed_d892ef8,8
+pedComponents,__placed_d8a6268,0
+_ZN13CPedModelInfo15m_pColNodeInfosE,__placed_d8a6268,160
+unk_8a6318,__placed_d8a6268,176

@@ -57,3 +57,16 @@ address,source,symbol,size,fill
 893974,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessPlayerSeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,36,00
 893998,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessDummySeaPlane@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z,36,00
 8939bc,src/Game/Audio/AEVehicleAudioEntity.cpp,?ProcessGenericJet@CAEVehicleAudioEntity@@AAEXEAAVcVehicleParams@@MMMMM@Z,36,00
+8a47cc,src/Game/Audio/AEVehicleAudioEntity.cpp,_$S2,188,00
+8cc0c4,src/Game/Audio/AEVehicleAudioEntity.cpp,?fIdleVolumeChangeUp@?1??GetVolumeForDummyIdle@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
+8cc0ec,src/Game/Audio/AEVehicleAudioEntity.cpp,?fIdleFrequencyChangeUp@?1??GetFrequencyForDummyIdle@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
+8cc114,src/Game/Audio/AEVehicleAudioEntity.cpp,?fRevVolumeChangeUp@?1??GetVolumeForDummyRev@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
+8cc13c,src/Game/Audio/AEVehicleAudioEntity.cpp,?fRevFrequencyChangeUp@?1??GetFrequencyForDummyRev@CAEVehicleAudioEntity@@AAEMMM@Z@4PAY01MA,40,00
+8cc164,src/Game/Audio/AEVehicleAudioEntity.cpp,?IdleFreqAdj@?1??GetFreqForIdle@CAEVehicleAudioEntity@@AAEMM@Z@4PAY01MA,40,00
+8cc18c,src/Game/Audio/AEVehicleAudioEntity.cpp,?BicycleTyreVol@?1??GetBaseVolumeForBicycleTyre@CAEVehicleAudioEntity@@AAEMM@Z@4PAY01MA,40,00
+8cc1b4,src/Game/Audio/AEVehicleAudioEntity.cpp,?AE_HYDRAULIC_OFF_VOL@?7??AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z@4MA,4,00
+8cc1b8,src/Game/Audio/AEVehicleAudioEntity.cpp,?AE_HYDRAULIC_VOL@?7??AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z@4MA,4,00
+8cc1bc,src/Game/Audio/AEVehicleAudioEntity.cpp,?AE_BOUNCE_VOL@?7??AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z@4MA,4,00
+8cc1c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GearFreqAdj@?1??GetFreqForPlayerEngineSound@CAEVehicleAudioEntity@@AAEMAAVcVehicleParams@@F@Z@4PAMA,24,00
+8cc1d8,src/Game/Audio/AEVehicleAudioEntity.cpp,?RandomClangValues@?1??PlayBicycleSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z@4PAY01FA,16,00
+8cc1e8,src/Game/Audio/AEVehicleAudioEntity.cpp,?fTrainBrakeVolume@?1??ProcessPlayerTrainBrakes@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4PAY01MA,32,00

@@ -74,3 +74,6 @@ address,source,symbol,size,fill
 866b90,src/Game/FrontEnd/Radar.cpp,??_C@_07FPDIMJIK@CODEAIR?$AA@,8,00
 866b98,src/Game/FrontEnd/Radar.cpp,??_C@_09EFCPNFJJ@radar?$CF02d?$AA@,12,00
 866ba4,src/Game/FrontEnd/Radar.cpp,__real@3fb504f3,4,00
+8a4c20,src/Game/FrontEnd/Radar.cpp,_$S2,32,00
+8d0920,src/Game/FrontEnd/Radar.cpp,?m_radarRect@CRadar@@2VCRect@@A,16,00
+8d0930,src/Game/FrontEnd/Radar.cpp,?ToDisplayPlayer@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4EA,4,00

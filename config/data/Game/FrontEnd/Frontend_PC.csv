@@ -120,3 +120,6 @@ address,source,symbol,size,fill
 866598,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_07MPKFDNIB@FEC_NWE?$AA@,8,00
 8665a0,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_07HIMFFOBA@FEC_FIA?$AA@,8,00
 8665a8,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_07BJCKBPIC@FEC_FIR?$AA@,8,00
+8a4bf0,src/Game/FrontEnd/Frontend_PC.cpp,_$S2,24,00
+8ce004,src/Game/FrontEnd/Frontend_PC.cpp,?oldMouseOption@?8??UserInput@CMenuManager@@QAEXXZ@4CA,1,00
+8ce005,src/Game/FrontEnd/Frontend_PC.cpp,?oldOption@?8??UserInput@CMenuManager@@QAEXXZ@4CA,3,00

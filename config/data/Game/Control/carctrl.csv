@@ -71,3 +71,10 @@ address,source,symbol,size,fill
 88e5c8,src/Game/Control/carctrl.cpp,?CreateCarForScript@CCarCtrl@@SAPAVCVehicle@@HVCVector@@E@Z,36,00
 88e5ec,src/Game/Control/carctrl.cpp,?SteerAICarParkParallel@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,44,00
 88e618,src/Game/Control/carctrl.cpp,?SteerAICarParkPerpendicular@CCarCtrl@@SAXPAVCVehicle@@PAM11PA_N@Z,44,00
+8a4130,src/Game/Control/carctrl.cpp,_$S2,24,00
+8a5b2c,src/Game/Control/carctrl.cpp,?AnglesToTest@?1??FindFlightHeight@@YAMPAVCPlane@@M@Z@4PAMA,24,00
+8a5b44,src/Game/Control/carctrl.cpp,?Tweak3@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b48,src/Game/Control/carctrl.cpp,?Mult@?EL@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b4c,src/Game/Control/carctrl.cpp,?Tweak@?EJ@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b50,src/Game/Control/carctrl.cpp,?Tweak2@?DH@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00
+8a5b54,src/Game/Control/carctrl.cpp,?TAKEOFFSPEED_RCBARON@?BN@??FlyAIPlaneInCertainDirection@CCarCtrl@@SAXPAVCPlane@@@Z@4MA,4,00

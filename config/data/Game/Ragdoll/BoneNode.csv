@@ -9,3 +9,6 @@ address,source,symbol,size,fill
 896810,src/Game/Ragdoll/BoneNode.cpp,??1BoneNode_c@@QAE@XZ,36,00
 896834,src/Game/Ragdoll/BoneNode.cpp,??0BoneNodeManager_c@@QAE@XZ,36,00
 896858,src/Game/Ragdoll/BoneNode.cpp,??1BoneNodeManager_c@@QAE@XZ,36,00
+8a515c,src/Game/Ragdoll/BoneNode.cpp,_$S3,4,00
+8d2bd0,src/Game/Ragdoll/BoneNode.cpp,?bTestSkipClampDefault@?1??ClampLimitsDefault@BoneNode_c@@QAEXEEE@Z@4_NA,1,00
+8d2bd1,src/Game/Ragdoll/BoneNode.cpp,?bTestSkipClampCurrent@?1??ClampLimitsCurrent@BoneNode_c@@QAEXEEE@Z@4_NA,1,00

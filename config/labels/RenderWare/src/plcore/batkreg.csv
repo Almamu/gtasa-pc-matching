@@ -52,3 +52,5 @@ loc_808752,__placed_f808740,18
 loc_808768,__placed_f808740,40
 loc_808787,__placed_f808770,23
 loc_80879f,__placed_f808770,47
+__rwPluginRegFreeListBlockSize,__placed_d8e26ac,0
+__rwPluginRegListPreallocBlocks,__placed_d8e26ac,4

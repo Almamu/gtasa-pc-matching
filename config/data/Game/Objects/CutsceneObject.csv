@@ -10,3 +10,5 @@ address,source,symbol,size,fill
 894920,src/Game/Objects/CutsceneObject.cpp,??0CCutsceneObject@@QAE@XZ,36,00
 894944,src/Game/Objects/CutsceneObject.cpp,?ProcessControl@CCutsceneObject@@UAEXXZ,44,00
 894970,src/Game/Objects/CutsceneObject.cpp,?PreRender@CCutsceneObject@@UAEXXZ,44,00
+8a4e24,src/Game/Objects/CutsceneObject.cpp,_$S2,24,00
+8d0f68,src/Game/Objects/CutsceneObject.cpp,_aWantedCsVehicles,24,00

@@ -40,3 +40,4 @@ address,source,symbol,size,fill
 86b2fc,src/Game/Effects/fxLoad.cpp,??_C@_02KLACGCIB@fx?$AA@,4,00
 894a74,src/Game/Effects/fxLoad.cpp,?Load@FxSystemBP_c@@AAEEPADHH@Z,36,00
 894a98,src/Game/Effects/fxLoad.cpp,?LoadFxSystemBP@FxManager_c@@AAEPAVFxSystemBP_c@@PADH@Z,36,00
+8a4ec0,src/Game/Effects/fxLoad.cpp,_$S2,4,00

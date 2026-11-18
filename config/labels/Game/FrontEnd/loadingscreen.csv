@@ -136,3 +136,6 @@ aEax,__placed_d866ce4,0
 aNvidia,__placed_d866ce8,0
 aLoadscs_txd,__placed_d866cf0,0
 aModelsTxd,__placed_d866cfc,0
+_ZN14CLoadingScreen21m_currDisplayedSplashE,__placed_d8d093c,0
+_ZN14CLoadingScreen17m_numChunksLoadedE,__placed_d8d093c,4
+unk_8d0944,__placed_d8d093c,8

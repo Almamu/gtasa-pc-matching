@@ -41,3 +41,5 @@ sub_84d840,__placed_f84d840,0
 unk_863284,__placed_d863284,0
 unk_863288,__placed_d863284,4
 unk_86328c,__placed_d863284,8
+_ZN6CClock11daysInMonthE,__placed_d8ccf24,0
+unk_8ccf2c,__placed_d8ccf24,8

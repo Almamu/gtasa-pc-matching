@@ -624,3 +624,8 @@ unk_866b8c,__placed_d866b8c,0
 aCodeair,__placed_d866b90,0
 aRadar02d,__placed_d866b98,0
 unk_866ba4,__placed_d866ba4,0
+fRadarLoadedTilesUprX,__placed_d8d0920,0
+fRadarLoadedTilesUprY,__placed_d8d0920,4
+fRadarLoadedTilesLowrX,__placed_d8d0920,8
+fRadarLoadedTilesLowrY,__placed_d8d0920,12
+unk_8d0930,__placed_d8d0930,0

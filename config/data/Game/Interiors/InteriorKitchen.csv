@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 866d54,src/Game/Interiors/InteriorKitchen.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
+8a4cb8,src/Game/Interiors/InteriorKitchen.cpp,_$S2,24,00

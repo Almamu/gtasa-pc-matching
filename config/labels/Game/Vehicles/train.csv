@@ -504,3 +504,7 @@ _eh_frames_6f7550,__placed_d8a19cc,0
 _eh_funcinfo_6f7550,__placed_d8a19cc,8
 _eh_frames_6f8170,__placed_d8a19f0,0
 _eh_funcinfo_6f8170,__placed_d8a19f0,48
+_trainCarriageModels,__placed_d8d44f8,0
+_ZN6CTrain13aStationCoorsE,__placed_d8d44f8,1024
+unk_8d4940,__placed_d8d4940,0
+unk_8d4944,__placed_d8d4944,0

@@ -21,3 +21,5 @@ address,source,symbol,size,fill
 896b00,src/Game/Task/TaskAnims.cpp,?Clone@CTaskSimplePlayHandSignalAnim@@UBEPAVCTask@@XZ,36,00
 896b24,src/Game/Task/TaskAnims.cpp,?Clone@CTaskComplexPlayHandSignalAnim@@UBEPAVCTask@@XZ,36,00
 896b48,src/Game/Task/TaskAnims.cpp,??1CTaskComplexPlayHandSignalAnim@@UAE@XZ,36,00
+8a51dc,src/Game/Task/TaskAnims.cpp,_$S2,24,00
+8d2e38,src/Game/Task/TaskAnims.cpp,?ms_animBlock@CTaskComplexPlayHandSignalAnim@@0HA,4,00

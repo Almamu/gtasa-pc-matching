@@ -1,2 +1,4 @@
 address,source,symbol,size,fill
 86bb3c,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
+8a4f10,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,_$S2,4,00
+8d12bc,src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp,?ms_extraVertColourPluginOffset@CCustomBuildingDNPipeline@@2HA,8,00

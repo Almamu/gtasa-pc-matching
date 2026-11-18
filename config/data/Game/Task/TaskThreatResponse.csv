@@ -20,3 +20,4 @@ address,source,symbol,size,fill
 8a07d8,src/Game/Task/TaskThreatResponse.cpp,?CreateSubTask@CTaskComplexReactToGunAimedAt@@AAEPAVCTask@@HPAVCPed@@@Z,84,00
 8a082c,src/Game/Task/TaskThreatResponse.cpp,?CreateNextSubTask@CTaskComplexExtinguishFires@@UAEPAVCTask@@PAVCPed@@@Z,44,00
 8a0858,src/Game/Task/TaskThreatResponse.cpp,?CreateFirstSubTask@CTaskComplexExtinguishFires@@UAEPAVCTask@@PAVCPed@@@Z,36,00
+8a5400,src/Game/Task/TaskThreatResponse.cpp,_$S2,24,00

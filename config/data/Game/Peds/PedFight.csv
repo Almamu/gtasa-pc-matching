@@ -4,3 +4,8 @@ address,source,symbol,size,fill
 86c680,src/Game/Peds/PedFight.cpp,__real@3ff8000000000000,8,00
 86c688,src/Game/Peds/PedFight.cpp,__real@48435000,4,00
 8954d4,src/Game/Peds/PedFight.cpp,?KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z,60,00
+8a5018,src/Game/Peds/PedFight.cpp,_$S2,24,00
+8d22a0,src/Game/Peds/PedFight.cpp,?fScaleMass@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
+8d22a4,src/Game/Peds/PedFight.cpp,?fScaleOffset@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
+8d22a8,src/Game/Peds/PedFight.cpp,?fScaleImpact@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00
+8d22ac,src/Game/Peds/PedFight.cpp,?fScaleImpactBikes@?KB@??KillPedWithCar@CPed@@QAEXPAVCVehicle@@M_N@Z@4MA,4,00

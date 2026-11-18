@@ -262,3 +262,4 @@ address,source,symbol,size,fill
 8949e4,src/Game/Core/FileLoader_overlay.cpp,?LoadCollisionFileFirstTime@CFileLoader@@SA_NPAEIE@Z,36,00
 894a08,src/Game/Core/FileLoader_overlay.cpp,?Init2@CStreaming@@SAXXZ,36,00
 894a2c,src/Game/Core/FileLoader_overlay.cpp,?SetupCommonData@CVehicleModelInfo@@SAXXZ,36,00
+8a4e58,src/Game/Core/FileLoader_overlay.cpp,_$S2,24,00

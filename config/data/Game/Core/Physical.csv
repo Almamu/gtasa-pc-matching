@@ -22,3 +22,15 @@ address,source,symbol,size,fill
 893f54,src/Game/Core/Physical.cpp,?ProcessShift@CPhysical@@UAEXXZ,36,00
 893f78,src/Game/Core/Physical.cpp,?TestCollision@CPhysical@@UAE_N_N@Z,36,00
 893f9c,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,36,00
+8cd7c4,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
+8cd7c8,src/Game/Core/Physical.cpp,?unk_8cd7c8@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
+8cd7cc,src/Game/Core/Physical.cpp,?unk_8cd7cc@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
+8cd7d0,src/Game/Core/Physical.cpp,?unk_8cd7d0@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
+8cd7d4,src/Game/Core/Physical.cpp,?SHIFT_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
+8cd7d8,src/Game/Core/Physical.cpp,?SHIFT_DOWN_DEPTH_MULT@?DK@??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,4,00
+8cd7dc,src/Game/Core/Physical.cpp,?HANGING_ATTACH_APPLY_TURNSPEED_MULT@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,4,00
+8cd7e0,src/Game/Core/Physical.cpp,?HANGING_ATTACH_APPLY_TURNSPEED_CAP@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,4,00
+8cd7e4,src/Game/Core/Physical.cpp,?DOOR_LIMIT_BOUNCE_MULT@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,4,00
+8cd7e8,src/Game/Core/Physical.cpp,?DOOR_LIMIT_ANGLE@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,4,00
+8cd7f8,src/Game/Core/Physical.cpp,?TEST_HIT_TREE_FORCE_MULT@?HD@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00
+8cd7fc,src/Game/Core/Physical.cpp,?PED_PUSH_PED_MULT@?II@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00

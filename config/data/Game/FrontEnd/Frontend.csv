@@ -159,3 +159,10 @@ address,source,symbol,size,fill
 86557c,src/Game/FrontEnd/Frontend.cpp,??_C@_07LCNKDHGH@FEC_ERI?$AA@,12,00
 894308,src/Game/FrontEnd/Frontend.cpp,??0CMenuManager@@QAE@XZ,36,00
 89432c,src/Game/FrontEnd/Frontend.cpp,??1CMenuManager@@QAE@XZ,36,00
+8cdff0,src/Game/FrontEnd/Frontend.cpp,?oldCurrentScreen@?1??GetNumberOfMenuOptions@CMenuManager@@QAEEXZ@4HA,4,00
+8cdff4,src/Game/FrontEnd/Frontend.cpp,?StatScroll@?1??PrintStats@CMenuManager@@QAEXXZ@4MA,4,00
+8cdff8,src/Game/FrontEnd/Frontend.cpp,?OldStatCategory@?1??PrintStats@CMenuManager@@QAEXXZ@4EA,1,00
+8cdff9,src/Game/FrontEnd/Frontend.cpp,?bBriefHistoryAllowedToUpdate@@3EA,1,00
+8cdffa,src/Game/FrontEnd/Frontend.cpp,?GetNewTime@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4EA,2,00
+8cdffc,src/Game/FrontEnd/Frontend.cpp,?dir@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4HA,4,00
+8ce000,src/Game/FrontEnd/Frontend.cpp,?anim_x@?CB@??DrawBackground@CMenuManager@@QAEXXZ@4HA,4,00

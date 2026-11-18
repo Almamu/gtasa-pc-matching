@@ -98,3 +98,4 @@ address,source,symbol,size,fill
 8909a4,src/Game/Effects/fxInfo.cpp,??1FxInfoColourBright_c@@UAE@XZ,36,00
 8909c8,src/Game/Effects/fxInfo.cpp,??1FxInfoSmoke_c@@UAE@XZ,36,00
 8909ec,src/Game/Effects/fxInfo.cpp,?AddFxInfo@FxInfoManager_c@@QAEPAVFxInfo_c@@H@Z,284,00
+8a44e0,src/Game/Effects/fxInfo.cpp,_$S2,4,00

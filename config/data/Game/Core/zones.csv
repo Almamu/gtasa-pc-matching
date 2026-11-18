@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 865060,src/Game/Core/zones.cpp,__real@3ada740e,4,00
 865064,src/Game/Core/zones.cpp,??_C@_06GEIMIIFO@THEMAP?$AA@,8,00
 86506c,src/Game/Core/zones.cpp,??_C@_07OBKAIMOL@SAN_AND?$AA@,8,00
+8a4bd0,src/Game/Core/zones.cpp,_$S2,4,00

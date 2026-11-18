@@ -22,42 +22,13 @@ extern _RpUVAnimParamKeyFrameMulRecip:near
 extern _RtAnimAnimationStreamGetSize:near
 extern _RtAnimAnimationStreamRead:near
 extern _RtAnimAnimationStreamWrite:near
-extern __rwSkinD3D9AtomicAllInOneNode:near
-extern __rxSkinD3D9AtomicAllInOnePipelineInit:near
-public __rpHAnimHierarchyFreeListBlockSize
-public __rpHAnimHierarchyFreeListPreallocBlocks
-public __rpSkinFreeListBlockSize
-public __rpSkinFreeListPreallocBlocks
-public aNoded3d9skinatomical
-public ?nodeD3D9SkinAtomicAllInOneCSL@?1??RxNodeDefinitionGetD3D9SkinAtomicAllInOne@@9@9
+extern aUvanim:byte
 public __rpUVAnimCustomDataFreeListBlockSize
 public __rpUVAnimCustomDataFreeListPreallocBlocks
 public __rpUVAnimDictSchema
 public __rpUVAnimLinearInterpolatorInfo
 public __rpUVAnimParamInterpolatorInfo
-public aUvanim
-public __rtAnimAnimationFreeListBlockSize
-public __rtAnimAnimationFreeListPreallocBlocks
 _DATA segment byte public use32 'DATA'
-__rpHAnimHierarchyFreeListBlockSize:
-db 080h,00h,00h,00h
-__rpHAnimHierarchyFreeListPreallocBlocks:
-db 01h,00h,00h,00h
-__rpSkinFreeListBlockSize:
-db 014h,00h,00h,00h
-__rpSkinFreeListPreallocBlocks:
-db 01h,00h,00h,00h
-aNoded3d9skinatomical:
-db 06Eh,06Fh,064h,065h,044h,033h,044h,039h,053h,06Bh,069h,06Eh,041h,074h,06Fh,06Dh
-db 069h,063h,041h,06Ch,06Ch,049h,06Eh,04Fh,06Eh,065h,02Eh,063h,073h,06Ch,00h,00h
-?nodeD3D9SkinAtomicAllInOneCSL@?1??RxNodeDefinitionGetD3D9SkinAtomicAllInOne@@9@9:
-dd offset aNoded3d9skinatomical
-dd offset __rwSkinD3D9AtomicAllInOneNode
-db 00h,00h,00h,00h,00h,00h,00h,00h
-dd offset __rxSkinD3D9AtomicAllInOnePipelineInit
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 01Ch,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 __rpUVAnimCustomDataFreeListBlockSize:
 db 080h,00h,00h,00h
 __rpUVAnimCustomDataFreeListPreallocBlocks:
@@ -95,11 +66,5 @@ dd offset _RpUVAnimKeyFrameStreamRead
 dd offset _RpUVAnimKeyFrameStreamWrite
 dd offset _RpUVAnimKeyFrameStreamGetSize
 db 044h,00h,00h,00h
-aUvanim:
-db 055h,056h,041h,06Eh,069h,06Dh,00h,00h
-__rtAnimAnimationFreeListBlockSize:
-db 080h,00h,00h,00h
-__rtAnimAnimationFreeListPreallocBlocks:
-db 01h,00h,00h,00h
 _DATA ends
 end

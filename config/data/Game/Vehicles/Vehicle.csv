@@ -36,3 +36,11 @@ address,source,symbol,size,fill
 8a162c,src/Game/Vehicles/Vehicle.cpp,?ProcessBoatControl@CVehicle@@QAEXPAUtBoatHandlingData@@AAM_N2@Z,44,00
 8a1658,src/Game/Vehicles/Vehicle.cpp,?AddExhaustParticles@CVehicle@@QAEXXZ,36,00
 8a167c,src/Game/Vehicles/Vehicle.cpp,??1CVehicle@@UAE@XZ,44,00
+8d3670,src/Game/Vehicles/Vehicle.cpp,?LIMIT_RC_PLANE_FORM_LIFT@?GD@??FlyingControl@CVehicle@@QAEXW4eFlightModel@@MMMM@Z@4MA,4,00
+8d3674,src/Game/Vehicles/Vehicle.cpp,?SEAPLANE_SPLASH_SIDE_POS_MULT_Z@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,4,00
+8d3678,src/Game/Vehicles/Vehicle.cpp,?SEAPLANE_SPLASH_SIDE_POS_MULT_X@?BM@??DoBoatSplashes@CVehicle@@QAEXM@Z@4MA,4,00
+8d3684,src/Game/Vehicles/Vehicle.cpp,?lightSizeMult@?BF@??DoHeadLightEffect@CVehicle@@QAEEHAAVCMatrix@@EE@Z@4MA,4,00
+8d3688,src/Game/Vehicles/Vehicle.cpp,?lightSizeMult@?O@??DoTailLightEffect@CVehicle@@QAEEHAAVCMatrix@@EEIE@Z@4MA,4,00
+8d368c,src/Game/Vehicles/Vehicle.cpp,?redLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00
+8d3690,src/Game/Vehicles/Vehicle.cpp,?greenLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00
+8d3694,src/Game/Vehicles/Vehicle.cpp,?blueLight@?FE@??DoVehicleLights@CVehicle@@QAEXAAVCMatrix@@I@Z@4MA,4,00

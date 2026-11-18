@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8dedec,src/RenderWare/tool/anim/rtanim.c,__rtAnimAnimationFreeListBlockSize,8,00

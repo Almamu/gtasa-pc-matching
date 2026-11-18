@@ -31,3 +31,4 @@ address,source,symbol,size,fill
 85a754,src/Game/Effects/fx.cpp,??_C@_0N@FNPEPNEB@water_splash?$AA@,16,00
 85a764,src/Game/Effects/fx.cpp,??_C@_0BA@BAAGCGNM@water_splsh_sml?$AA@,16,00
 88ffc4,src/Game/Effects/fx.cpp,?CreateEntityFx@Fx_c@@QAEXPAVCEntity@@PADPAURwV3d@@PAURwMatrixTag@@@Z,36,00
+8a44c0,src/Game/Effects/fx.cpp,_$S2,28,00

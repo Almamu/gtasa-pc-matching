@@ -8,3 +8,7 @@ address,source,symbol,size,fill
 863e40,src/Game/Core/Ropes.cpp,__real@3fe99999a0000000,8,00
 894138,src/Game/Core/Ropes.cpp,?CreateHookObjectForRope@CRope@@QAEXXZ,36,00
 89415c,src/Game/Core/Ropes.cpp,?Update@CRope@@QAEXXZ,36,00
+8a4ad0,src/Game/Core/Ropes.cpp,_$S2,24,00
+8cd818,src/Game/Core/Ropes.cpp,?RopeIndices@@3PAGA,128,00
+8cd898,src/Game/Core/Ropes.cpp,?RelHookWeightHook@?CN@??Update@CRope@@QAEXXZ@4MA,4,00
+8cd89c,src/Game/Core/Ropes.cpp,?RelHookWeightCar@?CN@??Update@CRope@@QAEXXZ@4MA,4,00

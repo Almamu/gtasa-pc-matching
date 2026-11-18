@@ -9,3 +9,7 @@ address,source,symbol,size,fill
 865040,src/Game/Core/player.cpp,__real@43790000,4,00
 894288,src/Game/Core/player.cpp,?Process@CPlayerInfo@@QAEXH@Z,92,00
 8942e4,src/Game/Core/player.cpp,?AllocateData@CPlayerPedData@@QAEXXZ,36,00
+8a4b88,src/Game/Core/player.cpp,_$S2,24,00
+8cdf1c,src/Game/Core/player.cpp,?unk_8cdf1c@@3HA,4,00
+8cdf20,src/Game/Core/player.cpp,?bPlayerIsNearCarNodes@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,1,00
+8cdf21,src/Game/Core/player.cpp,?bPlayerHasMoved@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,7,00

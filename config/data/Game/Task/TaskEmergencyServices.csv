@@ -41,3 +41,4 @@ address,source,symbol,size,fill
 89c1f8,src/Game/Task/TaskEmergencyServices.cpp,?CreateSubTask@CTaskComplexDriveFireTruck@@ABEPAVCTask@@HPAVCPed@@@Z,60,00
 89c234,src/Game/Task/TaskEmergencyServices.cpp,?ControlSubTask@CTaskComplexUseWaterCannon@@UAEPAVCTask@@PAVCPed@@@Z,36,00
 89c258,src/Game/Task/TaskEmergencyServices.cpp,?CreateFirstSubTask@CTaskComplexExtinguishFireOnFoot@@UAEPAVCTask@@PAVCPed@@@Z,36,00
+8a52ac,src/Game/Task/TaskEmergencyServices.cpp,_$S2,24,00

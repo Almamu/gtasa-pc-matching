@@ -32,3 +32,5 @@ loc_7fb2b5,__placed_f7fb230,133
 loc_7fb2b9,__placed_f7fb230,137
 loc_7fb33f,__placed_f7fb310,47
 loc_7fb470,__placed_f7fb370,256
+__rwRasterFreeListBlockSize,__placed_d8e2530,0
+__rwRasterFreeListPreallocBlocks,__placed_d8e2530,4

@@ -26,3 +26,4 @@ address,source,symbol,size,fill
 896728,src/Game/Peds/Population.cpp,?PlaceCouple@CPopulation@@SAXW4ePedType@@H0HVCVector@@@Z,60,00
 896764,src/Game/Peds/Population.cpp,?AddPedAtAttractor@CPopulation@@SAEHPAVC2dEffect@@VCVector@@PAVCEntity@@H@Z,36,00
 896788,src/Game/Peds/Population.cpp,?AddToPopulation@CPopulation@@SA_NMMMM@Z,100,00
+8a512c,src/Game/Peds/Population.cpp,_$S2,24,00

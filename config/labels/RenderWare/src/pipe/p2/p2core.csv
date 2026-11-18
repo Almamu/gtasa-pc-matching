@@ -72,3 +72,5 @@ loc_805837,__placed_f805820,23
 loc_805848,__placed_f805820,40
 loc_805874,__placed_f805820,84
 loc_80588d,__placed_f805820,109
+__rxPipesFreeListBlockSize,__placed_d8e26a0,0
+__rxPipesFreeListPreallocBlocks,__placed_d8e26a0,4

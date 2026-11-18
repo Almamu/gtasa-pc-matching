@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+8d6310,src/RenderWare/world/balight.c,__rpLightFreeListBlockSize,8,00

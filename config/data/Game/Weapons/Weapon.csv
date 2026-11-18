@@ -22,3 +22,5 @@ address,source,symbol,size,fill
 8a1d5c,src/Game/Weapons/Weapon.cpp,?CheckForShootingVehicleOccupant@CWeapon@@SAXPAPAVCEntity@@PAVCColPoint@@W4eWeaponType@@ABVCVector@@3@Z,36,00
 8a1d80,src/Game/Weapons/Weapon.cpp,?FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z,52,00
 8a1db4,src/Game/Weapons/Weapon.cpp,?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,36,00
+8a5984,src/Game/Weapons/Weapon.cpp,_$S2,28,00
+8d6110,src/Game/Weapons/Weapon.cpp,?fPlayerAimScale@@3MA,28,00

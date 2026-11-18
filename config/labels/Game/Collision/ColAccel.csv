@@ -75,3 +75,5 @@ unk_868b2c,__placed_d868b28,4
 unk_868b30,__placed_d868b28,8
 _eh_frames_5b2cc0,__placed_d89499c,0
 _eh_funcinfo_5b2cc0,__placed_d89499c,8
+_ZN9CColAccel13mp_cCacheNameE,__placed_d8d0f84,0
+_ZN9CColAccel17m_iCachingIPLSizeE,__placed_d8d0f84,4

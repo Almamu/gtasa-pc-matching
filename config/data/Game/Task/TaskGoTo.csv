@@ -122,3 +122,5 @@ address,source,symbol,size,fill
 89e470,src/Game/Task/TaskGoTo.cpp,?CreateNextSubTask@CTaskComplexInvestigateDisturbance@@UAEPAVCTask@@PAVCPed@@@Z,60,00
 89e4ac,src/Game/Task/TaskGoTo.cpp,?Clone@CTaskComplexFollowPatrolRoute@@UBEPAVCTask@@XZ,36,00
 89e4d0,src/Game/Task/TaskGoTo.cpp,?ControlSubTask@CTaskComplexWanderCop@@UAEPAVCTask@@PAVCPed@@@Z,36,00
+8a5304,src/Game/Task/TaskGoTo.cpp,_$S2,40,00
+8d2ee0,src/Game/Task/TaskGoTo.cpp,_unk_8d2ee0,20,00

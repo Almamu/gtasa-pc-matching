@@ -44,3 +44,4 @@ address,source,symbol,size,fill
 89303c,src/Game/Animation/AnimManager.cpp,?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@PAVCAnimBlendHierarchy@@HM@Z,36,00
 893060,src/Game/Animation/AnimManager.cpp,?LoadAnimFile@CAnimManager@@SAXPAURwStream@@_NPAY0CA@$$CBD@Z,44,00
 89308c,src/Game/Animation/AnimManager.cpp,?LoadAnimFiles@CAnimManager@@SAXXZ,36,00
+8a4610,src/Game/Animation/AnimManager.cpp,_$S2,12,00

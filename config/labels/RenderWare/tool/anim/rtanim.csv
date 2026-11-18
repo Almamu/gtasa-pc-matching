@@ -152,3 +152,5 @@ loc_7cdee1,__placed_f7cdcf0,497
 loc_7cdf0e,__placed_f7cdef0,30
 loc_7cdf18,__placed_f7cdef0,40
 loc_7cdf50,__placed_f7cdef0,96
+__rtAnimAnimationFreeListBlockSize,__placed_d8dedec,0
+__rtAnimAnimationFreeListPreallocBlocks,__placed_d8dedec,4

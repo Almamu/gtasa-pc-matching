@@ -37,3 +37,5 @@ address,source,symbol,size,fill
 859978,src/Game/Control/gangwars.cpp,__real@3a03126f,4,00
 88e9d8,src/Game/Control/gangwars.cpp,?CreateAttackWave@CGangWars@@SA_NHH@Z,68,00
 88ea1c,src/Game/Control/gangwars.cpp,?CreateDefendingGroup@CGangWars@@SA_NH@Z,52,00
+8a41c4,src/Game/Control/gangwars.cpp,_$S2,24,00
+8a5f40,src/Game/Control/gangwars.cpp,?ZoneInfoForTraining@CGangWars@@2HA,4,00

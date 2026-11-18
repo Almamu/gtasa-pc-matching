@@ -23,3 +23,5 @@ address,source,symbol,size,fill
 88e6c0,src/Game/Control/cheat.cpp,?EverybodyAttacksPlayerCheat@CCheat@@SAXXZ,36,00
 88e6e4,src/Game/Control/cheat.cpp,?VehicleCheat@CCheat@@SAPAVCVehicle@@H@Z,100,00
 88e748,src/Game/Control/cheat.cpp,?TankerCheat@CCheat@@SAXXZ,36,00
+8a4148,src/Game/Control/cheat.cpp,_$S2,24,00
+8a5b58,src/Game/Control/cheat.cpp,?m_aCheatFunctions@CCheat@@2PAP6AXXZA,368,00

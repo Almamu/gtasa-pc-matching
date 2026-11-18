@@ -1,3 +1,5 @@
 address,source,symbol,size,fill
 872938,src/Game/Renderer/glass.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 872944,src/Game/Renderer/glass.cpp,__real@436b0000,4,00
+8a57d8,src/Game/Renderer/glass.cpp,_$S2,28,00
+8d5cd8,src/Game/Renderer/glass.cpp,_CoorsWithTriangle,120,00

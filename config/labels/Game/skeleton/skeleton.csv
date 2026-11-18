@@ -117,3 +117,17 @@ aFFFFFFF,__placed_d86d3e4,0
 aCannotOpenPres,__placed_d86d3fc,0
 aCannotWriteToP,__placed_d86d41c,0
 a0_6f0_6f0_6f0_,__placed_d86d440,0
+_KeysNormal,__placed_d8d2c00,0
+_KeysShifted,__placed_d8d2c00,256
+_Xaxis,__placed_d8d2c00,512
+unk_8d2e04,__placed_d8d2c00,516
+unk_8d2e08,__placed_d8d2c00,520
+_Yaxis,__placed_d8d2c00,524
+unk_8d2e10,__placed_d8d2c00,528
+unk_8d2e14,__placed_d8d2c00,532
+_Zaxis,__placed_d8d2c00,536
+unk_8d2e1c,__placed_d8d2c00,540
+unk_8d2e20,__placed_d8d2c00,544
+_ViewsFileName,__placed_d8d2c00,548
+_CurrentPresetView,__placed_d8d2c00,560
+_DefaultVideoMode,__placed_d8d2c00,564

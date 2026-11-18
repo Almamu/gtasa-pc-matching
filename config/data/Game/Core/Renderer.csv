@@ -4,3 +4,5 @@ address,source,symbol,size,fill
 863e10,src/Game/Core/Renderer.cpp,__real@3eb851ec,4,00
 863e14,src/Game/Core/Renderer.cpp,__real@479c4000,4,00
 863e18,src/Game/Core/Renderer.cpp,__real@3f7ae148,4,00
+8a4ab8,src/Game/Core/Renderer.cpp,_$S2,24,00
+8cd804,src/Game/Core/Renderer.cpp,?ms_lowLodDistScale@CRenderer@@1MA,20,00

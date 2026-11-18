@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 894820,src/Game/Objects/ProcObjects.cpp,??1ProcObjectMan_c@@QAE@XZ,44,00
 89484c,src/Game/Objects/ProcObjects.cpp,?AddObject@ProcSurfaceInfo_c@@QAEPAVEntityItem_c@@VCVector@@0E@Z,60,00
 894888,src/Game/Objects/ProcObjects.cpp,??0ProcObjectMan_c@@QAE@XZ,44,00
+8a4db8,src/Game/Objects/ProcObjects.cpp,_$S2,28,00

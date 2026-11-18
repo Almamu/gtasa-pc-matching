@@ -4,3 +4,5 @@ address,source,symbol,size,fill
 87165c,src/Game/Vehicles/Floater.cpp,__real@3f51eb85,4,00
 871660,src/Game/Vehicles/Floater.cpp,__real@3f547ae1,4,00
 871664,src/Game/Vehicles/Floater.cpp,__real@3f06bca2,4,00
+8a5510,src/Game/Vehicles/Floater.cpp,_$S2,28,00
+8d32bc,src/Game/Vehicles/Floater.cpp,?fTweakLimitMaxY@@3MA,208,00

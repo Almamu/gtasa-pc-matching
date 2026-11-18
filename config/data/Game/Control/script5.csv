@@ -2,3 +2,4 @@ address,source,symbol,size,fill
 859f44,src/Game/Control/script5.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 859f50,src/Game/Control/script5.cpp,__real@3ec90fdb,4,00
 88f5f4,src/Game/Control/script5.cpp,?CleanUpThisPed@CTheScripts@@SAXPAVCPed@@@Z,60,00
+8a43c0,src/Game/Control/script5.cpp,_$S2,24,00

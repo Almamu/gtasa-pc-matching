@@ -1,3 +1,5 @@
 address,source,symbol,size,fill
 871d44,src/Game/Vehicles/Transmission.cpp,_HEADER_CONST_3_6,8,00
 871d54,src/Game/Vehicles/Transmission.cpp,??_C@_0DD@NEGHBALO@?$CFd?0?5max?5v?5?$DN?5?$CF3?42f?0?5up?5at?5?$DN?5?$CF3?42f@,52,00
+8a55a4,src/Game/Vehicles/Transmission.cpp,_$S2,20,00
+8d3478,src/Game/Vehicles/Transmission.cpp,?TRANSMISSION_FREE_ACCELERATION@@3MA,32,00

@@ -32,3 +32,9 @@ address,source,symbol,size,fill
 8965d8,src/Game/Peds/PlayerPed.cpp,??0CPlayerPed@@QAE@H_N@Z,36,00
 8965fc,src/Game/Peds/PlayerPed.cpp,?SetupPlayerPed@CPlayerPed@@SAXH@Z,36,00
 896620,src/Game/Peds/PlayerPed.cpp,?FindNextWeaponLockOnTarget@CPlayerPed@@QAE_NPAVCEntity@@_N@Z,52,00
+8a50fc,src/Game/Peds/PlayerPed.cpp,_$S2,24,00
+8d2438,src/Game/Peds/PlayerPed.cpp,?TargetAngleCone@@3MA,168,00
+8d24e0,src/Game/Peds/PlayerPed.cpp,?SCOPE_SHOTGUN_MULT@?6??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,4,00
+8d24e4,src/Game/Peds/PlayerPed.cpp,?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,4,00
+8d24e8,src/Game/Peds/PlayerPed.cpp,?SCOPE_RANGE_BASE@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,4,00
+8d24ec,src/Game/Peds/PlayerPed.cpp,?PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT@?CE@??SetRealMoveAnim@CPlayerPed@@QAEXXZ@4MA,4,00

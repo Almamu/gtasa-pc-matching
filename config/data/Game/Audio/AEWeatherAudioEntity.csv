@@ -10,3 +10,4 @@ address,source,symbol,size,fill
 862e44,src/Game/Audio/AEWeatherAudioEntity.cpp,__real@3eb674d2,4,00
 893a28,src/Game/Audio/AEWeatherAudioEntity.cpp,?Service@CAEWeatherAudioEntity@@QAEXXZ,36,00
 893a4c,src/Game/Audio/AEWeatherAudioEntity.cpp,?AddAudioEvent@CAEWeatherAudioEntity@@QAEXH@Z,36,00
+8a48a4,src/Game/Audio/AEWeatherAudioEntity.cpp,_$S2,32,00

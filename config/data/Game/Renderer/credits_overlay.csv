@@ -602,3 +602,4 @@ address,source,symbol,size,fill
 8684d0,src/Game/Renderer/credits_overlay.cpp,??_C@_07HAGFFDJC@CRED000?$AA@,8,00
 8684d8,src/Game/Renderer/credits_overlay.cpp,__real@3f6b851f,4,00
 8684dc,src/Game/Renderer/credits_overlay.cpp,__real@3d321643,4,00
+8a4e04,src/Game/Renderer/credits_overlay.cpp,_$S2,4,00

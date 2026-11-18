@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 85f07c,src/Game/Audio/AEAudioHardwarePC.cpp,__real@467ffc00,4,00
 85f080,src/Game/Audio/AEAudioHardwarePC.cpp,__real@40cccccd,4,00
 8930f8,src/Game/Audio/AEAudioHardwarePC.cpp,?Initialise@CAEAudioHardware@@QAEEXZ,60,00
+8a4668,src/Game/Audio/AEAudioHardwarePC.cpp,_$S3,8,00

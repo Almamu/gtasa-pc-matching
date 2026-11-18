@@ -7,3 +7,8 @@ address,source,symbol,size,fill
 863b10,src/Game/Core/Main.cpp,??_C@_0N@POMODHLE@DATA?2GTA?4DAT?$AA@,16,00
 863b20,src/Game/Core/Main.cpp,??_C@_0BB@CHDFPFAN@Into?5TheGame?$CB?$CB?$CB?6?$AA@,20,00
 863b34,src/Game/Core/Main.cpp,__real@43520000,4,00
+8a4a28,src/Game/Core/Main.cpp,_$S2,32,00
+8cd4d4,src/Game/Core/Main.cpp,?smallestZUnit@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,4,00
+8cd4d8,src/Game/Core/Main.cpp,?gBufferFixAmount@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,4,00
+8cd4dc,src/Game/Core/Main.cpp,?splashScreens@?1??GetLevelSplashScreen@@YAPADH@Z@4PAPADA,16,00
+8cd4ec,src/Game/Core/Main.cpp,_smallestZUnit,8,00

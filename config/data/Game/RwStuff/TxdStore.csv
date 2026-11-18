@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 872aec,src/Game/RwStuff/TxdStore.cpp,??_C@_01NBENCBCI@?$CK?$AA@,4,00
 872af0,src/Game/RwStuff/TxdStore.cpp,??_C@_0O@MMHCKIFH@TexDictionary?$AA@,16,00
 8a1c4c,src/Game/RwStuff/TxdStore.cpp,?Initialise@CTxdStore@@SAXXZ,36,00
+8a58ec,src/Game/RwStuff/TxdStore.cpp,_$S2,4,00

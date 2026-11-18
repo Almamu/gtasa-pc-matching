@@ -26,3 +26,5 @@ address,source,symbol,size,fill
 872740,src/Game/Renderer/Shadows.cpp,__real@3de38e39,4,00
 872744,src/Game/Renderer/Shadows.cpp,__real@41a20000,4,00
 872748,src/Game/Renderer/Shadows.cpp,__real@44364000,4,00
+8a5748,src/Game/Renderer/Shadows.cpp,_$S2,28,00
+8d5240,src/Game/Renderer/Shadows.cpp,?MAX_DISTANCE_PED_SHADOWS@@3MA,4,00

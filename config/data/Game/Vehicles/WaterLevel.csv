@@ -24,3 +24,4 @@ address,source,symbol,size,fill
 872174,src/Game/Vehicles/WaterLevel.cpp,__real@3ac90fdb,4,00
 8a1724,src/Game/Vehicles/WaterLevel.cpp,?IsOnScreen@@YA_NABVCVector@@M_N@Z,36,00
 8a1748,src/Game/Vehicles/WaterLevel.cpp,?CreateBeachToy@CWaterLevel@@SAPAVCObject@@ABVCVector@@W4eBeachToy@@@Z,36,00
+8a55fc,src/Game/Vehicles/WaterLevel.cpp,_$S2,24,00

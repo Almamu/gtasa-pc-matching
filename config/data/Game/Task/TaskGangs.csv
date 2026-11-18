@@ -115,3 +115,5 @@ address,source,symbol,size,fill
 89d3bc,src/Game/Task/TaskGangs.cpp,?CreateNextSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z,84,00
 89d410,src/Game/Task/TaskGangs.cpp,?CreateFirstSubTask@CTaskComplexGangFollower@@UAEPAVCTask@@PAVCPed@@@Z,60,00
 89d44c,src/Game/Task/TaskGangs.cpp,?CreateSubTask@CTaskComplexProstituteSolicit@@AAEPAVCTask@@HPAVCPed@@@Z,84,00
+8a52ec,src/Game/Task/TaskGangs.cpp,_$S2,24,00
+8d2edc,src/Game/Task/TaskGangs.cpp,?ms_nUseClimbing@CTaskComplexGangFollower@@2IA,4,00

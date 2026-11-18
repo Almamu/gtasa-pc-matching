@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 863c40,src/Game/Core/Placeable.cpp,??_7CPlaceable@@6B@,4,00
 893fc0,src/Game/Core/Placeable.cpp,??1CMatrixLinkList@@QAE@XZ,68,00
 894004,src/Game/Core/Placeable.cpp,?Init@CMatrixLinkList@@QAEXH@Z,36,00
+8a4a80,src/Game/Core/Placeable.cpp,_$S3,8,00
