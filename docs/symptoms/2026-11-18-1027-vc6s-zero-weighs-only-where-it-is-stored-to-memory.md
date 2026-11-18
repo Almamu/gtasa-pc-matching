@@ -18,3 +18,9 @@ refs=N`, with the block's source lines added by a scratch hook at `10707b6e`, th
 
 So a run of compares against 0 gives the zero no weight. Only a memory store of 0 in or around those blocks can keep
 it in a register there.
+
+An address-taken local only counts if its address survives into the IL, that is, reaches a call. A local's address
+given to a static helper that VC6 inlines (`TriStripBest(&bestSize, ...)`, size 37), `(void)&bestSize;`, a pointer to
+it that's only dereferenced, or a one-field struct for it all give the plain local's IL: its `= 0` is still `refs=0`
+(hd38, 2026-11-18). So before guessing that a local was memory in the original, check the exe for an address of its
+slot pushed to a call.

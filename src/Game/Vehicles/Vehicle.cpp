@@ -4271,8 +4271,12 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
             lightSize *= 4.0f;
         }
-        // FAKEMATCH (#3027): Android has colR and colG as two statements in each arm. Chained, they're one range that
-        // takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd back, which matches 6e1a60
+        // colR and colG chained, as in the corona block above, where Android has two statements in each arm.
+        // libGTASA's rows leave both blocks' arms 10 lines (halogen test 10409, RegisterCorona 10420; above, 10375 and
+        // lightSize's declaration at 10386), one fewer than Android's two-statement arms take with the braces on lines
+        // of their own (10403-10407), so the original's arms are shorter than Android's in both. Chained, colR and
+        // colG are one range that takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd
+        // back (6e1a60)
         if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
         {
             colR = colG = lightIntensity * 190.0f;
@@ -4293,8 +4297,8 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 static const float HEADLIGHT_ZR350_ANGLE = 40.0f * PI / 180.0f;
 static const float HEADLIGHT_ZR350_RATE = 0.01f;
 
-// (hb, 2026-11-17) MATCHES (FAKEMATCH #3027, in DoHeadLightEffect above). Read with a logging C2 that also prints the
-// free registers of each dropped range: dotProd's integer range still had ebx when it was dropped. It went in a
+// (hb, 2026-11-17) MATCHES (DoHeadLightEffect's chained colours above, #3027). Read with a logging C2 that also prints
+// the free registers of each dropped range: dotProd's integer range still had ebx when it was dropped. It went in a
 // hand-back when the second corona's colG piece (prio 34, colG's copy of colR) took ebp, together with lightFxId2 and
 // the function-wide byte ranges. So the note below that ebx had already left its free set was wrong. Written
 // `colR = colG = lightIntensity * 190.0f;` (and 210.0f), colR and colG are one range (prio 48) that takes ebp first.
@@ -4305,6 +4309,9 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // conversions (255.0f's ahead of 190.0f's, 6 bytes; 6e0a50 3 bytes); RGB, GRB 1585 bytes and RBG, GBR 1451 (6e0a50
 // 57). No change (1585): the colour locals declared in another order or one per declaration, integer constants
 // (`lightIntensity * 190`), `(int32)` casts, `190.0f * lightIntensity`. libGTASA.so isn't on this machine either.
+// (fm8, 2026-11-18) libGTASA's rows (above) rule out Android's two statements: chaining one arm only would fill the
+// 10 lines exactly, but in the second block either arm alone leaves 6e1a60 off, and in the first 6e0a50 too. So the
+// original's arms are chained in both and hold one line more (a blank or a comment) in each block.
 // (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
 // written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
 // as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its

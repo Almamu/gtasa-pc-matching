@@ -116,8 +116,8 @@ void CameraDestroy(RwCamera *camera)
 /* PC only: pools of the Direct3D textures and index buffers the game lets go of, which gtaD3D9CreateTexture and
    gtaD3D9IndexBufferCreate hand out again before they create new ones. Android's source has none of this, so it's written
    from the asm, and the names are made up. A texture pool holds square textures of one format, size and kind of mip
-   chain; pool 0 (format 0) takes the rest. An index buffer pool holds buffers of one size, in steps of 100 indices; the
-   large pool (size 0) takes the bigger ones */
+   chain; pool 0 (D3DFMT_UNKNOWN) takes the rest. An index buffer pool holds buffers of one size, in steps of 100
+   indices; the large pool (size 0) takes the bigger ones */
 
 class D3DTexturePool
 {
@@ -629,7 +629,7 @@ void sub_730830()
 {
     gNumTexturePools = 1;
     gbD3DPoolsEnabled = TRUE;
-    gTexturePools[0].Init((D3DFORMAT)0, 0, -1, 16);
+    gTexturePools[0].Init(D3DFMT_UNKNOWN, 0, -1, 16);
     for (RwInt32 i = 0; i < 16; i++)
         gIndexBufferPools[i].Init(D3DFMT_INDEX16, (i + 1) * 100, 16);
     gLargeIndexBufferPool.Init(D3DFMT_INDEX16, 0, 16);

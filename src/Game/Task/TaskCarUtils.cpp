@@ -1194,6 +1194,50 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd40, 2026-11-18) Unchanged (1/1), notes. Where an integer-class store could give the three priorities their points
+// (plain getters; per block, + where a range is referred to, - where it lives through unreferred to):
+// - Water (9, needs 13): +4 in each arm of fMinHeight's GetPosition select ($T with m_pMat, $T with pVehicle), -2 in
+//   GetRight's test block (m_pMat and the null test's 0), -1 in its non-null arm (the copy of the matrix's right),
+//   0 in its null arm (no ranges: the `mov dword ptr [esp + 28h], 0` of GetRight's z is there), +4 in the use block
+//   ($T, pVehicle). Neither arm has a store. The GetRight zero is in a block the pointer lives through, so making it
+//   integer-class would cost a point, not give one. The use block reads GetRight's temporary (`fld [esp + 28h]`) and
+//   stores nothing but fMinHeight's x87 result.
+// - Gravity (12, needs 13): +4 in each of the else arm's three blocks (m_pMat and $T; $T and pPed; $T and vecOffset.z's
+//   piece). The speed store is in an earlier block. None has a float store to retype.
+// - pAnim (30, needs 31): the CRAWLOUT block (+4, one range) and every case block that reads the animation.
+// - Taking GetRight's z out ahead of fMinHeight (`CVector vecRight = pVehicle->GetRight();`, `const CVector`, or `float
+//   fRightZ`) takes the -3 away: water 9 -> 12, but 77 lines, and 12 with all three forced (`lea edi, [eax + 30h]`
+//   moves). `CVector(pVehicle->GetRight()).z` changes nothing; a CVector copy of the position is 235 to 241.
+// - In CRAWLOUT, `memset(&fZBlend, 0, sizeof(fZBlend))` is integer-class like hd38's cast (pAnim 34, 22 lines), but
+//   with water and gravity forced it's 7 lines where the cast is 0. `fZBlend = 0;`, `(float)0`, `0.0`, `=
+//   bBlendUpToGround` and `fXBlend = fZBlend = 0.0f` change nothing; memset for both at the top is 160. In the gravity
+//   then-arm `pPed->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f)` changes nothing and a memset is 203.
+// - libGTASA's DWARF: the class's members are a CVector, a float and three ints; fXBlend and fZBlend are floats,
+//   vecOffset and vecRoadHeight CVectors, and no inlined subroutine in ProcessPed is a CVector constructor or copy
+//   (only operator+=, operator- and operator*). Nothing there is an integer or a union where a float is stored.
+// - The exception state's route: its 4 (+7 in each of the GETOUT branch's two CMatrix blocks, -1 in the Slerp macro's
+//   nearlyZeroOm test) lives through the macro's other blocks, which have no ranges (its `*qpResult = *qpFrom` copies
+//   don't count). Four ranges there would give 9 without touching pAnim, but those blocks are the SDK's text.
+// (hd38, 2026-11-18) Unchanged (1/1), notes. Block by block on Android's plain getters (hd35's and hd37's hooks): what
+// each block the water pointer, the gravity pointer and pAnim refer to could name with no code.
+// - Water: each def arm is one address (`$T = m_pMat + 30h`, `$T = p + 4`). Its use block has the pointer, pVehicle
+//   (the virtual call's this), &vecRoadHeight and x87 operands only (fSidePos, GetRight's z, 1.0f, 0.5f, fMinHeight,
+//   fOriginalHeight, vecRoadHeight.z). Gravity: the arms likewise, and the use block has the pointer and vecOffset.z's
+//   piece. None of them has an integer constant or a class-0 memory local that could be added.
+// - Float constants never name a range. 1.0f, PI and 0.0f are constant temporaries (`constants`, kind 7), but no block
+//   refers to them, even where one is stored as an immediate (`fXBlend = 1.0f`). An integer store of the same
+//   immediate does: `*(int *)&fZBlend = 0;` in the CRAWLOUT case (same bytes) names the 0 there. That gives pAnim
+//   30 -> 34 with nothing else changed, and 0 lines with the water and gravity priorities forced, or with the
+//   exception state's 4 forced to 9. So pAnim has a codeless (invented) lever. Water and gravity have none.
+// - No change (67): integer copies (`*(int *)&a = *(int *)&b`) for fOriginalHeight, vecOffset.z or the speed store;
+//   the select's arms as integer sums (`(const CVector *)((int)p + 4)`, which the front end folds); `(&v.x)[2]` for
+//   `.z` on either side. With code: an int fOriginalHeight (water 11, 83), `vecOffset = CVector(x, y, z)` in the
+//   gravity arm (gravity 16, pAnim 28, 128), and the position and GetRight's z in one if/else (water 12 to 20, pAnim
+//   33, but 18 to 34 masked: the non-null address isn't hoisted ahead of the test and GetRight's copy moves).
+// - The exception state's route: `*p->m_pMat` for either GetMatrix() takes a range out of the first CMatrix block
+//   (its 4 goes 13 -> 12, or 11 with both), but with the 4 at 9 and pAnim at 31 forced that's 55 to 62. The
+//   original's `mov esi, [esi + 14h]` there is GetMatrix's temporary. The Slerp blocks between the two CMatrix
+//   blocks are the SDK's macro.
 // (hd37, 2026-11-18) Unchanged (1/1), notes. What a block's "ranges" are, from hd35's block hook with each referred
 // range's name added and C2's `constants` lines: every integer-class range an IL operand in the block names, whatever
 // its reference weighs. Besides the register candidates that's the constant temporaries (all print `tv0`: id 1 is the

@@ -20,3 +20,10 @@ Not there: a virtual call's `this` and vtable temporaries and the integer copy o
 ranges, as the offset folds into the address. So a block gains a range with no code only from a constant used as an
 immediate or a memory local named in an instruction it already has, and every range added to a block takes a point
 from each range living through it unreferred to.
+
+Float constants never count. 1.0f, PI and 0.0f get constant temporaries (`constants`, kind 7), but no block refers
+to them, even where one is stored as an immediate (`fXBlend = 1.0f` is `mov dword ptr [esp + X], 3F800000h`). An
+integer store of the same bytes does count: on 6513a0, `*(int *)&fZBlend = 0;` for `fZBlend = 0.0f;` in a case with
+one range gave pAnim +4 with the same code (hd38, 2026-11-18). That's an invented spelling, so it needs a FAKEMATCH
+tag. A memory-to-memory copy written as integers (`*(int *)&a = *(int *)&b`) and an address written as an integer
+sum (`(T *)((int)p + 4)`, which the front end folds) add nothing.

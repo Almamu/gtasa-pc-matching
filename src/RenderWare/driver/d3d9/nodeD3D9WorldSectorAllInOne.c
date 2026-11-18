@@ -157,7 +157,8 @@ D3D9WorldSectorDefaultLightingCallback(void *object)
    local of its own ahead of the call, as it does the colours: VC6 then loads it before the call's other arguments,
    which is what put the instance offset in ebp and the sector in ebx, and the arguments' scratch registers one turn
    on. With the pointer written inside the call, the tangents' `?:` costs the offset three live-through blocks and
-   the pre-light loop's instance pointer is coloured first. */
+   the pre-light loop's instance pointer is coloured first. The positions' and tangents' pointer is one local at
+   function scope, set before each of the two calls (the positions' call is in no block of its own). */
 RwBool
 D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
 {
@@ -170,6 +171,7 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
     D3DVERTEXELEMENT9 declaration[20];
     RwUInt32 declarationIndex, numMeshes, vbSize, offset;
     RwUInt8 *lockedVertexBuffer;
+    const RwV3d *pos;
     RwBool hasNormals, hasPrelit, hasTextures, hasTextures2, hasTangents;
 
     resEntryHeader->totalNumVertex = sector->numVertices;
@@ -320,13 +322,9 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
                                 (void **)&lockedVertexBuffer, 0);
 
     /* Positions */
-    /* FAKEMATCH (#2852): the SDK object reads the pointer ahead of the call (a local); its block is invented */
-    {
-        const RwV3d *pos = sector->vertices;
-
-        offset = _rpD3D9VertexDeclarationInstV3d(declaration[0].Type, lockedVertexBuffer, pos,
-                                                 resEntryHeader->totalNumVertex, vertexStream->stride);
-    }
+    pos = sector->vertices;
+    offset = _rpD3D9VertexDeclarationInstV3d(declaration[0].Type, lockedVertexBuffer, pos,
+                                             resEntryHeader->totalNumVertex, vertexStream->stride);
     declarationIndex = 1;
 
     /* Normals */
@@ -399,7 +397,7 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
     /* Tangents */
     if (hasTangents)
     {
-        const RwV3d *pos = sector->vertices;
+        pos = sector->vertices;
 
         _rpD3D9VertexDeclarationInstTangent(declaration[declarationIndex].Type, lockedVertexBuffer + offset,
                                             pos,
