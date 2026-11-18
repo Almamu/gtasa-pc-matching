@@ -815,6 +815,15 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd32, 2026-11-18) Still 88 / 36. A source permuter on this body under VC6 (/G5 /Ob2), scored by rank-drafts'
+   streams, ran two 20-minute hill climbs, about 37,000 variants. The mutations were adjacent statements swapped,
+   declarations reordered, split or `register`, compares commuted, `&&` operands swapped and `if (p)` written as
+   `if (p != NULL)`. The second run could also turn the currentAttempt select into an if/else, a `?:` or `!preprocess`,
+   and move `bestSize = 0;` to any statement boundary. The best were 85 / 39 (the first run) and 82 / 41 (the second:
+   the `?:` select, `register` i and j, some `!= NULL` tests and a constant-first `4 > currentAttempt`). Neither is
+   better on both counts, so the draft is unchanged. In matched VC6 code, a `?:` of two constants gives
+   neg/sbb/and/add, as in _rpD3D9FindFormatV2d's DEC3N select. So the exe's select at the pass top is most likely a
+   `?:` or an if/else, and the colouring difference is somewhere else. */
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
