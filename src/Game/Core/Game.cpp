@@ -1034,8 +1034,8 @@ bool CGame::Shutdown()
     return true;
 }
 
-// FAKEMATCH (#2911): sub_53C530 is written as a free function with its placeholder name: nothing in the exe
+// FAKEMATCH (#2911): EmptyGameFunction is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void sub_53C530()
+void EmptyGameFunction() // real name unknown: an empty function nothing calls (was sub_53C530)
 {
 }

@@ -31,8 +31,9 @@
 #include <stdio.h>
 #include <string.h>
 
-// PC only, unnamed: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
-extern "C" bool unk_b6f065;
+// PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
+// real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
+extern "C" bool bHideStatUpdateMessages;
 
 // The stats screen's lists (Android's StatsDisplayList.h; PC's sizes unchecked)
 extern "C" sStatStruct StatsPlayerList[];
@@ -1307,7 +1308,7 @@ void CStats::ProcessReactionStatsOnDecrement(UInt8 index)
 // last call (m_byteB794D4), and clears m_byteB794D4 when it doesn't
 void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, float fValue)
 {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || unk_b6f065 || CHud::HelpMessageShown() ||
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || bHideStatUpdateMessages || CHud::HelpMessageShown() ||
         m_byteB794D4 || CMenuSystem::NumMenusInUse())
     {
         m_byteB794D4 = false;
@@ -1378,7 +1379,7 @@ void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, fl
 // doesn't re-arm the messages with the opposite condition either
 void CStats::CheckForStatsMessage()
 {
-    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || unk_b6f065 || CCutsceneMgr::IsCutsceneProcessing() ||
+    if (CPad::GetPad(0)->JustOutOfFrontEnd || !bShowUpdateStats || bHideStatUpdateMessages || CCutsceneMgr::IsCutsceneProcessing() ||
         CHud::HelpMessageShown() || CMenuSystem::NumMenusInUse())
         return;
 

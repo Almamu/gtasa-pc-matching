@@ -1844,7 +1844,7 @@ void CReplay::FinishPlayback()
         TheCamera.Fade(0.0f, 0);
         TheCamera.ProcessFade();
         TheCamera.Fade(1.0f, 1);
-        gFireManager.sub_539d50();
+        gFireManager.RecreateFxSystems();
         AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
         AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
         if (FindPlayerVehicle(-1, false))

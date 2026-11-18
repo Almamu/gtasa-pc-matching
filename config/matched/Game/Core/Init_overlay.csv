@@ -68,5 +68,5 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 8503e0,src/Game/Core/Init_overlay.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
 850400,src/Game/Core/Init_overlay.cpp,_$E[_G_fGravity],matching,32,90,,,,
 850420,src/Game/Core/Init_overlay.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,
-850440,src/Game/Core/Init_overlay.cpp,_$E[_unk_bd0130],matching,32,90,,,,
-850460,src/Game/Core/Init_overlay.cpp,_$E[_unk_bd0134],matching,32,90,,,,
+850440,src/Game/Core/Init_overlay.cpp,_$E[_CAM_UNUSED_DIST_1_FROM_GROUND],matching,32,90,,,,
+850460,src/Game/Core/Init_overlay.cpp,_$E[_CAM_UNUSED_DIST_2_FROM_GROUND],matching,32,90,,,,

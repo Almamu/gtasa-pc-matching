@@ -128,14 +128,20 @@
 
 // PC names the distances CCamera::Init (still asm) sets Cams[0]'s ground zooms from, where Android has literals: it reads
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
-// are worked out at startup (850440, 850460) and never read. The names are unknown, so they keep their addresses.
-static const float unk_86a468 = 1.85f;
-// CCamera::Init's m_fTargetCloseInDist is this less unk_86a468 (0.23378f, Android's literal)
-static const float unk_86a46c = 2.08378f;
-static const float unk_86ab80 = 3.35f;
-static const float unk_86ab84 = 5.85f;
-static const float unk_bd0130 = unk_86ab80 - unk_86a468;
-static const float unk_bd0134 = unk_86ab84 - unk_86a468;
+// are worked out at startup (850440, 850460) and never read. The names are unknown, so they're named from their use.
+// real name unknown: named from its use in CCamera::Init (m_fMinRealGroundDist) (was unk_86a468)
+static const float CAM_MIN_REAL_GROUND_DIST = 1.85f;
+// CCamera::Init's m_fTargetCloseInDist is this less CAM_MIN_REAL_GROUND_DIST (0.23378f, Android's literal)
+// real name unknown: named from its use in CCamera::Init (m_fTargetCloseInDist, less CAM_MIN_REAL_GROUND_DIST) (was unk_86a46c)
+static const float CAM_TARGET_CLOSE_IN_DIST = 2.08378f;
+// real name unknown: only worked out from at startup, never read (was unk_86ab80)
+static const float CAM_UNUSED_DIST_1 = 3.35f;
+// real name unknown: only worked out from at startup, never read (was unk_86ab84)
+static const float CAM_UNUSED_DIST_2 = 5.85f;
+// real name unknown: worked out at startup, never read (was unk_bd0130)
+static const float CAM_UNUSED_DIST_1_FROM_GROUND = CAM_UNUSED_DIST_1 - CAM_MIN_REAL_GROUND_DIST;
+// real name unknown: worked out at startup, never read (was unk_bd0134)
+static const float CAM_UNUSED_DIST_2_FROM_GROUND = CAM_UNUSED_DIST_2 - CAM_MIN_REAL_GROUND_DIST;
 
 // defined in Main.cpp
 extern char version_name[64];
@@ -1779,8 +1785,8 @@ void CCamera::Init()
 
     m_bVehicleSuspenHigh = false;
 
-    Cams[0].m_fMinRealGroundDist = unk_86a468;
-    Cams[0].m_fTargetCloseInDist = unk_86a46c - unk_86a468;
+    Cams[0].m_fMinRealGroundDist = CAM_MIN_REAL_GROUND_DIST;
+    Cams[0].m_fTargetCloseInDist = CAM_TARGET_CLOSE_IN_DIST - CAM_MIN_REAL_GROUND_DIST;
     Cams[0].m_fTargetZoomGroundOne = -0.55f;
     Cams[0].m_fTargetZoomGroundTwo = 1.5f;
     Cams[0].m_fTargetZoomGroundThree = 3.6f;

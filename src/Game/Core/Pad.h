@@ -195,7 +195,8 @@ public:
     void SetDrunkInputDelay(Int32 Delay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
     void StopShaking(Int16 Id);
-    bool sub_53FB60();
+    // real name unknown: named from what it does: Phase has reached PAD_PHASE_END; nothing calls it (was sub_53FB60)
+    bool IsPhaseEnded();
     static void StopPadsShaking();
     static void ClearKeyBoardHistory();
     static char *EditString(char *pString, Int32 MaxStringLength);
@@ -293,7 +294,8 @@ public:
     void StartShake_Train(float X, float Y);
     Int32 GetWeapon(CPlayerPed *pPed);
     void ResetAverageWeapon();
-    Int32 sub_541320();
+    // real name unknown: named from what it does: AverageWeapon over AverageEntries; nothing calls it (was sub_541320)
+    Int32 GetAverageWeapon();
     bool WeaponJustDown(CPlayerPed *pPed);
     Int16 GetDisplayVitalStats(CPed *pPed);
     bool ButtonCircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
@@ -304,8 +306,10 @@ public:
     void SetInputOccured();
     // PC only, as Android has its touch controls instead: the stick a ped walks with in first person, or 0 if he's
     // attached to something (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon)
-    Int16 sub_540dc0(CPed *pPed);
-    Int16 sub_540e20(CPed *pPed);
+    // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookLeftRight (was sub_540dc0)
+    Int16 SniperModeMoveLeftRight(CPed *pPed);
+    // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookUpDown (was sub_540e20)
+    Int16 SniperModeMoveUpDown(CPed *pPed);
     // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
     void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
     void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }

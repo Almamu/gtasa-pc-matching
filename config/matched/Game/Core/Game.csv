@@ -25,7 +25,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 53c4e0,src/Game/Core/Game.cpp,?_Ptr_cat@std@@YA?AU_Nonscalar_ptr_iterator_tag@1@ABQAPBVCTask@@AAPAPBV3@@Z,matching,16,90,,,,
 53c4f0,src/Game/Core/Game.cpp,?_Destroy@std@@YAXPAPBVCTask@@@Z,matching,16,90,,,,
 53c500,src/Game/Core/Game.cpp,?TidyUpMemory@CGame@@SAX_N0@Z,matching,48,90,,,,
-53c530,src/Game/Core/Game.cpp,?sub_53C530@@YAXXZ,matching,16,90,,,,
+53c530,src/Game/Core/Game.cpp,?EmptyGameFunction@@YAXXZ,matching,16,90,,,,
 53c540,src/Game/Core/Game.cpp,?destroy@?$allocator@PBVCTask@@@std@@QAEXPAPBVCTask@@@Z,matching,16,90,,,,
 53c550,src/Game/Core/Game.cpp,?ShutDownForRestart@CGame@@SAXXZ,matching,304,90,,,,
 53c680,src/Game/Core/Game.cpp,?InitialiseWhenRestarting@CGame@@SAXXZ,matching,400,90,,,,
