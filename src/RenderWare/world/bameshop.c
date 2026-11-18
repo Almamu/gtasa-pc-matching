@@ -1035,6 +1035,8 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
+    /* FAKEMATCH (#3265): the initial offset and trial setup order matches VC6;
+       its exact source form has not been confirmed. */
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip, *buildStrip, *revBuildStrip;
     RwUInt32 i, j;
@@ -1087,12 +1089,15 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
     while (trisUsed < numTris)
     {
-        currentAttempt = 3;
+        bestSize = 0;
         if (preprocess)
         {
             currentAttempt = 0;
         }
-        bestSize = 0;
+        else
+        {
+            currentAttempt = 3;
+        }
         if (binListArray[0].head)
         {
             RwUInt32 tri = binListArray[0].head->tri;
@@ -1128,15 +1133,15 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
             if (EDGEAVAIL(binListArray[i].head->edge[2]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[1]) >= 2)
             {
-                bestOffset = 1;
+                offset = 1;
             }
             else if (EDGEAVAIL(binListArray[i].head->edge[0]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[2]) >= 2)
             {
-                bestOffset = 2;
+                offset = 2;
             }
             else if (EDGEAVAIL(binListArray[i].head->edge[1]) >= 2 && EDGEAVAIL(binListArray[i].head->edge[0]) >= 2)
             {
-                bestOffset = 0;
+                offset = 0;
             }
             else
             {
@@ -1144,28 +1149,29 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
                 {
                     if (EDGEAVAIL(binListArray[i].head->edge[0]) > EDGEAVAIL(binListArray[i].head->edge[2]))
                     {
-                        bestOffset = 2;
+                        offset = 2;
                     }
                     else
                     {
-                        bestOffset = 1;
+                        offset = 1;
                     }
                 }
                 else
                 {
                     if (EDGEAVAIL(binListArray[i].head->edge[1]) > EDGEAVAIL(binListArray[i].head->edge[2]))
                     {
-                        bestOffset = 0;
+                        offset = 0;
                     }
                     else
                     {
-                        bestOffset = 1;
+                        offset = 1;
                     }
                 }
             }
 
-            cacheOffset = bestOffset;
             trisUsedTemp = trisUsed;
+            cacheOffset = offset;
+            bestOffset = offset;
         nextAttempt:
             trisUsed = trisUsedTemp;
             for (j = 0; j < numTris; j++)
