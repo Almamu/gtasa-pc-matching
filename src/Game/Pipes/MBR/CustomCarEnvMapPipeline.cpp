@@ -826,6 +826,9 @@ void sub_5daac0()
 
 // FAKEMATCH (#3021): the end of the four helpers' stand-in
 #pragma auto_inline(on)
+// FAKEMATCH (#3021): an invented helper (libGTASA's DWARF has no such function; Android tests geometry flags in place).
+// bEnvMap2's test written in place, `(geometryFlags & rpGEOMETRYTEXTURED2)` with or without `!= 0`, is 951 bytes off
+// from +f3 (0x673 against 0x680): only the helper's inlined parameter gives the original's code (inl, 2026-11-18)
 inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 {
     return (flags & flag) != 0;

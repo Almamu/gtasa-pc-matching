@@ -506,7 +506,7 @@ Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
     if (DisablePlayerControls)
         return 0;
 
-    if (CircleJustDown())
+    if (ButtonCircleJustDown())
         return 1;
 
     if (bAllAttacks)
@@ -1507,7 +1507,7 @@ bool CPad::WeaponJustDown(CPlayerPed *pPed)
     {
     case 0:
     case 1:
-        return (CircleJustDown() || (bShoulderPossible && LeftShoulder1JustDown())) ? 1 : 0;
+        return (ButtonCircleJustDown() || (bShoulderPossible && LeftShoulder1JustDown())) ? 1 : 0;
     case 2:
         return ButtonCrossJustDown();
     case 3:
