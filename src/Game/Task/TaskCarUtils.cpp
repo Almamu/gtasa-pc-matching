@@ -1194,6 +1194,25 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd25, 2026-11-18) Unchanged (1/1), notes. Android's plain getter at both sites (first colouring, logging cl):
+// rank-drafts 67/64. The water pointer ($T, order 596) is 9 and the gravity one (order 704) 12, against the
+// exception state's tv0 at 13, and pAnim drops to 30, tied with tv1778 (30, order 415 > 132), so the old ebx/ebp
+// swap comes back. Each address-first form gives pAnim +1 as well as its own pointer's rise (pAnim 32 with both, 31
+// with either one alone, which is why plainW and plainG are 10 and 8): pAnim lives through each select's non-null
+// arm block, and the address-first form has none. So the plain-getter route needs three priorities with no code:
+// water >= 13, gravity >= 13 (order 704 wins the tie), pAnim >= 31; or tv0 <= 9, which s1f has as all matching code.
+// Probes on top of the plain getters (`gIdaProbe++;`): in GETOUT pAnim 38 against 36 (26/17); after fMinHeight's
+// statement the water pointer only gets +2 (9 -> 11: its use block has two ranges, so it needs two more there, as
+// its def blocks and the GetRight copy arm it lives through are inside the inline getters); after the gravity else
+// arm's load 12 -> 14; but each probe costs pAnim 1, so all three give 36/36 and 82. Water forms with the gravity
+// form kept (plainW, 10/3): the const getter, a CPlaceable cast, a `const CVector &` local, `(m ? a : b).z` all
+// leave it at 9 (10/3, 10/3, 10/3, 16/9); fMinHeight in two statements (`= pos.z - h; fMinHeight = fMinHeight +
+// ...`) gives 16, but the GetRight select then follows the call and isn't threaded (43/22), in four 113/31; the
+// pointer `?:` 16/9. Zero-store forms on hd16's select (all `mov [esp + 28h], eax`): `if (m) goto L; pVehPos = ...;
+// L:`, `if (!m) goto N; goto D; N: ...`, `do { if (m) break; ... } while (0)`, `switch (m != NULL) { case false: }`,
+// `if (m) ; else ...`, `pVehPos = m ? pVehPos : &...`, and a then-arm ending in a goto. Lead left: a range with no
+// code in the water pointer's use block (twice), the gravity's, and none in a block pAnim spans, or the constant
+// lower.
 // (hd22, 2026-11-18) Unchanged (1/1), notes. Why the eax store comes with pVehPos's prio (symptom 2026-11-18-0203): cl
 // replaces a 0 on the path into the then-arm of `if (!x)` with x's register when x is a variable at the test, and
 // `&m_pMat->GetTranslate()` ahead of the test turns m_pMat into one. That's before register allocation (the scheduler's

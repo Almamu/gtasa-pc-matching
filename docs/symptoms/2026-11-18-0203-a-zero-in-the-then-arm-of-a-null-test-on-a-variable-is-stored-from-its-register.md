@@ -26,6 +26,9 @@ None of these gave the register; each stored the immediate:
 None of these took the register away: `!x` spelt `== 0`, `(int)`, `< 1`, `!= 0` inverted, through an inline
 `HasFull()` or a `bool`/`int` flag set from the test, a cast of the member's address to `int *`, `unsigned *` or
 `void **`, or an unused label, `if (false-local)`, `do {} while (0)` or empty loop between the address and the test.
+Nor, on 6513a0 (hd25), any control-flow spelling of the null arm after the address: `if (m) goto L; p = ...; L:`, `if
+(!m) goto N; goto D; N: p = ...; D:`, `do { if (m) break; p = ...; } while (0)`, `switch (m != NULL) { case false: p =
+...; }`, `if (m) ; else p = ...`, `p = m ? p : &...`, or a then-arm that ends in a goto to the next line.
 
 **For a pointer select** (`pp = &m->t; if (!m) pp = &tr;` and every other spelling with no definition of the pointer
 in the non-null arm), the zero register and the pointer's colouring priority are the same fact: the pointer's
