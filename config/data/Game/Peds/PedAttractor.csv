@@ -32,3 +32,4 @@ address,source,symbol,size,fill
 895444,src/Game/Peds/PedAttractor.cpp,?BroadcastDeparture@CPedShelterAttractor@@EAE_NPAVCPed@@@Z,36,00
 895468,src/Game/Peds/PedAttractor.cpp,?RegisterPed@CPedAttractorManager@@AAEPAVCPedAttractor@@PAVCPed@@PAVC2dEffect@@PAVCEntity@@HAAV?$vector@PAVCPedAttractor@@V?$allocator@PAVCPedAttractor@@@std@@@std@@@Z,108,00
 8a4fe0,src/Game/Peds/PedAttractor.cpp,_$S2,32,00
+c09840,src/Game/Peds/PedAttractor.cpp,?p@?1??GetPedAttractorManager@@YAPAVCPedAttractorManager@@XZ@4PAV2@A,4,00

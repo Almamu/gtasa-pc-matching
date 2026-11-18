@@ -10,3 +10,4 @@ address,source,symbol,size,fill
 8d52b8,src/Game/Renderer/birds.cpp,?UCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,32,00
 8d52d8,src/Game/Renderer/birds.cpp,?YCoors@?BD@??Render@CBirds@@SAXXZ@4PAMA,32,00
 8d52f8,src/Game/Renderer/birds.cpp,?BirdIndices@?BB@??Render@CBirds@@SAXXZ@4PAIA,120,00
+c6a8a0,src/Game/Renderer/birds.cpp,?bHasBirdBeenShot@CBirds@@2_NA,440,00

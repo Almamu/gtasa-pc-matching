@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 86bf38,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,??_C@_0EO@HPLNIBGA@Unknown?5surface?5name?5?8?$CFs?8?5in?5?8Pl@,80,00
 86bf88,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,??_C@_0L@FDGCFNH@PLANTS?4DAT?$AA@,12,00
 8a4f44,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,_$S2,4,00
+c09178,src/Game/Pipes/PC_PlantsMgr_overlay.cpp,_MIN_HORIZONTAL_ACCEL,4,00

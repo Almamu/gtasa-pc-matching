@@ -70,3 +70,9 @@ address,source,symbol,size,fill
 8cc1c0,src/Game/Audio/AEVehicleAudioEntity.cpp,?GearFreqAdj@?1??GetFreqForPlayerEngineSound@CAEVehicleAudioEntity@@AAEMAAVcVehicleParams@@F@Z@4PAMA,24,00
 8cc1d8,src/Game/Audio/AEVehicleAudioEntity.cpp,?RandomClangValues@?1??PlayBicycleSound@CAEVehicleAudioEntity@@AAEXFFFMM@Z@4PAY01FA,16,00
 8cc1e8,src/Game/Audio/AEVehicleAudioEntity.cpp,?fTrainBrakeVolume@?1??ProcessPlayerTrainBrakes@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4PAY01MA,32,00
+b6bac0,src/Game/Audio/AEVehicleAudioEntity.cpp,?AE_HYDRAULIC_ON_VOL@?7??AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z@4MA,4,00
+b6bac4,src/Game/Audio/AEVehicleAudioEntity.cpp,?AE_TRIGGER_VOL@?7??AddAudioEvent@CAEVehicleAudioEntity@@QAEXHM@Z@4MA,4,00
+b6bac8,src/Game/Audio/AEVehicleAudioEntity.cpp,?s_bFreeWheelLastFrame@?1??ProcessDummyBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4EA,1,00
+b6bac9,src/Game/Audio/AEVehicleAudioEntity.cpp,?s_bFreeWheelLastFrame@?1??ProcessPlayerBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4EA,3,00
+b6bacc,src/Game/Audio/AEVehicleAudioEntity.cpp,?s_VolumeSprintIncrease@?1??ProcessPlayerBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4MA,4,00
+b6bad0,src/Game/Audio/AEVehicleAudioEntity.cpp,?s_fPrevCrankAngle@?1??ProcessPlayerBicycle@CAEVehicleAudioEntity@@AAEXAAVcVehicleParams@@@Z@4MA,4,00

@@ -6,3 +6,6 @@ address,source,symbol,size,fill
 863e18,src/Game/Core/Renderer.cpp,__real@3f7ae148,4,00
 8a4ab8,src/Game/Core/Renderer.cpp,_$S2,24,00
 8cd804,src/Game/Core/Renderer.cpp,?ms_lowLodDistScale@CRenderer@@1MA,20,00
+b7687c,src/Game/Core/Renderer.cpp,?oldCameraView@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,12,00
+b76888,src/Game/Core/Renderer.cpp,?oldCameraPosn@?1??ScanWorld@CRenderer@@KAXXZ@4VCVector@@A,12,00
+b76894,src/Game/Core/Renderer.cpp,?$S15@?1??ScanWorld@CRenderer@@KAXXZ@4IA,4,00

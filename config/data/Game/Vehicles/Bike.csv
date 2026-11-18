@@ -27,3 +27,7 @@ address,source,symbol,size,fill
 8d3280,src/Game/Vehicles/Bike.cpp,?STOPPIE_RUDDER_EFFECT_MULT@?BNH@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 8d3284,src/Game/Vehicles/Bike.cpp,?WHEELIE_STEER_LEAN_ANGLE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 8d3288,src/Game/Vehicles/Bike.cpp,?WHEELIE_STEER_MOVE_FORCE_MULT@?BMO@??ProcessControl@CBike@@UAEXXZ@4MA,4,00
+c1c26c,src/Game/Vehicles/Bike.cpp,?WheelState@?1??ProcessControl@CBike@@UAEXXZ@4PAW4tWheelState@@A,16,00
+c1c27c,src/Game/Vehicles/Bike.cpp,?fThrust@?1??ProcessControl@CBike@@UAEXXZ@4MA,4,00
+c1c280,src/Game/Vehicles/Bike.cpp,?aPedColPoints@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4PAV4@A,1408,00
+c1c800,src/Game/Vehicles/Bike.cpp,?$S15@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,4,00

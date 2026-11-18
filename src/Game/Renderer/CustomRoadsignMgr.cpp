@@ -738,19 +738,20 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     const float LineHeight = fRsHeight / float(nNumLines);
     const RwV3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
     // FAKEMATCH (#2671): a pad of C2 temporaries, no code: the original has about one more pool of them ahead of the
-    // vertex loop, which orders the translation's adds; the source that made them isn't known
+    // vertex loop, which orders the translation's adds; the source that made them isn't known. 39 incremented floats
+    // are the fewest that match (re-measured 2026-11-18: 0 to 38 don't)
     float fDummy0 = 0.0f, fDummy1 = 0.0f, fDummy2 = 0.0f, fDummy3 = 0.0f, fDummy4 = 0.0f, fDummy5 = 0.0f,
           fDummy6 = 0.0f, fDummy7 = 0.0f, fDummy8 = 0.0f, fDummy9 = 0.0f, fDummy10 = 0.0f, fDummy11 = 0.0f,
           fDummy12 = 0.0f, fDummy13 = 0.0f, fDummy14 = 0.0f, fDummy15 = 0.0f, fDummy16 = 0.0f, fDummy17 = 0.0f,
           fDummy18 = 0.0f, fDummy19 = 0.0f, fDummy20 = 0.0f, fDummy21 = 0.0f, fDummy22 = 0.0f, fDummy23 = 0.0f,
           fDummy24 = 0.0f, fDummy25 = 0.0f, fDummy26 = 0.0f, fDummy27 = 0.0f, fDummy28 = 0.0f, fDummy29 = 0.0f,
           fDummy30 = 0.0f, fDummy31 = 0.0f, fDummy32 = 0.0f, fDummy33 = 0.0f, fDummy34 = 0.0f, fDummy35 = 0.0f,
-          fDummy36 = 0.0f, fDummy37 = 0.0f, fDummy38 = 0.0f, fDummy39 = 0.0f;
+          fDummy36 = 0.0f, fDummy37 = 0.0f, fDummy38 = 0.0f;
     fDummy0++, fDummy1++, fDummy2++, fDummy3++, fDummy4++, fDummy5++, fDummy6++, fDummy7++, fDummy8++, fDummy9++,
     fDummy10++, fDummy11++, fDummy12++, fDummy13++, fDummy14++, fDummy15++, fDummy16++, fDummy17++, fDummy18++,
     fDummy19++, fDummy20++, fDummy21++, fDummy22++, fDummy23++, fDummy24++, fDummy25++, fDummy26++, fDummy27++,
     fDummy28++, fDummy29++, fDummy30++, fDummy31++, fDummy32++, fDummy33++, fDummy34++, fDummy35++, fDummy36++,
-    fDummy37++, fDummy38++, fDummy39++;
+    fDummy37++, fDummy38++;
 
     for (int32 i = 0; i < nNumLines; i++)
     {

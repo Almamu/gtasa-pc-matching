@@ -87,3 +87,7 @@ __rwStreamFreeListBlockSize,__placed_d8e2218,0
 __rwStreamFreeListPreallocBlocks,__placed_d8e2218,4
 aWb_0,__placed_d8e2224,0
 aAb,__placed_d8e2228,0
+unk_c97908,__placed_dc97908,0
+unk_c97923,__placed_dc97908,27
+unk_c9792c,__placed_dc97908,36
+unk_c97930,__placed_dc97908,40

@@ -12,3 +12,4 @@ address,source,symbol,size,fill
 8cd818,src/Game/Core/Ropes.cpp,?RopeIndices@@3PAGA,128,00
 8cd898,src/Game/Core/Ropes.cpp,?RelHookWeightHook@?CN@??Update@CRope@@QAEXXZ@4MA,4,00
 8cd89c,src/Game/Core/Ropes.cpp,?RelHookWeightCar@?CN@??Update@CRope@@QAEXXZ@4MA,4,00
+b781f8,src/Game/Core/Ropes.cpp,?RopeNum@?1??CreateRopeForSwatPed@CRopes@@SAHABVCVector@@@Z@4IA,8,00

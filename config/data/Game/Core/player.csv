@@ -13,3 +13,9 @@ address,source,symbol,size,fill
 8cdf1c,src/Game/Core/player.cpp,?unk_8cdf1c@@3HA,4,00
 8cdf20,src/Game/Core/player.cpp,?bPlayerIsNearCarNodes@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,1,00
 8cdf21,src/Game/Core/player.cpp,?bPlayerHasMoved@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,7,00
+b9b8f0,src/Game/Core/player.cpp,?message_displayed@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4EA,1,00
+b9b8f1,src/Game/Core/player.cpp,?time_start_muscle_dec@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4EA,1,00
+b9b8f2,src/Game/Core/player.cpp,?lastGameClockHours@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4EA,2,00
+b9b8f4,src/Game/Core/player.cpp,?$S15@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4IA,4,00
+b9b994,src/Game/Core/player.cpp,?OldCoors@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4VCVector@@A,12,00
+b9b9a0,src/Game/Core/player.cpp,?$S16@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4IA,4,00

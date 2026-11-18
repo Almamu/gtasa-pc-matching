@@ -34,3 +34,7 @@ address,source,symbol,size,fill
 8cd7e8,src/Game/Core/Physical.cpp,?DOOR_LIMIT_ANGLE@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,4,00
 8cd7f8,src/Game/Core/Physical.cpp,?TEST_HIT_TREE_FORCE_MULT@?HD@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00
 8cd7fc,src/Game/Core/Physical.cpp,?PED_PUSH_PED_MULT@?II@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00
+b73710,src/Game/Core/Physical.cpp,?aColPoints@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4PAVCColPoint@@A,1408,00
+b73c90,src/Game/Core/Physical.cpp,?$S13@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4IA,8,00
+b73c98,src/Game/Core/Physical.cpp,?aColPoints@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4PAVCColPoint@@A,1408,00
+b74218,src/Game/Core/Physical.cpp,?$S14@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4IA,4,00

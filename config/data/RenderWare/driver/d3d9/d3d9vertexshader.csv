@@ -174,3 +174,4 @@ address,source,symbol,size,fill
 8d7354,src/RenderWare/driver/d3d9/d3d9vertexshader.c,??_C@_07NDCH@vs_1_1?6?$AA@,8,00
 8d735c,src/RenderWare/driver/d3d9/d3d9vertexshader.c,??_C@_07KKHL@vs_2_0?6?$AA@,8,00
 8d7364,src/RenderWare/driver/d3d9/d3d9vertexshader.c,??_C@_07LFIK@vs_2_x?6?$AA@,8,00
+c93af8,src/RenderWare/driver/d3d9/d3d9vertexshader.c,?TextArray@?1??_rpD3D9GenerateVertexShader@@9@9,4096,00

@@ -11,3 +11,7 @@ address,source,symbol,size,fill
 893a28,src/Game/Audio/AEWeatherAudioEntity.cpp,?Service@CAEWeatherAudioEntity@@QAEXXZ,36,00
 893a4c,src/Game/Audio/AEWeatherAudioEntity.cpp,?AddAudioEvent@CAEWeatherAudioEntity@@QAEXH@Z,36,00
 8a48a4,src/Game/Audio/AEWeatherAudioEntity.cpp,_$S2,32,00
+b6bc68,src/Game/Audio/AEWeatherAudioEntity.cpp,?fCityNoiseVolumeBoostResidueRight@?1??UpdateParameters@CAEWeatherAudioEntity@@UAEXPAVCAESound@@F@Z@4MA,4,00
+b6bc6c,src/Game/Audio/AEWeatherAudioEntity.cpp,?pLastEntityRight@?1??UpdateParameters@CAEWeatherAudioEntity@@UAEXPAVCAESound@@F@Z@4PAVCEntity@@A,4,00
+b6bc70,src/Game/Audio/AEWeatherAudioEntity.cpp,?fCityNoiseVolumeBoostResidueLeft@?1??UpdateParameters@CAEWeatherAudioEntity@@UAEXPAVCAESound@@F@Z@4MA,4,00
+b6bc74,src/Game/Audio/AEWeatherAudioEntity.cpp,?pLastEntityLeft@?1??UpdateParameters@CAEWeatherAudioEntity@@UAEXPAVCAESound@@F@Z@4PAVCEntity@@A,4,00

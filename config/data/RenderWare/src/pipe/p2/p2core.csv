@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
 8e26a0,src/RenderWare/src/pipe/p2/p2core.c,__rxPipesFreeListBlockSize,8,00
+c9a688,src/RenderWare/src/pipe/p2/p2core.c,__rxPipesFreeList,44,00

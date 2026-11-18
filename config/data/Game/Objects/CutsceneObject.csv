@@ -12,3 +12,5 @@ address,source,symbol,size,fill
 894970,src/Game/Objects/CutsceneObject.cpp,?PreRender@CCutsceneObject@@UAEXXZ,44,00
 8a4e24,src/Game/Objects/CutsceneObject.cpp,_$S2,24,00
 8d0f68,src/Game/Objects/CutsceneObject.cpp,_aWantedCsVehicles,24,00
+bc4040,src/Game/Objects/CutsceneObject.cpp,?WantedCsVehiclesHashTab@?1??FixCutsceneVehiclePipe@@YAXHPAURpClump@@@Z@4PAIA,24,00
+bc4058,src/Game/Objects/CutsceneObject.cpp,?bWantedCsVehiclesHashTabInitialized@?1??FixCutsceneVehiclePipe@@YAXHPAURpClump@@@Z@4_NA,4,00

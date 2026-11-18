@@ -117,3 +117,9 @@ address,source,symbol,size,fill
 89d44c,src/Game/Task/TaskGangs.cpp,?CreateSubTask@CTaskComplexProstituteSolicit@@AAEPAVCTask@@HPAVCPed@@@Z,84,00
 8a52ec,src/Game/Task/TaskGangs.cpp,_$S2,24,00
 8d2edc,src/Game/Task/TaskGangs.cpp,?ms_nUseClimbing@CTaskComplexGangFollower@@2IA,4,00
+c18cf4,src/Game/Task/TaskGangs.cpp,?OO_RUN_TO_IDLE_DIST@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
+c18cf8,src/Game/Task/TaskGangs.cpp,?OO_SPRINT_TO_RUN_DIST@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
+c18cfc,src/Game/Task/TaskGangs.cpp,?SPRINT_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
+c18d00,src/Game/Task/TaskGangs.cpp,?RUN_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
+c18d04,src/Game/Task/TaskGangs.cpp,?IDLE_DIST_SQ@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4MB,4,00
+c18d08,src/Game/Task/TaskGangs.cpp,?$S13@?1??CalcMoveRatio@CTaskComplexTrackEntity@@AAEXPAVCPed@@@Z@4IA,4,00

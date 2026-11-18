@@ -22,3 +22,7 @@ address,source,symbol,size,fill
 86c074,src/Game/Pipes/PC_PlantsMgr.cpp,??_C@_0L@LPOCNFHA@txgrass0_0?$AA@,12,00
 86c080,src/Game/Pipes/PC_PlantsMgr.cpp,??_C@_0BI@GFFJHIDO@models?2grass?2plant1?4txd?$AA@,24,00
 8a4f34,src/Game/Pipes/PC_PlantsMgr.cpp,_$S2,16,00
+c09168,src/Game/Pipes/PC_PlantsMgr.cpp,?RandomSeed@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,4,00
+c0916c,src/Game/Pipes/PC_PlantsMgr.cpp,?$S12@?1??CalculateWindBending@CPlantMgr@@CAMXZ@4IA,4,00
+c09170,src/Game/Pipes/PC_PlantsMgr.cpp,?nLocTriSkipCounter@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,1,00
+c09171,src/Game/Pipes/PC_PlantsMgr.cpp,?nUpdateEntCache@?1??Update@CPlantMgr@@SAEABVCVector@@@Z@4EA,3,00

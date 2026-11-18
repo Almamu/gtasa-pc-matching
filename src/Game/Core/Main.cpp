@@ -23,13 +23,6 @@
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
 
-// FAKEMATCH (#3044): libGTASA has this body in Camera.h (line 827); defined here, likely to steer the header's symbol
-// counts
-inline void CCamera::UpdateViewMatrix()
-{
-    m_viewMatrix.Update();
-}
-
 // CTimeCycle's inlines (Android's TimeCycle.h), defined where their copies are (53d550-53d570)
 // FAKEMATCH (#3048): libGTASA has this body in TimeCycle.h (line 382); defined here, likely to steer the header's
 // symbol counts
