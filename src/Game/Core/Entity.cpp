@@ -1155,6 +1155,27 @@ bool CEntity::GetIsOnScreen()
     return TheCamera.IsSphereVisible(centre, GetBoundRadius());
 }
 
+// declared in Camera.h with no body, as Android's are (copies 532860 to 532890)
+inline const CVector *CCamera::GetFrustumWorldNormals() const
+{
+    return m_vecFrustumWorldNormals;
+}
+
+inline const CVector *CCamera::GetFrustumWorldNormals_Mirror() const
+{
+    return m_vecFrustumWorldNormals_Mirror;
+}
+
+inline const float *CCamera::GetFrustumPlaneOffsets() const
+{
+    return m_fFrustumPlaneOffsets;
+}
+
+inline const float *CCamera::GetFrustumPlaneOffsets_Mirror() const
+{
+    return m_fFrustumPlaneOffsets_Mirror;
+}
+
 bool CEntity::GetIsBoundingBoxOnScreen()
 {
     const int32 NUM_REJECTION_PLANES = 2;

@@ -1,5 +1,8 @@
 #include "d3d9rendst.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/driver/d3d9/d3d9vertexbuffer.c#3 $";
+
 /* The D3D9 driver's vertex buffer manager (the SDK's driver/d3d9/d3d9vertexbuffer.obj in rwcore.lib, stamped 48 build
    9044, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry over: the names of
    functions and globals here are the SDK object's symbols, and the bodies come from the asm. The SDK's headers don't

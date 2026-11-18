@@ -1,2 +1,3 @@
 address,source,symbol,size,fill
+8846f0,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_rcsid,80,00
 8e2414,src/RenderWare/driver/d3d9/d3d9vertexbuffer.c,_DefaultVBSize,4,00

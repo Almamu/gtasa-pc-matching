@@ -15,3 +15,6 @@ and still had no such edges. At function scope Right.z had 38 + 14 and went firs
 #2895). This corrects 2026-11-13-1533's last paragraph, which said a frame local never gains alias successors. The
 same edges show on ProcessLookAroundCam's CamPos (12 pointer stores). That's the other way to tell where a local was
 declared: when a local's loads wait for pointer stores in the original, its scope is wider than the block.
+
+(fm-2895, 2026-11-18) Corrected by 2026-11-18-1531: what counts is the pointer's scope. A local declared in the
+pointer's block, or an outer one, gets the edges even when that block isn't the function's.

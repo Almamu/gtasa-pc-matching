@@ -115,8 +115,8 @@ public:
     virtual void Add(const CRect &unclippedRect);  // vtable 1
     virtual void Remove();  // vtable 3
     void SetTypeBuilding() { m_info.nType = ENTITY_TYPE_BUILDING; }
-    void SetTypeVehicle();  // inline in Android; defined in Vehicle.cpp, where its copy is
-    void SetTypePed();  // inline in Android; defined in Ped.cpp, where its copy is
+    void SetTypeVehicle() { m_info.nType = ENTITY_TYPE_VEHICLE; }
+    void SetTypePed() { m_info.nType = ENTITY_TYPE_PED; }
     void SetTypeObject() { m_info.nType = ENTITY_TYPE_OBJECT; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
     virtual void SetModelIndex(uint32 index);  // vtable 5
@@ -181,7 +181,8 @@ public:
     void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
     bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
     void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
-    bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
+    // Android declares it with no body, and libGTASA has none: Ped.cpp, which emits its copy (5de760), defines it
+    bool GetCollisionProcessed() const;
     void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
     bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
     bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }

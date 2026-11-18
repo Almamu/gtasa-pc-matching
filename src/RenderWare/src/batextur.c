@@ -2,6 +2,9 @@
 
 #include "plcore/baerr.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/batextur.c#2 $";
+
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names of statics from the SDK's batextur.obj. What
  * isn't in the headers keeps a plain name of ours. */
 

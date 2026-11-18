@@ -1247,6 +1247,16 @@ bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, flo
 // bracketed pair first, z ahead of x by rank, then y), cast to float. FAKEMATCH (#2661): PC-only code, and Steam goes
 // against it: VC10 gives Steam's bytes from DotProduct's x, y, z text, and from this one only with the cast (the inline's
 // float store and reload) and then still in this term order. Every other order or bracket placement differs.
+// (cl2661, 2026-11-18) The logging compiler on DotProduct's text: oldCameraView's .y and .z are $62 and $61, the
+// globals' first pool's last free numbers, so their products tie (8fb0) and keep y, z; the forward row's y, z and x are
+// $1024, $1026 and $1027, the globals' overflow pool. With one data global fewer anywhere in the function (probes:
+// `m_loadingPriority = false;` or `m_pFirstPersonVehicle = NULL;` left out, before or after the test) forward.y takes
+// $63, z and x $1025 and $1026, and DotProduct sums z, x, y, the original's order; two fewer would too, three wouldn't.
+// So the original's text has one or two fewer globals-class symbols with the same code. Constants and called functions
+// aren't in that class (15.0f merged into 16.0f, ScanBigBuildingList into ScanSectorList: no change). Same count: farPlane
+// and pFrame through TheCamera.m_pRwCamera, pVw through the operator, a CCamera &, CMatrix & or forward reference, the
+// position by reference, a copy constructor in the view's store, the statics in one declaration, later or in the test's
+// block; value locals for the position or forward row, and statics with constructor arguments, change the code.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 56b1d0 (by hand: the only close Steam function). VC10 compiles this text
 // to it byte for byte, so Steam backs the text as it is; the DotProduct's term order left is cl 13's symbol numbering
 // only, which VC10 doesn't share.

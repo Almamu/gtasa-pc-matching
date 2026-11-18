@@ -2,6 +2,9 @@
 
 #include <stddef.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2resort.c#1 $";
+
 #define KEY(_p) (*(RwUInt32 *)((_p) + elementKeyOffset))
 
 #define SWAPELEMENTS(_a, _b, _size) \

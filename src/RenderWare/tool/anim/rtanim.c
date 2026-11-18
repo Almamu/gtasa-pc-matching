@@ -4,6 +4,9 @@
 #include <rpcriter.h>
 #include "RenderWare/tool/anim/rtanim.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/anim/rtanim.c#2 $";
+
 /* The rest of the file is #354's: RtAnimAnimationFreeListCreateParams was listed in #353 (rpuvanim), but the SDK's
  * rtanim.obj starts with it. */
 

@@ -5,6 +5,9 @@
 
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/babintex.c#1 $";
+
 /* defined in batextur.c */
 extern RwPluginRegistry textureTKList;
 extern RwPluginRegistry texDictTKList;

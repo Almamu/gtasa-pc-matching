@@ -815,9 +815,9 @@ public:
         m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
-    // Android only declares it, on this line; PedGeometryAnalyser.cpp has its copy (5f1360), right after
-    // GetNearbyVehicles's
-    int GetMaxNumVehiclesInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    // Android only declares it, on this line, and libGTASA has no body: PedGeometryAnalyser.cpp, its only user, defines
+    // it (copy 5f1360, right after GetNearbyVehicles's)
+    int GetMaxNumVehiclesInRange() const;
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
     // inline in Android; PC calls an out-of-line copy (421050), defined in carctrl.cpp
     void IncrementAngerAtPlayer(const int iAnger);
