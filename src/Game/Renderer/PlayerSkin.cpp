@@ -13,10 +13,12 @@
 // the original's file works out Camera.h's constants at startup (854710, #383)
 #include "../Core/Camera.h"
 
-uint32 CPlayerSkin::m_txdSlot;
-
 // never set in this build either
 static RpClump *gpPlayerClump;
+
+// after gpPlayerClump: the precompiled header lays a file's .bss out in reverse definition order, and the original
+// has m_txdSlot first (c3f03c, docs/decompiling.md's "The order of a file's .bss")
+uint32 CPlayerSkin::m_txdSlot;
 
 void CPlayerSkin::Initialise()
 {

@@ -94,6 +94,8 @@ def compile_il(source, nonmatching, extra, work):
     copy = make_copy(toolchain)
     os.makedirs(work, exist_ok=True)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + build.resolve_flags(extra)
+    # with the precompiled header the build compiles the file with, as it moves the front end's numbering
+    flags = flags + build.pch_flags(toolchain, flags, source)
     includes = [f"/I{vc7.winpath(path)}" for path in build.INCLUDES]
     env = vc7.env()
     # the run's own, as another run's files could otherwise be taken for its own. Wine goes by its prefix's TEMP whatever

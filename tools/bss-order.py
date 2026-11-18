@@ -3,7 +3,7 @@
 global's name value and its bucket in the front end's file scope table, which the .bss order follows
 (docs/decompiling.md#the-order-of-a-files-bss).
 
-usage: bss-order.py SOURCE [--nonmatching] [--flags '...'] [--pch] [--all] [--explain] [--candidate TEXT ...]
+usage: bss-order.py SOURCE [--nonmatching] [--flags '...'] [--no-pch] [--all] [--explain] [--candidate TEXT ...]
        bss-order.py --hash TEXT ...
 
 C1XX keeps the symbols of the file scope in a chained hash table of 1,024 buckets. A symbol goes in at the head of the
@@ -21,8 +21,9 @@ everything, which is that of where C1XX allocated their records.
 That's without a precompiled header, as build.py compiles. With one (/Yu, even of an empty header) the walk is another:
 the .bss comes out nearly in reverse definition order, and the original's is that kind of order (Clock.cpp's is
 Android's definitions reversed, and every file's header constants are in the order /Yu gives them), so the original was
-built with a precompiled header (2026-11-18, hd47). --pch compiles SOURCE that way, /FI and /Yu of an empty header
-made with /Yc first; the buckets then don't decide the order.
+built with a precompiled header (2026-11-18, hd47). As build.py does (pch_flags), this compiles SOURCE that way, /FI and
+/Yu of an empty header made with /Yc first, and the buckets then don't decide the order; --no-pch (or GTASA_PCH=0)
+compiles it without one, where they do. --pch is the default, kept for older command lines.
 
 This compiles SOURCE with the build's flags and a copy of C1XX.DLL (build/bss-order) whose scope table insert (10401f3f)
 logs each symbol's name, value and table, then prints the object's .bss in order with each symbol's value, bucket and,
@@ -33,8 +34,9 @@ for what's between): its rising runs of buckets, the first the plain walk and ea
 list, which of ours would need an initialiser or lose one, for each label we don't define the buckets a name there
 could have, and for each symbol whose bucket breaks its run, the variants of its name (a file-scope global, a struct
 or a class) that wouldn't. --candidate TEXT (a bare identifier or a decorated name) says which labels' ranges its
-bucket fits. --hash prints the value and bucket of each TEXT, with no compile. With --pch, --explain's runs and what it
-says would give them are the buckets' and don't apply: its "ours" column then is only the order /Yu gives.
+bucket fits. --hash prints the value and bucket of each TEXT, with no compile. --explain's runs and what it says would
+give them are the buckets', so they apply only with --no-pch: with the precompiled header its "ours" column is only the
+order /Yu gives.
 
 deps/ isn't touched, and the build doesn't use any of it. It's for cl 13's C1XX.DLL (13.00.9466) only: RenderWare's
 VC6 C1.DLL isn't covered.
@@ -409,7 +411,10 @@ def main():
     parser.add_argument("--candidate", action="append", default=[])
     parser.add_argument("--hash", nargs="+")
     parser.add_argument("--pch", action="store_true")
+    parser.add_argument("--no-pch", action="store_true")
     options = parser.parse_args()
+    # the precompiled header as the build has it, unless --no-pch
+    options.pch = not options.no_pch and (options.pch or build.pch_enabled())
     if options.hash:
         for text in options.hash:
             print(f"{name_value(text) & MASK:4x} {name_value(text):6x} {text}")

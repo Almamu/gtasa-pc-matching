@@ -293,7 +293,8 @@ def command_log(args):
     source, out = os.path.abspath(args[0]), os.path.abspath(args[1])
     os.makedirs(out, exist_ok=True)
     toolchain, flags = build.compiler(source)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
+    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + build.resolve_flags(extra)
+    flags = flags + build.pch_flags(toolchain, flags, source)
     includes = [f"/I{vc7.winpath(p)}" for p in build.INCLUDES]
     for name in ("out.log", "x.obj", "x.asm"):
         if os.path.exists(os.path.join(out, name)):

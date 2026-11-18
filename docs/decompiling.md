@@ -3444,7 +3444,8 @@ swap when the names change): the order C1XX allocated their records in, hashed.
 
 #### The original was built with a precompiled header
 
-That's all without a precompiled header, as build.py compiles. With one, the walk is another, and it's the original's:
+That's all without a precompiled header, as build.py compiled until 2026-11-18. With one, the walk is another, and it's
+the original's:
 
 - With `/Yu` (even of an empty header, given by `/FI`, made by `/Yc` from a file that includes only it), plain globals
   and static members come out in reverse definition order, as one chain: `gd, sd, gc, sc, gb, sb, ga, sa` for `S::sa;
@@ -3460,29 +3461,41 @@ That's all without a precompiled header, as build.py compiles. With one, the wal
 So the original's sources were compiled with a precompiled header, and that's what the `.bss` orders that aren't
 bucket order (192 sections in data-coverage.py) come from: of the 181 game files among them, compiled both ways, 162 come
 out closer to the original's order with an empty precompiled header, 102 wholly in it with no change to their source,
-10 the same and 9 further (2026-11-18). `bss-order.py SOURCE --pch` compiles a file that way. What
+10 the same and 9 further (2026-11-18). `bss-order.py SOURCE` compiles a file that way, as the build does (`--no-pch`
+without). What
 the original's header held, and which of its classes were declared in it, decides the rest of the order (Clock.cpp's
 two), so a build with an empty one gets the order right only where the file's definitions are close together.
 
-`build.py --pch` (off by default, a measurement only) compiles every game file of cl 13 that way, one empty header made
-by `/Yc` per set of flags and language, `/FI` and `/Yu` of it for each file; the tools it runs, and any run with
-`GTASA_PCH=1` set (`try-func.py`, `rank-drafts.py`), do the same, and the flags are in each object's cache key;
-`data-coverage.py` reads the objects of the last link, so after `build.py --pch` it measures them (with `build/doesnt-match`
-moved aside, as that build doesn't match). Measured on c67ed16bf (2026-11-18, hd48): the code of every function is the same but for three
-count-fragile ones, 51a740, 52fe10 and 5f8180, whose tie-breaks follow symbol numbers (TaskCarUtils.cpp's labels come
-out 2 higher); 141 more `.bss` sections match where the original has them (104 to 245, 0x2b7 to 0x3aa6f bytes);
-`.data` and `.rdata` don't change; of the 296 game `.bss` sections config/data/ places, only PlayerSkin.cpp's (c3f03c)
-changes order, and its two definitions swapped give the original's order with and without a precompiled header.
+**The build compiles every game file of cl 13 that way** (since 2026-11-18, hd50; `build.py --pch` was hd48's
+measurement): one empty header made by `/Yc` per set of flags and language into `build/pch`, `/FI` and `/Yu` of it for
+each file (`build.pch_flags`), not RenderWare's VC6 files. Every tool that compiles through build.py does the same
+(`try-func.py`, `rank-drafts.py`, `il-dump.py`, `frame-model.py`, `bss-order.py`, `verify-cache.py`, the non-matching
+build, `check-relocation.py`, `make-patch.py` and the SecuROM pass), and the header is in each object's cache key by what
+it is, not where it is. `build.py --no-pch`, or `GTASA_PCH=0` for any of the tools, compiles without it, for comparison
+only: that build doesn't match. What it changes:
+
+- **Symbol numbers.** `/Yu` numbers everything in a file 2 further on, so the count-fragile functions' windows
+  ([count-fragile functions](#count-fragile-functions)) are measured with it: read numbers with `il-dump.py` as it is
+  now, not from a map made before. Measured on c67ed16bf and e19071191 (hd48, hd50): only 51a740 and 5f8180 broke (52fe10
+  on an older main); `CAnimBlendSequence::KeyFramesInBlock`'s body moved out of AnimBlendSequence.h (-2 in every unit
+  that reads it) brought them both back with no pad: Camera.cpp's symbols are then where they were without the header,
+  but `TheCamera` is 2 further on, and PedGroup.cpp's CTaskComplexSequence constructor is at 5, the top of its window.
+- **Code.** Every other function compiles to the same bytes; objects differ in `.debug$S` (the header's signature) and
+  the order of their symbols.
+- **`.bss`.** 141 more `.bss` sections come out where the original has them (104 to 245, 0x2b7 to 0x3aa6f bytes;
+  `.data` and `.rdata` don't change). Of the game `.bss` sections config/data/ placed before the switch, only
+  PlayerSkin.cpp's (c3f03c) changed order, and its two definitions are swapped to give the original's.
 
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
-build's map (a static's by its `__local_` name). `--explain` lays out the original's `.bss` of the file, with asm/'s
+build's map (a static's by its `__local_` name), with the precompiled header unless `--no-pch`. `--explain` (whose
+buckets apply with `--no-pch`) lays out the original's `.bss` of the file, with asm/'s
 labels between what we define: its rising runs of buckets, what of ours would need an initialiser (in the bucket
 model), the range of buckets a name could have at each label we don't define, and the struct/class and file-scope
 variants of a member's name that would fit where its bucket doesn't; `--candidate TEXT` says which labels a name's
 bucket fits. replay.cpp's original order (`m_VehiclePoolConversion`, `m_PedPoolConversion`, the placeholders at
 97fa68-97fadf, `bAllowLookAroundCam`, `bPlayingBackFromFile`, `pStoredCam`, `Record`, `Buffers`, `Mode`, `PlayerInfo`)
-is five runs of buckets; with `--pch` ours is its definitions reversed (`m_VehiclePoolConversion`,
+is five runs of buckets; with the precompiled header ours is its definitions reversed (`m_VehiclePoolConversion`,
 `m_PedPoolConversion`, `Buffers`, `Record`, `pStoredCam`, `bPlayingBackFromFile`, `bAllowLookAroundCam`, `Mode`), so
 the original defined `Mode`, `Buffers`, `Record`, `pStoredCam`, `bPlayingBackFromFile`, `bAllowLookAroundCam`, the
 placeholders (which nothing names: Android's replay.cpp compiles to nothing, and libGTASA has no CReplay), then

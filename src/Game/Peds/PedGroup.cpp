@@ -3,8 +3,9 @@
 // constant table, that is its symbol number mod 64. With its locals in the DWARF's order (membership and
 // pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
 // has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
-// source can widen it. The includes are Android's PedGroup.cpp's, in its order, which puts the constructor at 2: a
-// header change ahead of TaskBasic.h in this unit has -2..+3 of room (docs/symptoms/2026-11-17-0148). Android's
+// source can widen it. The includes are Android's PedGroup.cpp's, in its order, which puts the constructor at 5 with
+// the precompiled header (docs/journal/2026-11-18-1806-*): a header change ahead of TaskBasic.h in this unit has -5..0
+// of room (docs/symptoms/2026-11-17-0148). Android's
 // ModelIndices.h isn't here, as ours names MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
