@@ -1091,6 +1091,12 @@ void CTheScripts::RemoveScriptCheckpoint(int32 ScriptCheckpointIndex)
 // DEGTORAD, whose outer brackets have cl load it before ScriptParams[4]'s test as the original does (Android writes
 // y's conversion differently from x's too, as -TempVec.y * PI / 180.0f); the GivePedScriptedTask calls pass
 // CurrCommand; a look time of -2 is 0x7fffffff ms, not 999999
+// declared in WeaponInfo.h with no body, as Android's is
+inline bool CWeaponInfo::IsThrowWeapon()
+{
+    return IsWeaponFlagSet(WEAPONINFO_THROW);
+}
+
 Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
