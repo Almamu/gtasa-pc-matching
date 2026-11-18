@@ -4245,6 +4245,8 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 
         if (dotProd > dotProdTest && lightToCamDist < 40.0f)
         {
+            // FAKEMATCH (#3027): chained like the colours below, where Android has two statements in each arm; written
+            // as Android's, 6e0a50 is 2 bytes off and 6e1a60 4 (the RegisterCorona's colour pushes)
             if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
             {
                 colR = colG = 150;
@@ -4271,12 +4273,13 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             lightIntensity = MIN(1.0f, lightIntensity * 2.0f);
             lightSize *= 4.0f;
         }
-        // colR and colG chained, as in the corona block above, where Android has two statements in each arm.
-        // libGTASA's rows leave both blocks' arms 10 lines (halogen test 10409, RegisterCorona 10420; above, 10375 and
-        // lightSize's declaration at 10386), one fewer than Android's two-statement arms take with the braces on lines
-        // of their own (10403-10407), so the original's arms are shorter than Android's in both. Chained, colR and
-        // colG are one range that takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd
-        // back (6e1a60)
+        // FAKEMATCH (#3027): Android has colR and colG as two statements in each arm. Chained, they're one range
+        // that takes ebp in DoVehicleLights's inlined copies before colG's piece can hand dotProd back, which matches
+        // 6e1a60. libGTASA's rows give each colour block's arms 10 lines (halogen test 10409, RegisterCorona 10420;
+        // above, 10375 and lightSize's declaration at 10386). That rules out Android's statements only with `else` on
+        // a line of its own, and no row in this function shows how the original writes `else`. DoTailLightEffect's
+        // `} else if (lightsOn)` (10803:14, two tabs in) has it on the brace's line, and with that style Android's
+        // statements fill both blocks' 10 lines exactly
         if (pHandling->hFlags & HF_HALOGEN_LIGHTS)
         {
             colR = colG = lightIntensity * 190.0f;
@@ -4312,6 +4315,10 @@ static const float HEADLIGHT_ZR350_RATE = 0.01f;
 // (fm8, 2026-11-18) libGTASA's rows (above) rule out Android's two statements: chaining one arm only would fill the
 // 10 lines exactly, but in the second block either arm alone leaves 6e1a60 off, and in the first 6e0a50 too. So the
 // original's arms are chained in both and hold one line more (a blank or a comment) in each block.
+// (aud18, 2026-11-18) Not so: those 10 lines rule out Android's statements only if `else` is on a line of its own.
+// DoTailLightEffect's lightsOn test (10803:14, two tabs in) is `} else if (lightsOn)`, and with that style Android's
+// statements fill each block's 10 lines exactly. The rows can't choose, so both chains are tagged again. The first
+// block written as Android's (the second as it is) leaves 6e0a50 2 bytes off and 6e1a60 4.
 // (c8e, 2026-11-17) Still 74 (27 masked). #3012's form in DoHeadLightEffect: lightSize's train test (call-free)
 // written in both halogen arms, the first RegisterCorona after the join: 70 (23 masked). The type's $T then takes ebp
 // as in the original and the early `lea ebp, [esi + 7]` goes, but 449 gets a register (`mov R, 1C1h`: its
