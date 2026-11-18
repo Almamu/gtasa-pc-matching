@@ -102,15 +102,19 @@ int32 CAnimManager::GetAnimationBlockIndex(const char *pName)
     return pAnimBlock - ms_aAnimBlocks;
 }
 
+// Android's last AssocGroupId (AnimManagerData.h): not added to AnimManager.h's enum, as one more enumerator there
+// moves the count-fragile AllocateDefaultTasks (5f8180)
+#define ANIM_NUM_ASSOCGROUPS ((AssocGroupId)118)
+
 AssocGroupId CAnimManager::GetFirstAssocGroup(const char *pName)
 {
     int32 i;
-    for (i = 0; i < 118; i++)
+    for (i = 0; i < ANIM_NUM_ASSOCGROUPS; i++)
     {
         if (stricmp(ms_aAnimAssocDefinitions[i].pBlockName, pName) == 0)
             return (AssocGroupId)i;
     }
-    return (AssocGroupId)118;
+    return ANIM_NUM_ASSOCGROUPS;
 }
 
 CAnimBlendHierarchy *CAnimManager::GetAnimation(const char *pName, const CAnimBlock *pAnimBlock)
