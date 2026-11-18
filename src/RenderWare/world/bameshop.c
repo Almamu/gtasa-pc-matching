@@ -815,6 +815,38 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    with bestSize after the bin search is 97 / 40, the ?: at the top 84 / 41, this form with bestSize at the else's
    top 89 / 37. Android's placement (bestOffset = 0 at the top, the select and bestSize after the chain) is further
    off. The cacheOffset / trisUsedTemp order changes nothing. */
+/* (hd33, 2026-11-18) Still 88 / 36. The logging VC6's colour log, read for this draft and for the pass-top if/else
+   select (85 / 40). A range's logged prio is the sum, over the `block` lines, of the block's `weight` (already the
+   loop weight times its range count) times the range's `uses` refs, less the weight of each block it's `live`
+   through. Summed that way, the first round's numbers:
+   - None of them is coloured in round one. currentAttempt is -432 (if/else -254), bestOffset -312, the zero
+     (constant id 1, referenced in 106 blocks and live through 86 more) -478 (-479) and bestSize -866 (-850), so all
+     four are split.
+   - The zero's refs are 0 in every block of the pass top, the bin search and the first EDGEAVAIL pair, in both
+     forms. Its one ref there is the then-arm's `head->prev = NULL` store.
+   - currentAttempt is coloured late in both forms, as a piece whose only free register is ebp: ours at prio 52,
+     weight 60, and the if/else form's at prio -24, weight 76 (its weight is positive, so it still takes ebp).
+     bestOffset's piece is prio 12 (if/else 8) with weight -12, so it goes to memory both times.
+   - The exe tests four used flags in memory: the first pair's two as `cmp [esi + 18h], ecx` and `cmp [eax + 18h],
+     ecx` (against the zero in ecx), and the second test's edge[0] pair as `cmp dword ptr [edx + 18h], 0` and `cmp
+     dword ptr [ecx + 18h], 0`. Ours, and the if/else form, load every used flag into a register first (`mov r, [p +
+     18h]; test r, r`), and no used flag is compared in memory. In the if/else form the zero gets no register at the
+     top at all (`mov [esp + 28h], 0`, `test eax, eax`).
+   - The commute lines name the chain's temporaries: tv1248 is edge[2], tv1251 its tri1 (`tv1248 + 4`) and tv1259
+     its tri2 (`+ 8`). The used flags are memory operands in the IL (`[tv1251 + 24]`), so ours's `mov r, [p + 18h];
+     test r, r` is the code generator's split of a memory compare with a free register. The exe's two immediate
+     compares in the second test come where all seven registers are live: ecx (edge[0]), edx (its tri1), esi
+     (edge[2]'s tri1, reloaded from [esp + 30h] at 759a1e), eax (edge[2]'s tri2), edi (the head), ebx (buildStrip)
+     and ebp (currentAttempt, which arms 1 and 2 take to the join in ebp). Ours has edge[2]'s tri1 in ebp and esi
+     free there, so it splits the compare through esi.
+   - In ours, tv1251's third piece (prio -48, weight 16, only ebp free) takes ebp in the third round, from the first
+     pair to the second test's `test ebp, ebp`. The exe keeps that pointer in esi for the first pair only.
+   - In the if/else form, the third round gives ebp to tv1280 instead (prio -68, weight 28), which is the exe's
+     `mov ebp, [ecx + 8]` in the third test. currentAttempt's loop piece then starts with a reload at the join
+     (`mov ebp, [esp + 34h]` at 759c5c), where the exe keeps ebp from the pass top through the first two tests and
+     arms 1 and 2, and reloads it in arms 3 to 5 only.
+   So the number to change, on the if/else form, is currentAttempt's piece at the pass top. It has to reach the join
+   through the first two tests, with the zero's in ecx. Which split decides where it stops is still open. */
 /* (hd32, 2026-11-18) Still 88 / 36. A source permuter on this body under VC6 (/G5 /Ob2), scored by rank-drafts'
    streams, ran two 20-minute hill climbs, about 37,000 variants. The mutations were adjacent statements swapped,
    declarations reordered, split or `register`, compares commuted, `&&` operands swapped and `if (p)` written as
