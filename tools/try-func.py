@@ -62,7 +62,9 @@ how that's compared). Where the crack nopped one of SecuROM's checks (config/cra
 function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam pair
 has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
 The build links a dual function from src/, by way of a patch to the compact exe: recording one runs make-patch.py, which
-writes the patch again, or says why it couldn't and fails, as build.py does then until it's run.
+writes the patch again, or says why it couldn't and fails, as build.py does then until it's run. The matching build
+links dual and equivalent functions from src/ too, through the SecuROM pass: recording a dual one, or anything that
+changes which functions are dual or equivalent, runs securom.py, which writes config/securom.csv again.
 """
 import argparse
 import bisect
@@ -84,6 +86,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
 import dual
+import securom
 
 MATCHED_FIELDS = [
     "address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill", "funclet_files",
@@ -1126,6 +1129,13 @@ def main():
         result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "make-patch.py")])
         if result.returncode:
             print("config/dual-patch.csv wasn't made again: build.py fails until tools/make-patch.py is run")
+            failed += 1
+    if (options.dual and recorded) or securom.stale(securom.read_table()):
+        # the matching build links the dual and equivalent functions the SecuROM pass gives the compact exe's bytes for
+        sys.stdout.flush()
+        result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "securom.py")])
+        if result.returncode:
+            print("config/securom.csv wasn't made again: build.py fails until tools/securom.py is run")
             failed += 1
     print(f"{failed} failed")
     sys.exit(1 if failed and not options.draft else 0)

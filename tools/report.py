@@ -34,14 +34,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
 import libraries
+import securom
 import thunks
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
 FUNCLET = "eh_"
-# what counts as done in config/matched
-COMPLETE = ("matching", "dual")
+
 # what a relocated field is set to before a draft's code is read, an address anywhere in the image
 RELOCATED = 0x00500000
 
@@ -105,23 +105,27 @@ def draft_scores(rows, sizes):
 
 
 def read_units(fuzzy=True):
-    """Each unit's totals: code and matched bytes, and functions and matched ones. An equivalent function (try-func.py
-    --equivalent) is matched, as its source is cl's code but for how the crack encoded it, but it isn't complete, as
-    its asm is still what's linked. A dual one (try-func.py --dual) is matched and complete: VC10 gives the Steam
-    exe's bytes for it as well, which is as far as such a function can go, and the default build links it from src/
-    by way of config/dual-patch.csv (make-patch.py). One the patch refused still counts, as what it proves is the
-    same; only where it's linked from differs. An import thunk is imported: made as the linker makes it from the import
-    table (thunks.py), and complete, in a unit of Libraries/, which the figures leave out. So is a function linked from
-    a library's own object (libraries.py)."""
+    """Each unit's totals: code and matched bytes, and functions and matched ones. A function is complete when the
+    matching build, the one held to the compact exe, links it from src/: a matching one, and a dual or equivalent one
+    the SecuROM pass gives the compact exe's bytes for (securom.py, config/securom.csv). A dual or equivalent
+    function (try-func.py --dual, --equivalent) is matched either way, as its source is cl's code but for how SecuROM
+    encoded it, and one the pass leaves to asm/ (one of SecuROM's inline sequences) is matched but not complete. An
+    import thunk is imported: made as the linker makes it from the import table (thunks.py), and complete, in a unit of
+    Libraries/, which the figures leave out. So is a function linked from a library's own object (libraries.py)."""
     rows = build.read_rows(build.MATCHED)
+    rewritten = securom.passed(securom.read_table())
     drafts = {int(row["address"], 16) for row in rows if row["status"] == "nonmatching"}
     # funclets go with their function
     equivalent = {
         int(a, 16) for row in rows if row["status"] == "equivalent"
         for a in [row["address"]] + row["funclet_files"].split()
     }
-    dual = {int(row["address"], 16) for row in rows if row["status"] == "dual"}
-    finished = [row for row in rows if row["status"] in COMPLETE]
+    dual = {
+        int(a, 16) for row in rows if row["status"] == "dual"
+        for a in [row["address"]] + row["funclet_files"].split()
+    }
+    finished = [row for row in rows if row["status"] == build.MATCHING or (
+        row["status"] in (build.DUAL, build.EQUIVALENT) and int(row["address"], 16) in rewritten)]
     scores = {}
     if fuzzy:
         with open(FUNCTIONS) as f:
@@ -141,7 +145,7 @@ def read_units(fuzzy=True):
             size = int(row["size"])
             address = int(row["address"], 16)
             complete = address not in remaining
-            done = complete or address in equivalent
+            done = complete or address in equivalent or address in dual
             unit["total"] += size
             unit["matching"] += size * done
             unit["complete"] += size * complete
@@ -150,6 +154,7 @@ def read_units(fuzzy=True):
             if not row["name"].startswith(FUNCLET):
                 unit["functions"] += 1
                 unit["functions_matching"] += done
+                unit["functions_complete"] += complete
                 unit["functions_equivalent"] += address in equivalent
                 unit["functions_dual"] += address in dual
                 unit["functions_imported"] += address in imported
@@ -230,7 +235,8 @@ def summary(units):
         equivalent = f" ({', '.join(kinds)})" if kinds else ""
         print(
             f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
-            f"{c['functions']:>5} functions{equivalent}, {len(groups[name])} files"
+            f"{c['functions']:>5} functions{equivalent}, complete {c['complete']:>8} bytes and "
+            f"{c['functions_complete']:>5} functions, {len(groups[name])} files"
             + (f", {100.0 * (c['matching'] + c['fuzzy']) / c['total']:.2f}% fuzzy" if c["fuzzy"] else "")
         )
 

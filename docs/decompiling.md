@@ -174,7 +174,8 @@ two registers of a `test` can be either way round, and `push r1; mov r1, imm; cm
 `cmp r2, imm` ([below](#where-the-rewritten-forms-come-from)). Everything
 else has to be cl's byte for byte, and references are followed as `--accept` follows them. It refuses a function the crack
 didn't touch, and one that matches (`--accept` that). The asm stays what's linked, so the game is still the same bytes,
-and `try-func.py --all` compares the function again each time. `report.py` counts it as matched but not complete.
+and `try-func.py --all` compares the function again each time. `report.py` counts it as matched, and as complete only
+where [SecuROM's re-encoding pass](#securoms-re-encoding-pass) links it from `src/` in the matching build.
 
 ### Where the rewritten forms come from
 
@@ -233,16 +234,18 @@ out again, and patched instructions as described above. No covered instruction i
 function. A prototype `rewrite(cl_bytes, address)` with these rules gives 164 of the 192 moved pairs and 11 of 11
 patched ones byte for byte and changes none of the 957; the 28 it misses all hold one of SecuROM's inline sequences
 (about 5% of candidates, unpredictable from cl's bytes), which only the cracked exe shows, and where our base's maker
-reassembled the function around them.
+reassembled the function around them. `tools/securom.py` is that rewriter now, and the matching build runs it
+([SecuROM's re-encoding pass](#securoms-re-encoding-pass)).
 
 ### Dual matches
 
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
 gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
 replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)).
-It counts as matched and complete in `report.py`, as no source can get closer to
-a function whose 1.0 bytes are gone, and the default build links it from `src/` by way of a patch
-([patching dual functions in](#patching-dual-functions-in)). Steam's exe was built from the same source,
+It counts as matched in `report.py`, as no source can get closer to
+a function whose 1.0 bytes are gone, and the patched build links it from `src/` by way of a patch
+([patching dual functions in](#patching-dual-functions-in)). It's complete once the matching build links it from
+`src/` too, which is when [SecuROM's re-encoding pass](#securoms-re-encoding-pass) gives the compact exe's bytes for it. Steam's exe was built from the same source,
 with VC10's spelling of the game's flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching
 functions with a certain Steam counterpart: those flags give Steam's bytes for 57 of them, and VC10's default stack checks
 (`/GS`) and frame pointer omission (`/Oy`) bring that down to 35 and 7. `/O1` matches none.
@@ -360,10 +363,11 @@ has two targets:
 - **The patched exe**, `config/gta_sa_patched.sha256`: the compact exe with `config/dual-patch.csv` applied. That's what
   `build.py` holds `build/gta_sa.exe` to by default, with every dual function the patch has bytes for compiled from
   `src/` and placed as a matching one is, its asm left out.
-- **The compact exe itself**, `config/gta_sa.sha256`: every dual function linked from its asm, which stays in `asm/` for
-  this. The default build links this one too, as `build/gta_sa_original.exe`, and fails unless it matches as well, as
-  it's what `try-func.py` takes the original's bytes and labels from. `build.py --original` only links this one, and
-  leaves it in `build/gta_sa.exe` too.
+- **The compact exe itself**, `config/gta_sa.sha256`: each dual and equivalent function linked from `src/` and put
+  through [SecuROM's re-encoding pass](#securoms-re-encoding-pass) where that gives the compact exe's bytes, and from its
+  asm, which stays in `asm/` for this, where it doesn't. The default build links this one too, as
+  `build/gta_sa_original.exe`, and fails unless it matches as well, as it's what `try-func.py` takes the original's
+  bytes and labels from. `build.py --original` only links this one, and leaves it in `build/gta_sa.exe` too.
 
 The patch has a row for each dual function: its slot (its address and size in `config/functions.csv`) as our build
 fills it, cl 13's code and the padding after it, and its funclets' slot if it has funclets. Those are our compiler's
@@ -380,8 +384,8 @@ byte differs outside the dual functions' slots. Before patching a function in, i
   in its own section, as cl puts them). The funclets' slot is held to the same, unless they're the original's bytes:
   the exception table refers to each funclet, which is only right while they're where the asm has them.
 
-A function that fails one is refused: its row says why and has no bytes, it stays linked from its asm, and it still
-counts as dual in `report.py`. The links are made again without it until nothing more is refused.
+A function that fails one is refused: its row says why and has no bytes, it stays linked from its asm in the patched
+build, and it still counts as dual in `report.py`. The links are made again without it until nothing more is refused.
 
 What the patched target proves is that the build places our compiled code for these functions and that everything else
 around them is still the compact exe byte for byte. It doesn't prove the patched bytes are the original's: the target is
@@ -395,6 +399,51 @@ patch has no row for, and a row for something that isn't dual. A change to a pat
 it reads, also needs `make-patch.py` again, as `build.py` then says `doesn't match` for the patched exe while the
 compact one still matches. `make-patch.py --apply OUT` writes the patched exe from the compact one, checking both
 sha256s, and `build.py` uses the same to say where a patched build differs.
+
+### SecuROM's re-encoding pass
+
+The patched exe is defined by our own output, so it can't show that a dual function's source is the compact exe's. The
+pass does that for most of them: since SecuROM's re-encoding is a deterministic reassembly
+([where the rewritten forms come from](#where-the-rewritten-forms-come-from)), `tools/securom.py` applies its rules to
+cl 13's linked code, and the matching build, the one held to `config/gta_sa.sha256`, links each dual and equivalent
+function it handles from `src/` and still comes out as the compact exe byte for byte. The patched build doesn't use it
+and is linked as before.
+
+- **In the build.** `build.py` places the functions `config/securom.csv` doesn't refuse as matching ones are, links,
+  and then rewrites each one's slot in the linked exe: a moved function as a whole (base and index swapped, zero
+  displacements dropped but an `ebp` base's, `cmp r8, r8` as `38`, `test r, r` turned round, 16-bit immediates as
+  `66 83`, the padding a short `jmp` skips as nops, and its branches laid out again, short where they fit), and in a
+  patched one only the instructions `config/rewritten.csv`'s ranges touch (padding as nops, a shorter form starting
+  where the range does, or ending where cl's did when it doesn't fit from there, with nops round it). The slot is the same size whatever the rules do to the code inside it, so nothing else moves. Something
+  referring into the middle of the code would go to cl's offset, not SecuROM's, but `securom.py` stops if any byte
+  outside the slots differs, which that would make. It's
+  pure Python on capstone, with no other tool, and takes about 2 seconds.
+- **What the rules can't give.**
+  - *The bytes after a moved function's code.* Where SecuROM's code doesn't fill the slot, the compact exe has
+    the cracked exe's bytes there (SecuROM's stubs) instead of nops. The table's `tail` is `compact` for those, and the
+    build reads them from `deps/compact/gta_sa_compact.exe`, checked against its sha256, as it reads it to say where a
+    build differs. Only the table, which has no byte of the game, is in the repository. Without the compact exe those
+    functions are linked from their asm, and the build still matches.
+  - *SecuROM's inline sequences*, which our base's maker collapsed (a long `push` of a small value, a near branch
+    across one, dropped nops, 470510's folded `cmp`, 49af10's `shr ebp, 0`): no rule says where they were, so those
+    functions are refused and stay linked from their asm. So is a function with a jump table or another absolute
+    reference into its own code, which the rules don't move (none yet).
+- **The table.** `tools/securom.py` writes `config/securom.csv` (`--check` only prints it): it links the matching build
+  with every dual and equivalent function from `src/`, rewrites them, and compares each slot, and its funclets', with the
+  compact exe; a function whose slot differs is refused, with the first offset that does, and the run stops without
+  writing anything if a byte outside those slots differs. `build.py` fails until the table has a row for each dual and
+  equivalent function and none for anything else, and `try-func.py` runs `securom.py` after recording a dual function
+  or anything that leaves the table out of date. A change to such a function's source that the rules no longer turn into
+  the compact exe's bytes makes `build.py` say `doesn't match` for the original: `securom.py` then refuses it.
+- **In the report.** `report.py` counts a function as complete when the matching build links it from `src/`: matching
+  ones, and dual and equivalent ones the table doesn't refuse. A refused one is matched but not complete.
+
+On 2026-11-18 the pass handled 175 of the 204 dual and equivalent functions (168 of 195 dual, 7 of 9 equivalent; 164
+moved and all 11 patched), 65 of them with the cracked exe's bytes after the code, and refused 29 moved ones, each
+differing where SecuROM had one of its sequences (near branches, long pushes, dropped pads, as
+[11-14-2207](symptoms/2026-11-14-2207-securoms-re-encoding-is-a-deterministic-reassembly.md)'s 28 did). The patched
+one the prototype didn't have, 451b70, put the case of an instruction that gets shorter: `66 81 3e ff ff` became
+`66 83 3e ff` at the range's start, with the nop after it, where 5674e3's starts a byte in and has it before.
 
 ## Closing a near miss
 
