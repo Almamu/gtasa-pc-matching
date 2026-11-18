@@ -26,9 +26,9 @@ void CColAccel::startCache()
 {
     m_iCachingColSize = CPools::GetColModelPool().GetSize();
 
-    m_iSectionSize = new int32[64];
-    m_iplDefs = new IplDef[256];
-    m_colBounds = new CColDefAccelItem[256];
+    m_iSectionSize = new int32[MAX_IPL_SECTIONS];
+    m_iplDefs = new IplDef[NUM_IPL_DEFS];
+    m_colBounds = new CColDefAccelItem[MAX_COL_DEFS];
 }
 
 // FAKEMATCH (#3017): an unused static, only so that cl emits CColAccelItem's implicit constructor (5b2ab0) without an
@@ -57,7 +57,7 @@ void CColAccel::endCache()
         writeSize = m_iNumSections * sizeof(int32);
         outputSize = CFileMgr::Write(fd, (char *)m_iSectionSize, writeSize);
 
-        writeSize = 256 * sizeof(IplDef);
+        writeSize = NUM_IPL_DEFS * sizeof(IplDef);
         outputSize = CFileMgr::Write(fd, (char *)m_iplDefs, writeSize);
 
         CFileMgr::Write(fd, (char *)&m_iNumColBounds, sizeof(int32));
@@ -169,20 +169,20 @@ void CColAccel::cacheIPLSection(CEntity **ppListIn, int32 iListSize)
     {
         for (; m_iNumIPLItems < m_iSectionSize[m_iNumSections]; m_iNumIPLItems++)
         {
-            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & 1)
+            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_UNDERWATER)
                 ppListIn[mp_caccIPLItems[m_iNumIPLItems].m_iLodIndex]->m_nFlags.bUnderwater = true;
 
-            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & 8)
+            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_IS_LOD)
             {
                 CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)->SetIsLod(true);
             }
 
-            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & 4)
+            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_LOD_DISTANCE)
             {
                 CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)->SetLodDistance(400.0f);
             }
 
-            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & 2)
+            if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_SHARE_LOD_COL)
             {
                 CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex);
                 CBaseModelInfo *pLodModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iLodModelIndex);
@@ -216,7 +216,7 @@ void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityI
     add.m_iLodModelIndex = pLod->GetModelIndex();
 
     if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
-        add.m_iActions = 8;
+        add.m_iActions = IPLACTION_IS_LOD;
 
     add.m_iLodIndex = -1;
     for (int32 i = 0; i < iListSize; i++)
@@ -234,14 +234,14 @@ void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityI
     if (pLod->GetNumLodChildren() == 1)
     {
         if (pEntity->m_nFlags.bUnderwater)
-            add.m_iActions |= 1;
+            add.m_iActions |= IPLACTION_UNDERWATER;
 
         if (&pLodModelInfo->GetColModel() != &pModelInfo->GetColModel() && pModelInfo->HasColModel())
-            add.m_iActions |= 2;
+            add.m_iActions |= IPLACTION_SHARE_LOD_COL;
     }
     else if (pModelInfo->GetIsLod())
     {
-        add.m_iActions |= 4;
+        add.m_iActions |= IPLACTION_LOD_DISTANCE;
     }
 
     if (add.m_iActions)

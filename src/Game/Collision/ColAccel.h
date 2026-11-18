@@ -35,6 +35,18 @@ struct CColDefAccelItem
     bool interior;
 };
 
+// CIplAccelItem::m_iActions: what loading the cache does for an IPL entity, in the order cacheIPLSection checks
+// them. Android's names, not the original's (unconfirmed)
+#define IPLACTION_UNDERWATER 1  // the entity's bUnderwater, copied to its LOD (at m_iLodIndex) when it's the only child
+#define IPLACTION_SHARE_LOD_COL 2  // the LOD's model takes the model's collision instead of its own
+#define IPLACTION_LOD_DISTANCE 4  // a LOD model under a LOD with several children: its draw distance becomes 400
+#define IPLACTION_IS_LOD 8  // the entity has LOD children or draws further than 300: its model is marked a LOD
+
+// the cache's fixed-size arrays; Android's names, not the original's (unconfirmed)
+#define MAX_IPL_SECTIONS 64
+#define NUM_IPL_DEFS 256  // the IPL pool's size (CIplStore)
+#define MAX_COL_DEFS 256
+
 class CColAccel
 {
 public:
