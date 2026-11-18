@@ -613,7 +613,7 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
     CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
     CAtomicModelInfo *pModelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
 
-    if (pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == 2)
+    if (pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == CAR_WHEEL_RF)
     {
         int32 wheelClass = pVehicleModelInfo->GetWheelUpgradeClass();
 
@@ -623,15 +623,15 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
                 return true;
         }
     }
-    else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == 17)
+    else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == VEH_UPGRADE_STEREO)
     {
-        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != 1 || pVehicle->m_nVehicleFlags.bUpgradedStereo))
+        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != BASS_BOOST || pVehicle->m_nVehicleFlags.bUpgradedStereo))
             return true;
         return false;
     }
     else
     {
-        for (int32 i = 0; i < 18; i++)
+        for (int32 i = 0; i < VEH_UPGRADE_MAX; i++)
         {
             if (pVehicleModelInfo->GetVehicleUpgrade(i) == modelId)
                 return true;
@@ -660,7 +660,7 @@ static void BuyCarMod(uint32 modelId)
 
         switch (comp)
         {
-        case 2:
+        case CAR_WHEEL_RF:
             ((CAutomobile *)pVehicle)->FixTyre(FRONT_LEFT_WHEEL);
             ((CAutomobile *)pVehicle)->FixTyre(FRONT_RIGHT_WHEEL);
             ((CAutomobile *)pVehicle)->FixTyre(REAR_LEFT_WHEEL);
@@ -697,22 +697,22 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
     int32 price = GetPrice(key);
     CWorld::Players[CWorld::PlayerInFocus].Score -= price;
     UpdateStats(keyIndex, true);
-    CStats::ModifyStat(62, price);
+    CStats::ModifyStat(TOTAL_SHOPPING_BUDGET, price);
 
     ms_bHasBought[keyIndex] = true;
 
     switch (ms_priceSectionLoaded)
     {
     case CarModsPrices:
-        CStats::ModifyStat(55, price);
+        CStats::ModifyStat(CAR_MOD_BUDGET, price);
         BuyCarMod(key);
         break;
     case CarPaintJobPrices:
-        CStats::ModifyStat(55, price);
+        CStats::ModifyStat(CAR_MOD_BUDGET, price);
         break;
     case ClothesPrices:
     {
-        CStats::ModifyStat(14, price);
+        CStats::ModifyStat(FASHION_BUDGET, price);
 
         oldKey = pOldClothes->GetTexture(ms_prices[index].clothes.type);
         if (oldKey)
@@ -722,12 +722,13 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
                                                                  ms_prices[index].clothes.type);
 
         int32 modelType = CClothes::GetTextureDependency(ms_prices[index].clothes.type);
-        if (modelType == 0 || modelType == 3 || modelType == 1 || modelType == 7 || modelType == 8)
+        if (modelType == CLOTHES_SHIRT || modelType == CLOTHES_TROUSERS || modelType == CLOTHES_HEAD ||
+            modelType == CLOTHES_GLASSES || modelType == CLOTHES_HAT)
             FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
         break;
     }
     case HaircutPrices:
-        CStats::ModifyStat(31, price);
+        CStats::ModifyStat(HAIRDRESSING_BUDGET, price);
 
         oldKey = pOldClothes->GetTexture(ms_prices[index].clothes.type);
         if (oldKey)
@@ -738,20 +739,20 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
         FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
         break;
     case TattoosPrices:
-        CStats::ModifyStat(30, price);
+        CStats::ModifyStat(TATTOO_BUDGET, price);
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, 0, ms_prices[index].tattoos.type1);
         break;
     case GiftsPrices:
-        pPlayer->GiveWeapon((eWeaponType)14, 0, false);
+        pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
         break;
     case FoodPrices:
-        CStats::ModifyStat(200, 1.0f);
-        CStats::ModifyStat(20, price);
+        CStats::ModifyStat(MEALS_EATEN, 1.0f);
+        CStats::ModifyStat(FOOD_BUDGET, price);
         break;
     case WeaponsPrices:
-        CStats::ModifyStat(13, price);
+        CStats::ModifyStat(WEAPON_BUDGET, price);
 
-        if (key == 48)
+        if (key == WEAPONTYPE_ARMOUR)
         {
             pPlayer->m_nArmour = CWorld::Players[CWorld::PlayerInFocus].MaxArmour;
         }
@@ -784,7 +785,7 @@ void CShopping::RestoreClothesState()
 }
 
 static int16 gStoredVehicleMods[15];
-static int8 gComponentDamageState[25];
+static int8 gComponentDamageState[MAX_CAR_NODES];
 
 void CShopping::StoreVehicleMods()
 {
@@ -797,20 +798,20 @@ void CShopping::StoreVehicleMods()
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
 
-        for (int32 i = 0; i < 25; i++)
+        for (int32 i = 0; i < MAX_CAR_NODES; i++)
         {
             switch (i)
             {
-            case 5:
+            case CAR_WHEEL_LF:
                 gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_LEFT_WHEEL);
                 break;
-            case 7:
+            case CAR_WHEEL_LR:
                 gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_LEFT_WHEEL);
                 break;
-            case 2:
+            case CAR_WHEEL_RF:
                 gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_RIGHT_WHEEL);
                 break;
-            case 4:
+            case CAR_WHEEL_RR:
                 gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_RIGHT_WHEEL);
                 break;
             case CAR_BUMPFRONT:
@@ -862,23 +863,23 @@ void CShopping::RestoreVehicleMods()
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
 
-        for (int32 i = 0; i < 25; i++)
+        for (int32 i = 0; i < MAX_CAR_NODES; i++)
         {
             switch (i)
             {
-            case 5:
+            case CAR_WHEEL_LF:
                 if (gComponentDamageState[i] > 0)
                     pCar->Damage.SetWheelStatus(FRONT_LEFT_WHEEL, gComponentDamageState[i]);
                 break;
-            case 7:
+            case CAR_WHEEL_LR:
                 if (gComponentDamageState[i] > 0)
                     pCar->Damage.SetWheelStatus(REAR_LEFT_WHEEL, gComponentDamageState[i]);
                 break;
-            case 2:
+            case CAR_WHEEL_RF:
                 if (gComponentDamageState[i] > 0)
                     pCar->Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, gComponentDamageState[i]);
                 break;
-            case 4:
+            case CAR_WHEEL_RR:
                 if (gComponentDamageState[i] > 0)
                     pCar->Damage.SetWheelStatus(REAR_RIGHT_WHEEL, gComponentDamageState[i]);
                 break;
