@@ -2801,7 +2801,8 @@ extern RwBool unk_c9246c;
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
-// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found: FAKEMATCH (#2660).
+// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found. That goto was #2660's FAKEMATCH,
+// replaced by the case order below (fm-2660).
 // (small, 2026-11-15) Cases leaving by `break` to one shared `return 0;` at the end, with `default:` and the old
 // `break` cases each returning DefWindowProcA: 1212-1258 bytes off from +5 (all ten `return 0`s, all but WM_CLOSE's,
 // only those after WM_CLOSE with or without WM_TIMER's), as the DefWindowProcA cases then get calls of their own.
@@ -2831,8 +2832,7 @@ extern RwBool unk_c9246c;
 // need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently.
 // The drive letter is unsigned (the original's `jb`). The DVD-inserted path's DefWindowProcA is the function's last one
 // in the original: here cl passes the known message and wParam as constants, so the two calls don't merge; a goto to
-// the last return makes them share it (300 -> 150 bytes) but isn't kept. WM_TIMER's `return 0` is the WM_CLOSE one in
-// the original, whatever case order or fallthrough is written here. The width/height locals, the call written inline,
+// the last return makes them share it (300 -> 150 bytes) but isn't kept. The width/height locals, the call written inline,
 // and the unit mask test either way round don't change WM_SIZING or the shl/test order.
 // (ch2, 2026-11-13) The DVD loop is a `while (true)` that both outcomes break out of, as the original's two blocks after
 // it each jump to the last DefWindowProcA (300 -> 150 bytes, the same size as the original now). What's left is one
@@ -2849,6 +2849,11 @@ extern RwBool unk_c9246c;
 // of the allocator's log, so there's no priority to compare. One of SetWindowPos's three zeros made a variable (a
 // probe) moves top to edx and puts the load of `window` after the push, in ecx, as the original has it, so the
 // constants counted in that block do reach these registers; two or three made variables don't. Not followed further.
+// (fm-2660, 2026-11-18) WM_DESTROY/WM_CLOSE, WM_KILLFOCUS and WM_SETFOCUS are the switch's last cases. WM_TIMER and 0x20a
+// share WM_CLOSE's `return 0`, and cross-jumping merges the empty case into the `return 0` written last in the source
+// (docs/symptoms/2026-11-14-2316-*), so WM_CLOSE's comes after every other one. The case bodies are laid out grouped by
+// the jump table or compare that reaches them, in source order within each group: with WM_CLOSE last but the focus cases
+// in place, its body went after WM_SETFOCUS's (42 bytes), and the empty case's position doesn't matter.
 LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -2907,22 +2912,6 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
         CPad::GetPad(0)->Clear(false, true);
         CPad::GetPad(1)->Clear(false, true);
-        break;
-
-    case WM_DESTROY:
-    case WM_CLOSE:
-        ClipCursor(NULL);
-        diRelease();
-        PostQuitMessage(0);
-        goto Return0; // FAKEMATCH (#2660): puts this return after every other `return 0`
-
-    case WM_KILLFOCUS:
-        ForegroundApp = FALSE;
-        break;
-
-    case WM_SETFOCUS:
-        CGame::InitAfterLostFocus();
-        ForegroundApp = TRUE;
         break;
 
     case WM_ACTIVATEAPP:
@@ -3130,12 +3119,25 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         }
 
         break;
+
+    case WM_DESTROY:
+    case WM_CLOSE:
+        ClipCursor(NULL);
+        diRelease();
+        PostQuitMessage(0);
+        return 0;
+
+    case WM_KILLFOCUS:
+        ForegroundApp = FALSE;
+        break;
+
+    case WM_SETFOCUS:
+        CGame::InitAfterLostFocus();
+        ForegroundApp = TRUE;
+        break;
     }
 
     return DefWindowProcA(window, message, wParam, lParam);
-
-Return0: // FAKEMATCH (#2660)
-    return 0;
 }
 
 // The original calls LoadIconA before it stores any member, and stores hIcon in its place after hInstance: the icon is

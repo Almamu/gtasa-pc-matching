@@ -65,3 +65,6 @@ address,source,symbol,size,fill
 8d23a8,src/Game/Peds/PedIntelligence.cpp,?OBJECT_COLLISION_DAMAGE_MULTIPLIER@?GL@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
 8d23ac,src/Game/Peds/PedIntelligence.cpp,?PLAYER_OBJECT_COLLISION_DAMAGE_THRESHOLD@?GG@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,4,00
 8d23b0,src/Game/Peds/PedIntelligence.cpp,?PED_OBJECT_COLLISION_DAMAGE_THRESHOLD@?GG@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4MA,8,00
+c0b030,src/Game/Peds/PedIntelligence.cpp,?m_pPedDecisionTypes@CDecisionMakerTypes@@0PAV1@A,384,00
+c0b1b0,src/Game/Peds/PedIntelligence.cpp,?nLastBumpSoundEvent@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,4,00
+c0b1b4,src/Game/Peds/PedIntelligence.cpp,?nLastDoorSoundEvent@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,4,00

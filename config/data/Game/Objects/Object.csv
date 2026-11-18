@@ -18,3 +18,4 @@ address,source,symbol,size,fill
 8d0a2c,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ROT_FORCE@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00
 8d0a30,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00
 8d0a34,src/Game/Objects/Object.cpp,?DOOR_PHYSICS_SPRING_ANGLE_LIMIT@?DF@??ProcessControl@CObject@@UAEXXZ@4MA,4,00
+bb4a70,src/Game/Objects/Object.cpp,?nNoTempObjects@CObject@@2GA,32,00
