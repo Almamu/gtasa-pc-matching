@@ -85,9 +85,13 @@ otherwise take it, and Camera.h's draft-only members move ControllerConfig.cpp's
 SecuROM's dual and equivalent functions have no asm, so it runs the SecuROM pass on the moved exe as `build.py` does on
 its own: `securom.apply(..., moves=...)` finds each function where the moved map put it, re-assembles its code there,
 with the patched ranges moved along and the branches out going where their targets moved to, and writes
-`asm/securom/`'s bytes into the slot. It doesn't pass yet, and didn't before #3164 either: the 4305 bytes it can't
-explain on 2026-11-18 (pointer tables in `.data` from 8a4000, 80 bytes at 88df60 that `became cc`, and five operands in
-585fac-588421) were all among the 5843 it reported on 7ee937a47, and none is in a SecuROM function.
+`asm/securom/`'s bytes into the slot. It passes, with no byte it can't explain (2026-11-18, #3169). A pointer can run
+past the section of the symbol it's built from, and then it moves with that symbol, not with what's at the address it
+comes to: a loop's end one past its array (582804's `cmp esi, 8d0920`, the end of `RadarBlipSpriteFilenames`, where
+Radar.cpp's placed section starts), an array indexed from one element before its start (tag.cpp's `[a9a8b8 + eax*8]`),
+or an indexed operand whose index has a constant taken off it (`[edi*4 + 96a60c]` for `CGangWars::GangRatingStrength`
+at 96ab2c, `[ecx*2 + b724de]` for `CPad::TempKeyState`). So a pointer is explained if it moved by the shift of the
+symbol it's in or of one within 0x100 bytes of it, or 0x1000 bytes for an indexed operand's displacement.
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
 bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by hand, as `name,label`.
@@ -3343,8 +3347,9 @@ globals came out in one order however they were defined or referenced, and five 
 which looks like its symbol table's hash order (tried 2026-11-18). It's the front end's: the records of `gl` are in
 that order, by a hash of each name and its scope (and a class-typed static member's type name), the last defined
 first within a bucket; definition order, symbol numbers and added declarations don't move it, and C1 and C1XX agree
-([2026-11-18-1610](journal/2026-11-18-1610-hd43-bss-placed-and-its-order.md); the key itself is still to find in
-C1XX). Why replay.cpp's isn't the original's is still to find out. 46
+([2026-11-18-1610](journal/2026-11-18-1610-hd43-bss-placed-and-its-order.md)). The key is the value C1XX keeps with
+each name, `& 0x3ff`: see [the order of a file's `.bss`](#the-order-of-a-files-bss). Why replay.cpp's isn't the
+original's is still to find out. 46
 `.CRT$XCU` entries are of header-constant blocks no row places, as the original's file has none there. Jump tables aren't data: cl 13 puts them
 in the function's section after its code (8804 references), so they're placed already. What each kind needs:
 
@@ -3406,6 +3411,41 @@ in the function's section after its code (8804 references), so they're placed al
 
 A section of the output can drop its `asm/` once every byte of it is placed: then the aliases that only pointed into it
 go, and labels the remaining asm uses (HASP's, the drafts') go to `config/labels/`, as a function's do.
+
+### The order of a file's `.bss`
+
+C1XX keeps the file scope's symbols in a chained hash table of 1,024 buckets (mask 0x3ff at the table's +18h, buckets at
++14h). A symbol goes in at the head of its bucket (10401f3f, called through the table's function table), so the one
+defined last comes first in it. Its bucket is the value C1XX keeps at +8 of the symbol's name record (`{next, text,
+value}`), `& 0x3ff`. The name is:
+
+- a global's identifier, in C and in C++ (`Mode` for `int Mode;` and for `extern "C" int Mode;`), so its type and how
+  it's declared don't matter;
+- a class's static member's decorated name (`?Mode@CReplay@@2EA`), so its class, its type and whether that type is a
+  `struct` or a `class` (`U`/`V`) all do: `CReplay::Record` is 0x6f77 as `UCAddressInReplayBuffer@@`, 0x130d as
+  `VCAddressInReplayBuffer@@`.
+
+The value is a hash of the text, the same in every file (`?Buffers@CReplay@@2PAY0BIGKA@EA` is 0x9109 alone and in
+replay.cpp); the hash function itself isn't known yet. Its values are below 0x30000, and none of one-at-a-time,
+quickhash (from 0xb170a1bf, `* 0x19660d + 0x3c6ef35f`), `h * 9 + c` (C1XX's string maps), FNV, CRC32, djb2, sdbm, PJW
+or `h * k + c` for k up to 300 gives them modulo any size up to 0x100000 (2026-11-18).
+
+At the end of the file, 104271b7 walks that table bucket by bucket from 0 up, each from its head. A data symbol that
+can be written at once is written to `gl` then; one with an initialiser (`= 0`, `= {0}`, a constructor) goes on a
+list, and the list is gone through after the walk, as many times as it takes, writing each that's ready. C2 lays out
+`.bss` in the order it reads the records. So a file's `.bss` is its plain zero globals in bucket order, then those with
+initialisers in bucket order (a pass of the list each, if they wait on each other), the dynamically initialised ones
+(header constants, `CReplay::PlayerInfo`) among those. A class's own table (kind 1ah) is walked where the class's name
+is in it, by the look of the walk (not tried).
+
+`tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
+prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
+build's map, so an order can be checked against the original's without guessing: the original's sequence has to be
+runs of rising buckets. replay.cpp's isn't with the names it has now. The original has `m_VehiclePoolConversion`
+(258), `m_PedPoolConversion` (34b), the statics at 97fa68-97fadf with placeholder names, `bAllowLookAroundCam` (346),
+`bPlayingBackFromFile` (1e4), `pStoredCam` (314), `Record` (30d), `Buffers` (109), `Mode` (222), then `PlayerInfo`
+(3f7, dynamically initialised): three rising runs, which the list's passes could give if the second and third groups
+have initialisers, or their names or types differ from ours.
 
 ## Inline copies and function order
 

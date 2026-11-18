@@ -1194,6 +1194,22 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd44, 2026-11-18) Unchanged (1/1), notes. The two levers hd42's sets need, read in the IL (plain getters, 67/64):
+// - (a) The tie. tv1778 is the inlined ComputeCriticalBlendTime's `&m_vehicleAnimGroups[group]` (the exe's `lea ebx,
+//   [eax + m_vehicleAnimGroups]`, then `mov ecx, ebx` for GetGroup and 6e3c80) in the GETOUT case. Its order (415)
+//   against pAnim's (132) is where each range's last reference is, so no renumbering reaches it: pAnim is read after
+//   the switch and tv1778 isn't. Only a priority point does it.
+// - (b) The 4 is the exception state after matCar's constructor (`mov ebx, 4; mov [esp + 2a8h], ebx`) and after
+//   matNew's destructor (`mov byte ptr [esp + 2a4h], bl`, before matPed's). It's constant tv0 id 29 (key 4, refs 2),
+//   referred to in exactly two blocks: matCar through SetupSlerpCache (pAnim, both GetMatrix $Ts, pVehicle, pPed, the
+//   4 and the 5) and matNew to the end (the 4, the 5, pPed, vecOffset's three pieces, the 0 of matNew's constructor),
+//   7 ranges each, and it lives through the Slerp macro's six blocks (0 ranges but the nearlyZeroOm test's 0). The
+//   5 (id 19) is in the same two blocks but is -121, as `test ah, 5` uses it all over the function: a constant's
+//   range is every use of its value. The function has no other integer 4, so the 4's range can't get longer, and no
+//   statement in those two blocks can lose a range without changing code (every one there is an argument, a store or
+//   a copy the exe has).
+// - Forced with pAnim at 31 (force.py), the 4 at 1, 5, 9, -10 or -100 gives 0, and at 0, -30 or -60 4/1 (ties
+//   with other ranges there), so a long-lived 4 would do as well as a low one.
 // (hd42, 2026-11-18) Unchanged (1/1), notes. Every forced set searched exhaustively on Android's plain getters (67/64),
 // with hd35's insert hook driven by a script (1,070 + 347 + 2 x ~340 compiles), to find all the minimal sets of
 // first-colouring changes that give 0 lines:
