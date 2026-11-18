@@ -10003,15 +10003,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     CColSphere sph;
     GetCoreDataForDWCineyCamMode(&pEntity, &pVehicle, &dst, &src, &targetUp, &targetRight, &targetForward,
                                  &targetMotion, &targetVel, &targetAngMotion, &targetAngVel, &sph);
-    // FAKEMATCH (#2756): four unused locals, a numbering pad. They move curTime's range number past this's, so the two
-    // reloads after the lamp-post block come out `this` first and the frame list puts `this` ahead of curTime.
-    // (padcheck, 2026-11-16) libGTASA's distToAcceptLampPostsBirdy (18135, no location; Android's static 0.9f) as a
-    // plain `float ... = 0.9f;` local read by the four up.z tests stands in for one pad local ONLY declared here, ahead
-    // of curTime (3 pads: 0); at its DWARF place after the statics, or in the block, it does nothing (48 masked)
-    int32 nPad0 = 0;
-    int32 nPad1 = 0;
-    int32 nPad2 = 0;
-    int32 nPad3 = 0;
     int32 curTime = CTimer::GetTimeInMilliseconds();
 
     int32 camId = MODE_DW_BIRDY - MODE_DW_HELI_CHASE;
