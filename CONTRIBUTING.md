@@ -17,7 +17,7 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   comment and a `cleanup` issue to find the natural form. Pointer arithmetic and `__asm` are the usual suspects, and
   [docs/decompiling.md](docs/decompiling.md#workarounds) has the rest. It's fine to merge: the function counts as matching,
   and the issue keeps the debt visible.
-- **Names stay honest.** A placeholder is better than a guess.
+- **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has one. Where none is known, give it a name that fits, in the code's existing conventions, based on what the code does with it, and mark it with a comment such as `// real name unknown: named from its use in CFoo::Bar (was unk_8a1234)`, keeping the old address. A real name always replaces an invented one when it turns up (#3299).
 
 ## Claiming work
 

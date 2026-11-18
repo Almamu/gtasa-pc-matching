@@ -256,7 +256,8 @@ const RwChar *RwImageSetPath(const RwChar *path)
     {
         RwChar *newPath;
 
-        newPath = (RwChar *)RwRealloc(RWIMAGEGLOBAL(imagePath), size, 0x01040406);
+        newPath = (RwChar *)RwRealloc(RWIMAGEGLOBAL(imagePath), size,
+                                      rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
         if (!newPath)
         {
             RWERRORCORE((E_RW_NOMEM, size));
@@ -329,7 +330,7 @@ RwBool RwImageValidatePlugins(const RwImage *image)
 
 RwUInt32 RwImageStreamGetSize(const RwImage *image)
 {
-    RwUInt32 size = image->stride * image->height + 0x1c;
+    RwUInt32 size = image->stride * image->height + sizeof(_rwImage) + rwCHUNKHEADERSIZE;
 
     if (image->depth <= 8)
     {

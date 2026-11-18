@@ -2,6 +2,9 @@
 
 #include <string.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3d9/d3d92drend.c#1 $";
+
 /* The D3D9 driver's Im2D rendering (the SDK's driver/d3d9/d3d92drend.obj in rwcore.lib, stamped 48 build 9044, which
    has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry over: the names here are the SDK
    object's symbols, and the bodies come from the asm */

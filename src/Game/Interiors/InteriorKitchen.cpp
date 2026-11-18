@@ -114,15 +114,19 @@ void Interior_c::Kitchen_FurnishEdges()
         sinkPos = m_box->m_tWindowStart;
 
     int32 wallId, startPos;
-    if (PlaceFurnitureOnWall(4, 3, m_style, 0.0f, 1, 0, sinkPos, 0, &wallId, &startPos, NULL, NULL, NULL, NULL))
+    if (PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_SINKS, m_style, 0.0f, 1, 0, sinkPos, 0, &wallId, &startPos, NULL,
+                             NULL, NULL, NULL))
     {
         startPos++;
         AddInteriorInfo(5, startPos, m_box->m_depth - 1.5f, 2, NULL);
     }
 
-    PlaceFurnitureOnWall(4, 5, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
-    PlaceFurnitureOnWall(4, 4, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
-    PlaceFurnitureOnWall(4, 6, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
+    PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_OVENS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL,
+                         NULL, NULL);
+    PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_FRIDGES, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL,
+                         NULL, NULL);
+    PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_WASHERS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL,
+                         NULL, NULL);
 
     int32 currX, currY;
     pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_M, m_style, m_box->m_status);
@@ -173,7 +177,7 @@ void Interior_c::Kitchen_FurnishEdges()
         }
     }
 
-    Furniture_c *pFurnTv = g_furnitureMan.GetFurniture(4, 10, -1, m_box->m_status);
+    Furniture_c *pFurnTv = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_TVS, -1, m_box->m_status);
     if (CGeneral::GetRandomTrueFalse() && topLeftCornerUnitValid)
         PlaceObject(true, pFurnTv, 0.5f, m_box->m_depth - 0.5f, 1.05f, 45.0f);
     else if (topRightCornerUnitValid)
@@ -214,9 +218,9 @@ void Interior_c::Kitchen_FurnishEdges()
                 {
                     Furniture_c *pFurn;
                     if (CGeneral::GetRandomTrueFalse())
-                        pFurn = g_furnitureMan.GetFurniture(8, 3, -1, m_box->m_status);
+                        pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_PLATES, -1, m_box->m_status);
                     else
-                        pFurn = g_furnitureMan.GetFurniture(8, 4, -1, m_box->m_status);
+                        pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_FOOD, -1, m_box->m_status);
 
                     if (pFurn)
                         PlaceObject(false, pFurn, unitInfoX[i], unitInfoY[i], 1.05f, unitInfoR[i]);

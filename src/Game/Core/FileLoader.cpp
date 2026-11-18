@@ -400,7 +400,7 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
         pBuffer += 2;
         size -= 24;
 
-        if (index < 20000)
+        if (index < NUM_MODEL_INFOS)
             pModel = CModelInfo::GetModelInfo(index);
 
         if (pModel == NULL || pModel->GetHashKey() != CKeyGen::GetUppercaseKey(colModelName))

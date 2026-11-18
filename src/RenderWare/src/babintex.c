@@ -173,14 +173,14 @@ RwTexture *RwTextureStreamRead(RwStream *stream)
         RwMemNative32(&texFiltAddr, sizeof(texFiltAddr));
 
         filtering = (RwTextureFilterMode)(texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK);
-        addressingU = (RwTextureAddressMode)((texFiltAddr.filterAndAddress >> 8) & 0x0F);
-        addressingV = (RwTextureAddressMode)((texFiltAddr.filterAndAddress >> 12) & 0x0F);
+        addressingU = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >> 8);
+        addressingV = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >> 12);
 
         /* older streams only stored one addressing mode, for both directions */
         if (addressingV == rwTEXTUREADDRESSNATEXTUREADDRESS)
         {
             addressingV = addressingU;
-            texFiltAddr.filterAndAddress |= ((addressingV & 0x0F) << 12);
+            texFiltAddr.filterAndAddress |= (((RwUInt32)addressingV << 12) & rwTEXTUREADDRESSINGVMASK);
         }
 
         flags = (RwTextureStreamFlags)((texFiltAddr.filterAndAddress >> 16) & 0xFF);
@@ -552,8 +552,10 @@ RwTextureChunkInfo *_rwTextureChunkInfoRead(RwStream *stream, RwTextureChunkInfo
     RwMemNative32(&texFiltAddr, sizeof(texFiltAddr));
 
     textureChunkInfo->filtering = (RwTextureFilterMode)(texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK);
-    textureChunkInfo->addressingU = (RwTextureAddressMode)((texFiltAddr.filterAndAddress >> 8) & 0x0F);
-    textureChunkInfo->addressingV = (RwTextureAddressMode)((texFiltAddr.filterAndAddress >> 12) & 0x0F);
+    textureChunkInfo->addressingU =
+        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >> 8);
+    textureChunkInfo->addressingV =
+        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >> 12);
 
     return textureChunkInfo;
 }

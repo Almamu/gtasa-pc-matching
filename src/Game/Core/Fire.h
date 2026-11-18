@@ -89,7 +89,7 @@ public:
         CRFRSTAT_BURNT3,
     };
 
-    static UInt8 m_aFireStatus[32][32];
+    static UInt8 m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
     static void SetReadyToBurn();
     static void Update();
     static bool TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial,

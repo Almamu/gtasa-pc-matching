@@ -1,2 +1,2 @@
 address,source,symbol,size,fill
-884888,src/RenderWare/driver/d3d9/d3d92drend.c,__RwD3D9PrimConvTable,28,00
+884840,src/RenderWare/driver/d3d9/d3d92drend.c,_rcsid,100,00

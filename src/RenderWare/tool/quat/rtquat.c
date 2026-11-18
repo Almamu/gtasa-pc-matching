@@ -4,6 +4,9 @@
 #include <rpcriter.h>
 #include <rtquat.h>
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/quat/rtquat.c#1 $";
+
 /* The quaternion toolkit (the SDK's tool/quat/rtquat.obj in rtquat.lib, which has the game's bytes). Its functions
    were filed under rtbmp's chunk (#355). */
 

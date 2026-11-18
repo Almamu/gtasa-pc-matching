@@ -12,6 +12,9 @@ CAnimBlendSequence::CAnimBlendSequence()
 
 CAnimBlendSequence::~CAnimBlendSequence()
 {
+    // FAKEMATCH (#3258): a bitfield libGTASA's class doesn't have (its m_bitsFlag is a plain uint16, and this destructor
+    // inlines no IsFlagSet: rows 25:6 and 25:5 only); Android writes IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK). The bytes need a
+    // bitfield's read (AnimBlendSequence.h)
     if (!m_bKeyFramesInBlock)
     {
         if (m_pKeyFrames)

@@ -45,12 +45,6 @@ public unk_965510
 public unk_965514
 public unk_965518
 public unk_965520
-public CabDriverModelRandomizedIndex
-public unk_965528
-public unk_96552c
-public unk_965530
-public CurrentChannel
-public unk_965538
 _BSS segment para public use32 'BSS'
 unk_9601f0:
 db 5090 dup (?)
@@ -135,18 +129,6 @@ db 4 dup (?)
 unk_965518:
 db 8 dup (?)
 unk_965520:
-db 4 dup (?)
-CabDriverModelRandomizedIndex:
-db 4 dup (?)
-unk_965528:
-db 4 dup (?)
-unk_96552c:
-db 4 dup (?)
-unk_965530:
-db 4 dup (?)
-CurrentChannel:
-db 4 dup (?)
-unk_965538:
 db 4 dup (?)
 _BSS ends
 end
