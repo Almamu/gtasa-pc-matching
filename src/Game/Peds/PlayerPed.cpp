@@ -696,6 +696,11 @@ void CPlayerPed::UpdateCameraWeaponModes(CPad *pPad)
 // test. Written as Android does, the call's result is forwarded into the sum and a call always sorts first in an add
 // (major rank 803 against the sub's 102), so it becomes the lea's base (`[eax + edi - 36h]`). The repeated test keeps
 // the result a symbol, and two symbols sort by number: nGroupChoice comes first only when motionGroup is used before it.
+// (batch3, 2026-11-18) libGTASA's DWARF gives nGroupChoice DW_AT_const_value 0. r15c gives 54 for Android's
+// initialiser, a 0-then-54 location list for a 0 initialiser with a 54 assignment in the else block, and const 0 for a
+// 0 initialiser (ANIM_STD_PED) with this text's final else, whose code at the balaclava test isn't libGTASA's; so the
+// original's text there is still unknown. With that 0 initialiser every form here is 1 byte off (this one, Android's,
+// and each half of it).
 void CPlayerPed::ProcessAnimGroups()
 {
     AssocGroupId nGroupChoice;

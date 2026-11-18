@@ -974,6 +974,9 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 // three lines are this build's text, and libGTASA's separate fAngle lines are mobile's. The propeller as libGTASA
 // writes it, `fRotationDirn * 2.0f * m_fPropellerAngle`, keeps the frame and is 8 bytes off: the hydraulics test's
 // load order only (a temporary count, not the frame).
+// (batch3, 2026-11-18) The propeller step and the second aileron's flap offset have Android's operand orders, as
+// libGTASA's columns give them (1001: m_fEngineSpeed first; 1095: PLANE_FLAPS_MOVE_FLAP_DIST first); same bytes. With
+// them the pad is still exactly 10 (0-9 and 11-14 leave 19-1161 bytes) and the bracket still 8 bytes at +aea.
 void CPlane::PreRender()
 {
     int32 alpha = 255;
@@ -1047,7 +1050,7 @@ void CPlane::PreRender()
         nWheelOptions = 3;
     UpdateWheelMatrix(CAR_WHEEL_LF, nWheelOptions);
 
-    m_fPropellerAngle += CTimer::GetTimeStep() * m_fEngineSpeed;
+    m_fPropellerAngle += m_fEngineSpeed * CTimer::GetTimeStep();
     while (m_fPropellerAngle > TWOPI)
         m_fPropellerAngle -= TWOPI;
 
@@ -1137,7 +1140,7 @@ void CPlane::PreRender()
                     else if (pModelInfo->GetOriginalCompPosition(posn, PLANE_AILERON_L))
                     {
                         posn.y +=
-                            (1.0f - fExtendFlapsMult) * colModel.GetBoundBox().m_vecMax.y * PLANE_FLAPS_MOVE_FLAP_DIST;
+                            PLANE_FLAPS_MOVE_FLAP_DIST * colModel.GetBoundBox().m_vecMax.y * (1.0f - fExtendFlapsMult);
                         matrix.SetTranslateOnly(posn);
                     }
                     matrix.UpdateRW();
