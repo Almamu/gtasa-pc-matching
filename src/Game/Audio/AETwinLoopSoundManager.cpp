@@ -3,6 +3,14 @@
 #include "AESoundManager.h"
 #include "../Core/Timer.h"
 
+// CAESound's environment flags, as AESoundManager.cpp declares them (unconfirmed names; Android's AESoundManager.h has
+// them too): only the two used here
+enum
+{
+    SOUND_REQUEST_UPDATES = 0x4,
+    SOUND_START_PERCENTAGE = 0x20,
+};
+
 void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
                                         CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
                                         Int16 StartPercentFirst, Int16 StartPercentSecond)
@@ -177,14 +185,14 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     StartPercent = m_StartPercentFirst != -1 ? m_StartPercentFirst : CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,
-                     Environment | 0x24, 0.0f, 0);
+                     Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
     Sound.SetPlayTime(StartPercent);
     m_pFirstSoundPtr = AESoundManager.RequestNewSound(&Sound);
 
     StartPercent = m_StartPercentSecond != -1 ? m_StartPercentSecond : CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, -100.0f, RollOffFactor, RelativeFrequency, Doppler,
-                     0, Environment | 0x24, 0.0f, 0);
+                     0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
     Sound.SetPlayTime(StartPercent);
     m_pSecondSoundPtr = AESoundManager.RequestNewSound(&Sound);
 
