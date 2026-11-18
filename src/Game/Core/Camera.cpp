@@ -1092,6 +1092,10 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     CVector VecDistance;
     float DistMagnitude = 0.0f;
 
+    // FAKEMATCH (#3324): Android's original text reads `pVehicle->GetPosition()` (its current text is a PC-forms copy of
+    // this, #2447). The exe loads the vehicle once (ebx) and only reads its matrix pointer again; a second object
+    // expression is what stops cl sharing that read (the note above the function), and through pVehicle it's 2425
+    // bytes off
     CVector TargetCoors = CWorld::Players[0].pPed->m_pMyVehicle->GetPosition();
     float TargetOrientation = pVehicle->GetHeading() - HALFPI;
 
@@ -10920,6 +10924,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     StickAlphaOffset = CMaths::Abs(StickAlphaOffset) * (fFOVScale * (0.6f / 14.0f)) * StickAlphaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
 
     bool bFixAlphaAngle = true;
+    // FAKEMATCH (#3324): libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
+    // off
     int16 ModelIndex = pVehicle->GetModelIndex();
     if (ModelIndex == 443 || ModelIndex == 486 || ModelIndex == 406 || ModelIndex == 524 || ModelIndex == 592 ||
         ModelIndex == 520 || ModelIndex == 525 || ModelIndex == 530 || ModelIndex == 531)

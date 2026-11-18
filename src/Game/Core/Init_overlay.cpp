@@ -1566,6 +1566,8 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fCloudAlpha;
     float fDirLightMult;
     int32 fid;
+    // FAKEMATCH (#3324): libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
+    // file's next two functions move)
     Int16 i;
     Int16 Weathers;
     char *pLine;

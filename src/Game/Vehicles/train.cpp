@@ -1923,6 +1923,8 @@ bool CTrain::IsNextStationAllowed(CTrain *pTrain)
     pEngine = FindEngine(pTrain);
     PosOnTrack = pEngine->PositionOnTrack;
     FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
+    // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3095); with eLevelName the function is 36
+    // bytes off
     float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
     if (CStats::GetStatValue(181) + 1.0f >= Level)
         return true;
@@ -1940,6 +1942,8 @@ void CTrain::SkipToNextAllowedStation(CTrain *pTrain)
     while (true)
     {
         FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
+        // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3127), as in IsNextStationAllowed
+        // (eLevelName is 144 bytes off)
         float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
         if (CStats::GetStatValue(181) + 1.0f >= Level)
             break;

@@ -186,7 +186,7 @@ void CAnimBlendHierarchy::RemoveUncompressedData()
 // FAKEMATCH (#3258): libGTASA has no such member (AnimBlendSequence.h says why it's here)
 inline bool CAnimBlendSequence::KeyFramesInBlock()
 {
-    return m_bKeyFramesInBlock;
+    return IsFlagSet(SEQ_KEYFRAMES_IN_BLOCK);
 }
 
 bool CAnimBlendHierarchy::MoveMemory()
