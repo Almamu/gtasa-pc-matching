@@ -3,16 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _ZN11CMenuSystem9MenuInUseE
-public MenuNumber
-public _ZN11CMenuSystem16CurrentMenuInUseE
-public _ZN11CMenuSystem16num_menus_in_useE
-public unk_ba82e4
-public unk_ba82e8
-public unk_ba82ec
-public unk_ba82f0
-public unk_ba82f4
-public unk_ba82f8
 public _ZN6CRadar17airstrip_locationE
 public _ZN6CRadar13airstrip_blipE
 public fRadarRotationCos
@@ -46,27 +36,7 @@ public unk_ba8716
 public unk_ba873d
 public _ZN6CRadar16vec2DRadarOriginE
 public unk_baa24c
-_BSS segment byte public use32 'BSS'
-_ZN11CMenuSystem9MenuInUseE:
-db 8 dup (?)
-MenuNumber:
-db 2 dup (?)
-_ZN11CMenuSystem16CurrentMenuInUseE:
-db 1 dup (?)
-_ZN11CMenuSystem16num_menus_in_useE:
-db 1 dup (?)
-unk_ba82e4:
-db 4 dup (?)
-unk_ba82e8:
-db 4 dup (?)
-unk_ba82ec:
-db 4 dup (?)
-unk_ba82f0:
-db 4 dup (?)
-unk_ba82f4:
-db 4 dup (?)
-unk_ba82f8:
-db 8 dup (?)
+_BSS segment para public use32 'BSS'
 _ZN6CRadar17airstrip_locationE:
 db 4 dup (?)
 _ZN6CRadar13airstrip_blipE:

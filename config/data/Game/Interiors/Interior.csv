@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 89445c,src/Game/Interiors/Interior.cpp,?PlaceFurniture@Interior_c@@AAEPAVCEntity@@PAVFurniture_c@@HHMHHPAH1E@Z,124,00
 8944d8,src/Game/Interiors/Interior.cpp,?PlaceObject@Interior_c@@AAEPAVCEntity@@EPAVFurniture_c@@MMMM@Z,68,00
 89451c,src/Game/Interiors/Interior.cpp,?Init@Interior_c@@QAEHPAURwV3d@@@Z,36,00
+baf5f8,src/Game/Interiors/Interior.cpp,_MIN_HORIZONTAL_ACCEL,24,00

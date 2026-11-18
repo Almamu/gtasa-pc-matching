@@ -1,0 +1,3 @@
+address,source,symbol,size,fill
+c97904,src/RenderWare/src/batextur.c,??_C@_00A@?$AA@,4,00
+c97b4c,src/RenderWare/src/batextur.c,_textureModule,8,00

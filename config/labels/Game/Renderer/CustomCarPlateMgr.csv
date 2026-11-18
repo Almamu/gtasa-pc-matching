@@ -104,3 +104,11 @@ unk_872570,__placed_d872570,0
 unk_872574,__placed_d872574,0
 aCarpback,__placed_d872578,0
 aCarplate,__placed_d872584,0
+_ZN18CCustomCarPlateMgr11pCharsetTexE,__placed_dc3ef5c,0
+_ZN18CCustomCarPlateMgr16pPlatebackTexTabE,__placed_dc3ef5c,4
+_texPlateback2,__placed_dc3ef5c,8
+_texPlateback3,__placed_dc3ef5c,12
+_ZN18CCustomCarPlateMgr15pPalette1555TabE,__placed_dc3ef5c,16
+_ZL20pLockedCharsetRaster,__placed_dc3ef5c,28
+_ZL14pPlateMaterial,__placed_dc3ef5c,32
+_ZL21currentCarPlateDesign,__placed_dc3ef5c,36

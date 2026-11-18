@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 89b490,src/Game/Task/TaskCarUtils.cpp,?IsPathToDoorBlockedByVehicleCollisionModel@CCarEnterExit@@SA_NABVCPed@@AAVCVehicle@@ABVCVector@@@Z,36,00
 8a5264,src/Game/Task/TaskCarUtils.cpp,_$S2,24,00
 8d2ed8,src/Game/Task/TaskCarUtils.cpp,?ms_fPlayerMinQuitTime@CCarEnterExit@@2MA,4,00
+c18c20,src/Game/Task/TaskCarUtils.cpp,?ms_bPedOffsetsCalculated@CCarEnterExit@@2_NA,100,00
