@@ -1194,6 +1194,19 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd32, 2026-11-18) Unchanged (1/1), notes. Matched precedents for the null arm, scanned in the compact exe:
+// - After `test r, r; je/jne`, on the path where r is 0, a matched game function stores a zero dword as an immediate
+//   379 times and as r 38 times (some of the 38 store the pointer's own value, not a constant).
+// - No matched function has this draft's merged null arm, GetPosition's `lea r, [base + 4]` followed by a store to the
+//   stack. Only CPickup::Update has the lea there, and it stores the pointer itself. So nothing in matched
+//   code shows how the original gets the immediate there with the pointer's priority.
+// The file's own habits, applied to the water block and ranked (raw / --registers --stack): a named
+// `CVector vecPositionOfCar = pVehicle->GetPosition();`, as in GetPositionToOpenCarDoor, after fSidePos is 179/33 and
+// ahead of it, used in both, is 281/41. A `const CVector &`, as in line 1106, used in both is 28/25, and so is a
+// `CVector *` of the position. A named GetRight() copy is 178/20. Android's plain getters are 10/3.
+// A permuter on this function's body (cl 13, 20 minutes, 2256 variants: adjacent statements swapped, declarations
+// reordered or `register`, compares commuted, `&&` swapped) found nothing under 1/1. 661 variants tied at 1/1, none
+// with the immediate.
 // (hd31, 2026-11-18) Unchanged (1/1), notes. CPlaceable::GetRight's shape, ranked on this draft and on hd29's middle
 // base (10/3). libGTASA's DWARF has GetRight declared in the class (Placeable.h:86) and defined after it (175, test row
 // 177:5, then 178:10), like GetPosition (76, 137). Its inlined entries in the water block are GetPosition, operator-,
