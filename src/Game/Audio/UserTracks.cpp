@@ -3,6 +3,10 @@
 // Written from the asm. The member names are what the labels and the other files' declarations already call them.
 #include <windows.h>
 #include <shlobj.h>
+// the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
+// definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
+// pointers start its .data (8cbab8)
+#include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"
 #include <stdio.h>
 #include <string.h>
 #include <vector>
@@ -97,7 +101,11 @@ struct tUserTrackFileType
 };
 
 // 8cbb28: an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
-extern tUserTrackFileType audioFileTypes[8];
+tUserTrackFileType audioFileTypes[8] = {
+    {".ogg", USER_TRACK_OGG},       {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},
+    {".wma", USER_TRACK_WMA},       {".wmv", USER_TRACK_WMA},       {".aac", USER_TRACK_QUICKTIME},
+    {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
+};
 
 class CUserTracksStuff
 {

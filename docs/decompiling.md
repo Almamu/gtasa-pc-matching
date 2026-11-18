@@ -3406,12 +3406,19 @@ in the function's section after its code (8804 references), so they're placed al
   relocations data-coverage.py can't work out stays asm, and so does one that refers to its object's statics in
   another data section that isn't placed. `--aliases` first adds rows to `config/aliases/` for what a found section
   refers to and the build has no name for, from the original's pointer. data-coverage.py follows a weak external to
-  its default: a vtable's `??_E` is cl's `??_G` when nothing defines it.
+  its default: a vtable's `??_E` is cl's `??_G` when nothing defines it. A section whose bytes are in asm/ more than
+  once (a wide string that ends another, as `L"Play"` ends `L"ActionAllowed.Play"`, or GUIDs of one value, as
+  `WMMEDIASUBTYPE_WMAudioV2`, `V7` and `V8` are) is taken where its object's section before it of the same name ends,
+  if its bytes are there (since hd60). A COMDAT two objects have is placed from the first in link order that has a
+  placed function (AEWMADecoder.cpp before UserTracks.cpp for the Windows Media GUIDs and strings, though the original
+  had UserTracks.cpp's); a placed section of the other that points at it, as UserTracks.cpp's `.data` does at the
+  strings, needs an alias row for each name (`??_C@_1...,aPlay`), or the build sends it to its own copy, and build.py
+  says so by not matching.
 - **Where `.rdata` is (2026-11-18, hd39):** data-rows.py placed 6,402 sections (0x277fb bytes), library-data.py
   placed dinput8.lib's data formats and the GUIDs of `dxguid.lib`, `strmiids.lib` and `Uuid.Lib` (1,236 sections,
   [third-party.md](third-party.md)). `asm/rdata` went from 0x35d04 bytes to 0x93e9, and 1,935,642 bytes of text to
   about 260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the
-  Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0: no `wmvcore.lib` in `deps/`), the import tables
+  Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0, placed since from its headers by hd60), the import tables
   (0x140d, which `imports.py` writes since, but for the dump's IAT), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
   with drafts, and data IDA gave no name. Since (hd56): `data-rows.py` takes dual and equivalent functions' EH tables
   (placed in every build), which with hd57's draft test placed nine tables and nineteen files' own sections; nine
