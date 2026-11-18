@@ -1712,6 +1712,13 @@ void CHud::DrawVitalStats()
 // reads are stored ahead of `??_H` and the fpatan comes after it) and the altimeter thumb's y written out twice
 // (wl13b: cl then shares the one CMaths::Min call and works out the inlined CRect's left first). libGTASA's DWARF
 // declares i as an int32 and angle ahead of verts (solo22); Android's own DrawRadar is the touch widget's.
+// (fm-2776b, 2026-11-18) Still no natural form. The disc's node counts (3 ahead of the second quarter's `fmul 0.5`, 5
+// in the next region) also match with the fourth quarter's halves bracketed like the others, and with every half plus
+// the far edges (`(HUD_X(40.0f) + HUD_X(94.0f) + HUD_X(4.0f))`, the far tops) bracketed instead of the near lefts; with
+// all halves bracketed these are the only two placements that fit. `(HUD_X(40.0f) + HUD_X(94.0f)) + HUD_X(4.0f)` and a
+// bracketed `(RsGlobal.screenHeight - HUD_Y(104.0f))` grow the function by 0x10. The angle as one statement (`-ATan2(...)
+// - PI / 4.0f` ahead of verts, assigned after it, or `- PI / 4.0f` or a named sum in the loop) is 0x6f6 bytes and does
+// the fpatan before `??_H`. An fThumbY local is 0x700, and the thumb's CRect set field by field 4 bytes longer.
 void CHud::DrawRadar()
 {
     if (CEntryExitManager::GetEnterState() == 1 || CEntryExitManager::GetEnterState() == 2)
