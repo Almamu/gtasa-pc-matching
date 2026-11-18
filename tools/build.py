@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--original] [--nonmatching]
+usage: build.py [--link-only] [--original] [--nonmatching] [--pch]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
@@ -33,6 +33,9 @@ slot for what the pass writes.
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
 to compare against.
+
+--pch compiles the game's cl 13 files with an empty precompiled header (pch_flags), as the original was built with one
+(#2746): a measurement, off by default, and that build doesn't match (docs/journal/2026-11-18-1633-*).
 """
 import atexit
 import bisect
@@ -123,6 +126,12 @@ RENDERWARE_FLAGS = ["/G5", "/Ob2"]
 # (docs/symptoms/2026-11-12-2252-*)
 GAME_FLAGS = ["/J"]
 RENDERWARE = "RenderWare"
+# build.py --pch sets it, for the tools it runs too: the game's files compiled with an empty precompiled header (pch_flags)
+PCH_VARIABLE = "GTASA_PCH"
+PCH_FOLDER = os.path.join(BUILD, "pch")
+PCH_HEADER = "// empty: the precompiled header of build.py --pch\n"
+_pch = {}
+_pch_lock = threading.Lock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
@@ -570,6 +579,7 @@ def compile_key(source, nonmatching=False, extra=()):
     extra = resolve_flags(extra)
     toolchain, flags = compiler(source)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
+    flags = flags + pch_flags(toolchain, flags, source)
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(flags).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags, stem, cached_path(hashlib.sha256(key).hexdigest())
 
@@ -584,6 +594,44 @@ def compiler(source):
     if RENDERWARE not in relative.split("/"):
         return vc7.VC7, CL_FLAGS + GAME_FLAGS
     return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
+
+
+def pch_flags(toolchain, flags, source):
+    """With GTASA_PCH set (build.py --pch), what the game's files are compiled with on top of flags to use an empty
+    precompiled header: /FI and /Yu of an empty header, made by /Yc with the same flags (cl ignores an /Od that the
+    header wasn't made with), once per set of flags, language (a C file can't use C++'s) and process, into build/pch
+    (#2746, an opt-in measurement: the original was built with a precompiled header, which changes the order of a
+    file's .bss). They're in the cache key."""
+    if not os.environ.get(PCH_VARIABLE) or toolchain != vc7.VC7:
+        return []
+    language = ".c" if source.endswith(".c") else ".cpp"
+    key = hashlib.sha256(" ".join(flags + [language]).encode()).hexdigest()[:16]
+    with _pch_lock:
+        if key not in _pch:
+            os.makedirs(PCH_FOLDER, exist_ok=True)
+            header = os.path.join(PCH_FOLDER, "empty.h")
+            pch = os.path.join(PCH_FOLDER, key + ".pch")
+            work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
+            try:
+                if not os.path.exists(header) or open(header).read() != PCH_HEADER:
+                    with open(os.path.join(work, "empty.h"), "w") as f:
+                        f.write(PCH_HEADER)
+                    os.replace(os.path.join(work, "empty.h"), header)
+                with open(os.path.join(work, "empty" + language), "w") as f:
+                    f.write('#include "empty.h"\n')
+                made = os.path.join(work, "empty.pch")
+                for _ in range(LAUNCH_ATTEMPTS):
+                    result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}", "/Ycempty.h",
+                                     f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
+                    if LAUNCH_FAILURE not in result.stdout + result.stderr:
+                        break
+                if result.returncode or not os.path.exists(made):
+                    sys.exit(f"the precompiled header didn't compile: {result.stdout[-2000:]}")
+                os.replace(made, pch)
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+            _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
+        return list(_pch[key])
 
 
 def compile_folder(kind):
@@ -668,6 +716,7 @@ def frame_table(source, symbol, nonmatching=False, extra=(), output=None):
     os.makedirs(output, exist_ok=True)
     toolchain, flags = compiler(source)
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + resolve_flags(extra)
+    flags = flags + pch_flags(toolchain, flags, source)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     listing = os.path.join(output, "frame.asm")
     if os.path.exists(listing):
@@ -1032,6 +1081,8 @@ def main():
     global SHARED
     # the link reads build/src and its siblings, which only this compiles into
     SHARED = True
+    if "--pch" in sys.argv:
+        os.environ[PCH_VARIABLE] = "1"
     nonmatching = "--nonmatching" in sys.argv
     files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:

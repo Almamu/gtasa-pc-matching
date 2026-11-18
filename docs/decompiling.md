@@ -3464,6 +3464,16 @@ out closer to the original's order with an empty precompiled header, 102 wholly 
 the original's header held, and which of its classes were declared in it, decides the rest of the order (Clock.cpp's
 two), so a build with an empty one gets the order right only where the file's definitions are close together.
 
+`build.py --pch` (off by default, a measurement only) compiles every game file of cl 13 that way, one empty header made
+by `/Yc` per set of flags and language, `/FI` and `/Yu` of it for each file; the tools it runs, and any run with
+`GTASA_PCH=1` set (`try-func.py`, `rank-drafts.py`), do the same, and the flags are in each object's cache key;
+`data-coverage.py` reads the objects of the last link, so after `build.py --pch` it measures them (with `build/doesnt-match`
+moved aside, as that build doesn't match). Measured on c67ed16bf (2026-11-18, hd48): the code of every function is the same but for three
+count-fragile ones, 51a740, 52fe10 and 5f8180, whose tie-breaks follow symbol numbers (TaskCarUtils.cpp's labels come
+out 2 higher); 141 more `.bss` sections match where the original has them (104 to 245, 0x2b7 to 0x3aa6f bytes);
+`.data` and `.rdata` don't change; of the 296 game `.bss` sections config/data/ places, only PlayerSkin.cpp's (c3f03c)
+changes order, and its two definitions swapped give the original's order with and without a precompiled header.
+
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
 build's map (a static's by its `__local_` name). `--explain` lays out the original's `.bss` of the file, with asm/'s
