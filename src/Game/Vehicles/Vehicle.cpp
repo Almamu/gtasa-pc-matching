@@ -6252,7 +6252,9 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                     }
 
                     // FAKEMATCH (#1691): the original inlines the operators of the player's sound position below,
-                    // which cl only does with the test in a local (or compared `== true`)
+                    // which cl only does with the test in a local (or compared `== true`). The DWARF has no such
+                    // local: libGTASA's 4481 is `if((bPlayCollisionSound) && !pEntity8->GetIsTypePed())` (only the
+                    // bracket gives its columns), and that test here calls the operators (283 bytes off)
                     bool8 bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
                     if (bDoSound)
                     {
