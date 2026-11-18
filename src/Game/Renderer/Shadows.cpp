@@ -623,7 +623,7 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
                                        float ShadowFrontX, float ShadowFrontY, float ShadowSideX, float ShadowSideY)
 {
     CVector ShadowPos;
-    ((CPed *)pPed)->GetBonePosition(ShadowPos, 0, false);
+    ((CPed *)pPed)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
     if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
@@ -663,7 +663,7 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
 
     CVector ShadowPos = pPhysical->GetPosition();
     if (pPhysical->GetIsTypePed())
-        ((CPed *)pPhysical)->GetBonePosition(ShadowPos, 0, false);
+        ((CPed *)pPhysical)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
 
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
@@ -818,7 +818,7 @@ void CShadows::RenderStoredShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet((RwRenderState)30, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
     for (Int32 ShadowNum = 0; ShadowNum < ShadowsStoredToBeRendered; ShadowNum++)
@@ -979,7 +979,7 @@ void CShadows::RenderStaticShadows(bool renderAdditive)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet((RwRenderState)30, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
     for (Int32 C = 0; C < 48; C++)
