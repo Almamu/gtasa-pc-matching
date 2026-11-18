@@ -1,9 +1,11 @@
 # 2026-11-18: hd56, `.rdata`'s leftovers placed (#2746)
 
 **Done:**
-- Five more RenderWare files have their RCS id, with their `.rdata` row moved back to the id's address (hd47's next):
-  d3d9vertexdeclaration.c, D3D9pipe.c, d3d92drend.c, rwstring.c and nodeD3D9SubmitNoLight.c. Their labels of
-  `config/labels/` now count from the id's row.
+- Nine more RenderWare files have their RCS id (hd47's next). Five have their `.rdata` row moved back to the id's
+  address, as the row was their own section's (d3d9vertexdeclaration.c, D3D9pipe.c, d3d92drend.c, rwstring.c,
+  nodeD3D9SubmitNoLight.c; their labels of `config/labels/` now count from the id's row); four get a row of their own
+  for the id ahead of the row they had, which was a COMDAT constant's (`__real@...`: rtquat.c, bamatrix.c,
+  palquant.c, baresamp.c).
 - `data-rows.py rdata` placed 21 more sections: the EH tables of eight dual functions (41c760, 444530, 445c30,
   45cea0, 4650f0, 46af50, 470150, 49ca50) and of 6513a0 (matched since), the section at 86f0ec, and eleven files' own
   sections it had refused as their source mentions NONMATCHING in a comment (Building.cpp, carai.cpp, script9.cpp,
@@ -12,14 +14,14 @@
 - `data-rows.py` takes dual and equivalent functions' tables (they're placed in every build, `build.read_placed`), and
   a draft is a `#if`/`#ifdef` on NONMATCHING, not the word. `build.ready_object` skips a table's row in a link that
   leaves its function out (make-patch.py's trials), whose padding keeps the room.
-- `git ls-files asm/` 575 to 553; `asm/rdata` 233,561 bytes of text to 219,253, 142 files
-  to 120; data-coverage.py's `.rdata` in asm 0x8265 to 0x7d5b bytes.
+- `git ls-files asm/` 566 to 540 (on main with #3303 and #3304); `asm/rdata` 230,574 bytes of text to 213,821, 140
+  files to 114; data-coverage.py's `.rdata` in asm 0x6d54 to 0x6742 bytes.
 
 **Learned:**
-- Four of the RCS-id files don't match with the id first: rtquat.c, bamatrix.c, palquant.c and baresamp.c (their first
-  constant isn't where the exe has it after the id: zeros come out there), and d3d9vertexshaderutils.c's
-  `D3D9IdentityMatrix` lands at +0x58, where the exe has it 16-aligned at +0x60. They keep their rows and their ids
-  stay asm; stdkey.c's four ids aren't next to its `.rdata` row (874e64), so moving that row can't reach them.
+- A row moved to the id only works where it's the file's own section: rtquat.c's and the others' first rows are
+  `__real@` COMDATs, which the move left unplaced (zeros where they were). d3d9vertexshaderutils.c's
+  `D3D9IdentityMatrix` comes out at +0x58 after the id, where the exe has it 16-aligned at +0x60, so its id stays
+  asm; stdkey.c's four ids aren't next to its `.rdata` row (874e64), so moving that row can't reach them.
 - What `.rdata` still has in asm: strings no object defines (0x419a: the animation names' and the like, most likely
   needing the `.data` tables that point at them defined first), the dump's IAT and the delay-load names (imports.py, #3304), the
   Windows Media Format SDK's GUIDs and `g_wszWM*` strings (85f440-86010c), rpmatfx.c's own section (a real draft) and
