@@ -131,7 +131,8 @@ def main():
     matching = set()
     for row in build.read_rows(build.MATCHED):
         stems[row["source"].replace("/", "_").rsplit(".", 1)[0]] = row["source"]
-        if row["status"] == build.MATCHING:
+        # dual and equivalent functions are placed in every build too (build.read_placed), so their tables can be
+        if row["status"] in (build.MATCHING, build.DUAL, build.EQUIVALENT):
             matching.add((row["source"], row["symbol"]))
     placed_sources = {source for source, _ in matching}
     if "--aliases" in sys.argv:

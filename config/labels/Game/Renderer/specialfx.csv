@@ -565,3 +565,6 @@ unk_c8042c,__placed_dc803e8,68
 unk_c80430,__placed_dc80430,0
 unk_c80434,__placed_dc80434,0
 color,__placed_dc80444,0
+unk_8729b0,__placed_d8729b0,0
+unk_8729b4,__placed_d8729b0,4
+unk_8729b8,__placed_d8729b0,8

@@ -1,5 +1,6 @@
 address,source,symbol,size,fill
 8717a8,src/Game/Renderer/specialfx.cpp,__real@3c75c290,4,00
+8729b0,src/Game/Renderer/specialfx.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 8729bc,src/Game/Renderer/specialfx.cpp,??_C@_04KNCIGIPG@Done?$AA@,8,00
 8729c4,src/Game/Renderer/specialfx.cpp,??_C@_09DKPGJBDG@diamond_3?$AA@,12,00
 8729d0,src/Game/Renderer/specialfx.cpp,??_C@_04JPGOCGNA@hoop?$AA@,8,00

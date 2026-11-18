@@ -3413,7 +3413,11 @@ in the function's section after its code (8804 references), so they're placed al
   about 260,000. What's left: strings no object defines (0x41a1, RenderWare's `@(#)$Id` strings most of them), the
   Windows Media Format SDK's GUIDs (`WMT_*`, `IID_IWM*`, 0x8f0: no `wmvcore.lib` in `deps/`), the import tables
   (0x140d, which `imports.py` writes since, but for the dump's IAT), EH tables of dual and equivalent functions (14), 10 files' own sections in sources
-  with drafts, and data IDA gave no name.
+  with drafts, and data IDA gave no name. Since (hd56): `data-rows.py` takes dual and equivalent functions' EH tables
+  (placed in every build), which with hd57's draft test placed nine tables and nineteen files' own sections; nine
+  more RenderWare files have their RCS id. What's left in asm: strings no object defines, the WMF SDK's data, the
+  import tables' IAT and delay names, rpmatfx.c's draft section, CollisionPlugin.cpp's table, and the ids of
+  d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60) and stdkey.c.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
   whose data is around it.
 

@@ -23636,12 +23636,14 @@ rdata/00859ef8_unk_859ef8.asm
 rdata/00859f04_unk_859f04.asm
 rdata/00859f10_unk_859f10.asm
 rdata/00859f20_unk_859f20.asm
+rdata/00859f2c.asm
 rdata/00859f30_a_txd_0.asm
 rdata/00859f84_unk_859f84.asm
 rdata/0085a0c4_unk_85a0c4.asm
 rdata/0085a198_vt__CEventLeaderEnteredCarAsDriver.asm
 rdata/0085a1dc_7CTaskSimpleSay__6B.asm
 rdata/0085a320_unk_85a320.asm
+rdata/0085a32c.asm
 rdata/0085a334_7CTaskSimpleTogglePedThreatScanner__6B.asm
 rdata/0085a358_7CTaskComplexDiveFromAttachedEntityAndGetUp__6B.asm
 rdata/0085a384_7CEntitySeekPosCalculatorRadiusAngleOffset__6B.asm
@@ -23771,6 +23773,7 @@ rdata/0086db48_vt__CTask_86DB48.asm
 rdata/0086e6b0_vmt_CEvent_86E6B0.asm
 rdata/0086e6f0_ZTV20CTaskComplexEnterCar.asm
 rdata/0086f0ec_unk_86f0ec.asm
+rdata/0086f0f8.asm
 rdata/0086f168_vt__CTaskSimpleHitFromBehind.asm
 rdata/0086f424_unk_86f424.asm
 rdata/0086f428_unk_86f428.asm
@@ -23869,10 +23872,8 @@ rdata/00874de8_a__IdRenderwareRw36activeRwsdkWorldBaworobj_c1.asm
 rdata/00874e28_a__IdRenderwareRw36activeRwsdkWorldBalight_c1.asm
 rdata/00874e64_unk_874e64.asm
 rdata/00874e98_a____IdRenderwareRw_0.asm
-rdata/00874ef8_D3D9VertexTypeSize.asm
 rdata/00874f50_a____IdRenderwareRw_1.asm
 rdata/00874fa0_a____IdRenderwareRw_2.asm
-rdata/00874fec_RwD3D9PrimConvTable.asm
 rdata/00875008_a____IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Nod_0.asm
 rdata/008750ec_a__IdRenderwareRw36activeRwsdkWorldBameshop_c1.asm
 rdata/00875130_a__IdRenderwareRw36activeRwsdkWorldPipeP2Bapipew_c.asm
@@ -23891,6 +23892,7 @@ rdata/00882d90.asm
 rdata/00882de4_unk_882de4.asm
 rdata/00882df0_a____IdRenderwareDe_0.asm
 rdata/00882e90_a____IdRenderwareDe_1.asm
+rdata/00882eec_a____IdRenderwareDevRwsdkPluginHanimStdkey_c27.asm
 rdata/00882f2c_unk_882f2c.asm
 rdata/00882f30_a____IdRenderwareDe_2.asm
 rdata/00882fb0_a____IdRenderwareRw_8.asm
@@ -23905,9 +23907,9 @@ rdata/008845f0_a__IdRenderwareRw36_8.asm
 rdata/00884634_unk_884634.asm
 rdata/00884638_a__IdRenderwareRw36_9.asm
 rdata/00884674_aCoreBuiltAtSep420030.asm
+rdata/0088469c_a__IdRenderwareRw3_10.asm
 rdata/008846f0_a____IdRenderwareDe_5.asm
 rdata/00884840_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d92drend.asm
-rdata/00884888_unk_884888.asm
 rdata/008848a4.asm
 rdata/008848f0_RwD3D9ShadeModeConvTable.asm
 rdata/008849e8_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d9convrt.asm
@@ -23916,7 +23918,6 @@ rdata/00884c30_aD3d9_dll.asm
 rdata/00884c39_aC_1.asm
 rdata/00884c40_a__IdRenderwareRw3_11.asm
 rdata/00884f28_a__IdRenderwareRw3_21.asm
-rdata/00884f6a_nullString.asm
 rdata/00884f70_a__IdRenderwareRw36activeRwsdkSrcPlcoreBacolor_c1.asm
 rdata/00884fb8_a__IdRenderwareRw36activeRwsdkDriverCommonPalquant_c.asm
 rdata/00885000_unk_885000.asm
@@ -23924,7 +23925,6 @@ rdata/00885014_a__IdRenderwareRw3_22.asm
 rdata/00885050_unk_885050.asm
 rdata/00885058_a__IdRenderwareRw3_23.asm
 rdata/008850e8_a____IdRenderwareDe_7.asm
-rdata/0088513c_unk_88513c.asm
 rdata/00885154_a__IdRenderwareRw36activeRwsdkOsWinOsintf_c1.asm
 rdata/008852a8_a____IdRenderwareRw36activeRwsdkPluginMatfxRpmatfx_c.asm
 rdata/008852f0_unk_8852f0.asm

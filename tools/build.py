@@ -796,7 +796,12 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
     # a data section by a symbol of its own, which is then the object's own, as its functions are, or a function's
     # EH table by its function's, as its $T symbols are numbered through the file
     placed_data = {}
+    linked = {row["symbol"] for row in rows}
     for row in data:
+        if row["symbol"] in functions and row["symbol"] not in linked:
+            # a dual or equivalent function's table, in a link that leaves the function out (make-patch.py's trials):
+            # the script's padding keeps its room, and the link doesn't match anyway
+            continue
         if row["symbol"] in functions:
             found = [i for i, s in enumerate(obj.sections) if s["name"] == coff.TABLE
                      and s["parent"] == functions[row["symbol"]]]

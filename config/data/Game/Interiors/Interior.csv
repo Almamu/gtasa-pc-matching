@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+866d08,src/Game/Interiors/Interior.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 866d14,src/Game/Interiors/Interior.cpp,__real@c1700000,4,00
 894414,src/Game/Interiors/Interior.cpp,??1Interior_c@@QAE@XZ,36,00
 894438,src/Game/Interiors/Interior.cpp,??0Interior_c@@QAE@XZ,36,00
