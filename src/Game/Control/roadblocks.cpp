@@ -1104,6 +1104,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 // SCRIPT`) that an outer test reaches, lying right after the Width arm at `order regs`, merged into the store before the
 // script road block. That needs the same placement no form here gives: a store per outer test lays each copy right
 // after its test.
+// (hd29, 2026-11-18) The outer test negated, `!m_nChanceOnRoadBlock || !FindPlayerVehicle(-1, false)`, with the store
+// in its arm and the dynamic part after it, gives this text's bytes exactly (74 lines, 0x952) in eight shapes: an
+// if/else; the arm ending in `goto` to a label at the script road block; the arm a bare `goto` to the store in an
+// `if (0)` block after the loop, or after the dynamic part with a `goto` over it; the store as the unbraced then-arm;
+// the dynamic part ending in a `goto` to the script label; and `!(a && b)`. None leaves a store copy after the Width
+// arm: the output is the same byte for byte.
 #ifdef NONMATCHING
 void CRoadBlocks::GenerateRoadBlocks()
 {
