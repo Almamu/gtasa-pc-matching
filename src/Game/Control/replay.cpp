@@ -2,6 +2,7 @@
 // Game/Core/player.cpp in config/functions.csv, but they sit between remote.cpp and restart.cpp, as replay.cpp would.
 #include <new>
 #include <string.h>
+#include "../Core/Camera.h"
 #include "replay.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/AnimBlendAssocGroup.h"
@@ -13,7 +14,6 @@
 #include "../Clothes/clothes.h"
 #include "../Collision/Collision.h"
 #include "../Control/entryexits.h"
-#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -58,33 +58,9 @@
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing names the packet
 // types to give their order.
 
-// What these globals are isn't known, so they keep their labels
-extern uint8 unk_97fb7c[8];  // each buffer's state: 0 unused, 1 full, 2 being recorded
-extern uint32 unk_a43240;  // CReplay::Display's frame counter
-extern CAddressInReplayBuffer unk_97fb64;  // where playback reads, as CReplay::Record is where recording writes
-extern uint32 unk_97fb00, unk_97fb04, unk_97fb08, unk_97fb0c, unk_97faf4, unk_97fad0;
-extern bool unk_97facc;  // TriggerPlayback asks FinishPlayback to load the scene at the three floats below
-// what StoreStuffInMem keeps, and RestoreStuffFromMem puts back
-extern uint32 unk_97fb60, unk_97fb5c, unk_97fb58, unk_97fb54, unk_97fb50, unk_97fb4c, unk_97fb48, unk_97fb44;
-extern float unk_97fb3c, unk_97fb38, unk_97fb34;
-extern uint8 unk_97faef, unk_97faee;
-extern Int16 unk_97faec, unk_97fae8;
-extern float unk_97fae4;
-extern Int32 unk_97fab4, unk_97fab0, unk_97faac, unk_97faa8, unk_97fa7c, unk_97fa80[10];
-extern Int32 unk_97fa78, unk_97fa74, unk_97fa70, unk_97fa6c, unk_97fa68;
-extern uint8 unk_97fab8;  // CGame::currArea, kept by TriggerPlayback
-extern Int32 unk_97fabc;  // the radio station, kept by TriggerPlayback
-extern float unk_97fac8, unk_97fac4, unk_97fac0;  // where FinishPlayback loads the scene, kept by TriggerPlayback
-extern uint8 unk_97fb30;  // TriggerPlayback's first four arguments
-extern float unk_97fb2c, unk_97fb28, unk_97fb24;
-extern uint32 unk_97fb40;  // when Update last recorded a frame
-// ProcessLookAroundCam's: the camera's distance, pitch and heading from the point at unk_97f678, and something that
-// turns the look-around camera off
-extern float unk_97fad4, unk_97fad8, unk_97fadc;
-extern bool8 unk_97f66d;
 extern bool8 unk_c3efab;
 extern bool8 unk_b6ec20;
-extern float unk_97f670, unk_97f674, unk_97f678;  // what the replay camera looks at, z first
+extern uint32 unk_a43240;  // CReplay::Display's frame counter
 
 void sub_721d30();
 void ApplyPanelDamageToCar(uint32, CAutomobile *, bool);
@@ -93,13 +69,52 @@ CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *pClump, CAnim
                                                           float *pBlendVal2nd);
 CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation(RpClump *pClump);
 
+// The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no
+// initialiser last defined first (decompiling.md, "The order of a file's .bss"). What the globals with labels are isn't
+// known, so they keep them; the unk_ ones nothing refers to are only where the original has bytes nothing names.
+uint32 unk_a4308c[3] = {0};
 uint8 CReplay::Mode;
 bool CReplay::bReplayEnabled = true;
-bool CReplay::bAllowLookAroundCam;
-bool CReplay::bPlayingBackFromFile;
-uint8 *CReplay::pStoredCam;
-CAddressInReplayBuffer CReplay::Record;
 uint8 CReplay::Buffers[8][100000];
+uint8 unk_97fb7c[8];  // each buffer's state: 0 unused, 1 full, 2 being recorded
+CAddressInReplayBuffer CReplay::Record;
+CAddressInReplayBuffer unk_97fb64;  // where playback reads, as CReplay::Record is where recording writes
+// what StoreStuffInMem keeps, and RestoreStuffFromMem puts back
+uint32 unk_97fb60, unk_97fb5c, unk_97fb58, unk_97fb54, unk_97fb50, unk_97fb4c, unk_97fb48, unk_97fb44;
+uint32 unk_97fb40;  // when Update last recorded a frame
+float unk_97fb3c, unk_97fb38, unk_97fb34;
+uint8 unk_97fb30;  // TriggerPlayback's first four arguments
+float unk_97fb2c, unk_97fb28, unk_97fb24;
+uint32 unk_97fb10[5];
+uint32 unk_97fb0c, unk_97fb08, unk_97fb04, unk_97fb00;
+uint32 unk_97fafc;
+uint8 *CReplay::pStoredCam;
+uint32 unk_97faf4;
+uint32 unk_97faf0;
+uint8 unk_97faef, unk_97faee;
+Int16 unk_97faec;
+Int16 unk_97fae8;
+float unk_97fae4;
+bool CReplay::bPlayingBackFromFile;
+bool CReplay::bAllowLookAroundCam;
+// ProcessLookAroundCam's: the camera's distance, pitch and heading from the point at unk_97f678, and something that
+// turns the look-around camera off
+float unk_97fadc, unk_97fad8, unk_97fad4;
+uint32 unk_97fad0;
+bool unk_97facc;  // TriggerPlayback asks FinishPlayback to load the scene at the three floats below
+float unk_97fac8, unk_97fac4, unk_97fac0;  // where FinishPlayback loads the scene, kept by TriggerPlayback
+Int32 unk_97fabc;  // the radio station, kept by TriggerPlayback
+uint8 unk_97fab8;  // CGame::currArea, kept by TriggerPlayback
+Int32 unk_97fab4, unk_97fab0, unk_97faac, unk_97faa8;
+Int32 unk_97fa80[10];
+Int32 unk_97fa7c, unk_97fa78, unk_97fa74, unk_97fa70, unk_97fa6c, unk_97fa68;
+int32 CReplay::m_PedPoolConversion[140];
+int32 CReplay::m_VehiclePoolConversion[110];
+uint32 unk_97f67c;
+float unk_97f678, unk_97f674, unk_97f670;  // what the replay camera looks at, z first
+bool8 unk_97f66d;
+bool8 unk_97f66c;
+uint32 unk_97f668;
 // Copying it here is what emits CPlayerInfo's and CPlayerPedData's implicit operator=s (45def0 and 45c4b0), both
 // moved in the cracked exe. CPlayerInfo's is equivalent: it differs only in base and index swapped in m_skinName's copy
 // loop (45e1b6). It isn't dual (solo35, checked again by hd19 on 2026-11-18): Steam's 462910 (certain) copies a byte at
@@ -112,8 +127,6 @@ uint8 CReplay::Buffers[8][100000];
 // (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original
 // (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;
-int32 CReplay::m_PedPoolConversion[140];
-int32 CReplay::m_VehiclePoolConversion[110];
 
 void PrintElementsInPtrList()
 {

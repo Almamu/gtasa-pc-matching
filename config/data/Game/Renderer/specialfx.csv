@@ -19,3 +19,7 @@ address,source,symbol,size,fill
 8a1bbc,src/Game/Renderer/specialfx.cpp,?BeforeConstructRenderList@CMirrors@@SAXXZ,36,00
 8d5e44,src/Game/Renderer/specialfx.cpp,?unk_8d5e44@?1??Render@C3dMarker@@QAEXXZ@4EA,4,00
 8d5e48,src/Game/Renderer/specialfx.cpp,?Size@?BH@??Render@CBrightLights@@SAXXZ@4MA,8,00
+c803e8,src/Game/Renderer/specialfx.cpp,?MatLTM@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4VCMatrix@@A,72,00
+c80430,src/Game/Renderer/specialfx.cpp,?$S34@?1??AddWeaponStreak@CSpecialFX@@SAXH@Z@4IA,4,00
+c80434,src/Game/Renderer/specialfx.cpp,?DirectL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,16,00
+c80444,src/Game/Renderer/specialfx.cpp,?AmbientL@?1??Render@C3dMarkers@@SAXXZ@4URwRGBAReal@@A,20,00

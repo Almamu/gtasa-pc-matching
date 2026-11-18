@@ -79,8 +79,6 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
     int8 MissileFrequencyIndex;
     float fEventVolume = (float)m_pAudioEventVolumes[AudioEvent];
 
-    // banks 143 (SND_BANK_GENRL_WEAPONS) in slot 5 and 138 (SND_BANK_GENRL_VEHICLE_GEN) in slot 19; sounds 68
-    // (SND_GENRL_WEAPONS_ROCKET_LAUNCH) and 26 (SND_GENRL_VEHICLE_GEN_THRUST)
     switch (WeaponType)
     {
     case WEAPONTYPE_ROCKET:
@@ -89,25 +87,27 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
 
         m_nLastMissileFrequencyIndex = MissileFrequencyIndex;
 
-        if (!AEAudioHardware.IsSoundBankLoaded(143, 5))
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
         {
             if (!AudioEngine.IsLoadingTuneActive())
-                AEAudioHardware.LoadSoundBank(143, 5);
+                AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
             return;
         }
 
-        ScratchSound.Initialise(5, 68, this, pParentPhysical->GetPosition(), fEventVolume - 8.0f, 3.0f,
+        ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_ROCKET_LAUNCH, this,
+                                pParentPhysical->GetPosition(), fEventVolume - 8.0f, 3.0f,
                                 gfRocketFrequencyVariations[MissileFrequencyIndex], 1.0f, 0, 0x80, 0.02f, 0);
         ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
         AESoundManager.RequestNewSound(&ScratchSound);
 
-        if (!AEAudioHardware.IsSoundBankLoaded(138, 19))
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
         {
-            AEAudioHardware.LoadSoundBank(138, 19);
+            AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN);
             return;
         }
 
-        ScratchSound.Initialise(19, 26, this, pParentPhysical->GetPosition(), fEventVolume, 3.0f,
+        ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_THRUST, this,
+                                pParentPhysical->GetPosition(), fEventVolume, 3.0f,
                                 gfRocketFrequencyVariations[MissileFrequencyIndex] * 1.25f, 1.0f, 0, 0x80, 0.02f, 0);
         ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
         AESoundManager.RequestNewSound(&ScratchSound);

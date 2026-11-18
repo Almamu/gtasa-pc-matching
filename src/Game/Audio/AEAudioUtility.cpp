@@ -15,9 +15,10 @@ int gScriptBanksLookup[30] = {352, 310, 296, 291, 242, 291, 222, 209, 291, 167, 
 
 float CAEAudioUtility::m_sfLogLookup[50][2];
 
-// Placeholders: Android asks its OS layer for the time
+// Placeholders: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
+// precompiled header lays out the last defined first
+uint64 unk_b610f8;
 LARGE_INTEGER Frequency;
-extern uint64 unk_b610f8;
 
 Int32 CAEAudioUtility::GetRandomNumberInRange(Int32 Min, Int32 Max)
 {

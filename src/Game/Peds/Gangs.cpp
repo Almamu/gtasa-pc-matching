@@ -7,6 +7,7 @@
 #include "../Core/Camera.h"
 
 CGangInfo CGangs::Gang[10];
+bool CGangs::GangAttackWithCops[10];
 
 void CGangs::SetWillAttackPlayerWithCops(ePedType pedType, bool b)
 {

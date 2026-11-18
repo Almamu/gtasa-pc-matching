@@ -883,3 +883,12 @@ unk_8d24e0,__placed_d8d24e0,0
 unk_8d24e4,__placed_d8d24e4,0
 unk_8d24e8,__placed_d8d24e8,0
 unk_8d24ec,__placed_d8d24ec,0
+unk_c0bc08,__placed_dc0bc08,0
+unk_c0bc10,__placed_dc0bc08,8
+_ZN10CPlayerPed39bHasDisplayedPlayerQuitEnterCarHelpTextE,__placed_dc0bc08,13
+unk_c0bc18,__placed_dc0bc08,16
+unk_c0bc1c,__placed_dc0bc08,20
+unk_c0bc20,__placed_dc0bc08,24
+unk_c0bc24,__placed_dc0bc08,28
+unk_c0bc28,__placed_dc0bc08,32
+unk_c0bc2c,__placed_dc0bc08,36

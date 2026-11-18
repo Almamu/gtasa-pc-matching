@@ -64,8 +64,28 @@ Int16 CAEPedSpeechAudioEntity::s_nCJWellDressed;
 
 Int32 tempTimeOffset;
 
+// PC reads these from data where Android has constants (their names aren't known), defined here as the original's
+// .data has them, between the speech tables and the ped type names:
+// the event volume added for a front end or forced-audible say (3)
+float unk_8c80e8 = 3.0f;
+// the speech volumes and roll-offs: the front end and forced-audible volume (3), and the roll-off with and without
+// the player in a vehicle (3, 2)
+float unk_8c80ec = 3.0f;
+float unk_8c80f0 = 3.0f;
+float unk_8c80f4 = 2.0f;
+// CJ's mood thresholds: the clothes respect and fashion budget for dressing well (650, 10000), and the fat and
+// fat-over-muscle margin for being fat (600, 200)
+float unk_8c80f8 = 650.0f;
+float unk_8c80fc = 10000.0f;
+float unk_8c8100 = 600.0f;
+float unk_8c8104 = 200.0f;
+
 const char *aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN",  "PED_TYPE_EMG", "PED_TYPE_PLAYER",
                                                 "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"};
+
+// the volumes GetSpeechContextVolumeOffset reads where Android has constants: the CJ strains' quiet ends, then the
+// stomach rumble, drowning and breathing
+float unk_8c8120[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
 CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 {
@@ -83,9 +103,6 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
     m_fEventVolume = -100.0f;
     m_LastUsedGlobalSpeechContext = -1;
 }
-
-// 3.0f: a global here, where Android has the constant (its name isn't known)
-extern float unk_8c80e8;
 
 // FAKEMATCH (#2598): the probability and event tests are two ifs, where libGTASA's line 235 has Android's one ||. The
 // || return's block is laid out last, just before
@@ -786,13 +803,6 @@ void CAEPedSpeechAudioEntity::EnableAllPedSpeech()
 {
     s_bAllSpeechDisabled = false;
 }
-
-// PC reads CJ's mood thresholds from data where Android has constants: the clothes respect and fashion budget for
-// dressing well (650, 10000), and the fat and fat-over-muscle margin for being fat (600, 200)
-extern float unk_8c80f8;
-extern float unk_8c80fc;
-extern float unk_8c8100;
-extern float unk_8c8104;
 
 // The base mood gets its value in each arm of the mission-passed test, the mood its fallback in the switch's default,
 // and PC's case bodies run calm, wanted 4+, wanted 2-3, mission passed (Android's order has wanted 2-3 second)
@@ -1720,12 +1730,6 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
     }
 }
 
-// PC reads the speech volumes and roll-offs from data where Android has constants: the front end and forced-audible
-// volume (3), and the roll-off with and without the player in a vehicle (3, 2)
-extern float unk_8c80ec;
-extern float unk_8c80f0;
-extern float unk_8c80f4;
-
 // the failed request's branch returns, and so does the m_pGameEntity block after it: that loads -1 into edi after
 // RequestNewSound, as the original does
 void CAEPedSpeechAudioEntity::PlayLoadedSound()
@@ -1919,9 +1923,6 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
     }
 }
 
-// PC reads the volumes from this table where Android has constants: the CJ strains' quiet ends, then the stomach
-// rumble, drowning and breathing
-extern float unk_8c8120[5];
 // the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
 extern float unk_b61c14;
 extern float unk_b61c18;

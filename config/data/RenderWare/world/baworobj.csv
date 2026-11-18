@@ -1,0 +1,2 @@
+address,source,symbol,size,fill
+c92554,src/RenderWare/world/baworobj.c,__rpLightTieFreeList,80,00

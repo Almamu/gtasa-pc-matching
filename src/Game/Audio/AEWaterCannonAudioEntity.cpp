@@ -13,7 +13,9 @@
 #include "../Core/Camera.h"
 
 // The sounds' settings: Android has them as constants, and this build as data
-extern "C" float unk_8cc278, unk_8cc27c, unk_8cc280, unk_8cc284, unk_8cc288, unk_8cc28c, unk_8cc290, unk_8cc294, unk_8cc298;
+extern "C" float unk_8cc278 = 6.0f, unk_8cc27c = 1.78f, unk_8cc280 = 2.0f;
+extern "C" float unk_8cc284 = -9.0f, unk_8cc288 = 0.5f, unk_8cc28c = 2.0f;
+extern "C" float unk_8cc290 = -3.0f, unk_8cc294 = 1.0f, unk_8cc298 = 2.0f;
 
 void CAEWaterCannonAudioEntity::Initialise(CWaterCannon *pWaterCannon)
 {
