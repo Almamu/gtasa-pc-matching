@@ -33,7 +33,7 @@ name,label
 ?ms_dirName@CFileMgr@@0PADA,_ZN8CFileMgr10ms_dirNameE
 ?push_back@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QAEXABQAUtUserTrackInfo@@@Z,sub_4f4620
 ?readSaUtraxDat@CUserTracksStuff@@QAE_NXZ,_readSaUtraxDat
-?sub_4f35f0@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,sub_4f35f0
+?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,sub_4f35f0
 ?unloadQuickTime@@YAXXZ,_unloadQuickTime
 ?unloadWmvcore@@YAXXZ,_unloadWmvcore
 ?writeSaUtraxDat@CUserTracksStuff@@QAEHPADPAV?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@HPAHH@Z,_writeSaUtraxDat

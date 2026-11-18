@@ -343,7 +343,7 @@ static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
 
 // The file's tuning values, with Android's names and this build's values. Those that are worked out from others are
 // set at startup by the file's static initializers (84ce30 to 84d310, in Game/Static initializers). Ranges Android
-// doesn't have keep placeholder names, from the addresses of their values and of the range
+// doesn't have are named after their neighbours in the DWARF's order (each says so)
 static float AE_VOLUME_TWEAK = 0.0f;
 static float AE_FADE_OUT_IDLE_STEP = 0.05f;
 static float AE_FADE_IN_IDLE_STEP = 0.1f;
@@ -358,8 +358,10 @@ static float AE_DUMMY_IDLE_MIN_VOL = -3.0f;
 static float AE_DUMMY_IDLE_MAX_VOL = 0.0f;
 static float AE_DUMMY_IDLE_VOL_RANGE = AE_DUMMY_IDLE_MAX_VOL - AE_DUMMY_IDLE_MIN_VOL;
 // unused: nothing reads these, and Android has nothing there
-static float unk_8cbc04 = 1.5f;
-static float unk_8cbc08 = 0.05f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc04)
+static float AE_DUMMY_IDLE_UNUSED_1 = 1.5f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc08)
+static float AE_DUMMY_IDLE_UNUSED_2 = 0.05f;
 static float AE_DUMMY_REV_MIN_FREQ = 0.9f;
 static float AE_DUMMY_REV_MAX_FREQ = 1.5f;
 static float AE_DUMMY_REV_FREQ_RANGE = AE_DUMMY_REV_MAX_FREQ - AE_DUMMY_REV_MIN_FREQ;
@@ -367,13 +369,18 @@ static float AE_DUMMY_REV_MIN_VOL = -4.5f;
 static float AE_DUMMY_REV_MAX_VOL = 0.0f;
 static float AE_DUMMY_REV_VOL_RANGE = AE_DUMMY_REV_MAX_VOL - AE_DUMMY_REV_MIN_VOL;
 // unused: nothing reads these, and Android has nothing there
-static float unk_8cbc18 = 1.5f;
-static float unk_8cbc1c = 0.05f;
-static float unk_8cbc20 = 0.08f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc18)
+static float AE_DUMMY_REV_UNUSED_1 = 1.5f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc1c)
+static float AE_DUMMY_REV_UNUSED_2 = 0.05f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc20)
+static float AE_DUMMY_REV_UNUSED_3 = 0.08f;
 // UpdateGasPedalAudio's steps, which Android has as literals. They sit where Android's unused
 // AE_CAR_ENGINE_IN_AIR_STEP_UP and AE_CAR_ENGINE_IN_AIR_STEP_DOWN would be, which is unconfirmed
-static float unk_8cbc24 = 0.09f;
-static float unk_8cbc28 = 0.07f;
+// real name unknown: the DWARF's name at this place in its declaration order, unconfirmed; UpdateGasPedalAudio's step up (was unk_8cbc24)
+static float AE_CAR_ENGINE_IN_AIR_STEP_UP = 0.09f;
+// real name unknown: the DWARF's name at this place in its declaration order, unconfirmed; UpdateGasPedalAudio's step down (was unk_8cbc28)
+static float AE_CAR_ENGINE_IN_AIR_STEP_DOWN = 0.07f;
 static float AE_DUMMY_ID_ROLL_OFF = 2.0f;
 static float AE_DUMMY_CRZ_ROLL_OFF = 2.0f;
 static float AE_PLAYER_AC_ROLL_OFF = 2.0f;
@@ -386,11 +393,15 @@ static float AE_NITRO_VOLUME_BOOST = 3.0f;
 static float AE_NITRO_FREQ_BOOST = 0.12f;
 static Int16 AE_FULL_ACCEL_MIN_THRESHOLD = 150;
 // unused: nothing reads these (Android's unused AE_FULL_ACCEL is around here, which is unconfirmed)
-static Int32 unk_8cbc58 = 255;
-static Int32 unk_8cbc5c = 220;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc58)
+static Int32 AE_FULL_ACCEL_UNUSED_1 = 255;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbc5c)
+static Int32 AE_FULL_ACCEL_UNUSED_2 = 220;
 static float AE_PLAYER_AC_BASE_FREQ = 1.0f;
-static float unk_8cbc64 = 1.25f;
-static float unk_b6ba30 = unk_8cbc64 - AE_PLAYER_AC_BASE_FREQ;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbc64)
+static float AE_PLAYER_AC_MAX_FREQ = 1.25f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b6ba30)
+static float AE_PLAYER_AC_FREQ_RANGE = AE_PLAYER_AC_MAX_FREQ - AE_PLAYER_AC_BASE_FREQ;
 static float AE_PLAYER_AC_BASE_VOL = -2.0f;
 static float AE_PLAYER_AC_MAX_VOL = 0.0f;
 static float AE_PLAYER_AC_VOL_RANGE = AE_PLAYER_AC_MAX_VOL - AE_PLAYER_AC_BASE_VOL;
@@ -419,9 +430,12 @@ static float AE_PLAYER_CRZ_SINGLE_GEAR_FREQ = AE_PLAYER_AC_SINGLE_GEAR_FREQ;
 static float AE_PLAYER_OFF_BASE_FREQ = 0.75f;
 static float AE_PLAYER_OFF_MAX_FREQ = 1.25f;
 static float AE_PLAYER_OFF_FREQ_RANGE = AE_PLAYER_OFF_MAX_FREQ - AE_PLAYER_OFF_BASE_FREQ;
-static float unk_8cbc9c = -2.0f;
-static float unk_8cbca0 = -1.0f;
-static float unk_b6ba60 = unk_8cbca0 - unk_8cbc9c;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbc9c)
+static float AE_PLAYER_OFF_BASE_VOL = -2.0f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbca0)
+static float AE_PLAYER_OFF_MAX_VOL = -1.0f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b6ba60)
+static float AE_PLAYER_OFF_VOL_RANGE = AE_PLAYER_OFF_MAX_VOL - AE_PLAYER_OFF_BASE_VOL;
 static float AE_PLAYER_REV_BASE_FREQ = 1.0f;
 static float AE_PLAYER_REV_BASE_VOL = -4.0f;
 static float AE_PLAYER_REV_MAX_VOL = 0.0f;
@@ -434,7 +448,8 @@ static float AE_MAX_ACC_SLIDE_FREQ = 0.25f;
 static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
 // unused: nothing reads it, and Android has nothing there
-static Int32 unk_8cbcc4 = 1000;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbcc4)
+static Int32 AE_AC_LOOP_UNUSED = 1000;
 static Int16 AE_ACC_MAX_LOOP_RESTART_PERCENT = 80;
 static UInt32 AE_AC_REMEMBER_TIME = 1000;
 static float AE_MIN_ACC_SPEED = 0.1f;
@@ -470,11 +485,13 @@ static float AE_Z_OVER_SPEED_FREQ_RANGE = 0.15f;
 static float AE_MAX_Z_OVER_SPEED = 0.2f;
 static float AE_MIN_Z_OVER_SPEED = -0.2f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbd48 = 0.2f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbd48)
+static float AE_Z_OVER_SPEED_UNUSED = 0.2f;
 static Int16 TailRotorID = 14;
 static float AE_DUMMY_VEHICLE_VOLUME_REDUCTION = 1.5f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbd54 = 0.1f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbd54)
+static float AE_DUMMY_VEHICLE_UNUSED = 0.1f;
 static float AE_BICYCLE_TYRE_MIN_FREQ = 0.95f;
 static float AE_BICYCLE_TYRE_MAX_FREQ = 1.05f;
 static float AE_BICYCLE_TYRE_FREQ_RANGE = AE_BICYCLE_TYRE_MAX_FREQ - AE_BICYCLE_TYRE_MIN_FREQ;
@@ -493,11 +510,13 @@ static bool bNonDriveSkidOn = true;
 static float fSkiddingFactor = 1.0f;
 static float fSpinningFactor = 1.0f;
 static float fLockedFactor = 1.2f;
-static float unk_8cbd90 = 1.0f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbd90)
+static float fUnusedSkidFactor = 1.0f;
 static Int16 AE_VEHICLE_RAIN_MAX_COUNT = 3;
 static float AE_AIRCRAFT_FRONT_TO_REAR_LEAKAGE = 0.67f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbd9c = -10.0f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbd9c)
+static float AE_AIRCRAFT_UNUSED = -10.0f;
 static float AE_DUMMY_APACHE_VOLUME = 6.0f;
 static Int32 AE_MIN_STALL_SHORT_PLAYING_TIME = 25;
 static Int32 AE_MAX_STALL_SHORT_PLAYING_TIME = 75;
@@ -588,11 +607,13 @@ static float AE_TRAM_TRACK_MIN_FREQ = 0.8f;
 static float AE_TRAM_TRACK_FREQ_RANGE = AE_TRAM_TRACK_MAX_FREQ - AE_TRAM_TRACK_MIN_FREQ;
 static float AE_TRAM_ENGINE_VOLUME = 11.0f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbf34 = 3.0f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbf34)
+static float AE_TRAM_ENGINE_PLAYER_VOLUME_BOOST = 3.0f;
 static float AE_TRAM_TRACK_VOLUME = 10.0f;
 static float AE_TRAIN_BRAKE_MAX_VOLUME = 9.0f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbf40 = 0.6f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbf40)
+static float AE_TRAIN_BRAKE_UNUSED = 0.6f;
 static float AE_TRAIN_BRAKE_MIN_FREQUENCY = 0.68f;
 static float AE_TRAIN_BRAKE_MAX_FREQUENCY = 1.0f;
 static float AE_TRAIN_BRAKE_FREQUENCY_RANGE = AE_TRAIN_BRAKE_MAX_FREQUENCY - AE_TRAIN_BRAKE_MIN_FREQUENCY;
@@ -602,13 +623,17 @@ float gfCarriageFrequencyVariations[5] = {1.08f, 0.96f, 1.04f, 0.92f, 1.0f};
 static float AE_RC_HELI_MAX_VOL = -6.0f;
 static float AE_MAX_RC_ANGLE = 0.07f;
 // unused: nothing reads it, and Android has nothing there
-static float unk_8cbf70 = -0.02f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbf70)
+static float AE_RC_UNUSED = -0.02f;
 static float AE_RC_CAR_MIN_VOL = -8.0f;
 static float AE_RC_CAR_MAX_VOL = -5.0f;
 // unused: nothing reads these, and Android has nothing there
-static float unk_8cbf7c = 0.9f;
-static float unk_8cbf80 = 0.25f;
-static float unk_b6ba8c = AE_RC_CAR_MAX_VOL - AE_RC_CAR_MIN_VOL;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbf7c)
+static float AE_RC_CAR_UNUSED_1 = 0.9f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbf80)
+static float AE_RC_CAR_UNUSED_2 = 0.25f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b6ba8c)
+static float AE_RC_CAR_VOL_RANGE = AE_RC_CAR_MAX_VOL - AE_RC_CAR_MIN_VOL;
 static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
 // set at startup by sub_84d190, so this build keeps it after the file's other initialised data
@@ -623,11 +648,15 @@ static float AE_HOVERCRAFT_MAX_FREQ = 1.15f;
 static float AE_HOVERCRAFT_FREQ_RANGE = AE_HOVERCRAFT_MAX_FREQ - AE_HOVERCRAFT_MIN_FREQ;
 static float AE_HOVERCRAFT_ANGLE_FREQ_ADJUST = 0.15f;
 // unused: nothing reads these, and Android has nothing there
-static float unk_8cbfc0 = 0.05f;
-static float unk_8cbfc4 = -9.0f;
-static float unk_8cbfc8 = -9.0f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbfc0)
+static float AE_HOVERCRAFT_UNUSED_1 = 0.05f;
+// real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbfc4)
+static float AE_HOVERCRAFT_UNUSED_2 = -9.0f;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8cbfc8)
+static float AE_GOLFCART_MIN_VOL = -9.0f;
 static float AE_GOLFCART_MAX_VOL = -3.0f;
-static float unk_b6ba98 = AE_GOLFCART_MAX_VOL - unk_8cbfc8;
+// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b6ba98)
+static float AE_GOLFCART_VOL_RANGE = AE_GOLFCART_MAX_VOL - AE_GOLFCART_MIN_VOL;
 static float AE_GOLFCART_MIN_FREQ = 0.85f;
 static float AE_GOLFCART_MAX_FREQ = 1.2f;
 static float AE_GOLFCART_FREQ_RANGE = AE_GOLFCART_MAX_FREQ - AE_GOLFCART_MIN_FREQ;
@@ -1476,9 +1505,9 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle *pVehicle, Int32 nVehic
     }
 
     if (fAbsGas > *p_fVehicleGasPedalAudioRevs)
-        *p_fVehicleGasPedalAudioRevs = MIN(*p_fVehicleGasPedalAudioRevs + unk_8cbc24, fAbsGas);
+        *p_fVehicleGasPedalAudioRevs = MIN(*p_fVehicleGasPedalAudioRevs + AE_CAR_ENGINE_IN_AIR_STEP_UP, fAbsGas);
     else
-        *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - unk_8cbc28, fAbsGas);
+        *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - AE_CAR_ENGINE_IN_AIR_STEP_DOWN, fAbsGas);
 }
 
 float CAEVehicleAudioEntity::GetVehicleDriveWheelSkidValue(CVehicle *pVehicle, int32 WheelState,

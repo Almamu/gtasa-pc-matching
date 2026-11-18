@@ -42,7 +42,7 @@
 #include "General.h"
 
 // Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
-// `CTimer::GetTimeInMilliseconds() + unk_8c8148` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
+// `CTimer::GetTimeInMilliseconds() + AE_PS_CALL_IT_QUITS_GAP` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
 // FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117); defined here, likely to steer the header's symbol
 // counts
 inline CVector operator*(const CVector &v1, const CVector &v2)

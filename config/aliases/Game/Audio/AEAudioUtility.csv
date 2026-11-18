@@ -4,7 +4,7 @@ name,label
 ?Frequency@@3T_LARGE_INTEGER@@A,Frequency
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?gScriptBanksLookup@@3PAHA,unk_8ad674 + 540
-?unk_b610f8@@3_KA,unk_b610f8
+?StartTimeInMilliseconds@@3_KA,unk_b610f8
 __local_src_Game_Audio_AEAudioUtility__GAME_ACCELERATION_CONST,unk_b6129c
 __local_src_Game_Audio_AEAudioUtility__GAME_VELOCITY_CONST,unk_b612a4
 __local_src_Game_Audio_AEAudioUtility__G_fGravity,unk_b612a0

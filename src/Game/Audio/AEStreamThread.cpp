@@ -24,7 +24,7 @@ public:
 class CUserTracksStuff
 {
 public:
-    CAEStreamingDecoder *sub_4f35f0(unsigned int TrackID);  // a decoder for one of the user's tracks
+    CAEStreamingDecoder *CreateDecoder(unsigned int TrackID);  // a decoder for one of the user's tracks
 };
 extern CUserTracksStuff userTracksStuff;
 
@@ -126,7 +126,7 @@ void CAEStreamThread::Service()
     if (NextTrackID != -1)
     {
         if (bUserNextTrack)
-            nextTrack = userTracksStuff.sub_4f35f0(NextTrackID);
+            nextTrack = userTracksStuff.CreateDecoder(NextTrackID);
         else
             nextTrack = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(NextTrackID), false);
 
@@ -149,7 +149,7 @@ void CAEStreamThread::Service()
     else
     {
         if (bUserTrack)
-            track = userTracksStuff.sub_4f35f0(TrackID);
+            track = userTracksStuff.CreateDecoder(TrackID);
         else
             track = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(TrackID), false);
 

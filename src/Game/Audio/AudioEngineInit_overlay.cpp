@@ -243,9 +243,9 @@ Bool8 CAESoundManager::Initialise()
     return true;
 }
 
-// Placeholders, as in AEAudioUtility.cpp: Android asks its OS layer for the time
+// Invented names, as in AEAudioUtility.cpp: Android asks its OS layer for the time
 extern LARGE_INTEGER Frequency;
-extern uint64 unk_b610f8;
+extern uint64 StartTimeInMilliseconds;
 
 void CAEAudioUtility::StaticInitialise()
 {
@@ -266,17 +266,18 @@ void CAEAudioUtility::StaticInitialise()
     // PC times the audio with the performance counter
     if (!QueryPerformanceFrequency(&Frequency))
         GetLastError();
-    unk_b610f8 = 0;
-    unk_b610f8 = GetCurrentTimeInMilliseconds();
+    StartTimeInMilliseconds = 0;
+    StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
 }
 
-// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff) and its function at
-// 4f3330, which returns a byte of FrontEndMenuManager
-struct unk_b6b970
+// Neither is in Android: PC sets the radio mode from this object (the asm's userTracksStuff, of UserTracks.cpp's class)
+// and its function at 4f3330, which returns a byte of FrontEndMenuManager (the class was unk_b6b970 here)
+class CUserTracksStuff
 {
-    int8 sub_4F3330();
+public:
+    int8 GetPlayMode();
 };
-extern unk_b6b970 userTracksStuff;
+extern CUserTracksStuff userTracksStuff;
 
 Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
 {
@@ -386,7 +387,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_nStatsStartedCrash1 = 0;
 
     m_numInvalidTracks = 0;
-    m_lastRadioMode = userTracksStuff.sub_4F3330();
+    m_lastRadioMode = userTracksStuff.GetPlayMode();
 
     return true;
 }

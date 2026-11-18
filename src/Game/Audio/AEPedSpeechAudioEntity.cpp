@@ -67,25 +67,26 @@ Int32 tempTimeOffset;
 // PC reads these from data where Android has constants (their names aren't known), defined here as the original's
 // .data has them, between the speech tables and the ped type names:
 // the event volume added for a front end or forced-audible say (3)
-float unk_8c80e8 = 3.0f;
+float AE_PLAYER_SPEECH_VOLUME = 3.0f;
 // the speech volumes and roll-offs: the front end and forced-audible volume (3), and the roll-off with and without
 // the player in a vehicle (3, 2)
-float unk_8c80ec = 3.0f;
-float unk_8c80f0 = 3.0f;
-float unk_8c80f4 = 2.0f;
+float AE_FORCE_AUDIBLE_SPEECH_VOLUME = 3.0f;
+float AE_SPEECH_ROLL_OFF_IN_VEHICLE = 3.0f;
+float AE_SPEECH_ROLL_OFF_ON_FOOT = 2.0f;
 // CJ's mood thresholds: the clothes respect and fashion budget for dressing well (650, 10000), and the fat and
 // fat-over-muscle margin for being fat (600, 200)
-float unk_8c80f8 = 650.0f;
-float unk_8c80fc = 10000.0f;
-float unk_8c8100 = 600.0f;
-float unk_8c8104 = 200.0f;
+float AE_WELL_DRESSED = 650.0f;
+float AE_WELL_DRESSED_BUDGET = 10000.0f;
+float AE_FAT = 600.0f;
+float AE_FAT_MINUS_MUSCLE = 200.0f;
 
 const char *aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN",  "PED_TYPE_EMG", "PED_TYPE_PLAYER",
                                                 "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"};
 
 // the volumes GetSpeechContextVolumeOffset reads where Android has constants: the CJ strains' quiet ends, then the
 // stomach rumble, drowning and breathing
-float unk_8c8120[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
+// real name unknown: an array here, where libGTASA's DWARF has PAIN_CJ_STRAIN_VOLUME_OFFSET_FIT and the others; named from its use in GetSpeechContextVolumeOffset (was unk_8c8120)
+float aSpeechContextVolumeOffsets[5] = {-18.0f, -21.0f, -6.0f, 3.0f, -12.0f};
 
 CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
 {
@@ -232,7 +233,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     }
 
     if (m_PedType == PED_TYPE_PLAYER)
-        m_fEventVolume += unk_8c80e8;
+        m_fEventVolume += AE_PLAYER_SPEECH_VOLUME;
 
     m_PedSpeechSlotID = FreeSlot;
     m_bPlayingSpeech = true;
@@ -303,7 +304,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEv
     }
 
     if (m_PedType == PED_TYPE_PLAYER)
-        m_fEventVolume += unk_8c80e8;
+        m_fEventVolume += AE_PLAYER_SPEECH_VOLUME;
 
     m_PedSpeechSlotID = FreeSlot;
     m_bPlayingSpeech = true;
@@ -822,7 +823,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     if (!pPlayerPed)
         return MOOD_CR;
 
-    if (CStats::GetStatValue(RESPECT_CLOTHES) >= unk_8c80f8 && CStats::GetStatValue(FASHION_BUDGET) >= unk_8c80fc)
+    if (CStats::GetStatValue(RESPECT_CLOTHES) >= AE_WELL_DRESSED && CStats::GetStatValue(FASHION_BUDGET) >= AE_WELL_DRESSED_BUDGET)
         bWellDressed = true;
     else
         bWellDressed = false;
@@ -865,8 +866,8 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     if (IsCJDressedInForGangSpeech())
         bGangBanging = true;
 
-    bFat = CStats::GetStatValue(FAT) >= unk_8c8100 &&
-           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - unk_8c8104);
+    bFat = CStats::GetStatValue(FAT) >= AE_FAT &&
+           CStats::GetStatValue(BODY_MUSCLE) < (CStats::GetStatValue(FAT) - AE_FAT_MINUS_MUSCLE);
 
     if (pPlayerPed->GetWantedLevel() > 3)
     {
@@ -1744,7 +1745,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
 
         if (m_bFrontEnd)
         {
-            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, unk_8c80ec, 1.0f,
+            newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f,
                                 1.0f, 1.0f, 0, 0, 0.0f, 0);
             newSound.SetEnvironment(0x307);
         }
@@ -1754,13 +1755,13 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
                                 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             newSound.SetEnvironment(6);
             if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
-                newSound.SetRollOffFactor(unk_8c80f0);
+                newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_IN_VEHICLE);
             else
-                newSound.SetRollOffFactor(unk_8c80f4);
+                newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_ON_FOOT);
         }
 
         if (m_bForceAudible)
-            newSound.SetEmittedVolume(unk_8c80ec);
+            newSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
 
         m_pSound = AESoundManager.RequestNewSound(&newSound);
 
@@ -1924,8 +1925,8 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
 }
 
 // the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
-extern float unk_b61c14;
-extern float unk_b61c18;
+extern float PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT;
+extern float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
 
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(Int16 GlobalSpeechContext)
 {
@@ -1936,16 +1937,16 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(Int16 GlobalSpeechCo
     // CJ's strain is louder the fatter he is than muscular
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN:
         fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
-        return unk_8c8120[0] + (unk_b61c14 - unk_8c8120[0]) * ((fRatio + 1.0) * 0.5);
+        return aSpeechContextVolumeOffsets[0] + (PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT - aSpeechContextVolumeOffsets[0]) * ((fRatio + 1.0) * 0.5);
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN_EXHALE:
         fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
-        return unk_8c8120[1] + (unk_b61c18 - unk_8c8120[1]) * ((fRatio + 1.0) * 0.5);
+        return aSpeechContextVolumeOffsets[1] + (PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT - aSpeechContextVolumeOffsets[1]) * ((fRatio + 1.0) * 0.5);
     case CONTEXT_GLOBAL_STOMACH_RUMBLE:
-        return unk_8c8120[2];
+        return aSpeechContextVolumeOffsets[2];
     case CONTEXT_GLOBAL_PAIN_CJ_DROWNING:
-        return unk_8c8120[3];
+        return aSpeechContextVolumeOffsets[3];
     case CONTEXT_GLOBAL_BREATHING:
-        return unk_8c8120[4];
+        return aSpeechContextVolumeOffsets[4];
     default:
         return 0.0f;
     }
@@ -2147,7 +2148,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         if (m_bFrontEnd)
         {
             ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront,
-                                    unk_8c80ec, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                                    AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetEnvironment(0x387);
         }
         else
@@ -2159,7 +2160,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         }
 
         if (m_bForceAudible)
-            ScratchSound.SetEmittedVolume(unk_8c80ec);
+            ScratchSound.SetEmittedVolume(AE_FORCE_AUDIBLE_SPEECH_VOLUME);
 
         if (m_pEntityAttachedTo)
         {

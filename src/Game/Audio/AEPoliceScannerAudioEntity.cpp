@@ -29,15 +29,15 @@ extern "C" class CAudioEngine AudioEngine;
 #include "AEVehicleAudioEntity.h"
 
 // the delays and volumes, from this binary: Android has them as constants
-int unk_8c8140 = 10000;
-int unk_8c8144 = 2000;
-int unk_8c8148 = 5000;
-Int16 unk_8c814c = 40;
-float unk_8c8150 = 6.0f;
-int unk_8c8154 = 300;
-float unk_8c8158 = -6.0f;
-float unk_8c815c = -8.0f;
-float unk_b61d54;
+int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
+int AE_PS_WAIT_A_WEE_WHILE_GAP = 2000;
+int AE_PS_CALL_IT_QUITS_GAP = 5000;
+Int16 AE_PS_OVERLAP = 40;
+float AE_PS_VOL_FADE_STEP = 6.0f;
+int AE_PS_GAP_AFTER_ON_CLICK_START = 300;
+float AE_PS_NOISE_VOL = -6.0f;
+float AE_PS_ON_FOOT_VOLUME = -8.0f;
+float AE_PS_CLICK_VOL;
 
 enum ePoliceScannerPlaybackState
 {
@@ -112,8 +112,8 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
             PlayLoadedDialogue();
     }
     else if (s_bStoppingScanner)
-        pSound->SetEmittedVolume(pSound->GetEmittedVolume() - unk_8c8150);
-    else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - unk_8c814c && pSound->GetBankSlotID() != 37)
+        pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP);
+    else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP && pSound->GetBankSlotID() != 37)
     {
         pSound->SetIndividualEnvironment(4, false);
         s_pSound = NULL;
@@ -153,10 +153,10 @@ void CAEPoliceScannerAudioEntity::Service()
         }
         if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
         {
-            s_fVolumeOffset = CAEVehicleAudioEntity::s_pPlayerAttachedForRadio ? 0.0f : unk_8c815c;
-            AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + unk_b61d54, 1.0f);
-            AudioEngine.ReportFrontendAudioEvent(47, s_fVolumeOffset + unk_8c8158, 1.0f);
-            s_nPlaybackStartTime = CTimer::GetTimeInMilliseconds() + unk_8c8154;
+            s_fVolumeOffset = CAEVehicleAudioEntity::s_pPlayerAttachedForRadio ? 0.0f : AE_PS_ON_FOOT_VOLUME;
+            AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + AE_PS_CLICK_VOL, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(47, s_fVolumeOffset + AE_PS_NOISE_VOL, 1.0f);
+            s_nPlaybackStartTime = CTimer::GetTimeInMilliseconds() + AE_PS_GAP_AFTER_ON_CLICK_START;
             s_nScannerPlaybackState = AE_PS_WAITING_TO_PLAY_SPEECH;
         }
         break;
@@ -188,8 +188,8 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(tScannerSlot *pCrime
         s_pCurrentSlots = s_ScannerSlotFirst;
         PrepSlots();
         s_nScannerPlaybackState = AE_PS_LOADING;
-        s_nPlaybackStartTime = CTimer::GetTimeInMilliseconds() + unk_8c8144;
-        s_nAbortPlaybackTime = CTimer::GetTimeInMilliseconds() + unk_8c8148;
+        s_nPlaybackStartTime = CTimer::GetTimeInMilliseconds() + AE_PS_WAIT_A_WEE_WHILE_GAP;
+        s_nAbortPlaybackTime = CTimer::GetTimeInMilliseconds() + AE_PS_CALL_IT_QUITS_GAP;
     }
 }
 
@@ -277,7 +277,7 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
     }
     else
     {
-        AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + unk_b61d54, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + AE_PS_CLICK_VOL, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(48, 0.0f, 1.0f);
 
         if (s_nSectionPlaying == 0)
@@ -286,7 +286,7 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
             s_nSectionPlaying = 1;
             PrepSlots();
             s_nPlaybackStartTime = 0;
-            s_nAbortPlaybackTime = unk_8c8148 + CTimer::GetTimeInMilliseconds();
+            s_nAbortPlaybackTime = AE_PS_CALL_IT_QUITS_GAP + CTimer::GetTimeInMilliseconds();
             s_nScannerPlaybackState = AE_PS_LOADING;
         }
         else
@@ -300,7 +300,7 @@ void CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue()
 
     AudioEngine.ReportFrontendAudioEvent(48, 0.0f, 1.0f);
 
-    s_NextNewScannerDialogueTime = CTimer::GetTimeInMilliseconds() + unk_8c8140;
+    s_NextNewScannerDialogueTime = CTimer::GetTimeInMilliseconds() + AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE;
     s_nScannerPlaybackState = AE_PS_IDLE;
     s_pPSControlling = NULL;
     s_pCurrentSlots = NULL;

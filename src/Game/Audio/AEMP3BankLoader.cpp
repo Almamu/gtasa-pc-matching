@@ -195,7 +195,7 @@ bool CAETrackLoader::LoadTrackLookupTable()
     return true;
 }
 
-tTrackHeader *CAETrackLoader::sub_4e0a70(unsigned int TrackID)
+tTrackHeader *CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
 {
     char *fileName;
 

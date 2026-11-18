@@ -18,8 +18,8 @@ name,label
 ?UpdateVirtualChannels@CAEBankLoader@@QAEXPAUtVirtualChannelSettings@@PAF1@Z,_ZN13CAEBankLoader21UpdateVirtualChannelsEP23tVirtualChannelSettingsPsS2_
 ?readAudioStreams@CAEBankLoader@@QAEXXZ,_ZN13CAEBankLoader16readAudioStreamsEv
 ?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
-?sub_4d8490@CAEAudioHardware@@AAEXXZ,sub_4d8490
-?unk_85efdc@@3U_GUID@@B,unk_85efdc
+?InitialiseEAX@CAEAudioHardware@@AAEXXZ,sub_4d8490
+?EAXPROPERTYID_EAX40_FXSlot0@@3U_GUID@@B,unk_85efdc
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _GUID_NULL,unk_859150
 _IID_IDirectSound3DBuffer,unk_859390
