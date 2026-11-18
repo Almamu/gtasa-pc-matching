@@ -145,9 +145,9 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
     else
     {
         fMult = 1.0 - (nCurrentGear - 1.0f) / (m_nNumberOfGears - 1.0f);
-        if (m_nFlags & 1)
+        if (m_nFlags & HF_1GEAR_BOOST)
             fScale = 1.0f + 5.0f * fMult * fMult;
-        else if (m_nFlags & 2)
+        else if (m_nFlags & HF_2GEAR_BOOST)
             fScale = 1.0f + 4.0f * fMult * fMult;
         else
             fScale = 1.0f + 3.0f * fMult * fMult;
