@@ -215,19 +215,28 @@ CEvent *CEventGroup::GetHighestPriorityEvent() const
     for (int i = 0; i < m_iNoOfEvents; i++)
     {
         CEvent *pEvent = m_events[i];
-        int iPriority = pEvent->GetEventPriority();
+        const int iPriority = pEvent->GetEventPriority();
         if (pEvent->GetEventType() == CEventTypes::EVENT_SCRIPT_COMMAND)
         {
-            if (iPriority > iHighestPriority && m_events[i]->AffectsPed(m_pPed))
+            if (iPriority > iHighestPriority)
             {
-                iHighestPriority = iPriority;
-                pHighestPriorityEvent = pEvent;
+                if (m_events[i]->AffectsPed(m_pPed))
+                {
+                    iHighestPriority = iPriority;
+                    pHighestPriorityEvent = pEvent;
+                }
             }
         }
-        else if (iPriority >= iHighestPriority && m_events[i]->AffectsPed(m_pPed))
+        else
         {
-            iHighestPriority = iPriority;
-            pHighestPriorityEvent = pEvent;
+            if (iPriority >= iHighestPriority)
+            {
+                if (m_events[i]->AffectsPed(m_pPed))
+                {
+                    iHighestPriority = iPriority;
+                    pHighestPriorityEvent = pEvent;
+                }
+            }
         }
     }
     return pHighestPriorityEvent;
