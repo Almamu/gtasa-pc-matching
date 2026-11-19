@@ -41,6 +41,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/Heli.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 #define strcasecmp _stricmp
 
@@ -794,37 +795,37 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     switch (Ferocity)
     {
     case 0:
-        WaveWeaponMI = 336;
+        WaveWeaponMI = MODEL_BAT;
         WaveWeaponType = WEAPONTYPE_BASEBALLBAT;
         WaveWeaponMI2 = 346;
         WaveWeaponType2 = WEAPONTYPE_PISTOL;
         break;
     case 1:
-        WaveWeaponMI = 346;
+        WaveWeaponMI = MODEL_COLT45;
         WaveWeaponType = WEAPONTYPE_PISTOL;
         WaveWeaponMI2 = 352;
         WaveWeaponType2 = WEAPONTYPE_MICRO_UZI;
         break;
     case 2:
-        WaveWeaponMI = 352;
+        WaveWeaponMI = MODEL_MICRO_UZI;
         WaveWeaponType = WEAPONTYPE_MICRO_UZI;
         WaveWeaponMI2 = 353;
         WaveWeaponType2 = WEAPONTYPE_MP5;
         break;
     case 3:
-        WaveWeaponMI = 353;
+        WaveWeaponMI = MODEL_MP5LNG;
         WaveWeaponType = WEAPONTYPE_MP5;
         WaveWeaponMI2 = 355;
         WaveWeaponType2 = WEAPONTYPE_AK47;
         break;
     case 4:
-        WaveWeaponMI = 355;
+        WaveWeaponMI = MODEL_AK47;
         WaveWeaponType = WEAPONTYPE_AK47;
         WaveWeaponMI2 = 355;
         WaveWeaponType2 = WEAPONTYPE_AK47;
         break;
     case 5:
-        WaveWeaponMI = 348;
+        WaveWeaponMI = MODEL_DESERT_EAGLE;
         WaveWeaponType = WEAPONTYPE_DESERT_EAGLE;
         WaveWeaponMI2 = 355;
         WaveWeaponType2 = WEAPONTYPE_AK47;
@@ -836,19 +837,19 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
         switch (Ferocity)
         {
         case 0:
-            WaveWeaponMI = 336;
+            WaveWeaponMI = MODEL_BAT;
             WaveWeaponType = WEAPONTYPE_BASEBALLBAT;
             WaveWeaponMI2 = 336;
             WaveWeaponType2 = WEAPONTYPE_BASEBALLBAT;
             break;
         case 1:
-            WaveWeaponMI = 346;
+            WaveWeaponMI = MODEL_COLT45;
             WaveWeaponType = WEAPONTYPE_PISTOL;
             WaveWeaponMI2 = 346;
             WaveWeaponType2 = WEAPONTYPE_PISTOL;
             break;
         default:
-            WaveWeaponMI = 372;
+            WaveWeaponMI = MODEL_TEC9;
             WaveWeaponType = WEAPONTYPE_TEC9;
             WaveWeaponMI2 = 372;
             WaveWeaponType2 = WEAPONTYPE_TEC9;

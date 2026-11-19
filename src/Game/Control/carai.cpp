@@ -27,6 +27,7 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/ModelIds.h"
 
 // only UpdateCarAI (a draft, compiled in the matching build) uses these: FindSwitchDistanceClose is inlined everywhere
 // it's called, and its out-of-line copy is 41bf50
@@ -62,11 +63,11 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePasseng
 
     switch (pVehicle->GetModelIndex())
     {
-    case 596:
-    case 597:
-    case 598:
-    case 599:
-    case 433:
+    case MODEL_COPCARLA:
+    case MODEL_COPCARSF:
+    case MODEL_COPCARVG:
+    case MODEL_COPCARRU:
+    case MODEL_BARRACKS:
         pPolice = pVehicle->SetUpDriver(-1, false, false);
 
         if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL1)
@@ -93,18 +94,18 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePasseng
             pVehicle->SetupPassenger(0, -1, false, false);
         }
         break;
-    case 523:
-    case 432:
+    case MODEL_COPBIKE:
+    case MODEL_RHINO:
         pVehicle->SetUpDriver(-1, false, false);
         break;
-    case 427:
-    case 490:
+    case MODEL_ENFORCER:
+    case MODEL_FBIRANCH:
         pVehicle->SetUpDriver(-1, false, false);
         pVehicle->SetupPassenger(0, -1, false, false);
         pVehicle->SetupPassenger(1, -1, false, false);
         pVehicle->SetupPassenger(2, -1, false, false);
         break;
-    case 430:
+    case MODEL_PREDATOR:
         if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL1)
         {
             pPolice = pVehicle->SetUpDriver(-1, false, false);
@@ -820,7 +821,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                      pVehicle->GetOutOfCarTimer > 2500))
                 {
                     if (pVehicle->GetIsLawEnforcer() &&
-                        (pVehicle->GetModelIndex() != 432 || pVehicle->RandomSeed > 10000) && Distance < 10.0f)
+                        (pVehicle->GetModelIndex() != MODEL_RHINO || pVehicle->RandomSeed > 10000) && Distance < 10.0f)
                     {
                         TellOccupantsToLeaveCar(pVehicle);
                         pVehicle->AutoPilot.CruiseSpeed = 0;
@@ -876,7 +877,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                      pVehicle->GetOutOfCarTimer > 2500))
                 {
                     if (pVehicle->GetIsLawEnforcer() &&
-                        (pVehicle->GetModelIndex() != 432 || pVehicle->RandomSeed > 10000) && Distance < 10.0f)
+                        (pVehicle->GetModelIndex() != MODEL_RHINO || pVehicle->RandomSeed > 10000) && Distance < 10.0f)
                     {
                         TellOccupantsToLeaveCar(pVehicle);
                         pVehicle->AutoPilot.CruiseSpeed = 0;
@@ -1200,7 +1201,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                     pVehicle->GetOutOfCarTimer = 0;
 
                 float fStaticTimeToGetOut = 2500.0f;
-                if (pVehicle->GetModelIndex() == 523)
+                if (pVehicle->GetModelIndex() == MODEL_COPBIKE)
                     fStaticTimeToGetOut = 20000.0f;
 
                 if ((!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->IsUpsideDown() ||
@@ -1213,7 +1214,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                     if (FindPlayerPed(-1)->GetWantedLevel() <= WANTED_LEVEL1)
                         pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
                 }
-                else if (pVehicle->GetModelIndex() == 523)
+                else if (pVehicle->GetModelIndex() == MODEL_COPBIKE)
                 {
                     if (pVehicle->pDriver)
                     {

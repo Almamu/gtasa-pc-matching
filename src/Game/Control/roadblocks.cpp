@@ -31,6 +31,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Core/ModelIds.h"
 
 CNodeAddress CRoadBlocks::RoadBlockNodes[325];
 CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[16];
@@ -197,25 +198,25 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     {
         switch (pVehicle->GetModelIndex())
         {
-        case 427:
+        case MODEL_ENFORCER:
             copType = COPTYPE_SWAT;
             modelId = 285;
             bCarIsVan = true;
             break;
 
-        case 490:
+        case MODEL_FBIRANCH:
             copType = COPTYPE_FBI;
             modelId = 286;
             bCarIsVan = true;
             break;
 
-        case 433:
+        case MODEL_BARRACKS:
             copType = COPTYPE_ARMY;
             modelId = 287;
             bCarIsVan = true;
             break;
 
-        case 599:
+        case MODEL_COPCARRU:
             copType = COPTYPE_NORMAL;
             bCarIsVan = true;
             break;
@@ -430,15 +431,15 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     {
         if (FindPlayerWanted(-1)->AreArmyRequired())
         {
-            ModelIndex = 433;
+            ModelIndex = MODEL_BARRACKS;
         }
         else if (FindPlayerWanted(-1)->AreFbiRequired())
         {
-            ModelIndex = 490;
+            ModelIndex = MODEL_FBIRANCH;
         }
         else if (FindPlayerWanted(-1)->AreSwatRequired())
         {
-            ModelIndex = 427;
+            ModelIndex = MODEL_ENFORCER;
         }
         else
         {
@@ -450,7 +451,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             ModelIndex = CStreaming::GetDefaultCopCarModel(false);
         }
 
-        if (ModelIndex == 523)
+        if (ModelIndex == MODEL_COPBIKE)
         {
             return;
         }
@@ -472,7 +473,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
     for (Num = 0; Num < 5; Num++)
     {
-        if (ModelIndex == 433 || bGangRoadBlock)
+        if (ModelIndex == MODEL_BARRACKS || bGangRoadBlock)
         {
             aCarsFacingPlayer[Num] = false;
         }

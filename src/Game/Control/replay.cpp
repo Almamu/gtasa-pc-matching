@@ -54,6 +54,7 @@
 #include "../Weapons/explosion.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/ModelIds.h"
 
 // FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing names the packet
 // types to give their order.
@@ -372,7 +373,7 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     field_2f_3 = pVehicle->m_nFlags.bTunnelTransition;
     if (pVehicle == FindPlayerVehicle(-1, false) && bHidePlayerInReplay)
         field_2f_1 = false;
-    if (pVehicle->m_nModelIndex == 432)
+    if (pVehicle->m_nModelIndex == MODEL_RHINO)
         field_23 = ((CAutomobile *)pVehicle)->GunOrientation * 40.764328f;
     else
         field_23 = pVehicle->m_fSteerAngle * 50.0f;
@@ -425,7 +426,7 @@ void CPacketVehicleUpdate::Extract(CVehicle *pVehicle, float Interpolation)
     pVehicle->m_nFlags.bIsVisible = field_2f_1;
     pVehicle->m_nFlags.bTunnel = field_2f_2;
     pVehicle->m_nFlags.bTunnelTransition = field_2f_3;
-    if (pVehicle->m_nModelIndex == 432)
+    if (pVehicle->m_nModelIndex == MODEL_RHINO)
     {
         ((CAutomobile *)pVehicle)->GunOrientation = field_23 * 0.02453125f;
         pVehicle->m_fSteerAngle = 0.0f;

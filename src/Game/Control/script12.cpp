@@ -76,6 +76,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/explosion.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -2138,7 +2139,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         {
             ModelIndex = pVehicle->GetModelIndex();
             // AMBULAN, FIRETRUK, FIRELA
-            if (ModelIndex == 416 || ModelIndex == 407 || ModelIndex == 544)
+            if (ModelIndex == MODEL_AMBULAN || ModelIndex == MODEL_FIRETRUK || ModelIndex == MODEL_FIRELA)
                 LatestCmpFlagResult = TRUE;
         }
         UpdateCompareFlag(LatestCmpFlagResult);
@@ -2822,7 +2823,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
             if (pVehicle)
             {
                 // any law enforcement vehicle but the PREDATOR boat
-                if (pVehicle->IsLawEnforcementVehicle() && pVehicle->GetModelIndex() != 430)
+                if (pVehicle->IsLawEnforcementVehicle() && pVehicle->GetModelIndex() != MODEL_PREDATOR)
                 {
                     VehiclePos = pVehicle->GetPosition();
                     if (VehiclePos.x >= fX1 && VehiclePos.x <= fX2 && VehiclePos.y >= fY1 && VehiclePos.y <= fY2 &&

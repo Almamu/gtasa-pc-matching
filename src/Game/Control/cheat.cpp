@@ -37,6 +37,7 @@
 #include "pickups.h"
 #include "script.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 CheatFunction CCheat::m_aCheatFunctions[NUM_CHEATS] = {
     CCheat::WeaponCheat1,
@@ -226,16 +227,16 @@ void CCheat::AddToCheatString(char NewChar)
 
 void CCheat::WeaponCheat1()
 {
-    CStreaming::RequestModel(331, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(336, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(344, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(346, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(349, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(352, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(355, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(357, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(359, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(365, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_BRASSKNUCKLE, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_BAT, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_MOLOTOV, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_COLT45, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_CHROMEGUN, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_MICRO_UZI, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_AK47, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_CUNTGUN, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_ROCKETLA, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SPRAYCAN, STREAMING_GAME_REQUIRED);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -264,28 +265,28 @@ void CCheat::WeaponCheat1()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_SPRAYCAN, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(331);
-    CStreaming::SetModelIsDeletable(352);
-    CStreaming::SetModelIsDeletable(336);
-    CStreaming::SetModelIsDeletable(344);
-    CStreaming::SetModelIsDeletable(349);
-    CStreaming::SetModelIsDeletable(355);
-    CStreaming::SetModelIsDeletable(357);
-    CStreaming::SetModelIsDeletable(359);
-    CStreaming::SetModelIsDeletable(365);
+    CStreaming::SetModelIsDeletable(MODEL_BRASSKNUCKLE);
+    CStreaming::SetModelIsDeletable(MODEL_MICRO_UZI);
+    CStreaming::SetModelIsDeletable(MODEL_BAT);
+    CStreaming::SetModelIsDeletable(MODEL_MOLOTOV);
+    CStreaming::SetModelIsDeletable(MODEL_CHROMEGUN);
+    CStreaming::SetModelIsDeletable(MODEL_AK47);
+    CStreaming::SetModelIsDeletable(MODEL_CUNTGUN);
+    CStreaming::SetModelIsDeletable(MODEL_ROCKETLA);
+    CStreaming::SetModelIsDeletable(MODEL_SPRAYCAN);
 }
 
 void CCheat::WeaponCheat2()
 {
-    CStreaming::RequestModel(335, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(342, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(348, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(350, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(372, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(356, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(358, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(361, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(366, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_KNIFECUR, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_GRENADE, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_DESERT_EAGLE, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SAWNOFF, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_TEC9, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_M4, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SNIPER, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_FLAME, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_FIRE_EX, STREAMING_GAME_REQUIRED);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -312,27 +313,27 @@ void CCheat::WeaponCheat2()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_EXTINGUISHER, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(335);
-    CStreaming::SetModelIsDeletable(342);
-    CStreaming::SetModelIsDeletable(348);
-    CStreaming::SetModelIsDeletable(350);
-    CStreaming::SetModelIsDeletable(372);
-    CStreaming::SetModelIsDeletable(356);
-    CStreaming::SetModelIsDeletable(358);
-    CStreaming::SetModelIsDeletable(361);
-    CStreaming::SetModelIsDeletable(366);
+    CStreaming::SetModelIsDeletable(MODEL_KNIFECUR);
+    CStreaming::SetModelIsDeletable(MODEL_GRENADE);
+    CStreaming::SetModelIsDeletable(MODEL_DESERT_EAGLE);
+    CStreaming::SetModelIsDeletable(MODEL_SAWNOFF);
+    CStreaming::SetModelIsDeletable(MODEL_TEC9);
+    CStreaming::SetModelIsDeletable(MODEL_M4);
+    CStreaming::SetModelIsDeletable(MODEL_SNIPER);
+    CStreaming::SetModelIsDeletable(MODEL_FLAME);
+    CStreaming::SetModelIsDeletable(MODEL_FIRE_EX);
 }
 
 void CCheat::WeaponCheat3()
 {
-    CStreaming::RequestModel(341, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(347, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(351, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(353, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(356, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(360, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(363, STREAMING_GAME_REQUIRED);
-    CStreaming::RequestModel(364, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_CHNSAW, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SILENCED, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SHOTGSPA, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_MP5LNG, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_M4, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_HEATSEEK, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_SATCHEL, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_BOMB, STREAMING_GAME_REQUIRED);
 
     CStreaming::LoadAllRequestedModels(false);
 
@@ -355,14 +356,14 @@ void CCheat::WeaponCheat3()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER_HS, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(341);
-    CStreaming::SetModelIsDeletable(347);
-    CStreaming::SetModelIsDeletable(351);
-    CStreaming::SetModelIsDeletable(353);
-    CStreaming::SetModelIsDeletable(356);
-    CStreaming::SetModelIsDeletable(360);
-    CStreaming::SetModelIsDeletable(363);
-    CStreaming::SetModelIsDeletable(364);
+    CStreaming::SetModelIsDeletable(MODEL_CHNSAW);
+    CStreaming::SetModelIsDeletable(MODEL_SILENCED);
+    CStreaming::SetModelIsDeletable(MODEL_SHOTGSPA);
+    CStreaming::SetModelIsDeletable(MODEL_MP5LNG);
+    CStreaming::SetModelIsDeletable(MODEL_M4);
+    CStreaming::SetModelIsDeletable(MODEL_HEATSEEK);
+    CStreaming::SetModelIsDeletable(MODEL_SATCHEL);
+    CStreaming::SetModelIsDeletable(MODEL_BOMB);
 }
 
 void CCheat::HealthCheat()
@@ -833,7 +834,7 @@ void CCheat::NinjaCheat()
             BlackCarsCheat();
         }
 
-        CStreaming::RequestModel(339, STREAMING_GAME_REQUIRED);
+        CStreaming::RequestModel(MODEL_KATANA, STREAMING_GAME_REQUIRED);
         CStreaming::LoadAllRequestedModels(false);
 
         FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
@@ -940,7 +941,7 @@ void CCheat::PredatorCheat()
 
 void CCheat::ParachuteCheat()
 {
-    CStreaming::RequestModel(371, STREAMING_GAME_REQUIRED);
+    CStreaming::RequestModel(MODEL_GUN_PARA, STREAMING_GAME_REQUIRED);
     CStreaming::LoadAllRequestedModels(false);
 
     FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
@@ -1092,10 +1093,10 @@ void CCheat::TankerCheat()
 
     if (pTanker)
     {
-        CStreaming::RequestModel(584, 0);
+        CStreaming::RequestModel(MODEL_PETROTR, 0);
         CStreaming::LoadAllRequestedModels(false);
 
-        if (CStreaming::HasModelLoaded(584))
+        if (CStreaming::HasModelLoaded(MODEL_PETROTR))
         {
             CVehicle *pNewVehicle = new CTrailer(584, RANDOM_VEHICLE);
 
