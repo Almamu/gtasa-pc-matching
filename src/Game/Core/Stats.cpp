@@ -16,6 +16,7 @@
 #include "FileMgr.h"
 #include "localisation.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Audio/RadioStations.h"
 #include "../FrontEnd/hud.h"
 #include "Game.h"
 #include "../Audio/AudioEngine.h"
@@ -318,13 +319,8 @@ void CStats::RegisterBestPosition(Int32 StatIndex, Int32 NewPosition)
         SetStatValue(StatIndex, CMaths::Min(GetStatValue(StatIndex), NewPosition));
 }
 
-// Three of eRadioStations' values (libGTASA's DWARF, RadioStations.h:4; our Audio/RadioStations.h), as defines: this
-// unit doesn't include RadioStations.h, and a define adds no symbol to its count-fragile ConstructStatLine. Android's
-// FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13, as FindMostFavoriteRadioStation's does.
-#define RS_CLASSIC_HIP_HOP 1
-#define RS_OFF 13
-#define NUM_RADIO_STATIONS 14
-
+// Android's FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13 (RS_OFF), as FindMostFavoriteRadioStation's
+// does.
 bool8 CStats::PopulateFavoriteRadioStationList()
 {
     bool8 bStillZero = true;
