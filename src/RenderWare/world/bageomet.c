@@ -23,8 +23,8 @@ do                                                      \
 }                                                       \
 while (0)
 
-/* Static in the SDK's object, and stays declared only: a C global defined here would have the same symbol as its asm label */
-extern RwPluginRegistry geometryTKList;
+/* Static in the SDK's object (sizeof(RpGeometry) is the original's 0x60): the file's .data (8d6284) */
+static RwPluginRegistry geometryTKList = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
 
 static RwModuleInfo geometryModule;
 

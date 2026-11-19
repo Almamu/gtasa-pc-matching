@@ -8,6 +8,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/basec
 
 static RwModuleInfo sectorModule;
 
+/* The SDK's, declared in rpworld.h (sizeof(RpWorldSector) is the original's 0x88): the file's .data (8d736c) */
+RwPluginRegistry sectorTKList = {sizeof(RpWorldSector), sizeof(RpWorldSector), 0, 0, NULL, NULL};
+
 void *_rpSectorOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
     sectorModule.numInstances++;

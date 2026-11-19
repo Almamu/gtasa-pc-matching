@@ -325,3 +325,9 @@ loc_74bd7f,__placed_f74bd40,63
 loc_74bf54,__placed_f74bf40,20
 loc_74bf6d,__placed_f74bf40,45
 loc_74bf90,__placed_f74bf40,80
+_atomicTKList,__placed_d8d624c,0
+_clumpTKList,__placed_d8d624c,24
+__rpAtomicFreeListBlockSize,__placed_d8d624c,48
+__rpAtomicFreeListPreallocBlocks,__placed_d8d624c,52
+__rpClumpFreeListBlockSize,__placed_d8d624c,56
+__rpClumpFreeListPreallocBlocks,__placed_d8d624c,60

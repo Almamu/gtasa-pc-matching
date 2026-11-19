@@ -79,9 +79,8 @@ void _rpWorldPipelineClose(void);
 static RwModuleInfo worldModule;
 static RwFreeList _rpWorldListFreeList;
 
-/* worldTKList stays declared only (rpworld.h), as a C definition has the asm label's own name and the build would have
- * two of it. Android has {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL}, and the asm {0x70, 0x70, 0, 0, NULL,
- * NULL}. */
+/* Android's (sizeof(RpWorld) is the original's 0x70), declared in rpworld.h: the file's .data (8d62d0) */
+RwPluginRegistry worldTKList = {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL};
 
 void _rpWorldSectorDeinstanceAll(RpSector *sector)
 {
