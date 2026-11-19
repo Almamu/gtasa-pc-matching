@@ -389,7 +389,9 @@ bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle &vehicle, const int iD
 {
     if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
         !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) && vehicle.CanPedOpenLocks(&ped) &&
-        // FAKEMATCH (#1038): the original only loads the byte of m_nVehicleFlags at 0x429 here, the test of whichever
+        // A stand-in for text neither binary can recover (was FAKEMATCH #1038), accepted as class K by the
+        // maintainer (#3296, 2026-11-20).
+        // The original only loads the byte of m_nVehicleFlags at 0x429 here, the test of whichever
         // bit it was being optimised away with the branch; bIsVan is a guess that gives the same load
         vehicle.pDriver && vehicle.pDriver->GetCharCreatedBy() != MISSION_CHAR && !vehicle.m_nVehicleFlags.bIsVan)
         return false;

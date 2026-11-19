@@ -1414,7 +1414,9 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
 
     if (!bTestForUsedOccupations)
         return 7;
-    // FAKEMATCH (#2679): a stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
+    // A stand-in for text neither binary can recover (was FAKEMATCH #2679), accepted as class K by the
+    // maintainer (#3296, 2026-11-20).
+    // A stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
     if (bAtAttractor)
         return -1;
     return -1;
