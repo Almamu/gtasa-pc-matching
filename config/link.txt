@@ -24332,10 +24332,6 @@ bss/00a9af6c_globalEvents.asm
 bss/00a9af70_unk_a9af70.asm
 bss/00a9b0b0_ZN22CDamageAtomicModelInfo23m_bCreateDamagedVersionE.asm
 bss/00a9b0c8_ZN10CModelInfo16ms_modelInfoPtrsE.asm
-bss/00aa0000_unk_aa0000.asm
-bss/00aae950_atomicModels.asm
-bss/00b1c960_timeModels.asm
-bss/00b4c310_unk_b4c310.asm
 bss/00b4dbdc_unk_b4dbdc.asm
 bss/00b4dbe8_materialRestoreData.asm
 bss/00b4e754_unk_b4e754.asm
