@@ -6067,6 +6067,9 @@ void CAutomobile::PreRender()
                     Green *= TimeVal / 100.0f;
                     Blue *= TimeVal / 100.0f;
                 }
+                // FAKEMATCH (#3437): the lone `else` on a line of its own is unbacked: libGTASA's rows can't tell it
+                // from a separate `if`, and this function's other else-ifs are `else if (` on one line. It's kept for
+                // cl's bytes only, as Android's separate `if` is 4828 bytes off
                 else
                 if (TimeVal > 412)
                 {
