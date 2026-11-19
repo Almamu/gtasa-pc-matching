@@ -61,24 +61,24 @@ void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommited
     pPlayerPed = (CPlayerPed *)pCommitedby;
     {
         CVector Temp = pPlayerPed->GetPosition();
-        if (FindPlayerPed(-1)->GetPlayerData()->m_pWanted->m_fMultiplier >= 0.0f)
+        if (FindPlayerPed()->GetPlayerData()->m_pWanted->m_fMultiplier >= 0.0f)
         {
             if (CWanted::WorkOutPolicePresence(pPlayerPed->GetPosition(), FindImmediateDetectionRange(CrimeType)) ||
                 ((CrimeType == CRIME_SHOOT_PED || CrimeType == CRIME_SHOOT_COP || CrimeType == CRIME_PED_SET_ON_FIRE ||
                   CrimeType == CRIME_COP_SET_ON_FIRE) &&
                  CLocalisation::GermanGame()))
             {
-                FindPlayerPed(-1)->GetPlayerData()->m_pWanted->RegisterCrime_Immediately(CrimeType, Temp, (Int32)pVictim,
+                FindPlayerPed()->GetPlayerData()->m_pWanted->RegisterCrime_Immediately(CrimeType, Temp, (Int32)pVictim,
                                                                                          bPoliceDontCare);
-                FindPlayerPed(-1)->GetPlayerData()->m_pWanted->SetWantedLevelNoDrop(1);
+                FindPlayerPed()->GetPlayerData()->m_pWanted->SetWantedLevelNoDrop(1);
             }
             else
-                FindPlayerPed(-1)->GetPlayerData()->m_pWanted->RegisterCrime(CrimeType, Temp, (Int32)pVictim,
+                FindPlayerPed()->GetPlayerData()->m_pWanted->RegisterCrime(CrimeType, Temp, (Int32)pVictim,
                                                                              bPoliceDontCare);
         }
     }
     if (CrimeType == CRIME_HIT_COP)
-        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+        FindPlayerPed()->SetWantedLevelNoDrop(1);
     else if (CrimeType == CRIME_SHOOT_COP || CrimeType == CRIME_STAB_COP)
-        FindPlayerPed(-1)->SetWantedLevelNoDrop(2);
+        FindPlayerPed()->SetWantedLevelNoDrop(2);
 }

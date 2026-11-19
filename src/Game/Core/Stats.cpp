@@ -1337,10 +1337,10 @@ void CStats::DisplayScriptStatUpdateMessage(UInt8 IncOrDec, UInt32 StatIndex, fl
         CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 10.0f);
         break;
     case GANG_MEMBER_COUNT:
-        if (FindPlayerPed(-1))
+        if (FindPlayerPed())
         {
             float max_members =
-                MIN(FindMaxNumberOfGroupMembers(), FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize);
+                MIN(FindMaxNumberOfGroupMembers(), FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize);
             CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, max_members);
         }
         break;
@@ -1573,13 +1573,13 @@ void CStats::UpdateSexAppealStat()
     float Added_Sex_Appeal_Clothes = GetStatValue(SEX_APPEAL_CLOTHES) * 0.5f;
     float Added_Car = 0.0f;
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        pLastVehicle = FindPlayerVehicle(-1, false);
+        pLastVehicle = FindPlayerVehicle();
         pLastVehicle->RegisterReference((CEntity **)&pLastVehicle);
     }
 
-    if (pLastVehicle && (pLastVehicle->GetPosition() - FindPlayerCoors(-1)).Magnitude2D() < 35.0f)
+    if (pLastVehicle && (pLastVehicle->GetPosition() - FindPlayerCoors()).Magnitude2D() < 35.0f)
     {
         Added_Car = CMaths::Max(0.0f, CMaths::Min(1000.0f, pLastVehicle->m_nHealth * 2 - 1000.0f));
 

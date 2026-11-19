@@ -2617,11 +2617,11 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
 
             if (CCheat::IsCheatActive(CCheat::SUPERPOWERCAR_CHEAT))
             {
-                if (FindPlayerVehicle(-1, false) == this && pPhysical->GetIsTypeVehicle() &&
+                if (FindPlayerVehicle() == this && pPhysical->GetIsTypeVehicle() &&
                     ((CVehicle *)pPhysical)->GetVehicleCreatedBy() != MISSION_VEHICLE)
                     pPhysical->m_nPhysicalFlags.bDoGravity = false;
 
-                if (FindPlayerVehicle(-1, false) == pPhysical && GetIsTypeVehicle() &&
+                if (FindPlayerVehicle() == pPhysical && GetIsTypeVehicle() &&
                     ((CVehicle *)this)->GetVehicleCreatedBy() != MISSION_VEHICLE)
                     m_nPhysicalFlags.bDoGravity = false;
             }
@@ -3231,7 +3231,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                         if (m_nPhysicalFlags.bForceHitReturnFalse && !bSwitchOffCol && nNoOfCollisions > 0)
                             return true;
                         else if (nNoOfCollisions == 0 && m_pNOCollisionVehicle == pEntity &&
-                                 this == FindPlayerPed(-1))
+                                 this == FindPlayerPed())
                             m_pNOCollisionVehicle = NULL;
                     }
                 }
