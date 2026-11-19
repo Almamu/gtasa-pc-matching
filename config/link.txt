@@ -24085,6 +24085,7 @@ data/008a5e38_unk_8a5e38.asm
 data/008a5e48_ZN10CGameLogic23bPenaltyForDeathAppliesE.asm
 data/008a5f40_ZN9CGangWars19ZoneInfoForTrainingE.asm
 data/008a5f44_EmptyNodeAddress.asm
+data/008a5f48_ZN8CPickups18DisplayHelpMessageE.asm
 data/008a6160_ZN7CReplay14bReplayEnabledE.asm
 data/008a6161.asm
 data/008a6168_opcodeHandlerTable.asm
@@ -24152,6 +24153,7 @@ data/008d22a0_unk_8d22a0.asm
 data/008d2358_unk_8d2358.asm
 data/008d239c_unk_8d239c.asm
 data/008d2530_ZN11CPopulation20PedDensityMultiplierE.asm
+data/008d26d0_unk_8d26d0.asm
 data/008d2bd0_unk_8d2bd0.asm
 data/008d2bd4_unk_8d2bd4.asm
 data/008d2be4_TopLineEmptyFile.asm
@@ -24188,7 +24190,6 @@ data/008d3970.asm
 data/008d44f4_carNamesEnd.asm
 data/008d44f8_trainCarriageModels.asm
 data/008d4950_coronasTextureNames.asm
-data/008d4fa4.asm
 data/008d5028_unk_8d5028.asm
 data/008d5068_unk_8d5068.asm
 data/008d5218_unk_8d5218.asm

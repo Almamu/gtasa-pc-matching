@@ -129,6 +129,15 @@ void CCoronas::Shutdown()
     }
 }
 
+// Android's (the DWARF's line 2258): the last of the file's .data in the original, 8-aligned after the flare
+// definitions (8d4fa8); nothing on PC reads it
+UInt16 RandomWindowVals[64] = {
+    2984,  38394, 49320, 292,   10295, 29434, 40292, 65304, 55555, 30249, 59303, 10234, 13405, 24949, 52045, 49624,
+    22984, 34394, 320,   10292, 20295, 39434, 20292, 63304, 46555, 20249, 9303,  50234, 28405, 14949, 59045, 62624,
+    12984, 34394, 55320, 12292, 14295, 39434, 30292, 55304, 15555, 60249, 51303, 19234, 19405, 44949, 52045, 59624,
+    42984, 64394, 50320, 30292, 295,   19434, 54292, 43304, 56555, 60249, 39303, 10234, 39405, 19949, 19045, 32624,
+};
+
 float GetDayNightBalance()
 {
     const float minutes = CClock::GetMinutesSinceMidnight();

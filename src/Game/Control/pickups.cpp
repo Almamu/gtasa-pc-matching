@@ -73,6 +73,10 @@ Int32 CPickups::PlayerOnWeaponPickup;
 uint8 CPickups::DisplayHelpMessage = 10;
 Int32 CollectPickupBuffer;
 
+UInt16 AmmoForWeapon_OnStreet[47] = {0,  1,  1,  1, 1, 1,   1,   1,  1,  1,   1,   1,  1,  1,  1,  1,
+                                     8,  8,  8,  8, 4, 4,   30,  10, 10, 15,  10,  10, 60, 60, 80, 80,
+                                     60, 20, 10, 4, 3, 100, 500, 5,  1,  500, 500, 36, 0,  0,  1};
+
 static WeaponPickupDisplay aWeaponDisplay[54] = {
     {128, 128, 128, 1.0f}, {128, 128, 128, 1.0f}, {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},
     {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},  {97, 194, 247, 1.0f},
@@ -394,8 +398,6 @@ char *CPickup::FindStringForTextIndex(Int32 TextIndex)
     }
     return "FESZ_CA";
 }
-
-extern UInt16 AmmoForWeapon_OnStreet[47];
 
 eWeaponType CPickups::WeaponForModel(Int32 MI)
 {
