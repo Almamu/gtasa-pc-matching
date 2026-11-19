@@ -39,15 +39,6 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
-// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
-// AEFrontendAudioEntity.cpp keeps a copy too)
-#define SOUND_FRONT_END 0x1
-#define SOUND_UNCANCELLABLE 0x2
-#define SOUND_REQUEST_UPDATES 0x4
-#define SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY 0x80
-#define SOUND_UNDUCKABLE 0x100
-#define SOUND_UNCOMPRESSABLE 0x200
-
 UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
 
 Int16 CAEPedSpeechAudioEntity::s_PhraseMemory[150][2];

@@ -2,6 +2,7 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/SurfaceTable.h"
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
@@ -14,8 +15,6 @@ class CVisibilityPlugins
 public:
     static RpAtomic *RenderPedCB(RpAtomic *pAtomic);
 };
-
-#define SURFACE_TYPE_PED 62
 
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", 1, 0},        {"Shead", 2, 0},       {"Supperarml", 3, 0}, {"Supperarmr", 4, 0}, {"SLhand", 5, 0},

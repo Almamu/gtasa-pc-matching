@@ -725,43 +725,40 @@ CTask *CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexDriveFireTruck::ControlSubTask(CPed *pPed)
 {
     CTask *pReturnTask = m_pSubTask;
-    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+    if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
     {
-        if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT)
+        pReturnTask = CreateFirstSubTask(pPed);
+    }
+    else if (pReturnTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT)
+    {
+        if (m_bIsDriver)
         {
-            if (m_bIsDriver)
-            {
-                if (m_pNearestFire->m_bBeingExtinguished)
-                {
-                    CFire *pNearestFire = gFireManager.FindNearestFire(m_pVehicle->GetPosition(), true, true);
-                    if (pNearestFire == NULL)
-                    {
-                        pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER, pPed);
-                    }
-                    else if (pNearestFire != m_pNearestFire)
-                    {
-                        m_pNearestFire = pNearestFire;
-                        CTaskComplexDriveToPoint *pSubTask = (CTaskComplexDriveToPoint *)m_pSubTask;
-                        pSubTask->SetTarget(pNearestFire->m_vLocation);
-                    }
-                }
-            }
-        }
-        else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER)
-        {
-            if (m_bIsDriver)
+            if (m_pNearestFire->m_bBeingExtinguished)
             {
                 CFire *pNearestFire = gFireManager.FindNearestFire(m_pVehicle->GetPosition(), true, true);
-                if (pNearestFire)
+                if (pNearestFire == NULL)
                 {
-                    pReturnTask = CreateFirstSubTask(pPed);
+                    pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER, pPed);
+                }
+                else if (pNearestFire != m_pNearestFire)
+                {
+                    m_pNearestFire = pNearestFire;
+                    CTaskComplexDriveToPoint *pSubTask = (CTaskComplexDriveToPoint *)m_pSubTask;
+                    pSubTask->SetTarget(pNearestFire->m_vLocation);
                 }
             }
         }
     }
-    else
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER)
     {
-        pReturnTask = CreateFirstSubTask(pPed);
+        if (m_bIsDriver)
+        {
+            CFire *pNearestFire = gFireManager.FindNearestFire(m_pVehicle->GetPosition(), true, true);
+            if (pNearestFire)
+            {
+                pReturnTask = CreateFirstSubTask(pPed);
+            }
+        }
     }
     return pReturnTask;
 }

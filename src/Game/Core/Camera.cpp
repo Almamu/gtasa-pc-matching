@@ -131,7 +131,7 @@ Bool8 CCamera::GetFading()
 // a sete and a compare with FADING_IN where the original tests m_iFadingDirection directly
 int CCamera::GetFadingDirection()
 {
-    if (!m_bFading)
+    if (m_bFading == false)
         return NOT_FADING;
     if (m_iFadingDirection == FADE_IN)
         return FADING_IN;
@@ -6853,14 +6853,14 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix *pMat, CMatrix *pResult)
 {
     CVector CamPos = pMat->GetTranslate();
-    float DistanceOut = (DotProduct(CamPos, MirrorNormal) - MirrorV);
-    CVector NewCameraPos = CamPos - 2.0f * DistanceOut * MirrorNormal;
+    float DistanceOut = DotProduct(CamPos, MirrorNormal) - MirrorV;
+    CVector NewCameraPos = CamPos - (DistanceOut * 2.0f) * MirrorNormal;
 
     pResult->GetTranslate().x = NewCameraPos.x;
     pResult->GetTranslate().y = NewCameraPos.y;
     pResult->GetTranslate().z = NewCameraPos.z;
 
-    CVector OldAt(pMat->GetForward().x, pMat->GetForward().y, pMat->GetForward().z);
+    CVector OldAt = CVector(pMat->GetForward().x, pMat->GetForward().y, pMat->GetForward().z);
     float InMirrorDir = DotProduct(OldAt, MirrorNormal);
     CVector NewAt = OldAt - (2.0f * InMirrorDir) * MirrorNormal;
 
@@ -6868,17 +6868,17 @@ void CCamera::CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatr
     pResult->GetForward().y = NewAt.y;
     pResult->GetForward().z = NewAt.z;
 
-    CVector OldUp(pMat->GetUp().x, pMat->GetUp().y, pMat->GetUp().z);
+    CVector OldUp = CVector(pMat->GetUp().x, pMat->GetUp().y, pMat->GetUp().z);
     float InMirrorDirUp = DotProduct(OldUp, MirrorNormal);
-    CVector NewUp = OldUp - 2.0f * InMirrorDirUp * MirrorNormal;
+    CVector NewUp = OldUp - (2.0f * InMirrorDirUp) * MirrorNormal;
 
     pResult->GetUp().x = NewUp.x;
     pResult->GetUp().y = NewUp.y;
     pResult->GetUp().z = NewUp.z;
 
-    pResult->xx = pResult->GetForward().z * pResult->GetUp().y - pResult->GetForward().y * pResult->GetUp().z;
-    pResult->yx = pResult->GetForward().x * pResult->GetUp().z - pResult->GetForward().z * pResult->GetUp().x;
-    pResult->zx = pResult->GetForward().y * pResult->GetUp().x - pResult->GetForward().x * pResult->GetUp().y;
+    pResult->GetRight().x = pResult->GetForward().z * pResult->GetUp().y - pResult->GetForward().y * pResult->GetUp().z;
+    pResult->GetRight().y = pResult->GetForward().x * pResult->GetUp().z - pResult->GetForward().z * pResult->GetUp().x;
+    pResult->GetRight().z = pResult->GetForward().y * pResult->GetUp().x - pResult->GetForward().x * pResult->GetUp().y;
 }
 
 void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVector MirrorNormal, float MirrorV,

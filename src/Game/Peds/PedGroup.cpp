@@ -41,6 +41,7 @@
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 
 // Android's MI_GANG_DRINK and MI_GANG_SMOKE are ModelIndices.cpp's miCjBearBottle and miCjCiggy (as in TaskGangs.cpp)
 #define MI_GANG_DRINK miCjBearBottle
@@ -48,15 +49,12 @@
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
 
-// CEventPlayerCommandToGroup's command types (libGTASA's DWARF: the class's anonymous enum, Events.h:3275) and the
-// attack orders' speech contexts (GlobalSpeechContexts.h:42, our Audio/PC/GlobalSpeechContexts.h has them too), as
-// Android's PedGroup.cpp spells them. File-local #defines: the enum in Events.h moved
-// CTrain::AddNearbyPedAsRandomPassenger's frame, and this unit's 5f8180 has -5..0 of room for declarations (above); a
-// #define adds no symbol (#3400)
+// CEventPlayerCommandToGroup's command types (libGTASA's DWARF: the class's anonymous enum, Events.h:3275), as Android's
+// PedGroup.cpp spells them. File-local #defines: the enum in Events.h moved CTrain::AddNearbyPedAsRandomPassenger's
+// frame, and this unit's 5f8180 has -5..0 of room for declarations (above); a #define adds no symbol (#3400). The attack
+// orders' speech contexts come from GlobalSpeechContexts.h, whose include leaves the unit's bytes as they are
 #define GROUP_COMMAND_ATTACK 0
 #define GROUP_COMMAND_GATHER 2
-#define CONTEXT_GLOBAL_ORDER_ATTACK_MANY 147
-#define CONTEXT_GLOBAL_ORDER_ATTACK_SINGLE 148
 
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;

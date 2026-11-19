@@ -2518,13 +2518,18 @@ CTask *CTaskComplexUseSequence::CreateNextSubTask(CPed *pPed)
     return CTaskSequences::ms_taskSequence[m_id].CreateNextSubTask(pPed, m_iProgress1, m_iRepeatProgress);
 }
 
+// libGTASA's rows put all of CreateFirstSubTask's test (TaskBasic.cpp:6368) at one column, the condition's start, where a
+// written-out `&&` has a row at the `&&` for its second compare: a macro (placeholder name). Android writes it as a `&`,
+// which cl compiles to both compares and an and; PC's bytes are the `&&`'s branches
+#define UNK_MACRO_6354D0(progress, task) ((progress) != -1 && (task) != NULL)
+
 CTask *CTaskComplexUseSequence::CreateFirstSubTask(CPed *pPed)
 {
     if (m_id == -1)
         return NULL;
 
     CTask *p = CTaskSequences::ms_taskSequence[m_id].CreateFirstSubTask(pPed, m_iProgress1, m_iRepeatProgress);
-    if (m_iProgress2 != -1 && p != NULL)
+    if (UNK_MACRO_6354D0(m_iProgress2, p))
     {
         if (p->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
         {

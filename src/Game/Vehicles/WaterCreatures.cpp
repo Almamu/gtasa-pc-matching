@@ -452,7 +452,15 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c *pWaterCreature)
     WaterCreature_c *pCreaturesInGroup[32];
     int32 numCreaturesInGroup = 0;
 
-    WaterCreature_c *pLeader = pWaterCreature->m_pLeader ? pWaterCreature->m_pLeader : pWaterCreature;
+    WaterCreature_c *pLeader;
+    if (pWaterCreature->m_pLeader)
+    {
+        pLeader = pWaterCreature->m_pLeader;
+    }
+    else
+    {
+        pLeader = pWaterCreature;
+    }
 
     WaterCreature_c *pCreature = (WaterCreature_c *)m_waterCreatureList.GetHead();
 

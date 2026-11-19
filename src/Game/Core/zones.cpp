@@ -49,7 +49,8 @@ enum
 };
 
 // CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
-// Here, not in zones.h: there it changes Init_overlay.cpp's count-fragile code (cHandlingDataMgr::LoadHandlingData)
+// Here, not in zones.h: moved there with streaming.cpp's POPRACE_B/W defines removed, it changes 2400 bytes, from
+// carctrl.cpp's sub_42f3c0 on (tried 2026-11-19, #3105)
 enum
 {
     POPRACE_NONE,
@@ -72,14 +73,17 @@ enum
 
 void CTheZones::InitZonesPopulationSettings()
 {
-    for (Int32 C = 0; C < 380; C++)
+    for (Int32 loop = 0; loop < 380; loop++)
     {
-        ZoneInfoArray[C].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
-        ZoneInfoArray[C].ZonePopulationRace = POPRACE_HOWB;
-        ZoneInfoArray[C].DealerStrength = 0;
-        memset(ZoneInfoArray[C].aGangStrengths, 0, 10);
-        ZoneInfoArray[C].RadarMode = RADARMODE_OFF;
-        ZoneInfoArray[C].bNoCops = false;
+        ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
+        ZoneInfoArray[loop].ZonePopulationRace = POPRACE_HOWB;
+        ZoneInfoArray[loop].DealerStrength = 0;
+        for (Int32 C = 0; C < 10; C++)
+        {
+            ZoneInfoArray[loop].aGangStrengths[C] = 0;
+        }
+        ZoneInfoArray[loop].RadarMode = RADARMODE_OFF;
+        ZoneInfoArray[loop].bNoCops = false;
     }
 }
 

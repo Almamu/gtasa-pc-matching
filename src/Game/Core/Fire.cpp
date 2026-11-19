@@ -81,10 +81,10 @@ void CFireManager::Init()
 
 void CFireManager::Shutdown()
 {
-    for (int32 i = 0; i < 60; i++)
+    for (int32 FireNum = 0; FireNum < 60; FireNum++)
     {
-        m_Fires[i].m_bCreatedByScript = false;
-        m_Fires[i].Extinguish();
+        m_Fires[FireNum].m_bCreatedByScript = false;
+        m_Fires[FireNum].Extinguish();
     }
 }
 
@@ -475,12 +475,12 @@ void CFireManager::RemoveScriptFire(Int16 FireNum)
 
 void CFireManager::RemoveAllScriptFires()
 {
-    for (int32 i = 0; i < 60; i++)
+    for (int32 FireNum = 0; FireNum < 60; FireNum++)
     {
-        if (m_Fires[i].m_bCreatedByScript)
+        if (m_Fires[FireNum].m_bCreatedByScript)
         {
-            m_Fires[i].m_bCreatedByScript = false;
-            m_Fires[i].Extinguish();
+            m_Fires[FireNum].m_bCreatedByScript = false;
+            m_Fires[FireNum].Extinguish();
         }
     }
 }
