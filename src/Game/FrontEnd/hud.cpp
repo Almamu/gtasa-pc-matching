@@ -142,8 +142,8 @@ float CHud__HelpMessageDisplayTime;
 bool8 CHud__HelpMessagePermanence;
 bool8 CHud__HelpMessageSound;
 UInt16 statid;
-UInt16 unk_baa46c;
-float unk_baa468;
+UInt16 nStatMaxValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa46c)
+float fStatValue; // real name unknown: named from its use in CHud::SetHelpMessageStatUpdate (was unk_baa468)
 float textBoxWidth = 200.0f;
 float textBoxYOffset = 150.0f;
 Int16 CounterFlashTimer[4];
@@ -182,8 +182,8 @@ void CHud::ReInitialise()
     m_HelpMessageState = 0;
     CHud__HelpMessageSound = false;
     statid = 0;
-    unk_baa46c = 1000;
-    unk_baa468 = 0.0f;
+    nStatMaxValue = 1000;
+    fStatValue = 0.0f;
     CHud__HelpMessagePermanence = false;
     CHud__HelpMessageDisplayTime = 1.0f;
     textBoxWidth = 200.0f;
@@ -259,8 +259,8 @@ void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
     m_HelpMessageState = 0;
     CHud__HelpMessageSound = false;
     statid = 0;
-    unk_baa46c = 1000;
-    unk_baa468 = 0.0f;
+    nStatMaxValue = 1000;
+    fStatValue = 0.0f;
     CHud__HelpMessagePermanence = false;
     CHud__HelpMessageDisplayTime = 1.0f;
 
@@ -343,8 +343,8 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
     CHud__HelpMessagePermanence = bPermanent;
     CHud__HelpMessageSound = bQuick;
     statid = 0;
-    unk_baa46c = 1000;
-    unk_baa468 = 0.0f;
+    nStatMaxValue = 1000;
+    fStatValue = 0.0f;
 }
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
@@ -365,8 +365,8 @@ void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fVal
     CHud__HelpMessageSound = false;
     CHud__HelpMessagePermanence = false;
     statid = nStatID;
-    unk_baa468 = fValue;
-    unk_baa46c = fMaxValue;
+    fStatValue = fValue;
+    nStatMaxValue = fMaxValue;
     if (bIncrement)
         strcpy(gString, "+");
     if (!bIncrement)
@@ -374,7 +374,8 @@ void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fVal
     AsciiToGxtChar(gString, m_HelpMessage);
 }
 
-void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent)
+// real name unknown: named from what it does, after CHud::SetHelpMessage (PRINT_HELP_FOREVER_WITH_NUMBER's) (was sub_588e30)
+void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent)
 {
     char String[800];
 
@@ -400,8 +401,8 @@ void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent)
     CHud__HelpMessagePermanence = bPermanent;
     CHud__HelpMessageSound = bQuick;
     statid = 0;
-    unk_baa46c = 1000;
-    unk_baa468 = 0.0f;
+    nStatMaxValue = 1000;
+    fStatValue = 0.0f;
 }
 
 void CHud::SetVehicleName(char *pVehName)
@@ -2568,13 +2569,13 @@ void CHud::DrawHelpText()
 
             if (m_HelpMessageToPrint[0] == gGxtString[0])
                 CSprite2d::DrawBarChart(fTextWidth, ((155.0f - textBoxYOffset) * 0.6f) + HUD_Y(28.0f), HUD_X(62.0f),
-                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
-                                        CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
+                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / nStatMaxValue) * 100.0f, 2.0f),
+                                        CMaths::Max(fStatValue * (1.0f / nStatMaxValue) * 100.0f, 3.0f), false, false,
                                         HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_GREEN, fAlpha));
             else
                 CSprite2d::DrawBarChart(fTextWidth, ((155.0f - textBoxYOffset) * 0.6f) + HUD_Y(28.0f), HUD_X(62.0f),
-                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / unk_baa46c) * 100.0f, 2.0f),
-                                        CMaths::Max(unk_baa468 * (1.0f / unk_baa46c) * 100.0f, 3.0f), false, false,
+                                        HUD_Y(12.0f), CMaths::Max(fValue * (1.0f / nStatMaxValue) * 100.0f, 2.0f),
+                                        CMaths::Max(fStatValue * (1.0f / nStatMaxValue) * 100.0f, 3.0f), false, false,
                                         HudColour.GetRGB(HUD_COLOUR_WHITE, fAlpha), HudColour.GetRGB(HUD_COLOUR_RED, fAlpha));
 
             CFont::PrintString(fTextWidth + HUD_X(65.0f), HUD_Y(28.0f) + HUD_Y((150.0f - textBoxYOffset) * 0.6f),
@@ -2588,10 +2589,10 @@ void CHud::DrawHelpText()
         m_HelpMessageState = ZONE_OFF;
 }
 
-// FAKEMATCH (#2917): sub_588800, nullsub_344 and nullsub_345 are written as free functions with their placeholder
-// names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their
+// FAKEMATCH (#2917): IsInRange10To15, nullsub_344 and nullsub_345 are written as free functions with invented and
+// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their
 // addresses put them here.
-int sub_588800(int n)
+int IsInRange10To15(int n) // real name unknown: named from what it does; nothing calls it (was sub_588800)
 {
     if (n >= 10 && n < 16)
         return 1;

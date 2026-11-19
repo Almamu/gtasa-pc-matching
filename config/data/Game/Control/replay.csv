@@ -21,4 +21,4 @@ address,source,symbol,size,fill
 88ebf0,src/Game/Control/replay.cpp,?PlayBackThisFrameInterpolation@CReplay@@SA_NPAVCAddressInReplayBuffer@@MPAI@Z,124,00
 8a42b0,src/Game/Control/replay.cpp,_$S2,28,00
 8a6160,src/Game/Control/replay.cpp,?bReplayEnabled@CReplay@@2_NA,1,00
-97f668,src/Game/Control/replay.cpp,?unk_97f668@@3IA,801752,00
+97f668,src/Game/Control/replay.cpp,?nUnused97F668@@3IA,801752,00

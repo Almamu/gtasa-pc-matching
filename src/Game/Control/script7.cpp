@@ -53,11 +53,11 @@
 // each conversion's operations sit at one column (1038, 1697), a macro
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// hud.cpp's placeholder: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
-void sub_588e30(char *pText, Int32 Number, bool bQuick, bool bPermanent);
+// hud.cpp's, with an invented name: PRINT_HELP_FOREVER_WITH_NUMBER's help message with a number in it
+void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPermanent);
 
 // Android's, with PC's changes: 1263 doesn't test the index for -1, 1283 records CurrCommand and clears space at
-// TempCoors without setting it in that case, 1298 and 1299 pass no label, and 1299 shows its help through sub_588e30.
+// TempCoors without setting it in that case, 1298 and 1299 pass no label, and 1299 shows its help through SetHelpMessageWithNumber.
 // 1209's zero is held in NewX (in both arms), which gives every frame slot the original's (`frame-model.py original`
 // put it at LatestCmpFlagResult's and NewX's offset, and 1235's at NewZ's), so the original's temp_float was more than
 // one variable. 1289's two squares are sorted by a hash of their C2 symbol numbers (commute log: x's $T+0 at 103.fcb0
@@ -711,7 +711,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         pString = TheText.Get(TextLabel);
         CollectParameters(1);
         if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
-            sub_588e30(pString, ScriptParams[0], false, true);
+            SetHelpMessageWithNumber(pString, ScriptParams[0], false, true);
         return 0;
     }
     return -1;

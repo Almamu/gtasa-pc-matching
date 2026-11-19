@@ -1,5 +1,5 @@
 address,source,symbol,size,fill
-865588,src/Game/FrontEnd/Frontend_PC.cpp,_unk_865588,228,00
+865588,src/Game/FrontEnd/Frontend_PC.cpp,_SETTINGS_FILE_VERSION,228,00
 86566c,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_07LOCKMOHL@NO_PCCD?$AA@,8,00
 865674,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_0L@MJDHKBKA@gta_sa?4set?$AA@,12,00
 865680,src/Game/FrontEnd/Frontend_PC.cpp,??_C@_03ELIABIOC@w?$CLb?$AA@,4,00

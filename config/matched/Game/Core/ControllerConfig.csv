@@ -1,7 +1,7 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
 52d190,src/Game/Core/ControllerConfig.cpp,??0CControllerConfig@@QAE@XZ,matching,16,90,,,,
 52d1a0,src/Game/Core/ControllerConfig.cpp,?GetMapPadOneToPadTwo@CPad@@SA_NXZ,matching,16,90,,,,
-52d1b0,src/Game/Core/ControllerConfig.cpp,?sub_52D1B0@CMenuManager@@QAE_NXZ,matching,16,90,,,,
+52d1b0,src/Game/Core/ControllerConfig.cpp,?IsField5cSet@CMenuManager@@QAE_NXZ,matching,16,90,,,,
 52d1c0,src/Game/Core/ControllerConfig.cpp,?GetJoyButtonJustUp@CControllerConfigManager@@QAE?AW4eJOY_BUTTONS@@XZ,matching,32,90,,,,
 52d1e0,src/Game/Core/ControllerConfig.cpp,?GetJoyButtonJustDown@CControllerConfigManager@@QAE?AW4eJOY_BUTTONS@@XZ,matching,32,90,,,,
 52d200,src/Game/Core/ControllerConfig.cpp,?SaveSettings@CControllerConfigManager@@QAEXH@Z,matching,96,90,,,,
