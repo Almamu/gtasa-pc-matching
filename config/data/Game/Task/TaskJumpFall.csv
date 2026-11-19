@@ -64,8 +64,7 @@ address,source,symbol,size,fill
 89ef00,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleJump@@UAE_NPAVCPed@@@Z,36,00
 89ef24,src/Game/Task/TaskJumpFall.cpp,?ProcessPed@CTaskSimpleClimb@@UAE_NPAVCPed@@@Z,36,00
 8a5344,src/Game/Task/TaskJumpFall.cpp,_$S2,40,00
-8d2ef4,src/Game/Task/TaskJumpFall.cpp,?nConst_8d2ef4@?1??ProcessPed@CTaskSimpleFall@@UAE_NPAVCPed@@@Z@4IA,4,00
-8d2ef8,src/Game/Task/TaskJumpFall.cpp,?ms_iNumStuckFallingFramesBeforeQuitting@CTaskSimpleInAir@@2HA,136,00
+8d2ef4,src/Game/Task/TaskJumpFall.cpp,_MAX_PLAYER_DOWNTIME,140,00
 8d2f80,src/Game/Task/TaskJumpFall.cpp,?JETPACK_STATIC_NOZZLE_ROTATE_PERIOD@?9??RenderJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z@4MA,4,00
 8d2f84,src/Game/Task/TaskJumpFall.cpp,?JETPACK_STATIC_NOZZLE_HEADING_MULT@?9??RenderJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z@4MA,4,00
 8d2f88,src/Game/Task/TaskJumpFall.cpp,?JETPACK_STATIC_NOZZLE_HEADING_LIMIT@?9??RenderJetPack@CTaskSimpleJetPack@@QAEXPAVCPed@@@Z@4MA,4,00

@@ -948,14 +948,15 @@ rwD3D9RasterRenderQuad(RwRaster *raster, const RwRect *rect, RwBool scale, RwBoo
     }
 }
 
-/* FAKEMATCH (#2892): a helper with no evidence the original had it, so a placeholder name (an inlined static leaves
+/* FAKEMATCH (#2892): a helper with no evidence the original had it, so an invented name (an inlined static leaves
    no symbol in the SDK object, and libGTASA's driver is OpenGL, with no CU for this file). Walking the inlined
    helper's own parameter is what reads the target's parent through the global's register (`mov ecx, [ebx]; cmp ecx,
    ebx`) ahead of the copy to ebp and keeps that parent for the loop's first step; the same walk written in the
    function (on dstTopRaster, a block-local copy, a parent local, the test on the global, an if/do-while, a `for`)
    copies first or loses the parent, and a helper that walks a copy of its parameter does the same (b4c, 2026-11-16) */
+/* real name unknown: named from its use in rwD3D9RasterCopyQuad, in the file's rwD3D9 style (was sub_4caae0_inline) */
 static RwRaster *
-sub_4caae0_inline(RwRaster *topRaster)
+rwD3D9RasterGetTopRaster(RwRaster *topRaster)
 {
     while (topRaster->parent != topRaster)
     {
@@ -981,7 +982,7 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     HRESULT hr;
 
     /* The source's surface */
-    srcTopRaster = sub_4caae0_inline(raster);
+    srcTopRaster = rwD3D9RasterGetTopRaster(raster);
 
     topRasExt = RASTEREXTFROMRASTER(srcTopRaster);
 
@@ -1007,7 +1008,7 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     }
 
     /* The target's surface */
-    dstTopRaster = sub_4caae0_inline(_RwD3D9CurrentRasterTarget);
+    dstTopRaster = rwD3D9RasterGetTopRaster(_RwD3D9CurrentRasterTarget);
 
     topRasExt = RASTEREXTFROMRASTER(dstTopRaster);
 

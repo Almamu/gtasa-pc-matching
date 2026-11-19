@@ -291,9 +291,10 @@ void CFont::InitPerFrame()
     CSprite::InitSpriteBuffer();
 }
 
-// a button symbol's width at the current scale (placeholder name), as PrintChar draws it and RenderFontBuffer steps
-// past it. Its own parentheses are what RenderFontBuffer needs (#1766)
-#define UNK_MACRO_719840() (RenderState.ScaleY * 17.0f)
+// a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it. Its own
+// parentheses are what RenderFontBuffer needs (#1766)
+// real name unknown: named from its use in CFont::PrintChar and RenderFontBuffer (was UNK_MACRO_719840)
+#define BUTTON_SPRITE_WIDTH() (RenderState.ScaleY * 17.0f)
 
 // PC's has no Japanese, Korean or Russian branch, and only clips against the screen's edges.
 void CFont::PrintChar(float x, float y, uint8 Character)
@@ -303,7 +304,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 
     if (PS2Symbol)
     {
-        CRect rect(x, y + RenderState.ScaleY * 2.0f, x + UNK_MACRO_719840(), y + RenderState.ScaleY * 19.0f);
+        CRect rect(x, y + RenderState.ScaleY * 2.0f, x + BUTTON_SPRITE_WIDTH(), y + RenderState.ScaleY * 19.0f);
         PS2Sprite[PS2Symbol].Draw(rect, CRGBA(255, 255, 255, RenderState.Colour.alpha));
         return;
     }
@@ -336,14 +337,14 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             {
                 if (Character >= 192)
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
+                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 32.0f));
                     CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.078125f - 0.015f);
                 }
                 else
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
+                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 40.0f));
                     CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.078125f - 0.0021f);
@@ -352,7 +353,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             else if (!CharacterIsSpace)
             {
                 CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f,
-                           y + 0.015f + UNK_MACRO_718A10(RenderState.ScaleY, 40.0f));
+                           y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 40.0f));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.078125f - 0.0021f + 0.01f);
@@ -364,7 +365,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             if (!CharacterIsSpace)
             {
                 CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f),
-                           y + UNK_MACRO_718A10(RenderState.ScaleY, 32.0f));
+                           y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 32.0f));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
                                        Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
             }
@@ -1032,7 +1033,7 @@ void CFont::RenderFontBuffer()
 
         if (PS2Symbol)
         {
-            x += RenderState.EdgeAmount + UNK_MACRO_719840();
+            x += RenderState.EdgeAmount + BUTTON_SPRITE_WIDTH();
         }
         else
             x += (GetRenderedCharacterWidth(ThisChar) + RenderState.EdgeAmount) * RenderState.ScaleX;

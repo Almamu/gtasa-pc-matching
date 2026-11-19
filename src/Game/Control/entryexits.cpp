@@ -996,9 +996,10 @@ bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
     return false;
 }
 
-// the i-th of eight angles round a circle (placeholder name), as all four of FindValidTeleportPoint's Cos and Sin calls
-// take it. Its own parentheses keep cl from folding the constants into PI / 4 (#746)
-#define UNK_MACRO_43EAF0(i) (((i) * PI * 2.0f) / 8.0f)
+// the i-th of eight angles round a circle, as all four of FindValidTeleportPoint's Cos and Sin calls take it. Its own
+// parentheses keep cl from folding the constants into PI / 4 (#746)
+// real name unknown: named from its use in CEntryExit::FindValidTeleportPoint (was UNK_MACRO_43EAF0)
+#define EIGHTH_TURN_ANGLE(i) (((i) * PI * 2.0f) / 8.0f)
 
 void CEntryExit::FindValidTeleportPoint(CVector &posn)
 {
@@ -1009,8 +1010,8 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 
     for (int32 i = 0; i < 8; i++)
     {
-        float x = CMaths::Cos(UNK_MACRO_43EAF0(i)) * 1.25f;
-        float y = CMaths::Sin(UNK_MACRO_43EAF0(i)) * 1.25f;
+        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * 1.25f;
+        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * 1.25f;
         CVector newPosn = posn;
 
         newPosn.x += x;
@@ -1024,8 +1025,8 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 
     for (int32 i = 0; i < 8; i++)
     {
-        float x = CMaths::Cos(UNK_MACRO_43EAF0(i)) * 2.0f;
-        float y = CMaths::Sin(UNK_MACRO_43EAF0(i)) * 2.0f;
+        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * 2.0f;
+        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * 2.0f;
         CVector newPosn = posn;
 
         newPosn.x += x;

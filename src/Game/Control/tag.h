@@ -23,7 +23,6 @@ private:
     static CTagManager::TagDesc ms_tagDesc[MAX_NUM_TAGS];
     static uint32 ms_numTags;
     static uint32 ms_numTagged;
-    static RxPipeline *ms_pPipeline_a9ad78;  // nothing sets it: only SetupAtomic refers to it
 public:
     static void Init();
     static void ShutdownForRestart();

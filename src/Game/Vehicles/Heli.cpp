@@ -404,10 +404,14 @@ CHeli::~CHeli()
     m_VehicleAudioEntity.Terminate();
 }
 
-// PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called
-static const float fConst_871674 = 0.0025f;
-static const float fConst_871678 = 0.5f;
-static const float fConst_87167c = 0.98f;
+// PC's mouse flying: these follow the handling header's constants in .rdata, and nothing says what they were called,
+// as Planes.cpp's
+// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_871674)
+static const float HELI_MOUSE_CONTROL_MULT = 0.0025f;
+// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_871678)
+static const float HELI_MOUSE_CONTROL_RETURN_LIMIT = 0.5f;
+// real name unknown: named from its use in the mouse flying of CHeli::ProcessControlInputs (was fConst_87167c)
+static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
 
 // PC's: Android reads the keyboard through CHID, and PC flies with the mouse, as CPlane::ProcessControlInputs does,
 // and turns with the look buttons
@@ -429,15 +433,15 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
             {
-                m_fRollControl -= CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_871674;
-                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * fConst_871674;
+                m_fRollControl -= CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * HELI_MOUSE_CONTROL_MULT;
+                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * HELI_MOUSE_CONTROL_MULT;
             }
 
-            if (CMaths::Abs(m_fRollControl) < fConst_871678)
-                m_fRollControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+            if (CMaths::Abs(m_fRollControl) < HELI_MOUSE_CONTROL_RETURN_LIMIT)
+                m_fRollControl *= CMaths::Pow(HELI_MOUSE_CONTROL_RETURN_RATE, CTimer::GetTimeStep());
 
-            if (CMaths::Abs(m_fPitchControl) < fConst_871678)
-                m_fPitchControl *= CMaths::Pow(fConst_87167c, CTimer::GetTimeStep());
+            if (CMaths::Abs(m_fPitchControl) < HELI_MOUSE_CONTROL_RETURN_LIMIT)
+                m_fPitchControl *= CMaths::Pow(HELI_MOUSE_CONTROL_RETURN_RATE, CTimer::GetTimeStep());
         }
         else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 ||
                  CVehicle::m_nLastControlInput != 2)

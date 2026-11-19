@@ -733,9 +733,12 @@ bool CBoat::IsComponentPresent(int32 component) const
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
 // PC's mouse steering: these follow BOAT_STEER_SMOOTH_RATE, and nothing says what they were called
-static const float fConst_872190 = -0.0035f;
-static const float fConst_872194 = 0.5f;
-static const float fConst_872198 = 0.985f;
+// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872190)
+static const float BOAT_MOUSE_STEER_MULT = -0.0035f;
+// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872194)
+static const float BOAT_MOUSE_STEER_RETURN_LIMIT = 0.5f;
+// real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872198)
+static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
 // PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, as CAutomobile::ProcessControlInputs
 // does, the steering angle goes with the square of fSteer, and the pad number is clamped after it is stored
@@ -765,12 +768,12 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
              CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
         {
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * fConst_872190;
+                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * BOAT_MOUSE_STEER_MULT;
 
             CVehicle::m_nLastControlInput = 2;
 
-            if (CMaths::Abs(fSteer) < fConst_872194 || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer *= CMaths::Pow(fConst_872198, CTimer::GetTimeStep());
+            if (CMaths::Abs(fSteer) < BOAT_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+                fSteer *= CMaths::Pow(BOAT_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
