@@ -7,6 +7,41 @@
 #include "baclump.h"
 #include "../src/pipe/p2/bapipe.h"
 
+/* The file's .data (8d624c-8d628c: these two and the free lists' parameters below), the SDK's values (sizeof(RpAtomic)
+ * and sizeof(RpClump) are the original's 0x70 and 0x2c). Declared in libGTASA's DWARF order: the plugin registries,
+ * the extension offsets and the module (decl_lines 183-202) come ahead of the rights' statics (254-255) */
+RwPluginRegistry atomicTKList = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
+RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
+
+static RwInt32 _rpClumpCameraExtOffset;
+static RwInt32 _rpClumpLightExtOffset;
+
+/* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
+typedef struct rpClumpGlobals rpClumpGlobals;
+
+struct rpClumpGlobals
+{
+    RwFreeList *atomicFreeList;
+    RwFreeList *clumpFreeList;
+};
+
+extern RwModuleInfo clumpModule;
+
+#define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
+
+/* FAKEMATCH (#2663): the free lists are declared here, ahead of the rights' statics and every function, for their
+   symbol numbers. libGTASA's DWARF has them after those (decl_lines 1662-1694, beside their setters), and
+   rpworld.lib's baclump.obj only gives their order among the initialised statics (after the registries and the
+   offsets). Beside their setters, RpClumpClone (749f70) needs 3 more declarations ahead of DestroyClumpCamera: they
+   set the order of its two reloads where its atomic loop's exits join (#2606) */
+RwInt32 _rpAtomicFreeListBlockSize = 128;
+RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
+extern RwFreeList _rpAtomicFreeList;
+
+RwInt32 _rpClumpFreeListBlockSize = 128;
+RwInt32 _rpClumpFreeListPreallocBlocks = 1;
+extern RwFreeList _rpClumpFreeList;
+
 /* The atomic's rights to render, as the SDK's world/baclump.c (rpworld.lib's baclump.obj has the game's bytes) and
    Android's baclump.cpp write them */
 
@@ -76,44 +111,8 @@ struct rpClumpFrameExt
 #define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
 #define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
 
-/* The file's .data (8d624c-8d628c), the SDK's values (sizeof(RpAtomic) and sizeof(RpClump) are the original's 0x70 and
- * 0x2c) */
-RwPluginRegistry atomicTKList = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
-RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
-RwInt32 _rpAtomicFreeListBlockSize = 128;
-RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
-RwInt32 _rpClumpFreeListBlockSize = 128;
-RwInt32 _rpClumpFreeListPreallocBlocks = 1;
-
-static RwInt32 _rpClumpCameraExtOffset;
-static RwInt32 _rpClumpLightExtOffset;
-
-/* FAKEMATCH (#2663): unused declarations standing in for the ones the SDK's internal headers put here. They move
-   DestroyClumpCamera's symbol number (mod 64) below atomicTKList's, which sets the order of RpClumpClone's two reloads
-   where its atomic loop's exits join (#2606); 5 to 20 of them give 0, and 5 is the fewest (re-measured 2026-11-18) */
-extern RwInt32 _rpClumpPad0;
-extern RwInt32 _rpClumpPad1;
-extern RwInt32 _rpClumpPad2;
-extern RwInt32 _rpClumpPad3;
-extern RwInt32 _rpClumpPad4;
-
-/* The clump module's globals, as baworld.c defines them, and Android's baclump.h types */
-typedef struct rpClumpGlobals rpClumpGlobals;
-
-struct rpClumpGlobals
-{
-    RwFreeList *atomicFreeList;
-    RwFreeList *clumpFreeList;
-};
-
-extern RwModuleInfo clumpModule;
-
-#define RWCLUMPGLOBAL(var) (RWPLUGINOFFSET(rpClumpGlobals, RwEngineInstance, clumpModule.globalsOffset)->var)
-
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
 static RpClump *ClumpCallBack(RpClump *clump, void *data);
-extern RwFreeList _rpAtomicFreeList;
-extern RwFreeList _rpClumpFreeList;
 
 static RwObjectHasFrame *AtomicSync(RwObjectHasFrame *object)
 {
@@ -1799,6 +1798,9 @@ RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
 }
 
 /* (rwtag, 2026-11-15) MATCHES with the declaration pad above (FAKEMATCH #2663), 0 against rpworld.lib's baclump.obj. */
+/* (dpl, 2026-11-19) The pad is gone: with the TKLists, the extension offsets and the module declared ahead of the
+   rights' statics and functions, as libGTASA's DWARF has them, it MATCHES with no unused declaration. Only the free
+   lists' placement stays tagged (see the top of the file). */
 /* (rwext, 2026-11-15) The evidence on the original's declarations is AGAINST swapping the TKLists: rpworld.lib's
    baclump.obj has atomicTKList at .data+0 and clumpTKList at +18h, and lists its initialised statics in exactly reverse
    source order (clump then atomic free-list parameters, the light and camera extension offsets, clumpTKList,
