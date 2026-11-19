@@ -86,6 +86,16 @@ enum
     NUM_USER_TRACK_TYPES,
 };
 
+// real name unknown: named from its use in CUserTracksStuff::startUtraxThread and writeUtraxThread, m_nScanState's
+// values (was 0, 1, 2 and 3)
+enum
+{
+    USER_TRACKS_SCAN_IDLE,
+    USER_TRACKS_SCAN_RUNNING,
+    USER_TRACKS_SCAN_DONE,
+    USER_TRACKS_SCAN_FAILED,
+};
+
 // one of sa-utrax.dat's: where a track's path is in sa-ufiles.dat, and its type
 struct tUserTrackInfo
 {
@@ -148,7 +158,7 @@ CUserTracksStuff::CUserTracksStuff()
     m_bTracksLoaded = false;
     m_bInitialised = false;
     m_nNumTracks = 0;
-    m_nScanState = 0;
+    m_nScanState = USER_TRACKS_SCAN_IDLE;
 }
 
 CUserTracksStuff::~CUserTracksStuff()
@@ -301,7 +311,7 @@ void CUserTracksStuff::CancelScan()
     DeleteFileA("sa-ufiles.dat");
     DeleteFileA("sa-utrax.dat");
     CFileMgr::SetDir("");
-    m_nScanState = 0;
+    m_nScanState = USER_TRACKS_SCAN_IDLE;
 }
 
 Int8 CUserTracksStuff::GetPlayMode()
@@ -338,14 +348,14 @@ bool CUserTracksStuff::startUtraxThread()
 
     switch (m_nScanState)
     {
-    case 0:
-        m_nScanState = 1;
+    case USER_TRACKS_SCAN_IDLE:
+        m_nScanState = USER_TRACKS_SCAN_RUNNING;
         m_hThread = CreateThread(NULL, 0, writeUtraxThread, this, 0, &m_ThreadID);
         return false;
-    case 1:
+    case USER_TRACKS_SCAN_RUNNING:
         return false;
-    case 2:
-    case 3:
+    case USER_TRACKS_SCAN_DONE:
+    case USER_TRACKS_SCAN_FAILED:
         bFinished = true;
         break;
     }
@@ -512,7 +522,7 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
 
     if (!file)
     {
-        pUserTracks->m_nScanState = 3;
+        pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
         return 0;
     }
 
@@ -534,7 +544,7 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     CFileMgr::CloseFile(file);
     CFileMgr::SetDir("");
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
-    pUserTracks->m_nScanState = 2;
+    pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
     CoUninitialize();
     return 0;
 }

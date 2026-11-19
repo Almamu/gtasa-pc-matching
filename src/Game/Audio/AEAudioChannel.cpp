@@ -234,7 +234,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
 
                 bFadeIn = dwPosition > 0;
                 if (bFadeIn)
-                    m_pDirectSoundBuffer->SetVolume(-10000);
+                    m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
 
                 m_pDirectSoundBuffer->Play(0, 0, m_bLooping != 0);
 

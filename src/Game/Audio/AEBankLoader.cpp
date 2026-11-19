@@ -162,7 +162,8 @@ void CAEBankLoader::readAudioStreams()
                 memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData, pRequest->NumBytes);
                 m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                 m_pBankSlotData[pRequest->BankSlot].Sounds[pRequest->Sound].BankOffset = 0;
-                m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % 400].BankOffset = pRequest->NumBytes;
+                m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % SFX_BANK_MAX_SOUNDS].BankOffset =
+                    pRequest->NumBytes;
                 field_66c[pRequest->BankSlot] = pRequest->Sound;
                 CMemoryMgr::Free(pRequest->pBuffer);
                 pRequest->Bank = -1;
@@ -183,7 +184,7 @@ void CAEBankLoader::readAudioStreams()
                     memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData + sizeof(tBankHeader),
                            pRequest->NumBytes);
                     memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader *)pRequest->pData)->Sounds,
-                           sizeof(tSound) * 400);
+                           sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
                     m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                     m_pBankSlotData[pRequest->BankSlot].NumSounds = ((tBankHeader *)pRequest->pData)->NumSounds;
                     field_66c[pRequest->BankSlot] = -1;
@@ -198,7 +199,7 @@ void CAEBankLoader::readAudioStreams()
                 else
                 {
                     memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader *)pRequest->pData)->Sounds,
-                           sizeof(tSound) * 400);
+                           sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
                     m_pBankSlotData[pRequest->BankSlot].Bank = -1;
                     m_pBankSlotData[pRequest->BankSlot].NumSounds = -1;
                     field_66c[pRequest->BankSlot] = -1;
