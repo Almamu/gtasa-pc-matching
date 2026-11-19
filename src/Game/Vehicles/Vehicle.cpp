@@ -5218,17 +5218,18 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     if ((fLimitSpeedVals = m_vecTurnSpeed.MagnitudeSqr()) > 0.04f)
         m_vecTurnSpeed = 0.2f * m_vecTurnSpeed / CMaths::Sqrt(fLimitSpeedVals);
 
-    // FAKEMATCH (#2881): an invented dead statement (bDebug and its five m_vecMoveSpeed.x products), folded away
+    // FAKEMATCH (#2881): an invented dead statement (bDebug and its four m_vecMoveSpeed.x products), folded away
     // with no code. It stands in for the early temporaries the original had and this text lacks (one more pool of 32
     // ahead of the late split): with it vecAirSpeed's, both vecRudderArms' and vecRotorUp's y and z are numbered 33
     // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
     // stores with them) and the autogyro's in x, z, y. (dead, 2026-11-18) Still needed: without it 24 bytes at
     // +163, also with Android's column-backed forms above (thrust order, -1.0f * DotProduct, fCarGun) and with
-    // Android's else-arm zeroes (which change the code)
+    // Android's else-arm zeroes (which change the code). (pads3, 2026-11-19) Four products are the fewest now (it had
+    // five); none and one to three differ
     bool bDebug = false;
     if (bDebug)
-        fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
-                          m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f;
+        fLimitSpeedVals =
+            m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f + m_vecMoveSpeed.x * 3.0f;
 }
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
