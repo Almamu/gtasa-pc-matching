@@ -196,9 +196,8 @@ bool CEntity::HasPreRenderEffects()
 
 bool CEntity::DoesNotCollideWithFlyers()
 {
-    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
-        return true;
-    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer();
+    return ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ? true
+           : (bool)((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer();
 }
 
 RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *pMaterial, void *pData)
