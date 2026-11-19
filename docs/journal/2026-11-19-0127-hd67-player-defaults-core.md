@@ -17,3 +17,7 @@ other.
 **Decided:** the `CMatrix m(pRwMatrix, false)` calls keep their `false`. Android's matrix.h declares `CMatrix(RwMatrix *,
 bool)` with no default: ours has one only so that ProcessCommands1900To1999's implicit conversion pushes as the
 original's does (matrix.h's comment), so the explicit false is Android's text.
+
+**Later:** player.h's hunk reached main first with #3368. Main was merged into this branch (Main.cpp, Wanted.cpp and
+player.cpp conflicted with #3360, #3363 and #3364): main's text taken, and Game/Core's 343 calls redone on it with
+check-defaults.py.
