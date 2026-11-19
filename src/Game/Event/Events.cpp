@@ -287,7 +287,7 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
         {
             CEventAcquaintancePed *pAcquaintanceEvent = (CEventAcquaintancePed *)pEvent;
             pAcquaintanceEvent->ComputeResponseTaskType(pPedGroup);
-            if (!CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+            if (!CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                      .GetGroupMembership()
                      ->IsMember(pPedWhoInformed))
             {
@@ -886,7 +886,7 @@ bool CEventDraggedOutCar::AffectsPed(CPed *pPed) const
 
 bool CEventDraggedOutCar::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    return pPedGroup->GetGroupMembership()->GetLeader() == FindPlayerPed(-1);
+    return pPedGroup->GetGroupMembership()->GetLeader() == FindPlayerPed();
 }
 
 float CPedDamageResponseCalculator::ms_fStealthKillDamage = 5555.55f;
@@ -943,7 +943,7 @@ void CPedDamageResponseCalculator::AccountForPedArmour(CPed *pVictim, CPedDamage
 {
     if (pVictim->m_nArmour != 0.0f && m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_FALL)
     {
-        if (FindPlayerPed(-1) == pVictim)
+        if (FindPlayerPed() == pVictim)
             CWorld::Players[CWorld::PlayerInFocus].LastTimeArmourLost = CTimer::GetTimeInMilliseconds();
         if (m_fRawDamage <= pVictim->m_nArmour)
         {
@@ -1177,7 +1177,7 @@ bool CEventDamage::IsCriminalEvent() const
     {
         if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
             return true;
-        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed(-1))
+        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
             return true;
     }
     return false;
@@ -1191,28 +1191,28 @@ void CEventDamage::ReportCriminalEvent(CPed *pPed) const
         if (m_eWeaponUsed <= WEAPONTYPE_CHAINSAW)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_HIT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_HIT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_HIT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_HIT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
         }
         else if (m_eWeaponUsed <= WEAPONTYPE_DETONATOR || m_eWeaponUsed == WEAPONTYPE_SPRAYCAN)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_SHOOT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_SHOOT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
         }
         else if (m_eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || m_eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_COP, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(), (uint32)pPed,
                                                     bPoliceDontCare);
         }
     }
@@ -1267,11 +1267,11 @@ bool CEventDamage::AffectsPed(CPed *pPed) const
         return true;
     if (!pPed->IsAlive())
         return false;
-    if (pPed == FindPlayerPed(-1) && !FindPlayerPed(-1)->GetPlayerData()->bCanBeDamaged)
+    if (pPed == FindPlayerPed() && !FindPlayerPed()->GetPlayerData()->bCanBeDamaged)
         return false;
     if (m_eWeaponUsed == WEAPONTYPE_DROWNING && !pPed->m_nPedFlags.bDrownsInWater)
         return false;
-    if (pPed == FindPlayerPed(-1) && m_pInflictor && m_pInflictor->GetIsTypePed() &&
+    if (pPed == FindPlayerPed() && m_pInflictor && m_pInflictor->GetIsTypePed() &&
         ((CPed *)m_pInflictor)->GetPedType() == PEDTYPE_GANG2 && m_eWeaponUsed >= WEAPONTYPE_GRENADE)
     {
         CTaskComplexKillPedOnFoot *pTask = (CTaskComplexKillPedOnFoot *)((CPed *)m_pInflictor)
@@ -1280,10 +1280,10 @@ bool CEventDamage::AffectsPed(CPed *pPed) const
         if (!pTask || pTask->GetTargetPed() != pPed)
             return false;
     }
-    if (pPed == FindPlayerPed(-1) && CWorld::Players[CWorld::PlayerInFocus].FireProof &&
+    if (pPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FireProof &&
         (m_eWeaponUsed == WEAPONTYPE_MOLOTOV || m_eWeaponUsed == WEAPONTYPE_FLAMETHROWER))
         return false;
-    if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed(-1) &&
+    if (pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer && GetSourceEntity() != FindPlayerPed() &&
         m_eWeaponUsed != WEAPONTYPE_DROWNING && m_eWeaponUsed != WEAPONTYPE_EXPLOSION && pPed->m_nHealth > 0.0f)
         return false;
     if (pPed->m_nPedFlags.bHasBulletProofVest &&
@@ -2364,7 +2364,7 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
     // not a car the player is already on his way to steal
     CVehicle *pNextVehicle = NULL;
     CTaskComplexEnterCarAsDriver *pTask =
-        (CTaskComplexEnterCarAsDriver *)FindPlayerPed(-1)->GetPedIntelligence()->FindTaskPrimaryByType(
+        (CTaskComplexEnterCarAsDriver *)FindPlayerPed()->GetPedIntelligence()->FindTaskPrimaryByType(
             CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
     if (pTask)
     {
@@ -2372,7 +2372,7 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
     }
     if (pNextVehicle)
         return false;
-    if (m_pVehicle == FindPlayerPed(-1)->m_pMyVehicle)
+    if (m_pVehicle == FindPlayerPed()->m_pMyVehicle)
     {
         if (CTheScripts::IsPlayerOnAMission())
             return false;
@@ -2433,7 +2433,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup *pPedGroup) const
     {
         if (pPedGroup->GetGroupMembership()->GetLeader() && pPedGroup->GetGroupMembership()->GetLeader()->IsPlayer())
             return false;
-        if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
                 m_pAcquaintancePed))
             return false;
     }
@@ -2810,7 +2810,7 @@ bool CEventKnockOffBike::IsCriminalEvent() const
 void CEventKnockOffBike::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent() && pPed->GetPedType() == PEDTYPE_COP && m_pDraggingPed && m_pDraggingPed->IsPlayer())
-        FindPlayerWanted(-1)->RegisterCrime(CRIME_SHOOT_COP, pPed->GetPosition(), (uint32)pPed, false);
+        FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, pPed->GetPosition(), (uint32)pPed, false);
 }
 
 CEventGunAimedAt::CEventGunAimedAt(CPed *pAggressorPed)
@@ -2844,7 +2844,7 @@ bool CEventGunAimedAt::AffectsPed(CPed *pPed) const
         pPed->m_pMyVehicle->pDriver)
         return false;
     if (pPed->GetPedType() == PEDTYPE_COP)
-        CCrime::ReportCrime(CRIME_TARGET_COP, pPed, FindPlayerPed(-1));
+        CCrime::ReportCrime(CRIME_TARGET_COP, pPed, FindPlayerPed());
     return true;
 }
 
@@ -3321,7 +3321,7 @@ bool CEventVehicleDamage::IsCriminalEvent() const
     {
         if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
             return true;
-        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed(-1))
+        if (m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver == FindPlayerPed())
             return true;
     }
     return false;
@@ -3333,7 +3333,7 @@ void CEventVehicleDamage::ReportCriminalEvent(CPed *pPed) const
     {
         bool bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
         if (pPed->GetPedType() == PEDTYPE_COP)
-            FindPlayerWanted(-1)->RegisterCrime(CRIME_RECKLESS_DRIVING, m_pInflictor->GetPosition(), (uint32)pPed,
+            FindPlayerWanted()->RegisterCrime(CRIME_RECKLESS_DRIVING, m_pInflictor->GetPosition(), (uint32)pPed,
                                                 bPoliceDontCare);
     }
 }
@@ -3924,7 +3924,7 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
         return false;
     if (pPed->GetPedType() == PEDTYPE_COP && GetEventType() == CEventTypes::EVENT_ATTRACTOR)
     {
-        if (FindPlayerWanted(-1)->m_WantedLevel)
+        if (FindPlayerWanted()->m_WantedLevel)
             return false;
         if (m_pEffect->attr.q.m_type != QT_TRIGGER_SCRIPT)
             return false;
@@ -3962,10 +3962,10 @@ bool CEventGunShot::AffectsPed(CPed *pPed) const
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->IsPassenger(pPed) &&
         pPed->m_pMyVehicle->pDriver)
         return false;
-    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted(-1)->m_WantedLevel > 0 &&
-        (FindPlayerWanted(-1)->IsInPursuit((CCopPed *)pPed) ||
-         FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed)) &&
-        m_pFiringEntity != FindPlayerPed(-1))
+    if (pPed->GetPedType() == PEDTYPE_COP && FindPlayerWanted()->m_WantedLevel > 0 &&
+        (FindPlayerWanted()->IsInPursuit((CCopPed *)pPed) ||
+         FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed)) &&
+        m_pFiringEntity != FindPlayerPed())
         return false;
     if (!pPed->IsAlive())
         return false;
@@ -4233,11 +4233,11 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
     AccountForPedDamageStats(pVictim, damageResponse);
     AccountForPedArmour(pVictim, damageResponse);
     ComputeWillKillPed(pVictim, damageResponse, bTriggerPainAudio);
-    if (m_pInflictor && (m_pInflictor == FindPlayerPed(-1) || m_pInflictor == FindPlayerVehicle(-1, false)) &&
+    if (m_pInflictor && (m_pInflictor == FindPlayerPed() || m_pInflictor == FindPlayerVehicle()) &&
         m_pInflictor != pVictim && damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 3.0f)
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused++;
-    if (pVictim == FindPlayerPed(-1))
-        FindPlayerPed(-1)->AnnoyPlayerPed(false);
+    if (pVictim == FindPlayerPed())
+        FindPlayerPed()->AnnoyPlayerPed(false);
     if (pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed())
     {
         CEventDamage eventDamage((CEntity *)m_pInflictor, 0, m_eWeaponUsed, m_eHitZone, 0, false,
@@ -4248,7 +4248,7 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
     {
         if (IsBleedingWeapon(pVictim))
             pVictim->BleedingFrames = 200;
-        if (pVictim == FindPlayerPed(-1))
+        if (pVictim == FindPlayerPed())
             CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost = CTimer::GetTimeInMilliseconds();
         pVictim->LastDamagedWeaponType = m_eWeaponUsed;
         if (m_pInflictor)
@@ -4258,7 +4258,7 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
             pVictim->LastDamagedTime = CTimer::GetTimeInMilliseconds();
             // the original tests whether the victim is in the player's group and ignores the result
             if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
-                CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+                CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
                     pVictim);
         }
     }

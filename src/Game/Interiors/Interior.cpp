@@ -450,7 +450,7 @@ void Interior_c::Unfurnish()
         FurnitureEntity_c *pFurnEntityNext = (FurnitureEntity_c *)m_furnitureEntityList.GetNext(pFurnEntity);
 
         bool8 deleteFromWorld = true;
-        CPed *pPlayerPed = FindPlayerPed(-1);
+        CPed *pPlayerPed = FindPlayerPed();
         if (pPlayerPed)
         {
             CEntity *pHoldEntity = pPlayerPed->GetEntityThatThisPedIsHolding();

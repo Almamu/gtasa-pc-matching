@@ -82,16 +82,14 @@ UInt32 CGameLogic::SkipTimer;
 CVehicle *CGameLogic::SkipVehicle;
 bool CGameLogic::SkipToBeFinishedByScript;
 Int32 CGameLogic::NumAfterDeathStartPoints;
+bool CGameLogic::bPenaltyForDeathApplies = true;
+bool CGameLogic::bPenaltyForArrestApplies = true;
 bool CGameLogic::bLimitPlayerDistance = true;
 float CGameLogic::MaxPlayerDistance = 20.0f;
 uint32 CGameLogic::n2PlayerPedInFocus = 2;
 uint32 CGameLogic::nPrintFocusHelpTimer;
 uint32 CGameLogic::nPrintFocusHelpCounter;
 CWeapon CGameLogic::SavedWeaponSlots[13];
-
-// .data in the original, and CVector's constructor would make a definition dynamic
-extern CVector AreaSanFran[9];
-extern CVector AreaLasVegas[10];
 
 void CGameLogic::InitAtStartOfGame()
 {
@@ -746,6 +744,19 @@ bool CGameLogic::IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CV
 
     return NumTimesLineCrossed & 1;
 }
+
+static CVector AreaSanFran[9] = {
+    CVector(28.0f, -3000.0f, 0.0f),   CVector(-30.0f, -1280.0f, 0.0f),  CVector(-148.0f, -911.0f, 0.0f),
+    CVector(-487.0f, -372.0f, 0.0f),  CVector(-1028.0f, -424.0f, 0.0f), CVector(-1145.0f, 479.0f, 0.0f),
+    CVector(-1461.0f, 1488.0f, 0.0f), CVector(-3000.0f, 1668.0f, 0.0f), CVector(-3000.0f, -3000.0f, 0.0f),
+};
+
+static CVector AreaLasVegas[10] = {
+    CVector(3000.0f, 535.0f, 0.0f),   CVector(1759.0f, 576.0f, 0.0f),   CVector(989.0f, 693.0f, 0.0f),
+    CVector(-128.0f, 490.0f, 0.0f),   CVector(-845.0f, 707.0f, 0.0f),   CVector(-1477.0f, 1677.0f, 0.0f),
+    CVector(-2154.0f, 2497.0f, 0.0f), CVector(-2971.0f, 2180.0f, 0.0f), CVector(-3000.0f, 3000.0f, 0.0f),
+    CVector(3000.0f, 3000.0f, 0.0f),
+};
 
 void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
 {

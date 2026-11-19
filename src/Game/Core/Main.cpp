@@ -759,7 +759,7 @@ void RenderEffects()
     CWeaponEffects::Render();
 
     if (CReplay::Mode != REPLAY_MODE_PLAYBACK && !CPad::GetPad(0)->IsDisabled())
-        FindPlayerPed(-1)->DrawTriangleForMouseRecruitPed();
+        FindPlayerPed()->DrawTriangleForMouseRecruitPed();
 
     CSpecialFX::Render();
     CVehicleRecording::Render();
@@ -796,7 +796,7 @@ void Render2dStuff()
     }
 
     eWeaponType weaponType;
-    CPed *pPed = FindPlayerPed(-1);
+    CPed *pPed = FindPlayerPed();
     if (pPed)
         weaponType = pPed->GetWeapon()->m_eWeaponType;
 

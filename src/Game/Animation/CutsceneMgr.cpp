@@ -65,7 +65,7 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
         return;
     }
 
-    CWorld::ClearExcitingStuffFromArea(FindPlayerCoors(-1), 120.0f, true);
+    CWorld::ClearExcitingStuffFromArea(FindPlayerCoors(), 120.0f, true);
     CColStore::RemoveAllCollision();
     CWorld::bProcessCutsceneOnly = true;
 
@@ -86,7 +86,7 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
     CStreaming::SetModelIsDeletable(MODEL_MISSILE);
     CStreaming::SetModelTxdIsDeletable(MODEL_MISSILE);
 
-    CPed *pPlayer = FindPlayerPed(-1);
+    CPed *pPlayer = FindPlayerPed();
     pPlayer->RemoveWeaponAnims(0, -1000.0f);
     gNumPlayerWeapons = 0;
     for (int32 i = 0; i < 13; i++)
@@ -112,7 +112,7 @@ void CCutsceneMgr::LoadEverythingBecauseCutsceneDeletedAllOfIt()
     CStreaming::LoadInitialPeds();
     CStreaming::LoadInitialWeapons();
 
-    CPed *pPlayer = FindPlayerPed(-1);
+    CPed *pPlayer = FindPlayerPed();
     for (int32 i = 0; i < gNumPlayerWeapons; i++)
     {
         int32 modelId = CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId();
@@ -164,7 +164,7 @@ void CCutsceneMgr::AppendToNextCutscene(const char *pModelName, const char *pAni
 
 void CCutsceneMgr::BuildCutscenePlayer()
 {
-    CPlayerPed *pPed = FindPlayerPed(-1);
+    CPlayerPed *pPed = FindPlayerPed();
 
     CClothes::RebuildPlayerIfNeeded(pPed);
 
