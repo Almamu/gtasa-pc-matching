@@ -50,7 +50,7 @@ float CCoronas::SunScreenX;
 UInt32 CCoronas::MoonSize = 3;
 
 RwTexture *gpCoronaTexture[10];
-CRegisteredCorona CCoronas::aCoronas[NUM_CORONAS];
+CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
 
 CFlareDefinition SunFlareDef[27] = {
     {4.0f, 8.0f, 36, 30, 24, 200, 4},    {3.0f, 11.2f, 24, 18, 15, 200, 4},        {2.0f, 8.0f, 24, 12, 12, 200, 4},
@@ -111,7 +111,7 @@ void CCoronas::Init()
 
     CTxdStore::PopCurrentTxd();
 
-    for (C = 0; C < NUM_CORONAS; C++)
+    for (C = 0; C < MAX_NUM_CORONAS; C++)
         aCoronas[C].Identifier = 0;
 
     NumCoronas = 0;
@@ -229,7 +229,7 @@ void CCoronas::Update()
 
     LastCamLook = CamLook;
 
-    for (Index = 0; Index < NUM_CORONAS; Index++)
+    for (Index = 0; Index < MAX_NUM_CORONAS; Index++)
     {
         if (aCoronas[Index].Identifier)
             aCoronas[Index].Update();
@@ -261,7 +261,7 @@ void CCoronas::Render()
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     bCurrentZTest = true;
 
-    for (Index = 0; Index < NUM_CORONAS; Index++)
+    for (Index = 0; Index < MAX_NUM_CORONAS; Index++)
     {
         if (aCoronas[Index].Identifier && (aCoronas[Index].FadedIntensity > 0 || aCoronas[Index].Intensity > 0))
         {
@@ -468,7 +468,7 @@ void CCoronas::RenderReflections()
 
     if (CWeather::WetRoads <= 0.0f)
     {
-        for (int32 Index = 0; Index < NUM_CORONAS; Index++)
+        for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
         {
             aCoronas[Index].bHasValidHeightAboveGround = false;
         }
@@ -485,7 +485,7 @@ void CCoronas::RenderReflections()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CORONATYPE_REFLECTION]));
 
-    for (int32 Index = 0; Index < NUM_CORONAS; Index++)
+    for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
     {
         if (aCoronas[Index].Identifier && (aCoronas[Index].FadedIntensity > 0 || aCoronas[Index].Intensity > 0))
         {
@@ -767,19 +767,19 @@ void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UI
     }
 
     Index = 0;
-    while (Index < NUM_CORONAS && aCoronas[Index].Identifier != ID)
+    while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)
         Index++;
 
-    if (Index == NUM_CORONAS)
+    if (Index == MAX_NUM_CORONAS)
     {
         if (Intensity == 0)
             return;
 
         Index = 0;
-        while (Index < NUM_CORONAS && aCoronas[Index].Identifier)
+        while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier)
             Index++;
 
-        if (Index == NUM_CORONAS)
+        if (Index == MAX_NUM_CORONAS)
             return;
 
         if (!bFullBrightAtStart)
@@ -841,10 +841,10 @@ void CCoronas::UpdateCoronaCoors(UInt32 ID, const CVector &Coors, float Range, f
         return;
 
     Index = 0;
-    while (Index < NUM_CORONAS && aCoronas[Index].Identifier != ID)
+    while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)
         Index++;
 
-    if (Index != NUM_CORONAS)
+    if (Index != MAX_NUM_CORONAS)
     {
         aCoronas[Index].Coordinates = Coors;
         aCoronas[Index].NormalAngle = fNormalAngle;
