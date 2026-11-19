@@ -775,7 +775,7 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
         {
             if (IsPointWithinLineArea(AreaLasVegas, 10, FindPlayerCoors()))
             {
-                FindPlayerPed()->SetWantedLevel(4);
+                FindPlayerPed()->SetWantedLevel(WANTED_LEVEL4);
                 if (bAlways)
                     FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
             }
@@ -784,7 +784,7 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
         {
             if (IsPointWithinLineArea(AreaSanFran, 9, FindPlayerCoors()))
             {
-                FindPlayerPed()->SetWantedLevel(4);
+                FindPlayerPed()->SetWantedLevel(WANTED_LEVEL4);
                 if (bAlways)
                     FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
             }
@@ -846,20 +846,20 @@ float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Fo
 Int32 CGameLogic::FindCityClosestToPoint(CVector Point)
 {
     float NearestDist = (Point - CVector(1670.0f, -1137.0f, 0.0f)).Magnitude2D();
-    Int32 NearestCity = 1;
+    Int32 NearestCity = LEVEL_LOSANGELES;
 
     float TestDist = (Point - CVector(2161.0f, 2140.0f, 0.0f)).Magnitude2D();
     if (TestDist < NearestDist)
     {
         NearestDist = TestDist;
-        NearestCity = 3;
+        NearestCity = LEVEL_LASVEGAS;
     }
 
     TestDist = (Point - CVector(-1810.0f, 884.0f, 0.0f)).Magnitude2D();
     if (TestDist < NearestDist)
     {
         NearestDist = TestDist;
-        NearestCity = 2;
+        NearestCity = LEVEL_SANFRANCISCO;
     }
 
     return NearestCity;
@@ -899,8 +899,8 @@ void CGameLogic::RestorePedsWeapons(CPed *pPed)
 
     for (Int32 Slot = 0; Slot < 13; Slot++)
     {
-        int32 id = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, 1)->GetModelId();
-        int32 id2 = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, 1)->GetModelId2();
+        int32 id = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
+        int32 id2 = CWeaponInfo::GetWeaponInfo(SavedWeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId2();
 
         if ((id == -1 || CStreaming::HasModelLoaded(id)) && (id2 == -1 || CStreaming::HasModelLoaded(id)))
         {
