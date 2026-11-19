@@ -631,7 +631,7 @@ const CPedGroupDefaultTaskAllocator *CPedGroupDefaultTaskAllocators::Get(const i
 }
 
 CPedGroupIntelligence::CPedGroupIntelligence()
-    : m_iDecisionMaker(-1),
+    : m_iDecisionMaker(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
       m_iSequenceTaskID(-1)
 {
     for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
@@ -690,7 +690,7 @@ void CPedGroupIntelligence::Flush()
     m_pPrimaryTaskAllocator = NULL;
     delete m_pEventResponseTaskAllocator;
     m_pEventResponseTaskAllocator = NULL;
-    m_iDecisionMaker = -1;
+    m_iDecisionMaker = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
     m_iSequenceTaskID = -1;
 }
 

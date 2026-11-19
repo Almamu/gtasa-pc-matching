@@ -512,7 +512,7 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
     float radius;
 
     radius = 80.0f;
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         radius = 40.0f;
 
     MinX = posn.x - radius;
@@ -681,7 +681,7 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     float radius;
 
     radius = 80.0f;
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         radius = 40.0f;
 
     MinX = posn.x - radius;
