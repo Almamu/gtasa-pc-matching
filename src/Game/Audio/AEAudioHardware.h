@@ -132,8 +132,8 @@ public:
     Bool8 IsStreamingFromDVD();
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
-    // FAKEMATCH (#2977): the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; an invented name, as
-    // it's PC only and nothing names it
+    // the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; PC only, and nothing names it, so the name
+    // follows #3299's rule and needs no tag (#2977)
     // real name unknown: named from its use: m_nDA8 is 1 once InitialiseEAX has set the properties (was sub_4D7880)
     UInt8 GetEAXState() { return m_nDA8; }
 private:

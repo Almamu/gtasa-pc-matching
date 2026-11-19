@@ -29,8 +29,8 @@ class CUserTracksStuff
 public:
     uint8 _pad00[0x18];
     int32 m_field18;  // 0x18: the media scan's result, 1 while it runs, 2 when it worked and 3 when it failed
-    // FAKEMATCH (#2977): the copy at 4d83b0, the scan's result, cleared once it's read as finished; an invented name,
-    // as it's PC only and nothing names it
+    // the copy at 4d83b0, the scan's result, cleared once it's read as finished; PC only, and nothing names it, so the
+    // name follows #3299's rule and needs no tag, nor does the class (CONTRIBUTING.md; #2977)
     // real name unknown: named from what it does: the media scan's result, cleared once read as finished (was sub_4D83B0)
     int32 GetScanResult()
     {

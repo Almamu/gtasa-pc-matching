@@ -451,8 +451,8 @@ public:
     void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
-    // FAKEMATCH (#2977): whether there's a lock-on target, an invented name, as it's PC only and nothing names it;
-    // Camera.cpp defines it (its copy is 5098e0)
+    // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977).
+    // Camera.cpp defines it (its copy is 5098e0; the body's place is tagged there)
     // real name unknown: named from what it does, after Android's GetWeaponLockOnTarget (was sub_5098E0)
     bool HasWeaponLockOnTarget();
     void GetHeadAndFootPositions(CVector &vecPedHead, CVector &vecPedFeet, bool bOffset);
