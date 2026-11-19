@@ -2357,3 +2357,6 @@ unk_969100,__placed_d969100,0
 unk_969104,__placed_d969104,0
 unk_969106,__placed_d969104,2
 unk_969108,__placed_d969108,0
+_ZN8CCarCtrl20CarDensityMultiplierE,__placed_d8a5b20,0
+_ZN8CCarCtrl20MaxNumberOfCarsInUseE,__placed_d8a5b20,4
+_ZN8CCarCtrl34bAllowEmergencyServicesToBeCreatedE,__placed_d8a5b20,8
