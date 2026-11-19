@@ -1481,7 +1481,7 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CObject *pTowel, const bool bStartSta
 {
     if (m_pTowel)
     {
-        m_pTowel->RegisterReference((CEntity **)&m_pTowel);
+        REGISTER_REFERENCE(m_pTowel, (CEntity **)&m_pTowel);
         m_pTowel->ObjectCreatedBy = GAME_OBJECT;
     }
     m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
@@ -1494,7 +1494,7 @@ CTaskComplexSunbathe::~CTaskComplexSunbathe()
 {
     if (m_pTowel)
     {
-        m_pTowel->CleanUpOldReference((CEntity **)&m_pTowel);
+        CLEAN_UP_REFERENCE(m_pTowel, (CEntity **)&m_pTowel);
         m_pTowel->ObjectCreatedBy = TEMP_OBJECT;
     }
     if (m_bBeachAnimsReferenced)
@@ -1547,7 +1547,7 @@ CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffect *pEffect, CEntity *pEntit
       m_bAbort(false)
 {
     if (m_pEntity)
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
 }
 
 CTaskComplexUseEffect::~CTaskComplexUseEffect()
@@ -1555,7 +1555,7 @@ CTaskComplexUseEffect::~CTaskComplexUseEffect()
     if (m_pPed && m_pAttractor)
         GetPedAttractorManager()->DeRegisterPed(m_pPed, m_pAttractor);
     if (m_pEntity)
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
 }
 
 bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -1609,10 +1609,10 @@ CTask *CTaskComplexUseEffect::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexUseEffect::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pPed)
-        m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+        CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     m_pPed = pPed;
     if (pPed)
-        pPed->RegisterReference((CEntity **)&m_pPed);
+        REGISTER_REFERENCE(pPed, (CEntity **)&m_pPed);
     if (m_bAbort)
     {
         m_pAttractor = NULL;
@@ -2550,13 +2550,13 @@ CTaskSimpleWaitUntilAreaCodesMatch::CTaskSimpleWaitUntilAreaCodesMatch(CPed *pTa
       m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed *pPed)
@@ -2630,7 +2630,7 @@ CTask *CScriptedBrainTaskStore::SetTask(CPed *pPed, CTask *pTask)
     if (iFreeSlot != -1)
     {
         ms_entries[iFreeSlot].m_pPed = pPed;
-        pPed->RegisterReference((CEntity **)&ms_entries[iFreeSlot].m_pPed);
+        REGISTER_REFERENCE(pPed, (CEntity **)&ms_entries[iFreeSlot].m_pPed);
         if (ms_entries[iFreeSlot].m_pTask)
             delete ms_entries[iFreeSlot].m_pTask;
         ms_entries[iFreeSlot].m_pTask = pTask;
@@ -2671,7 +2671,7 @@ void CScriptedBrainTaskStore::Clear(CTask *pTask)
             ms_entries[i].m_pTask = NULL;
             if (ms_entries[i].m_pPed)
             {
-                ms_entries[i].m_pPed->CleanUpOldReference((CEntity **)&ms_entries[i].m_pPed);
+                CLEAN_UP_REFERENCE(ms_entries[i].m_pPed, (CEntity **)&ms_entries[i].m_pPed);
                 ms_entries[i].m_pPed = NULL;
             }
             return;
@@ -2691,7 +2691,7 @@ void CScriptedBrainTaskStore::Clear(CPed *pPed)
             ms_entries[i].m_pTask = NULL;
             if (ms_entries[i].m_pPed)
             {
-                ms_entries[i].m_pPed->CleanUpOldReference((CEntity **)&ms_entries[i].m_pPed);
+                CLEAN_UP_REFERENCE(ms_entries[i].m_pPed, (CEntity **)&ms_entries[i].m_pPed);
                 ms_entries[i].m_pPed = NULL;
             }
             return;
@@ -3027,7 +3027,7 @@ CTask *CTaskComplexBeInGroup::CreateNextSubTask(CPed *pPed)
 CTask *CTaskComplexBeInGroup::CreateFirstSubTask(CPed *pPed)
 {
     m_pPed = pPed;
-    pPed->RegisterReference((CEntity **)&m_pPed);
+    REGISTER_REFERENCE(pPed, (CEntity **)&m_pPed);
     CPedGroupIntelligence *pGroupIntelligence = CPedGroups::ms_groups[m_iGroupID].GetGroupIntelligence();
     const CTask *pTask = pGroupIntelligence->GetTaskMain(pPed);
     if (pTask)
@@ -3136,7 +3136,7 @@ void CTaskComplexUsePairedAttractor::SetPartnership(CPed *pPartnerPed, const boo
                                                     const CScriptedEffectPair *pCurrentEffectPair)
 {
     m_pPartnerPed = pPartnerPed;
-    m_pPartnerPed->RegisterReference((CEntity **)&m_pPartnerPed);
+    REGISTER_REFERENCE(m_pPartnerPed, (CEntity **)&m_pPartnerPed);
     m_bIsLeader = bIsLeader;
     m_pCurrentEffectPair = pCurrentEffectPair;
 }
@@ -3145,7 +3145,7 @@ void CTaskComplexUsePairedAttractor::ClearPartnership()
 {
     if (m_pPartnerPed)
     {
-        m_pPartnerPed->CleanUpOldReference((CEntity **)&m_pPartnerPed);
+        CLEAN_UP_REFERENCE(m_pPartnerPed, (CEntity **)&m_pPartnerPed);
         m_pPartnerPed = NULL;
     }
     m_bIsLeader = false;
@@ -3764,7 +3764,7 @@ CTaskSimpleIKChain::CTaskSimpleIKChain(char *idString, int32 effectorBoneTag, Rw
     m_speed = speed;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -3777,7 +3777,7 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain()
     if (m_pIKChain)
         g_ikChainMan.RemoveIKChain(m_pIKChain);
     if (m_pEntity)
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
 }
 
 CTask *CTaskSimpleIKChain::Clone() const
@@ -3902,7 +3902,7 @@ CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char *idString, CEntity *pEntity, int32
     m_isBlendingOut = false;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -3945,11 +3945,11 @@ void CTaskSimpleIKLookAt::UpdateLookAtInfo(char *idString, CPed *pPed, CEntity *
                                            int32 blendTime, int32 priority)
 {
     if (m_pEntity)
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     m_pEntity = pEntity;
     if (pEntity)
     {
-        pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -4008,7 +4008,7 @@ CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(char *idString, int32 armId, CEntit
     m_isBlendingOut = false;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -4050,11 +4050,11 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char *idString, CEntity *pEntity,
                                                float speed, int32 blendTime)
 {
     if (m_pEntity)
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     m_pEntity = pEntity;
     if (pEntity)
     {
-        pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -4094,7 +4094,7 @@ CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity *pEntity, int32 time,
     m_priority = priority;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
         m_nonNullEntity = true;
     }
     else
@@ -4104,7 +4104,7 @@ CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity *pEntity, int32 time,
 CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt()
 {
     if (m_pEntity)
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
 }
 
 CTask *CTaskSimpleTriggerLookAt::Clone() const

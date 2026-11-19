@@ -379,7 +379,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
     if (m_pHoldEntity)
     {
         m_pHoldEntity->m_nFlags.bStreamingDontDelete = true;
-        m_pHoldEntity->RegisterReference(&m_pHoldEntity);
+        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
     }
 }
 
@@ -435,7 +435,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pA
     if (m_pHoldEntity)
     {
         m_pHoldEntity->m_nFlags.bStreamingDontDelete = true;
-        m_pHoldEntity->RegisterReference(&m_pHoldEntity);
+        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
     }
 
     m_nAnimFlags = nAnimFlags;
@@ -900,7 +900,7 @@ CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity *pEntity, AssocGr
       m_nAnimGroup(nAnimGroup)
 {
     if (m_pHoldEntity)
-        m_pHoldEntity->RegisterReference(&m_pHoldEntity);
+        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
     m_nStartTime = 0;
     m_bAnimsReferenced = false;
 }

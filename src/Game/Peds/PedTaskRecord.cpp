@@ -36,7 +36,7 @@ void CPedScriptedTaskRecordData::Set(CPed *pPed, const int iCommandType, const C
     Flush();
 
     m_pPed = pPed;
-    m_pPed->RegisterReference((CEntity **)&m_pPed);
+    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     m_iCommandType = iCommandType;
     m_pEvent = pEvent;
     m_pTask = NULL;
@@ -48,7 +48,7 @@ void CPedScriptedTaskRecordData::Set(CPed *pPed, const int iCommandType, const C
     Flush();
 
     m_pPed = pPed;
-    m_pPed->RegisterReference((CEntity **)&m_pPed);
+    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     m_iCommandType = iCommandType;
     m_pEvent = NULL;
     m_pTask = pTask;
@@ -60,7 +60,7 @@ void CPedScriptedTaskRecordData::SetAsAttractorScriptTask(CPed *pPed, const int 
     Flush();
 
     m_pPed = pPed;
-    m_pPed->RegisterReference((CEntity **)&m_pPed);
+    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     m_iCommandType = iCommandType;
     m_pEvent = NULL;
     m_pTask = pTask;
@@ -72,7 +72,7 @@ void CPedScriptedTaskRecordData::SetAsGroupTask(CPed *pPed, const int iCommandTy
     Flush();
 
     m_pPed = pPed;
-    m_pPed->RegisterReference((CEntity **)&m_pPed);
+    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     m_iCommandType = iCommandType;
     m_pEvent = NULL;
     m_pTask = pTask;

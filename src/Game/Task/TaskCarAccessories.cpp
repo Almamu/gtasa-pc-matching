@@ -75,13 +75,13 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(
       m_RouteToDoor(NULL)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_RouteToDoor)
         delete m_RouteToDoor;
 }
@@ -422,13 +422,13 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle *pTargetVehicle, const CVector
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -543,13 +543,13 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle *p
       m_fDoorStartRatio(0.0f)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
     if (m_bHasSetCanPlayerExitCarFlag)
@@ -700,13 +700,13 @@ CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -769,13 +769,13 @@ CTaskSimplePickUpBike::CTaskSimplePickUpBike(CVehicle *pTargetVehicle, const int
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -857,13 +857,13 @@ CTaskSimpleCarCloseDoorFromInside::CTaskSimpleCarCloseDoorFromInside(CVehicle *p
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -972,13 +972,13 @@ CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside(CVehicle 
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -1121,13 +1121,13 @@ CTaskSimpleCarGetIn::CTaskSimpleCarGetIn(CVehicle *pTargetVehicle, const int iTa
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -1241,13 +1241,13 @@ CTaskSimpleCarShuffle::CTaskSimpleCarShuffle(CVehicle *pTargetVehicle, const int
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -1311,13 +1311,13 @@ CTaskSimpleCarWaitToSlowDown::CTaskSimpleCarWaitToSlowDown(CVehicle *pTargetVehi
       m_iSlowType(iSlowType)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -1371,13 +1371,13 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse(CVe
       m_iTargetDoorOpposite(iTargetDoorOpposite)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::IsValidTargetDoor(const int iTargetDoor)
@@ -1496,13 +1496,13 @@ CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle *p
       m_nNumGettingInToClear(0)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSetPedInAsPassenger::~CTaskSimpleCarSetPedInAsPassenger()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
@@ -1514,7 +1514,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
     }
     CLEAR_REFERENCE(pPed->m_pMyVehicle);
     pPed->m_pMyVehicle = m_pTargetVehicle;
-    pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
+    REGISTER_REFERENCE(pPed->m_pMyVehicle, (CEntity **)&pPed->m_pMyVehicle);
     pPed->m_nPedFlags.bInVehicle = true;
     pPed->SetDesiredHeading(pPed->GetCurrentHeading());
     if (pPed->IsPlayer())
@@ -1593,20 +1593,20 @@ CTaskSimpleCarSetPedInAsDriver::CTaskSimpleCarSetPedInAsDriver(CVehicle *pTarget
       m_nNumGettingInToClear(0)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSetPedInAsDriver::~CTaskSimpleCarSetPedInAsDriver()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
 {
     CLEAR_REFERENCE(pPed->m_pMyVehicle);
     pPed->m_pMyVehicle = m_pTargetVehicle;
-    pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
+    REGISTER_REFERENCE(pPed->m_pMyVehicle, (CEntity **)&pPed->m_pMyVehicle);
     if (m_pTargetVehicle->pDriver != pPed && m_pTargetVehicle->pDriver &&
         !m_pTargetVehicle->pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) &&
         !m_pTargetVehicle->pDriver->GetPedIntelligence()->FindTaskActiveByType(
@@ -1697,13 +1697,13 @@ CTaskSimpleCarGetOut::CTaskSimpleCarGetOut(CVehicle *pTargetVehicle, const int i
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarGetOut::~CTaskSimpleCarGetOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -1848,7 +1848,7 @@ CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle *pTargetVehicle, const int
 {
     if (m_pTargetVehicle)
     {
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
         m_fStartCarSpeed = m_pTargetVehicle->m_vecMoveSpeed.Magnitude();
     }
 }
@@ -1856,7 +1856,7 @@ CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle *pTargetVehicle, const int
 CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -2022,13 +2022,13 @@ CTaskSimpleCarForcePedOut::CTaskSimpleCarForcePedOut(CVehicle *pTargetVehicle, c
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarForcePedOut::~CTaskSimpleCarForcePedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarForcePedOut::ProcessPed(CPed *pPed)
@@ -2079,13 +2079,13 @@ CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CVehicle *pTargetVehicle, const
       m_nNumGettingInToClear(0)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pVehicle, int nDoor)
@@ -2127,7 +2127,7 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
         if (!pPed->m_pGroundPhysical)
         {
             pPed->m_pGroundPhysical = pTestVehicle;
-            pTestVehicle->RegisterReference((CEntity **)&pPed->m_pGroundPhysical);
+            REGISTER_REFERENCE(pTestVehicle, (CEntity **)&pPed->m_pGroundPhysical);
         }
         return;
     }
@@ -2218,13 +2218,13 @@ CTaskSimpleCarSlowDragPedOut::CTaskSimpleCarSlowDragPedOut(CVehicle *pTargetVehi
       m_bQuitAfterDraggingPedOut(bQuitAfterDraggingPedOut)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSlowDragPedOut::~CTaskSimpleCarSlowDragPedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -2365,13 +2365,13 @@ CTaskSimpleCarSlowBeDraggedOut::CTaskSimpleCarSlowBeDraggedOut(CVehicle *pTarget
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSlowBeDraggedOut::~CTaskSimpleCarSlowBeDraggedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -2494,13 +2494,13 @@ CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CVehicle 
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarSetPedSlowDraggedOut::~CTaskSimpleCarSetPedSlowDraggedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed *pPed)
@@ -2572,13 +2572,13 @@ CTaskComplexCarSlowBeDraggedOut::CTaskComplexCarSlowBeDraggedOut(CVehicle *pTarg
       m_pTaskUtilityLineUpPedWithCar(NULL)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pTaskUtilityLineUpPedWithCar)
         delete m_pTaskUtilityLineUpPedWithCar;
 }
@@ -2694,7 +2694,7 @@ CTaskComplexCarSlowBeDraggedOutAndStandUp::CTaskComplexCarSlowBeDraggedOutAndSta
       m_iTargetDoor(iTargetDoor)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexCarSlowBeDraggedOutAndStandUp::~CTaskComplexCarSlowBeDraggedOutAndStandUp()
@@ -2837,17 +2837,17 @@ CTaskSimpleBikeJacked::CTaskSimpleBikeJacked(CVehicle *pTargetVehicle, const int
       m_pUtility(NULL)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pDraggingPed)
-        m_pDraggingPed->RegisterReference((CEntity **)&m_pDraggingPed);
+        REGISTER_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
 }
 
 CTaskSimpleBikeJacked::~CTaskSimpleBikeJacked()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pDraggingPed)
-        m_pDraggingPed->CleanUpOldReference((CEntity **)&m_pDraggingPed);
+        CLEAN_UP_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
     if (m_pUtility)
         delete m_pUtility;
     if (m_pAnim)
@@ -2955,13 +2955,13 @@ CTaskSimpleCarFallOut::CTaskSimpleCarFallOut(CVehicle *pTargetVehicle, const int
       m_pUtility(pUtility)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleCarFallOut::~CTaskSimpleCarFallOut()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleCarFallOut::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -3061,13 +3061,13 @@ CTaskSimpleSetPedAsAutoDriver::CTaskSimpleSetPedAsAutoDriver(CVehicle *pTargetVe
     : m_pTargetVehicle(pTargetVehicle)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleSetPedAsAutoDriver::~CTaskSimpleSetPedAsAutoDriver()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
@@ -3086,13 +3086,13 @@ CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle *p
       m_iStartTime(0)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexGoToBoatSteeringWheel::~CTaskComplexGoToBoatSteeringWheel()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTask *CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed *pPed)
@@ -3172,13 +3172,13 @@ CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle *pTargetVehicle)
     : m_pTargetVehicle(pTargetVehicle)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexGetOnBoatSeat::~CTaskComplexGetOnBoatSeat()
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskComplexGetOnBoatSeat::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -3281,13 +3281,13 @@ CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CPed *pTargetPe
       m_vDir(vDir)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskSimpleWaitUntilPedIsOutCar::~CTaskSimpleWaitUntilPedIsOutCar()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed *pPed)
@@ -3313,13 +3313,13 @@ CTaskSimpleWaitUntilPedIsInCar::CTaskSimpleWaitUntilPedIsInCar(CPed *pTargetPed)
       m_bIsWalkingToDoor(false)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskSimpleWaitUntilPedIsInCar::~CTaskSimpleWaitUntilPedIsInCar()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 bool CTaskSimpleWaitUntilPedIsInCar::ProcessPed(CPed *pPed)

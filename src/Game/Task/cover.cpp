@@ -625,7 +625,7 @@ void CCoverPoint::ReserveCoverPointForPed(CPed *pPed)
         if (m_pPedsUsingThisCover[C] == NULL)
         {
             m_pPedsUsingThisCover[C] = pPed;
-            pPed->RegisterReference((CEntity **)&m_pPedsUsingThisCover[C]);
+            REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedsUsingThisCover[C]);
             return;
         }
     }

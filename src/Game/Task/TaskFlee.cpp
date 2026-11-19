@@ -214,7 +214,7 @@ CTaskComplexFleeEntity::CTaskComplexFleeEntity(CEntity *pFleeEntity, const bool 
       m_fEntityPosChangeThreshold(fEntityPosChangeThreshold)
 {
     if (m_pFleeEntity)
-        m_pFleeEntity->RegisterReference(&m_pFleeEntity);
+        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
 }
 
 CTaskComplexFleeEntity::~CTaskComplexFleeEntity()
@@ -502,7 +502,7 @@ CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity *pFleeEntity, c
       m_timer()
 {
     if (m_pFleeEntity)
-        m_pFleeEntity->RegisterReference(&m_pFleeEntity);
+        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
 }
 
 CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity()
@@ -626,7 +626,7 @@ CTaskComplexFleeShooting::CTaskComplexFleeShooting(CEntity *pFleeEntity, const b
       m_gunTimer()
 {
     if (m_pFleeEntity)
-        m_pFleeEntity->RegisterReference(&m_pFleeEntity);
+        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
 }
 
 CTaskComplexFleeShooting::~CTaskComplexFleeShooting()
@@ -715,7 +715,7 @@ CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans(CEntity *pFleeEntity, const b
       m_pStealVehicle(NULL)
 {
     if (m_pFleeEntity)
-        m_pFleeEntity->RegisterReference(&m_pFleeEntity);
+        REGISTER_REFERENCE(m_pFleeEntity, &m_pFleeEntity);
 }
 
 CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans()
@@ -835,9 +835,9 @@ CTask *CTaskComplexFleeAnyMeans::ControlSubTask(CPed *pPed)
                     CCarEnterExit::IsVehicleStealable(*pVehicle, *pPed))
                 {
                     if (m_pStealVehicle)
-                        m_pStealVehicle->CleanUpOldReference((CEntity **)&m_pStealVehicle);
+                        CLEAN_UP_REFERENCE(m_pStealVehicle, (CEntity **)&m_pStealVehicle);
                     m_pStealVehicle = pVehicle;
-                    pVehicle->RegisterReference((CEntity **)&m_pStealVehicle);
+                    REGISTER_REFERENCE(pVehicle, (CEntity **)&m_pStealVehicle);
                     if (m_bAttackWhileFleeing)
                     {
                         newTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING;

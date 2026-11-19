@@ -160,7 +160,7 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
 
     if (m_pLeader)
     {
-        m_pLeader->RegisterReference((CEntity **)&m_pLeader);
+        REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
 
@@ -175,7 +175,7 @@ CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGro
 {
     if (m_pLeader)
     {
-        m_pLeader->RegisterReference((CEntity **)&m_pLeader);
+        REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
 
@@ -183,7 +183,7 @@ CTaskComplexFollowLeaderInFormation::~CTaskComplexFollowLeaderInFormation()
 {
     if (m_pLeader)
     {
-        m_pLeader->CleanUpOldReference((CEntity **)&m_pLeader);
+        CLEAN_UP_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
 
@@ -378,7 +378,7 @@ CTaskComplexFollowLeaderAnyMeans::CTaskComplexFollowLeaderAnyMeans(CPedGroup *pP
 {
     if (m_pLeader)
     {
-        m_pLeader->RegisterReference((CEntity **)&m_pLeader);
+        REGISTER_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
 
@@ -386,7 +386,7 @@ CTaskComplexFollowLeaderAnyMeans::~CTaskComplexFollowLeaderAnyMeans()
 {
     if (m_pLeader)
     {
-        m_pLeader->CleanUpOldReference((CEntity **)&m_pLeader);
+        CLEAN_UP_REFERENCE(m_pLeader, (CEntity **)&m_pLeader);
     }
 }
 
@@ -474,7 +474,7 @@ CTaskComplexSeekEntityAiming::CTaskComplexSeekEntityAiming(CEntity *pTargetEntit
 {
     if (m_pTargetEntity)
     {
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
 }
 
@@ -482,7 +482,7 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming()
 {
     if (m_pTargetEntity)
     {
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+        CLEAN_UP_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
 }
 
@@ -593,7 +593,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed *pTargetPed)
 {
     if (m_pTargetPed)
     {
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
     }
 
     m_PointRoute = new CPointRoute;

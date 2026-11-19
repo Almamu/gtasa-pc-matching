@@ -35,7 +35,7 @@ CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed *pTarget, int groupTarge
 {
     if (m_pTarget)
     {
-        m_pTarget->RegisterReference((CEntity **)&m_pTarget);
+        REGISTER_REFERENCE(m_pTarget, (CEntity **)&m_pTarget);
     }
 }
 
@@ -43,7 +43,7 @@ CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot()
 {
     if (m_pTarget)
     {
-        m_pTarget->CleanUpOldReference((CEntity **)&m_pTarget);
+        CLEAN_UP_REFERENCE(m_pTarget, (CEntity **)&m_pTarget);
     }
 }
 
@@ -155,11 +155,11 @@ CTaskAllocatorAttack::CTaskAllocatorAttack(CPed *pTarget, int groupTargetID, CPe
 {
     if (m_pTarget)
     {
-        m_pTarget->RegisterReference((CEntity **)&m_pTarget);
+        REGISTER_REFERENCE(m_pTarget, (CEntity **)&m_pTarget);
     }
     if (m_pOriginator)
     {
-        m_pOriginator->RegisterReference((CEntity **)&m_pOriginator);
+        REGISTER_REFERENCE(m_pOriginator, (CEntity **)&m_pOriginator);
     }
 }
 
@@ -167,11 +167,11 @@ CTaskAllocatorAttack::~CTaskAllocatorAttack()
 {
     if (m_pTarget)
     {
-        m_pTarget->CleanUpOldReference((CEntity **)&m_pTarget);
+        CLEAN_UP_REFERENCE(m_pTarget, (CEntity **)&m_pTarget);
     }
     if (m_pOriginator)
     {
-        m_pOriginator->CleanUpOldReference((CEntity **)&m_pOriginator);
+        CLEAN_UP_REFERENCE(m_pOriginator, (CEntity **)&m_pOriginator);
     }
 }
 
@@ -296,7 +296,7 @@ CTaskAllocatorKillThreatsBasic::CTaskAllocatorKillThreatsBasic(CPed *pThreatPed)
 {
     if (m_pThreatPed)
     {
-        m_pThreatPed->RegisterReference((CEntity **)&m_pThreatPed);
+        REGISTER_REFERENCE(m_pThreatPed, (CEntity **)&m_pThreatPed);
     }
 }
 
@@ -304,7 +304,7 @@ CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic()
 {
     if (m_pThreatPed)
     {
-        m_pThreatPed->CleanUpOldReference((CEntity **)&m_pThreatPed);
+        CLEAN_UP_REFERENCE(m_pThreatPed, (CEntity **)&m_pThreatPed);
     }
 }
 
@@ -558,7 +558,7 @@ CTaskAllocatorKillThreatsDriveby::CTaskAllocatorKillThreatsDriveby(CPed *pThreat
 {
     if (m_pThreatPed)
     {
-        m_pThreatPed->RegisterReference((CEntity **)&m_pThreatPed);
+        REGISTER_REFERENCE(m_pThreatPed, (CEntity **)&m_pThreatPed);
     }
 }
 
@@ -566,7 +566,7 @@ CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby()
 {
     if (m_pThreatPed)
     {
-        m_pThreatPed->CleanUpOldReference((CEntity **)&m_pThreatPed);
+        CLEAN_UP_REFERENCE(m_pThreatPed, (CEntity **)&m_pThreatPed);
     }
 }
 
