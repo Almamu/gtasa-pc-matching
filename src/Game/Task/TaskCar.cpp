@@ -2171,50 +2171,68 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed *pPed, const int iPriority, const 
 
 CTask *CTaskComplexLeaveCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
-        return new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_iDelayTime);
+        pSubTask = new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_iDelayTime);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
-        return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, 0);
+        pSubTask = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, 0);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN:
         if (m_bDie)
-            return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
+            pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
         else if (m_bSensibleLeaveCar)
         {
             if (pPed->IsPlayer())
-                return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle,
-                                                        CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP_OR_JUMP);
+                pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle,
+                                                            CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP_OR_JUMP);
             else
-                return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle,
-                                                        CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP);
+                pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle,
+                                                            CTaskSimpleCarWaitToSlowDown::SLOW_ENOUGH_TO_STEP);
         }
         else
-            return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
+            pSubTask = new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, CTaskSimpleCarWaitToSlowDown::DONT_WAIT);
+        break;
     case CTaskTypes::TASK_FINISHED:
-        return NULL;
+        pSubTask = NULL;
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_FORCE_PED_OUT:
-        return new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_iTargetDoor);
+        pSubTask = new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_iTargetDoor);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_GET_OUT:
-        return new CTaskSimpleCarGetOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        pSubTask = new CTaskSimpleCarGetOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT:
-        return new CTaskSimpleCarJumpOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        pSubTask = new CTaskSimpleCarJumpOut(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_OUTSIDE:
-        return new CTaskSimpleCarCloseDoorFromOutside(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        pSubTask = new CTaskSimpleCarCloseDoorFromOutside(m_pTargetVehicle, m_iTargetDoor, m_pTaskUtilityLineUpPedWithCar);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
-        return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_iTargetDoor, m_bSensibleLeaveCar);
+        pSubTask = new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_iTargetDoor, m_bSensibleLeaveCar);
+        break;
     case CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT:
-        return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, true);
+        pSubTask = new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_iTargetDoor, true);
+        break;
     case CTaskTypes::TASK_SIMPLE_DIE:
-        return new CTaskSimpleDie(ANIM_STD_PED, m_dieAnim, m_fDieAnimBlendDelta, m_fDieAnimSpeed);
+        pSubTask = new CTaskSimpleDie(ANIM_STD_PED, m_dieAnim, m_fDieAnimBlendDelta, m_fDieAnimSpeed);
+        break;
     case CTaskTypes::TASK_COMPLEX_GET_UP_AND_STAND_STILL:
-        return new CTaskComplexGetUpAndStandStill();
+        pSubTask = new CTaskComplexGetUpAndStandStill();
+        break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_BOAT:
-        return new CTaskComplexLeaveBoat(m_pTargetVehicle, 0);
+        pSubTask = new CTaskComplexLeaveBoat(m_pTargetVehicle, 0);
+        break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
-        return new CTaskSimplePause(-1);
+        pSubTask = new CTaskSimplePause(-1);
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
