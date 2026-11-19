@@ -1025,6 +1025,8 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle()->IsAlarmActivated())
         {
+            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (9559), no FromSubtract;
+            // `CVector Dist = FindPlayerVehicle()->GetPosition() - GetPosition();` is 4 bytes off (+9c)
             CVector Dist;
             Dist.FromSubtract(FindPlayerVehicle()->GetPosition(), GetPosition());
             if (Dist.MagnitudeSqr() < 20.0f * 20.0f)

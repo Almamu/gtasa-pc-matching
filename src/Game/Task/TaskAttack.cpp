@@ -1931,6 +1931,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         if (pAnimStance->GetBlendDelta() >= 0.0f)
         {
             pAnimStance->SetBlendDelta(0.0f);
+            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has CMaths::Max inlined here (3138); with it, this
+            // function's code changes and 22 more of the file's functions differ
             pAnimStance->SetBlendAmount(
                 MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
         }
@@ -6040,7 +6042,9 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
                             p = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
                         else if ((CGeneral::GetRandomNumber() & 3) == 0)
                         {
-                            m_StrafeDirection = CGeneral::GetRandomNumber() < RAND_MAX / 2;  // GetRandomTrueFalse, which cl calls here: STRAFEDIR_LEFT or _RIGHT
+                            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has CGeneral::GetRandomTrueFalse inlined
+                            // here (7129); with it the function differs from +19d
+                            m_StrafeDirection = CGeneral::GetRandomNumber() < RAND_MAX / 2;  // STRAFEDIR_LEFT or _RIGHT
                             m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + 2000;
                             m_bStrafeBack = false;
                         }

@@ -254,9 +254,9 @@ void CPlayerPed::SetInitialState(bool bReplay)
 
 CPad *CPlayerPed::GetPadFromPlayer()
 {
-    if (GetPedType() == PEDTYPE_PLAYER1)
+    if (m_nPedType == PEDTYPE_PLAYER1)
         return CPad::GetPad(0);
-    if (GetPedType() == PEDTYPE_PLAYER2)
+    if (m_nPedType == PEDTYPE_PLAYER2)
         return CPad::GetPad(1);
     return NULL;
 }
