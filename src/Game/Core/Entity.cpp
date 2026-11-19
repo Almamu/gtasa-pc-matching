@@ -1262,7 +1262,7 @@ void CEntity::Add(const CRect &unclippedRect)
             {
                 CPtrListDoubleLink *pList;
 
-                switch (GetType())
+                switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
                     CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Add(this);
@@ -1330,7 +1330,7 @@ void CEntity::Remove()
             {
                 CPtrListDoubleLink *pList;
 
-                switch (GetType())
+                switch (m_info.nType)
                 {
                 case ENTITY_TYPE_BUILDING:
                     CWorld::GetSector(x, y).GetOverlapBuildingPtrList().Remove(this);
@@ -1456,7 +1456,7 @@ void CEntity::ModifyMatrixForBannerInWind()
 
 CColModel &CEntity::GetColModel()
 {
-    return GetIsTypeVehicle() && ((CVehicle *)this)->m_nSpecialColModel > -1
+    return m_info.nType == ENTITY_TYPE_VEHICLE && ((CVehicle *)this)->m_nSpecialColModel > -1
                ? CVehicle::m_aSpecialColModel[((CVehicle *)this)->m_nSpecialColModel]
                : CModelInfo::GetColModel(m_nModelIndex);
 }

@@ -5344,7 +5344,7 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPe
 {
     if (pPed)
     {
-        m_bCamDirectlyBehind = true;
+        SetCamDirectlyBehind(true);
         m_bLookingAtPlayer = false;
 
         TheCamera.pTargetEntity = pPed;
