@@ -30,18 +30,19 @@
 #include "../RwStuff/handy.h"
 
 // Named float constants of this file, which cl keeps in its .rdata (870a64 on, after the header constants) and loads
-// from there rather than as immediates. Their names aren't known; Android writes the literals.
-static const float fConst_870a64 = 0.1f;
-static const float fConst_870a68 = 0.6f;
-static const float fConst_870a6c = 11.0f / 30.0f;
-static const float fConst_870a70 = 13.0f / 30.0f;
-static const float fConst_870a74 = -0.2f;
-static const float fConst_870a78 = 0.2f;
-static const float fConst_870a7c = 0.4f;
-static const float fConst_870a80 = 0.6f;
-static const float fConst_870a84 = 8.0f / 30.0f;
-static const float fConst_870a88 = 0.2f;
-static const float fConst_870a90 = 0.6f;
+// from there rather than as immediates. Android writes the literals; the names are libGTASA's DWARF const variables
+// (TaskSecondary.cpp:708-717, DUCK_MIN_MOVE_SPEED at 1979), the same values in the same order.
+static const float DEFAULT_PICKUP_SLIDE_SPEED = 0.1f;
+static const float DEFAULT_PUTDOWN_TIME = 0.6f;
+static const float DEFAULT_PUTDOWN_TIME_05 = 11.0f / 30.0f;
+static const float DEFAULT_PUTDOWN_TIME_105 = 13.0f / 30.0f;
+static const float DEFAULT_PICKUP_ATTACH_XOFFSET = -0.2f;
+static const float DEFAULT_PICKUP_ATTACH_YOFFSET = 0.2f;
+static const float DEFAULT_PICKUP_GOTO_YOFFSET = 0.4f;
+static const float DEFAULT_PICKUP_ATTACH_TIME = 0.6f;
+static const float DEFAULT_PICKUP_ATTACH_TIME_05 = 8.0f / 30.0f;
+static const float DEFAULT_PICKUP_ATTACH_TIME_105 = 0.2f;
+static const float DUCK_MIN_MOVE_SPEED = 0.6f;
 
 CTaskSimpleShakeFist::CTaskSimpleShakeFist()
     : CTaskSimple(),
@@ -544,9 +545,9 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 float fDotProd;
                 vecTargetPos -= pPed->GetPosition();
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
-                pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * fConst_870a64;
+                pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
-                pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * fConst_870a64;
+                pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
 
                 vecTargetPos = m_pHoldEntity->GetPosition() - pPed->GetPosition();
                 pPed->SetDesiredHeading(CMaths::ATan2(-vecTargetPos.x, vecTargetPos.y));
@@ -784,11 +785,11 @@ void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed *pPed)
     if (GetTaskType() == CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY)
     {
         if (m_nAnimGroup == ANIM_CARRY_BOX_105)
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a70);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(DEFAULT_PUTDOWN_TIME_105);
         else if (m_nAnimGroup == ANIM_CARRY_BOX_05)
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a6c);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(DEFAULT_PUTDOWN_TIME_05);
         else
-            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(fConst_870a68);
+            ((CTaskSimplePutDownEntity *)this)->SetTimeToDrop(DEFAULT_PUTDOWN_TIME);
     }
 }
 
@@ -875,7 +876,7 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity *pEntity, const CVect
 
 CTaskSimplePutDownEntity::CTaskSimplePutDownEntity()
     : CTaskSimpleHoldEntity(NULL, NULL, PED_HANDR, 1, ANIM_STD_NUM, ANIM_STD_PED, false),
-      m_fTimeToDrop(fConst_870a68)
+      m_fTimeToDrop(DEFAULT_PUTDOWN_TIME)
 {
 }
 
@@ -918,8 +919,8 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
         CVector vecDelta = pPed->GetPosition() - m_pHoldEntity->GetPosition();
         CColModel &HoldCol = CModelInfo::GetColModel(m_pHoldEntity->GetModelIndex());
 
-        m_vecAttachOffset.x = fConst_870a74;
-        m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - fConst_870a78;
+        m_vecAttachOffset.x = DEFAULT_PICKUP_ATTACH_XOFFSET;
+        m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - DEFAULT_PICKUP_ATTACH_YOFFSET;
         m_vecAttachOffset.z = -HoldCol.GetBoundBoxMin().z;
 
         if (HoldCol.GetBoundBoxMax().x > 2.0f * HoldCol.GetBoundBoxMax().y)
@@ -941,21 +942,21 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
         float fFrontDot = DotProduct(vecDelta, m_pHoldEntity->GetMatrix().GetForward());
         if (fSideDot > CMaths::Abs(fFrontDot))
         {
-            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + fConst_870a7c;
+            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMax().x + DEFAULT_PICKUP_GOTO_YOFFSET;
             m_vecGoTargetOffset.y = 0.0f;
         }
         else if (fSideDot < -CMaths::Abs(fFrontDot))
         {
-            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - fConst_870a7c;
+            m_vecGoTargetOffset.x = HoldCol.GetBoundBoxMin().x - DEFAULT_PICKUP_GOTO_YOFFSET;
             m_vecGoTargetOffset.y = 0.0f;
         }
         else
         {
             m_vecGoTargetOffset.x = 0.0f;
             if (fFrontDot > 0.0f)
-                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + fConst_870a7c;
+                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMax().y + DEFAULT_PICKUP_GOTO_YOFFSET;
             else
-                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - fConst_870a7c;
+                m_vecGoTargetOffset.y = HoldCol.GetBoundBoxMin().y - DEFAULT_PICKUP_GOTO_YOFFSET;
         }
         m_vecGoTargetOffset.z = HoldCol.GetBoundBoxMin().z + 1.0f;
 
@@ -980,19 +981,19 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
     }
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
     {
-        float fTimeToAttach = fConst_870a80;
+        float fTimeToAttach = DEFAULT_PICKUP_ATTACH_TIME;
         if (m_nAnimGroup == ANIM_CARRY_BOX)
         {
             float fHeight = m_pHoldEntity->GetPosition().z + m_pHoldEntity->GetColModel().GetBoundBoxMin().z;
             if (pPed->GetPosition().z < fHeight)
             {
                 m_nAnimGroup = ANIM_CARRY_BOX_105;
-                fTimeToAttach = fConst_870a88;
+                fTimeToAttach = DEFAULT_PICKUP_ATTACH_TIME_105;
             }
             else if (pPed->GetPosition().z < fHeight + 0.55f)
             {
                 m_nAnimGroup = ANIM_CARRY_BOX_05;
-                fTimeToAttach = fConst_870a84;
+                fTimeToAttach = DEFAULT_PICKUP_ATTACH_TIME_05;
             }
         }
         CTaskSimplePickUpEntity *pTask = new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, 6, 1,
@@ -1401,7 +1402,7 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
                                                        ANIM_STD_WEAPON_CROUCH_BACK, 8.0f);
             m_pMoveAnim->SetDeleteCallback(DeleteDuckAnimCB, this);
         }
-        m_pMoveAnim->SetSpeed(CMaths::Max(fConst_870a90, m_vecMoveCommand.y));
+        m_pMoveAnim->SetSpeed(CMaths::Max(DUCK_MIN_MOVE_SPEED, m_vecMoveCommand.y));
     }
     else if (m_vecMoveCommand.y < 0.0f)
     {
@@ -1413,7 +1414,7 @@ void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
                                                        ANIM_STD_WEAPON_CROUCH_FWD, 8.0f);
             m_pMoveAnim->SetDeleteCallback(DeleteDuckAnimCB, this);
         }
-        m_pMoveAnim->SetSpeed(CMaths::Max(fConst_870a90, -m_vecMoveCommand.y));
+        m_pMoveAnim->SetSpeed(CMaths::Max(DUCK_MIN_MOVE_SPEED, -m_vecMoveCommand.y));
     }
     else if (m_pMoveAnim && (m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_FWD ||
                              m_pMoveAnim->GetAnimId() == ANIM_STD_WEAPON_CROUCH_BACK))

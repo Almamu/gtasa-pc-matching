@@ -351,7 +351,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                   MenuNumber[id]->y_pos +
                       ((16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f))) * MenuNumber[id]->TotalItemsInThisMenu) +
                       (RsGlobal.screenHeight * (1.0f / 448.0f)) * adjust_value),
-            MenuNumber[id]->MainHeader, colour_fade, CRGBA(0, 0, 0, 190), false, true);
+            MenuNumber[id]->MainHeader, colour_fade, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
     }
 
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
@@ -511,7 +511,7 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
             CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
                   MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu,
                   MenuNumber[id]->y_pos + MenuNumber[id]->ColumnSize[0] * MenuNumber[id]->TotalColumnsInThisMenu),
-            NULL, colour_fade, CRGBA(0, 0, 0, 190), false, true);
+            NULL, colour_fade, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
     }
 
     uint8 colour_count = 0;

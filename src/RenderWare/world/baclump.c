@@ -76,13 +76,14 @@ struct rpClumpFrameExt
 #define RPCAMERAFROMCLUMPCAMERAEXT(ext) ((RwCamera *)((RwUInt8 *)(ext) - _rpClumpCameraExtOffset))
 #define RPLIGHTFROMCLUMPLIGHTEXT(ext) ((RpLight *)((RwUInt8 *)(ext) - _rpClumpLightExtOffset))
 
-/* These stay declared only, as a C global defined here would have the same symbol as its asm label */
-extern RwPluginRegistry atomicTKList;
-extern RwPluginRegistry clumpTKList;
-extern RwInt32 _rpAtomicFreeListBlockSize;
-extern RwInt32 _rpAtomicFreeListPreallocBlocks;
-extern RwInt32 _rpClumpFreeListBlockSize;
-extern RwInt32 _rpClumpFreeListPreallocBlocks;
+/* The file's .data (8d624c-8d628c), the SDK's values (sizeof(RpAtomic) and sizeof(RpClump) are the original's 0x70 and
+ * 0x2c) */
+RwPluginRegistry atomicTKList = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
+RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
+RwInt32 _rpAtomicFreeListBlockSize = 128;
+RwInt32 _rpAtomicFreeListPreallocBlocks = 1;
+RwInt32 _rpClumpFreeListBlockSize = 128;
+RwInt32 _rpClumpFreeListPreallocBlocks = 1;
 
 static RwInt32 _rpClumpCameraExtOffset;
 static RwInt32 _rpClumpLightExtOffset;

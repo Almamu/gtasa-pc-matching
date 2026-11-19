@@ -682,7 +682,7 @@ void CMenuManager::SmallMessageScreen(const char *pMsg)
     CFont::SetScale(StretchX(0.56f), StretchY(1.0f));
     DrawWindow(CRect(StretchX(95.0f), StretchY(125.0f), RsGlobal.screenWidth - StretchX(95.0f),
                      RsGlobal.screenHeight - StretchY(165.0f)),
-               NULL, 0, CRGBA(0, 0, 0, 255), 0, true);
+               NULL, 0, CRGBA(0, 0, 0, 255), SWIRLS_NONE, true);
 
     Int32 num_lines = CFont::GetNumberLines(StretchX(320.0f), StretchY(135.0f), TheText.Get(pMsg));
     Int32 y_position;
@@ -1290,7 +1290,7 @@ void CMenuManager::PrintMap()
                 for (i = 0; i < halfy + 3; i++)
                     y_bottom += StretchY(19.0f);
                 DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_bottom), "FE_MLG", 0,
-                           CRGBA(0, 0, 0, 190), 3, true);
+                           CRGBA(0, 0, 0, 190), SWIRLS_BOTH, true);
 
                 CFont::SetWrapx(RsGlobal.screenWidth - 40);
                 CFont::SetRightJustifyWrap(84.0f);

@@ -174,8 +174,8 @@ name,label
 ?ms_pTxdPool@CTxdStore@@2PAV?$CPool@UTxdDef@@U1@@@A,_ZN9CTxdStore11ms_pTxdPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?s_bPlaneGunsEjectShellCasings@CVehicle@@2_NA,unk_c1cc19
-?ROTOR_COL_TIME_DELAY_MIN@@3HA,unk_8d34f0
-?ROTOR_COL_TIME_DELAY_MAX@@3HA,unk_8d34f4
+?ROTOR_AUDIO_IMPACT_TIME_MIN@@3HA,unk_8d34f0
+?ROTOR_AUDIO_IMPACT_TIME_MAX@@3HA,unk_8d34f4
 _AudioEngine,AudioEngine
 _RpAtomicClone,_Z13RpAtomicCloneP8RpAtomic
 _RpAtomicDestroy,_Z15RpAtomicDestroyP8RpAtomic

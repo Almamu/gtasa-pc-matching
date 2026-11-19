@@ -8,9 +8,8 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/bacamer
 
 #define RWCAMERAGLOBAL(var) (RWPLUGINOFFSET(rwCameraGlobals, RwEngineInstance, cameraModule.globalsOffset)->var)
 
-/* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * cameraTKList = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL}; the asm has {0x184, 0x184, 0, 0, NULL, NULL}. */
-extern RwPluginRegistry cameraTKList;
+/* Android's (sizeof(RwCamera) is the original's 0x184): the first of the file's .data (8e222c) */
+RwPluginRegistry cameraTKList = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL};
 
 static RwInt32 _rwCameraFreeListBlockSize = 4;
 static RwInt32 _rwCameraFreeListPreallocBlocks = 1;

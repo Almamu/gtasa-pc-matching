@@ -33,14 +33,11 @@ struct rpMaterialGlobals
 #define RWMATERIALGLOBAL(var) \
     (((rpMaterialGlobals *)(((RwUInt8 *)RwEngineInstance) + materialModule.globalsOffset))->var)
 
-/* These are static in Android, and stay declared only: a C global defined here would have the same symbol as its asm label,
- * and static ones run into #404. Android's initial values are materialTKList = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL,
- * NULL}, defaultSurfaceProperties = {1.0f, 1.0f, 1.0f}, _rpMaterialFreeListBlockSize = 256 and
- * _rpMaterialFreeListPreallocBlocks = 1, which is what the asm's data holds. */
-extern RwPluginRegistry materialTKList;
-extern RwSurfaceProperties defaultSurfaceProperties;
-extern RwInt32 _rpMaterialFreeListBlockSize;
-extern RwInt32 _rpMaterialFreeListPreallocBlocks;
+/* Android's, static there too, with its values, which are the original's: the file's .data (8d62a4-8d62d0) */
+static RwPluginRegistry materialTKList = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};
+static RwSurfaceProperties defaultSurfaceProperties = {1.0f, 1.0f, 1.0f};
+static RwInt32 _rpMaterialFreeListBlockSize = 256;
+static RwInt32 _rpMaterialFreeListPreallocBlocks = 1;
 extern RwFreeList _rpMaterialFreeList;
 extern RwModuleInfo materialModule;
 

@@ -60,3 +60,9 @@ loc_74e0c6,__placed_f74e050,118
 loc_74e113,__placed_f74e050,195
 loc_74e12d,__placed_f74e050,221
 a@@IdRenderwareRw36activeRwsdkWorldBamateri_c1,__placed_d874cdc,0
+_materialTKList,__placed_d8d62a4,0
+_defaultSurfaceProperties,__placed_d8d62a4,24
+unk_8d62c0,__placed_d8d62a4,28
+unk_8d62c4,__placed_d8d62a4,32
+__rpMaterialFreeListBlockSize,__placed_d8d62a4,36
+__rpMaterialFreeListPreallocBlocks,__placed_d8d62a4,40

@@ -23,8 +23,7 @@ struct rwFrameGlobals
         rwMatrixSetFlags((m), (t) | rwMATRIXINTERNALIDENTITY); \
     }
 
-/* defined in baframe.c: the asm's copy (label _frameTKList) is the one linked, so it's only declared here.
- * {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL} */
+/* defined in baframe.c */
 extern RwPluginRegistry frameTKList;
 
 /* functions (defined in baframe.c) */

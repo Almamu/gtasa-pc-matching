@@ -24216,10 +24216,11 @@ data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
 data/008d6220_GcurSelVM.asm
 data/008d6224_AppClassName.asm
+data/008d624c_atomicTKList.asm
 data/008d62e8_rpTieFreeListBlockSize.asm
 data/008d62f8_lightTKList.asm
-data/008d6310_rpLightFreeListBlockSize.asm
 data/008d736c_sectorTKList.asm
+data/008d7384_Id.asm
 data/008d7490_unk_8d7490.asm
 data/008dd0cc.asm
 data/008dd0e0_unk_8dd0e0.asm
@@ -24232,9 +24233,7 @@ data/008e02c8_aErrorDecodingC.asm
 data/008e0e40_z_errmsg.asm
 data/008e21fc_aInvalidCombina.asm
 data/008e222c_cameraTKList.asm
-data/008e2244_rwCameraFreeListBlockSize.asm
 data/008e2270_frameTKList.asm
-data/008e2288_rwFrameFreeListBlockSize.asm
 data/008e22b0.asm
 data/008e23b0_aOnlyRenderingS.asm
 data/008e23cc_textureTKList.asm
@@ -24242,7 +24241,6 @@ data/008e240c_aNull_1.asm
 data/008e2418_AmbientSaturated.asm
 data/008e2510_aD3d9.asm
 data/008e2518_rasterTKList.asm
-data/008e2530_rwRasterFreeListBlockSize.asm
 data/008e2698_rxHeapInitialSize.asm
 data/008e26a0_rxPipesFreeListBlockSize.asm
 data/008e29b8_rpMatFXMaterialDataFreeListBlockSize.asm

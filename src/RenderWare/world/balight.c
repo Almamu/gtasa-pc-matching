@@ -27,9 +27,8 @@ while (0)
 
 static RwModuleInfo lightModule;
 
-/* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * lightTKList = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL}; the asm has {0x40, 0x40, 0, 0, NULL, NULL}. */
-extern RwPluginRegistry lightTKList;
+/* Android's (sizeof(RpLight) is the original's 0x40): the first of the file's .data (8d62f8) */
+RwPluginRegistry lightTKList = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL};
 
 static void LightTidyDestroyLight(void *object, void *data)
 {

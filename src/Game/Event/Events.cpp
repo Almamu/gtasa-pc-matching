@@ -127,7 +127,18 @@ void CInformFriendsEvent::Process()
     }
 }
 
-CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[8];
+// The inform queues' limits: libGTASA's DWARF has them as enumerators of anonymous enums inside
+// CInformFriendsEventQueue (all three, Events.h:138) and CInformGroupEventQueue (MAX_QUEUE_SIZE, Events.h:193), as
+// Android's Events.h does. Here a file-local enum, as a class enum in Events.h renumbers PedGroup.cpp and
+// Init_overlay.cpp (5f8180, LoadHandlingData).
+enum
+{
+    MAX_QUEUE_SIZE = 8,
+    MIN_INFORM_TIME = 300,  // a friend is informed 300 to 800 ms after the event
+    MAX_INFORM_TIME = 800,
+};
+
+CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[MAX_QUEUE_SIZE];
 
 CInformFriendsEventQueue::CInformFriendsEventQueue()
 {
@@ -145,7 +156,7 @@ void CInformFriendsEventQueue::Init()
 bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
 {
     int iFreeSlot = -1;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informFriendsEvents[i].m_pPedToInform == pPedToInform)
         {
@@ -157,7 +168,8 @@ bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
     }
     if (iFreeSlot != -1)
     {
-        ms_informFriendsEvents[iFreeSlot].Set(pPedToInform, pEvent, CGeneral::GetRandomNumberInRange(300, 800));
+        ms_informFriendsEvents[iFreeSlot].Set(pPedToInform, pEvent,
+                                              CGeneral::GetRandomNumberInRange(MIN_INFORM_TIME, MAX_INFORM_TIME));
         return true;
     }
     return false;
@@ -165,7 +177,7 @@ bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
 
 void CInformFriendsEventQueue::Flush()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informFriendsEvents[i].Flush();
 }
 
@@ -173,7 +185,7 @@ void CInformFriendsEventQueue::Flush()
 // two pointers and the -1 kept in ebx
 void CInformFriendsEventQueue::Process()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informFriendsEvents[i].Process();
 }
 
@@ -237,7 +249,7 @@ void CInformGroupEvent::Process()
     }
 }
 
-CInformGroupEvent CInformGroupEventQueue::ms_informGroupEvents[8];
+CInformGroupEvent CInformGroupEventQueue::ms_informGroupEvents[MAX_QUEUE_SIZE];
 
 CInformGroupEventQueue::CInformGroupEventQueue()
 {
@@ -261,7 +273,7 @@ void CInformGroupEventQueue::Init()
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iFreeSlot = -1;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informGroupEvents[i].m_pPedWhoInformed == pPedWhoInformed)
         {
@@ -301,13 +313,13 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
 
 void CInformGroupEventQueue::Flush()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informGroupEvents[i].Flush();
 }
 
 void CInformGroupEventQueue::Process()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
         ms_informGroupEvents[i].Process();
 }
 
