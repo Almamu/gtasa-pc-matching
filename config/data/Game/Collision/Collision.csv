@@ -1,6 +1,5 @@
 address,source,symbol,size,fill
-858c00,src/Game/Collision/Collision.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
-858c10,src/Game/Collision/Collision.cpp,__real@3f451eb8,4,00
+858c00,src/Game/Collision/Collision.cpp,_MAX_HORIZ_MOUSE_ACCEL,20,00
 858c18,src/Game/Collision/Collision.cpp,__real@358637bd,4,00
 88e2c8,src/Game/Collision/Collision.cpp,?SphereCastVsCaches@CCollision@@SA_NPAVCColSphere@@PAVCVector@@HPAVCColCacheEntry@@PAH2@Z,36,00
 88e2ec,src/Game/Collision/Collision.cpp,?SphereCastVsEntity@CCollision@@SA_NPAVCColSphere@@0PAVCEntity@@@Z,36,00

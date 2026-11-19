@@ -277,10 +277,11 @@ void CPedIK::RotateTorso(AnimBlendFrameData *pFrameData, LimbOrientation &torso,
 
 void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
 {
-    static const float fConst_86c860 = DEGTORAD(45.0f);
-    static const float fConst_86c864 = DEGTORAD(45.0f);
-    static const float fConst_86c868 = DEGTORAD(-60.0f);
-    static const float fConst_86c86c = DEGTORAD(-20.0f);
+    // names: libGTASA's DWARF const variables (PedIK.cpp:361-364), the same values in the same order
+    static const float ROTATE_TORSO_FOR_ARM_START_LEFT = DEGTORAD(45.0f);
+    static const float ROTATE_TORSO_FOR_ARM_MAX_LEFT = DEGTORAD(45.0f);
+    static const float ROTATE_TORSO_FOR_ARM_START_RIGHT = DEGTORAD(-60.0f);
+    static const float ROTATE_TORSO_FOR_ARM_MAX_RIGHT = DEGTORAD(-20.0f);
     float fTargetHeading =
         CMaths::ATan2(-(vecTarget.x - m_pPed->GetPosition().x), vecTarget.y - m_pPed->GetPosition().y);
     if (fTargetHeading > m_pPed->GetCurrentHeading() + PI)
@@ -290,17 +291,17 @@ void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
 
     fTargetHeading -= m_pPed->GetCurrentHeading();
 
-    if (fTargetHeading > fConst_86c860)
+    if (fTargetHeading > ROTATE_TORSO_FOR_ARM_START_LEFT)
     {
-        fTargetHeading -= fConst_86c860;
-        if (fTargetHeading > fConst_86c864)
-            fTargetHeading = fConst_86c864;
+        fTargetHeading -= ROTATE_TORSO_FOR_ARM_START_LEFT;
+        if (fTargetHeading > ROTATE_TORSO_FOR_ARM_MAX_LEFT)
+            fTargetHeading = ROTATE_TORSO_FOR_ARM_MAX_LEFT;
     }
-    else if (fTargetHeading < fConst_86c868)
+    else if (fTargetHeading < ROTATE_TORSO_FOR_ARM_START_RIGHT)
     {
-        fTargetHeading -= fConst_86c868;
-        if (fTargetHeading < fConst_86c86c)
-            fTargetHeading = fConst_86c86c;
+        fTargetHeading -= ROTATE_TORSO_FOR_ARM_START_RIGHT;
+        if (fTargetHeading < ROTATE_TORSO_FOR_ARM_MAX_RIGHT)
+            fTargetHeading = ROTATE_TORSO_FOR_ARM_MAX_RIGHT;
     }
     else
         fTargetHeading = 0.0f;
@@ -321,20 +322,21 @@ void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
 
 void CPedIK::PitchForSlope()
 {
-    static const float fConst_86c870 = DEGTORAD(30.0f);
-    static const float fConst_86c874 = DEGTORAD(-35.0f);
-    static const float fConst_86c878 = 1.0f;
-    static const float fConst_86c87c = 0.85f;
-    static const float fConst_86c880 = 0.9f;
-    static const float fConst_86c884 = DEGTORAD(45.0f);
-    static const float fConst_86c888 = DEGTORAD(30.0f);
-    static const float fConst_86c88c = 0.75f;
-    static const float fConst_86c890 = 0.3f;
-    static const float fConst_86c894 = 0.5f;
-    static const float fConst_86c898 = 0.75f;
-    static const float fConst_86c89c = -30.0f;
-    static const float fConst_86c8a0 = 30.0f;
-    static const float fConst_86c8a4 = -30.0f;
+    // names: libGTASA's DWARF const variables (PedIK.cpp:409-426), the same values in the same order
+    static const float IK_APPLY_SLOPE_MAX_ANGLE = DEGTORAD(30.0f);
+    static const float IK_APPLY_SLOPE_MIN_ANGLE = DEGTORAD(-35.0f);
+    static const float IK_APPLY_SLOPE_STD_LIMIT = 1.0f;
+    static const float IK_APPLY_SLOPE_WALK_LIMIT = 0.85f;
+    static const float IK_APPLY_SLOPE_LIMIT_RATE = 0.9f;
+    static const float IK_APPLY_SLOPE_ROLL_LIMIT = DEGTORAD(45.0f);
+    static const float IK_APPLY_BODY_ROLL_LIMIT = DEGTORAD(30.0f);
+    static const float IK_WAIST_HEIGHT = 0.75f;
+    static const float IK_ANKLE_HEIGHT = 0.3f;
+    static const float IK_APPLY_ROT_WHOLEBODY_MULT = 0.5f;
+    static const float IK_APPLY_ROT_UPPERBODY_MULT = 0.75f;
+    static const float IK_APPLY_ROT_KNEES_MULT = -30.0f;
+    static const float IK_APPLY_ROT_HIPS_MULT = 30.0f;
+    static const float IK_APPLY_ROT_ANKLE_MULT = -30.0f;
 
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA((RpClump *)m_pPed->m_pRwObject);
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);
@@ -346,33 +348,33 @@ void CPedIK::PitchForSlope()
     if ((m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) && m_pPed->GetPedState() != PED_DIE &&
         m_pPed->GetPedState() != PED_DEAD)
     {
-        float fDesiredLimit = fConst_86c878;
+        float fDesiredLimit = IK_APPLY_SLOPE_STD_LIMIT;
         if (m_pPed->GetMoveState() == PEDMOVE_WALK)
-            fDesiredLimit = fConst_86c87c;
+            fDesiredLimit = IK_APPLY_SLOPE_WALK_LIMIT;
 
-        m_fSlopePitchLimitMult = fConst_86c880 * m_fSlopePitchLimitMult + (1.0f - fConst_86c880) * fDesiredLimit;
+        m_fSlopePitchLimitMult = IK_APPLY_SLOPE_LIMIT_RATE * m_fSlopePitchLimitMult + (1.0f - IK_APPLY_SLOPE_LIMIT_RATE) * fDesiredLimit;
 
-        if (m_fSlopePitch > m_fSlopePitchLimitMult * fConst_86c870)
-            m_fSlopePitch = m_fSlopePitchLimitMult * fConst_86c870;
-        else if (m_fSlopePitch < m_fSlopePitchLimitMult * fConst_86c874)
-            m_fSlopePitch = m_fSlopePitchLimitMult * fConst_86c874;
+        if (m_fSlopePitch > m_fSlopePitchLimitMult * IK_APPLY_SLOPE_MAX_ANGLE)
+            m_fSlopePitch = m_fSlopePitchLimitMult * IK_APPLY_SLOPE_MAX_ANGLE;
+        else if (m_fSlopePitch < m_fSlopePitchLimitMult * IK_APPLY_SLOPE_MIN_ANGLE)
+            m_fSlopePitch = m_fSlopePitchLimitMult * IK_APPLY_SLOPE_MIN_ANGLE;
     }
 
     if ((m_fSlopeRoll > 0.01f || m_fSlopeRoll < -0.01f) && m_pPed->GetPedState() != PED_DIE &&
         m_pPed->GetPedState() != PED_DEAD)
     {
-        if (m_fSlopeRoll > fConst_86c884)
-            m_fSlopeRoll = fConst_86c884;
-        if (m_fSlopeRoll < -fConst_86c884)
-            m_fSlopeRoll = -fConst_86c884;
+        if (m_fSlopeRoll > IK_APPLY_SLOPE_ROLL_LIMIT)
+            m_fSlopeRoll = IK_APPLY_SLOPE_ROLL_LIMIT;
+        if (m_fSlopeRoll < -IK_APPLY_SLOPE_ROLL_LIMIT)
+            m_fSlopeRoll = -IK_APPLY_SLOPE_ROLL_LIMIT;
     }
 
     if (m_fBodyRoll > 0.01f || m_fBodyRoll < -0.01f)
     {
-        if (m_fBodyRoll > fConst_86c888)
-            m_fBodyRoll = fConst_86c888;
-        if (m_fBodyRoll < -fConst_86c888)
-            m_fBodyRoll = -fConst_86c888;
+        if (m_fBodyRoll > IK_APPLY_BODY_ROLL_LIMIT)
+            m_fBodyRoll = IK_APPLY_BODY_ROLL_LIMIT;
+        if (m_fBodyRoll < -IK_APPLY_BODY_ROLL_LIMIT)
+            m_fBodyRoll = -IK_APPLY_BODY_ROLL_LIMIT;
     }
 
     if (bOnTheGround)
@@ -404,7 +406,7 @@ void CPedIK::PitchForSlope()
             }
             else
             {
-                RtQuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(-m_fSlopePitch) * fConst_86c898, rwCOMBINEPRECONCAT);
+                RtQuatRotate(&iFrame->q, &ZaxisIK, RADTODEG(-m_fSlopePitch) * IK_APPLY_ROT_UPPERBODY_MULT, rwCOMBINEPRECONCAT);
                 m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
 
                 float fHipAngle;
@@ -415,19 +417,19 @@ void CPedIK::PitchForSlope()
                 fHipAngle = CMaths::ASin(pMatrix->up.z);
 
                 if (TEST_ABS_FOR_HIPS)
-                    fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * fConst_86c8a0;
+                    fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_HIPS_MULT;
                 else
-                    fApplyAngle = fConst_86c8a0 * m_fSlopePitch * fHipAngle;
+                    fApplyAngle = IK_APPLY_ROT_HIPS_MULT * m_fSlopePitch * fHipAngle;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_THIGH)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
-                fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * fConst_86c89c;
+                fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * IK_APPLY_ROT_KNEES_MULT;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CALF)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
-                fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * fConst_86c8a4;
+                fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_ANKLE_MULT;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
@@ -436,19 +438,19 @@ void CPedIK::PitchForSlope()
                 fHipAngle = CMaths::ASin(pMatrix->up.z);
 
                 if (TEST_ABS_FOR_HIPS)
-                    fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * fConst_86c8a0;
+                    fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_HIPS_MULT;
                 else
-                    fApplyAngle = fConst_86c8a0 * m_fSlopePitch * fHipAngle;
+                    fApplyAngle = IK_APPLY_ROT_HIPS_MULT * m_fSlopePitch * fHipAngle;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_THIGH)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
-                fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * fConst_86c89c;
+                fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * IK_APPLY_ROT_KNEES_MULT;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CALF)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
-                fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * fConst_86c8a4;
+                fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * IK_APPLY_ROT_ANKLE_MULT;
                 iFrame =
                     pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
@@ -457,11 +459,11 @@ void CPedIK::PitchForSlope()
                 CMatrix rotMat;
 
                 rotMat.SetTranslate(0.0f, 0.0f, 0.0f);
-                rotMat.RotateX(-(fConst_86c894 * m_fSlopePitch));
+                rotMat.RotateX(-(IK_APPLY_ROT_WHOLEBODY_MULT * m_fSlopePitch));
                 bodyMat *= rotMat;
 
-                bodyMat.Translate(fConst_86c88c * CMaths::Sin(m_fSlopePitch) * m_pPed->GetMatrix().GetForward());
-                bodyMat.Translate(0.0f, 0.0f, fConst_86c890 / CMaths::Cos(m_fSlopeRoll) - fConst_86c890);
+                bodyMat.Translate(IK_WAIST_HEIGHT * CMaths::Sin(m_fSlopePitch) * m_pPed->GetMatrix().GetForward());
+                bodyMat.Translate(0.0f, 0.0f, IK_ANKLE_HEIGHT / CMaths::Cos(m_fSlopeRoll) - IK_ANKLE_HEIGHT);
                 bodyMat.UpdateRW();
                 m_pPed->UpdateRwFrame();
             }

@@ -2531,7 +2531,7 @@ void CControllerConfigManager::UpdateJoyButtonState(int PadID)
 {
     memset(m_arrJoyButtonState, 0, sizeof(m_arrJoyButtonState));
 
-    for (int ButtonNo = 0; ButtonNo < 17; ButtonNo++)
+    for (int ButtonNo = 0; ButtonNo < MAX_NO_POSSIBLE_BUTTON_RESPONSES; ButtonNo++)
         m_arrJoyButtonState[ButtonNo] = m_NewJoyState.rgbButtons[ButtonNo] >> 7;
 }
 

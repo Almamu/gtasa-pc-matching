@@ -9,6 +9,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baframe
 
 #define RWFRAMEGLOBAL(var) (RWPLUGINOFFSET(rwFrameGlobals, RwEngineInstance, frameModule.globalsOffset)->var)
 
+/* Android's (sizeof(RwFrame) is the original's 0xa4): the first of the file's .data (8e2270) */
+RwPluginRegistry frameTKList = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
+
 static RwInt32 _rwFrameFreeListBlockSize = 50;
 static RwInt32 _rwFrameFreeListPreallocBlocks = 1;
 

@@ -4658,8 +4658,8 @@ static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): A
 // clamp, the helicopter's hover force (the vector first, 40fec0) and its yaw (GetCarGunLeftRight() twice) are PC's; the
 // wind tilt arms store `fForceOffset = -MIN(...)` (libGTASA's 4001/4002); the damping denominators are left-associated
 // (libGTASA's columns); and each turn force in the tail is `axis * -1.0f * damp * m_fTurnMass`. The three dot products'
-// x87 orders, the stall section's `add esp, 4` and the Dodo region's scheduling are matched with invented parts, all
-// marked FAKEMATCH (#2881) below.
+// x87 orders and the Dodo region's scheduling are matched with invented parts, all marked FAKEMATCH (#2881) below (the
+// stall section's `add esp, 4` comes with the dead statement's fifth product, jnt 2026-11-19).
 void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
                              float fThrottleControl)
 {
@@ -4892,10 +4892,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         // PC's angle has the other sign (times -1 after the arcsine), so the stall test and the lift's term turn round
         fAngleOfAttack = DotProduct(vecAirSpeed, GetMatrix().GetUp()) / CMaths::Max(0.01f, vecAirSpeed.Magnitude());
-        // FAKEMATCH (#2881): the bracket round the Min call is invented (libGTASA's 3847 is one expression with no
-        // bracket there); its #615 node in the call's scheduler region issues the `add esp, 4` after Min ahead of the
-        // Max argument's fstp, as the original does
-        fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, (CMaths::Min(1.0f, fAngleOfAttack))));
+        // libGTASA's 3847 is one expression with no bracket round the Min call
+        fAngleOfAttack = CMaths::ASin(CMaths::Max(-1.0f, CMaths::Min(1.0f, fAngleOfAttack)));
         fAngleOfAttack *= -1.0f;
         if (GetVehicleType() == VEHICLE_TYPE_PLANE && fAngleOfAttack > PLANE_STALL_ANGLE)
             ((CPlane *)this)->m_nStallCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -5224,12 +5222,13 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
     // stores with them) and the autogyro's in x, z, y. (dead, 2026-11-18) Still needed: without it 24 bytes at
     // +163, also with Android's column-backed forms above (thrust order, -1.0f * DotProduct, fCarGun) and with
-    // Android's else-arm zeroes (which change the code). (pads3, 2026-11-19) Four products are the fewest now (it had
-    // five); none and one to three differ
+    // Android's else-arm zeroes (which change the code). (pads3, 2026-11-19) Four products were the fewest with the
+    // Min call's invented bracket (none and one to three differ). (jnt, 2026-11-19) With the Min call unbracketed, as
+    // libGTASA's 3847 has it, five are the fewest (5 to 8 match; none and one to four differ), and the bracket goes
     bool bDebug = false;
     if (bDebug)
-        fLimitSpeedVals =
-            m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f + m_vecMoveSpeed.x * 3.0f;
+        fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
+                          m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f;
 }
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
@@ -6097,11 +6096,10 @@ static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
 static uint32 ROTOR_LAST_COL_TIME;
-// PC reads the sound delay's range from these (Android has the literals 150 and 250)
-// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f0)
-int32 ROTOR_COL_TIME_DELAY_MIN = 150;
-// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f4)
-int32 ROTOR_COL_TIME_DELAY_MAX = 250;
+// PC reads the sound delay's range from these (Android has the literals 150 and 250); the names are libGTASA's DWARF
+// globals of Vehicle.cpp:4297-4298, between ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET and ROTOR_LAST_COL_TIME
+int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
+int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.
@@ -6287,7 +6285,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                                                             false, false);
 
                             ROTOR_LAST_COL_TIME =
-                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_COL_TIME_DELAY_MIN, ROTOR_COL_TIME_DELAY_MAX);
+                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_AUDIO_IMPACT_TIME_MIN, ROTOR_AUDIO_IMPACT_TIME_MAX);
                         }
                     }
 

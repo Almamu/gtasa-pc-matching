@@ -714,9 +714,10 @@ static const float fTestSkidMult2 = 0.9f;
 // on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to fAdhesiveLimit
 // itself (FAKEMATCH #2155); Android's `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at
 // `sub esp, 12`; the static frames' `!bSkipPhysics` is always true there, but it keeps their CVector operators out of
-// line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: seven
+// line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: eight
 // unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length;
-// the DWARF's fSpeedMag in the wheelie arm is the eighth). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;`
+// the DWARF's fSpeedMag in the wheelie arm is another; seven before vecOrigMoveSpeed's declaration took the line
+// table's one-line form, jnt 2026-11-19). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;`
 // (libGTASA 2387, no location) ahead of the spring loop changes nothing (7 ints: 0; 6 ints: 2 masked; 5: 6; none: 6), as
 // a local that's never referenced takes no number
 void CBike::ProcessControl()
@@ -731,7 +732,8 @@ void CBike::ProcessControl()
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // FAKEMATCH (#2345): unused, for C2's symbol count (7 here with the wheelie arm's fSpeedMag, which was the 8th)
+    // FAKEMATCH (#2345): unused, for C2's symbol count. 8 with vecOrigMoveSpeed declared on one line as the line table
+    // has it (7 with it split); 0-7 and 9-14 differ
     int32 nUnused0 = 0;
     int32 nUnused1 = 0;
     int32 nUnused2 = 0;
@@ -739,6 +741,7 @@ void CBike::ProcessControl()
     int32 nUnused4 = 0;
     int32 nUnused5 = 0;
     int32 nUnused6 = 0;
+    int32 nUnused7 = 0;
 
     m_VehicleAudioEntity.Service();
 
@@ -1252,10 +1255,7 @@ void CBike::ProcessControl()
             RideAnimData.m_fBarSteerAngle = m_fSteerAngle * fSteerLimitNotSkid;
         }
 
-        // FAKEMATCH (#2443): the line table has `CVector vecOrigMoveSpeed = m_vecMoveSpeed;` on one line, which turns a
-        // later fmul's operands the other way round
-        CVector vecOrigMoveSpeed;
-        vecOrigMoveSpeed = m_vecMoveSpeed;
+        CVector vecOrigMoveSpeed = m_vecMoveSpeed;
 
         bool bDoRearWheelsFirst = (pHandling->hFlags & HF_PROCESS_REARWHEEL_1ST) != 0;
         if (!bDoRearWheelsFirst)
@@ -1524,10 +1524,10 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
-                // FAKEMATCH (#2443): split like vecOrigMoveSpeed; libGTASA declares vecTempSpeed and inlines its operator-
-                // on one line (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`.
-                // With it: 8 unused ints 15 bytes off, 9 8, 10 12 (with vecOrigMoveSpeed's one line as well: 9 15,
-                // 10 8, 11 12), each an operand order
+                // FAKEMATCH (#2443): split; libGTASA declares vecTempSpeed and inlines its operator- on one line
+                // (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`. With it
+                // (and vecOrigMoveSpeed's one line): 0-14 unused ints all differ, the nearest 10 (8 bytes off at +1561),
+                // 9 15, 11 and 12 12, each an operand order
                 CVector vecTempSpeed;
                 vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;
                 m_vecOldSpeedForPlayback = vecOrigMoveSpeed;

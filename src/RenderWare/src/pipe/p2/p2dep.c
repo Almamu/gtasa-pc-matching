@@ -234,12 +234,14 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
     {
         RxIoSpec *iospec = &node->nodeDef->io;
 
-        for (j = 0; j < iospec->numClustersOfInterest; j++)
+        /* The first loop reads its bounds and clusters through node->nodeDef->io, not iospec (Android's text). Compiled
+           with r15c, both give libGTASA's code, but only this form gives its DWARF: iospec has no location at all in
+           the original, as here (Android's iospec reads give it one), and the cluster reads get the original's rows
+           and columns, 530:35 and 530:57 for cluster's, 541:61 for cluster2's (Android's give one row) */
+        for (j = 0; j < node->nodeDef->io.numClustersOfInterest; j++)
         {
-            /* FAKEMATCH (#2538): the clusters read through node->nodeDef->io, where Android (and libGTASA's DWARF
-               columns) read them through iospec, and cluster2 named in the duplicate error: both take references off
-               iospec and cluster, so VC6 colours node first and leaves those two in their slots, as the original */
-            RxClusterDefinition *cluster = node->nodeDef->io.clustersOfInterest[j].clusterDef;
+            RxClusterDefinition *cluster =
+                node->nodeDef->io.clustersOfInterest[j].clusterDef;
 
             if (cluster == NULL)
             {
@@ -247,12 +249,16 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
                 return E_RX_DEP_NULLCLUSTERDEF;
             }
 
-            for (k = j + 1; k < iospec->numClustersOfInterest; k++)
+            for (k = j + 1; k < node->nodeDef->io.numClustersOfInterest; k++)
             {
-                RxClusterDefinition *cluster2 = node->nodeDef->io.clustersOfInterest[k].clusterDef;
+                RxClusterDefinition *cluster2 =
+                    node->nodeDef->io.clustersOfInterest[k].clusterDef;
 
                 if (cluster == cluster2)
                 {
+                    /* FAKEMATCH (#2538): cluster2 named in the duplicate error, where Android names cluster (the same
+                       pointer there; libGTASA's code and DWARF are the same for both). Under VC6, cluster->name
+                       makes _rxChaseDependencies differ: a reference off cluster changes its colouring */
                     RWERRORCORE((E_RX_DEP_DUPLICATECLUSTERDEFS, node->nodeDef->name, cluster2->name));
                     return E_RX_DEP_DUPLICATECLUSTERDEFS;
                 }

@@ -1630,7 +1630,7 @@ void CHud::DrawVitalStats()
     {
         FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f), HUD_X(170.0f) + 40.0f,
                                              RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
-                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
         nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f);
     }
     else
@@ -1638,7 +1638,7 @@ void CHud::DrawVitalStats()
         FrontEndMenuManager.DrawWindow(CRect(40.0f, RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f),
                                              HUD_X(170.0f) + 40.0f,
                                              RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(127.0f)),
-                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), 0, true);
+                                       "FEH_STA", 0, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
         nY = RsGlobal.screenHeight - HUD_Y(140.0f) + HUD_Y(15.0f) * 2;
     }
 
