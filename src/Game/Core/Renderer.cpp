@@ -36,6 +36,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "ModelIds.h"
+#include "../Control/replay.h"
 
 // FAKEMATCH (#2103): Android declares both in VisibilityPlugins.h without a body, and this file
 // emits PC's copies (5531a0, 5531b0); the bodies are here, behind the declarations, as in-class bodies cost more header
@@ -62,7 +63,6 @@ extern int32 PC_Scratch[16384];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
 class CHeli { public: static void SpecialHeliPreRender(); };
-class CReplay { public: static uint8 Mode; };
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3
@@ -868,13 +868,13 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
     {
         if (pModelInfo->GetModelType() != MI_TYPE_CLUMP && pModelInfo->GetModelType() != MI_TYPE_WEAPON)
         {
-            if (FindPlayerVehicle(-1, false) == pEntity)
+            if (FindPlayerVehicle() == pEntity)
             {
-                if (gbFirstPersonRunThisFrame && CReplay::Mode != 1)
+                if (gbFirstPersonRunThisFrame && CReplay::Mode != REPLAY_MODE_PLAYBACK)
                 {
                     int32 lastCam = TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking;
-                    if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||
-                        !((CBike *)FindPlayerVehicle(-1, false))->m_nBikeFlags.bWheelieForCamera)
+                    if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||
+                        !((CBike *)FindPlayerVehicle())->m_nBikeFlags.bWheelieForCamera)
                     {
                         if (lastCam == LOOKING_FORWARD)
                             return ENTITY_OFFSCREEN;
@@ -1427,13 +1427,13 @@ void CRenderer::ConstructRenderList()
     ms_lowLodDistScale = 1.0f;
     ms_bInTheSky = false;
 
-    CPed *pPlayer = FindPlayerPed(-1);
+    CPed *pPlayer = FindPlayerPed();
     if (pPlayer && pPlayer->GetAreaCode() == AREA_MAIN_MAP)
     {
         float groundHeight = TheCamera.CalculateGroundHeight(0);
         float buildingHeight = TheCamera.CalculateGroundHeight(2);
         if (pPlayer->GetPosition().z - groundHeight > 50.0f && pPlayer->GetPosition().z - buildingHeight > 10.0f &&
-            FindPlayerVehicle(-1, false))
+            FindPlayerVehicle())
             ms_bInTheSky = true;
 
         float height = TheCamera.GetPosition().z;

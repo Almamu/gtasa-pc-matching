@@ -20,12 +20,7 @@
 #include "../Objects/Object.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854c90-854d30, #383)
 #include "../Vehicles/handlingMgr.h"
-
-class CReplay
-{
-public:
-    static UInt8 Mode;
-};
+#include "../Control/replay.h"
 
 RwImVertexIndex TrailIndices[32] = {0, 1, 1, 2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,
                                     8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
@@ -278,7 +273,7 @@ void CEntity::RemoveEscalatorsForEntity()
 
 void CEscalators::Update()
 {
-    if (CReplay::Mode != 1)
+    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         for (Int32 C = 0; C < 32; C++)
         {

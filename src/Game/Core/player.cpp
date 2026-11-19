@@ -383,9 +383,9 @@ CTrain *FindPlayerTrain(Int32 Player)
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (FindPlayerVehicle(Player, false) &&
-        FindPlayerVehicle(Player, false)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        return (CTrain *)FindPlayerVehicle(Player, false);
+    if (FindPlayerVehicle(Player) &&
+        FindPlayerVehicle(Player)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        return (CTrain *)FindPlayerVehicle(Player);
     return NULL;
 }
 
@@ -413,8 +413,8 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
         return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
-    if (FindPlayerVehicle(-1, false))
-        return FindPlayerVehicle(-1, false)->GetPosition();
+    if (FindPlayerVehicle())
+        return FindPlayerVehicle()->GetPosition();
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
@@ -426,8 +426,8 @@ const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
         return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
-    if (FindPlayerVehicle(Player, false))
-        return FindPlayerVehicle(Player, false)->GetPosition();
+    if (FindPlayerVehicle(Player))
+        return FindPlayerVehicle(Player)->GetPosition();
     if (CWorld::Players[Player].pPed)
         return CWorld::Players[Player].pPed->GetPosition();
     return NullVec;
@@ -444,8 +444,8 @@ float FindPlayerHeading(Int32 Player)
 {
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetHeading();
-    if (FindPlayerVehicle(Player, false))
-        return FindPlayerVehicle(Player, false)->GetHeading();
+    if (FindPlayerVehicle(Player))
+        return FindPlayerVehicle(Player)->GetHeading();
     return CWorld::Players[Player].pPed->GetHeading();
 }
 
@@ -636,7 +636,7 @@ void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
 
     CRemote::TakeRemoteControlledCarFromPlayer(bCauseExplosion);
     if (bCauseExplosion)
-        pRemoteVehicle->BlowUpCar(FindPlayerPed(-1), false);
+        pRemoteVehicle->BlowUpCar(FindPlayerPed(), false);
 }
 
 void CPlayerInfo::SetPlayerSkin(const char *pSkinName)
@@ -1269,7 +1269,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         CTask *pTask = new CTaskComplexGoPickUpEntity(pStealObject, ANIM_CARRY_BOX);
                         CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
-                        FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(cEvent, false);
+                        FindPlayerPed()->GetPedIntelligence()->AddEvent(cEvent, false);
                     }
                 }
                 else
@@ -1438,22 +1438,22 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle)
                 CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle->m_nFlags.bRemoveFromWorld = true;
             CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = NULL;
-            if (FindPlayerVehicle(-1, false))
-                FindPlayerVehicle(-1, false)->SetStatus(STATUS_PLAYER);
+            if (FindPlayerVehicle())
+                FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
         }
     }
 
     // cars stuck upside down catch fire
     if (!(CTimer::m_FrameCounter & 0x1f))
     {
-        if (FindPlayerVehicle(-1, false) && pPed->m_nPedFlags.bInVehicle &&
-            FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z < 0.0f &&
-            FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() < 0.05f &&
-            (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-             FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&
-            !FindPlayerVehicle(-1, false)->m_nPhysicalFlags.bIsInWater)
+        if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle &&
+            FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f &&
+            FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() < 0.05f &&
+            (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
+             FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&
+            !FindPlayerVehicle()->m_nPhysicalFlags.bIsInWater)
         {
-            if (FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z < -0.5f)
+            if (FindPlayerVehicle()->GetMatrix().GetUp().z < -0.5f)
                 TimesUpsideDownInARow += 2;
             else
                 TimesUpsideDownInARow++;
@@ -1463,74 +1463,74 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
         if (TimesUpsideDownInARow > 6)
         {
-            if (FindPlayerVehicle(-1, false)->m_nVehicleFlags.bCanBeDamaged)
+            if (FindPlayerVehicle()->m_nVehicleFlags.bCanBeDamaged)
             {
-                FindPlayerVehicle(-1, false)->m_nHealth = MIN(249.0f, FindPlayerVehicle(-1, false)->m_nHealth);
-                if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                FindPlayerVehicle()->m_nHealth = MIN(249.0f, FindPlayerVehicle()->m_nHealth);
+                if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    ((CAutomobile *)FindPlayerVehicle(-1, false))->Damage.SetEngineStatus(225);
-                    ((CAutomobile *)FindPlayerVehicle(-1, false))->pEntityThatSetUsOnFire = NULL;
+                    ((CAutomobile *)FindPlayerVehicle())->Damage.SetEngineStatus(225);
+                    ((CAutomobile *)FindPlayerVehicle())->pEntityThatSetUsOnFire = NULL;
                 }
             }
         }
     }
 
     // distance travelled stats
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        if (FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_CADDY)
-            CStats::IncrementStat(DIST_GOLF_CART, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-        else if (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_BMX)
-            CStats::IncrementStat(DIST_CYCLE, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
+        if (FindPlayerVehicle()->GetModelIndex() == MODEL_CADDY)
+            CStats::IncrementStat(DIST_GOLF_CART, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+        else if (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX)
+            CStats::IncrementStat(DIST_CYCLE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
         else
         {
-            if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI)
-                CStats::IncrementStat(DIST_HELICOPTOR, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE)
-                CStats::IncrementStat(DIST_PLANE, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_CAR)
-                CStats::IncrementStat(DIST_CAR, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_BIKE)
-                CStats::IncrementStat(DIST_BIKE, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-            if (FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_BOAT)
-                CStats::IncrementStat(DIST_BOAT, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
-            if ((FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_PLANE ||
-                 FindPlayerVehicle(-1, false)->GetVehicleAppearance() == APR_HELI) &&
-                FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() > 0.2f)
+            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI)
+                CStats::IncrementStat(DIST_HELICOPTOR, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE)
+                CStats::IncrementStat(DIST_PLANE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_CAR)
+                CStats::IncrementStat(DIST_CAR, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_BIKE)
+                CStats::IncrementStat(DIST_BIKE, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+            if (FindPlayerVehicle()->GetVehicleAppearance() == APR_BOAT)
+                CStats::IncrementStat(DIST_BOAT, FindPlayerVehicle()->m_fTrueDistanceTravelled);
+            if ((FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE ||
+                 FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI) &&
+                FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() > 0.2f)
                 CStats::IncrementStat(FLIGHT_TIME, CTimer::GetTimeStep() * 16.0f);
         }
 
-        if (FindPlayerTrain(-1) == NULL && FindPlayerVehicle(-1, false)->m_vecMoveSpeed.MagnitudeSqr() > 0.0f)
+        if (FindPlayerTrain() == NULL && FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() > 0.0f)
         {
-            switch (FindPlayerVehicle(-1, false)->GetVehicleAppearance())
+            switch (FindPlayerVehicle()->GetVehicleAppearance())
             {
             case APR_HELI:
             case APR_PLANE:
-                CStats::UpdateStatsWhenFlying(FindPlayerVehicle(-1, false));
+                CStats::UpdateStatsWhenFlying(FindPlayerVehicle());
                 break;
             case APR_BOAT:
                 break;
             case APR_BIKE:
-                if (FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_BMX)
-                    CStats::UpdateStatsWhenOnMotorBike((CBike *)FindPlayerVehicle(-1, false));
+                if (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX)
+                    CStats::UpdateStatsWhenOnMotorBike((CBike *)FindPlayerVehicle());
                 break;
             default:
-                CStats::UpdateStatsWhenDriving(FindPlayerVehicle(-1, false));
+                CStats::UpdateStatsWhenDriving(FindPlayerVehicle());
                 break;
             }
         }
     }
-    else if (FindPlayerPed(-1)->m_fTrueDistanceTravelled > 0.0f)
+    else if (FindPlayerPed()->m_fTrueDistanceTravelled > 0.0f)
     {
         if (pPed->GetPedIntelligence()->GetTaskSwim())
         {
             if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetAccelerate())
-                CStats::IncrementStat(DIST_SWIMMING, FindPlayerPed(-1)->m_fTrueDistanceTravelled);
+                CStats::IncrementStat(DIST_SWIMMING, FindPlayerPed()->m_fTrueDistanceTravelled);
         }
         else if (pPed->GetPedIntelligence()->GetTaskJetPack())
             CStats::IncrementStat(FLIGHT_TIME_JETPACK, CTimer::GetTimeStep() * 16.0f);
         else
-            CStats::IncrementStat(DIST_FOOT, FindPlayerPed(-1)->m_fTrueDistanceTravelled);
+            CStats::IncrementStat(DIST_FOOT, FindPlayerPed()->m_fTrueDistanceTravelled);
     }
 
     // chase value: how hard the cops are after the player
@@ -1546,13 +1546,13 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
         if (CTimer::GetTimeInMilliseconds() / 20000 != CTimer::GetPreviousTimeInMilliseconds() / 20000)
         {
-            if ((OldCoors - FindPlayerCoors(-1)).Magnitude() < 10.0f)
+            if ((OldCoors - FindPlayerCoors()).Magnitude() < 10.0f)
                 bPlayerHasMoved = false;
             else
                 bPlayerHasMoved = true;
-            OldCoors = FindPlayerCoors(-1);
+            OldCoors = FindPlayerCoors();
             CNodeAddress ResultNode =
-                ThePaths.FindNodeClosestToCoors(FindPlayerCoors(-1), 0, 60.0f, true, false, false, false, false);
+                ThePaths.FindNodeClosestToCoors(FindPlayerCoors(), 0, 60.0f, true, false, false, false, false);
             bPlayerIsNearCarNodes = ResultNode.IsEmpty() == false;
         }
 

@@ -10,12 +10,7 @@
 #include "../RwStuff/TxdStore.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855190-855230, #383)
 #include "../Vehicles/handlingMgr.h"
-
-class CReplay
-{
-public:
-    static char Mode;
-};
+#include "../Control/replay.h"
 
 // defined in Pad.cpp; where the original declared it is unknown
 void LittleTest();
@@ -274,7 +269,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
 {
     int32 C;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     // both searches are whiles with the test in their condition, not Android's fors with a break: the original's line

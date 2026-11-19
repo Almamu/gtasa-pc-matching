@@ -476,7 +476,7 @@ bool8 CRadar::HasThisBlipBeenRevealed(int32 nIndex)
 // `return true` where the original has it, and each group's tests in one `||` stop cl turning the last into a setcc.
 bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
-    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)
+    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)
     {
         switch (nIndex)
         {
@@ -1413,9 +1413,9 @@ void CRadar::Draw3dMarkers()
                     if (ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_BOTH ||
                         ms_RadarTrace[nTrace].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
                     {
-                        if (FindPlayerPed(-1) &&
-                            ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP) ||
-                             (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)))
+                        if (FindPlayerPed() &&
+                            ((ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP) ||
+                             (!ms_RadarTrace[nTrace].pEntryExit && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)))
                         {
                             C3dMarkers::PlaceMarkerSet(
                                 nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16),
@@ -1498,7 +1498,7 @@ void CRadar::Draw3dMarkers()
 
                     // the original has the whole sum in each arm, its constants folded to 1.8 and 1.6; Android adds 1.0 or 0.8
                     // to fVehicleTop first
-                    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed(-1)->GetAreaCode() == AREA_MAIN_MAP)
+                    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)
                         vecPos.z += fVehicleTop + 1.0f + fArrowSize;
                     else
                         vecPos.z += fVehicleTop + 0.8f + fArrowSize;
@@ -1514,8 +1514,8 @@ void CRadar::Draw3dMarkers()
 
 void CRadar::SetupAirstripBlips()
 {
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-        FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+        FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
     {
         if (CTimer::m_FrameCounter & 4)
         {
@@ -1523,10 +1523,10 @@ void CRadar::SetupAirstripBlips()
             for (uint8 c = 0; c < RADAR_AIRSTRIP_MAX; c++)
             {
                 Distance[c] =
-                    CMaths::Sqrt((airstrip_table[c].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) *
-                                     (airstrip_table[c].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) +
-                                 (airstrip_table[c].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y) *
-                                     (airstrip_table[c].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y));
+                    CMaths::Sqrt((airstrip_table[c].pos_x - FindPlayerVehicle()->GetPosition().x) *
+                                     (airstrip_table[c].pos_x - FindPlayerVehicle()->GetPosition().x) +
+                                 (airstrip_table[c].pos_y - FindPlayerVehicle()->GetPosition().y) *
+                                     (airstrip_table[c].pos_y - FindPlayerVehicle()->GetPosition().y));
             }
 
             uint8 Nearest;
@@ -1660,8 +1660,8 @@ void CRadar::DrawRadarMap()
 
     DrawRadarGangOverlay(false);
 
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-        FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+        FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
     {
         CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
 
@@ -1670,8 +1670,8 @@ void CRadar::DrawRadarMap()
         gTransformSin = CMaths::Sin(PI);
         gTransformCos = CMaths::Cos(PI);
 
-        float horizon = CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetForward().z,
-                                      FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z) *
+        float horizon = CMaths::ATan2(-FindPlayerVehicle()->GetMatrix().GetForward().z,
+                                      FindPlayerVehicle()->GetMatrix().GetUp().z) *
                         RADTODEG;
 
         DrawAreaOnRadar(CRect(vec2Pheight.x - 1000.0f, vec2Pheight.y - horizon * 2.0f, vec2Pheight.x + 1000.0f,
@@ -1749,14 +1749,14 @@ void CRadar::DrawMap()
 {
     CalculateCachedSinCos();
 
-    if (FindPlayerVehicle(-1, false) && !CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode())
+    if (FindPlayerVehicle() && !CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode())
     {
         float speed;
 
-        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-            FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
+        if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+            FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
         {
-            speed = FindPlayerVehicle(-1, false)->GetPosition().z / 200.0f;
+            speed = FindPlayerVehicle()->GetPosition().z / 200.0f;
             if (speed < 0.3f)
                 m_radarRange = 340.0f;
             else if (speed < 0.9f)
@@ -1766,7 +1766,7 @@ void CRadar::DrawMap()
         }
         else
         {
-            speed = FindPlayerSpeed(-1).Magnitude();
+            speed = FindPlayerSpeed().Magnitude();
             if (speed < 0.3f)
                 m_radarRange = 180.0f;
             else if (speed < 0.9f)
@@ -1804,7 +1804,7 @@ void CRadar::DrawMap()
         }
     }
 
-    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed(-1)->GetAreaCode() == 0 && FrontEndMenuManager.m_field24 != 1)
+    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == 0 && FrontEndMenuManager.m_field24 != 1)
         DrawRadarMap();
 }
 
@@ -1994,10 +1994,10 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
     float Distance;
     if (bAirStrip)
         Distance =
-            CMaths::Sqrt((airstrip_table[airstrip_location].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) *
-                             (airstrip_table[airstrip_location].pos_x - FindPlayerVehicle(-1, false)->GetPosition().x) +
-                         (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y) *
-                             (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle(-1, false)->GetPosition().y));
+            CMaths::Sqrt((airstrip_table[airstrip_location].pos_x - FindPlayerVehicle()->GetPosition().x) *
+                             (airstrip_table[airstrip_location].pos_x - FindPlayerVehicle()->GetPosition().x) +
+                         (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle()->GetPosition().y) *
+                             (airstrip_table[airstrip_location].pos_y - FindPlayerVehicle()->GetPosition().y));
 
     if (pEntity || pSearchLight || pPickup || bAirStrip)
     {
@@ -2087,7 +2087,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         if (ms_RadarTrace[BlipIndex].bShortRange && AlphaMult > 1.0f && !FrontEndMenuManager.DisplayingMap)
             return;
 
-        if (CTheScripts::RadarZoomValue && !FindPlayerVehicle(-1, false) &&
+        if (CTheScripts::RadarZoomValue && !FindPlayerVehicle() &&
             ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_OBJECT &&
             ms_RadarTrace[BlipIndex].BlipType != BLIPTYPE_PICKUP)
         {
@@ -2355,9 +2355,9 @@ void CRadar::DrawBlips()
         {
             if (FindPlayerPed(Player))
             {
-                if (!FindPlayerVehicle(Player, false) ||
-                    FindPlayerVehicle(Player, false)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
-                    FindPlayerVehicle(Player, false)->GetModelIndex() == MODEL_VORTEX)
+                if (!FindPlayerVehicle(Player) ||
+                    FindPlayerVehicle(Player)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
+                    FindPlayerVehicle(Player)->GetModelIndex() == MODEL_VORTEX)
                 {
                     // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
                     CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);
@@ -2667,7 +2667,7 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
 
 void CRadar::SetMapCentreToPlayerCoords()
 {
-    if (!FindPlayerPed(-1))
+    if (!FindPlayerPed())
         return;
 
     float x, y;

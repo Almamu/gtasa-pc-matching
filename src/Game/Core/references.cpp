@@ -199,15 +199,15 @@ void CEntity::PruneReferences()
 
 void CReferences::RemoveReferencesToPlayer()
 {
-    if (FindPlayerVehicle(-1, false))
-        FindPlayerVehicle(-1, false)->ResolveReferences();
+    if (FindPlayerVehicle())
+        FindPlayerVehicle()->ResolveReferences();
 
-    if (FindPlayerPed(-1))
+    if (FindPlayerPed())
     {
-        FindPlayerPed(-1)->ResolveReferences();
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(
-            FindPlayerPed(-1));
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].Process();
+        FindPlayerPed()->ResolveReferences();
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(
+            FindPlayerPed());
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].Process();
     }
 }
 

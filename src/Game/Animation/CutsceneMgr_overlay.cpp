@@ -227,7 +227,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     TheCamera.SetNearClipScript(0.1f);
     CRubbish::SetVisibility(false);
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
 
     pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
@@ -331,7 +331,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
 
                     sscanf(&cTempLine[7], "%f %f %f", &fX, &fY, &fZ);
 
-                    CPed *pPed = FindPlayerPed(-1);
+                    CPed *pPed = FindPlayerPed();
 
                     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
                     {
@@ -662,7 +662,7 @@ void CCutsceneMgr::LoadCutsceneData_postload()
     ms_cutsceneLoadStatus = CUTS_LOADED;
     ms_cutsceneTimer = 0.0f;
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
 
     pPlayerPed->GetPlayerWanted()->ClearQdCrimes();
 }
@@ -743,7 +743,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     ms_cutsceneLoadStatus = CUTS_NOTLOADED;
     ms_running = false;
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
 
     pPlayerPed->m_nFlags.bIsVisible = true;
@@ -781,7 +781,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
 
         bEverythingRemoved = false;
 
-        CPed *pPed = FindPlayerPed(-1);
+        CPed *pPed = FindPlayerPed();
         for (i = 0; i < gNumPlayerWeapons; i++)
         {
             int32 modelId = CWeaponInfo::GetWeaponInfo(gPlayerWeapons[i], 1)->GetModelId();
@@ -812,7 +812,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     }
 
     CStreaming::SetMissionDoesntRequireModel(1);
-    CStreaming::StreamZoneModels(FindPlayerCoors(-1));
+    CStreaming::StreamZoneModels(FindPlayerCoors());
 
     CTimer::Resume();
 
@@ -957,7 +957,7 @@ void CCutsceneMgr::FinishCutscene()
         TheCamera.FinishCutscene();
     }
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
 
     pPlayerPed->m_nFlags.bIsVisible = true;

@@ -49,12 +49,7 @@
 #include "../Control/carctrl.h"
 #include "../Core/Pad.h"
 #include "Floater.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 // Frontend.cpp's, which no header declares yet
 extern bool gbModelViewer;
@@ -1121,7 +1116,7 @@ void CTrain::RemovePassenger(CPed *pPed)
 
 void CTrain::RemoveRandomPassenger()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CPlayerPed *pPlayerPed = FindPlayerPed();

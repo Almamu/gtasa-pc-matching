@@ -108,7 +108,7 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped
 
     Clear();
 
-    bool bIsPlayer = FindPlayerPed(-1) == &ped;
+    bool bIsPlayer = FindPlayerPed() == &ped;
 
     const float fRadius = ped.GetPedIntelligence()->GetSenseRange();
     const CVector &vCentre = ped.GetPosition();
@@ -1632,7 +1632,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
     if (m_iCurrentFrameCounter != CTimer::m_FrameCounter)
     {
         m_iCurrentFrameCounter = CTimer::m_FrameCounter;
-        CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+        CPlayerPed *pPlayerPed = FindPlayerPed();
         m_ViewVec = pPlayerPed->GetPosition() - vCameraOrigin;
         m_ViewVec.z = 0.0f;
         if (m_ViewVec.NormaliseAndMag() == 0.0f)
@@ -2905,7 +2905,7 @@ void CInterestingEvents::ScanForNearbyEntities()
 
     m_iLastScanTime = CTimer::GetTimeInMilliseconds();
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
 
     if (m_iCurrentFrameCounter != CTimer::m_FrameCounter)
     {
@@ -4000,9 +4000,9 @@ void CEventScanner::ScanForEvents(CPed &ped)
 
         if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle &&
             ped.m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && !ped.IsPlayer() &&
-            FindPlayerPed(-1)->m_pEntityStandingOn == ped.m_pMyVehicle)
+            FindPlayerPed()->m_pEntityStandingOn == ped.m_pMyVehicle)
         {
-            CEventPedEnteredMyVehicle event(FindPlayerPed(-1), ped.m_pMyVehicle, 10);
+            CEventPedEnteredMyVehicle event(FindPlayerPed(), ped.m_pMyVehicle, 10);
             event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_FLEE);
             ped.GetPedIntelligence()->AddEvent(event, false);
         }

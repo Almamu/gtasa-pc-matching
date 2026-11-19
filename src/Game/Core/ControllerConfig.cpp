@@ -735,9 +735,9 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
         bool PlayerDriving = false;
         bool InFirstPersonMode = false;
 
-        if (FindPlayerVehicle(-1, false))
+        if (FindPlayerVehicle())
         {
-            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+            CPlayerPed *pPlayerPed = FindPlayerPed();
             if (pPlayerPed)
             {
                 if (pPlayerPed->GetPedState() == PED_DRIVING)

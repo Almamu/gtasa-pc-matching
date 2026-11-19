@@ -1850,13 +1850,13 @@ void CCamera::Init()
     m_fCarZoomBase = m_fCarZoomTotal = m_fCarZoomSmoothed = 0.0f;
     m_fPedZoomBase = m_fPedZoomTotal = m_fPedZoomSmoothed = 0.0f;
     pTargetEntity = NULL;
-    if (!FindPlayerVehicle(-1, false))
+    if (!FindPlayerVehicle())
     {
         pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
     }
     else
     {
-        pTargetEntity = FindPlayerVehicle(-1, false);
+        pTargetEntity = FindPlayerVehicle();
     }
 
     if (pTargetEntity)

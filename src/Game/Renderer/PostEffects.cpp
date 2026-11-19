@@ -1275,7 +1275,7 @@ void CPostEffects::Fog()
     float sy = RsGlobal.screenHeight / 1.5f;
     float fMaxMoveRadius = 160.0f;
 
-    if (FindPlayerSpeed(-1).Magnitude() > 0.06f)
+    if (FindPlayerSpeed().Magnitude() > 0.06f)
     {
         gfFogRadius += CTimer::GetTimeStep() * 0.25f;
         if (gfFogRadius > fMaxMoveRadius)
@@ -1577,13 +1577,13 @@ void CPostEffects::Render()
     col.green *= gfLaRiotsLightMult;
     col.blue *= gfLaRiotsLightMult;
 
-    if (FindPlayerPed(-1))
+    if (FindPlayerPed())
     {
         float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * CTimer::GetTimeStep();
-        if (CMaths::Abs(FindPlayerPed(-1)->GetLightingFromCol(false) - extraMultiplierLocal) <
+        if (CMaths::Abs(FindPlayerPed()->GetLightingFromCol(false) - extraMultiplierLocal) <
             extraMultiplierChangeRate)
-            extraMultiplierLocal = FindPlayerPed(-1)->GetLightingFromCol(false);
-        else if (FindPlayerPed(-1)->GetLightingFromCol(false) > extraMultiplierLocal)
+            extraMultiplierLocal = FindPlayerPed()->GetLightingFromCol(false);
+        else if (FindPlayerPed()->GetLightingFromCol(false) > extraMultiplierLocal)
             extraMultiplierLocal += extraMultiplierChangeRate;
         else
             extraMultiplierLocal -= extraMultiplierChangeRate;
@@ -1624,7 +1624,7 @@ void CPostEffects::Render()
 
     if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame)
     {
-        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        CVehicle *pVehicle = FindPlayerVehicle();
         bool bUseSpeedFX = true;
 
         if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f)
@@ -1657,7 +1657,7 @@ void CPostEffects::Render()
             if (CCutsceneMgr::IsCutsceneRunning())
                 bUseSpeedFX = false;
             if (bUseSpeedFX)
-                SpeedFX(FindPlayerSpeed(-1).Magnitude());
+                SpeedFX(FindPlayerSpeed().Magnitude());
         }
         else
         {

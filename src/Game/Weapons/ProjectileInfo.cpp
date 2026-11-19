@@ -31,12 +31,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "Weapon.h"
 #include "../Core/ModelIds.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 CProjectileInfo gaProjectileInfo[32];
 CProjectile *CProjectileInfo::ms_apProjectile[32];
@@ -368,7 +363,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
             Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_OBJECT, CPools::GetObjectPool().GetIndex(ms_apProjectile[i]),
                                                0xff0000ff, BLIPDISPLAY_BLIPONLY, "CODEPRJ");
             CRadar::ChangeBlipScale(Blip, 1);
-            if (pEntProjOwner == FindPlayerPed(-1) || pEntProjOwner == FindPlayerVehicle(-1, false))
+            if (pEntProjOwner == FindPlayerPed() || pEntProjOwner == FindPlayerVehicle())
                 CRadar::ChangeBlipColour(Blip, 0xffffffff);
             else
                 CRadar::ChangeBlipColour(Blip, 0xff0000ff);
@@ -428,7 +423,7 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     }
     else if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS)
     {
-        if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed(-1))
+        if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed())
             CExplosion::AddExplosion(NULL, pProjInfo->m_pEntProjectileOwner, EXP_TYPE_ROCKET, pProj->GetPosition(), 0,
                                      true, -1.0f, false);
         else
@@ -470,7 +465,7 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
 void CProjectileInfo::Update()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     for (int32 i = 0; i < 32; i++)
@@ -643,7 +638,7 @@ void CProjectileInfo::Update()
                 {
                     if (pProjInfo->m_pTargetEntity)
                     {
-                        if (pProjInfo->m_pTargetEntity == FindPlayerVehicle(-1, false))
+                        if (pProjInfo->m_pTargetEntity == FindPlayerVehicle())
                             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_MISSILE_LOCK, 0.0f, 1.0f);
 
                         CVector vAimingVector = pProj->GetMatrix().GetForward();
@@ -684,8 +679,8 @@ void CProjectileInfo::Update()
                         {
                             CVehicle *pVeh = (CVehicle *)pMissileTarget;
 
-                            if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed(-1) ||
-                                pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle(-1, false))
+                            if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed() ||
+                                pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle())
                             {
                                 if (pVeh->GetVehicleType() == VEHICLE_TYPE_PLANE)
                                     bSuperMissiles = true;
@@ -714,8 +709,8 @@ void CProjectileInfo::Update()
 
                         float Accel = 0.009f;
                         float Friction = 1.0f;
-                        if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed(-1) ||
-                            pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle(-1, false))
+                        if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed() ||
+                            pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle())
                             Accel *= 1.3f;
 
                         if (((CPhysical *)pMissileTarget)->m_vecMoveSpeed.Magnitude() > 0.8f)

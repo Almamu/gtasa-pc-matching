@@ -48,9 +48,9 @@ void CGridRef::GetGridRefPositions(CVector Coors, uint8 *pGridX, uint8 *pGridY)
 
 void CGridRef::GetGridRefPositions(uint8 *pGridX, uint8 *pGridY)
 {
-    CVector posn = FindPlayerCoors(-1);
+    CVector posn = FindPlayerCoors();
 
-    GetGridRefPositions(FindPlayerCoors(-1), pGridX, pGridY);
+    GetGridRefPositions(FindPlayerCoors(), pGridX, pGridY);
 }
 
 char *CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)

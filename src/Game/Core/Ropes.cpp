@@ -22,12 +22,7 @@
 #include "../Renderer/Sprite.h"
 #include "../RwStuff/handy.h"
 #include "ModelIds.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 CRope CRopes::aRopes[8];
 Int32 CRopes::PlayerControlsCrane;
@@ -989,7 +984,7 @@ int CRopes::CreateRopeForSwatPed(const CVector &Coors)
 
 void CRopes::Update()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
     for (Int32 C = 0; C < 8; C++)
     {

@@ -920,7 +920,7 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 // adds of pointDir.y and .z their operands the other way round (their order follows the function's temporaries).
 void CCheckpoints::Update()
 {
-    CVector playerPos = FindPlayerCoors(-1);
+    CVector playerPos = FindPlayerCoors();
 
     for (int32 i = 0; i < 32; i++)
     {
@@ -1027,8 +1027,8 @@ CCheckpoint *CCheckpoints::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector
 
             if (nType == CHECKPOINT_TORUS || nType == CHECKPOINT_TORUSROT || nType == CHECKPOINT_TORUS_UPDOWN)
             {
-                dist = CMaths::Sqrt((vecPosition.x - FindPlayerCoors(-1).x) * (vecPosition.x - FindPlayerCoors(-1).x) +
-                                    (vecPosition.y - FindPlayerCoors(-1).y) * (vecPosition.y - FindPlayerCoors(-1).y));
+                dist = CMaths::Sqrt((vecPosition.x - FindPlayerCoors().x) * (vecPosition.x - FindPlayerCoors().x) +
+                                    (vecPosition.y - FindPlayerCoors().y) * (vecPosition.y - FindPlayerCoors().y));
 
                 if (dist < 2.0f)
                 {
@@ -1263,9 +1263,9 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 {
     static CMatrix MatLTM;
 
-    if (FindPlayerPed(-1) && FindPlayerPed(-1)->m_pWeaponClump)
+    if (FindPlayerPed() && FindPlayerPed()->m_pWeaponClump)
     {
-        RpClump *pWeaponClump = FindPlayerPed(-1)->m_pWeaponClump;
+        RpClump *pWeaponClump = FindPlayerPed()->m_pWeaponClump;
 
         if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
         {
@@ -2152,8 +2152,8 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
 // AddTrace, as Android's does
 void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity)
 {
-    if (pFiredByEntity == FindPlayerPed(-1) ||
-        (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false) == pFiredByEntity))
+    if (pFiredByEntity == FindPlayerPed() ||
+        (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
     {
         // the first-person aiming camera modes, in this build's order
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
@@ -2168,10 +2168,10 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
         {
             CVector Speed;
-            if (FindPlayerVehicle(-1, false))
-                Speed = FindPlayerVehicle(-1, false)->m_vecMoveSpeed;
+            if (FindPlayerVehicle())
+                Speed = FindPlayerVehicle()->m_vecMoveSpeed;
             else
-                Speed = FindPlayerPed(-1)->m_vecMoveSpeed;
+                Speed = FindPlayerPed()->m_vecMoveSpeed;
 
             if (Speed.Magnitude() < 0.05f)
                 return;
@@ -2242,7 +2242,7 @@ void CMirrors::BeforeConstructRenderList()
         Init();
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     if (pPlayerVehicle && (pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_HELI ||
                            pPlayerVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
@@ -2388,7 +2388,7 @@ void CCheckpoint::Render()
         break;
     }
     case CHECKPOINT_TORUS:
-        if ((FindPlayerCoors(-1) - m_pos).Magnitude() >= 2.0f * m_fSize)
+        if ((FindPlayerCoors() - m_pos).Magnitude() >= 2.0f * m_fSize)
         {
             C3dMarkers::PlaceMarker(m_nIdentifier, MARKER3D_TORUS, m_pos, m_fSize, rwColour.red, rwColour.green,
                                     rwColour.blue, rwColour.alpha, m_nPulsePeriod, m_fPulseFraction, m_nRotateRate,

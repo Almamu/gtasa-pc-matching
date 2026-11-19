@@ -190,8 +190,8 @@ void CGenericGameStorage::DoGameSpecificStuffBeforeSave()
     CStats::IncrementStat(TIMES_SAVED, 1.0f);
     CGameLogic::PassTime(360);
     CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
-    FindPlayerPed(-1)->ResetSprintEnergy();
-    FindPlayerPed(-1)->SetWantedLevel(0);
+    FindPlayerPed()->ResetSprintEnergy();
+    FindPlayerPed()->SetWantedLevel(0);
     CGame::TidyUpMemory(true, false);
 }
 

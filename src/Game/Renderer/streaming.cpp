@@ -376,17 +376,17 @@ void CStreaming::Update()
     if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == AREA_MAIN_MAP &&
         !CReplay::IsPlayingBack() && height < 50.0f)
     {
-        StreamVehiclesAndPeds_Always(FindPlayerCoors(-1));
+        StreamVehiclesAndPeds_Always(FindPlayerCoors());
         if (!IsVeryBusy())
         {
             StreamVehiclesAndPeds();
-            StreamZoneModels(FindPlayerCoors(-1));
+            StreamZoneModels(FindPlayerCoors());
         }
     }
 
     LoadRequestedModels();
 
-    const CVector playerPosn = FindPlayerCoors(-1);
+    const CVector playerPosn = FindPlayerCoors();
 
     if (CWorld::Players[0].pRemoteVehicle)
     {
@@ -1755,7 +1755,7 @@ void CStreaming::LoadScene(const CVector &posn)
     bLoadingScene = true;
 
     if (CWorld::Players[0].pPed)
-        playerCoors = FindPlayerCoors(-1);
+        playerCoors = FindPlayerCoors();
 
     CStreamingInfo *pToDelete, *pPrev;
     int32 index;
@@ -2173,7 +2173,7 @@ void CStreaming::RemoveEntity(CLink<CEntity *> *pLink)
 bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags)
 {
     CLink<CEntity *> *pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
 
     while (pLastLink != ms_rwObjectInstances.GetFirst())
@@ -2426,7 +2426,7 @@ bool CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 m
             if (!pEntity->m_nFlags.bImBeingRendered && !pEntity->m_nFlags.bStreamingDontDelete && pEntity->m_pRwObject)
             {
                 int32 index = pEntity->GetModelIndex();
-                if (ms_aInfoForModel[index].InList() && FindPlayerPed(-1)->m_pEntityStandingOn != pEntity)
+                if (ms_aInfoForModel[index].InList() && FindPlayerPed()->m_pEntityStandingOn != pEntity)
                 {
                     pEntity->DeleteRwObject();
                     if (CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
@@ -2879,7 +2879,7 @@ void CStreaming::StreamCopModels(int32 level)
     if (CGame::currArea != 0)
         return;
 
-    if (FindPlayerWanted(-1) && FindPlayerWanted(-1)->GetWantedLevel() < WANTED_LEVEL3 && level != LEVEL_GENERIC &&
+    if (FindPlayerWanted() && FindPlayerWanted()->GetWantedLevel() < WANTED_LEVEL3 && level != LEVEL_GENERIC &&
         !gDisableCopsOnBikes)
     {
         if (gTimeBeforeChangeVehicles < CTimer::GetTimeInMilliseconds())
@@ -3527,7 +3527,7 @@ void CStreaming::StreamOneNewCar()
 
 bool CStreaming::PlayerIsFlyingFast()
 {
-    CVehicle *pVeh = FindPlayerVehicle(-1, false);
+    CVehicle *pVeh = FindPlayerVehicle();
 
     if (pVeh)
     {
@@ -3569,7 +3569,7 @@ void CStreaming::StreamVehiclesAndPeds()
     // 497 police maverick, 488 news chopper; ped group 28: the dealers
     StreamCopModels(CTheZones::GetLevelPlayerIsIn());
 
-    if (FindPlayerWanted(-1)->AreSwatRequired())
+    if (FindPlayerWanted()->AreSwatRequired())
     {
         RequestModel(MODEL_ENFORCER, STRFLAG_DONTDELETE);
         RequestModel(MODEL_SWAT, STRFLAG_DONTDELETE);
@@ -3583,7 +3583,7 @@ void CStreaming::StreamVehiclesAndPeds()
         }
     }
 
-    if (FindPlayerWanted(-1)->AreFbiRequired())
+    if (FindPlayerWanted()->AreFbiRequired())
     {
         RequestModel(MODEL_FBIRANCH, STRFLAG_DONTDELETE);
         RequestModel(MODEL_FBI, STRFLAG_DONTDELETE);
@@ -3597,7 +3597,7 @@ void CStreaming::StreamVehiclesAndPeds()
         }
     }
 
-    if (FindPlayerWanted(-1)->AreArmyRequired())
+    if (FindPlayerWanted()->AreArmyRequired())
     {
         RequestModel(MODEL_RHINO, STRFLAG_DONTDELETE);
         RequestModel(MODEL_BARRACKS, STRFLAG_DONTDELETE);
@@ -3613,10 +3613,10 @@ void CStreaming::StreamVehiclesAndPeds()
         }
     }
 
-    if (FindPlayerWanted(-1)->NumOfHelisRequired() > 0)
+    if (FindPlayerWanted()->NumOfHelisRequired() > 0)
     {
         RequestModel(MODEL_POLMAV, STRFLAG_DONTDELETE);
-        if (FindPlayerWanted(-1)->NumOfHelisRequired() > 1 && CWanted::bUseNewsHeliInAdditionToPolice)
+        if (FindPlayerWanted()->NumOfHelisRequired() > 1 && CWanted::bUseNewsHeliInAdditionToPolice)
             RequestModel(MODEL_VCNMAV, STRFLAG_DONTDELETE);
         else
         {
