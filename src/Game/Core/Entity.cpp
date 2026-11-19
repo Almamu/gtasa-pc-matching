@@ -1476,18 +1476,12 @@ void CEntity::CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector 
     float LengthYProj = CMaths::Sqrt(GetMatrix().xy * GetMatrix().xy + GetMatrix().yy * GetMatrix().yy);
     float LengthZProj = CMaths::Sqrt(GetMatrix().xz * GetMatrix().xz + GetMatrix().yz * GetMatrix().yz);
 
-    float SizeBBX = -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x <
-                             CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x
-                         ? CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x
-                         : -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x;
-    float SizeBBY = -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y <
-                             CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y
-                         ? CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y
-                         : -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y;
-    float SizeBBZ = -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z <
-                             CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z
-                         ? CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z
-                         : -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z;
+    float SizeBBX = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x,
+                        -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x);
+    float SizeBBY = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y,
+                        -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y);
+    float SizeBBZ = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z,
+                        -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z);
 
     float TotalSizeX = LengthXProj * SizeBBX * 2.0f;
     float TotalSizeY = LengthYProj * SizeBBY * 2.0f;
