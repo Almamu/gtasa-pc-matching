@@ -487,9 +487,9 @@ _rwD3D9LightsEnable(RwBool enable, RwUInt32 type __RWUNUSED__)
             NumLightsToEnable = VideoCardMaxActiveLights;
         }
 
-        /* Disable the lights that were on and aren't any more. FAKEMATCH (#1032): the 9044 compiler tests a for loop's
-           first n < NumLightsToDisable as != 0 (je), where cl keeps jbe; the if and do-while give the same code. Under
-           VC6 (#1832) the for loop and a while loop are still 7 bytes off */
+        /* Disable the lights that were on and aren't any more. The original has a single test; je before a
+           bottom-tested loop, which is an if around a do-while: under VC6 9044, the SDK object's compiler, a for loop
+           and a while loop are 7 bytes off, and an if around a for keeps both tests (as the enable loop above does) */
         if (NumLightsToDisable)
         {
             n = 0;
