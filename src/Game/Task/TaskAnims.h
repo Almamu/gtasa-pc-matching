@@ -345,14 +345,16 @@ public:
     virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
-// The AnimationIds of CTaskSimpleCower to CTaskSimpleUseAtm stay casts, though AnimManager.h names all six (Android's
-// ANIM_STD_HANDSCOWER, HANDSUP, CHAT, IDLE_HBHB, XPRESS_SCRATCH, ATM): any three of the names move Camera.cpp's
-// CCam::Process_DW_HeliChaseCam (51a740) by 4 bytes, where one or two don't (trial of 2026-11-19)
+// The AnimationIds of CTaskSimpleHandsUp to CTaskSimpleUseAtm stay casts, though AnimManager.h names them (Android's
+// ANIM_STD_HANDSUP, CHAT, IDLE_HBHB, XPRESS_SCRATCH, ATM): each cast in a header inline is a front-end symbol that a
+// name isn't, and Camera.cpp's CCam::Process_DW_HeliChaseCam (51a740) takes only one fewer with AnimManager.h's and
+// AESoundManager.h's last additions
+// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
     CTaskSimpleCower()
-        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)143, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_HANDSCOWER, 4.0f, CTaskTypes::TASK_SIMPLE_COWER, "Cower", false)
     {
     }
     virtual CTask *Clone() const { return new CTaskSimpleCower(); }

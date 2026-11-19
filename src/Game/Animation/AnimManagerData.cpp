@@ -7,64 +7,6 @@
 #include "AnimManager.h"
 #include "AnimManagerData.h"
 
-// AnimationId's other names (libGTASA's DWARF, AnimManagerData.h:204), which only the descriptors below use:
-// AnimManager.h leaves them out to keep its count of enumerators (its comment there)
-enum
-{
-    ANIM_STD_IDLE_CAM = 8,
-    ANIM_STD_IDLE_BIGGUN = 11,
-    ANIM_STD_HAILTAXI = 13,
-    ANIM_STD_KO_LEFT = 16,
-    ANIM_STD_KO_RIGHT = 18,
-    ANIM_STD_BIKE_PICKUP_LHS = 99,
-    ANIM_STD_BIKE_PICKUP_RHS = 100,
-    ANIM_STD_BIKE_PULLUP_LHS = 101,
-    ANIM_STD_BIKE_PULLUP_RHS = 102,
-    ANIM_STD_BIKE_ELBOW_LHS = 103,
-    ANIM_STD_BIKE_ELBOW_RHS = 104,
-    ANIM_STD_CAR_HOOKERTALK = 107,
-    ANIM_STD_GET_UP_LEFT = 113,
-    ANIM_STD_GET_UP_RIGHT = 114,
-    ANIM_STD_FACIAL_HAPPINESS = 158,
-    ANIM_STD_FACIAL_SADNESS = 159,
-    ANIM_DOOR_OPENRIGHT = 193,
-    ANIM_ATTACK_1 = 209,
-    ANIM_ATTACK_2 = 210,
-    ANIM_ATTACK_EXTRA1 = 211,
-    ANIM_ATTACK_EXTRA2 = 212,
-    ANIM_ATTACK_3 = 213,
-    ANIM_BEACH_LIE_MALE_2 = 240,
-    ANIM_BEACH_LIE_FEMALE_1 = 241,
-    ANIM_BEACH_LIE_FEMALE_2 = 242,
-    ANIM_BEACH_LIE_FEMALE_3 = 243,
-    ANIM_SUNBATHE_DOWN_MALE_2 = 245,
-    ANIM_SUNBATHE_DOWN_FEMALE_1 = 246,
-    ANIM_SUNBATHE_DOWN_FEMALE_2 = 247,
-    ANIM_SUNBATHE_DOWN_FEMALE_3 = 248,
-    ANIM_SUNBATHE_UP_MALE_2 = 250,
-    ANIM_SUNBATHE_UP_FEMALE_1 = 251,
-    ANIM_SUNBATHE_UP_FEMALE_2 = 252,
-    ANIM_SUNBATHE_UP_FEMALE_3 = 253,
-    ANIM_SUNBATHE_IDLEB_MALE_1 = 255,
-    ANIM_SUNBATHE_IDLEC_MALE_1 = 256,
-    ANIM_SUNBATHE_IDLEB_FEMALE_1 = 258,
-    ANIM_SUNBATHE_IDLEC_FEMALE_1 = 259,
-    ANIM_RIOT_ANGRY = 265,
-    ANIM_RIOT_ANGRY_B = 266,
-    ANIM_RIOT_CHANT = 267,
-    ANIM_RIOT_PUNCHES = 268,
-    ANIM_RIOT_SHOUT = 269,
-    ANIM_RIOT_CHALLENGE = 270,
-    ANIM_RIOT_FUCKYOU = 271,
-    ANIM_STRIP_A = 272,
-    ANIM_STRIP_B = 273,
-    ANIM_STRIP_C = 274,
-    ANIM_STRIP_D = 275,
-    ANIM_STRIP_E = 276,
-    ANIM_STRIP_F = 277,
-    ANIM_STRIP_G = 278,
-};
-
 // AnimManagerData_overlay.cpp's
 extern "C" const char *aStdAnimations[191];
 
@@ -77,17 +19,17 @@ static CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_STARTWALK, 0x40},
     {ANIM_STD_RUNSTOP1, 0x44},
     {ANIM_STD_RUNSTOP2, 0x44},
-    {AnimationId(ANIM_STD_IDLE_CAM), 0x12},
+    {ANIM_STD_IDLE_CAM, 0x12},
     {ANIM_STD_IDLE_HBHB, 0x12},
     {ANIM_STD_IDLE_TIRED, 0x16},
-    {AnimationId(ANIM_STD_IDLE_BIGGUN), 0x12},
+    {ANIM_STD_IDLE_BIGGUN, 0x12},
     {ANIM_STD_CHAT, 0x12},
-    {AnimationId(ANIM_STD_HAILTAXI), 0x18},
+    {ANIM_STD_HAILTAXI, 0x18},
     {ANIM_STD_IDLE_SWIM, 0x6},
     {ANIM_STD_KO_FRONT, 0x850},
-    {AnimationId(ANIM_STD_KO_LEFT), 0x850},
+    {ANIM_STD_KO_LEFT, 0x850},
     {ANIM_STD_KO_BACK, 0x850},
-    {AnimationId(ANIM_STD_KO_RIGHT), 0x850},
+    {ANIM_STD_KO_RIGHT, 0x850},
     {ANIM_STD_KO_SHOT_FACE, 0x50},
     {ANIM_STD_KO_SHOT_STOMACH, 0x50},
     {ANIM_STD_CHOKING_GAS, 0x56},
@@ -168,22 +110,22 @@ static CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_CAR_DRIVE_LEFT_KART, 0x1014},
     {ANIM_STD_CAR_DRIVE_RIGHT_KART, 0x1014},
     {ANIM_STD_CAR_LOOKBEHIND_KART, 0x1014},
-    {AnimationId(ANIM_STD_BIKE_PICKUP_LHS), 0x18},
-    {AnimationId(ANIM_STD_BIKE_PICKUP_RHS), 0x18},
-    {AnimationId(ANIM_STD_BIKE_PULLUP_LHS), 0x18},
-    {AnimationId(ANIM_STD_BIKE_PULLUP_RHS), 0x18},
-    {AnimationId(ANIM_STD_BIKE_ELBOW_LHS), 0x18},
-    {AnimationId(ANIM_STD_BIKE_ELBOW_RHS), 0x18},
+    {ANIM_STD_BIKE_PICKUP_LHS, 0x18},
+    {ANIM_STD_BIKE_PICKUP_RHS, 0x18},
+    {ANIM_STD_BIKE_PULLUP_LHS, 0x18},
+    {ANIM_STD_BIKE_PULLUP_RHS, 0x18},
+    {ANIM_STD_BIKE_ELBOW_LHS, 0x18},
+    {ANIM_STD_BIKE_ELBOW_RHS, 0x18},
     {ANIM_STD_BIKE_FALLOFF, 0x54},
     {ANIM_STD_BIKE_FALLBACK, 0x54},
-    {AnimationId(ANIM_STD_CAR_HOOKERTALK), 0x12},
+    {ANIM_STD_CAR_HOOKERTALK, 0x12},
     {ANIM_STD_CRAWLOUT_LHS, 0x18},
     {ANIM_STD_CRAWLOUT_RHS, 0x18},
     {ANIM_STD_ROLLOUT_LHS, 0x8d4},
     {ANIM_STD_ROLLOUT_RHS, 0x8d4},
     {ANIM_STD_GET_UP, 0x58},
-    {AnimationId(ANIM_STD_GET_UP_LEFT), 0x58},
-    {AnimationId(ANIM_STD_GET_UP_RIGHT), 0x58},
+    {ANIM_STD_GET_UP_LEFT, 0x58},
+    {ANIM_STD_GET_UP_RIGHT, 0x58},
     {ANIM_STD_GET_UP_FRONT, 0x858},
     {ANIM_STD_JUMP_LAUNCH, 0x58},
     {ANIM_STD_JUMP_LAUNCH_R, 0x58},
@@ -227,8 +169,8 @@ static CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_FACIAL_SURPRISEMILD, 0x8416},
     {ANIM_STD_FACIAL_CURIOSITY, 0x8416},
     {ANIM_STD_FACIAL_ANGER, 0x8416},
-    {AnimationId(ANIM_STD_FACIAL_HAPPINESS), 0x8416},
-    {AnimationId(ANIM_STD_FACIAL_SADNESS), 0x8416},
+    {ANIM_STD_FACIAL_HAPPINESS, 0x8416},
+    {ANIM_STD_FACIAL_SADNESS, 0x8416},
     {ANIM_STD_FACIAL_TALKING, 0x8416},
     {ANIM_STD_FACIAL_CHEWING, 0x8416},
     {ANIM_DRIVE_RELAXED_TAP_L, 0x1014},
@@ -269,7 +211,7 @@ static const char *aDoorAnimations[] = {
 
 static CAnimManager::AnimDescriptor aDoorAnimDescs[] = {
     {ANIM_DOOR_OPENLEFT, 0x8},
-    {AnimationId(ANIM_DOOR_OPENRIGHT), 0x8},
+    {ANIM_DOOR_OPENRIGHT, 0x8},
 };
 
 static const char *aSportsBikeAnimations[] = {
@@ -588,31 +530,31 @@ static const char *aGoggleAnimations[] = {
 // real name unknown: named from its ids (ANIM_ATTACK_1 to ANIM_ATTACK_3); no definition uses it, and Android has no
 // such array (was unk_8a8158)
 static CAnimManager::AnimDescriptor aAttackAnimDescs[] = {
-    {AnimationId(ANIM_ATTACK_1), 0x18},
-    {AnimationId(ANIM_ATTACK_2), 0x18},
-    {AnimationId(ANIM_ATTACK_EXTRA1), 0x418},
-    {AnimationId(ANIM_ATTACK_EXTRA2), 0x2},
-    {AnimationId(ANIM_ATTACK_3), 0x58},
+    {ANIM_ATTACK_1, 0x18},
+    {ANIM_ATTACK_2, 0x18},
+    {ANIM_ATTACK_EXTRA1, 0x418},
+    {ANIM_ATTACK_EXTRA2, 0x2},
+    {ANIM_ATTACK_3, 0x58},
 };
 
 // real name unknown: named as aAttackAnimDescs, which it follows with other flags; no definition uses it (was
 // unk_8a8180)
 static CAnimManager::AnimDescriptor aAttackAnimDescsAlt[] = {
-    {AnimationId(ANIM_ATTACK_1), 0x18},
-    {AnimationId(ANIM_ATTACK_2), 0x18},
-    {AnimationId(ANIM_ATTACK_EXTRA1), 0x18},
-    {AnimationId(ANIM_ATTACK_EXTRA2), 0x18},
-    {AnimationId(ANIM_ATTACK_3), 0x18},
+    {ANIM_ATTACK_1, 0x18},
+    {ANIM_ATTACK_2, 0x18},
+    {ANIM_ATTACK_EXTRA1, 0x18},
+    {ANIM_ATTACK_EXTRA2, 0x18},
+    {ANIM_ATTACK_3, 0x18},
 };
 
 // real name unknown: named as aAttackAnimDescs, which it follows with other flags; no definition uses it (was
 // unk_8a81a8)
 static CAnimManager::AnimDescriptor aAttackAnimDescsAlt2[] = {
-    {AnimationId(ANIM_ATTACK_1), 0x18},
-    {AnimationId(ANIM_ATTACK_2), 0x18},
-    {AnimationId(ANIM_ATTACK_EXTRA1), 0x18},
-    {AnimationId(ANIM_ATTACK_EXTRA2), 0x2},
-    {AnimationId(ANIM_ATTACK_3), 0x18},
+    {ANIM_ATTACK_1, 0x18},
+    {ANIM_ATTACK_2, 0x18},
+    {ANIM_ATTACK_EXTRA1, 0x18},
+    {ANIM_ATTACK_EXTRA2, 0x2},
+    {ANIM_ATTACK_3, 0x18},
 };
 
 static CAnimManager::AnimDescriptor aMovingGunAnimDescs[] = {
@@ -883,10 +825,10 @@ static const char *aBeachAnimations[] = {
 
 static CAnimManager::AnimDescriptor aBeachAnimDescs[] = {
     {ANIM_BEACH_LIE_MALE_1, 0x12},
-    {AnimationId(ANIM_BEACH_LIE_MALE_2), 0x12},
-    {AnimationId(ANIM_BEACH_LIE_FEMALE_1), 0x12},
-    {AnimationId(ANIM_BEACH_LIE_FEMALE_2), 0x12},
-    {AnimationId(ANIM_BEACH_LIE_FEMALE_3), 0x12},
+    {ANIM_BEACH_LIE_MALE_2, 0x12},
+    {ANIM_BEACH_LIE_FEMALE_1, 0x12},
+    {ANIM_BEACH_LIE_FEMALE_2, 0x12},
+    {ANIM_BEACH_LIE_FEMALE_3, 0x12},
 };
 
 static const char *aSunbatheAnimations[] = {
@@ -910,21 +852,21 @@ static const char *aSunbatheAnimations[] = {
 
 static CAnimManager::AnimDescriptor aSunbatheAnimDescs[] = {
     {ANIM_SUNBATHE_DOWN_MALE_1, 0xd0},
-    {AnimationId(ANIM_SUNBATHE_DOWN_MALE_2), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_DOWN_FEMALE_1), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_DOWN_FEMALE_2), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_DOWN_FEMALE_3), 0xd0},
+    {ANIM_SUNBATHE_DOWN_MALE_2, 0xd0},
+    {ANIM_SUNBATHE_DOWN_FEMALE_1, 0xd0},
+    {ANIM_SUNBATHE_DOWN_FEMALE_2, 0xd0},
+    {ANIM_SUNBATHE_DOWN_FEMALE_3, 0xd0},
     {ANIM_SUNBATHE_UP_MALE_1, 0xd0},
-    {AnimationId(ANIM_SUNBATHE_UP_MALE_2), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_UP_FEMALE_1), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_UP_FEMALE_2), 0xd0},
-    {AnimationId(ANIM_SUNBATHE_UP_FEMALE_3), 0xd0},
+    {ANIM_SUNBATHE_UP_MALE_2, 0xd0},
+    {ANIM_SUNBATHE_UP_FEMALE_1, 0xd0},
+    {ANIM_SUNBATHE_UP_FEMALE_2, 0xd0},
+    {ANIM_SUNBATHE_UP_FEMALE_3, 0xd0},
     {ANIM_SUNBATHE_IDLEA_MALE_1, 0x10},
-    {AnimationId(ANIM_SUNBATHE_IDLEB_MALE_1), 0x10},
-    {AnimationId(ANIM_SUNBATHE_IDLEC_MALE_1), 0x10},
+    {ANIM_SUNBATHE_IDLEB_MALE_1, 0x10},
+    {ANIM_SUNBATHE_IDLEC_MALE_1, 0x10},
     {ANIM_SUNBATHE_IDLEA_FEMALE_1, 0x10},
-    {AnimationId(ANIM_SUNBATHE_IDLEB_FEMALE_1), 0x10},
-    {AnimationId(ANIM_SUNBATHE_IDLEC_FEMALE_1), 0x10},
+    {ANIM_SUNBATHE_IDLEB_FEMALE_1, 0x10},
+    {ANIM_SUNBATHE_IDLEC_FEMALE_1, 0x10},
 };
 
 static const char *aGangAnimations[] = {
@@ -1098,13 +1040,13 @@ static const char *aRiotAnimations[] = {
 };
 
 static CAnimManager::AnimDescriptor aRiotAnimDescs[] = {
-    {AnimationId(ANIM_RIOT_ANGRY), 0x1a},
-    {AnimationId(ANIM_RIOT_ANGRY_B), 0x1a},
-    {AnimationId(ANIM_RIOT_CHANT), 0x1a},
-    {AnimationId(ANIM_RIOT_PUNCHES), 0x1a},
-    {AnimationId(ANIM_RIOT_SHOUT), 0x1a},
-    {AnimationId(ANIM_RIOT_CHALLENGE), 0x18},
-    {AnimationId(ANIM_RIOT_FUCKYOU), 0x18},
+    {ANIM_RIOT_ANGRY, 0x1a},
+    {ANIM_RIOT_ANGRY_B, 0x1a},
+    {ANIM_RIOT_CHANT, 0x1a},
+    {ANIM_RIOT_PUNCHES, 0x1a},
+    {ANIM_RIOT_SHOUT, 0x1a},
+    {ANIM_RIOT_CHALLENGE, 0x18},
+    {ANIM_RIOT_FUCKYOU, 0x18},
 };
 
 static const char *aStripperAnimations[] = {
@@ -1118,13 +1060,13 @@ static const char *aStripperAnimations[] = {
 };
 
 static CAnimManager::AnimDescriptor aStripperAnimDescs[] = {
-    {AnimationId(ANIM_STRIP_A), 0x1a},
-    {AnimationId(ANIM_STRIP_B), 0x1a},
-    {AnimationId(ANIM_STRIP_C), 0x1a},
-    {AnimationId(ANIM_STRIP_D), 0x1a},
-    {AnimationId(ANIM_STRIP_E), 0x18},
-    {AnimationId(ANIM_STRIP_F), 0x1a},
-    {AnimationId(ANIM_STRIP_G), 0x18},
+    {ANIM_STRIP_A, 0x1a},
+    {ANIM_STRIP_B, 0x1a},
+    {ANIM_STRIP_C, 0x1a},
+    {ANIM_STRIP_D, 0x1a},
+    {ANIM_STRIP_E, 0x18},
+    {ANIM_STRIP_F, 0x1a},
+    {ANIM_STRIP_G, 0x18},
 };
 
 static const char *aHandSignalAnimations[] = {

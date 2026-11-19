@@ -9,17 +9,6 @@
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
-// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (from the DWARF, an
-// anonymous enum, AESoundManager.h:50; AEFrontendAudioEntity.cpp and AEPedAudioEntity.cpp keep copies too). Not in
-// AESoundManager.h: moved there with the three copies removed, it moves Stats.cpp's FindCriminalRatingString (55a210),
-// Init_overlay.cpp's CStreaming::ReadIniFile (5bccd0) and PedGroup.cpp's sub_5f7800 (tried 2026-11-19, #3105)
-enum
-{
-    AE_SOUND_NOT_PLAYING,
-    AE_SOUND_VIRTUALLY_PLAYING,
-    AE_SOUND_PHYSICALLY_PLAYING,
-};
-
 CAESoundManager AESoundManager;
 
 CAESound::CAESound(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity *pAudioEntity, CVector Position, float Volume,

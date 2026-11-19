@@ -125,6 +125,16 @@ enum eCoordBlipAppearance
     COORD_BLIP_APPEARANCE_ENEMY,
 };
 
+// the airstrips planes get a runway blip for (airstrip_table's indices; the DWARF's anonymous enum, Radar.h:165)
+enum
+{
+    RADAR_AIRSTRIP_LA,
+    RADAR_AIRSTRIP_SF,
+    RADAR_AIRSTRIP_VEGAS,
+    RADAR_AIRSTRIP_DESERT,
+    RADAR_AIRSTRIP_MAX,
+};
+
 // 0x28 bytes (GetNewUniqueBlipIndex's index * 40)
 typedef struct
 {
