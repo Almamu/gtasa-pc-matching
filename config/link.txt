@@ -23909,7 +23909,7 @@ rdata/00882cd4.asm
 rdata/00882ce0_a____IdRenderwareDevRwsdkPluginSkin2D3d9Skind3d9pla.asm
 rdata/00882d74_unk_882d74.asm
 rdata/00882d90.asm
-rdata/00882de4_unk_882de4.asm
+rdata/00882d98_a____IdRenderwareRw36activeRwsdkPluginSkin2WinSsema.asm
 rdata/00882df0_a____IdRenderwareDe_0.asm
 rdata/00882e90_a____IdRenderwareDe_1.asm
 rdata/00882eec_a____IdRenderwareDevRwsdkPluginHanimStdkey_c27.asm
@@ -23931,7 +23931,7 @@ rdata/0088469c_a__IdRenderwareRw3_10.asm
 rdata/008846f0_a____IdRenderwareDe_5.asm
 rdata/00884840_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d92drend.asm
 rdata/008848a4.asm
-rdata/008848f0_RwD3D9ShadeModeConvTable.asm
+rdata/008848a8.asm
 rdata/008849e8_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d9convrt.asm
 rdata/00884a30_a__IdRenderwareRw36activeRwsdkSrcPlcoreBamemory_c2.asm
 rdata/00884c30_aD3d9_dll.asm
@@ -23957,6 +23957,7 @@ rdata/00886ffc.asm
 rdata/0088700c_IID_IGraphBuilder.asm
 rdata/0088766c.asm
 rdata/00887bcc.asm
+rdata/00887d10_a____IdRenderwareRw36activeRwsdkDriverD3d9D3d9dxttex.asm
 rdata/00887d58.asm
 rdata/00887dc0_unk_887dc0.asm
 rdata/0088df44.asm
