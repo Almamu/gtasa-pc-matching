@@ -692,7 +692,7 @@ void CTaskComplexPolicePursuit::SetWeapon(CPed *pPed)
         else
             pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
     }
-    else if (WantedLevel == 1 && !FindPlayerPed()->m_pGroundPhysical && pPed->GetPedState() != PED_ARREST_PLAYER)
+    else if (WantedLevel == WANTED_LEVEL1 && !FindPlayerPed()->m_pGroundPhysical && pPed->GetPedState() != PED_ARREST_PLAYER)
     {
         if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_NIGHTSTICK) &&
             CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)

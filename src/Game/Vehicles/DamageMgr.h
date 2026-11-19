@@ -30,6 +30,12 @@ enum
     DT_LIGHT_SMASHED,
 };
 
+// aeroplane component status (anonymous in the DWARF, DamageMgr.h:82); defines, as one more anonymous enum here
+// can renumber the count-fragile units that include this header
+#define DT_PLANE_INTACT 0
+#define DT_PLANE_BASHED 1
+#define DT_PLANE_MISSING 2
+
 // panel status (anonymous in the DWARF, DamageMgr.h:73)
 enum
 {

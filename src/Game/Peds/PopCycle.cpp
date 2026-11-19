@@ -34,13 +34,13 @@ public:
     static float m_fDNBalanceParam;
 };
 
-uint8 CPopCycle::m_nMaxNumPeds[12][2][20];
-uint8 CPopCycle::m_nMaxNumCars[12][2][20];
-uint8 CPopCycle::m_nPercDealers[12][2][20];
-uint8 CPopCycle::m_nPercGang[12][2][20];
-uint8 CPopCycle::m_nPercCops[12][2][20];
-uint8 CPopCycle::m_nPercOther[12][2][20];
-uint8 CPopCycle::m_nPercTypeGroup[12][2][20][18];
+uint8 CPopCycle::m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nMaxNumCars[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercDealers[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercGang[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercCops[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercOther[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercTypeGroup[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
 Int32 CPopCycle::m_nCurrentTimeIndex;
 Int32 CPopCycle::m_nCurrentTimeOfWeek;
 Int32 CPopCycle::m_nCurrentZoneType;

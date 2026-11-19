@@ -153,3 +153,28 @@ enum
     BIKE_MISC_B,
     MAX_BIKE_NODES,
 };
+
+// the quad bikes' frames, after the car's first 11, and the BMXs' (anonymous enums in Android's HierarchyIds.h, the
+// DWARF's values, HierarchyIds.h:22); defines, as for the helicopters' above
+#define QUAD_NULL 11
+#define QUAD_BODY_F 12
+#define QUAD_BODY_R 13
+#define QUAD_SUSPENSION_RF 14
+#define QUAD_SUSPENSION_LF 15
+#define QUAD_REAR_AXLE 16
+#define QUAD_HANDLEBARS 17
+#define QUAD_MISC_A 18
+#define QUAD_MISC_B 19
+#define QUAD_MISC_C 20
+#define MAX_QUAD_NODES 21
+#define BMX_NULL 0
+#define BMX_CHASSIS 1
+#define BMX_FORKS 2
+#define BMX_SWINGARM 3
+#define BMX_WHEEL_F 4
+#define BMX_WHEEL_R 5
+#define BMX_HANDLEBARS 6
+#define BMX_CHAINSET 7
+#define BMX_PEDAL_L 8
+#define BMX_PEDAL_R 9
+#define MAX_BMX_NODES 10

@@ -801,7 +801,7 @@ void InteriorGroup_c::SetupHousePeds()
             m_numPeds++;
 
             CTheScripts::ScriptsForBrains.StartOrRequestNewStreamedScriptBrainWithThisName("house", m_pPeds[pedId], 3);
-            m_pPeds[pedId]->SetCharCreatedBy(2);
+            m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
             m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
             m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorBeInHouse(this), false);
         }
@@ -857,7 +857,7 @@ void InteriorGroup_c::SetupShopPeds()
         {
             m_numPeds++;
 
-            m_pPeds[pedId]->SetCharCreatedBy(2);
+            m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
             m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
             if (i == 0)
                 m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorShopKeeper(this, false), false);
@@ -947,7 +947,7 @@ void InteriorGroup_c::UpdateOfficePeds()
             {
                 m_numPeds++;
 
-                m_pPeds[pedId]->SetCharCreatedBy(2);
+                m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
                 m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
                 m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorBeInOffice(this), false);
             }
@@ -990,7 +990,7 @@ void InteriorGroup_c::ReferenceAnims()
     CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
     if (pAnimBlock->m_loaded != true)
     {
-        CStreaming::RequestAnimations(blockIndex, 8);
+        CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
     }
     else
     {

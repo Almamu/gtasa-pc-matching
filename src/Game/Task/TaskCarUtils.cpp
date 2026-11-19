@@ -866,7 +866,7 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
     // that reads whatever is on the stack
     int iOffsetType;
     if (pAnim == NULL)
-        iOffsetType = 0;
+        iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
     else
     {
         switch (pAnim->GetAnimId())
@@ -895,7 +895,7 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
         case ANIM_VEH_SHUFFLE_RHS:
         case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
         case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
-            iOffsetType = 0;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
             break;
         case ANIM_STD_CRAWLOUT_LHS:
         case ANIM_STD_CRAWLOUT_RHS:
@@ -909,34 +909,34 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
         case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
         case ANIM_VEH_FALL_OUT_LHS:
         case ANIM_VEH_FALL_OUT_RHS:
-            iOffsetType = 3;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR;
             break;
         case ANIM_VEH_JACKED_LHS:
         case ANIM_VEH_JACKED_RHS:
-            iOffsetType = 5;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS;
             break;
         }
     }
 
     switch (iOffsetType)
     {
-    case 0:
-    case 3:
+    case CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR:
+    case CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR:
         if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
-            iOffsetType = 0;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
         else if (m_iTargetDoor == CAR_DOOR_LR || m_iTargetDoor == CAR_DOOR_RR)
-            iOffsetType = 1;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
         else if (m_iTargetDoor == CAR_WINDSCREEN)
-            iOffsetType = 2;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
         break;
-    case 5:
+    case CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS:
         // Both arms are the same, and the original still reads m_iTargetDoor here: its door test lived until after
         // register allocation, when the cross-jumper sent both arms into case 0/3's `iOffsetType = 0` (two `merge
         // sunk` lines in the block log) and left the dead load. cl drops a test with no arms long before that
         if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
-            iOffsetType = 0;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
         else
-            iOffsetType = 0;
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
         break;
     }
 
@@ -2625,7 +2625,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
             !(vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
         {
             if (CPedGroups::AreInSameGroup(vehicle.pPassengers[0], &ped) ||
-                vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar || vehicle.GetVehicleCreatedBy() == 2)
+                vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar || vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
             {
                 if (IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
                 {

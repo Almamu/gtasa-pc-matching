@@ -295,7 +295,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
 
     mp_QuadTree->AddItem(p_newEntryExit, actualDim);
 
-    if (p_newEntryExit->flags & 4)
+    if (p_newEntryExit->flags & EEFLAG_LINK_TO_PAIR)
         LinkEntryExit(p_newEntryExit);
 
     return mp_poolEntryExits->GetJustIndex(p_newEntryExit);
@@ -353,7 +353,7 @@ void CEntryExitManager::PostEntryExitsCreation()
     while (i--)
     {
         CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
-        if (pEE && (pEE->flags & 4) && pEE->pLink == NULL)
+        if (pEE && (pEE->flags & EEFLAG_LINK_TO_PAIR) && pEE->pLink == NULL)
             LinkEntryExit(pEE);
     }
 }
@@ -415,7 +415,7 @@ void CEntryExitManager::GotoNextEntryExit()
         if (index == mp_poolEntryExits->GetSize())
             index = 0;
         pNext = mp_poolEntryExits->GetSlot(index);
-    } while (pNext == NULL || !(pNext->flags & 4) || pNext->pLink == NULL);
+    } while (pNext == NULL || !(pNext->flags & EEFLAG_LINK_TO_PAIR) || pNext->pLink == NULL);
 
     GotoEntryExit(pNext->pLink);
 
@@ -438,7 +438,7 @@ void CEntryExitManager::GotoPreviousEntryExit()
         if (index == -1)
             index = mp_poolEntryExits->GetSize() - 1;
         pNext = mp_poolEntryExits->GetSlot(index);
-    } while (pNext == NULL || !(pNext->flags & 4) || pNext->pLink == NULL);
+    } while (pNext == NULL || !(pNext->flags & EEFLAG_LINK_TO_PAIR) || pNext->pLink == NULL);
 
     GotoEntryExit(pNext->pLink);
 
@@ -460,7 +460,7 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
     {
         ms_entryExitStackPosn--;
     }
-    else if (pOutside->areacode == 0)
+    else if (pOutside->areacode == AREA_MAIN_MAP)
     {
         ms_entryExitStackPosn = 0;
     }
@@ -634,7 +634,7 @@ CEntryExit *CEntryExit::GetEntryExitToDisplayNameOf()
 {
     if (ms_spawnPoint->areacode && cTitle[0])
     {
-        if (areacode == 0)
+        if (areacode == AREA_MAIN_MAP)
             return this;
 
         if (CEntryExitManager::ms_entryExitStackPosn > 1 &&
@@ -955,7 +955,7 @@ void CEntryExit::ProcessStealableObjects(CPed *pPed)
             if (((CObject *)pHoldEntity)->ObjectCreatedBy != MISSION_OBJECT &&
                 ((CObject *)pHoldEntity)->ObjectCreatedBy != MISSION_BRAIN_OBJECT)
             {
-                if (ms_spawnPoint->areacode == 0)
+                if (ms_spawnPoint->areacode == AREA_MAIN_MAP)
                 {
                     g_interiorMan.SetStealableObjectStolen(pHoldEntity, true);
                 }
@@ -1051,7 +1051,7 @@ void CEntryExit::WarpGangWithPlayer(CPed *pPed)
     CVector2D vOffset;
     int iOffset = 0;
 
-    for (int32 i = 0; i < 7; i++)
+    for (int32 i = 0; i < CPedGroupMembership::LEADER; i++)
     {
         CPed *pMember = pGroupMembership->GetMember(i);
 

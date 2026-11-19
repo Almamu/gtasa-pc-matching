@@ -2013,11 +2013,11 @@ extern "C"
     RwRGBA WaterColorDebug;
 }
 
-// PC's debug flag that colours each quad by its index
-extern "C"
-{
-    bool bColourQuadsByIndex; // real name unknown: named from its use in CWaterLevel::RenderWater (was unk_c228dc)
-}
+// PC's debug flag that colours each quad by its index. libGTASA's DWARF has a file-static bool bViewPolys
+// (WaterLevel.cpp:1752, no storage there, as nothing on Android reads it); the name rests on position and type only:
+// it is the one bool the DWARF declares between TEXTURE_ADDWAKEU/V (c228d4/d8) and gWaterFogIndex (c228e4) not
+// placed elsewhere (was bColourQuadsByIndex, unk_c228dc)
+static bool bViewPolys;
 
 void CWaterLevel::RenderWater()
 {
@@ -2165,7 +2165,7 @@ void CWaterLevel::RenderWater()
     {
         if (m_aQuads[Quad].bToBeRendered)
         {
-            if (bColourQuadsByIndex)
+            if (bViewPolys)
             {
                 WaterColor.red = 255.0f * ((Quad & 15) / 16.0f);
                 WaterColor.green = 255.0f * (((Quad / 16) & 15) / 16.0f);

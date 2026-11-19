@@ -54,7 +54,7 @@ static CDirectory gPlayerImageDir;
 static char directoryBuffer[17600];
 static int32 n;
 
-int16 gBoneIndices[10][64];
+int16 gBoneIndices[CLOTHES_MAX_MODELS][64];
 
 const CPedClothesDesc *CClothesBuilder::ms_pOldClothesState;
 bool CClothesBuilder::ms_ratiosHaveChanged = true;

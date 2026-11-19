@@ -3,6 +3,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
@@ -757,9 +758,9 @@ CTask *CTaskComplexChat::CreateFirstSubTask(CPed *pPed)
 
         switch (m_GlobalSpeechContext)
         {
-        case 164:
-        case 167:
-        case 168:
+        case CONTEXT_GLOBAL_PCONV_DISMISS:
+        case CONTEXT_GLOBAL_PCONV_PART_FEM:
+        case CONTEXT_GLOBAL_PCONV_PART_MALE:
             rand = CGeneral::GetRandomNumberInRange(0, 3);
             if (rand == 0)
             {

@@ -66,6 +66,14 @@ enum
 
 enum
 {
+    AE_TRAIN_ENGINE_SLOW,
+    AE_TRAIN_HORN,
+    AE_TRAIN_TRACK,
+    AE_TRAIN_INDIV_TRACK
+};
+
+enum
+{
     AE_SOUND_BOAT_IDLE = 1,
     AE_SOUND_BOAT_ENGINE,
     AE_SOUND_BOAT_DISTANT,
@@ -90,6 +98,20 @@ enum
     AE_SOUND_BICYCLE_TYRE = 1,
     AE_SOUND_BICYCLE_SPROCKET_1,
     AE_SOUND_BICYCLE_CHAIN_CLANG
+};
+
+enum
+{
+    AE_PLAYER_PROP_FRONT,
+    AE_PLAYER_PROP_REAR
+};
+
+enum
+{
+    AE_PLAYER_HELI_FRONT,
+    AE_PLAYER_HELI_REAR,
+    AE_PLAYER_HELI_START,
+    AE_PLAYER_HELI_TAIL
 };
 
 enum
@@ -3186,8 +3208,11 @@ void CAEVehicleAudioEntity::PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int1
     Int16 RandomClang;
     Int16 ClangSoundId;
     Int16 ClangSoundStartPercent;
-    // SND_GENRL_COLLISIONS_BIKE_CRASH1, 3, 4 and 5, with the percentage they start at
-    static Int16 RandomClangValues[4][2] = {{5, 38}, {7, 25}, {8, 25}, {9, 50}};
+    // the clang sounds, with the percentage they start at
+    static Int16 RandomClangValues[4][2] = {{SND_GENRL_COLLISIONS_BIKE_CRASH1, 38},
+                                            {SND_GENRL_COLLISIONS_BIKE_CRASH3, 25},
+                                            {SND_GENRL_COLLISIONS_BIKE_CRASH4, 25},
+                                            {SND_GENRL_COLLISIONS_BIKE_CRASH5, 50}};
 
     if (m_DummySlot == -1)
         return;
@@ -3273,7 +3298,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
     fEventVolumeSiren = m_pAudioEventVolumes[AUDIO_EVENT_SIREN];
 
     // the horn type is the horn's sound in its bank; a bicycle bell (SND_GENRL_HORN_BIKEBELL) rings once and fades out
-    if (m_VehicleAudioSetting.HornType == 0)
+    if (m_VehicleAudioSetting.HornType == SND_GENRL_HORN_BIKEBELL)
     {
         if (bHornOn && !m_bHornOn)
         {
@@ -3624,7 +3649,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
     fFrequency += fMinTrackFrequency;
     fFrequency *= gfCarriageFrequencyVariations[CurrentCarriageNumber % 5];
 
-    UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, 2, fFrequency, fVolume);  // AE_TRAIN_TRACK
+    UpdateTrainSound(AE_SOUND_TRAIN_TRACK, m_DummySlot, AE_TRAIN_TRACK, fFrequency, fVolume);
 }
 
 void CAEVehicleAudioEntity::PlayTrainBrakeSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume)
@@ -7133,11 +7158,10 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
 
     m_CurrentRotorFrequency = Frequency;
 
-    // AE_PLAYER_PROP_FRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume + fStalledVolume,
-                      Frequency);
-    // AE_PLAYER_PROP_REAR
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume + fStalledVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_PROP_FRONT,
+                      FrontVolume + fStalledVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_PROP_REAR,
+                      RearVolume + fStalledVolume, Frequency);
     PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_PROP_NEAR,
                       NearVolume + fStalledVolume, 1.0f);
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_PROP_DIST,
@@ -7260,12 +7284,11 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
         DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
     }
 
-    // AE_PLAYER_HELI_FRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
-    // AE_PLAYER_HELI_REAR
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
-    // AE_PLAYER_HELI_TAIL
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 3, NearVolume, 1.0f);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_FRONT, FrontVolume,
+                      Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_REAR, RearVolume,
+                      Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_TAIL, NearVolume, 1.0f);
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT,
                       DistantVolume, 1.0f);
 }
@@ -7378,12 +7401,11 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
         DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol) + 8.0f;
     }
 
-    // AE_PLAYER_HELI_FRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
-    // AE_PLAYER_HELI_REAR
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
-    // AE_PLAYER_HELI_TAIL
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 3, NearVolume, 1.0f);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_FRONT, FrontVolume,
+                      Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_REAR, RearVolume,
+                      Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_HELI_TAIL, NearVolume, 1.0f);
     PlayAircraftSound(AE_SOUND_AIRCRAFT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_DISTANT,
                       DistantVolume, 1.0f);
 }
@@ -7632,11 +7654,11 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
         DistantVolume = 20.0f * CAEAudioUtility::AudioLog10(fSpinNorm) + 8.0f;
     }
 
-    // AE_PLAYER_PROP_FRONT
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, 0, FrontVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_PROP_FRONT, FrontVolume,
+                      Frequency);
 
-    // AE_PLAYER_PROP_REAR
-    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, 1, RearVolume, Frequency);
+    PlayAircraftSound(AE_SOUND_AIRCRAFT_REAR, SND_BANK_SLOT_PLAYER_ENGINE_P, AE_PLAYER_PROP_REAR, RearVolume,
+                      Frequency);
 
     PlayAircraftSound(AE_SOUND_AIRCRAFT_NEAR, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_PROP_NEAR, NearVolume,
                       1.0f);

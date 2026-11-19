@@ -539,7 +539,7 @@ void CTrailer::ProcessSuspension()
         }
     }
 
-    if (GetStatus() != 10 && GetStatus() != 11)
+    if (GetStatus() != STATUS_TRAILER && GetStatus() != STATUS_SIMPLE_TRAILER)
     {
         uint8 tempWheelState[2];
 

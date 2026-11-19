@@ -1468,7 +1468,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
         int iProgress1 = -1;
         int iProgress2 = -1;
-        const int iStage = CPedScriptedTaskRecord::GetStatus(pPed, 1560 /* COMMAND_PERFORM_SEQUENCE_TASK */);
+        const int iStage = CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK);
         // as in COMMAND_GET_SEQUENCE_PROGRESS (script9), with its original bug: a ped with no record (-1) passes too
         if (iStage != CPedScriptedTaskRecordData::EVENT_STAGE)
         {

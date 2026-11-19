@@ -512,7 +512,7 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
     float radius;
 
     radius = 80.0f;
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         radius = 40.0f;
 
     MinX = posn.x - radius;
@@ -681,7 +681,7 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     float radius;
 
     radius = 80.0f;
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         radius = 40.0f;
 
     MinX = posn.x - radius;
@@ -1084,7 +1084,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         {
             CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(pHasLoaded->GetFlags() & (0x20 | STRFLAG_MISSION_REQUIRED) ? 255 : 0);
+                pAtomicModelInfo->SetAlpha(pHasLoaded->GetFlags() & (STRFLAG_LOADSCENE | STRFLAG_MISSION_REQUIRED) ? 255 : 0);
             if (!pHasLoaded->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED))
                 pHasLoaded->AddToList(ms_pStartLoadedList);
         }
@@ -1766,7 +1766,7 @@ void CStreaming::LoadScene(const CVector &posn)
         index = pToDelete - ms_aInfoForModel;
         pPrev = pToDelete->GetPrev();
         if (!pToDelete->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD |
-                                  STRFLAG_PRIORITY_LOAD | 0x20))
+                                  STRFLAG_PRIORITY_LOAD | STRFLAG_LOADSCENE))
             RemoveModel(index);
         pToDelete = pPrev;
     }
@@ -1954,7 +1954,7 @@ void CStreaming::RemoveBuildingsNotInArea(int32 area)
         if (pObject && pObject->GetRwObject())
         {
             if (!pObject->IsInArea(area) && !pObject->m_nFlags.bImBeingRendered &&
-                pObject->ObjectCreatedBy == 1)
+                pObject->ObjectCreatedBy == RANDOM_OBJECT)
             {
                 CBaseModelInfo *pModelInfo;
                 pObject->DeleteRwObject();
@@ -2091,14 +2091,14 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
             return true;
         if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
             return true;
-        if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != 0 && ms_vehiclesLoaded.CountMembers() > 4)) &&
+        if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
             RemoveLoadedVehicle())
             return true;
     }
 
     if (DeleteLeastUsedEntityRwObject(true, ignoreFlags))
         return true;
-    if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != 0 && ms_vehiclesLoaded.CountMembers() > 4)) &&
+    if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
         RemoveLoadedVehicle())
         return true;
     if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
@@ -2876,7 +2876,7 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
 // where cl emits 3a c1. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamCopModels(int32 level)
 {
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         return;
 
     if (FindPlayerWanted() && FindPlayerWanted()->GetWantedLevel() < WANTED_LEVEL3 && level != LEVEL_GENERIC &&
@@ -3286,9 +3286,9 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
         return false;
 
     if (CCheat::IsCheatActive(CCheat::BEACHPARTY_CHEAT))
-        return CPopulation::IsCarInCarGroup(4, MI);
+        return CPopulation::IsCarInCarGroup(POPCYCLE_GROUP_BEACHFOLK, MI);
     if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
-        return CPopulation::IsCarInCarGroup(3, MI);
+        return CPopulation::IsCarInCarGroup(POPCYCLE_GROUP_FARMERS, MI);
     if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
         return CPopulation::IsCarInCarGroup(30, MI);
     if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
@@ -3308,7 +3308,7 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 
     for (Int32 Gang = 0; Gang < 10; Gang++)
     {
-        if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang] > 0 && CPopulation::IsCarInCarGroup(Gang + 18, MI))
+        if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang] > 0 && CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
             return true;
     }
 
@@ -3457,9 +3457,9 @@ void CStreaming::StreamOneNewCar()
         return;
 
     if (CCheat::IsCheatActive(CCheat::BEACHPARTY_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(4);
+        MI = CCarCtrl::ChooseCarModelToLoad(POPCYCLE_GROUP_BEACHFOLK);
     else if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(3);
+        MI = CCarCtrl::ChooseCarModelToLoad(POPCYCLE_GROUP_FARMERS);
     else if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
         MI = CCarCtrl::ChooseCarModelToLoad(30);
     else if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
@@ -3795,7 +3795,7 @@ bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 
     for (Int32 Gang = 0; Gang < 10; Gang++)
     {
-        if (CPopulation::IsCarInCarGroup(Gang + 18, MI))
+        if (CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
             CPopulation::m_LoadedGangCars[Gang].AddMember(MI);
     }
 

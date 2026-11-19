@@ -21,11 +21,20 @@ public:
 class CRoadBlocks
 {
 public:
-    static CNodeAddress RoadBlockNodes[325];
-    static CScriptRoadBlock aScriptRoadBlocks[16];
+    enum
+    {
+        MAXNUMROADBLOCKS = 325
+    };
+    enum
+    {
+        MAXNUMSCRIPTROADBLOCKS = 16
+    };
+
+    static CNodeAddress RoadBlockNodes[MAXNUMROADBLOCKS];
+    static CScriptRoadBlock aScriptRoadBlocks[MAXNUMSCRIPTROADBLOCKS];
     static bool bGenerateDynamicRoadBlocks;
     static int32 NumRoadBlocks;
-    static bool8 InOrOut[325];
+    static bool8 InOrOut[MAXNUMROADBLOCKS];
     static void RegisterScriptRoadBlock(CVector ArgCoors1, CVector ArgCoors2, bool bGangRoadBlock);
     static void Init();
     static void ClearScriptRoadBlocks();

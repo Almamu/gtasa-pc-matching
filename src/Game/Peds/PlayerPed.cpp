@@ -109,8 +109,8 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     if (!bForReplay)
     {
         GetPlayerData()->m_PlayerGroup = CPedGroups::AddGroup();
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
-        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(1);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
+        CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(this);
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].Process();
         GetPlayerData()->m_GroupStuffDisabled = false;
@@ -1388,7 +1388,7 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 
     if (pPed1->GetIsTypePed())
     {
-        ((CPed *)pPed1)->GetBonePosition(VecPos1, 4 /* BONETAG_NECK */, false);
+        ((CPed *)pPed1)->GetBonePosition(VecPos1, BONETAG_NECK, false);
         if (((CPed *)pPed1)->m_nPedFlags.bIsDucking)
             VecPos1.z += 0.35f;
     }
@@ -1398,7 +1398,7 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     }
 
     if (pPed2->GetIsTypePed())
-        ((CPed *)pPed2)->GetBonePosition(VecPos2, 4 /* BONETAG_NECK */, false);
+        ((CPed *)pPed2)->GetBonePosition(VecPos2, BONETAG_NECK, false);
     else
         VecPos2 = pPed2->GetPosition();
 
@@ -2027,7 +2027,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
         Int32 NumThatCanJoin = CStats::FindMaxNumberOfGroupMembers();
         NumThatCanJoin = MIN(NumThatCanJoin, GetPlayerData()->m_nScriptLimitToGangSize);
-        if (CStats::GetStatValue(181) == 1.0f || CStats::GetStatValue(181) == 2.0f)
+        if (CStats::GetStatValue(CITIES_PASSED) == 1.0f || CStats::GetStatValue(CITIES_PASSED) == 2.0f)
             NumThatCanJoin = 0;
 
         if ((CCheat::IsRecruitCheatActive() &&

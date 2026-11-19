@@ -620,7 +620,7 @@ CTask *CTaskComplexGangLeader::ControlSubTask(CPed *pPed)
         CTaskComplexWanderGang *pTaskGangWander = (CTaskComplexWanderGang *)m_pSubTask;
         if (pTaskGangWander->GetDistanceSqToNode(pPed) < 2.0f)
         {
-            m_pPedGroup->GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
+            m_pPedGroup->GetGroupIntelligence()->SetDefaultTaskAllocatorType(CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
             return new CTaskSimpleStandStill(500, false, false, 8.0f);
         }
     }
