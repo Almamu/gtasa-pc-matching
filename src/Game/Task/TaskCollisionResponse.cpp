@@ -862,9 +862,6 @@ CTask *CTaskComplexWalkRoundCar::CreateRouteTask(CPed *pPed)
     return NULL;
 }
 
-// the dot product's minimum is read from .rdata (86f424), not the shared zero: Android has a local `min_dot`
-extern const float fConst_86f424 = 0.0f;
-
 // PC's picks the duration and the minimum distance with ifs, walking tested first
 CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
 {
@@ -906,7 +903,10 @@ CTask *CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed *pPed)
             m_iEnterCarStartTime = pTaskEnterCar->GetEnterCarStartTime();
     }
 
-    if (!(m_pVehicle->m_nVehicleFlags.bIsBig) && l > mindist && distToClosestSide > mindist && dot > fConst_86f424)
+    // Android's local (a const float in libGTASA's DWARF), which PC reads from .rdata (86f424), not the shared zero, as
+    // CTaskComplexWalkRoundObject's min_dot (was fConst_86f424)
+    static const float min_dot = 0.0f;
+    if (!(m_pVehicle->m_nVehicleFlags.bIsBig) && l > mindist && distToClosestSide > mindist && dot > min_dot)
         return CreateRouteTask(pPed);
     else
     {

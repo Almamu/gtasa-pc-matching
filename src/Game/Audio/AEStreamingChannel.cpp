@@ -221,14 +221,14 @@ void CAEStreamingChannel::InitialiseSilence()
     desc.dwSize = sizeof(DSBUFFERDESC);
     desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_GLOBALFOCUS;
 
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &unk_60090, NULL) >= 0)
+    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pSilenceBuffer, NULL) >= 0)
     {
         void *pAudio;
         DWORD dwBytes;
-        unk_60090->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
+        m_pSilenceBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER);
         memset(pAudio, 0, dwBytes);
-        unk_60090->Unlock(pAudio, dwBytes, NULL, 0);
-        unk_60090->Play(0, 0, DSBPLAY_LOOPING);
+        m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
+        m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
     }
 }
 
@@ -391,9 +391,9 @@ CAEStreamingChannel::~CAEStreamingChannel()
     if (m_pDirectSoundBuffer)
         ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
 
-    if (unk_60090)
-        unk_60090->Release();
-    unk_60090 = NULL;
+    if (m_pSilenceBuffer)
+        m_pSilenceBuffer->Release();
+    m_pSilenceBuffer = NULL;
 
     if (m_pDirectSoundBuffer)
         m_pDirectSoundBuffer->Release();

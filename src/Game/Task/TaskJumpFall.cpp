@@ -444,11 +444,12 @@ bool CTaskSimpleFall::MakeAbortable(CPed *pPed, const int iPriority, const CEven
     return false;
 }
 
+// the player's shortened pause: libGTASA's DWARF has the file's static MAX_PLAYER_DOWNTIME (TaskJumpFall.cpp:398, a
+// uint32, with no location), where Android's text has the literal; PC reads it from .data (was nConst_8d2ef4)
+static uint32 MAX_PLAYER_DOWNTIME = 500;
+
 bool CTaskSimpleFall::ProcessPed(CPed *pPed)
 {
-    // PC's: the player's shortened pause is a variable (500, in .data), where Android has the literal
-    static uint32 nConst_8d2ef4 = 500;
-
     pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
     pPed->m_nPedFlags.bFallenDown = true;
     if (m_bIsFinished && (pPed->m_nPedFlags.bIsStanding || pPed->m_nPedFlags.bIsDrowning))
@@ -461,10 +462,10 @@ bool CTaskSimpleFall::ProcessPed(CPed *pPed)
             return true;
         }
 
-        if (m_nPauseCountdown > nConst_8d2ef4 && pPed->IsPlayer() && !pPed->m_nPedFlags.bIsBeingArrested &&
+        if (m_nPauseCountdown > MAX_PLAYER_DOWNTIME && pPed->IsPlayer() && !pPed->m_nPedFlags.bIsBeingArrested &&
             pPed->GetPedState() != PED_ARRESTED && ((CPlayerPed *)pPed)->GetPadFromPlayer() &&
             !((CPlayerPed *)pPed)->GetPadFromPlayer()->DisablePlayerControls)
-            m_nPauseCountdown = nConst_8d2ef4 - CTimer::GetTimeElapsedInMilliseconds();
+            m_nPauseCountdown = MAX_PLAYER_DOWNTIME - CTimer::GetTimeElapsedInMilliseconds();
         return false;
     }
 

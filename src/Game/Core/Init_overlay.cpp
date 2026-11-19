@@ -155,7 +155,7 @@ RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
 int RsRwInitialize(void *param);
-void dummy_730AC0(int);  // no references say what it is
+void D3DPoolsSetEnabled(int);
 // CAnimManager's ms_numAnimBlocks and ms_numAnimAssocDefinitions: these are their labels, and try-func.py checks a reference to
 // another file by name
 extern int32 ifpFilesAllocated;
@@ -344,7 +344,7 @@ bool CGame::Init1(const char *pDatFile)
     CPlaceable::InitMatrixArray();
 
     CIniFile::LoadIniFile();
-    dummy_730AC0(0);
+    D3DPoolsSetEnabled(0);
 
     currLevel = LEVEL_GENERIC;
     currArea = AREA_MAIN_MAP;
@@ -573,7 +573,7 @@ bool CGame::Init3(const char *pDatFile)
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
 
-    dummy_730AC0(1);
+    D3DPoolsSetEnabled(1);
 
     LoadingScreen("Loading the Game", "Procedural Interiors", NULL);
     g_interiorMan.Init();

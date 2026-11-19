@@ -13,7 +13,11 @@
 CTagManager::TagDesc CTagManager::ms_tagDesc[MAX_NUM_TAGS];
 uint32 CTagManager::ms_numTags;
 uint32 CTagManager::ms_numTagged;
-RxPipeline *CTagManager::ms_pPipeline_a9ad78;
+// libGTASA's DWARF has it as the file's static (tag.cpp:28, `_ZL17gpTagMaterialPipe`, the file's only RxPipeline *, with
+// no location: nothing sets it, so clang folded it to the NULL Android's SetupAtomic stores). Only SetupAtomic reads it
+// here too. Not static here, as tag.h declares it to keep Stats.cpp's count, FAKEMATCH (#3443) (was
+// CTagManager::ms_pPipeline_a9ad78)
+RxPipeline *gpTagMaterialPipe;
 
 void CTagManager::Init()
 {
@@ -97,7 +101,7 @@ void CTagManager::SetupAtomic(RpAtomic *pAtomic)
 
     RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
 
-    pMaterial->pipeline = ms_pPipeline_a9ad78;
+    pMaterial->pipeline = gpTagMaterialPipe;
 
     RwUInt32 flags = RpGeometryGetFlags(pGeom);
     flags |= rpGEOMETRYMODULATEMATERIALCOLOR;

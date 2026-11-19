@@ -44,7 +44,10 @@ class CAEStreamingChannel : public CAEAudioChannel
     long m_lLastTimer;  // 0x60080
     long m_lStoppingFrameCount;  // 0x60084
     uint64 m_timeLastUpdate;  // 0x60088
-    IDirectSoundBuffer *unk_60090;  // 0x60090: InitialiseSilence's looping silent buffer, not in Android
+    // 0x60090: InitialiseSilence's looping silent buffer, not in Android (libGTASA's DWARF has a bool m_isSmallStream
+    // between m_timeLastUpdate and m_fEQScaleFactor)
+    // real name unknown: named from its use in CAEStreamingChannel::InitialiseSilence (was unk_60090)
+    IDirectSoundBuffer *m_pSilenceBuffer;
     float m_fEQScaleFactor;  // 0x60094
 
 public:

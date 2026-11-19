@@ -73,10 +73,10 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     CCarPathLink *pOldLink = ThePaths.FindLinkPointer(OldLink);
     CCarPathLink *pNewLink = ThePaths.FindLinkPointer(NewLink);
 
-    OldDirX = UNK_MACRO_422760(pOldLink->DirXb) * InvertDirOldLink;
-    OldDirY = UNK_MACRO_422760(pOldLink->DirYb) * InvertDirOldLink;
-    NewDirX = UNK_MACRO_422760(pNewLink->DirXb) * InvertDirNewLink;
-    NewDirY = UNK_MACRO_422760(pNewLink->DirYb) * InvertDirNewLink;
+    OldDirX = DIRB_TO_FLT(pOldLink->DirXb) * InvertDirOldLink;
+    OldDirY = DIRB_TO_FLT(pOldLink->DirYb) * InvertDirOldLink;
+    NewDirX = DIRB_TO_FLT(pNewLink->DirXb) * InvertDirNewLink;
+    NewDirY = DIRB_TO_FLT(pNewLink->DirYb) * InvertDirNewLink;
 
     float OldLaneOffset = (OldLane + ThePaths.FindLinkPointer(OldLink)->OneWayLaneOffset()) * LANEWIDTH;
     float NewLaneOffset = (NewLane + ThePaths.FindLinkPointer(NewLink)->OneWayLaneOffset()) * LANEWIDTH;
@@ -87,10 +87,10 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
                                       pOldLink->GetCoorsY() - OldLaneOffset * OldDirX, 0.0f),
                               CVector(pNewLink->GetCoorsX() + NewLaneOffset * NewDirY,
                                       pNewLink->GetCoorsY() - NewLaneOffset * NewDirX, 0.0f),
-                              UNK_MACRO_422760(pOldLink->DirXb) * InvertDirOldLink,
-                              UNK_MACRO_422760(pOldLink->DirYb) * InvertDirOldLink,
-                              UNK_MACRO_422760(pNewLink->DirXb) * InvertDirNewLink,
-                              UNK_MACRO_422760(pNewLink->DirYb) * InvertDirNewLink);
+                              DIRB_TO_FLT(pOldLink->DirXb) * InvertDirOldLink,
+                              DIRB_TO_FLT(pOldLink->DirYb) * InvertDirOldLink,
+                              DIRB_TO_FLT(pNewLink->DirXb) * InvertDirNewLink,
+                              DIRB_TO_FLT(pNewLink->DirYb) * InvertDirNewLink);
 
     TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
 }

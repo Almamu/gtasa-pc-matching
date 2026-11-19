@@ -38,7 +38,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 730830,src/Game/RwStuff/RwCam.cpp,?D3DPoolsInitialise@@YAXXZ,matching,208,90,,,,
 730900,src/Game/RwStuff/RwCam.cpp,?D3DPoolsShutdown@@YAXXZ,matching,256,90,,,,
 730a00,src/Game/RwStuff/RwCam.cpp,?D3DPoolsClear@@YAXXZ,matching,192,90,,,,
-730ac0,src/Game/RwStuff/RwCam.cpp,?dummy_730AC0@@YAXH@Z,matching,16,90,,,,
+730ac0,src/Game/RwStuff/RwCam.cpp,?D3DPoolsSetEnabled@@YAXH@Z,matching,16,90,,,,
 730ad0,src/Game/RwStuff/RwCam.cpp,?AddAgain@D3DTexturePool@@QAE_NPAUIDirect3DTexture9@@@Z,matching,48,90,,,,
 730b00,src/Game/RwStuff/RwCam.cpp,?AddAgain@D3DIndexBufferPool@@QAE_NPAUIDirect3DIndexBuffer9@@@Z,matching,48,90,,,,
 730b30,src/Game/RwStuff/RwCam.cpp,?Push@IntStack@@QAEXH@Z,matching,64,90,,,,

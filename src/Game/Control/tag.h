@@ -11,6 +11,11 @@ class CEntity;
 class CRect;
 class CVector;
 
+// FAKEMATCH (#3443): a numbering pad. libGTASA has gpTagMaterialPipe as tag.cpp's file static with no header
+// declaration; this one, and the definition not being static, only keep Stats.cpp's ConstructStatLine (55a780), which
+// counts this header's symbols, as it is
+extern RxPipeline *gpTagMaterialPipe;
+
 class CTagManager
 {
 public:
@@ -23,7 +28,6 @@ private:
     static CTagManager::TagDesc ms_tagDesc[MAX_NUM_TAGS];
     static uint32 ms_numTags;
     static uint32 ms_numTagged;
-    static RxPipeline *ms_pPipeline_a9ad78;  // nothing sets it: only SetupAtomic refers to it
 public:
     static void Init();
     static void ShutdownForRestart();

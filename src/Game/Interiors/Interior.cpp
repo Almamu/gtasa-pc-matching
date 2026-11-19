@@ -32,10 +32,12 @@ public:
     static float ms_fPedNominalRadius;
 };
 
-// a tile coordinate's offset from the box's centre, minus half its width, depth or height (placeholder name), as
-// PlaceFurniture, PlaceObject and GetTileCentre take it. Its parentheses keep the integer neg, as cl makes
-// x - width * 0.5f of the expression written out (#759)
-#define UNK_MACRO_591BD0(a) (-(a) * 0.5f)
+// a tile coordinate's offset from the box's centre, minus half its width, depth or height, as PlaceFurniture,
+// PlaceObject and GetTileCentre take it. Its parentheses keep the integer neg, as cl makes x - width * 0.5f of the
+// expression written out (#759)
+// real name unknown: named from its use in Interior_c::PlaceFurniture, PlaceObject and GetTileCentre (was
+// MINUS_HALF)
+#define MINUS_HALF(a) (-(a) * 0.5f)
 
 Interior_c::Interior_c()
 {
@@ -548,14 +550,14 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
             if (heightInfo == 1 || heightInfo == 2)
             {
-                objMat.Translate(UNK_MACRO_591BD0(m_box->m_width) + x + xOff + 0.5f,
-                                 UNK_MACRO_591BD0(m_box->m_depth) + y + yOff + 0.5f,
-                                 UNK_MACRO_591BD0(m_box->m_height) + z);
+                objMat.Translate(MINUS_HALF(m_box->m_width) + x + xOff + 0.5f,
+                                 MINUS_HALF(m_box->m_depth) + y + yOff + 0.5f,
+                                 MINUS_HALF(m_box->m_height) + z);
             }
             else if (heightInfo == 0)
             {
-                objMat.Translate(UNK_MACRO_591BD0(m_box->m_width) + x + xOff + 0.5f,
-                                 UNK_MACRO_591BD0(m_box->m_depth) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
+                objMat.Translate(MINUS_HALF(m_box->m_width) + x + xOff + 0.5f,
+                                 MINUS_HALF(m_box->m_depth) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
             }
 
             finalMat = entityMat * objMat * rotMat;
@@ -762,9 +764,9 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
     CVector bbMax = colModel.GetBoundBox().m_vecMax;
 
     CVector pos;
-    pos.x = UNK_MACRO_591BD0(m_box->m_width) + x;
-    pos.y = UNK_MACRO_591BD0(m_box->m_depth) + y;
-    pos.z = UNK_MACRO_591BD0(m_box->m_height) + z - bbMin.z;
+    pos.x = MINUS_HALF(m_box->m_width) + x;
+    pos.y = MINUS_HALF(m_box->m_depth) + y;
+    pos.z = MINUS_HALF(m_box->m_height) + z - bbMin.z;
 
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
     {
@@ -1084,9 +1086,9 @@ void Interior_c::GetRandomTile(int32 status, int32 *x, int32 *y)
 
 void Interior_c::GetTileCentre(float x, float y, RwV3d *centre)
 {
-    centre->x = UNK_MACRO_591BD0(m_box->m_width) + x + 0.5f;
-    centre->y = UNK_MACRO_591BD0(m_box->m_depth) + y + 0.5f;
-    centre->z = UNK_MACRO_591BD0(m_box->m_height);
+    centre->x = MINUS_HALF(m_box->m_width) + x + 0.5f;
+    centre->y = MINUS_HALF(m_box->m_depth) + y + 0.5f;
+    centre->z = MINUS_HALF(m_box->m_height);
 
     RwV3dTransformPoints(centre, centre, 1, &m_mat);
 }
