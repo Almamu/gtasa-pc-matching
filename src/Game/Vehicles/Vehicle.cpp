@@ -2154,7 +2154,7 @@ void CVehicle::ActivateBombWhenEntered()
             DelayedExplosion = 1000;
             pDelayedExplosionInflictor = pBombOwner;
             if (pDelayedExplosionInflictor)
-                pDelayedExplosionInflictor->RegisterReference(&pDelayedExplosionInflictor);
+                REGISTER_REFERENCE(pDelayedExplosionInflictor, &pDelayedExplosionInflictor);
         }
         m_nVehicleFlags.bDriverLastFrame = true;
     }
@@ -2508,7 +2508,7 @@ bool CVehicle::AddPassenger(CPed *pPed)
         if (pPassengers[i] == NULL)
         {
             pPassengers[i] = pPed;
-            pPassengers[i]->RegisterReference((CEntity **)&pPassengers[i]);
+            REGISTER_REFERENCE(pPassengers[i], (CEntity **)&pPassengers[i]);
             m_nNumPassengers++;
             return true;
         }
@@ -2531,7 +2531,7 @@ bool CVehicle::AddPassenger(CPed *pPed, uint8 nSeat)
     if (nSeat < m_nMaxPassengers && pPassengers[nSeat] == NULL)
     {
         pPassengers[nSeat] = pPed;
-        pPassengers[nSeat]->RegisterReference((CEntity **)&pPassengers[nSeat]);
+        REGISTER_REFERENCE(pPassengers[nSeat], (CEntity **)&pPassengers[nSeat]);
         m_nNumPassengers++;
         return true;
     }
@@ -3232,7 +3232,7 @@ void CVehicle::SetDriver(CPed *pPed)
 {
     CLEAR_REFERENCE(pDriver);
     pDriver = pPed;
-    pDriver->RegisterReference((CEntity **)&pDriver);
+    REGISTER_REFERENCE(pDriver, (CEntity **)&pDriver);
 
     if (m_nVehicleFlags.bFreebies && pPed == FindPlayerPed())
     {
@@ -5919,7 +5919,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         if (pInflictor)
         {
             pLastDamageEntity = pInflictor;
-            pInflictor->RegisterReference(&pLastDamageEntity);
+            REGISTER_REFERENCE(pInflictor, &pLastDamageEntity);
         }
 
         if (m_nHealth > damage)

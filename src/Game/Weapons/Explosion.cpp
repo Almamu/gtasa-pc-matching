@@ -302,12 +302,12 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
     CLEAR_REFERENCE(pExplosion->m_pEntExplosionOwner);
     pExplosion->m_pEntExplosionOwner = pEntExplosionOwner;
     if (pEntExplosionOwner)
-        pEntExplosionOwner->RegisterReference(&pExplosion->m_pEntExplosionOwner);
+        REGISTER_REFERENCE(pEntExplosionOwner, &pExplosion->m_pEntExplosionOwner);
 
     CLEAR_REFERENCE(pExplosion->m_pExplodingEntity);
     pExplosion->m_pExplodingEntity = pExplodingEntity;
     if (pExplodingEntity)
-        pExplodingEntity->RegisterReference(&pExplosion->m_pExplodingEntity);
+        REGISTER_REFERENCE(pExplodingEntity, &pExplosion->m_pExplodingEntity);
 
     pExplosion->m_cExplosionActive = 1;
     pExplosion->m_nTriggerExplosionSfx = true;
