@@ -189,7 +189,7 @@ void AsciiToGxtChar(const Char *aStr, char *pOutput);
 char *GxtCharStrcat(char *Base, char *Tail);
 uint32 GxtCharStrlen(const char *str);
 char *GxtCharStrcpy(char *Dest, const char *Src);
-char *GxtCharOvrStr(char *Base, char *Tail, int place);
-char *GxtCharMakeUpperCase(char *Dest, const char *Src);
 void MakeUpperCase(char *pString);
 void MakeLowerCase(char *pString);
+// GxtCharOvrStr and GxtCharMakeUpperCase aren't declared here: Android's font.h has neither (font.cpp defines them,
+// as libGTASA's DWARF has it), and nothing outside font.cpp calls them

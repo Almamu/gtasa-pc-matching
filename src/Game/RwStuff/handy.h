@@ -38,9 +38,9 @@ void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable);
 RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices);
 RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
                                            RwImVertexIndex *indices, RwInt32 numIndices);
-RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2,
-                                   RwInt32 vert3);
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);
+// RwIm2DRenderTriangle_BUGFIX isn't declared here: Android's handy.h declares the other three and not it (handy.cpp
+// defines it, as libGTASA's DWARF has it), and nothing outside handy.cpp calls it
 
 // PC's tests pAtomic, where Android's doesn't: its out-of-line copy at 4c54e0, which C2dEffect::Shutdown calls, does
 inline void DESTROYATOMIC(RpAtomic *pAtomic)
