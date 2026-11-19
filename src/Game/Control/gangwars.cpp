@@ -524,7 +524,7 @@ void CGangWars::UpdateTerritoryUnderControlPercentage()
                                        CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[2];
             Int32 PlayerStrength = CTheZones::ZoneInfoArray[InfoZoneToTry].aGangStrengths[1];
 
-            if (TotalEnemyStrength != 0 || PlayerStrength != 0)
+            if (TotalEnemyStrength || PlayerStrength)
             {
                 if (TotalEnemyStrength > PlayerStrength)
                 {
