@@ -263,7 +263,7 @@ CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
     if (!g_ikChainMan.IsLooking(pPed))
     {
         if (m_pFleeEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, 3000, 5, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
         else
             g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
     }
@@ -570,7 +570,7 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
     if (!pPed->m_nPedFlags.bInVehicle && !g_ikChainMan.IsLooking(pPed))
     {
         if (m_pFleeEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, 5, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
         else
             g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
