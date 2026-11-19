@@ -50,14 +50,16 @@
 
 // Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
 // its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
-// this build has seven (its BIG_MESSAGE_8 is drawn where this build draws row 6), so the last two rows and
-// NUM_BIG_MESSAGE_ROWS stay numbers
+// this build has seven: its BIG_MESSAGE_8 is a row of its own (drawn at the top of the screen), while this build's row 6
+// is its BIG_MESSAGE_7 (value 6 in libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So only
+// NUM_BIG_MESSAGE_ROWS stays a number
 enum
 {
     BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
     BIG_MESSAGE_4,
     BIG_MESSAGE_5,
     BIG_MESSAGE_6,
+    BIG_MESSAGE_7,
 };
 
 // a bool here, as its callers test al (darkel.h's returns int32, for its draft)
@@ -2153,7 +2155,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
 
     if (bBeforeFade)
     {
-        if (m_BigMessage[6][0])
+        if (m_BigMessage[BIG_MESSAGE_7][0])
         {
             CFont::SetBackground(false, false);
             CFont::SetJustify(false);
@@ -2165,7 +2167,7 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             CFont::SetEdge(2);
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
-            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(60.0f), m_BigMessage[6]);
+            CFont::PrintString(RsGlobal.screenWidth / 2, HUD_Y(60.0f), m_BigMessage[BIG_MESSAGE_7]);
         }
 
         if (m_BigMessage[BIG_MESSAGE_4][0])
