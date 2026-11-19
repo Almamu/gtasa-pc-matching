@@ -65,8 +65,15 @@ struct ClumpVisibilityPlugin
 RwInt32 CVisibilityPlugins::ms_atomicPluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_framePluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_clumpPluginOffset = -1;
-RwCamera *CVisibilityPlugins::ms_pCamera;
+// real name unknown: nothing in the original refers to c88054-c88057, between ms_pCameraPosn and the header constants
+// (was the end of unk_c88050); defined ahead of what it follows, as the precompiled header lays out the last defined
+// first
+int32 visibilityPluginsUnreferencedWord;
 RwV3d *CVisibilityPlugins::ms_pCameraPosn;
+RwCamera *CVisibilityPlugins::ms_pCamera;
+// real name unknown: nothing in the original refers to c88048-c8804b, between ms_vehicleLod0RenderMultiPassDist and
+// ms_pCamera (was the end of unk_c88044)
+int32 visibilityPluginsUnreferencedWord2;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaBoatAtomicList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaEntityList;
