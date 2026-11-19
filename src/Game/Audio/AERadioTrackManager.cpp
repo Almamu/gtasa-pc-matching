@@ -1254,7 +1254,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
     char *pStationName;
 
     // PC tests the replay where Android tests the vehicle for a BMX or a train
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && FindPlayerVehicle(-1, false) &&
+    if (!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && FindPlayerVehicle() &&
         CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         if (m_bDisplayNewStationName && IsVehicleRadioActive())

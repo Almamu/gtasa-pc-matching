@@ -396,7 +396,7 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
 // of ratio, and Android's ternary and += give other code
 void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -476,7 +476,7 @@ void Fx_c::AddWheelGrass(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, flo
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -525,7 +525,7 @@ void Fx_c::AddWheelGravel(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, fl
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -574,7 +574,7 @@ void Fx_c::AddWheelMud(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -618,7 +618,7 @@ void Fx_c::AddWheelMud(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float
 
 void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -710,7 +710,7 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
 
 void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();

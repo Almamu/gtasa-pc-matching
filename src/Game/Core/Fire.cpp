@@ -251,7 +251,7 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
         {
             pBurningPed = (CPed *)pBurningEntity;
             pBurningPed->m_pFire = pNewFire;
-            if (pBurningPed == FindPlayerPed(-1))
+            if (pBurningPed == FindPlayerPed())
             {
             }
 
@@ -784,15 +784,15 @@ void CFire::ProcessFire()
 
     if (m_pEntityOnFire == NULL || m_pEntityOnFire->GetType() != ENTITY_TYPE_VEHICLE)
     {
-        if (!FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire &&
-            !FindPlayerPed(-1)->m_nPhysicalFlags.bNotDamagedByFlames && !FindPlayerPed(-1)->m_pAttachToEntity)
+        if (!FindPlayerVehicle() && !FindPlayerPed()->m_pFire &&
+            !FindPlayerPed()->m_nPhysicalFlags.bNotDamagedByFlames && !FindPlayerPed()->m_pAttachToEntity)
         {
             CVector Diff;
-            Diff = FindPlayerPed(-1)->GetPosition() - m_vLocation;
+            Diff = FindPlayerPed()->GetPosition() - m_vLocation;
             if (Diff.MagnitudeSqr() < 1.2f)
             {
-                FindPlayerPed(-1)->DoStuffToGoOnFire();
-                gFireManager.StartFire(FindPlayerPed(-1), m_pEntityStartedFire, 0.8f, true, 7000, 100);
+                FindPlayerPed()->DoStuffToGoOnFire();
+                gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, 0.8f, true, 7000, 100);
             }
         }
     }
@@ -812,8 +812,8 @@ void CFire::ProcessFire()
                 {
                     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
                     {
-                        FindPlayerPed(-1)->DoStuffToGoOnFire();
-                        gFireManager.StartFire(FindPlayerPed(-1), m_pEntityStartedFire, 0.8f, true, 7000, 100);
+                        FindPlayerPed()->DoStuffToGoOnFire();
+                        gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, 0.8f, true, 7000, 100);
                         pVehicle->BurstTyre(pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y) +
                                                 COLPOINT_PIECETYPE_FRONTLEFTWHEEL,
                                             false);

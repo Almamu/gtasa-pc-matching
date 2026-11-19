@@ -35,13 +35,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Core/ModelIds.h"
-
-// Partial: only the one member read here. Android has no replay, so 1 is just what this binary compares with
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 CCarGenerator CTheCarGenerators::CarGeneratorArray[500];
 Int32 CTheCarGenerators::NumOfCarGenerators;
@@ -594,7 +588,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 
 void CTheCarGenerators::Process()
 {
-    if (FindPlayerTrain() || CCutsceneMgr::IsCutsceneProcessing() || CReplay::Mode == 1)
+    if (FindPlayerTrain() || CCutsceneMgr::IsCutsceneProcessing() || CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     Int32 i;

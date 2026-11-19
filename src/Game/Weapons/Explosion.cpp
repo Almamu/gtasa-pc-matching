@@ -274,7 +274,7 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
     bool bFoundGround;
     float WaterZ;
 
-    if (pEntExplosionOwner == FindPlayerPed(-1))
+    if (pEntExplosionOwner == FindPlayerPed())
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 5;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 7.0f;

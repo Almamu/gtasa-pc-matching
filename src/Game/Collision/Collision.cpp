@@ -3414,7 +3414,7 @@ bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, 
     CColSphere sph;
     bool bCollided = false;
 
-    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pVehicle = FindPlayerVehicle();
     bool bCheckFlyingStuff = pVehicle && pVehicle->m_nPhysicalFlags.bFlyer;
 
     for (; pNode; pNode = pNode->GetNextPtr())
@@ -3607,7 +3607,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     bool bUseRelVel = false;
     CVector playerVel;
     CVector *pPlayerVel = NULL;
-    if (FindPlayerVehicle(0, false))
+    if (FindPlayerVehicle(0))
     {
         playerVel = FindPlayerSpeed(0);
         pPlayerVel = &playerVel;

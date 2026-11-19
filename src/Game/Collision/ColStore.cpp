@@ -249,7 +249,7 @@ void CColStore::SetCollisionRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
     {
-        CPlayerPed *pPlayer = FindPlayerPed(-1);
+        CPlayerPed *pPlayer = FindPlayerPed();
         if (pPlayer)
             entityAreaCode = pPlayer->GetAreaCode();
         else
@@ -269,10 +269,10 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
     if (CStreaming::IsStreamingDisabled())
         return;
 
-    CEntity *pPlayer = FindPlayerPed(-1);
+    CEntity *pPlayer = FindPlayerPed();
     if (pPlayer && !bLoadScene)
     {
-        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        CVehicle *pVehicle = FindPlayerVehicle();
         if (pVehicle)
         {
             CVector vel = pVehicle->GetMoveSpeed();
@@ -344,9 +344,9 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         return;
 
     int32 entityAreaCode;
-    CEntity *pPlayer = FindPlayerPed(-1);
+    CEntity *pPlayer = FindPlayerPed();
     if (pPlayer)
-        entityAreaCode = FindPlayerPed(-1)->GetAreaCode();
+        entityAreaCode = FindPlayerPed()->GetAreaCode();
     else
         entityAreaCode = CGame::currArea;
     if (entityAreaCode != CGame::currArea)

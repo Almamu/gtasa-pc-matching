@@ -105,11 +105,13 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity()
     m_LastUsedGlobalSpeechContext = -1;
 }
 
-// FAKEMATCH (#2598): the probability and event tests are two ifs, where libGTASA's line 235 has Android's one ||. The
-// || return's block is laid out last, just before
-// the exit, and as it falls into the exit outside ebx's region, the save placement pulls ebx's restore into the exit
-// and its save up to the entry (ebp follows). As two ifs, the last block before the exit is a return inside the region,
-// and ebx, ebp and edi are all saved after the first three returns, as in the original (docs/symptoms/2026-11-15-0655-*).
+// The probability and event tests are two ifs, as libGTASA's rows have them (#2598): r15c merges the two returns' tests
+// onto the first if's line, so line 235's event compare (`cmp r6, #0x34`) sits at the condition's start, column 6,
+// as two ifs put it; Android's one || puts it on the || (column 59 in its text). The || would also lose the match:
+// its return's block is laid out last, just before the exit, and as it falls into the exit outside ebx's region, the
+// save placement pulls ebx's restore into the exit and its save up to the entry (ebp follows). As two ifs, the last
+// block before the exit is a return inside the region, and ebx, ebp and edi are all saved after the first three
+// returns, as in the original (docs/symptoms/2026-11-15-0655-*).
 Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay,
                                            float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
                                            Bool8 bFrontEnd)
@@ -485,13 +487,13 @@ Bool8 CAEPedSpeechAudioEntity::RequestPlayerConversation(CPed *pPed)
     if (pPed->m_PedSpeechAudioEntity.IsSpeechDisabled())
         return false;
 
-    if (!FindPlayerPed(-1))
+    if (!FindPlayerPed())
         return false;
 
-    if (FindPlayerPed(-1)->m_PedSpeechAudioEntity.IsSpeechDisabled())
+    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabled())
         return false;
 
-    if (FindPlayerPed(-1)->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
+    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
         return false;
 
     if (s_bPedConversationHappening)
@@ -819,7 +821,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     Int16 nNumGangMembers;
     Int16 i;
 
-    pPlayerPed = FindPlayerPed(-1);
+    pPlayerPed = FindPlayerPed();
     if (!pPlayerPed)
         return MOOD_CR;
 
@@ -829,7 +831,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         bWellDressed = false;
 
     bGangBanging = false;
-    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                           .GetGroupMembership()
                           ->CountMembersExcludingLeader();
     if (nNumGangMembers > 1)
@@ -839,7 +841,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     else if (nNumGangMembers == 1)
     {
         CPedGroupMembership *pMembership =
-            CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
+            CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
         for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             CPed *pMember = pMembership->GetMember(i);

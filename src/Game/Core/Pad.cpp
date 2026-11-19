@@ -1430,7 +1430,7 @@ void CPad::StartShake_Train(float X, float Y)
         return;
     if (CCutsceneMgr::IsCutsceneRunning())
         return;
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         return;
 
     float fDistSqr = (TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +

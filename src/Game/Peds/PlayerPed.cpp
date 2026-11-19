@@ -1342,7 +1342,7 @@ CPed *CPlayerPed::FindPedToAttack()
     float TargetDist = 99999.9f;
     int32 i = pool.GetSize();
     CVector CoorsPoint;
-    CVector Point1 = FindPlayerCoors(-1);
+    CVector Point1 = FindPlayerCoors();
     CVector Point2 = Point1 + TheCamera.m_cameraMatrix.GetForward() * 100.0f;
     Point2.z = 0.0f;
     Point1.z = 0.0f;
@@ -1934,7 +1934,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
         pTargetEnt = m_pMouseLockOnRecruitPed;
 
-    if (FindPlayerVehicle(-1, false) == NULL)
+    if (FindPlayerVehicle() == NULL)
     {
         if (pPad->GetGroupControlForward())
         {
@@ -1963,7 +1963,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     if (GetPlayerData()->m_GroupStuffDisabled)
         return;
 
-    if (FindPlayerVehicle(-1, false) == NULL)
+    if (FindPlayerVehicle() == NULL)
     {
         if (pPad->GetGroupControlBack())
         {
@@ -1995,7 +1995,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         {
             if ((pPed = pool.GetSlot(i)) != NULL && pPed->GetPedType() == PEDTYPE_GANG2)
             {
-                if (FindPlayerPed(-1)->GetPlayerWanted()->GetWantedLevel() > 0)
+                if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() > 0)
                     pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
                                                             CPedType::GetPedFlag(PEDTYPE_COP));
                 else
@@ -2044,7 +2044,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
             CEventScriptCommand event(
                 TASK_PRIORITY_PRIMARY,
-                new CTaskComplexBeInGroup(FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup, false), false);
+                new CTaskComplexBeInGroup(FindPlayerPed()->GetPlayerData()->m_PlayerGroup, false), false);
             pCandidate->GetPedIntelligence()->AddEvent(event, false);
 
             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->AddFollower(pCandidate);
@@ -2826,7 +2826,7 @@ void CPlayerPed::ProcessControl()
     else
         GetPlayerData()->m_waterCoverPerc = 0;
 
-    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle(-1, false) == NULL &&
+    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle() == NULL &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
     {
         Int32 NumMembers =

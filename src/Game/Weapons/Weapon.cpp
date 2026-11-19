@@ -650,7 +650,7 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
         vecShotVector = vecShotDestination - vecShotOrigin;
         vecShotVector.Normalise();
     }
-    else if (pEntity == FindPlayerPed(-1) && TheCamera.Cams[0].Using3rdPersonMouseCam())
+    else if (pEntity == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam())
     {
         CVector vecStartPos;
         TheCamera.Find3rdPersonCamTargetVector(pWeaponInfo->GetWeaponRange(), vecShotOrigin, vecStartPos,
@@ -1134,7 +1134,7 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
             bool bDoVehicles = ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
                                ((CVehicle *)pEntity)->GetVehicleType() == VEHICLE_TYPE_HELI;
 
-            DoDriveByAutoAiming(pEntity->GetStatus() == STATUS_PLAYER_REMOTE ? FindPlayerPed(-1)
+            DoDriveByAutoAiming(pEntity->GetStatus() == STATUS_PLAYER_REMOTE ? FindPlayerPed()
                                                                              : ((CVehicle *)pEntity)->pDriver,
                                 (CVehicle *)pEntity, &vecShotOrigin, &vecShotVector, bDoVehicles);
 
@@ -1795,8 +1795,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
         if (pPed->GetPedType() == PEDTYPE_PLAYER1 || pPed->GetPedType() == PEDTYPE_PLAYER2)
         {
             CPad::GetPad(pPed->GetPedType())
-                ->StartShake_Distance(240, 128, FindPlayerPed(-1)->GetPosition().x, FindPlayerPed(-1)->GetPosition().y,
-                                      FindPlayerPed(-1)->GetPosition().z);
+                ->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
+                                      FindPlayerPed()->GetPosition().z);
         }
     }
 }
@@ -2081,7 +2081,7 @@ bool CWeapon::FireInstantHitFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsR
                              (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f,
                              (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
 
-    DoDriveByAutoAiming(FindPlayerPed(-1), pVehicle, &vecShotOrigin, &vecShotVector, false);
+    DoDriveByAutoAiming(FindPlayerPed(), pVehicle, &vecShotOrigin, &vecShotVector, false);
 
     CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
 
@@ -2096,7 +2096,7 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
 
     CColPoint colPoint;
 
-    CCrime::ReportCrime(CRIME_POSSESSION_GUN, FindPlayerPed(-1), FindPlayerPed(-1));
+    CCrime::ReportCrime(CRIME_POSSESSION_GUN, FindPlayerPed(), FindPlayerPed());
 
     CEventGunShot eventGunShot(pShotOwner ? pShotOwner : pVehicle, vecShotOrigin, vecShotTarget,
                                m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);
@@ -2165,7 +2165,7 @@ CEntity *CWeapon::FindNearestTargetEntityWithScreenCoors(float ScreenX, float Sc
     while (i--)
     {
         pVehicle = VehiclePool.GetSlot(i);
-        if (pVehicle && pVehicle != FindPlayerVehicle(-1, false))
+        if (pVehicle && pVehicle != FindPlayerVehicle())
         {
             if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(pVehicle))
             {
@@ -2416,7 +2416,7 @@ bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType 
         if (!event.AffectsPed(pHitPed))
             return false;
 
-        if (pEntity == FindPlayerPed(-1))
+        if (pEntity == FindPlayerPed())
             CCrime::ReportCrime(CRIME_HIT_PED, pHitPed, (CPed *)pEntity);
 
         damageResponseCalculator.ComputeDamageResponse(pHitPed, event.GetDamageResponseData(), true);
@@ -2679,7 +2679,7 @@ bool CWeapon::FireM16_1stPerson(CPed *pEntity)
             break;
         }
 
-        if (FindPlayerPed(-1)->m_nPedFlags.bIsDucking || FindPlayerPed(-1)->m_pAttachToEntity)
+        if (FindPlayerPed()->m_nPedFlags.bIsDucking || FindPlayerPed()->m_pAttachToEntity)
             fCameraShakeMult *= 0.3f;
 
         TheCamera.Cams[TheCamera.ActiveCam].Beta += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
@@ -2699,7 +2699,7 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     CVector vecShotVelocity, vecShotOrigin;
     bool bFiredByPlayer = false;
 
-    if (FindPlayerPed(-1) == pEntity)
+    if (FindPlayerPed() == pEntity)
     {
         bFiredByPlayer = true;
 
@@ -2740,8 +2740,8 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     if (pEntity->GetPedType() == PEDTYPE_PLAYER1 || pEntity->GetPedType() == PEDTYPE_PLAYER2)
     {
         CPad::GetPad(pEntity->GetPedType())
-            ->StartShake_Distance(240, 128, FindPlayerPed(-1)->GetPosition().x, FindPlayerPed(-1)->GetPosition().y,
-                                  FindPlayerPed(-1)->GetPosition().z);
+            ->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
+                                  FindPlayerPed()->GetPosition().z);
 
         CamShakeNoPos(&TheCamera, 0.2f);
     }
@@ -3093,7 +3093,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             if (fForce > 1.0f) fForce = 1.0f;
             bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, fForce);
         }
-        else if (pEntity == FindPlayerPed(-1))
+        else if (pEntity == FindPlayerPed())
             bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, NULL,
                                           ((CPed *)pEntity)->GetPlayerData()->m_fAttackButtonCounter / 26.666666f);
         else
@@ -3205,7 +3205,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             }
             m_eState = WEAPONSTATE_RELOADING;
             m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime();
-            if (pEntity == FindPlayerPed(-1) && CWorld::Players[CWorld::PlayerInFocus].FastReload)
+            if (pEntity == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FastReload)
                 m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponReloadTime() / 4;
             return true;
         }

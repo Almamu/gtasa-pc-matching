@@ -1021,7 +1021,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
 
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
 {
-    if (FindPlayerWanted(-1)->m_EverybodyBackOff)
+    if (FindPlayerWanted()->m_EverybodyBackOff)
     {
         const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
 
@@ -1036,7 +1036,7 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
             return;
         }
 
-        if (FindPlayerPed(-1) == membership.GetLeader())
+        if (FindPlayerPed() == membership.GetLeader())
         {
             bInvolvesPlayer = true;
         }
@@ -1047,7 +1047,7 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup()
             {
                 CPed *pSourcePed = (CPed *)pSource;
                 CPedGroup *pSourcePedGroup = CPedGroups::GetPedsGroup(pSourcePed);
-                if (pSourcePedGroup && pSourcePedGroup->GetGroupMembership()->GetLeader() == FindPlayerPed(-1))
+                if (pSourcePedGroup && pSourcePedGroup->GetGroupMembership()->GetLeader() == FindPlayerPed())
                 {
                     bInvolvesPlayer = true;
                 }
@@ -1721,9 +1721,9 @@ CTaskAllocator *CGroupEventHandler::ComputeResponsePedFriend(const CEvent &rEven
     CPed *pFriendPed = rEventPedFriend.GetAcquaintancePed();
     if (pFriendPed)
     {
-        if (pPedGroup == &CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup])
+        if (pPedGroup == &CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup])
             return NULL;
-        if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pFriendPed))
+        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pFriendPed))
             return NULL;
         if (pFriendPed == pPedGroup->m_lastPedRespondedTo)
             return NULL;
@@ -1782,7 +1782,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponseSexyPed(const CEvent &rEvent,
     CPed *pSexyPed = rEventSexyPed.GetSexyPed();
     if (pSexyPed)
     {
-        if (pPedGroup->GetGroupMembership()->IsMember(pSexyPed) || pPedGroup == &CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup] || CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pSexyPed))
+        if (pPedGroup->GetGroupMembership()->IsMember(pSexyPed) || pPedGroup == &CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup] || CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pSexyPed))
             return NULL;
         switch (iGroupTaskType)
         {
@@ -3078,7 +3078,7 @@ bool CPedGroupPlacer::PlaceFormationGroup(const ePedType eGroupType, const int i
     const float fRadius = 3.0f;
     if (TheCamera.IsSphereVisible(vLeaderPos, fRadius))
     {
-        if ((vLeaderPos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
+        if ((vLeaderPos - FindPlayerPed()->GetPosition()).Magnitude2D() <
             CPopulation::PedCreationDistMultiplier() * 42.5f)
         {
             return false;
@@ -3212,7 +3212,7 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
 
     if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
     {
-        if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
+        if ((vCentrePos - FindPlayerPed()->GetPosition()).Magnitude2D() <
             CPopulation::PedCreationDistMultiplier() * 42.5f)
         {
             return false;
@@ -3374,7 +3374,7 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
 
     if (TheCamera.IsSphereVisible(vCentrePos, fRadius))
     {
-        if ((vCentrePos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() <
+        if ((vCentrePos - FindPlayerPed()->GetPosition()).Magnitude2D() <
             CPopulation::PedCreationDistMultiplier() * 42.5f)
         {
             return false;

@@ -41,6 +41,7 @@
 #include "../skeleton/skeleton.h"
 #include <stdio.h>
 #include <string.h>
+#include "../Control/replay.h"
 
 // defined in RwCam.cpp (PC only: invented names)
 void D3DPoolsReleaseTextures(int32);
@@ -64,12 +65,6 @@ extern "C" char **GetVideoModeStringArray_();
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                            Int16 BottomBlue, Int16 alpha);
 void DoRWStuffEndOfFrame();
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
 
 #define strcasecmp _stricmp
 
@@ -1453,7 +1448,7 @@ void CMenuManager::SwitchMenuOnAndOff()
 
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
           CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
-         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != 1 &&
+         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
          (!TheCamera.m_WideScreenOn || m_field34)) ||
         m_field32 || m_field33)
     {

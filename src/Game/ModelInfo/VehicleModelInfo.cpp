@@ -1601,7 +1601,7 @@ void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col
     if (m_numPossibleColours <= 1)
         return;
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
     if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
     {
         if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&

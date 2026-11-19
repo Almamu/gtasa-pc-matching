@@ -412,7 +412,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
 {
     bool bFireWaterCannon = false;
 
-    if (this == FindPlayerVehicle(-1, false))
+    if (this == FindPlayerVehicle())
     {
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
         {

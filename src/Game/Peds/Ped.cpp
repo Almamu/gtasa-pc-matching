@@ -80,6 +80,7 @@
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
 #include "../Core/ModelIds.h"
+#include "../Control/replay.h"
 
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -115,14 +116,6 @@ CVector aStdBonePosisions[303] = {
 };
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
-
-// PC's replay, which Android doesn't have (Ropes.cpp declares it the same way)
-class CReplay
-{
-public:
-    static uint8 Mode;
-    static void RecordPedDeleted(CPed *pPed);
-};
 
 void CPed::Initialise()
 {
@@ -340,7 +333,7 @@ Bool8 CPed::CanBeDeleted()
     if (m_nPedFlags.bInVehicle)
         return false;
 
-    if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
+    if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
         return false;
 
     return CanBeDeletedEvenInVehicle();
@@ -602,7 +595,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 an
 // by its negation
 void CPed::SetPedPositionInCar()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CVector vecLocalSeatPosition;
@@ -1961,7 +1954,7 @@ bool CPed::IsPointerValid()
     if (Index < 0 || Index >= 140)
         return false;
 
-    if (m_listEntryInfo.GetHeadPtr() == NULL && this != FindPlayerPed(-1))
+    if (m_listEntryInfo.GetHeadPtr() == NULL && this != FindPlayerPed())
         return false;
 
     return true;
@@ -2200,7 +2193,7 @@ void CPed::SetMoveAnim()
 // PC returns during a replay's playback (Mode 1), which Android doesn't have
 void CPed::CalculateNewOrientation()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (!IsPedInControl())
@@ -2496,7 +2489,7 @@ void CPed::UpdatePosition()
 {
     CVector2D vecChange;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (!GetIsStanding())
@@ -3579,7 +3572,7 @@ bool IsPedPointerValid(CPed *pPed)
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         return IsEntityPointerValid(pPed->m_pMyVehicle);
 
-    return pPed->m_listEntryInfo.GetHeadPtr() || pPed == FindPlayerPed(-1);
+    return pPed->m_listEntryInfo.GetHeadPtr() || pPed == FindPlayerPed();
 }
 
 // PC has no heist5 test, and gives the weapon with GenerateOldWeaponPickup set
@@ -4055,7 +4048,7 @@ CPed::CPed(uint32 pedType)
     if (CCheat::IsCheatActive(CCheat::EVERYBODYATTACKSPLAYER_CHEAT) && !IsPlayer())
     {
         m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(PEDTYPE_PLAYER1));
-        CEventAcquaintancePedHate event(FindPlayerPed(-1));
+        CEventAcquaintancePedHate event(FindPlayerPed());
         event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
         GetPedIntelligence()->AddEvent(event, false);
     }
@@ -4664,7 +4657,7 @@ void CPed::PreRenderAfterTest()
 
             bool32 bDisplaySplashes = TRUE;
 
-            CVector playerSpeed = FindPlayerSpeed(-1);
+            CVector playerSpeed = FindPlayerSpeed();
 
             if ((ABS(playerSpeed.x) > 0.05f) || (ABS(playerSpeed.y) > 0.05f))
                 bDisplaySplashes = FALSE;
@@ -4782,7 +4775,7 @@ void CPed::ProcessControl()
     if (m_nPedFlags.bUnknown117)
         return;
 
-    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors(-1).z > 950.0f))
+    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > 950.0f))
         return;
 
     if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
@@ -4860,8 +4853,8 @@ void CPed::ProcessControl()
     if (!GetIsStanding())
         m_nPedFlags.bHeadStuckInCollision = false;
 
-    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed(-1) != this &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
+    if (GetCharCreatedBy() == MISSION_CHAR && FindPlayerPed() != this &&
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(this))
         m_nPedFlags.bCheckColAboveHead = false;
 
     ProcessBuoyancy();

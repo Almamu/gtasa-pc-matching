@@ -904,7 +904,7 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 // keeps cl from folding the two arms into lea / jne / lea, and the call is laid out once in each.
 void CClouds::VolumetricCloudsRender()
 {
-    if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
+    if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
         return;
 
     FxQuality_e fxq = g_fx.GetFxQuality();
@@ -967,9 +967,9 @@ void CClouds::VolumetricCloudsRender()
     RwReal x, y, z;
     RwReal sx, sy, sz;
 
-    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pVehicle = FindPlayerVehicle();
 
-    CVector posPlayer = FindPlayerCoors(-1);
+    CVector posPlayer = FindPlayerCoors();
     static CVector gPosLastPlayer;
 
     bool bCreateCloud = false;
@@ -1261,7 +1261,7 @@ void CClouds::MovingFogRender()
     if (MovingFog_GetFXIntensity() == 0.0f)
         return;
 
-    if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
+    if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
         return;
 
     float fadeSpeedFactor = 1.0f / 300.0f;

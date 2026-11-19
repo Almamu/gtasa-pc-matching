@@ -46,6 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
+#include "../Control/replay.h"
 
 // Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
 // its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
@@ -57,12 +58,6 @@ enum
     BIG_MESSAGE_4,
     BIG_MESSAGE_5,
     BIG_MESSAGE_6,
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 // a bool here, as its callers test al (darkel.h's returns int32, for its draft)
@@ -309,7 +304,7 @@ void CHud::SetZoneName(char *pZoneName, bool8 forced)
 
 void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneRunning())
         return;
 
@@ -350,7 +345,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -380,7 +375,7 @@ void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPerm
 {
     char String[800];
 
-    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -578,11 +573,11 @@ void CHud::DrawAfterFade()
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 
-    if (CTimer::m_UserPause || CReplay::Mode == 1 || CWeapon::ms_bTakePhoto)
+    if (CTimer::m_UserPause || CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto)
         return;
 
-    if ((!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
-                                           FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
+    if ((!FindPlayerVehicle() || (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE &&
+                                           FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_HELI)) &&
         !CCutsceneMgr::IsCutsceneProcessing() && !FrontEndMenuManager.m_field5c && !TheCamera.m_WideScreenOn &&
         !bScriptDontDisplayAreaName)
         DrawAreaName();
@@ -727,7 +722,7 @@ void CHud::DrawBustedWastedMessage()
 
 void CHud::Draw()
 {
-    if (CReplay::Mode == 1 || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
         gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
         return;
 
@@ -764,7 +759,7 @@ void CHud::Draw()
 
     if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn)
     {
-        if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed(-1)) && !FindPlayerVehicle(-1, false))
+        if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed()) && !FindPlayerVehicle())
         {
             bDrawingVitalStats = true;
             DrawVitalStats();
@@ -1037,8 +1032,8 @@ void CHud::DrawWanted()
     static bool8 wait_frame;
     float alpha;
 
-    Int32 nWantedLevel = FindPlayerWanted(-1)->m_WantedLevel;
-    Int32 nWantedParole = FindPlayerWanted(-1)->m_WantedLevelBeforeParole;
+    Int32 nWantedLevel = FindPlayerWanted()->m_WantedLevel;
+    Int32 nWantedParole = FindPlayerWanted()->m_WantedLevelBeforeParole;
 
     if (m_LastWanted != nWantedLevel)
     {
@@ -1081,7 +1076,7 @@ void CHud::DrawWanted()
             CFont::SetScale(HUD_X(0.605f), HUD_Y(1.21f));
 
             if (nWantedLevel > ndxStar &&
-                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 ||
+                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted()->m_LastTimeWantedLevelChanged + 2000 ||
                  CTimer::m_FrameCounter & 4))
             {
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
@@ -1143,9 +1138,9 @@ void CHud::DrawCrossHairs()
         TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
     {
         // the Hydra (520) and the Hunter (425) aim from first person
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle(-1, false) &&
-            (FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_HYDRA ||
-             FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_HUNTER))
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle() &&
+            (FindPlayerVehicle()->GetModelIndex() == MODEL_HYDRA ||
+             FindPlayerVehicle()->GetModelIndex() == MODEL_HUNTER))
             bOrig1stPersonMode = true;
 
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON && pPlayerPed &&
@@ -1611,7 +1606,7 @@ void CHud::DrawVehicleName()
 // PC only (Android draws a CWidgetVitalStats): the stats window shown while the vital stats key is held
 void CHud::DrawVitalStats()
 {
-    if (CReplay::Mode == 1 || TheCamera.m_WideScreenOn)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || TheCamera.m_WideScreenOn)
         return;
 
     eWeaponType CurrentWeaponType = FindPlayerPed()->GetWeapon()->m_eWeaponType;
@@ -1757,13 +1752,13 @@ void CHud::DrawRadar()
     if (FrontEndMenuManager.m_field24 != 1)
     {
         // a square round the radar, turned with the plane's roll (not the Vortex, 539)
-        if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-            FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
+        if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
+            FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
         {
             // FAKEMATCH (#2776): the original's angle is one expression; split so its only use is after the
             // constructor
-            float angle = -CMaths::ATan2(-FindPlayerVehicle(-1, false)->GetMatrix().GetRight().z,
-                                         FindPlayerVehicle(-1, false)->GetMatrix().GetUp().z);
+            float angle = -CMaths::ATan2(-FindPlayerVehicle()->GetMatrix().GetRight().z,
+                                         FindPlayerVehicle()->GetMatrix().GetUp().z);
             CVector2D verts[4];
             angle -= PI / 4.0f;
 
@@ -1783,19 +1778,19 @@ void CHud::DrawRadar()
 
         // the altimeter beside the radar, in an aircraft other than the Vortex or with the parachute: the scale runs
         // to 200, or 950 above 200
-        if ((FindPlayerVehicle(-1, false) &&
-             (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-              FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI) &&
-             FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX) ||
-            FindPlayerPed(-1)->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        if ((FindPlayerVehicle() &&
+             (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+              FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI) &&
+             FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX) ||
+            FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         {
             CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(104.0f),
                                       HUD_X(40.0f) - HUD_X(10.0f),
                                       RsGlobal.screenHeight - HUD_Y(104.0f) + HUD_Y(76.0f)),
                                 CRGBA(10, 10, 10, 100));
 
-            float fCurrentHeight = FindPlayerVehicle(-1, false) ? FindPlayerVehicle(-1, false)->GetPosition().z
-                                                                : FindPlayerPed(-1)->GetPosition().z;
+            float fCurrentHeight = FindPlayerVehicle() ? FindPlayerVehicle()->GetPosition().z
+                                                                : FindPlayerPed()->GetPosition().z;
             float fBar;
             if (fCurrentHeight > 200.0f)
                 fBar = HUD_Y(76.0f) * (fCurrentHeight / 950.0f);

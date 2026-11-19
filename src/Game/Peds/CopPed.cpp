@@ -98,8 +98,8 @@ CCopPed::CCopPed(eCopType CopType)
 
 CCopPed::~CCopPed()
 {
-    if (FindPlayerPed(-1))
-        FindPlayerWanted(-1)->RemovePursuitCop(this);
+    if (FindPlayerPed())
+        FindPlayerWanted()->RemovePursuitCop(this);
     if (m_pPartner)
         m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
     ClearCriminalsToKill();
@@ -107,7 +107,7 @@ CCopPed::~CCopPed()
 
 void CCopPed::ProcessControl()
 {
-    if (FindPlayerWanted(-1)->GetWantedLevel() &&
+    if (FindPlayerWanted()->GetWantedLevel() &&
         GetPedIntelligence()->GetPedDecisionMakerType() == CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS)
         GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DECISION_MAKER_PED_COP);
     CPed::ProcessControl();
