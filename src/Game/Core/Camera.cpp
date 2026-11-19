@@ -1478,6 +1478,10 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     }
     else
     {
+        // FAKEMATCH (#2524): written out member by member, where libGTASA inlines CVector::operator+= in this arm
+        // (DWARF call_line 5297; the operator's are the arm's only rows), Android's `TargetCoors = Source;
+        // TargetCoors += CVector(0.0f, 0.0f, 0.0f);`, is 260 bytes off (from +e6), and with the copy written per member
+        // ahead of the operator, 468
         TargetCoors.x = Source.x + 0.0f;
         TargetCoors.y = Source.y + 0.0f;
         TargetCoors.z = Source.z + 0.0f;

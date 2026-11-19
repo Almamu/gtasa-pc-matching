@@ -174,10 +174,10 @@ name,label
 ?TotalNumStatMessages@CStats@@2IA,_ZN6CStats20TotalNumStatMessagesE
 ?UpdateFatAndMuscleStats@CStats@@SAXI@Z,_ZN6CStats23UpdateFatAndMuscleStatsEj
 ?bShowUpdateStats@CStats@@2EA,_ZN6CStats16bShowUpdateStatsE
-?fDrivingRateFast@@3MB,unk_863e74
-?fDrivingRateSlow@@3MB,unk_863e6c
-?fDrivingSpeedFast@@3MB,unk_863e70
-?fDrivingSpeedSlow@@3MB,unk_863e68
+?DRIVING_FAST_STAT_RATE@@3MB,unk_863e74
+?DRIVING_STD_STAT_RATE@@3MB,unk_863e6c
+?DRIVING_FAST_STAT_SPEED@@3MB,unk_863e70
+?DRIVING_STD_STAT_SPEED@@3MB,unk_863e68
 ?gString2@@3PADA,gString2
 ?gString@@3PADA,gString
 ?m_AddToHealthCounter@CStats@@2IA,_ZN6CStats20m_AddToHealthCounterE

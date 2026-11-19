@@ -9,9 +9,8 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baras
 
 #define RWRASTERGLOBAL(var) (RWPLUGINOFFSET(rwRasterGlobals, RwEngineInstance, rasterModule.globalsOffset)->var)
 
-/* Only declared, as a C definition has the asm label's own name and the build would have two of it. Android has
- * rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL}; the asm has {0x34, 0x34, 0, 0, NULL, NULL}. */
-extern RwPluginRegistry rasterTKList;
+/* Android's (sizeof(RwRaster) is the original's 0x34): the first of the file's .data (8e2518) */
+RwPluginRegistry rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL};
 
 static RwInt32 _rwRasterFreeListBlockSize = 128;
 static RwInt32 _rwRasterFreeListPreallocBlocks = 1;

@@ -24085,6 +24085,7 @@ data/008a5e38_unk_8a5e38.asm
 data/008a5e48_ZN10CGameLogic23bPenaltyForDeathAppliesE.asm
 data/008a5f40_ZN9CGangWars19ZoneInfoForTrainingE.asm
 data/008a5f44_EmptyNodeAddress.asm
+data/008a5f48_ZN8CPickups18DisplayHelpMessageE.asm
 data/008a6160_ZN7CReplay14bReplayEnabledE.asm
 data/008a6161.asm
 data/008a6168_opcodeHandlerTable.asm
@@ -24152,6 +24153,7 @@ data/008d22a0_unk_8d22a0.asm
 data/008d2358_unk_8d2358.asm
 data/008d239c_unk_8d239c.asm
 data/008d2530_ZN11CPopulation20PedDensityMultiplierE.asm
+data/008d26d0_unk_8d26d0.asm
 data/008d2bd0_unk_8d2bd0.asm
 data/008d2bd4_unk_8d2bd4.asm
 data/008d2be4_TopLineEmptyFile.asm
@@ -24183,12 +24185,9 @@ data/008d367c_unk_8d367c.asm
 data/008d3684_unk_8d3684.asm
 data/008d3698_unk_8d3698.asm
 data/008d3938.asm
-data/008d396c.asm
 data/008d3970.asm
-data/008d44f4_carNamesEnd.asm
 data/008d44f8_trainCarriageModels.asm
 data/008d4950_coronasTextureNames.asm
-data/008d4fa4.asm
 data/008d5028_unk_8d5028.asm
 data/008d5068_unk_8d5068.asm
 data/008d5218_unk_8d5218.asm
@@ -24217,10 +24216,11 @@ data/008d6140_unk_8d6140.asm
 data/008d6214_unk_8d6214.asm
 data/008d6220_GcurSelVM.asm
 data/008d6224_AppClassName.asm
+data/008d624c_atomicTKList.asm
 data/008d62e8_rpTieFreeListBlockSize.asm
 data/008d62f8_lightTKList.asm
-data/008d6310_rpLightFreeListBlockSize.asm
 data/008d736c_sectorTKList.asm
+data/008d7384_Id.asm
 data/008d7490_unk_8d7490.asm
 data/008dd0cc.asm
 data/008dd0e0_unk_8dd0e0.asm
@@ -24233,9 +24233,7 @@ data/008e02c8_aErrorDecodingC.asm
 data/008e0e40_z_errmsg.asm
 data/008e21fc_aInvalidCombina.asm
 data/008e222c_cameraTKList.asm
-data/008e2244_rwCameraFreeListBlockSize.asm
 data/008e2270_frameTKList.asm
-data/008e2288_rwFrameFreeListBlockSize.asm
 data/008e22b0.asm
 data/008e23b0_aOnlyRenderingS.asm
 data/008e23cc_textureTKList.asm
@@ -24243,7 +24241,6 @@ data/008e240c_aNull_1.asm
 data/008e2418_AmbientSaturated.asm
 data/008e2510_aD3d9.asm
 data/008e2518_rasterTKList.asm
-data/008e2530_rwRasterFreeListBlockSize.asm
 data/008e2698_rxHeapInitialSize.asm
 data/008e26a0_rxPipesFreeListBlockSize.asm
 data/008e29b8_rpMatFXMaterialDataFreeListBlockSize.asm
@@ -24260,6 +24257,7 @@ bss/009601f0_unk_9601f0.asm
 bss/00965524_CabDriverModelRandomizedIndex.asm
 bss/0096553c_unk_96553c.asm
 bss/00965554_unk_965554.asm
+bss/00965590_unk_965590.asm
 bss/00965960_m.asm
 bss/009689dc_plugin_253F2FA_TK.asm
 bss/009689fc_unk_9689fc.asm
@@ -24397,7 +24395,7 @@ bss/00b79f94.asm
 bss/00b7bd50_unk_b7bd50.asm
 bss/00b7cb8c_unk_b7cb8c.asm
 bss/00b7cba8_unk_b7cba8.asm
-bss/00b992c0_unk_b992c0.asm
+bss/00b9acd0_unk_b9acd0.asm
 bss/00b9b7d0_unk_b9b7d0.asm
 bss/00b9b7d4_unk_b9b7d4.asm
 bss/00b9b8f0_eaten.asm

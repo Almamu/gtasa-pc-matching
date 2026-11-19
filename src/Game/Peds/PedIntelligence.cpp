@@ -3010,6 +3010,43 @@ int CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod = 500;
 int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodDefinite = 3000;
 int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodMaybe = 200;
 
+// Android's PedIntelligence.h declares the scanners' GetTimer with no body and libGTASA has none anywhere, so their
+// only user defines them
+inline CTickCounter *CEntityScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CAttractorScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CVehiclePotentialCollisionScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CObjectPotentialCollisionScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CPedAcquaintanceScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CSexyPedScanner::GetTimer()
+{
+    return &m_timer;
+}
+
+inline CTaskTimer *CNearbyFireScanner::GetTimer()
+{
+    return &m_timer;
+}
+
 void CPedIntelligence::SortAndStaggerAllPedsEventScannerTimers()
 {
     CPedPool &pool = CPools::GetPedPool();

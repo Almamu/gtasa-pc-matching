@@ -55,7 +55,7 @@ public:
     }
     ~CEntityScanner();
     CEntity **GetEntitiesInRange() { return m_entities; }
-    CTickCounter *GetTimer() { return &m_timer; }
+    CTickCounter *GetTimer();
 protected:
     virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
     CEntity *GetClosestEntity() const { return m_pClosestEntity; }
@@ -106,7 +106,7 @@ public:
     void Clear();
     void SetEffectInUse(C2dEffect *pEffect) { m_pPreviousEffect = pEffect; }
     C2dEffect *GetEffectInUse() const { return m_pPreviousEffect; }
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
     CAttractorScanner();
     void ScanForAttractorsInRange(const CPed &ped);
     void Activate();
@@ -158,7 +158,7 @@ public:
         if (m_timer.IsSet())
             m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
     }
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
 };
 
 class CBuildingPotentialCollisionScanner
@@ -191,7 +191,7 @@ public:
     CObjectPotentialCollisionScanner() {}
     ~CObjectPotentialCollisionScanner() {}
     void ScanForObjectPotentialCollisionEvents(const CPed &ped);
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
 };
 
 class CPedAcquaintanceScanner
@@ -223,7 +223,7 @@ public:
     void FindClosestAcquaintance(CPed &ped, const int iAcquaintanceScanTypeExclusive, CEntity **ppNearbyPeds,
                                  const int iMaxNumPeds, CPed *&pAcquaintancePed, int &iAcquaintancePedScanType);
     void SetTimer(int32 msTime);
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
     bool IsScanPermitted(const CPed &ped) const;
     static bool CanJoinLARiot(const CPed &ped, const CPed &otherPed);
     static int ms_iAcquaintanceScanPeriod;
@@ -249,7 +249,7 @@ public:
     CSexyPedScanner() {}
     ~CSexyPedScanner() {}
     void ScanForSexyPedEvents(const CPed &ped, CEntity **ppNearbyPeds, const int iMaxNumPeds);
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
 };
 
 class CVehicleThreats
@@ -283,7 +283,7 @@ public:
     CNearbyFireScanner() {}
     ~CNearbyFireScanner() {}
     void ScanForNearbyFires(const CPed &ped);
-    CTaskTimer *GetTimer() { return &m_timer; }
+    CTaskTimer *GetTimer();
 };
 
 // 0x18 bytes, from 0x174 of CPedIntelligence. PC keeps the healths in bytes, where Android's are uint16
@@ -324,8 +324,15 @@ public:
         m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), 0);
     }
     ~CMentalState() {}
-    // inline in Android; defined in carctrl.cpp, which holds PC's out-of-line copy (420ff0)
-    void IncrementAnger(const int iAnger);
+    // Android also tests IsSet(), which PC's IsOutOfTime() does already: the copy (420ff0) tests m_bIsActive once
+    void IncrementAnger(const int iAnger)
+    {
+        if (m_angerTimer.IsOutOfTime())
+        {
+            m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), ANGER_RECOVERY_TIME);
+            m_iAngerAtPlayer += iAnger;
+        }
+    }
     void Process(const CPed &ped);
 };
 
@@ -398,7 +405,7 @@ public:
     static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     ~CCollisionEventScanner() {}
-    void SetHitByCar();  // inline, defined where its copy is (PedFight.cpp)
+    void SetHitByCar() { m_bAlreadyHitByCar = true; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
 
@@ -819,8 +826,8 @@ public:
     // it (copy 5f1360, right after GetNearbyVehicles's)
     int GetMaxNumVehiclesInRange() const;
     CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
-    // inline in Android; PC calls an out-of-line copy (421050), defined in carctrl.cpp
-    void IncrementAngerAtPlayer(const int iAnger);
+    // inline in Android; PC calls an out-of-line copy (421050)
+    void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
     CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
     // inline in Android; PC calls an out-of-line copy (421050)
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
@@ -958,7 +965,7 @@ public:
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
-    int GetNumEventsInQueue() const;  // inline, defined in Events.cpp
+    int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
     void ProcessAfterProcCol();
     bool Respects(const CPed &otherPed) const;
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);

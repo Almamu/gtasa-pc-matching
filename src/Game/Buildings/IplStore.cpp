@@ -53,7 +53,7 @@ void CIplStore::Initialise()
 
     gCheckIplPosn = false;
     if (ms_pPool == NULL)
-        ms_pPool = new CPool<IplDef, IplDef>(256, "IPL Files");
+        ms_pPool = new CPool<IplDef, IplDef>(MAX_IPLDEFS, "IPL Files");
 
     AddIplSlot("generic");
 
@@ -691,7 +691,7 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
         }
     }
 
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         if (IsValidSlot(i))
         {
@@ -729,7 +729,7 @@ void CIplStore::EnsureIplsAreInMemory(const CVector &posn)
 
     SetIplsRequired(posn, -1);
 
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         IplDef *pIplDef = ms_pPool->GetSlot(i);
 
@@ -756,7 +756,7 @@ void CIplStore::RequestIpls(const CVector &posn, int32 areaCode)
 {
     SetIplsRequired(posn, areaCode);
 
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         IplDef *pIplDef = ms_pPool->GetSlot(i);
 
@@ -773,7 +773,7 @@ bool CIplStore::HaveIplsLoaded(const CVector &posn, int32 areaCode)
 {
     SetIplsRequired(posn, areaCode);
 
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         IplDef *pIplDef = ms_pPool->GetSlot(i);
 
@@ -781,7 +781,7 @@ bool CIplStore::HaveIplsLoaded(const CVector &posn, int32 areaCode)
         {
             if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !pIplDef->loaded && !pIplDef->ignore)
             {
-                while (i < 256)
+                while (i < MAX_IPLDEFS)
                 {
                     pIplDef = ms_pPool->GetSlot(i++);
                     if (pIplDef)
@@ -798,7 +798,7 @@ bool CIplStore::HaveIplsLoaded(const CVector &posn, int32 areaCode)
 
 void CIplStore::RemoveAllIpls()
 {
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         if (IsValidSlot(i))
         {
@@ -810,7 +810,7 @@ void CIplStore::RemoveAllIpls()
 
 void CIplStore::LoadAllRemainingIpls()
 {
-    for (int32 i = 1; i < 256; i++)
+    for (int32 i = 1; i < MAX_IPLDEFS; i++)
     {
         IplDef *pIplDef = ms_pPool->GetSlot(i);
 

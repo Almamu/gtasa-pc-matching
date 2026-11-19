@@ -44,14 +44,6 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 
-// CPedIntelligence's inlines (Android's PedIntelligence.h), defined in the files that use them
-// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 1407); defined here, likely to steer the
-// header's symbol counts
-inline int CPedIntelligence::GetNumEventsInQueue() const
-{
-    return m_eventGroup.GetNumEventsInQueue();
-}
-
 CEvent::CEvent()
 {
     m_iAccumulatedTime = 0;

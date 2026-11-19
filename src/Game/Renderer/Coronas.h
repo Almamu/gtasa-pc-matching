@@ -51,8 +51,9 @@ public:
     void Update();
 };
 
-// Names ours, not the original's (unconfirmed)
-#define NUM_CORONAS 64
+// libGTASA's DWARF name, from an anonymous enum inside CCoronas (a define here, as an enum constant would cost every
+// including unit a symbol)
+#define MAX_NUM_CORONAS 64
 // The coronas' IDs are usually their owner's address; these two small ones are the sun's. The DWARF's names, from an
 // anonymous enum of Coronas.h (SPECIALCORONA_NONE to SPECIALCORONA_SUNMOON)
 #define SPECIALCORONA_SUNCORE 1
@@ -107,7 +108,7 @@ public:
     static Int32 bChangeBrightnessImmediately;
     static UInt32 MoonSize;
     static Int32 NumCoronas;
-    static CRegisteredCorona aCoronas[NUM_CORONAS];
+    static CRegisteredCorona aCoronas[MAX_NUM_CORONAS];
     static void Update();
     static void Render();
     static void RenderReflections();

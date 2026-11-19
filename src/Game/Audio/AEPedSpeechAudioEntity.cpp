@@ -39,6 +39,15 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
+// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
+// AEFrontendAudioEntity.cpp keeps a copy too)
+#define SOUND_FRONT_END 0x1
+#define SOUND_UNCANCELLABLE 0x2
+#define SOUND_REQUEST_UPDATES 0x4
+#define SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY 0x80
+#define SOUND_UNDUCKABLE 0x100
+#define SOUND_UNCOMPRESSABLE 0x200
+
 UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
 
 Int16 CAEPedSpeechAudioEntity::s_PhraseMemory[150][2];
@@ -1749,13 +1758,14 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound()
         {
             newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront, AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f,
                                 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            newSound.SetEnvironment(0x307);
+            newSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_UNDUCKABLE |
+                                    SOUND_UNCOMPRESSABLE);
         }
         else
         {
             newSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, m_fEventVolume,
                                 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            newSound.SetEnvironment(6);
+            newSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES);
             if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
                 newSound.SetRollOffFactor(AE_SPEECH_ROLL_OFF_IN_VEHICLE);
             else
@@ -2102,7 +2112,7 @@ void CAEPedlessSpeechAudioEntity::Initialise()
     m_bForceAudible = false;
 
     m_bFemale = false;
-    m_PedType = 4;
+    m_PedType = PED_TYPE_GIRLFRIEND;
 
     b_Initialised = true;
 }
@@ -2151,13 +2161,16 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound()
         {
             ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, vFront,
                                     AE_FORCE_AUDIBLE_SPEECH_VOLUME, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            ScratchSound.SetEnvironment(0x387);
+            ScratchSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
+                                        SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY | SOUND_UNDUCKABLE |
+                                        SOUND_UNCOMPRESSABLE);
         }
         else
         {
             ScratchSound.Initialise(m_PedSpeechSlotID + SND_BANK_SLOT_SPEECH1, m_SoundID, this, Position, fVolume,
                                     1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            ScratchSound.SetEnvironment(0x86);
+            ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES |
+                                        SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY);
             ScratchSound.SetRollOffFactor(fRollOffFactor);
         }
 

@@ -176,7 +176,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
 
                     SoundLengthMs = m_pPhysicalAudioChannels[channel]->GetLength();
 
-                    if ((SoundFlags & 8) && StartOffsetMs > 0)
+                    if ((SoundFlags & AE_CHANNEL_START_PERCENTAGE) && StartOffsetMs > 0)
                         StartOffsetMs = (Int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs / 100.0f));
 
                     if (StartOffsetMs > SoundLengthMs)
@@ -185,7 +185,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
                     if (m_nDA8)
                     {
                         Bool8 bSomething = true;
-                        if (SoundFlags & 0x200)
+                        if (SoundFlags & AE_CHANNEL_FRONT_END_UNPAUSABLE)
                             bSomething = false;
                         m_pPhysicalAudioChannels[channel]->UpdateEnvironmentWithSoundType(bSomething);
                     }
@@ -280,15 +280,16 @@ void CAEAudioHardware::RescaleChannelVolumes()
             if (m_fRequestedChannelVolumeList[Channel] > fLoudest)
             {
                 fLoudest = m_fRequestedChannelVolumeList[Channel];
-                bLoudestIsSmoothDucking = (m_nRequestedChannelSoundFlagsList[Channel] & 0x80) != 0;
+                bLoudestIsSmoothDucking = (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_SMOOTH_DUCKING) != 0;
             }
 
-            if (m_nRequestedChannelSoundFlagsList[Channel] & 1)
+            if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_FRONT_END)
             {
                 if (m_fRequestedChannelVolumeList[Channel] > fLoudestFrontend)
                 {
                     fLoudestFrontend = m_fRequestedChannelVolumeList[Channel];
-                    bLoudestFrontendIsSmoothDucking = (m_nRequestedChannelSoundFlagsList[Channel] & 0x80) != 0;
+                    bLoudestFrontendIsSmoothDucking =
+                        (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_SMOOTH_DUCKING) != 0;
                 }
             }
         }
@@ -326,13 +327,13 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
     for (Channel = 0; Channel < m_nNumAudioChannels; Channel++)
     {
-        if (m_nRequestedChannelSoundFlagsList[Channel] & 4)
+        if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_UNDUCKABLE)
         {
             m_fRequestedChannelVolumeList[Channel] = MIN(m_fRequestedChannelVolumeList[Channel], 0.0f);
         }
         else
         {
-            if (m_nRequestedChannelSoundFlagsList[Channel] & 1)
+            if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_FRONT_END)
                 m_fRequestedChannelVolumeList[Channel] -= fLoudestFrontend;
             else
                 m_fRequestedChannelVolumeList[Channel] -= fLoudest;
@@ -340,10 +341,10 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
         m_fLinearChannelVolumeList[Channel] = CMaths::Pow(10.0f, m_fRequestedChannelVolumeList[Channel] / 20.0f);
 
-        if (m_nRequestedChannelSoundFlagsList[Channel] & 2)
+        if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_UNCOMPRESSABLE)
             fTotalUncompressableVolume += m_fLinearChannelVolumeList[Channel];
-        else if ((m_nRequestedChannelSoundFlagsList[Channel] & 0x40) && m_pPhysicalAudioChannels[Channel] &&
-                 m_pPhysicalAudioChannels[Channel]->GetPlayTime() >= 0)
+        else if ((m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_ROLLED_OFF) &&
+                 m_pPhysicalAudioChannels[Channel] && m_pPhysicalAudioChannels[Channel]->GetPlayTime() >= 0)
         {
             SoundLengthMs = (Int16)(m_pPhysicalAudioChannels[Channel]->GetLength());
             fCompressionContribution = m_fLinearChannelVolumeList[Channel] *
@@ -377,17 +378,17 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
     for (Channel = 0; Channel < m_nNumAudioChannels; Channel++)
     {
-        if (m_nRequestedChannelSoundFlagsList[Channel] & 2)
+        if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_UNCOMPRESSABLE)
             m_fLinearChannelVolumeList[Channel] *= 16383.0f;
         else
             m_fLinearChannelVolumeList[Channel] *= fCompressedHardwareScalingFactor;
 
-        if (m_nRequestedChannelSoundFlagsList[Channel] & 0x10)
+        if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_MUSIC_MASTERED)
             m_fLinearChannelVolumeList[Channel] *= m_fMusicMasterScalingFactor * m_fMusicFaderScalingFactor;
         else
             m_fLinearChannelVolumeList[Channel] *= m_fEffectsMasterScalingFactor * m_fEffectsFaderScalingFactor;
 
-        if (m_nRequestedChannelSoundFlagsList[Channel] & 0x20)
+        if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_STREAM)
             m_fLinearChannelVolumeList[Channel] *= m_fStreamFaderScalingFactor;
         else
             m_fLinearChannelVolumeList[Channel] *= m_fNonStreamFaderScalingFactor;
@@ -821,7 +822,8 @@ Bool8 CAEAudioHardware::Initialise()
     m_pPhysicalAudioChannels[0] = m_pStreamingChannel;
     m_pPhysicalAudioChannels[0]->SetVolume(-100.0f);
 
-    m_nRequestedChannelSoundFlagsList[0] = 55;
+    m_nRequestedChannelSoundFlagsList[0] = AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE |
+                                           AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM;
 
     if (FrontEndMenuManager.m_PrefsAutoMediaScan)
     {

@@ -604,3 +604,8 @@ unk_859bb8,__placed_d859bb8,0
 unk_859bbc,__placed_d859bbc,0
 _eh_frames_4564f0,__placed_d88ead8,0
 _eh_funcinfo_4564f0,__placed_d88ead8,16
+_ZN8CPickups18DisplayHelpMessageE,__placed_d8a5f48,0
+unk_8a5f50,__placed_d8a5f48,8
+?pickupTypeData,__placed_d8a5f48,104
+unk_8a5fb1,__placed_d8a5f48,105
+unk_8a5fb2,__placed_d8a5f48,106

@@ -27,7 +27,16 @@ enum
     siUnknownInfoType = -231,
     invalidTrack = -2009,
     invalidMedia = -2008,
-    variableCompression = -2
+    variableCompression = -2,
+    // deps/qt6sdk's CIncludes: Files.h's, then Sound.h's
+    fsRdPerm = 0x01,
+    siClientAcceptsVBR = 'cvbr',
+    siDecompressionParams = 'wave',
+    kSoundNotCompressed = 'NONE',
+    kExtendedSoundData = (1 << 14),
+    kExtendedSoundSampleCountNotValid = 1L << 0,
+    kExtendedSoundBufferSizeValid = 1L << 1,
+    kExtendedSoundCommonFrameSizeValid = 1L << 3
 };
 
 #pragma pack(push, 2)
@@ -320,7 +329,7 @@ OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
         goto bail;
 
     resID = 0;
-    err = OpenMovieFile(&file, &refNum, 1);
+    err = OpenMovieFile(&file, &refNum, fsRdPerm);
     if (err != noErr)
         goto bail;
     err = NewMovieFromFile(&movie, refNum, &resID, NULL, 1, &wasChanged);
@@ -355,7 +364,7 @@ OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo)
     if (err == noErr)
     {
         extension = NewHandle(0);
-        if (GetSoundDescriptionExtension(desc, &extension, 'wave') == noErr)
+        if (GetSoundDescriptionExtension(desc, &extension, siDecompressionParams) == noErr)
         {
             long size = GetHandleSize(extension);
             HLock(extension);
@@ -450,7 +459,7 @@ bool CAudioFileQT::Initialise()
     m_InputFormat.reserved = 0;
 
     m_OutputFormat.flags = 0;
-    m_OutputFormat.format = 'NONE';
+    m_OutputFormat.format = kSoundNotCompressed;
     m_OutputFormat.numChannels = 2;
     m_OutputFormat.sampleSize = 16;
     m_OutputFormat.sampleRate = 44100 << 16;
@@ -463,8 +472,8 @@ bool CAudioFileQT::Initialise()
     if (SoundConverterOpen(&m_InputFormat, &m_OutputFormat, &m_SoundConverter) != noErr)
         return false;
 
-    SoundConverterSetInfo(m_SoundConverter, 'cvbr', (void *)true);
-    OSErr err = SoundConverterSetInfo(m_SoundConverter, 'wave', pAtom);
+    SoundConverterSetInfo(m_SoundConverter, siClientAcceptsVBR, (void *)true);
+    OSErr err = SoundConverterSetInfo(m_SoundConverter, siDecompressionParams, pAtom);
     if (pAtom)
         DisposePtr(pAtom);
     if (err != siUnknownInfoType && err != noErr)
@@ -486,12 +495,11 @@ bool CAudioFileQT::Initialise()
 
     m_FillData.compData.desc = m_InputFormat;
     m_FillData.compData.desc.buffer = (unsigned char *)*m_FillData.hSource;
-    m_FillData.compData.desc.flags = 0x4000;  // kExtendedSoundData
+    m_FillData.compData.desc.flags = kExtendedSoundData;
     m_FillData.compData.recordSize = sizeof(ExtendedSoundComponentData);
-    // kExtendedSoundSampleCountNotValid | kExtendedSoundBufferSizeValid, and kExtendedSoundCommonFrameSizeValid
-    m_FillData.compData.extendedFlags = 3;
+    m_FillData.compData.extendedFlags = kExtendedSoundSampleCountNotValid | kExtendedSoundBufferSizeValid;
     if (m_FillData.isSourceVBR)
-        m_FillData.compData.extendedFlags |= 8;
+        m_FillData.compData.extendedFlags |= kExtendedSoundCommonFrameSizeValid;
     m_FillData.compData.bufferSize = 0;
 
     m_FillBufferUPP = FillBufferDataProc;

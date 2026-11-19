@@ -9,6 +9,7 @@ extern "C" class CAudioEngine AudioEngine;
 
 #include "AEPoliceScannerAudioEntity.h"
 #include "PC/GameAudioEvents.h"
+#include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 #include "AEAudioHardware.h"
@@ -27,6 +28,13 @@ extern "C" class CAudioEngine AudioEngine;
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "AEVehicleAudioEntity.h"
+
+// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
+// AEFrontendAudioEntity.cpp keeps a copy too)
+#define SOUND_FRONT_END 0x1
+#define SOUND_UNCANCELLABLE 0x2
+#define SOUND_REQUEST_UPDATES 0x4
+#define SOUND_UNDUCKABLE 0x100
 
 // the delays and volumes, from this binary: Android has them as constants
 int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
@@ -115,7 +123,7 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
         pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP);
     else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP && pSound->GetBankSlotID() != 37)
     {
-        pSound->SetIndividualEnvironment(4, false);
+        pSound->SetIndividualEnvironment(SOUND_REQUEST_UPDATES, false);
         s_pSound = NULL;
         PlayLoadedDialogue();
     }
@@ -154,8 +162,10 @@ void CAEPoliceScannerAudioEntity::Service()
         if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
         {
             s_fVolumeOffset = CAEVehicleAudioEntity::s_pPlayerAttachedForRadio ? 0.0f : AE_PS_ON_FOOT_VOLUME;
-            AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + AE_PS_CLICK_VOL, 1.0f);
-            AudioEngine.ReportFrontendAudioEvent(47, s_fVolumeOffset + AE_PS_NOISE_VOL, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_CLICK, s_fVolumeOffset + AE_PS_CLICK_VOL,
+                                                 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_START,
+                                                 s_fVolumeOffset + AE_PS_NOISE_VOL, 1.0f);
             s_nPlaybackStartTime = CTimer::GetTimeInMilliseconds() + AE_PS_GAP_AFTER_ON_CLICK_START;
             s_nScannerPlaybackState = AE_PS_WAITING_TO_PLAY_SPEECH;
         }
@@ -260,12 +270,12 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
 
     if (i < 5)
     {
-        float fEventVolume = s_fVolumeOffset + m_pAudioEventVolumes[164];
+        float fEventVolume = s_fVolumeOffset + m_pAudioEventVolumes[AUDIO_EVENT_CRIME_COMMITTED];
 
-        newSound.Initialise(i + 33, s_pCurrentSlots[i].SoundID, this, vFront, fEventVolume, 1.0f, 1.0f, 1.0f, 0, 0,
-                            0.0f, 0);
-        newSound.SetEnvironment(263);
-        newSound.SetAudioEvent(164);
+        newSound.Initialise(i + SND_BANK_SLOT_SCANNER_INSTRUCTION, s_pCurrentSlots[i].SoundID, this, vFront,
+                            fEventVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        newSound.SetEnvironment(SOUND_FRONT_END | SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_UNDUCKABLE);
+        newSound.SetAudioEvent(AUDIO_EVENT_CRIME_COMMITTED);
         newSound.SetClientVariable(i);
 
         s_pSound = AESoundManager.RequestNewSound(&newSound);
@@ -277,8 +287,9 @@ void CAEPoliceScannerAudioEntity::PlayLoadedDialogue()
     }
     else
     {
-        AudioEngine.ReportFrontendAudioEvent(49, s_fVolumeOffset + AE_PS_CLICK_VOL, 1.0f);
-        AudioEngine.ReportFrontendAudioEvent(48, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_CLICK, s_fVolumeOffset + AE_PS_CLICK_VOL,
+                                             1.0f);
+        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_STOP, 0.0f, 1.0f);
 
         if (s_nSectionPlaying == 0)
         {
@@ -298,7 +309,7 @@ void CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue()
 {
     Int16 i;
 
-    AudioEngine.ReportFrontendAudioEvent(48, 0.0f, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_STOP, 0.0f, 1.0f);
 
     s_NextNewScannerDialogueTime = CTimer::GetTimeInMilliseconds() + AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE;
     s_nScannerPlaybackState = AE_PS_IDLE;
