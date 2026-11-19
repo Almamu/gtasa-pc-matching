@@ -168,7 +168,7 @@ void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 
     CWorld::Add(CWorld::Players[nPlayerNum].pPed);
     CWorld::Players[nPlayerNum].pPed->SetShootingAccuracy(100);
-    CWorld::Players[nPlayerNum].PlayerState = 0;
+    CWorld::Players[nPlayerNum].PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
 }
 
 void CPlayerPed::RemovePlayerPed(int32 nPlayerNum)
@@ -262,7 +262,7 @@ CPad *CPlayerPed::GetPadFromPlayer()
 
 Bool8 CPlayerPed::CanPlayerStartMission()
 {
-    if (CGameLogic::GameState == 0 && !CGameLogic::IsCoopGameGoingOn())
+    if (CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING && !CGameLogic::IsCoopGameGoingOn())
     {
         if (IsPedInControl() || GetPedState() == PED_DRIVING)
         {
@@ -640,7 +640,7 @@ void CPlayerPed::SetRealMoveAnim()
 bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
 {
     CPad *pPad = GetPadFromPlayer();
-    int32 slot = CWeaponInfo::GetWeaponInfo(newWeapon, 1)->m_nWeaponSlot;
+    int32 slot = CWeaponInfo::GetWeaponInfo(newWeapon, WEAPONSKILL_STD)->m_nWeaponSlot;
     eWeaponType playersWeapon = m_WeaponSlots[slot].m_eWeaponType;
 
     if (playersWeapon == newWeapon || playersWeapon == WEAPONTYPE_UNARMED)
@@ -1080,9 +1080,9 @@ void CPlayerPed::DisbandPlayerGroup()
     if (NumMembers > 0)
     {
         if (NumMembers <= 1)
-            Say(150, 0, 1.0f, false, false, false);
+            Say(CONTEXT_GLOBAL_ORDER_DISBAND_ONE, 0, 1.0f, false, false, false);
         else
-            Say(149, 0, 1.0f, false, false, false);
+            Say(CONTEXT_GLOBAL_ORDER_DISBAND_MANY, 0, 1.0f, false, false, false);
     }
 
     CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->RemoveAllFollowers(true);
@@ -1090,7 +1090,7 @@ void CPlayerPed::DisbandPlayerGroup()
 
 void CPlayerPed::MakePlayerGroupDisappear()
 {
-    for (Int32 Member = 0; Member < 7; Member++)
+    for (Int32 Member = 0; Member < CPedGroupMembership::LEADER; Member++)
     {
         CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
         if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
@@ -1105,7 +1105,7 @@ void CPlayerPed::MakePlayerGroupDisappear()
 
 void CPlayerPed::MakePlayerGroupReappear()
 {
-    for (Int32 Member = 0; Member < 7; Member++)
+    for (Int32 Member = 0; Member < CPedGroupMembership::LEADER; Member++)
     {
         CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
         if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
@@ -1426,8 +1426,8 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
             fPriority = 0.06f;
         if (CPedGroups::AreInSameGroup(this, pPed))
             fPriority = 0.05f;
-        if (pPed->GetPedIntelligence()->FindTaskActiveByType(1000) ||
-            pPed->GetPedIntelligence()->FindTaskActiveByType(1101))
+        if (pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT) ||
+            pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ARREST_PED))
             fPriority = 0.8f;
         if (pPed->m_nPedFlags.bThisPedIsATargetPriority)
             fPriority = 1.0f;
@@ -1440,7 +1440,7 @@ float CPlayerPed::FindTargetPriority(CEntity *pTarget)
     case ENTITY_TYPE_OBJECT:
     {
         CObject *pObject = (CObject *)pTarget;
-        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != 6)
+        if (pObject->ObjectCreatedBy != MISSION_OBJECT && pObject->ObjectCreatedBy != MISSION_BRAIN_OBJECT)
             fPriority = 0.0f;
         break;
     }
@@ -1900,28 +1900,28 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
                 if (NumInGroup <= 1)
                 {
                     if (FurthestDistance < 3.0f)
-                        Say(156, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_VNEAR_ONE, 0, 1.0f, false, false, false);
                     else if (FurthestDistance < 10.0f)
-                        Say(154, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_NEAR_ONE, 0, 1.0f, false, false, false);
                     else
-                        Say(152, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_FAR_ONE, 0, 1.0f, false, false, false);
                 }
                 else
                 {
                     if (FurthestDistance < 3.0f)
-                        Say(155, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_VNEAR_MANY, 0, 1.0f, false, false, false);
                     else if (FurthestDistance < 10.0f)
-                        Say(153, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_NEAR_MANY, 0, 1.0f, false, false, false);
                     else
-                        Say(151, 0, 1.0f, false, false, false);
+                        Say(CONTEXT_GLOBAL_ORDER_FOLLOW_FAR_MANY, 0, 1.0f, false, false, false);
                 }
             }
             else
             {
                 if (NumInGroup <= 1)
-                    Say(160, 0, 1.0f, false, false, false);
+                    Say(CONTEXT_GLOBAL_ORDER_WAIT_ONE, 0, 1.0f, false, false, false);
                 else
-                    Say(159, 0, 1.0f, false, false, false);
+                    Say(CONTEXT_GLOBAL_ORDER_WAIT_MANY, 0, 1.0f, false, false, false);
             }
         }
     }
@@ -2009,7 +2009,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 {
     if (pCandidate->m_nPedFlags.bDruggedUp)
     {
-        Say(82, 0, 1.0f, false, false, false);
+        Say(CONTEXT_GLOBAL_DRUGGED_IGNORE, 0, 1.0f, false, false, false);
         return;
     }
 
@@ -2022,7 +2022,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
         !CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(pCandidate))
     {
         CAEPedSpeechAudioEntity::SetCJMood(-1, 10000, 1, -1, -1);
-        Say(127, 0, 1.0f, true, false, false);
+        Say(CONTEXT_GLOBAL_JOIN_ME_ASK, 0, 1.0f, true, false, false);
 
         Int32 NumThatCanJoin = CStats::FindMaxNumberOfGroupMembers();
         NumThatCanJoin = MIN(NumThatCanJoin, GetPlayerData()->m_nScriptLimitToGangSize);
@@ -2031,7 +2031,7 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
         if ((CCheat::IsRecruitCheatActive() &&
              CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
-                 7) ||
+                 CPedGroupMembership::LEADER) ||
             (CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
                  NumThatCanJoin &&
              CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() <
@@ -2057,8 +2057,8 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 
             pCandidate->m_nPedFlags.bDrownsInWater = false;
 
-            CStats::IncrementStat(238, 1.0f);
-            CStats::DisplayScriptStatUpdateMessage(true, 336, 1.0f);
+            CStats::IncrementStat(NUMBER_GANG_MEMBERS_RECRUITED, 1.0f);
+            CStats::DisplayScriptStatUpdateMessage(true, GANG_MEMBER_COUNT, 1.0f);
 
             UInt32 Colour = (gaGangColoursR[1] << 24) | (gaGangColoursG[1] << 16) | (gaGangColoursB[1] << 8) | 255;
             Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pCandidate), Colour,
@@ -2071,11 +2071,11 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetMaxSeparation(
                 CPedGroupMembership::ms_fPlayerGroupMaxSeparation);
 
-            pCandidate->Say(126, 2500, 1.0f, true, false, false);
+            pCandidate->Say(CONTEXT_GLOBAL_JOIN_GANG_YES, 2500, 1.0f, true, false, false);
         }
         else
         {
-            pCandidate->Say(125, 2500, 1.0f, true, false, false);
+            pCandidate->Say(CONTEXT_GLOBAL_JOIN_GANG_NO, 2500, 1.0f, true, false, false);
             CEventDontJoinPlayerGroup event(this);
             pCandidate->GetPedIntelligence()->AddEvent(event, false);
         }

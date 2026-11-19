@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 72a400,src/Game/Renderer/weather.cpp,??1CAEWeatherAudioEntity@@QAE@XZ,matching,16,90,,,,
 72a410,src/Game/Renderer/weather.cpp,?IsCloudy@@YA_NF@Z,matching,48,90,,,,
 72a440,src/Game/Renderer/weather.cpp,?IsRainy@@YA_NF@Z,matching,32,90,,,,
-72a460,src/Game/Renderer/weather.cpp,?sub_72A460@@YA_NF@Z,matching,16,90,,,,
+72a460,src/Game/Renderer/weather.cpp,?IsFoggy@@YA_NF@Z,matching,16,90,,,,
 72a470,src/Game/Renderer/weather.cpp,?GetWaterFogIntensityPercent@CTimeCycle@@SAGXZ,matching,16,90,,,,
 72a480,src/Game/Renderer/weather.cpp,?Init@CWeather@@SAXXZ,matching,96,90,,,,
 72a4e0,src/Game/Renderer/weather.cpp,?ForceWeather@CWeather@@SAXF@Z,matching,16,90,,,,

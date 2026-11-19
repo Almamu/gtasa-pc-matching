@@ -423,7 +423,7 @@ void CPopulation::PlaceGangMembers(const ePedType eGangPedType, const int iNoOfG
 
 void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup)
 {
-    if (CGame::currArea == 4)
+    if (CGame::currArea == AREA_MALL)
     {
     const int iOccupation = ChooseCivilianOccupation(false, false, -1, -1, -1, false, true, false, NULL);
     const ePedType pedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType();
@@ -822,7 +822,7 @@ void CPopulation::RemovePedsIfThePoolGetsFull()
 
 void CPopulation::ManageDummy(CDummy *pDummy, const CVector &vecCentre)
 {
-    if (pDummy->GetAreaCode() == CGame::currArea || pDummy->GetAreaCode() == 13)
+    if (pDummy->GetAreaCode() == CGame::currArea || pDummy->GetAreaCode() == AREA_EVERYWHERE)
     {
         if (pDummy->m_nFlags.bIsVisible)
         {
@@ -1025,11 +1025,11 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
                         // takes): written the other way round, jump threading merges this test with line 667's
                         if (CTimer::GetTimeInMilliseconds() > pPed->DontUseSmallerRemovalRange && !bPedIsOnScreen)
                         {
-                            // the camera modes are literals: no enum for them is in the DWARF. The Looking* tests are
-                            // a continuation of the same condition (line 663 starts at the condition's column, 12)
-                            if (TheCamera.Cams[TheCamera.ActiveCam].Mode != 7 &&
-                                TheCamera.Cams[TheCamera.ActiveCam].Mode != 39 &&
-                                TheCamera.Cams[TheCamera.ActiveCam].Mode != 46 &&
+                            // the Looking* tests are a continuation of the same condition (line 663 starts at the
+                            // condition's column, 12)
+                            if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER &&
+                                TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT &&
+                                TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA &&
                                 (!TheCamera.Cams[TheCamera.ActiveCam].LookingLeft) &&
                                 (!TheCamera.Cams[TheCamera.ActiveCam].LookingRight) &&
                                 (!TheCamera.Cams[TheCamera.ActiveCam].LookingBehind))

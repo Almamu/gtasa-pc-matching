@@ -88,8 +88,10 @@ float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 
 // Copies of the current weather types, which their own dynamic initialisers also set (sub_84e7e0, sub_84e7f0). Nothing else
 // reads them.
-Int16 unk_b7cb20 = CWeather::OldWeatherType;
-Int16 unk_b7cb24 = CWeather::NewWeatherType;
+// real name unknown: named from its use in CTimeCycle::CalcColoursForPoint (was unk_b7cb20)
+Int16 CurrentOldWeatherType = CWeather::OldWeatherType;
+// real name unknown: named from its use in CTimeCycle::CalcColoursForPoint (was unk_b7cb24)
+Int16 CurrentNewWeatherType = CWeather::NewWeatherType;
 
 // Read from memory, so not a constant
 Int32 TUNNEL_EXTRA_COLOUR = 9;
@@ -520,8 +522,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     WInt = CWeather::InterpolationValue;
 
-    unk_b7cb20 = CWeather::OldWeatherType;
-    unk_b7cb24 = CWeather::NewWeatherType;
+    CurrentOldWeatherType = CWeather::OldWeatherType;
+    CurrentNewWeatherType = CWeather::NewWeatherType;
 
     if (currentTCB)
     {
@@ -902,9 +904,9 @@ void CTimeCycle::Update()
     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
 }
 
-// FAKEMATCH (#2914): sub_55F450 is written as a free function with its placeholder name: nothing in the
+// FAKEMATCH (#2914): ReturnFloat is written as a free function with an invented name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float sub_55F450(float f)
+float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
 {
     return f;
 }

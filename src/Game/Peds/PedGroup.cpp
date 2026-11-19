@@ -94,9 +94,9 @@ void CPedGroupMembership::RemoveAllFollowers(bool bLeaveMissionPeds)
 
 void CPedGroupMembership::RemoveNFollowers(Int32 N)
 {
-    for (int i = 0; i < 7; i++)
+    for (int i = 0; i < LEADER; i++)
     {
-        if (m_pMembers[i] && N > 0 && m_pMembers[i]->GetCharCreatedBy() != 2)
+        if (m_pMembers[i] && N > 0 && m_pMembers[i]->GetCharCreatedBy() != MISSION_CHAR)
         {
             RemoveMember(i);
             N--;
@@ -167,7 +167,7 @@ void CPedGroupMembership::AddFollower(CPed *pFollower)
     {
         int iSlot = -1;
         int i;
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < LEADER; i++)
         {
             if (m_pMembers[i] == NULL)
             {
@@ -179,7 +179,7 @@ void CPedGroupMembership::AddFollower(CPed *pFollower)
         if (iSlot != -1)
         {
             AddMember(pFollower, iSlot);
-            if (m_pPedGroup->GetGroupCreatedBy() == 0)
+            if (m_pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP)
             {
                 CWeapon *currWeapon = pFollower->GetWeapon();
                 if (currWeapon->GetWeaponType() == WEAPONTYPE_UNARMED)
@@ -261,7 +261,7 @@ int CPedGroupMembership::CountMembers() const
 int CPedGroupMembership::CountMembersExcludingLeader() const
 {
     int iCountResult = 0;
-    for (int i = 0; i < 7; i++)
+    for (int i = 0; i < LEADER; i++)
     {
         if (m_pMembers[i])
             iCountResult++;
@@ -314,7 +314,7 @@ void CPedGroupMembership::AppointNewLeader()
     {
         int i;
         int iSlot = -1;
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < LEADER; i++)
         {
             if (m_pMembers[i])
             {
@@ -634,7 +634,7 @@ CPedGroupIntelligence::CPedGroupIntelligence()
     : m_iDecisionMaker(-1),
       m_iSequenceTaskID(-1)
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         m_pedTaskPairs[i].m_pPed = NULL;
         m_pedTaskPairs[i].m_pTask = NULL;
@@ -665,7 +665,7 @@ void CPedGroupIntelligence::SetGroupDecisionMakerType(const int iDecisionMaker)
 
 void CPedGroupIntelligence::Flush()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         m_pedTaskPairs[i].Flush();
         m_secondaryPedTaskPairs[i].Flush();
@@ -861,7 +861,7 @@ CTask *CPedGroupIntelligence::GetTask(CPed *pPed, const CPedTaskPair *p) const
 {
     CTask *pTask = NULL;
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (p[i].m_pPed == pPed)
         {
@@ -876,7 +876,7 @@ int CPedGroupIntelligence::GetTaskSlot(CPed *pPed, const CPedTaskPair *p) const
 {
     int iSlot = -1;
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (p[i].m_pPed == pPed)
         {
@@ -905,7 +905,7 @@ bool CPedGroupIntelligence::ReportFinishedTask(const CPed *pPed, const CTask &fi
 bool CPedGroupIntelligence::ReportFinishedTask(const CPed *pPed, const CTask &finishedTask, CPedTaskPair *pPedTaskPairs)
 {
     bool bFoundTask = false;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPedTaskPairs[i].m_pPed == pPed && pPedTaskPairs[i].m_pTask &&
             finishedTask.GetTaskType() == pPedTaskPairs[i].m_pTask->GetTaskType())
@@ -984,9 +984,9 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
 {
     const CPedGroupMembership &membership = *m_pPedGroup->GetGroupMembership();
 
-    CPedTaskPair scriptCommandPedTaskPairs[8];
+    CPedTaskPair scriptCommandPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         scriptCommandPedTaskPairs[i].m_pPed = m_scriptCommandPedTaskPairs[i].m_pPed;
         scriptCommandPedTaskPairs[i].m_pTask = m_scriptCommandPedTaskPairs[i].m_pTask;
@@ -999,7 +999,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         }
     }
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (m_scriptCommandPedTaskPairs[i].m_pTask)
         {
@@ -1012,7 +1012,7 @@ void CPedGroupIntelligence::ComputeScriptCommandTasks()
         }
     }
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         m_scriptCommandPedTaskPairs[i].m_pPed = scriptCommandPedTaskPairs[i].m_pPed;
         m_scriptCommandPedTaskPairs[i].m_pTask = scriptCommandPedTaskPairs[i].m_pTask;
@@ -1231,7 +1231,7 @@ void CPedGroupIntelligence::ComputeDefaultTasks(CPed *pPed)
 
 void CPedGroupIntelligence::FlushTasks(CPedTaskPair *a, CPed *pPed)
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPed == NULL || a[i].m_pPed == pPed)
         {
@@ -2591,7 +2591,7 @@ bool CGroupEventHandler::IsKillTaskAppropriate(CPedGroup *pPedGroup, CPed *pOthe
 
     int i;
     const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         CPed *pMember = membership.GetMember(i);
         if (pMember && !pMember->GetWeapon()->IsTypeMelee())
@@ -2603,7 +2603,7 @@ bool CGroupEventHandler::IsKillTaskAppropriate(CPedGroup *pPedGroup, CPed *pOthe
 }
 
 CPedGroup::CPedGroup()
-    : m_iGroupCreatedBy(0)
+    : m_iGroupCreatedBy(RANDOM_GROUP)
 {
     m_membership.SetPedGroup(this);
     m_intelligence.SetPedGroup(this);
@@ -2626,7 +2626,7 @@ void CPedGroup::Flush()
 {
     m_membership.Flush();
     m_intelligence.Flush();
-    SetGroupCreatedBy(0);
+    SetGroupCreatedBy(RANDOM_GROUP);
 }
 
 void CPedGroup::RemoveAllFollowers()
@@ -2767,7 +2767,7 @@ CPed *CPedGroup::GetClosestGroupPed(CPed *pPed, float *retDistSqr)
 
 bool CPedGroup::IsAnyoneUsingCar(const CVehicle &vehicle) const
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         CPed *pMember = m_membership.GetMember(i);
         if (pMember)
@@ -2845,7 +2845,7 @@ int32 CPedGroups::AddGroup()
 {
     int iGroupID = -1;
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         if (!ms_activeGroups[i])
         {
@@ -2868,7 +2868,7 @@ void CPedGroups::RemoveAllFollowersFromGroup(const int iGroupID)
 
 void CPedGroups::Init()
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < MAX_NUM_GROUPS; i++)
     {
         RemoveGroup(i);
         ScriptReferenceIndex[i] = 1;
@@ -2877,7 +2877,7 @@ void CPedGroups::Init()
 
 void CPedGroups::CleanUpForShutDown()
 {
-    for (UInt32 i = 0; i < 8; i++)
+    for (UInt32 i = 0; i < MAX_NUM_GROUPS; i++)
     {
         ms_groups[i].Flush();
     }

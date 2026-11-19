@@ -147,7 +147,7 @@ name,label
 ?ms_rwObjectInstances@CStreaming@@2V?$CLinkList@PAVCEntity@@@@A,_ZN10CStreaming20ms_rwObjectInstancesE
 ?ms_streamingBufferSize@CStreaming@@2HA,_ZN10CStreaming22ms_streamingBufferSizeE
 ?ms_vehiclesLoaded@CStreaming@@2VCLoadedCarGroup@@A,_ZN10CStreaming17ms_vehiclesLoadedE
-?sub_409a90@CStreaming@@SA_NH@Z,sub_409a90
+?IsTxdUsedByRequestedModels@CStreaming@@SA_NH@Z,sub_409a90
 ?timeBeforeNextGangLoad@@3HA,unk_9654d0
 ?timeBeforeNextLoad@@3HA,unk_9654cc
 __local_src_Game_Renderer_streaming_?LastLoadedTaxi@?CA@??StreamOneNewCar@CStreaming@@SAXXZ@4IA,unk_965528

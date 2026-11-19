@@ -60,7 +60,7 @@ name,label
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?num_menus_in_use@CMenuSystem@@0EA,_ZN11CMenuSystem16num_menus_in_useE
-?unk_8cdf1c@@3HA,unk_8cdf1c
+?CrossHairCoronaIndex@@3HA,unk_8cdf1c
 __local_src_Game_Core_player_?$S15@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4IA,unk_b9b8f4
 __local_src_Game_Core_player_?$S16@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4IA,unk_b9b9a0
 __local_src_Game_Core_player_?OldCoors@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4VCVector@@A,unk_b9b994

@@ -26,8 +26,8 @@ name,label
 ?pointIn@@3PAVCVector@@A,pointIn
 ?pointOut@@3PAVCVector@@A,pointOut
 ?someShittyCrash_afterCarBlownUp@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,someShittyCrash_afterCarBlownUp
-?sub_70fae0@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,sub_70fae0
-?sub_710d50@@YA_NABVCRGBA@@@Z,sub_710d50
+?BuildVehicleStencilShadowVolume@@YA_NPAVCStencilShadowObject@@ABVCVector@@@Z,sub_70fae0
+?RenderStencilShadowVolumes@@YA_NABVCRGBA@@@Z,sub_710d50
 ?vecStencilShadowLightDirection@@3URwV3d@@A,unk_8d5244
 _RwIm3DEnd,_Z9RwIm3DEndv
 _RwIm3DRenderIndexedPrimitive,_Z28RwIm3DRenderIndexedPrimitive15RwPrimitiveTypePti

@@ -106,9 +106,9 @@ __local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFrictio
 __local_src_Game_Core_Physical_?TEST_HIT_TREE_FORCE_MULT@?HD@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,unk_8cd7f8
 __local_src_Game_Core_Physical_?aColPoints@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4PAVCColPoint@@A,unk_b73710
 __local_src_Game_Core_Physical_?aColPoints@?1??ProcessCollisionSectorList_SimpleCar@CPhysical@@QAE_NPAVCRepeatSector@@@Z@4PAVCColPoint@@A,unk_b73c98
-__local_src_Game_Core_Physical_?unk_8cd7c8@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c8
-__local_src_Game_Core_Physical_?unk_8cd7cc@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7cc
-__local_src_Game_Core_Physical_?unk_8cd7d0@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d0
+__local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_DOTPROD_A@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7c8
+__local_src_Game_Core_Physical_?TEST_FRICTION_SIDE_LIMIT_DOTPROD_B@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,unk_8cd7cc
+__local_src_Game_Core_Physical_?PHYSICAL_SHIFT_SPEED_DAMP@?1??ProcessShiftSectorList@CPhysical@@QAE_NHH@Z@4MA,unk_8cd7d0
 __local_src_Game_Core_Physical__BIKE_IMPULSE_MULT,unk_863b84
 __local_src_Game_Core_Physical__BIKE_SPEED_LIMIT_MULT,unk_863b80
 __local_src_Game_Core_Physical__BILLS_EXTENSION_LIMIT,unk_863b58

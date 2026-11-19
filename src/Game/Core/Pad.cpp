@@ -1941,7 +1941,7 @@ Int16 CPad::SniperModeLookUpDown(CPed *pPed)
 
 // not in Android's source: from this binary. The stick the ped walks with while aiming in first person, the one
 // SniperModeLookLeftRight doesn't look with, when he may move (or the mouse aims) and isn't attached to anything
-Int16 CPad::sub_540dc0(CPed *pPed)
+Int16 CPad::SniperModeMoveLeftRight(CPed *pPed)
 {
     if (DisablePlayerControls)
         return 0;
@@ -1958,8 +1958,8 @@ Int16 CPad::sub_540dc0(CPed *pPed)
     return Stick;
 }
 
-// as sub_540dc0, for SniperModeLookUpDown's axis
-Int16 CPad::sub_540e20(CPed *pPed)
+// as SniperModeMoveLeftRight, for SniperModeLookUpDown's axis
+Int16 CPad::SniperModeMoveUpDown(CPed *pPed)
 {
     if (DisablePlayerControls)
         return 0;
@@ -1982,28 +1982,28 @@ bool CPad::UserTrackSkipButtonJustPressed()
     return NewState.m_bRadioTrackSkip && !OldState.m_bRadioTrackSkip;
 }
 
-// FAKEMATCH (#2913): nullsub_330 and sub_541A60 are written as free functions with their placeholder names: nothing in
+// FAKEMATCH (#2913): nullsub_330 and ReturnTrue are written as free functions with placeholder and invented names: nothing in
 // the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
 void nullsub_330()
 {
 }
 
-bool sub_541A60()
+bool ReturnTrue() // real name unknown: named from what it does; nothing calls it (was sub_541A60)
 {
     return true;
 }
 
-// FAKEMATCH (#2977): sub_53FB60 and sub_541320 are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
-// nothing in the exe calls them and libGTASA has neither, so their names are placeholders. The first sits between
+// FAKEMATCH (#2977): IsPhaseEnded and GetAverageWeapon are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
+// nothing in the exe calls them and libGTASA has neither, so their names are invented. The first sits between
 // StopShaking and GetPad and says whether the pad's set-up has reached its last step (11, PAD_PHASE_END in Android's
 // Pad.h); the second, after ResetAverageWeapon, is the average weapon's value.
-bool CPad::sub_53FB60()
+bool CPad::IsPhaseEnded()
 {
     return Phase == 11 ? true : false;
 }
 
-Int32 CPad::sub_541320()
+Int32 CPad::GetAverageWeapon()
 {
     return AverageWeapon / AverageEntries;
 }

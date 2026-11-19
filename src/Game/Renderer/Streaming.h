@@ -271,9 +271,12 @@ public:
     static bool DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, int32 memory);
     static bool DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 memory);
     static bool AreAnimsUsedByRequestedModels(int32 index);
-    static bool sub_409a90(int32 txd);
-    static bool sub_40D270(int32 memory);
-    static bool sub_40d2f0(int32 memory);
+    // real name unknown: named from what it does, after AreAnimsUsedByRequestedModels (was sub_409a90)
+    static bool IsTxdUsedByRequestedModels(int32 txd);
+    // real name unknown: named from what it does: removes unreferenced txds until memory is free (was sub_40D270)
+    static bool RemoveUnusedTxds(int32 memory);
+    // real name unknown: named from what it does: removes loaded txds from the least used until memory is free (was sub_40d2f0)
+    static bool RemoveLeastUsedTxds(int32 memory);
     static void RemoveModelsNotVisibleFromCullzone();
     static void RemoveModelsNotVisibleFromCullzoneInSectorList(CPtrList &list);
     static int32 GetCdImageOffset(int32 cdPosn);

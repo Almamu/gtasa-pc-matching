@@ -290,11 +290,11 @@ void CWeather::Update()
 
     // PC writes the 0.0f arm first, as for CloudCoverage above (Android tests it the other way round): cl keeps an
     // if/else's arms in source order, and the original falls into the 0.0f store
-    if (!sub_72A460(OldWeatherType))
+    if (!IsFoggy(OldWeatherType))
         Foggyness_SF = 0.0f;
     else
         Foggyness_SF = 1.0f - InterpolationValue;
-    if (sub_72A460(NewWeatherType))
+    if (IsFoggy(NewWeatherType))
         Foggyness_SF += InterpolationValue;
 
     // the 0.0f arm first again, as Foggyness_SF's

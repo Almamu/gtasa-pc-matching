@@ -72,11 +72,11 @@ RwBool _rwD3D9RasterUnlock(void *unused1, void *rasterIn, RwInt32 unused3);
 
 /* The game's index buffers (RwCam.cpp's range of functions.csv) */
 HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, void **indexBuffer);
-void sub_730d30(void *indexBuffer);
+void gtaD3D9IndexBufferDestroy(void *indexBuffer);
 
 /* The game's textures (also RwCam.cpp's range) */
 HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwUInt32 levels, D3DFORMAT format, void **texture);
-void sub_730b70(void *texture);
+void gtaD3D9TextureDestroy(void *texture);
 
 /* The game's own, in place of the SDK's (d3d9device.obj's, which isn't linked). Its index buffers come from the game */
 RwBool
@@ -115,7 +115,7 @@ _rwD3D9ResourceEntryInstanceDataDestroy(RwResEntry *repEntry)
 
     if (resEntryHeader->indexBuffer != NULL)
     {
-        sub_730d30(resEntryHeader->indexBuffer);
+        gtaD3D9IndexBufferDestroy(resEntryHeader->indexBuffer);
         resEntryHeader->indexBuffer = NULL;
     }
 
@@ -245,8 +245,9 @@ _rwD3D9RasterPluginAttach(void)
 }
 
 /* A D3D format's RwRasterFormat */
+/* real name unknown: not in the RW 3.6 SDK's d3d9raster.obj; named in RenderWare's style from what it does (was sub_4c9e80) */
 static RwUInt32
-sub_4c9e80(D3DFORMAT format)
+rwD3D9GetRasterFormat(D3DFORMAT format)
 {
     return _rwD3D9PixelFormatInfo[format].rasterFormat;
 }
@@ -1528,8 +1529,9 @@ rxD3D9VideoMemoryRasterListAdd(RwRaster *raster)
     VideoMemoryRasters = videoRaster;
 }
 
+/* real name unknown: not in the RW 3.6 SDK's d3d9raster.obj; named in RenderWare's style from what it does, after rxD3D9VideoMemoryRasterListAdd (was sub_4cb560) */
 static void
-sub_4cb560(RwRaster *raster)
+rxD3D9VideoMemoryRasterListRemove(RwRaster *raster)
 {
     _rxD3D9VideoMemoryRaster *videoRaster = VideoMemoryRasters;
     _rxD3D9VideoMemoryRaster *prev = NULL;
@@ -1557,8 +1559,9 @@ sub_4cb560(RwRaster *raster)
     }
 }
 
+/* real name unknown: not in the RW 3.6 SDK's d3d9raster.obj; named in RenderWare's style from what it does, after _rwD3D9VideoMemoryRastersClose (was sub_4cb5b0) */
 static RwBool
-sub_4cb5b0(void)
+_rwD3D9VideoMemoryRastersOpen(void)
 {
     VideoMemoryRastersFreeList = RwFreeListCreate(sizeof(_rxD3D9VideoMemoryRaster), 127, 4,
                                                   rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
@@ -1849,7 +1852,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
             {
                 if (rasExt->palette != NULL)
                 {
-                    sub_4cb560(raster);
+                    rxD3D9VideoMemoryRasterListRemove(raster);
 
                     AddAvailablePaletteIndex(rasExt->palette->globalindex);
 
@@ -1858,7 +1861,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
                 }
                 else if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
                 {
-                    sub_4cb560(raster);
+                    rxD3D9VideoMemoryRasterListRemove(raster);
                 }
 
                 if (rasExt->texture != NULL)
@@ -1873,7 +1876,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
             {
                 if (rasExt->palette != NULL)
                 {
-                    sub_4cb560(raster);
+                    rxD3D9VideoMemoryRasterListRemove(raster);
 
                     AddAvailablePaletteIndex(rasExt->palette->globalindex);
 
@@ -1882,12 +1885,12 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
                 }
                 else if (rasExt->d3dFormat >= D3DFMT_D16_LOCKABLE && rasExt->d3dFormat <= D3DFMT_D16)
                 {
-                    sub_4cb560(raster);
+                    rxD3D9VideoMemoryRasterListRemove(raster);
                 }
 
                 if (rasExt->texture != NULL)
                 {
-                    sub_730b70(rasExt->texture);
+                    gtaD3D9TextureDestroy(rasExt->texture);
                 }
             }
             break;
@@ -1895,7 +1898,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
         case rwRASTERTYPECAMERATEXTURE:
             if (!(raster->cFlags & rwRASTERDONTALLOCATE))
             {
-                sub_4cb560(raster);
+                rxD3D9VideoMemoryRasterListRemove(raster);
 
                 if (rasExt->texture != NULL)
                 {
@@ -1907,7 +1910,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
         case rwRASTERTYPEZBUFFER:
             if (!(raster->cFlags & rwRASTERDONTALLOCATE))
             {
-                sub_4cb560(raster);
+                rxD3D9VideoMemoryRasterListRemove(raster);
 
                 if (rasExt->texture != _RwD3D9DepthStencilSurface && rasExt->texture != NULL)
                 {
@@ -1917,7 +1920,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
             break;
 
         case rwRASTERTYPECAMERA:
-            sub_4cb560(raster);
+            rxD3D9VideoMemoryRasterListRemove(raster);
             break;
 
         default:
@@ -1926,7 +1929,7 @@ _rwD3D9RasterDestroy(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 unused3
     }
     else if (raster->cType == rwRASTERTYPECAMERA)
     {
-        sub_4cb560(raster);
+        rxD3D9VideoMemoryRasterListRemove(raster);
     }
 
     return TRUE;
@@ -2171,8 +2174,9 @@ _rwD3D9CheckAutoMipmapGenCameraCubeTextureFormat(D3DFORMAT format)
     return FALSE;
 }
 
+/* real name unknown: not in the RW 3.6 SDK's d3d9raster.obj; named in RenderWare's style from what it does (was sub_4cc0c0) */
 static RwBool
-sub_4cc0c0(RwBool cube, RwInt32 rasterType, D3DFORMAT format)
+rwD3D9CheckValidRasterTypeFormat(RwBool cube, RwInt32 rasterType, D3DFORMAT format)
 {
     RwBool result = FALSE;
 
@@ -2208,7 +2212,7 @@ sub_4cc0c0(RwBool cube, RwInt32 rasterType, D3DFORMAT format)
 void
 _rwD3D9RasterOpen(void)
 {
-    sub_4cb5b0();
+    _rwD3D9VideoMemoryRastersOpen();
 }
 
 void
@@ -2483,7 +2487,7 @@ _rwD3D9FindCorrectRasterFormat(RwRasterType type, RwInt32 flags)
     case rwRASTERTYPECAMERA:
         if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
         {
-            format = sub_4c9e80(Present.BackBufferFormat);
+            format = rwD3D9GetRasterFormat(Present.BackBufferFormat);
         }
         break;
 
@@ -2533,8 +2537,9 @@ _rwD3D9CheckRasterFormat(void *rasterIn, RwInt32 flags)
    16-bit test's `raster->depth = 16` into the default arm's (`merge tail n=1`, 62 bytes), where the original keeps
    both (docs/symptoms/2026-11-13-1403-a-test-cl-threads-*) */
 /* Sets the raster's type, flags, format and depth from the flags it's created with, if the device has the format */
+/* real name unknown: not in the RW 3.6 SDK's d3d9raster.obj; named in RenderWare's style from what it does (was sub_4cc5c0) */
 static RwBool
-sub_4cc5c0(RwRaster *raster, RwInt32 flags)
+rwD3D9SetRasterFormat(RwRaster *raster, RwInt32 flags)
 {
     RwUInt32 format;
     RwUInt32 pixelFormat;
@@ -2702,9 +2707,9 @@ sub_4cc5c0(RwRaster *raster, RwInt32 flags)
     case rwRASTERTYPECAMERA:
         if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMATDEFAULT)
         {
-            format = sub_4c9e80(Present.BackBufferFormat);
+            format = rwD3D9GetRasterFormat(Present.BackBufferFormat);
         }
-        else if (sub_4c9e80(Present.BackBufferFormat) != format)
+        else if (rwD3D9GetRasterFormat(Present.BackBufferFormat) != format)
         {
             return FALSE;
         }
@@ -3066,7 +3071,7 @@ _rwD3D9RasterCreate(void *unused1 __RWUNUSED__, void *rasterIn, RwInt32 flags)
     rasExt->lockedSurface = NULL;
     rasExt->d3dFormat = D3DFMT_UNKNOWN;
 
-    if (!sub_4cc5c0(raster, flags))
+    if (!rwD3D9SetRasterFormat(raster, flags))
     {
         return FALSE;
     }
@@ -3310,15 +3315,15 @@ _rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
     {
         if (_RwD3D9AdapterInformation.colorDepth > 16)
         {
-            if (sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A8R8G8B8))
+            if (rwD3D9CheckValidRasterTypeFormat(rasExt->cube, raster->cType, D3DFMT_A8R8G8B8))
                 format = rwRASTERFORMAT8888;
             else
-                format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
+                format = rwD3D9CheckValidRasterTypeFormat(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
                                                                                    : rwRASTERFORMAT1555;
         }
         else
         {
-            format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
+            format = rwD3D9CheckValidRasterTypeFormat(rasExt->cube, raster->cType, D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444
                                                                                : rwRASTERFORMAT1555;
         }
     }
@@ -3326,7 +3331,7 @@ _rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
     {
         if (_RwD3D9AdapterInformation.colorDepth > 16)
         {
-            format = sub_4cc0c0(rasExt->cube, raster->cType, D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888
+            format = rwD3D9CheckValidRasterTypeFormat(rasExt->cube, raster->cType, D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888
                                                                                : rwRASTERFORMAT565;
         }
         else

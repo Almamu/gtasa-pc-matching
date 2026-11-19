@@ -109,21 +109,21 @@ float CVehicleAnimGroup::ComputeCriticalBlendTime(const int index)
     case ANIM_VEH_GETIN_REAR_LHS:
     case ANIM_VEH_GETIN_REAR_RHS:
     case ANIM_VEH_GETIN_WINDOW:
-        return m_criticalBlendTimes[0];
+        return m_criticalBlendTimes[GET_IN];
     case ANIM_VEH_JUMPOUT_LHS:
     case ANIM_VEH_JUMPOUT_RHS:
-        return m_criticalBlendTimes[1];
+        return m_criticalBlendTimes[JUMP_OUT];
     case ANIM_VEH_GETOUT_FRONT_LHS:
     case ANIM_VEH_GETOUT_FRONT_RHS:
     case ANIM_VEH_GETOUT_REAR_LHS:
     case ANIM_VEH_GETOUT_REAR_RHS:
-        return m_criticalBlendTimes[2];
+        return m_criticalBlendTimes[GET_OUT];
     case ANIM_VEH_JACKED_LHS:
     case ANIM_VEH_JACKED_RHS:
-        return m_criticalBlendTimes[3];
+        return m_criticalBlendTimes[JACKED_OUT];
     case ANIM_VEH_FALL_OUT_LHS:
     case ANIM_VEH_FALL_OUT_RHS:
-        return m_criticalBlendTimes[4];
+        return m_criticalBlendTimes[FALL_OUT];
     case ANIM_VEH_PULLOUT_LHS:
     case ANIM_VEH_PULLOUT_RHS:
     case ANIM_VEH_PULLOUT_WINDOW:
@@ -153,25 +153,25 @@ CVector CVehicleAnimGroup::ComputeAnimDoorOffsets(const int offsetType)
         int animID;
         switch (offsetType)
         {
-        case 0:
+        case ANIM_OFFSET_GET_IN_FRONT_DOOR:
             animID = ANIM_VEH_GETIN_FRONT_LHS;
             break;
-        case 1:
+        case ANIM_OFFSET_GET_IN_REAR_DOOR:
             animID = ANIM_VEH_GETIN_REAR_LHS;
             break;
-        case 2:
+        case ANIM_OFFSET_GET_IN_WINDOW:
             animID = ANIM_VEH_GETIN_WINDOW;
             break;
-        case 3:
+        case ANIM_OFFSET_GET_OUT_FRONT_DOOR:
             animID = ANIM_VEH_GETOUT_FRONT_LHS;
             break;
-        case 4:
+        case ANIM_OFFSET_GET_OUT_REAR_DOOR:
             animID = ANIM_VEH_GETOUT_REAR_LHS;
             break;
-        case 5:
+        case ANIM_OFFSET_JACKED_LHS:
             animID = ANIM_VEH_JACKED_LHS;
             break;
-        case 6:
+        case ANIM_OFFSET_JACKED_RHS:
             animID = ANIM_VEH_JACKED_RHS;
             break;
         }

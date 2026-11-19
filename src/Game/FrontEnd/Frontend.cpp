@@ -42,9 +42,9 @@
 #include <stdio.h>
 #include <string.h>
 
-// defined in Game.cpp (PC only: no names)
-void sub_7305e0(int32);
-void sub_730740(int32);
+// defined in RwCam.cpp (PC only: invented names)
+void D3DPoolsReleaseTextures(int32);
+void D3DPoolsReleaseIndexBuffers(int32);
 
 // PC only, not in Android: the names are the asm's labels
 class CGamma
@@ -2268,8 +2268,8 @@ void CMenuManager::Process()
         ProcessStreaming(m_field5b);
         UserInput();
         ProcessFileActions();
-        sub_730740(1);
-        sub_7305e0(1);
+        D3DPoolsReleaseIndexBuffers(1);
+        D3DPoolsReleaseTextures(1);
     }
     SwitchMenuOnAndOff();
 }
