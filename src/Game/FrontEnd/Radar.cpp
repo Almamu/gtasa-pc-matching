@@ -37,15 +37,6 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// CZoneInfo's RadarMode (Android's zones.h:40), here and in zones.cpp and gangwars.cpp: in zones.h it moved
-// Init_overlay.cpp's count-fragile cHandlingDataMgr::LoadHandlingData (5bd830; tried for #3410)
-enum
-{
-    RADARMODE_OFF,
-    RADARMODE_ON,
-    RADARMODE_FLASHING,
-};
-
 // in the reverse of the original's .bss order (ba8300-ba86bb), as the precompiled header lays out the last defined
 // first
 UInt16 CRadar::MapLegendCounter;
