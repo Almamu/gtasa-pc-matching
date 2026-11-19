@@ -79,6 +79,7 @@
 #include "../Collision/TempColModels.h"
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
+#include "../Control/replay.h"
 
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -114,14 +115,6 @@ CVector aStdBonePosisions[303] = {
 };
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
-
-// PC's replay, which Android doesn't have (Ropes.cpp declares it the same way)
-class CReplay
-{
-public:
-    static uint8 Mode;
-    static void RecordPedDeleted(CPed *pPed);
-};
 
 void CPed::Initialise()
 {
@@ -601,7 +594,7 @@ void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 an
 // by its negation
 void CPed::SetPedPositionInCar()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CVector vecLocalSeatPosition;
@@ -2199,7 +2192,7 @@ void CPed::SetMoveAnim()
 // PC returns during a replay's playback (Mode 1), which Android doesn't have
 void CPed::CalculateNewOrientation()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (!IsPedInControl())
@@ -2495,7 +2488,7 @@ void CPed::UpdatePosition()
 {
     CVector2D vecChange;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (!GetIsStanding())
