@@ -748,7 +748,7 @@ void CBike::ProcessControl()
     m_nBikeFlags.bPlayerBoost = false;
     m_nVehicleFlags.bRestingOnPhysical = false;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     ProcessCarAlarm();

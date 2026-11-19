@@ -918,7 +918,7 @@ void CFire::ProcessFire()
 // colours, which the shadow uses too
 void CFireManager::Update()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     for (int32 i = 0; i < 60; i++)

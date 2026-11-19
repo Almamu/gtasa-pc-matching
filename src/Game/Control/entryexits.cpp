@@ -48,6 +48,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
+#include "replay.h"
 
 // osw.cpp
 extern "C" int PC_Scratch[16384];
@@ -57,12 +58,6 @@ class C3dMarkers
 public:
     static void PlaceMarkerCone(uint32 id, CVector &posn, float size, uint8 r, uint8 g, uint8 b, uint8 a,
                                 uint16 pulsePeriod, float pulseFraction, int16 rotateRate, bool bCheckZ);
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 class CRenderer
@@ -1217,7 +1212,7 @@ void CEntryExitManager::ResetAreaCodeForVisibleObjects()
 void CEntryExitManager::Update()
 {
     bool bDisabled = CCutsceneMgr::IsCutsceneProcessing() || CPad::GetPad(0)->IsDisabled() ||
-                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == 1 || ms_bDisabled;
+                     CGameLogic::IsCoopGameGoingOn() || CReplay::Mode == REPLAY_MODE_PLAYBACK || ms_bDisabled;
 
     if (ms_exitEnterState == EE_DOING_NOTHING)
     {

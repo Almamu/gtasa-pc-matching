@@ -921,7 +921,7 @@ void CEntity::PreRender()
         else if (m_nModelIndex == 345)  // the missile
         {
             // PC only: nothing during a replay's playback
-            if (CReplay::Mode != 1)
+            if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
             {
                 CVector TempCoors = GetPosition();
                 float I = (CGeneral::GetRandomNumber() & 15) * 0.0625f;

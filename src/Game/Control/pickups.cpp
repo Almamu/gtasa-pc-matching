@@ -608,7 +608,7 @@ void CPickups::Update()
 {
     Int32 Batch, Index;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     Batch = CTimer::m_FrameCounter % 32;
