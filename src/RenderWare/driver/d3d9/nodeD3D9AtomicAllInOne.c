@@ -361,7 +361,8 @@ D3D9AtomicAllInOnePipelineInit(RxPipelineNode *node)
    of the same "Count the streams" loop (`i = 0; while (declaration[i].Type != D3DDECLTYPE_UNUSED) ... i++;`) gives
    the SDK object's lea after the first test (VC6's strength-reduced pointer starts in the rotated loop's preheader),
    and with it geometry's plain argument to _rpD3D9AddDynamicGeometry matches too (no volatile reload). Left: the
-   clamp's zero order (`startMorphTarget = 0; endMorphTarget = 0;` still differs). */
+   clamp's zero order (`startMorphTarget = 0; endMorphTarget = 0;` still differs). (fm6, 2026-11-19) The clamp's
+   end-first order is the bytes', written as RW's chained zero, with no tag left. */
 /* (rwsdk3, 2026-11-13) rpworld.lib's object equals the exe (sdk-vs-exe 1 is a relocation operand). The managed
    buffer's creation now comes first, as in the SDK object, with the stream's kind worked out into a managed flag first
    and the flag tested again to pick the call (#2294's tested-twice form; a chain of else-ifs setting it is the same):
@@ -747,7 +748,9 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
 
         if (startMorphTarget >= geometry->numMorphTargets || endMorphTarget >= geometry->numMorphTargets)
         {
-            /* FAKEMATCH (#2805): the SDK object zeroes the end before the start here */
+            /* The SDK object zeroes the end (ecx) before the start (edx) here, which the chained assignment gives,
+               as RW writes paired zeroes (RwCameraCreate's viewOffset, in bacamera.c and Android's bacamera.cpp:631).
+               Two statements, end first, match as well; start first doesn't (fm6) */
             startMorphTarget = endMorphTarget = 0;
         }
 
