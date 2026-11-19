@@ -118,7 +118,7 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                 // Here the frame wants the extra reference to Range and Distance (Range below
                                 // Multiplier, Distance below the deltas), and cl merges the two into the one ahead of the
                                 // jump (docs/symptoms/2026-11-13-0710-code-cl-merges-*)
-                                LightMult *= Distance / Range;
+                                LightMult = CMaths::MultNorm(LightMult, Distance / Range);
                             }
                             else
                             {
@@ -146,18 +146,24 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                     if (aLights[Light].Type == PLTYPE_DIRECTIONAL &&
                                         aLights[Light].pCastingEntity != pEntity)
                                     {
-                                        DotPr = CMaths::MultNorm(DirX, aLights[Light].Dir.x) +
-                                                CMaths::MultNorm(DirY, aLights[Light].Dir.y) +
-                                                CMaths::MultNorm(DirZ, aLights[Light].Dir.z);
-                                        Multiplier *= CMaths::Max(0.0f, (-DotPr - 0.5f) * 2.0f);
+                                        // libGTASA's DotPr has no location: the negation folds into the subtraction
+                                        // below, and only with `-(` do 223's columns (66, 69) and 224's (97) put both
+                                        // statements at one column. Line 224 inlines MultNorm(x, 2.0f), Max(0.0f, x)
+                                        // and MultNorm(Multiplier, x), the order their parameters' locations give.
+                                        DotPr = -(CMaths::MultNorm(DirX, aLights[Light].Dir.x) +
+                                                  CMaths::MultNorm(DirY, aLights[Light].Dir.y) +
+                                                  CMaths::MultNorm(DirZ, aLights[Light].Dir.z));
+                                        Multiplier = CMaths::MultNorm(
+                                            Multiplier, CMaths::Max(0.0f, CMaths::MultNorm(DotPr - 0.5f, 2.0f)));
                                     }
 
                                     if (Multiplier > 0.0f)
                                     {
+                                        // The colour is MultNorm's first argument: libGTASA's `a` holds it (231-233)
                                         AddAnExtraDirectionalLight(Scene.world, DirX, DirY, DirZ,
-                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Red),
-                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Green),
-                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Blue));
+                                                                   CMaths::MultNorm(aLights[Light].Red, Multiplier),
+                                                                   CMaths::MultNorm(aLights[Light].Green, Multiplier),
+                                                                   CMaths::MultNorm(aLights[Light].Blue, Multiplier));
                                     }
                                 }
                             }
