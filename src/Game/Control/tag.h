@@ -14,6 +14,8 @@ class CVector;
 // FAKEMATCH (#3443): a numbering pad. libGTASA has gpTagMaterialPipe as tag.cpp's file static with no header
 // declaration; this one, and the definition not being static, only keep Stats.cpp's ConstructStatLine (55a780), which
 // counts this header's symbols, as it is
+// (m65, 2026-11-19, on 6557b10d2 with #3442) Without it 55a780 moves alone and with AE_SOUND_*'s 4 or eFiringTasks' 8
+// (each of which moves Camera.cpp anyway); no other pending real move reaches Stats.cpp's unit
 extern RxPipeline *gpTagMaterialPipe;
 
 class CTagManager
