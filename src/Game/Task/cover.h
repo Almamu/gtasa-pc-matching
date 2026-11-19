@@ -44,7 +44,12 @@ public:
 class CCover
 {
 public:
-    static CCoverPoint m_aPoints[100];
+    // the DWARF's anonymous enum in CCover (cover.h:60)
+    enum
+    {
+        NUM_COVERPOINTS = 100,
+    };
+    static CCoverPoint m_aPoints[NUM_COVERPOINTS];
     static Int32 m_NumPoints;
     static CPtrListDoubleLink m_ListOfProcessedBuildings;
     static bool bRenderCoverPoints;

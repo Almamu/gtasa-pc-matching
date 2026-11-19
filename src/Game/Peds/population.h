@@ -12,6 +12,16 @@ class CPed;
 class CVehicle;
 class CVector;
 
+// The DWARF's anonymous enum (population.h:44), as Android's population.h has it: the world zone a ped group's
+// models are read for (CPopulation::GetNumPedsInGroup, GetPedGroupPed)
+enum
+{
+    POP_WORLD_ZONE_DEFAULT,
+    POP_WORLD_ZONE_SF,
+    POP_WORLD_ZONE_VEGAS,
+    POP_WORLD_ZONES,
+};
+
 // The DWARF's anonymous enum (population.h:62): a ped model's race (CPopulation::FindPedRaceFromName)
 enum
 {

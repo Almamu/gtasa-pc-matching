@@ -20,7 +20,7 @@
 #include "../Buildings/Building.h"
 #include "../Control/replay.h"
 
-CCoverPoint CCover::m_aPoints[100];
+CCoverPoint CCover::m_aPoints[NUM_COVERPOINTS];
 Int32 CCover::m_NumPoints;
 CPtrListDoubleLink CCover::m_ListOfProcessedBuildings;
 bool CCover::bRenderCoverPoints;
@@ -32,7 +32,7 @@ void CCover::Init()
     m_NumPoints = 0;
     m_ListOfProcessedBuildings.Flush();
 
-    for (Int32 C = 0; C < 100; C++)
+    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         m_aPoints[C].m_Type = COVTYPE_NONE;
     }
@@ -47,7 +47,7 @@ void CCover::Update()
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
-    for (Int32 C = 0; C < 100; C++)
+    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         switch (m_aPoints[C].m_Type)
         {
@@ -192,10 +192,10 @@ void CCover::Update()
 
 void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 Usage, UInt8 CoverDir)
 {
-    if (m_NumPoints >= 100)
+    if (m_NumPoints >= NUM_COVERPOINTS)
         return;
 
-    for (Int32 C = 0; C < 100; C++)
+    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         if (m_aPoints[C].m_Type == Type)
         {
@@ -270,7 +270,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
 
 void CCover::RemoveCoverPointsForThisEntity(CEntity *pEntity)
 {
-    for (Int32 C = 0; C < 100; C++)
+    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         if (m_aPoints[C].m_Type != COVTYPE_NONE)
         {
@@ -431,7 +431,7 @@ CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, 
     float Distance_PedToTarget;
     float Distance_PointToTarget;
 
-    for (Int32 C = 0; C < 100; C++)
+    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         RemoveCoverPointIfEntityLost(&m_aPoints[C]);
 

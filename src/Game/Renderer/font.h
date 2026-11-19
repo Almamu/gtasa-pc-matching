@@ -4,6 +4,14 @@
 #include "../Core/dma.h"
 #include "color.h"
 
+// The DWARF's anonymous enum (font.h:24), as Android's font.h has it: the sub-font CFontDetails::ExtraFont selects
+enum
+{
+    SUBFONT_NOT_USED,
+    SUBFONT_STANDARD,
+    SUBFONT_LETTERS_ONLY,
+};
+
 // The DWARF's anonymous enums (font.h:141 and font.h:155): CFont::SetFontStyle's styles (FO_FONT_STYLE_JAPAN is the
 // same style as SPACEAGE) and CFont::SetOrientation's alignments
 enum
