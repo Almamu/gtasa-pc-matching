@@ -460,14 +460,14 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
             }
             case VEHICLE_SHADOW_HELI:
                 pShadowTexture = gpShadowHeliTex;
-                if (pVehicle == FindPlayerVehicle(-1, false))
+                if (pVehicle == FindPlayerVehicle())
                     ShadowDepth = 50.0f;
                 break;
             case VEHICLE_SHADOW_PLANE:
             case VEHICLE_SHADOW_HUGEPLANE:
                 pShadowTexture = gpShadowBaronTex;
                 ShadowStrength = CTimeCycle::GetShadowStrength();
-                if (pVehicle == FindPlayerVehicle(-1, false))
+                if (pVehicle == FindPlayerVehicle())
                     ShadowDepth = 50.0f;
                 break;
             case VEHICLE_SHADOW_RCBARON:
@@ -531,7 +531,7 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
             if (pVehicle->m_nVehicleFlags.bIsRCVehicle)
                 bIsPlayerVehicle = true;
             else
-                bIsPlayerVehicle = (pVehicle == FindPlayerVehicle(-1, false));
+                bIsPlayerVehicle = (pVehicle == FindPlayerVehicle());
 
             if (pVehicle->m_vecMoveSpeed.Magnitude() * CTimer::GetTimeStep() > 0.1f || bIsPlayerVehicle)
             {
@@ -602,11 +602,11 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture
                 Blue = Blue * Strength;
             }
 
-            if (pCar->m_vecMoveSpeed.Magnitude() * CTimer::ms_fTimeStep > 0.4f || pCar == FindPlayerVehicle(-1, false))
+            if (pCar->m_vecMoveSpeed.Magnitude() * CTimer::ms_fTimeStep > 0.4f || pCar == FindPlayerVehicle())
             {
                 StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY, SideX, SideY,
                                         128, Red, Green, Blue, 6.0f, false, 1.0f, NULL,
-                                        pCar == FindPlayerVehicle(-1, false));
+                                        pCar == FindPlayerVehicle());
             }
             else
             {
@@ -629,7 +629,7 @@ void CShadows::StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX,
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
     if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR)
     {
-        CEntity *pPlayer = FindPlayerPed(-1);
+        CEntity *pPlayer = FindPlayerPed();
         bool bIsPlayer = pPlayer == pPed;
         // the original compares again here rather than testing bIsPlayer
         if (pPed == pPlayer || TheCamera.IsSphereVisible(pPed->GetPosition(), 2.0f))
@@ -669,7 +669,7 @@ void CShadows::StoreRealTimeShadow(CPhysical *pPhysical, float ShadowDisplacemen
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
                     (ShadowPos.y - TheCamera.GetPosition().y) * (ShadowPos.y - TheCamera.GetPosition().y);
     if (DistSqr < MAX_DISTANCE_PED_SHADOWS_SQR &&
-        (pPhysical == FindPlayerPed(-1) || TheCamera.IsSphereVisible(ShadowPos, 2.0f)))
+        (pPhysical == FindPlayerPed() || TheCamera.IsSphereVisible(ShadowPos, 2.0f)))
     {
         float Dist = CMaths::Sqrt(DistSqr);
         Int16 ShadowStrength;
@@ -2177,7 +2177,7 @@ void CShadows::RenderExtraPlayerShadows()
     if (CTimeCycle::GetLightShadowStrength() == 0)
         return;
 
-    CVehicle *pCar = FindPlayerVehicle(-1, false);
+    CVehicle *pCar = FindPlayerVehicle();
     if (!pCar || pCar->GetModelIndex() == MODEL_RCBANDIT || pCar->GetVehicleAppearance() == APR_BIKE)
         return;
     if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || pCar->GetBaseVehicleType() == VEHICLE_TYPE_FAKE_PLANE ||
@@ -2191,7 +2191,7 @@ void CShadows::RenderExtraPlayerShadows()
             if (CPointLights::aLights[Light].Red != 0.0f || CPointLights::aLights[Light].Green != 0.0f ||
                 CPointLights::aLights[Light].Blue != 0.0f)
             {
-                CVector Diff = CPointLights::aLights[Light].Coors - FindPlayerCoors(-1);
+                CVector Diff = CPointLights::aLights[Light].Coors - FindPlayerCoors();
                 const float Distance = Diff.Magnitude();
                 if (Distance < CPointLights::aLights[Light].Range)
                 {
@@ -2205,7 +2205,7 @@ void CShadows::RenderExtraPlayerShadows()
 
                     Diff *= 1.0f / Distance;
 
-                    CVector ShadowPos = FindPlayerVehicle(-1, false)->GetPosition();
+                    CVector ShadowPos = FindPlayerVehicle()->GetPosition();
                     ShadowPos.x -= Diff.x * 1.2f;
                     ShadowPos.y -= Diff.y * 1.2f;
 

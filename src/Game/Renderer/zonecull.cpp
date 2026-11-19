@@ -110,7 +110,7 @@ CMirrorAttributeZone *CCullZones::FindMirrorAttributesForCoors(CVector TestCoors
 CAttributeZone *CCullZones::FindZoneWithStairsAttributeForPlayer()
 {
     Int32 Zone;
-    CVector TestCoors = FindPlayerCoors(-1);
+    CVector TestCoors = FindPlayerCoors();
 
     for (Zone = 0; Zone < NumAttributeZones; Zone++)
     {
@@ -275,15 +275,15 @@ void CCullZones::Update()
         break;
 
     case 6:
-        TestCoors = FindPlayerCoors(-1);
+        TestCoors = FindPlayerCoors();
 
         CurrentFlags_Player = FindAttributesForCoors(TestCoors);
 
         if (!bMilitaryZonesDisabled && (CurrentFlags_Player & 0x1000))
         {
-            if (FindPlayerPed(-1)->IsAlive())
+            if (FindPlayerPed()->IsAlive())
             {
-                FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL5);
+                FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL5);
             }
         }
         break;
