@@ -17,6 +17,10 @@
 #include <math.h>
 #include <stdlib.h>
 
+// a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
+// multiply) at one column: a macro (#2777). real name unknown: named from what it does
+#define FX_DIV64(x) ((x) / 64.0f)
+
 // FAKEMATCH (#2103): Android declares it in Camera.h without a body, and this file emits PC's
 // copy (4a13a0, with CMatrix::GetTranslate const's at 4a1390 through it); a body in Camera.h costs two header symbols
 // in every count-fragile file, Camera.cpp's among them, so it's here (copies13)
@@ -1087,8 +1091,8 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     float rateMult = m_fxSysPtr->m_rateMult_ui16 / 1000.0f;
 
     float fadeRatio;
-    float lodStart = ((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16 / 64.0f;
-    float lodEnd = ((FxEmitterBP_c *)m_bpPtr)->m_lodEnd_ui16 / 64.0f;
+    float lodStart = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16);
+    float lodEnd = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodEnd_ui16);
 
     if (m_fxSysPtr->m_distToCam < lodStart)
     {
