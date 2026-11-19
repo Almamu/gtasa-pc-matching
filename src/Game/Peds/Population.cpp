@@ -363,11 +363,11 @@ void CPopulation::DealWithZoneChange(eLevelName OldLevel, eLevelName NewLevel, b
 float CPopulation::PedCreationDistMultiplier()
 {
     float Mult;
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
         Mult = CMaths::Sqrt(
-            FindPlayerVehicle(-1, false)->GetMoveSpeed().x * FindPlayerVehicle(-1, false)->GetMoveSpeed().x +
-            FindPlayerVehicle(-1, false)->GetMoveSpeed().y * FindPlayerVehicle(-1, false)->GetMoveSpeed().y) - 0.1f + 1.0f;
+            FindPlayerVehicle()->GetMoveSpeed().x * FindPlayerVehicle()->GetMoveSpeed().x +
+            FindPlayerVehicle()->GetMoveSpeed().y * FindPlayerVehicle()->GetMoveSpeed().y) - 0.1f + 1.0f;
         if (1.0f > Mult)
             return 1.0f;
         if (1.5f < Mult)
@@ -1977,7 +1977,7 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
 
         if (CCheat::IsCheatActive(CCheat::LOVECONQUERSALL_CHEAT) && PedType == PEDTYPE_PROSTITUTE)
         {
-            CEventSexyPed event(FindPlayerPed(-1));
+            CEventSexyPed event(FindPlayerPed());
             event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED);
             pPed->GetPedIntelligence()->AddEvent(event, false);
             eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(10, 14);
@@ -2039,7 +2039,7 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
     const float fRadius = 1.5f;
     if (TheCamera.IsSphereVisible(vManPos, fRadius))
     {
-        if ((vManPos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
             return;
     }
 
@@ -2140,7 +2140,7 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
 
     SpawnCoors.z += 1.0f;
 
-    switch (FindPlayerPed(-1)->GetWantedLevel())
+    switch (FindPlayerPed()->GetWantedLevel())
     {
     case WANTED_LEVEL1:
         NumberCopPeds = 1;
@@ -2242,13 +2242,13 @@ void CPopulation::CreateWaitingCoppers(CVector SpawnCoors, float SpawnOrientatio
                         pPed->SetHeading(PedOrientation);
                         CWorld::Add(pPed);
 
-                        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+                        if (FindPlayerPed()->GetWantedLevel() > 1)
                         {
                             pPed->GiveWeapon(WEAPONTYPE_PISTOL, 30000, true);
                             pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
                         }
 
-                        CPed *pTargetPed = FindPlayerPed(-1);
+                        CPed *pTargetPed = FindPlayerPed();
                         CTaskComplexKillPedOnFoot *pTask = new CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 2);
                         pTask->SetAimImmediate(true);
                         pTask->SetWaitForPlayerToBeSafe(true);
@@ -2272,7 +2272,7 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
     CVector vecDriverPosition;
     int32 defaultPed = 7;
     int door = -1;
-    CVector posn = FindPlayerCoors(-1);
+    CVector posn = FindPlayerCoors();
 
     vecDriverPosition = pVehicle->GetPosition();
 
@@ -2380,7 +2380,7 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
     const float fRadius = 2.0f;
     if (TheCamera.IsSphereVisible(vPedPos, fRadius))
     {
-        if ((vPedPos - FindPlayerPed(-1)->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+        if ((vPedPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
             return NULL;
     }
 
@@ -2560,7 +2560,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
 
         bResult = ThePaths.GeneratePedCreationCoors(
             PlayerPos.x, PlayerPos.y, fMinR, fMaxR, fMinRClose, fMaxRClose, &vecResult, &FromNode, &ToNode, &fFraction,
-            NewPedType == PEDTYPE_COP && FindPlayerWanted(-1)->m_WantedLevel > 0, NULL);
+            NewPedType == PEDTYPE_COP && FindPlayerWanted()->m_WantedLevel > 0, NULL);
 
         if (!bResult)
             return bMorePedsNeeded;
@@ -2775,7 +2775,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                         if (CGeneral::GetRandomNumber() & 3)
                         {
                             CTaskComplexWander *pTaskWander =
-                                new CTaskComplexWanderCriminal(6, CGeneral::GetRandomNumberInRange(0, 8), true);
+                                new CTaskComplexWanderCriminal(6, CGeneral::GetRandomNumberInRange(0, 8));
                             pThisPed->GetPedIntelligence()->AddTaskDefault(pTaskWander, false);
                         }
                         else if (NewPedType != PEDTYPE_COP)

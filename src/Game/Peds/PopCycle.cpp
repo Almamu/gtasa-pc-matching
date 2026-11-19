@@ -470,7 +470,7 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
 
     if (CTheScripts::IsPlayerOnAMission())
     {
-        CPlayerPed *pPlayer = FindPlayerPed(-1);
+        CPlayerPed *pPlayer = FindPlayerPed();
         if (pPlayer)
         {
             if (pPlayer->m_nPedFlags.bInVehicle && pPlayer->m_pMyVehicle)
