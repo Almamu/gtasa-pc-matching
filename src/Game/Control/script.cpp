@@ -99,25 +99,6 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
-typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
-
-static ScriptFunction processCommandFuncs[] = {
-    &CRunningScript::ProcessCommands0To99,      &CRunningScript::ProcessCommands100To199,
-    &CRunningScript::ProcessCommands200To299,   &CRunningScript::ProcessCommands300To399,
-    &CRunningScript::ProcessCommands400To499,   &CRunningScript::ProcessCommands500To599,
-    &CRunningScript::ProcessCommands600To699,   &CRunningScript::ProcessCommands700To799,
-    &CRunningScript::ProcessCommands800To899,   &CRunningScript::ProcessCommands900To999,
-    &CRunningScript::ProcessCommands1000To1099, &CRunningScript::ProcessCommands1100To1199,
-    &CRunningScript::ProcessCommands1200To1299, &CRunningScript::ProcessCommands1300To1399,
-    &CRunningScript::ProcessCommands1400To1499, &CRunningScript::ProcessCommands1500To1599,
-    &CRunningScript::ProcessCommands1600To1699, &CRunningScript::ProcessCommands1700To1799,
-    &CRunningScript::ProcessCommands1800To1899, &CRunningScript::ProcessCommands1900To1999,
-    &CRunningScript::ProcessCommands2000To2099, &CRunningScript::ProcessCommands2100To2199,
-    &CRunningScript::ProcessCommands2200To2299, &CRunningScript::ProcessCommands2300To2399,
-    &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
-    &CRunningScript::ProcessCommands2600To2699,
-};
-
 // in Android's order, which the precompiled header lays out reversed (a43c78-a90834): the ones whose structs hold a
 // CVector emit their implicit constructors' copies (stuck_car_data 463730, script_sphere_struct 463740,
 // script_searchlight_struct 463790, CStuckCarCheck 4652a0), the initialisers folding away
@@ -2290,6 +2271,24 @@ Bool8 CRunningScript::Process()
 
 Int8 CRunningScript::ProcessOneCommand()
 {
+    // the type and the table, declared here as libGTASA's DWARF has them (script.cpp:4547-4548)
+    typedef Int8 (CRunningScript::*ScriptFunction)(Int32);
+    static ScriptFunction processCommandFuncs[] = {
+        &CRunningScript::ProcessCommands0To99,      &CRunningScript::ProcessCommands100To199,
+        &CRunningScript::ProcessCommands200To299,   &CRunningScript::ProcessCommands300To399,
+        &CRunningScript::ProcessCommands400To499,   &CRunningScript::ProcessCommands500To599,
+        &CRunningScript::ProcessCommands600To699,   &CRunningScript::ProcessCommands700To799,
+        &CRunningScript::ProcessCommands800To899,   &CRunningScript::ProcessCommands900To999,
+        &CRunningScript::ProcessCommands1000To1099, &CRunningScript::ProcessCommands1100To1199,
+        &CRunningScript::ProcessCommands1200To1299, &CRunningScript::ProcessCommands1300To1399,
+        &CRunningScript::ProcessCommands1400To1499, &CRunningScript::ProcessCommands1500To1599,
+        &CRunningScript::ProcessCommands1600To1699, &CRunningScript::ProcessCommands1700To1799,
+        &CRunningScript::ProcessCommands1800To1899, &CRunningScript::ProcessCommands1900To1999,
+        &CRunningScript::ProcessCommands2000To2099, &CRunningScript::ProcessCommands2100To2199,
+        &CRunningScript::ProcessCommands2200To2299, &CRunningScript::ProcessCommands2300To2399,
+        &CRunningScript::ProcessCommands2400To2499, &CRunningScript::ProcessCommands2500To2599,
+        &CRunningScript::ProcessCommands2600To2699,
+    };
     Int16 CurrentCommand;
     ScriptFunction fn;
 

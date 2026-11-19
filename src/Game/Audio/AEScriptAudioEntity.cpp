@@ -155,10 +155,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
                     fOldFrequencyScaling = pSound->GetRelativeFrequency();
                     if (fOldFrequencyScaling > 0.0f)
-                        {
-                        float fNewFrequencyScaling = fOldFrequencyScaling - 0.001f;
-                        pSound->SetRelativeFrequency(0.0f > fNewFrequencyScaling ? 0.0f : fNewFrequencyScaling);
-                    }
+                        pSound->SetRelativeFrequency(MAX(0.0f, fOldFrequencyScaling - 0.001f));
                 }
 
                 if (CurrentTimeMs > m_nLastMiniGameLoopTriggerTimeMs + 4800 && !m_bMiniGameOneShotTriggered)
