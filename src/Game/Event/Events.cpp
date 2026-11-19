@@ -785,9 +785,8 @@ bool CEventObjectCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    if (-fDot > ms_fStraightAheadDotProduct)
-        return true;
-    return false;
+    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
+    return bIsHeadOnCollision;
 }
 
 bool CEventObjectCollision::TakesPriorityOver(const CEvent &otherEvent) const
@@ -853,9 +852,8 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    if (-fDot > ms_fStraightAheadDotProduct)
-        return true;
-    return false;
+    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
+    return bIsHeadOnCollision;
 }
 
 CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *pDraggingPed, const bool bIsDriver)
