@@ -46,6 +46,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
+#include "../Core/ModelIds.h"
 
 bool SayJacked(CPed *pJackee, CVehicle *pVehicle, uint32 StartTimeDelay);
 bool SayJacking(CPed *pJacker, CPed *pJackee, CVehicle *pVehicle, uint32 StartTimeDelay);
@@ -542,7 +543,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside()
     if (m_bHasSetCanPlayerExitCarFlag)
     {
         m_bHasSetCanPlayerExitCarFlag = false;
-        FindPlayerPed(-1)->m_nPedFlags.bCanExitCar = true;
+        FindPlayerPed()->m_nPedFlags.bCanExitCar = true;
     }
 }
 
@@ -562,7 +563,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed *pPed, const int iPri
         if (m_bHasSetCanPlayerExitCarFlag)
         {
             m_bHasSetCanPlayerExitCarFlag = false;
-            FindPlayerPed(-1)->m_nPedFlags.bCanExitCar = true;
+            FindPlayerPed()->m_nPedFlags.bCanExitCar = true;
         }
         return true;
     }
@@ -1513,7 +1514,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(CPed *pPed)
     if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
     {
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed(-1));
+        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
     }
     int32 iSeat;
     if (m_pTargetVehicle->m_nVehicleFlags.bIsBus)
@@ -1632,7 +1633,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
     if (pPed->IsPlayer() && !m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer)
     {
         m_pTargetVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
-        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed(-1));
+        CCrime::ReportCrime(CRIME_STEAL_CAR, m_pTargetVehicle, FindPlayerPed());
     }
     pPed->UpdateStatEnteringVehicle();
     pPed->SetMoveState(PEDMOVE_NONE);
@@ -1659,7 +1660,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
     CCarEnterExit::RemoveGetInAnims(*pPed);
     CCarEnterExit::AddInCarAnim(*m_pTargetVehicle, pPed, true);
     pPed->RemoveWeaponWhenEnteringVehicle(0);
-    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != 431)  // the bus model
+    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != MODEL_BUS)  // the bus model
         pPed->m_nPedFlags.bRenderPedInCar = false;
     else
         pPed->m_nPedFlags.bRenderPedInCar = true;

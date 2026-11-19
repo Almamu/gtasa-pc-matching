@@ -1169,7 +1169,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed *pPed, CVector &vec)
 
     CMatrix matTestPoint;
 
-    if (pPed == FindPlayerPed(-1) && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
+    if (pPed == FindPlayerPed() && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
         CGlass::BreakGlassPhysically(vec, currentCombo.aRadius[m_nCurrentMove]);
 
     CEntity **ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
@@ -1714,7 +1714,7 @@ void CTaskSimpleUseGun::AbortIK(CPed *pPed)
     if (m_lookIkInUse)
     {
         if (g_ikChainMan.IsLooking(pPed))
-            g_ikChainMan.AbortLookAt(pPed, 250);
+            g_ikChainMan.AbortLookAt(pPed);
         m_lookIkInUse = false;
     }
     pPed->m_ik.ClearFlag(PEDIK_EVERYTHING_USED);
@@ -4675,7 +4675,7 @@ CTask *CTaskComplexKillPedFromBoat::ControlSubTask(CPed *pPed)
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetPed && m_pTargetPed->IsPlayer() &&
-            FindPlayerWanted(-1)->m_WantedLevel != WANTED_CLEAN &&
+            FindPlayerWanted()->m_WantedLevel != WANTED_CLEAN &&
             m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             pReturnTask = new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, CTaskComplexKillPedOnFoot::NO_DUCKING, 0, 0,
                                                         CTaskComplexKillPedOnFoot::COMPETENCE_AVERAGE);
@@ -4694,7 +4694,7 @@ CTask *CTaskComplexKillPedFromBoat::ControlSubTask(CPed *pPed)
                                        false, false);
         }
         if (pPed->GetPedType() == PEDTYPE_COP && m_pTargetPed && m_pTargetPed->IsPlayer() &&
-            FindPlayerWanted(-1)->m_WantedLevel == WANTED_CLEAN &&
+            FindPlayerWanted()->m_WantedLevel == WANTED_CLEAN &&
             m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             pReturnTask = new CTaskSimpleStandStill(0, true, false, 8.0f);
         break;
@@ -4881,7 +4881,7 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
         newTaskType = CTaskTypes::TASK_FINISHED;
     else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_PAUSE)
     {
-        if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe && !FindPlayerWanted(-1)->m_EverybodyBackOff)
+        if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe && !FindPlayerWanted()->m_EverybodyBackOff)
         {
             CTaskSimplePause *pTaskPause = (CTaskSimplePause *)m_pSubTask;
             pTaskPause->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
@@ -4921,7 +4921,7 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
                 else if (m_pTargetPed->IsPlayer() &&
                          (m_pTargetPed->GetPlayerWanted()->m_EverybodyBackOff ||
                           (pPed->GetPedType() == PEDTYPE_COP && ((CCopPed *)pPed)->m_bRoadBlockCop &&
-                           FindPlayerWanted(-1)->m_nChanceOnRoadBlock == 0)) &&
+                           FindPlayerWanted()->m_nChanceOnRoadBlock == 0)) &&
                          m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_PAUSE)
                 {
                     if (m_bWaitForPlayerToBeSafe)
@@ -5589,13 +5589,13 @@ CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
         case CTaskTypes::TASK_SIMPLE_PAUSE:
             if (pPed->GetPedType() == PEDTYPE_COP && ((CCopPed *)pPed)->m_bRoadBlockCop)
             {
-                if (FindPlayerWanted(-1)->m_nChanceOnRoadBlock <= 0)
+                if (FindPlayerWanted()->m_nChanceOnRoadBlock <= 0)
                     p = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
                 else
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT_ARMED, pPed);
             }
             else if (m_bWaitForPlayerToBeSafe && m_bWaitingForPlayerToBeSafe &&
-                     !FindPlayerWanted(-1)->m_EverybodyBackOff)
+                     !FindPlayerWanted()->m_EverybodyBackOff)
             {
                 m_bWaitingForPlayerToBeSafe = false;
                 p = CreateFirstSubTask(pPed);
@@ -6387,7 +6387,7 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPe
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
             {
-                if (FindPlayerWanted(-1)->m_nCopsInPursuit > 1)
+                if (FindPlayerWanted()->m_nCopsInPursuit > 1)
                 {
                     if (pPed->Say(CONTEXT_GLOBAL_CHASE_FOOT, 0, 1.0f, false, false, false) >= 0)
                         m_pTargetPed->Say(CONTEXT_GLOBAL_CHASED, 3500, 1.0f, false, false, false);

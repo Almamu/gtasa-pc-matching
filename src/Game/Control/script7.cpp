@@ -50,6 +50,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
+#include "../Core/ModelIds.h"
 // each conversion's operations sit at one column (1038, 1697), a macro
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
@@ -1133,7 +1134,7 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         {
             // model 430 is the police boat (Predator)
-            if (pPed->m_pMyVehicle->IsLawEnforcementVehicle() && pPed->m_pMyVehicle->GetModelIndex() != 430)
+            if (pPed->m_pMyVehicle->IsLawEnforcementVehicle() && pPed->m_pMyVehicle->GetModelIndex() != MODEL_PREDATOR)
                 LatestCmpFlagResult = true;
         }
         UpdateCompareFlag(LatestCmpFlagResult);

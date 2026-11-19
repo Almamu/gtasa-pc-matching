@@ -18,6 +18,7 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/Streaming.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 // AnimManager.h's enums don't have these yet: Android's values (AnimManagerData.h), not added there as an enumerator
 // more in AnimManager.h moves the count-fragile AllocateDefaultTasks (5f8180)
@@ -586,17 +587,17 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
     if (m_referencedLeft)
     {
         if (m_useFatHands)
-            CModelInfo::GetModelInfo(396)->RemoveRef();
+            CModelInfo::GetModelInfo(MODEL_FHANDL)->RemoveRef();
         else
-            CModelInfo::GetModelInfo(394)->RemoveRef();
+            CModelInfo::GetModelInfo(MODEL_SHANDL)->RemoveRef();
     }
 
     if (m_referencedRight)
     {
         if (m_useFatHands)
-            CModelInfo::GetModelInfo(397)->RemoveRef();
+            CModelInfo::GetModelInfo(MODEL_FHANDR)->RemoveRef();
         else
-            CModelInfo::GetModelInfo(395)->RemoveRef();
+            CModelInfo::GetModelInfo(MODEL_SHANDR)->RemoveRef();
     }
 
     if (m_referencedAnims)
@@ -607,7 +608,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
     {
         if (m_useFatHands)
         {
-            if (CModelInfo::GetModelInfo(396)->GetNumRefs() == 0 || CModelInfo::GetModelInfo(397)->GetNumRefs() == 0)
+            if (CModelInfo::GetModelInfo(MODEL_FHANDL)->GetNumRefs() == 0 || CModelInfo::GetModelInfo(MODEL_FHANDR)->GetNumRefs() == 0)
             {
                 if (ms_animBlock != -1)
                 {
@@ -621,7 +622,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim()
         }
         else
         {
-            if (CModelInfo::GetModelInfo(394)->GetNumRefs() == 0 || CModelInfo::GetModelInfo(395)->GetNumRefs() == 0)
+            if (CModelInfo::GetModelInfo(MODEL_SHANDL)->GetNumRefs() == 0 || CModelInfo::GetModelInfo(MODEL_SHANDR)->GetNumRefs() == 0)
             {
                 if (ms_animBlock != -1)
                 {
@@ -675,9 +676,9 @@ bool8 CTaskComplexPlayHandSignalAnim::UseFatHands(CPed *pPed)
 {
     switch (pPed->GetModelIndex())
     {
-    case 103:
-    case 105:
-    case 107:
+    case MODEL_BALLAS2:
+    case MODEL_FAM1:
+    case MODEL_FAM3:
         return true;
     default:
         return false;
@@ -713,51 +714,51 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
 
     if (m_useFatHands)
     {
-        if (CStreaming::HasModelLoaded(396))
+        if (CStreaming::HasModelLoaded(MODEL_FHANDL))
         {
             if (!m_referencedLeft)
             {
-                CModelInfo::GetModelInfo(396)->AddRef();
+                CModelInfo::GetModelInfo(MODEL_FHANDL)->AddRef();
                 m_referencedLeft = true;
             }
         }
         else
-            CStreaming::RequestModel(396, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(MODEL_FHANDL, STRFLAG_FORCE_LOAD);
 
-        if (CStreaming::HasModelLoaded(397))
+        if (CStreaming::HasModelLoaded(MODEL_FHANDR))
         {
             if (!m_referencedRight)
             {
-                CModelInfo::GetModelInfo(397)->AddRef();
+                CModelInfo::GetModelInfo(MODEL_FHANDR)->AddRef();
                 m_referencedRight = true;
             }
         }
         else
-            CStreaming::RequestModel(397, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(MODEL_FHANDR, STRFLAG_FORCE_LOAD);
     }
     else
     {
-        if (CStreaming::HasModelLoaded(394))
+        if (CStreaming::HasModelLoaded(MODEL_SHANDL))
         {
             if (!m_referencedLeft)
             {
-                CModelInfo::GetModelInfo(394)->AddRef();
+                CModelInfo::GetModelInfo(MODEL_SHANDL)->AddRef();
                 m_referencedLeft = true;
             }
         }
         else
-            CStreaming::RequestModel(394, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(MODEL_SHANDL, STRFLAG_FORCE_LOAD);
 
-        if (CStreaming::HasModelLoaded(395))
+        if (CStreaming::HasModelLoaded(MODEL_SHANDR))
         {
             if (!m_referencedRight)
             {
-                CModelInfo::GetModelInfo(395)->AddRef();
+                CModelInfo::GetModelInfo(MODEL_SHANDR)->AddRef();
                 m_referencedRight = true;
             }
         }
         else
-            CStreaming::RequestModel(395, STRFLAG_FORCE_LOAD);
+            CStreaming::RequestModel(MODEL_SHANDR, STRFLAG_FORCE_LOAD);
     }
 
     if (m_referencedLeft && m_referencedRight)

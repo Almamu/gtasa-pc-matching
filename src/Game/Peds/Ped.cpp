@@ -79,6 +79,7 @@
 #include "../Collision/TempColModels.h"
 #include "../Collision/ColTriangle.h"
 #include "../Task/TaskAttack.h"
+#include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
@@ -642,7 +643,7 @@ void CPed::SetPedPositionInCar()
         Matrix = ((CBike *)m_pMyVehicle)->m_LeanMatrix;
     }
     // 532: a model index (no model ids in the DWARF); car node 1 (no names in the DWARF)
-    else if (m_pMyVehicle->GetModelIndex() == 532)
+    else if (m_pMyVehicle->GetModelIndex() == MODEL_COMBINE)
     {
         float fChassisZPos = 0.0f;
         if (((CAutomobile *)m_pMyVehicle)->m_aCarNodes[1])
@@ -728,7 +729,7 @@ void CPed::PositionAttachedPed()
     CVector vecAttachOffset;
 
     // 544: a model index (no model ids in the DWARF); 21: a car node (no names in the DWARF)
-    if (m_pAttachToEntity->GetModelIndex() == 544 && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
+    if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
         m_vecAttachOffset.z < -900.0f)
     {
         newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21]), false);
@@ -1852,7 +1853,7 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
             m_nPhysicalFlags.bSkipLineCol = true;
         }
         // 342: a model index (no model ids in the DWARF)
-        else if (pObject->GetModelIndex() == 342 &&
+        else if (pObject->GetModelIndex() == MODEL_GRENADE &&
                  pObject->GetMatrix().GetTranslate().z < GetMatrix().GetTranslate().z)
         {
             bSkipCol = true;
@@ -1870,8 +1871,8 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift
         }
     }
     // 441, 564, 594: model indices (no model ids in the DWARF), tested in that order on PC
-    else if (pPhysical->GetModelIndex() == 441 || pPhysical->GetModelIndex() == 564 ||
-             pPhysical->GetModelIndex() == 594)
+    else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER ||
+             pPhysical->GetModelIndex() == MODEL_RCCAM)
     {
         bSkipCol = true;
         m_nPhysicalFlags.bSkipLineCol = true;
@@ -3614,7 +3615,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
             TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
         }
         // 338: a model index (no model ids in the DWARF)
-        else if (pEnt->GetModelIndex() == 338 &&
+        else if (pEnt->GetModelIndex() == MODEL_POOLCUE &&
                  !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
         {
             TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);

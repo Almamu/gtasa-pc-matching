@@ -244,13 +244,13 @@ void CPedToPlayerConversations::Clear()
 
 void CPedToPlayerConversations::Update()
 {
-    CPed *pPlayerPed = FindPlayerPed(-1);
+    CPed *pPlayerPed = FindPlayerPed();
     static CVehicle *pLastVehicle;
     static Int32 RandomPed;
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        pLastVehicle = FindPlayerVehicle(-1, false);
+        pLastVehicle = FindPlayerVehicle();
         pLastVehicle->RegisterReference((CEntity **)&pLastVehicle);
     }
 
@@ -260,8 +260,8 @@ void CPedToPlayerConversations::Update()
     switch (m_State)
     {
     case P2PSTATE_INACTIVE:
-        if (CTimer::GetTimeInMilliseconds() > m_TimeOfLastPlayerConversation + 30000 && !FindPlayerVehicle(-1, false) &&
-            FindPlayerPed(-1)->GetWantedLevel() == 0 && !CConversations::IsConversationGoingOn() &&
+        if (CTimer::GetTimeInMilliseconds() > m_TimeOfLastPlayerConversation + 30000 && !FindPlayerVehicle() &&
+            FindPlayerPed()->GetWantedLevel() == 0 && !CConversations::IsConversationGoingOn() &&
             pPlayerPed->PedIsReadyForConversation(true))
         {
             CPedPool &pool = CPools::GetPedPool();
@@ -277,7 +277,7 @@ void CPedToPlayerConversations::Update()
                     DotProduct(pPed->GetForward(), pPlayerPed->GetPosition() - pPed->GetPosition()) > 0.0f &&
                     DotProduct(pPlayerPed->GetForward(), pPed->GetPosition() - pPlayerPed->GetPosition()) > 0.0f)
                 {
-                    if ((pPed->GetPosition() - FindPlayerCoors(-1)).Magnitude() < 7.0f)
+                    if ((pPed->GetPosition() - FindPlayerCoors()).Magnitude() < 7.0f)
                     {
                         bool bConversationStarted = false;
 
@@ -352,7 +352,7 @@ void CPedToPlayerConversations::Update()
                             case 2:
                             {
                                 Int32 RespectForHair = CStats::GetStatValue(RESPECT_CLOTHES) + (pPed->RandomSeed & 511) + -256.0f;
-                                if (FindPlayerPed(-1)->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(0))
+                                if (FindPlayerPed()->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(0))
                                 {
                                     if (RespectForHair > 500)
                                     {
@@ -446,7 +446,7 @@ void CPedToPlayerConversations::Update()
                                 break;
                             }
                             case 6:
-                                if (FindPlayerPed(-1)->GetPlayerData()->m_pClothes->HasVisibleTattoo())
+                                if (FindPlayerPed()->GetPlayerData()->m_pClothes->HasVisibleTattoo())
                                 {
                                     Int32 RespectForTattoo = CGeneral::GetRandomNumberInRange(0, 1000);
                                     if (RespectForTattoo > 700)
@@ -542,7 +542,7 @@ void CPedToPlayerConversations::Update()
             CAEPedSpeechAudioEntity::ReleasePlayerConversation();
             if (g_ikChainMan.IsLooking(pPlayerPed))
             {
-                g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+                g_ikChainMan.AbortLookAt(pPlayerPed);
             }
         }
         else if (CTimer::GetTimeInMilliseconds() > m_StartTime + 4000)
@@ -552,11 +552,11 @@ void CPedToPlayerConversations::Update()
             m_pPed->EnablePedSpeech();
             if (g_ikChainMan.IsLooking(pPlayerPed))
             {
-                g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+                g_ikChainMan.AbortLookAt(pPlayerPed);
             }
             if (g_ikChainMan.IsLooking(m_pPed))
             {
-                g_ikChainMan.AbortLookAt(m_pPed, 250);
+                g_ikChainMan.AbortLookAt(m_pPed);
                 if (m_bPositiveOpening)
                     m_pPed->Say(CONTEXT_GLOBAL_CONV_IGNORED, 0, 1.0f, false, false, false);
             }
@@ -681,7 +681,7 @@ void CPedToPlayerConversations::Update()
             CAEPedSpeechAudioEntity::ReleasePlayerConversation();
             if (g_ikChainMan.IsLooking(pPlayerPed))
             {
-                g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+                g_ikChainMan.AbortLookAt(pPlayerPed);
             }
         }
         else if (CTimer::GetTimeInMilliseconds() > m_StartTime + 3000)
@@ -705,7 +705,7 @@ void CPedToPlayerConversations::Update()
 
 void CPedToPlayerConversations::EndConversation()
 {
-    CPed *pPlayerPed = FindPlayerPed(-1);
+    CPed *pPlayerPed = FindPlayerPed();
 
     m_State = P2PSTATE_INACTIVE;
     CAEPedSpeechAudioEntity::ReleasePlayerConversation();
@@ -714,12 +714,12 @@ void CPedToPlayerConversations::EndConversation()
 
     if (g_ikChainMan.IsLooking(pPlayerPed))
     {
-        g_ikChainMan.AbortLookAt(pPlayerPed, 250);
+        g_ikChainMan.AbortLookAt(pPlayerPed);
     }
 
     if (m_pPed && g_ikChainMan.IsLooking(m_pPed))
     {
-        g_ikChainMan.AbortLookAt(m_pPed, 250);
+        g_ikChainMan.AbortLookAt(m_pPed);
     }
 }
 
@@ -735,7 +735,7 @@ Bool8 CPed::PedIsReadyForConversation(bool bRandomConversation)
     if (m_nPedFlags.bInVehicle || GetPedIntelligence()->GetTaskFighting())
         return false;
 
-    if (bRandomConversation && FindPlayerPed(-1)->GetWantedLevel())
+    if (bRandomConversation && FindPlayerPed()->GetWantedLevel())
         return false;
 
     if (GetMoveState() == PEDMOVE_JOG || GetMoveState() == PEDMOVE_RUN || GetMoveState() == PEDMOVE_SPRINT)
@@ -842,32 +842,32 @@ bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomC
 // back to, as the original has it. PC tests bRandomConversation without == true and the group size with >= 1
 bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversation)
 {
-    float Dist = (FindPlayerCoors(-1) - m_pPed->GetPosition()).Magnitude();
+    float Dist = (FindPlayerCoors() - m_pPed->GetPosition()).Magnitude();
 
     if (Dist > 4.0f)
         return false;
     else
     {
-        float DotPr = DotProduct(FindPlayerPed(-1)->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
+        float DotPr = DotProduct(FindPlayerPed()->GetMatrix().GetForward(), m_pPed->GetMatrix().GetForward());
         if (DotPr > 0.0f)
             return false;
 
-        if (FindPlayerPed(-1)->GetMoveSpeed().Magnitude2D() > 0.01f)
+        if (FindPlayerPed()->GetMoveSpeed().Magnitude2D() > 0.01f)
             return false;
 
-        if (m_pPed->pLastDamageEntity == FindPlayerPed(-1) &&
+        if (m_pPed->pLastDamageEntity == FindPlayerPed() &&
             CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + 6000)
             return false;
 
         if (bRandomConversation)
         {
-            if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+            if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                     .GetGroupMembership()
                     ->CountMembersExcludingLeader() >= 1)
                 return false;
         }
 
-        if (!FindPlayerPed(-1)->PedIsReadyForConversation(bRandomConversation))
+        if (!FindPlayerPed()->PedIsReadyForConversation(bRandomConversation))
             return false;
         return m_pPed->PedIsReadyForConversation(bRandomConversation);
     }
@@ -918,11 +918,11 @@ void CConversationForPed::Update()
                             CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
                         }
                         if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN > 0)
-                            FindPlayerPed(-1)->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechN, 0, 1.0f, false,
+                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechN, 0, 1.0f, false,
                                                    false, false);
                         if (CConversations::m_aNodes[m_CurrentNode].m_SpeechN < 0)
                             CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechN,
-                                                       FindPlayerPed(-1));
+                                                       FindPlayerPed());
                         m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeNo;
                         m_LastChange = CTimer::GetTimeInMilliseconds();
                         if (!m_bSuppressSubtitles)
@@ -941,11 +941,11 @@ void CConversationForPed::Update()
                             CMessages::AddMessageJumpQ(TheText.Get(gString), 4000, 3, true);
                         }
                         if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY > 0)
-                            FindPlayerPed(-1)->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechY, 0, 1.0f, false,
+                            FindPlayerPed()->Say(CConversations::m_aNodes[m_CurrentNode].m_SpeechY, 0, 1.0f, false,
                                                    false, false);
                         if (CConversations::m_aNodes[m_CurrentNode].m_SpeechY < 0)
                             CConversations::AwkwardSay(-CConversations::m_aNodes[m_CurrentNode].m_SpeechY,
-                                                       FindPlayerPed(-1));
+                                                       FindPlayerPed());
                         m_CurrentNode = CConversations::m_aNodes[m_CurrentNode].m_NodeYes;
                         m_LastChange = CTimer::GetTimeInMilliseconds();
                         if (!m_bSuppressSubtitles)

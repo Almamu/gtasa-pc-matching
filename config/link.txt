@@ -23624,6 +23624,7 @@ rdata/00859bcc_unk_859bcc.asm
 rdata/00859c10_unk_859c10.asm
 rdata/00859c1c_unk_859c1c.asm
 rdata/00859cec_unk_859cec.asm
+rdata/00859cf8_ZN11CTheScripts7DbgFlagE.asm
 rdata/00859cfc_ZTV15CTaskSimpleNone.asm
 rdata/00859d90_unk_859d90.asm
 rdata/00859da0_7CTaskSimpleSetCharDecisionMaker__6B.asm
@@ -24117,6 +24118,7 @@ data/008cd468.asm
 data/008cd4d4_unk_8cd4d4.asm
 data/008cd4f4_MI_TRAFFICLIGHTS.asm
 data/008cd782_ZN4CPad24bSniperAimWithRightStickE.asm
+data/008cd784_HIGHSPEED_ELASTICITY_MULT_COPCAR.asm
 data/008cd7c4_unk_8cd7c4.asm
 data/008cd7ec_unk_8cd7ec.asm
 data/008cd7f8_unk_8cd7f8.asm
@@ -24185,6 +24187,7 @@ data/008d396c.asm
 data/008d4190_aPolice_sf.asm
 data/008d44f8_trainCarriageModels.asm
 data/008d4950_coronasTextureNames.asm
+data/008d4fa4.asm
 data/008d5028_unk_8d5028.asm
 data/008d5068_unk_8d5068.asm
 data/008d5218_unk_8d5218.asm

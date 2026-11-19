@@ -76,6 +76,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/explosion.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84a960-84aa00, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -951,20 +952,20 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_SCRIPT_LIMIT_TO_GANG_SIZE:
         CollectParameters(1);
-        FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize = ScriptParams[0];
+        FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize = ScriptParams[0];
         {
-            Int32 PlayerGroup = FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup;
+            Int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
             Int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
-                                FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize;
+                                FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize;
             if (ToBeRemoved > 0)
                 CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->RemoveNFollowers(ToBeRemoved);
         }
         return 0;
     case COMMAND_MAKE_PLAYER_GANG_DISAPPEAR:
-        FindPlayerPed(-1)->MakePlayerGroupDisappear();
+        FindPlayerPed()->MakePlayerGroupDisappear();
         return 0;
     case COMMAND_MAKE_PLAYER_GANG_REAPPEAR:
-        FindPlayerPed(-1)->MakePlayerGroupReappear();
+        FindPlayerPed()->MakePlayerGroupReappear();
         return 0;
     case COMMAND_GET_CLOTHES_ITEM:
         CollectParameters(2);
@@ -2138,7 +2139,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         {
             ModelIndex = pVehicle->GetModelIndex();
             // AMBULAN, FIRETRUK, FIRELA
-            if (ModelIndex == 416 || ModelIndex == 407 || ModelIndex == 544)
+            if (ModelIndex == MODEL_AMBULAN || ModelIndex == MODEL_FIRETRUK || ModelIndex == MODEL_FIRELA)
                 LatestCmpFlagResult = TRUE;
         }
         UpdateCompareFlag(LatestCmpFlagResult);
@@ -2822,7 +2823,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
             if (pVehicle)
             {
                 // any law enforcement vehicle but the PREDATOR boat
-                if (pVehicle->IsLawEnforcementVehicle() && pVehicle->GetModelIndex() != 430)
+                if (pVehicle->IsLawEnforcementVehicle() && pVehicle->GetModelIndex() != MODEL_PREDATOR)
                 {
                     VehiclePos = pVehicle->GetPosition();
                     if (VehiclePos.x >= fX1 && VehiclePos.x <= fX2 && VehiclePos.y >= fY1 && VehiclePos.y <= fY2 &&

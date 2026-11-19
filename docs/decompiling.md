@@ -3215,6 +3215,32 @@ The game: VS.NET 2002's `cl` 13.00.9466, with `/O2 /Gy /GX /MT /J`. RenderWare: 
 - Other functions can stay declared only, as the tool follows references to where the original's go. Globals can be
   defined, as long as their initial value is the original's.
 
+### Default arguments
+
+A default argument changes nothing cl generates (the caller still pushes the value) and adds no symbol, so where one
+goes is a question of text. `tools/check-defaults.py` (#3358) is a lint for it, not part of the build, that changes
+nothing and lists what to act on, each line `file:line: function: parameter, values`:
+
+```
+python3 tools/check-defaults.py                          # all three checks
+python3 tools/check-defaults.py --summary                # only the counts, and the calls' counts by function
+python3 tools/check-defaults.py --check calls --path src/Game/Peds --function FindPlayerVehicle
+```
+
+- `android`: a function src/ declares whose Android declaration (../gtasa-android/src, matched by class, name and
+  parameter count) gives a parameter a default that ours lacks or gives otherwise. Our own extra defaults aren't
+  reported: player.h's on the FindPlayer helpers other than FindPlayerPed are the maintainer's, not Android's.
+- `definitions`: a default on an out-of-line definition, and two declarations of one function giving a parameter
+  different defaults (a .cpp's local copy of a class against its header's, say).
+- `calls`: a call passing exactly the defaults for its trailing parameters, resolved in its own translation unit (its
+  file and its quoted includes), and only where every declaration it could be agrees. Where another overload would
+  take the shortened call it's listed apart, to check by hand (`CMatrix(RwMatrix *, bool = false)` against the copy
+  constructor).
+
+It's a tokenizer, not a parser (macros' bodies aren't seen, nor a function returning a function pointer): the gates
+say whether a change is right. Run them after dropping arguments as after any other change, as a header everything
+includes is still a header (the count-fragile functions are [above](#count-fragile-functions)).
+
 ## Names
 
 `asm/` has labels from the Android symbols (`_ZN10CStreaming12RequestModelEii`) or placeholders (`sub_7A71CB`), while

@@ -88,7 +88,7 @@ Int32 CCutsceneMgr::m_PrevExtraColour;
 bool CCutsceneMgr::m_PrevExtraColourOn;
 float CCutsceneMgr::m_fPrevPedDensity;
 float CCutsceneMgr::m_fPrevCarDensity;
-// CCutsceneMgr::ms_useCutsceneShadows (true at first) is another unit's: its .data is far from this unit's
+// CCutsceneMgr::ms_useCutsceneShadows (true at first) is CutsceneMgr.cpp's: its .data is far from this unit's
 
 static bool g_bCutSceneFinishing;
 static bool bCameraAvailable;

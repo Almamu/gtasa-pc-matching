@@ -159,7 +159,7 @@ CTask *CTaskComplexFleePoint::ControlSubTask(CPed *pPed)
     else
     {
         if (g_ikChainMan.IsLooking(pPed))
-            g_ikChainMan.AbortLookAt(pPed, 250);
+            g_ikChainMan.AbortLookAt(pPed);
         pReturnTask = m_pSubTask;
     }
     return pReturnTask;
@@ -464,7 +464,7 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
     else
     {
         if (g_ikChainMan.IsLooking(pPed))
-            g_ikChainMan.AbortLookAt(pPed, 250);
+            g_ikChainMan.AbortLookAt(pPed);
         pReturnTask = m_pSubTask;
     }
     return pReturnTask;

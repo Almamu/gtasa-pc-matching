@@ -467,6 +467,7 @@ address,source,symbol,size,fill
 85e1e8,src/Game/Animation/AnimManagerData.cpp,??_C@_07IDPDKMEO@sword_4?$AA@,8,00
 85e1f0,src/Game/Animation/AnimManagerData.cpp,??_C@_07MMLCDKIJ@sword_3?$AA@,8,00
 85e1f8,src/Game/Animation/AnimManagerData.cpp,??_C@_07NFKJALMI@sword_2?$AA@,8,00
+85e200,src/Game/Animation/AnimManagerData.cpp,??_C@_07POIEFIAL@sword_1?$AA@,8,00
 85e208,src/Game/Animation/AnimManagerData.cpp,??_C@_0BB@EPCMOGCP@WEAPON_knifeidle?$AA@,20,00
 85e21c,src/Game/Animation/AnimManagerData.cpp,??_C@_0M@CGHGLIOA@knife_block?$AA@,12,00
 85e228,src/Game/Animation/AnimManagerData.cpp,??_C@_0M@JHAGAPMA@knife_hit_3?$AA@,12,00
@@ -476,6 +477,7 @@ address,source,symbol,size,fill
 85e258,src/Game/Animation/AnimManagerData.cpp,??_C@_07CBHMMAMC@knife_G?$AA@,8,00
 85e260,src/Game/Animation/AnimManagerData.cpp,??_C@_07GKCPHMDA@knife_3?$AA@,8,00
 85e268,src/Game/Animation/AnimManagerData.cpp,??_C@_07HDDEENHB@knife_2?$AA@,8,00
+85e270,src/Game/Animation/AnimManagerData.cpp,??_C@_07FIBJBOLC@knife_1?$AA@,8,00
 85e278,src/Game/Animation/AnimManagerData.cpp,??_C@_08KIMMNJCF@Bat_Idle?$AA@,12,00
 85e284,src/Game/Animation/AnimManagerData.cpp,??_C@_09IBCKMCKM@Bat_Block?$AA@,12,00
 85e290,src/Game/Animation/AnimManagerData.cpp,??_C@_09DAFKHFIM@Bat_Hit_3?$AA@,12,00

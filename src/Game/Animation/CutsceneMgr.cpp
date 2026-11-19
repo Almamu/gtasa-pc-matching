@@ -12,6 +12,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../win/osw.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c020-84c0c0, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -22,6 +23,8 @@ bool CCutsceneMgr::ms_cutsceneProcessing;
 bool CCutsceneMgr::ms_useLodMultiplier;
 bool CCutsceneMgr::ms_wasCutsceneSkipped;
 bool CCutsceneMgr::ms_hasFileInfo;
+// this file's only .data (8ac158), where Android has it
+bool CCutsceneMgr::ms_useCutsceneShadows = true;
 CDirectory *CCutsceneMgr::ms_pCutsceneDir;
 int32 CCutsceneMgr::ms_numAppendObjectNames;
 char CCutsceneMgr::ms_cAppendObjectName[50][32];
@@ -76,12 +79,12 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
     CStreaming::SetModelIsDeletable(7);
     CStreaming::SetModelTxdIsDeletable(7);
 
-    CStreaming::SetModelIsDeletable(346);
-    CStreaming::SetModelTxdIsDeletable(346);
-    CStreaming::SetModelIsDeletable(334);
-    CStreaming::SetModelTxdIsDeletable(334);
-    CStreaming::SetModelIsDeletable(345);
-    CStreaming::SetModelTxdIsDeletable(345);
+    CStreaming::SetModelIsDeletable(MODEL_COLT45);
+    CStreaming::SetModelTxdIsDeletable(MODEL_COLT45);
+    CStreaming::SetModelIsDeletable(MODEL_NITESTICK);
+    CStreaming::SetModelTxdIsDeletable(MODEL_NITESTICK);
+    CStreaming::SetModelIsDeletable(MODEL_MISSILE);
+    CStreaming::SetModelTxdIsDeletable(MODEL_MISSILE);
 
     CPed *pPlayer = FindPlayerPed(-1);
     pPlayer->RemoveWeaponAnims(0, -1000.0f);

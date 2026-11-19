@@ -549,7 +549,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_IS_AMBIENT_CRIME_ENABLED:
         return 0;
     case COMMAND_CLEAR_WANTED_LEVEL_IN_GARAGE:
-        FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
+        FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
         return 0;
     case COMMAND_SET_CHAR_SAY_CONTEXT_IMPORTANT:
         CollectParameters(5);
@@ -574,7 +574,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         CollectParameters(1);
         return 0;
     case COMMAND_USE_DETONATOR:
-        CWorld::UseDetonator(FindPlayerPed(-1));
+        CWorld::UseDetonator(FindPlayerPed());
         return 0;
     case COMMAND_IS_MONEY_PICKUP_AT_COORDS:
         CollectParameters(3);
@@ -619,9 +619,9 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_MAKE_ROOM_IN_PLAYER_GANG_FOR_MISSION_PEDS:
         CollectParameters(1);
         {
-            Int32 PlayerGroup = FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup;
+            Int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
             Int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
-                                FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize - ScriptParams[0];
+                                FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize - ScriptParams[0];
             if (ToBeRemoved > 0)
             {
                 CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->RemoveNFollowers(ToBeRemoved);
@@ -1255,15 +1255,15 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
             {
-                TheCamera.Cams[TheCamera.ActiveCam].Process_FollowPed_SA(FindPlayerPed(-1)->GetPosition(), 0.0f, 0.0f,
+                TheCamera.Cams[TheCamera.ActiveCam].Process_FollowPed_SA(FindPlayerPed()->GetPosition(), 0.0f, 0.0f,
                                                                          0.0f, true);
             }
-            else if (FindPlayerVehicle(-1, false) &&
+            else if (FindPlayerVehicle() &&
                      (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING ||
                       TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_BEHINDBOAT ||
                       TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_BEHINDCAR))
             {
-                TheCamera.Cams[TheCamera.ActiveCam].Process_FollowCar_SA(FindPlayerVehicle(-1, false)->GetPosition(),
+                TheCamera.Cams[TheCamera.ActiveCam].Process_FollowCar_SA(FindPlayerVehicle()->GetPosition(),
                                                                          0.0f, 0.0f, 0.0f, true);
             }
         }

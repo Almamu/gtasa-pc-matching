@@ -31,6 +31,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Core/ModelIds.h"
 
 CNodeAddress CRoadBlocks::RoadBlockNodes[325];
 CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[16];
@@ -188,34 +189,34 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     CEntity *pPlayer;
     CVector vecPositionForPed;
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        pPlayer = FindPlayerVehicle(-1, false);
+        pPlayer = FindPlayerVehicle();
     }
 
     if (pedType == PEDTYPE_COP)
     {
         switch (pVehicle->GetModelIndex())
         {
-        case 427:
+        case MODEL_ENFORCER:
             copType = COPTYPE_SWAT;
             modelId = 285;
             bCarIsVan = true;
             break;
 
-        case 490:
+        case MODEL_FBIRANCH:
             copType = COPTYPE_FBI;
             modelId = 286;
             bCarIsVan = true;
             break;
 
-        case 433:
+        case MODEL_BARRACKS:
             copType = COPTYPE_ARMY;
             modelId = 287;
             bCarIsVan = true;
             break;
 
-        case 599:
+        case MODEL_COPCARRU:
             copType = COPTYPE_NORMAL;
             bCarIsVan = true;
             break;
@@ -362,7 +363,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         CWorld::Add(pNewPed);
 
         {
-            CTaskComplexKillPedOnFoot *pTaskKill = new CTaskComplexKillPedOnFoot(FindPlayerPed(-1), -1, 0, 0, 0, 1);
+            CTaskComplexKillPedOnFoot *pTaskKill = new CTaskComplexKillPedOnFoot(FindPlayerPed(), -1, 0, 0, 0, 1);
             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskKill, false);
             pNewPed->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -412,7 +413,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     TowardPlayerUnit.z = 0.0f;
     TowardPlayerUnit.Normalise();
 
-    if (DotProduct(FindPlayerCoors(-1) - Center, TowardPlayerUnit) < 0.0f)
+    if (DotProduct(FindPlayerCoors() - Center, TowardPlayerUnit) < 0.0f)
     {
         TowardPlayerUnit *= -1.0f;
     }
@@ -428,17 +429,17 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     }
     else
     {
-        if (FindPlayerWanted(-1)->AreArmyRequired())
+        if (FindPlayerWanted()->AreArmyRequired())
         {
-            ModelIndex = 433;
+            ModelIndex = MODEL_BARRACKS;
         }
-        else if (FindPlayerWanted(-1)->AreFbiRequired())
+        else if (FindPlayerWanted()->AreFbiRequired())
         {
-            ModelIndex = 490;
+            ModelIndex = MODEL_FBIRANCH;
         }
-        else if (FindPlayerWanted(-1)->AreSwatRequired())
+        else if (FindPlayerWanted()->AreSwatRequired())
         {
-            ModelIndex = 427;
+            ModelIndex = MODEL_ENFORCER;
         }
         else
         {
@@ -450,7 +451,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             ModelIndex = CStreaming::GetDefaultCopCarModel(false);
         }
 
-        if (ModelIndex == 523)
+        if (ModelIndex == MODEL_COPBIKE)
         {
             return;
         }
@@ -472,7 +473,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
     for (Num = 0; Num < 5; Num++)
     {
-        if (ModelIndex == 433 || bGangRoadBlock)
+        if (ModelIndex == MODEL_BARRACKS || bGangRoadBlock)
         {
             aCarsFacingPlayer[Num] = false;
         }
@@ -738,7 +739,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                     else
                     {
                         // the side away from the player, behind the car
-                        if (DotProduct(pNewCar->GetMatrix().GetRight(), pNewCar->GetPosition() - FindPlayerCoors(-1)) <
+                        if (DotProduct(pNewCar->GetMatrix().GetRight(), pNewCar->GetPosition() - FindPlayerCoors()) <
                             0.0f)
                         {
                             pNewCar->PedsPositionForRoadBlock = 0;
@@ -861,7 +862,7 @@ void CRoadBlocks::GenerateRoadBlocks()
     bool bTrue = true;
     if (bTrue)
     {
-        if (FindPlayerWanted(-1)->m_nChanceOnRoadBlock && FindPlayerVehicle(-1, false))
+        if (FindPlayerWanted()->m_nChanceOnRoadBlock && FindPlayerVehicle())
         {
             if (!bGenerateDynamicRoadBlocks)
             {
@@ -895,11 +896,11 @@ void CRoadBlocks::GenerateRoadBlocks()
 
         pNode = ThePaths.FindNodePointer(Node);
 
-        DiffX = FindPlayerCoors(-1).x - pNode->GetCoors().x;
+        DiffX = FindPlayerCoors().x - pNode->GetCoors().x;
 
         if (DiffX > -90.0f && DiffX < 90.0f)
         {
-            DiffY = FindPlayerCoors(-1).y - pNode->GetCoors().y;
+            DiffY = FindPlayerCoors().y - pNode->GetCoors().y;
 
             if (DiffY > -90.0f && DiffY < 90.0f)
             {
@@ -911,7 +912,7 @@ void CRoadBlocks::GenerateRoadBlocks()
                     {
                         InOrOut[ListNode] = true;
 
-                        if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted(-1)->m_nChanceOnRoadBlock)
+                        if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted()->m_nChanceOnRoadBlock)
                         {
                             if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock))
                             {
@@ -1018,7 +1019,7 @@ Script:
 
         Center = (aScriptRoadBlocks[ScriptRoadBlock].Coors1 + aScriptRoadBlocks[ScriptRoadBlock].Coors2) * 0.5f;
 
-        Distance = (Center - FindPlayerCoors(-1)).Magnitude();
+        Distance = (Center - FindPlayerCoors()).Magnitude();
 
         if (Distance < 90.0f)
         {

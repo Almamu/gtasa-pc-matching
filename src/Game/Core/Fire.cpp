@@ -31,6 +31,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include <float.h>
 #include <string.h>
+#include "ModelIds.h"
 
 CFireManager gFireManager;
 
@@ -742,7 +743,7 @@ void CFire::ProcessFire()
 
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
-                if (pPed->m_pMyVehicle->GetModelIndex() != 407 &&
+                if (pPed->m_pMyVehicle->GetModelIndex() != MODEL_FIRETRUK &&
                     pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                     pPed->m_pMyVehicle->m_nHealth = 75.0f;
             }
@@ -805,7 +806,7 @@ void CFire::ProcessFire()
         while (i--)
         {
             pVehicle = VehPool.GetSlot(i);
-            if (pVehicle && !pVehicle->m_pFire && pVehicle->GetModelIndex() != 407)
+            if (pVehicle && !pVehicle->m_pFire && pVehicle->GetModelIndex() != MODEL_FIRETRUK)
             {
                 if ((pVehicle->GetPosition() - m_vLocation).Magnitude() < 2.0f)
                 {

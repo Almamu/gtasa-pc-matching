@@ -1691,7 +1691,7 @@ void CBike::ProcessControl()
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
              CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
              CMaths::Abs(m_vecMoveSpeed.z) < 0.005f &&
-             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed(-1)))
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnSpeed.z = 0.0f;
@@ -1797,8 +1797,8 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
         nProcContFlags += 2;
         m_nBikeFlags.bGettingPickedUp = false;
 
-        if (FindPlayerPed(-1)->GetPedState() != PED_EXIT_CAR &&
-            FindPlayerPed(-1)->GetPedState() != PED_DRAGGED_FROM_CAR)
+        if (FindPlayerPed()->GetPedState() != PED_EXIT_CAR &&
+            FindPlayerPed()->GetPedState() != PED_DRAGGED_FROM_CAR)
         {
             if (pDriver)
             {
@@ -2455,7 +2455,7 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(true);
         SetGasPedal(0.0f);
 
-        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
 
         float Speed = m_vecMoveSpeed.Magnitude();
         if (Speed > 0.28f)
@@ -2546,12 +2546,12 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
 
     if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED)
     {
-        if (GetIsLawEnforcer() && FindPlayerVehicle(-1, false) && GetDamageEntity() == FindPlayerVehicle(-1, false) &&
+        if (GetIsLawEnforcer() && FindPlayerVehicle() && GetDamageEntity() == FindPlayerVehicle() &&
             GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() &&
-            FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() > 0.1f)
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
+            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
         {
-            FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL1);
+            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
         }
 
         fImpulse -= 25.0f;
@@ -2568,7 +2568,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
                     {
                         if (pEnt->GetIsTypeVehicle())
                         {
-                            if (!(FindPlayerVehicle(-1, false) == this &&
+                            if (!(FindPlayerVehicle() == this &&
                                   ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
                             {
                                 if (((CVehicle *)pEnt)->pDriver)
@@ -2580,7 +2580,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
             }
 
             float fOldHealth = m_nHealth;
-            if (this == FindPlayerVehicle(-1, false))
+            if (this == FindPlayerVehicle())
             {
                 if (!m_nVehicleFlags.bTakeLessDamage)
                     m_nHealth -= fImpulse / 2.0f;
@@ -2591,7 +2591,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
             {
                 if (!m_nVehicleFlags.bTakeLessDamage)
                 {
-                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle())
                         m_nHealth -= fImpulse / 1.5f;
                     else
                         m_nHealth -= fImpulse * 0.25f;

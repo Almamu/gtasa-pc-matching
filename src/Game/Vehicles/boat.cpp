@@ -485,11 +485,11 @@ void CBoat::ProcessControl()
             m_fBuoyancyConstant += m_fMass * -0.001f * 0.008f;
     }
 
-    if (FindPlayerPed(-1)->GetWantedLevel() > 0)
+    if (FindPlayerPed()->GetWantedLevel() > 0)
     {
         if (GetModelIndex() == MODEL_PREDATOR)
         {
-            CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+            CVehicle *pPlayerVehicle = FindPlayerVehicle();
             if (pPlayerVehicle && pPlayerVehicle->GetVehicleAppearance() == APR_BOAT)
             {
                 switch (AutoPilot.Mission)
@@ -603,7 +603,7 @@ void CBoat::ProcessControl()
         if (GetStatus() == STATUS_PLAYER && CStats::GetPercentageProgress() >= 100.0f)
             fImpulse *= 0.5f;
 
-        if (this == FindPlayerVehicle(-1, false))
+        if (this == FindPlayerVehicle())
         {
             if (!m_nVehicleFlags.bTakeLessDamage)
                 m_nHealth -= (fImpulse - 25.0f) / 2.0f;
@@ -794,7 +794,7 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
 
 void CBoat::DebugCode()
 {
-    if (FindPlayerVehicle(-1, false) == this && !CPad::GetPad(nPadNum)->GetStart() &&
+    if (FindPlayerVehicle() == this && !CPad::GetPad(nPadNum)->GetStart() &&
         CPad::GetPad(0)->DPadLeftJustDown())
     {
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());

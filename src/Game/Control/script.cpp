@@ -75,6 +75,7 @@
 #include "../Vehicles/Vehicle.h"
 #include <stdio.h>
 #include <string.h>
+#include "../Core/ModelIds.h"
 // SET_CAR_HEADING's conversion has its operations at one column (1789), a macro
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
@@ -446,7 +447,7 @@ void CMissionCleanup::Process()
     CGarages::AllRespraysCloseOrOpen(true);
     CCullZones::bMilitaryZonesDisabled = false;
 
-    FindPlayerWanted(-1)->m_fMultiplier = 1.0f;
+    FindPlayerWanted()->m_fMultiplier = 1.0f;
     CPickups::RemoveMissionPickUps();
 
     CRoadBlocks::ClearScriptRoadBlocks();
@@ -584,7 +585,7 @@ void CMissionCleanup::Process()
     CGameLogic::ClearSkip(true);
 
     if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
-        FindPlayerPed(-1)->GetPedState() != PED_DEAD && FindPlayerPed(-1)->GetPedState() != PED_DIE)
+        FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)
     {
         CRestart::ClearRespawnPointForDurationOfMission();
     }
@@ -3828,26 +3829,26 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedTyp
 {
     switch (*pPedModelIndex)
     {
-    case 280:  // LAPD1
-    case 281:  // SFPD1
-    case 282:  // LVPD1
-    case 284:  // LAPDM1
+    case MODEL_LAPD1:
+    case MODEL_SFPD1:
+    case MODEL_LVPD1:
+    case MODEL_LAPDM1:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_NORMAL;
         break;
-    case 285:  // SWAT
+    case MODEL_SWAT:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_SWAT;
         break;
-    case 286:  // FBI
+    case MODEL_FBI:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_FBI;
         break;
-    case 287:  // ARMY
+    case MODEL_ARMY:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_ARMY;
         break;
-    case 283:  // CSHER
+    case MODEL_CSHER:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_RURAL;
         break;

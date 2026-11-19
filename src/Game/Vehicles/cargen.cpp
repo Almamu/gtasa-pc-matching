@@ -154,7 +154,7 @@ void CCarGenerator::DoInternalProcessing()
         }
         else
         {
-            CVector playerPosn = FindPlayerCoors(-1);
+            CVector playerPosn = FindPlayerCoors();
 
             pCurrZoneInfo = CTheZones::GetZoneInfo(&playerPosn, NULL);
 
@@ -568,7 +568,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
             return false;
 
-        const CVector &PlayerSpeed = FindPlayerSpeed(-1);
+        const CVector &PlayerSpeed = FindPlayerSpeed();
 
         DotProd = XDiff * PlayerSpeed.x + YDiff * PlayerSpeed.y;
 
@@ -588,7 +588,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 
 void CTheCarGenerators::Process()
 {
-    if (FindPlayerTrain(-1) || CCutsceneMgr::IsCutsceneProcessing() || CReplay::Mode == REPLAY_MODE_PLAYBACK)
+    if (FindPlayerTrain() || CCutsceneMgr::IsCutsceneProcessing() || CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     Int32 i;

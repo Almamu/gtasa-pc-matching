@@ -69,6 +69,7 @@
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/ModelIds.h"
 
 #define strcasecmp _stricmp
 
@@ -1021,7 +1022,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
     }
 
     if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pPed) &&
         (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
          pPed->GetMoveState() == PEDMOVE_SPRINT) &&
@@ -2639,7 +2640,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         ((CPlane *)pVehicle)->IsAlreadyFlying();
         // 520 is the Hydra's model index
-        if (pVehicle->GetModelIndex() == 520)
+        if (pVehicle->GetModelIndex() == MODEL_HYDRA)
             ((CAutomobile *)pVehicle)->m_nSuspensionHydraulics = 0;
         return 0;
     case COMMAND_SET_RELATIONSHIP:
@@ -2781,8 +2782,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         const float fStealCarDist = *(float *)&ScriptParams[7];
         pSecondPed = CPools::GetPedPool().GetAt(iOtherPedID);
         pTask = new CTaskComplexFleeAnyMeans(pSecondPed, iAttack != 0, fSafeDistance, iTime, iShootTime, iShootRecoverTime,
-                                             fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
-                                             CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+                                             fStealCarDist, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod);
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;
     }

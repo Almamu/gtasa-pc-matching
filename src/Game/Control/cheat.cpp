@@ -37,6 +37,7 @@
 #include "pickups.h"
 #include "script.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 CheatFunction CCheat::m_aCheatFunctions[NUM_CHEATS] = {
     CCheat::WeaponCheat1,
@@ -226,29 +227,29 @@ void CCheat::AddToCheatString(char NewChar)
 
 void CCheat::WeaponCheat1()
 {
-    CStreaming::RequestModel(331, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(336, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(344, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(346, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(349, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(352, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(355, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(357, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(359, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(365, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_BRASSKNUCKLE, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_BAT, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_MOLOTOV, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_COLT45, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_CHROMEGUN, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_MICRO_UZI, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_AK47, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_CUNTGUN, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_ROCKETLA, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SPRAYCAN, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_BRASSKNUCKLE, 1, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_BASEBALLBAT, 1, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_MOLOTOV, 10, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_PISTOL, 100, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_SHOTGUN, 50, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_MICRO_UZI, 150, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_AK47, 120, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_COUNTRYRIFLE, 25, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER, 200, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_SPRAYCAN, 200, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_BRASSKNUCKLE, 1, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_BASEBALLBAT, 1, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_MOLOTOV, 10, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PISTOL, 100, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_SHOTGUN, 50, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_MICRO_UZI, 150, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_AK47, 120, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_COUNTRYRIFLE, 25, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER, 200, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_SPRAYCAN, 200, true);
 
     if (FindPlayerPed(1))
     {
@@ -264,40 +265,40 @@ void CCheat::WeaponCheat1()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_SPRAYCAN, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(331);
-    CStreaming::SetModelIsDeletable(352);
-    CStreaming::SetModelIsDeletable(336);
-    CStreaming::SetModelIsDeletable(344);
-    CStreaming::SetModelIsDeletable(349);
-    CStreaming::SetModelIsDeletable(355);
-    CStreaming::SetModelIsDeletable(357);
-    CStreaming::SetModelIsDeletable(359);
-    CStreaming::SetModelIsDeletable(365);
+    CStreaming::SetModelIsDeletable(MODEL_BRASSKNUCKLE);
+    CStreaming::SetModelIsDeletable(MODEL_MICRO_UZI);
+    CStreaming::SetModelIsDeletable(MODEL_BAT);
+    CStreaming::SetModelIsDeletable(MODEL_MOLOTOV);
+    CStreaming::SetModelIsDeletable(MODEL_CHROMEGUN);
+    CStreaming::SetModelIsDeletable(MODEL_AK47);
+    CStreaming::SetModelIsDeletable(MODEL_CUNTGUN);
+    CStreaming::SetModelIsDeletable(MODEL_ROCKETLA);
+    CStreaming::SetModelIsDeletable(MODEL_SPRAYCAN);
 }
 
 void CCheat::WeaponCheat2()
 {
-    CStreaming::RequestModel(335, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(342, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(348, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(350, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(372, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(356, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(358, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(361, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(366, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_KNIFECUR, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_GRENADE, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_DESERT_EAGLE, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SAWNOFF, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_TEC9, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_M4, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SNIPER, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_FLAME, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_FIRE_EX, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_KNIFE, 0, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_GRENADE, 10, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_DESERT_EAGLE, 40, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_SAWNOFF_SHOTGUN, 40, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_TEC9, 150, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_M4, 150, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_SNIPERRIFLE, 21, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_FLAMETHROWER, 500, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_EXTINGUISHER, 200, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_KNIFE, 0, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_GRENADE, 10, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_DESERT_EAGLE, 40, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_SAWNOFF_SHOTGUN, 40, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_TEC9, 150, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_M4, 150, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_SNIPERRIFLE, 21, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_FLAMETHROWER, 500, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_EXTINGUISHER, 200, true);
 
     if (FindPlayerPed(1))
     {
@@ -312,37 +313,37 @@ void CCheat::WeaponCheat2()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_EXTINGUISHER, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(335);
-    CStreaming::SetModelIsDeletable(342);
-    CStreaming::SetModelIsDeletable(348);
-    CStreaming::SetModelIsDeletable(350);
-    CStreaming::SetModelIsDeletable(372);
-    CStreaming::SetModelIsDeletable(356);
-    CStreaming::SetModelIsDeletable(358);
-    CStreaming::SetModelIsDeletable(361);
-    CStreaming::SetModelIsDeletable(366);
+    CStreaming::SetModelIsDeletable(MODEL_KNIFECUR);
+    CStreaming::SetModelIsDeletable(MODEL_GRENADE);
+    CStreaming::SetModelIsDeletable(MODEL_DESERT_EAGLE);
+    CStreaming::SetModelIsDeletable(MODEL_SAWNOFF);
+    CStreaming::SetModelIsDeletable(MODEL_TEC9);
+    CStreaming::SetModelIsDeletable(MODEL_M4);
+    CStreaming::SetModelIsDeletable(MODEL_SNIPER);
+    CStreaming::SetModelIsDeletable(MODEL_FLAME);
+    CStreaming::SetModelIsDeletable(MODEL_FIRE_EX);
 }
 
 void CCheat::WeaponCheat3()
 {
-    CStreaming::RequestModel(341, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(347, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(351, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(353, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(356, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(360, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(363, STRFLAG_DONTDELETE);
-    CStreaming::RequestModel(364, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_CHNSAW, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SILENCED, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SHOTGSPA, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_MP5LNG, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_M4, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_HEATSEEK, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_SATCHEL, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_BOMB, STRFLAG_DONTDELETE);
 
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_CHAINSAW, 0, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_REMOTE_SATCHEL_CHARGE, 5, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_PISTOL_SILENCED, 40, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_SPAS12_SHOTGUN, 30, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_MP5, 100, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_M4, 150, true);
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER_HS, 200, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_CHAINSAW, 0, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_REMOTE_SATCHEL_CHARGE, 5, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PISTOL_SILENCED, 40, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_SPAS12_SHOTGUN, 30, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_MP5, 100, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_M4, 150, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER_HS, 200, true);
 
     if (FindPlayerPed(1))
     {
@@ -355,36 +356,36 @@ void CCheat::WeaponCheat3()
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_ROCKETLAUNCHER_HS, 200, true);
     }
 
-    CStreaming::SetModelIsDeletable(341);
-    CStreaming::SetModelIsDeletable(347);
-    CStreaming::SetModelIsDeletable(351);
-    CStreaming::SetModelIsDeletable(353);
-    CStreaming::SetModelIsDeletable(356);
-    CStreaming::SetModelIsDeletable(360);
-    CStreaming::SetModelIsDeletable(363);
-    CStreaming::SetModelIsDeletable(364);
+    CStreaming::SetModelIsDeletable(MODEL_CHNSAW);
+    CStreaming::SetModelIsDeletable(MODEL_SILENCED);
+    CStreaming::SetModelIsDeletable(MODEL_SHOTGSPA);
+    CStreaming::SetModelIsDeletable(MODEL_MP5LNG);
+    CStreaming::SetModelIsDeletable(MODEL_M4);
+    CStreaming::SetModelIsDeletable(MODEL_HEATSEEK);
+    CStreaming::SetModelIsDeletable(MODEL_SATCHEL);
+    CStreaming::SetModelIsDeletable(MODEL_BOMB);
 }
 
 void CCheat::HealthCheat()
 {
-    FindPlayerPed(-1)->m_nHealth = CWorld::Players[0].MaxHealth;
+    FindPlayerPed()->m_nHealth = CWorld::Players[0].MaxHealth;
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        FindPlayerVehicle(-1, false)->m_nHealth = 1000.0f;
+        FindPlayerVehicle()->m_nHealth = 1000.0f;
 
-        if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-            FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
+            FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
-            if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-                ((CAutomobile *)FindPlayerVehicle(-1, false))->m_BlowUpTimer = 0.0f;
-                FindPlayerVehicle(-1, false)->Fix();
+                ((CAutomobile *)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
+                FindPlayerVehicle()->Fix();
             }
             else
             {
-                ((CBike *)FindPlayerVehicle(-1, false))->m_BlowUpTimer = 0.0f;
-                FindPlayerVehicle(-1, false)->Fix();
+                ((CBike *)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
+                FindPlayerVehicle()->Fix();
             }
         }
     }
@@ -393,18 +394,18 @@ void CCheat::HealthCheat()
 void CCheat::MoneyArmourHealthCheat()
 {
     CWorld::Players[CWorld::PlayerInFocus].Score += 250000;
-    FindPlayerPed(-1)->m_nArmour = CWorld::Players[0].MaxArmour;
+    FindPlayerPed()->m_nArmour = CWorld::Players[0].MaxArmour;
     HealthCheat();
 }
 
 void CCheat::WantedLevelUpCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(MIN(FindPlayerPed(-1)->GetWantedLevel() + 2, WANTED_LEVEL6));
+    FindPlayerPed()->CheatWantedLevel(MIN(FindPlayerPed()->GetWantedLevel() + 2, WANTED_LEVEL6));
 }
 
 void CCheat::WantedLevelDownCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(WANTED_CLEAN);
+    FindPlayerPed()->CheatWantedLevel(WANTED_CLEAN);
 }
 
 void CCheat::SunnyWeatherCheat()
@@ -452,7 +453,7 @@ CVehicle *CCheat::VehicleCheat(int32 modelId)
 {
     CVehicle *pNewVehicle = NULL;
 
-    if (FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP)
+    if (FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
     {
         return NULL;
     }
@@ -511,11 +512,11 @@ CVehicle *CCheat::VehicleCheat(int32 modelId)
         {
             float vehicleRadius = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundRadius();
 
-            CVector vecSpawnPos = FindPlayerPed(-1)->GetPosition();
-            vecSpawnPos += FindPlayerPed(-1)->GetMatrix().GetForward() * (vehicleRadius + 2.0f);
+            CVector vecSpawnPos = FindPlayerPed()->GetPosition();
+            vecSpawnPos += FindPlayerPed()->GetMatrix().GetForward() * (vehicleRadius + 2.0f);
 
             pNewVehicle->SetPosition(vecSpawnPos);
-            pNewVehicle->SetOrientation(0.0f, 0.0f, FindPlayerPed(-1)->m_fCurrentHeading + HALFPI);
+            pNewVehicle->SetOrientation(0.0f, 0.0f, FindPlayerPed()->m_fCurrentHeading + HALFPI);
             pNewVehicle->SetStatus(STATUS_ABANDONED);
             pNewVehicle->SetCarDoorLocks(CARLOCK_UNLOCKED);
 
@@ -656,7 +657,7 @@ void CCheat::EverybodyAttacksPlayerCheat()
                 pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
                                                         CPedType::GetPedFlag(PEDTYPE_PLAYER1));
 
-                CEventAcquaintancePedHate event(FindPlayerPed(-1));
+                CEventAcquaintancePedHate event(FindPlayerPed());
                 event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
                 pPed->GetPedIntelligence()->AddEvent(event, false);
             }
@@ -669,25 +670,25 @@ void CCheat::SuicideCheat()
     CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, false);
     CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, 0, false, false);
 
-    if (event.AffectsPed(FindPlayerPed(-1)))
+    if (event.AffectsPed(FindPlayerPed()))
     {
-        damageResponseCalculator.ComputeDamageResponse(FindPlayerPed(-1), event.GetDamageResponseData(), true);
+        damageResponseCalculator.ComputeDamageResponse(FindPlayerPed(), event.GetDamageResponseData(), true);
     }
     else
     {
         event.GetDamageResponseData().SetDamageCalculated();
     }
 
-    FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(event, false);
+    FindPlayerPed()->GetPedIntelligence()->AddEvent(event, false);
 }
 
 void CCheat::JetpackCheat()
 {
-    if (!FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+    if (!FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
     {
         CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
         CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
-        FindPlayerPed(-1)->GetPedIntelligence()->AddEvent(cEvent, false);
+        FindPlayerPed()->GetPedIntelligence()->AddEvent(cEvent, false);
     }
 }
 
@@ -713,9 +714,9 @@ void CCheat::FatCheat()
 {
     // the fat stat
     CStats::SetStatValue(FAT, 1000.0f);
-    if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
     {
-        CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
     }
 }
 
@@ -723,9 +724,9 @@ void CCheat::MuscleCheat()
 {
     // the muscle stat
     CStats::SetStatValue(BODY_MUSCLE, 1000.0f);
-    if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
     {
-        CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
     }
 }
 
@@ -734,9 +735,9 @@ void CCheat::SkinnyCheat()
     CStats::SetStatValue(FAT, 0.0f);
     CStats::SetStatValue(BODY_MUSCLE, 0.0f);
 
-    if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+    if (FindPlayerPed()->GetPedState() != PED_DRIVING)
     {
-        CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
     }
 }
 
@@ -780,14 +781,14 @@ void CCheat::BeachPartyCheat()
         Int32 Array[8] = {18, 45, 138, 139, 140, -2, -2, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, CLOTHES_TEX_SHIRT);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", CLOTHES_TEX_TROUSERS);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", CLOTHES_TEX_SHOES);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", CLOTHES_TEX_GLASSES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, CLOTHES_TEX_SHIRT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", CLOTHES_TEX_GLASSES);
 
-        if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
         {
-            CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
         }
 
         ExtraSunnyWeatherCheat();
@@ -833,11 +834,11 @@ void CCheat::NinjaCheat()
             BlackCarsCheat();
         }
 
-        CStreaming::RequestModel(339, STRFLAG_DONTDELETE);
+        CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
         CStreaming::LoadAllRequestedModels(false);
 
-        FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
-        FindPlayerPed(-1)->SetCurrentWeapon(WEAPONTYPE_KATANA);
+        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
+        FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
     }
     else
     {
@@ -857,11 +858,11 @@ void CCheat::LoveConquersAllCheat()
         Int32 Array[8] = {249, 63, 64, 75, 238, 85, 207, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", CLOTHES_TEX_EXTRA1);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", CLOTHES_TEX_EXTRA1);
 
-        if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
         {
-            CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
         }
     }
 }
@@ -940,22 +941,22 @@ void CCheat::PredatorCheat()
 
 void CCheat::ParachuteCheat()
 {
-    CStreaming::RequestModel(371, STRFLAG_DONTDELETE);
+    CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed(-1)->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
-    FindPlayerPed(-1)->SetCurrentWeapon(WEAPONTYPE_PARACHUTE);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
+    FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_PARACHUTE);
 }
 
 void CCheat::NotWantedCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(WANTED_CLEAN);
+    FindPlayerPed()->CheatWantedLevel(WANTED_CLEAN);
     m_aCheatsActive[NOTWANTED_CHEAT] = !m_aCheatsActive[NOTWANTED_CHEAT];
 }
 
 void CCheat::WantedCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(WANTED_LEVEL6);
+    FindPlayerPed()->CheatWantedLevel(WANTED_LEVEL6);
 }
 
 void CCheat::RiotCheat()
@@ -972,15 +973,15 @@ void CCheat::FunhouseCheat()
         Int32 Array[8] = {167, 205, 264, -2, -2, -2, -2, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", CLOTHES_TEX_SHIRT);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", CLOTHES_TEX_TROUSERS);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", CLOTHES_TEX_SHOES);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", CLOTHES_TEX_GLASSES);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", CLOTHES_TEX_HEAD);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", CLOTHES_TEX_SHIRT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", CLOTHES_TEX_GLASSES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", CLOTHES_TEX_HEAD);
 
-        if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
         {
-            CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
         }
 
         ClearVehiclePopulationCheats(FUNHOUSE_CHEAT);
@@ -1006,7 +1007,7 @@ void CCheat::AdrenalineCheat()
     }
     else
     {
-        FindPlayerPed(-1)->GetPlayerData()->m_bAdrenaline = false;
+        FindPlayerPed()->GetPlayerData()->m_bAdrenaline = false;
     }
 }
 
@@ -1016,10 +1017,10 @@ void CCheat::DrivebyCheat()
 
     if (m_aCheatsActive[DRIVEBY_CHEAT])
     {
-        if (FindPlayerPed(-1)->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
+        if (FindPlayerPed()->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
         {
-            FindPlayerPed(-1)->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 150);
-            FindPlayerPed(-1)->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+            FindPlayerPed()->GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 150);
+            FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
         }
     }
 }
@@ -1033,13 +1034,13 @@ void CCheat::CountrysideInvasionCheat()
         Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
 
-        if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
         {
-            CClothes::RebuildPlayer(FindPlayerPed(-1), false);
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
         }
 
         ClearVehiclePopulationCheats(COUNTRYSIDEINVASION_CHEAT);
@@ -1092,10 +1093,10 @@ void CCheat::TankerCheat()
 
     if (pTanker)
     {
-        CStreaming::RequestModel(584, 0);
+        CStreaming::RequestModel(MODEL_PETROTR, 0);
         CStreaming::LoadAllRequestedModels(false);
 
-        if (CStreaming::HasModelLoaded(584))
+        if (CStreaming::HasModelLoaded(MODEL_PETROTR))
         {
             CVehicle *pNewVehicle = new CTrailer(584, RANDOM_VEHICLE);
 

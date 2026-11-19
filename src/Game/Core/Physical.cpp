@@ -40,6 +40,7 @@
 #include "../Renderer/glass.h"
 #include "../Effects/fx.h"
 #include "General.h"
+#include "ModelIds.h"
 
 // Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
 // `CTimer::GetTimeInMilliseconds() + AE_PS_CALL_IT_QUITS_GAP` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
@@ -50,6 +51,10 @@ inline CVector operator*(const CVector &v1, const CVector &v2)
     return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
 }
 
+float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
+
+float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
+
 float SOFTCOL_DEPTH_MIN = 0.5f;
 float SOFTCOL_DEPTH_MULT = 2.0f;
 float SOFTCOL_SPEED_MULT = 0.95f;
@@ -59,10 +64,6 @@ float SOFTCOL_CARLINE_SPEED_MULT = 0.4f;
 float DAMPING_LIMIT_IN_FRAME = 0.25f;
 float DAMPING_LIMIT_OF_SPRING_FORCE = 0.999f;
 
-float HIGHSPEED_ELASTICITY_MULT_COPCAR = 2.0f;
-
-float PHYSICAL_SHIFT_SPEED_DAMP = 0.707f;
-
 float PHYSICAL_CAR_FRICTION_MULT = 150.0f;
 float PHYSICAL_CARCAR_FRICTION_MULT = 1.0f;
 float PHYSICAL_CAR_FRICTION_SPEED_LIMSQR = 0.02f;
@@ -70,17 +71,16 @@ float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
+// Android's, nothing here reads them
+float TEST_AI_LIGHTING_DAY_MULT = 1.0f;
+float TEST_AI_LIGHTING_DAY_ADD = 0.1f;
+
 // Android's TweakFloats: const, as the original loads 0.98 as a float for CMaths::Pow, where a literal folds to a double
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
 static const float POOL_BALL_POCKET_WIDTH = 0.06f;
 static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
 static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
-
-// locals in Android's ApplyFriction; here they're in .data, in this order
-static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
-static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
-static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -1830,7 +1830,7 @@ void CPhysical::PositionAttachedEntity()
         ((CBike *)m_pAttachToEntity)->CalculateLeanMatrix();
         sourceMatrix = ((CBike *)m_pAttachToEntity)->m_LeanMatrix;
     }
-    else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == 530 &&
+    else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT &&
              ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A])
     {
         sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A]));
@@ -1878,12 +1878,12 @@ void CPhysical::PositionAttachedEntity()
 
     if (m_pAttachToEntity->GetIsTypeVehicle() && (GetIsTypeObject() || GetIsTypeVehicle()))
     {
-        if (m_pAttachToEntity->GetModelIndex() == 406 || m_pAttachToEntity->GetModelIndex() == 530)
+        if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER || m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
         {
             CAutomobile *pParentCar = (CAutomobile *)m_pAttachToEntity;
             bool bForceDetach = false;
 
-            if (m_pAttachToEntity->GetModelIndex() == 406)
+            if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER)
             {
                 if (pParentCar->m_nSuspensionHydraulics != 0 &&
                     pParentCar->m_nSuspensionHydraulics != pParentCar->m_nOldSuspensionHydraulics)
@@ -1892,7 +1892,7 @@ void CPhysical::PositionAttachedEntity()
                          GetDamageEntity()->GetIsTypeBuilding())
                     bForceDetach = true;
             }
-            else if (m_pAttachToEntity->GetModelIndex() == 530)
+            else if (m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
             {
                 if (pParentCar->m_nSuspensionHydraulics == 0 && pParentCar->m_nOldSuspensionHydraulics != 0)
                     bForceDetach = true;
@@ -1933,7 +1933,7 @@ void CPhysical::PositionAttachedEntity()
             }
         }
     }
-    else if (GetModelIndex() == 363 && m_pAttachToEntity->GetIsTypeObject())
+    else if (GetModelIndex() == MODEL_SATCHEL && m_pAttachToEntity->GetIsTypeObject())
     {
         if (!m_pAttachToEntity->GetUsesCollision())
         {
@@ -3315,7 +3315,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                         else
                                             SetDamagedPieceRecord(fImpulseMagnitudeA, pEntity, aColPoints[i], 1.0f);
 
-                                        if (GetModelIndex() == 441)
+                                        if (GetModelIndex() == MODEL_RCBANDIT)
                                             fAdhesiveLimit *= 0.2f;
                                         else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                                         {
@@ -4153,7 +4153,7 @@ CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat
     m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
 
     CMatrix sourceMatrix(pEnt->GetMatrix());
-    if (GetIsTypeObject() && pEnt->GetModelIndex() == 530 && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
+    if (GetIsTypeObject() && pEnt->GetModelIndex() == MODEL_FORKLIFT && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
         sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A]));
 
     if (pVecPos)
@@ -4619,6 +4619,12 @@ bool CPhysical::CheckCollision()
 
 void CPhysical::ApplyFriction()
 {
+    // locals in Android's: here they're in .data, statics of this function, as the original has them among the
+    // function statics after ApplySpeed's
+    static float TEST_BIKE_FRICTION_SPEED_MULT = 0.5f;
+    static float TEST_BIKE_FRICTION_TURN_LIMIT = 0.01f;
+    static float TEST_BIKE_FRICTION_SPEED_LIMIT = 0.05f;
+
     if (m_nPhysicalFlags.bPoolBallPhysics)
     {
         CColPoint colPoint;

@@ -52,6 +52,7 @@
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
+#include "../Core/ModelIds.h"
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -329,8 +330,8 @@ CTask *CTaskComplexEnterCar::CreateFirstSubTask(CPed *pPed)
             // four model indices that seem to be what a swimming ped can board (unconfirmed: nothing here names
             // them); PC tests them in another order than Android
             if (pNewTask && pPed->m_nPhysicalFlags.bIsInWater && !pPed->GetIsStanding() &&
-                (m_pTargetVehicle->GetModelIndex() == 460 || m_pTargetVehicle->GetModelIndex() == 539 ||
-                 m_pTargetVehicle->GetModelIndex() == 447 || m_pTargetVehicle->GetModelIndex() == 417))
+                (m_pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || m_pTargetVehicle->GetModelIndex() == MODEL_VORTEX ||
+                 m_pTargetVehicle->GetModelIndex() == MODEL_SEASPAR || m_pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN))
             {
                 if (CCarEnterExit::GetNearestCarDoor(*pPed, *m_pTargetVehicle, m_vTargetDoorPos, m_iTargetDoor))
                 {
@@ -422,7 +423,7 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
         else
             pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_LEFT, ANIM_STD_PED, 2000);
 
-        if (FindPlayerPed(-1) == pPed)
+        if (FindPlayerPed() == pPed)
             CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(m_pTargetVehicle);
 
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
@@ -898,7 +899,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER, pPed);
             break;
         case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-            if (FindPlayerPed(-1) == pPed)
+            if (FindPlayerPed() == pPed)
                 CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(NULL);
             if (m_bCarryOnAfterFallingOff)
             {
@@ -3015,8 +3016,8 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
     CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (CTheScripts::UpsideDownCars.IsCarUpsideDown(m_pTargetVehicle))
     {
-        if (pPed != FindPlayerPed(-1) && FindPlayerPed(-1)->m_nPedFlags.bInVehicle &&
-            FindPlayerPed(-1)->m_pMyVehicle == m_pTargetVehicle)
+        if (pPed != FindPlayerPed() && FindPlayerPed()->m_nPedFlags.bInVehicle &&
+            FindPlayerPed()->m_pMyVehicle == m_pTargetVehicle)
             pPed->Say(CONTEXT_GLOBAL_CAR_FLIPPED, 0, 1.0f, false, false, false);
 
         if (!pPedGroup || pPedGroup->GetGroupMembership()->IsLeader(pPed))
@@ -3044,7 +3045,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
 
     // 531: the tractor
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-        m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE || m_pTargetVehicle->GetModelIndex() == 531)
+        m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE || m_pTargetVehicle->GetModelIndex() == MODEL_TRACTOR)
     {
         pPed->m_nPedFlags.bTestForShotInVehicle = true;
     }
@@ -3063,7 +3064,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
         }
 
         // 570: the Streak's carriage
-        if (pPed->m_pMyVehicle->GetModelIndex() != 570 &&
+        if (pPed->m_pMyVehicle->GetModelIndex() != MODEL_STREAKC &&
             pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
             !((CTrain *)pPed->m_pMyVehicle)->Door[FRONT_LEFT_DOOR].IsClosed())
         {
