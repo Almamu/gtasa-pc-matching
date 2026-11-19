@@ -662,16 +662,14 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventGunShot &otherGunShotEvent = (const CEventGunShot &)otherEvent;
-        bool bIsPlayer;
-        if (m_pFiringEntity && m_pFiringEntity->GetIsTypePed())
-            bIsPlayer = ((CPed *)m_pFiringEntity)->IsPlayer();
-        else
-            bIsPlayer = false;
-        bool bIsOtherPlayer;
-        if (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetIsTypePed())
-            bIsOtherPlayer = ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer();
-        else
-            bIsOtherPlayer = false;
+        const bool bIsPlayer = (m_pFiringEntity && m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
+                                   ? ((CPed *)m_pFiringEntity)->IsPlayer()
+                                   : false;
+        const bool bIsOtherPlayer =
+            (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
+                ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
+                : false;
+        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -785,9 +783,8 @@ bool CEventObjectCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    if (-fDot > ms_fStraightAheadDotProduct)
-        return true;
-    return false;
+    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
+    return bIsHeadOnCollision;
 }
 
 bool CEventObjectCollision::TakesPriorityOver(const CEvent &otherEvent) const
@@ -853,9 +850,8 @@ bool CEventBuildingCollision::IsHeadOnCollision(const CPed &ped) const
     vNormal.z = 0.0f;
     vNormal.Normalise();
     const float fDot = DotProduct(vPedDir, vNormal);
-    if (-fDot > ms_fStraightAheadDotProduct)
-        return true;
-    return false;
+    const bool bIsHeadOnCollision = -fDot > ms_fStraightAheadDotProduct;
+    return bIsHeadOnCollision;
 }
 
 CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *pDraggingPed, const bool bIsDriver)
@@ -2403,16 +2399,11 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventAcquaintancePed &otherAcquaintanceEvent = (const CEventAcquaintancePed &)otherEvent;
-        bool bIsPlayer;
-        if (m_pAcquaintancePed)
-            bIsPlayer = m_pAcquaintancePed->IsPlayer();
-        else
-            bIsPlayer = false;
-        bool bIsOtherPlayer;
-        if (otherAcquaintanceEvent.m_pAcquaintancePed)
-            bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer();
-        else
-            bIsOtherPlayer = false;
+        const bool bIsPlayer = m_pAcquaintancePed ? m_pAcquaintancePed->IsPlayer() : false;
+        const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
+                                        ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
+                                        : false;
+        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -2943,18 +2934,18 @@ int CEventScriptCommand::GetEventPriority() const
 {
     if (m_bAcceptWhenDead)
         return E_PRIORITY_MAX;
-    if (m_pTask)
+    else if (m_pTask)
     {
         if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_NAMED_ANIM &&
             ((CTaskSimpleRunNamedAnim *)m_pTask)->GetIsDontInterrupt())
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DIE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DIE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
     }
     return E_PRIORITY_SCRIPT_COMMAND;
@@ -3642,18 +3633,16 @@ bool CEventDanger::AffectsPed(CPed *pPed) const
 
 bool CEventDanger::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    if (GetSourceEntity() && GetSourceEntity()->GetIsTypePed())
-    {
-        CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-        if (!pLeader)
-            return false;
-        CVector vDiff = pLeader->GetPosition() - m_pDangerousEntity->GetPosition();
-        vDiff.z = 0.0f;
-        if (vDiff.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
-            return false;
-        return true;
-    }
-    return false;
+    if (!GetSourceEntity() || !GetSourceEntity()->GetIsTypePed())
+        return false;
+    CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
+    if (!pLeader)
+        return false;
+    CVector vec = pLeader->GetPosition() - m_pDangerousEntity->GetPosition();
+    vec.z = 0.0f;
+    if (vec.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
+        return false;
+    return true;
 }
 
 CEntity *CEventDanger::GetSourceEntity() const

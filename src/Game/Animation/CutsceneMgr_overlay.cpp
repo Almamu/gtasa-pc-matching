@@ -145,7 +145,8 @@ Int16 FindCutsceneAudioTrackId(const char *pName)
 }
 
 // sub_5AFA90: Android's, the function after FindCutsceneAudioTrackId in its file, and LoadCutsceneData_preload has an
-// inlined copy. PC tests for the end of the line before the end of the text
+// inlined copy. PC tests for the end of the line before the end of the text, and steps the target first: libGTASA's
+// rows have the copy as a plain assignment, as Android's for, whose source-first order changes cl's bytes
 const char *GetNextLine(const char *p_cSource, char *p_cTarget, uint32 uMax)
 {
     while (*p_cSource == '\n' || *p_cSource == '\r')
@@ -154,8 +155,8 @@ const char *GetNextLine(const char *p_cSource, char *p_cTarget, uint32 uMax)
     if (*p_cSource == '\0')
         return NULL;
 
-    while (*p_cSource != '\n' && *p_cSource != '\r' && *p_cSource != '\0')
-        *p_cTarget++ = *p_cSource++;
+    for (; *p_cSource != '\n' && *p_cSource != '\r' && *p_cSource != '\0'; p_cTarget++, p_cSource++)
+        *p_cTarget = *p_cSource;
     *p_cTarget = '\0';
 
     return p_cSource;

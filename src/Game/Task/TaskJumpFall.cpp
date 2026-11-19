@@ -1563,11 +1563,16 @@ bool CTaskSimpleJump::ProcessPed(CPed *pPed)
             HasPedHitHead(pPed);
 
         if (!m_bHasHitHead)
-            Launch(pPed);
-        else if (pPed->IsPlayer())
         {
-            CEventSoundQuiet eventFootstepNoise(pPed, 45.0f, -1, CVector(0.0f, 0.0f, 0.0f));
-            GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+            Launch(pPed);
+        }
+        else
+        {
+            if (pPed->IsPlayer())
+            {
+                CEventSoundQuiet eventFootstepNoise(pPed, 45.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                GetEventGlobalGroup()->Add(eventFootstepNoise, false);
+            }
         }
         return true;
     }

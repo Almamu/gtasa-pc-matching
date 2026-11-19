@@ -1416,8 +1416,11 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     CVector normals[4];
     float dists[4];
     float dot;
-    // bracketed as its row (`*` at 25) has it with the file's tight products; with the bracket above, this moves the
-    // loop's walking pointer two late temporaries on, so pos.y loads first in the loop's dot product
+    // the bracket is cl's: without it the loop's dot product loads pos.x first (4 bytes); with the bracket above, it
+    // moves the loop's walking pointer two late temporaries on, so pos.y loads first. libGTASA's row (`*` at 25, one
+    // tab) doesn't decide it: a tight `(radius*0.5f)` and Android's spaced `radius * 0.5f` both put the `*` there, and
+    // the row above doesn't settle the file's spacing either (`if(` with a tight `*` and a bracket, or `if (` with
+    // neither, give its 53, 80 and 88 alike)
     float obscVal = (radius * 0.5f);
     ComputeEntityBoundingBoxPlanes(pEntity->GetPosition().z, *pEntity, normals, dists);
     for (int s = 0; s < 4; s++)
