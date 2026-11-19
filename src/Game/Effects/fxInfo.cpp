@@ -246,7 +246,7 @@ void FxInfoManager_c::ProcessEmissionInfo(float st, float dt, float len, bool8 u
 
     for (int32 i = 0; i < m_movementOffset; i++)
     {
-        if (m_fxInfoPtrs[i]->m_type & 0x1000)
+        if (m_fxInfoPtrs[i]->m_type & FX_INFO_EMISSION_GROUP)
             m_fxInfoPtrs[i]->GetValue(st, 0.0f, dt, len, useConst, emissionInfo);
     }
 }
@@ -263,7 +263,7 @@ void FxInfoManager_c::ProcessMovementInfo(float st, float pt, float dt, float le
 
     for (int32 i = m_movementOffset; i < m_renderOffset; i++)
     {
-        if (m_fxInfoPtrs[i]->m_type & 0x2000)
+        if (m_fxInfoPtrs[i]->m_type & FX_INFO_MOVEMENT_GROUP)
             m_fxInfoPtrs[i]->GetValue(st, pt, dt, len, useConst, movementInfo);
     }
 }
@@ -276,7 +276,7 @@ void FxInfoManager_c::ProcessRenderInfo(float st, float pt, float dt, float len,
     renderInfo->colour.blue = 255;
     renderInfo->colour.alpha = 255;
 
-    renderInfo->colId = 0;
+    renderInfo->colId = FX_COLOUR_PLAIN;
 
     renderInfo->size.x = 0.1f;
     renderInfo->size.y = 0.1f;
@@ -293,7 +293,7 @@ void FxInfoManager_c::ProcessRenderInfo(float st, float pt, float dt, float len,
     renderInfo->isFlat = false;
     renderInfo->hasAnimTextures = false;
 
-    renderInfo->trailId = 0;
+    renderInfo->trailId = FX_TRAIL_NONE;
     renderInfo->hasDir = false;
     renderInfo->useVel = false;
 
@@ -1057,10 +1057,10 @@ void FxInfoTrail_c::GetValue(float st, float pt, float dt, float len, bool8 useC
     m_interpInfo.GetVal(values, time);
 
     ((RenderInfo_t *)settings)->trailTime = values[0];
-    ((RenderInfo_t *)settings)->trailId = 1;
+    ((RenderInfo_t *)settings)->trailId = FX_TRAIL;
 
     if (values[1] > 0.1f)
-        ((RenderInfo_t *)settings)->trailId = 2;
+        ((RenderInfo_t *)settings)->trailId = FX_TRAIL_CAMERA_RELATIVE;
 }
 
 FxInfoFlat_c::FxInfoFlat_c()
@@ -1195,7 +1195,7 @@ void FxInfoColourRange_c::GetValue(float st, float pt, float dt, float len, bool
     ((RenderInfo_t *)settings)->colour2.green = (RwUInt32)values[3];
     ((RenderInfo_t *)settings)->colour2.blue = (RwUInt32)values[5];
 
-    ((RenderInfo_t *)settings)->colId = 1;
+    ((RenderInfo_t *)settings)->colId = FX_COLOUR_RANGE;
 }
 
 FxInfoSelfLit_c::FxInfoSelfLit_c()
@@ -1242,7 +1242,7 @@ void FxInfoColourBright_c::GetValue(float st, float pt, float dt, float len, boo
     ((RenderInfo_t *)settings)->colour.alpha = (RwUInt32)values[3];
     ((RenderInfo_t *)settings)->colour2.alpha = (RwUInt32)values[4];
 
-    ((RenderInfo_t *)settings)->colId = 2;
+    ((RenderInfo_t *)settings)->colId = FX_COLOUR_BRIGHT;
 }
 
 FxInfoSmoke_c::FxInfoSmoke_c()

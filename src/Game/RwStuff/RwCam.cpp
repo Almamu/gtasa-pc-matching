@@ -339,7 +339,7 @@ RwInt32 D3DTexturePool::GetMemoryUsed()
     RwInt32 total = 0;
     D3DSURFACE_DESC desc;
 
-    if (m_format == 0)
+    if (m_format == D3DFMT_UNKNOWN)
     {
         for (RwInt32 i = 0; i < m_nCount; i++)
         {
@@ -416,7 +416,7 @@ RwInt32 D3DIndexBufferPool::GetMemoryUsed()
     RwInt32 total = 0;
     D3DINDEXBUFFER_DESC desc;
 
-    if (m_format == 0)
+    if (m_format == D3DFMT_UNKNOWN)
     {
         for (RwInt32 i = 0; i < m_nCount; i++)
         {
