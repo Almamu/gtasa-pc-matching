@@ -2809,16 +2809,12 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
     bInteriorBeingBuilt = false;
 }
 
-// FAKEMATCH (#3153): CMaths::Max as a ternary, for FindNextNodeWandering's VC10 side only. Android's text calls
-// CMaths::Max (an if/else in Maths.h, as libGTASA's line table has it), which cl 13 compiles the same, but under VC10 it
-// loads the subtraction's x and y the other way round from Steam's 4557c0 (2 bytes, +c7). Probably the re-release's
-// header, not this function (docs/symptoms/2026-11-14-0927).
-static inline float FAKEMATCH_Max(float v1, float v2) { return v1 > v2 ? v1 : v2; }
-
 // Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`
 // where cl has the 5-byte `66 81 3E FF FF`, and the cracked exe has a jmp to a stub there instead (one of the single
-// instructions of docs/decompiling.md's moved functions). Otherwise the same. Dual (hd19, 2026-11-18): VC10 gives
-// Steam's 4557c0 (certain) byte for byte, with the Max above.
+// instructions of docs/decompiling.md's moved functions). Otherwise the same. Not dual (#3153): with Android's
+// CMaths::Max, the if/else libGTASA's line table has (Maths.h 223:9, 224:3), VC10 loads the subtraction's x and y the
+// other way round from Steam's 4557c0 (2 bytes, +c7); only a ternary Max gives Steam's, which is probably the
+// re-release's header (docs/symptoms/2026-11-14-0927).
 void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress *pCurrentNode,
                                       CNodeAddress *pResultNode, UInt8 Direction, UInt8 *pDirectionFound)
 {
@@ -2849,7 +2845,7 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
     // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
     if (!pCurrentNode || pCurrentNode->IsEmpty() ||
         (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
-            FAKEMATCH_Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
+            CMaths::Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
         StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, 999999.9f, false, false, false, false, false);
     else
         StartNode = *pCurrentNode;

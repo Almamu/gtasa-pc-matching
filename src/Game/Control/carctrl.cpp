@@ -3204,8 +3204,10 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             }
 
             DistanceAlongRoad += (pNewNode->GetCoors() - pCurrentNode->GetCoors()).Magnitude2D();
-            // FAKEMATCH (#2129): Android has `CurrentNode = NewNode;` first. NewNode then lives past the copy, the two
-            // can't share ebp, and CurrentNode gets esi and an extra copy at the loop's end
+            // The store before the copy (#2129): libGTASA's rows allow either order (the store is 560, the copy has no
+            // row and 559 and 561-564 each leave a spare line), and only this one gives the original's registers.
+            // Android's copy-first order keeps NewNode live past the copy, so CurrentNode loses ebp and gets an extra
+            // copy at the loop's end (1045 bytes)
             aNodesFoundSoFar[NodesFoundSoFar++] = NewNode;
             CurrentNode = NewNode;
         }
@@ -4270,12 +4272,11 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
         TargetOrientation = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
         Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
         ClosestNeighbour = 0;
-        // FAKEMATCH (#2758): the original stores a word -1 to ClosestCandidate here (4271c7); libGTASA has no row or
-        // inlined SetEmpty for it, so the spelling and place are guesses (after ClosestOrientation it's 15 bytes off)
-        // (fm-2758, 2026-11-18) Not unique: after TargetOrientation or Neighbours it matches too; before
-        // TargetOrientation and `= CNodeAddress()` don't, and without it the arm loses the store (0x838 bytes). The
-        // declaration's own -1 (426ef7) is kept, so on clang's side this store repeats the value already there, which
-        // would explain the missing row but doesn't back the spelling
+        // The original stores a word -1 to ClosestCandidate's region here (4271c7), which is SetEmpty() (#2758): cl 13
+        // adds no store the source lacks, and `= EmptyNodeAddress` (a dword) and `= CNodeAddress()` compile otherwise.
+        // ClosestCandidate already holds -1 from its constructor (426ef7) on this path, so clang drops the store,
+        // rows and all, as it drops other statements it can prove redundant (docs/decompiling.md, "Tests clang
+        // drops"); libGTASA's 5896-5902 have no rows. After TargetOrientation, Neighbours or here give the same bytes
         ClosestCandidate.SetEmpty();
         ClosestOrientation = 10.0f;
 
