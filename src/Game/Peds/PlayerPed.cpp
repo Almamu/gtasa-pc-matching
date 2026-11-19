@@ -2202,19 +2202,19 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
 bool CPlayerPed::FindWeaponLockOnTarget()
 {
-    float fWeaponRange, fPedDistance;
-    float TargetValue;
+    float fWeaponRange;
+    float fTargetValue;
     CEntity* pTargetEntity = NULL;
-    CVector2D vec2DPedDistance;
     float   OrientationOfPed;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
     fWeaponRange = pWeaponInfo->GetTargetRange();
 
     if (m_pEntLockOnTarget != NULL)
     {
+        CVector2D vec2DPedDistance;
         vec2DPedDistance.x = m_pEntLockOnTarget->GetPosition().x - GetPosition().x;
         vec2DPedDistance.y = m_pEntLockOnTarget->GetPosition().y - GetPosition().y;
-        fPedDistance = vec2DPedDistance.Magnitude();
+        float fPedDistance = vec2DPedDistance.Magnitude();
 
         if (fPedDistance <= pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(m_pEntLockOnTarget, this))
         {
@@ -2228,7 +2228,7 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     }
 
     pTargetEntity = 0;
-    TargetValue = -10000.0f;
+    fTargetValue = -10000.0f;
     OrientationOfPed = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
 
     CPad *pPad = GetPadFromPlayer();
@@ -2286,13 +2286,11 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     }
 
     CPedPool& pool = CPools::GetPedPool();
-    CPed* pPed;
-    CPed* targetPed;
-    int32 i=pool.GetSize();
+    int32 nPoolSize=pool.GetSize();
 
-    while(i--)
+    while(nPoolSize--)
     {
-        pPed = pool.GetSlot(i);
+        CPed* pPed = pool.GetSlot(nPoolSize);
         if(pPed && pPed != this)
         {
             if (pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD
@@ -2327,7 +2325,7 @@ bool CPlayerPed::FindWeaponLockOnTarget()
                                 float   Range = pWeaponInfo->GetTargetRange() * CWeapon::TargetWeaponRangeMultiplier(pPed, this);
                                 if (Distance < Range)
                                 {
-                                    EvaluateTarget(pPed, &pTargetEntity, &TargetValue, Range, OrientationOfPed, false);
+                                    EvaluateTarget(pPed, &pTargetEntity, &fTargetValue, Range, OrientationOfPed, false);
                                 }
                             }
                         }
@@ -2338,30 +2336,30 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     }
 
     CObjectPool& object_pool = CPools::GetObjectPool();
-    CObject* pObj;
-    int32 j=object_pool.GetSize();
-    while(j--)
+    CObject* pObject;
+    nPoolSize=object_pool.GetSize();
+    while(nPoolSize--)
     {
-        pObj = object_pool.GetSlot(j);
+        pObject = object_pool.GetSlot(nPoolSize);
 
-        if (pObj && pObj->CanBeTargetted() && (!pObj->m_nObjectFlags.bHasExploded) && pObj->GetRwObject() && CanIKReachThisTarget(pObj->GetPosition(), GetWeapon(), true))
+        if (pObject && pObject->CanBeTargetted() && (!pObject->m_nObjectFlags.bHasExploded) && pObject->GetRwObject() && CanIKReachThisTarget(pObject->GetPosition(), GetWeapon(), true))
         {
-            EvaluateTarget(pObj, &pTargetEntity, &TargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
+            EvaluateTarget(pObject, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
         }
     }
 
     if (CGameLogic::IsCoopGameGoingOn())
     {
         CVehiclePool& vehicle_pool = CPools::GetVehiclePool();
-        CVehicle* pVeh;
-        int32 j=vehicle_pool.GetSize();
-        while(j--)
+        CVehicle* pVehicle;
+        nPoolSize=vehicle_pool.GetSize();
+        while(nPoolSize--)
         {
-            pVeh = vehicle_pool.GetSlot(j);
+            pVehicle = vehicle_pool.GetSlot(nPoolSize);
 
-            if (pVeh && (!pVeh->m_nPhysicalFlags.bRenderScorched) && pVeh->GetVehicleType() != VEHICLE_TYPE_BMX && CanIKReachThisTarget(pVeh->GetPosition(), GetWeapon(), true))
+            if (pVehicle && (!pVehicle->m_nPhysicalFlags.bRenderScorched) && pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX && CanIKReachThisTarget(pVehicle->GetPosition(), GetWeapon(), true))
             {
-                EvaluateTarget(pVeh, &pTargetEntity, &TargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
+                EvaluateTarget(pVehicle, &pTargetEntity, &fTargetValue, pWeaponInfo->GetTargetRange(), OrientationOfPed, true);
             }
         }
     }
@@ -2371,8 +2369,6 @@ bool CPlayerPed::FindWeaponLockOnTarget()
     {
         if(pTargetEntity->GetIsTypePed())
         {
-
-            targetPed = (CPed *)pTargetEntity;
             SetWeaponLockOnTarget(pTargetEntity);
 
             GetPlayerData()->m_bDontAllowWeaponChange = true;

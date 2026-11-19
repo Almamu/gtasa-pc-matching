@@ -451,10 +451,10 @@ public:
     void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
-    // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977).
-    // Camera.cpp defines it (its copy is 5098e0; the body's place is tagged there)
+    // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977). Its
+    // out-of-line copy is 5098e0, and Camera.cpp's Process_Rocket inlines it (511b86)
     // real name unknown: named from what it does, after Android's GetWeaponLockOnTarget (was sub_5098E0)
-    bool HasWeaponLockOnTarget();
+    bool HasWeaponLockOnTarget() { return m_pEntLockOnTarget != NULL; }
     void GetHeadAndFootPositions(CVector &vecPedHead, CVector &vecPedFeet, bool bOffset);
     void RestoreHeadingRate();
     void SetHeadingRate(float fRate) { m_fHeadingChangeRate = fRate; }
@@ -569,7 +569,8 @@ public:
     void PlayFootSteps();
 };
 
-RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data);
+// SetAtomicVisibilityCB isn't declared here: Android's Ped.h doesn't, Ped.cpp defines it (libGTASA's DWARF too), and
+// nothing else calls it
 bool IsPedPointerValid(CPed *pPed);
 bool IsPedPointerValid_NotInWorld(CPed *pPed);
 void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);

@@ -2862,7 +2862,9 @@ RwD3D9GetTransform(RwUInt32 state, void *matrix)
 RwBool
 RwD3D9SetTransformWorld(const RwMatrix *matrix)
 {
-    static __declspec(align(16)) D3DMATRIX d3dMatrix = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    /* 8-byte aligned: the SDK object's .data is 8-aligned with it at +0xb8, right after rwD3D9DriverDevice, as the
+       exe has it (16 would put it at +0xc0). The over-alignment still gives the function its ebp frame */
+    static __declspec(align(8)) D3DMATRIX d3dMatrix = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                                   0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
     HRESULT hr;
 

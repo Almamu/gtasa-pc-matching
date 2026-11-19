@@ -8,3 +8,4 @@ address,source,symbol,size,fill
 85bd78,src/Game/ModelInfo/ModelInfo.cpp,??_7CWeaponModelInfo@@6B@,72,00
 85bdc0,src/Game/ModelInfo/ModelInfo.cpp,??_7CPedModelInfo@@6B@,68,00
 892ed4,src/Game/ModelInfo/ModelInfo.cpp,??1CPedModelInfo@@UAE@XZ,36,00
+a9b0c8,src/Game/ModelInfo/ModelInfo.cpp,?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,731924,00

@@ -8,6 +8,7 @@
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "handlingMgr.h"
 
@@ -75,23 +76,6 @@ enum eVehicleAppearance
 };
 
 struct tHandlingData;
-
-enum eVehicleType
-{
-    VEHICLE_TYPE_NONE = -1,
-    VEHICLE_TYPE_CAR,
-    VEHICLE_TYPE_MONSTERTRUCK,
-    VEHICLE_TYPE_QUADBIKE,
-    VEHICLE_TYPE_HELI,
-    VEHICLE_TYPE_PLANE,
-    VEHICLE_TYPE_BOAT,
-    VEHICLE_TYPE_TRAIN,
-    VEHICLE_TYPE_NOT_USED,
-    VEHICLE_TYPE_FAKE_PLANE,
-    VEHICLE_TYPE_BIKE,
-    VEHICLE_TYPE_BMX,
-    VEHICLE_TYPE_TRAILER,
-};
 
 enum eFlightModel
 {

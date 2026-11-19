@@ -167,6 +167,11 @@ public:
     static CLoadedCarGroup m_AppropriateLoadedCars;
     static CLoadedCarGroup m_InAppropriateLoadedCars;
     static CLoadedCarGroup m_LoadedBoats;
+    // Android's four, declared as its population.h has them; nothing defines or reads them yet
+    static CVector RegenerationPoint_a;
+    static CVector RegenerationPoint_b;
+    static CVector RegenerationFront;
+    static bool bZoneChangeHasHappened;
     static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
     static void Shutdown();
     static void Update(bool bAddPeds);

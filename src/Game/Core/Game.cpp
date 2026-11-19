@@ -188,13 +188,6 @@ public:
     static void Shutdown();
 };
 class CUserDisplay { public: static void Init(); static void Process(); };
-class CVehicleModelInfo
-{
-public:
-    static void DeleteVehicleColourTextures();
-    static void ShutdownEnvironmentMaps();
-    static void ShutdownLightTexture();
-};
 class CVehicleRecording { public: static void Init(); static void ShutDown(); };
 class CVisibilityPlugins { public: static void Shutdown(); };
 class CWaterCannons { public: static void Init(); static void Update(); };
