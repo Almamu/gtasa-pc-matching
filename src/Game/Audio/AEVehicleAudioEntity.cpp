@@ -27,12 +27,7 @@
 #include "../Vehicles/Bmx.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 enum
 {
@@ -921,7 +916,7 @@ void CAEVehicleAudioEntity::InhibitCrzForTime(UInt32 Time)
 void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams &vp)
 {
     // a replay plays back the vehicle's pedals, as there's no pad to read (CReplay::Mode 1)
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
     {
         vp.ThisAccel = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fGasPedal)) * 255.0f;
         vp.ThisBrake = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fBrakePedal)) * 255.0f;

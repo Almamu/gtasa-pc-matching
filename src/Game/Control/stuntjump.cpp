@@ -10,6 +10,7 @@
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "replay.h"
 
 class CAudioEngine
 {
@@ -32,12 +33,6 @@ public:
     static void AddBigMessageQ(GxtChar *pText, UInt32 Duration, UInt16 Row);
     static void AddBigMessageWithNumber(GxtChar *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2,
                                         Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6);
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 class CText
@@ -97,7 +92,7 @@ void CStuntJumpManager::ShutdownForRestart()
 
 void CStuntJumpManager::Update()
 {
-    if (mp_poolStuntJumps == NULL || CReplay::Mode == 1)
+    if (mp_poolStuntJumps == NULL || CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CPed *pPlayerPed = FindPlayerPed(-1);

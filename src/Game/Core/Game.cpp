@@ -26,6 +26,7 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
+#include "../Control/replay.h"
 
 // What Game.cpp only calls, for classes whose own headers don't have these yet
 class CAudioZones { public: static void Update(bool bForceUpdate, CVector TestCoors); };
@@ -123,14 +124,6 @@ class CPostEffects { public: static void Close(); static void ScriptResetForEffe
 class CRadar { public: static void Initialise(); static void RemoveRadarSections(); static void Shutdown(); };
 class CRealTimeShadowManager { public: void Exit(); void Init(); };
 class CRenderer { public: static void Shutdown(); };
-class CReplay
-{
-public:
-    static uint8 Mode;
-    static void EmptyReplayBuffer();
-    static void FinishPlayback();
-    static void Update();
-};
 class CRestart { public: static void Initialise(); };
 class CRoadBlocks { public: static void GenerateRoadBlocks(); static void Init(); };
 class CRopes { public: static void Init(); static void Shutdown(); static void Update(); };
@@ -530,7 +523,7 @@ void CGame::Process()
         if (!CCutsceneMgr::IsCutsceneRunning())
             CTheCarGenerators::Process();
 
-        if (CReplay::Mode != 1)
+        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
             CCranes::UpdateCranes();
 
         CClouds::Update();
@@ -575,7 +568,7 @@ void CGame::Process()
 
         CCullZones::Update();
 
-        if (CReplay::Mode != 1)
+        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
         {
             CGameLogic::Update();
             CGangWars::Update();
@@ -601,7 +594,7 @@ void CGame::Process()
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
-        if (CReplay::Mode != 1)
+        if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
         {
             if (millisecondTimer < 4)
                 CCarCtrl::GenerateRandomCars();

@@ -11371,7 +11371,7 @@ void CCamera::CamControl()
                     }
 
                     if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
-                    && !(CReplay::Mode == 1) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
+                    && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously
                     && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
                     {
                         if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
@@ -11720,7 +11720,7 @@ void CCamera::CamControl()
             {
 
                 if((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown())
-                && !(CReplay::Mode == 1) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
+                && !(CReplay::Mode == REPLAY_MODE_PLAYBACK) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously && !_pad1f[0]
                 && (m_bLookingAtPlayer==true || WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL) && !CGameLogic::IsCoopGameGoingOn())
                 {
                     if(CPad::GetPad(0)->CycleCameraModeUpJustDown())
@@ -12976,7 +12976,7 @@ void CCamera::CamControl()
     }
     if ((ModeAtStartOfCamControl!=Cams[ActiveCam].Mode)||(JustGoneOutOfObbeCam)||(Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED)||(Cams[ActiveCam].Mode==CCam::MODE_CAM_ON_A_STRING))
     {
-        if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == 1))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
+        if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == REPLAY_MODE_PLAYBACK))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
         {
             if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
             {

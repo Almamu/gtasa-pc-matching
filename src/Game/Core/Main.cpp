@@ -22,6 +22,7 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 #include "../Templates/LinkList.h"
+#include "../Control/replay.h"
 
 // a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
@@ -100,7 +101,6 @@ public:
     static void RenderFirstPersonVehicle();
     static void RenderRoads();
 };
-class CReplay { public: static uint8 Mode; static void Display(); };
 class CRopes { public: static void Render(); };
 class CShadows { public: static void RenderStaticShadows(); static void RenderStoredShadows(); static void UpdateStaticShadows(); };
 class CSkidmarks { public: static void Render(); };
@@ -758,7 +758,7 @@ void RenderEffects()
 
     CWeaponEffects::Render();
 
-    if (CReplay::Mode != 1 && !CPad::GetPad(0)->IsDisabled())
+    if (CReplay::Mode != REPLAY_MODE_PLAYBACK && !CPad::GetPad(0)->IsDisabled())
         FindPlayerPed(-1)->DrawTriangleForMouseRecruitPed();
 
     CSpecialFX::Render();

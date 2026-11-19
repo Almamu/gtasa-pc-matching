@@ -123,7 +123,7 @@ void CDarkel::DrawMessages()
 {
     uint32 TimeExpired;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     switch (Status)

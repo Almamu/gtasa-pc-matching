@@ -950,7 +950,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     Int32 LoopX, LoopY;
     UInt32 CurrentTime, Difference;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     pPad = CPad::GetPad(PlayerNumber);
