@@ -2604,7 +2604,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
         m_BlowUpTimer = 0.0f;
         pEntityThatSetUsOnFire = GetDamageEntity();
         if (pEntityThatSetUsOnFire)
-            pEntityThatSetUsOnFire->RegisterReference(&pEntityThatSetUsOnFire);
+            REGISTER_REFERENCE(pEntityThatSetUsOnFire, &pEntityThatSetUsOnFire);
     }
 }
 
