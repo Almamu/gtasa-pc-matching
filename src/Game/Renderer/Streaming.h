@@ -45,8 +45,8 @@ enum
     STRINFO_LOADING_LARGEFILE,
 };
 
-// old names, kept while files claimed by another agent (Ped.cpp, cheat.cpp, replay.cpp, pathfind.cpp) still use them;
-// remove once none is left
+// old names, kept while Ped.cpp, cheat.cpp, replay.cpp and pathfind.cpp (in #3356's hands) still use them; remove once
+// none is left
 #define STREAMING_LOADED STRINFO_LOADED
 #define STREAMING_GAME_REQUIRED STRFLAG_DONTDELETE
 #define STREAMING_MISSION_REQUIRED STRFLAG_MISSION_REQUIRED
