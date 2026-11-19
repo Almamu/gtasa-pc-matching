@@ -61,7 +61,10 @@ bool CClothesBuilder::ms_ratiosHaveChanged = true;
 bool CClothesBuilder::ms_geometryHasChanged = true;
 bool CClothesBuilder::ms_textureHasChanged = true;
 
-// FAKEMATCH (#795): the original clamps with x evaluated more than once, but this mix of forms and casts is a guess
+// FAKEMATCH (#795): the original clamps with x evaluated more than once, but this mix of forms and casts is a guess.
+// (spl3, 2026-11-19) Mobile's text can't back it: in libGTASA's 5-argument BlendTextures, Android's unclamped
+// `destColour.red = destColour.red * r1 + srcColour.red * r2;` gives its code and DWARF exactly under r15c. The
+// redValue/greenValue/blueValue locals aren't in its DWARF, and CLAMP8 on the float expression is other code
 #define CLAMP8(x) (((x) > 255 ? 255 : (x)) > 0 ? (255 < (x) ? (uint8)255 : (x)) : (uint8)0)
 
 void WriteRaster(RwRaster *pRaster, const char *pFilename)

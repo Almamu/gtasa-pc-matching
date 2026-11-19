@@ -1376,7 +1376,9 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
     }
 
     // FAKEMATCH (#2390): the bytes need a second copy of the write on the NULL path, but not its spelling (an `else`,
-    // or NULL for pData, compile the same)
+    // or NULL for pData, compile the same). (spl3, 2026-11-19) Mobile's revision has one copy. Under r15c, every
+    // two-copy spelling gives libGTASA's code, but the copies merge, so the arm's block has no code left, and tempData
+    // goes with it. libGTASA declares tempData (1225) in a lexical block, which only a single copy keeps
     CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
     RwStreamWrite(stream, &diskData, binaryLength);
     return stream;
