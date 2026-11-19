@@ -417,10 +417,10 @@ RwBool _rwCPUHaveSSE2(void)
     return result;
 }
 
-/* FAKEMATCH (#1772): features signed and bit 31 as (1 << 31), where the other three tests have an RwUInt32 and a hex
-   mask. With those, cl 13 makes the test of bit 31 a shr by 31, where the original (and the SDK's cpuext.obj) makes it
-   and/neg/sbb/neg as for the other bits; a signed and keeps that. VC6 (#1832) does the same: the unsigned forms (!= 0,
-   ?:, an if, 1UL << 31) all give a shr, 0x7a bytes against 0x90 */
+/* features signed and bit 31 as (1 << 31), where the other three tests have an RwUInt32 and a hex mask. The SDK's
+   cpuext.obj tests bit 31 with and/neg/sbb/neg, and under VC6 9044, that object's compiler, every unsigned form (!= 0,
+   ?:, an if, 1UL << 31, 0x80000000L) gives a shr by 31, 0x7a bytes against 0x90; only a signed variable with a signed
+   mask keeps the and. The siblings test lower bits, where signedness changes no code */
 RwBool _rwCPUHave3DNow(void)
 {
     RwInt32 features = 0;

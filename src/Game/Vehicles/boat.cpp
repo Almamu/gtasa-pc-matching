@@ -182,7 +182,9 @@ void CBoat::PreRender()
     while (m_fPropellerAngle > TWOPI)
         m_fPropellerAngle -= TWOPI;
 
-    // FAKEMATCH (#877): Android counts up to 10 in steps of 2, and the original tests for 8 and moves constants in
+    // Android counts up to 10 in steps of 2, and the original tests for 8 and moves 10, 11 and -1.0f in as constants,
+    // which cl 13 only gives from source that assigns them after a test for 8 (it doesn't peel the loop). libGTASA can't
+    // say otherwise, as clang unrolled the loop
     while (true)
     {
         if (m_aBoatNodes[nCompStatic])

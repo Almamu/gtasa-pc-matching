@@ -82,8 +82,8 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    `dst[2] = 0xff - dst[3]; dst[2] -= dst[1]; dst[2] -= dst[0];` (not kept: UBYTE4N, the one byte case left, matched no
    such split, order of terms, casts or store order in a batch of ~1000 forms: the original subtracts dst[2] from
    memory, then dst[3] from al, then loads dst[1]; VC6 picks dst[1] first whatever the source says). */
-/* (rw4) 300 -> 55 instructions under VC6 with each loop walking a copy of mem, as the matched InstV3d does (FAKEMATCH
-   #563). Left: D3DCOLOR's and UBYTE4N's 0xff - ... remainder, where the original loads each byte into al and
+/* (rw4) 300 -> 55 instructions under VC6 with each loop walking a copy of mem, as the matched InstV3d does (the
+   original's form, below). Left: D3DCOLOR's and UBYTE4N's 0xff - ... remainder, where the original loads each byte into al and
    subtracts it and VC6 subtracts them from memory, and the SHORT4N/USHORT4N remainders' register order. Unchanged:
    a cast, the three summed in brackets, other orders, each bracketed, and the fields as function-level locals */
 /* The 9044 compiler, as _rpD3D9VertexDeclarationInstV2d: the original keeps the temporaries of the inlined
@@ -97,7 +97,8 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    folds each plain load into `sub bl, [mem]` (FoldLoadIntoUse: a temp with a def and one use that can take memory).
    Unchanged (36 lines): casts of the sum or each byte to RwUInt8/RwUInt32/RwInt32, 255, 0xff - (a + b + c), the
    remainder as `-=` statements (c4: 37) */
-/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstV3d, each loop walks a copy of mem, dst */
+/* As _rpD3D9VertexDeclarationInstV3d, each loop walks a copy of mem, dst, the original's own pointer (see
+   _rpD3D9VertexDeclarationInstIndices) */
 /* (rwsweep, 2026-11-15) OPERAND RANK (commute), not scheduling or allocation: still 4 lines off
    d3d9vertexdeclaration.obj, all in D3DCOLOR's `0xff - ...` remainder, where the SDK object subtracts dst[0] ([ecx])
    before dst[-1] and every register is already the SDK's. The requirement is rwcom's below: dst+1's temporary at 1
@@ -356,8 +357,9 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
     return D3D9VertexTypeSize[type];
 }
 
-/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
-   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
+/* As _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst, the original's own pointer: stepping mem
+   itself, VC6 9044 (the SDK object's compiler) loads it after testing numVerts where the original loads it before
+   (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, RwInt32 numVerts, RwUInt32 stride)
 {
@@ -576,8 +578,8 @@ _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8 *mem, const RwV3d *src, R
 }
 
 /* Each normal is unpacked with the SDK's RPV3DFROMVERTEXNORMAL, into a local (the original's 12-byte frame) or, for
-   FLOAT3 and FLOAT4, straight into the vertex; FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks
-   a copy of mem */
+   FLOAT3 and FLOAT4, straight into the vertex. As _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem,
+   the original's own pointer */
 RwUInt32
 _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexNormal *src, RwInt32 numVerts,
                                     RwUInt32 stride)
@@ -827,7 +829,8 @@ _rpD3D9VertexDeclarationInstV3dComp(RwUInt32 type, RwUInt8 *mem, const RpVertexN
    8007, the same numbers in every case, so no uniform source form can tell the cases apart): bracketing the scale
    product in those three lines makes it a deeper tree (104.810c against 103.a2b0), which matches. Bracketing it in
    every blend, every x blend or all three lines of those cases doesn't (64, 16 and 20 bytes): FAKEMATCH (#2265) */
-/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (FAKEMATCH #563). */
+/* (rw4) 373 -> 90 instructions under VC6 with each loop walking a copy of mem (the original's form, as in
+   _rpD3D9VertexDeclarationInstIndices). */
 /* The 9044 compiler: cl unrolls the plain copy loops, and keeps the temporaries of the inlined
    RwFastRealToUInt32 in locals of its own, where the 9044 compiler reuses dead argument slots; the registers differ
    throughout.
@@ -1091,8 +1094,9 @@ _rpD3D9VertexDeclarationInstV3dMorph(RwUInt32 type, RwUInt8 *mem, const RwV3d *s
     return D3D9VertexTypeSize[type];
 }
 
-/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst; stepping mem itself,
-   VC6 loads it after testing numVerts where the original loads it before (300 instructions off) */
+/* As _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, dst, the original's own pointer: stepping mem
+   itself, VC6 9044 (the SDK object's compiler) loads it after testing numVerts where the original loads it before
+   (300 instructions off) */
 RwUInt32
 _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8 *mem, const RwV2d *src, RwInt32 numVerts, RwUInt32 stride)
 {
@@ -1335,9 +1339,10 @@ _rpD3D9VertexDeclarationInstColor(RwUInt8 *mem, const RwRGBA *color, RwInt32 num
     return (alpha != 0xff);
 }
 
-/* FAKEMATCH (#563): each loop walks a copy of mem, dst, which gets the original's mem + 2 base (mem + 4 for SHORT4);
-   stepping mem itself, cl walks it from its start. Each case returns, as the original gives each its own epilogue. Under
-   VC6 (#1832) stepping mem is still 44 instructions off (no +2 base), as are mem + i * stride forms */
+/* Each loop walks a copy of mem, dst, which gets the original's mem + 2 base (mem + 4 for SHORT4). That's the
+   original's form, a pointer of its own per case as RW's instance code walks buffers: this file builds with VC6 9044,
+   the SDK object's compiler, and there stepping mem itself is 44 instructions off (no +2 base), as are mem + i * stride
+   forms. Each case returns, as the original gives each its own epilogue */
 RwUInt32
 _rpD3D9VertexDeclarationInstIndices(RwUInt32 type, RwUInt8 *mem, const RwUInt32 *indices, RwInt32 numVerts,
                                     RwUInt32 stride)
@@ -1406,7 +1411,7 @@ _rpD3D9VertexDeclarationInstIndices(RwUInt32 type, RwUInt8 *mem, const RwUInt32 
     return D3D9VertexTypeSize[type];
 }
 
-/* FAKEMATCH (#563): as _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem */
+/* As _rpD3D9VertexDeclarationInstIndices, each loop walks a copy of mem, the original's own pointer */
 RwUInt32
 _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUInt32 *indices, const RwUInt8 *remap,
                                          RwInt32 numVerts, RwUInt32 stride)

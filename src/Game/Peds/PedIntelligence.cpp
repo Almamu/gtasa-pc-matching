@@ -4078,7 +4078,8 @@ void CPedIntelligence::Process()
     g_LoadMonitor.EndTimer(ePedAI);
 }
 
-// FAKEMATCH (#2922): PedIntelligenceReturnFalse and nullsub_402 are written as free functions with invented and
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2922; closed as unimprovable, maintainer 2026-11-19)
+// PedIntelligenceReturnFalse and nullsub_402 are written as free functions with invented and
 // placeholder names: nothing in
 // the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.

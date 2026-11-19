@@ -1972,7 +1972,8 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     return -1;
 }
 
-// FAKEMATCH (#2905): ScriptReturnIntMax is written as a free function with an invented name: nothing in
+// PC-only stub with no name or use in any source (was FAKEMATCH #2905; closed as unimprovable, maintainer 2026-11-19)
+// ScriptReturnIntMax is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 int ScriptReturnIntMax() // real name unknown: named from what it does; nothing calls it (was sub_48E8D0)
 {

@@ -107,7 +107,8 @@ inline bool IsStencilShadowCasterHidden(CEntity *pEntity)
     return false;
 }
 
-// FAKEMATCH (#2925): StencilShadowsReturnThis is the copy of a thiscall function of an unknown class that returns its object
+// PC-only function with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
+// StencilShadowsReturnThis is the copy of a thiscall function of an unknown class that returns its object
 // (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
 // and `__fastcall` passes its object in ecx as `this` would be.
 // real name unknown: named from what it does (PC only); nothing calls it (was sub_70F990)
@@ -1057,7 +1058,8 @@ bool CStencilShadows__Process(const CVector &vecCentre)
     return true;
 }
 
-// FAKEMATCH (#2925): nullsub_449 is written as a free function with its placeholder name:
+// PC-only stub with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_449 is written as a free function with its placeholder name:
 // nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_449()
 {

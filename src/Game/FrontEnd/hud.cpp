@@ -2587,9 +2587,9 @@ void CHud::DrawHelpText()
         m_HelpMessageState = ZONE_OFF;
 }
 
-// FAKEMATCH (#2917): IsInRange10To15, nullsub_344 and nullsub_345 are written as free functions with invented and
-// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their
-// addresses put them here.
+// FAKEMATCH (#2917): IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
+// it, so its class, name and parameters are unknown. Its copy heads hud.cpp's run of inline copies (fm7), so it's most
+// likely a header inline that hud.cpp used, not a function of this file.
 int IsInRange10To15(int n) // real name unknown: named from what it does; nothing calls it (was sub_588800)
 {
     if (n >= 10 && n < 16)
@@ -2597,6 +2597,9 @@ int IsInRange10To15(int n) // real name unknown: named from what it does; nothin
     return 0;
 }
 
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2917; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_344 and nullsub_345 are written as free functions with their placeholder names: nothing in the exe refers to
+// either, so their class, names and parameters are unknown, and only their addresses put them here.
 void nullsub_344()
 {
 }
