@@ -207,7 +207,7 @@ void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
         m_nPedFlags.bIsRestoringLook = false;
         CLEAR_REFERENCE(m_pEntLookEntity);
         m_pEntLookEntity = pLookEntity;
-        m_pEntLookEntity->RegisterReference(&m_pEntLookEntity);
+        REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
         m_fLookHeading = 999999.0f;
         m_nLookTimer = 0;
 
@@ -222,7 +222,7 @@ void CPed::SetAimFlag(CEntity *pLookEntity)
     m_nPedFlags.bIsRestoringGun = false;
     CLEAR_REFERENCE(m_pEntLookEntity);
     m_pEntLookEntity = pLookEntity;
-    m_pEntLookEntity->RegisterReference(&m_pEntLookEntity);
+    REGISTER_REFERENCE(m_pEntLookEntity, &m_pEntLookEntity);
     m_nLookTimer = 0;
 }
 
@@ -3034,10 +3034,10 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 if (!GetIsStanding() && (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject()))
                 {
                     m_pGroundPhysical = (CPhysical *)pEntity;
-                    m_pGroundPhysical->RegisterReference((CEntity **)&m_pGroundPhysical);
+                    REGISTER_REFERENCE(m_pGroundPhysical, (CEntity **)&m_pGroundPhysical);
                     m_vecGroundOffset = aLegColPoints[0].GetPosition() - pEntity->GetPosition();
                     m_pEntityStandingOn = pEntity;
-                    m_pEntityStandingOn->RegisterReference(&m_pEntityStandingOn);
+                    REGISTER_REFERENCE(m_pEntityStandingOn, &m_pEntityStandingOn);
 
                     if (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                         m_nPedFlags.bOnBoat = true;
@@ -3050,7 +3050,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 else
                 {
                     m_pEntityStandingOn = pEntity;
-                    m_pEntityStandingOn->RegisterReference(&m_pEntityStandingOn);
+                    REGISTER_REFERENCE(m_pEntityStandingOn, &m_pEntityStandingOn);
                     m_nPedFlags.bTryingToReachDryLand = false;
                     m_nPedFlags.bOnBoat = false;
                 }
@@ -3456,7 +3456,7 @@ void CPed::FlagToDestroyWhenNextProcessed()
         if (m_pMyVehicle->pDriver == this)
         {
             if (m_pMyVehicle->pDriver)
-                m_pMyVehicle->pDriver->CleanUpOldReference((CEntity **)&m_pMyVehicle->pDriver);
+                CLEAN_UP_REFERENCE(m_pMyVehicle->pDriver, (CEntity **)&m_pMyVehicle->pDriver);
             m_pMyVehicle->pDriver = NULL;
 
             if (IsPlayer() && m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -3579,7 +3579,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
         return NULL;
 
     m_pAttachToEntity = pEnt;
-    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+    REGISTER_REFERENCE(m_pAttachToEntity, &m_pAttachToEntity);
 
     m_vecAttachOffset = vecPos;
     m_nAttachLookDirn = nHeading;

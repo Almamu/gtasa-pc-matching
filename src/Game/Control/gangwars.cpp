@@ -1010,7 +1010,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
 
             if (pDriveByCar)
             {
-                pDriveByCar->RegisterReference((CEntity **)&pDriveByCar);
+                REGISTER_REFERENCE(pDriveByCar, (CEntity **)&pDriveByCar);
 
                 CCarCtrl::JoinCarWithRoadSystemGotoCoors(pDriveByCar, FindPlayerCoors(), false, false);
                 pDriveByCar->m_nVehicleFlags.bPartOfAttackWave = true;

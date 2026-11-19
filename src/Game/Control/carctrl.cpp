@@ -4993,7 +4993,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity *pEntity, CVehicle *pVehicle, floa
     {
         pVehicle->AutoPilot.SlowingDownForCar = true;
         pVehicle->AutoPilot.pObstructingEntity = pEntity;
-        pEntity->RegisterReference(&pVehicle->AutoPilot.pObstructingEntity);
+        REGISTER_REFERENCE(pEntity, &pVehicle->AutoPilot.pObstructingEntity);
 
         if (CollisionT < 1.0f / OriginalMaxSpeed)
         {
@@ -7417,7 +7417,7 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                     pNewConvoyMember->RandomSeed = pLeader->RandomSeed;
                     pNewConvoyMember->ForcedRandomSeed = pLeader->ForcedRandomSeed;
                     pNewConvoyMember->AutoPilot.pTargetEntity = pLastVehicleInConvoy;
-                    pLastVehicleInConvoy->RegisterReference(&pNewConvoyMember->AutoPilot.pTargetEntity);
+                    REGISTER_REFERENCE(pLastVehicleInConvoy, &pNewConvoyMember->AutoPilot.pTargetEntity);
 
                     pLastVehicleInConvoy = pNewConvoyMember;
                     bManagedToCreateConvoy = true;

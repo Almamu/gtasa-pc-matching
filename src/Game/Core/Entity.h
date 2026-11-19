@@ -268,3 +268,11 @@ public:
     { \
         (p)->CleanUpOldReference((CEntity **)&(p)); \
     }
+
+// Registers / cleans up a reference through a macro: libGTASA's line table puts the call, and the object's load with
+// it, at the statement's column (carai.cpp:1841:2, Events.cpp:148:3), where an ordinary pointer-member call sits at
+// the method name's column (Collision.cpp:7179:10; the Events destructors' CleanUpOldReference calls). The rows don't
+// show the arguments, so these take the call's own two operands and add no cast.
+// real name unknown: named from what they wrap (was a written-out call)
+#define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
+#define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)

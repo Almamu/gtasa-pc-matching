@@ -382,7 +382,7 @@ Bool8 CObject::CanBeDeleted()
 void CObject::SetRelatedDummy(CDummyObject *pDummy)
 {
     m_pRelatedDummy = pDummy;
-    pDummy->RegisterReference((CEntity **)&m_pRelatedDummy);
+    REGISTER_REFERENCE(pDummy, (CEntity **)&m_pRelatedDummy);
 }
 
 void CObject::GetLightingFromCollisionBelow()
@@ -590,7 +590,7 @@ void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
     CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;
-    pTarget->RegisterReference((CEntity **)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
+    REGISTER_REFERENCE(pTarget, (CEntity **)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
 
     CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetPosition(
         CRopes::aRopes[RopeIndex].m_pWinchCarriedObject->GetMatrix() *

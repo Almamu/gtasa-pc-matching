@@ -101,7 +101,7 @@ CCopPed::~CCopPed()
     if (FindPlayerPed())
         FindPlayerWanted()->RemovePursuitCop(this);
     if (m_pPartner)
-        m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     ClearCriminalsToKill();
 }
 
@@ -148,10 +148,10 @@ void CCopPed::ProcessControl()
 void CCopPed::SetPartner(CCopPed *pPed)
 {
     if (m_pPartner)
-        m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     m_pPartner = pPed;
     if (m_pPartner)
-        m_pPartner->RegisterReference((CEntity **)&m_pPartner);
+        REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
 }
 
 int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
@@ -170,7 +170,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
     {
         if (m_aCriminalsImAfter[i] && m_aCriminalsImAfter[i]->m_nHealth <= 0.0f)
         {
-            m_aCriminalsImAfter[i]->CleanUpOldReference((CEntity **)&m_aCriminalsImAfter[i]);
+            CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity **)&m_aCriminalsImAfter[i]);
             m_aCriminalsImAfter[i] = NULL;
         }
     }
@@ -191,7 +191,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
     if (index != -1)
     {
         m_aCriminalsImAfter[index] = pCriminal;
-        pCriminal->RegisterReference((CEntity **)&m_aCriminalsImAfter[index]);
+        REGISTER_REFERENCE(pCriminal, (CEntity **)&m_aCriminalsImAfter[index]);
         pCriminal->m_nPedFlags.bWantedByPolice = true;
         pCriminal->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 300000;
         pCriminal->m_nPedFlags.bCullExtraFarAway = true;
@@ -211,7 +211,7 @@ void CCopPed::RemoveCriminalToKill(CPed *pCriminal, int32 i)
 {
     if (m_aCriminalsImAfter[i])
     {
-        m_aCriminalsImAfter[i]->CleanUpOldReference((CEntity **)&m_aCriminalsImAfter[i]);
+        CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity **)&m_aCriminalsImAfter[i]);
         m_aCriminalsImAfter[i] = NULL;
     }
 }

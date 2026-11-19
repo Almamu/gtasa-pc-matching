@@ -1156,7 +1156,7 @@ void CTrain::RemoveRandomPassenger()
     {
         if (m_pRandomPedForTrain->m_nPedFlags.bInVehicle)
             return;
-        m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        CLEAN_UP_REFERENCE(m_pRandomPedForTrain, (CEntity **)&m_pRandomPedForTrain);
         m_pRandomPedForTrain = NULL;
     }
 
@@ -1172,7 +1172,7 @@ void CTrain::RemoveRandomPassenger()
         pPed->m_nPedFlags.bJustGotOffTrain = true;
         m_NumPassengersOnTrain--;
         m_pRandomPedForTrain = pPed;
-        pPed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+        REGISTER_REFERENCE(pPed, (CEntity **)&m_pRandomPedForTrain);
 
         CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
         CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
@@ -1304,7 +1304,7 @@ void CTrain::AddNearbyPedAsRandomPassenger()
 
         m_NumPassengersOnTrain++;
         m_pRandomPedForTrain = pClosestFreePed;
-        pClosestFreePed->RegisterReference((CEntity **)&m_pRandomPedForTrain);
+        REGISTER_REFERENCE(pClosestFreePed, (CEntity **)&m_pRandomPedForTrain);
     }
 }
 
@@ -1415,7 +1415,7 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 Trai
         if (pPreviousTrain)
         {
             pPreviousTrain->pLinkedToBackward = pNewTrain;
-            pNewTrain->RegisterReference((CEntity **)&pPreviousTrain->pLinkedToBackward);
+            REGISTER_REFERENCE(pNewTrain, (CEntity **)&pPreviousTrain->pLinkedToBackward);
         }
 
         pNewTrain->ProcessControl();

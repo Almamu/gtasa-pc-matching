@@ -343,7 +343,7 @@ CTaskComplexSeekEntityAnyMeans<T>::~CTaskComplexSeekEntityAnyMeans()
 {
     if (m_pEntity)
     {
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
