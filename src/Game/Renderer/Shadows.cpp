@@ -185,10 +185,10 @@ bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVe
             if (!(Dist < MaxDist * 0.75f))
             {
                 ShadowStrength = (1.0f - (Dist - MaxDist * 0.75f) * (4.0f / MaxDist));
-                Brightness = Brightness * ShadowStrength;
-                Red = Red * ShadowStrength;
-                Green = Green * ShadowStrength;
-                Blue = Blue * ShadowStrength;
+                Brightness *= ShadowStrength;
+                Red *= ShadowStrength;
+                Green *= ShadowStrength;
+                Blue *= ShadowStrength;
             }
         }
 

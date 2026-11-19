@@ -637,8 +637,7 @@ void CCoverPoint::ReleaseCoverPointForPed(CPed *pPed)
     {
         if (m_pPedsUsingThisCover[C] == pPed)
         {
-            if (m_pPedsUsingThisCover[C])
-                m_pPedsUsingThisCover[C]->CleanUpOldReference((CEntity **)&m_pPedsUsingThisCover[C]);
+            CLEAR_REFERENCE(m_pPedsUsingThisCover[C]);
             m_pPedsUsingThisCover[C] = NULL;
         }
     }
