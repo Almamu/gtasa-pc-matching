@@ -121,7 +121,8 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
     }
     else if (s_bStoppingScanner)
         pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP);
-    else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP && pSound->GetBankSlotID() != 37)
+    else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP &&
+             pSound->GetBankSlotID() != SND_BANK_SLOT_SCANNER_AREA)
     {
         pSound->SetIndividualEnvironment(SOUND_REQUEST_UPDATES, false);
         s_pSound = NULL;
@@ -343,7 +344,8 @@ void CAEPoliceScannerAudioEntity::LoadSlots()
             {
                 if (!CStreaming::IsVeryBusy())
                 {
-                    AEAudioHardware.LoadSound(s_pCurrentSlots[i].BankID, s_pCurrentSlots[i].SoundID, i + 33);
+                    AEAudioHardware.LoadSound(s_pCurrentSlots[i].BankID, s_pCurrentSlots[i].SoundID,
+                                              i + SND_BANK_SLOT_SCANNER_INSTRUCTION);
                     s_SlotState[i] = AE_PS_SLOT_LOADING;
                 }
                 bAllLoaded = false;
@@ -352,7 +354,8 @@ void CAEPoliceScannerAudioEntity::LoadSlots()
                 s_SlotState[i] = AE_PS_SLOT_UNUSED;
             break;
         case AE_PS_SLOT_LOADING:
-            if (AEAudioHardware.IsSoundLoaded(s_pCurrentSlots[i].BankID, s_pCurrentSlots[i].SoundID, i + 33))
+            if (AEAudioHardware.IsSoundLoaded(s_pCurrentSlots[i].BankID, s_pCurrentSlots[i].SoundID,
+                                              i + SND_BANK_SLOT_SCANNER_INSTRUCTION))
                 s_SlotState[i] = AE_PS_SLOT_LOADED;
             else
                 bAllLoaded = false;

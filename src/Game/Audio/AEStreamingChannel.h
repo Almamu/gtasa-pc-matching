@@ -14,6 +14,14 @@
 #define STREAM_STATUS_PAUSED (-7)  // Pause, a zero frequency scale, a stream switch
 #define STREAM_STATUS_NO_TRACK (-8)
 
+// SetBassEQ's setting (the DWARF's, AEStreamingChannel.h:48)
+enum BassEQMode
+{
+    BASS_EQ_NORMAL,
+    BASS_EQ_BOOST,
+    BASS_EQ_CUT,
+};
+
 class CAEStreamingDecoder;
 
 class CAEStreamingChannel : public CAEAudioChannel
