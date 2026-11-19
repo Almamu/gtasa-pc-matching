@@ -442,20 +442,22 @@ void CFileLoader::LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox)
     boundingBox.GetBoundBox().m_vecMax = *(CVector *)p;
 }
 
-uint32 CCollisionData::GetNumOfShadTriangleVerts() const
+// Android's static free function: as a static nothing takes the address of, cl passes cCol in ecx, as the original
+// does. Android's early `return 0;` and `+ 1` on the return differ; the if around the loop matches
+static uint32 GetNumOfShadTriangleVerts(const CCollisionData &cCol)
 {
     uint32 nCompressedEntries = 0;
 
-    if (m_nNoOfShadTriangles != 0)
+    if (cCol.m_nNoOfShadTriangles != 0)
     {
-        for (int32 i = 0; i < m_nNoOfShadTriangles; i++)
+        for (int32 i = 0; i < cCol.m_nNoOfShadTriangles; i++)
         {
-            if (m_pShadTriangleArray[i].m_nIndex1 > nCompressedEntries)
-                nCompressedEntries = m_pShadTriangleArray[i].m_nIndex1;
-            if (m_pShadTriangleArray[i].m_nIndex2 > nCompressedEntries)
-                nCompressedEntries = m_pShadTriangleArray[i].m_nIndex2;
-            if (m_pShadTriangleArray[i].m_nIndex3 > nCompressedEntries)
-                nCompressedEntries = m_pShadTriangleArray[i].m_nIndex3;
+            if (cCol.m_pShadTriangleArray[i].m_nIndex1 > nCompressedEntries)
+                nCompressedEntries = cCol.m_pShadTriangleArray[i].m_nIndex1;
+            if (cCol.m_pShadTriangleArray[i].m_nIndex2 > nCompressedEntries)
+                nCompressedEntries = cCol.m_pShadTriangleArray[i].m_nIndex2;
+            if (cCol.m_pShadTriangleArray[i].m_nIndex3 > nCompressedEntries)
+                nCompressedEntries = cCol.m_pShadTriangleArray[i].m_nIndex3;
         }
         nCompressedEntries++;
     }
@@ -567,7 +569,7 @@ void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &c
         colModel.m_pColData->m_hasShadowTris = false;
 
     if (colModel.m_pColData->m_hasShadowTris)
-        colModel.m_pColData->m_nNoOfShadTriangleVerts = colModel.m_pColData->GetNumOfShadTriangleVerts();
+        colModel.m_pColData->m_nNoOfShadTriangleVerts = GetNumOfShadTriangleVerts(*colModel.m_pColData);
     else
         colModel.m_pColData->m_nNoOfShadTriangleVerts = 0;
 
@@ -677,7 +679,7 @@ void CFileLoader::LoadCollisionModelVer3(uint8 *pData, uint32 size, CColModel &c
         colModel.m_pColData->m_hasShadowTris = false;
 
     if (colModel.m_pColData->m_hasShadowTris)
-        colModel.m_pColData->m_nNoOfShadTriangleVerts = colModel.m_pColData->GetNumOfShadTriangleVerts();
+        colModel.m_pColData->m_nNoOfShadTriangleVerts = GetNumOfShadTriangleVerts(*colModel.m_pColData);
     else
         colModel.m_pColData->m_nNoOfShadTriangleVerts = 0;
 
