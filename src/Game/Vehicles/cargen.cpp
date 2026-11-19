@@ -1,10 +1,10 @@
 #include <string.h>
+#include "../Core/Camera.h"
 #include "cargen.h"
 #include "Heli.h"
 #include "Vehicle.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColModel.h"
-#include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -41,6 +41,12 @@ class CReplay
 public:
     static uint8 Mode;
 };
+
+CCarGenerator CTheCarGenerators::CarGeneratorArray[500];
+Int32 CTheCarGenerators::NumOfCarGenerators;
+UInt8 CTheCarGenerators::ProcessCounter;
+UInt8 CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter;
+CSpecialPlateHandler CTheCarGenerators::m_SpecialPlateHandler;
 
 void CSpecialPlateHandler::Init()
 {

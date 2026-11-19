@@ -498,10 +498,11 @@ void CMatrix::ForceUpVector(CVector NewUp)
     zz = NewUp.z;
 }
 
-// FAKEMATCH (#3016): sub_59B890 is the copy of a thiscall function of an unknown class that returns its object
-// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with its placeholder name,
+// FAKEMATCH (#3016): MatrixReturnThis is the copy of a thiscall function of an unknown class that returns its object
+// (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
 // and `__fastcall` passes its object in ecx as `this` would be.
-void *__fastcall sub_59B890(void *p)
+// real name unknown: named from what it does; nothing calls it (was sub_59B890)
+void *__fastcall MatrixReturnThis(void *p)
 {
     return p;
 }

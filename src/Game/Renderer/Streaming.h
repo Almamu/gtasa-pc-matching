@@ -45,13 +45,6 @@ enum
     STRINFO_LOADING_LARGEFILE,
 };
 
-// old names, kept while Ped.cpp, cheat.cpp, replay.cpp and pathfind.cpp (in #3356's hands) still use them; remove once
-// none is left
-#define STREAMING_LOADED STRINFO_LOADED
-#define STREAMING_GAME_REQUIRED STRFLAG_DONTDELETE
-#define STREAMING_MISSION_REQUIRED STRFLAG_MISSION_REQUIRED
-#define STREAMING_KEEP_IN_MEMORY STRFLAG_FORCE_LOAD
-
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
 class CStreamingInfo
 {

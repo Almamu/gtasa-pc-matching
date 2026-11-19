@@ -25,9 +25,9 @@ void CCivilianPed::ProcessControl()
     GetWeapon()->Update(this);
 }
 
-// FAKEMATCH (#2918): sub_5DDB60 is written as a free function with its placeholder name: nothing in
+// FAKEMATCH (#2918): CivilianPedReturnFalse is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-bool sub_5DDB60()
+bool CivilianPedReturnFalse() // real name unknown: named from what it does; nothing calls it (was sub_5DDB60)
 {
     return false;
 }

@@ -135,6 +135,9 @@ enum
     RADARMODE_FLASHING,
 };
 
+// in the reverse of the original's .bss order (ba8300-ba86bb), as the precompiled header lays out the last defined
+// first
+UInt16 CRadar::MapLegendCounter;
 // Slots in the txd store, where Android's has textures
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
@@ -222,12 +225,14 @@ sFilename RadarBlipSpriteFilenames[MAX_RADAR_SPRITE_BLIPS] = {
 };
 
 Int16 CRadar::MapLegendList[NUM_RADAR_TRACES];
-UInt16 CRadar::MapLegendCounter;
 CRGBA CRadar::ArrowBlipColour[6];
 sRadarTrace CRadar::ms_RadarTrace[NUM_RADAR_TRACES];
 CVector2D CRadar::vec2DRadarOrigin;
 float CRadar::m_radarRange;
 CRect CRadar::m_radarRect;
+static float gTransformHeading;
+static float gTransformSin;
+static float gTransformCos;
 int32 CRadar::airstrip_blip;
 uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
@@ -236,11 +241,6 @@ CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 #define HUD_X(v) ((v) * (RsGlobal.screenWidth / 640.0f))
 #define HUD_Y(v) ((v) * (RsGlobal.screenHeight / 448.0f))
 #define DEGTORAD(x) ((x) * PI / 180.0f)
-
-static float gTransformHeading;
-static float gTransformSin;
-static float gTransformCos;
-
 
 void CRadar::LoadTextures()
 {

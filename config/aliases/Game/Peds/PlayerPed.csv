@@ -164,7 +164,7 @@ name,label
 ?ms_pPedPool@CPools@@2PAV?$CPool@VCPed@@VCCopPed@@@@A,_ZN6CPools11ms_pPedPoolE
 ?ms_pVehiclePool@CPools@@2PAV?$CPool@VCVehicle@@VCHeli@@@@A,_ZN6CPools15ms_pVehiclePoolE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
-?unk_c0bc10@@3HA,unk_c0bc10
+?playerIdlesAnimBlock@@3HA,unk_c0bc10
 _AudioEngine,AudioEngine
 __local_src_Game_Peds_PlayerPed_?PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT@?CE@??SetRealMoveAnim@CPlayerPed@@QAEXXZ@4MA,unk_8d24ec
 __local_src_Game_Peds_PlayerPed_?SCOPE_BUTTON_COUNTER_MULT@?8??GetWeaponRadiusOnScreen@CPlayerPed@@QAEMXZ@4MA,unk_8d24e4

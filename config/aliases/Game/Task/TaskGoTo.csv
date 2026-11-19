@@ -329,7 +329,7 @@ name,label
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_patrolRoute@CTaskComplexFollowPatrolRoute@@2VCPatrolRoute@@A,_ZN29CTaskComplexFollowPatrolRoute14ms_patrolRouteE
-?unk_c18db4@@3MA,unk_c18db4
+?fTargetRadiusCopy@@3MA,unk_c18db4
 __local_src_Game_Task_TaskGoTo_?$S18@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4IA,unk_c18d28
 __local_src_Game_Task_TaskGoTo_?fMinAvoidDistAndABit@?BL@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_c18d24
 __local_src_Game_Task_TaskGoTo_?fSmallVelAmountSqr@?BI@??ControlSubTask@CTaskComplexAvoidOtherPedWhileWandering@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_870144
@@ -347,9 +347,9 @@ __local_src_Game_Task_TaskGoTo__MAX_HORIZ_MOUSE_ACCEL,unk_86fc68
 __local_src_Game_Task_TaskGoTo__MIN_HORIZONTAL_ACCEL,unk_c18d30
 __local_src_Game_Task_TaskGoTo__g_PedIkDiffDot,unk_c18d48
 __local_src_Game_Task_TaskGoTo__g_VehicleAtRestSqr,unk_86fc74
-__local_src_Game_Task_TaskGoTo__unk_8d2ee0,unk_8d2ee0
-__local_src_Game_Task_TaskGoTo__unk_8d2ee4,unk_8d2ee4
-__local_src_Game_Task_TaskGoTo__unk_8d2ee8,unk_8d2ee8
+__local_src_Game_Task_TaskGoTo__offsetFromDoorHinge,unk_8d2ee0
+__local_src_Game_Task_TaskGoTo__offsetBeforeOpen,unk_8d2ee4
+__local_src_Game_Task_TaskGoTo__offsetGoingIn,unk_8d2ee8
 __real@00000000,fZero
 __real@38000000,unk_858b14
 __real@38000100,unk_858c7c

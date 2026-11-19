@@ -208,11 +208,13 @@ static RwInt32 GcurSelVM = -1;
 
 extern RwBool ForegroundApp;
 extern RwBool videoModeNotSelected;
-extern RwBool unk_c92118;
-extern RwBool unk_c920ec;
+extern RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
+// real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
+extern RwBool bWindowActive;
 extern "C" char **arrayOfVideomode;
-extern RwInt32 unk_8d6248;
-extern RwUInt32 unk_c8cf80;
+extern RwInt32 nVideoModeListSubSystem; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
+// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
+extern RwUInt32 dwTotalVideoMemory;
 
 extern uint32 gGameState;
 
@@ -434,7 +436,7 @@ extern "C" char **GetVideoModeStringArray_()
 
     if (arrayOfVideomode)
     {
-        if (unk_8d6248 == RwEngineGetCurrentSubSystem())
+        if (nVideoModeListSubSystem == RwEngineGetCurrentSubSystem())
         {
             return arrayOfVideomode;
         }
@@ -442,7 +444,7 @@ extern "C" char **GetVideoModeStringArray_()
         FreeVideoModeList();
     }
 
-    unk_8d6248 = RwEngineGetCurrentSubSystem();
+    nVideoModeListSubSystem = RwEngineGetCurrentSubSystem();
 
     RwInt32 numModes = RwEngineGetNumVideoModes();
 
@@ -459,7 +461,7 @@ extern "C" char **GetVideoModeStringArray_()
             if (vm.width >= 640 && vm.height >= 480 &&
                 (aspect == 0.8f || aspect == 0.75f || aspect == 0.6f || aspect == 0.625f) &&
                 ((vm.width == 640 && vm.height == 480) ||
-                 unk_c8cf80 - vm.depth * vm.width * vm.height / 8 > 0x2d00000))
+                 dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > 0x2d00000))
             {
                 char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
 
@@ -497,7 +499,8 @@ RwUInt8 isCurrentModeFullscreen()
     return (vm.flags & rwVIDEOMODEEXCLUSIVE) != 0;
 }
 
-static void sub_745cc0(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+// real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
+static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
@@ -535,7 +538,8 @@ static void sub_745cc0(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
     SetFocus(hWndDevice);
 }
 
-static void sub_745dc0(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+// real name unknown: named from its use: DialogFunc's command 1000 (was sub_745dc0)
+static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
@@ -562,14 +566,14 @@ BOOL CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_INITDIALOG:
-        sub_745cc0(hDlg, message, wParam, lParam);
+        DialogInitDialog(hDlg, message, wParam, lParam);
         return FALSE;
 
     case WM_COMMAND:
         switch (LOWORD(wParam))
         {
         case 1000:
-            sub_745dc0(hDlg, message, wParam, lParam);
+            DialogCommandOk(hDlg, message, wParam, lParam);
             return TRUE;
 
         case 1001:
@@ -615,12 +619,12 @@ bool IsForeground()
 
 bool isForegroundWindow()
 {
-    return unk_c920ec;
+    return bWindowActive;
 }
 
-RwBool sub_746080()
+RwBool IsForegroundAndInactive() // real name unknown: named from what it does (PC only) (was sub_746080)
 {
-    return ForegroundApp && !unk_c920ec;
+    return ForegroundApp && !bWindowActive;
 }
 
 RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
@@ -670,14 +674,14 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
     return refreshRate;
 }
 
-RwSubSystemInfo *sub_746170()
+RwSubSystemInfo *GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
 {
     return &subsystemInfo[uiAdapter];
 }
 
 extern "C" char aUnknownvendr_0[];
 
-char *sub_745780()
+char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
 {
     __asm
     {
@@ -692,7 +696,7 @@ char *sub_745780()
 }
 
 // the CPU's feature flags
-DWORD sub_7457A0()
+DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (was sub_7457A0)
 {
     DWORD features;
 
@@ -707,7 +711,7 @@ DWORD sub_7457A0()
 }
 
 // the extended feature flags, 0 without them
-DWORD sub_7457C0()
+DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC only) (was sub_7457C0)
 {
     DWORD features;
 
@@ -730,7 +734,7 @@ DWORD sub_7457C0()
     return features;
 }
 
-void sub_7457F0()
+void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was sub_7457F0)
 {
     DWORD features;
 
@@ -759,9 +763,9 @@ void sub_7457F0()
     }
 }
 
-extern char unk_c92168[256];
-extern char unk_c92268[256];
-extern char unk_c92368[256];
+extern char gUserTracksDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92168)
+extern char gGalleryDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92268)
+extern char gUserFilesDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92368)
 
 char *InitUserDirectories()
 {
@@ -772,67 +776,67 @@ char *InitUserDirectories()
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
                       &key) == ERROR_SUCCESS)
     {
-        size = sizeof(unk_c92368);
+        size = sizeof(gUserFilesDir);
 
-        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)unk_c92368, &size) == ERROR_SUCCESS)
+        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size) == ERROR_SUCCESS)
         {
             HANDLE file;
 
             RegCloseKey(key);
 
-            strcat(unk_c92368, "\\GTA San Andreas User Files");
+            strcat(gUserFilesDir, "\\GTA San Andreas User Files");
 
-            file = CreateFileA(unk_c92368, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
-                CreateDirectoryA(unk_c92368, NULL);
+                CreateDirectoryA(gUserFilesDir, NULL);
             }
             else
             {
                 CloseHandle(file);
             }
 
-            strcpy(unk_c92268, unk_c92368);
-            strcat(unk_c92268, "\\Gallery");
+            strcpy(gGalleryDir, gUserFilesDir);
+            strcat(gGalleryDir, "\\Gallery");
 
-            file = CreateFileA(unk_c92268, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
-                CreateDirectoryA(unk_c92268, NULL);
+                CreateDirectoryA(gGalleryDir, NULL);
             }
             else
             {
                 CloseHandle(file);
             }
 
-            strcpy(unk_c92168, unk_c92368);
-            strcat(unk_c92168, "\\User Tracks");
+            strcpy(gUserTracksDir, gUserFilesDir);
+            strcat(gUserTracksDir, "\\User Tracks");
 
-            file = CreateFileA(unk_c92168, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
-                CreateDirectoryA(unk_c92168, NULL);
+                CreateDirectoryA(gUserTracksDir, NULL);
             }
             else
             {
                 CloseHandle(file);
             }
 
-            return unk_c92368;
+            return gUserFilesDir;
         }
 
         RegCloseKey(key);
     }
 
-    strcpy(unk_c92368, "data");
+    strcpy(gUserFilesDir, "data");
 
-    return unk_c92368;
+    return gUserFilesDir;
 }
 
 extern "C" char *AppClassName;
@@ -854,10 +858,14 @@ HWND InitInstance(HANDLE instance)
 
 // the graph's interfaces
 extern IMediaControl *mediaControl;
-extern IUnknown *unk_c920d4;
-extern IMediaEventEx *unk_c920dc;
-extern IVideoWindow *unk_c920e0;
-extern IUnknown *unk_c920e4;
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920d4)
+extern IUnknown *graphBuilder;
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920dc)
+extern IMediaEventEx *mediaEvent;
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e0)
+extern IVideoWindow *videoWindow;
+// real name unknown: named from its use in the video player, as mediaControl (was unk_c920e4)
+extern IUnknown *videoFilter;
 
 void videoPlayerWaitState(OAFilterState state)
 {
@@ -876,9 +884,9 @@ HRESULT videoPlayerEvent()
     LONG_PTR param2;
     HRESULT hr = S_OK;
 
-    while (SUCCEEDED(unk_c920dc->GetEvent(&code, &param1, &param2, 0)))
+    while (SUCCEEDED(mediaEvent->GetEvent(&code, &param1, &param2, 0)))
     {
-        hr = unk_c920dc->FreeEventParams(code, param1, param2);
+        hr = mediaEvent->FreeEventParams(code, param1, param2);
 
         if (code == EC_COMPLETE)
         {
@@ -893,7 +901,7 @@ HRESULT videoPlayerEvent()
                 break;
             }
 
-            unk_c920dc->SetNotifyWindow(NULL, 0, 0);
+            mediaEvent->SetNotifyWindow(NULL, 0, 0);
         }
     }
 
@@ -907,11 +915,11 @@ HRESULT videoPlayerShow()
 
     GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
 
-    hr = unk_c920e0->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
+    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
 
     if (SUCCEEDED(hr))
     {
-        hr = unk_c920e0->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
+        hr = videoWindow->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
         SetFocus((HWND)PSGLOBAL(m_field0));
     }
 
@@ -920,19 +928,19 @@ HRESULT videoPlayerShow()
 
 void ReleaseVideoPlayer()
 {
-    if (unk_c920dc)
+    if (mediaEvent)
     {
-        unk_c920dc->Release();
+        mediaEvent->Release();
     }
 
-    unk_c920dc = NULL;
+    mediaEvent = NULL;
 
-    if (unk_c920e4)
+    if (videoFilter)
     {
-        unk_c920e4->Release();
+        videoFilter->Release();
     }
 
-    unk_c920e4 = NULL;
+    videoFilter = NULL;
 
     if (mediaControl)
     {
@@ -941,22 +949,22 @@ void ReleaseVideoPlayer()
 
     mediaControl = NULL;
 
-    if (unk_c920e0)
+    if (videoWindow)
     {
-        unk_c920e0->Release();
+        videoWindow->Release();
     }
 
-    unk_c920e0 = NULL;
+    videoWindow = NULL;
 
-    if (unk_c920d4)
+    if (graphBuilder)
     {
-        unk_c920d4->Release();
+        graphBuilder->Release();
     }
 
-    unk_c920d4 = NULL;
+    graphBuilder = NULL;
 }
 
-void sub_7467B0()
+void StopVideoPlayer() // real name unknown: named from what it does (PC only) (was sub_7467B0)
 {
     if (mediaControl)
     {
@@ -966,9 +974,10 @@ void sub_7467B0()
     ReleaseVideoPlayer();
 }
 
-// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which sub_746800 points at its
+// PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
 // own code
-UInt32 sub_7467D0(UInt32 *start, UInt32 *end)
+// real name unknown: named from what it does (PC only) (was sub_7467D0)
+UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
 {
     UInt32 sum = 0;
 
@@ -979,12 +988,12 @@ UInt32 sub_7467D0(UInt32 *start, UInt32 *end)
 }
 
 // osw.cpp's .data, 32 at start, read nowhere else
-extern int unk_8d6214;
+extern int nCodeCheckEnabled; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
 
 // PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
-// (the magic numbers in eax and ecx) while unk_8d6214 is set, and sums the code between the two points; nothing uses
+// (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
 // the sum
-void sub_746800()
+void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
 {
     // FAKEMATCH (#2869): the frame says the two addresses are one 8-byte object below the sum; an array is a guess
     UInt32 *range[2];
@@ -1005,14 +1014,14 @@ void sub_746800()
         pop eax
     }
 
-    if (unk_8d6214 != 0)
+    if (nCodeCheckEnabled != 0)
     {
         __asm
         {
             push eax
             push ebx
             push ecx
-            lea ebx, unk_8d6214
+            lea ebx, nCodeCheckEnabled
             mov eax, 0x937502A4
             mov ecx, 0xCC2F0AB3
             call dword ptr [GetCurrentThread]
@@ -1034,15 +1043,16 @@ void sub_746800()
         pop eax
     }
 
-    sum = sub_7467D0(range[0], range[1]);
+    sum = SumCodeDwords(range[0], range[1]);
 }
 
-extern RwBool unk_c920e8;
+// real name unknown: named from its use: cleared around RenderWare being started again (was unk_c920e8)
+extern RwBool bRWInitialised;
 static RwBool multiMonitor;
 
 // the time-stamp counter's two halves, high first: nothing else reads them, and nothing says what they were called
-extern RwUInt32 unk_c92104;
-extern RwUInt32 unk_c92108;
+extern RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
+extern RwUInt32 dwTimeStampLow; // real name unknown: named from its use in psSelectDevice (was unk_c92108)
 
 // PC's: Android's only returns TRUE. Picks the adapter (with the dialog when there's more than one) and the video
 // mode, falling back to the first 800x600x32 exclusive mode when the saved one doesn't exist
@@ -1072,17 +1082,17 @@ RwBool psSelectDevice()
 
         __asm
         {
-            mov edx, dword ptr unk_c92104
-            mov eax, dword ptr unk_c92108
+            mov edx, dword ptr dwTimeStampHigh
+            mov eax, dword ptr dwTimeStampLow
             rdtsc
-            mov dword ptr unk_c92104, edx
-            mov dword ptr unk_c92108, eax
+            mov dword ptr dwTimeStampHigh, edx
+            mov dword ptr dwTimeStampLow, eax
         }
     }
 
     if (monitorCount > 1)
     {
-        unk_c92118 = TRUE;
+        bMultipleMonitors = TRUE;
 
         if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
             return FALSE;
@@ -1094,7 +1104,7 @@ RwBool psSelectDevice()
     }
     else
     {
-        unk_c92118 = FALSE;
+        bMultipleMonitors = FALSE;
 
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
@@ -1161,7 +1171,7 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
 {
     RwRect rect;
 
-    unk_c920e8 = FALSE;
+    bRWInitialised = FALSE;
 
     RsEventHandler(rsRWTERMINATE, NULL);
 
@@ -1174,7 +1184,7 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
         return FALSE;
     }
 
-    unk_c920e8 = TRUE;
+    bRWInitialised = TRUE;
     multiMonitor = FALSE;
 
     rect.x = 0;
@@ -1287,7 +1297,7 @@ void DIReleaseMouse()
     }
 }
 
-void sub_746FA0()
+void ReleaseInputDevices() // real name unknown: named from what it does (PC only) (was sub_746FA0)
 {
     if (PSGLOBAL(m_field20))
     {
@@ -1313,17 +1323,17 @@ void diRelease()
     }
 }
 
-static RwInt32 unk_c92468;
+static RwInt32 nPadsEnumerated; // real name unknown: named from its use in diPadEnum (was unk_c92468)
 
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
     LPDIRECTINPUTDEVICE8A *pad = NULL;
 
-    if (unk_c92468 == 0)
+    if (nPadsEnumerated == 0)
     {
         pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
     }
-    else if (unk_c92468 == 1)
+    else if (nPadsEnumerated == 1)
     {
         pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
     }
@@ -1336,7 +1346,7 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
             return DIENUM_CONTINUE;
         }
 
-        unk_c92468++;
+        nPadsEnumerated++;
 
         if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
         {
@@ -1344,7 +1354,7 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
             return DIENUM_CONTINUE;
         }
 
-        return unk_c92468 != 2;
+        return nPadsEnumerated != 2;
     }
 
     return DIENUM_CONTINUE;
@@ -1914,7 +1924,8 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
 
 extern int windowsVersion;
 
-bool sub_7470C0(RsKeyCodes *ck, WPARAM vk, bool down)
+// real name unknown: named from what it does (PC only) (was sub_7470C0)
+bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
 {
     *ck = rsNULL;
 
@@ -1965,7 +1976,7 @@ public:
 CGamma gamma;
 extern "C" D3DGAMMARAMP savedGamma;
 extern "C" D3DGAMMARAMP gammaTable;
-extern bool8 unk_c920c8;
+extern bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 
 void CGamma::init()
 {
@@ -2027,9 +2038,9 @@ void CGamma::setGamma(float fGamma, bool bApply)
         {
             float exponent = 1.0f - fGamma + 0.2f;
 
-            if (!unk_c920c8)
+            if (!bGammaSaved)
             {
-                unk_c920c8 = true;
+                bGammaSaved = true;
                 ((IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &savedGamma);
             }
 
@@ -2107,7 +2118,8 @@ extern DWORD dwTotalPhysMemory;
 extern DWORD dwAvailPhysMemory;
 extern DWORD dwTotalVirtualMemory;
 extern DWORD dwAvailVirtualMemory;
-extern DWORD unk_c8cf84;
+// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf84)
+extern DWORD dwAvailVideoMemory;
 
 RwBool psInitialize()
 {
@@ -2209,7 +2221,7 @@ RwBool psInitialize()
     dwTotalVirtualMemory = memory.dwTotalVirtual;
     dwAvailVirtualMemory = memory.dwAvailVirtual;
 
-    ddrawGetAvailableVidMem((LPDWORD)&unk_c8cf80, &unk_c8cf84);
+    ddrawGetAvailableVidMem((LPDWORD)&dwTotalVideoMemory, &dwAvailVideoMemory);
 
     if (!checkDirectSound())
     {
@@ -2260,63 +2272,63 @@ void CreateVideoPlayer(int cmdShow, const char *file)
         return;
     }
 
-    hr = CoCreateInstance(CLSID_FilgraphManager, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&unk_c920d4);
+    hr = CoCreateInstance(CLSID_FilgraphManager, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&graphBuilder);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = ((IGraphBuilderSlots *)unk_c920d4)->RenderFile(wideFile, NULL);
+    hr = ((IGraphBuilderSlots *)graphBuilder)->RenderFile(wideFile, NULL);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920d4->QueryInterface(IID_IMediaControl, (void **)&mediaControl);
+    hr = graphBuilder->QueryInterface(IID_IMediaControl, (void **)&mediaControl);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920d4->QueryInterface(IID_IMediaEventEx, (void **)&unk_c920dc);
+    hr = graphBuilder->QueryInterface(IID_IMediaEventEx, (void **)&mediaEvent);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920d4->QueryInterface(IID_IMediaSeeking, (void **)&unk_c920e4);
+    hr = graphBuilder->QueryInterface(IID_IMediaSeeking, (void **)&videoFilter);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920d4->QueryInterface(IID_IVideoWindow, (void **)&unk_c920e0);
+    hr = graphBuilder->QueryInterface(IID_IVideoWindow, (void **)&videoWindow);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920e0->put_Owner((OAHWND)PSGLOBAL(m_field0));
+    hr = videoWindow->put_Owner((OAHWND)PSGLOBAL(m_field0));
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920e0->put_WindowStyle(WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
+    hr = videoWindow->put_WindowStyle(WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
 
     if (FAILED(hr))
     {
         return;
     }
 
-    hr = unk_c920dc->SetNotifyWindow((OAHWND)PSGLOBAL(m_field0), WM_USER + 13, 0);
+    hr = mediaEvent->SetNotifyWindow((OAHWND)PSGLOBAL(m_field0), WM_USER + 13, 0);
 
     if (FAILED(hr))
     {
@@ -2410,7 +2422,7 @@ HRESULT initPads()
     return 1;
 }
 
-HKEY sub_744DF0()
+HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC only) (was sub_744DF0)
 {
     HKEY game = NULL;
     HKEY software = NULL;
@@ -2437,9 +2449,10 @@ HKEY sub_744DF0()
     return game;
 }
 
-LONG sub_744EA0(const char *name, void *data, DWORD *type, DWORD size)
+// real name unknown: named from what it does (PC only) (was sub_744EA0)
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
 {
-    HKEY key = sub_744DF0();
+    HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
@@ -2453,9 +2466,10 @@ LONG sub_744EA0(const char *name, void *data, DWORD *type, DWORD size)
     return -1;
 }
 
-LONG sub_744EE0(const char *name, const char *value)
+// real name unknown: named from what it does (PC only) (was sub_744EE0)
+LONG WriteRegistryString(const char *name, const char *value)
 {
-    HKEY key = sub_744DF0();
+    HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
@@ -2469,9 +2483,10 @@ LONG sub_744EE0(const char *name, const char *value)
     return -1;
 }
 
-LONG sub_744F30(const char *name, DWORD value)
+// real name unknown: named from what it does (PC only) (was sub_744F30)
+LONG WriteRegistryDword(const char *name, DWORD value)
 {
-    HKEY key = sub_744DF0();
+    HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
@@ -2485,7 +2500,7 @@ LONG sub_744F30(const char *name, DWORD value)
     return -1;
 }
 
-void sub_744F70(const char *path)
+void CreateDirectoryIfMissing(const char *path) // real name unknown: named from what it does (PC only) (was sub_744F70)
 {
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -2791,13 +2806,13 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
     }
 }
 
-void sub_747DB0(float fGamma)
+void SetGamma(float fGamma) // real name unknown: named from what it does (PC only) (was sub_747DB0)
 {
     gamma.setGamma(fGamma, false);
 }
 
 extern RwBool dontCreateVideoPlayer;
-extern RwBool unk_c9246c;
+extern RwBool bWindowResized; // real name unknown: named from its use in MainWndProc's WM_SIZE (was unk_c9246c)
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
@@ -2867,19 +2882,19 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         rect.w = LOWORD(lParam);
         rect.h = HIWORD(lParam);
 
-        if (unk_c920e8 && rect.h > 0 && rect.w > 0)
+        if (bRWInitialised && rect.h > 0 && rect.w > 0)
         {
             RsEventHandler(rsCAMERASIZE, &rect);
 
             if (rect.w == LOWORD(lParam) || rect.h == HIWORD(lParam))
             {
-                unk_c9246c = FALSE;
+                bWindowResized = FALSE;
             }
             else
             {
                 WINDOWPLACEMENT placement;
 
-                unk_c9246c = TRUE;
+                bWindowResized = TRUE;
 
                 ReleaseCapture();
                 GetWindowPlacement(window, &placement);
@@ -2915,7 +2930,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         break;
 
     case WM_ACTIVATEAPP:
-        if (unk_c920c8)
+        if (bGammaSaved)
         {
             IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
 
@@ -3035,7 +3050,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
     case WM_SIZING:
     {
-        if (unk_c920e8 && gGameState == GS_PLAYING_GAME)
+        if (bRWInitialised && gGameState == GS_PLAYING_GAME)
         {
             RsEventHandler(rsIDLE, (void *)TRUE);
         }
@@ -3252,7 +3267,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
-    if (unk_c92118)
+    if (bMultipleMonitors)
     {
         if (PSGLOBAL(fullScreen))
         {
@@ -3323,7 +3338,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         pos.x = RsGlobal.screenWidth * 0.5f;
         pos.y = RsGlobal.screenHeight * 0.5f;
 
-        unk_c920e8 = TRUE;
+        bRWInitialised = TRUE;
 
         RsMouseSetPos(&pos);
 
@@ -3491,7 +3506,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     float cycles = (float)CTimer::GetCurrentTimeInCycles();
                     float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
 
-                    if (unk_c920e8)
+                    if (bRWInitialised)
                     {
                         if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != 1 &&
                              !AudioEngine.IsBeatInfoPresent()) ||
@@ -3505,23 +3520,23 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 }
                 }
 
-                if (!unk_c920ec)
+                if (!bWindowActive)
                 {
-                    unk_c920ec = TRUE;
+                    bWindowActive = TRUE;
                 }
             }
             else
             {
-                if (unk_c920ec == TRUE)
+                if (bWindowActive == TRUE)
                 {
-                    unk_c920ec = FALSE;
+                    bWindowActive = FALSE;
                 }
 
                 Sleep(100);
             }
         }
 
-        unk_c920e8 = FALSE;
+        bRWInitialised = FALSE;
 
         FrontEndMenuManager.UnloadTextures();
 
@@ -3580,37 +3595,40 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     return message.wParam;
 }
 
-// FAKEMATCH (#2929): sub_747150 is written as a free function with its placeholder name: nothing in the exe
+// FAKEMATCH (#2929): ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
 // dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
-UInt32 sub_747150(const UInt32 *p)
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
+UInt32 ClearKeyContextBit(const UInt32 *p)
 {
     return *p & ~0x20000000;
 }
 
-// FAKEMATCH (#2929): sub_747130 is written as a free function with its placeholder name, as sub_747150 is: nothing in
+// FAKEMATCH (#2929): IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
 // original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
-bool sub_747130(UInt32 n)
+bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC only); nothing calls it (was sub_747130)
 {
     return n & 0x1000000 ? true : false;
 }
 
-// FAKEMATCH (#2929): sub_747140 is written as a free function with its placeholder name, as sub_747150 is: nothing in
+// FAKEMATCH (#2929): GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
 // a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
 // `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
-UInt32 sub_747140(const Int8 *p)
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_747140)
+UInt32 GetKeyScanCode(const Int8 *p)
 {
     return (UInt32)p[2] & 0xFF;
 }
 
-// FAKEMATCH (#2950): sub_744DC0 is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
+// FAKEMATCH (#2950): GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
 // among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
-// placeholder name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
+// invented name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
 // those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
 // (journal 2026-11-18-2144).
-char __fastcall sub_744DC0(const char *p)
+// real name unknown: named from what it does (PC only); nothing calls it (was sub_744DC0)
+char __fastcall GetFirstByte(const char *p)
 {
     return *p;
 }

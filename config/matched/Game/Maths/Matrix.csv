@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 59b460,src/Game/Maths/Matrix.cpp,?Rotate@CMatrix@@QAEXMMM@Z,matching,576,90,,,,
 59b6a0,src/Game/Maths/Matrix.cpp,?Reorthogonalise@CMatrix@@QAEXXZ,matching,320,90,,,,
 59b7e0,src/Game/Maths/Matrix.cpp,?ForceUpVector@CMatrix@@QAEXVCVector@@@Z,matching,176,90,,,,
-59b890,src/Game/Maths/Matrix.cpp,?sub_59B890@@YIPAXPAX@Z,matching,16,90,,,,
+59b890,src/Game/Maths/Matrix.cpp,?MatrixReturnThis@@YIPAXPAX@Z,matching,16,90,,,,
 59b8a0,src/Game/Maths/Matrix.cpp,?CheckIntegrity@CMatrix@@QAEXXZ,matching,16,90,,,,
 59b8b0,src/Game/Maths/Matrix.cpp,?CopyToRwMatrix@CMatrix@@QBEPAURwMatrixTag@@PAU2@@Z,matching,112,90,,,,
 59b920,src/Game/Maths/Matrix.cpp,?Invert@@YAAAVCMatrix@@ABV1@AAV1@@Z,matching,208,90,,,,

@@ -138,6 +138,7 @@ address,source,symbol,size,fill
 8a4c20,src/Game/FrontEnd/Radar.cpp,_$S2,32,00
 8d06e0,src/Game/FrontEnd/Radar.cpp,?airstrip_table@@3PAUsAirStripStruct@@A,592,00
 8d0930,src/Game/FrontEnd/Radar.cpp,?ToDisplayPlayer@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4EA,4,00
+ba8300,src/Game/FrontEnd/Radar.cpp,?airstrip_location@CRadar@@0EA,8272,00
 baa350,src/Game/FrontEnd/Radar.cpp,?WhichToDisplay@?8??DrawLegend@CRadar@@SAXHHH@Z@4EA,4,00
 baa354,src/Game/FrontEnd/Radar.cpp,?LastFlash@?8??DrawLegend@CRadar@@SAXHHH@Z@4IA,4,00
 baa358,src/Game/FrontEnd/Radar.cpp,?LastFlash@?1??DrawYouAreHereSprite@CRadar@@SAXMM@Z@4IA,4,00

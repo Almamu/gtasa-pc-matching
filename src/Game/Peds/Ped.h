@@ -524,7 +524,8 @@ public:
     void SetAimFlag(CEntity *pLookEntity);
     bool IsPedShootable();
     bool UseGroundColModel();
-    bool sub_5DF000();  // PC only, no callers and no name: a test of m_nPedState, after UseGroundColModel in Ped.cpp
+    // real name unknown: named from what it does: a state up to PED_STATES_NO_AI but none of six; nothing calls it (was sub_5DF000)
+    bool IsPedStateFreeForAI();  // PC only, no callers and no name: a test of m_nPedState, after UseGroundColModel in Ped.cpp
     bool CanBeArrested();
     bool PositionAnyPedOutOfCollision();
     bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);

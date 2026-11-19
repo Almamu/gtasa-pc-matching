@@ -3207,10 +3207,12 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
     }
 
     // PC passes 0.01f as a literal (Android's fSmallVelAmountSqr is a static), and reads 0.25f and 0.923f from
-    // constants of their own, beside fTooCloseToQuitDistSqr: their names aren't known, so they keep their labels'
+    // constants of their own, beside fTooCloseToQuitDistSqr: their names aren't known, so they're invented from their use
     static const float fTooCloseToQuitDistSqr = 1.0f;
-    static const float unk_86cd94 = 0.25f;
-    static const float unk_86cd98 = 0.923f;
+    // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd94)
+    static const float fMinOtherPedVelSqr = 0.25f;
+    // real name unknown: named from its use in CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents (was unk_86cd98)
+    static const float fMinCollisionDot = 0.923f;
 
     if (pClosestBlockingPed)
     {
@@ -3218,14 +3220,14 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
         if (pOtherPedTaskActiveSimplest && CTask::IsGoToTask(pOtherPedTaskActiveSimplest))
         {
             float fDot = DotProduct(ped.GetMatrix().GetForward(), pClosestBlockingPed->GetMatrix().GetForward());
-            if (fDot >= unk_86cd98)
+            if (fDot >= fMinCollisionDot)
             {
                 CVector vPedVel = ped.m_vecMoveSpeed * 50.0f;
                 CVector vOtherPedVel = pClosestBlockingPed->m_vecMoveSpeed * 50.0f;
                 vPedVel.z = 0.0f;
                 vOtherPedVel.z = 0.0f;
                 float fPedVel = vPedVel.MagnitudeSqr();
-                float fOtherPedVel = vOtherPedVel.MagnitudeSqr() + unk_86cd94;
+                float fOtherPedVel = vOtherPedVel.MagnitudeSqr() + fMinOtherPedVelSqr;
                 if (fClosestPedDist2 > fTooCloseToQuitDistSqr && !CMaths::Eq(fOtherPedVel, 0.0f, 0.01f) &&
                     fOtherPedVel > fPedVel)
                     return;
@@ -4040,10 +4042,12 @@ void CPedIntelligence::Process()
     g_LoadMonitor.EndTimer(ePedAI);
 }
 
-// FAKEMATCH (#2922): sub_5FEBA0 and nullsub_402 are written as free functions with their placeholder names: nothing in
+// FAKEMATCH (#2922): PedIntelligenceReturnFalse and nullsub_402 are written as free functions with invented and
+// placeholder names: nothing in
 // the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
-bool __stdcall sub_5FEBA0(int)
+// real name unknown: named from what it does; nothing calls it (was sub_5FEBA0)
+bool __stdcall PedIntelligenceReturnFalse(int)
 {
     return false;
 }

@@ -103,16 +103,23 @@ public:
     Int16 field_76;  // 0x76: the strength stat
 };
 
+// real names unknown: named from their use in CReplay::Update, SaveReplayToHD and GoToNextBlock (were 8, 100000, and
+// CReplay::Mode's 0 and 1)
+#define REPLAY_NUM_BUFFERS 8
+#define REPLAY_BUFFER_SIZE 100000
+#define REPLAY_MODE_RECORD 0
+#define REPLAY_MODE_PLAYBACK 1
+
 class CReplay
 {
 public:
-    static uint8 Mode;
+    static uint8 Mode;  // REPLAY_MODE_RECORD or REPLAY_MODE_PLAYBACK
     static bool bReplayEnabled;
     static bool bAllowLookAroundCam;
     static bool bPlayingBackFromFile;
     static uint8 *pStoredCam;
     static CAddressInReplayBuffer Record;
-    static uint8 Buffers[8][100000];
+    static uint8 Buffers[REPLAY_NUM_BUFFERS][REPLAY_BUFFER_SIZE];
     static CPlayerInfo PlayerInfo;
     static int32 m_PedPoolConversion[140];
     static int32 m_VehiclePoolConversion[110];

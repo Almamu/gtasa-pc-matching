@@ -126,7 +126,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4b8720,src/Game/EventHandler/EventHandler.cpp,?GetTaskType@CTaskSimpleOnEscalator@@UBEHXZ,matching,16,90,,,,
 4b8730,src/Game/EventHandler/EventHandler.cpp,??_GCTaskSimpleOnEscalator@@UAEPAXI@Z,matching,32,90,,,,
 4b8750,src/Game/EventHandler/EventHandler.cpp,??1CTaskSimpleOnEscalator@@UAE@XZ,matching,16,90,,,,
-4b8760,src/Game/EventHandler/EventHandler.cpp,?sub_4B8760@@YAMXZ,matching,16,90,,,,
+4b8760,src/Game/EventHandler/EventHandler.cpp,?EventHandlerReturnFloat@@YAMXZ,matching,16,90,,,,
 4b8770,src/Game/EventHandler/EventHandler.cpp,?IsEmpty@CTaskComplexSequence@@QBE_NXZ,matching,16,90,,,,
 4b8780,src/Game/EventHandler/EventHandler.cpp,?GetGroupID@CTaskComplexBeInGroup@@QBEHXZ,matching,16,90,,,,
 4b8790,src/Game/EventHandler/EventHandler.cpp,??0CTaskComplexUseClosestFreeScriptedAttractorRun@@QAE@XZ,matching,32,90,,,,

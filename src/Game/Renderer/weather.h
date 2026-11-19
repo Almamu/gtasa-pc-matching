@@ -44,10 +44,6 @@ enum eWeatherRegion
     WEATHERREGION_DESERT,
 };
 
-// old names, kept while carctrl.cpp (in #3356's hands) still uses them; remove once none is left
-#define WEATHER_REGION_DEFAULT WEATHERREGION_DEFAULT
-#define WEATHER_REGION_DESERT WEATHERREGION_DESERT
-
 class CWeather
 {
 public:

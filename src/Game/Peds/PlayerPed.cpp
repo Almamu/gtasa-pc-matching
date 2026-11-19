@@ -81,12 +81,13 @@ extern UInt8 gaGangColoursG[];
 extern UInt8 gaGangColoursB[];
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
-// nothing in the original refers to c0bc14, between unk_c0bc10 and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:
+// nothing in the original refers to c0bc14, between playerIdlesAnimBlock and bHasDisplayedPlayerQuitEnterCarHelpText in .bss:
 // a placeholder for what's there. These three are in the reverse of the original's order, as the precompiled
 // header lays out the last defined first
-bool unk_c0bc14;
+// real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_c0bc14)
+bool bUnusedC0BC14;
 // only written, in the constructor
-int unk_c0bc10;
+int playerIdlesAnimBlock;
 
 CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     : CPed(PEDTYPE_PLAYER1)
@@ -103,7 +104,7 @@ CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     SetPedState(PED_IDLE);
 
     // makes sure the idle anims are in memory
-    unk_c0bc10 = CAnimManager::GetAnimationBlockIndex("playidles");
+    playerIdlesAnimBlock = CAnimManager::GetAnimationBlockIndex("playidles");
 
     if (!bForReplay)
     {
@@ -2391,14 +2392,14 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 }
 
 
-// FAKEMATCH (#2887): sub_6096F0 and sub_609700 are written as free functions with placeholder names. Nothing in
+// FAKEMATCH (#2887): PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
 // the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
-float sub_6096F0()
+float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
 {
     return -1.0f;
 }
 
-void __stdcall sub_609700(int unused)
+void __stdcall EmptyPlayerPedFunction(int unused) // real name unknown: an empty function nothing calls (was sub_609700)
 {
 }
 

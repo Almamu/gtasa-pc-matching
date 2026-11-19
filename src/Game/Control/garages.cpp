@@ -66,9 +66,6 @@ public:
     static uint8 Mode;
 };
 
-extern "C" CGarage *pOldToGarageWeAreIn;
-CGarage *pOldToGarageWeAreIn;
-
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
@@ -82,6 +79,10 @@ inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
+
+// real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
+// so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
+int32 garagesUnreferencedWord;
 
 CGarage CGarages::aGarages[50];
 UInt32 CGarages::NumGarages;
@@ -102,6 +103,8 @@ Int32 CGarages::CrushedCarId;
 bool CGarages::bCamShouldBeOutside;
 UInt32 CGarages::LastTimeHelpMessage;
 Int32 CGarages::LastGaragePlayerWasIn;
+extern "C" CGarage *pOldToGarageWeAreIn;
+CGarage *pOldToGarageWeAreIn;
 CStoredCar CGarages::aCarsInSafeHouse[20][4];
 
 void CGarages::Init()
@@ -582,24 +585,24 @@ CVehicle *CStoredCar::RestoreCar()
         if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             pNewVehicle->BombOnBoard = BombOnBoard;
 
-        if (Bits & 1)
+        if (Bits & STOREDCAR_BULLETPROOF)
             pNewVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;
-        if (Bits & 2)
+        if (Bits & STOREDCAR_FIREPROOF)
             pNewVehicle->m_nPhysicalFlags.bNotDamagedByFlames = true;
-        if (Bits & 4)
+        if (Bits & STOREDCAR_EXPLOSIONPROOF)
             pNewVehicle->m_nPhysicalFlags.bIgnoresExplosions = true;
-        if (Bits & 8)
+        if (Bits & STOREDCAR_COLLISIONPROOF)
             pNewVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = true;
-        if (Bits & 16)
+        if (Bits & STOREDCAR_MELEEPROOF)
             pNewVehicle->m_nPhysicalFlags.bNotDamagedByMelee = true;
-        if (Bits & 32)
+        if (Bits & STOREDCAR_UPGRADED_STEREO)
         {
             pNewVehicle->m_nVehicleFlags.bUpgradedStereo = true;
             pNewVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting = BASS_BOOST;
         }
-        if (Bits & 64)
+        if (Bits & STOREDCAR_HYDRAULICS)
             pNewVehicle->hFlagsLocal |= HF_HYDRAULICS_INSTALLED;
-        if (Bits & 128)
+        if (Bits & STOREDCAR_NOS)
             pNewVehicle->hFlagsLocal |= HF_NOS_INSTALLED;
 
         for (int32 i = 0; i < 15; i++)
@@ -726,7 +729,7 @@ bool CGarages::CameraShouldBeOutside()
 void CGarages::GivePlayerDetonator()
 {
     CPlayerPed *pPlayerPed = FindPlayerPed(-1);
-    Int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, 1)->m_nWeaponSlot;
+    Int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
 
     pPlayerPed->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
     pPlayerPed->m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
@@ -1322,7 +1325,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar *aStoredCars, Int32 Ma
         if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
         {
             // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
-            if (pVehicle->GetVehicleCreatedBy() != 2)
+            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
             {
                 if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
                 {
@@ -1364,7 +1367,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar *aStoredCars,
         if (pVehicle && IsPointInsideGarage(pVehicle->GetPosition()))
         {
             // the vehicle created-by values have no enum in the DWARF: 2 is a mission vehicle
-            if (pVehicle->GetVehicleCreatedBy() != 2)
+            if (pVehicle->GetVehicleCreatedBy() != MISSION_VEHICLE)
             {
                 if (C < MIN(MaxNumStored, 4) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
                 {
@@ -2936,9 +2939,9 @@ void CGarages::PrintMessages()
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
         CFont::SetCentreSize(RsGlobal.screenWidth - 230.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)));
-        CFont::SetOrientation(0);
-        CFont::SetFontStyle(2);
-        CFont::SetColor(HudColour.GetRGBA(3));
+        CFont::SetOrientation(FO_CENTRE);
+        CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
+        CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
@@ -2986,21 +2989,21 @@ void CStoredCar::StoreCar(CVehicle *pCar)
     Comp2 = pCar->m_comp2;
     Bits = 0;
     if (pCar->m_nPhysicalFlags.bNotDamagedByBullets)
-        Bits |= 1;
+        Bits |= STOREDCAR_BULLETPROOF;
     if (pCar->m_nPhysicalFlags.bNotDamagedByFlames)
-        Bits |= 2;
+        Bits |= STOREDCAR_FIREPROOF;
     if (pCar->m_nPhysicalFlags.bIgnoresExplosions)
-        Bits |= 4;
+        Bits |= STOREDCAR_EXPLOSIONPROOF;
     if (pCar->m_nPhysicalFlags.bNotDamagedByCollisions)
-        Bits |= 8;
+        Bits |= STOREDCAR_COLLISIONPROOF;
     if (pCar->m_nPhysicalFlags.bNotDamagedByMelee)
-        Bits |= 16;
+        Bits |= STOREDCAR_MELEEPROOF;
     if (pCar->m_nVehicleFlags.bUpgradedStereo)
-        Bits |= 32;
+        Bits |= STOREDCAR_UPGRADED_STEREO;
     if (pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
-        Bits |= 64;
+        Bits |= STOREDCAR_HYDRAULICS;
     if (pCar->hFlagsLocal & HF_NOS_INSTALLED)
-        Bits |= 128;
+        Bits |= STOREDCAR_NOS;
 
     if (pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pCar->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
     {

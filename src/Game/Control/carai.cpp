@@ -69,11 +69,11 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePasseng
     case 433:
         pPolice = pVehicle->SetUpDriver(-1, false, false);
 
-        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+        if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL1)
         {
             CPed *pPolice2 = pVehicle->SetupPassenger(0, -1, false, false);
 
-            if (FindPlayerPed(-1)->GetWantedLevel() > 2)
+            if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL2)
             {
                 if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.25f)
                     pPolice->GiveDelayedWeapon(WEAPONTYPE_SHOTGUN, 1000);
@@ -105,7 +105,7 @@ void CCarAI::AddPoliceCarOccupants(CVehicle *pVehicle, bool bAlwaysCreatePasseng
         pVehicle->SetupPassenger(2, -1, false, false);
         break;
     case 430:
-        if (FindPlayerPed(-1)->GetWantedLevel() > 1)
+        if (FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL1)
         {
             pPolice = pVehicle->SetUpDriver(-1, false, false);
             CTaskSimpleCarSetPedOut task(pVehicle, CAR_DOOR_LF, true);
@@ -205,7 +205,8 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicleWithSiren)
             (!pVehicle->pDriver || pVehicle->pDriver->GetCharCreatedBy() == RANDOM_CHAR) &&
             pVehicle != pVehicleWithSiren && !pVehicle->m_nVehicleFlags.bIsAmbulanceOnDuty &&
             !pVehicle->m_nVehicleFlags.bIsFireTruckOnDuty && !pVehicle->m_nVehicleFlags.bMadDriver &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() != 5)
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() !=
+                CARRATING_BIG)
         {
             if (ABS(pVehicleWithSiren->GetPosition().z - pVehicle->GetPosition().z) < 5.0f)
             {
@@ -412,7 +413,7 @@ void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
     if (pVehicle->GetIsLawEnforcer())
     {
         if (FindPlayerWanted(-1)->m_EverybodyBackOff ||
-            (pVehicle->GetIsLawEnforcer() && (FindPlayerPed(-1)->GetWantedLevel() == 0 ||
+            (pVehicle->GetIsLawEnforcer() && (FindPlayerPed(-1)->GetWantedLevel() == WANTED_CLEAN ||
                                               FindPlayerWanted(-1)->PoliceBackOff() || CCullZones::NoPolice())))
         {
             CCarCtrl::JoinCarWithRoadSystem(pVehicle);
@@ -732,7 +733,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
     if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
     {
-        if (FindPlayerPed(-1)->GetWantedLevel() < 3 || !FindPlayerVehicle(-1, false))
+        if (FindPlayerPed(-1)->GetWantedLevel() < WANTED_LEVEL3 || !FindPlayerVehicle(-1, false))
         {
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYTOCOORS;
             pVehicle->AutoPilot.TargetCoors = CVector(-6000.0f, 10000.0f, 500.0f);
@@ -824,7 +825,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                         TellOccupantsToLeaveCar(pVehicle);
                         pVehicle->AutoPilot.CruiseSpeed = 0;
                         pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-                        if (FindPlayerPed(-1)->GetWantedLevel() <= 1)
+                        if (FindPlayerPed(-1)->GetWantedLevel() <= WANTED_LEVEL1)
                             pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
                     }
                 }
@@ -880,7 +881,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                         TellOccupantsToLeaveCar(pVehicle);
                         pVehicle->AutoPilot.CruiseSpeed = 0;
                         pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-                        if (FindPlayerPed(-1)->GetWantedLevel() <= 1)
+                        if (FindPlayerPed(-1)->GetWantedLevel() <= WANTED_LEVEL1)
                             pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
                     }
                 }
@@ -1088,7 +1089,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                 pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_STOP_FOREVER;
             }
             if (Distance > 70.0f || FindPlayerWanted(-1)->m_EverybodyBackOff ||
-                (pVehicle->GetIsLawEnforcer() && (FindPlayerPed(-1)->GetWantedLevel() == 0 ||
+                (pVehicle->GetIsLawEnforcer() && (FindPlayerPed(-1)->GetWantedLevel() == WANTED_CLEAN ||
                                                   FindPlayerWanted(-1)->PoliceBackOff() || CCullZones::NoPolice())))
             {
                 TellOccupantsToLeaveCar(pVehicle);
@@ -1209,7 +1210,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                     TellOccupantsToLeaveCar(pVehicle);
                     pVehicle->AutoPilot.CruiseSpeed = 0;
                     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-                    if (FindPlayerPed(-1)->GetWantedLevel() <= 1)
+                    if (FindPlayerPed(-1)->GetWantedLevel() <= WANTED_LEVEL1)
                         pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
                 }
                 else if (pVehicle->GetModelIndex() == 523)
@@ -1319,7 +1320,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             }
             break;
         default:
-            if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() > 0 && !CCullZones::NoPolice())
+            if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() > WANTED_CLEAN &&
+                !CCullZones::NoPolice())
             {
                 if (ABS(FindPlayerCoors(-1).x - pVehicle->GetPosition().x) > 10.0f ||
                     ABS(FindPlayerCoors(-1).y - pVehicle->GetPosition().y) > 10.0f)
@@ -1343,7 +1345,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
                     TellOccupantsToLeaveCar(pVehicle);
                     pVehicle->AutoPilot.CruiseSpeed = 0;
                     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
-                    if (FindPlayerPed(-1)->GetWantedLevel() <= 1)
+                    if (FindPlayerPed(-1)->GetWantedLevel() <= WANTED_LEVEL1)
                         pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
                 }
             }
@@ -1357,7 +1359,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
         break;
     }
 
-    if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() >= 1 && CCullZones::PoliceAbandonCars())
+    if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() >= WANTED_LEVEL1 &&
+        CCullZones::PoliceAbandonCars())
     {
         TellOccupantsToLeaveCar(pVehicle);
         pVehicle->AutoPilot.CruiseSpeed = 0;
@@ -1594,7 +1597,7 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
     else
         pVehicle->AutoPilot.SpeedMultiplier += MaxChange;
 
-    if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() > 0)
+    if (pVehicle->GetIsLawEnforcer() && FindPlayerPed(-1)->GetWantedLevel() > WANTED_CLEAN)
     {
         bool bOnLand = false, bOnWater = false;
 

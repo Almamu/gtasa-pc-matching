@@ -1923,9 +1923,9 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
                     if (!pNodes[RegionIndex])
                     {
                         if (ToBeStreamedForScript[RegionX][RegionY])
-                            CStreaming::RequestPathRegion(RegionIndex, STREAMING_MISSION_REQUIRED);
+                            CStreaming::RequestPathRegion(RegionIndex, STRFLAG_MISSION_REQUIRED);
                         else
-                            CStreaming::RequestPathRegion(RegionIndex, STREAMING_KEEP_IN_MEMORY);
+                            CStreaming::RequestPathRegion(RegionIndex, STRFLAG_FORCE_LOAD);
                     }
                 }
                 else
