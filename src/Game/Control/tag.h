@@ -11,8 +11,9 @@ class CEntity;
 class CRect;
 class CVector;
 
-// tag.cpp's (see there): declared here, and so not static, to keep Stats.cpp's ConstructStatLine (55a780), which counts
-// this header's symbols, as it is
+// FAKEMATCH (#3443): a numbering pad. libGTASA has gpTagMaterialPipe as tag.cpp's file static with no header
+// declaration; this one, and the definition not being static, only keep Stats.cpp's ConstructStatLine (55a780), which
+// counts this header's symbols, as it is
 extern RxPipeline *gpTagMaterialPipe;
 
 class CTagManager
