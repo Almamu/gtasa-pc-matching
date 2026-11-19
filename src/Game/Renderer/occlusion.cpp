@@ -13,6 +13,9 @@
 
 typedef CVector COccVector;
 
+// real name unknown: nothing in the original refers to c785f0-c785f3, between aOccluders and the header constants, so
+// it's defined first, as the precompiled header lays out the last defined first (was the end of unk_c73fb1)
+int32 occlusionUnreferencedWord;
 COccluder COcclusion::aOccluders[NUM_OCCLUDERS];
 Int32 COcclusion::NumOccludersOnMap;
 COccluder COcclusion::aInteriorOccluders[NUM_INTERIOR_OCCLUDERS];
@@ -24,6 +27,8 @@ Int16 COcclusion::NearbyList = -1;
 Int16 COcclusion::ListWalkThroughFA = -1;
 Int16 COcclusion::PreviousListWalkThroughFA = -1;
 
+// Android's; nothing in the original refers to it (c73cb8)
+bool gFaceFacingCamera[8];
 COccVector gOccluderCoors[8];
 COccVector gCenterOnScreen;
 COccVector gOccluderCoorsOnScreen[8];

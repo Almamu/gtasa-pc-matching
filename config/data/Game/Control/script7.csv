@@ -2,3 +2,4 @@ address,source,symbol,size,fill
 859f84,src/Game/Control/script7.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 88f654,src/Game/Control/script7.cpp,?ProcessCommands1200To1299@CRunningScript@@QAECH@Z,52,00
 8a43f0,src/Game/Control/script7.cpp,_$S2,24,00
+a957ac,src/Game/Control/script7.cpp,_MIN_HORIZONTAL_ACCEL,24,00

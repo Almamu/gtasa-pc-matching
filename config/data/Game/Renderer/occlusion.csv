@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 8a1ad4,src/Game/Renderer/occlusion.cpp,?ProcessOneOccluder@COccluder@@QAE_NPAVCActiveOccluder@@@Z,76,00
 8a5814,src/Game/Renderer/occlusion.cpp,_$S2,24,00
 8d5d68,src/Game/Renderer/occlusion.cpp,?FarAwayList@COcclusion@@2FA,16,00
+c73ca0,src/Game/Renderer/occlusion.cpp,?gMaxYInOccluder@@3MA,23824,00

@@ -16,15 +16,24 @@ static CMemoryHeap gMainHeap;
 static CMemoryHeap gSmallHeap;
 static CMemoryHeap gScratchPadHeap;
 
+// Android's definitions, the plain ones defined last to first of the original's .bss (c87b10-c87b37), as the
+// precompiled header lays out the last defined first. Nothing in the original refers to m_bMallocHintDebugging,
+// m_minLargeAllocation, m_largeAllocation or m_idCapture: they're the 16 bytes at c87b20, in an order nothing shows
 int32 CMemoryMgr::m_memUsed;
+int32 CMemoryMgr::m_blocksUsed;
+int32 CMemoryMgr::m_idCapture;
+uint32 CMemoryMgr::m_largeAllocation;
+uint32 CMemoryMgr::m_minLargeAllocation;
+bool CMemoryMgr::m_bMallocHintDebugging;
 // cl folds m_idStack's initialiser into zero data (no _$E for it, as in the original) but still writes the CStack
 // constructor's copy, before push and pop (72f5d0)
 CStack<int32, 16> CMemoryMgr::m_idStack;
-// Android's m_bMallocHintDebugging, m_minLargeAllocation and m_largeAllocation have no reference here, nor m_idCapture below.
 int32 CMemoryMgr::m_id;
 int32 *CMemoryMgr::m_pMemUsedArray;
-int32 CMemoryMgr::m_blocksUsed;
 int32 *CMemoryMgr::m_pBlockArray;
+// real name unknown: nothing in the original refers to c87b10-c87b13, ahead of m_pBlockArray, so it's defined last (was
+// the end of MemoryHeap.cpp's row); the section is 8-aligned for gMainHeap (c87b40)
+int32 memoryMgrUnreferencedWord;
 
 void CMemoryMgr::Init()
 {

@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 8a1494,src/Game/Vehicles/Trailer.cpp,??0CTrailer@@QAE@HE@Z,36,00
 8a558c,src/Game/Vehicles/Trailer.cpp,_$S2,24,00
 8d3464,src/Game/Vehicles/Trailer.cpp,?m_fTrailerSuspensionForce@CTrailer@@2MA,20,00
+c1cb18,src/Game/Vehicles/Trailer.cpp,_MIN_HORIZONTAL_ACCEL,24,00

@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 8d6098,src/Game/RwStuff/VisibilityPlugins.cpp,?trans@?P@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
 8d60a4,src/Game/RwStuff/VisibilityPlugins.cpp,?axis@?P@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
 8d60b0,src/Game/RwStuff/VisibilityPlugins.cpp,?parachuteOffset@?M@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
+c88020,src/Game/RwStuff/VisibilityPlugins.cpp,_gAngleWithHorizontal,568,00
