@@ -31,6 +31,7 @@
 #include "../Animation/CutsceneMgr.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383)
 #include "../Core/Camera.h"
+#include "../Control/replay.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
 extern "C" void *RwD3D9GetCurrentD3DDevice();
@@ -3178,12 +3179,6 @@ static BOOL InitApplication(HANDLE instance)
     return RegisterClassA(&windowClass);
 }
 
-class CReplay
-{
-public:
-    static bool8 Mode;
-};
-
 void InitialiseGame();
 
 // What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
@@ -3508,7 +3503,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     if (bRWInitialised)
                     {
-                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != 1 &&
+                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
                              !AudioEngine.IsBeatInfoPresent()) ||
                             1000.0f / RsGlobal.maxFPS < ms)
                         {
