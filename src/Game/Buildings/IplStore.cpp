@@ -30,6 +30,11 @@
 
 #include <string.h>
 
+// a loaded line to skip: empty or a comment. libGTASA has the whole test (the load, both compares and the branch) at
+// ONE column, the condition's, where the same text written out gets a second column at the second `==` (#2777).
+// real name unknown: named from what it tests
+#define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
+
 CPool<IplDef, IplDef> *CIplStore::ms_pPool;
 bool CIplStore::m_onlyBB;
 CQuadTreeNode *CIplStore::ms_pQuadTree;
@@ -222,7 +227,7 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
     {
         while ((pLine = CFileLoader::LoadLine(&pData, size)) != NULL)
         {
-            if (*pLine == '\0' || *pLine == '#')
+            if (LINE_IS_EMPTY_OR_COMMENT(pLine))
                 continue;
 
             if (status == LOADING_NOTHING)
@@ -334,7 +339,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
     {
         while ((pLine = CFileLoader::LoadLine(&pData, size)) != NULL)
         {
-            if (*pLine == '\0' || *pLine == '#')
+            if (LINE_IS_EMPTY_OR_COMMENT(pLine))
                 continue;
 
             if (status == LOADING_NOTHING)
