@@ -43,10 +43,6 @@ public:
     static bool TestLineSphere(const CColLine &line, const CColSphere &sphere);
 };
 
-// mFlags: Android's eVehicleModelFlags
-#define MF_FORCE_DOORS_CHECK 32768
-#define MF_SIT_IN_BOAT 1024
-
 float CCarEnterExit::ms_fPlayerMinQuitTime = 500.0f;
 CVector CCarEnterExit::ms_vecPedGetUpAnimOffset;
 CVector CCarEnterExit::ms_vecPedQuickDraggedOutCarAnimOffset;

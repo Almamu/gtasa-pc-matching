@@ -34,6 +34,16 @@ void *ClumpCollisionDestructor(void *object, int32 offsetInObject, int32 sizeInO
     return object;
 }
 
+// the record's version, as libGTASA's DWARF declares it here (CollisionPlugin.cpp:78, just ahead of
+// ClumpCollisionStreamRead at 93; its own numbering, one up from FileLoader.cpp's COLLTYPE1-4)
+enum
+{
+    COLLTYPE0,
+    COLLTYPE1,
+    COLLTYPE2,
+    COLLTYPE3,
+};
+
 static RwStream *ClumpCollisionStreamRead(RwStream *stream, int32 binaryLength, void *object, int32 offsetInObject,
                                           int32 sizeInObject)
 {
@@ -50,28 +60,28 @@ static RwStream *ClumpCollisionStreamRead(RwStream *stream, int32 binaryLength, 
     switch (PC_Scratch[0])
     {
     case 0x4C4C4F43:  // "COLL"
-        iCollType = 1;
+        iCollType = COLLTYPE1;
         break;
     case 0x324C4F43:  // "COL2"
-        iCollType = 2;
+        iCollType = COLLTYPE2;
         break;
     case 0x334C4F43:  // "COL3"
-        iCollType = 3;
+        iCollType = COLLTYPE3;
         break;
     default:
-        iCollType = 0;
+        iCollType = COLLTYPE0;
         break;
     }
 
     switch (iCollType)
     {
-    case 1:
+    case COLLTYPE1:
         CFileLoader::LoadCollisionModel((uint8 *)&PC_Scratch[8], *pColModel, NULL);
         break;
-    case 2:
+    case COLLTYPE2:
         CFileLoader::LoadCollisionModelVer2((uint8 *)&PC_Scratch[8], PC_Scratch[1] - 24, *pColModel, NULL);
         break;
-    case 3:
+    case COLLTYPE3:
         CFileLoader::LoadCollisionModelVer3((uint8 *)&PC_Scratch[8], PC_Scratch[1] - 24, *pColModel, NULL);
         break;
     default:

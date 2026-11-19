@@ -2171,9 +2171,9 @@ void CPlayerPed::ProcessWeaponSwitch(CPad *pPad)
 
             while (true)
             {
-                if (GetPlayerData()->m_nChosenWeapon < 0)
+                if (GetPlayerData()->m_nChosenWeapon < WEAPONSLOT_TYPE_UNARMED)
                 {
-                    GetPlayerData()->m_nChosenWeapon = 0;
+                    GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
                     break;
                 }
                 if (GetPlayerData()->m_nChosenWeapon == WEAPONSLOT_TYPE_RIFLE &&

@@ -505,7 +505,7 @@ void CHeli::ProcessFlyingCarStuff()
 {
     bool bDoRotorWooop = false;
 
-    if (GetStatus() == STATUS_PLAYER || GetStatus() == 8 || GetStatus() == STATUS_PHYSICS)
+    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
     {
         if (m_aWheelAngularVelocity[1] < 0.22f && !m_nPhysicalFlags.bIsInWater)
         {

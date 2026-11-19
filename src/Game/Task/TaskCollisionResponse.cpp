@@ -219,18 +219,18 @@ CTask *CTaskComplexEvasiveStep::CreateSubTask(const int iSubTaskType) const
 
 CTask *CTaskComplexEvasiveStep::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        pTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_STEP);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_STEP);
         break;
 
     case CTaskTypes::TASK_SIMPLE_EVASIVE_STEP:
-        pTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 CTask *CTaskComplexEvasiveStep::CreateFirstSubTask(CPed *pPed)
@@ -347,28 +347,28 @@ float CTaskComplexEvasiveDiveAndGetUp::ComputeTargetHeading() const
 
 CTask *CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_GET_UP:
-        pTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
     {
         float fHeading = CGeneral::LimitRadianAngle(pPed->m_fCurrentHeading) - (double)HALFPI;
         pPed->m_fCurrentHeading = fHeading;
         pPed->m_fDesiredHeading = fHeading;
-        pTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GET_UP);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GET_UP);
         break;
     }
     case CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE:
-        pTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE);
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        pTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_EVASIVE_DIVE);
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 // PC's returns from each branch: the two tail calls merge, with the type stored in the argument slot
