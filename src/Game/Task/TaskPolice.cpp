@@ -861,8 +861,7 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal()
                 m_pCopPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
             }
         }
-        if (m_pCopPed)
-            m_pCopPed->CleanUpOldReference((CEntity **)&m_pCopPed);
+        CLEAR_REFERENCE(m_pCopPed);
     }
 }
 

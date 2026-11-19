@@ -1419,9 +1419,9 @@ void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CV
         if (aShinyTexts[NumShinyTexts].DistToCam > Range * 0.5f)
         {
             Multiplier = 1.0f - (aShinyTexts[NumShinyTexts].DistToCam - Range * 0.5f) / (Range * 0.5f);
-            aShinyTexts[NumShinyTexts].Red = Multiplier * aShinyTexts[NumShinyTexts].Red;
-            aShinyTexts[NumShinyTexts].Green = Multiplier * aShinyTexts[NumShinyTexts].Green;
-            aShinyTexts[NumShinyTexts].Blue = Multiplier * aShinyTexts[NumShinyTexts].Blue;
+            aShinyTexts[NumShinyTexts].Red *= Multiplier;
+            aShinyTexts[NumShinyTexts].Green *= Multiplier;
+            aShinyTexts[NumShinyTexts].Blue *= Multiplier;
         }
 
         NumShinyTexts++;

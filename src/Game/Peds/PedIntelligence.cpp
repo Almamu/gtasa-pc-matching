@@ -1446,15 +1446,13 @@ void CPedIntelligence::AddInterestingEntity(CEntity *pEntity)
 {
     for (int32 i = 2; i > 0; i--)
     {
-        if (m_pInterestingEntities[i])
-            m_pInterestingEntities[i]->CleanUpOldReference(&m_pInterestingEntities[i]);
+        CLEAR_REFERENCE(m_pInterestingEntities[i]);
         m_pInterestingEntities[i] = m_pInterestingEntities[i - 1];
         if (m_pInterestingEntities[i])
             m_pInterestingEntities[i]->RegisterReference(&m_pInterestingEntities[i]);
     }
 
-    if (m_pInterestingEntities[0])
-        m_pInterestingEntities[0]->CleanUpOldReference(&m_pInterestingEntities[0]);
+    CLEAR_REFERENCE(m_pInterestingEntities[0]);
     m_pInterestingEntities[0] = pEntity;
     if (pEntity)
         pEntity->RegisterReference(&m_pInterestingEntities[0]);
@@ -1469,14 +1467,12 @@ bool8 CPedIntelligence::RemoveInterestingEntity(CEntity *pEntity)
         {
             for (shift_loop = i; shift_loop < 2; shift_loop++)
             {
-                if (m_pInterestingEntities[shift_loop])
-                    m_pInterestingEntities[shift_loop]->CleanUpOldReference(&m_pInterestingEntities[shift_loop]);
+                CLEAR_REFERENCE(m_pInterestingEntities[shift_loop]);
                 m_pInterestingEntities[shift_loop] = m_pInterestingEntities[shift_loop + 1];
                 if (m_pInterestingEntities[shift_loop])
                     m_pInterestingEntities[shift_loop]->RegisterReference(&m_pInterestingEntities[shift_loop]);
             }
-            if (m_pInterestingEntities[2])
-                m_pInterestingEntities[2]->CleanUpOldReference(&m_pInterestingEntities[2]);
+            CLEAR_REFERENCE(m_pInterestingEntities[2]);
             m_pInterestingEntities[2] = NULL;
             return true;
         }
@@ -1488,8 +1484,7 @@ void CPedIntelligence::RemoveAllInterestingEntities()
 {
     for (int32 i = 0; i < 3; i++)
     {
-        if (m_pInterestingEntities[i])
-            m_pInterestingEntities[i]->CleanUpOldReference(&m_pInterestingEntities[i]);
+        CLEAR_REFERENCE(m_pInterestingEntities[i]);
         m_pInterestingEntities[i] = NULL;
     }
 }
@@ -1779,8 +1774,7 @@ void CInterestingEvents::InvalidateNonVisibleEvents()
             if (!bLOS)
             {
                 pEvent->m_iStartTime = 0;
-                if (pEvent->m_pEntity)
-                    pEvent->m_pEntity->CleanUpOldReference(&pEvent->m_pEntity);
+                CLEAR_REFERENCE(pEvent->m_pEntity);
                 pEvent->m_pEntity = NULL;
 
                 if (m_iLookingAtEvent == i)
