@@ -1266,13 +1266,16 @@ void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
 
 bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
 {
-    bool8 bResult = false;
+    // FAKEMATCH (#3489): libGTASA's location list has valid_new_value as const 0 throughout (Android's
+    // `*stored_value = new_value; return true;` in the arm, with this returned only at the end); that form is 40 bytes
+    // off with cl, and 12 more Stats.cpp functions it's inlined into differ
+    bool8 valid_new_value = false;
     if (*stored_value + 40.0f < new_value || *stored_value - 40.0f > new_value)
     {
-        bResult = true;
+        valid_new_value = true;
         *stored_value = new_value;
     }
-    return bResult;
+    return valid_new_value;
 }
 
 // An if chain here, in this order, where Android has a switch

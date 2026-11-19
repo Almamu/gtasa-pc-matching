@@ -124,13 +124,13 @@ void CPedGroupMembership::From(const CPedGroupMembership &src)
 
 int32 CPedGroupMembership::GetObjectForPedToHold()
 {
-    int32 randomNumber = CGeneral::GetRandomNumberInRange(0, 100);
+    int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
 
-    if (randomNumber < 33)
+    if (randNum < 33)
     {
         return MI_GANG_SMOKE;
     }
-    else if (randomNumber < 66)
+    else if (randNum < 66)
     {
         return MI_GANG_DRINK;
     }
@@ -957,21 +957,22 @@ void CPedGroupIntelligence::ReportAllTasksFinished(CPedTaskPair *pPedTaskPairs)
 
 bool CPedGroupIntelligence::IsGroupResponding() const
 {
-    bool b = false;
-    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    bool bResult = false;
+    int i;
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (m_pedTaskPairs[i].m_pPed && m_pedTaskPairs[i].m_pTask)
         {
-            b = true;
+            bResult = true;
             break;
         }
         if (m_secondaryPedTaskPairs[i].m_pPed && m_secondaryPedTaskPairs[i].m_pTask)
         {
-            b = true;
+            bResult = true;
             break;
         }
     }
-    return b;
+    return bResult;
 }
 
 bool CPedGroupIntelligence::IsCurrentEventValid() const
@@ -2727,13 +2728,13 @@ void CPedGroup::PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPe
 
 void CPedGroup::PlayerGaveCommand_Gather(CPed *pOriginatorPed)
 {
-    CPedGroupMembership *pMembership = GetGroupMembership();
+    CPedGroupMembership &membership = *GetGroupMembership();
     CPedGroupIntelligence *pGroupIntelligence = GetGroupIntelligence();
     CPed *pMember;
     CVector TargetCrs;
     CPedList TempPedList;
 
-    TempPedList.BuildListFromGroup_NotInCar_NoLeader(pMembership);
+    TempPedList.BuildListFromGroup_NotInCar_NoLeader(&membership);
     if (pOriginatorPed->GetPedIntelligence()->IsInACarOrEnteringOne() && pOriginatorPed->m_pMyVehicle)
     {
         CFormation::GenerateGatherDestinations_AroundCar(&TempPedList, pOriginatorPed->m_pMyVehicle);

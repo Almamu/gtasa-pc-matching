@@ -65,13 +65,13 @@ void CQuaternion::Set(float ax, float ay, float az)
 
 void CQuaternion::Set(RwV3d *pVec, float fRotation)
 {
-    float halfAngle = fRotation * 0.5f;
-    float s = CMaths::Sin(halfAngle);
-    x = s * pVec->x;
-    y = s * pVec->y;
-    float c = CMaths::Cos(halfAngle);
-    z = s * pVec->z;
-    w = c;
+    float fCosRotation = CMaths::Cos(fRotation * 0.5f);
+    float fSinRotation = CMaths::Sin(fRotation * 0.5f);
+
+    x = fSinRotation * pVec->x;
+    y = fSinRotation * pVec->y;
+    z = fSinRotation * pVec->z;
+    w = fCosRotation;
 }
 
 void CQuaternion::Get(RwMatrix *pmat) const
@@ -99,14 +99,14 @@ void CQuaternion::Get(float *pax, float *pay, float *paz) const
     *paz = CMaths::ATan2(mat.right.y, mat.up.y);
     if (*paz < 0.0f)
         *paz += TWOPI;
-    float s = CMaths::Sin(*paz);
-    float c = CMaths::Cos(*paz);
+    float saz = CMaths::Sin(*paz);
+    float caz = CMaths::Cos(*paz);
 
-    *pax = CMaths::ATan2(-mat.at.y, mat.right.y * s + mat.up.y * c);
+    *pax = CMaths::ATan2(-mat.at.y, mat.right.y * saz + mat.up.y * caz);
     if (*pax < 0.0f)
         *pax += TWOPI;
 
-    *pay = CMaths::ATan2(-(mat.right.z * c - mat.up.z * s), mat.right.x * c - mat.up.x * s);
+    *pay = CMaths::ATan2(-(mat.right.z * caz - mat.up.z * saz), mat.right.x * caz - mat.up.x * saz);
     if (*pay < 0.0f)
         *pay += TWOPI;
 }

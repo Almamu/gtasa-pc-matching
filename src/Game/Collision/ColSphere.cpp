@@ -63,20 +63,21 @@ bool CColSphere::IntersectPoint(const CVector &v) const
 }
 
 // the result is a flag that starts false: the original holds false in a register from the start, where returning the
-// comparison gives two returns
+// comparison gives two returns. Locals as libGTASA's DWARF has them (vDiff, d2, r2, bFlag = const 0, ColSphere.cpp
+// 115-120); an r15c compile of this form gives its DWARF and bytes
 bool CColSphere::IntersectSphere(const CColSphere &otherSphere) const
 {
-    bool bIntersects = false;
+    CVector vDiff;
+    vDiff.FromSubtract(m_vecCentre, otherSphere.m_vecCentre);
 
-    CVector d;
-    d.FromSubtract(m_vecCentre, otherSphere.m_vecCentre);
+    const float d2 = vDiff.MagnitudeSqr();
+    const float r2 = (m_fRadius + otherSphere.m_fRadius) * (m_fRadius + otherSphere.m_fRadius);
 
-    const float r = m_fRadius + otherSphere.m_fRadius;
+    bool bFlag = false;
+    if (d2 < r2)
+        bFlag = true;
 
-    if (d.MagnitudeSqr() < r * r)
-        bIntersects = true;
-
-    return bIntersects;
+    return bFlag;
 }
 
 bool CColSphere::IntersectEdge(const CVector &start, const CVector &end, CVector &v1, CVector &v2) const

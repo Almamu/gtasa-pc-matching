@@ -1108,7 +1108,7 @@ void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity 
     ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
 
     const float fLeftDist = DotProduct(normals[1], ped.GetPosition()) + ds[1];
-    const float fRightDist = DotProduct(ped.GetPosition(), normals[3]) + ds[3];
+    const float fRightDist = DotProduct(normals[3], ped.GetPosition()) + ds[3];
 
     if (fLeftDist > 0.0f)
         vMoveDir = normals[1];
@@ -1163,7 +1163,7 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
             vecWaistPos.z += -0.15f;
     }
 
-    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecTestAheadPos + vecWaistPos, true, false, false, true, false,
+    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false,
                                       false, false))
     {
         CVector vLandTestPos = vecTestAheadPos * 3.0f + vecWaistPos;

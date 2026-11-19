@@ -1812,7 +1812,7 @@ void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientatio
     CVector MoveSpeed = VecToTarget;
     MoveSpeed.z = 0.0f;
 
-    float ToTargetRight = DotProduct(pHeli->GetMatrix().GetRight(), MoveSpeed);
+    float ToTargetRight = DotProduct(MoveSpeed, pHeli->GetMatrix().GetRight());
     float ToTargetForward = DotProduct(pHeli->GetMatrix().GetForward(), MoveSpeed);
     float SideWaysSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetRight());
     float ForwardSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward());
@@ -2713,6 +2713,9 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
         {
             if ((pVeh->GetPosition() - pTarget->GetPosition()).Magnitude() < 80.0f)
             {
+                // FAKEMATCH (#3487): libGTASA's DWARF has the inlined operator+'s v1 = the position (the other order;
+                // the splice of pVeh->GetPosition() + pVeh->m_pMat->GetForward() is byte-exact under r15c); that order
+                // is 8 bytes off at +a6 under cl
                 CVector T = pVeh->m_pMat->GetForward() + pVeh->GetPosition();
                 if (CCollision::DistToMathematicalLine(&pVeh->GetPosition(), &T, &pTarget->GetPosition()) < 7.0f)
                 {
@@ -3520,7 +3523,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
                         {
                             if (DotFront > CarFrontSize && DotFront - CarFrontSize < fBrakingMinDist)
                             {
-                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->GetMatrix().GetRight()));
+                                DotSide = CMaths::Abs(DotProduct(pVehicle->GetMatrix().GetRight(), Delta));
                                 if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                                 {
                                     CarRightSize *= 1.6f;
@@ -3568,7 +3571,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList &list, CVehicle *pVehicle, 
                                 CMaths::Abs(VelFront) > CVehiclePotentialCollisionScanner::ms_fMinAvoidSpeed &&
                                 CMaths::Abs(DotFront) - CarFrontSize < fWarnPedMinDist)
                             {
-                                DotSide = CMaths::Abs(DotProduct(Delta, pVehicle->GetMatrix().GetRight()));
+                                DotSide = CMaths::Abs(DotProduct(pVehicle->GetMatrix().GetRight(), Delta));
                                 if (DotSide <= CarRightSize + 0.35f)
                                 {
                                     CEventPotentialGetRunOver new_event(pVehicle);
@@ -3856,7 +3859,7 @@ void CCarCtrl::SlowCarDownForObject(CEntity *pEntity, CVehicle *pVehicle, float 
 
     if (Forward > 0.0f && Forward < 20.0f)
     {
-        float Side = DotProduct(Diff, pVehicle->m_pMat->GetRight());
+        float Side = DotProduct(pVehicle->m_pMat->GetRight(), Diff);
 
         if (CMaths::Abs(Side) <
             pEntity->GetBoundRadius() + CModelInfo::GetColModel(pVehicle->GetModelIndex()).GetBoundBoxMax().x)

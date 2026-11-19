@@ -437,9 +437,13 @@ CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
-        if (!((CTaskSimpleHurtPedWithCar *)m_pSubTask)->WillKillPed())
+    {
+        // the case's block local, as libGTASA's DWARF has it (TaskCollisionResponse.cpp 576, its own block)
+        CTaskSimpleHurtPedWithCar *pTaskHurtPed = (CTaskSimpleHurtPedWithCar *)m_pSubTask;
+        if (!pTaskHurtPed->WillKillPed())
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
         return pNextSubTask;
+    }
 
     case CTaskTypes::TASK_NONE:
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
@@ -580,9 +584,10 @@ void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
     if (FindPlayerVehicle() == m_pVehicle)
     {
-        uint8 nTime = MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
-        const uint16 iLength = 40000 / nTime;
-        CPad::GetPad(0)->StartShake(iLength, nTime, 0);
+        const uint8 iFreq =
+            MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
+        const uint16 iLength = 40000 / iFreq;
+        CPad::GetPad(0)->StartShake(iLength, iFreq, 0);
     }
 }
 
@@ -1284,7 +1289,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             else
                 i -= 3;
 
-            v1.FromAdd(vMoveDir, m_vPos);
+            v1.FromAdd(m_vPos, vMoveDir);
             v1.z -= vHeightOffset.z;
             v1Prime.FromSubtract(v1, vMoveDirNormalised);
 

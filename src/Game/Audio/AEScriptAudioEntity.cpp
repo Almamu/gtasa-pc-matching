@@ -51,11 +51,11 @@ void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
 
 void CAEScriptAudioEntity::Service()
 {
-    CVector vPosition(-1000.0f, -1000.0f, -1000.0f);
+    CVector vNull(-1000.0f, -1000.0f, -1000.0f);
 
     if (m_pCrane && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(SOUND_CRANE_ENTER, this))
         PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_ENGINE,
-                               SOUND_CRANE_ENTER, vPosition, m_pCrane, 0.0f, 1.0f, 0, 2.5f);
+                               SOUND_CRANE_ENTER, vNull, m_pCrane, 0.0f, 1.0f, 0, 2.5f);
 }
 
 void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID, Int16 SoundID, UInt16 Event,
@@ -63,12 +63,12 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
                                                   float fFrequencyScaling, Int16 StartPercentage, float fRolloff)
 {
     CVector vSoundPosition;
-    Bool8 bFrontEnd = false;
+    Bool8 bFrontend = false;
 
     if (!AEAudioHardware.IsSoundBankLoaded(BankID, BankSlotID))
         return;
 
-    float fVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
+    float fEventVolume = m_pAudioEventVolumes[Event] + fVolumeOffsetdB;
 
     if (pPhysical)
     {
@@ -77,18 +77,18 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
     else if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
     {
         vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
-        bFrontEnd = true;
+        bFrontend = true;
     }
     else
     {
         vSoundPosition = vPosition;
     }
 
-    ScratchSound.Initialise(BankSlotID, SoundID, this, vSoundPosition, fVolume, fRolloff, fFrequencyScaling, 1.0f, 0, 0,
-                            0.0f, 0);
+    ScratchSound.Initialise(BankSlotID, SoundID, this, vSoundPosition, fEventVolume, fRolloff, fFrequencyScaling, 1.0f, 0,
+                            0, 0.0f, 0);
     ScratchSound.SetPlayTime(StartPercentage);
     ScratchSound.SetEnvironment(SOUND_UNCANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE);
-    ScratchSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontEnd);
+    ScratchSound.SetIndividualEnvironment(SOUND_FRONT_END, bFrontend);
 
     if (pPhysical)
     {
@@ -333,23 +333,23 @@ Bool8 CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
 
 UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
 {
-    UInt8 Status = 1;
+    UInt8 LoadingStatus = 1;
 
     if (Slot < 4)
     {
         if (m_MissionSlotSettings[Slot].BankID >= 0)
         {
             if (m_MissionSlotSettings[Slot].SoundID >= 0)
-                Status = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
+                LoadingStatus = AEAudioHardware.GetSoundLoadingStatus(m_MissionSlotSettings[Slot].BankID,
                                                                m_MissionSlotSettings[Slot].SoundID,
                                                                Slot + SND_BANK_SLOT_MISSION1);
             else
-                Status = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID,
+                LoadingStatus = AEAudioHardware.GetSoundBankLoadingStatus(m_MissionSlotSettings[Slot].BankID,
                                                                    Slot + SND_BANK_SLOT_MISSION1);
         }
     }
 
-    return Status;
+    return LoadingStatus;
 }
 
 void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)

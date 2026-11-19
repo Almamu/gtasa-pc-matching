@@ -463,29 +463,29 @@ void CTheZones::PostZoneCreation()
 
 Bool8 CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector *pPoint, UInt64 FindZoneInt, eZoneType ZType)
 {
-    UInt16 loop;
-    CZone *pZone;
+    UInt16 FindIndex;
+    CZone *CurrZone;
 
     switch (ZType)
     {
     case ZONE_NAVIGATION:
-        for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+        for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
         {
-            pZone = GetNavigationZone(loop);
-            if (pZone->TextLabel == FindZoneInt)
+            CurrZone = GetNavigationZone(FindIndex);
+            if (CurrZone->TextLabel == FindZoneInt)
             {
-                if (PointLiesWithinZone(pPoint, pZone))
+                if (PointLiesWithinZone(pPoint, CurrZone))
                     return true;
             }
         }
         break;
     case ZONE_INFORMATION:
-        for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
+        for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
         {
-            pZone = GetNavigationZone(loop);
-            if (pZone->InfoLabel == FindZoneInt)
+            CurrZone = GetNavigationZone(FindIndex);
+            if (CurrZone->InfoLabel == FindZoneInt)
             {
-                if (PointLiesWithinZone(pPoint, pZone))
+                if (PointLiesWithinZone(pPoint, CurrZone))
                     return true;
             }
         }
