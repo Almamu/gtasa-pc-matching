@@ -20,6 +20,9 @@
 
 CPad Pads[MAX_PADS];
 
+// Android's (Pad.cpp:75), the file's .data (8cd782)
+bool8 CPad::bSniperAimWithRightStick = true;
+
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
 {
     return m_bLeftAndRightInverted;

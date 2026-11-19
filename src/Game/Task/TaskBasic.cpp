@@ -2922,6 +2922,7 @@ void CTaskComplexSequence::AddTask(const int index, CTask *pTask)
         delete pTask;
 }
 
+int CTaskSequences::ms_iActiveSequence = -1;
 CTaskComplexSequence CTaskSequences::ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
 
 void CTaskSequences::Init()
