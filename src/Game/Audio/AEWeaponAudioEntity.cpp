@@ -801,7 +801,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CPhysical *pParentPhysical, tAu
             {
                 PlayGunSounds(pParentPhysical, SND_GENRL_WEAPONS_MINIGUNHIGHS, SND_GENRL_WEAPONS_MINIGUNLOWS,
                               SND_GENRL_WEAPONS_MINIGUN_SHOT_L, SND_GENRL_WEAPONS_MINIGUN_SHOT_R,
-                              SND_GENRL_WEAPONS_MINIGUN_TAIL, 152, 0.0f, 1.0f, 1.0f);
+                              SND_GENRL_WEAPONS_MINIGUN_TAIL, AUDIO_EVENT_WEAPON_FIRE_MINIGUN_PLANE, 0.0f, 1.0f, 1.0f);
                 m_bMiniGunFireActive = true;
             }
             m_nMiniGunState = AE_WEAPON_MINIGUN_STATE_FIRING;
