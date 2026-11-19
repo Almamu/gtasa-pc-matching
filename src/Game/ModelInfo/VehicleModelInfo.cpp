@@ -771,10 +771,10 @@ void CVehicleModelInfo::DisableEnvMap()
 
 void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
 {
-    uint32 coeff1000 = CMaths::Floor(coeff * 1000.0f);
+    uint32 intCoeff = CMaths::Floor(coeff * 1000.0f);
 
     if (m_pRwObject)
-        RpClumpForAllAtomics((RpClump *)m_pRwObject, SetEnvMapCoeffAtomicCB, (void *)coeff1000);
+        RpClumpForAllAtomics((RpClump *)m_pRwObject, SetEnvMapCoeffAtomicCB, (void *)intCoeff);
 }
 
 void CVehicleModelInfo::DeleteRwObject()

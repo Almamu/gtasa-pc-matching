@@ -1369,12 +1369,14 @@ void CControllerConfigManager::AffectPadFromMouse()
 
 void CControllerConfigManager::ClearSimButtonPressCheckers()
 {
-    for (int ControllerType = 0; ControllerType < MAX_WAYS_OF_CONTROL; ControllerType++)
+    int ArrToEnter;
+
+    for (ArrToEnter = 0; ArrToEnter < MAX_WAYS_OF_CONTROL; ArrToEnter++)
     {
-        m_bStickL_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
-        m_bStickL_Up_Dwn_MovementBothDown[ControllerType] = false;
-        m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = false;
-        m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = false;
+        m_bStickL_X_Rgh_Lft_MovementBothDown[ArrToEnter] = false;
+        m_bStickL_Up_Dwn_MovementBothDown[ArrToEnter] = false;
+        m_bStickR_X_Rgh_Lft_MovementBothDown[ArrToEnter] = false;
+        m_bStickR_Up_Dwn_MovementBothDown[ArrToEnter] = false;
     }
 }
 

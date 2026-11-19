@@ -169,8 +169,8 @@ Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
 void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency,
                                                float RollOffFactor, float Doppler, UInt16 Environment)
 {
-    CAESound Sound;
-    Int16 StartPercent;
+    CAESound LocalSound;
+    Int16 SoundStartPos;
 
     if (m_pFirstSoundPtr)
         m_pFirstSoundPtr->StopSoundAndForget();
@@ -183,24 +183,24 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     // brace-less if/else; the member's arm has no code. Android's assign-then-test is 306 bytes off, `== -1` with the
     // call first 320 (rr3, 2026-11-19)
     if (m_StartPercentFirst != -1)
-        StartPercent = m_StartPercentFirst;
+        SoundStartPos = m_StartPercentFirst;
     else
-        StartPercent = CAEAudioUtility::GetRandomNumberInRange(0, 99);
+        SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
-    Sound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,
-                     Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
-    Sound.SetPlayTime(StartPercent);
-    m_pFirstSoundPtr = AESoundManager.RequestNewSound(&Sound);
+    LocalSound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency,
+                          Doppler, 0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
+    LocalSound.SetPlayTime(SoundStartPos);
+    m_pFirstSoundPtr = AESoundManager.RequestNewSound(&LocalSound);
 
     if (m_StartPercentSecond != -1)
-        StartPercent = m_StartPercentSecond;
+        SoundStartPos = m_StartPercentSecond;
     else
-        StartPercent = CAEAudioUtility::GetRandomNumberInRange(0, 99);
+        SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
-    Sound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, -100.0f, RollOffFactor, RelativeFrequency, Doppler,
-                     0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
-    Sound.SetPlayTime(StartPercent);
-    m_pSecondSoundPtr = AESoundManager.RequestNewSound(&Sound);
+    LocalSound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, -100.0f, RollOffFactor, RelativeFrequency,
+                          Doppler, 0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
+    LocalSound.SetPlayTime(SoundStartPos);
+    m_pSecondSoundPtr = AESoundManager.RequestNewSound(&LocalSound);
 
     m_SwapTime =
         CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);

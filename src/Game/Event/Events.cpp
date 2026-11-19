@@ -270,7 +270,8 @@ void CInformGroupEventQueue::Init()
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
     int iEmptySlot = -1;
-    for (int i = 0; i < MAX_QUEUE_SIZE; i++)
+    int i;
+    for (i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informGroupEvents[i].m_pPedWhoInformed == pPedWhoInformed)
         {
@@ -282,7 +283,7 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
     }
     if (iEmptySlot != -1)
     {
-        int iTime = 0;
+        int timeToWait = 0;
         if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
             pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE)
         {
@@ -295,14 +296,14 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
                 if (pPedWhoInformed->GetCharCreatedBy() != MISSION_CHAR &&
                     pEventAcq->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
                     pEventAcq->GetResponseTaskType() != CTaskTypes::TASK_NONE)
-                    iTime = 5000;
+                    timeToWait = 5000;
                 else
-                    iTime = 0;
+                    timeToWait = 0;
             }
             else
-                iTime = 0;
+                timeToWait = 0;
         }
-        ms_informGroupEvents[iEmptySlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
+        ms_informGroupEvents[iEmptySlot].Set(pPedWhoInformed, pPedGroup, pEvent, timeToWait);
         return true;
     }
     return false;
@@ -628,13 +629,16 @@ bool CEventPlayerCommandToGroup::TakesPriorityOver(const CEvent &otherEvent) con
 
 bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
+    // FAKEMATCH (#3489): libGTASA's DWARF has `const bool b` (no location) holding the base call's result, with the
+    // loop under `if (b)` (Android's form); that form is 54 bytes off with cl
     if (!CEventPlayerCommandToGroup::AffectsPedGroup(pPedGroup))
         return false;
     CPedGroupMembership *pMembership = pPedGroup->GetGroupMembership();
-    for (int i = 0; i < CPedGroupMembership::LEADER; i++)
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
     {
-        CPed *pMember = pMembership->GetMember(i);
-        if (pMember && !pMember->m_nPedFlags.bDoesntListenToPlayerGroupCommands)
+        CPed *pFollower = pMembership->GetMember(i);
+        if (pFollower && !pFollower->m_nPedFlags.bDoesntListenToPlayerGroupCommands)
             return true;
     }
     return false;
@@ -2824,10 +2828,14 @@ bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
 {
     if (m_pAggressorPed && m_pAggressorPed->IsPlayer())
     {
-        CEntity *pSource = otherEvent.GetSourceEntity();
-        if (pSource == m_pAggressorPed)
+        const CEntity *pOtherEventSource = otherEvent.GetSourceEntity();
+        // FAKEMATCH (#3489): libGTASA's DWARF has iOtherEventType in a block inside the source test (Android's
+        // `if (pOtherEventSource != m_pAggressorPed) { ... }` falling through to the one return); that form is 80
+        // bytes off with cl
+        if (pOtherEventSource == m_pAggressorPed)
             return CEvent::TakesPriorityOver(otherEvent);
-        switch (otherEvent.GetEventType())
+        const int iOtherEventType = otherEvent.GetEventType();
+        switch (iOtherEventType)
         {
         case CEventTypes::EVENT_DAMAGE:
         case CEventTypes::EVENT_ACQUAINTANCE_PED_HATE:
@@ -3039,14 +3047,18 @@ bool CEventLeaderEnteredCarAsDriver::AffectsPedGroup(CPedGroup *pPedGroup) const
         return false;
     if (!pPedGroup->m_followLeader)
         return false;
+    // bEveryoneInCar and bFollowerUsingCar are never updated: libGTASA's DWARF has them as constants
     const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
-    for (int i = 0; i < CPedGroupMembership::LEADER; i++)
+    bool bEveryoneInCar = true;
+    int i;
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
     {
-        CPed *pMember = membership.GetMember(i);
-        if (pMember)
+        CPed *pFollower = membership.GetMember(i);
+        if (pFollower)
         {
-            if (!pMember->m_nPedFlags.bInVehicle || pMember->m_pMyVehicle != m_pVehicle ||
-                pMember->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+            bool bFollowerUsingCar = false;
+            if (!pFollower->m_nPedFlags.bInVehicle || pFollower->m_pMyVehicle != m_pVehicle ||
+                pFollower->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
                 return true;
         }
     }
@@ -3432,16 +3444,21 @@ bool CEventGunShotWhizzedBy::AffectsPed(CPed *pPed) const
 {
     if (pPed->IsPlayer() || !pPed->IsAlive())
         return false;
-    CVector vDir = m_vShotTarget - m_vShotOrigin;
-    vDir.Normalise();
-    float fDot = DotProduct(pPed->GetPosition() - m_vShotOrigin, vDir);
-    if (fDot > 0.0f)
+    CVector w = m_vShotTarget - m_vShotOrigin;
+    w.Normalise();
+    CVector vp;
+    vp.FromSubtract(pPed->GetPosition(), m_vShotOrigin);
+    const float t = DotProduct(vp, w);
+    if (t > 0.0f)
     {
-        vDir *= fDot;
-        CVector vClosest = m_vShotOrigin + vDir;
-        CVector vDiff = pPed->GetPosition() - vClosest;
+        CVector vClosest;
+        w *= t;
+        vClosest.FromAdd(m_vShotOrigin, w);
+        CVector vDiff;
+        vDiff.FromSubtract(pPed->GetPosition(), vClosest);
         vDiff.z = 0.0f;
-        return vDiff.MagnitudeSqr() < ms_fThresholdDist * ms_fThresholdDist;
+        const float f2 = vDiff.MagnitudeSqr();
+        return f2 < ms_fThresholdDist * ms_fThresholdDist;
     }
     return false;
 }
@@ -3602,9 +3619,9 @@ bool CEventDanger::AffectsPed(CPed *pPed) const
         return false;
     if (m_pDangerousEntity == pPed->m_pMyVehicle)
         return false;
-    CVector vDiff = pPed->GetPosition() - m_pDangerousEntity->GetPosition();
-    vDiff.z = 0.0f;
-    if (vDiff.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
+    CVector vec = pPed->GetPosition() - m_pDangerousEntity->GetPosition();
+    vec.z = 0.0f;
+    if (vec.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
         return false;
     return pPed->IsAlive();
 }
@@ -3625,12 +3642,20 @@ bool CEventDanger::AffectsPedGroup(CPedGroup *pPedGroup) const
 
 CEntity *CEventDanger::GetSourceEntity() const
 {
-    CEntity *pSource = m_pDangerousEntity;
-    if (!pSource)
-        return pSource;
-    if (!pSource->GetIsTypePed() && pSource->GetIsTypeVehicle() && ((CVehicle *)pSource)->pDriver)
-        pSource = ((CVehicle *)pSource)->pDriver;
-    return pSource;
+    if (m_pDangerousEntity == NULL)
+        return NULL;
+    if (m_pDangerousEntity->GetIsTypePed())
+        return m_pDangerousEntity;
+    else if (m_pDangerousEntity->GetIsTypeVehicle())
+    {
+        CVehicle *pVeh = (CVehicle *)m_pDangerousEntity;
+        if (pVeh->pDriver)
+            return pVeh->pDriver;
+        else
+            return m_pDangerousEntity;
+    }
+    else
+        return m_pDangerousEntity;
 }
 
 bool CEventPedCollisionWithPed::AffectsPed(CPed *pPed) const

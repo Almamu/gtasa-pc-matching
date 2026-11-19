@@ -455,15 +455,15 @@ bool CEntryExitManager::WeAreInInteriorTransition()
 
 void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
 {
-    CEntryExit *pOutside = pEE;
+    CEntryExit *pSpawnEE = pEE;
     if (pEE->pLink)
-        pOutside = pEE->pLink;
+        pSpawnEE = pEE->pLink;
 
-    if (ms_entryExitStackPosn > 0 && ms_entryExitStack[ms_entryExitStackPosn - 1] == pOutside)
+    if (ms_entryExitStackPosn > 0 && ms_entryExitStack[ms_entryExitStackPosn - 1] == pSpawnEE)
     {
         ms_entryExitStackPosn--;
     }
-    else if (pOutside->areacode == AREA_MAIN_MAP)
+    else if (pSpawnEE->areacode == AREA_MAIN_MAP)
     {
         ms_entryExitStackPosn = 0;
     }

@@ -456,9 +456,9 @@ void CBulletTraces::Init()
 
 void CBulletTrace::Update()
 {
-    UInt32 Age = CTimer::GetTimeInMilliseconds() - TimeCreated;
+    UInt32 TimeOnTheGo = CTimer::GetTimeInMilliseconds() - TimeCreated;
 
-    if (Age >= LifeTime)
+    if (TimeOnTheGo >= LifeTime)
     {
         bIsUsed = false;
     }

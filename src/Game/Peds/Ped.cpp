@@ -1994,15 +1994,15 @@ CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
 {
     CTaskSimpleHoldEntity *pTask =
         (CTaskSimpleHoldEntity *)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    bool8 bDropped = false;
+    bool8 giveObject = false;
 
     if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
     {
         DropEntityThatThisPedIsHolding(true);
-        bDropped = true;
+        giveObject = true;
     }
 
-    if (pTask && !bDropped)
+    if (pTask && !giveObject)
         return NULL;
     else
     {

@@ -127,35 +127,35 @@ void CModelInfo::ShutDown()
 
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)
 {
-    CBaseModelInfo *pModelInfo;
-    uint32 key = CKeyGen::GetUppercaseKey(pName);
-    int32 i;
+    uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
 
-    for (i = ms_lastPositionSearched; i < NUM_MODEL_INFOS; i++)
+    CBaseModelInfo *pModel;
+
+    for (int32 i = ms_lastPositionSearched; i < NUM_MODEL_INFOS; i++)
     {
-        pModelInfo = ms_modelInfoPtrs[i];
+        pModel = ms_modelInfoPtrs[i];
 
-        if (pModelInfo && pModelInfo->GetHashKey() == key)
+        if (pModel && pModel->GetHashKey() == hashKey)
         {
             if (pIndex)
                 *pIndex = i;
 
             ms_lastPositionSearched = i;
-            return pModelInfo;
+            return pModel;
         }
     }
 
-    for (int32 j = ms_lastPositionSearched; j >= 0; j--)
+    for (int32 i = ms_lastPositionSearched; i >= 0; i--)
     {
-        pModelInfo = ms_modelInfoPtrs[j];
+        pModel = ms_modelInfoPtrs[i];
 
-        if (pModelInfo && pModelInfo->GetHashKey() == key)
+        if (pModel && pModel->GetHashKey() == hashKey)
         {
             if (pIndex)
-                *pIndex = j;
+                *pIndex = i;
 
-            ms_lastPositionSearched = j;
-            return pModelInfo;
+            ms_lastPositionSearched = i;
+            return pModel;
         }
     }
 
@@ -164,18 +164,18 @@ CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 *pIndex)
 
 CBaseModelInfo *CModelInfo::GetModelInfoFromHashKey(uint32 key, int32 *pIndex)
 {
-    CBaseModelInfo *pModelInfo;
+    CBaseModelInfo *pModel;
 
     for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
     {
-        pModelInfo = ms_modelInfoPtrs[i];
+        pModel = ms_modelInfoPtrs[i];
 
-        if (pModelInfo && pModelInfo->GetHashKey() == key)
+        if (pModel && pModel->GetHashKey() == key)
         {
             if (pIndex)
                 *pIndex = i;
 
-            return pModelInfo;
+            return pModel;
         }
     }
 
@@ -184,26 +184,26 @@ CBaseModelInfo *CModelInfo::GetModelInfoFromHashKey(uint32 key, int32 *pIndex)
 
 CBaseModelInfo *CModelInfo::GetModelInfoUInt16(const char *pName, UInt16 *pIndex)
 {
-    int32 index = 0;
-    CBaseModelInfo *pModelInfo = GetModelInfo(pName, &index);
+    int32 val = 0;
+    CBaseModelInfo *pData = GetModelInfo(pName, &val);
 
     if (pIndex)
-        *pIndex = index;
+        *pIndex = val;
 
-    return pModelInfo;
+    return pData;
 }
 
 CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 start, int32 end)
 {
-    CBaseModelInfo *pModelInfo;
-    uint32 key = CKeyGen::GetUppercaseKey(pName);
+    CBaseModelInfo *pModel;
+    uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
 
     for (int32 i = start; i <= end; i++)
     {
-        pModelInfo = ms_modelInfoPtrs[i];
+        pModel = ms_modelInfoPtrs[i];
 
-        if (pModelInfo && pModelInfo->GetHashKey() == key)
-            return pModelInfo;
+        if (pModel && pModel->GetHashKey() == hashKey)
+            return pModel;
     }
 
     return NULL;
@@ -216,14 +216,16 @@ CStore<C2dEffect, 100> &CModelInfo::Get2dEffectStore()
 
 Bool8 CModelInfo::IsBoatModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_BOAT)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_BOAT)
             return true;
     }
 
@@ -232,14 +234,16 @@ Bool8 CModelInfo::IsBoatModel(int32 index)
 
 Bool8 CModelInfo::IsCarModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_CAR)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_CAR)
             return true;
     }
 
@@ -248,14 +252,16 @@ Bool8 CModelInfo::IsCarModel(int32 index)
 
 Bool8 CModelInfo::IsTrainModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_TRAIN)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_TRAIN)
             return true;
     }
 
@@ -264,14 +270,16 @@ Bool8 CModelInfo::IsTrainModel(int32 index)
 
 Bool8 CModelInfo::IsHeliModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_HELI)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_HELI)
             return true;
     }
 
@@ -280,14 +288,16 @@ Bool8 CModelInfo::IsHeliModel(int32 index)
 
 Bool8 CModelInfo::IsPlaneModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_PLANE)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_PLANE)
             return true;
     }
 
@@ -296,14 +306,16 @@ Bool8 CModelInfo::IsPlaneModel(int32 index)
 
 Bool8 CModelInfo::IsBikeModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_BIKE)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_BIKE)
             return true;
     }
 
@@ -312,14 +324,16 @@ Bool8 CModelInfo::IsBikeModel(int32 index)
 
 Bool8 CModelInfo::IsFakePlaneModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_FAKE_PLANE)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_FAKE_PLANE)
             return true;
     }
 
@@ -328,14 +342,16 @@ Bool8 CModelInfo::IsFakePlaneModel(int32 index)
 
 Bool8 CModelInfo::IsMonsterTruckModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_MONSTERTRUCK)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_MONSTERTRUCK)
             return true;
     }
 
@@ -344,14 +360,16 @@ Bool8 CModelInfo::IsMonsterTruckModel(int32 index)
 
 Bool8 CModelInfo::IsQuadBikeModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_QUADBIKE)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_QUADBIKE)
             return true;
     }
 
@@ -360,14 +378,16 @@ Bool8 CModelInfo::IsQuadBikeModel(int32 index)
 
 Bool8 CModelInfo::IsBmxModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_BMX)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_BMX)
             return true;
     }
 
@@ -376,14 +396,16 @@ Bool8 CModelInfo::IsBmxModel(int32 index)
 
 Bool8 CModelInfo::IsTrailerModel(int32 index)
 {
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo;
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return false;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
-        if (((CVehicleModelInfo *)GetModelInfo(index))->GetVehicleClass() == VEHICLE_TYPE_TRAILER)
+        pVehicleInfo = (CVehicleModelInfo *)GetModelInfo(index);
+        if (pVehicleInfo->GetVehicleClass() == VEHICLE_TYPE_TRAILER)
             return true;
     }
 
@@ -395,13 +417,14 @@ int32 CModelInfo::IsVehicleModelType(int32 index)
     if (index >= NUM_MODEL_INFOS)
         return -1;
 
-    CBaseModelInfo *pModelInfo = GetModelInfo(index);
+    CVehicleModelInfo *pVehicleInfo; // unused: libGTASA's DWARF has it with no location
+    CBaseModelInfo *pBaseInfo = GetModelInfo(index);
 
-    if (pModelInfo == NULL)
+    if (pBaseInfo == NULL)
         return -1;
 
-    if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
-        return ((CVehicleModelInfo *)pModelInfo)->GetVehicleClass();
+    if (pBaseInfo->GetModelType() == MI_TYPE_VEHICLE)
+        return ((CVehicleModelInfo *)pBaseInfo)->GetVehicleClass();
 
     return -1;
 }

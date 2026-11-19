@@ -1266,13 +1266,13 @@ void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
 
 bool8 CStats::CheckForThreshold(float *stored_value, float new_value)
 {
-    bool8 bResult = false;
+    bool8 valid_new_value = false;
     if (*stored_value + 40.0f < new_value || *stored_value - 40.0f > new_value)
     {
-        bResult = true;
+        valid_new_value = true;
         *stored_value = new_value;
     }
-    return bResult;
+    return valid_new_value;
 }
 
 // An if chain here, in this order, where Android has a switch

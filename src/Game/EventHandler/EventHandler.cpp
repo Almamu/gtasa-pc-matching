@@ -524,12 +524,12 @@ bool CEventHandler::IsKillTaskAppropriate(CPed *pPed, CPed *pOtherPed, const CEv
         return true;
     }
     CWeapon *pWeapon = pPed->GetWeapon();
-    CWeapon *pOtherWeapon = pOtherPed->GetWeapon();
-    if (pOtherWeapon)
+    CWeapon *pWeaponOther = pOtherPed->GetWeapon();
+    if (pWeaponOther)
     {
         if (!pWeapon)
             return false;
-        if (pWeapon->IsTypeMelee() && !pOtherWeapon->IsTypeMelee())
+        if (pWeapon->IsTypeMelee() && !pWeaponOther->IsTypeMelee())
             return false;
     }
     return true;
@@ -565,6 +565,8 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
     CVector vDiff;
     vDiff.FromSubtract(m_pPed->GetPosition(), pDeadPed->GetPosition());
     vDiff.z = 0.0f;
+    // FAKEMATCH (#3489): fDistSqr isn't in libGTASA's DWARF, which has `const float fRangeSqr` (0.5625001f, Android's)
+    // compared with vDiff.MagnitudeSqr() in the test; that form is 444 bytes off with cl
     const float fDistSqr = vDiff.MagnitudeSqr();
 
     if (m_pPed->IsPlayer())

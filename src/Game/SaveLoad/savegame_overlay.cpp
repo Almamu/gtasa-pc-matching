@@ -1547,11 +1547,11 @@ void CPedSaveStructure::Construct(CPed *pPed)
     if (pPed->m_pLastEntryExit)
     {
         // the pool index is taken from the field again, not from a copy as Android's
-        CEntryExit *pLinkedEE = pPed->m_pLastEntryExit;
-        if (pLinkedEE->pLink)
-            pLinkedEE = pLinkedEE->pLink;
+        CEntryExit *pEE = pPed->m_pLastEntryExit;
+        if (pEE->pLink)
+            pEE = pEE->pLink;
 
-        if (pLinkedEE->areacode)
+        if (pEE->areacode)
             m_lastEntryExit = CEntryExitManager::GetEntryExitPool().GetJustIndex(pPed->m_pLastEntryExit);
     }
 
