@@ -168,10 +168,10 @@ public:
     CPedGroup *m_pPedGroup;  // 0x00
     CEventGroupEvent *m_pCurrentEvent;  // 0x04
     CEventGroupEvent *m_pHighestPriorityEvent;  // 0x08
-    CPedTaskPair m_pedTaskPairs[8];  // 0x0c
-    CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
-    CPedTaskPair m_scriptCommandPedTaskPairs[8];  // 0x14c
-    CPedTaskPair m_defaultPedTaskPairs[8];  // 0x1ec
+    CPedTaskPair m_pedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x0c
+    CPedTaskPair m_secondaryPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0xac
+    CPedTaskPair m_scriptCommandPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x14c
+    CPedTaskPair m_defaultPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x1ec
     const CPedGroupDefaultTaskAllocator *m_pDefaultTaskAllocator;  // 0x28c
     CTaskAllocator *m_pPrimaryTaskAllocator;  // 0x290
     CTaskAllocator *m_pEventResponseTaskAllocator;  // 0x294
