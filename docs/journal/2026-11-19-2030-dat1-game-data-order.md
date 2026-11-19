@@ -35,7 +35,7 @@
   - osw.cpp's header constants (874748);
   - the `.CRT$XCU` entries of the reordered files' initialisers (8a43f0, 8a552c-8a56ac).
 
-`asm/data`: 0x276d bytes in 77 files to 0x2495 in 70; `asm/rdata`: 0x1e96 in 99 to 0x1ce2 in 91 (data-coverage.py).
+`asm/data`: 0x276d bytes in 77 files to 0x2405 in 69; `asm/rdata`: 0x1c3e in 94 to 0x1a62 in 83 (data-coverage.py, after merging main with dat2's #3485; data-rows.py also placed the `.CRT$XCU` entries and darkel.cpp's header constants that #3485 made ready).
 
 **Tried and dropped:** Android's handlingMgr.h has `GAME_AIR_RESISTANCE_MASS` after `GAME_VELOCITY_CONST`, and the
 original's `.rdata` agrees (handlingMgr.cpp's 3.6f, 50.0f, 1000.0f). One more constant in the header moves
