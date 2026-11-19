@@ -244,9 +244,7 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
-                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
-                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -394,9 +392,7 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
-                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
-                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -483,9 +479,7 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver)  // CLEAR_REFERENCE
-                        pPlayerInfo->pPed->m_pMyVehicle->pDriver->CleanUpOldReference(
-                            (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -994,8 +988,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     pPlayerPed->m_PedAudioEntity.TurnOffJetPack();
 
     pPlayerPed->m_nPedFlags.bInVehicle = false;
-    if (pPlayerPed->m_pMyVehicle)  // CLEAR_REFERENCE
-        pPlayerPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPlayerPed->m_pMyVehicle);
+    CLEAR_REFERENCE(pPlayerPed->m_pMyVehicle);
     pPlayerPed->m_pMyVehicle = NULL;
 
     pPlayerPed->GetPlayerWanted()->Reset();

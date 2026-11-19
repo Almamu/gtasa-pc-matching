@@ -120,14 +120,15 @@ CFollowLeaderOffSets::CFollowLeaderOffSets()
     m_fScale = 1.0f;
     float offset = 0.25f;
 
-    m_offsets[0] = CVector2D(-m_fScale, m_fScale);
-    m_offsets[1] = CVector2D(m_fScale, m_fScale);
-    m_offsets[2] = CVector2D(0.0f, m_fScale);
-    m_offsets[3] = CVector2D(-m_fScale, 0.0f);
-    m_offsets[4] = CVector2D(m_fScale, 0.0f);
-    m_offsets[5] = CVector2D(-m_fScale, -m_fScale);
-    m_offsets[6] = CVector2D(0.0f, -m_fScale);
-    m_offsets[7] = CVector2D(m_fScale, -m_fScale);
+    // as the original: the slots GetOffSet calls CENTRE_FRONT and RIGHT_FRONT get the right and centre offsets
+    m_offsets[LEFT_FRONT] = CVector2D(-m_fScale, m_fScale);
+    m_offsets[CENTRE_FRONT] = CVector2D(m_fScale, m_fScale);
+    m_offsets[RIGHT_FRONT] = CVector2D(0.0f, m_fScale);
+    m_offsets[LEFT_CENTRE] = CVector2D(-m_fScale, 0.0f);
+    m_offsets[RIGHT_CENTRE] = CVector2D(m_fScale, 0.0f);
+    m_offsets[LEFT_REAR] = CVector2D(-m_fScale, -m_fScale);
+    m_offsets[CENTRE_REAR] = CVector2D(0.0f, -m_fScale);
+    m_offsets[RIGHT_REAR] = CVector2D(m_fScale, -m_fScale);
 
     m_movingOffsets[0] = CVector2D(-m_fScale, 0.0f);
     m_movingOffsets[1] = CVector2D(m_fScale, 0.0f);

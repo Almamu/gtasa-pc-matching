@@ -30,12 +30,6 @@
 
 #include <string.h>
 
-enum IPLLoadingStatus
-{
-    LOADING_NOTHING,
-    LOADING_INSTANCES,
-};
-
 CPool<IplDef, IplDef> *CIplStore::ms_pPool;
 bool CIplStore::m_onlyBB;
 CQuadTreeNode *CIplStore::ms_pQuadTree;
@@ -172,6 +166,13 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
         return rt;
     }
 
+    // declared in the function, as libGTASA's DWARF has it (IplStore.cpp:283; LoadIplBoundingBox's at 434)
+    enum IPLLoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_INSTANCES,
+    };
+
     char *pLine;
     IPLLoadingStatus status = LOADING_NOTHING;
     CEntity **pEntityArray = NULL;
@@ -273,6 +274,13 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
     IplDef *pIplDef = ms_pPool->GetSlot(index);
     CRect rect;
     CEntity *pEntity;
+
+    enum IPLLoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_INSTANCES,
+    };
+
     char *pLine;
     CEntity **pEntityArray = NULL;
     IPLLoadingStatus status = LOADING_NOTHING;
@@ -657,20 +665,24 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
 
     for (int32 j = 0; j < 75; j++)
     {
+        cleanup_entity_struct *pMissionEntity = &pMissionEntities[j];
         CPhysical *pEntity = NULL;
 
-        if (pMissionEntities[j].Type == CLEANUP_CAR)
+        if (pMissionEntity->Type == CLEANUP_CAR)
         {
-            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntities[j].Id);
-            if (pEntity == NULL || pEntity->m_pAttachToEntity)
-                continue;
-            if (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE &&
-                pEntity->GetStatus() != STATUS_ABANDONED)
-                continue;
+            pEntity = CPools::GetVehiclePool().GetAt(pMissionEntity->Id);
+            if (pEntity)
+            {
+                if (pEntity->m_pAttachToEntity)
+                    continue;
+                if (pEntity->GetStatus() != STATUS_PHYSICS && pEntity->GetStatus() != STATUS_SIMPLE &&
+                    pEntity->GetStatus() != STATUS_ABANDONED)
+                    continue;
+            }
         }
-        else if (pMissionEntities[j].Type == CLEANUP_CHAR)
+        else if (pMissionEntity->Type == CLEANUP_CHAR)
         {
-            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntities[j].Id);
+            CPed *pPed = CPools::GetPedPool().GetAt(pMissionEntity->Id);
             if (pPed)
             {
                 if (pPed->m_pAttachToEntity)

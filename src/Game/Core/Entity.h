@@ -258,3 +258,12 @@ public:
     CVector FindTriggerPointCoors(Int32 ArgIndex);
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
+
+// Clears a reference registered with RegisterReference. libGTASA's line table puts the test and the call on one row
+// at the statement's column (gamelogic.cpp, World.cpp), as a macro does.
+// real name unknown: Android's name for it
+#define CLEAR_REFERENCE(p) \
+    if (p) \
+    { \
+        (p)->CleanUpOldReference((CEntity **)&(p)); \
+    }
