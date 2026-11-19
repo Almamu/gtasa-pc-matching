@@ -110,6 +110,10 @@ extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 // name ours, not the original's (unconfirmed): the material's slot in the env map plugin
 #define ENVMAPPIPEDATAPTRPTR(_material) \
     ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
+// the material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
+// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
+// unknown: named after the slot's macro
+#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
 
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 
@@ -461,7 +465,7 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
     while (numMeshes-- > 0)
     {
         RpMaterial *material = instancedData->material;
-        CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(material);
+        CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(material);
         // Android's pass mask and bool (#687, as CustomBuildingDNPipeline.cpp's #800): the bool's test of bit 0 is cl's
         // byte load and `and bl, 1`
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
@@ -589,7 +593,7 @@ void CCustomBuildingPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *
 
 RwTexture *CCustomBuildingPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
@@ -609,7 +613,7 @@ void CCustomBuildingPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScal
 
 float CCustomBuildingPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -618,7 +622,7 @@ float CCustomBuildingPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 
 float CCustomBuildingPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -638,7 +642,7 @@ void CCustomBuildingPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envT
 
 float CCustomBuildingPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -647,7 +651,7 @@ float CCustomBuildingPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 
 float CCustomBuildingPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -664,7 +668,7 @@ void CCustomBuildingPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float env
 
 float CCustomBuildingPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
