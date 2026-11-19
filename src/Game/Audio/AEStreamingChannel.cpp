@@ -4,6 +4,10 @@
 #include "AESmoothFadeThread.h"
 #include <string.h>
 
+// real name unknown: named as Android's AEStreamingChannel.h:25, which marks it its own, from its use in
+// CAEStreamingChannel::Play and PrepareStream, the only bit of the track flags this code tests (was 1)
+#define STREAM_FLAG_LOOP 0x1
+
 // Android's is written for OpenAL: PC's is DirectSound's, so these are reversed from this binary, with Android's names.
 
 // Android's, with PC's DirectSound and no numBuffered
@@ -235,7 +239,7 @@ void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqF
         SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
         if (m_trackStatus != STREAM_STATUS_PAUSED)
-            m_bLoopTrack = SoundFlags & 1;
+            m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
 
         if (m_trackStatus == STREAM_STATUS_STOPPING)
         {
@@ -467,7 +471,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
     }
     m_pCurrentStream = stream;
 
-    m_bLoopTrack = SoundFlags & 1;
+    m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
 
     void *pAudio;
     DWORD dwBytes;

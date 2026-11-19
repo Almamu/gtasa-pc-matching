@@ -186,7 +186,7 @@ bool CAutomobile::IsOpenTopCar() const
 void CAutomobile::TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
                                       float LowestFlightHeight)
 {
-    AutoPilot.Mission = 20;  // MISSION_HELI_FLYTOCOORS
+    AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLYTOCOORS;
     AutoPilot.TargetCoors.x = TargetX;
     AutoPilot.TargetCoors.y = TargetY;
     AutoPilot.TargetCoors.z = TargetZ;
@@ -216,7 +216,7 @@ void CAutomobile::ClearHeliOrientation()
 void CAutomobile::TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
                                        float LowestFlightHeight)
 {
-    AutoPilot.Mission = 22;  // MISSION_PLANE_FLYTOCOORS
+    AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYTOCOORS;
     AutoPilot.TargetCoors.x = TargetX;
     AutoPilot.TargetCoors.y = TargetY;
     AutoPilot.TargetCoors.z = TargetZ;
