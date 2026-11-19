@@ -598,7 +598,7 @@ void CPedToPlayerConversations::Update()
                         CTaskComplexSequence *pSeq = new CTaskComplexSequence();
                         pSeq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
                         pSeq->AddTask(new CTaskComplexKillPedOnFoot(pPlayerPed, -1, 0, 0, 0, 0));
-                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pSeq, false);
+                        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pSeq, false);
                         m_pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                     EndConversation();
@@ -610,7 +610,7 @@ void CPedToPlayerConversations::Update()
                         CTaskComplexSequence *pSeq = new CTaskComplexSequence();
                         pSeq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
                         pSeq->AddTask(new CTaskComplexKillPedOnFoot(pPlayerPed, -1, 0, 0, 0, 0));
-                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pSeq, false);
+                        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pSeq, false);
                         m_pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                     EndConversation();
@@ -665,7 +665,7 @@ void CPedToPlayerConversations::Update()
                         CTaskComplexSequence *pSeq = new CTaskComplexSequence();
                         pSeq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
                         pSeq->AddTask(new CTaskComplexKillPedOnFoot(pPlayerPed, -1, 0, 0, 0, 0));
-                        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pSeq, false);
+                        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pSeq, false);
                         m_pPed->GetPedIntelligence()->AddEvent(event, false);
                     }
                 }

@@ -26,7 +26,8 @@ class CCustomBuildingDNPipeline
     static uint32 m_AtmDNWorkingIndex;
     static RwBool m_bCameraChange;
     static RwBool m_bDeviceSupportsVS11;
-    friend void sub_5d6830(uint32 index);
+    // real name unknown: named from what it does: steps m_bCameraChange and sets m_AtmDNWorkingIndex (was sub_5d6830)
+    friend void UpdateDNWorkingIndex(uint32 index);
     friend void nvc(RpAtomic *pAtomic, RwBool bForce);
 public:
     static int32 ms_extraVertColourPluginOffset;
@@ -66,4 +67,4 @@ public:
 
 // 0x5D6830, in CustomBuildingDNPipeline.cpp's chunk: steps m_bCameraChange (& 0xF) and sets m_AtmDNWorkingIndex to its
 // argument. Not in Android's source, so it keeps its placeholder; CCustomBuildingRenderer::Update calls it with 0.
-void sub_5d6830(uint32 index);
+void UpdateDNWorkingIndex(uint32 index);

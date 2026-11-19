@@ -363,7 +363,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 
         {
             CTaskComplexKillPedOnFoot *pTaskKill = new CTaskComplexKillPedOnFoot(FindPlayerPed(-1), -1, 0, 0, 0, 1);
-            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTaskKill, false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskKill, false);
             pNewPed->GetPedIntelligence()->AddEvent(event, false);
         }
     }

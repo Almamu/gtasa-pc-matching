@@ -11,7 +11,7 @@ name,label
 ?ms_nGameClockHours@CClock@@2EA,_ZN6CClock18ms_nGameClockHoursE
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
-?sub_5d6830@@YAXI@Z,sub_5d6830
+?UpdateDNWorkingIndex@@YAXI@Z,sub_5d6830
 __real@00000000,fZero
 __real@3c888889,unk_859044
 __real@3f800000,fOne

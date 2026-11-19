@@ -822,17 +822,17 @@ bool CPedIntelligence::IsRespondingToEvent(const int iEventType) const
 
 void CPedIntelligence::AddTaskPhysResponse(CTask *pTask, const bool bForce)
 {
-    m_taskManager.SetTask(pTask, TASK_PRIMARY_PHYSICAL_RESPONSE, bForce);
+    m_taskManager.SetTask(pTask, TASK_PRIORITY_PHYSICAL_RESPONSE, bForce);
 }
 
 void CPedIntelligence::AddTaskEventResponseTemp(CTask *pTask, const bool bForce)
 {
-    m_taskManager.SetTask(pTask, TASK_PRIMARY_EVENT_RESPONSE_TEMP, bForce);
+    m_taskManager.SetTask(pTask, TASK_PRIORITY_EVENT_RESPONSE_TEMP, bForce);
 }
 
 void CPedIntelligence::AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce)
 {
-    m_taskManager.SetTask(pTask, TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, bForce);
+    m_taskManager.SetTask(pTask, TASK_PRIORITY_EVENT_RESPONSE_NONTEMP, bForce);
 }
 
 void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead)
@@ -845,7 +845,7 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcce
     }
     else
     {
-        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, bAcceptWhenDead);
+        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, bAcceptWhenDead);
         AddEvent(event, false);
     }
 }
@@ -1010,13 +1010,13 @@ void CPedIntelligence::ClearTasks(const bool bClearMainTask, const bool bClearSe
             {
                 if (GetTaskDefault()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                 {
-                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY,
+                    CEventScriptCommand event(TASK_PRIORITY_PRIMARY,
                                               new CTaskSimpleCarDriveTimed(m_pPed->m_pMyVehicle, 0), false);
                     AddEvent(event, false);
                 }
                 else
                 {
-                    CEventScriptCommand event(TASK_PRIMARY_PRIMARY,
+                    CEventScriptCommand event(TASK_PRIORITY_PRIMARY,
                                               new CTaskSimpleCarDrive(m_pPed->m_pMyVehicle, NULL, false), false);
                     AddEvent(event, false);
                 }
@@ -1024,7 +1024,7 @@ void CPedIntelligence::ClearTasks(const bool bClearMainTask, const bool bClearSe
         }
         else if (!m_eventGroup.HasScriptCommandOfTaskType(CTaskTypes::TASK_SIMPLE_STAND_STILL))
         {
-            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, new CTaskSimpleStandStill(0, false, false, 8.0f), false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, new CTaskSimpleStandStill(0, false, false, 8.0f), false);
             AddEvent(event, false);
         }
 
@@ -1161,7 +1161,7 @@ void CPedIntelligence::ProcessAfterProcCol()
     // the simplest active task didn't position the ped: the default task may
     if (!bDidPositioning && !bNoTask)
     {
-        pSimplestTask = m_taskManager.GetSimplestTask(TASK_PRIMARY_DEFAULT);
+        pSimplestTask = m_taskManager.GetSimplestTask(TASK_PRIORITY_DEFAULT);
         if (pSimplestTask && pSimplestTask->IsSimpleTask())
             bDidPositioning = ((CTaskSimple *)pSimplestTask)->SetPedPosition(m_pPed);
     }

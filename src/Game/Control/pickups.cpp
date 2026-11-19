@@ -1001,7 +1001,7 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
     else if (MI == 370)
     {
         CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
-        CEventScriptCommand cEvent(TASK_PRIMARY_PRIMARY, pTask, false);
+        CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
         pPlayerPed->GetPedIntelligence()->AddEvent(cEvent, false);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;

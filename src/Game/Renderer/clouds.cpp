@@ -1458,35 +1458,35 @@ typedef struct _D3DCAPS9
 } D3DCAPS9;
 
 // no name in Android: the light CCustomCarEnvMapPipeline sets for the car's specular pass
-extern D3DLIGHT9 unk_c02cb0;
+extern D3DLIGHT9 specularLight;
 
 void CClouds::RenderHorizon()
 {
-    memset(&unk_c02cb0, 0, sizeof(unk_c02cb0));
+    memset(&specularLight, 0, sizeof(specularLight));
 
     RwMatrix *pMatrix = RwFrameGetMatrix(RpLightGetFrame(pDirect));
     CVector dir = pMatrix->at;
     dir.Normalise();
-    unk_c02cb0.Direction = dir;
+    specularLight.Direction = dir;
 
-    unk_c02cb0.Type = 3;  // D3DLIGHT_DIRECTIONAL
-    unk_c02cb0.Diffuse.r = 0.25f;
-    unk_c02cb0.Diffuse.g = 0.25f;
-    unk_c02cb0.Diffuse.b = 0.25f;
-    unk_c02cb0.Diffuse.a = 1.0f;
-    unk_c02cb0.Ambient.r = 0.75f;
-    unk_c02cb0.Ambient.g = 0.75f;
-    unk_c02cb0.Ambient.b = 0.75f;
-    unk_c02cb0.Ambient.a = 1.0f;
-    unk_c02cb0.Specular.r = 0.65f;
-    unk_c02cb0.Specular.g = 0.65f;
-    unk_c02cb0.Specular.b = 0.65f;
-    unk_c02cb0.Specular.a = 1.0f;
-    unk_c02cb0.Range = 1000.0f;
-    unk_c02cb0.Falloff = 0.0f;
-    unk_c02cb0.Attenuation0 = 1.0f;
-    unk_c02cb0.Attenuation1 = 0.0f;
-    unk_c02cb0.Attenuation2 = 0.0f;
+    specularLight.Type = 3;  // D3DLIGHT_DIRECTIONAL
+    specularLight.Diffuse.r = 0.25f;
+    specularLight.Diffuse.g = 0.25f;
+    specularLight.Diffuse.b = 0.25f;
+    specularLight.Diffuse.a = 1.0f;
+    specularLight.Ambient.r = 0.75f;
+    specularLight.Ambient.g = 0.75f;
+    specularLight.Ambient.b = 0.75f;
+    specularLight.Ambient.a = 1.0f;
+    specularLight.Specular.r = 0.65f;
+    specularLight.Specular.g = 0.65f;
+    specularLight.Specular.b = 0.65f;
+    specularLight.Specular.a = 1.0f;
+    specularLight.Range = 1000.0f;
+    specularLight.Falloff = 0.0f;
+    specularLight.Attenuation0 = 1.0f;
+    specularLight.Attenuation1 = 0.0f;
+    specularLight.Attenuation2 = 0.0f;
 }
 
 // The original works out the three tests of the caps into byte registers before testing any of them (cmp, sbb, inc

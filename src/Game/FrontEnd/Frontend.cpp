@@ -89,8 +89,34 @@ extern CUserTracksStuff userTracksStuff;
 CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 
-// the sprites' texture and mask names (0x8cdf28)
-extern char *FrontEndFilenames[SPRITEI_MAX_NUM][2];
+// the sprites' texture and mask names (0x8cdf28), Android's
+char *FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
+    {"arrow", "arrowA"},
+    {"radio_playback", ""},
+    {"radio_krose", ""},
+    {"radio_KDST", ""},
+    {"radio_bounce", ""},
+    {"radio_SFUR", ""},
+    {"radio_RLS", ""},
+    {"radio_RADIOX", ""},
+    {"radio_csr", ""},
+    {"radio_kjah", ""},
+    {"radio_mastersounds", ""},
+    {"radio_WCTR", ""},
+    {"radio_TPLAYER", ""},
+    {"back2", ""},
+    {"back3", ""},
+    {"back4", ""},
+    {"back5", ""},
+    {"back6", ""},
+    {"back7", ""},
+    {"back8", ""},
+    {"map", ""},
+    {"back8_top", ""},
+    {"back8_right", ""},
+    {"mouse", "mousea"},
+    {"crosshair", "crosshaira"},
+};
 
 void CMenuManager::LoadAllTextures()
 {
@@ -1312,9 +1338,6 @@ void CMenuManager::PrintMap()
     m_field78 = true;
 }
 
-// the brief history's arrows blink: they're drawn while this is set (the asm's label)
-bool8 bBriefHistoryAllowedToUpdate = true;
-
 // PC only: Android's is empty. The last four briefs, newest at the top, with arrows when there are more either way
 void CMenuManager::PrintBrief()
 {
@@ -1349,6 +1372,10 @@ void CMenuManager::PrintBrief()
     if (m_field78)
     {
         static UInt32 LastFlash;
+        // the brief history's arrows blink: they're drawn while this is set (the asm's label). A static here, as the
+        // original's .data has it between PrintStats's statics and DrawBackground's (8cdff9), not in the file's own
+        // section with FrontEndFilenames
+        static bool8 bBriefHistoryAllowedToUpdate = true;
         if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 700)
         {
             LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;

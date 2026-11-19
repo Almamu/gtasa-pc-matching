@@ -812,7 +812,7 @@ public:
     CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
     {
-        m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
+        m_taskManager.SetTask(pTask, TASK_PRIORITY_PRIMARY, bForceNewTask);
     }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
     // Android only declares it, on this line, and libGTASA has no body: PedGeometryAnalyser.cpp, its only user, defines
@@ -852,11 +852,11 @@ public:
     uint8 GetRecordedEventForScript() const;
     CTask *GetTaskEventResponse() const
     {
-        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        CTask *p = m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE);
         if (p == NULL)
-            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_TEMP);
+            p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
         if (p == NULL)
-            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+            p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
     CTask *GetTempTaskEventResponse() const;
@@ -869,18 +869,18 @@ public:
     void ProcessAfterPreRender();
     void ProcessEventHandler();
     void Process();
-    void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_DEFAULT, bForce); }
+    void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {
-        CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
+        CTask *p = m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE);
         if (p == NULL)
-            p = m_taskManager.GetTask(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP);
+            p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
     CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
-    CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
-    CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE); }
-    CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
+    CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIORITY_PRIMARY); }
+    CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE); }
+    CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIORITY_DEFAULT); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
     void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
     void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
@@ -898,13 +898,13 @@ public:
     class CTaskSimpleFight *GetTaskFighting() const;
     CTask *FindTaskEventResponseByType(const int iType) const
     {
-        CTask *p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_TEMP, iType);
+        CTask *p = m_taskManager.FindTaskByType(TASK_PRIORITY_EVENT_RESPONSE_TEMP, iType);
         if (!p)
-            p = m_taskManager.FindTaskByType(TASK_PRIMARY_EVENT_RESPONSE_NONTEMP, iType);
+            p = m_taskManager.FindTaskByType(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP, iType);
         return p;
     }
-    CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_PRIMARY, iType); }
-    CTask *FindTaskDefaultByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIMARY_DEFAULT, iType); }
+    CTask *FindTaskPrimaryByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIORITY_PRIMARY, iType); }
+    CTask *FindTaskDefaultByType(const int iType) const { return m_taskManager.FindTaskByType(TASK_PRIORITY_DEFAULT, iType); }
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();

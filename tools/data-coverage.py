@@ -236,6 +236,9 @@ def measure(show=None):
         source_of[stem] = row["source"]
         if row["status"] == build.MATCHING and not row["symbol"].startswith("_$E"):
             text_start.setdefault(stem, []).append(int(row["address"], 16))
+    # a unit with only data has no function (build.data_sources)
+    for source in build.data_sources():
+        source_of.setdefault(source.replace("/", "_").rsplit(".", 1)[0], source)
     # where an object is in link order: the middle of its functions, as inline copies can be anywhere
     text_start = {stem: sorted(found)[len(found) // 2] for stem, found in text_start.items()}
     # the readied objects the matching link loaded, as its map says (another link may have written the .rsp since)

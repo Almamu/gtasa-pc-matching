@@ -311,6 +311,27 @@ def read_data():
     return {int(row["address"], 16): row for row in read_rows(DATA)}
 
 
+def data_sources():
+    """The sources config/data/ has a file for, which are linked even with no function placed from them: a unit that
+    holds only data (Menus.cpp, AnimManagerData.cpp) has a file there before data-rows.py places anything of it, with
+    only the header, and its source is the .cpp or .c of that name in src/."""
+    found = set()
+    for folder, _, names in os.walk(DATA):
+        for name in names:
+            path = os.path.join(folder, name)
+            rows = read_file(path)
+            if rows:
+                found.update(row["source"] for row in rows)
+                continue
+            stem = os.path.splitext(os.path.relpath(path, DATA))[0]
+            candidates = [f"src/{stem}{ext}".replace(os.sep, "/") for ext in (".cpp", ".c")]
+            source = next((c for c in candidates if os.path.exists(os.path.join(ROOT, c))), None)
+            if source is None:
+                sys.exit(f"{os.path.relpath(path, ROOT)} has no rows and no source of its name")
+            found.add(source)
+    return found
+
+
 def data_section_name(address):
     return f".d{address & 0xffffff:06x}"
 
@@ -786,12 +807,14 @@ def contested_aliases(rows=None):
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()):
+def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=(), source=None):
     """Gives each of a compiled object's functions, and each data section config/data/ has (data, its rows), the
     section name the script places it by. A link that places other functions of the file than another link does gives
-    its object a suffix of its own. Compiles nothing, but for keys (keyed_object)."""
+    its object a suffix of its own. A unit with only data has no rows, and gives its source. Compiles nothing, but for
+    keys (keyed_object)."""
     aliases = read_rows(ALIASES) if aliases is None else aliases
-    obj = keyed_object(os.path.join(ROOT, rows[0]["source"]), path, nonmatching)
+    source = source or rows[0]["source"]
+    obj = keyed_object(os.path.join(ROOT, source), path, nonmatching)
     functions = obj.functions()
     # a data section by a symbol of its own, which is then the object's own, as its functions are, or a function's
     # EH table by its function's, as its $T symbols are numbered through the file
@@ -854,7 +877,7 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                     obj.localise(index)
     # which one a contested name means depends on the file, so it can't be left for the script to say
     contested = contested_aliases(aliases)
-    own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, rows[0]["source"]))}
+    own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, source))}
     for index, symbol in obj.symbols.items():
         if symbol["name"] in contested and symbol["name"] in own and symbol["section"] == 0:
             obj.externalise(index, own[symbol["name"]])
@@ -1014,7 +1037,11 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     and objects of its own, so that it doesn't take another link's. as_matching compiles the files as the matching
     build does, wherever they go."""
     readies = {}
-    sources = sorted({row["source"] for row in placed.values()})
+    with_functions = {row["source"] for row in placed.values()}
+    # a unit with only data (data_sources) is linked for its data alone; any other has to have a function placed
+    data_only = {source for source in data_sources() - with_functions
+                 if not any(row["source"] == source for row in read_rows(MATCHED))}
+    sources = sorted(with_functions | data_only)
     rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
     data_of = collections.defaultdict(list)
     for row in read_data().values():
@@ -1030,7 +1057,7 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         if not path:
             sys.exit(f"{source} didn't compile")
         suffix = f".{name or 'original'}" if any(row["status"] != MATCHING for row in rows_of[source]) else ""
-        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source])
+        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source], source)
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     os.makedirs(OBJ, exist_ok=True)
     library_objects = libraries.write(linked_library_rows(fixed))

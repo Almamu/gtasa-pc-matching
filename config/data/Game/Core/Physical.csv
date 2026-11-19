@@ -23,6 +23,7 @@ address,source,symbol,size,fill
 893f54,src/Game/Core/Physical.cpp,?ProcessShift@CPhysical@@UAEXXZ,36,00
 893f78,src/Game/Core/Physical.cpp,?TestCollision@CPhysical@@UAE_N_N@Z,36,00
 893f9c,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,36,00
+8a4a68,src/Game/Core/Physical.cpp,_$S2,24,00
 8cd7c4,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
 8cd7c8,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_A@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
 8cd7cc,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_B@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00

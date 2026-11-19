@@ -8,7 +8,8 @@ usage: data-rows.py [<folder>] [--check] [--aliases]
 The folder is one of asm/'s data folders (rdata, the default). Run build.py first: it has to end in matches, as
 data-coverage.py reads its map. A section is placed if:
 - it's found with the original's bytes, every relocation worked out (data-coverage.py's "match");
-- its object is a source with a function placed from it as matching, and a name finds it in that object every time the
+- its object is a source with a function placed from it as matching (or a unit with only data, which has a file in
+  config/data/ from the start: build.data_sources), and a name finds it in that object every time the
   source is compiled: a COMDAT's (a string, a __real@, a vtable, throw info, a function's static) by its symbol, a
   function's EH table by the function's, which then has to be placed as matching, and a file's own section by its
   first named symbol, only in a source with no draft (#ifdef NONMATCHING changes what that section has);
@@ -135,6 +136,11 @@ def main():
         if row["status"] in (build.MATCHING, build.DUAL, build.EQUIVALENT):
             matching.add((row["source"], row["symbol"]))
     placed_sources = {source for source, _ in matching}
+    # a unit with only data has no function, and no draft to change its sections (build.data_sources)
+    for source in build.data_sources():
+        if not any(stems.get(stem) == source for stem in stems):
+            stems[source.replace("/", "_").rsplit(".", 1)[0]] = source
+            placed_sources.add(source)
     if "--aliases" in sys.argv:
         add_aliases(found, output, stems, placed_sources, check)
         return

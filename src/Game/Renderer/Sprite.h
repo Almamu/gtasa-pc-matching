@@ -9,11 +9,14 @@
 // The shared immediate-mode buffers' sizes. Names ours, not the original's (unconfirmed)
 #define TEMPBUFFERVERTSIZE 2048
 #define TEMPBUFFERINDEXSIZE 4096
+// the 2D half is 1536 vertices in the exe (TempVertexBuffer c4d958-c6a158, its m_2d at c5f958), where Android's has
+// TEMPBUFFERVERTSIZE; CSprite2d's buffer is full at 1532. Name ours (real name unknown)
+#define TEMPBUFFER2DVERTSIZE 1536
 
 typedef struct
 {
     RwIm3DVertex m_3d[TEMPBUFFERVERTSIZE];
-    RwIm2DVertex m_2d[TEMPBUFFERVERTSIZE];
+    RwIm2DVertex m_2d[TEMPBUFFER2DVERTSIZE];
 } VertexBuffer;
 
 extern VertexBuffer TempVertexBuffer;

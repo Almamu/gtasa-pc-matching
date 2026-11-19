@@ -590,7 +590,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
         if (pDoor)
         {
             CTask *pTask = new CTaskComplexGotoDoorAndOpen((CObject *)pDoor);
-            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(event, false);
             ms_pDoor = pDoor;
 
@@ -601,7 +601,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
         else if (!ms_bWarping)
         {
             CTask *pTask = new CTaskComplexGotoDoorAndOpen(posn, vec * 4.0f + posn);
-            CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+            CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(event, false);
         }
         else
@@ -628,7 +628,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
     if (!pPed->m_nPedFlags.bInVehicle)
     {
         CTask *pTask = new CTaskSimpleUninterruptable();
-        CEventScriptCommand event(TASK_PRIMARY_PRIMARY, pTask, false);
+        CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
         pPed->GetPedIntelligence()->AddEvent(event, false);
     }
 
