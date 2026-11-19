@@ -736,7 +736,11 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
    test has no node and `!= NULL` adds the comparison and the constant, 2 each, so the five tests take 510 to 520; but
    `== NULL` on the six RwStreamRead* results instead gives 522, and any 3 to 8 explicit comparisons fit. The budget
    proves 5 to 17 nodes more than Android's text with braces, not which spelling: Android's `if (texture)` is a
-   decompilation of ARM code, which is the same for both. */
+   decompilation of ARM code, which is the same for both.
+   (fm8) raster, nWidth and width are declared at the top of the bump map arm's `if (texture)` body, ahead of the two
+   stores, as libGTASA's DWARF has them (declared 1099-1101, the stores' rows 1104 and 1105, and the block's range
+   starting at the first store), not in a nested block after the stores. That changes no size: with one of the tests
+   bare it still matches, with four bare it doesn't, as before. */
 static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength, void *object, RwInt32 offsetInObject,
                                          RwInt32 sizeInObject)
 {
@@ -804,19 +808,17 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
 
             if (texture != NULL)
             {
+                RwRaster *raster;
+                RwInt32 nWidth;
+                RwReal width;
+
                 bumpMapData->texture = texture;
                 bumpMapData->bumpTexture = bumpTexture;
 
-                {
-                    RwRaster *raster;
-                    RwInt32 nWidth;
-                    RwReal width;
-
-                    raster = RwTextureGetRaster(texture);
-                    nWidth = RwRasterGetWidth(raster);
-                    width = (RwReal)nWidth;
-                    bumpMapData->invBumpWidth = 1.0f / width;
-                }
+                raster = RwTextureGetRaster(texture);
+                nWidth = RwRasterGetWidth(raster);
+                width = (RwReal)nWidth;
+                bumpMapData->invBumpWidth = 1.0f / width;
             }
             else if (bumpTexture != NULL)
             {

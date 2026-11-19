@@ -256,9 +256,12 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline)
 
                 if (cluster == cluster2)
                 {
-                    /* FAKEMATCH (#2538): cluster2 named in the duplicate error, where Android names cluster (the same
-                       pointer there; libGTASA's code and DWARF are the same for both). Under VC6, cluster->name
-                       makes _rxChaseDependencies differ: a reference off cluster changes its colouring */
+                    /* cluster2 named in the duplicate error, where Android names cluster (the same pointer there;
+                       libGTASA's code and DWARF are the same for both, so Android's choice isn't evidence). The SDK
+                       object reads the name through cluster2's register (`mov eax, [esi]` at 80f3ed, esi loaded at
+                       80f131) while cluster sits in its slot ([esp+20h]), and VC6 doesn't swap a pointer for one it
+                       was just compared equal to: with cluster->name it reads through cluster (fm8, 724 bytes off).
+                       So the read the asm executes is cluster2->name. */
                     RWERRORCORE((E_RX_DEP_DUPLICATECLUSTERDEFS, node->nodeDef->name, cluster2->name));
                     return E_RX_DEP_DUPLICATECLUSTERDEFS;
                 }
@@ -732,10 +735,10 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
 /* The original inlines _PropagateDependenciesAndKillDeadPaths but calls _ReqCreate, _ReqAddEntry and
  * _IoSpecSearch4Cluster from it, while it inlines _ReqAddEntry and _IoSpecSearch4Cluster into the smaller
  * _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields (the #822 helpers static, as in the SDK). It matches with
- * the propagation's first loop reading the clusters through node->nodeDef->io (FAKEMATCH #2538): libGTASA's DWARF
- * columns for that loop (bound at 527:42, j++ at 527:65, the cluster read at 530:35/57, cluster2's at 541:61) fit
- * `iospec->` reads with aligned `=`s and a `(RwInt32)` bound, which under VC6 give node ebp and iospec ebx where the
- * original has node in ebx and iospec and cluster in their slots (solo93, 2026-11-15) */
+ * the propagation's first loop reading the clusters through node->nodeDef->io (#2538): `iospec->` reads under VC6 give
+ * node ebp and iospec ebx where the original has node in ebx and iospec and cluster in their slots (solo93,
+ * 2026-11-15), and r15c compiles of Android's p2dep.cpp show the nodeDef reads are libGTASA's too (its location lists
+ * and the rows 530:35/57 and 541:61, #3396) */
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline)
 {
     RwScopeTrace *sthead = NULL;
