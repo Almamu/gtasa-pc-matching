@@ -148,9 +148,8 @@ void CMonsterTruck::SetupSuspensionLines()
         m_aWheelRatios[i] = 1.0f;
     }
 
-    float fLowest = m_fHeightAboveRoad - m_fWheelRadius;
-    if (fLowest < colModel.GetBoundBox().m_vecMin.z)
-        colModel.GetBoundBox().m_vecMin.z = fLowest;
+    if (m_fHeightAboveRoad - m_fWheelRadius < colModel.GetBoundBox().m_vecMin.z)
+        colModel.GetBoundBox().m_vecMin.z = m_fHeightAboveRoad - m_fWheelRadius;
 
     float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
     if (colModel.GetBoundRadius() < fMaxDist)
