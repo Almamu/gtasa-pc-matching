@@ -53,16 +53,6 @@ enum
     RADARMODE_FLASHING,
 };
 
-// the radar's blip sprites used here: Android's Radar.h names, values from the DWARF's anonymous enum (Radar.h:47).
-// Declared here, as Radar.cpp declares the whole enum: in Radar.h it moves count-fragile code
-enum
-{
-    RADAR_SPRITE_ENEMYATTACK = 19,
-    RADAR_SPRITE_GANG_B = 58,
-    RADAR_SPRITE_GANG_P = 59,
-    RADAR_SPRITE_GANG_Y = 60,
-};
-
 extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];
