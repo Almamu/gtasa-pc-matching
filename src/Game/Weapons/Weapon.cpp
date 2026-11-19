@@ -3220,7 +3220,8 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
     return bWeaponFired;
 }
 
-// FAKEMATCH (#2927): nullsub_478 is written as a free function with its placeholder name: nothing in
+// PC-only stub with no name or use in any source (was FAKEMATCH #2927; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_478 is written as a free function with its placeholder name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_478()
 {

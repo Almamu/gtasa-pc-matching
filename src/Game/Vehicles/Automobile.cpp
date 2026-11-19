@@ -5194,6 +5194,8 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         CVehicle::m_nLastControlInput = 0;
     }
 
+    // FAKEMATCH (#3464): contradicted: libGTASA's DWARF has CMaths::Clamp inlined here (8424, Android's
+    // `CMaths::Clamp(fSteer, -1.0f, 1.0f)`), whose rows test the minimum first; PC's bytes test the maximum first
     fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
     Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;

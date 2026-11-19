@@ -1994,7 +1994,8 @@ bool ReturnTrue() // real name unknown: named from what it does; nothing calls i
     return true;
 }
 
-// FAKEMATCH (#2977): IsPhaseEnded and GetAverageWeapon are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
+// PC-only accessors with no name or use in any source (was FAKEMATCH #2977; unimprovable, maintainer 2026-11-19)
+// IsPhaseEnded and GetAverageWeapon are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
 // nothing in the exe calls them and libGTASA has neither, so their names are invented. The first sits between
 // StopShaking and GetPad and says whether the pad's set-up has reached its last step; the second, after
 // ResetAverageWeapon, is the average weapon's value.

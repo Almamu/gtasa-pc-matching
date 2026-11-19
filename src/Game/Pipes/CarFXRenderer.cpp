@@ -123,8 +123,9 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
                                              (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
                 pPixelData[pixelIndex + 2] = pPixelData[pixelIndex + 2] * i / NUM_DIRT_TEXTURES +
                                              (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
-                // FAKEMATCH (#614): not in Android's source; the original computes a pointer for the alpha byte and
-                // throws it away, and this gives that (and its frame and registers)
+                // Not in Android's source, but the original's: it computes a pointer for the alpha byte in the loop's
+                // preheader and throws it away, which only a store of the byte's own value gives (cl deletes it after
+                // strength reduction), and libGTASA's rows leave room for one more statement at line 261
                 pPixelData[pixelIndex + 3] = pPixelData[pixelIndex + 3];
             }
         }

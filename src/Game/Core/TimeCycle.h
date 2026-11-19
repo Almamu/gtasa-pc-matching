@@ -225,9 +225,10 @@ public:
     static float GetSpriteSize() { return m_CurrentColours.m_fSpriteSize / 10.0f; }
     static float GetSpriteBrightness() { return m_CurrentColours.m_fSpriteBrightness / 10.0f; }
     static float GetLightsOnGroundBrightness() { return m_CurrentColours.m_fLightsOnGroundBrightness / 10.0f; }
-    // FAKEMATCH (#973): Green before Red. cl calls the three of a sum in the reverse of their declaration order,
-    // whatever order the sum has, and CPhysical::GetLightingFromCol calls Blue, Red, then Green. Android's DWARF
-    // declares them Red, Green, Blue (TimeCycle.h 313-315) and its line table has the sum as a flat R + G + B
+    // Green before Red. cl calls the three of a flat sum in the reverse of their declaration order, whatever order the
+    // sum has (the commute log ranks them by it), and CPhysical::GetLightingFromCol calls Blue, Red, then Green. With
+    // libGTASA's flat R + G + B (its columns), only this order gives that, so PC's header had it; Android's DWARF
+    // declares them Red, Green, Blue (TimeCycle.h 313-315), a later revision's header
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();

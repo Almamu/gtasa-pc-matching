@@ -4804,7 +4804,8 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent *pEvent, CTask 
     m_pTaskEventResponse = pPhysicalResponse;
 }
 
-// FAKEMATCH (#2907): EventHandlerReturnFloat is written as a free function with an invented name:
+// PC-only stub with no name or use in any source (was FAKEMATCH #2907; closed as unimprovable, maintainer 2026-11-19)
+// EventHandlerReturnFloat is written as a free function with an invented name:
 // nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 float EventHandlerReturnFloat() // real name unknown: named from what it does; nothing calls it (was sub_4B8760)
 {

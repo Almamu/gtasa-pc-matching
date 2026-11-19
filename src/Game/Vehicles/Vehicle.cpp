@@ -5959,7 +5959,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
                     ((CAutomobile *)this)->Damage.SetEngineStatus(225);
                     ((CAutomobile *)this)->pEntityThatSetUsOnFire = pInflictor;
                     if (pInflictor)
-                        pInflictor->RegisterReference(&((CAutomobile *)this)->pEntityThatSetUsOnFire);
+                        REGISTER_REFERENCE(pInflictor, &((CAutomobile *)this)->pEntityThatSetUsOnFire);
                 }
             }
         }

@@ -1,0 +1,217 @@
+// PC's D3D9 render helpers the three custom pipelines share: CCustomCarEnvMapPipeline's, CCustomBuildingPipeline's and
+// CCustomBuildingDNPipeline's CustomPipeRenderCB call them. libGTASA has a CustomPipelinesCommon.cpp in Pipes/MBR with
+// no code (its driver is OpenGL), between CustomCarEnvMapPipeline.cpp and PC_GrassRenderer.cpp, and that is where the
+// original has these four functions (5da640-5daae0) and the data they use (8d12d8-8d132c).
+#include "CustomCarEnvMapPipeline.h"
+#include "CustomPipelinesCommon.h"
+
+// What these use of D3D9, as the DirectX 9 SDK's d3d9types.h declares it (it isn't on the include path)
+#define D3DRS_AMBIENT 139
+#define D3DRS_COLORVERTEX 141
+#define D3DRS_AMBIENTMATERIALSOURCE 147
+#define D3DRS_EMISSIVEMATERIALSOURCE 148
+
+#define D3DMCS_MATERIAL 0
+#define D3DMCS_COLOR1 1
+
+#define D3DTSS_COLOROP 1
+#define D3DTSS_COLORARG1 2
+#define D3DTSS_COLORARG2 3
+#define D3DTSS_ALPHAOP 4
+#define D3DTSS_ALPHAARG1 5
+#define D3DTSS_ALPHAARG2 6
+
+#define D3DTOP_SELECTARG2 3
+#define D3DTOP_MODULATE 4
+
+#define D3DTA_DIFFUSE 0x00000000
+#define D3DTA_TEXTURE 0x00000002
+
+#define D3DCOLOR_ARGB(a, r, g, b) \
+    ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
+
+typedef struct _D3DCOLORVALUE
+{
+    float r;
+    float g;
+    float b;
+    float a;
+} D3DCOLORVALUE;
+
+typedef struct _D3DMATERIAL9
+{
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Ambient;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Emissive;
+    float Power;
+} D3DMATERIAL9;
+
+// RenderWare's D3D9 driver; not in the SDK's headers
+extern "C" RwBool RwD3D9SetMaterial(const void *material);
+extern "C" RwRGBAReal AmbientSaturated;
+extern "C" void _rwD3D9SetPixelShader(void *shader);
+extern "C" void _rwD3D9SetVertexShader(void *shader);
+extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 baseVertexIndex, RwUInt32 minVertexIndex,
+                                            RwUInt32 numVertices, RwUInt32 startIndex, RwUInt32 primitiveCount);
+extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
+
+// 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface
+// RestoreSurfaceProperties puts back
+extern D3DMATERIAL9 material;
+extern RwSurfaceProperties surfaceProps;
+// real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
+extern RwRGBA whiteColour;
+
+void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
+{
+    _rwD3D9SetPixelShader(NULL);
+    _rwD3D9SetVertexShader(instancedData->vertexShader);
+
+    if (resEntryHeader->indexBuffer != NULL)
+        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
+                                    instancedData->startIndex, instancedData->numPrimitives);
+    else
+        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+}
+
+// PreLit ends with NotLit's statements written out: by cl 13's inliner model (#2452) a call to NotLit here has
+// weight 77 at f = 1, over the 74 limit, and lowering its cost would inline the render callback's call too (#837)
+void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
+                      RwTexture *texture)
+{
+    if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
+    {
+        RwD3D9SetTexture(texture, 0);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    }
+    else
+    {
+        RwD3D9SetTexture(NULL, 0);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    }
+
+
+    _rwD3D9SetPixelShader(NULL);
+    _rwD3D9SetVertexShader(instancedData->vertexShader);
+
+    if (resEntryHeader->indexBuffer != NULL)
+        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
+                                    instancedData->startIndex, instancedData->numPrimitives);
+    else
+        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
+}
+
+// 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
+// RwD3D9SetSurfaceProperties does it. Not in Android's source, so its name is invented
+// real name unknown: named from what it does, after RwD3D9SetSurfaceProperties (was sub_5da790)
+RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
+                  float fPower)
+{
+    material.Specular.b = fSpecular;
+    material.Specular.g = fSpecular;
+    material.Specular.r = fSpecular;
+    material.Power = fPower;
+
+    flags &= rxGEOMETRY_MODULATE | rxGEOMETRY_PRELIT;
+
+    if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32 *)pColor != 0xFFFFFFFF)
+    {
+        float fDiffuse = pSurfaceProps->diffuse * (1.0f / 255.0f);
+        material.Diffuse.r = pColor->red * fDiffuse;
+        material.Diffuse.g = pColor->green * fDiffuse;
+        material.Diffuse.b = pColor->blue * fDiffuse;
+        material.Diffuse.a = pColor->alpha * (1.0f / 255.0f);
+
+        float fAmbient = pSurfaceProps->ambient * (1.0f / 255.0f);
+
+        if (flags & rxGEOMETRY_PRELIT)
+        {
+            RwD3D9SetRenderState(D3DRS_AMBIENT, D3DCOLOR_ARGB(pColor->alpha, pColor->red, pColor->green, pColor->blue));
+            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
+            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_COLOR1);
+            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+
+            material.Ambient.r = 0.0f;
+            material.Ambient.g = 0.0f;
+            material.Ambient.b = 0.0f;
+
+            material.Emissive.r = pColor->red * AmbientSaturated.red * fAmbient;
+            material.Emissive.g = pColor->green * AmbientSaturated.green * fAmbient;
+            material.Emissive.b = pColor->blue * AmbientSaturated.blue * fAmbient;
+        }
+        else
+        {
+            RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
+            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
+            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
+            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+
+            material.Ambient.r = pColor->red * AmbientSaturated.red * fAmbient;
+            material.Ambient.g = pColor->green * AmbientSaturated.green * fAmbient;
+            material.Ambient.b = pColor->blue * AmbientSaturated.blue * fAmbient;
+
+            material.Emissive.r = 0.0f;
+            material.Emissive.g = 0.0f;
+            material.Emissive.b = 0.0f;
+        }
+    }
+    else
+    {
+        float fDiffuse = pSurfaceProps->diffuse;
+        material.Diffuse.r = fDiffuse;
+        material.Diffuse.g = fDiffuse;
+        material.Diffuse.b = fDiffuse;
+        material.Diffuse.a = 1.0f;
+
+        RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
+        RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
+
+        if (flags & rxGEOMETRY_PRELIT)
+        {
+            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
+            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
+        }
+        else
+        {
+            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
+            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+
+            material.Emissive.r = 0.0f;
+            material.Emissive.g = 0.0f;
+            material.Emissive.b = 0.0f;
+        }
+
+        if (pSurfaceProps->ambient != 1.0f)
+        {
+            material.Ambient.r = AmbientSaturated.red * pSurfaceProps->ambient;
+            material.Ambient.g = AmbientSaturated.green * pSurfaceProps->ambient;
+            material.Ambient.b = AmbientSaturated.blue * pSurfaceProps->ambient;
+        }
+        else
+        {
+            material.Ambient.r = AmbientSaturated.red;
+            material.Ambient.g = AmbientSaturated.green;
+            material.Ambient.b = AmbientSaturated.blue;
+        }
+    }
+
+    RwD3D9SetMaterial(&material);
+
+    return TRUE;
+}
+
+// 0x5DAAC0: not in Android's source, so its name is invented
+void RestoreSurfaceProperties() // real name unknown: named from what it does (was sub_5daac0)
+{
+    RwD3D9SetSurfaceProperties(&surfaceProps, &whiteColour, rxGEOMETRY_MODULATE >> 1);
+}
+

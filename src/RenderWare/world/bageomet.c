@@ -546,8 +546,8 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry)
  * which the malloc failures reach too). Left: the original reads numVerts into eax for the tests and from its slot
  * afterwards, where VC6 keeps it in edx into the size computation, which moves that computation's registers and the
  * flags' `mov edx, 1` (VC6: ecx). Android's flags expression (from format), gsize initialised where declared and
- * `<= 65535` are worse. (cl 13 needed format copied to a local, as in FAKEMATCH #563; VC6 gives the same code
- * without the copy.) */
+ * `<= 65535` are worse. (cl 13 needed format copied to a local, as RpGeometryStreamRead's stream is; VC6 gives the
+ * same code without the copy.) */
 /* (rwsweep, 2026-11-15) COLOURING, not rotation or scheduling: 36 lines off rpworld.lib's bageomet.obj, 2 with
    registers masked. The first difference is the entry load of numVerts, eax in the SDK object and edx here, and
    every later swap follows it; the differing registers are callee-saved or coloured ranges (rwworld's log). The masked 2 are
@@ -1072,8 +1072,8 @@ const RpGeometry *RpGeometryStreamWrite(const RpGeometry *geometry, RwStream *st
 /* bamateri.c's */
 void _rpMaterialSetDefaultSurfaceProperties(const RwSurfaceProperties *surfaceProps);
 
-/* FAKEMATCH (#563): stream is copied to a local, as in RwCameraStreamRead: the original keeps version in stream's
-   argument slot, and without the copy the function is 0x554 bytes against 0x540. Each
+/* FAKEMATCH (#3467): stream is copied to a local, which libGTASA's DWARF doesn't have (it lists the parameter stream
+   and no copy): the original keeps version in stream's argument slot, and without the copy the function is 0x554 bytes against 0x540. Each
    failure's RpGeometryDestroy is expanded, and GeometryAnnihilate inside it at the first nine and called at the last
    three (the _rpMaterialListStreamRead, plugin and RpGeometryUnlock failures): VC6 looks at each copy's own calls with
    the budget left divided by the calls still to come, and what's left runs out there */

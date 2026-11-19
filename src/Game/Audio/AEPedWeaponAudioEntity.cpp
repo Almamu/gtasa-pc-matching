@@ -68,10 +68,15 @@ void CAEPedWeaponAudioEntity::Service()
         {
             CWeapon *pWeapon = m_pParentPed->GetWeapon();
 
-            // the original tests the weapon here too
-            if (pWeapon && pWeapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+            // FAKEMATCH (#3464): PC's original tests the pointer (lea/test/je), but libGTASA shows no line for it:
+            // clang drops the test, and row 98:17 puts the member right after `if (pWeapon->`, so it isn't on the
+            // weapon type's line (where `pWeapon &&` was 11 columns off). Its own line here is a guess
+            if (pWeapon)
             {
-                bFlameThrowerActive = true;
+                if (pWeapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+                {
+                    bFlameThrowerActive = true;
+                }
             }
         }
     }

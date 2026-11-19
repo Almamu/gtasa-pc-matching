@@ -1375,7 +1375,8 @@ CPed *CPlayerPed::FindPedToAttack()
     return pTargetPed;
 }
 
-// FAKEMATCH (#2887): nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
+// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
 // whose it is, or that it belongs in this file beyond its address.
 void nullsub_409()
 {
@@ -2392,7 +2393,8 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 }
 
 
-// FAKEMATCH (#2887): PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
 // the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
 float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
 {
@@ -2856,7 +2858,8 @@ void CPlayerPed::ProcessControl()
         Say(CONTEXT_GLOBAL_BREATHING, 0, 1.0f, false, false, false);
 }
 
-// FAKEMATCH (#2887): nullsub_224 is written as a free function with its placeholder name: nothing in the exe refers to
+// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_224 is written as a free function with its placeholder name: nothing in the exe refers to
 // it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_224()
 {
