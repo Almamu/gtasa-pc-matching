@@ -2,9 +2,11 @@
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AERadioTrackManager.h"
 #include "AEStreamingChannel.h"
 #include "AudioEngine.h"
 #include "AudioTracks.h"
+#include "RadioStations.h"
 #include "audiozones.h"
 #include "PC/GameAudioEvents.h"
 #include "../Control/gamelogic.h"
@@ -91,29 +93,6 @@ enum
     AZ_VIDEOGAME,
     AZ_STRIP_CLUB,
     AZ_STRIP_CLUB2,
-};
-
-enum eRadioStations
-{
-    RS_POLICE_BAND,
-    RS_CLASSIC_HIP_HOP,
-    RS_COUNTRY,
-    RS_CLASSIC_ROCK,
-    RS_DISCO_FUNK_SOUL,
-    RS_HOUSE_CLASSICS,
-    RS_MODERN_HIP_HOP,
-    RS_MODERN_ROCK,
-    RS_NEW_JACK_SWING,
-    RS_REGGAE,
-    RS_RARE_GROOVE,
-    RS_TALK,
-};
-
-enum
-{
-    BASS_NORMAL,
-    BASS_BOOST,
-    BASS_CUT,
 };
 
 enum eAmbienceStreams
