@@ -330,7 +330,8 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     {
         pCurrentNode = pStartNode;
         *pNumNodesGiven = 0;
-        // FAKEMATCH (#2182): a store nothing reads, to Android's unused NodeCoors. The original adds the two
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2182).
+        // A store nothing reads, to Android's unused NodeCoors. The original adds the two
         // z coordinates as Target + Start, which needs StartCoors.z referred to by name somewhere in the function
         NodeCoors.z = StartCoors.z;
 

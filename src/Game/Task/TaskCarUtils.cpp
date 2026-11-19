@@ -1979,7 +1979,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             fXBlend = 1.0f;
             fZBlend = 0.0f;
             break;
-        // FAKEMATCH (#3284): two arms with the same body where Android has one; the cross-jumper merges them, but the
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3284).
+        // Two arms with the same body where Android has one; the cross-jumper merges them, but the
         // frame counts each arm's references first, which puts fXBlend's slot below vecOffset's (one arm: 71 off)
         case ANIM_VEH_PULLOUT_LHS:
         case ANIM_VEH_PULLOUT_RHS:

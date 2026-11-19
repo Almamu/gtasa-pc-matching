@@ -1770,7 +1770,8 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     }
     else
     {
-        // FAKEMATCH (#2403): an inline constructor's call is needed (see above), its arguments are a guess
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2403).
+        // An inline constructor's call is needed (see above), its arguments are a guess
         CVector VecTarget(0.0f, 0.0f, 0.0f);
         CBulletTraces::AddTrace(pShotOrigin, pShotTarget, m_eWeaponType, pEntity);
     }

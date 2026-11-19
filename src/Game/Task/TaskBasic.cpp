@@ -3310,7 +3310,8 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
     }
     case CTaskTypes::TASK_FINISHED:
         GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
-        // FAKEMATCH (#1751): Android only breaks; the store keeps the NULL in eax from before the switch (the DWARF's
+        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
+        // Android only breaks; the store keeps the NULL in eax from before the switch (the DWARF's
         // pPartnerTaskWaitForAttractorPartner locals, restored above, don't take it away)
         pSubTask = NULL;
         break;
