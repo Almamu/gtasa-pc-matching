@@ -232,7 +232,7 @@ CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
         CTaskComplexPartnerChat *pTaskChat = (CTaskComplexPartnerChat *)this;
         if (pTaskChat->m_useAudio)
         {
-            if (!CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner))
+            if (CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner) == false)
             {
                 if (!pTaskChat->m_defaultToNonAudio)
                 {

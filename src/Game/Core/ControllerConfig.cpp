@@ -2255,7 +2255,9 @@ char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerActio
 
     ResetSettingOrder(Action);
 
-    while (ControllerTypes < 2)
+    // the two keyboard types (eControllerType, DWARF controllerconfig.h:319); Android's `<= OPTIONAL_EXTRA_KEY` changes
+    // the compare's bytes here
+    while (ControllerTypes < MOUSE)
     {
         if (ConfigurationForAction[Action][ControllerTypes].m_uiSetOrder != NO_ORDER_SET)
             return GetControllerSettingTextKeyBoard(Action, (eControllerType)ControllerTypes);

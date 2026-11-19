@@ -5098,11 +5098,13 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
 
 CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
         m_pauseTimer = -1;
-        return new CTaskSimpleFightingControl(m_pTargetPed, m_fAttackAngle, m_fAttackRange);
+        pSubTask = new CTaskSimpleFightingControl(m_pTargetPed, m_fAttackAngle, m_fAttackRange);
+        break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
     {
         {
@@ -5111,33 +5113,39 @@ CTask *CTaskComplexKillPedOnFootMelee::CreateSubTask(int iSubTaskType, CPed *pPe
         }
         if (m_pauseTimer == -1)
             m_pauseTimer = CTimer::GetTimeInMilliseconds();
-        return new CTaskSimplePause(100);
+        pSubTask = new CTaskSimplePause(100);
+        break;
     }
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         m_pauseTimer = -1;
-        return new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
-                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                  true, true);
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                      true, true);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEQUENCE:
-    {
         // face the target and shake a fist at it
         m_pauseTimer = -1;
-        CTaskComplexSequence *pSequence = new CTaskComplexSequence();
-        pSequence->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-            m_pTargetPed, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-            CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
-        pSequence->AddTask(new CTaskSimpleShakeFist());
-        return pSequence;
-    }
+        pSubTask = new CTaskComplexSequence();
+        ((CTaskComplexSequence *)pSubTask)
+            ->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pTargetPed,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                              CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+        ((CTaskComplexSequence *)pSubTask)->AddTask(new CTaskSimpleShakeFist());
+        break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         m_pauseTimer = -1;
-        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        break;
     case CTaskTypes::TASK_FINISHED:
         m_pauseTimer = -1;
-        return NULL;
+        pSubTask = NULL;
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed *pPed)
@@ -5199,19 +5207,27 @@ CTask *CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed *pPed)
 
 CTask *CTaskComplexDestroyCar::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        return new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+        break;
     case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE:
-        return new CTaskComplexDestroyCarMelee(m_pTargetVehicle);
+        pSubTask = new CTaskComplexDestroyCarMelee(m_pTargetVehicle);
+        break;
     case CTaskTypes::TASK_COMPLEX_DESTROY_CAR_ARMED:
-        return new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
-                                               m_nPercentageDuckChance);
+        pSubTask = new CTaskComplexDestroyCarArmed(m_pTargetVehicle, m_nDuckingConditions, m_nTimeToDuck,
+                                                   m_nPercentageDuckChance);
+        break;
     case CTaskTypes::TASK_FINISHED:
-        return NULL;
+        pSubTask = NULL;
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
@@ -5267,11 +5283,13 @@ void CTaskComplexDestroyCarMelee::CalculateSearchPositionAndRanges(CPed *pPed)
 
 CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_FIGHT_CTRL:
         m_pauseTimer = -1;
-        return new CTaskSimpleFightingControl(m_pTargetVehicle, m_fAttackAngle, m_fAttackRange);
+        pSubTask = new CTaskSimpleFightingControl(m_pTargetVehicle, m_fAttackAngle, m_fAttackRange);
+        break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
     {
         {
@@ -5280,22 +5298,29 @@ CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
         }
         if (m_pauseTimer == -1)
             m_pauseTimer = CTimer::GetTimeInMilliseconds();
-        return new CTaskSimplePause(100);
+        pSubTask = new CTaskSimplePause(100);
+        break;
     }
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
         m_pauseTimer = -1;
-        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos, 0.25f, 0.5f, false, false);
+        pSubTask = new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos, 0.25f, 0.5f, false, false);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         m_pauseTimer = -1;
-        return new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
-                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                  true, true);
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                      true, true);
+        break;
     case CTaskTypes::TASK_FINISHED:
         m_pauseTimer = -1;
-        return NULL;
+        pSubTask = NULL;
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed *pPed)
@@ -5312,6 +5337,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed *pPed)
 
 CTask *CTaskComplexDestroyCarArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
@@ -5319,23 +5345,31 @@ CTask *CTaskComplexDestroyCarArmed::CreateSubTask(int iSubTaskType, CPed *pPed)
         CWeaponInfo *pWeaponInfo =
             CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
         if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_THROW))
-            return new CTaskSimpleThrowControl(m_pTargetVehicle, NULL);
-        return new CTaskSimpleGunControl(m_pTargetVehicle, NULL, NULL, FTASK_FIRE_RANDOM_BURSTS, 5, 5000);
+            pSubTask = new CTaskSimpleThrowControl(m_pTargetVehicle, NULL);
+        else
+            pSubTask = new CTaskSimpleGunControl(m_pTargetVehicle, NULL, NULL, FTASK_FIRE_RANDOM_BURSTS, 5, 5000);
+        break;
     }
     case CTaskTypes::TASK_SIMPLE_PAUSE:
-        return new CTaskSimplePause(100);
+        pSubTask = new CTaskSimplePause(100);
+        break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos,
-                                                      CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                                                      CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false,
-                                                      false);
+        pSubTask = new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vecTargetPos,
+                                                          CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                                                          CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false,
+                                                          false);
+        break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        return new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
-                                                  TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                  TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                  true, true);
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetVehicle, 50000, 1000, TTaskComplexSeekEntityStandard::ms_fTargetRadius,
+                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
+                                                      true, true);
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexDestroyCarArmed::ControlSubTask(CPed *pPed)

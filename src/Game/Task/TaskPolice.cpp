@@ -1735,20 +1735,38 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
     case CTaskTypes::TASK_FINISHED:
         return NULL;
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
-        return new CTaskSimpleCarDrive(m_pCopVehicle, NULL, false);
+    {
+        CTaskSimpleCarDrive *task = new CTaskSimpleCarDrive(m_pCopVehicle, NULL, false);
+        return task;
+    }
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+    {
         pPed->GetPedIntelligence()->SetPedDecisionMakerType(1);
-        return new CTaskComplexLeaveCar(m_pCopVehicle, 0, 0, true, false);
+        CTaskComplexLeaveCar *task = new CTaskComplexLeaveCar(m_pCopVehicle, 0, 0, true, false);
+        return task;
+    }
     case CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT:
-        return new CTaskComplexPolicePursuit();
+    {
+        CTaskComplexPolicePursuit *task = new CTaskComplexPolicePursuit();
+        return task;
+    }
     case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+    {
         pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
-        return new CTaskComplexEnterCarAsDriver(m_pCopVehicle);
+        CTaskComplexEnterCarAsDriver *task = new CTaskComplexEnterCarAsDriver(m_pCopVehicle);
+        return task;
+    }
     case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+    {
         pPed->GetPedIntelligence()->SetPedDecisionMakerType(6);
-        return new CTaskComplexEnterCarAsPassenger(m_pCopVehicle, 0, false);
+        CTaskComplexEnterCarAsPassenger *task = new CTaskComplexEnterCarAsPassenger(m_pCopVehicle, 0, false);
+        return task;
+    }
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        return new CTaskSimpleStandStill(1000, true, false, 8.0f);
+    {
+        CTaskSimpleStandStill *task = new CTaskSimpleStandStill(1000, true, false, 8.0f);
+        return task;
+    }
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
     {
         int32 mission;
@@ -1774,12 +1792,16 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
             else
                 mission = 55;
         }
-        return new CTaskComplexCarDriveMission(
+        CTaskComplexCarDriveMission *task = new CTaskComplexCarDriveMission(
             m_pCopVehicle, m_pTargetPed->m_nPedFlags.bInVehicle ? (CEntity *)m_pTargetPed->m_pMyVehicle : m_pTargetPed,
             mission, (int32)speed, 10.0f);
+        return task;
     }
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        return new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+    {
+        CTaskComplexWanderCop *task = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        return task;
+    }
     }
     return NULL;
 }

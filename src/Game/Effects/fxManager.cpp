@@ -61,23 +61,27 @@ FxFrustumInfo_c *FxManager_c::GetFrustumInfo()
     return &m_frustumInfo;
 }
 
-// The parentheses round the square root's sum and its products decide how cl schedules the centre's copy at the end:
-// without them it stores c.z as soon as RwV3dAdd adds it, where the original keeps it on the x87 stack
+// libGTASA's rows put each of CalcFrustumInfo's angle conversions at one column, a macro's (real names unknown). The
+// macros' outer brackets decide how cl schedules the centre's copy at the end: without them it stores c.z as soon as
+// RwV3dAdd adds it, where the original keeps it on the x87 stack
+#define FX_RAD2DEG(x) ((x) * (180.0f / 3.14159f))
+#define FX_DEG2RAD(x) ((x) * (3.14159f / 180.0f))
+
 void FxManager_c::CalcFrustumInfo(RwCamera *camPtr)
 {
     const RwV2d *pVw = &camPtr->viewWindow;
     RwMatrix *camMatPtr = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
 
-    float dy = CMaths::Sqrt(((pVw->x * pVw->x) + (pVw->y * pVw->y)));
+    float dy = CMaths::Sqrt(pVw->x * pVw->x + pVw->y * pVw->y);
     float farPlane = camPtr->farPlane;
     float dw = farPlane * CMaths::Sqrt(dy * dy + 1.0f);
 
     float beta = CMaths::ATan2(dy, 1.0f);
-    beta = beta * (180.0f / 3.14159f);
+    beta = FX_RAD2DEG(beta);
     float alpha = 180.0f - 2.0f * beta;
 
-    float sa = CMaths::Sin(alpha * (3.14159f / 180.0f));
-    float sb = CMaths::Sin(beta * (3.14159f / 180.0f));
+    float sa = CMaths::Sin(FX_DEG2RAD(alpha));
+    float sb = CMaths::Sin(FX_DEG2RAD(beta));
 
     float x = dw / sa * sb;
 

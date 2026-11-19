@@ -253,29 +253,40 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(const CPed &ped)
 
 CTask *CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
         pPed->m_nPedFlags.bHasJustLeftCar = true;
-        return new CTaskSimpleGoToPoint(m_iMoveState, m_vTarget, m_fTargetRadius, true, false);
+        pSubTask = new CTaskSimpleGoToPoint(m_iMoveState, m_vTarget, m_fTargetRadius, true, false);
+        break;
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
-        return new CTaskComplexFollowPointRoute(
+        pSubTask = new CTaskComplexFollowPointRoute(
             m_iMoveState, *m_RouteToDoor, 0, CTaskComplexFollowPointRoute::ms_fTargetRadius,
             CTaskComplexFollowPointRoute::ms_fSlowDownDistance, false, false, false);
+        break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        return new CTaskSimpleStandStill(1, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(1, false, false, 8.0f);
+        break;
     case CTaskTypes::TASK_SIMPLE_CAR_WAIT_FOR_DOOR_NOT_TO_BE_IN_USE:
-        return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, 0);
+        pSubTask = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_iTargetDoor, 0);
+        break;
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT_NEAR_CAR_DOOR_UNTIL_DOOR_NOT_IN_USE:
         pPed->m_nPedFlags.bHasJustLeftCar = true;
-        return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_pTargetVehicle, m_iTargetDoor, m_vTarget,
-                                                                    m_iMoveState);
+        pSubTask = new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_pTargetVehicle, m_iTargetDoor, m_vTarget,
+                                                                        m_iMoveState);
+        break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
-        return new CTaskSimplePause(1);
+        pSubTask = new CTaskSimplePause(1);
+        break;
     case CTaskTypes::TASK_FINISHED:
-        return NULL;
+        pSubTask = NULL;
+        break;
+    default:
+        pSubTask = NULL;
+        break;
     }
-    return NULL;
+    return pSubTask;
 }
 
 CTask *CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed *pPed)

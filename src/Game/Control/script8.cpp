@@ -54,6 +54,12 @@
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
+// FTASK_* values of CTaskSimpleGunControl (Android's TaskAttack.h eFiringTasks; the DWARF's TaskAttack.h:410)
+enum
+{
+    FTASK_AIM,
+};
+
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through
@@ -1871,7 +1877,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         const int iTargetPedID = ScriptParams[1];
         pSecondPed = CPools::GetPedPool().GetAt(iTargetPedID);
-        pTask = new CTaskSimpleGunControl(pSecondPed, NULL, NULL, GCOMMAND_NONE, 1, ScriptParams[2]);
+        pTask = new CTaskSimpleGunControl(pSecondPed, NULL, NULL, FTASK_AIM, 1, ScriptParams[2]);
         GivePedScriptedTask(iPedID, pTask, CurrCommand);
         return 0;
     }
