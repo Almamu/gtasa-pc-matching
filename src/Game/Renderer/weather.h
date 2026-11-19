@@ -141,7 +141,7 @@ inline bool IsRainy(Int16 WeatherType)
 }
 
 // Not in Android's header: weather.cpp's inline copies have it after IsRainy (0x72a460); its name is unknown
-inline bool sub_72A460(Int16 WeatherType)
+inline bool IsFoggy(Int16 WeatherType) // real name unknown: named from what it does, after IsRainy (was sub_72A460)
 {
     return WeatherType == WEATHER_FOGGY_SF;
 }

@@ -996,7 +996,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         if (parent == -1 || CTxdStore::GetTxd(parent))
         {
             if (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED | STREAMING_KEEP_IN_MEMORY) &&
-                !sub_409a90(txd))
+                !IsTxdUsedByRequestedModels(txd))
             {
                 RemoveModel(index);
                 RwStreamClose(pStream, &memInfo);
@@ -1400,7 +1400,7 @@ void CStreaming::ForceLayerToRead(int32 layer)
 // just before SetStatus and used for those three (SetStatus and one of the other two through it match too; reading
 // IsFlagSet or GetNextModelOnCd through it, or setting it at the loop's top, doesn't). Without it cl swaps ebx and ebp, and the fill's reload of i then
 // moves the breaks' block after the anim test (solo5's and free1's readings). The original stores loadSize before
-// loadStart. PC's code has checks Android's doesn't (the TXD's sub_409a90 in the first loop, the model's TXD status,
+// loadStart. PC's code has checks Android's doesn't (the TXD's IsTxdUsedByRequestedModels in the first loop, the model's TXD status,
 // the aIndex stores), and ms_streamingBufferSize is signed, as in Android
 void CStreaming::RequestModelStream(int32 ch)
 {
@@ -1422,7 +1422,7 @@ void CStreaming::RequestModelStream(int32 ch)
 
     while (!ms_aInfoForModel[index].IsFlagSet(STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED |
                                               STREAMING_KEEP_IN_MEMORY) &&
-           (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !sub_409a90(index - RESOURCE_ID_TXD) ||
+           (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !IsTxdUsedByRequestedModels(index - RESOURCE_ID_TXD) ||
             index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR &&
                 !AreAnimsUsedByRequestedModels(index - RESOURCE_ID_IFP)))
     {
@@ -2022,7 +2022,7 @@ void CStreaming::RemoveUnusedModelsInLoadedList()
 }
 
 // the only user of CStreamedScripts::GetNumUsersOfStreamedScript's inline copy (407060). PC tests for TXDs (with
-// sub_409a90) where Android doesn't, and steps the index down in place for each kind
+// IsTxdUsedByRequestedModels) where Android doesn't, and steps the index down in place for each kind
 bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
 {
     CStreamingInfo *pToDelete;
@@ -2048,7 +2048,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
         else if (index < RESOURCE_ID_COL)
         {
             index -= RESOURCE_ID_TXD;
-            if (CTxdStore::GetNumRefs(index) == 0 && !sub_409a90(index))
+            if (CTxdStore::GetNumRefs(index) == 0 && !IsTxdUsedByRequestedModels(index))
             {
                 RemoveModel(index + RESOURCE_ID_TXD);
                 return true;
@@ -2220,7 +2220,7 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
     return false;
 }
 
-// PC calls sub_40d2f0 before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
+// PC calls RemoveLeastUsedTxds before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
 // (the near end) and nEnd (the far end), walked from nEnd back, where Android swaps the two names: the original keeps
 // the second pass's start in the first pass's nEnd slot and its end in the slot nStart shares with dirX.
 void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
@@ -2383,7 +2383,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
             }
         }
 
-        if (sub_40d2f0(memory))
+        if (RemoveLeastUsedTxds(memory))
             return;
 
         for (j = nEnd; j != nStart; j -= direction)
@@ -2477,7 +2477,7 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
 // Equivalent: written from the asm. The crack moved it, and try-func.py --equivalent finds its instructions are cl's but
 // for how the crack encoded them. The original tests the loop's counter, not the model, for a txd in the channels: it
 // compares i with both ends of the txd range, which its loop has turned into pointers
-bool CStreaming::sub_409a90(int32 txd)
+bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
 {
     CStreamingInfo *pRequest = ms_pStartRequestedList->GetNext();
     int32 index;
@@ -2533,11 +2533,11 @@ bool CStreaming::sub_409a90(int32 txd)
     return false;
 }
 
-bool CStreaming::sub_40D270(int32 memory)
+bool CStreaming::RemoveUnusedTxds(int32 memory)
 {
     for (int32 i = 0; i < 5000; i++)
     {
-        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !sub_409a90(i))
+        if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !IsTxdUsedByRequestedModels(i))
         {
             RemoveModel(i + RESOURCE_ID_TXD);
             if (ms_memoryUsed < memory)
@@ -2548,7 +2548,7 @@ bool CStreaming::sub_40D270(int32 memory)
     return false;
 }
 
-bool CStreaming::sub_40d2f0(int32 memory)
+bool CStreaming::RemoveLeastUsedTxds(int32 memory)
 {
     CStreamingInfo *pToDelete;
     CStreamingInfo *pPrev;
@@ -3923,21 +3923,21 @@ int32 CStreaming::GetGta3ImageIndex()
     return gGta3ImageIndex;
 }
 
-// FAKEMATCH (#2901): nullsub_212, sub_407140, sub_407340 and sub_407350 are written as free functions with their
-// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// FAKEMATCH (#2901): nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
+// placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
 void nullsub_212()
 {
 }
 
-void sub_407140()
+void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
 }
 
-void sub_407340()
+void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
 {
 }
 
-void sub_407350()
+void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
 {
 }

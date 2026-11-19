@@ -147,7 +147,7 @@ name,label
 ?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
 ?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
 ?ms_weaponPedsForPC@CVisibilityPlugins@@2V?$CLinkList@PAVCPed@@@@A,_ZN18CVisibilityPlugins18ms_weaponPedsForPCE
-?sub_7113b0@@YAXXZ,sub_7113b0
+?RenderStencilShadows@@YAXXZ,sub_7113b0
 ?version_number@@3GA,version_number
 _AudioEngine,AudioEngine
 _RpWorldPluginAttach,_Z19RpWorldPluginAttachv

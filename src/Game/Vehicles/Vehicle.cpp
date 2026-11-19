@@ -547,7 +547,7 @@ void CVehicle::ExtinguishCarFire()
 
 RwObject *SetVehicleAtomicVisibilityCB(RwObject *pObject, void *data)
 {
-    if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3)
+    if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK)
     {
         if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3) == (int32)data)
             RpAtomicSetFlags(pObject, rpATOMICRENDER);
@@ -570,7 +570,7 @@ void CVehicle::SetComponentVisibility(RwFrame *pFrame, uint32 flag)
     if (pFrame == NULL)
         return;
 
-    if (flag == 2)
+    if (flag == VEHICLE_ATOMIC_DAMAGED)
         m_nVehicleFlags.bIsDamaged = true;
 
     RwFrameForAllObjects(pFrame, SetVehicleAtomicVisibilityCB, (void *)flag);
@@ -935,9 +935,9 @@ int32 CVehicle::AddVehicleUpgrade(int32 modelId)
             {
                 CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
                 m_wheelScale = pVehicleModelInfo->m_wheelScale;
-                AddReplacementUpgrade(modelId, 5);
-                AddReplacementUpgrade(modelId, 4);
-                AddReplacementUpgrade(modelId, 7);
+                AddReplacementUpgrade(modelId, CAR_WHEEL_LF);
+                AddReplacementUpgrade(modelId, CAR_WHEEL_RR);
+                AddReplacementUpgrade(modelId, CAR_WHEEL_LR);
                 if (GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     CAutomobile *pCar = (CAutomobile *)this;
@@ -989,12 +989,12 @@ void CVehicle::RemoveVehicleUpgrade(int32 modelId)
     if (pUpgradeInfo->GetIsReplacementUpgrade())
     {
         RemoveReplacementUpgrade(id);
-        if (id == 2)
+        if (id == CAR_WHEEL_RF)
         {
             m_wheelScale = 1.0f;
-            RemoveReplacementUpgrade(5);
-            RemoveReplacementUpgrade(4);
-            RemoveReplacementUpgrade(7);
+            RemoveReplacementUpgrade(CAR_WHEEL_LF);
+            RemoveReplacementUpgrade(CAR_WHEEL_RR);
+            RemoveReplacementUpgrade(CAR_WHEEL_LR);
         }
     }
     else
@@ -2247,7 +2247,7 @@ void CVehicle::RemoveWinch()
     Int32 RopeIndex = CRopes::FindRope((UInt32)(this + 29));
     if (RopeIndex >= 0)
         CRopes::aRopes[RopeIndex].Remove();
-    WinchType = 0;
+    WinchType = WINCHTYPE_NONE;
 }
 
 void CVehicle::ReleasePickedUpEntityWithWinch()

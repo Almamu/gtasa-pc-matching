@@ -8,7 +8,8 @@
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 // PC only: Shutdown unlocks the charset's palette if this is set, but nothing in this build sets it
-static RwUInt8 *unk_c3ef8c;
+// real name unknown: libGTASA's DWARF has a pLockedCharsetPalette (uint32 *) in this file; matched by use in Shutdown (was unk_c3ef8c)
+static RwUInt8 *pLockedCharsetPalette;
 
 static RwUInt8 *pLockedCharsetRaster;
 
@@ -43,9 +44,9 @@ void CCustomRoadsignMgr::Shutdown()
     {
         RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
 
-        if (unk_c3ef8c)
+        if (pLockedCharsetPalette)
         {
-            unk_c3ef8c = NULL;
+            pLockedCharsetPalette = NULL;
             RwRasterUnlockPalette(pCharsetRaster);
         }
 

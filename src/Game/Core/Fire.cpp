@@ -558,7 +558,7 @@ void CFireManager::DestroyAllFxSystems()
 }
 
 // Not in Android's file: gives every burning fire that has lost its effect a new one (CReplay::FinishPlayback calls it)
-void CFireManager::sub_539d50()
+void CFireManager::RecreateFxSystems()
 {
     for (int32 i = 0; i < 60; i++)
     {
@@ -1061,9 +1061,9 @@ void CFireManager::Update()
     }
 }
 
-// FAKEMATCH (#2910): sub_538B20 is written as a free function with its placeholder name: nothing in the exe
+// FAKEMATCH (#2910): ReturnFloatMax is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float sub_538B20()
+float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
 {
     return 3.402823466e+38f;
 }

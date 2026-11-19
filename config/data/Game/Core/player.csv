@@ -10,7 +10,7 @@ address,source,symbol,size,fill
 894288,src/Game/Core/player.cpp,?Process@CPlayerInfo@@QAEXH@Z,92,00
 8942e4,src/Game/Core/player.cpp,?AllocateData@CPlayerPedData@@QAEXXZ,36,00
 8a4b88,src/Game/Core/player.cpp,_$S2,24,00
-8cdf1c,src/Game/Core/player.cpp,?unk_8cdf1c@@3HA,4,00
+8cdf1c,src/Game/Core/player.cpp,?CrossHairCoronaIndex@@3HA,4,00
 8cdf20,src/Game/Core/player.cpp,?bPlayerIsNearCarNodes@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,1,00
 8cdf21,src/Game/Core/player.cpp,?bPlayerHasMoved@?BEH@??Process@CPlayerInfo@@QAEXH@Z@4_NA,7,00
 b9b8f0,src/Game/Core/player.cpp,?message_displayed@?3??WorkOutEnergyFromHunger@CPlayerInfo@@QAEXXZ@4EA,1,00

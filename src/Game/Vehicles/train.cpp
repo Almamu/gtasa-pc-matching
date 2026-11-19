@@ -72,10 +72,10 @@ bool CTrain::GenTrain_Direction;
 UInt32 CTrain::GenTrain_TrainConfig;
 Int32 CTrain::GenTrain_Track;
 
-Int32 NumTrackNodes[4];
-CTrainNode *pTrackNodes[4];
+Int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
+CTrainNode *pTrackNodes[TTYPE_NUMBEROFTHEM];
 float StationDist[6];
-static float TotalLengthOfTrack[4];
+static float TotalLengthOfTrack[TTYPE_NUMBEROFTHEM];
 
 // the same constant as handlingMgr.cpp's, which has its own copy
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
@@ -124,13 +124,13 @@ CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
 
     if (GetModelIndex() == 570)
     {
-        Door[2].Init(1.25f, 0.25f, 4, 2, 16);
-        Door[3].Init(1.25f, 0.25f, 4, 2, 16);
+        Door[FRONT_LEFT_DOOR].Init(1.25f, 0.25f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(1.25f, 0.25f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
     }
     else
     {
-        Door[2].Init(-PI * 0.4f, 0.0f, 4, 2, 16);
-        Door[3].Init(PI * 0.4f, 0.0f, 4, 2, 16);
+        Door[FRONT_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
+        Door[FRONT_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
     }
 
     m_nTrainFlags.bDoorsReady = true;
@@ -142,15 +142,15 @@ CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
     m_nTrainFlags.bIsForcedToSlowDown = true;
     m_nTrainFlags.bHasPassengerCarriages = false;
 
-    m_PassengersMode = 0;
+    m_PassengersMode = EReadyToDisembark;
     m_NumPassengersOnTrain = CGeneral::GetRandomNumber() & 3;
     m_NumPassengersToBoard = (CGeneral::GetRandomNumber() & 3) + 1;
     m_pRandomPedForTrain = NULL;
 
     m_nMaxPassengers = 5;
     m_nDoorTimer = CTimer::GetTimeInMilliseconds();
-    DoorState = 0;
-    TrainType = 0;
+    DoorState = DOORS_CLOSED;
+    TrainType = TTYPE_MAIN;
     PositionOnTrack = 0.0f;
     LinearSpeed = 0.0f;
     SetUsesCollision(true);
@@ -233,32 +233,33 @@ void CTrain::Render()
 void CTrain::InitTrains()
 {
     bDisableRandomTrains = false;
-    GenTrain_Status = 0;
+    GenTrain_Status = TGEN_NOTRAINPENDING;
 
-    if (pTrackNodes[0] == NULL)
-        ReadAndInterpretTrackFile("data\\paths\\tracks.dat", &pTrackNodes[0], &NumTrackNodes[0], &TotalLengthOfTrack[0],
-                                  0);
-    if (pTrackNodes[1] == NULL)
-        ReadAndInterpretTrackFile("data\\paths\\tracks3.dat", &pTrackNodes[1], &NumTrackNodes[1],
-                                  &TotalLengthOfTrack[1], 1);
-    if (pTrackNodes[2] == NULL)
-        ReadAndInterpretTrackFile("data\\paths\\tracks2.dat", &pTrackNodes[2], &NumTrackNodes[2],
-                                  &TotalLengthOfTrack[2], 2);
-    if (pTrackNodes[3] == NULL)
-        ReadAndInterpretTrackFile("data\\paths\\tracks4.dat", &pTrackNodes[3], &NumTrackNodes[3],
-                                  &TotalLengthOfTrack[3], 3);
+    if (pTrackNodes[TTYPE_MAIN] == NULL)
+        ReadAndInterpretTrackFile("data\\paths\\tracks.dat", &pTrackNodes[TTYPE_MAIN], &NumTrackNodes[TTYPE_MAIN],
+                                  &TotalLengthOfTrack[TTYPE_MAIN], TTYPE_MAIN);
+    if (pTrackNodes[TTYPE_SF] == NULL)
+        ReadAndInterpretTrackFile("data\\paths\\tracks3.dat", &pTrackNodes[TTYPE_SF], &NumTrackNodes[TTYPE_SF],
+                                  &TotalLengthOfTrack[TTYPE_SF], TTYPE_SF);
+    if (pTrackNodes[TTYPE_DOCKS] == NULL)
+        ReadAndInterpretTrackFile("data\\paths\\tracks2.dat", &pTrackNodes[TTYPE_DOCKS], &NumTrackNodes[TTYPE_DOCKS],
+                                  &TotalLengthOfTrack[TTYPE_DOCKS], TTYPE_DOCKS);
+    if (pTrackNodes[TTYPE_PARRALLEL_STRETCH] == NULL)
+        ReadAndInterpretTrackFile("data\\paths\\tracks4.dat", &pTrackNodes[TTYPE_PARRALLEL_STRETCH],
+                                  &NumTrackNodes[TTYPE_PARRALLEL_STRETCH], &TotalLengthOfTrack[TTYPE_PARRALLEL_STRETCH],
+                                  TTYPE_PARRALLEL_STRETCH);
 
     for (Int32 St = 0; St < 6; St++)
     {
         Int32 Temp;
         Int32 StationNode = FindClosestTrackNode(aStationCoors[St], &Temp);
-        StationDist[St] = pTrackNodes[0][StationNode].GetLengthFromStart();
+        StationDist[St] = pTrackNodes[TTYPE_MAIN][StationNode].GetLengthFromStart();
     }
 }
 
 void CTrain::Shutdown()
 {
-    for (Int32 C = 0; C < 4; C++)
+    for (Int32 C = 0; C < TTYPE_NUMBEROFTHEM; C++)
     {
         if (pTrackNodes[C])
             delete[] pTrackNodes[C];
@@ -881,16 +882,16 @@ float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 
     switch (iDoorIndex)
     {
-    case 10:
+    case CAR_DOOR_LF:
         f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
         break;
-    case 8:
+    case CAR_DOOR_RF:
         f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
         break;
-    case 11:
+    case CAR_DOOR_LR:
         f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
         break;
-    case 9:
+    case CAR_DOOR_RR:
         f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
         break;
     case 18:
@@ -925,7 +926,8 @@ void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
 
     if (Door[DoorID].IsClosed())
     {
-        RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::ClearAtomicFlagCB, (void *)0x400);
+        RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::ClearAtomicFlagCB,
+                             (void *)VEHICLE_ATOMIC_DONTCULL);
         bClosedAtStart = true;
     }
 
@@ -935,7 +937,8 @@ void CTrain::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, b
     {
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
-            RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)0x400);
+            RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::SetAtomicFlagCB,
+                                 (void *)VEHICLE_ATOMIC_DONTCULL);
             if (pPed)
             {
                 CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
@@ -1023,7 +1026,7 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
     float DistToStation;
 
     *pMaxSpeed = 50.0f;
-    if (TrainType == 0)
+    if (TrainType == TTYPE_MAIN)
     {
     for (Int32 Station = 0; Station < 6; Station++)
     {
@@ -1036,10 +1039,10 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
         {
             DistToStation -= 40.0f;
         }
-        while (DistToStation > TotalLengthOfTrack[0] * 0.5f)
-            DistToStation -= TotalLengthOfTrack[0];
-        while (DistToStation < -TotalLengthOfTrack[0] * 0.5f)
-            DistToStation += TotalLengthOfTrack[0];
+        while (DistToStation > TotalLengthOfTrack[TTYPE_MAIN] * 0.5f)
+            DistToStation -= TotalLengthOfTrack[TTYPE_MAIN];
+        while (DistToStation < -TotalLengthOfTrack[TTYPE_MAIN] * 0.5f)
+            DistToStation += TotalLengthOfTrack[TTYPE_MAIN];
 
         if (m_nTrainFlags.bDirection)
         {
@@ -1926,7 +1929,7 @@ bool CTrain::IsNextStationAllowed(CTrain *pTrain)
     // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3095); with eLevelName the function is 36
     // bytes off
     float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-    if (CStats::GetStatValue(181) + 1.0f >= Level)
+    if (CStats::GetStatValue(CITIES_PASSED) + 1.0f >= Level)
         return true;
     return false;
 }
@@ -1945,7 +1948,7 @@ void CTrain::SkipToNextAllowedStation(CTrain *pTrain)
         // FAKEMATCH (#3324): libGTASA's DWARF declares Level an eLevelName (line 3127), as in IsNextStationAllowed
         // (eLevelName is 144 bytes off)
         float Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-        if (CStats::GetStatValue(181) + 1.0f >= Level)
+        if (CStats::GetStatValue(CITIES_PASSED) + 1.0f >= Level)
             break;
     }
 
@@ -2110,7 +2113,7 @@ void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNode
             (*ppTrackNodes)[Node].SetCoorsX(X);
             (*ppTrackNodes)[Node].SetCoorsY(Y);
             (*ppTrackNodes)[Node].SetCoorsZ(Z);
-            if (TrackType == 0 && Station)
+            if (TrackType == TTYPE_MAIN && Station)
             {
                 aStationCoors[NumStations++] = CVector(X, Y, Z);
             }

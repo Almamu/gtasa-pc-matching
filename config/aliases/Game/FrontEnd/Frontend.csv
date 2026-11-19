@@ -151,8 +151,8 @@ name,label
 ?ms_lodDistScale@CRenderer@@2MA,_ZN9CRenderer15ms_lodDistScaleE
 ?setGamma@CGamma@@QAEXM_N@Z,_CGamma__setGamma
 ?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
-?sub_7305e0@@YAXH@Z,sub_7305e0
-?sub_730740@@YAXH@Z,sub_730740
+?D3DPoolsReleaseTextures@@YAXH@Z,sub_7305e0
+?D3DPoolsReleaseIndexBuffers@@YAXH@Z,sub_730740
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 _AudioEngine,AudioEngine
 _CSettings__SetCurrentVideoMode,CSettings__SetCurrentVideoMode

@@ -77,7 +77,7 @@ name,label
 ?ms_nCurrentScanCode@CWorld@@2GA,_ZN6CWorld19ms_nCurrentScanCodeE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
 ?pEmptyBunchList@CShadows@@2PAUCPolyBunch@@A,unk_c403d8
-?sub_70f9b0@@YA_NXZ,sub_70f9b0
+?AreStencilShadowsEnabled@@YA_NXZ,sub_70f9b0
 _RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
 _RwMatrixRotate,_Z14RwMatrixRotateP11RwMatrixTagPK5RwV3df15RwOpCombineType
 _RwMatrixScale,_Z13RwMatrixScaleP11RwMatrixTagPK5RwV3d15RwOpCombineType

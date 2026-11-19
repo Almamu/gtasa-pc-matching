@@ -104,7 +104,7 @@ extern char gGxtString[];
 // defined in Main.cpp
 void RenderScene();
 // PC only, with no name (in Sprite.cpp's range): whether the camera's raster can take a stencil
-bool sub_70f9b0();
+bool AreStencilShadowsEnabled();
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
 RwRGBA C3dMarkers::m_user3dMarkerColor;
@@ -438,7 +438,8 @@ void CSpecialFX::Render2DFXs()
 }
 
 // PC only, with no name: CReplay::TriggerPlayback ends a camera flash with it
-void sub_721d30()
+// real name unknown: named from what it does: ends CSpecialFX::bSnapShotActive (PC only) (was sub_721d30)
+void EndSnapShot()
 {
     if (CSpecialFX::bSnapShotActive)
     {
@@ -666,7 +667,7 @@ void C3dMarker::DeleteMarkerObject()
 void C3dMarker::Render()
 {
     // PC only, with no name: the alpha used last, which the next marker's is nudged away from
-    static UInt8 unk_8d5e44 = 255;
+    static UInt8 nLastMarkerAlpha = 255; // real name unknown: named from its use in C3dMarker::Render (was unk_8d5e44)
 
     if (m_pRwObject == NULL)
         return;
@@ -729,14 +730,14 @@ void C3dMarker::Render()
         rwColour.alpha = 255;
     }
 
-    if (rwColour.alpha == unk_8d5e44)
+    if (rwColour.alpha == nLastMarkerAlpha)
     {
         if (rwColour.alpha > 127)
             rwColour.alpha--;
         else
             rwColour.alpha++;
     }
-    unk_8d5e44 = rwColour.alpha;
+    nLastMarkerAlpha = rwColour.alpha;
 
     RpMaterialSetColor(m_pMaterial, &rwColour);
 
@@ -1567,7 +1568,7 @@ void CMirrors::BeforeMainRender()
 
         RwRGBA ClearColor = {0, 0, 0, 255};
 
-        if (sub_70f9b0())
+        if (AreStencilShadowsEnabled())
             RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
         else
             RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);

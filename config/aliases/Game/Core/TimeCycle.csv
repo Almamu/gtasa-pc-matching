@@ -89,8 +89,8 @@ name,label
 ?ms_nGameClockMinutes@CClock@@2EA,_ZN6CClock20ms_nGameClockMinutesE
 ?ms_nGameClockSeconds@CClock@@2GA,_ZN6CClock20ms_nGameClockSecondsE
 ?ms_running@CCutsceneMgr@@0_NA,_ZN12CCutsceneMgr10ms_runningE
-?unk_b7cb20@@3FA,unk_b7cb20
-?unk_b7cb24@@3FA,unk_b7cb24
+?CurrentOldWeatherType@@3FA,unk_b7cb20
+?CurrentNewWeatherType@@3FA,unk_b7cb24
 __local_src_Game_Core_TimeCycle_?GreyValuesDuringDay@?GC@??CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z@4PAEA,timeCycleStartMinutes
 __local_src_Game_Core_TimeCycle__$Ed[?m_BelowHorizonGrey@CTimeCycle@@2VCRGBA@@A],nullsub_129
 __local_src_Game_Core_TimeCycle__GAME_ACCELERATION_CONST,unk_b7c494

@@ -1594,9 +1594,11 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
         // TEST_FRICTION_SIDE_LIMIT_DOTPROD (0.1414). MULT's value is Android's; the other two keep their labels, as
         // which of them is DOTPROD isn't known
         static float TEST_FRICTION_SIDE_LIMIT_MULT = 0.05f;
-        static float unk_8cd7c8 = 0.707f;
-        static float unk_8cd7cc = 0.2f;
-        if (CMaths::Abs(fSpeedAlongNormalA) < unk_8cd7c8 * unk_8cd7cc)
+        // real name unknown: one of the two factors of Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD (CPhysical::ApplyFriction) (was unk_8cd7c8)
+        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD_A = 0.707f;
+        // real name unknown: one of the two factors of Android's TEST_FRICTION_SIDE_LIMIT_DOTPROD (CPhysical::ApplyFriction) (was unk_8cd7cc)
+        static float TEST_FRICTION_SIDE_LIMIT_DOTPROD_B = 0.2f;
+        if (CMaths::Abs(fSpeedAlongNormalA) < TEST_FRICTION_SIDE_LIMIT_DOTPROD_A * TEST_FRICTION_SIDE_LIMIT_DOTPROD_B)
             fAdhesiveLimit *= TEST_FRICTION_SIDE_LIMIT_MULT;
 
         CVector vecSpeedAlongSurfaceA = vecSpeedA - colPoint.GetNormal() * fSpeedAlongNormalA;
@@ -1646,7 +1648,7 @@ bool CPhysical::ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPo
 bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
 {
     // first of this function's statics in .data (8cd7d0)
-    static float unk_8cd7d0 = 1.5f;
+    static float PHYSICAL_SHIFT_SPEED_DAMP = 1.5f;
     CColPoint aColPoints[32];
     int32 count = 4;
     CVector vecShiftIncrement;
@@ -1793,9 +1795,9 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
         CVector vec = GetPosition() + vecShiftIncrement;
         SetPosition(vec);
 
-        // PC tests a tweak of its own (unk_8cd7d0, 1.5f, no name in Android) and multiplies by a literal, where
+        // PC tests a tweak of its own (PHYSICAL_SHIFT_SPEED_DAMP, 1.5f, no name in Android) and multiplies by a literal, where
         // Android multiplies by TEST_ADD_SPEED_IN_DIRN_SHIFT (0.008f)
-        if (GetIsTypeVehicle() && unk_8cd7d0 > 0.0f)
+        if (GetIsTypeVehicle() && PHYSICAL_SHIFT_SPEED_DAMP > 0.0f)
         {
             if (vecAveNormal.z < 0.0f)
                 vecAveNormal.z = 0.0f;

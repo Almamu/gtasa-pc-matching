@@ -301,7 +301,7 @@ void CAttractorScanner::AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CP
 {
     const int iEffectType = pEffect->attr.q.m_type;
 
-    if ((CWeather::IsRaining() && iEffectType == 4) || (!CWeather::IsRaining() && iEffectType != 4))
+    if ((CWeather::IsRaining() && iEffectType == QT_SHELTER) || (!CWeather::IsRaining() && iEffectType != QT_SHELTER))
     {
         CVector vEffectPos;
         if (pEntity)
@@ -316,7 +316,7 @@ void CAttractorScanner::AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CP
         if (fDistanceSquared < m_minDistanceSquared[iEffectType])
         {
             float fRadius = -1.0f;
-            if (pEffect->attr.q.m_type == 7)
+            if (pEffect->attr.q.m_type == QT_SCRIPTED)
             {
                 fRadius = CScripted2dEffects::ms_radii[CScripted2dEffects::GetIndex(pEffect)];
                 if (!(fRadius < 0.0f || fDistanceSquared < fRadius * fRadius))
@@ -349,10 +349,10 @@ void CAttractorScanner::GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity 
     pEffect = NULL;
     pEntity = NULL;
 
-    if (m_entities[4])
+    if (m_entities[QT_SHELTER])
     {
-        pEffect = m_effects[4];
-        pEntity = m_entities[4];
+        pEffect = m_effects[QT_SHELTER];
+        pEntity = m_entities[QT_SHELTER];
     }
     else
     {
@@ -464,7 +464,7 @@ void CDecision::SetDefault()
         m_tasks[i] = (CTaskTypes::eTaskType)-1;
 
         int j;
-        for (j = 0; j < 4; j++)
+        for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             m_probs[i][j] = 0;
 
         for (j = 0; j < 2; j++)
@@ -502,7 +502,7 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
 
         if (bIsEmpty)
         {
-            for (int j = 0; j < 4; j++)
+            for (int j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             {
                 if (m_probs[i][j] > 0)
                 {
@@ -535,7 +535,7 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
     {
         m_tasks[iEmptySlot] = (CTaskTypes::eTaskType)iTaskType;
         int j;
-        for (j = 0; j < 4; j++)
+        for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             m_probs[iEmptySlot][j] = (uint8)pProbs[j];
         for (j = 0; j < 2; j++)
             m_bools[iEmptySlot][j] = pBools[j];
@@ -550,7 +550,7 @@ void CDecision::From(const CDecision &src)
         m_tasks[i] = src.m_tasks[i];
 
         int j;
-        for (j = 0; j < 4; j++)
+        for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             m_probs[i][j] = src.m_probs[i][j];
 
         for (j = 0; j < 2; j++)

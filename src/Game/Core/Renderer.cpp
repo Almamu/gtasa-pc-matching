@@ -26,6 +26,7 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/occlusion.h"
+#include "../Renderer/specialfx.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/worldscan.h"
 #include "../Renderer/zonecull.h"
@@ -60,7 +61,6 @@ extern int32 PC_Scratch[16384];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
 class CHeli { public: static void SpecialHeliPreRender(); };
-class CMirrors { public: static int32 TypeOfMirror; static void BeforeConstructRenderList(); };
 class CReplay { public: static uint8 Mode; };
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
@@ -107,8 +107,8 @@ static float gfLowLodScaleMinHeight = 80.0f;
 static float gfLowLodScaleMaxHeight = 250.0f;
 static float gfLowLodScaleMax = 2.2f;
 static float gfLodZShift = -100.0f;
-// a const in .rdata, as 1.0f minus it isn't folded (the name is ours)
-static const float gfMinLighting = 0.05f;
+// a const in .rdata, as 1.0f minus it isn't folded (the DWARF's name, Renderer.cpp:1018)
+static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 
 void CRenderer::Init()
 {
@@ -563,7 +563,7 @@ void CRenderer::RenderEverythingBarRoads()
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 
-    if (CGame::currArea == 0)
+    if (CGame::currArea == AREA_MAIN_MAP)
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)140);
 
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
@@ -586,9 +586,10 @@ void CRenderer::RenderEverythingBarRoads()
                 if (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                 {
                     // not from the wheel camera, from first person looking to the side, or while the boat is faded
-                    if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == 14 ||
-                          (TheCamera.Cams[TheCamera.ActiveCam].Mode == 16 && TheCamera.GetLookDirection() != 3 &&
-                           TheCamera.GetLookDirection() != 0) ||
+                    if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_WHEELCAM ||
+                          (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON &&
+                           TheCamera.GetLookDirection() != LOOKING_FORWARD &&
+                           TheCamera.GetLookDirection() != LOOKING_BEHIND) ||
                           CVisibilityPlugins::GetClumpAlpha((RpClump *)pEntity->GetRwObject()) != 255))
                         bUnderwater = true;
                 }
@@ -633,7 +634,7 @@ void CRenderer::RenderFirstPersonVehicle()
 
     bool bDontDrawWindows = false;
     CPlayerPed *pPlayer = CWorld::Players[0].pPed;
-    if (pPlayer->m_WeaponSlots[pPlayer->m_nCurrentWeapon].GetWeaponType() == 28)
+    if (pPlayer->m_WeaponSlots[pPlayer->m_nCurrentWeapon].GetWeaponType() == WEAPONTYPE_MICRO_UZI)
     {
         bDontDrawWindows = true;
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)80);
@@ -690,8 +691,9 @@ inline bool CRenderer::SetupVehiclePedLights(CPhysical *pEntity)
         CVector Temp = pEntity->GetPosition();
         pEntity->m_lightingFromPointLights = 0.0f;
         LightMult = CPointLights::GenerateLightsAffectingObject(&Temp, &pEntity->m_lightingFromPointLights, pEntity);
-        LightMult = CMaths::MultNorm(LightMult,
-                                     gfMinLighting + CMaths::MultNorm(pEntity->GetLightingFromCol(true), 1.0f - gfMinLighting));
+        LightMult = CMaths::MultNorm(LightMult, TEST_BASE_LIGHTING_VAL +
+                                                    CMaths::MultNorm(pEntity->GetLightingFromCol(true),
+                                                                     1.0f - TEST_BASE_LIGHTING_VAL));
     }
 
     CCarFXRenderer::SetFxEnvMapLightMult(LightMult);
@@ -873,14 +875,15 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
                     if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||
                         !((CBike *)FindPlayerVehicle(-1, false))->m_nBikeFlags.bWheelieForCamera)
                     {
-                        if (lastCam == 3)
+                        if (lastCam == LOOKING_FORWARD)
                             return ENTITY_OFFSCREEN;
                         if (pEntity->GetModelIndex() == 432 || pEntity->GetModelIndex() == 437 ||
                             TheCamera.m_bInATunnelAndABigVehicle)
                             return ENTITY_OFFSCREEN;
-                        if (lastCam == 0 && (((CVehicle *)pEntity)->pHandling->mFlags & 0x4000))
+                        if (lastCam == LOOKING_BEHIND &&
+                            (((CVehicle *)pEntity)->pHandling->mFlags & MF_NO_1STPERSON_LOOKBEHIND))
                             return ENTITY_OFFSCREEN;
-                        if (lastCam != 0 || ((CVehicle *)pEntity)->GetBaseVehicleType() != VEHICLE_TYPE_BOAT ||
+                        if (lastCam != LOOKING_BEHIND || ((CVehicle *)pEntity)->GetBaseVehicleType() != VEHICLE_TYPE_BOAT ||
                             pEntity->GetModelIndex() == 453 || pEntity->GetModelIndex() == 454 ||
                             pEntity->GetModelIndex() == 430 || pEntity->GetModelIndex() == 460)
                         {
@@ -893,7 +896,8 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
 
             if (pEntity->GetRwObject() == NULL)
                 return ENTITY_INVISIBLE;
-            if (!pEntity->m_nFlags.bIsVisible && !(CMirrors::TypeOfMirror && pEntity->GetModelIndex() == 0))
+            if (!pEntity->m_nFlags.bIsVisible &&
+                !(CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE && pEntity->GetModelIndex() == 0))
                 return ENTITY_INVISIBLE;
             if (!pEntity->IsInCurrentArea() && pEntity->GetIsTypeVehicle())
                 return ENTITY_INVISIBLE;
@@ -931,7 +935,8 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
     {
         if (pEntity->GetRwObject() == NULL)
             return ENTITY_INVISIBLE;
-        if (!pEntity->m_nFlags.bIsVisible && !(CMirrors::TypeOfMirror && pEntity->GetModelIndex() == 0))
+        if (!pEntity->m_nFlags.bIsVisible &&
+            !(CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE && pEntity->GetModelIndex() == 0))
             return ENTITY_INVISIBLE;
         if (!pEntity->GetIsOnScreen() || pEntity->IsEntityOccluded())
             return ENTITY_OFFSCREEN;
@@ -1422,7 +1427,7 @@ void CRenderer::ConstructRenderList()
     ms_bInTheSky = false;
 
     CPed *pPlayer = FindPlayerPed(-1);
-    if (pPlayer && pPlayer->GetAreaCode() == 0)
+    if (pPlayer && pPlayer->GetAreaCode() == AREA_MAIN_MAP)
     {
         float groundHeight = TheCamera.CalculateGroundHeight(0);
         float buildingHeight = TheCamera.CalculateGroundHeight(2);
@@ -1536,5 +1541,5 @@ void CRenderer::RequestObjectsInDirection(const CVector &posn, float heading, in
     RwMatrixRotate(&matrix, &zAxis, RADTODEG(heading) + 180.0f, rwCOMBINEPOSTCONCAT);
     RwMatrixTranslate(&matrix, &posn, rwCOMBINEPOSTCONCAT);
 
-    RequestObjectsInFrustum(&matrix, 0x20);
+    RequestObjectsInFrustum(&matrix, STRFLAG_LOADSCENE);
 }

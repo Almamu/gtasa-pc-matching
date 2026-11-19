@@ -15,6 +15,20 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
 #include "handlingMgr.h"
 
+// The DWARF's anonymous enum (WaterCreatures.h:37): the index into WaterCreatureManager_c::ms_waterCreatureInfos.
+// Here, not in WaterCreatures.h: there, one more anonymous enum changes Init_overlay.cpp's ReadIniFile (5bccd0)
+enum
+{
+    WC_FISH1,
+    WC_FISH2,
+    WC_FISH3,
+    WC_JELLYFISH1,
+    WC_JELLYFISH2,
+    WC_TURTLE,
+    WC_DOLPHIN,
+    MAX_WATER_CREATURE_MODELS,
+};
+
 WaterCreatureManager_c g_waterCreatureMan;
 
 WaterCreature_c::WaterCreature_c()
@@ -55,9 +69,9 @@ bool8 WaterCreature_c::Init(int32 id, CVector *pos, WaterCreature_c *pLeader, fl
         m_pObject->m_nFlags.bUnderwater = true;
         m_pObject->m_nPhysicalFlags.bDoGravity = false;
         m_pObject->m_nFlags.bUsesCollision = false;
-        m_pObject->ObjectCreatedBy = 5;
+        m_pObject->ObjectCreatedBy = GAME_OBJECT;
 
-        if (id == 3 || id == 4)
+        if (id == WC_JELLYFISH1 || id == WC_JELLYFISH2)
             m_pObject->m_nFlags.bDrawLast = true;
 
         m_id = id;
@@ -214,7 +228,7 @@ void WaterCreature_c::Update(float deltaTime)
                 m_speedBurstLength = CGeneral::GetRandomNumberInRange(2000, 4500);
                 float heading = CGeneral::GetRadianAngleBetweenPoints(vec.x, vec.y, 0.0f, 0.0f);
                 m_targetHeading = CGeneral::LimitRadianAngle(heading);
-                if (m_id == 0 || m_id == 1 || m_id == 2)
+                if (m_id == WC_FISH1 || m_id == WC_FISH2 || m_id == WC_FISH3)
                     m_pObject->SetHeading(m_targetHeading);
             }
         }
@@ -247,7 +261,7 @@ void WaterCreature_c::Update(float deltaTime)
         m_pObject->SetPosition(currPos);
     }
 
-    if (m_id == 3 || m_id == 4)
+    if (m_id == WC_JELLYFISH1 || m_id == WC_JELLYFISH2)
     {
         float waterLevel;
         CVector pos = m_pObject->GetPosition();
@@ -387,15 +401,15 @@ int32 WaterCreatureManager_c::GetRandomWaterCreatureId()
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
 
     if (randNum < 80)
-        return CGeneral::GetRandomNumberInRange(0, 3);
+        return CGeneral::GetRandomNumberInRange(WC_FISH1, WC_JELLYFISH1);
 
     if (randNum < 90)
-        return CGeneral::GetRandomNumberInRange(3, 5);
+        return CGeneral::GetRandomNumberInRange(WC_JELLYFISH1, WC_TURTLE);
 
     if (randNum < 97)
-        return 5;
+        return WC_TURTLE;
 
-    return 6;
+    return WC_DOLPHIN;
 }
 
 bool8 WaterCreatureManager_c::CanAddWaterCreatureAtPos(int32 id, CVector pos)

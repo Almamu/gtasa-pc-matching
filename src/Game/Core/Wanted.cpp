@@ -48,7 +48,7 @@ void CWanted::Initialise()
     m_WantedLevelBeforeParole = WANTED_CLEAN;
     m_nCopsBeatingSuspect = 0;
 
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         m_pCopsInPursuit[i] = NULL;
     }
@@ -90,8 +90,8 @@ void CWanted::Update()
     }
     else if (m_bTimeCounting)
     {
-        CStats::SetNewRecordStat(51, current_chase_time);
-        CStats::SetStatValue(52, current_chase_time);
+        CStats::SetNewRecordStat(LONGEST_CHASE_TIME, current_chase_time);
+        CStats::SetStatValue(LAST_CHASE_TIME, current_chase_time);
         m_bTimeCounting = false;
     }
 
@@ -106,7 +106,7 @@ void CWanted::Update()
         bool bInCountrySide =
             CWeather::WeatherRegion == WEATHER_REGION_DEFAULT || CWeather::WeatherRegion == WEATHER_REGION_DESERT;
 
-        if ((GetWantedLevel() <= WANTED_LEVEL1 || (bInCountrySide && CGame::currArea == 0)) &&
+        if ((GetWantedLevel() <= WANTED_LEVEL1 || (bInCountrySide && CGame::currArea == AREA_MAIN_MAP)) &&
             (FindPlayerVehicle(-1, false) == NULL ||
              (!FindPlayerVehicle(-1, false)->IsLawEnforcementVehicle() &&
               FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
@@ -139,7 +139,7 @@ void CWanted::Update()
         uint8 bEmptySlot = false;
         uint8 bHoleInList = false;
 
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
         {
             if (m_pCopsInPursuit[i])
             {
@@ -163,12 +163,12 @@ void CWanted::Update()
         {
             printf("CopPursuit pointer list messed up: re-sorting\n");
             bool bNothingMoved = true;
-            for (i = 0; i < 10; i++)
+            for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
             {
                 if (m_pCopsInPursuit[i] == NULL)
                 {
                     uint8 j;
-                    for (j = i; j < 10; j++)
+                    for (j = i; j < MAX_COPS_IN_PURSUIT; j++)
                     {
                         if (m_pCopsInPursuit[j])
                         {
@@ -253,7 +253,7 @@ void CWanted::UpdateWantedLevel()
     else
     {
         if (OldWantedLevel == WANTED_LEVEL1)
-            CStats::IncrementStat(132, 1.0f);
+            CStats::IncrementStat(WANTED_STARS_EVADED, 1.0f);
         m_WantedLevel = WANTED_CLEAN;
         m_nMaxCopCarsInPursuit = 0;
         m_nMaxCopsInPursuit = 0;
@@ -477,7 +477,7 @@ Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
 
 void CWanted::ClearQdCrimes()
 {
-    for (Int32 C = 0; C < 16; C++)
+    for (Int32 C = 0; C < MAX_CRIMES_QD; C++)
     {
         CrimesBeingQd[C].CrimeType = CRIME_NONE;
     }
@@ -488,7 +488,7 @@ bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVect
 {
     Int32 C;
 
-    for (C = 0; C < 16; C++)
+    for (C = 0; C < MAX_CRIMES_QD; C++)
     {
         if (CrimesBeingQd[C].CrimeType == ArgCrimeType && CrimesBeingQd[C].CrimeID == ArgCrimeID)
         {
@@ -502,10 +502,10 @@ bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVect
     }
 
     C = 0;
-    while (C < 16 && CrimesBeingQd[C].CrimeType != CRIME_NONE)
+    while (C < MAX_CRIMES_QD && CrimesBeingQd[C].CrimeType != CRIME_NONE)
         C++;
 
-    if (C < 16)
+    if (C < MAX_CRIMES_QD)
     {
         CrimesBeingQd[C].CrimeType = ArgCrimeType;
         CrimesBeingQd[C].CrimeID = ArgCrimeID;
@@ -520,7 +520,7 @@ bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVect
 
 void CWanted::UpdateCrimesQ()
 {
-    for (Int32 C = 0; C < 16; C++)
+    for (Int32 C = 0; C < MAX_CRIMES_QD; C++)
     {
         if (CrimesBeingQd[C].CrimeType != CRIME_NONE)
         {
@@ -550,7 +550,7 @@ void CWanted::ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bP
     if (CCheat::IsCheatActive(CCheat::NOTWANTED_CHEAT))
         return;
 
-    if (CDarkel::Status == 1)
+    if (CDarkel::Status == CDarkel::DARKSTAT_FRENZYONGOING)
         Multiplier = CMaths::Max(0.0f, m_fMultiplier * 0.3f);
     else
         Multiplier = CMaths::Max(0.0f, m_fMultiplier);
@@ -633,9 +633,9 @@ bool CWanted::CanCopJoinPursuit(CCopPed *pCopPed) const
     if (PoliceBackOff())
         return false;
 
-    CCopPed *pCopsInPursuit[10];
+    CCopPed *pCopsInPursuit[MAX_COPS_IN_PURSUIT];
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         pCopsInPursuit[i] = m_pCopsInPursuit[i];
     }
@@ -662,10 +662,10 @@ bool CWanted::CanCopJoinPursuit(CCopPed *pCopPed, const uint8 nMaxCopsInPursuit,
 
 bool CWanted::IsClosestCop(CPed *pPed, const int iClosest) const
 {
-    CCopPed *pCopsInPursuit[10];
+    CCopPed *pCopsInPursuit[MAX_COPS_IN_PURSUIT];
     int i;
     int N = 0;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         if (m_pCopsInPursuit[i])
         {
@@ -674,9 +674,9 @@ bool CWanted::IsClosestCop(CPed *pPed, const int iClosest) const
         }
     }
 
-    CCopPed *pOrderedCops[10];
-    float fDist2[10];
-    for (i = 0; i < 10; i++)
+    CCopPed *pOrderedCops[MAX_COPS_IN_PURSUIT];
+    float fDist2[MAX_COPS_IN_PURSUIT];
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         pOrderedCops[i] = NULL;
         fDist2[i] = FLT_MAX;
@@ -740,7 +740,7 @@ CCopPed *CWanted::ComputePursuitCopToDisplace(CCopPed *pCopPed, CCopPed **ppCops
         fDist2 = 1.0f;
 
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         if (ppCopsInPursuit[i])
         {
@@ -776,7 +776,7 @@ bool CWanted::SetPursuitCop(CCopPed *pCopPed)
     }
 
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         if (m_pCopsInPursuit[i] == NULL)
         {
@@ -797,7 +797,7 @@ void CWanted::RemovePursuitCop(CCopPed *pCopPed)
 void CWanted::RemovePursuitCop(CCopPed *pCopPed, CCopPed **ppCopsInPursuit, uint8 &nCopsInPursuit)
 {
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         CCopPed *p = ppCopsInPursuit[i];
         if (p == pCopPed)
@@ -812,7 +812,7 @@ void CWanted::RemovePursuitCop(CCopPed *pCopPed, CCopPed **ppCopsInPursuit, uint
 bool CWanted::IsInPursuit(CCopPed *pCopPed)
 {
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_COPS_IN_PURSUIT; i++)
     {
         CCopPed *p = m_pCopsInPursuit[i];
         if (p == pCopPed)

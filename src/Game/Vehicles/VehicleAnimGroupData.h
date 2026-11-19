@@ -48,10 +48,10 @@ private:
     int8 m_secondGroup;
     int m_flags;
     int m_specialFlags;
-    float m_criticalBlendTimes[5];
-    float m_processDoorStartTimes[4];
-    float m_processDoorStopTimes[4];
-    CVector m_offsets[7];
+    float m_criticalBlendTimes[MAX_INOUT];
+    float m_processDoorStartTimes[MAX_DOOR_TIMES];
+    float m_processDoorStopTimes[MAX_DOOR_TIMES];
+    CVector m_offsets[MAX_ANIM_OFFSETS];
 
 public:
     // PC's copy (5bd420) zeroes in two loops, the first of them only five door offsets, which leaves the last two alone

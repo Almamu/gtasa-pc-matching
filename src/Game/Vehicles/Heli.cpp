@@ -2,6 +2,7 @@
 #include "Heli.h"
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
@@ -24,6 +25,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
 #include "../Renderer/Shadows.h"
@@ -77,8 +79,8 @@ CHeli::CHeli(int MI, UInt8 CreatedBy)
 
     if (MI == 425)
     {
-        Damage.SetDoorStatus(FRONT_LEFT_DOOR, 0);
-        Door[FRONT_LEFT_DOOR].Init(PI * 0.3f, 0.0f, 3, 1, 16);
+        Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
+        Door[FRONT_LEFT_DOOR].Init(PI * 0.3f, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
     }
 
     m_nSwatOnBoard = 4;
@@ -159,7 +161,7 @@ void CHeli::ProcessControl()
     {
         CPhysical *pSearchLightTarget;
 
-        if (AutoPilot.Mission == 40 &&
+        if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
             !(FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI ||
                                                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE)))
         {
@@ -317,7 +319,7 @@ void CHeli::ProcessControl()
 
                         FireOneInstantHitRound(&Temp, &TargetCoors, 20);
 
-                        AudioEngine.ReportWeaponEvent(145, WEAPONTYPE_M4, this);
+                        AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
 
                         static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
                         if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
@@ -339,7 +341,7 @@ void CHeli::ProcessControl()
         m_LightBrightness = 0.0f;
     }
 
-    if (AutoPilot.Mission == 40)
+    if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR)
     {
         if (m_nSwatOnBoard > 0)
         {
@@ -529,15 +531,15 @@ void CHeli::ProcessFlyingCarStuff()
             }
         }
 
-        if (m_aWheelAngularVelocity[1] > 0.15f * 0.1f && m_aCarNodes[12])
+        if (m_aWheelAngularVelocity[1] > 0.15f * 0.1f && m_aCarNodes[HELI_STATIC_ROTOR])
         {
             float fRotorRadius;
             CMatrix matRotor;
-            matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+            matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
 
             RpAtomic *pRotorAtomic = NULL;
             RpAtomic **ppAtomicData = &pRotorAtomic;
-            RwFrameForAllObjects(m_aCarNodes[12], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
             {
                 fRotorRadius = RpAtomicGetBoundingSphere(pRotorAtomic)->radius;
@@ -552,7 +554,7 @@ void CHeli::ProcessFlyingCarStuff()
                     else if (GetModelIndex() == 425)
                         fRotorImpactMult = 0.5f;
 
-                    if (GetStatus() == STATUS_PLAYER || GetStatus() == 8)
+                    if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE)
                     {
                         DoBladeCollision(matRotor.GetTranslate(), GetMatrix(), -3, fRotorRadius, fRotorImpactMult);
                     }
@@ -570,7 +572,7 @@ void CHeli::ProcessFlyingCarStuff()
             m_aWheelAngularVelocity[1] > 0.0044f)
             bDoRotorWooop = true;
     }
-    else if (pHandling->mFlags & 0x2000000)
+    else if (pHandling->mFlags & MF_IS_HELI)
     {
         m_nVehicleFlags.bEngineOn = false;
 
@@ -589,7 +591,7 @@ void CHeli::ProcessFlyingCarStuff()
             bDoRotorWooop = true;
     }
 
-    if (bDoRotorWooop && m_aCarNodes[12])
+    if (bDoRotorWooop && m_aCarNodes[HELI_STATIC_ROTOR])
     {
         float fMag;
         CVector vecCameraOffset = TheCamera.GetPosition() - GetPosition();
@@ -597,7 +599,7 @@ void CHeli::ProcessFlyingCarStuff()
         if (vecCameraOffset.MagnitudeSqr() < 400.0f && CMaths::Abs(PropRotate - m_aWheelPitchAngles[1]) > 0.5235988f)
         {
             CMatrix rotorMat, tempMat;
-            rotorMat.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+            rotorMat.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
 
             CVector vecRotorRight = rotorMat.GetRight();
             vecRotorRight = Multiply3x3(GetMatrix(), vecRotorRight);
@@ -607,7 +609,7 @@ void CHeli::ProcessFlyingCarStuff()
 
             if (CMaths::Abs(DotProduct(vecCameraOffset, vecRotorRight)) > 0.95f)
             {
-                m_VehicleAudioEntity.AddAudioEvent(94, 0.0f);
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_HELI_BLADE, 0.0f);
                 PropRotate = m_aWheelPitchAngles[1];
             }
         }
@@ -647,7 +649,7 @@ void CHeli::PreRender()
                 fHeight -= ratio * m_fSuspensionLength[i];
 
             if (fHeight > m_aWheelSuspensionHeights[i] ||
-                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & 0x20000)))
+                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & HF_HYDRAULICS_INSTALLED)))
                 m_aWheelSuspensionHeights[i] = fHeight;
             else
                 m_aWheelSuspensionHeights[i] += (fHeight - m_aWheelSuspensionHeights[i]) * 0.75f;
@@ -655,10 +657,10 @@ void CHeli::PreRender()
     }
 
     int nWheelOptions = 1;
-    UpdateWheelMatrix(4, nWheelOptions);
-    UpdateWheelMatrix(7, nWheelOptions);
-    UpdateWheelMatrix(2, nWheelOptions);
-    UpdateWheelMatrix(5, nWheelOptions);
+    UpdateWheelMatrix(CAR_WHEEL_RR, nWheelOptions);
+    UpdateWheelMatrix(CAR_WHEEL_LR, nWheelOptions);
+    UpdateWheelMatrix(CAR_WHEEL_RF, nWheelOptions);
+    UpdateWheelMatrix(CAR_WHEEL_LF, nWheelOptions);
 
     if (GetModelIndex() != 465 && GetModelIndex() != 501)
     {
@@ -684,36 +686,36 @@ void CHeli::PreRender()
     while (m_fRearRotorAngle > 2.0f * PI)
         m_fRearRotorAngle -= 2.0f * PI;
 
-    if (m_aCarNodes[12])
+    if (m_aCarNodes[HELI_STATIC_ROTOR])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[12]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateZ(m_fMainRotorAngle);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    if (m_aCarNodes[13])
+    if (m_aCarNodes[HELI_MOVING_ROTOR])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[13]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_MOVING_ROTOR]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateZ(m_fMainRotorAngle);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    if (m_aCarNodes[14])
+    if (m_aCarNodes[HELI_STATIC_ROTOR2])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[14]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR2]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateX(m_fRearRotorAngle);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    if (m_aCarNodes[15])
+    if (m_aCarNodes[HELI_MOVING_ROTOR2])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[15]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_MOVING_ROTOR2]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateX(m_fRearRotorAngle);
         matrix.Translate(posn);
@@ -737,33 +739,33 @@ void CHeli::Render()
         RpAtomic *pRotorAtomic = NULL;
         RpAtomic **ppAtomicData = &pRotorAtomic;
 
-        if (m_aCarNodes[12])
+        if (m_aCarNodes[HELI_STATIC_ROTOR])
         {
-            RwFrameForAllObjects(m_aCarNodes[12], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha1);
         }
 
         pRotorAtomic = NULL;
-        if (m_aCarNodes[14])
+        if (m_aCarNodes[HELI_STATIC_ROTOR2])
         {
-            RwFrameForAllObjects(m_aCarNodes[14], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha1);
         }
 
         pRotorAtomic = NULL;
-        if (m_aCarNodes[13])
+        if (m_aCarNodes[HELI_MOVING_ROTOR])
         {
-            RwFrameForAllObjects(m_aCarNodes[13], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha2);
         }
 
         pRotorAtomic = NULL;
-        if (m_aCarNodes[15])
+        if (m_aCarNodes[HELI_MOVING_ROTOR2])
         {
-            RwFrameForAllObjects(m_aCarNodes[15], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha2);
         }
@@ -875,10 +877,10 @@ void CHeli::UpdateHelis()
         {
             if (pHelis[C]->m_nPhysicalFlags.bRenderScorched || pHelis[C]->m_nVehicleFlags.bIsDrowning)
             {
-                pHelis[C]->AutoPilot.Mission = 42;
+                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
                 pHelis[C] = NULL;
             }
-            else if (pHelis[C]->AutoPilot.Mission == 42 &&
+            else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
                      CMaths::Abs((FindPlayerCoors(-1) - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
             {
                 CWorld::Remove(pHelis[C]);
@@ -891,7 +893,7 @@ void CHeli::UpdateHelis()
     Allowed = ReqNumHelis;
     for (int32 C = 0; C < 2; C++)
     {
-        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != 42)
+        if (pHelis[C] && pHelis[C]->AutoPilot.Mission != CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER)
         {
             if (Allowed > 0)
             {
@@ -899,7 +901,7 @@ void CHeli::UpdateHelis()
             }
             else
             {
-                pHelis[C]->AutoPilot.Mission = 42;
+                pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
                 pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = 100.0f;
             }
         }
@@ -943,9 +945,9 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     Int8 PotentialHeliNumber;  // unused
 
     if (bNewsHeli)
-        pNewHeli = new CHeli(488, 4);
+        pNewHeli = new CHeli(488, PERMANENT_VEHICLE);
     else
-        pNewHeli = new CHeli(497, 4);
+        pNewHeli = new CHeli(497, PERMANENT_VEHICLE);
 
     Coors = pTargetPed->GetPosition();
 
@@ -987,13 +989,13 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
 
     if (bNewsHeli)
     {
-        pNewHeli->AutoPilot.Mission = 41;
+        pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR;
         pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed(-1);
         pNewHeli->AutoPilot.CruiseSpeed = 35;
     }
     else
     {
-        pNewHeli->AutoPilot.Mission = 40;
+        pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR;
         pNewHeli->AutoPilot.CruiseSpeed = 70;
     }
 
@@ -1296,7 +1298,7 @@ bool CHeli::SendDownSwat()
             if (CRopes::RegisterRope((UInt32)this + m_nSwatOnBoard - 1, 8, vecHeliPosition, false, 0, false, NULL,
                                      20000) >= 0)
             {
-                pPed = CPopulation::AddPed(PEDTYPE_COP, 3, vecHeliPosition, true);
+                pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
 
                 CTaskComplexSequence *pTask = new CTaskComplexSequence();
                 pTask->AddTask(new CTaskComplexUseSwatRope((UInt32)this + m_nSwatOnBoard - 1, this));
@@ -1342,7 +1344,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (GetStatus() != STATUS_PLAYER && AutoPilot.Mission != 58 && GetModelIndex() != 465 && GetModelIndex() != 501)
     {
-        AutoPilot.Mission = 58;
+        AutoPilot.Mission = CAutoPilot::MISSION_HELI_CRASH_AND_BURN;
         m_nHealth = 0.0f;
         return;
     }
@@ -1351,7 +1353,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(125, CGeneral::GetRandomNumber() % 6000 + 4000);
+        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
     if (GetModelIndex() == 488)
@@ -1371,7 +1373,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nPhysicalFlags.bRenderScorched = true;
     m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     Damage.FuckCarCompletely(false);
 
@@ -1388,12 +1390,12 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
-        SpawnFlyingComponent(5, 1);
+        SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         RpAtomic *pCurrentAtomic = NULL;
         RpAtomic **ppAtomicData = &pCurrentAtomic;
 
-        RwFrameForAllObjects(m_aCarNodes[5], GetCurrentAtomicObjectCB, ppAtomicData);
+        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
         if (pCurrentAtomic)
             RpAtomicSetFlags(pCurrentAtomic, 0);
     }
@@ -1407,7 +1409,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     KillPedsInVehicle();
 
     m_nVehicleFlags.bEngineOn = false;
-    OverrideLights = 0;
+    OverrideLights = NO_CAR_LIGHT_OVERRIDE;
     m_nVehicleFlags.bLightsOn = false;
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;

@@ -2,6 +2,7 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -15,10 +16,6 @@ public:
                                   CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                   bool bReturnAllCollisions);
 };
-
-// Android has the literal 1.0f, but this isn't fOne
-// real name unknown: this file's own copy of BILLS_EXTENSION_LIMIT, which Android reads here (was unk_8717d4)
-const float MTRUCK_BILLS_EXTENSION_LIMIT = 1.0f;
 
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;
@@ -68,14 +65,17 @@ void CMonsterTruck::PreRender()
     CVector wheelPosn, posn;
 
     pModelInfo->GetWheelPosn(0, posn, false);
-    SetTransmissionRotation(m_aCarNodes[19], m_aWheelSuspensionHeights[0], m_aWheelSuspensionHeights[2], posn, true);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[0],
+                            m_aWheelSuspensionHeights[2], posn, true);
 
     pModelInfo->GetWheelPosn(1, posn, false);
-    SetTransmissionRotation(m_aCarNodes[20], m_aWheelSuspensionHeights[1], m_aWheelSuspensionHeights[3], posn, false);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
+                            m_aWheelSuspensionHeights[3], posn, false);
 
-    if (GetModelIndex() == 406 && m_aCarNodes[22])
+    if (GetModelIndex() == 406 && m_aCarNodes[TRUCK_MISC_A])
     {
-        SetComponentRotation(m_aCarNodes[22], 0, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
+        SetComponentRotation(m_aCarNodes[TRUCK_MISC_A], ROT_AXIS_X, DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics,
+                             true);
     }
 }
 
@@ -116,18 +116,19 @@ void CMonsterTruck::SetupSuspensionLines()
         else
             vecDiskDepth.x = 1.0f;
 
-        pColData->m_pDiskArray[i].Set(m_fWheelRadius, posn, vecDiskDepth, m_fWheelRadius * 0.6f, 60, 13, 255);
+        pColData->m_pDiskArray[i].Set(m_fWheelRadius, posn, vecDiskDepth, m_fWheelRadius * 0.6f, SURFACE_TYPE_WHEELBASE,
+                                      COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
         switch (i)
         {
         case 1:
-            pColData->m_pDiskArray[i].m_data.m_nPieceType = 15;
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_REARLEFTWHEEL;
             break;
         case 2:
-            pColData->m_pDiskArray[i].m_data.m_nPieceType = 14;
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_FRONTRIGHTWHEEL;
             break;
         case 3:
-            pColData->m_pDiskArray[i].m_data.m_nPieceType = 16;
+            pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_REARRIGHTWHEEL;
             break;
         }
 
@@ -265,7 +266,9 @@ void CMonsterTruck::ProcessSuspension()
             aWheelSpeeds[i] -= m_aGroundPhysicalPtrs[i]->GetSpeed(m_aGroundOffsets[i]);
         }
 
-        if (m_aWheelRatios[i] < MTRUCK_BILLS_EXTENSION_LIMIT && m_aWheelColPoints[i].GetNormal().z > 0.35f)
+        // Automobile.h's static const, which this unit keeps a copy of (8717d4); Android has it at every wheel-ratio
+        // test and store, but the others here are cl's shared 1.0f, so they stay literals
+        if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[i].GetNormal().z > 0.35f)
         {
             aWheelDirections[i] = -m_aWheelColPoints[i].GetNormal();
         }
