@@ -91,7 +91,7 @@ void CAEAudioEnvironment::GetPositionRelativeToCamera(CVector *pRelativePosition
             break;
 
         default:
-            CPlayerPed *pPlayer = FindPlayerPed(-1);
+            CPlayerPed *pPlayer = FindPlayerPed();
             if (!pPlayer)
             {
                 fDistToPlayer = AE_MIN_MIKE_DIST_TO_PLAYER;

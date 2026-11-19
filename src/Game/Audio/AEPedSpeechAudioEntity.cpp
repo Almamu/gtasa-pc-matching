@@ -485,13 +485,13 @@ Bool8 CAEPedSpeechAudioEntity::RequestPlayerConversation(CPed *pPed)
     if (pPed->m_PedSpeechAudioEntity.IsSpeechDisabled())
         return false;
 
-    if (!FindPlayerPed(-1))
+    if (!FindPlayerPed())
         return false;
 
-    if (FindPlayerPed(-1)->m_PedSpeechAudioEntity.IsSpeechDisabled())
+    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabled())
         return false;
 
-    if (FindPlayerPed(-1)->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
+    if (FindPlayerPed()->m_PedSpeechAudioEntity.IsSpeechDisabledForScriptedSpeech())
         return false;
 
     if (s_bPedConversationHappening)
@@ -819,7 +819,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     Int16 nNumGangMembers;
     Int16 i;
 
-    pPlayerPed = FindPlayerPed(-1);
+    pPlayerPed = FindPlayerPed();
     if (!pPlayerPed)
         return MOOD_CR;
 
@@ -829,7 +829,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
         bWellDressed = false;
 
     bGangBanging = false;
-    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup]
+    nNumGangMembers = CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                           .GetGroupMembership()
                           ->CountMembersExcludingLeader();
     if (nNumGangMembers > 1)
@@ -839,7 +839,7 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     else if (nNumGangMembers == 1)
     {
         CPedGroupMembership *pMembership =
-            CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
+            CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership();
         for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             CPed *pMember = pMembership->GetMember(i);

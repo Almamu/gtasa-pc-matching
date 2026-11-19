@@ -115,7 +115,7 @@ CVehicle *CAEAudioUtility::FindVehicleOfPlayer()
     CPed *pPlayerPed;
 
     pVehicle = FindPlayerVehicle(CWorld::PlayerInFocus, true);
-    pPlayerPed = FindPlayerPed(-1);
+    pPlayerPed = FindPlayerPed();
 
     if (!pVehicle && pPlayerPed && pPlayerPed->m_pAttachToEntity)
     {
