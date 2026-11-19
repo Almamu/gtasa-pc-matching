@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 884740,src/RenderWare/driver/d3d9/d3d9device.c,_rcsid,192,00
+8e2418,src/RenderWare/driver/d3d9/d3d9device.c,_AmbientSaturated,248,00
 8e2510,src/RenderWare/driver/d3d9/d3d9device.c,??_C@_04KBPJ@D3D9?$AA@,8,00

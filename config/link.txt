@@ -23904,7 +23904,6 @@ rdata/00875130_a__IdRenderwareRw36activeRwsdkWorldPipeP2Bapipew_c.asm
 rdata/008751d8_a____IdRenderwareRw36activeRwsdkWorldPipeP2D3d9D3d.asm
 rdata/00875298_a__IdRenderwareRw36ac.asm
 rdata/00875370_a____IdRenderwareDevR.asm
-rdata/008753d0_D3D9IdentityMatrix.asm
 rdata/00875410_g_Targets.asm
 rdata/00882c00_a____IdRenderwareRw_4.asm
 rdata/00882c48_a____IdRenderwareRw_5.asm
