@@ -49,13 +49,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
-// CTaskSimpleGunControl's firing tasks (Android's eFiringTasks)
-enum
-{
-    FTASK_AIM = 0,
-    FTASK_FIRE_RANDOM_BURSTS = 3,
-};
-
 const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
 
 // the squared speed below which a vehicle counts as stopped

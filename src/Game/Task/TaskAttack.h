@@ -432,6 +432,18 @@ enum eGunCommand
     GCOMMAND_END_NOW,
 };
 
+// CTaskSimpleGunControl's firing tasks (the DWARF's TaskAttack.h:410; Android's TaskAttack.h)
+enum eFiringTasks
+{
+    FTASK_AIM,
+    FTASK_FIRE_1_BURST,
+    FTASK_FIRE_1_THEN_AIM,
+    FTASK_FIRE_RANDOM_BURSTS,
+    FTASK_FIRE_CLIP,
+    FTASK_FIRE_CONTINUOUS,
+    FTASK_END,
+};
+
 class CTaskSimpleUseGun : public CTaskSimple
 {
 public:

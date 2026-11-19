@@ -59,18 +59,6 @@
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// Android's TaskAttack.h (each unit that uses it keeps a copy: TaskAttack.cpp says why)
-enum eFiringTasks
-{
-    FTASK_AIM,
-    FTASK_FIRE_1_BURST,
-    FTASK_FIRE_1_THEN_AIM,
-    FTASK_FIRE_RANDOM_BURSTS,
-    FTASK_FIRE_CLIP,
-    FTASK_FIRE_CONTINUOUS,
-    FTASK_END,
-};
-
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
 // CEntitySeekPosCalculatorRadiusAngleOffset instance are the original's (see the comment on the class)
 template <typename T>

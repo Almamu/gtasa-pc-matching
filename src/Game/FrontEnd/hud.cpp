@@ -48,18 +48,16 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
-// its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
-// this build has seven: its BIG_MESSAGE_8 is a row of its own (drawn at the top of the screen), while this build's row 6
-// is its BIG_MESSAGE_7 (value 6 in libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So only
-// NUM_BIG_MESSAGE_ROWS stays a number. Re-measured on main 0bf7cbfbc (stl, 2026-11-19): messages.h with Android's
-// WASTED to BIG_MESSAGE_7 (with or without NUM_BIG_MESSAGE_ROWS) and the copies here, in messages.cpp, gamelogic.cpp
-// and Camera.cpp gone moves Camera.cpp's ProcessArrestCamOne (518500, 5 bytes at +62a) and Process_DW_HeliChaseCam (51a740)
+// Android's next big-message rows after messages.h's four, kept in this file. Android has eight rows where this build
+// has seven: its BIG_MESSAGE_8 is a row of its own (drawn at the top of the screen), while this build's row 6 is its
+// BIG_MESSAGE_7 (value 6 in libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So only
+// NUM_BIG_MESSAGE_ROWS stays a number. Measured on main 6557b10d2 with #3444 (cam, 2026-11-19): messages.h's count reaches
+// Init_overlay.cpp's count-fragile LoadHandlingData (5bd830), which with eFiringTasks in TaskAttack.h keeps its bytes
+// with 2 more rows there (WASTED and 4), not 3 or 5; and Camera.cpp's unit, whose total is balanced against them
+// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 enum
 {
-    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
-    BIG_MESSAGE_4,
-    BIG_MESSAGE_5,
+    BIG_MESSAGE_5 = BIG_MESSAGE_4 + 1,
     BIG_MESSAGE_6,
     BIG_MESSAGE_7,
 };

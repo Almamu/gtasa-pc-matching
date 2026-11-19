@@ -76,18 +76,6 @@
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;
 
-// Android's TaskAttack.h (each unit that uses it keeps a copy: TaskAttack.cpp says why)
-enum eFiringTasks
-{
-    FTASK_AIM,
-    FTASK_FIRE_1_BURST,
-    FTASK_FIRE_1_THEN_AIM,
-    FTASK_FIRE_RANDOM_BURSTS,
-    FTASK_FIRE_CLIP,
-    FTASK_FIRE_CONTINUOUS,
-    FTASK_END,
-};
-
 void CTheScripts::ClearAllSuppressedCarModels()
 {
     for (UInt8 loop = 0; loop < 40; loop++)
