@@ -25,12 +25,6 @@
 #define STAT_FAT 21
 #define STAT_MUSCLE 23
 
-enum ClothesLoadingState
-{
-    LOADING_NOTHING,
-    LOADING_RULES,
-};
-
 uint32 CClothes::ms_clothesRules[600];
 uint32 CClothes::ms_numRuleTags;
 int32 CClothes::ms_clothesImageId;
@@ -133,6 +127,12 @@ int32 GetClothesModelFromName(const char *pName)
 
 void CClothes::LoadClothesFile()
 {
+    // declared here, as libGTASA's DWARF has it (clothes.cpp:253)
+    enum ClothesLoadingState
+    {
+        LOADING_NOTHING,
+        LOADING_RULES,
+    };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
     char whitespace[] = " \t,";
