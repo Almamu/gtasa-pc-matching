@@ -478,7 +478,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             {
                 CVector vecTrainMove = pVehicle->GetMoveSpeed();
                 vecTrainMove.Normalise();
-                m_vecMoveSpeed -= vecTrainMove * DotProduct(vecTrainMove, m_vecMoveSpeed);
+                m_vecMoveSpeed -= vecTrainMove * DotProduct(m_vecMoveSpeed, vecTrainMove);
                 m_vecMoveSpeed += pVehicle->m_vecMoveSpeed * 0.3f;
             }
         }

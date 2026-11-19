@@ -78,12 +78,10 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
-                float fMaxEmittedVolume = m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f;
-                if (fOldEmittedVolume < fMaxEmittedVolume)
+                if (fOldEmittedVolume < m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f)
                 {
-                    float fNewEmittedVolume = fOldEmittedVolume + 2.0f;
-                    pSound->SetEmittedVolume(fNewEmittedVolume < fMaxEmittedVolume ? fNewEmittedVolume
-                                                                                   : fMaxEmittedVolume);
+                    pSound->SetEmittedVolume(
+                        MIN(fOldEmittedVolume + 2.0f, m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f));
                 }
             }
             break;
@@ -105,8 +103,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldRelativeFrequency = pSound->GetRelativeFrequency();
                 if (fOldRelativeFrequency < 0.85f)
                 {
-                    float fNewRelativeFrequency = fOldRelativeFrequency + 0.01f;
-                    pSound->SetRelativeFrequency(fNewRelativeFrequency < 0.85f ? fNewRelativeFrequency : 0.85f);
+                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + 0.01f, 0.85f));
                 }
             }
             break;
@@ -158,8 +155,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldRelativeFrequency = pSound->GetRelativeFrequency();
                     if (fOldRelativeFrequency > 0.85f)
                     {
-                        float fNewRelativeFrequency = fOldRelativeFrequency - 0.15f;
-                        pSound->SetRelativeFrequency(fNewRelativeFrequency > 0.85f ? fNewRelativeFrequency : 0.85f);
+                        pSound->SetRelativeFrequency(MAX(fOldRelativeFrequency - 0.15f, 0.85f));
                     }
                 }
             }
@@ -168,8 +164,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldRelativeFrequency = pSound->GetRelativeFrequency();
                 if (fOldRelativeFrequency < 1.0f)
                 {
-                    float fNewRelativeFrequency = fOldRelativeFrequency + 0.03f;
-                    pSound->SetRelativeFrequency(fNewRelativeFrequency < 1.0f ? fNewRelativeFrequency : 1.0f);
+                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + 0.03f, 1.0f));
                 }
                 if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
                     PlayChainsawStopSound((CPhysical *)pSound->GetpPhysicalEntity());
@@ -193,8 +188,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > 0.0f)
             {
-                float fNewEmittedVolume = fOldEmittedVolume - 2.5f;
-                pSound->SetEmittedVolume(fNewEmittedVolume > 0.0f ? fNewEmittedVolume : 0.0f);
+                pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 2.5f, 0.0f));
             }
             break;
         }
@@ -589,6 +583,8 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fDistance = vRelativePosition.Magnitude();
         fNormalisedDistance = fDistance / (1.25f * fRolloffFactor);
 
+        // FAKEMATCH (#3489): fInverseRolloff, fNearDistance, fNearVolume and fFarDistance aren't in libGTASA's DWARF;
+        // Android divides by fRolloffFactor in place (979 bytes differ with cl)
         float fInverseRolloff = 1.0f / fRolloffFactor;
         float fNearDistance = 5.0f * fInverseRolloff;
 
@@ -683,6 +679,8 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         }
 
         CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, pParentPhysical);
+        // FAKEMATCH (#3489): fTailRolloffFactor isn't in libGTASA's DWARF; Android writes 3.5f * fRolloffFactor at each
+        // use
         float fTailRolloffFactor = fRolloffFactor * 3.5f;
         fNormalisedDistance = vRelativePosition.Magnitude() / fTailRolloffFactor;
         fTailVolume = fEventVolume - 20.0f + CAEAudioEnvironment::GetDistanceAttenuation(fNormalisedDistance);

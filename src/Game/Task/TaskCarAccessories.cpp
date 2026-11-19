@@ -131,12 +131,12 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed *pPed, const int i
 
 bool CTaskComplexGoToCarDoorAndStandStill::IsVehicleInRange(const CPed &ped) const
 {
-    // the vehicle's position is read first, so it's taken before the subtraction (Android has it inline)
-    const CVector &vVeh = m_pTargetVehicle->GetPosition();
-    // FromSubtract where Android has operator-: with the difference, MagnitudeSqr() sums the squares x, y, z where the
-    // original sums z, x, y (docs/symptoms/2026-11-11-1511)
+    // both positions in references and FromSubtract, as libGTASA's DWARF has them (vVehiclePos, vPedPos, an inlined
+    // FromSubtract); Android has operator- inline
+    const CVector &vVehiclePos = m_pTargetVehicle->GetPosition();
+    const CVector &vPedPos = ped.GetPosition();
     CVector vDiff;
-    vDiff.FromSubtract(vVeh, ped.GetPosition());
+    vDiff.FromSubtract(vVehiclePos, vPedPos);
     return vDiff.MagnitudeSqr() < m_fMaxSeekDistance * m_fMaxSeekDistance;
 }
 

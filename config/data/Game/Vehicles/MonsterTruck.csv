@@ -6,3 +6,4 @@ address,source,symbol,size,fill
 8d33b0,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_CAP_RATIOS@?6??ProcessControl@CMonsterTruck@@UAEXXZ@4_NA,4,00
 8d33b4,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_WHEEL_FORCE_MULT@?CA@??ProcessSuspension@CMonsterTruck@@UAEXXZ@4MA,4,00
 8d33b8,src/Game/Vehicles/MonsterTruck.cpp,?MONSTER_TRUCK_WHEEL_DAMAGE_MULT@?CA@??ProcessSuspension@CMonsterTruck@@UAEXXZ@4MA,4,00
+c1cac0,src/Game/Vehicles/MonsterTruck.cpp,_MIN_HORIZONTAL_ACCEL,24,00

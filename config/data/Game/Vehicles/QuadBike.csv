@@ -4,3 +4,4 @@ address,source,symbol,size,fill
 8a1420,src/Game/Vehicles/QuadBike.cpp,??0CQuadBike@@QAE@HE@Z,44,00
 8a144c,src/Game/Vehicles/QuadBike.cpp,?PreRender@CQuadBike@@UAEXXZ,36,00
 8d3450,src/Game/Vehicles/QuadBike.cpp,?bDoQuadDamping@@3_NA,20,00
+c1cb00,src/Game/Vehicles/QuadBike.cpp,_MIN_HORIZONTAL_ACCEL,24,00

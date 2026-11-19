@@ -1,3 +1,3 @@
 address,source,symbol,size,fill
-8848f0,src/RenderWare/driver/d3d9/d3d9rendst.c,__RwD3D9ShadeModeConvTable,248,00
+8848a8,src/RenderWare/driver/d3d9/d3d9rendst.c,_rcsid,320,00
 8e2538,src/RenderWare/driver/d3d9/d3d9rendst.c,?material@?1??RwD3D9SetSurfaceProperties@@9@9,68,00

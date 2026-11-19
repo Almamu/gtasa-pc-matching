@@ -338,55 +338,55 @@ void CDamageManager::FuckCarCompletely(bool bKeepWheels)
 
 int32 CDamageManager::GetCarNodeIndexFromPanel(ePanels PanelIndex)
 {
-    int32 Node = -1;
+    int32 CarNodeIndex = -1;
 
     switch (PanelIndex)
     {
     case FRONT_LEFT_PANEL:
-        Node = CAR_WING_LF;
+        CarNodeIndex = CAR_WING_LF;
         break;
     case FRONT_RIGHT_PANEL:
-        Node = CAR_WING_RF;
+        CarNodeIndex = CAR_WING_RF;
         break;
     case WINDSCREEN_PANEL:
-        Node = CAR_WINDSCREEN;
+        CarNodeIndex = CAR_WINDSCREEN;
         break;
     case FRONT_BUMPER:
-        Node = CAR_BUMPFRONT;
+        CarNodeIndex = CAR_BUMPFRONT;
         break;
     case REAR_BUMPER:
-        Node = CAR_BUMPREAR;
+        CarNodeIndex = CAR_BUMPREAR;
         break;
     }
 
-    return Node;
+    return CarNodeIndex;
 }
 
 int32 CDamageManager::GetCarNodeIndexFromDoor(eDoors DoorIndex)
 {
-    int32 Node = -1;
+    int32 CarNodeIndex = -1;
 
     switch (DoorIndex)
     {
     case BONNET:
-        Node = CAR_BONNET;
+        CarNodeIndex = CAR_BONNET;
         break;
     case BOOT:
-        Node = CAR_BOOT;
+        CarNodeIndex = CAR_BOOT;
         break;
     case FRONT_LEFT_DOOR:
-        Node = CAR_DOOR_LF;
+        CarNodeIndex = CAR_DOOR_LF;
         break;
     case FRONT_RIGHT_DOOR:
-        Node = CAR_DOOR_RF;
+        CarNodeIndex = CAR_DOOR_RF;
         break;
     case REAR_LEFT_DOOR:
-        Node = CAR_DOOR_LR;
+        CarNodeIndex = CAR_DOOR_LR;
         break;
     case REAR_RIGHT_DOOR:
-        Node = CAR_DOOR_RR;
+        CarNodeIndex = CAR_DOOR_RR;
         break;
     }
 
-    return Node;
+    return CarNodeIndex;
 }

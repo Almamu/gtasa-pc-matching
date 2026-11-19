@@ -1,3 +1,6 @@
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84a300-84a3a0, #383); Camera.h first
+// for MIN_HORIZONTAL_ACCEL's place among them
+#include "../Core/Camera.h"
 #include <stdio.h>
 #include <string.h>
 #include "record.h"
@@ -11,9 +14,9 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
 #include "replay.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84a300-84a3a0, #383)
-#include "../Core/Camera.h"
 
+Int32 CVehicleRecording::NumPlayBackFiles;
+CVehicleRecordingStreaming CVehicleRecording::StreamingArray[MAX_RECORDINGS];
 CVehicle *CVehicleRecording::pVehicleForPlayback[MAX_PLAYBACKS];
 UInt8 *CVehicleRecording::pPlaybackBuffer[MAX_PLAYBACKS];
 Int32 CVehicleRecording::PlaybackIndex[MAX_PLAYBACKS];
@@ -26,8 +29,6 @@ bool CVehicleRecording::bPlaybackPaused[MAX_PLAYBACKS];
 bool CVehicleRecording::bUseCarAI[MAX_PLAYBACKS];
 UInt8 CVehicleRecording::DisplayMode[MAX_PLAYBACKS];
 Int32 CVehicleRecording::PlayBackStreamingIndex[MAX_PLAYBACKS];
-CVehicleRecordingStreaming CVehicleRecording::StreamingArray[MAX_RECORDINGS];
-Int32 CVehicleRecording::NumPlayBackFiles;
 
 void CVehicleRecording::InitAtStartOfGame()
 {

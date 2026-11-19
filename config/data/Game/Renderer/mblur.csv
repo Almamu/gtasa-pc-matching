@@ -1,3 +1,4 @@
 address,source,symbol,size,fill
 872974,src/Game/Renderer/mblur.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
 8a5810,src/Game/Renderer/mblur.cpp,_$S2,4,00
+c73c54,src/Game/Renderer/mblur.cpp,?pFrontBuffer@CMBlur@@2PAURwRaster@@A,16,00

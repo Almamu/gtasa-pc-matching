@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (969a48-96a71c)
+#include "../Core/Camera.h"
 #include <stdio.h>
 #include "darkel.h"
 #include "gamelogic.h"

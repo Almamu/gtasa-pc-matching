@@ -1,7 +1,8 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c2b990-c2b9a8)
+#include "../Core/Camera.h"
 #include "door.h"
 #include "Automobile.h"
 #include "Vehicle.h"
-#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"

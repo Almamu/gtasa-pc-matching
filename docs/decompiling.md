@@ -3478,7 +3478,10 @@ in the function's section after its code (8804 references), so they're placed al
   (placed in every build), which with hd57's draft test placed nine tables and nineteen files' own sections; nine
   more RenderWare files have their RCS id. What's left in asm: strings no object defines, the WMF SDK's data, the
   import tables' IAT and delay names, rpmatfx.c's draft section, CollisionPlugin.cpp's table, and the ids of
-  d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60) and stdkey.c.
+  d3d9vertexshaderutils.c (its matrix comes out at +0x58 after the id, the exe has it at +0x60). dat1 (2026-11-19)
+  gave eight more files their ids, stdkey.c's among them. Three of them are the same string: uvanim's param.c,
+  stdkey.c and linear.c all carry hanim's `stdkey.c#27`. data-coverage.py can't locate bytes found three times, so
+  those rows were written by hand, in link order.
 - **Data no file defines** (0xa2094 of `.bss`, most of `.data`'s audio tables) needs its definitions first, in the file
   whose data is around it.
 - **A unit with only data** (Menus.cpp's `aScreens`, as Android and the DWARF have it; AnimManagerData.cpp's tables)

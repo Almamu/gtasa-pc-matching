@@ -613,6 +613,8 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
         {
             CVehicle *pVehicle = (CVehicle *)pEntity;
 
+            // FAKEMATCH (#3487): libGTASA's DWARF has DotProduct's v1 = the normal (inlined at 120, v1 in r8), the
+            // other order; DotProduct(*pvNormal, pVehicle->GetMatrix().GetUp()) is 2 bytes off at +a1 under cl
             if (pOtherEntity && pOtherEntity->GetIsTypeBuilding() && pvNormal &&
                 DotProduct(pVehicle->GetMatrix().GetUp(), *pvNormal) > 0.6f &&
                 pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)

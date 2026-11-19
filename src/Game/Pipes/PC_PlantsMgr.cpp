@@ -775,6 +775,8 @@ bool8 CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo *pModelInfo)
     if (!pColData)
         return false;
 
+    // FAKEMATCH (#3489): numTris (and its zero test) isn't in libGTASA's DWARF; Android sets count from
+    // m_nNoOfTriangles (72 bytes differ)
     int16 numTris = pColData->m_nNoOfTriangles;
     if (numTris == 0)
         return false;

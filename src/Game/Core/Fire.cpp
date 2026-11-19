@@ -73,8 +73,8 @@ CFireManager::~CFireManager()
 
 void CFireManager::Init()
 {
-    for (int32 i = 0; i < 60; i++)
-        m_Fires[i].Initialise();
+    for (int32 FireNum = 0; FireNum < 60; FireNum++)
+        m_Fires[FireNum].Initialise();
 
     m_nMaxGenerationsAllowed = 999999;
 }
@@ -482,8 +482,8 @@ void CFireManager::RemoveAllScriptFires()
 
 void CFireManager::ClearAllScriptFireFlags()
 {
-    for (int32 i = 0; i < 60; i++)
-        m_Fires[i].m_bCreatedByScript = false;
+    for (int32 FireNum = 0; FireNum < 60; FireNum++)
+        m_Fires[FireNum].m_bCreatedByScript = false;
 }
 
 void CFireManager::SetScriptFireAudio(Int16 FireNum, bool bAudioFlag)
