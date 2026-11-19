@@ -11,6 +11,7 @@ address,source,symbol,size,fill
 87287c,src/Game/Renderer/clouds.cpp,__real@3d042108,4,00
 872880,src/Game/Renderer/clouds.cpp,__real@c2b80000,4,00
 8a5788,src/Game/Renderer/clouds.cpp,_$S2,32,00
+8d5370,src/Game/Renderer/clouds.cpp,_BowRed,1068,00
 8d579c,src/Game/Renderer/clouds.cpp,?LTrailIndices@?1??Render@CClouds@@SAXXZ@4PAGA,4,00
 8d57a0,src/Game/Renderer/clouds.cpp,?FluffyCloudsY@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,120,00
 8d5818,src/Game/Renderer/clouds.cpp,?FluffyCloudsX@?DB@??RenderBottomFromHeight@CClouds@@SAXXZ@4PAMA,120,00

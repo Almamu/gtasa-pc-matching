@@ -24185,9 +24185,7 @@ data/008d367c_unk_8d367c.asm
 data/008d3684_unk_8d3684.asm
 data/008d3698_unk_8d3698.asm
 data/008d3938.asm
-data/008d396c.asm
 data/008d3970.asm
-data/008d44f4_carNamesEnd.asm
 data/008d44f8_trainCarriageModels.asm
 data/008d4950_coronasTextureNames.asm
 data/008d5028_unk_8d5028.asm
