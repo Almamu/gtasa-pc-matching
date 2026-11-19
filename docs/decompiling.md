@@ -3455,7 +3455,11 @@ in the function's section after its code (8804 references), so they're placed al
 - **A file's own `.data` is one section**, and its function statics are COMDATs of their own, so a global between two
   functions' statics in the original's `.data` isn't the file's own global: Frontend.cpp's `bBriefHistoryAllowedToUpdate`
   (8cdff9, between `PrintStats`'s statics and `DrawBackground`'s) is `PrintBrief`'s static, which leaves the file's own
-  section to `FrontEndFilenames` (8cdf28).
+  section to `FrontEndFilenames` (8cdf28). Ped.cpp's `bHalveShoulderRotation` and `fWobbleAngleMult` (8d21e0, 8d21f0),
+  after `FLASH_BLEND_MULT`, are `ShoulderBoneRotation`'s and `PreRenderAfterTest`'s statics the same way.
+- **A CVector (or an array of them) built with constants is static data:** cl 13 folds the inline constructor, so
+  `CVector aStdBonePosisions[303] = {CVector(0.0f, 0.0f, 0.0f), ...}` is in `.data` with its values, no `.CRT$XCU`
+  entry, as the original has it (Ped.cpp, 2026-11-19).
 
 A section of the output can drop its `asm/` once every byte of it is placed: then the aliases that only pointed into it
 go, and labels the remaining asm uses (HASP's, the drafts') go to `config/labels/`, as a function's do.

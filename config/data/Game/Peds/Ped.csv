@@ -39,8 +39,11 @@ address,source,symbol,size,fill
 894e9c,src/Game/Peds/Ped.cpp,??0CPed@@QAE@I@Z,100,00
 894f00,src/Game/Peds/Ped.cpp,??1CPed@@UAE@XZ,68,00
 8a4fb0,src/Game/Peds/Ped.cpp,_$S2,24,00
+8d1368,src/Game/Peds/Ped.cpp,?nCloseBlockedLosWaitTime@CPed@@2HA,3700,00
 8d21dc,src/Game/Peds/Ped.cpp,?FLASH_BLEND_MULT@?7??SetGunFlashAlpha@CPed@@QAEX_N@Z@4HA,4,00
+8d21e0,src/Game/Peds/Ped.cpp,?bHalveShoulderRotation@?1??ShoulderBoneRotation@CPed@@SAXPAURpClump@@@Z@4_NA,4,00
 8d21e4,src/Game/Peds/Ped.cpp,?PLAYER_LIGHTING_CHANGE_RATE@?CP@??ProcessEntityCollision@CPed@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4MA,4,00
 8d21e8,src/Game/Peds/Ped.cpp,?yOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,4,00
 8d21ec,src/Game/Peds/Ped.cpp,?zOffset@?CC@??DoFootLanded@CPed@@QAEX_NE@Z@4MA,4,00
+8d21f0,src/Game/Peds/Ped.cpp,?fWobbleAngleMult@?1??PreRenderAfterTest@CPed@@QAEXXZ@4MA,8,00
 c09290,src/Game/Peds/Ped.cpp,_MIN_HORIZONTAL_ACCEL,1432,00

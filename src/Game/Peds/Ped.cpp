@@ -83,7 +83,35 @@
 // Android's DEGTORAD: libGTASA has CanSeeEntity's conversion at one column (Ped.cpp:935)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
+int32 CPed::nCloseBlockedLosWaitTime = 1500;
+int32 CPed::nFarBlockedLosWaitTime = 3000;
 uint16 CPed::m_sGunFlashBlendStart = 10000;
+uint16 CPed::m_sGunFlashBlendOutRate = 10;
+
+// PC's own tweak values, after m_sGunFlashBlendOutRate in this file's .data (Android has the literals)
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1378)
+static float fWindScaleNeck = 0.2f;
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d137c)
+static float fWindScaleClavicles = 0.1f;
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1380)
+static float fWindScaleUpperArms = 0.2f;
+
+float fTempBikeY = 0.7f;
+float fTempBikeZ = 0.65f;
+
+static CVector vecVehicleSeatPosOffset(0.0f, 0.0f, -0.5f);
+CVector vecTestTemp(-1.0f, -1.0f, -1.0f);
+
+CVector aStdBonePosisions[303] = {
+    CVector(0.0f, 0.0f, 0.0f),   CVector(0.0f, 0.0f, 0.0f),   CVector(0.0f, 0.0f, 0.0f),   CVector(0.0f, 0.0f, 0.4f),
+    CVector(0.0f, 0.0f, 0.6f),   CVector(0.0f, 0.0f, 0.7f),   CVector(0.0f, 0.0f, 0.8f),   CVector(0.0f, 0.0f, 0.8f),
+    CVector(0.0f, 0.0f, 0.7f),   CVector(0.1f, 0.0f, 0.6f),   CVector(0.2f, 0.0f, 0.6f),   CVector(0.2f, 0.0f, 0.4f),
+    CVector(0.2f, 0.0f, 0.0f),   CVector(0.2f, 0.0f, 0.0f),   CVector(0.2f, 0.0f, 0.0f),   CVector(-0.1f, 0.0f, 0.6f),
+    CVector(-0.2f, 0.0f, 0.6f),  CVector(-0.2f, 0.0f, 0.4f),  CVector(-0.2f, 0.0f, 0.0f),  CVector(-0.2f, 0.0f, 0.0f),
+    CVector(-0.2f, 0.0f, 0.0f),  CVector(-0.1f, 0.0f, -0.3f), CVector(-0.1f, 0.0f, -0.5f), CVector(-0.1f, 0.0f, -0.9f),
+    CVector(-0.1f, 0.0f, -0.9f), CVector(0.1f, 0.0f, -0.3f),  CVector(0.1f, 0.0f, -0.5f),  CVector(0.1f, 0.0f, -0.9f),
+    CVector(0.1f, 0.0f, -0.9f),  CVector(0.0f, 0.0f, 0.2f),   CVector(0.1f, 0.0f, 0.5f),   CVector(-0.1f, 0.0f, 0.5f),
+};
 
 extern "C" bool8 g_bUsingAnimViewer;  // Core/Main.cpp
 
@@ -94,9 +122,6 @@ public:
     static uint8 Mode;
     static void RecordPedDeleted(CPed *pPed);
 };
-
-// a CVector array has a static initialiser, which the build can't place yet: it's defined with Android's values there
-extern CVector aStdBonePosisions[];
 
 void CPed::Initialise()
 {
@@ -479,12 +504,13 @@ float CPed::GetBikeRidingSkill()
     return fBikeSkill;
 }
 
-// PC only, in this file's .data after aStdBonePosisions: halves the shoulders' x rotation while set
-// real name unknown: named from its use in CPed::ShoulderBoneRotation (was unk_8d21e0)
-static bool bHalveShoulderRotation = true;
-
 void CPed::ShoulderBoneRotation(RpClump *pClump)
 {
+    // PC only: halves the shoulders' x rotation while set. A static of this function: the original has it among the
+    // function statics after this file's .data, between SetGunFlashAlpha's and ProcessEntityCollision's
+    // real name unknown: named from its use in CPed::ShoulderBoneRotation (was unk_8d21e0)
+    static bool bHalveShoulderRotation = true;
+
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
     RwMatrix *pMatrix;
     int32 nBone;
@@ -4285,17 +4311,6 @@ void CPed::PlayFootSteps()
     }
 }
 
-// PC's own tweak values, in this file's .data after m_sGunFlashBlendOutRate (Android has the literals)
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1378)
-static float fWindScaleNeck = 0.2f;
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d137c)
-static float fWindScaleClavicles = 0.1f;
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1380)
-static float fWindScaleUpperArms = 0.2f;
-// and after aStdBonePosisions
-// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d21f0)
-static float fWobbleAngleMult = 5.0f;
-
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance (Android's bVisibleForCamera and three
 // const locals stay, unread). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
@@ -4307,6 +4322,11 @@ static float fWobbleAngleMult = 5.0f;
 // (docs/symptoms/2026-11-13-0426-a-vector-copied-*)
 void CPed::PreRenderAfterTest()
 {
+    // PC's own tweak value. A static of this function: the original has it among the function statics after
+    // DoFootLanded's
+    // real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d21f0)
+    static float fWobbleAngleMult = 5.0f;
+
     if (GetPedIntelligence()->GetTaskSwim())
     {
         GetPedIntelligence()->GetTaskSwim()->ApplyRollAndPitch(this);
