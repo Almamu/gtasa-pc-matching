@@ -1,4 +1,5 @@
 #include "Trailer.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
 #include "../Core/ModelIds.h"
@@ -304,7 +305,7 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     // return where the status test fails, which the tractor's test and the hitch and tow bar's failures jump to
     if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_ABANDONED)
     {
-        SetStatus(10);
+        SetStatus(STATUS_TRAILER);
 
         m_pTowingVehicle = pTractor;
         m_pTowingVehicle->RegisterReference((CEntity **)&m_pTowingVehicle);
@@ -352,7 +353,7 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
             pTractor->UpdateTractorLink(true, false);
         }
 
-        pTractor->m_VehicleAudioEntity.AddAudioEvent(113, 0.0f);
+        pTractor->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAILER_ATTACH, 0.0f);
 
         return true;
     }

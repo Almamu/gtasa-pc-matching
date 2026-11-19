@@ -376,7 +376,7 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         CPed *pPed = pMembership->GetLeader();
         if (pPed && pPed->IsPlayer())
             pPed = NULL;
-        for (int i = 0; !pPed && i < 7; i++)
+        for (int i = 0; !pPed && i < CPedGroupMembership::LEADER; i++)
             pPed = pMembership->GetMember(i);
         if (pPed)
         {
@@ -535,7 +535,8 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
     if (pSource)
     {
         if (pSource->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, 5, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
+                                false);
         else
             g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, -1, NULL, true, 0.25f, 500, 3, false);
     }

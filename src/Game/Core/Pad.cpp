@@ -18,6 +18,11 @@
 // Android's (Pad.cpp:55)
 #define MAX_PADS 2
 
+// Two of CPad::Phase's values, the PS2 pad's set-up steps (libGTASA's DWARF: an anonymous enum, Pad.h:35; Android's
+// Pad.h), as defines: Pad.h is read by count-fragile units, and a define adds no symbol
+#define PAD_PHASE_START 0
+#define PAD_PHASE_END 11
+
 CPad Pads[MAX_PADS];
 
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
@@ -1668,7 +1673,7 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     PCTempMouseControllerState.Clear();
 
     if (bReinit)
-        Phase = 0;
+        Phase = PAD_PHASE_START;
 
     ShakeFreq = 0;
     ShakeDur = 0;
@@ -1996,11 +2001,11 @@ bool ReturnTrue() // real name unknown: named from what it does; nothing calls i
 
 // FAKEMATCH (#2977): IsPhaseEnded and GetAverageWeapon are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
 // nothing in the exe calls them and libGTASA has neither, so their names are invented. The first sits between
-// StopShaking and GetPad and says whether the pad's set-up has reached its last step (11, PAD_PHASE_END in Android's
-// Pad.h); the second, after ResetAverageWeapon, is the average weapon's value.
+// StopShaking and GetPad and says whether the pad's set-up has reached its last step; the second, after
+// ResetAverageWeapon, is the average weapon's value.
 bool CPad::IsPhaseEnded()
 {
-    return Phase == 11 ? true : false;
+    return Phase == PAD_PHASE_END ? true : false;
 }
 
 Int32 CPad::GetAverageWeapon()
