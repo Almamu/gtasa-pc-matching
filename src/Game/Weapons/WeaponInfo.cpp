@@ -95,8 +95,7 @@ int32 CWeaponInfo::GetWeaponReloadTime()
 {
     if (IsWeaponFlagSet(WEAPONINFO_RELOAD))
         return IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) ? 2000 : 1000;
-
-    if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
+    else if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
         return 1000;
 
     // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), and one inlined call per

@@ -53,6 +53,12 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColModel.h"
 
+// FTASK_* values of CTaskSimpleGunControl (Android's TaskAttack.h eFiringTasks; the DWARF's TaskAttack.h:410)
+enum
+{
+    FTASK_AIM,
+};
+
 // Android's PedIntelligence.h declares it with no body and libGTASA has none anywhere (line 1343), so its only user
 // defines it, where its copy is (4b85d0)
 inline CTask *CPedIntelligence::GetTempTaskEventResponse() const
@@ -4298,7 +4304,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent *pEvent, CTask *pTaskActive,
         m_pTaskEventResponse = new CTaskComplexUseClosestFreeScriptedAttractorSprint();
         break;
     case CTaskTypes::TASK_SIMPLE_GUN_CTRL:
-        m_pTaskEventResponse = new CTaskSimpleGunControl(pAcquaintancePed, NULL, NULL, 0 /* FTASK_AIM */, 1, 10000);
+        m_pTaskEventResponse = new CTaskSimpleGunControl(pAcquaintancePed, NULL, NULL, FTASK_AIM, 1, 10000);
         break;
     case CTaskTypes::TASK_COMPLEX_SEQUENCE:
     {

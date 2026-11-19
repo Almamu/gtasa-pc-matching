@@ -329,20 +329,23 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 
             CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
 
-            if (GetTowHitchPos(vecTowHitchPos, true, this) && pTractor->GetTowBarPos(vecTowBarPos, true, this))
-            {
-                vecTowHitchPos -= GetPosition();
-
-                SetPosition(vecTowBarPos - vecTowHitchPos);
-
-                SetMoveSpeed(pTractor->GetMoveSpeed());
-
-                PlaceOnRoadProperly();
-            }
-            else
+            if (!GetTowHitchPos(vecTowHitchPos, true, this))
             {
                 return false;
             }
+
+            if (!pTractor->GetTowBarPos(vecTowBarPos, true, this))
+            {
+                return false;
+            }
+
+            vecTowHitchPos -= GetPosition();
+
+            SetPosition(vecTowBarPos - vecTowHitchPos);
+
+            SetMoveSpeed(pTractor->GetMoveSpeed());
+
+            PlaceOnRoadProperly();
         }
         else
         {

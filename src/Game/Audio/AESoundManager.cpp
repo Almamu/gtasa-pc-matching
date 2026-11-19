@@ -477,8 +477,8 @@ void CAESound::CalculateVolume()
         NormalisedDistance = Distance / NormalisedDistance;
         // FAKEMATCH (#2814): m_EmittedVolume where Android calls GetEmittedVolume() and libGTASA inlines it on this
         // line (743): with the getter, in this order or Android's, the frame grows by 4 (84 bytes off)
-        m_ListenerVolume =CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
-                           CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition) + m_EmittedVolume;
+        m_ListenerVolume = m_EmittedVolume + CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) +
+                           CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition);
     }
 
     m_ListenerVolume -= GetHeadroom();

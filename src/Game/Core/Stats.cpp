@@ -1475,18 +1475,25 @@ void CStats::LoadActionReactionStats()
 
 Int32 CStats::FindMaxNumberOfGroupMembers()
 {
-    float Respect = GetStatValue(RESPECT_TOTAL);
-    if (Respect < 10.0f)
-        return 0;
-    if (Respect < 60.0f)
-        return 2;
-    if (Respect < 160.0f)
-        return 3;
-    if (Respect < 330.0f)
-        return 4;
-    if (Respect < 540.0f)
-        return 5;
-    return Respect < 800.0f ? 6 : 7;
+    float StatVal = GetStatValue(RESPECT_TOTAL);
+    Int32 ReturnVal;
+
+    if (StatVal < 10.0f)
+        ReturnVal = 0;
+    else if (StatVal < 60.0f)
+        ReturnVal = 2;
+    else if (StatVal < 160.0f)
+        ReturnVal = 3;
+    else if (StatVal < 330.0f)
+        ReturnVal = 4;
+    else if (StatVal < 540.0f)
+        ReturnVal = 5;
+    else if (StatVal < 800.0f)
+        ReturnVal = 6;
+    else
+        ReturnVal = 7;
+
+    return ReturnVal;
 }
 
 // PC has no loading screen test and no usingRespectCheat

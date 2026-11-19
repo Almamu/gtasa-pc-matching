@@ -64,7 +64,13 @@ void CGangs::SetGangPedModelOverride(Int16 GangIndex, int8 PedModOverride)
 // the gangs' ped groups start at group 18 (a name isn't in the DWARF)
 uint32 CGangs::ChooseGangPedModel(Int16 GangIndex)
 {
-    if (Gang[GangIndex].PedModelOverride == -1)
+    CGangInfo *pGang;
+    int32 override;
+
+    pGang = &Gang[GangIndex];
+    override = pGang->PedModelOverride;
+
+    if (override == -1)
     {
         CCarCtrl::InitSequence(CPopulation::GetNumPedsInGroup(GangIndex + POPCYCLE_TYPEGROUPS, 0));
         for (Int32 i = 0; i < CPopulation::GetNumPedsInGroup(GangIndex + POPCYCLE_TYPEGROUPS, 0); i++)

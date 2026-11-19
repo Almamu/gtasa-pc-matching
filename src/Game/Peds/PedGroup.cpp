@@ -48,6 +48,16 @@
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
 
+// CEventPlayerCommandToGroup's command types (libGTASA's DWARF: the class's anonymous enum, Events.h:3275) and the
+// attack orders' speech contexts (GlobalSpeechContexts.h:42, our Audio/PC/GlobalSpeechContexts.h has them too), as
+// Android's PedGroup.cpp spells them. File-local #defines: the enum in Events.h moved
+// CTrain::AddNearbyPedAsRandomPassenger's frame, and this unit's 5f8180 has -5..0 of room for declarations (above); a
+// #define adds no symbol (#3400)
+#define GROUP_COMMAND_ATTACK 0
+#define GROUP_COMMAND_GATHER 2
+#define CONTEXT_GLOBAL_ORDER_ATTACK_MANY 147
+#define CONTEXT_GLOBAL_ORDER_ATTACK_SINGLE 148
+
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 
@@ -2036,7 +2046,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponsePlayerCommand(const CEvent &r
     CTaskAllocator *p = NULL;
     switch (iCommandType)
     {
-    case 0:  // GROUP_COMMAND_ATTACK: adding Android's enum to Events.h changes CTrain::AddNearbyPedAsRandomPassenger's frame
+    case GROUP_COMMAND_ATTACK:
         if (pSourcePed)
         {
             int iOtherGroupID = -1;
@@ -2048,7 +2058,7 @@ CTaskAllocator *CGroupEventHandler::ComputeResponsePlayerCommand(const CEvent &r
             p = new CTaskAllocatorPlayerCommandAttack(pSourcePed, iOtherGroupID, pSourcePed->GetPedType());
         }
         break;
-    case 2:  // GROUP_COMMAND_GATHER
+    case GROUP_COMMAND_GATHER:
         p = ComputeResponseGather(rEvent, pPedGroup, pOriginatorPed);
         break;
     default:
@@ -2702,9 +2712,9 @@ void CPedGroup::PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPe
             if (pAttackedPed->GetPedType() != PEDTYPE_GANG2)
             {
                 if (pAttackedPed->GetPedType() >= PEDTYPE_GANG1 && pAttackedPed->GetPedType() <= PEDTYPE_GANG10)
-                    pOriginatorPed->Say(147, 0, 1.0f, false, false, false);
+                    pOriginatorPed->Say(CONTEXT_GLOBAL_ORDER_ATTACK_MANY, 0, 1.0f, false, false, false);
                 else
-                    pOriginatorPed->Say(148, 0, 1.0f, false, false, false);
+                    pOriginatorPed->Say(CONTEXT_GLOBAL_ORDER_ATTACK_SINGLE, 0, 1.0f, false, false, false);
             }
         }
     }

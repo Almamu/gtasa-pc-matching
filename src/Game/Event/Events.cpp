@@ -289,15 +289,15 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
         if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
             pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE)
         {
-            CEventAcquaintancePed *pAcquaintanceEvent = (CEventAcquaintancePed *)pEvent;
-            pAcquaintanceEvent->ComputeResponseTaskType(pPedGroup);
+            CEventAcquaintancePed *pEventAcq = (CEventAcquaintancePed *)pEvent;
+            pEventAcq->ComputeResponseTaskType(pPedGroup);
             if (!CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup]
                      .GetGroupMembership()
                      ->IsMember(pPedWhoInformed))
             {
                 if (pPedWhoInformed->GetCharCreatedBy() != MISSION_CHAR &&
-                    pAcquaintanceEvent->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
-                    pAcquaintanceEvent->GetResponseTaskType() != CTaskTypes::TASK_NONE)
+                    pEventAcq->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
+                    pEventAcq->GetResponseTaskType() != CTaskTypes::TASK_NONE)
                     iTime = 5000;
                 else
                     iTime = 0;
@@ -3129,8 +3129,8 @@ bool CEventVehicleOnFire::AffectsPed(CPed *pPed) const
         return false;
     if (pPed->IsPlayer() || !pPed->IsAlive())
         return false;
-    CPedGroup *pGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pGroup && !pGroup->GetGroupMembership()->IsLeader(pPed) && pPed->m_nPedFlags.bInVehicle)
+    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    if (pPedGroup && !pPedGroup->GetGroupMembership()->IsLeader(pPed) && pPed->m_nPedFlags.bInVehicle)
         return false;
     if (!pPed->m_nPedFlags.bInVehicle &&
         (pPed->GetPosition() - m_pVehicleOnFire->GetPosition()).MagnitudeSqr() > 100.0f)

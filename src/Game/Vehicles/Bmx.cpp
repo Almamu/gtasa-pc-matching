@@ -409,7 +409,7 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
             }
             else
             {
-                m_fCrankAngle = CMaths::Pow(BMX_CRANK_RETURNRATE, CTimer::GetTimeStep()) * m_fCrankAngle;
+                m_fCrankAngle *= CMaths::Pow(BMX_CRANK_RETURNRATE, CTimer::GetTimeStep());
             }
 
             if (CMaths::Abs(RideAnimData.m_fAnimLeanLeft) > 0.05f || CMaths::Abs(RideAnimData.m_fAnimLeanFwd) > 0.05f)

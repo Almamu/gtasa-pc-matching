@@ -6032,7 +6032,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParam
     fFrequency = fMinEngineFrequency + (fRatio * fEngineFrequencyRange);
     fFrequency = fFrequency * (PitchWithHeightAdj + 1.0f);
 
-    UpdateTrainSound(AE_SOUND_TRAIN_ENGINE, m_DummySlot, SND_GENRL_TRAIN_D_TRAIN_ENGINE_SLOW, fFrequency, fVolume);
+    UpdateTrainSound(AE_SOUND_TRAIN_ENGINE, m_DummySlot, AE_TRAIN_ENGINE_SLOW, fFrequency, fVolume);
 }
 
 void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)

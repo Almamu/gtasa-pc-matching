@@ -243,7 +243,7 @@ void CPlayerPed::SetInitialState(bool bReplay)
     m_pAttachToEntity = NULL;
     m_nOriginalWeaponAmmo = 0;
 
-    GetPedIntelligence()->AddTaskSecondaryFacialComplex(new CTaskComplexFacial());
+    m_pPedIntelligence->AddTaskSecondaryFacialComplex(new CTaskComplexFacial());
 
     if (!bReplay)
         TellGroupToStartFollowingPlayer(true, false, true);

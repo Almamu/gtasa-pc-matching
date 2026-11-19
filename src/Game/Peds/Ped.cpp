@@ -2720,12 +2720,12 @@ void CPed::CalculateNewVelocity()
                 fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
 
             if (CMaths::Abs(m_ik.GetSlopeAngle()) > 0.01f)
-                m_ik.SetSlopeAngle(fRate * m_ik.GetSlopeAngle());
+                m_ik.SetSlopeAngle(m_ik.GetSlopeAngle() * fRate);
             else
                 m_ik.SetSlopeAngle(0.0f);
 
             if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
-                m_ik.SetSlopeRollAngle(fRate * m_ik.GetSlopeRollAngle());
+                m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
             else
                 m_ik.SetSlopeRollAngle(0.0f);
         }

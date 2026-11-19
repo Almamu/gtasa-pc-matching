@@ -198,7 +198,13 @@ RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 
 RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic *pAtomic)
 {
-    return ObjPipeline == pAtomic->pipeline;
+    RxPipeline *pPipeline;
+
+    pPipeline = pAtomic->pipeline;
+    if (ObjPipeline == pPipeline)
+        return TRUE;
+
+    return FALSE;
 }
 
 // 0x5D5FE0: PC's D3D9 instancing of a building's vertices, with the prelit colours coming from the night table. Android's
