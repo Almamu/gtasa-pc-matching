@@ -301,7 +301,8 @@ _rxD3D9SkinInstance(RpAtomic *atomic, void *owner, RwResEntry **resEntryPoint, R
    (n, whose address GetDeclaration is given, is never stored there; with n the loop also indexed texCoords where the
    SDK walks a pointer, and the frame came out 4 bytes off), lockedVertexBuffer is cleared with a memset (a zero of
    its own, eax, apart from n's), and the remap clamp reads matrixRemapIndices through skin again after its store.
-   Then 369 -> 0 lines off; the remap pointer's order and the prelight's setup are tagged (#2854) */
+   Then 369 -> 0 lines off; the prelight's setup is tagged (#2854), and the remap pointer's order is the one of its
+   two that gives the SDK object's code (fm8) */
 void
 _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RpHAnimHierarchy *hierarchy,
                               RwUInt32 lockedSinceLastInst)
@@ -430,8 +431,9 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
                 skin->skinSplitData.matrixRemapIndices[0] = 0;
             }
 
-            /* FAKEMATCH (#2854): the SDK object reads the pointer through skin again after the clamp's store; the
-               order of these two assignments is only what VC6 needs */
+            /* The SDK object reads the pointer through skin again after the clamp's store (`mov esi, [edi+30h]`
+               twice), so the local is assigned here and not before the clamp. Of the two orders of these plain
+               assignments only this one gives its code (numNodes first: 18 lines off) */
             matrixRemapIndices = skin->skinSplitData.matrixRemapIndices;
             numNodes = hierarchy->numNodes;
 
@@ -577,8 +579,9 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
      the prelight block writes it, declarationIndex's 2 holds esi across them, and esi was the last free register;
      with the increment after them the add goes through esi (`mov esi, eax; add esi, eax; mov [ebp+8], esi`).
      Every CPU-skinned block has that order: the positions too fill declaration[declarationIndex] from 0 and
-     increment it ahead of their two stream stores (#2971).
-   The invented parts are tagged FAKEMATCH (#2971) where they are. */
+     increment it ahead of their two stream stores (#2971);
+   - (fm8) the CPU normals pick stream 0 and work through vertexStream[stream], as every other declaration block
+     here picks its stream first (#2971). */
 RwBool
 _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHeader, RwBool hasHierarchy)
 {
@@ -903,8 +906,13 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
         /* Normals */
         if (geometryFlags & rpGEOMETRYNORMALS)
         {
-            /* FAKEMATCH (#2971): `stream = 0;` here and the accesses through vertexStream[stream] are invented
-               (through [0] or ->, VC6 folds the positions' stored 12 into the stride) */
+            /* The block picks its stream first and works through vertexStream[stream], as every other declaration
+               block of this function does: the shader branch's normals with the same statements under
+               `stream = (usageFlags & rpD3D9GEOMETRYUSAGE_DYNAMICNORMALS) ? 0 : numStreams - 1;`, its bones under
+               a fixed `stream = numStreams - 1;`, and this branch's prelight and texture coordinates. CPU-skinned
+               normals always go in the dynamic stream, so here the pick is 0. Through [0] or ->, VC6 folds the
+               positions' stored 12 into the stride (59 masked off, #2941/#2964); through [stream] it gives the SDK
+               object's `mov si, ax` and `or word ptr [ebp+0ch], cx`. */
             stream = 0;
 
             declaration[declarationIndex].Stream = (WORD)stream;
