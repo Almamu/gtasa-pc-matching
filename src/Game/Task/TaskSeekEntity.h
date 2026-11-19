@@ -15,13 +15,27 @@ class CPed;
 class CPedGroup;
 class CPointRoute;
 
+// the seek position calculators' types, as their GetSeekType()s return them: the DWARF's anonymous enum
+// (TaskSeekEntity.h:18)
+enum
+{
+    eCEntitySeekPosCalculator,
+    eCEntitySeekPosCalculatorStandard,
+    eCEntitySeekPosCalculatorRadiusAngleOffset,
+    eCEntitySeekPosCalculatorXYOffset,
+    eCEntitySeekPosCalculatorEntitySurface,
+    eCEntitySeekPosCalculatorVehicleId,
+    eCEntitySeekPosCalculatorDriving,
+    eCEntitySeekPosCalculatorFixedPos,
+};
+
 class CEntitySeekPosCalculator
 {
 public:
     CEntitySeekPosCalculator() {}
     ~CEntitySeekPosCalculator() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const {}  // vtable 0
-    static int GetSeekType() { return 0; }
+    static int GetSeekType() { return eCEntitySeekPosCalculator; }
 };
 
 class CEntitySeekPosCalculatorStandard : public CEntitySeekPosCalculator
@@ -33,7 +47,7 @@ public:
     {
         vSeekPos = entity.GetPosition();
     }  // vtable 0
-    static int GetSeekType() { return 1; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorStandard; }
 };
 
 class CEntitySeekPosCalculatorRadiusAngleOffset : public CEntitySeekPosCalculator
@@ -54,7 +68,7 @@ public:
     }
     ~CEntitySeekPosCalculatorRadiusAngleOffset() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 2; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorRadiusAngleOffset; }
 };
 
 class CEntitySeekPosCalculatorXYOffset : public CEntitySeekPosCalculator
@@ -72,7 +86,7 @@ public:
     ~CEntitySeekPosCalculatorXYOffset() {}
     void SetOffset(CVector offset) { m_vOffset = offset; }
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 3; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorXYOffset; }
 };
 
 class CEntitySeekPosCalculatorEntitySurface : public CEntitySeekPosCalculator
@@ -81,7 +95,7 @@ public:
     CEntitySeekPosCalculatorEntitySurface() {}
     ~CEntitySeekPosCalculatorEntitySurface() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 4; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorEntitySurface; }
 };
 
 class CEntitySeekPosCalculatorVehicleId : public CEntitySeekPosCalculator
@@ -95,7 +109,7 @@ public:
     CEntitySeekPosCalculatorVehicleId(int32);
     ~CEntitySeekPosCalculatorVehicleId() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 5; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorVehicleId; }
 };
 
 class CEntitySeekPosCalculatorDriving : public CEntitySeekPosCalculator
@@ -108,7 +122,7 @@ public:
     }
     ~CEntitySeekPosCalculatorDriving() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 6; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorDriving; }
 };
 
 class CEntitySeekPosCalculatorFixedPos : public CEntitySeekPosCalculator
@@ -125,7 +139,7 @@ public:
     }
     ~CEntitySeekPosCalculatorFixedPos() {}
     virtual void ComputeEntitySeekPos(const CPed &ped, const CEntity &entity, CVector &vSeekPos) const;  // vtable 0
-    static int GetSeekType() { return 7; }
+    static int GetSeekType() { return eCEntitySeekPosCalculatorFixedPos; }
 };
 
 
