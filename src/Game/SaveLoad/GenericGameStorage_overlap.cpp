@@ -696,8 +696,9 @@ uint32 CGenericGameStorage::GetCurrentVersionNumber()
 {
     char versionStr[40];
 
-    // PC's version is the key of the build's date and time: __DATE__ and __TIME__ when it was compiled
-    // FAKEMATCH (#775): __DATE__ and __TIME__ written out, as a build today would give today's
+    // PC's version is the key of the build's date and time: the original used __DATE__ and __TIME__, and these literals
+    // are the original build's values (no redefinition of the macros or other system for them; maintainer, #3296,
+    // closing #775)
     sprintf(versionStr, "%s%s", "Apr 28 2005", "10:28:55");
 
     return CKeyGen::GetKey(versionStr);

@@ -23,6 +23,12 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   membership can't be validated either way (maintainer, #3296 item 1).
 - **One-column macros need no tag.** An expression libGTASA's line table puts on one column may be written as a macro
   without a FAKEMATCH tag, as long as the macro's name follows the naming rule above (maintainer, #3296 item 9).
+- **Inline bodies stay with their class.** An inline body lives in its class's own .h or .cpp, never in another file
+  (maintainer, #3045).
+- **Line layout isn't tagged.** Formatting will come from an autoformatter, so a form that differs from the evidence
+  only in how its lines are laid out needs no FAKEMATCH tag (maintainer, #3296, #3437).
+- **Live code over dead pads.** Live code that does a pad's job is preferred to a dead pad, as long as it adds no noise
+  (maintainer, #2726).
 
 ## Claiming work
 

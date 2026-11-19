@@ -302,8 +302,9 @@ OSErr StartQuickTime()
 }
 
 // the movie in the file at the path, and its first sound track's media
-// FAKEMATCH (#2827): every error leaves through one `bail:` return. QuickTime is PC only, so libGTASA has nothing for
-// this function and only the bytes back the gotos. The original's `mov eax, 0FFFFF827h` is a variable's 32-bit def, not
+// Every error leaves through one `bail:` return, the error idiom of Apple's QuickTime sample code, so most likely the
+// original's (maintainer, #3296, closing #2827). QuickTime is PC only, so libGTASA has nothing for this function. The
+// original's `mov eax, 0FFFFF827h` is a variable's 32-bit def, not
 // a returned constant (`mov ax`, #2568), so invalidTrack shares its return with other defs; with all four failures on
 // that return, cl splits it per def before colouring, so FSpGetFInfo's and OpenMovieFile's results stay in eax,
 // NewMovieFromFile's leaves through the 16-bit `mov ax, si`, and esi's save stays after the early tests (#2597). The
