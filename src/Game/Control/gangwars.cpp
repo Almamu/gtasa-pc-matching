@@ -670,19 +670,19 @@ void CGangWars::StartDefensiveGangWar()
         switch (Gang1)
         {
         case 0:
-            CRadar::SetBlipSprite(RadarBlip, 59);  // RADAR_SPRITE_GANG_P
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_P);
             break;
         case 2:
-            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_Y);
             break;
         case 3:
-            CRadar::SetBlipSprite(RadarBlip, 58);  // RADAR_SPRITE_GANG_B
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_B);
             break;
         case 4:
-            CRadar::SetBlipSprite(RadarBlip, 60);  // RADAR_SPRITE_GANG_Y
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_GANG_Y);
             break;
         default:
-            CRadar::SetBlipSprite(RadarBlip, 19);  // RADAR_SPRITE_ENEMYATTACK
+            CRadar::SetBlipSprite(RadarBlip, RADAR_SPRITE_ENEMYATTACK);
             break;
         }
 

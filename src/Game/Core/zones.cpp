@@ -78,7 +78,7 @@ void CTheZones::InitZonesPopulationSettings()
         ZoneInfoArray[C].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[C].DealerStrength = 0;
         memset(ZoneInfoArray[C].aGangStrengths, 0, 10);
-        ZoneInfoArray[C].RadarMode = 0;
+        ZoneInfoArray[C].RadarMode = RADARMODE_OFF;
         ZoneInfoArray[C].bNoCops = false;
     }
 }
