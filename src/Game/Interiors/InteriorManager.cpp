@@ -278,13 +278,6 @@ void InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t *pInteriorE
     }
 }
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
 int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 maxSize)
 {
     int16 numNearEntities = -1;

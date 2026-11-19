@@ -955,13 +955,6 @@ void CFileLoader::LoadCarGenerator(CFileCarGenerator *pFileCarGen, int32 level)
     }
 }
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
 CEntity *CFileLoader::LoadObjectInstance(CFileObjectInstance *pObject, const char *pName)
 {
     CBaseModelInfo *pModel = CModelInfo::GetModelInfo(pObject->instanceIndex);

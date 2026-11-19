@@ -706,16 +706,6 @@ CStencilShadowEdge *pStencilShadowEdges;
 CVector *pointIn;
 CVector *pointOut;
 
-// Android's CVector member; its copy (70f890) is at the head of this file's run
-// FAKEMATCH (#3051): libGTASA declares it in Vector.h (line 77) with no body anywhere; defined here, not in the class's
-// header, likely to steer the header's symbol counts
-inline void CVector::FromCross(const CVector &a, const CVector &b)
-{
-    x = a.y * b.z - a.z * b.y;
-    y = a.z * b.x - a.x * b.z;
-    z = a.x * b.y - a.y * b.x;
-}
-
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
 // real name unknown: named from what it does (PC only): adds or takes out a silhouette edge (was sub_70fa70)

@@ -71,13 +71,6 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
 // FAKEMATCH (#2103): Android declares it in door.h without a body, and this file emits PC's copy (6a0590); the body
 // is here, behind the declaration, as an in-class body costs more header symbols in the count-fragile files that
 // read door.h (Stats.cpp, shopping.cpp, Init_overlay.cpp) (copies2)

@@ -42,10 +42,10 @@
 #include "General.h"
 #include "ModelIds.h"
 
-// Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
-// `CTimer::GetTimeInMilliseconds() + AE_PS_CALL_IT_QUITS_GAP` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
-// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117); defined here, likely to steer the header's symbol
-// counts
+// Android's, from Vector.h.
+// FAKEMATCH (#3051): libGTASA has this body in Vector.h (line 117). There it's 7 more symbols ahead of AudioEngine in
+// AEPoliceScannerAudioEntity.cpp's unit, whose FinishedPlayingScannerDialogue (4e6c30) keeps its two loads' registers
+// only with -3 to +5 or +34 to +45 there (2026-11-19, inl), and FromCross's in-class body already takes 2 of them
 inline CVector operator*(const CVector &v1, const CVector &v2)
 {
     return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
@@ -81,20 +81,6 @@ static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
 static const float POOL_BALL_POCKET_WIDTH = 0.06f;
 static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
 static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
-
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
-// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
-// counts
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
-}
 
 CPhysical::CPhysical()
 {
