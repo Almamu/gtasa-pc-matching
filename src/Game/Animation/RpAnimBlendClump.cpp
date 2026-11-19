@@ -30,14 +30,14 @@ static void FrameFindByNameCBskin(AnimBlendFrameData *pFrameData, void *pData)
 
     if (animName)
     {
-        if (!_stricmp((const char *)pData, animName))
+        if (!CGeneral::faststricmp((const char *)pData, animName))
             pFrameDataFound = pFrameData;
     }
 }
 
 static void FrameFindByNameCBnonskin(AnimBlendFrameData *pFrameData, void *pData)
 {
-    if (!_stricmp((const char *)pData, GetFrameNodeName(pFrameData->pFrame)))
+    if (!CGeneral::faststricmp((const char *)pData, GetFrameNodeName(pFrameData->pFrame)))
         pFrameDataFound = pFrameData;
 }
 
@@ -237,7 +237,7 @@ void RpAnimBlendClumpInit(RpClump *pClump)
 
 bool RpAnimBlendClumpIsInitialized(RpClump *pClump)
 {
-    return RPANIMBLENDCLUMPDATAPTR(pClump) && RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfFrames() != 0;
+    return RPANIMBLENDCLUMPDATAPTR(pClump) && RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfBones() != 0;
 }
 
 CAnimBlendAssociation *RpAnimBlendClumpAddAssociation(RpClump *pClump, CAnimBlendAssociation *pAssociation,

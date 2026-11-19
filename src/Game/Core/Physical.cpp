@@ -1800,7 +1800,7 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
         {
             if (vecAveNormal.z < 0.0f)
                 vecAveNormal.z = 0.0f;
-            m_vecMoveSpeed += vecAveNormal * 0.008f * CTimer::GetTimeStep();
+            m_vecMoveSpeed += 0.008f * vecAveNormal * CTimer::GetTimeStep();
         }
 
         return true;
@@ -2037,6 +2037,8 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     CColPoint tempColPt;
     tempColPt.SetNormal(vecColNormal);
 
+    // FAKEMATCH (#3473): libGTASA's DWARF inlines CColPoint::SetPosition once (5523), after the if, as Android writes
+    // it (`vecColPt = *pVecColPos;` in this arm); that form is 6 bytes off at +39
     if (pVecColPos)
         tempColPt.SetPosition(*pVecColPos);
     else
@@ -3642,8 +3644,10 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                 // box's size (max - min), not its centre (an original slip, unconfirmed)
                                 CMatrix matInv;
                                 CVector vecCentre =
-                                    CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMax() -
-                                    CModelInfo::GetBoundingBox(pEntity->m_nModelIndex).GetBoundBoxMin();
+                                    CModelInfo::GetModelInfo(pEntity->m_nModelIndex)
+                                        ->GetBoundingBox()
+                                        .GetBoundBoxMax() -
+                                    CModelInfo::GetModelInfo(pEntity->m_nModelIndex)->GetBoundingBox().GetBoundBoxMin();
                                 vecCentre = pPhysical->GetMatrix() * vecCentre;
                                 if (GetPosition().z > vecCentre.z)
                                     ((CObject *)pEntity)
@@ -3670,8 +3674,8 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                             {
                                 CMatrix matInv;
                                 CVector vecCentre =
-                                    CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMax() -
-                                    CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMin();
+                                    CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundingBox().GetBoundBoxMax() -
+                                    CModelInfo::GetModelInfo(m_nModelIndex)->GetBoundingBox().GetBoundBoxMin();
                                 vecCentre = GetMatrix() * vecCentre;
                                 if (vecCentre.z < pEntity->GetPosition().z)
                                     ((CObject *)this)

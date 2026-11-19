@@ -1704,7 +1704,7 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
 {
     CVector vel = pB->m_vecCentre - pA->m_vecCentre;
     CVector *v = &vel;
-    float v2 = DotProduct(vel, vel);
+    float v2 = vel.MagnitudeSqr();
     CVector V[3], n, pip, a = pA->m_vecCentre;
     float r = pA->m_fRadius;
 
@@ -1713,7 +1713,7 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
     DecompressTranslationVector(V[0], pVerts[pP->m_nIndex1]);
     if (CMaths::Abs(pdtp) > r)
     {
-        pip = a - r * n;
+        pip = a - n * r;
         CVector d = V[0] - pip;
         float t = DotProduct(d, n);
         if (t > 0.0f)
@@ -1725,7 +1725,7 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
     }
     else
     {
-        pip = a - pdtp * n;
+        pip = a - n * pdtp;
     }
     DecompressTranslationVector(V[1], pVerts[pP->m_nIndex2]);
     DecompressTranslationVector(V[2], pVerts[pP->m_nIndex3]);
@@ -1803,7 +1803,7 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     if (fMagnitudeSqr < fDistanceSqr && fMagnitude < sphereA.m_fRadius)
     {
         vec.Normalise();
-        colPoint.SetPosition(sphereA.m_vecCentre - fMagnitude * vec);
+        colPoint.SetPosition(sphereA.m_vecCentre - vec * fMagnitude);
         colPoint.SetNormal(vec);
         colPoint.SetDataA(sphereA.m_data);
         colPoint.SetDataB(sphereB.m_data);
@@ -1990,9 +1990,8 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         return true;
     return false;
 }
-// c squares the centre and the start as dot products of themselves (MagnitudeSqr, as Android has it, keeps the start on
-// the x87 stack and copies the centre and radius to the frame, where the original does the reverse). fMagSqr gives the
-// frame its extra float, and the negated test the original's test ah, 1
+// c squares the centre and the start with MagnitudeSqr (libGTASA's DWARF inlines it twice on that line, 1968) and the
+// radius with CMaths::Sqr. fMagSqr gives the frame its extra float, and the negated test the original's test ah, 1
 bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
@@ -2011,7 +2010,7 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 
     float b = -2.0f * fDistance;
     float fMagSqr = CMaths::Sqr(fMagnitude);
-    float c = DotProduct(sphere.m_vecCentre, sphere.m_vecCentre) + DotProduct(line.m_vecStart, line.m_vecStart) -
+    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
               2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);
     float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)

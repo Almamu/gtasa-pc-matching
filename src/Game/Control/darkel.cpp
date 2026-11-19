@@ -318,7 +318,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     if (PlayerNo == 0 && !CWorld::Players[PlayerNo].pPed->m_nPedFlags.bInVehicle)
         CGangWars::AddKillToProvocation(pKilledPed->GetPedType());
 
-    if (pKilledPed->GetPedType() >= PEDTYPE_DEALER)
+    if (pKilledPed->m_nPedType >= PEDTYPE_DEALER)
         CPopCycle::PlayerKilledADealer();
 }
 

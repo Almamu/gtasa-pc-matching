@@ -28,7 +28,7 @@ void CPtrNodeDoubleLink::operator delete(void *pVoid)
 
 void CPtrListSingleLink::Flush()
 {
-    CPtrNodeSingleLink *pNode = GetHeadPtr();
+    CPtrNodeSingleLink *pNode = (CPtrNodeSingleLink *)m_pHead;
     while (pNode)
     {
         CPtrNodeSingleLink *pOldNode = pNode;
@@ -40,7 +40,7 @@ void CPtrListSingleLink::Flush()
 
 void CPtrListDoubleLink::Flush()
 {
-    CPtrNodeDoubleLink *pNode = GetHeadPtr();
+    CPtrNodeDoubleLink *pNode = (CPtrNodeDoubleLink *)m_pHead;
     while (pNode)
     {
         CPtrNodeDoubleLink *pOldNode = pNode;

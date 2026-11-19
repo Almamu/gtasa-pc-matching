@@ -5508,7 +5508,8 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
             return false;
         if (pVehicle->pDriver && pVehicle->pDriver->GetCharCreatedBy() == MISSION_CHAR)
             return false;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() ==
+            CARRATING_BIG)
             return false;
 
         if (!bGoingAgainstTraffic)
@@ -5521,7 +5522,8 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
         if (pVehicle->IsLawEnforcementVehicle())
             return false;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() ==
+            CARRATING_BIG)
             return false;
         if (pVehicle->pDriver && pVehicle->pDriver->GetPedType() == PEDTYPE_CRIMINAL)
             return false;
@@ -5549,7 +5551,8 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle *pVehicle, CNodeAddress VeryOldN
 
         if (pVehicle->IsLawEnforcementVehicle())
             return false;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->m_inList == CARRATING_BIG)
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex()))->GetVehicleList() ==
+            CARRATING_BIG)
             return false;
         if (pVehicle->pDriver && pVehicle->pDriver->GetPedType() == PEDTYPE_CRIMINAL)
             return false;
@@ -8205,8 +8208,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle *pVehicle, float *pSteer
     if (StopCarIfNodesAreInvalid(pVehicle))
         return;
 
-    CarDirX = pVehicle->m_pMat->GetForward().x;
-    CarDirY = pVehicle->m_pMat->GetForward().y;
+    CarDirX = pVehicle->GetMatrix().GetForward().x;
+    CarDirY = pVehicle->GetMatrix().GetForward().y;
     Length = CMaths::Sqrt(CarDirX * CarDirX + CarDirY * CarDirY);
     if (Length != 0.0f)
     {
@@ -8653,15 +8656,11 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle *pVehicle, float 
 
         // find the link between the old and the new node
         Link = 0;
-        while (true)
-        {
-            if (ThePaths
-                    .pAdjacentNodes[pVehicle->AutoPilot.OldNode.GetRegion()]
-                                   [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link] ==
-                pVehicle->AutoPilot.NewNode)
-                break;
+        while (ThePaths
+                   .pAdjacentNodes[pVehicle->AutoPilot.OldNode.GetRegion()]
+                                  [ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + Link] !=
+               pVehicle->AutoPilot.NewNode)
             Link++;
-        }
 
         pVehicle->AutoPilot.NewLink =
             ThePaths.pAdjacentLinks[pVehicle->AutoPilot.OldNode.GetRegion()]

@@ -6065,6 +6065,8 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     if (bPlayer)
         GetAccelAndBrake(VehicleParams);
 
+    // FAKEMATCH (#3473): libGTASA's DWARF has no CMaths::Min here (the vmin's rows, 8984-8985, have no inlined call);
+    // Android's `fAngle = 1.0f - DotProduct(...);` then `fAngle = MIN(fAngle, 1.0f);` is 474 bytes off, one MIN() 498
     fAngle =
         CMaths::Min(1.0f - DotProduct(VehicleParams.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f)), 1.0f);
 

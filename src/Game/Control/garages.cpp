@@ -214,7 +214,7 @@ Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, flo
 
 void CGarage::InitDoorsAtStart()
 {
-    SetState(GSTATE_CLOSED);
+    State = GSTATE_CLOSED;
     TimeOfNextEvent = 0;
 
     Flags.bDeActivated = false;
@@ -264,7 +264,7 @@ void CGarage::InitDoorsAtStart()
     case GARAGE_CLOSE_WHEN_EMPTY:
     case GARAGE_HIDEOUT_SEVENTEEN:
     case GARAGE_HIDEOUT_EIGHTEEN:
-        SetState(GSTATE_CLOSED);
+        State = GSTATE_CLOSED;
         Openness = 0.0f;
         break;
     case GARAGE_BOMBSHOP1:
@@ -286,7 +286,7 @@ Int16 CGarages::FindGarageIndex(char *pName)
 {
     for (Int16 C = 0; C < NumGarages; C++)
     {
-        if (!CGeneral::faststricmp(pName, aGarages[C].Name))
+        if (!_stricmp(pName, aGarages[C].Name))
             return C;
     }
     return -1;
@@ -746,7 +746,7 @@ void CGarage::PlayerArrestedOrDied()
     case GARAGE_BOMBSHOP3:
     case GARAGE_RESPRAY:
     case GARAGE_CRUSHER:
-        switch (GetState())
+        switch (State)
         {
         case GSTATE_CLOSED:
         case GSTATE_CLOSING:
@@ -1415,7 +1415,7 @@ bool CGarages::IsPointInAGarageCameraZone(CVector Coors)
 
 float CGarages::FindDoorHeightForMI(UInt32 MI)
 {
-    return CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMax.z -
+    return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z -
            CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - 0.1f;
 }
 

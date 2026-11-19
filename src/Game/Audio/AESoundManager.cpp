@@ -800,6 +800,8 @@ void CAESoundManager::Service()
             {
                 if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].m_SoundReference == -1)
                 {
+                    // FAKEMATCH (#3473): libGTASA's DWARF has SetSoundReference inlined only at 1083 and 1315, not
+                    // here; Android's member store is 5 bytes off at +143
                     m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].SetSoundReference(
                         m_PrioritisedSoundList[i]);
                     m_VirtuallyPlayingSoundList[m_PrioritisedSoundList[i]].SetPhysicallyPlaying(TRUE);
