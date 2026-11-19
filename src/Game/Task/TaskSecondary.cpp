@@ -261,7 +261,8 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
         }
     }
 
-    if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CHAT))
+    CAnimBlendAssociation *pChatAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CHAT);
+    if (pChatAnim)
     {
         CAnimBlendAssociation *pAnim =
             RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_FACIAL_TALKING);
@@ -270,24 +271,32 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
         if (!pAnim)
             return new CTaskSimpleFacial(7, 0);
     }
-    else if (m_talkingLastFrame && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+    else
     {
-        m_talkingLastFrame = false;
-        return new CTaskSimplePause(5000);
-    }
-    else if (m_request != -1)
-    {
-        bool bNewTask = true;
-        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL &&
-            ((CTaskSimpleFacial *)m_pSubTask)->GetFacialType() == m_request)
+        if (m_talkingLastFrame)
         {
-            ((CTaskSimpleFacial *)m_pSubTask)->m_timer.Set(CTimer::GetTimeInMilliseconds(), m_requestTime);
-            bNewTask = false;
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            {
+                m_talkingLastFrame = false;
+                return new CTaskSimplePause(5000);
+            }
         }
-        int request = m_request;
-        m_request = -1;
-        if (bNewTask)
-            return new CTaskSimpleFacial(request, m_requestTime);
+        if (m_request != -1)
+        {
+            bool bNewTask = true;
+            if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL)
+            {
+                if (((CTaskSimpleFacial *)m_pSubTask)->GetFacialType() == m_request)
+                {
+                    ((CTaskSimpleFacial *)m_pSubTask)->m_timer.Set(CTimer::GetTimeInMilliseconds(), m_requestTime);
+                    bNewTask = false;
+                }
+            }
+            int request = m_request;
+            m_request = -1;
+            if (bNewTask)
+                return new CTaskSimpleFacial(request, m_requestTime);
+        }
     }
 
     return m_pSubTask;
@@ -1087,13 +1096,14 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
 CTaskSimpleDuck::CTaskSimpleDuck(uint8 nDuckControlType, uint16 nLengthOfDuck, int16 nShotWhizzingCounter)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_bIsAborting(false),
-      m_bNeedToSetDuckFlag(true),
-      m_bIsInControl(true),
-      m_vecMoveCommand(0.0f, 0.0f)
+    : CTaskSimple()
 {
+    m_bIsFinished = false;
+    m_bIsAborting = false;
+    m_bNeedToSetDuckFlag = true;
+    m_bIsInControl = true;
+    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+
     m_nCountDownFrames = 0xff;
     m_nDuckControlType = nDuckControlType;
     m_nStartTime = CTimer::GetTimeInMilliseconds();
