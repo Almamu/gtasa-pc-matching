@@ -3669,7 +3669,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         gbFOVZoomPlaneSpotter = CGeneral::GetRandomTrueFalse();
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     src = planeSpotterLocation;
 
@@ -3871,7 +3871,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     static float planeCamDistForward = 10.0f;
     static float planeCamDistSide = 30.0f;
@@ -4004,7 +4004,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
             randSign2 = -1.0f;
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     static float planeCamDistForward2 = 30.0f;
     static float planeCamDistSide2 = 30.0f;
@@ -4117,7 +4117,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     static float fwd1 = 15.0f;
     static float up1 = 5.0f;
@@ -9480,7 +9480,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     if (!gbExitCam[camId])
     {
@@ -9889,7 +9889,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     if (gbExitCam[camId])
         return false;
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     // the macro's outer brackets are what schedules the lerps' stores as the original does (6 bytes without them)
     src = CVector(UNK_MACRO_51A740(pS->heliMoveFrom.x, pS->heliMoveTo.x, t),
@@ -10184,7 +10184,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
     static float toOtherScale = 1.0f;
     CVector goingFrom = persistantLampPostPosBirdy[1];
