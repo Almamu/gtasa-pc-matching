@@ -2755,7 +2755,7 @@ bool CCam::ProcessArrestCamOne()
             if (bGotCameraPos)
             {
                 if (pStoredCopPed)
-                    pStoredCopPed->RegisterReference((CEntity **)&pStoredCopPed);
+                    REGISTER_REFERENCE(pStoredCopPed, (CEntity **)&pStoredCopPed);
 
                 nUsingWhichCamera = aTryArrestCamList[nTryCam];
 
@@ -11235,7 +11235,7 @@ void CCamera::CamControl()
     {
         if (pTargetEntity) pTargetEntity->CleanUpOldReference(&pTargetEntity);
         pTargetEntity=CWorld::Players[CWorld::PlayerInFocus].pPed;
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
     }
 
 
@@ -12346,7 +12346,7 @@ void CCamera::CamControl()
          Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
          if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-         Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+         REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
          Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
          Cams[ActiveCam].m_bCamLookingAtVector=false;
@@ -12749,7 +12749,7 @@ void CCamera::CamControl()
                  Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
                  if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-                 Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+                 REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
                  Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
                  Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
@@ -12890,7 +12890,7 @@ void CCamera::CamControl()
              Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
              if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-             Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+             REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
              Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
              Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
@@ -12908,7 +12908,7 @@ void CCamera::CamControl()
     {
         if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
         Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-        Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+        REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     }
 
     if( Cams[ActiveCam].Mode==CCam::MODE_FLYBY || ( pTargetEntity->GetIsTypePed() &&
@@ -13009,17 +13009,17 @@ void CCamera::Process()
     if (pTargetEntity == NULL)
     {
         pTargetEntity = FindPlayerPed();
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
     }
     if (Cams[ActiveCam].CamTargetEntity == NULL)
     {
         Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-        Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+        REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     }
     if (Cams[(ActiveCam + 1) % 2].CamTargetEntity == NULL)
     {
         Cams[(ActiveCam + 1) % 2].CamTargetEntity = pTargetEntity;
-        Cams[(ActiveCam + 1) % 2].CamTargetEntity->RegisterReference(&Cams[(ActiveCam + 1) % 2].CamTargetEntity);
+        REGISTER_REFERENCE(Cams[(ActiveCam + 1) % 2].CamTargetEntity, &Cams[(ActiveCam + 1) % 2].CamTargetEntity);
     }
 
     CamControl();

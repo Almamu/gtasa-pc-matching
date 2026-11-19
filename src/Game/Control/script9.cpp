@@ -81,7 +81,7 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity *pEntity, const int iM
     m_iMoveState = PEDMOVE_RUN;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
@@ -90,7 +90,7 @@ CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity()
 {
     if (m_pEntity)
     {
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
