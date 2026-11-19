@@ -25,6 +25,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
 #include "../Core/Camera.h"
 
+// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
+// AEFrontendAudioEntity.cpp keeps a copy too)
+#define SOUND_REQUEST_UPDATES 0x4
+
 enum
 {
     AE_COLLISION_SURFACE_FIRST_SOUND_ID,
@@ -282,7 +286,7 @@ void CAECollisionAudioEntity::ReportGlassCollisionEvent(tAudioEvent AudioEvent, 
         ScratchSound.SetRelativeFrequency(0.0f);
         ScratchSound.SetClientVariable(CTimer::GetTimeInMilliseconds() + PlayDelayMs);
         ScratchSound.SetAudioEvent(AudioEvent);
-        ScratchSound.SetEnvironment(4);
+        ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     }
 
     AESoundManager.RequestNewSound(&ScratchSound);
@@ -349,8 +353,8 @@ void CAECollisionAudioEntity::Reset()
 
             m_CollisionSoundList[CollisionIndex].pEntityA = NULL;
             m_CollisionSoundList[CollisionIndex].pEntityB = NULL;
-            m_CollisionSoundList[CollisionIndex].SurfaceA = 195;
-            m_CollisionSoundList[CollisionIndex].SurfaceB = 195;
+            m_CollisionSoundList[CollisionIndex].SurfaceA = AE_SURFACE_TYPE_LAST;
+            m_CollisionSoundList[CollisionIndex].SurfaceB = AE_SURFACE_TYPE_LAST;
             m_CollisionSoundList[CollisionIndex].pSound = NULL;
 
             m_CollisionSoundList[CollisionIndex].SoundStatus = COLLISION_SOUND_INACTIVE;
@@ -364,7 +368,7 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     switch (pSound->GetAudioEvent())
     {
-    case 128:
+    case AUDIO_EVENT_GLASS_HIT_GROUND_SLOW:
         if (PlayTime >= 0)
         {
             if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
@@ -396,8 +400,8 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 {
                     m_CollisionSoundList[CollisionIndex].pEntityA = NULL;
                     m_CollisionSoundList[CollisionIndex].pEntityB = NULL;
-                    m_CollisionSoundList[CollisionIndex].SurfaceA = 195;
-                    m_CollisionSoundList[CollisionIndex].SurfaceB = 195;
+                    m_CollisionSoundList[CollisionIndex].SurfaceA = AE_SURFACE_TYPE_LAST;
+                    m_CollisionSoundList[CollisionIndex].SurfaceB = AE_SURFACE_TYPE_LAST;
                     m_CollisionSoundList[CollisionIndex].pSound = NULL;
 
                     m_CollisionSoundList[CollisionIndex].SoundStatus = COLLISION_SOUND_INACTIVE;
@@ -511,21 +515,23 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
     float fVolume;
     CAESound newSound;
 
-    if (HitSurface >= 195)
+    if (HitSurface >= AE_SURFACE_TYPE_LAST)
         return;
 
-    fVolume = m_pAudioEventVolumes[117];
+    fVolume = m_pAudioEventVolumes[AUDIO_EVENT_BULLET_HIT];
 
-    if (HitSurface == 62)
+    if (HitSurface == SURFACE_TYPE_PED)
     {
         do
-            SoundID = CAEAudioUtility::GetRandomNumberInRange(7, 9);
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L, SND_GENRL_BULLET_HITS_BULPED3L);
         while (SoundID == m_nLastBulletHitSoundID);
     }
     else if (g_surfaceInfos.IsAudioWater(HitSurface))
     {
         do
-            SoundID = CAEAudioUtility::GetRandomNumberInRange(16, 18);
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULWAT01, SND_GENRL_BULLET_HITS_BULWAT03);
         while (SoundID == m_nLastBulletHitSoundID);
         fVolume += 6.0f;
         fRolloff = 2.0f;
@@ -533,7 +539,8 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
     else if (g_surfaceInfos.IsAudioWood(HitSurface))
     {
         do
-            SoundID = CAEAudioUtility::GetRandomNumberInRange(19, 21);
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULWOD1L, SND_GENRL_BULLET_HITS_BULWOD3L);
         while (SoundID == m_nLastBulletHitSoundID);
     }
     else if (g_surfaceInfos.IsAudioMetal(HitSurface))
@@ -541,13 +548,15 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
         if (CAEAudioUtility::ResolveProbability((90.0f - fAngleOfIncidence) / 180.0f))
         {
             do
-                SoundID = CAEAudioUtility::GetRandomNumberInRange(10, 12);
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULRMT1L,
+                                                                  SND_GENRL_BULLET_HITS_BULRMT3L);
             while (SoundID == m_nLastBulletHitSoundID);
         }
         else
         {
             do
-                SoundID = CAEAudioUtility::GetRandomNumberInRange(4, 6);
+                SoundID = CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULIMT1L,
+                                                                  SND_GENRL_BULLET_HITS_BULIMT3L);
             while (SoundID == m_nLastBulletHitSoundID);
         }
     }
@@ -555,19 +564,22 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
              g_surfaceInfos.IsAudioTile(HitSurface))
     {
         do
-            SoundID = CAEAudioUtility::GetRandomNumberInRange(13, 15);
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULWAL1L, SND_GENRL_BULLET_HITS_BULWAL3L);
         while (SoundID == m_nLastBulletHitSoundID);
     }
     else
     {
         do
-            SoundID = CAEAudioUtility::GetRandomNumberInRange(1, 3);
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULDIR01, SND_GENRL_BULLET_HITS_BULDIR03);
         while (SoundID == m_nLastBulletHitSoundID);
     }
 
     if (SoundID >= 0)
     {
-        newSound.Initialise(3, SoundID, this, vPosition, fVolume, fRolloff, 1.0f, 1.0f, 0, 0, 0.02f, 0);
+        newSound.Initialise(SND_BANK_SLOT_BULLET_HITS, SoundID, this, vPosition, fVolume, fRolloff, 1.0f, 1.0f, 0, 0,
+                            0.02f, 0);
         AESoundManager.RequestNewSound(&newSound);
         m_nLastBulletHitSoundID = SoundID;
     }
