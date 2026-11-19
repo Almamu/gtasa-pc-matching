@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+872358,src/Game/Vehicles/train.cpp,_MAX_HORIZ_MOUSE_ACCEL,24,00
 872370,src/Game/Vehicles/train.cpp,??_7CTrain@@6B@,264,00
 872478,src/Game/Vehicles/train.cpp,??_C@_0M@DMONAOGB@?$CFf?5?$CFf?5?$CFf?5?$CFd?$AA@,12,00
 872484,src/Game/Vehicles/train.cpp,??_C@_09FHLALBMB@processed?$AA@,12,00
@@ -18,6 +19,7 @@ address,source,symbol,size,fill
 8a19a8,src/Game/Vehicles/train.cpp,?RemoveRandomPassenger@CTrain@@QAEXXZ,36,00
 8a19cc,src/Game/Vehicles/train.cpp,?CreateMissionTrain@CTrain@@SAXVCVector@@_NIPAPAV1@2HH1@Z,36,00
 8a19f0,src/Game/Vehicles/train.cpp,?AddNearbyPedAsRandomPassenger@CTrain@@QAEXXZ,76,00
+8a5694,src/Game/Vehicles/train.cpp,_$S2,24,00
 8d44f8,src/Game/Vehicles/train.cpp,_TrainConfigs,1096,00
 8d4940,src/Game/Vehicles/train.cpp,?BendyLimit@?GH@??ProcessControl@CTrain@@UAEXXZ@4MA,4,00
 8d4944,src/Game/Vehicles/train.cpp,?DerailSpeed@?FN@??ProcessControl@CTrain@@UAEXXZ@4MA,4,00

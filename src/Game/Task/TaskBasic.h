@@ -813,6 +813,7 @@ class CTaskComplexUsePairedAttractor : public CTaskComplex
     int m_iPartnerProgress;
     int m_iSoloProgress;
 public:
+    static const int ms_iUseAttractorAloneTime;
     CTaskComplexUsePairedAttractor(CPedAttractor *);
     virtual ~CTaskComplexUsePairedAttractor();
     virtual CTask *Clone() const;

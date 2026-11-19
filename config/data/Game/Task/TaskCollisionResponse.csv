@@ -20,6 +20,7 @@ address,source,symbol,size,fill
 86f3e8,src/Game/Task/TaskCollisionResponse.cpp,??_7CTaskComplexWalkRoundFire@@6B@,48,00
 86f418,src/Game/Task/TaskCollisionResponse.cpp,__real@3ff921fb60000000,8,00
 86f420,src/Game/Task/TaskCollisionResponse.cpp,?min_dot@?9??CreateFirstSubTask@CTaskComplexWalkRoundObject@@UAEPAVCTask@@PAVCPed@@@Z@4MB,4,00
+86f424,src/Game/Task/TaskCollisionResponse.cpp,?min_dot@?BD@??CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z@4MB,4,00
 89b510,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskSimpleHitFromBehind@@UBEPAVCTask@@XZ,36,00
 89b534,src/Game/Task/TaskCollisionResponse.cpp,?Clone@CTaskSimpleHitWall@@UBEPAVCTask@@XZ,36,00
 89b558,src/Game/Task/TaskCollisionResponse.cpp,??1CTaskSimpleHitHead@@UAE@XZ,36,00

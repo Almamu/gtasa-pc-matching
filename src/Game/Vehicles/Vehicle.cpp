@@ -1197,16 +1197,83 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
     return -DotProduct(WheelSpeed, vecForward) / fRadius;
 }
 
+// The file's .data (8d3498-8d3670) is in Android's line order (libGTASA's DWARF): CVehicle's tweak values, the wheels'
+// burst and spin values, the bike's, the autogyro's and the rotor's, the damage speeds, the driving animations and the
+// differential's springs, then the guns' positions (by GetPlaneGunsPosition). PC adds ROTOR_AUDIO_IMPACT_TIME_MIN/MAX
+// with the rotor's. A global whose value is 0 goes to .bss, so DIFF_DAMP_MULT_X/Z and ROT_DAMP_MULT_Y aren't here.
+float CVehicle::WHEELSPIN_TARGET_RATE = 1.0f;
+float CVehicle::WHEELSPIN_INAIR_TARGET_RATE = 10.0f;
+float CVehicle::WHEELSPIN_RISE_RATE = 0.95f;
+float CVehicle::WHEELSPIN_FALL_RATE = 0.7f;
+float CVehicle::m_fAirResistanceMult = 2.5f;
+float CVehicle::ms_fRailTrackResistance = 0.003f;
+float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
+
+float fBurstTyreMod = 0.13f;
+float fBurstSpeedMax = 0.3f;
+float CAR_NOS_EXTRA_SKID_LOSS = 0.9f;  // Android's: nothing on PC reads it
+float WS_TRAC_FRAC_LIMIT = 0.3f;
+float WS_ALREADY_SPINNING_LOSS = 0.2f;
+
+float fBurstBikeTyreMod = 0.05f;
+float fBurstBikeSpeedMax = 0.12f;
+float fTweakBikeWheelTurnForce = 2.0f;
+
+float AUTOGYRO_ROTORSPIN_MULT = 0.006f;
+float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f;
+float AUTOGYRO_ROTORSPIN_DAMP = 0.997f;
+float AUTOGYRO_ROTORLIFT_MULT = 4.5f;
+float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
+float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
+
+float ROTOR_SEMI_THICKNESS = 0.05f;
+// PC reads the sound delay's range from these (Android has the literals 150 and 250); the names are libGTASA's DWARF
+// globals of Vehicle.cpp:4297-4298, between ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET and ROTOR_LAST_COL_TIME
+int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
+int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
+
+// Android's: nothing on PC reads them
+float fSpeedMult[6] = {0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f};
+float fDamagePosSpeedShift = 0.4f;
+
+
+AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO,
+                                   ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT,
+                                    ANIM_STD_BOAT_LOOKBEHIND};
+AnimationId aDriveAnimIdsBad[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD, ANIM_STD_CAR_DRIVE_RIGHT_BAD,
+                                   ANIM_STD_CAR_LOOKBEHIND_BAD};
+AnimationId aDriveAnimIdsBadSlow[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD_SLOW,
+                                       ANIM_STD_CAR_DRIVE_RIGHT_BAD_SLOW, ANIM_STD_CAR_LOOKBEHIND_BAD};
+AnimationId aDriveAnimIdsStd[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT, ANIM_STD_CAR_DRIVE_RIGHT,
+                                   ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsStdSlow[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT_SLOW, ANIM_STD_CAR_DRIVE_RIGHT_SLOW,
+                                       ANIM_STD_CAR_LOOKBEHIND};
+AnimationId aDriveAnimIdsPro[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO, ANIM_STD_CAR_DRIVE_RIGHT_PRO,
+                                   ANIM_STD_CAR_LOOKBEHIND_PRO};
+AnimationId aDriveAnimIdsProSlow[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO_SLOW,
+                                       ANIM_STD_CAR_DRIVE_RIGHT_PRO_SLOW, ANIM_STD_CAR_LOOKBEHIND_PRO};
+AnimationId aDriveAnimIdsTruck[4] = {ANIM_STD_CAR_SIT_TRUCK, ANIM_STD_CAR_DRIVE_LEFT_TRUCK,
+                                     ANIM_STD_CAR_DRIVE_RIGHT_TRUCK, ANIM_STD_CAR_LOOKBEHIND_TRUCK};
+AnimationId aDriveAnimIdsKart[4] = {ANIM_STD_CAR_SIT_KART, ANIM_STD_CAR_DRIVE_LEFT_KART, ANIM_STD_CAR_DRIVE_RIGHT_KART,
+                                    ANIM_STD_CAR_LOOKBEHIND_KART};
+
+// Android's: nothing on PC reads them
+float DIFF_LIMIT = 0.8f;
+float DIFF_SPRING_MULT_X = 0.05f;
+float DIFF_SPRING_MULT_Y = 0.05f;
+float DIFF_SPRING_MULT_Z = 0.1f;
+float DIFF_SPRING_COMPRESS_MULT = 2.0f;
+float DIFF_DAMP_MULT_Y = -0.1f;
+float ROT_DAMP_MULT_X = -0.02f;
+float ROT_DAMP_MULT_Z = -0.03f;
+
 // fMassRot's two quotients are in parentheses: without them, before ApplyMoveForce the original schedules `mov edx,
 // esp` (the argument's address) ahead of the three `fstp`s that drop CrossProduct's components, and cl puts it after
 // them (docs/symptoms/2026-11-11-1525-*). PC differs from Android in: both stop speeds start at 0.0f with no else
 // arms setting them (declared forward, right in one line: the other order sums fMagnitudeSqr's squares the other way round); -fBurstBikeTyreMod
 // is fBurstBikeTyreMod * -1.0f; the BMX test comes first, on its own, with no pDriver or GetAccelerate check; the
 // stop speed test takes the forward one first; fMassRot divides by m_fMass itself.
-float fBurstBikeTyreMod = 0.05f;
-float fBurstBikeSpeedMax = 0.12f;
-float fTweakBikeWheelTurnForce = 2.0f;
-
 void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                                 int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                                 float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum,
@@ -4572,7 +4639,6 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 static CColModel TestBladeCol;
 static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
-float ROTOR_SEMI_THICKNESS = 0.05f;
 
 bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult)
 {
@@ -4647,12 +4713,6 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, f
     return bHitSomething;
 }
 
-float AUTOGYRO_ROTORSPIN_MULT = 0.006f;
-float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f;
-float AUTOGYRO_ROTORSPIN_DAMP = 0.997f;
-float AUTOGYRO_ROTORLIFT_MULT = 4.5f;
-float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
-float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 static const float PLANE_STALL_ANGLE = 20.0f * PI / 180.0f;  // PC's (871d98): Android's is 42 degrees
 
 // PC's differs from Android's in many statements, read off the asm (ch11, free3, asm20, mA, f6d and earlier notes in
@@ -5630,27 +5690,6 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
     return NULL;
 }
 
-AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO,
-                                   ANIM_STD_CAR_LOOKBEHIND};
-AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT,
-                                    ANIM_STD_BOAT_LOOKBEHIND};
-AnimationId aDriveAnimIdsBad[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD, ANIM_STD_CAR_DRIVE_RIGHT_BAD,
-                                   ANIM_STD_CAR_LOOKBEHIND_BAD};
-AnimationId aDriveAnimIdsBadSlow[4] = {ANIM_STD_CAR_SIT_BAD, ANIM_STD_CAR_DRIVE_LEFT_BAD_SLOW,
-                                       ANIM_STD_CAR_DRIVE_RIGHT_BAD_SLOW, ANIM_STD_CAR_LOOKBEHIND_BAD};
-AnimationId aDriveAnimIdsStd[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT, ANIM_STD_CAR_DRIVE_RIGHT,
-                                   ANIM_STD_CAR_LOOKBEHIND};
-AnimationId aDriveAnimIdsStdSlow[4] = {ANIM_STD_CAR_SIT, ANIM_STD_CAR_DRIVE_LEFT_SLOW, ANIM_STD_CAR_DRIVE_RIGHT_SLOW,
-                                       ANIM_STD_CAR_LOOKBEHIND};
-AnimationId aDriveAnimIdsPro[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO, ANIM_STD_CAR_DRIVE_RIGHT_PRO,
-                                   ANIM_STD_CAR_LOOKBEHIND_PRO};
-AnimationId aDriveAnimIdsProSlow[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO_SLOW,
-                                       ANIM_STD_CAR_DRIVE_RIGHT_PRO_SLOW, ANIM_STD_CAR_LOOKBEHIND_PRO};
-AnimationId aDriveAnimIdsTruck[4] = {ANIM_STD_CAR_SIT_TRUCK, ANIM_STD_CAR_DRIVE_LEFT_TRUCK,
-                                     ANIM_STD_CAR_DRIVE_RIGHT_TRUCK, ANIM_STD_CAR_LOOKBEHIND_TRUCK};
-AnimationId aDriveAnimIdsKart[4] = {ANIM_STD_CAR_SIT_KART, ANIM_STD_CAR_DRIVE_LEFT_KART, ANIM_STD_CAR_DRIVE_RIGHT_KART,
-                                    ANIM_STD_CAR_LOOKBEHIND_KART};
-
 // PC's has three driving skill levels (bad below 50, standard below 100, pro), where Android's has two
 void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
@@ -6102,10 +6141,6 @@ static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
 static uint32 ROTOR_LAST_COL_TIME;
-// PC reads the sound delay's range from these (Android has the literals 150 and 250); the names are libGTASA's DWARF
-// globals of Vehicle.cpp:4297-4298, between ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET and ROTOR_LAST_COL_TIME
-int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
-int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.
@@ -6418,11 +6453,13 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
 #include "Bike.h"
 #include "WaterLevel.h"
 
-static float fDoExtraGasCar = 0.5f;
-static float fDoExhaustLimitCar = 2.5f;
-
 void CVehicle::AddExhaustParticles()
 {
+    // statics of this function (Android's fDoExtraGasCar is a local): the original has them among the functions'
+    // statics, between DoBoatSplashes' and DoHeadLightEffect's (8d367c, 8d3680), not in the file's own .data
+    static float fDoExtraGasCar = 0.5f;
+    static float fDoExhaustLimitCar = 2.5f;
+
     if (m_nFlags.bOffscreen)
         return;
 
@@ -6675,11 +6712,6 @@ void CVehicle::DoBoatSplashes(float fForceMag)
         }
     }
 }
-
-float fBurstTyreMod = 0.13f;
-float fBurstSpeedMax = 0.3f;
-float WS_TRAC_FRAC_LIMIT = 0.3f;
-float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
 // fMassRot's second quotient and the traction loss's factor are in parentheses (as in ProcessBikeWheel, they decide
 // the x87 scheduling round ApplyMoveForce's argument and the order of the second DotProduct's products). PC differs

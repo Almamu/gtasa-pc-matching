@@ -23640,6 +23640,7 @@ rdata/00859f20_unk_859f20.asm
 rdata/00859f2c.asm
 rdata/00859f30_a_txd_0.asm
 rdata/00859f84_unk_859f84.asm
+rdata/00859f90.asm
 rdata/0085a0c4_unk_85a0c4.asm
 rdata/0085a198_vt__CEventLeaderEnteredCarAsDriver.asm
 rdata/0085a1dc_7CTaskSimpleSay__6B.asm
@@ -23835,6 +23836,7 @@ rdata/00871948_ZTV6CPlane.asm
 rdata/00871a78_unk_871a78.asm
 rdata/00871a88_unk_871a88.asm
 rdata/00871a90_unk_871a90.asm
+rdata/00871ab0_unk_871ab0.asm
 rdata/00871ae8_ZTV9CQuadBike.asm
 rdata/00871c04_unk_871c04.asm
 rdata/00871c28_ZTV8CTrailer.asm
@@ -23847,6 +23849,7 @@ rdata/008721a0_ZTV5CBoat.asm
 rdata/008722dc_unk_8722dc.asm
 rdata/008722e8_unk_8722e8.asm
 rdata/008722f8_unk_8722f8.asm
+rdata/00872340_unk_872340.asm
 rdata/00872350_unk_872350.asm
 rdata/00872358_unk_872358.asm
 rdata/00872370_ZTV6CTrain.asm
@@ -23884,6 +23887,7 @@ rdata/00874338.asm
 rdata/00874668.asm
 rdata/00874678.asm
 rdata/00874738.asm
+rdata/00874748_unk_874748.asm
 rdata/00874754_aGtaSanAndreas.asm
 rdata/00874c18_a____IdRenderwareRw36.asm
 rdata/00874c60_a__IdRenderwareRw36activeRwsdkWorldBaclump_c1.asm
@@ -24059,6 +24063,8 @@ data/008a527c.asm
 data/008a54ac.asm
 data/008a54f8.asm
 data/008a552c.asm
+data/008a5544.asm
+data/008a5574.asm
 data/008a55a4.asm
 data/008a55b8.asm
 data/008a55dc.asm

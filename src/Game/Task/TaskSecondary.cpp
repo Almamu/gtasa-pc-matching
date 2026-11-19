@@ -31,7 +31,8 @@
 
 // Named float constants of this file, which cl keeps in its .rdata (870a64 on, after the header constants) and loads
 // from there rather than as immediates. Android writes the literals; the names are libGTASA's DWARF const variables
-// (TaskSecondary.cpp:708-717, DUCK_MIN_MOVE_SPEED at 1979), the same values in the same order.
+// (TaskSecondary.cpp:708-717), the same values in the same order. DUCK_MIN_MOVE_SPEED is defined at its own line
+// (1979), by SetMoveAnim, as the original's .rdata has it after CTaskSimpleDuck::ms_nLengthOfDuck (870a8c, 870a90).
 static const float DEFAULT_PICKUP_SLIDE_SPEED = 0.1f;
 static const float DEFAULT_PUTDOWN_TIME = 0.6f;
 static const float DEFAULT_PUTDOWN_TIME_05 = 11.0f / 30.0f;
@@ -42,8 +43,6 @@ static const float DEFAULT_PICKUP_GOTO_YOFFSET = 0.4f;
 static const float DEFAULT_PICKUP_ATTACH_TIME = 0.6f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_05 = 8.0f / 30.0f;
 static const float DEFAULT_PICKUP_ATTACH_TIME_105 = 0.2f;
-static const float DUCK_MIN_MOVE_SPEED = 0.6f;
-
 CTaskSimpleShakeFist::CTaskSimpleShakeFist()
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -1383,6 +1382,8 @@ void CTaskSimpleDuck::ForceStopMove()
     m_bIsInControl = true;
     m_vecMoveCommand.y = 0.0f;
 }
+
+static const float DUCK_MIN_MOVE_SPEED = 0.6f;
 
 void CTaskSimpleDuck::SetMoveAnim(CPed *pPed)
 {

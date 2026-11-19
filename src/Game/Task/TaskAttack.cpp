@@ -329,6 +329,10 @@ void CTaskSimpleFight::SetPlayerMoveAnim(CPlayerPed *pPlayerPed)
     m_nNextCommand = MCOMMAND_IDLE;
 }
 
+// libGTASA's DWARF declares it on line 1517, ahead of FIGHT_CONTROL_TIME_TO_IDLE (1972), and the original's .data has it
+// ahead of DEFAULT_FIGHT_ATTACK_PERIOD (8d2e48)
+int CHAIN_COUNT_LIMIT = 2;
+
 uint32 CTaskSimpleFightingControl::DEFAULT_FIGHT_ATTACK_PERIOD = 2000;
 
 float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
@@ -947,8 +951,6 @@ bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEve
     m_nNextCommand = MCOMMAND_END_SLOW;
     return false;
 }
-
-int CHAIN_COUNT_LIMIT = 2;
 
 void CTaskSimpleFight::StartAnim(CPed *pPed, int nNewMove)
 {
@@ -2063,6 +2065,13 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed *pPed, float fBlendDelta)
     }
 }
 
+// the pistol aim limits ahead of FIRE_GUN_TWEAK_SHOTPOS_Z, as libGTASA's DWARF declares them (PISTOL_AIM_LEFT_LIMIT on
+// line 2302, FIRE_GUN_TWEAK_SHOTPOS_Z on 3296), which is the original's .rdata order (86d61c-86d628)
+#define DEGTORAD(x) ((x) * PI / 180.0f)
+static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
+static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
+static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
+
 // .rdata, among this file's vtables: Android's is a TweakFloat
 static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
 
@@ -2435,10 +2444,6 @@ bool CTaskSimpleUseGun::SetPedPosition(CPed *pPed)
     return false;
 }
 
-#define DEGTORAD(x) ((x) * PI / 180.0f)
-static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
-static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
-static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
 // CWeaponInfo::GetAnimLoopEnd for fLoopEnd is the original's out-of-line call to its copy (608f20, as
 // GetAnimLoopStart's 608f00)

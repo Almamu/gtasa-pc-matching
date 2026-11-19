@@ -56,6 +56,9 @@
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
 
+// Android's, the first of the file's own .rdata after the header constants (86db24)
+const int CTaskSimpleStandStill::ms_iStandStillTime = 20000;
+
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
                                              float fIdleBlendDelta)
     : m_iDuration(iDuration),
@@ -3114,6 +3117,9 @@ CTask *CTaskComplexBeInGroup::ControlSubTask(CPed *pPed)
     CTask *pReturnTask = MonitorMainGroupTask(pPed);
     return pReturnTask;
 }
+
+// Android's: nothing on PC reads it, but the original's .rdata has it (86db34)
+const int CTaskComplexUsePairedAttractor::ms_iUseAttractorAloneTime = 10000;
 
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor *pPedAttractor)
     : m_pPedAttractor(pPedAttractor),

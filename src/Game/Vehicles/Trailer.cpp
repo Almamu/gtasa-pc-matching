@@ -1,3 +1,6 @@
+// Camera.h ahead of handlingMgr.h (Trailer.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
+// (871c04), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ba0)
+#include "../Core/Camera.h"
 #include "Trailer.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColLine.h"

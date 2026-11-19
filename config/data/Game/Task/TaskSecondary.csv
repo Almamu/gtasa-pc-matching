@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+870a58,src/Game/Task/TaskSecondary.cpp,_MAX_HORIZ_MOUSE_ACCEL,60,00
 870a94,src/Game/Task/TaskSecondary.cpp,??_7CTaskSimpleShakeFist@@6B@,36,00
 870ab8,src/Game/Task/TaskSecondary.cpp,??_7CTaskSimpleFacial@@6B@,36,00
 870adc,src/Game/Task/TaskSecondary.cpp,??_7CTaskComplexFacial@@6B@,44,00

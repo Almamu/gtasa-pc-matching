@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+871668,src/Game/Vehicles/Heli.cpp,_MAX_HORIZ_MOUSE_ACCEL,24,00
 871680,src/Game/Vehicles/Heli.cpp,??_7CHeli@@6B@,284,00
 87179c,src/Game/Vehicles/Heli.cpp,__real@3b902de0,4,00
 8717a0,src/Game/Vehicles/Heli.cpp,__real@3e1db22d,4,00
@@ -14,6 +15,7 @@ address,source,symbol,size,fill
 8a123c,src/Game/Vehicles/Heli.cpp,?PreRender@CHeli@@UAEXXZ,36,00
 8a1260,src/Game/Vehicles/Heli.cpp,?GenerateHeli@CHeli@@SAPAV1@PAVCPed@@_N@Z,44,00
 8a128c,src/Game/Vehicles/Heli.cpp,?SendDownSwat@CHeli@@QAE_NXZ,60,00
+8a552c,src/Game/Vehicles/Heli.cpp,_$S2,24,00
 8d338c,src/Game/Vehicles/Heli.cpp,?bPoliceHelisAllowed@CHeli@@2_NA,1,00
 8d33a0,src/Game/Vehicles/Heli.cpp,?EXTRA_HELI_ROTOR_SPIN_SPEED_MULT@?BC@??PreRender@CHeli@@UAEXXZ@4MA,4,00
 8d33a4,src/Game/Vehicles/Heli.cpp,?TWEAK_HELI_FIRE_PAUSE@?EM@??ProcessControl@CHeli@@UAEXXZ@4MA,4,00

@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+86db18,src/Game/Task/TaskBasic.cpp,_MAX_HORIZ_MOUSE_ACCEL,48,00
 86db48,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleIKChain@@6B@,40,00
 86db70,src/Game/Task/TaskBasic.cpp,??_7CTaskSimpleHitFromBack@@6B@,40,00
 86db98,src/Game/Task/TaskBasic.cpp,??_C@_0M@IBCGOFHD@HitFromBack?$AA@,12,00

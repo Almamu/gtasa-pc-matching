@@ -1,5 +1,8 @@
 #include <string.h>
 #include <stdio.h>
+// Camera.h ahead of handlingMgr.h (Boat.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
+// (872178), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ff0)
+#include "../Core/Camera.h"
 #include "Boat.h"
 #include "Heli.h"
 #include "../Audio/AEVehicleAudioEntity.h"

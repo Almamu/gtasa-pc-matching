@@ -4,6 +4,9 @@
 // other way at one count in 64 of the symbols ahead of it: when CEntitySeekPosCalculatorXYOffset's vtable symbol number
 // is 4 mod 64 (docs/symptoms/2026-11-13-0710-a-frame-tie-*). It's 6 now, so 61 more symbols or 1 fewer are fine; if a
 // header change lands on the bad count, forward declarations here move it off (#1204)
+// Camera.h ahead of handlingMgr.h (train.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
+// (872358), and its initialisers have MIN_HORIZONTAL_ACCEL's first (854410)
+#include "../Core/Camera.h"
 #include "train.h"
 #include "Heli.h"
 #include "../Collision/ColPoint.h"

@@ -1,3 +1,6 @@
+// Camera.h ahead of handlingMgr.h (QuadBike.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
+// (871ab0), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ae0)
+#include "../Core/Camera.h"
 #include "QuadBike.h"
 #include "handlingMgr.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -128,6 +131,12 @@ void CQuadBike::ProcessControl()
     CAutomobile::ProcessControl();
 }
 
+// Android's TweakFloats, where Android has them (after ProcessControl), in .rdata here after ProcessControl's constants
+// and ahead of the mouse steering's (871acc)
+static const float QUAD_INAIR_ROTF = 0.0015f;
+static const float QUAD_INAIR_ROTLIM = 0.03f;
+static const float QUAD_INAIR_MOUSE_MULT = 0.01f;
+
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
 // real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ad8)
 static const float QUAD_MOUSE_STEER_MULT = -0.0035f;
@@ -196,11 +205,6 @@ void CQuadBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
         CBike::ProcessRiderAnims(pPed, this, &RideAnimData, pBikeHandling, 0);
     }
 }
-
-// Android's TweakFloats, in .rdata here after ProcessControl's constants
-static const float QUAD_INAIR_ROTF = 0.0015f;
-static const float QUAD_INAIR_ROTLIM = 0.03f;
-static const float QUAD_INAIR_MOUSE_MULT = 0.01f;
 
 // PC's: the mouse turns the quad in the air when it's on for the camera (Android tests for a keyboard), each dot product
 // is taken once, and the lean angle subtracts the steering's share where Android divides by the negated lock. The lean
