@@ -365,7 +365,7 @@ void CShopping::LoadShop(const char *pShopName)
 
             if (ms_priceSectionLoaded == CarModsPrices)
             {
-                CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+                CVehicle *pVehicle = FindPlayerVehicle();
 
                 if (!IsValidModForVehicle(key, pVehicle))
                     continue;
@@ -643,7 +643,7 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
 
 static void BuyCarMod(uint32 modelId)
 {
-    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pVehicle = FindPlayerVehicle();
     CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
     CAtomicModelInfo *pModelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
 
@@ -724,7 +724,7 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
         int32 modelType = CClothes::GetTextureDependency(ms_prices[index].clothes.type);
         if (modelType == CLOTHES_SHIRT || modelType == CLOTHES_TROUSERS || modelType == CLOTHES_HEAD ||
             modelType == CLOTHES_GLASSES || modelType == CLOTHES_HAT)
-            FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
+            FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
         break;
     }
     case HaircutPrices:
@@ -736,7 +736,7 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 
         pPlayer->GetPlayerData()->m_pClothes->SetTextureAndModel(key, ms_prices[index].clothes.modelKey,
                                                                  ms_prices[index].clothes.type);
-        FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
+        FindPlayerWanted()->ClearWantedLevelAndGoOnParole();
         break;
     case TattoosPrices:
         CStats::ModifyStat(TATTOO_BUDGET, price);
@@ -789,7 +789,7 @@ static int8 gComponentDamageState[MAX_CAR_NODES];
 
 void CShopping::StoreVehicleMods()
 {
-    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pVehicle = FindPlayerVehicle();
 
     for (int32 i = 0; i < 15; i++)
         gStoredVehicleMods[i] = pVehicle->m_upgrades[i];
@@ -836,7 +836,7 @@ void CShopping::StoreVehicleMods()
 
 void CShopping::RestoreVehicleMods()
 {
-    CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pVehicle = FindPlayerVehicle();
 
     for (int32 i = 0; i < 15; i++)
     {

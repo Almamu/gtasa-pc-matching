@@ -405,7 +405,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
     case COMMAND_SET_CHAR_VISIBLE:
         CollectParameters(2);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        if (pPed == FindPlayerPed(-1))
+        if (pPed == FindPlayerPed())
             gPlayerPedVisible = ScriptParams[1] != 0;
         if (ScriptParams[1])
             pPed->m_nFlags.bIsVisible = true;
@@ -1757,7 +1757,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_WANTED_MULTIPLIER:
         CollectParameters(1);
-        FindPlayerWanted(-1)->m_fMultiplier = *(float *)&ScriptParams[0];
+        FindPlayerWanted()->m_fMultiplier = *(float *)&ScriptParams[0];
         return 0;
     case COMMAND_SET_CAMERA_IN_FRONT_OF_PLAYER:
         TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();
@@ -1885,11 +1885,11 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_ACTIVATE_SAVE_MENU:
-        if (FindPlayerPed(-1) && !FindPlayerPed(-1)->m_nPedFlags.bInVehicle)
+        if (FindPlayerPed() && !FindPlayerPed()->m_nPedFlags.bInVehicle)
         {
             FrontEndMenuManager.m_field5f = true;
-            FindPlayerPed(-1)->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-            FindPlayerPed(-1)->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+            FindPlayerPed()->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+            FindPlayerPed()->SetTurnSpeed(0.0f, 0.0f, 0.0f);
         }
         return 0;
     case COMMAND_HAS_SAVE_GAME_FINISHED:

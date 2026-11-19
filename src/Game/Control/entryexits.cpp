@@ -1191,7 +1191,7 @@ void CEntryExitManager::SetAreaCodeForVisibleObjects()
 {
     CEntity **pSprEntities = (CEntity **)&PC_Scratch[256];
     int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, 6.0f, NULL);
-    CEntity *pPlayer = FindPlayerPed(-1);
+    CEntity *pPlayer = FindPlayerPed();
 
     ms_numVisibleEntities = 0;
     while (num-- && ms_numVisibleEntities < 32)
@@ -1256,7 +1256,7 @@ void CEntryExitManager::Update()
         }
     }
 
-    CPed *pPlayerPed = FindPlayerPed(-1);
+    CPed *pPlayerPed = FindPlayerPed();
 
     if (mp_Active)
     {

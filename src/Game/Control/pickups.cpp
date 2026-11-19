@@ -658,13 +658,13 @@ void CPickups::Update()
         if (aPickUps[Index].Type != PICKUP_NONE && aPickUps[Index].bIsPickupNearby)
         {
             if (bPlayer0CanPickUp &&
-                aPickUps[Index].Update(FindPlayerPed(-1), FindPlayerVehicle(-1, false), CWorld::PlayerInFocus))
+                aPickUps[Index].Update(FindPlayerPed(), FindPlayerVehicle(), CWorld::PlayerInFocus))
             {
                 AddToCollectedPickupsArray(Index);
             }
             else if (bPlayer1CanPickUp && aPickUps[Index].Type != PICKUP_NONE && aPickUps[Index].bIsPickupNearby)
             {
-                if (aPickUps[Index].Update(FindPlayerPed(1), FindPlayerVehicle(1, false), 1))
+                if (aPickUps[Index].Update(FindPlayerPed(1), FindPlayerVehicle(1), 1))
                     AddToCollectedPickupsArray(Index);
             }
         }
@@ -989,7 +989,7 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
     }
     else if (MI == MI_PICKUP_BRIBE)
     {
-        FindPlayerPed(0)->SetWantedLevel(MAX(0, FindPlayerPed(-1)->GetWantedLevel() - 1));
+        FindPlayerPed(0)->SetWantedLevel(MAX(0, FindPlayerPed()->GetWantedLevel() - 1));
         CStats::IncrementStat(POLICE_BRIBES, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
@@ -1256,7 +1256,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
         UInt32 TimeExpired = CTimer::GetTimeInMilliseconds() - RegenerationTime;
         RegenerationTime = CTimer::GetTimeInMilliseconds();
 
-        if ((FindPlayerCoors(-1) - GetCoors()).Magnitude() > 10.0f)
+        if ((FindPlayerCoors() - GetCoors()).Magnitude() > 10.0f)
             CurrentValue += (MoneyPerDay * TimeExpired) / 1440000.0f;
 
         CurrentValue = CMaths::Min(CurrentValue, MonetaryValue);
@@ -1598,7 +1598,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
 
                                     CPickups::bPickUpcamActivated = true;
-                                    CPickups::pPlayerVehicle = FindPlayerVehicle(-1, false);
+                                    CPickups::pPlayerVehicle = FindPlayerVehicle();
                                     CPickups::StaticCamCoors = pObject->GetPosition();
                                     CPickups::StaticCamStartTime = CTimer::GetTimeInMilliseconds();
                                 }
@@ -1721,8 +1721,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                                 ReturnValue = true;
                                 Remove();
                                 CHud::SetHelpMessage(NULL, true, false, false);
-                                CGameLogic::vec2PlayerStartLocation = FindPlayerCoors(-1);
-                                CGameLogic::f2PlayerStartHeading = FindPlayerPed(-1)->GetHeading();
+                                CGameLogic::vec2PlayerStartLocation = FindPlayerCoors();
+                                CGameLogic::f2PlayerStartHeading = FindPlayerPed()->GetHeading();
                             }
                             else if (!bHelpMessageDisplayed)
                             {
@@ -1746,8 +1746,8 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
     else if (CTimer::GetTimeInMilliseconds() > RegenerationTime)
     {
         // FAKEMATCH (#3091): the brackets round the first `.x` order the calls and the GetCoorsX() stores as the original
-        DistanceSqr = ((FindPlayerCoors(-1).x) - GetCoorsX()) * (FindPlayerCoors(-1).x - GetCoorsX()) +
-                      (FindPlayerCoors(-1).y - GetCoorsY()) * (FindPlayerCoors(-1).y - GetCoorsY());
+        DistanceSqr = ((FindPlayerCoors().x) - GetCoorsX()) * (FindPlayerCoors().x - GetCoorsX()) +
+                      (FindPlayerCoors().y - GetCoorsY()) * (FindPlayerCoors().y - GetCoorsY());
 
         if (DistanceSqr > 100.0f || (Type == PICKUP_IN_SHOP && DistanceSqr > 2.4f))
         {
@@ -1774,7 +1774,7 @@ bool CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType)
 
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
     {
-        if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+        if (FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
             return false;
     }
     return true;
@@ -1847,8 +1847,8 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
             Temp2 = Temp + (PickUpCoors - Temp) *
                                (((PickUpCoors - Temp).Magnitude() + 0.4f) / (PickUpCoors - Temp).Magnitude());
 
-            Dist = CMaths::Sqrt((PickUpCoors.x - FindPlayerCoors(-1).x) * (PickUpCoors.x - FindPlayerCoors(-1).x) +
-                                (PickUpCoors.y - FindPlayerCoors(-1).y) * (PickUpCoors.y - FindPlayerCoors(-1).y));
+            Dist = CMaths::Sqrt((PickUpCoors.x - FindPlayerCoors().x) * (PickUpCoors.x - FindPlayerCoors().x) +
+                                (PickUpCoors.y - FindPlayerCoors().y) * (PickUpCoors.y - FindPlayerCoors().y));
 
             if (Dist > 2.0f || i > 16)
             {

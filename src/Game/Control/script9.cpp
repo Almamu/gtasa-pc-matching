@@ -454,7 +454,7 @@ CTask *CTaskComplexSeekEntity<T>::ControlSubTask(CPed *pPed)
     }
 
     if (m_pEntity && m_pEntity->GetIsTypePed() && ((CPed *)m_pEntity)->IsPlayer() &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pPed) &&
         (pPed->GetMoveState() == PEDMOVE_JOG || pPed->GetMoveState() == PEDMOVE_RUN ||
          pPed->GetMoveState() == PEDMOVE_SPRINT) &&

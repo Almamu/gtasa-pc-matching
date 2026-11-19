@@ -1863,9 +1863,9 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
             }
         }
 
-        if (FindPlayerPed(-1))
+        if (FindPlayerPed())
         {
-            MarkRegionsForCoors(FindPlayerCoors(-1), 350.0f);
+            MarkRegionsForCoors(FindPlayerCoors(), 350.0f);
         }
 
         if (gNeedExtraPaths)

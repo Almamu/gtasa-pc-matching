@@ -703,19 +703,19 @@ bool CGameLogic::SkipCanBeActivated()
 
     if (SkipState == SK_READY_TO_GO || SkipState == SK_READY_TO_GO_AFTER_MISSION)
     {
-        if (FindPlayerVehicle(-1, false))
+        if (FindPlayerVehicle())
         {
-            if (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_BIKE ||
-                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_CAR ||
-                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK ||
-                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_QUADBIKE ||
-                FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_BMX)
+            if (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BIKE ||
+                FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_CAR ||
+                FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK ||
+                FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_QUADBIKE ||
+                FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_BMX)
             {
-                if (!SkipVehicle || SkipVehicle == FindPlayerVehicle(-1, false))
+                if (!SkipVehicle || SkipVehicle == FindPlayerVehicle())
                     return true;
             }
         }
-        if (SkipState == SK_READY_TO_GO_AFTER_MISSION && FindPlayerPed(-1)->GetPedIntelligence()->GetTaskSwim())
+        if (SkipState == SK_READY_TO_GO_AFTER_MISSION && FindPlayerPed()->GetPedIntelligence()->GetTaskSwim())
             return true;
     }
 
@@ -751,31 +751,31 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
 {
     if (bAlways || (CTimer::m_FrameCounter & 31) == 18)
     {
-        if (FindPlayerCoors(-1).z > 950.0f)
+        if (FindPlayerCoors().z > 950.0f)
             return;
 
-        if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskSwim())
+        if (FindPlayerPed()->GetPedIntelligence()->GetTaskSwim())
             return;
 
-        if (FindPlayerPed(-1)->GetWantedLevel() >= 4)
+        if (FindPlayerPed()->GetWantedLevel() >= 4)
             return;
 
         if (CStats::GetStatValue(CITIES_PASSED) <= 1.0f)
         {
-            if (IsPointWithinLineArea(AreaLasVegas, 10, FindPlayerCoors(-1)))
+            if (IsPointWithinLineArea(AreaLasVegas, 10, FindPlayerCoors()))
             {
-                FindPlayerPed(-1)->SetWantedLevel(4);
+                FindPlayerPed()->SetWantedLevel(4);
                 if (bAlways)
-                    FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
+                    FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
             }
         }
         if (CStats::GetStatValue(CITIES_PASSED) <= 0.0f)
         {
-            if (IsPointWithinLineArea(AreaSanFran, 9, FindPlayerCoors(-1)))
+            if (IsPointWithinLineArea(AreaSanFran, 9, FindPlayerCoors()))
             {
-                FindPlayerPed(-1)->SetWantedLevel(4);
+                FindPlayerPed()->SetWantedLevel(4);
                 if (bAlways)
-                    FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
+                    FindPlayerWanted()->m_LastTimeWantedLevelChanged = 0;
             }
         }
     }
@@ -856,7 +856,7 @@ Int32 CGameLogic::FindCityClosestToPoint(CVector Point)
 
 bool CGameLogic::LaRiotsActiveHere()
 {
-    if (FindPlayerCoors(-1).z > 950.0f)
+    if (FindPlayerCoors().z > 950.0f)
         return false;
 
     if (CCheat::IsCheatActive(CCheat::RIOT_CHEAT))
@@ -865,7 +865,7 @@ bool CGameLogic::LaRiotsActiveHere()
     if (!gbLARiots)
         return false;
 
-    CVector TestCoors = FindPlayerCoors(-1);
+    CVector TestCoors = FindPlayerCoors();
     if (TestCoors.x > 1620.0f && TestCoors.x < 2824.0f && TestCoors.y > -2178.0f && TestCoors.y < -1067.0f)
         return true;
     if (TestCoors.x > 157.0f && TestCoors.x < 1630.0f && TestCoors.y > -1950.0f && TestCoors.y < -1192.0f)
@@ -1072,7 +1072,7 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
 
 void CGameLogic::UpdateSkip()
 {
-    if (SkipState == SK_READY_TO_GO && (FindPlayerCoors(-1) - SkipDestination).Magnitude2D() < 25.0f)
+    if (SkipState == SK_READY_TO_GO && (FindPlayerCoors() - SkipDestination).Magnitude2D() < 25.0f)
     {
         SkipState = SK_INACTIVE;
     }
@@ -1090,7 +1090,7 @@ void CGameLogic::UpdateSkip()
     case SK_READY_TO_GO_AFTER_MISSION:
         // PC takes the skip on the d-pad's right, where Android only asks SkipCanBeActivated
         if (SkipCanBeActivated() && CPad::GetPad(0)->DPadRightJustDown() &&
-            !FindPlayerPed(-1)->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+            !FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
         {
             SkipState = SK_FADEOUT;
             CPad::GetPad(0)->DisableControlsShortCut();
@@ -1108,30 +1108,30 @@ void CGameLogic::UpdateSkip()
             CTimer::Suspend();
             CStreaming::LoadSceneCollision(SkipDestination);
             CStreaming::LoadScene(SkipDestination);
-            Distance = (SkipDestination - FindPlayerCoors(-1)).Magnitude2D();
+            Distance = (SkipDestination - FindPlayerCoors()).Magnitude2D();
 
-            if (FindPlayerVehicle(-1, false))
+            if (FindPlayerVehicle())
             {
-                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle(-1, false));
-                FindPlayerVehicle(-1, false)->Teleport(SkipDestination, false);
-                FindPlayerVehicle(-1, false)->SetHeading(SkipDestinationOrientation * (PI / 180.0f));
-                if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle());
+                FindPlayerVehicle()->Teleport(SkipDestination, false);
+                FindPlayerVehicle()->SetHeading(SkipDestinationOrientation * (PI / 180.0f));
+                if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                 {
-                    ((CBike *)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
+                    ((CBike *)FindPlayerVehicle())->PlaceOnRoadProperly();
                 }
-                else if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                else if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    ((CAutomobile *)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
+                    ((CAutomobile *)FindPlayerVehicle())->PlaceOnRoadProperly();
                 }
-                FindPlayerVehicle(-1, false)->SetMoveSpeed(FindPlayerVehicle(-1, false)->GetMatrix().GetForward() *
+                FindPlayerVehicle()->SetMoveSpeed(FindPlayerVehicle()->GetMatrix().GetForward() *
                                                            0.4f);
-                TheCamera.Cams[TheCamera.ActiveCam].Beta = FindPlayerVehicle(-1, false)->GetHeading() - HALFPI;
+                TheCamera.Cams[TheCamera.ActiveCam].Beta = FindPlayerVehicle()->GetHeading() - HALFPI;
             }
             else
             {
-                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed(-1));
-                FindPlayerPed(-1)->Teleport(SkipDestination, false);
-                FindPlayerPed(-1)->GetPosition().z =
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed());
+                FindPlayerPed()->Teleport(SkipDestination, false);
+                FindPlayerPed()->GetPosition().z =
                     CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y) + 1.0f;
             }
 

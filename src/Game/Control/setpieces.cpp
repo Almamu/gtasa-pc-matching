@@ -140,7 +140,7 @@ void CSetPiece::Update()
     {
         CAutomobile *pCar1, *pCar2;
         CCopPed *pCopPed1, *pCopPed2;
-        CVector PlayerCoors = FindPlayerCoors(-1);
+        CVector PlayerCoors = FindPlayerCoors();
         float HeightZ;
 
         if (PlayerCoors.x < GetActivationAreaMinX() || PlayerCoors.x > GetActivationAreaMaxX() ||
@@ -153,9 +153,9 @@ void CSetPiece::Update()
         {
         case 1:
         case 8:
-            if (FindPlayerPed(-1)->GetWantedLevel() < 1)
+            if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
-            if (FindPlayerVehicle(-1, false))
+            if (FindPlayerVehicle())
                 return;
 
             pCar1 = TryToGenerateCopCar(GetGenerationCoors1(), GetHelperPoint1());
@@ -194,13 +194,13 @@ void CSetPiece::Update()
             delete pCar1;
             return;
         case 2:
-            if (FindPlayerPed(-1)->GetWantedLevel() < 2)
+            if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle(-1, false))
+            if (!FindPlayerVehicle())
                 return;
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors1X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors1Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors1X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors1Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar1 = TryToGenerateCopCar(GetGenerationCoors1(), GetHelperPoint1());
@@ -221,13 +221,13 @@ void CSetPiece::Update()
             }
             break;
         case 3:
-            if (FindPlayerPed(-1)->GetWantedLevel() < 2)
+            if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle(-1, false))
+            if (!FindPlayerVehicle())
                 return;
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors1X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors1Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors1X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors1Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar1 = TryToGenerateCopCar(GetGenerationCoors1(), GetHelperPoint1());
@@ -249,9 +249,9 @@ void CSetPiece::Update()
             break;
         case 4:
         {
-            if (FindPlayerPed(-1)->GetWantedLevel() < 1)
+            if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
-            if (FindPlayerVehicle(-1, false))
+            if (FindPlayerVehicle())
                 return;
 
             pCopPed1 = TryToGenerateCopPed(GetGenerationCoors1());
@@ -273,9 +273,9 @@ void CSetPiece::Update()
         }
         case 5:
         {
-            if (FindPlayerPed(-1)->GetWantedLevel() < 1)
+            if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
-            if (FindPlayerVehicle(-1, false))
+            if (FindPlayerVehicle())
                 return;
 
             pCopPed1 = TryToGenerateCopPed(GetGenerationCoors1());
@@ -314,13 +314,13 @@ void CSetPiece::Update()
             return;
         }
         case 6:
-            if (FindPlayerPed(-1)->GetWantedLevel() < 2)
+            if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle(-1, false))
+            if (!FindPlayerVehicle())
                 return;
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors1X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors1Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors1X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors1Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar1 = TryToGenerateCopCar(GetGenerationCoors1(), GetHelperPoint1());
@@ -340,8 +340,8 @@ void CSetPiece::Update()
                 }
             }
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors2X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors2Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors2X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors2Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar2 = TryToGenerateCopCar(GetGenerationCoors2(), GetHelperPoint2());
@@ -362,13 +362,13 @@ void CSetPiece::Update()
             }
             break;
         case 7:
-            if (FindPlayerPed(-1)->GetWantedLevel() < 2)
+            if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
-            if (!FindPlayerVehicle(-1, false))
+            if (!FindPlayerVehicle())
                 return;
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors1X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors1Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors1X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors1Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar1 = TryToGenerateCopCar(GetGenerationCoors1(), GetHelperPoint1());
@@ -388,8 +388,8 @@ void CSetPiece::Update()
                 }
             }
 
-            if ((FindPlayerCoors(-1).x - GetGenerationCoors2X()) * FindPlayerSpeed(-1).x +
-                    (FindPlayerCoors(-1).y - GetGenerationCoors2Y()) * FindPlayerSpeed(-1).y <
+            if ((FindPlayerCoors().x - GetGenerationCoors2X()) * FindPlayerSpeed().x +
+                    (FindPlayerCoors().y - GetGenerationCoors2Y()) * FindPlayerSpeed().y <
                 0.0f)
             {
                 pCar2 = TryToGenerateCopCar(GetGenerationCoors2(), GetHelperPoint2());

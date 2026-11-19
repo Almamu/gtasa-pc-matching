@@ -186,7 +186,7 @@ void CPhoneInfo::Update()
     bool bIsRinging, bWasRinging;
     UInt32 NewVal, OldVal;
     CAnimBlendAssociation *pAnim;
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
 
     if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer)
@@ -214,11 +214,11 @@ void CPhoneInfo::Update()
         }
     }
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
         bPlayerOnFoot = false;
-        PlayerX = FindPlayerVehicle(-1, false)->GetPosition().x;
-        PlayerY = FindPlayerVehicle(-1, false)->GetPosition().y;
+        PlayerX = FindPlayerVehicle()->GetPosition().x;
+        PlayerY = FindPlayerVehicle()->GetPosition().y;
     }
     else
     {

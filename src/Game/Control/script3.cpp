@@ -978,7 +978,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CollectParameters(3);
         RandomPedIndex = -1;
         PedPoolIndex = CPools::GetPedPool().GetSize();
-        PlayerZ = FindPlayerCoors(-1).z;
+        PlayerZ = FindPlayerCoors().z;
         while (PedPoolIndex-- && RandomPedIndex == -1)
         {
             pPed = CPools::GetPedPool().GetSlot(PedPoolIndex);

@@ -49,9 +49,9 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
 
     CWorld::Add(pNewCar);
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        FindPlayerVehicle(-1, false)->SetStatus(STATUS_PLAYER_DISABLED);
+        FindPlayerVehicle()->SetStatus(STATUS_PLAYER_DISABLED);
     }
 
     CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = pNewCar;
@@ -86,9 +86,9 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
 
     pVehicle->SetEngineOn(true);
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        FindPlayerVehicle(-1, false)->SetStatus(STATUS_PLAYER_DISABLED);
+        FindPlayerVehicle()->SetStatus(STATUS_PLAYER_DISABLED);
     }
 
     if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle)

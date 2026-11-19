@@ -110,7 +110,7 @@ void CDarkel::Update()
             if (bProperKillFrenzy)
                 CStats::IncrementStat(KILL_FRENZIES_PASSED, 1.0f);
             TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-            FindPlayerPed(-1)->SetWantedLevel(0);
+            FindPlayerPed()->SetWantedLevel(0);
 
             DealWithWeaponChangeAtEndOfFrenzy();
         }
@@ -262,7 +262,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
         CStats::DecrementStat(RESPECT, 5.0f);
         CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
 
-        if (CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+        if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
                 pKilledPed))
         {
             CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
@@ -480,8 +480,8 @@ bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
 
 void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType WeaponUsed)
 {
-    if (pKilledPed != FindPlayerPed(-1) &&
-        CPedGroups::ms_groups[FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
+    if (pKilledPed != FindPlayerPed() &&
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pKilledPed))
     {
         CStats::DecrementStat(RESPECT, 2.0f);
@@ -615,13 +615,13 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
 
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
     {
-        InterruptedWeaponTypeSelected = FindPlayerPed(-1)->GetWeapon()->GetWeaponType();
-        FindPlayerPed(-1)->RemoveWeaponAnims(InterruptedWeaponTypeSelected, -1000.0f);
-        InterruptedWeaponType = FindPlayerPed(-1)
+        InterruptedWeaponTypeSelected = FindPlayerPed()->GetWeapon()->GetWeaponType();
+        FindPlayerPed()->RemoveWeaponAnims(InterruptedWeaponTypeSelected, -1000.0f);
+        InterruptedWeaponType = FindPlayerPed()
                                     ->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot]
                                     .GetWeaponType();
         AmmoInterruptedWeapon =
-            FindPlayerPed(-1)->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot].m_nAmmoTotal;
+            FindPlayerPed()->m_WeaponSlots[CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot].m_nAmmoTotal;
         if (InterruptedWeaponType)
             CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->AddRef();
 
@@ -635,13 +635,13 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, int32 ArgTimeLimit, uint16 
             }
         }
 
-        if (FindPlayerVehicle(-1, false))
+        if (FindPlayerVehicle())
         {
-            FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
-            FindPlayerPed(-1)->GetWeapon()->m_nAmmoInClip = MIN(
-                FindPlayerPed(-1)->GetWeapon()->m_nAmmoTotal,
-                CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->m_nAmmo);
-            FindPlayerPed(-1)->ClearWeaponTarget();
+            FindPlayerPed()->SetCurrentWeapon(FindPlayerPed()->GetPlayerData()->m_nChosenWeapon);
+            FindPlayerPed()->GetWeapon()->m_nAmmoInClip = MIN(
+                FindPlayerPed()->GetWeapon()->m_nAmmoTotal,
+                CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->m_nAmmo);
+            FindPlayerPed()->ClearWeaponTarget();
         }
     }
 }
@@ -698,36 +698,36 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy()
     if (RealWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
     {
         uint8 Slot = CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
-        FindPlayerPed(-1)->RemoveWeaponModel(
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
-        FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eWeaponType = WEAPONTYPE_UNARMED;
-        FindPlayerPed(-1)->m_WeaponSlots[Slot].m_nAmmoTotal = 0;
-        FindPlayerPed(-1)->m_WeaponSlots[Slot].m_nAmmoInClip = 0;
-        FindPlayerPed(-1)->m_WeaponSlots[Slot].m_eState = WEAPONSTATE_READY;
-        FindPlayerPed(-1)->RemoveWeaponAnims(RealWeaponType, -1000.0f);
+        FindPlayerPed()->RemoveWeaponModel(
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed()->m_WeaponSlots[Slot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
+        FindPlayerPed()->m_WeaponSlots[Slot].m_eWeaponType = WEAPONTYPE_UNARMED;
+        FindPlayerPed()->m_WeaponSlots[Slot].m_nAmmoTotal = 0;
+        FindPlayerPed()->m_WeaponSlots[Slot].m_nAmmoInClip = 0;
+        FindPlayerPed()->m_WeaponSlots[Slot].m_eState = WEAPONSTATE_READY;
+        FindPlayerPed()->RemoveWeaponAnims(RealWeaponType, -1000.0f);
         if (CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->GetModelId())->GetNumRefs() > 0)
             CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(RealWeaponType, WEAPONSKILL_STD)->GetModelId())->RemoveRef();
 
-        FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon =
+        FindPlayerPed()->GetPlayerData()->m_nChosenWeapon =
             CWeaponInfo::GetWeaponInfo(InterruptedWeaponTypeSelected, WEAPONSKILL_STD)->m_nWeaponSlot;
-        FindPlayerPed(-1)->GiveWeapon(InterruptedWeaponType, AmmoInterruptedWeapon, true);
+        FindPlayerPed()->GiveWeapon(InterruptedWeaponType, AmmoInterruptedWeapon, true);
     }
 
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
-        FindPlayerPed(-1)->RemoveWeaponModel(
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
+        FindPlayerPed()->RemoveWeaponModel(
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
 
-        if (FindPlayerPed(-1)->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
+        if (FindPlayerPed()->m_WeaponSlots[WEAPONSLOT_TYPE_SMG].m_eWeaponType == WEAPONTYPE_UNARMED)
         {
-            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
-            FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
+            FindPlayerPed()->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
+            FindPlayerPed()->SetCurrentWeapon(FindPlayerPed()->GetPlayerData()->m_nChosenWeapon);
         }
         else
         {
-            FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_SMG;
-            FindPlayerPed(-1)->SetCurrentWeapon(FindPlayerPed(-1)->GetPlayerData()->m_nChosenWeapon);
+            FindPlayerPed()->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_SMG;
+            FindPlayerPed()->SetCurrentWeapon(FindPlayerPed()->GetPlayerData()->m_nChosenWeapon);
         }
-        FindPlayerPed(-1)->MakeChangesForNewWeapon(FindPlayerPed(-1)->GetWeapon()->GetWeaponType());
+        FindPlayerPed()->MakeChangesForNewWeapon(FindPlayerPed()->GetWeapon()->GetWeaponType());
     }
 }
