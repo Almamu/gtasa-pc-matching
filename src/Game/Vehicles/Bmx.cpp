@@ -22,6 +22,13 @@
 // conversion at one column, a macro's
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
+// the bike animations' AnimationIds (libGTASA's DWARF, AnimManagerData.h:204), as Bike.cpp declares them
+static const AnimationId ANIM_BIKE_LEANB = static_cast<AnimationId>(198);
+static const AnimationId ANIM_BIKE_LEANF = static_cast<AnimationId>(199);
+static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
+static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
+static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);
+
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     : CBike(nModelIndex, CreatedBy)
 {
@@ -51,7 +58,7 @@ CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     RwFrame *pParentFrame;
     RwMatrix tempNodeMatrx;
 
-    pFrame = m_aBikeNodes[4];
+    pFrame = m_aBikeNodes[BMX_WHEEL_F];
     tempNodeMatrx = *RwFrameGetMatrix(pFrame);
     pParentFrame = RwFrameGetParent(pFrame);
     while (pParentFrame)
@@ -63,7 +70,7 @@ CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     }
     posnF = CVector(tempNodeMatrx.pos);
 
-    pFrame = m_aBikeNodes[5];
+    pFrame = m_aBikeNodes[BMX_WHEEL_R];
     tempNodeMatrx = *RwFrameGetMatrix(pFrame);
     pParentFrame = RwFrameGetParent(pFrame);
     while (pParentFrame)
@@ -991,18 +998,17 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
     CAnimBlendAssociation *pAnimLean = NULL;
     CAnimBlendAssociation *pAnimDriveBy = NULL;
 
-    // 199 and 198 are the lean forward and back, 202 to 204 the drive-bys, as in ProcessDrivingAnims
     if (pDriver)
     {
-        pAnimLean = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, 199);
+        pAnimLean = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_LEANF);
         if (!pAnimLean || pAnimLean->GetBlendAmount() < 0.5f)
-            pAnimLean = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, 198);
+            pAnimLean = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_LEANB);
 
-        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, 202);
+        pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_DRIVEBY_LHS);
         if (!pAnimDriveBy || pAnimDriveBy->GetBlendAmount() < 0.5f)
-            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, 203);
+            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_DRIVEBY_RHS);
         if (!pAnimDriveBy || pAnimDriveBy->GetBlendAmount() < 0.5f)
-            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, 204);
+            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pDriver->m_pRwObject, ANIM_BIKE_DRIVEBY_FORWARD);
     }
 
     if ((pAnimLean && pAnimLean->GetBlendAmount() > 0.5f) || (pAnimDriveBy && pAnimDriveBy->GetBlendAmount() > 0.5f))

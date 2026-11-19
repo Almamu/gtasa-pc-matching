@@ -159,7 +159,7 @@ void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float Di
     SlotToBeAdded = -1;
 
     NumExtraDirectionalsWeCanHave = 4;
-    if (CGame::currArea != 0)
+    if (CGame::currArea != AREA_MAIN_MAP)
         NumExtraDirectionalsWeCanHave = 6;
 
     if (NumExtraDirLightsInWorld < NumExtraDirectionalsWeCanHave)

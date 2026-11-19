@@ -13,6 +13,10 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
 
+// the quad's ride animation group (libGTASA's DWARF, AnimManagerData.h:28); a local copy, as one more AssocGroupId
+// enumerator in AnimManager.h moves count-fragile code in Stats.cpp and ControllerConfig.cpp
+static const AssocGroupId ANIM_QUAD_PED = static_cast<AssocGroupId>(10);
+
 class CBike
 {
 public:
@@ -25,7 +29,7 @@ CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy)
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
 
-    RideAnimData.m_animGroup = (AssocGroupId)10;
+    RideAnimData.m_animGroup = ANIM_QUAD_PED;
 
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
     pBikeHandling = mod_HandlingManager.GetBikePointer(nHandlingIndex);
@@ -80,11 +84,11 @@ void CQuadBike::ProcessControl()
         CVector TurnResistance = vecQuadResistance;
         CVector m_vecTurnSpeedTemp = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-        if (m_aWheelRatios[0] == 1.0f && m_aWheelRatios[2] == 1.0f)
+        if (m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f && m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f)
         {
             fSpeedMultX = QUAD_RESISTANCE_INAIR_X;
 
-            if ((m_aWheelRatios[1] < 1.0f || m_aWheelRatios[3] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
+            if ((m_aWheelRatios[REAR_LEFT_WHEEL] < 1.0f || m_aWheelRatios[REAR_RIGHT_WHEEL] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
             {
                 TurnResistance.x -=
                     MIN(0.07f, 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z));
@@ -95,7 +99,7 @@ void CQuadBike::ProcessControl()
                 TurnResistance.x = QUAD_RESISTANCE_INAIR_X;
             }
         }
-        else if (m_aWheelCounts[1] == 1.0f && m_aWheelCounts[3] == 1.0f)
+        else if (m_aWheelCounts[REAR_LEFT_WHEEL] == 1.0f && m_aWheelCounts[REAR_RIGHT_WHEEL] == 1.0f)
         {
             fSpeedMultX = QUAD_RESISTANCE_INAIR_X;
 
@@ -352,18 +356,18 @@ void CQuadBike::PreRender()
     CMatrix matrix;
     CVector wheelPosn, posn;
 
-    pModelInfo->GetWheelPosn(1, wheelPosn, false);
-    SetTransmissionRotation(m_aCarNodes[16], m_aWheelSuspensionHeights[1], m_aWheelSuspensionHeights[3], wheelPosn,
+    pModelInfo->GetWheelPosn(REAR_LEFT_WHEEL, wheelPosn, false);
+    SetTransmissionRotation(m_aCarNodes[QUAD_REAR_AXLE], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL], m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], wheelPosn,
                             false);
 
-    pModelInfo->GetWheelPosn(0, wheelPosn, false);
+    pModelInfo->GetWheelPosn(FRONT_LEFT_WHEEL, wheelPosn, false);
 
-    if (m_aCarNodes[15])
+    if (m_aCarNodes[QUAD_SUSPENSION_LF])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[15]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_SUSPENSION_LF]), false);
         posn = matrix.GetTranslate();
 
-        fDiffWheelZ = m_aWheelSuspensionHeights[0] - wheelPosn.z;
+        fDiffWheelZ = m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] - wheelPosn.z;
 
         fAngY = CMaths::ATan2(fDiffWheelZ, CMaths::Abs(wheelPosn.x));
 
@@ -372,12 +376,12 @@ void CQuadBike::PreRender()
         matrix.UpdateRW();
     }
 
-    if (m_aCarNodes[14])
+    if (m_aCarNodes[QUAD_SUSPENSION_RF])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[14]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_SUSPENSION_RF]), false);
         posn = matrix.GetTranslate();
 
-        fDiffWheelZ = m_aWheelSuspensionHeights[2] - wheelPosn.z;
+        fDiffWheelZ = m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - wheelPosn.z;
 
         fAngY = CMaths::ATan2(fDiffWheelZ, CMaths::Abs(wheelPosn.x));
 
@@ -386,9 +390,9 @@ void CQuadBike::PreRender()
         matrix.UpdateRW();
     }
 
-    if (m_aCarNodes[17])
+    if (m_aCarNodes[QUAD_HANDLEBARS])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[17]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_HANDLEBARS]), false);
         posn = matrix.GetTranslate();
 
         matrix.SetRotateZ(QUAD_HBSTEER_ANIM_MULT * RideAnimData.m_fAnimLeanLeft);
@@ -419,12 +423,12 @@ void CQuadBike::Fix()
 
 void CQuadBike::SetupDamageAfterLoad()
 {
-    if (m_aCarNodes[12])
+    if (m_aCarNodes[QUAD_BODY_F])
     {
         SetBumperDamage(FRONT_BUMPER, false);
     }
 
-    if (m_aCarNodes[13])
+    if (m_aCarNodes[QUAD_BODY_R])
     {
         SetDoorDamage(BONNET, false);
     }

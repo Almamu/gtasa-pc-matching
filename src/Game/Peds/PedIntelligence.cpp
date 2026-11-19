@@ -481,7 +481,7 @@ void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*fac
         m_tasks[i] = (CTaskTypes::eTaskType)pTasks[i];
 
         int j;
-        for (j = 0; j < 4; j++)
+        for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             m_probs[i][j] = (uint8)probs[i][j];
 
         for (j = 0; j < 2; j++)

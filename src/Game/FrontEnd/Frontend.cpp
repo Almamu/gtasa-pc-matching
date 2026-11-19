@@ -1914,13 +1914,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             case MENUOPT_PLAY_MODE:
                 switch (m_PrefsPlayMode)
                 {
-                case 0:
+                case AE_PLAY_MODE_RADIO:
                     pExtraString = TheText.Get("FEA_PR1");
                     break;
-                case 1:
+                case AE_PLAY_MODE_RANDOM:
                     pExtraString = TheText.Get("FEA_PR2");
                     break;
-                case 2:
+                case AE_PLAY_MODE_SEQUENTIAL:
                     pExtraString = TheText.Get("FEA_PR3");
                     break;
                 }

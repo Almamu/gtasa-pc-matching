@@ -2111,13 +2111,13 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                     {
                         if (CTheScripts::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
-                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, 0);
+                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, BLIP_HEIGHER_THAN_PLAYER);
                     }
                     else if (ph > bh + 4.0f)
                     {
                         if (CTheScripts::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
-                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, 1);
+                                                     nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, BLIP_LOWER_THAN_PLAYER);
                     }
                     else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
                     {

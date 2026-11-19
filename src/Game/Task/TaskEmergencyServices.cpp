@@ -165,7 +165,7 @@ CTask *CTaskComplexTreatAccident::CreateFirstSubTask(CPed *pPed)
     {
         m_pAccident->m_pInjuredPed->m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
         pPed->Say(CONTEXT_GLOBAL_VICTIM, 0, 1.0f, false, false, false);
-        g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, 5000, 5 /* head */, NULL, true,
+        g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, 5000, BONETAG_HEAD, NULL, true,
                             0.25f, 500, 3, false);
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
     }
@@ -201,8 +201,8 @@ float CTaskComplexTreatAccident::ComputeHeading(const CPed &ped) const
 {
     CPed *pInjuredPed = m_pAccident->m_pInjuredPed;
     CVector pos1, pos2, pos;
-    m_pAccident->m_pInjuredPed->GetBonePosition(pos1, 5 /* head */, false);
-    m_pAccident->m_pInjuredPed->GetBonePosition(pos2, 1 /* root */, false);
+    m_pAccident->m_pInjuredPed->GetBonePosition(pos1, BONETAG_HEAD, false);
+    m_pAccident->m_pInjuredPed->GetBonePosition(pos2, BONETAG_PELVIS, false);
     pos = (pos1 + pos2) * 0.5f;
     float fDesiredHeading =
         CGeneral::GetRadianAngleBetweenPoints(pos.x, pos.y, ped.GetPosition().x, ped.GetPosition().y);
@@ -378,8 +378,8 @@ void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed *pMedicPed, 
 {
     CVector vPos1;
     CVector vPos2;
-    pInjuredPed->GetBonePosition(vPos1, 41 /* left ankle */, false);
-    pInjuredPed->GetBonePosition(vPos2, 51 /* right ankle */, false);
+    pInjuredPed->GetBonePosition(vPos1, BONETAG_L_THIGH, false);
+    pInjuredPed->GetBonePosition(vPos2, BONETAG_R_THIGH, false);
     m_vTarget = (vPos1 + vPos2) * 0.5f;
 }
 

@@ -85,7 +85,7 @@ void CPedGroupMembership::RemoveAllFollowers(bool bLeaveMissionPeds)
     {
         if (m_pMembers[i] && i != LEADER)
         {
-            if (bLeaveMissionPeds && m_pMembers[i]->GetCharCreatedBy() == 2)
+            if (bLeaveMissionPeds && m_pMembers[i]->GetCharCreatedBy() == MISSION_CHAR)
                 continue;
             RemoveMember(i);
         }
@@ -144,7 +144,7 @@ void CPedGroupMembership::SetLeader(CPed *pLeader)
 
     AddMember(pLeader, LEADER);
 
-    if (m_pPedGroup->GetGroupCreatedBy() == 0 && pLeader->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
+    if (m_pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP && pLeader->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
     {
         int32 objectModel = GetObjectForPedToHold();
         if (objectModel != -1)
@@ -230,7 +230,7 @@ bool CPedGroupMembership::IsFollower(const CPed *pFollower) const
     bool b = false;
     if (pFollower)
     {
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < LEADER; i++)
         {
             if (m_pMembers[i] == pFollower)
             {
@@ -292,7 +292,7 @@ void CPedGroupMembership::Process()
 
     if (GetLeader())
     {
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < LEADER; i++)
         {
             CPed *pMember = m_pMembers[i];
             if (pMember && !pMember->m_nPedFlags.bNeverLeavesGroup)
@@ -366,7 +366,7 @@ void CPedGroupMembership::AddMember(CPed *pPed, const int iSlot)
 
     if (!m_pMembers[iSlot]->IsPlayer())
     {
-        m_pMembers[iSlot]->GetPedIntelligence()->SetPedDecisionMakerType(0);
+        m_pMembers[iSlot]->GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER);
     }
 }
 
@@ -608,22 +608,22 @@ const CPedGroupDefaultTaskAllocator *CPedGroupDefaultTaskAllocators::Get(const i
     const CPedGroupDefaultTaskAllocator *p = NULL;
     switch (iType)
     {
-    case 0:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS:
         p = &ms_followAnyMeansAllocator;
         break;
-    case 1:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED:
         p = &ms_followLimitedAllocator;
         break;
-    case 2:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL:
         p = &ms_standStillAllocator;
         break;
-    case 3:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_CHAT:
         p = &ms_chatAllocator;
         break;
     case 5:
         p = &ms_randomAllocator;
         break;
-    case 4:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR:
         p = &ms_sitInLeaderCarAllocator;
         break;
     }
@@ -631,7 +631,7 @@ const CPedGroupDefaultTaskAllocator *CPedGroupDefaultTaskAllocators::Get(const i
 }
 
 CPedGroupIntelligence::CPedGroupIntelligence()
-    : m_iDecisionMaker(-1),
+    : m_iDecisionMaker(CDecisionMakerTypes::DEFAULT_DECISION_MAKER),
       m_iSequenceTaskID(-1)
 {
     for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
@@ -690,7 +690,7 @@ void CPedGroupIntelligence::Flush()
     m_pPrimaryTaskAllocator = NULL;
     delete m_pEventResponseTaskAllocator;
     m_pEventResponseTaskAllocator = NULL;
-    m_iDecisionMaker = -1;
+    m_iDecisionMaker = CDecisionMakerTypes::DEFAULT_DECISION_MAKER;
     m_iSequenceTaskID = -1;
 }
 
@@ -934,7 +934,7 @@ void CPedGroupIntelligence::ReportAllBarScriptTasksFinished()
 
 void CPedGroupIntelligence::ReportAllTasksFinished(CPedTaskPair *pPedTaskPairs)
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPedTaskPairs[i].m_pTask)
         {
@@ -947,7 +947,7 @@ void CPedGroupIntelligence::ReportAllTasksFinished(CPedTaskPair *pPedTaskPairs)
 bool CPedGroupIntelligence::IsGroupResponding() const
 {
     bool b = false;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (m_pedTaskPairs[i].m_pPed && m_pedTaskPairs[i].m_pTask)
         {
@@ -2579,7 +2579,7 @@ CTaskAllocator *CGroupEventHandler::ComputeMemberResponses(const CEvent &rEvent,
 
 bool CGroupEventHandler::IsKillTaskAppropriate(CPedGroup *pPedGroup, CPed *pOtherPed)
 {
-    if (pPedGroup->GetGroupCreatedBy() == 1)
+    if (pPedGroup->GetGroupCreatedBy() == CPedGroup::MISSION_GROUP)
     {
         return true;
     }

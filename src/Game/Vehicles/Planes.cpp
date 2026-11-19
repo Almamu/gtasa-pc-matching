@@ -152,19 +152,19 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     if (nModelIndex == MODEL_HYDRA || nModelIndex == MODEL_RUSTLER || nModelIndex == MODEL_CROPDUST)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
-        Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
+        Door[FRONT_LEFT_DOOR].Init(PI * 0.6f, 0.0f, 3, 1, 16);
     }
     else if (nModelIndex == MODEL_SHAMAL)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
-        Door[2].Init(-PI * 0.75f, 0.0f, 2, 1, 16);
-        RwObject *pRwObject = GetFirstObject(m_aCarNodes[5]);
+        Door[FRONT_LEFT_DOOR].Init(-PI * 0.75f, 0.0f, 2, 1, 16);
+        RwObject *pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]);
         pRwObject->flags = 0;
     }
     else if (nModelIndex == MODEL_NEVADA)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
-        Door[2].Init(-PI * 0.4f, 0.0f, 4, 2, 16);
+        Door[FRONT_LEFT_DOOR].Init(-PI * 0.4f, 0.0f, 4, 2, 16);
     }
     else if (nModelIndex == MODEL_VORTEX)
     {
@@ -174,10 +174,10 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy)
     else if (nModelIndex == MODEL_STUNT)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_INTACT);
-        Door[2].Init(PI * 0.6f, 0.0f, 3, 1, 16);
-        RwObject *pRwObject = GetFirstObject(m_aCarNodes[7]);
+        Door[FRONT_LEFT_DOOR].Init(PI * 0.6f, 0.0f, 3, 1, 16);
+        RwObject *pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_LR]);
         pRwObject->flags = 0;
-        pRwObject = GetFirstObject(m_aCarNodes[4]);
+        pRwObject = GetFirstObject(m_aCarNodes[CAR_WHEEL_RR]);
         pRwObject->flags = 0;
     }
 
@@ -245,7 +245,7 @@ void CPlane::ProcessControl()
     if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == MODEL_CROPDUST || GetModelIndex() == MODEL_STUNT))
     {
         int32 playerId = 0;
-        if (pDriver && pDriver->GetPedType() == 1)
+        if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
             playerId = 1;
         CPad *pPad = CPad::GetPad(playerId);
 
@@ -280,7 +280,7 @@ void CPlane::ProcessControl()
     if (GetModelIndex() == MODEL_VORTEX)
     {
         for (int i = 0; i < 4; i++)
-            m_aWheelState[i] = 0;
+            m_aWheelState[i] = WS_ROLLING;
     }
 
     if (m_fxSysFire)
@@ -485,8 +485,8 @@ void CPlane::ProcessFlyingCarStuff()
 
     if (m_nHealth < 250.0f && GetStatus() == STATUS_PLAYER)
     {
-        Damage.SetAeroplaneCompStatus(12, 2);
-        Damage.SetAeroplaneCompStatus(13, 2);
+        Damage.SetAeroplaneCompStatus(PLANE_STATIC_PROP, DT_PLANE_MISSING);
+        Damage.SetAeroplaneCompStatus(PLANE_MOVING_PROP, DT_PLANE_MISSING);
 
         fApplyYawControl += 0.5f;
         if (CMaths::Abs(GetRoll()) < 3.0f * PI / 4.0f)
@@ -497,7 +497,7 @@ void CPlane::ProcessFlyingCarStuff()
 
     if (GetModelIndex() != MODEL_RCBARON)
     {
-        for (int nComp = 12; nComp < 25; nComp++)
+        for (int nComp = PLANE_STATIC_PROP; nComp < MAX_PLANE_NODES; nComp++)
         {
             float fDamageRatio = 0.0f;
             int nDamageLevel = Damage.GetAeroplaneCompStatus(nComp);
@@ -516,10 +516,10 @@ void CPlane::ProcessFlyingCarStuff()
 
                 switch (nComp)
                 {
-                case 12:
-                case 13:
-                case 14:
-                case 15:
+                case PLANE_STATIC_PROP:
+                case PLANE_MOVING_PROP:
+                case PLANE_STATIC_PROP2:
+                case PLANE_MOVING_PROP2:
                 {
                     static float PLANE_THROTTLE_DAMAGE_MULT = 0.2f;
                     static float PLANE_THROTTLE_DAMAGE_VAR = 0.8f;
@@ -537,7 +537,7 @@ void CPlane::ProcessFlyingCarStuff()
                     fDamageRatio = 0.5f * nDamageLevel;
                     break;
                 }
-                case 16:
+                case PLANE_RUDDER:
                 {
                     static float PLANE_YAW_DAMAGE_VAR = 0.05f;
                     static float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
@@ -567,8 +567,8 @@ void CPlane::ProcessFlyingCarStuff()
                     fDamageRatio = 0.2f * nDamageLevel;
                     break;
                 }
-                case 17:
-                case 18:
+                case PLANE_ELEVATOR_L:
+                case PLANE_ELEVATOR_R:
                 {
                     static float PLANE_PITCH_DAMAGE_VAR = 0.05f;
                     static float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
@@ -600,8 +600,8 @@ void CPlane::ProcessFlyingCarStuff()
                     fDamageRatio = 0.15f * nDamageLevel;
                     break;
                 }
-                case 19:
-                case 20:
+                case PLANE_AILERON_L:
+                case PLANE_AILERON_R:
                 {
                     static float PLANE_ROLL_DAMAGE_VAR = 0.05f;
                     static float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
@@ -621,7 +621,7 @@ void CPlane::ProcessFlyingCarStuff()
                                                              PLANE_ROLL_DAMAGE_BOUNCEVAR) *
                             CTimer::GetTimeStep();
 
-                        if (nComp == 19)
+                        if (nComp == PLANE_AILERON_L)
                             fApplyRollControl +=
                                 PLANE_ROLL_DAMAGE_BOUNCEMULT * BouncingPanels[nBounceIndex].m_vecBounceAngle.y;
                         else
@@ -790,7 +790,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
 
-        if (weaponType == 19 || weaponType == 20 || weaponType == 21 || weaponType == 51)
+        if (weaponType == WEAPONTYPE_ROCKET || weaponType == WEAPONTYPE_ROCKET_HS || weaponType == WEAPONTYPE_FREEFALL_BOMB || weaponType == WEAPONTYPE_EXPLOSION)
         {
             bExplosion = true;
             fImpulse = 0.0f;
@@ -840,7 +840,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         float fComponentDist;
         float fClosestDist = 1000.0f;
         int nClosestComponent = -1;
-        for (int i = 12; i < 25; i++)
+        for (int i = PLANE_STATIC_PROP; i < MAX_PLANE_NODES; i++)
         {
             if (m_aCarNodes[i])
             {
@@ -856,18 +856,18 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
 
         if (nClosestComponent > -1)
         {
-            if (nClosestComponent == 16 && CGeneral::GetRandomNumber() & 1)
+            if (nClosestComponent == PLANE_RUDDER && CGeneral::GetRandomNumber() & 1)
             {
                 if (m_aCarNodes[PLANE_ELEVATOR_L] && CGeneral::GetRandomNumber() & 1)
-                    nClosestComponent = 17;
-                else if (m_aCarNodes[18])
-                    nClosestComponent = 18;
+                    nClosestComponent = PLANE_ELEVATOR_L;
+                else if (m_aCarNodes[PLANE_ELEVATOR_R])
+                    nClosestComponent = PLANE_ELEVATOR_R;
             }
 
             if (Damage.ProgressAeroplaneDamage(nClosestComponent))
             {
-                if (Damage.GetAeroplaneCompStatus(nClosestComponent) == 1 && nClosestComponent >= 16 &&
-                    nClosestComponent <= 22)
+                if (Damage.GetAeroplaneCompStatus(nClosestComponent) == DT_PLANE_BASHED && nClosestComponent >= PLANE_RUDDER &&
+                    nClosestComponent <= PLANE_GEAR_R)
                 {
                     // the original walks four panels: the fourth reads past BouncingPanels into ChassisDoor
                     for (int i = 0; i <= 3; i++)
@@ -883,9 +883,9 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
                         }
                     }
                 }
-                else if (Damage.GetAeroplaneCompStatus(nClosestComponent) == 2)
+                else if (Damage.GetAeroplaneCompStatus(nClosestComponent) == DT_PLANE_MISSING)
                 {
-                    SetComponentVisibility(m_aCarNodes[nClosestComponent], 2);
+                    SetComponentVisibility(m_aCarNodes[nClosestComponent], VEHICLE_ATOMIC_DAMAGED);
                 }
             }
 
@@ -1042,7 +1042,7 @@ void CPlane::PreRender()
                 fHeight -= ratio * m_fSuspensionLength[i];
 
             if (fHeight > m_aWheelSuspensionHeights[i] ||
-                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & 0x20000)))
+                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & HF_HYDRAULICS_INSTALLED)))
                 m_aWheelSuspensionHeights[i] = fHeight;
             else
                 m_aWheelSuspensionHeights[i] += (fHeight - m_aWheelSuspensionHeights[i]) * 0.75f;
@@ -1543,7 +1543,7 @@ void CPlane::Fix()
 {
     Damage.ResetDamageStatus();
 
-    if (pHandling->mFlags & 0x100)
+    if (pHandling->mFlags & MF_NO_DOORS)
     {
         Damage.SetDoorStatus(FRONT_LEFT_DOOR, DT_DOOR_MISSING);
         Damage.SetDoorStatus(FRONT_RIGHT_DOOR, DT_DOOR_MISSING);
@@ -1963,7 +1963,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
 
 void CPlane::InitPlaneGenerationAndRemoval()
 {
-    GenPlane_Status = 0;
+    GenPlane_Status = PGEN_NOPLANE;
     GenPlane_LastTimeGenerated = 0;
     GenPlane_Active = true;
 }
@@ -1982,7 +1982,7 @@ void CPlane::SwitchAmbientPlanes(bool bActive)
             {
                 if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
                 {
-                    if (pVehicle->GetVehicleCreatedBy() == 1)
+                    if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE)
                     {
                         CWorld::Remove(pVehicle);
                         delete pVehicle;
@@ -2002,9 +2002,9 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (GetStatus() != STATUS_PLAYER)
     {
-        if (AutoPilot.Mission != 57 && GetModelIndex() != MODEL_RCBARON)
+        if (AutoPilot.Mission != CAutoPilot::MISSION_PLANE_CRASH_AND_BURN && GetModelIndex() != MODEL_RCBARON)
         {
-            AutoPilot.Mission = 57;
+            AutoPilot.Mission = CAutoPilot::MISSION_PLANE_CRASH_AND_BURN;
             m_nHealth = 0.0f;
             return;
         }
@@ -2014,7 +2014,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(125, CGeneral::GetRandomNumber() % 6000 + 4000);
+        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
     if (GetStatus() == STATUS_PLAYER)
@@ -2039,31 +2039,31 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nPhysicalFlags.bRenderScorched = true;
     m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     Damage.FuckCarCompletely(false);
 
     if (GetModelIndex() != MODEL_RCBARON)
     {
-        SetBumperDamage((ePanels)5, false);
-        SetBumperDamage((ePanels)6, false);
+        SetBumperDamage(FRONT_BUMPER, false);
+        SetBumperDamage(REAR_BUMPER, false);
 
-        SetDoorDamage((eDoors)0, false);
-        SetDoorDamage((eDoors)1, false);
+        SetDoorDamage(BONNET, false);
+        SetDoorDamage(BOOT, false);
 
-        SetDoorDamage((eDoors)2, false);
-        SetDoorDamage((eDoors)3, false);
-        SetDoorDamage((eDoors)4, false);
-        SetDoorDamage((eDoors)5, false);
+        SetDoorDamage(FRONT_LEFT_DOOR, false);
+        SetDoorDamage(FRONT_RIGHT_DOOR, false);
+        SetDoorDamage(REAR_LEFT_DOOR, false);
+        SetDoorDamage(REAR_RIGHT_DOOR, false);
 
-        SpawnFlyingComponent(5, 1);
+        SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
-        if (m_aCarNodes[5])
+        if (m_aCarNodes[CAR_WHEEL_LF])
         {
             RpAtomic *pCurrentAtomic = NULL;
             RpAtomic **ppAtomicData = &pCurrentAtomic;
 
-            RwFrameForAllObjects(m_aCarNodes[5], GetCurrentAtomicObjectCB, ppAtomicData);
+            RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pCurrentAtomic)
                 RpAtomicSetFlags(pCurrentAtomic, 0);
         }
@@ -2080,7 +2080,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     m_nVehicleFlags.bEngineOn = false;
     m_fxActive = false;
-    OverrideLights = 0;
+    OverrideLights = NO_CAR_LIGHT_OVERRIDE;
     m_nVehicleFlags.bLightsOn = false;
     m_nVehicleFlags.bSirenOrAlarm = false;
     m_nAutomobileFlags.bTaxiLight = false;
@@ -2104,7 +2104,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     if (GetModelIndex() == MODEL_RCBARON)
-        CExplosion::AddExplosion(this, pCulprit, (eExplosionType)12, GetPosition(), 0, true, -1.0f, false);
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_TINY, GetPosition(), 0, true, -1.0f, false);
     else
-        CExplosion::AddExplosion(this, pCulprit, (eExplosionType)7, GetPosition(), 0, true, -1.0f, false);
+        CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_HELI, GetPosition(), 0, true, -1.0f, false);
 }

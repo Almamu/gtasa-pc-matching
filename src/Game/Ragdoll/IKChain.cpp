@@ -461,7 +461,7 @@ bool8 IKChainManager_c::CanAccept(CPed *pPed, float range)
     if (!pPed->GetIsOnScreen())
         return false;
 
-    if (TheCamera.PlayerWeaponMode.Mode != 7 && range < 999.0f)
+    if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER && range < 999.0f)
     {
         float distSqr = (pPed->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
         if (distSqr > range * range)

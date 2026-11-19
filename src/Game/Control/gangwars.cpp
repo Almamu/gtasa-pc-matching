@@ -45,6 +45,14 @@
 
 #define strcasecmp _stricmp
 
+// CZoneInfo's RadarMode: the DWARF's anonymous enum (zones.h:40), declared here as in zones.cpp and Radar.cpp
+enum
+{
+    RADARMODE_OFF,
+    RADARMODE_ON,
+    RADARMODE_FLASHING,
+};
+
 extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];
@@ -680,7 +688,7 @@ void CGangWars::StartDefensiveGangWar()
 
         bPlayerIsCloseby = false;
 
-        pZoneInfoToFightOver->RadarMode = 2;  // RADARMODE_FLASHING
+        pZoneInfoToFightOver->RadarMode = RADARMODE_FLASHING;
         pZoneInfoToFightOver->RadarRed = 255;
         pZoneInfoToFightOver->RadarGreen = 0;
         pZoneInfoToFightOver->RadarBlue = 0;
@@ -1240,7 +1248,7 @@ Int32 CGangWars::ReleasePedsInAttackWave(bool bKillAllBlips, const bool bMakePed
                 if (bMakePedsWanderAway)
                 {
                     CTask *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
-                    CEventScriptCommand eventWander(3, pTaskWander, false);
+                    CEventScriptCommand eventWander(TASK_PRIORITY_PRIMARY, pTaskWander, false);
                     pPed->GetPedIntelligence()->AddEvent(eventWander, false);
 
                     pPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPed->GetPedType());
@@ -1394,7 +1402,7 @@ void CGangWars::StartOffensiveGangWar()
 
             TellGangMembersTo(0);  // attack the player
 
-            pZoneInfoToFightOver->RadarMode = 2;  // RADARMODE_FLASHING
+            pZoneInfoToFightOver->RadarMode = RADARMODE_FLASHING;
             pZoneInfoToFightOver->RadarRed = 255;
             pZoneInfoToFightOver->RadarGreen = 0;
             pZoneInfoToFightOver->RadarBlue = 0;

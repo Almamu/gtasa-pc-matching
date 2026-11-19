@@ -258,7 +258,7 @@ bool CDamageManager::ProgressAeroplaneDamage(uint8 ComponentNumber)
 {
     uint8 Status = GetAeroplaneCompStatus(ComponentNumber);
 
-    if (Status == 2)
+    if (Status == DT_PLANE_MISSING)
         return false;
 
     Status++;
@@ -295,7 +295,7 @@ bool CDamageManager::ApplyDamage(CAutomobile *pAutomobile, tComponent Component,
                 pAutomobile->SetDoorDamage((eDoors)ComponentNumber, false);
             break;
         case CG_PANEL:
-            SetLightStatus((eLights)ComponentNumber, 1);
+            SetLightStatus((eLights)ComponentNumber, DT_LIGHT_SMASHED);
         case CG_BUMPER:
             if (ProgressPanelDamage(ComponentNumber))
             {

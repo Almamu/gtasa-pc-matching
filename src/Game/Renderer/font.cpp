@@ -742,7 +742,7 @@ void CFont::FilterOutTokensFromString(char *String)
 
 uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)
 {
-    if (subfont_type == 1)
+    if (subfont_type == SUBFONT_STANDARD)
     {
         if (Character == 26)
             return 154;

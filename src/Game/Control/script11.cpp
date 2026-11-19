@@ -1916,7 +1916,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             if (pObj->m_nStoredCollisionDamageEffect)
             {
                 pObj->m_nCollisionDamageEffect = pObj->m_nStoredCollisionDamageEffect;
-                pObj->m_nStoredCollisionDamageEffect = 0;
+                pObj->m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
             }
         }
         else
@@ -1924,7 +1924,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             if (pObj->m_nCollisionDamageEffect)
             {
                 pObj->m_nStoredCollisionDamageEffect = pObj->m_nCollisionDamageEffect;
-                pObj->m_nCollisionDamageEffect = 0;
+                pObj->m_nCollisionDamageEffect = D_EFFECT_NONE;
             }
         }
         return 0;

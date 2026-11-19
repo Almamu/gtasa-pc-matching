@@ -430,7 +430,7 @@ void Interior_c::Furnish()
     int32 interiorType = m_box->m_type;
 
     if (interiorType == IT_SHOP)
-        FurnishShop(0);
+        FurnishShop(IT_SHOP);
     else if (interiorType == IT_OFFICE)
         FurnishOffice();
     else if (interiorType == IT_LOUNGE)
