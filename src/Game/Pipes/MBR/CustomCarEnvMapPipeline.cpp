@@ -1226,9 +1226,13 @@ void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture 
     if (!pData)
         return;
 
-    // FAKEMATCH (#1691): Android tests fxTexture first and the Delete test plainly. With the test plain, the logging
-    // compiler weighs Delete at 69 against inlT 74 and cl inlines it; compared `== true` it's 86 and stays a call, as in
-    // the original, and only with the arms swapped are the blocks laid out as the original has them
+    // The arm order is the original's: libGTASA's rows have the test on 809, the GetFXMatEnvTexture arm straight after
+    // it (810-820) and `pData->pEnvTexture = fxTexture;` on 825. (spl3, 2026-11-19) r15c gives the same code and DWARF
+    // for either arm order, with or without the `== true`, so only that line order tells (Android's `if (fxTexture)`
+    // first came from its own text, before wave 23 copied ours).
+    // FAKEMATCH (#1691): the `== true` on the Delete test. With the test plain, the logging compiler weighs Delete at 69
+    // against inlT 74 and cl inlines it; compared `== true` it's 86 and stays a call, as in the original. libGTASA's 812
+    // has its two columns 27 apart (6 and 33), as the plain test gives; the bracket this needs makes them 28
     if (!fxTexture)
     {
         pData->pEnvTexture = GetFXMatEnvTexture(pMaterial);
