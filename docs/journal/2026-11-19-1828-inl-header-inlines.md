@@ -1,6 +1,6 @@
 # 2026-11-19: inl, CEntity's, CBaseModelInfo's and CVector2D's inline bodies back in their headers, paid by Android's Rect.h and Vector2D.h members (#3042, #3043, #3052, part of #3051)
 
-**Done:** following the maintainer's ruling on #3045 (inline bodies live in their class's own .h or .cpp), every body of
+**Done** (rebased on 0febdb515): following the maintainer's ruling on #3045 (inline bodies live in their class's own .h or .cpp), every body of
 #3042, #3043 and #3052 is where libGTASA's DWARF and Android have it, and the full build matches.
 
 - `CBaseModelInfo::GetBoundingBox` (BaseModelInfo.h:122) and `IsVisibleFromDistance` (94) in the class, with Android's
@@ -23,11 +23,13 @@ tree gave PedGroup 20-25 more, Camera 18-20 and 25, AEPedSpeechAudioEntity anyth
 - Vector2D.h: `Normal()` (declared in the class, its body after `operator*` as Android has it), `operator-=` declared
   (Vector2D.h:39), `Set` (53) and `operator==` (50): 19 more in every unit. Android's `operator!=` (51) is left out: with
   it Stats.cpp's ConstructStatLine (55a780) moves.
-- Rect.h: `operator+=(const CVector2D &)` declared (Rect.h:25), `DoesIntersect(const CVector2D &, float, float)`
-  declared (33) and `GetCenter` (37): 11 more, only in the units that read Rect.h (PedGroup, Camera, ControllerConfig,
-  carctrl, Init_overlay; not Stats, EventHandler, shopping, train or the audio units). Costs measured one by one on
-  PedGroup.cpp's `CTaskComplexSequence` constructor: `+=` 2, `IsInside(const CRect &)` 2, `DoesIntersect` 4,
-  `GetCenter` 5, `operator==` 5, `operator!=` 5, `#include "Maths.h"` 0.
+- Rect.h: `GetCenter` (Rect.h:37), `operator==` and `operator!=` (40, 41): 15 more, only in the units that read Rect.h
+  (PedGroup, Camera, ControllerConfig, carctrl, Init_overlay; not Stats, EventHandler, shopping, train or the audio
+  units). Costs measured one by one on PedGroup.cpp's `CTaskComplexSequence` constructor: `operator+=(const CVector2D &)`
+  declared 2, `IsInside(const CRect &)` 2, `DoesIntersect(const CVector2D &, float, float)` 4, `GetCenter` 5,
+  `operator==` 5, `operator!=` 5, `#include "Maths.h"` 0. On 759071a35 the set was 11 (`+=`, `DoesIntersect`,
+  `GetCenter`); main's later commits moved Camera.cpp's 51a740, and pads in Rect.h itself (0 to 20) then kept all five
+  Rect.h units only at 4 more, so 15.
 - Each unit's fragile function then matches (`try-func.py` on all eleven units), and so does the full build.
 
 **Not done: `operator*(const CVector &, const CVector &)` (#3051).** In Vector.h it's 7 more symbols ahead of

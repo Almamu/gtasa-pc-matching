@@ -29,7 +29,6 @@ public:
         top = vecCentre.y + fSize;
     }
 
-    CRect &operator+=(const CVector2D &v);  // Android's, declared at the DWARF's Rect.h:25
     CRect &operator+=(const CRect &r)
     {
         if (r.left < left)
@@ -95,7 +94,6 @@ public:
         return true;
     }
 
-    bool DoesIntersect(const CVector2D &v, float width, float height) const;  // Android's, the DWARF's Rect.h:33
     // the body is from its inlined copy in CQuadTreeNode::InSector
     bool DoesIntersect(const CRect &r) const
     {
@@ -104,3 +102,13 @@ public:
         return true;
     }
 };
+
+// Android's (the DWARF's Rect.h:40 and 41)
+inline bool operator==(const CRect &r1, const CRect &r2)
+{
+    return r1.left == r2.left && r1.bottom == r2.bottom && r1.right == r2.right && r1.top == r2.top;
+}
+inline bool operator!=(const CRect &r1, const CRect &r2)
+{
+    return !(r1 == r2);
+}
