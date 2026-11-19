@@ -279,7 +279,7 @@ void RestorePedAnimations(CPed *pPed, uint8 *pState)
         pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState[4],
                                              (AnimationId) * (uint16 *)&pState[0], 100.0f);
     else
-        pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)0, (AnimationId)0, 100.0f);
+        pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WALK, 100.0f);
     pAnim->SetCurrentTime(pState[2] * 0.015686275f);
     pAnim->SetSpeed(pState[3] * 0.011764706f);
     pAnim->SetBlend(1.0f, 1.0f);
@@ -821,7 +821,7 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
             pPed->SetStatus(STATUS_PLAYER_PLAYBACKFROMBUFFER);
             pPed->m_nPedFlags.bUnknown117 = true;
             pPed->m_pMat->SetUnity();
-            pPed->SetCharCreatedBy(3);
+            pPed->SetCharCreatedBy(REPLAY_CHAR);
             CWorld::Remove(pPed);
             CWorld::Add(pPed);
             return pPed;
@@ -1914,9 +1914,9 @@ void CReplay::FinishPlayback()
             MarkEverythingAsNew();
         }
         TheCamera.SetFadeColour(0, 0, 0);
-        TheCamera.Fade(0.0f, 0);
+        TheCamera.Fade(0.0f, CCamera::FADE_OUT);
         TheCamera.ProcessFade();
-        TheCamera.Fade(1.0f, 1);
+        TheCamera.Fade(1.0f, CCamera::FADE_IN);
         gFireManager.RecreateFxSystems();
         AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
         AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
@@ -2026,9 +2026,9 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     TheCamera.Restore();
     CDraw::SetFOV(70.0f);
     TheCamera.SetFadeColour(0, 0, 0);
-    TheCamera.Fade(0.0f, 0);
+    TheCamera.Fade(0.0f, CCamera::FADE_OUT);
     TheCamera.ProcessFade();
-    TheCamera.Fade(1.5f, 1);
+    TheCamera.Fade(1.5f, CCamera::FADE_IN);
 }
 
 void PlayReplayFromHD()
@@ -2075,14 +2075,14 @@ void CReplay::Update()
 
     switch (Mode)
     {
-    case 0:
+    case REPLAY_MODE_RECORD:
         if (CTimer::m_snTimeInMilliseconds - LastRecordTime > 26)
         {
             LastRecordTime = CTimer::m_snTimeInMilliseconds;
             RecordThisFrame();
         }
         break;
-    case 1:
+    case REPLAY_MODE_PLAYBACK:
         PlayBackThisFrame();
         break;
     }

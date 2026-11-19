@@ -838,7 +838,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         if (pPed->m_nHealth <= 0.0f)
         {
             pPed->m_nHealth = 0.0f;
-            CTask *pTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, (AssocGroupId)0, ANIM_STD_KO_FRONT, 4.0f, 0.0f,
+            CTask *pTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f,
                                                false, false, 0, false);
             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(event, false);

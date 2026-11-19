@@ -177,7 +177,7 @@ void CHud::ReInitialise()
     memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
     m_HelpMessageQuick = 0;
     m_HelpMessageTimer = 0;
-    m_HelpMessageState = 0;
+    m_HelpMessageState = ZONE_OFF;
     CHud__HelpMessageSound = false;
     statid = 0;
     nStatMaxValue = 1000;
@@ -254,7 +254,7 @@ void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
     memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
     m_HelpMessageQuick = 0;
     m_HelpMessageTimer = 0;
-    m_HelpMessageState = 0;
+    m_HelpMessageState = ZONE_OFF;
     CHud__HelpMessageSound = false;
     statid = 0;
     nStatMaxValue = 1000;
@@ -285,7 +285,7 @@ void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
 
 bool8 CHud::HelpMessageShown()
 {
-    return m_HelpMessageState != 0;
+    return m_HelpMessageState != ZONE_OFF;
 }
 
 float CHud::GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster)
@@ -316,7 +316,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
     CMessages::GxtStringCopy(m_HelpMessage, (char *)pString, 400);
     CMessages::InsertPlayerControlKeysInString(m_HelpMessage);
 
-    if (m_HelpMessageState != 0 && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
+    if (m_HelpMessageState != ZONE_OFF && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
         return;
 
     memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
@@ -328,12 +328,12 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
     if (bPermanent)
     {
-        m_HelpMessageState = 1;
+        m_HelpMessageState = ZONE_ON;
         CMessages::GxtStringCopy(m_HelpMessageToPrint, m_HelpMessage, 400);
         CMessages::GxtStringCopy(m_LastHelpMessage, m_HelpMessage, 400);
     }
     else
-        m_HelpMessageState = 0;
+        m_HelpMessageState = ZONE_OFF;
 
     if (bBrief)
         CMessages::AddToPreviousBriefArray((char *)pString, -1, -1, -1, -1, -1, -1, NULL);
@@ -355,11 +355,11 @@ void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fVal
     memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
     memset(m_HelpMessage, 0, sizeof(m_HelpMessage));
 
-    if (m_HelpMessageState != 0 && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
+    if (m_HelpMessageState != ZONE_OFF && CMessages::GxtStringCompare(m_HelpMessage, m_HelpMessageToPrint, 400))
         return;
 
     memset(m_LastHelpMessage, 0, sizeof(m_LastHelpMessage));
-    m_HelpMessageState = 0;
+    m_HelpMessageState = ZONE_OFF;
     CHud__HelpMessageSound = false;
     CHud__HelpMessagePermanence = false;
     statid = nStatID;
@@ -389,12 +389,12 @@ void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPerm
     memset(CHud::m_LastHelpMessage, 0, sizeof(CHud::m_LastHelpMessage));
     if (bPermanent)
     {
-        CHud::m_HelpMessageState = 1;
+        CHud::m_HelpMessageState = CHud::ZONE_ON;
         CMessages::GxtStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, 400);
         CMessages::GxtStringCopy(CHud::m_LastHelpMessage, CHud::m_HelpMessage, 400);
     }
     else
-        CHud::m_HelpMessageState = 0;
+        CHud::m_HelpMessageState = CHud::ZONE_OFF;
 
     CHud__HelpMessagePermanence = bPermanent;
     CHud__HelpMessageSound = bQuick;
@@ -1852,7 +1852,7 @@ void CHud::DrawAreaName()
             {
             case ZONE_OFF:
                 if ((!CTheScripts::bPlayerIsOffTheMap && CTheScripts::bDisplayHud) ||
-                    CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == 2)
+                    CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
                 {
                     m_ZoneState = ZONE_FADEIN;
                     m_ZoneNameTimer = 0;
@@ -2357,7 +2357,7 @@ void CHud::DrawMissionTimers()
 
                     float y = CounterY + HUD_Y(HUD_Y(20.0f) * i);
 
-                    if (entry.CounterDisplayMethod != 1)
+                    if (entry.CounterDisplayMethod != COUNTER_DISPLAY_BAR)
                     {
                         AsciiToGxtChar(entry.CounterString, string);
                         CFont::PrintString(RsGlobal.screenWidth - HUD_X(32.0f), y, string);
