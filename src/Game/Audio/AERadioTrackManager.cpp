@@ -120,8 +120,8 @@ public:
     bool m_bInitialised;  // 0x05
     UInt16 m_nNumTracks;  // 0x06
 
-    // FAKEMATCH (#2977): the copies at 4e7f60 and 4e7f70, the track count and whether there are any; invented
-    // names, as they're PC only and nothing names them. The second calling the first is what emits both
+    // the copies at 4e7f60 and 4e7f70, the track count and whether there are any; PC only, and nothing names them, so
+    // the names follow #3299's rule and need no tag (#2977). The second calling the first is what emits both
     // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F60)
     Int32 GetNumTracks() { return m_nNumTracks; }
     // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F70)

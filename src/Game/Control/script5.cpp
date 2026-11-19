@@ -36,20 +36,6 @@
 // Android defines it here (0xffff), but this binary has no copy: ScriptDebugLine3D is empty, so its reads drop out
 extern "C" UInt16 DbgLineColour;
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
-// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
-// counts
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
-}
-
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
 void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)

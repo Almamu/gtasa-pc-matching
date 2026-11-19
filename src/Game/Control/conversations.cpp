@@ -1114,13 +1114,13 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
 
         if (CurrentDist_Time < StraightDist1)
         {
-            resultCoor = startDir * CurrentDist_Time + startCoors;
+            resultCoor = startCoors + startDir * CurrentDist_Time;
         }
         else if (CurrentDist_Time < StraightDist1 + BendDist)
         {
             float BendInter = (CurrentDist_Time - StraightDist1) / BendDist;
 
-            CVector BendStartCoors = startDir * StraightDist1 + startCoors;
+            CVector BendStartCoors = startCoors + startDir * StraightDist1;
             CVector BendEndCoors = endCoors - endDir * StraightDist2;
 
             CoorsOnLine1 = BendStartCoors + startDir * BendInter * BendDistOneSegment;
@@ -1129,7 +1129,7 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
         }
         else
         {
-            resultCoor = endDir * (CurrentDist_Time - TotalDist_Time) + endCoors;
+            resultCoor = endCoors + endDir * (CurrentDist_Time - TotalDist_Time);
         }
     }
     else
@@ -1139,8 +1139,8 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
 
         CurrentDist_Time = CalcCorrectedDist((Time * BendDist_Time), BendDist_Time, SpeedVariation, &Interpol);
 
-        CoorsOnLine1 = startDir * CurrentDist_Time + startCoors;
-        CoorsOnLine2 = endDir * (CurrentDist_Time - BendDist) + endCoors;
+        CoorsOnLine1 = startCoors + startDir * CurrentDist_Time;
+        CoorsOnLine2 = endCoors + endDir * (CurrentDist_Time - BendDist);
 
         resultCoor = CoorsOnLine2 * Interpol + CoorsOnLine1 * (1.0f - Interpol);
         StraightDist2 = 0.0f;

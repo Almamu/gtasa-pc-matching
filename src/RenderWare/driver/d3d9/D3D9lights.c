@@ -22,7 +22,7 @@ struct _rpD3D9LightData
 
 #define D3D9LIGHTS_MEMHINT (rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE)
 
-/* The ambient light, summed from the world's ambient lights (an extern of the SDK object's, defined elsewhere) */
+/* The ambient light, summed from the world's ambient lights (an extern of the SDK object's, defined in d3d9device.c) */
 extern RwRGBAReal AmbientSaturated;
 
 static D3DLIGHT9 PointLight;

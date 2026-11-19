@@ -134,7 +134,7 @@ public:
     uint32 GetModelIndex() const { return m_nModelIndex; }
     CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
-    float GetBoundRadius() const;  // defined where it's used: needs CModelInfo
+    float GetBoundRadius() const;  // defined after the class: needs CModelInfo
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
     RwMatrix *GetRwMatrix()
@@ -259,6 +259,16 @@ public:
     CVector FindTriggerPointCoors(Int32 ArgIndex);
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
+
+// After the class, with Android's includes ahead of it (the DWARF's Entity.h:258)
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../Collision/ColModel.h"
+
+inline float CEntity::GetBoundRadius() const
+{
+    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
+}
 
 // Clears a reference registered with RegisterReference. libGTASA's line table puts the test and the call on one row
 // at the statement's column (gamelogic.cpp, World.cpp), as a macro does.

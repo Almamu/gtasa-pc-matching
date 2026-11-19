@@ -11,3 +11,4 @@ address,source,symbol,size,fill
 874e88,src/RenderWare/plugin/hanim/stdkey.c,__real@3d241146,4,00
 874e8c,src/RenderWare/plugin/hanim/stdkey.c,__real@3a4f7f04,4,00
 874e90,src/RenderWare/plugin/hanim/stdkey.c,__real@3811ef08,8,00
+882c48,src/RenderWare/plugin/hanim/stdkey.c,_rcsid,72,00

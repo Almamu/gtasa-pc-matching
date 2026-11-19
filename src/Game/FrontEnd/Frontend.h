@@ -318,8 +318,8 @@ public:
     bool8 CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
     void SaveStatsToFile();
     void DrawQuitGameScreen();
-    // FAKEMATCH (#2977): the copy at 52d1b0, which ControllerConfig.cpp's tests of m_field5c call; an invented name,
-    // as Android's menu is another and nothing names it
+    // the copy at 52d1b0, which ControllerConfig.cpp's tests of m_field5c call; Android's menu is another and nothing
+    // names it, so the name follows #3299's rule and needs no tag (#2977)
     // real name unknown: named from what it does: m_field5c is unnamed too (was sub_52D1B0)
     bool IsField5cSet() { return m_field5c ? true : false; }
 };

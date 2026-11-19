@@ -5,6 +5,7 @@
 #include "../Core/Camera.h"
 #include "../Core/KeyGen.h"
 #include "../Core/dma.h"
+#include "../Collision/ColModel.h"  // Android's: GetBoundingBox's body needs CColModel
 
 class C2dEffect;
 class CAtomicModelInfo;
@@ -60,8 +61,7 @@ public:
     uint8 GetAlpha() { return m_alpha; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
-    // inline: defined in AtomicModelInfo.cpp, which has its copy (4c4310)
-    bool IsVisibleFromDistance(float dist);
+    bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
     uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
@@ -142,7 +142,10 @@ public:
     void Init2dEffects();
     bool HasColModel() { return m_pColModel != NULL; }
     CColModel &GetColModel() { return *m_pColModel; }
-    CBoundingBox &GetBoundingBox();  // defined where it's used: needs CColModel
+    // Android's body (the DWARF's BaseModelInfo.h:122). Through CModelInfo::GetBoundingBox(int), streaming.cpp gives the
+    // copies of that (4082f0) and of this (406e00), so ColStore.cpp's 410330 is GetColModel and carctrl.cpp's 424200
+    // CModelInfo::GetColModel(int), each the first object to use it
+    CBoundingBox &GetBoundingBox() { return *m_pColModel; }
     int32 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
     bool IsDynamic() { return m_dynamicIndex != -1; }
