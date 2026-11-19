@@ -486,28 +486,35 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming()
     }
 }
 
+// Each case leaves early when there's no target and builds its task at the case's own depth: libGTASA's `new` is at
+// column 18 on 728 and 738, which is `pNextSubTask = new` two tabs in, the null test's depth (722:7, 732:7), not
+// inside the test's block (19). Android's `if (m_pTargetEntity) { ... }` would put it at 19.
+// The early-out sets NULL although pNextSubTask already holds it: the original's null test returns a literal NULL
+// (695cfc, `xor eax, eax`, the new's own NULL exit), where the default returns the local (695d11, `mov eax, edi`), and
+// cl only takes that jump with a store on the path (with a bare `break;` it goes to 695d11). cl adds no store the source
+// lacks (docs/decompiling.md, "Statements the asm shows"); clang drops a redundant store, rows and all (#3423).
 CTask *CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        if (m_pTargetEntity)
-            pNextSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
-        // FAKEMATCH (#3423): no else in libGTASA (the null test jumps to the shared NULL, no row); it makes cl's null
-        // test jump to the new's NULL exit, as the original's does
-        else
+        if (m_pTargetEntity == NULL)
+        {
             pNextSubTask = NULL;
+            break;
+        }
+        pNextSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        if (m_pTargetEntity)
-            pNextSubTask = new TTaskComplexSeekEntityStandard(
-                m_pTargetEntity, 50000, 1000, m_fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
-        // FAKEMATCH (#3423): no else in libGTASA (the null test jumps to the shared NULL, no row); it makes cl's null
-        // test jump to the new's NULL exit, as the original's does
-        else
+        if (m_pTargetEntity == NULL)
+        {
             pNextSubTask = NULL;
+            break;
+        }
+        pNextSubTask = new TTaskComplexSeekEntityStandard(
+            m_pTargetEntity, 50000, 1000, m_fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+            TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
         break;
     default:
         break;
