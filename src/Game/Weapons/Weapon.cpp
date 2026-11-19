@@ -2796,7 +2796,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 
                 if (VerticalDist * 1.5f < HorizontalDist && !bIgnore)
                 {
-                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
+                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;
@@ -2877,7 +2877,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
                 if (CCollision::DistToLine(&FlatOrigin, &FlatTarget, &FlatPoint) <
                     ppResults[i]->GetBoundRadius() * 3.0f)
                 {
-                    Dist = CMaths::Sqrt(VerticalDist * VerticalDist + HorizontalDist * HorizontalDist);
+                    Dist = CMaths::Sqrt(HorizontalDist * HorizontalDist + VerticalDist * VerticalDist);
                     if (Dist < BestDist)
                     {
                         BestDist = Dist;

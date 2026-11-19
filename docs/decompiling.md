@@ -2988,7 +2988,21 @@ allocator's log, as `tv0`.
 ### Count-fragile functions
 
 Some functions only match while a symbol sits in one window of its bucket, so a declaration added to a header they
-include, or an accept above them in their file, can flip them. What's been learnt about keeping them:
+include, or an accept above them in their file, can flip them. The known ones are:
+- Stats.cpp's `CStats::ConstructStatLine` (55a780);
+- ControllerConfig.cpp's `GetControllerSettingTextKeyBoard` (52fe10);
+- Init_overlay.cpp's `cHandlingDataMgr::LoadHandlingData` (5bd830);
+- PedGroup.cpp's `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (5f8180);
+- Camera.cpp's `ProcessArrestCamOne`, `Process_DW_HeliChaseCam` and `Process_DW_CamManCam` (518500, 51a740, 51b120);
+- EventHandler.cpp's `CEventHandler::ComputePotentialPedCollideResponse` (4c2610, #1157);
+- shopping.cpp's `CShopping::LoadStats` (49b6a0);
+- train.cpp's `CTrain::AddNearbyPedAsRandomPassenger` (6f8170);
+- carctrl.cpp's `CCarCtrl::GenerateOneRandomCar` (430050).
+
+Their windows on 2026-11-19 are in
+[11-19-1136](symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md).
+
+What's been learnt about keeping them:
 
 - Read the symbol's number with `il-dump.py` before looking for anything else: most flips were a known symbol moved a
   few places, not a new crossing ([11-13-0230](symptoms/2026-11-13-0230-process-dw-helichasecam-follows-ghcms-symbol-number.md)). A function's statics are numbered where its body is, so

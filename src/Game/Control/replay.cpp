@@ -56,8 +56,8 @@
 #include "../skeleton/skeleton.h"
 #include "../Core/ModelIds.h"
 
-// FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing names the packet
-// types to give their order.
+// FindSizeOfPacket's cases are grouped by size, in the order of the original's blocks, as nothing gives the packet
+// types' real names to give their order.
 
 // real name unknown: named from its use in CReplay::Update, which records nothing while it is set (was unk_c3efab)
 extern bool8 bReplayBlocked;
@@ -208,11 +208,9 @@ bool HasAnimGroupLoaded(AssocGroupId groupId)
     return pAnimBlock->m_loaded;
 }
 
-// FAKEMATCH (#1062): the ped's animations as the ped update packet keeps them, 0x12 bytes at its 0x4, reached by offset
-// as the packet has no class: for the main, second and partial animations, the id, the current time, the speed and the
-// group, and the blend amount of the second and partial ones
+// the ped's animations as the ped update packet keeps them
 // real name unknown: named from what it does (PC only) (was sub_45b170)
-void StorePedAnimations(CPed *pPed, uint8 *pState)
+void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
 {
     CAnimBlendAssociation *p2ndAnim;
     float BlendVal2nd;
@@ -220,82 +218,82 @@ void StorePedAnimations(CPed *pPed, uint8 *pState)
         RpAnimBlendClumpGetMainAssociation((RpClump *)pPed->m_pRwObject, &p2ndAnim, &BlendVal2nd);
     if (pAnim)
     {
-        *(uint16 *)&pState[0] = pAnim->GetAnimId();
-        pState[2] = MAX(0.0f, MIN(4.0f, pAnim->GetCurrentTime())) * 63.75f;
-        pState[3] = MAX(0.0f, MIN(3.0f, pAnim->GetSpeed())) * 85.0f;
-        pState[4] = pAnim->GetAnimGrp();
+        pState->m_nAnimId = pAnim->GetAnimId();
+        pState->m_nTime = MAX(0.0f, MIN(4.0f, pAnim->GetCurrentTime())) * 63.75f;
+        pState->m_nSpeed = MAX(0.0f, MIN(3.0f, pAnim->GetSpeed())) * 85.0f;
+        pState->m_nGroupId = pAnim->GetAnimGrp();
     }
     else
     {
-        *(uint16 *)&pState[0] = 3;
-        pState[2] = 0;
-        pState[3] = 85;
-        pState[4] = 0;
+        pState->m_nAnimId = 3;
+        pState->m_nTime = 0;
+        pState->m_nSpeed = 85;
+        pState->m_nGroupId = 0;
     }
     if (p2ndAnim)
     {
-        *(uint16 *)&pState[6] = p2ndAnim->GetAnimId();
-        pState[8] = MAX(0.0f, MIN(4.0f, p2ndAnim->GetCurrentTime())) * 63.75f;
-        pState[9] = MAX(0.0f, MIN(3.0f, p2ndAnim->GetSpeed())) * 85.0f;
-        pState[10] = MAX(0.0f, MIN(2.0f, BlendVal2nd)) * 127.5f;
-        pState[11] = p2ndAnim->GetAnimGrp();
+        pState->m_nSecondAnimId = p2ndAnim->GetAnimId();
+        pState->m_nSecondTime = MAX(0.0f, MIN(4.0f, p2ndAnim->GetCurrentTime())) * 63.75f;
+        pState->m_nSecondSpeed = MAX(0.0f, MIN(3.0f, p2ndAnim->GetSpeed())) * 85.0f;
+        pState->m_nSecondBlend = MAX(0.0f, MIN(2.0f, BlendVal2nd)) * 127.5f;
+        pState->m_nSecondGroupId = p2ndAnim->GetAnimGrp();
     }
     else
     {
-        *(uint16 *)&pState[6] = 0;
-        pState[8] = 0;
-        pState[9] = 0;
-        pState[10] = 0;
-        pState[11] = 0;
+        pState->m_nSecondAnimId = 0;
+        pState->m_nSecondTime = 0;
+        pState->m_nSecondSpeed = 0;
+        pState->m_nSecondBlend = 0;
+        pState->m_nSecondGroupId = 0;
     }
     CAnimBlendAssociation *pPartialAnim = RpAnimBlendClumpGetMainPartialAssociation((RpClump *)pPed->m_pRwObject);
     if (pPartialAnim && pPartialAnim->GetAnimId() >= 0)
     {
-        *(uint16 *)&pState[12] = pPartialAnim->GetAnimId();
-        pState[14] = MAX(0.0f, MIN(4.0f, pPartialAnim->GetCurrentTime())) * 63.75f;
-        pState[15] = MAX(0.0f, MIN(3.0f, pPartialAnim->GetSpeed())) * 85.0f;
-        pState[16] = MAX(0.0f, MIN(2.0f, pPartialAnim->GetBlendAmount())) * 127.5f;
-        pState[17] = pPartialAnim->GetAnimGrp();
+        pState->m_nPartialAnimId = pPartialAnim->GetAnimId();
+        pState->m_nPartialTime = MAX(0.0f, MIN(4.0f, pPartialAnim->GetCurrentTime())) * 63.75f;
+        pState->m_nPartialSpeed = MAX(0.0f, MIN(3.0f, pPartialAnim->GetSpeed())) * 85.0f;
+        pState->m_nPartialBlend = MAX(0.0f, MIN(2.0f, pPartialAnim->GetBlendAmount())) * 127.5f;
+        pState->m_nPartialGroupId = pPartialAnim->GetAnimGrp();
     }
     else
     {
-        *(uint16 *)&pState[12] = 0;
-        pState[14] = 0;
-        pState[15] = 0;
-        pState[16] = 0;
-        pState[17] = 0;
+        pState->m_nPartialAnimId = 0;
+        pState->m_nPartialTime = 0;
+        pState->m_nPartialSpeed = 0;
+        pState->m_nPartialBlend = 0;
+        pState->m_nPartialGroupId = 0;
     }
 }
 
-// FAKEMATCH (#1062): puts back what StorePedAnimations kept, from the same offsets
+// puts back what StorePedAnimations kept
 // real name unknown: named from what it does (PC only) (was sub_45b4d0)
-void RestorePedAnimations(CPed *pPed, uint8 *pState)
+void RestorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
 {
     CAnimBlendAssociation *pAnim;
-    if (*(uint16 *)&pState[0] <= 3)
+    if (pState->m_nAnimId <= 3)
         pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup,
-                                             (AnimationId) * (uint16 *)&pState[0], 100.0f);
-    else if (HasAnimGroupLoaded((AssocGroupId)pState[4]))
-        pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState[4],
-                                             (AnimationId) * (uint16 *)&pState[0], 100.0f);
+                                             (AnimationId)pState->m_nAnimId, 100.0f);
+    else if (HasAnimGroupLoaded((AssocGroupId)pState->m_nGroupId))
+        pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState->m_nGroupId,
+                                             (AnimationId)pState->m_nAnimId, 100.0f);
     else
         pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WALK, 100.0f);
-    pAnim->SetCurrentTime(pState[2] * 0.015686275f);
-    pAnim->SetSpeed(pState[3] * 0.011764706f);
+    pAnim->SetCurrentTime(pState->m_nTime * 0.015686275f);
+    pAnim->SetSpeed(pState->m_nSpeed * 0.011764706f);
     pAnim->SetBlend(1.0f, 1.0f);
     pAnim->ClearCallback();
 
-    if (pState[10] && *(uint16 *)&pState[6])
+    if (pState->m_nSecondBlend && pState->m_nSecondAnimId)
     {
-        float CurrentTime = pState[8] * 0.015686275f;
-        float Speed = pState[9] * 0.011764706f;
-        float Blend = pState[10] * 0.007843138f;
-        if (*(uint16 *)&pState[6] <= 3)
+        float CurrentTime = pState->m_nSecondTime * 0.015686275f;
+        float Speed = pState->m_nSecondSpeed * 0.011764706f;
+        float Blend = pState->m_nSecondBlend * 0.007843138f;
+        if (pState->m_nSecondAnimId <= 3)
             pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup,
-                                                 (AnimationId) * (uint16 *)&pState[6], 100.0f);
-        else if (CAnimManager::GetAnimBlendAssoc((AssocGroupId)pState[11])->GetNumAnimations() > 0)
-            pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState[11],
-                                                 (AnimationId) * (uint16 *)&pState[6], 100.0f);
+                                                 (AnimationId)pState->m_nSecondAnimId, 100.0f);
+        else if (CAnimManager::GetAnimBlendAssoc((AssocGroupId)pState->m_nSecondGroupId)->GetNumAnimations() > 0)
+            pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState->m_nSecondGroupId,
+                                                 (AnimationId)pState->m_nSecondAnimId, 100.0f);
         else
             goto partial;
         if (pAnim)
@@ -308,15 +306,15 @@ void RestorePedAnimations(CPed *pPed, uint8 *pState)
     }
 partial:
     RpAnimBlendClumpRemoveAssociations((RpClump *)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
-    if (*(uint16 *)&pState[12])
+    if (pState->m_nPartialAnimId)
     {
-        float CurrentTime = pState[14] * 0.015686275f;
-        float Speed = pState[15] * 0.011764706f;
-        float Blend = pState[16] * 0.007843138f;
-        if (Blend > 0.0f && *(uint16 *)&pState[12] != 3 && HasAnimGroupLoaded((AssocGroupId)pState[17]))
+        float CurrentTime = pState->m_nPartialTime * 0.015686275f;
+        float Speed = pState->m_nPartialSpeed * 0.011764706f;
+        float Blend = pState->m_nPartialBlend * 0.007843138f;
+        if (Blend > 0.0f && pState->m_nPartialAnimId != 3 && HasAnimGroupLoaded((AssocGroupId)pState->m_nPartialGroupId))
         {
-            pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState[17],
-                                                 (AnimationId) * (uint16 *)&pState[12], 1000.0f);
+            pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, (AssocGroupId)pState->m_nPartialGroupId,
+                                                 (AnimationId)pState->m_nPartialAnimId, 1000.0f);
             pAnim->SetCurrentTime(CurrentTime);
             pAnim->SetSpeed(Speed);
             pAnim->SetBlendAmount(Blend);
@@ -325,30 +323,28 @@ partial:
     }
 }
 
-// FAKEMATCH (#1062): the ped update packet (type 4, 0x34 bytes) has no class, so it's written by offset: the ped's index
-// at 1, its heading at 2, its vehicle's index plus one at 3, its animations at 4 (StorePedAnimations), its matrix at 0x18, its
-// weapon model at 0x2c, its motion anim group at 0x2e, its lighting at 0x30 and three flags as bits of 0x31
+// the ped update packet, with its animations as StorePedAnimations keeps them
 // real name unknown: named from what it does (PC only) (was sub_45c940)
 void StorePedUpdatePacket(CPed *pPed, uint8 Index)
 {
-    uint8 *pPacket = &CReplay::Record.field_4[CReplay::Record.field_0];
-    pPacket[1] = Index;
-    pPacket[0] = 4;
-    pPacket[2] = pPed->m_fCurrentHeading * 40.764328f;
-    ((CCompressedMatrixNotAligned *)&pPacket[0x18])->CompressFromFullMatrix(*pPed->m_pMat);
-    *(Int16 *)&pPacket[0x2e] = pPed->m_motionAnimGroup;
-    pPacket[0x30] = pPed->m_lightingFromCollision * 100.0f;
-    pPacket[0x31] = (pPacket[0x31] & ~1) | (pPed->m_nFlags.bIsVisible & 1);
-    pPacket[0x31] = (pPacket[0x31] & ~2) | ((pPed->m_nFlags.bTunnel << 1) & 2);
-    pPacket[0x31] = (pPacket[0x31] & ~4) | ((pPed->m_nFlags.bTunnelTransition << 2) & 4);
+    CPacketPedUpdate *pPacket = (CPacketPedUpdate *)&CReplay::Record.field_4[CReplay::Record.field_0];
+    pPacket->m_nIndex = Index;
+    pPacket->m_nType = 4;
+    pPacket->m_nHeading = pPed->m_fCurrentHeading * 40.764328f;
+    pPacket->m_Matrix.CompressFromFullMatrix(*pPed->m_pMat);
+    pPacket->m_nMotionAnimGroup = pPed->m_motionAnimGroup;
+    pPacket->m_nLighting = pPed->m_lightingFromCollision * 100.0f;
+    pPacket->m_nFlags = (pPacket->m_nFlags & ~1) | (pPed->m_nFlags.bIsVisible & 1);
+    pPacket->m_nFlags = (pPacket->m_nFlags & ~2) | ((pPed->m_nFlags.bTunnel << 1) & 2);
+    pPacket->m_nFlags = (pPacket->m_nFlags & ~4) | ((pPed->m_nFlags.bTunnelTransition << 2) & 4);
     if (pPed == FindPlayerPed() && bHidePlayerInReplay)
-        pPacket[0x31] &= ~1;
+        pPacket->m_nFlags &= ~1;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-        pPacket[3] = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> 8) + 1;
+        pPacket->m_nVehicleIndex = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> 8) + 1;
     else
-        pPacket[3] = 0;
-    *(Int16 *)&pPacket[0x2c] = pPed->WeaponModelInHand;
-    StorePedAnimations(pPed, &pPacket[4]);
+        pPacket->m_nVehicleIndex = 0;
+    pPacket->m_nWeaponModel = pPed->WeaponModelInHand;
+    StorePedAnimations(pPed, &pPacket->m_AnimState);
     CReplay::Record.field_0 += 0x34;
 }
 
@@ -492,8 +488,7 @@ void CPacketVehicleUpdate::Extract(CVehicle *pVehicle, float Interpolation)
     pVehicle->m_nPhysicalFlags.bRenderScorched = field_2f_0;
 }
 
-// FAKEMATCH (#1062): this and the next eleven reach the derived packets' members by offset, as their classes have no
-// names (type 1 is this class; 2 bikes, 15 BMXs, 16 helis, 17 planes and 18 trains have more members after it)
+// type 1 is this class alone; the other vehicle types' packets are derived from it
 void CPacketVehicleUpdate::FillCar(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 1;
@@ -505,111 +500,111 @@ void CPacketVehicleUpdate::ExtractCar(CVehicle *pVehicle, float Interpolation)
     Extract(pVehicle, Interpolation);
 }
 
-void CPacketVehicleUpdate::FillBmx(CVehicle *pVehicle, uint8 Index)
+void CPacketBmxUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 15;
-    Fill(pVehicle, Index);
-    ((int8 *)this)[0x34] = pVehicle->GetRideAnimData()->m_fLeanAngle * 50.0f;
-    ((int8 *)this)[0x35] = pVehicle->GetRideAnimData()->m_fBarSteerAngle * 50.0f;
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
+    m_nLeanAngle = pVehicle->GetRideAnimData()->m_fLeanAngle * 50.0f;
+    m_nBarSteerAngle = pVehicle->GetRideAnimData()->m_fBarSteerAngle * 50.0f;
 }
 
-void CPacketVehicleUpdate::ExtractBmx(CVehicle *pVehicle, float Interpolation)
+void CPacketBmxUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 {
-    Extract(pVehicle, Interpolation);
-    pVehicle->GetRideAnimData()->m_fBarSteerAngle = ((int8 *)this)[0x35] * 0.02f;
-    pVehicle->GetRideAnimData()->m_fLeanAngle = ((int8 *)this)[0x34] * 0.02f;
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
+    pVehicle->GetRideAnimData()->m_fBarSteerAngle = m_nBarSteerAngle * 0.02f;
+    pVehicle->GetRideAnimData()->m_fLeanAngle = m_nLeanAngle * 0.02f;
     ((CBike *)pVehicle)->m_bLeanMatrix = false;
     ((CBike *)pVehicle)->CalculateLeanMatrix();
 }
 
-void CPacketVehicleUpdate::FillBike(CVehicle *pVehicle, uint8 Index)
+void CPacketBikeUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 2;
-    Fill(pVehicle, Index);
-    ((int8 *)this)[0x34] = pVehicle->GetRideAnimData()->m_fLeanAngle * 50.0f;
-    ((int8 *)this)[0x35] = pVehicle->GetRideAnimData()->m_fBarSteerAngle * 50.0f;
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
+    m_nLeanAngle = pVehicle->GetRideAnimData()->m_fLeanAngle * 50.0f;
+    m_nBarSteerAngle = pVehicle->GetRideAnimData()->m_fBarSteerAngle * 50.0f;
 }
 
-void CPacketVehicleUpdate::ExtractBike(CVehicle *pVehicle, float Interpolation)
+void CPacketBikeUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 {
-    Extract(pVehicle, Interpolation);
-    pVehicle->GetRideAnimData()->m_fBarSteerAngle = ((int8 *)this)[0x35] * 0.02f;
-    pVehicle->GetRideAnimData()->m_fLeanAngle = ((int8 *)this)[0x34] * 0.02f;
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
+    pVehicle->GetRideAnimData()->m_fBarSteerAngle = m_nBarSteerAngle * 0.02f;
+    pVehicle->GetRideAnimData()->m_fLeanAngle = m_nLeanAngle * 0.02f;
     ((CBike *)pVehicle)->m_bLeanMatrix = false;
     ((CBike *)pVehicle)->CalculateLeanMatrix();
 }
 
-void CPacketVehicleUpdate::FillPlane(CVehicle *pVehicle, uint8 Index)
+void CPacketPlaneUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 17;
-    Fill(pVehicle, Index);
-    ((float *)this)[0xe] = ((CPlane *)pVehicle)->m_fPropellerAngle;
-    ((float *)this)[0xd] = ((CPlane *)pVehicle)->m_fEngineSpeed;
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
+    m_fPropellerAngle = ((CPlane *)pVehicle)->m_fPropellerAngle;
+    m_fEngineSpeed = ((CPlane *)pVehicle)->m_fEngineSpeed;
 }
 
-void CPacketVehicleUpdate::ExtractPlane(CVehicle *pVehicle, float Interpolation)
+void CPacketPlaneUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 {
-    Extract(pVehicle, Interpolation);
-    ((CPlane *)pVehicle)->m_fPropellerAngle = ((float *)this)[0xe];
-    ((CPlane *)pVehicle)->m_fEngineSpeed = ((float *)this)[0xd];
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
+    ((CPlane *)pVehicle)->m_fPropellerAngle = m_fPropellerAngle;
+    ((CPlane *)pVehicle)->m_fEngineSpeed = m_fEngineSpeed;
 }
 
-void CPacketVehicleUpdate::FillHeli(CVehicle *pVehicle, uint8 Index)
+void CPacketHeliUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 16;
-    Fill(pVehicle, Index);
-    ((float *)this)[0xd] = ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1];
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
+    m_fWheelAngularVelocity = ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1];
 }
 
-void CPacketVehicleUpdate::ExtractHeli(CVehicle *pVehicle, float Interpolation)
+void CPacketHeliUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 {
-    Extract(pVehicle, Interpolation);
-    ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1] = ((float *)this)[0xd];
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
+    ((CHeli *)pVehicle)->m_aWheelAngularVelocity[1] = m_fWheelAngularVelocity;
 }
 
 // Equivalent: the only difference is base and index swapped in the first index's lea ([edx + eax + 1] where the
 // original has [eax + edx + 1], 45cd7b), in a function that's moved in the cracked exe: rewritten bytes. It also has
 // to be compiled for cl to emit the vehicle pool's GetJustIndex (45c900).
-void CPacketVehicleUpdate::FillTrain(CVehicle *pVehicle, uint8 Index)
+void CPacketTrainUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_0 = 18;
-    Fill(pVehicle, Index);
+    CPacketVehicleUpdate::Fill(pVehicle, Index);
     CTrain *pTrain = (CTrain *)pVehicle;
-    ((float *)this)[0xd] = pTrain->LinearSpeed;
-    ((float *)this)[0xe] = pTrain->PositionOnTrack;
-    ((float *)this)[0xf] = pTrain->OffsetFromLeader;
-    ((uint8 *)this)[0x48] = pTrain->TrainType;
-    ((uint32 *)this)[0x10] = 0;
-    ((uint32 *)this)[0x11] = 0;
+    m_fLinearSpeed = pTrain->LinearSpeed;
+    m_fPositionOnTrack = pTrain->PositionOnTrack;
+    m_fOffsetFromLeader = pTrain->OffsetFromLeader;
+    m_nTrainType = pTrain->TrainType;
+    m_nLinkedToForward = 0;
+    m_nLinkedToBackward = 0;
     if (pTrain->pLinkedToForward)
-        ((uint32 *)this)[0x10] = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToForward) + 1;
+        m_nLinkedToForward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToForward) + 1;
     if (pTrain->pLinkedToBackward)
-        ((uint32 *)this)[0x11] = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToBackward) + 1;
+        m_nLinkedToBackward = CPools::GetVehiclePool().GetJustIndex(pTrain->pLinkedToBackward) + 1;
 }
 
-void CPacketVehicleUpdate::ExtractTrain(CVehicle *pVehicle, float Interpolation)
+void CPacketTrainUpdate::Extract(CVehicle *pVehicle, float Interpolation)
 {
-    Extract(pVehicle, Interpolation);
+    CPacketVehicleUpdate::Extract(pVehicle, Interpolation);
     CTrain *pTrain = (CTrain *)pVehicle;
-    pTrain->LinearSpeed = ((float *)this)[0xd];
-    pTrain->PositionOnTrack = ((float *)this)[0xe];
-    pTrain->OffsetFromLeader = ((float *)this)[0xf];
-    pTrain->TrainType = ((uint8 *)this)[0x48];
-    if (((uint32 *)this)[0x10])
+    pTrain->LinearSpeed = m_fLinearSpeed;
+    pTrain->PositionOnTrack = m_fPositionOnTrack;
+    pTrain->OffsetFromLeader = m_fOffsetFromLeader;
+    pTrain->TrainType = m_nTrainType;
+    if (m_nLinkedToForward)
     {
         if (pTrain->pLinkedToForward)
             pTrain->pLinkedToForward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToForward);
         pTrain->pLinkedToForward =
-            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[((uint32 *)this)[0x10] - 1]);
+            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToForward - 1]);
         if (pTrain->pLinkedToForward)
             pTrain->pLinkedToForward->RegisterReference((CEntity **)&pTrain->pLinkedToForward);
     }
-    if (((uint32 *)this)[0x11])
+    if (m_nLinkedToBackward)
     {
         if (pTrain->pLinkedToBackward)
             pTrain->pLinkedToBackward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToBackward);
         pTrain->pLinkedToBackward =
-            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[((uint32 *)this)[0x11] - 1]);
+            (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToBackward - 1]);
         if (pTrain->pLinkedToBackward)
             pTrain->pLinkedToBackward->RegisterReference((CEntity **)&pTrain->pLinkedToBackward);
     }
@@ -724,30 +719,30 @@ void RestorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPack
     pClothes->SetStrengthStat(pPacket->field_76);
 }
 
-// FAKEMATCH (#1062): reads the ped update packet that StorePedUpdatePacket writes, from the same offsets
+// reads the ped update packet that StorePedUpdatePacket writes
 void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplayBuffer *pAddress)
 {
-    uint8 *pPacket = &pAddress->field_4[pAddress->field_0];
+    CPacketPedUpdate *pPacket = (CPacketPedUpdate *)&pAddress->field_4[pAddress->field_0];
     if (pPed)
     {
-        pPed->m_fCurrentHeading = (int8)pPacket[2] * 0.02453125f;
-        pPed->m_fDesiredHeading = (int8)pPacket[2] * 0.02453125f;
+        pPed->m_fCurrentHeading = pPacket->m_nHeading * 0.02453125f;
+        pPed->m_fDesiredHeading = pPacket->m_nHeading * 0.02453125f;
         CMatrix NewMatrix;
-        ((CCompressedMatrixNotAligned *)&pPacket[0x18])->DecompressIntoFullMatrix(NewMatrix);
+        pPacket->m_Matrix.DecompressIntoFullMatrix(NewMatrix);
         CMatrix OldMatrix(pPed->GetMatrix());
         OldMatrix.ScaleAll(1.0f - Interpolation);
         NewMatrix.ScaleAll(Interpolation);
         OldMatrix += NewMatrix;
         *pPed->m_pMat = OldMatrix;
-        if (pPacket[3])
+        if (pPacket->m_nVehicleIndex)
         {
             if (pPed->m_pMyVehicle)
                 pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
-            pPed->m_pMyVehicle = CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pPacket[3] - 1]);
+            pPed->m_pMyVehicle = CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pPacket->m_nVehicleIndex - 1]);
             if (pPed->m_pMyVehicle)
             {
                 pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
-                if (pPacket[3])
+                if (pPacket->m_nVehicleIndex)
                     pPed->m_nPedFlags.bInVehicle = true;
                 else
                     pPed->m_nPedFlags.bInVehicle = false;
@@ -760,19 +755,19 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
                 pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
             pPed->m_pMyVehicle = NULL;
         }
-        if (*(Int16 *)&pPacket[0x2e] != pPed->m_motionAnimGroup)
+        if (pPacket->m_nMotionAnimGroup != pPed->m_motionAnimGroup)
         {
-            pPed->m_motionAnimGroup = (AssocGroupId) * (Int16 *)&pPacket[0x2e];
+            pPed->m_motionAnimGroup = (AssocGroupId)pPacket->m_nMotionAnimGroup;
             if (pPed == FindPlayerPed())
                 ((CPlayerPed *)pPed)->ReApplyMoveAnims();
         }
-        pPed->m_nFlags.bIsVisible = pPacket[0x31];
-        pPed->m_nFlags.bTunnel = pPacket[0x31] >> 1;
-        pPed->m_nFlags.bTunnelTransition = pPacket[0x31] >> 2;
-        pPed->m_lightingFromCollision = pPacket[0x30] * 0.01f;
-        RestorePedAnimations(pPed, &pPacket[4]);
+        pPed->m_nFlags.bIsVisible = pPacket->m_nFlags;
+        pPed->m_nFlags.bTunnel = pPacket->m_nFlags >> 1;
+        pPed->m_nFlags.bTunnelTransition = pPacket->m_nFlags >> 2;
+        pPed->m_lightingFromCollision = pPacket->m_nLighting * 0.01f;
+        RestorePedAnimations(pPed, &pPacket->m_AnimState);
         pPed->RemoveWeaponModel(-1);
-        Int16 WeaponModel = *(Int16 *)&pPacket[0x2c];
+        Int16 WeaponModel = pPacket->m_nWeaponModel;
         if (WeaponModel != -1)
         {
             if (CStreaming::HasModelLoaded(WeaponModel))
@@ -1066,10 +1061,9 @@ CPed *CReplay::CreatePlayerPed()
                                                           (CPacketPlayerClothes *)&pBuffer[Offset + 8]);
                     break;
                 case 4:
-                    // the ped update packet's class isn't known: its byte at 1 is the ped's index in the recording
                     if (pPlayerPed)
                     {
-                        int32 PedIndex = m_PedPoolConversion[pBuffer[Offset + 1]];
+                        int32 PedIndex = m_PedPoolConversion[((CPacketPedUpdate *)&pBuffer[Offset])->m_nIndex];
                         if (CPools::GetPedPool().GetSlot(PedIndex) == pPlayerPed)
                         {
                             CAddressInReplayBuffer Address;
@@ -1125,9 +1119,9 @@ void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
             {
                 if (pBuffer[Offset] == 5)
                 {
-                    pCoors->x = *(float *)&pBuffer[Offset + 0x4c];
-                    pCoors->y = *(float *)&pBuffer[Offset + 0x50];
-                    pCoors->z = *(float *)&pBuffer[Offset + 0x54];
+                    pCoors->x = ((CPacketCamera *)&pBuffer[Offset])->m_vecPlayerCoors.x;
+                    pCoors->y = ((CPacketCamera *)&pBuffer[Offset])->m_vecPlayerCoors.y;
+                    pCoors->z = ((CPacketCamera *)&pBuffer[Offset])->m_vecPlayerCoors.z;
                     return;
                 }
                 Offset += FindSizeOfPacket(pBuffer[Offset]);
@@ -1389,7 +1383,7 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
             uint32 Offset = 0;
             while (pBuffer[Offset] != 0)
             {
-                uint8 *pPacket = &pBuffer[Offset];
+                CPacketPedUpdate *pPacket = (CPacketPedUpdate *)&pBuffer[Offset];
                 switch (pBuffer[Offset])
                 {
                 case 1:
@@ -1417,7 +1411,7 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
                         return true;
                     break;
                 case 4:
-                    if (pPacket[3] && pPacket[3] - 1 == Index)
+                    if (pPacket->m_nVehicleIndex && pPacket->m_nVehicleIndex - 1 == Index)
                         return true;
                     break;
                 }
@@ -1477,9 +1471,6 @@ void CReplay::GoToNextBlock()
 
 // The first switch only matches with each case written out, in this order. The original calls FillBmx and FillBike
 // (the BMX and bike packets) in the second vehicle loop (45e5fe, 45e620), and inlines the other packets.
-// FAKEMATCH (#1062): the packets that have no class are written by offset: 5 (0x58 bytes) the camera's matrix at 4 and
-// the player's position at 0x4c, 6 (4) the clock, 7 (8) the weather, 9 (8) the time, 10 (0x1c) a bullet trace, 12
-// (0x10) the camera shake, the video and lift cameras and the area, and 8 (4) the end of the frame
 void CReplay::RecordThisFrame()
 {
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
@@ -1555,31 +1546,31 @@ void CReplay::RecordThisFrame()
     if (Record.field_0 + MemoryNeeded + 0x14 > REPLAY_BUFFER_SIZE - 16)
         GoToNextBlock();
 
-    uint8 *pPacket = &Record.field_4[Record.field_0];
-    pPacket[0] = 5;
-    ((CMatrix *)&pPacket[4])->CopyOnlyMatrix(TheCamera.m_cameraMatrix);
-    *(float *)&pPacket[0x4c] = FindPlayerCoors().x;
-    *(float *)&pPacket[0x50] = FindPlayerCoors().y;
-    *(float *)&pPacket[0x54] = FindPlayerCoors().z;
-    pPacket[1] = CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle != NULL;
+    CPacketCamera *pCamera = (CPacketCamera *)&Record.field_4[Record.field_0];
+    pCamera->m_nType = 5;
+    pCamera->m_Matrix.CopyOnlyMatrix(TheCamera.m_cameraMatrix);
+    pCamera->m_vecPlayerCoors.x = FindPlayerCoors().x;
+    pCamera->m_vecPlayerCoors.y = FindPlayerCoors().y;
+    pCamera->m_vecPlayerCoors.z = FindPlayerCoors().z;
+    pCamera->m_bInRemoteVehicle = CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle != NULL;
     Record.field_0 += 0x58;
 
-    pPacket = &Record.field_4[Record.field_0];
-    pPacket[0] = 6;
-    pPacket[1] = CClock::ms_nGameClockHours;
-    pPacket[2] = CClock::ms_nGameClockMinutes;
+    CPacketClock *pClock = (CPacketClock *)&Record.field_4[Record.field_0];
+    pClock->m_nType = 6;
+    pClock->m_nHours = CClock::ms_nGameClockHours;
+    pClock->m_nMinutes = CClock::ms_nGameClockMinutes;
     Record.field_0 += 4;
 
-    pPacket = &Record.field_4[Record.field_0];
-    pPacket[0] = 7;
-    pPacket[1] = CWeather::OldWeatherType;
-    pPacket[2] = CWeather::NewWeatherType;
-    *(float *)&pPacket[4] = CWeather::InterpolationValue;
+    CPacketWeather *pWeather = (CPacketWeather *)&Record.field_4[Record.field_0];
+    pWeather->m_nType = 7;
+    pWeather->m_nOldWeatherType = CWeather::OldWeatherType;
+    pWeather->m_nNewWeatherType = CWeather::NewWeatherType;
+    pWeather->m_fInterpolationValue = CWeather::InterpolationValue;
     Record.field_0 += 8;
 
-    pPacket = &Record.field_4[Record.field_0];
-    pPacket[0] = 9;
-    *(uint32 *)&pPacket[4] = CTimer::m_snTimeInMilliseconds;
+    CPacketTimer *pTimer = (CPacketTimer *)&Record.field_4[Record.field_0];
+    pTimer->m_nType = 9;
+    pTimer->m_nTimeInMilliseconds = CTimer::m_snTimeInMilliseconds;
     Record.field_0 += 8;
 
     for (i = 0; i < VehiclePool.GetSize(); i++)
@@ -1598,23 +1589,23 @@ void CReplay::RecordThisFrame()
                 Record.field_0 += 0x34;
                 break;
             case VEHICLE_TYPE_BMX:
-                ((CPacketVehicleUpdate *)&Record.field_4[Record.field_0])->FillBmx(pVehicle, i);
+                ((CPacketBmxUpdate *)&Record.field_4[Record.field_0])->Fill(pVehicle, i);
                 Record.field_0 += 0x38;
                 break;
             case VEHICLE_TYPE_BIKE:
-                ((CPacketVehicleUpdate *)&Record.field_4[Record.field_0])->FillBike(pVehicle, i);
+                ((CPacketBikeUpdate *)&Record.field_4[Record.field_0])->Fill(pVehicle, i);
                 Record.field_0 += 0x38;
                 break;
             case VEHICLE_TYPE_PLANE:
-                ((CPacketVehicleUpdate *)&Record.field_4[Record.field_0])->FillPlane(pVehicle, i);
+                ((CPacketPlaneUpdate *)&Record.field_4[Record.field_0])->Fill(pVehicle, i);
                 Record.field_0 += 0x3c;
                 break;
             case VEHICLE_TYPE_HELI:
-                ((CPacketVehicleUpdate *)&Record.field_4[Record.field_0])->FillHeli(pVehicle, i);
+                ((CPacketHeliUpdate *)&Record.field_4[Record.field_0])->Fill(pVehicle, i);
                 Record.field_0 += 0x38;
                 break;
             case VEHICLE_TYPE_TRAIN:
-                ((CPacketVehicleUpdate *)&Record.field_4[Record.field_0])->FillTrain(pVehicle, i);
+                ((CPacketTrainUpdate *)&Record.field_4[Record.field_0])->Fill(pVehicle, i);
                 Record.field_0 += 0x4c;
                 break;
             }
@@ -1650,26 +1641,26 @@ void CReplay::RecordThisFrame()
     {
         if (CBulletTraces::aTraces[i].bIsUsed)
         {
-            pPacket = &Record.field_4[Record.field_0];
-            pPacket[0] = 10;
-            pPacket[3] = i;
-            *(float *)&pPacket[4] = CBulletTraces::aTraces[i].Start.x;
-            *(float *)&pPacket[8] = CBulletTraces::aTraces[i].Start.y;
-            *(float *)&pPacket[0xc] = CBulletTraces::aTraces[i].Start.z;
-            *(float *)&pPacket[0x10] = CBulletTraces::aTraces[i].End.x;
-            *(float *)&pPacket[0x14] = CBulletTraces::aTraces[i].End.y;
-            *(float *)&pPacket[0x18] = CBulletTraces::aTraces[i].End.z;
+            CPacketBulletTrace *pTrace = (CPacketBulletTrace *)&Record.field_4[Record.field_0];
+            pTrace->m_nType = 10;
+            pTrace->m_nIndex = i;
+            pTrace->m_vecStart.x = CBulletTraces::aTraces[i].Start.x;
+            pTrace->m_vecStart.y = CBulletTraces::aTraces[i].Start.y;
+            pTrace->m_vecStart.z = CBulletTraces::aTraces[i].Start.z;
+            pTrace->m_vecEnd.x = CBulletTraces::aTraces[i].End.x;
+            pTrace->m_vecEnd.y = CBulletTraces::aTraces[i].End.y;
+            pTrace->m_vecEnd.z = CBulletTraces::aTraces[i].End.z;
             Record.field_0 += 0x1c;
         }
     }
 
-    pPacket = &Record.field_4[Record.field_0];
-    pPacket[0] = 12;
-    *(uint32 *)&pPacket[4] = TheCamera.m_uiCamShakeStart;
-    *(float *)&pPacket[8] = TheCamera.m_fCamShakeForce;
-    pPacket[0xd] = (pPacket[0xd] & ~1) | (CSpecialFX::bVideoCam & 1);
-    pPacket[0xd] = (pPacket[0xd] & ~2) | ((CSpecialFX::bLiftCam << 1) & 2);
-    pPacket[0xc] = CGame::currArea;
+    CPacketMisc *pMisc = (CPacketMisc *)&Record.field_4[Record.field_0];
+    pMisc->m_nType = 12;
+    pMisc->m_nCamShakeStart = TheCamera.m_uiCamShakeStart;
+    pMisc->m_fCamShakeForce = TheCamera.m_fCamShakeForce;
+    pMisc->m_nFlags = (pMisc->m_nFlags & ~1) | (CSpecialFX::bVideoCam & 1);
+    pMisc->m_nFlags = (pMisc->m_nFlags & ~2) | ((CSpecialFX::bLiftCam << 1) & 2);
+    pMisc->m_nCurrArea = CGame::currArea;
     Record.field_0 += 0x10;
 
     Record.field_4[Record.field_0] = 8;
@@ -1685,10 +1676,9 @@ void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
     {
         if (Record.field_0 + 4 > REPLAY_BUFFER_SIZE - 16)
             GoToNextBlock();
-        // the packet's class isn't known: type 13 is 4 bytes, with the vehicle's index in the pool at 2
-        uint8 *pPacket = &Record.field_4[Record.field_0];
-        pPacket[0] = 13;
-        *(Int16 *)&pPacket[2] = CPools::GetVehiclePool().GetJustIndex(pVehicle);
+        CPacketDeletedVehicle *pPacket = (CPacketDeletedVehicle *)&Record.field_4[Record.field_0];
+        pPacket->m_nType = 13;
+        pPacket->m_nIndex = CPools::GetVehiclePool().GetJustIndex(pVehicle);
         Record.field_0 += 4;
         Record.field_4[Record.field_0] = 0;
     }
@@ -1701,10 +1691,9 @@ void CReplay::RecordPedDeleted(CPed *pPed)
     {
         if (Record.field_0 + 4 > REPLAY_BUFFER_SIZE - 16)
             GoToNextBlock();
-        // the packet's class isn't known: type 14 is 4 bytes, with the ped's index in the pool at 2
-        uint8 *pPacket = &Record.field_4[Record.field_0];
-        pPacket[0] = 14;
-        *(Int16 *)&pPacket[2] = CPools::GetPedPool().GetJustIndex(pPed);
+        CPacketDeletedPed *pPacket = (CPacketDeletedPed *)&Record.field_4[Record.field_0];
+        pPacket->m_nType = 14;
+        pPacket->m_nIndex = CPools::GetPedPool().GetJustIndex(pPed);
         Record.field_0 += 4;
         Record.field_4[Record.field_0] = 0;
     }
@@ -2144,7 +2133,6 @@ static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
 // callers (Extract, ProcessPedUpdate) call 45af40 from hotter blocks, so the original's copies were forced or written
 // out; with them inlined, Interpolation is only read by the x87 and the -1 takes edi. Its history (s45, t45f, f45,
 // g45) is in docs/journal.
-// FAKEMATCH (#1062): the packets that have no class are read by offset, as RecordThisFrame writes them
 // FAKEMATCH (#2781): four invented parts, each a measurement more than a form (no row backs any of this PC-only code):
 // - the loop test's self-comparison `pAddress == pAddress`: a `while` whose body ends in a switch is always rotated,
 //   and rotation copies only the header block, here the self-comparison, which global optimisation then removes, so
@@ -2229,7 +2217,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
         }
         case 16:
         {
-            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            CPacketHeliUpdate *pUpdate = (CPacketHeliUpdate *)pPacket;
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
@@ -2249,14 +2237,14 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     CStreaming::RequestModel(pUpdate->field_1a, 0);
             }
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
-                pUpdate->ExtractHeli(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
                                     Interpolation);
             pAddress->field_0 += 0x38;
             break;
         }
         case 2:
         {
-            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            CPacketBikeUpdate *pUpdate = (CPacketBikeUpdate *)pPacket;
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
@@ -2276,14 +2264,14 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     CStreaming::RequestModel(pUpdate->field_1a, 0);
             }
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
-                pUpdate->ExtractBike(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
                                     Interpolation);
             pAddress->field_0 += 0x38;
             break;
         }
         case 15:
         {
-            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            CPacketBmxUpdate *pUpdate = (CPacketBmxUpdate *)pPacket;
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
@@ -2303,14 +2291,14 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     CStreaming::RequestModel(pUpdate->field_1a, 0);
             }
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
-                pUpdate->ExtractBmx(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
                                     Interpolation);
             pAddress->field_0 += 0x38;
             break;
         }
         case 17:
         {
-            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            CPacketPlaneUpdate *pUpdate = (CPacketPlaneUpdate *)pPacket;
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
@@ -2330,14 +2318,14 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     CStreaming::RequestModel(pUpdate->field_1a, 0);
             }
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
-                pUpdate->ExtractPlane(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
                                     Interpolation);
             pAddress->field_0 += 0x3c;
             break;
         }
         case 18:
         {
-            CPacketVehicleUpdate *pUpdate = (CPacketVehicleUpdate *)pPacket;
+            CPacketTrainUpdate *pUpdate = (CPacketTrainUpdate *)pPacket;
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]) == NULL)
             {
                 if (CStreaming::HasModelLoaded(pUpdate->field_1a))
@@ -2357,7 +2345,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                     CStreaming::RequestModel(pUpdate->field_1a, 0);
             }
             if (CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]))
-                pUpdate->ExtractTrain(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
+                pUpdate->Extract(CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pUpdate->field_1]),
                                     Interpolation);
             pAddress->field_0 += 0x4c;
             break;
@@ -2367,7 +2355,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             pAddress->field_0 += 8;
             break;
         case 4:
-            ProcessPedUpdate(CPools::GetPedPool().GetSlot(m_PedPoolConversion[pPacket[1]]), Interpolation, pAddress);
+            ProcessPedUpdate(CPools::GetPedPool().GetSlot(m_PedPoolConversion[((CPacketPedUpdate *)pPacket)->m_nIndex]), Interpolation, pAddress);
             break;
         case 5:
         {
@@ -2387,7 +2375,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                              pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33] + pPacket[34];
             }
             ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
-            CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);
+            CMatrix NewMatrix(((CPacketCamera *)pPacket)->m_Matrix);
             ScaleAllForced(NewMatrix, Interpolation);
             TheCamera.m_cameraMatrix += NewMatrix;
             RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
@@ -2403,50 +2391,50 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             RwFrameGetMatrix(pFrame)->right.x = TheCamera.m_cameraMatrix.xx;
             RwFrameGetMatrix(pFrame)->right.y = TheCamera.m_cameraMatrix.yx;
             RwFrameGetMatrix(pFrame)->right.z = TheCamera.m_cameraMatrix.zx;
-            PlaybackCamTargetX = Interpolation * *(float *)&pPacket[0x4c] + PlaybackCamTargetX * (1.0f - Interpolation);
-            PlaybackCamTargetY = Interpolation * *(float *)&pPacket[0x50] + PlaybackCamTargetY * (1.0f - Interpolation);
-            PlaybackCamTargetZ = Interpolation * *(float *)&pPacket[0x54] + PlaybackCamTargetZ * (1.0f - Interpolation);
-            bLookAroundCamDisabled = pPacket[1] != 0;
+            PlaybackCamTargetX = Interpolation * ((CPacketCamera *)pPacket)->m_vecPlayerCoors.x + PlaybackCamTargetX * (1.0f - Interpolation);
+            PlaybackCamTargetY = Interpolation * ((CPacketCamera *)pPacket)->m_vecPlayerCoors.y + PlaybackCamTargetY * (1.0f - Interpolation);
+            PlaybackCamTargetZ = Interpolation * ((CPacketCamera *)pPacket)->m_vecPlayerCoors.z + PlaybackCamTargetZ * (1.0f - Interpolation);
+            bLookAroundCamDisabled = ((CPacketCamera *)pPacket)->m_bInRemoteVehicle != 0;
             pAddress->field_0 += 0x58;
             break;
         }
         case 6:
-            CClock::SetGameClock(pPacket[1], pPacket[2], 0);
+            CClock::SetGameClock(((CPacketClock *)pPacket)->m_nHours, ((CPacketClock *)pPacket)->m_nMinutes, 0);
             pAddress->field_0 += 4;
             break;
         case 7:
-            CWeather::OldWeatherType = pPacket[1];
-            CWeather::NewWeatherType = pPacket[2];
-            CWeather::InterpolationValue = *(float *)&pPacket[4];
+            CWeather::OldWeatherType = ((CPacketWeather *)pPacket)->m_nOldWeatherType;
+            CWeather::NewWeatherType = ((CPacketWeather *)pPacket)->m_nNewWeatherType;
+            CWeather::InterpolationValue = ((CPacketWeather *)pPacket)->m_fInterpolationValue;
             pAddress->field_0 += 8;
             break;
         case 9:
             if (pTimeAdvanced)
-                *pTimeAdvanced = *(uint32 *)&pPacket[4];
-            CTimer::m_snTimeInMilliseconds = *(uint32 *)&pPacket[4];
+                *pTimeAdvanced = ((CPacketTimer *)pPacket)->m_nTimeInMilliseconds;
+            CTimer::m_snTimeInMilliseconds = ((CPacketTimer *)pPacket)->m_nTimeInMilliseconds;
             pAddress->field_0 += 8;
             break;
         case 10:
-            CBulletTraces::aTraces[pPacket[3]].bIsUsed = true;
-            CBulletTraces::aTraces[pPacket[3]].Start.x = *(float *)&pPacket[4];
-            CBulletTraces::aTraces[pPacket[3]].Start.y = *(float *)&pPacket[8];
-            CBulletTraces::aTraces[pPacket[3]].Start.z = *(float *)&pPacket[0xc];
-            CBulletTraces::aTraces[pPacket[3]].End.x = *(float *)&pPacket[0x10];
-            CBulletTraces::aTraces[pPacket[3]].End.y = *(float *)&pPacket[0x14];
-            CBulletTraces::aTraces[pPacket[3]].End.z = *(float *)&pPacket[0x18];
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].bIsUsed = true;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].Start.x = ((CPacketBulletTrace *)pPacket)->m_vecStart.x;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].Start.y = ((CPacketBulletTrace *)pPacket)->m_vecStart.y;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].Start.z = ((CPacketBulletTrace *)pPacket)->m_vecStart.z;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].End.x = ((CPacketBulletTrace *)pPacket)->m_vecEnd.x;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].End.y = ((CPacketBulletTrace *)pPacket)->m_vecEnd.y;
+            CBulletTraces::aTraces[((CPacketBulletTrace *)pPacket)->m_nIndex].End.z = ((CPacketBulletTrace *)pPacket)->m_vecEnd.z;
             pAddress->field_0 += 0x1c;
             break;
         case 12:
-            TheCamera.m_uiCamShakeStart = *(uint32 *)&pPacket[4];
-            TheCamera.m_fCamShakeForce = *(float *)&pPacket[8];
-            CSpecialFX::bVideoCam = pPacket[0xd] & 1;
-            CSpecialFX::bLiftCam = (pPacket[0xd] >> 1) & 1;
-            CGame::currArea = pPacket[0xc];
+            TheCamera.m_uiCamShakeStart = ((CPacketMisc *)pPacket)->m_nCamShakeStart;
+            TheCamera.m_fCamShakeForce = ((CPacketMisc *)pPacket)->m_fCamShakeForce;
+            CSpecialFX::bVideoCam = ((CPacketMisc *)pPacket)->m_nFlags & 1;
+            CSpecialFX::bLiftCam = (((CPacketMisc *)pPacket)->m_nFlags >> 1) & 1;
+            CGame::currArea = ((CPacketMisc *)pPacket)->m_nCurrArea;
             pAddress->field_0 += 0x10;
             break;
         case 14:
         {
-            int32 Index = m_PedPoolConversion[*(Int16 *)&pPacket[2]];
+            int32 Index = m_PedPoolConversion[((CPacketDeletedPed *)pPacket)->m_nIndex];
             if (Index >= 0)
             {
                 CPed *pPed = CPools::GetPedPool().GetSlot(Index);
@@ -2461,7 +2449,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
         }
         case 13:
         {
-            int32 Index = m_VehiclePoolConversion[*(Int16 *)&pPacket[2]];
+            int32 Index = m_VehiclePoolConversion[((CPacketDeletedVehicle *)pPacket)->m_nIndex];
             if (Index >= 0)
             {
                 pVehicle = CPools::GetVehiclePool().GetSlot(Index);
