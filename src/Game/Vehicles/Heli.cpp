@@ -3,6 +3,7 @@
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
@@ -170,7 +171,7 @@ void CHeli::ProcessControl()
             bFireSearchLightGun = true;
             pSearchLightTarget = (CPhysical *)FindPlayerEntity();
         }
-        else if (AutoPilot.Mission == 39 && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
+        else if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_FOLLOW_ENTITY && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
         {
             bDoSearchLight = true;
             bFireSearchLightGun = false;
@@ -276,7 +277,7 @@ void CHeli::ProcessControl()
                 }
 
                 if (FindPlayerPed()->GetWantedLevel())
-                    AudioEngine.SayPedless(52, 174, this, 0, 1.0f, 0, 0, 0);
+                    AudioEngine.SayPedless(AUDIO_EVENT_SPEECH_PED, CONTEXT_GLOBAL_POLICE_HELICOPTER, this, 0, 1.0f, 0, 0, 0);
 
                 if (CCullZones::NoPolice())
                     WaitBeforeOpeningFire /= 2;
@@ -347,7 +348,7 @@ void CHeli::ProcessControl()
         if (m_nSwatOnBoard > 0)
         {
             SendDownSwat();
-            g_InterestingEvents.Add(CInterestingEvents::EType(26), this);
+            g_InterestingEvents.Add(CInterestingEvents::ESwatTeamAbseiling, this);
         }
     }
 
@@ -356,7 +357,7 @@ void CHeli::ProcessControl()
         if (m_SwatRopeActive[Rope])
         {
             m_SwatRopeActive[Rope]--;
-            CRopes::RegisterRope((UInt32)this + Rope, 8, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
+            CRopes::RegisterRope((UInt32)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
                                  false, NULL, 20000);
             if (!m_SwatRopeActive[Rope])
             {
@@ -379,7 +380,7 @@ void CHeli::ProcessControl()
             fChance *= 2.0f;
         float fRandVal = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
         if (fRandVal < fChance)
-            g_InterestingEvents.Add(CInterestingEvents::EType(21), this);
+            g_InterestingEvents.Add(CInterestingEvents::EHelicopterOverhead, this);
     }
 }
 
@@ -564,9 +565,9 @@ void CHeli::ProcessFlyingCarStuff()
 
             if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) &&
                 m_aWheelAngularVelocity[1] > 0.15f * 0.05f)
-                CWindModifiers::RegisterOne(GetPosition(), 1, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / 0.15f));
+                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / 0.15f));
             else if (GetStatus() == STATUS_SIMPLE)
-                CWindModifiers::RegisterOne(GetPosition(), 1, 1.0f);
+                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, 1.0f);
         }
 
         if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < 0.154f &&
@@ -1253,7 +1254,7 @@ void CHeli::Post_SearchLightCone()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)2);
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
@@ -1296,7 +1297,7 @@ bool CHeli::SendDownSwat()
                                                NULL) ||
             WaterZ < TempZ)
         {
-            if (CRopes::RegisterRope((UInt32)this + m_nSwatOnBoard - 1, 8, vecHeliPosition, false, 0, false, NULL,
+            if (CRopes::RegisterRope((UInt32)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
                                      20000) >= 0)
             {
                 pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
@@ -1311,7 +1312,7 @@ bool CHeli::SendDownSwat()
                 m_nSwatOnBoard--;
                 m_SwatRopeActive[m_nSwatOnBoard] = 170;
 
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, (AnimationId)152, 4.0f);
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f);
 
                 return true;
             }
@@ -1343,7 +1344,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;
 
-    if (GetStatus() != STATUS_PLAYER && AutoPilot.Mission != 58 && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN)
+    if (GetStatus() != STATUS_PLAYER && AutoPilot.Mission != CAutoPilot::MISSION_HELI_CRASH_AND_BURN && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN)
     {
         AutoPilot.Mission = CAutoPilot::MISSION_HELI_CRASH_AND_BURN;
         m_nHealth = 0.0f;
@@ -1380,8 +1381,8 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (m_nModelIndex != MODEL_RCRAIDER && m_nModelIndex != MODEL_RCGOBLIN)
     {
-        SetBumperDamage((ePanels)5, false);
-        SetBumperDamage((ePanels)6, false);
+        SetBumperDamage(FRONT_BUMPER, false);
+        SetBumperDamage(REAR_BUMPER, false);
 
         SetDoorDamage(BONNET, false);
         SetDoorDamage(BOOT, false);

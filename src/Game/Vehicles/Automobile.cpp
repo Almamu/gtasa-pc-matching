@@ -1212,9 +1212,9 @@ bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
     {
         Damage.SetWheelStatus(nWheelPieceType, DT_WHEEL_BURST);
 
-        CStats::IncrementStat(129 /* TYRES_POPPED */, 1.0f);
+        CStats::IncrementStat(TYRES_POPPED, 1.0f);
 
-        m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)90, 0.0f);
+        m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TYRE_BURST, 0.0f);
 
         if (GetStatus() == STATUS_SIMPLE)
         {
@@ -1250,7 +1250,7 @@ void CAutomobile::Fix()
 
     m_nVehicleFlags.bIsDamaged = false;
 
-    RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void *)2);
+    RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void *)VEHICLE_ATOMIC_DAMAGED);
 
     for (int32 i = CAR_DOOR_RF; i < MAX_CAR_NODES; i++)
     {
@@ -2659,7 +2659,7 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
             {
                 CPhysical *pBonnet = SpawnFlyingComponent(CAR_BONNET, CG_DOOR);
 
-                m_VehicleAudioEntity.AddAudioEvent((tAudioEvent)93, pBonnet);
+                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BONNET_FLUBBER_FLUBBER, pBonnet);
 
                 SetComponentVisibility(m_aCarNodes[CAR_BONNET], VEHICLE_ATOMIC_NONE);
                 Damage.SetDoorStatus(BONNET, DT_DOOR_MISSING);
@@ -2755,7 +2755,7 @@ void CAutomobile::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRat
     {
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
-            RwFrameForAllObjects(m_aCarNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)0x400);
+            RwFrameForAllObjects(m_aCarNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void *)VEHICLE_ATOMIC_DONTCULL);
 
             if (bPlaySoundSample)
             {
@@ -2917,14 +2917,14 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     {
         switch (AutoPilot.Mission)
         {
-        case 22:  // MISSION_PLANE_FLYTOCOORS
-        case 35:  // MISSION_PLANE_ATTACK_PLAYER
-        case 36:  // MISSION_PLANE_FLYINDIRECTION
-        case 37:  // MISSION_PLANE_FOLLOW_ENTITY
-        case 59:  // MISSION_PLANE_ATTACK_PLAYER_POLICE
-        case 62:  // MISSION_PLANE_DOG_FIGHT_ENTITY
-        case 63:  // MISSION_PLANE_DOG_FIGHT_PLAYER
-            AutoPilot.Mission = 57;  // MISSION_PLANE_CRASH_AND_BURN
+        case CAutoPilot::MISSION_PLANE_FLYTOCOORS:
+        case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
+        case CAutoPilot::MISSION_PLANE_FLYINDIRECTION:
+        case CAutoPilot::MISSION_PLANE_FOLLOW_ENTITY:
+        case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
+        case CAutoPilot::MISSION_PLANE_DOG_FIGHT_ENTITY:
+        case CAutoPilot::MISSION_PLANE_DOG_FIGHT_PLAYER:
+            AutoPilot.Mission = CAutoPilot::MISSION_PLANE_CRASH_AND_BURN;
             return;
         }
     }

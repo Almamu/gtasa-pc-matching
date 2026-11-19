@@ -35,7 +35,7 @@ bool CWindModifiers::FindWindModifier(CVector Coors, float *pX, float *pY)
     {
         switch (Array[C].Type)
         {
-        case WINDMODIFIER_HELI:
+        case CWindModifier::HELI:
             HeightDist = ABS(Coors.z + 15.0f - Array[C].Coors.z);
 
             if (HeightDist < 40.0f)

@@ -233,7 +233,7 @@ void CBike::SetModelIndex(uint32 index)
 
 void CBike::SetupModelNodes()
 {
-    for (int32 i = 0; i < 10; i++)
+    for (int32 i = 0; i < MAX_BIKE_NODES; i++)
         m_aBikeNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBikeNodes);
 }
@@ -2157,8 +2157,8 @@ void CBike::PreRender()
         }
 
         // the forward vector first: the original adds it to the position's y and z, and the position to its x
-        CPointLights::AddLight(0, GetMatrix().GetForward() + GetPosition() + GetMatrix().GetUp() * 0.5f,
-                               CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, 0, true, NULL);
+        CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, GetMatrix().GetForward() + GetPosition() + GetMatrix().GetUp() * 0.5f,
+                               CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, CPointLights::FOGEFF_OFF, true, NULL);
     }
 
     DoVehicleLights(m_LeanMatrix, 4);
@@ -2739,7 +2739,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
 {
     CVector posn;
     RwFrame *pFrame;
-    RwFrame *pParentFrame = m_aBikeNodes[1];
+    RwFrame *pParentFrame = m_aBikeNodes[BIKE_CHASSIS];
     RwMatrix tempNodeMatrx;
     CCollisionData *pColData = pColModel->GetCollisionData();
 
@@ -2749,7 +2749,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
     pColModel->GetBoundSphere() = colModel.GetBoundSphere();
     pColModel->GetBoundBox() = colModel.GetBoundBox();
 
-    pFrame = m_aBikeNodes[4];
+    pFrame = m_aBikeNodes[BIKE_WHEEL_F];
 
     tempNodeMatrx = *RwFrameGetMatrix(pFrame);
     pFrame = RwFrameGetParent(pFrame);
@@ -2760,9 +2760,9 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    pColData->m_pSphereArray[0].Set(pModelInfo->m_wheelScale * 0.5f, tempNodeMatrx.pos, 67, 13, 255);
+    pColData->m_pSphereArray[0].Set(pModelInfo->m_wheelScale * 0.5f, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
 
-    pFrame = m_aBikeNodes[5];
+    pFrame = m_aBikeNodes[BIKE_WHEEL_R];
 
     tempNodeMatrx = *RwFrameGetMatrix(pFrame);
     pFrame = RwFrameGetParent(pFrame);
@@ -2773,7 +2773,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    pColData->m_pSphereArray[1].Set(pModelInfo->m_wheelScaleRear * 0.5f, tempNodeMatrx.pos, 67, 15, 255);
+    pColData->m_pSphereArray[1].Set(pModelInfo->m_wheelScaleRear * 0.5f, tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
     pColData->m_nNoOfSpheres = 2;
     return true;
 }
@@ -3004,8 +3004,8 @@ void CBike::Fix()
     m_nVehicleFlags.bIsDamaged = false;
     m_nBikeFlags.bEngineOnFire = false;
 
-    m_nWheelStatus[0] = 0;
-    m_nWheelStatus[1] = 0;
+    m_nWheelStatus[0] = DT_WHEEL_INTACT;
+    m_nWheelStatus[1] = DT_WHEEL_INTACT;
 }
 
 void CBike::SetupDamageAfterLoad()
@@ -3037,13 +3037,13 @@ void CBike::PlayCarHorn()
     else if (r < 4)
     {
         if (pDriver && AutoPilot.SlowingDownForCar)
-            pDriver->Say(22, 0, 1.0f, false, false, false);
+            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
         m_cHorn = 45;
     }
     else
     {
         if (pDriver)
-            pDriver->Say(22, 0, 1.0f, false, false, false);
+            pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
     }
 }
 

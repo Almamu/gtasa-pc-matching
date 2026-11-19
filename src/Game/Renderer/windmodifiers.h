@@ -6,11 +6,17 @@
 
 // Names ours, not the original's (unconfirmed)
 #define NUM_WINDMODIFIERS 16
-#define WINDMODIFIER_HELI 1  // a helicopter's rotor wash (CHeli)
 
 class CWindModifier
 {
 public:
+    // the modifier's Type (the DWARF's anonymous enum, WindModifiers.h:22)
+    enum
+    {
+        EMPTY,
+        HELI,
+    };
+
     CVector Coors;  // 0x0
     Int32 Type;  // 0xc
     float Multiplier;  // 0x10
