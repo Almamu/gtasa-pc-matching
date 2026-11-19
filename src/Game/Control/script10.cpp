@@ -447,7 +447,7 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
     if (free_index >= 0)
     {
         EntitiesWaitingForScriptBrain[free_index].pEntity = pEntity;
-        pEntity->RegisterReference(&EntitiesWaitingForScriptBrain[free_index].pEntity);
+        REGISTER_REFERENCE(pEntity, &EntitiesWaitingForScriptBrain[free_index].pEntity);
         EntitiesWaitingForScriptBrain[free_index].ScriptBrainIndex = ScriptBrainToLoad;
     }
 }

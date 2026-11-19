@@ -2042,7 +2042,7 @@ Int16 CAEPedlessSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 Glo
     }
 
     m_pEntityAttachedTo = pEntityAttachedTo;
-    m_pEntityAttachedTo->RegisterReference(&m_pEntityAttachedTo);
+    REGISTER_REFERENCE(m_pEntityAttachedTo, &m_pEntityAttachedTo);
 
     SetNextPlayTime(GlobalSpeechContext);
 
