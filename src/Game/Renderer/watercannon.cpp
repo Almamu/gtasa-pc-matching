@@ -19,6 +19,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/copped.h"
 #include "../Vehicles/Automobile.h"
+#include "../Core/ModelIds.h"
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 
@@ -421,7 +422,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
             float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
             float fDesGunElevation = CMaths::ATan2(vecForward.z, vecForward.Magnitude2D());
 
-            fDesGunElevation += (GetModelIndex() == 601) ? SWATVAN_GUN_AIM_ELEVATION : FIRETRUCK_GUN_AIM_ELEVATION;
+            fDesGunElevation += (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_GUN_AIM_ELEVATION : FIRETRUCK_GUN_AIM_ELEVATION;
 
             if (fDesGunOrientation > GunOrientation + PI)
                 fDesGunOrientation -= TWOPI;
@@ -460,7 +461,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
 
         float fMin = FIRETRUCK_GUN_ELEVATION_MIN;
         float fMax = FIRETRUCK_GUN_ELEVATION_MAX;
-        if (GetModelIndex() == 601)
+        if (GetModelIndex() == MODEL_SWATVAN)
         {
             fMin = SWATVAN_GUN_ELEVATION_MIN;
             fMax = SWATVAN_GUN_ELEVATION_MAX;
@@ -528,7 +529,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
 
         if (m_aCarNodes[CAR_MISC_A])
         {
-            if (GetModelIndex() == 601)
+            if (GetModelIndex() == MODEL_SWATVAN)
                 XFormed += SWATVAN_NOZZLE_OFFSET * Speed;
             else
                 XFormed += FIRETRUCK_NOZZLE_OFFSET * Speed;
@@ -539,7 +540,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         }
 
         Speed.z += (CGeneral::GetRandomNumber() & 15) * 0.001f;
-        Speed *= (GetModelIndex() == 601) ? SWATVAN_WATER_SPEED_MULT : FIRETRUCK_WATER_SPEED_MULT;
+        Speed *= (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_WATER_SPEED_MULT : FIRETRUCK_WATER_SPEED_MULT;
 
         CVector vehSpeed = m_vecMoveSpeed;
         vehSpeed.z *= 0.3f;

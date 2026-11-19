@@ -35,6 +35,7 @@
 #include "../skeleton/skeleton.h"
 #include <rwcore.h>
 #include <stdio.h>
+#include "../Core/ModelIds.h"
 
 // Android's Radar.h and zones.h enums, kept in this file: an enumerator more in Radar.h moves the count-fragile
 // AllocateDefaultTasks (5f8180), and zones.h is read by the other count-fragile units
@@ -1441,7 +1442,7 @@ void CRadar::Draw3dMarkers()
                     CVector vecPos = pVehicle->GetPosition();
                     // the original multiplies in each arm and adds the result straight in, where Android scales
                     // fVehicleTop first
-                    vecPos.z += (pVehicle->GetModelIndex() == 553 ? fVehicleTop * 0.6f : fVehicleTop * 1.2f) + fArrowSize;
+                    vecPos.z += (pVehicle->GetModelIndex() == MODEL_NEVADA ? fVehicleTop * 0.6f : fVehicleTop * 1.2f) + fArrowSize;
                     C3dMarkers::PlaceMarkerCone(nTrace | (ms_RadarTrace[nTrace].ReferenceIndex << 16), vecPos,
                                                 fArrowSize, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, 255,
                                                 1024, 0.2f, 5, true);
@@ -1514,7 +1515,7 @@ void CRadar::Draw3dMarkers()
 void CRadar::SetupAirstripBlips()
 {
     if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-        FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+        FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
     {
         if (CTimer::m_FrameCounter & 4)
         {
@@ -1660,7 +1661,7 @@ void CRadar::DrawRadarMap()
     DrawRadarGangOverlay(false);
 
     if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-        FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+        FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
     {
         CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
 
@@ -1753,7 +1754,7 @@ void CRadar::DrawMap()
         float speed;
 
         if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-            FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+            FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
         {
             speed = FindPlayerVehicle(-1, false)->GetPosition().z / 200.0f;
             if (speed < 0.3f)
@@ -2356,7 +2357,7 @@ void CRadar::DrawBlips()
             {
                 if (!FindPlayerVehicle(Player, false) ||
                     FindPlayerVehicle(Player, false)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
-                    FindPlayerVehicle(Player, false)->GetModelIndex() == 539)
+                    FindPlayerVehicle(Player, false)->GetModelIndex() == MODEL_VORTEX)
                 {
                     // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
                     CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);

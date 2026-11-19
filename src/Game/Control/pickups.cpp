@@ -48,6 +48,7 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include <stdio.h>
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 #define strcasecmp _stricmp
 
@@ -405,7 +406,7 @@ eWeaponType CPickups::WeaponForModel(Int32 MI)
     if (MI == MI_PICKUP_ADRENALINE)
         return WEAPONTYPE_ARMOUR;
     // the jetpack's model, tested before -1 here, where Android tests it inside
-    if (MI == 370)
+    if (MI == MODEL_JETPACK)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI != -1)
     {
@@ -716,7 +717,7 @@ bool CPickup::PickUpShouldBeInvisible()
             return true;
     }
 
-    if (TheCamera.m_WideScreenOn && Type != PICKUP_ASSET_REVENUE && MI != 366)
+    if (TheCamera.m_WideScreenOn && Type != PICKUP_ASSET_REVENUE && MI != MODEL_FIRE_EX)
         return true;
 
     if (CGameLogic::IsCoopGameGoingOn())
@@ -890,7 +891,7 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
 
     float Scale = (MAX(1.0f, 1.2f / Size) - 1.0f) * 0.6f + 1.0f;
 
-    if (pEntity->GetModelIndex() == 362)
+    if (pEntity->GetModelIndex() == MODEL_MINIGUN)
         Scale = 1.2f;
 
     a = (CTimer::GetTimeInMilliseconds() & 2047) * (6.26f / 2048.0f);
@@ -998,7 +999,7 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_PICKUP_INFO, 0.0f, 1.0f);
         return true;
     }
-    else if (MI == 370)
+    else if (MI == MODEL_JETPACK)
     {
         CTask *pTask = new CTaskSimpleJetPack(NULL, 10.0f, 0, NULL);
         CEventScriptCommand cEvent(TASK_PRIORITY_PRIMARY, pTask, false);
@@ -1438,7 +1439,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                     bPickedUp = false;
 
                 if (pPlayerPed->GetPadFromPlayer() && pPlayerPed->GetPadFromPlayer()->IsDisabled() &&
-                    pObject->GetModelIndex() == 370)
+                    pObject->GetModelIndex() == MODEL_JETPACK)
                     bPickedUp = false;
 
                 if (bPickedUp)
@@ -1546,7 +1547,7 @@ bool CPickup::Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 Pla
                         (pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY &&
                          (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() ||
                           !CLocalisation::KillFrenzy())) ||
-                        (pObject->GetModelIndex() == 370 && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
+                        (pObject->GetModelIndex() == MODEL_JETPACK && pPlayerPed->GetPedIntelligence()->GetTaskJetPack()) ||
                         (Type == PICKUP_ASSET_REVENUE && CurrentValue < 10.0f) ||
                         (Type == PICKUP_2P && CTheScripts::IsPlayerOnAMission())))
                     {

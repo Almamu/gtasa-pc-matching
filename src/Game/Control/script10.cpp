@@ -69,6 +69,7 @@
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/ModelIds.h"
 
 #define strcasecmp _stricmp
 
@@ -2639,7 +2640,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         ((CPlane *)pVehicle)->IsAlreadyFlying();
         // 520 is the Hydra's model index
-        if (pVehicle->GetModelIndex() == 520)
+        if (pVehicle->GetModelIndex() == MODEL_HYDRA)
             ((CAutomobile *)pVehicle)->m_nSuspensionHydraulics = 0;
         return 0;
     case COMMAND_SET_RELATIONSHIP:

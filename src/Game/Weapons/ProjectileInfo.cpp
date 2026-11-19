@@ -30,6 +30,7 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Vehicle.h"
 #include "Weapon.h"
+#include "../Core/ModelIds.h"
 
 class CReplay
 {
@@ -149,7 +150,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
 
         vecMoveSpeed = CVector(CMaths::Sin(fHeading) * fSpeed * -1.0f, CMaths::Cos(fHeading) * fSpeed,
                                fSpeed * ((ThrowForce + 1.0f) * 0.4f));
-        if (pEntProjOwner->GetModelIndex() == 405)
+        if (pEntProjOwner->GetModelIndex() == MODEL_SENTINEL)
             vecMoveSpeed += ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
 
         CollisionSpecial = OB_COL_GRENADE;
@@ -596,7 +597,7 @@ void CProjectileInfo::Update()
                     {
                         if (!pProj->m_nNoOfCollisionRecords || !pProj->m_aCollisionRecordPtrs[0] ||
                             (pProj->m_aCollisionRecordPtrs[0] != pProjInfo->m_pEntProjectileOwner &&
-                             pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != 345))
+                             pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != MODEL_MISSILE))
                             RemoveProjectile(pProjInfo, pProj);
                     }
                 }
@@ -759,7 +760,7 @@ void CProjectileInfo::Update()
                     {
                         if (!pProj->m_nNoOfCollisionRecords || !pProj->m_aCollisionRecordPtrs[0] ||
                             (pProj->m_aCollisionRecordPtrs[0] != pProjInfo->m_pEntProjectileOwner &&
-                             pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != 345))
+                             pProj->m_aCollisionRecordPtrs[0]->GetModelIndex() != MODEL_MISSILE))
                             RemoveProjectile(pProjInfo, pProj);
                     }
                 }

@@ -21,6 +21,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
 #include "../Core/Camera.h"
 
@@ -637,22 +638,22 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
                 continue;
             }
         }
-        else if (pEntity->GetModelIndex() == 344)
+        else if (pEntity->GetModelIndex() == MODEL_MOLOTOV)
         {
             if (i == 0)
                 SurfaceA = SURFACE_TYPE_GLASS;
             else
                 SurfaceB = SURFACE_TYPE_GLASS;
         }
-        else if (pEntity->GetModelIndex() == 363)
+        else if (pEntity->GetModelIndex() == MODEL_SATCHEL)
         {
             if (i == 0)
                 SurfaceA = AE_SURFACE_TYPE_SATCHEL_CHARGE;
             else
                 SurfaceB = AE_SURFACE_TYPE_SATCHEL_CHARGE;
         }
-        else if (pEntity->GetModelIndex() == 342 || pEntity->GetModelIndex() == 364 ||
-                 pEntity->GetModelIndex() == 343)
+        else if (pEntity->GetModelIndex() == MODEL_GRENADE || pEntity->GetModelIndex() == MODEL_BOMB ||
+                 pEntity->GetModelIndex() == MODEL_TEARGAS)
         {
             if (i == 0)
                 SurfaceA = AE_SURFACE_TYPE_GRENADE;
@@ -832,7 +833,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CEntity *pEntity)
     if (!pEntity)
         return;
 
-    if (pEntity->GetModelIndex() == 344)
+    if (pEntity->GetModelIndex() == MODEL_MOLOTOV)
         Surface = SURFACE_TYPE_GLASS;
     else if (pEntity->GetModelIndex() == MI_GRASSHOUSE)
     {

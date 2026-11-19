@@ -118,6 +118,7 @@
 #include "../Peds/pedplacement.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Core/ModelIds.h"
 
 // Android has these in Vector2D.h; only ProcessControlInput uses them
 // FAKEMATCH (#3052): libGTASA has this body in Vector2D.h (line 46); defined here, likely to steer the header's symbol
@@ -3027,11 +3028,11 @@ bool CTaskSimpleJetPack::ProcessPed(CPed *pPed)
 bool CTaskSimpleJetPack::ProcessAnims(CPed *pPed)
 {
     // PC's: the unloaded model tested first, and an early return without the clump
-    if (!CStreaming::HasModelLoaded(370))
-        CStreaming::RequestModel(370, STRFLAG_FORCE_LOAD);
+    if (!CStreaming::HasModelLoaded(MODEL_JETPACK))
+        CStreaming::RequestModel(MODEL_JETPACK, STRFLAG_FORCE_LOAD);
     else if (!m_pJetPackClump)
     {
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(370);
+        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MODEL_JETPACK);
         m_pJetPackClump = (RpClump *)pModelInfo->CreateInstance();
         pModelInfo->AddRef();
     }

@@ -31,6 +31,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../Core/ModelIds.h"
 // for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
 #include "../Peds/pedplacement.h"
 #include <rtquat.h>
@@ -1158,7 +1159,7 @@ bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPe
 bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle,
                                                                const CVector &door_pos)
 {
-    if (vehicle.GetModelIndex() == 577)
+    if (vehicle.GetModelIndex() == MODEL_AT400)
         return false;
 
     CColModel &cm = vehicle.GetColModel();
@@ -1923,7 +1924,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
                         fZBlend = (t - fMod) / (1.0f - fMod);
                 }
             }
-            if (pVehicle->GetModelIndex() == 577)
+            if (pVehicle->GetModelIndex() == MODEL_AT400)
                 fZBlend = 1.0f;
             break;
         }
@@ -1939,7 +1940,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
                 fZBlend = 0.0f;
             else
                 fZBlend = 1.0f;
-            if (pVehicle->GetModelIndex() == 577)
+            if (pVehicle->GetModelIndex() == MODEL_AT400)
                 fZBlend = 1.0f;
             break;
         }
@@ -1973,7 +1974,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             }
             else
                 fZBlend = 1.0f;
-            if (pVehicle->GetModelIndex() == 577)
+            if (pVehicle->GetModelIndex() == MODEL_AT400)
                 fZBlend = 1.0f;
             break;
         }
@@ -2336,7 +2337,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
         bTestBuildings = false;
     CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
                                                          false, true, false, false);
-    if (pHitEntity && !(pHitEntity->GetModelIndex() == 608 && vehicle.GetModelIndex() == 577))
+    if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
     {
         if (pHitEntity != vehicle.m_pAttachToEntity)
             return false;
@@ -2351,8 +2352,8 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
         return false;
 
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == 460 ||
-        vehicle.GetModelIndex() == 539 || vehicle.GetModelIndex() == 447 || vehicle.GetModelIndex() == 417)
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
+        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
     {
         ZFloor = ZCeiling - 1.0f;
     }

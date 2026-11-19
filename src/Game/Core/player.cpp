@@ -55,6 +55,7 @@
 #include "../Vehicles/cranes.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/explosion.h"
+#include "ModelIds.h"
 
 
 CPlayerInfo::CPlayerInfo()
@@ -186,7 +187,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
                     float fHeightDiff = DotProduct(vDiff, CVector(0.0f, 0.0f, 1.0f));
 
                     bool bIgnoreHeightCheck = false;
-                    if (pEntity->GetModelIndex() == 577)
+                    if (pEntity->GetModelIndex() == MODEL_AT400)
                     {
                         int iDoor = 0;
                         CVector vDoorPos;
@@ -690,7 +691,7 @@ void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
 
         if (m_nRequireParachuteTimer > 0)
         {
-            CStreaming::RequestModel(371, STRFLAG_MISSION_REQUIRED);
+            CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_MISSION_REQUIRED);
             m_bParachuteReferenced = true;
             return;
         }
@@ -698,7 +699,7 @@ void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
 
     if (m_bParachuteReferenced)
     {
-        CStreaming::SetModelIsDeletable(371);
+        CStreaming::SetModelIsDeletable(MODEL_GUN_PARA);
         m_bParachuteReferenced = false;
         m_nRequireParachuteTimer = 0;
     }
@@ -706,7 +707,7 @@ void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
 
 void CPlayerInfo::GivePlayerParachute()
 {
-    if (m_nRequireParachuteTimer > 0 && CStreaming::HasModelLoaded(371))
+    if (m_nRequireParachuteTimer > 0 && CStreaming::HasModelLoaded(MODEL_GUN_PARA))
     {
         pPed->GiveWeapon(WEAPONTYPE_PARACHUTE, 1, true);
         pPed->m_eStoredWeapon = WEAPONTYPE_PARACHUTE;
@@ -957,7 +958,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
     // taxi fares: a point for every second spent driving passengers around
     if (bTaxiTimerScore && pPed->m_nPedFlags.bInVehicle &&
-        (pPed->m_pMyVehicle->GetModelIndex() == 420 || pPed->m_pMyVehicle->GetModelIndex() == 438) &&
+        (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE) &&
         pPed->m_pMyVehicle->pDriver == pPed && pPed->m_pMyVehicle->m_nNumPassengers > 0)
     {
         CurrentTime = CTimer::GetTimeInMilliseconds();
@@ -1312,8 +1313,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                             if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_IN_WATER &&
                                 pPed->GetPedIntelligence()->GetTaskSwim())
                             {
-                                if (pTargetVehicle->GetModelIndex() == 460 || pTargetVehicle->GetModelIndex() == 539 ||
-                                    pTargetVehicle->GetModelIndex() == 447 || pTargetVehicle->GetModelIndex() == 417)
+                                if (pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || pTargetVehicle->GetModelIndex() == MODEL_VORTEX ||
+                                    pTargetVehicle->GetModelIndex() == MODEL_SEASPAR || pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN)
                                 {
                                     int iDoor = 0;
                                     CVector vDoorPos;
@@ -1477,7 +1478,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     // distance travelled stats
     if (FindPlayerVehicle(-1, false))
     {
-        if (FindPlayerVehicle(-1, false)->GetModelIndex() == 457)
+        if (FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_CADDY)
             CStats::IncrementStat(DIST_GOLF_CART, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
         else if (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_BMX)
             CStats::IncrementStat(DIST_CYCLE, FindPlayerVehicle(-1, false)->m_fTrueDistanceTravelled);
