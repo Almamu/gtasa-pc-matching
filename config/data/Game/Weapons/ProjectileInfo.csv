@@ -4,5 +4,5 @@ address,source,symbol,size,fill
 872bfc,src/Game/Weapons/ProjectileInfo.cpp,__real@3c3fb15a,4,00
 872c00,src/Game/Weapons/ProjectileInfo.cpp,__real@411e6666,4,00
 8a1c70,src/Game/Weapons/ProjectileInfo.cpp,?AddProjectile@CProjectileInfo@@SA_NPAVCEntity@@W4eWeaponType@@VCVector@@MPAV4@0@Z,68,00
-8d6104,src/Game/Weapons/ProjectileInfo.cpp,?D@?HD@??Update@CProjectileInfo@@SAXXZ@4MA,4,00
-8d6108,src/Game/Weapons/ProjectileInfo.cpp,?A@?HD@??Update@CProjectileInfo@@SAXXZ@4MA,4,00
+8d6104,src/Game/Weapons/ProjectileInfo.cpp,?D@?HE@??Update@CProjectileInfo@@SAXXZ@4MA,4,00
+8d6108,src/Game/Weapons/ProjectileInfo.cpp,?A@?HE@??Update@CProjectileInfo@@SAXXZ@4MA,4,00

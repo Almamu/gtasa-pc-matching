@@ -110,7 +110,7 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 
       m_nLastCommand(MCOMMAND_IDLE)
 {
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     m_nIdlePeriod = nIdlePeriod > 60000 ? 60000 : nIdlePeriod;
 }
 
@@ -145,7 +145,7 @@ bool CTaskSimpleFight::ControlFight(CEntity *pTargetEntity, int8 nCommand)
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
         m_pTargetEntity = pTargetEntity;
         if (m_pTargetEntity)
-            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+            REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
     if (nCommand > m_nNextCommand)
         m_nNextCommand = nCommand;
@@ -357,7 +357,7 @@ CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity *pTargetEntity, f
       m_pTargetEntity(pTargetEntity)
 {
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     m_fAttackAngle = fAngle;
     m_fAttackRange = fRange;
     m_fAttackFreq = 1.0f;
@@ -709,7 +709,7 @@ void CTaskSimpleFight::FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHi
     {
         pHitCar->LastDamagedWeaponType = weaponType;
         pHitCar->pLastDamageEntity = pPed;
-        pPed->RegisterReference(&pHitCar->pLastDamageEntity);
+        REGISTER_REFERENCE(pPed, &pHitCar->pLastDamageEntity);
     }
     {
         if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
@@ -1663,7 +1663,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, 
     m_vecMoveCommand = CVector2D(0.0f, 0.0f);
     m_pTargetEntity = pTargetEntity;
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     m_vecCoords = vecTarget;
     m_pAnim = NULL;
     m_pWeaponInfo = NULL;
@@ -1716,7 +1716,7 @@ bool CTaskSimpleUseGun::ControlGun(CPed *pPed, CEntity *pTargetEntity, int8 nCom
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
         m_pTargetEntity = pTargetEntity;
         if (m_pTargetEntity)
-            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+            REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
         AbortIK(pPed);
         m_armIkInUse = false;
         m_lookIkInUse = false;
@@ -2406,7 +2406,7 @@ void CTaskSimpleUseGun::Reset(CPed *pPed, CEntity *pTargetEntity, CVector vecTar
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
         m_pTargetEntity = pTargetEntity;
         if (m_pTargetEntity)
-            m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+            REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
 }
 
@@ -2835,7 +2835,7 @@ CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVect
     m_bIsFinished = false;
     m_pTargetEntity = pTargetEntity;
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     if (pTargetPos)
         m_vecTargetPos = *pTargetPos;
     if (pMoveTarget)
@@ -3073,7 +3073,7 @@ void CTaskSimpleGunControl::ChangeFiringTask(int8 nFiringTask, CEntity *pTargetE
         if (m_pTargetEntity && m_pTargetEntity != pTargetEntity)
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
         m_pTargetEntity = pTargetEntity;
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
     if (pTargetPos)
         m_vecTargetPos = *pTargetPos;
@@ -3091,7 +3091,7 @@ CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity *pTargetEntity, C
       m_vecTargetPos(vecTargetPos)
 {
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     m_nButtonCounter = CTimer::GetTimeInMilliseconds();
 }
 
@@ -3200,7 +3200,7 @@ bool CTaskSimpleThrowProjectile::ControlThrow(bool bButtonReleased, CEntity *pEn
         if (m_pTargetEntity)
             m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
         m_pTargetEntity = pEntity;
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     }
     if (pVecCoords)
         m_vecTargetPos = *pVecCoords;
@@ -3246,7 +3246,7 @@ CTaskSimpleThrowControl::CTaskSimpleThrowControl(CEntity *pTargetEntity, const C
     m_bStartedThrowTask = false;
 
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     if (pTargetPos)
         m_vecTargetPos = *pTargetPos;
 }
@@ -3576,7 +3576,7 @@ CTaskSimpleChoking::CTaskSimpleChoking(CPed *pAttacker, bool8 isTeargas)
       m_bIsFinished(false)
 {
     if (m_pAttacker)
-        m_pAttacker->RegisterReference((CEntity **)&m_pAttacker);
+        REGISTER_REFERENCE(m_pAttacker, (CEntity **)&m_pAttacker);
     m_nTimeRemaining = CGeneral::GetRandomNumberInRange(1000, 2000);
     m_nTimeStarted = CTimer::GetTimeInMilliseconds();
 }
@@ -3676,7 +3676,7 @@ void CTaskSimpleChoking::UpdateChoke(CPed *pPed, CPed *pAttacker, bool8 isTearga
             m_pAttacker->CleanUpOldReference((CEntity **)&m_pAttacker);
         m_pAttacker = pAttacker;
         if (m_pAttacker)
-            m_pAttacker->RegisterReference((CEntity **)&m_pAttacker);
+            REGISTER_REFERENCE(m_pAttacker, (CEntity **)&m_pAttacker);
     }
     if (m_bIsFinished)
         m_bIsFinished = false;
@@ -3706,7 +3706,7 @@ CTaskSimpleBeHit::CTaskSimpleBeHit(CPed *pAttacker, const ePedPieceTypes eHitZon
       m_pAnim(NULL)
 {
     if (m_pAttacker)
-        m_pAttacker->RegisterReference((CEntity **)&m_pAttacker);
+        REGISTER_REFERENCE(m_pAttacker, (CEntity **)&m_pAttacker);
 }
 
 CTaskSimpleBeHit::~CTaskSimpleBeHit()
@@ -3839,7 +3839,7 @@ CTaskComplexReactToAttack::CTaskComplexReactToAttack(const eWeaponType eWeaponUs
       m_eHitZone(eHitZone)
 {
     if (m_pInflictor)
-        m_pInflictor->RegisterReference(&m_pInflictor);
+        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
 }
 
 CTaskComplexReactToAttack::~CTaskComplexReactToAttack()
@@ -3972,7 +3972,7 @@ CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed *pTargetPed, int32 nDu
       m_bWaitingForPlayerToBeSafe(false)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     m_bTargetKilled = false;
 }
@@ -4015,7 +4015,7 @@ CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed *pTargetPed)
       m_pauseTimer(-1)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskComplexKillPedOnFootMelee::~CTaskComplexKillPedOnFootMelee()
@@ -4065,7 +4065,7 @@ CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed,
       m_iNeedToMoveInCloserTime(0)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
@@ -4212,7 +4212,7 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity *pTargetEntity, const CVe
     m_nRequiredAnimGroup = ANIM_STD_PED;
     m_pWeaponInfo = NULL;
     if (m_pTargetEntity)
-        m_pTargetEntity->RegisterReference(&m_pTargetEntity);
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
     if (pVecTarget)
         m_vecCoords = *pVecTarget;
 }
@@ -4317,7 +4317,7 @@ CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle *pTargetVehicle, uint32 
       m_nPercentageDuckChance(nPercentageDuckChance)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 bool CTaskComplexDestroyCar::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -4345,7 +4345,7 @@ CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicl
       m_pauseTimer(-1)
 {
     if (m_pTargetVehicle)
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee()
@@ -4417,7 +4417,7 @@ CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicl
 {
     // the original registers the argument's address, not the member's
     if (pTargetVehicle)
-        pTargetVehicle->RegisterReference((CEntity **)&pTargetVehicle);
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pTargetVehicle);
 }
 
 CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
@@ -4438,13 +4438,13 @@ CTaskComplexRoadRage::CTaskComplexRoadRage(CPed *pTargetPed)
       m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskComplexRoadRage::~CTaskComplexRoadRage()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 bool CTaskComplexRoadRage::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -4489,13 +4489,13 @@ CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(const int iGroupI
       m_pCurrentPed(pCurrentPed)
 {
     if (m_pCurrentPed)
-        m_pCurrentPed->RegisterReference((CEntity **)&m_pCurrentPed);
+        REGISTER_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
 }
 
 CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot()
 {
     if (m_pCurrentPed)
-        m_pCurrentPed->CleanUpOldReference((CEntity **)&m_pCurrentPed);
+        CLEAN_UP_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
 }
 
 CTask *CTaskComplexKillPedGroupOnFoot::ControlSubTask(CPed *pPed)
@@ -4585,7 +4585,7 @@ CTaskSimpleStealthKill::CTaskSimpleStealthKill(bool bAttacker, CPed *pOtherPed, 
       m_nWaitForAnimCounter(0)
 {
     if (m_pOtherPed)
-        m_pOtherPed->RegisterReference((CEntity **)&m_pOtherPed);
+        REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
 CTaskSimpleStealthKill::~CTaskSimpleStealthKill()
@@ -4635,13 +4635,13 @@ CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed *pTargetPed)
       m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTask *CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed *pPed)
@@ -4710,15 +4710,15 @@ CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(CPed 
       m_pCoverPed(NULL)
 {
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead()
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
     if (m_pCoverPed)
-        m_pCoverPed->CleanUpOldReference((CEntity **)&m_pCoverPed);
+        CLEAN_UP_REFERENCE(m_pCoverPed, (CEntity **)&m_pCoverPed);
 }
 
 CTask *CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed *pPed)
@@ -5477,7 +5477,7 @@ CTask *CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed *pPed)
 {
     if (m_pCurrentPed)
     {
-        m_pCurrentPed->CleanUpOldReference((CEntity **)&m_pCurrentPed);
+        CLEAN_UP_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
         m_pCurrentPed = NULL;
     }
     CTask *pNextSubTask = NULL;
@@ -5496,7 +5496,7 @@ CTask *CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed *pPed)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, pPed);
         else
         {
-            m_pCurrentPed->RegisterReference((CEntity **)&m_pCurrentPed);
+            REGISTER_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
         }
         break;
@@ -5511,7 +5511,7 @@ CTask *CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(CPed *pPed)
         m_pCurrentPed = ComputeNearestLivingGroupPed(*pPed, false);
         if (m_pCurrentPed == NULL)
             return CreateSubTask(CTaskTypes::TASK_NONE, pPed);
-        m_pCurrentPed->RegisterReference((CEntity **)&m_pCurrentPed);
+        REGISTER_REFERENCE(m_pCurrentPed, (CEntity **)&m_pCurrentPed);
         return CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
     }
     if (CPedGroups::AreInSameGroup(pPed, m_pCurrentPed))
@@ -7442,15 +7442,15 @@ bool CTaskSimpleStealthKill::ProcessPed(CPed *pPed)
 CTask *CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
     if (m_pCoverPed)
-        m_pCoverPed->CleanUpOldReference((CEntity **)&m_pCoverPed);
+        CLEAN_UP_REFERENCE(m_pCoverPed, (CEntity **)&m_pCoverPed);
     m_pCoverPed = GetCoverPed(pPed);
     m_pTargetPed = GetTargetPed();
     if (m_pCoverPed && m_pTargetPed)
     {
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
-        m_pCoverPed->RegisterReference((CEntity **)&m_pCoverPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pCoverPed, (CEntity **)&m_pCoverPed);
         CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
         TTaskComplexSeekEntityRadiusAngleOffset *p = new TTaskComplexSeekEntityRadiusAngleOffset(
             m_pCoverPed, 50000, 1000, 1.0f, TTaskComplexSeekEntityRadiusAngleOffset::ms_fSlowDownDistance,
@@ -7472,10 +7472,10 @@ CTask *CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed *pPed)
     if (m_pTargetPed == NULL || !m_pTargetPed->IsAlive())
     {
         if (m_pTargetPed)
-            m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+            CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
         m_pTargetPed = GetTargetPed();
         if (m_pTargetPed)
-            m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+            REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
         if (m_pTargetPed == NULL)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
@@ -7485,11 +7485,11 @@ CTask *CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed *pPed)
     if (m_pCoverPed == NULL || !m_pCoverPed->IsAlive())
     {
         if (m_pCoverPed)
-            m_pCoverPed->CleanUpOldReference((CEntity **)&m_pCoverPed);
+            CLEAN_UP_REFERENCE(m_pCoverPed, (CEntity **)&m_pCoverPed);
         // original bug: the new cover ped is the target (GetTargetPed), not GetCoverPed(pPed)
         m_pCoverPed = GetTargetPed();
         if (m_pCoverPed)
-            m_pCoverPed->RegisterReference((CEntity **)&m_pCoverPed);
+            REGISTER_REFERENCE(m_pCoverPed, (CEntity **)&m_pCoverPed);
         if (m_pCoverPed == NULL)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))

@@ -1056,7 +1056,7 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
     SkipTimer = CTimer::GetTimeInMilliseconds();
     SkipVehicle = pSpecificVehicle;
     if (pSpecificVehicle)
-        pSpecificVehicle->RegisterReference((CEntity **)&SkipVehicle);
+        REGISTER_REFERENCE(pSpecificVehicle, (CEntity **)&SkipVehicle);
     SkipToBeFinishedByScript = bScriptToFinish;
 }
 

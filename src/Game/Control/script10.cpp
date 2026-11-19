@@ -447,7 +447,7 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
     if (free_index >= 0)
     {
         EntitiesWaitingForScriptBrain[free_index].pEntity = pEntity;
-        pEntity->RegisterReference(&EntitiesWaitingForScriptBrain[free_index].pEntity);
+        REGISTER_REFERENCE(pEntity, &EntitiesWaitingForScriptBrain[free_index].pEntity);
         EntitiesWaitingForScriptBrain[free_index].ScriptBrainIndex = ScriptBrainToLoad;
     }
 }
@@ -647,7 +647,7 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity *pEntity, const int iM
     m_iMoveState = PEDMOVE_RUN;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
@@ -656,7 +656,7 @@ CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity()
 {
     if (m_pEntity)
     {
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
@@ -1215,9 +1215,9 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         fMinHeightAboveTerrain = *(float *)&ScriptParams[4];
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_KEEP_ENTITY_IN_VIEW);
         if (pVehicle->AutoPilot.pTargetEntity)
-            pVehicle->AutoPilot.pTargetEntity->CleanUpOldReference(&pVehicle->AutoPilot.pTargetEntity);
+            CLEAN_UP_REFERENCE(pVehicle->AutoPilot.pTargetEntity, &pVehicle->AutoPilot.pTargetEntity);
         pVehicle->AutoPilot.pTargetEntity = pTargetEntity;
-        pTargetEntity->RegisterReference(&pVehicle->AutoPilot.pTargetEntity);
+        REGISTER_REFERENCE(pTargetEntity, &pVehicle->AutoPilot.pTargetEntity);
         ((CHeli *)pVehicle)->m_MinHeightAboveTerrain = fMinHeightAboveTerrain;
         pVehicle->AutoPilot.CruiseSpeed = 100;
         pVehicle->AutoPilot.HooverDistFromTarget = fDistance;
@@ -2092,9 +2092,9 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         fMinHeightAboveTerrain = *(float *)&ScriptParams[3];
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FOLLOW_ENTITY);
         if (pVehicle->AutoPilot.pTargetEntity)
-            pVehicle->AutoPilot.pTargetEntity->CleanUpOldReference(&pVehicle->AutoPilot.pTargetEntity);
+            CLEAN_UP_REFERENCE(pVehicle->AutoPilot.pTargetEntity, &pVehicle->AutoPilot.pTargetEntity);
         pVehicle->AutoPilot.pTargetEntity = pTargetEntity;
-        pTargetEntity->RegisterReference(&pVehicle->AutoPilot.pTargetEntity);
+        REGISTER_REFERENCE(pTargetEntity, &pVehicle->AutoPilot.pTargetEntity);
         // PC turns the engine on before it stores the height
         pVehicle->SetEngineOn(true);
         ((CHeli *)pVehicle)->m_MinHeightAboveTerrain = fMinHeightAboveTerrain;

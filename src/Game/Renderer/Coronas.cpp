@@ -822,7 +822,7 @@ void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UI
     {
         aCoronas[Index].bIsAttachedToEntity = true;
         aCoronas[Index].pEntityAttachedTo = pAttachedToEntity;
-        pAttachedToEntity->RegisterReference(&aCoronas[Index].pEntityAttachedTo);
+        REGISTER_REFERENCE(pAttachedToEntity, &aCoronas[Index].pEntityAttachedTo);
     }
     else
     {

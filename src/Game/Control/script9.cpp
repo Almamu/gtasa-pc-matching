@@ -81,7 +81,7 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity *pEntity, const int iM
     m_iMoveState = PEDMOVE_RUN;
     if (m_pEntity)
     {
-        m_pEntity->RegisterReference(&m_pEntity);
+        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
@@ -90,7 +90,7 @@ CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity()
 {
     if (m_pEntity)
     {
-        m_pEntity->CleanUpOldReference(&m_pEntity);
+        CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
 }
 
@@ -525,7 +525,7 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     ScriptSearchLightArray[Index].pSearchLightSourceEntity = pSourceEntity;
     if (pSourceEntity)
     {
-        pSourceEntity->RegisterReference(&ScriptSearchLightArray[Index].pSearchLightSourceEntity);
+        REGISTER_REFERENCE(pSourceEntity, &ScriptSearchLightArray[Index].pSearchLightSourceEntity);
     }
 
     CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightBase);
@@ -713,7 +713,7 @@ void CTheScripts::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity 
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightTargetEntity);
         pSearchLight->pSearchLightTargetEntity = pNewSearchLightTargetEntity;
-        pNewSearchLightTargetEntity->RegisterReference(&pSearchLight->pSearchLightTargetEntity);
+        REGISTER_REFERENCE(pNewSearchLightTargetEntity, &pSearchLight->pSearchLightTargetEntity);
     }
 }
 
@@ -760,21 +760,21 @@ void CTheScripts::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIn
         pSearchLight->pSearchLightBase = pBaseObject;
         if (pBaseObject)
         {
-            pBaseObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightBase);
+            REGISTER_REFERENCE(pBaseObject, (CEntity **)&pSearchLight->pSearchLightBase);
         }
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightHousing);
         pSearchLight->pSearchLightHousing = pHousingObject;
         if (pHousingObject)
         {
-            pHousingObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightHousing);
+            REGISTER_REFERENCE(pHousingObject, (CEntity **)&pSearchLight->pSearchLightHousing);
         }
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightBulb);
         pSearchLight->pSearchLightBulb = pBulbObject;
         if (pBulbObject)
         {
-            pBulbObject->RegisterReference((CEntity **)&pSearchLight->pSearchLightBulb);
+            REGISTER_REFERENCE(pBulbObject, (CEntity **)&pSearchLight->pSearchLightBulb);
         }
     }
 }
