@@ -1090,9 +1090,11 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
         /* libGTASA's DWARF (TriStripStripTris inlined into TriStripMeshGenerate) has bestOffset `= 0` from the loop
            header on, so the pass starts by clearing it; VC6 drops the store as dead. */
         bestOffset = 0;
-        /* FAKEMATCH (#3265): `bestSize = 0;` and the if/else select here, at the pass top, are where VC6 needs them;
-           libGTASA can't place them (clang hoists the select out of the loop with no line row, and bestSize is a
-           constant there), and Android's text has them at the join, which doesn't match. */
+        /* `bestSize = 0;` and the if/else select are at the pass top, where Android has them at the join. The SDK
+           object stores both here, ahead of the binListArray[0] test, so on the first bin's path too, where the
+           join's statements don't run; VC6 adds no store to a path the source doesn't have it on, so they're
+           statements the asm shows. libGTASA can't place them (clang hoists the select out of the loop with no
+           row, and bestSize is a constant there), so Android's place is its decompiler's. */
         bestSize = 0;
         if (preprocess)
         {
@@ -1177,8 +1179,9 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
                lists (bestOffset `=0 sp+0x84 r4 sp+0xac`, none for cacheOffset, none for offset before the switch)
                come out of r15c exactly so, and not from Android's `cacheOffset = bestOffset;` after a selection into
                bestOffset. */
-            /* FAKEMATCH (#3265): trisUsedTemp saved first, which VC6 needs; libGTASA has it as a constant and
-               can't place it. */
+            /* trisUsedTemp is saved first: of the six orders of these three copies, only this one gives the SDK
+               object's code (the others are 4 to 9 bytes off, fm8), and libGTASA has trisUsedTemp as a constant with
+               no row, so nothing contradicts it. */
             trisUsedTemp = trisUsed;
             cacheOffset = offset;
             bestOffset = offset;
