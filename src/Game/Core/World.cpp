@@ -3083,7 +3083,7 @@ void CWorld::UseDetonator(CEntity *pUser)
                 // the owner where Android has pUser: the same entity, and the original reads it back from the car
                 pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
                 if (pVeh->pDelayedExplosionInflictor)
-                    pVeh->pDelayedExplosionInflictor->RegisterReference(&pVeh->pDelayedExplosionInflictor);
+                    REGISTER_REFERENCE(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
             }
         }
     }

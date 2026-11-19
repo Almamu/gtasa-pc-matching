@@ -149,10 +149,10 @@ bool CPlayerInfo::IsPlayerInRemoteMode()
 void CPlayerInfo::SetLastTargetVehicle(CVehicle *pTargetVehicle)
 {
     if (pLastTargetVehicle)
-        pLastTargetVehicle->CleanUpOldReference((CEntity **)&pLastTargetVehicle);
+        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
     pLastTargetVehicle = pTargetVehicle;
     if (pTargetVehicle)
-        pTargetVehicle->RegisterReference((CEntity **)&pLastTargetVehicle);
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
 }
 
 void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float MinX, float MinY, float MaxX, float MaxY,
