@@ -106,11 +106,16 @@ uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
     RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
     RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
 
-    if (m_nPedState == PED_FALL || colPoint.GetPosition().z < vec.z)
-        return 1;
-    else if (colPoint.GetPosition().z < vec.z + 0.2f)
-        return 2;
-    return 0;
+    if (m_nPedState != PED_FALL)
+    {
+        if (colPoint.GetPosition().z < vec.z)
+            return 1;
+        else if (colPoint.GetPosition().z < vec.z + 0.2f)
+            return 2;
+        else
+            return 0;
+    }
+    return 1;
 }
 
 uint8 CPed::IsPedHeadAbovePos(float fTestHeight)

@@ -16,20 +16,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853e50-853ef0, #383)
 #include "handlingMgr.h"
 
-// The DWARF's anonymous enum (WaterCreatures.h:37): the index into WaterCreatureManager_c::ms_waterCreatureInfos.
-// Here, not in WaterCreatures.h: there, one more anonymous enum changes Init_overlay.cpp's ReadIniFile (5bccd0)
-enum
-{
-    WC_FISH1,
-    WC_FISH2,
-    WC_FISH3,
-    WC_JELLYFISH1,
-    WC_JELLYFISH2,
-    WC_TURTLE,
-    WC_DOLPHIN,
-    MAX_WATER_CREATURE_MODELS,
-};
-
 WaterCreatureManager_c g_waterCreatureMan;
 
 WaterCreatureInfo_t WaterCreatureManager_c::ms_waterCreatureInfos[MAX_WATER_CREATURE_MODELS] = {

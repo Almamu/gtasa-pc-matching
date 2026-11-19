@@ -106,7 +106,7 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
 {
     int PlayTime, StreamIndex;
 
-    if (!AudioEngine.IsCutsceneTrackActive() && !CTimer::m_UserPause && !CTimer::m_CodePause &&
+    if (!AudioEngine.IsCutsceneTrackActive() && TIMER_NOT_PAUSED &&
         !FrontEndMenuManager.m_MainMenu)
         UpdateAmbienceTrackAndVolume();
 
@@ -622,7 +622,7 @@ void CAEAmbienceTrackManager::CheckForPause()
 {
     float fFrequencyScalingFactor;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause || FrontEndMenuManager.m_MainMenu)
+    if (TIMER_PAUSED || FrontEndMenuManager.m_MainMenu)
         fFrequencyScalingFactor = 0.0f;
     else
         fFrequencyScalingFactor = m_fAmbienceFrequencyScalingFactor;

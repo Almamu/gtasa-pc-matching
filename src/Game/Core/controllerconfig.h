@@ -222,11 +222,11 @@ public:
     DIJOYSTATE2 m_NewJoyState;  // 0x114
     char m_arrControllerActionName[NUM_OF_CONTROLLER_ACTIONS][40];  // 0x224
     bool m_arrJoyButtonState[MAX_NO_POSSIBLE_BUTTON_RESPONSES];  // 0xb5c
-    CControllerConfig ConfigurationForAction[NUM_OF_CONTROLLER_ACTIONS][4];  // 0xb70
-    bool m_bStickL_X_Rgh_Lft_MovementBothDown[4];
-    bool m_bStickL_Up_Dwn_MovementBothDown[4];
-    bool m_bStickR_X_Rgh_Lft_MovementBothDown[4];
-    bool m_bStickR_Up_Dwn_MovementBothDown[4];
+    CControllerConfig ConfigurationForAction[NUM_OF_CONTROLLER_ACTIONS][MAX_WAYS_OF_CONTROL];  // 0xb70
+    bool m_bStickL_X_Rgh_Lft_MovementBothDown[MAX_WAYS_OF_CONTROL];
+    bool m_bStickL_Up_Dwn_MovementBothDown[MAX_WAYS_OF_CONTROL];
+    bool m_bStickR_X_Rgh_Lft_MovementBothDown[MAX_WAYS_OF_CONTROL];
+    bool m_bStickR_Up_Dwn_MovementBothDown[MAX_WAYS_OF_CONTROL];
     bool MouseFoundInitSet;
     CControllerConfigManager()
     {

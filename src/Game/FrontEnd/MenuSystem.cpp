@@ -197,15 +197,15 @@ void CMenuSystem::InputStandardMenu(uint8 id)
 
     if (CPad::GetPad(0)->ButtonTriangleJustDown())
     {
-        if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+        if (TIMER_NOT_PAUSED)
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
     }
 
     if (CPad::GetPad(0)->ButtonCrossJustDown() ||
-        ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kENTER &&
+        (TIMER_PAUSED && CPad::GetPad(0)->NewKeyState.kENTER &&
          !CPad::GetPad(0)->OldKeyState.kENTER))
     {
-        if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+        if (TIMER_NOT_PAUSED)
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
 
         if (MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem])
@@ -220,7 +220,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
 
     if (CPad::GetPad(0)->GetAnaloguePadUp() ||
         (MenuNumber[id]->UseDPad && CPad::GetPad(0)->DPadUpJustDown()) ||
-        ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP))
+        (TIMER_PAUSED && CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP))
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem--;
@@ -232,7 +232,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
 
     if (CPad::GetPad(0)->GetAnaloguePadDown() ||
         (MenuNumber[id]->UseDPad && CPad::GetPad(0)->DPadDownJustDown()) ||
-        ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN))
+        (TIMER_PAUSED && CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN))
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem++;
@@ -264,7 +264,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
 void CMenuSystem::InputGridMenu(uint8 id)
 {
     if (CPad::GetPad(0)->ButtonCrossJustDown() ||
-        ((CTimer::m_UserPause || CTimer::m_CodePause) && CPad::GetPad(0)->NewKeyState.kENTER &&
+        (TIMER_PAUSED && CPad::GetPad(0)->NewKeyState.kENTER &&
          !CPad::GetPad(0)->OldKeyState.kENTER))
     {
         if (MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem])

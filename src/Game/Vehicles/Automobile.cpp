@@ -186,7 +186,7 @@ bool CAutomobile::IsOpenTopCar() const
 void CAutomobile::TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
                                       float LowestFlightHeight)
 {
-    AutoPilot.Mission = 20;  // MISSION_HELI_FLYTOCOORS
+    AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLYTOCOORS;
     AutoPilot.TargetCoors.x = TargetX;
     AutoPilot.TargetCoors.y = TargetY;
     AutoPilot.TargetCoors.z = TargetZ;
@@ -216,7 +216,7 @@ void CAutomobile::ClearHeliOrientation()
 void CAutomobile::TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
                                        float LowestFlightHeight)
 {
-    AutoPilot.Mission = 22;  // MISSION_PLANE_FLYTOCOORS
+    AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYTOCOORS;
     AutoPilot.TargetCoors.x = TargetX;
     AutoPilot.TargetCoors.y = TargetY;
     AutoPilot.TargetCoors.z = TargetZ;
@@ -6055,7 +6055,8 @@ void CAutomobile::PreRender()
 
                 // compound assignments (arm64 converts TimeVal after loading the constant: the right-hand side is
                 // evaluated first), as the columns show (`*=` at 10, `TimeVal` at 13, `/` at 21 on line 7489); the
-                // second test is an `if` of its own (its compare is at column 9, two lines after the closing brace)
+                // second test's compare is at the first's column (9), two lines after the closing brace: an `else`
+                // on a line of its own with the `if` under it (Android's separate `if` changes cl's code)
                 TimeVal = TimeVal & 511;
                 if (TimeVal < 100)
                 {
@@ -6063,7 +6064,8 @@ void CAutomobile::PreRender()
                     Green *= TimeVal / 100.0f;
                     Blue *= TimeVal / 100.0f;
                 }
-                else if (TimeVal > 412)
+                else
+                if (TimeVal > 412)
                 {
                     Red *= (512 - TimeVal) / 100.0f;
                     Green *= (512 - TimeVal) / 100.0f;

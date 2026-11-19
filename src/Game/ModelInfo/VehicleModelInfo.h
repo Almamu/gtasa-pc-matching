@@ -219,11 +219,11 @@ public:
     const CVector &GetFrontSeatPosn()
     {
         if (m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */)
-            return m_pStructure->m_positions[0];
-        return m_pStructure->m_positions[4];
+            return m_pStructure->m_positions[VEHICLE_HEADLIGHTS_POSN];
+        return m_pStructure->m_positions[VEHICLE_FRONTSEAT_POSN];
     }
     int32 GetNumberOfDoors() { return m_numDoors; }
-    const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
+    const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[VEHICLE_BACKSEAT_POSN]; }
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
     bool GetOriginalCompPosition(CVector &posn, int32 nId);

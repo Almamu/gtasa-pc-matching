@@ -124,7 +124,7 @@ static void RpAnimBlendNodeUpdateKeyframes(AnimBlendFrameData *pFrameData, AnimB
 void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOnScreen)
 {
     AnimBlendUpdateData animBlendUpdateData;
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     CAnimBlendAssociation *pAssociation;
     int32 index;
     float averageTime = 0.0f;
@@ -1072,7 +1072,7 @@ static void FrameUpdateCallBackWithVelocityExtractionCompressedNonSkinned(AnimBl
 
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *pClump)
 {
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (RpAnimBlendClumpIsInitialized(pClump))
     {

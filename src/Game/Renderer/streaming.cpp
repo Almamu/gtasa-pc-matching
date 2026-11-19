@@ -85,12 +85,15 @@ void RpClumpGtaCancelStream();
 #define POPRACE_W 2
 #define VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY 0
 
+// replay.h's name (real name unknown there, #3299); this file declares its own CReplay, so it has its own copy
+#define REPLAY_MODE_PLAYBACK 1
+
 class CReplay
 {
 public:
     static uint8 Mode;
     // this file's copy (4073e0) is the only one in the binary; not on Android, the name is ours
-    static bool IsPlayingBack() { return Mode == 1; }
+    static bool IsPlayingBack() { return Mode == REPLAY_MODE_PLAYBACK; }
 };
 
 // Android's body. Through CModelInfo::GetBoundingBox(int) it gives this file's copies of that (4082f0) and of

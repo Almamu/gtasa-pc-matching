@@ -17,6 +17,10 @@
 #include <math.h>
 #include <stdlib.h>
 
+// a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
+// multiply) at one column: a macro (#2777). real name unknown: named from what it does
+#define FX_DIV64(x) ((x) / 64.0f)
+
 // FAKEMATCH (#2103): Android declares it in Camera.h without a body, and this file emits PC's
 // copy (4a13a0, with CMatrix::GetTranslate const's at 4a1390 through it); a body in Camera.h costs two header symbols
 // in every count-fragile file, Camera.cpp's among them, so it's here (copies13)
@@ -225,10 +229,10 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
     while (prtPtr)
     {
-        if (prtPtr->m_fxSysPtr->m_killStatus == 3)
-            prtPtr->m_fxSysPtr->m_killStatus = 2;
+        if (prtPtr->m_fxSysPtr->m_killStatus == FX_KILLED)
+            prtPtr->m_fxSysPtr->m_killStatus = FX_KILL;
 
-        if (prtPtr->m_fxSysPtr->m_playStatus == 2)
+        if (prtPtr->m_fxSysPtr->m_playStatus == FX_PAUSED)
         {
             prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
         }
@@ -362,9 +366,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         RwV3d prevToCurrVec;
 
-        if (renderInfo.trailId > 0)
+        if (renderInfo.trailId > FX_TRAIL_NONE)
         {
-            if (renderInfo.trailId == 2)
+            if (renderInfo.trailId == FX_TRAIL_CAMERA_RELATIVE)
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector *)&camMat->pos;
                 // FAKEMATCH (#2387): vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs (81 bytes: the
@@ -494,13 +498,13 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         float blue = renderInfo.colour.blue;
         float alpha = renderInfo.colour.alpha;
 
-        if (renderInfo.colId == 1)
+        if (renderInfo.colId == FX_COLOUR_RANGE)
         {
             red = (renderInfo.colour2.red - red) * (prtPtr->m_randR / 255.0f) + red;
             green = (renderInfo.colour2.green - green) * (prtPtr->m_randG / 255.0f) + green;
             blue = (renderInfo.colour2.blue - blue) * (prtPtr->m_randB / 255.0f) + blue;
         }
-        else if (renderInfo.colId == 2)
+        else if (renderInfo.colId == FX_COLOUR_BRIGHT)
         {
             float rand = prtPtr->m_randR / 128.0f - 1.0f;
             float offset = rand * renderInfo.colour2.alpha;
@@ -614,7 +618,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             RenderBegin(pNewRaster, NULL, rwIM3D_VERTEXUV);
         }
 
-        if (renderInfo.trailId > 0)
+        if (renderInfo.trailId > FX_TRAIL_NONE)
         {
             float distToPrev = RwV3dLength(&prevToCurrVec);
             renderInfo.spriteRect.x = distToPrev;
@@ -1087,8 +1091,8 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     float rateMult = m_fxSysPtr->m_rateMult_ui16 / 1000.0f;
 
     float fadeRatio;
-    float lodStart = ((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16 / 64.0f;
-    float lodEnd = ((FxEmitterBP_c *)m_bpPtr)->m_lodEnd_ui16 / 64.0f;
+    float lodStart = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16);
+    float lodEnd = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodEnd_ui16);
 
     if (m_fxSysPtr->m_distToCam < lodStart)
     {

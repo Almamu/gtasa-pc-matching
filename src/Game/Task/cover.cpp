@@ -538,7 +538,7 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
             CPointList PointList;
             CColModel &ColModel = CModelInfo::GetModelInfo(pVehicle->GetModelIndex())->GetColModel();
             CFormation::FindCoverPointsBehindBox(&PointList, TargetCoors, &pVehicle->GetMatrix(),
-                                                 &ColModel.GetBoundSphere().m_vecCentre, &ColModel.GetBoundBoxMin(),
+                                                 &ColModel.GetBoundOffset(), &ColModel.GetBoundBoxMin(),
                                                  &ColModel.GetBoundBoxMax(), 1000000.0f);
             if (PointList.m_nPoints == 2)
             {
@@ -621,7 +621,7 @@ bool CCoverPoint::CanAccomodateAnotherPed()
     case COVTYPE_NONE:
         return false;
     case COVTYPE_VEHICLE:
-        return m_pPedsUsingThisCover[0] == NULL || m_pPedsUsingThisCover[1] != NULL;
+        return m_pPedsUsingThisCover[0] == NULL || m_pPedsUsingThisCover[1];
     default:
         return m_pPedsUsingThisCover[0] == NULL;
     }

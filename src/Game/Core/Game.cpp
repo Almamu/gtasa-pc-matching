@@ -474,7 +474,7 @@ void CGame::Process()
 
     CWindModifiers::Update();
 
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    if (TIMER_NOT_PAUSED)
     {
         CSprite2d::SetRecipNearClip();
         CSprite2d::InitPerFrame();

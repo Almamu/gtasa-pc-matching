@@ -912,7 +912,7 @@ void CCutsceneMgr::SetCutsceneAnim(const char *pName, CObject *pObject)
     pAnim->SetFlag(ABA_FLAG_CANEXTRACTVELOCITY);
     pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
 
-    pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     AddListLink(pAnimBlendClump->GetList(), pAnim->GetList());
 
     if (pAnim->GetAnimHierarchy()->IsRunningCompressed())

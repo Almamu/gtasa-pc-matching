@@ -347,7 +347,7 @@ public:
     CTaskGoToVehicleAndLean(CVehicle *, int32);
     virtual ~CTaskGoToVehicleAndLean();
     virtual CTask *Clone() const { return new CTaskGoToVehicleAndLean(m_pVehicle, m_time); }
-    virtual int GetTaskType() const { return 1216; }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GOTO_VEHICLE_AND_LEAN; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);

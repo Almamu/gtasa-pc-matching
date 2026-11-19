@@ -585,7 +585,7 @@ public:
     {
         return new CTaskComplexWanderMedic(m_iMoveState, m_iDir, m_bWanderSensibly);
     }
-    virtual int GetWanderType() const { return 2; }
+    virtual int GetWanderType() const { return WANDER_TYPE_MEDIC; }
     virtual void ScanForStuff(CPed *pPed) {}
 };
 

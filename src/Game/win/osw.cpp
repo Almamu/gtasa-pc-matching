@@ -265,6 +265,12 @@ struct IDirect3D9
 
 extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
 
+#define D3D_SDK_VERSION 31
+#define D3DFMT_R8G8B8 20
+#define D3DFMT_A8R8G8B8 21
+#define D3DFMT_X8R8G8B8 22
+#define D3DFMT_R5G6B5 23
+
 static RwInt32 GcurSelVM = -1;
 
 extern RwBool ForegroundApp;
@@ -682,18 +688,18 @@ RwBool IsForegroundAndInactive() // real name unknown: named from what it does (
 
 RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 {
-    IDirect3D9 *d3d = Direct3DCreate9(31);
+    IDirect3D9 *d3d = Direct3DCreate9(D3D_SDK_VERSION);
     RwUInt32 refreshRate = 0x7fffffff;
     UINT format;
     D3DDISPLAYMODE mode;
 
     if (depth == 32)
     {
-        format = 22;
+        format = D3DFMT_X8R8G8B8;
     }
     else
     {
-        format = depth == 24 ? 20 : 23;
+        format = depth == 24 ? D3DFMT_R8G8B8 : D3DFMT_R5G6B5;
     }
 
     int numModes = d3d->GetAdapterModeCount(uiAdapter, format);
@@ -1405,6 +1411,13 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 }
 
 
+// more of the DirectX 9 SDK's d3d9.h, d3d9types.h and d3d9caps.h that this file uses
+#define D3DPOOL_SYSTEMMEM 2
+#define D3DLOCK_READONLY 0x00000010L
+#define D3DSGR_CALIBRATE 0x00000001L
+#define D3DCAPS2_FULLSCREENGAMMA 0x00020000L
+#define D3DCAPS2_CANCALIBRATEGAMMA 0x00100000L
+
 struct D3DLOCKED_RECT
 {
     INT Pitch;
@@ -1496,7 +1509,7 @@ RwImage *psGrabScreen(RwCamera *camera)
     RwImage *image;
 
     device->GetDisplayMode(0, &mode);
-    device->CreateOffscreenPlainSurface(mode.Width, mode.Height, 21, 2, &surface, NULL);
+    device->CreateOffscreenPlainSurface(mode.Width, mode.Height, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &surface, NULL);
     device->GetFrontBufferData(0, surface);
 
     if (!PSGLOBAL(fullScreen))
@@ -1504,11 +1517,11 @@ RwImage *psGrabScreen(RwCamera *camera)
         GetWindowRect((HWND)PSGLOBAL(m_field0), &rect);
         mode.Width = rect.right - rect.left;
         mode.Height = rect.bottom - rect.top;
-        surface->LockRect(&locked, &rect, 0x10);
+        surface->LockRect(&locked, &rect, D3DLOCK_READONLY);
     }
     else
     {
-        surface->LockRect(&locked, NULL, 0x10);
+        surface->LockRect(&locked, NULL, D3DLOCK_READONLY);
     }
 
     image = RwImageCreate(mode.Width, mode.Height, 32);
@@ -2028,12 +2041,12 @@ void CGamma::init()
         deviceCaps->m_fieldec &= ~0x80;
     }
 
-    if (caps.Caps2 & 0x20000)
+    if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)
     {
         count = 1;
     }
 
-    if (caps.Caps2 & 0x100000)
+    if (caps.Caps2 & D3DCAPS2_CANCALIBRATEGAMMA)
     {
         count++;
     }
@@ -2082,7 +2095,7 @@ void CGamma::setGamma(float fGamma, bool bApply)
                 gammaTable.red[i] = value;
             }
 
-            device->SetGammaRamp(0, 1, &gammaTable);
+            device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
         }
     }
 }
@@ -2959,14 +2972,14 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             {
                 if (device)
                 {
-                    device->SetGammaRamp(0, 1, &savedGamma);
+                    device->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
                 }
             }
             else
             {
                 if (device)
                 {
-                    device->SetGammaRamp(0, 1, &gammaTable);
+                    device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
                 }
             }
         }

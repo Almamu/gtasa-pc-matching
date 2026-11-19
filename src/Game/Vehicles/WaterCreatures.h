@@ -7,6 +7,19 @@
 
 class CObject;
 
+// The DWARF's anonymous enum (WaterCreatures.h:37): the index into WaterCreatureManager_c::ms_waterCreatureInfos
+enum
+{
+    WC_FISH1,
+    WC_FISH2,
+    WC_FISH3,
+    WC_JELLYFISH1,
+    WC_JELLYFISH2,
+    WC_TURTLE,
+    WC_DOLPHIN,
+    MAX_WATER_CREATURE_MODELS,
+};
+
 // 0x2c bytes
 typedef struct
 {
@@ -54,7 +67,7 @@ class WaterCreatureManager_c
 {
     friend class WaterCreature_c;
 
-    static WaterCreatureInfo_t ms_waterCreatureInfos[7];
+    static WaterCreatureInfo_t ms_waterCreatureInfos[MAX_WATER_CREATURE_MODELS];
     WaterCreature_c m_waterCreatureItems[128];
     List_c m_waterCreaturePool;  // 0x1a00
     List_c m_waterCreatureList;  // 0x1a0c

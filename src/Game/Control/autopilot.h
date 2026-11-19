@@ -229,8 +229,8 @@ public:
     void RemoveOnePathNode();
     void SetMission(Int8 NewMission)
     {
-        // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
-        if (Mission != 57 && Mission != 58)
+        // the crash-and-burn missions can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
+        if (Mission != MISSION_PLANE_CRASH_AND_BURN && Mission != MISSION_HELI_CRASH_AND_BURN)
             Mission = NewMission;
     }
 };

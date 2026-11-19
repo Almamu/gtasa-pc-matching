@@ -100,7 +100,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
 Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 {
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
         return m_RadioTuneSoundInPause.GetCurrentlyInUse();
     return m_RadioTuneSound.GetCurrentlyInUse();
 }
@@ -522,7 +522,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
     case AUDIO_EVENT_FRONTEND_RADIO_RETUNE_START:
         if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME))
         {
-            if (CTimer::m_UserPause || CTimer::m_CodePause)
+            if (TIMER_PAUSED)
             {
                 if (!m_RadioTuneSoundInPause.GetCurrentlyInUse())
                 {
@@ -544,7 +544,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
         }
         break;
     case AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP:
-        if (CTimer::m_UserPause || CTimer::m_CodePause)
+        if (TIMER_PAUSED)
         {
             if (m_RadioTuneSoundInPause.GetCurrentlyInUse())
                 m_RadioTuneSoundInPause.StopSoundAndForget();

@@ -1,6 +1,14 @@
 #include "AEWaveDecoder.h"
 #include <stdio.h>
 
+// real names unknown: named as Android's AEWaveDecoder.h:27-31, which marks them its own, from the format
+// CAEWaveDecoder::Initialise accepts (were 16, 2, 7000, and the 4 and 2 bytes per frame and sample)
+#define SUPPORTED_BITS_PER_SAMPLE 16
+#define SUPPORTED_CHANNELS 2
+#define BYTES_PER_SAMPLE (SUPPORTED_BITS_PER_SAMPLE / 8)
+#define BYTES_PER_FRAME (BYTES_PER_SAMPLE * SUPPORTED_CHANNELS)
+#define MIN_STREAM_LENGTH_MS 7000
+
 CAEWaveDecoder::CAEWaveDecoder(CAEDataStream *dataStream)
     : CAEStreamingDecoder(dataStream)
 {
@@ -25,11 +33,11 @@ bool CAEWaveDecoder::Initialise()
 
     if (read == sizeof(WaveHeader))
     {
-        if (m_header.BitsPerSample == 16 && m_header.wChnls == 2)
+        if (m_header.BitsPerSample == SUPPORTED_BITS_PER_SAMPLE && m_header.wChnls == SUPPORTED_CHANNELS)
         {
             m_bInitialised = true;
 
-            if (GetStreamLengthMs() < 7000)
+            if (GetStreamLengthMs() < MIN_STREAM_LENGTH_MS)
                 m_bInitialised = false;
         }
     }
@@ -48,7 +56,7 @@ long int CAEWaveDecoder::GetSampleRate()
 long int CAEWaveDecoder::GetStreamLengthMs()
 {
     if (m_bInitialised)
-        return (long int)((float)m_header.dwDataSize / (float)(m_header.dwSRate * 4) * 1000.0f);
+        return (long int)((float)m_header.dwDataSize / (float)(m_header.dwSRate * BYTES_PER_FRAME) * 1000.0f);
 
     return -1;
 }
@@ -57,7 +65,7 @@ long int CAEWaveDecoder::GetStreamPlayTimeMs()
 {
     if (m_bInitialised)
         return (long int)((float)(m_pStream->GetCurrentPosition() - sizeof(WaveHeader)) /
-                          (float)(m_header.dwSRate * 4) * 1000.0f);
+                          (float)(m_header.dwSRate * BYTES_PER_FRAME) * 1000.0f);
 
     return -1;
 }
@@ -67,8 +75,8 @@ void CAEWaveDecoder::SetCursor(long unsigned int ms)
     if (!m_bInitialised)
         return;
 
-    long int pos = (long int)(((float)ms / 1000.0f) * (float)(m_header.dwSRate * 4) + sizeof(WaveHeader));
-    pos += pos % 2;
+    long int pos = (long int)(((float)ms / 1000.0f) * (float)(m_header.dwSRate * BYTES_PER_FRAME) + sizeof(WaveHeader));
+    pos += pos % BYTES_PER_SAMPLE;
 
     m_pStream->Seek(pos, SEEK_SET);
 }

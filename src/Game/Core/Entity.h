@@ -46,6 +46,8 @@ enum
     STATUS_SIMPLE_TRAILER,
     STATUS_GHOST,
 };
+#define AREA_CODE_ALL 13  // Android's (Entity.h): visible in every area
+#define LOD_CHILD_CANNOT_RENDER -128  // Android's (Entity.h): numLodChildrenRendered
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
 class CEntity : public CPlaceable
@@ -123,7 +125,7 @@ public:
     virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
-    bool GetIsTypeVehicle() const { return m_info.nType == 2; }  // ENTITY_TYPE_VEHICLE
+    bool GetIsTypeVehicle() const { return m_info.nType == ENTITY_TYPE_VEHICLE; }
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
@@ -211,10 +213,9 @@ public:
     void SetScanCode(uint16 code) { m_nScanCode = code; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
-    // 13: AREA_CODE_ALL
-    bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == 13) ? true : false; }
+    bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }
     bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
-    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13 ? true : false; }
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == AREA_CODE_ALL ? true : false; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
@@ -236,8 +237,8 @@ public:
     void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
     void AddLodChildRendered() { numLodChildrenRendered++; }
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
-    void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
-    bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    void SetLodChildCannotRender() { numLodChildrenRendered = LOD_CHILD_CANNOT_RENDER; }
+    bool CanLodChildRender() { return numLodChildrenRendered != LOD_CHILD_CANNOT_RENDER; }
     bool HasPreRenderEffects();
     void CreateEffects();
     void DestroyEffects();

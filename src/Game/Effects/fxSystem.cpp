@@ -17,6 +17,11 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// a time or key stored as 8.8 fixed point. libGTASA's rows put all of each `x / 256.0f` (the load, the conversion and
+// the multiply) at one column, where written out the division has its own: a macro (#2777). real name unknown: named
+// from what it does
+#define FX_DIV256(x) ((x) / 256.0f)
+
 RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 
 FxSphere_c::FxSphere_c()
@@ -149,7 +154,7 @@ FxSystem_c::~FxSystem_c()
 
 void FxSystem_c::Play()
 {
-    if (m_playStatus != 2)
+    if (m_playStatus != FX_PAUSED)
     {
         m_currTime = 0.0f;
 
@@ -157,8 +162,8 @@ void FxSystem_c::Play()
             m_fxPrimPtrs[i]->Reset();
     }
 
-    m_killStatus = 0;
-    m_playStatus = 0;
+    m_killStatus = FX_NOT_KILLED;
+    m_playStatus = FX_PLAYING;
 
     m_loopInterval = m_bpPtr->m_loopIntervalMin +
                      ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
@@ -168,18 +173,18 @@ void FxSystem_c::Play()
 
 void FxSystem_c::Pause()
 {
-    if (m_playStatus != 1)
+    if (m_playStatus != FX_STOPPED)
     {
-        if (m_playStatus == 2)
-            m_playStatus = 0;
+        if (m_playStatus == FX_PAUSED)
+            m_playStatus = FX_PLAYING;
         else
-            m_playStatus = 2;
+            m_playStatus = FX_PAUSED;
     }
 }
 
 void FxSystem_c::Stop()
 {
-    m_playStatus = 1;
+    m_playStatus = FX_STOPPED;
     m_currTime = 0.0f;
 
     for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
@@ -190,15 +195,15 @@ void FxSystem_c::PlayAndKill()
 {
     Play();
 
-    if (m_bpPtr->m_playMode == 0)
-        m_killStatus = 1;
+    if (m_bpPtr->m_playMode == FX_PLAY_ONCE)
+        m_killStatus = FX_KILL_WHEN_DONE;
 }
 
 void FxSystem_c::Kill()
 {
     Stop();
 
-    m_killStatus = 2;
+    m_killStatus = FX_KILL;
 }
 
 void FxSystem_c::AttachToBone(CEntity *pEntity, int32 boneTag)
@@ -305,8 +310,8 @@ bool8 FxSystem_c::Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *
     m_offsetMat = *offsetMat;
     m_parentMat = parentMat;
     m_currTime = 0.0f;
-    m_playStatus = 1;
-    m_killStatus = 0;
+    m_playStatus = FX_STOPPED;
+    m_killStatus = FX_NOT_KILLED;
     m_useConstTime = false;
     m_constTime_ui16 = 0;
     m_rateMult_ui16 = 1000;
@@ -365,12 +370,12 @@ bool8 FxSystem_c::IsVisible()
 
 bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
 {
-    if (m_killStatus == 3)
+    if (m_killStatus == FX_KILLED)
         return true;
 
-    if (m_killStatus == 2)
+    if (m_killStatus == FX_KILL)
     {
-        m_killStatus = 3;
+        m_killStatus = FX_KILLED;
         return false;
     }
     else
@@ -388,11 +393,11 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
         RwV3dSub(&fx2Cam, camPos, fxPos);
         m_distToCam = RwV3dLength(&fx2Cam);
 
-        float cullDist = m_bpPtr->m_cullDist_ui16 / 256.0f;
+        float cullDist = FX_DIV256(m_bpPtr->m_cullDist_ui16);
 
         bool8 culled = false;
 
-        if (m_bpPtr->m_playMode != 0)
+        if (m_bpPtr->m_playMode != FX_PLAY_ONCE)
         {
             if (m_distToCam < cullDist)
             {
@@ -403,16 +408,16 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
                 culled = true;
         }
 
-        if (!culled && m_playStatus == 0)
+        if (!culled && m_playStatus == FX_PLAYING)
         {
             deltaTime = (m_timeMult_ui16 / 1000.0f) * deltaTime;
 
             if (m_useConstTime)
-                m_currTime = m_constTime_ui16 / 256.0f;
+                m_currTime = FX_DIV256(m_constTime_ui16);
             else
                 m_currTime += deltaTime;
 
-            if (m_bpPtr->m_playMode == 2 && m_bpPtr->m_loopIntervalMin > 0.0f)
+            if (m_bpPtr->m_playMode == FX_PLAY_LOOP && m_bpPtr->m_loopIntervalMin > 0.0f)
             {
                 if (m_currTime > m_bpPtr->m_length)
                     m_stopParticleCreation = true;
@@ -428,27 +433,27 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
             }
             else if (m_currTime > m_bpPtr->m_length)
             {
-                if (m_bpPtr->m_playMode == 0)
+                if (m_bpPtr->m_playMode == FX_PLAY_ONCE)
                 {
-                    if (m_killStatus == 1)
+                    if (m_killStatus == FX_KILL_WHEN_DONE)
                     {
                         Stop();
-                        m_killStatus = 2;
+                        m_killStatus = FX_KILL;
                     }
                     else
                     {
                         Stop();
                     }
                 }
-                else if (m_bpPtr->m_playMode == 1)
+                else if (m_bpPtr->m_playMode == FX_PLAY_ONCE_HOLD)
                 {
                     m_currTime = m_bpPtr->m_length;
                 }
-                else if (m_bpPtr->m_playMode == 2)
+                else if (m_bpPtr->m_playMode == FX_PLAY_LOOP)
                 {
                     m_currTime -= m_bpPtr->m_length;
                 }
-                else if (m_bpPtr->m_playMode == 3)
+                else if (m_bpPtr->m_playMode == FX_PLAY_IN_RANGE)
                 {
                     Stop();
                 }
@@ -460,19 +465,19 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
             for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
                 m_fxPrimPtrs[i]->Update(m_currTime, deltaTime);
         }
-        else if (m_playStatus == 1)
+        else if (m_playStatus == FX_STOPPED)
         {
             // m_distToCam's test first (line 964: its load at column 8, the `&&` at 31)
             if (m_distToCam < cullDist && prevDistToCam >= cullDist)
             {
-                if (m_bpPtr->m_playMode == 3)
+                if (m_bpPtr->m_playMode == FX_PLAY_IN_RANGE)
                     Play();
             }
         }
 
         m_prevCulled = culled;
 
-        if (m_playStatus == 0)
+        if (m_playStatus == FX_PLAYING)
             DoFxAudio(*fxPos);
 
         return false;
