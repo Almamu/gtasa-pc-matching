@@ -297,9 +297,9 @@ void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
     if (m_pTargetVehicle && pPed->GetPedType() == PEDTYPE_COP && m_pTargetVehicle->pDriver &&
         m_pTargetVehicle->pDriver->IsPlayer())
     {
-        FindPlayerWanted(-1)->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, pPed->GetPosition(), (Int32)pPed,
+        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, pPed->GetPosition(), (Int32)pPed,
                                                         false);
-        FindPlayerWanted(-1)->RegisterCrime_Immediately(CRIME_SPEEDING, pPed->GetPosition(), (Int32)pPed, false);
+        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_SPEEDING, pPed->GetPosition(), (Int32)pPed, false);
     }
 }
 
@@ -578,7 +578,7 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
 // PC's clamps the float with a conditional expression and converts it once
 void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
-    if (FindPlayerVehicle(-1, false) != m_pVehicle)
+    if (FindPlayerVehicle() != m_pVehicle)
         return;
     uint8 nTime = MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
     CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);

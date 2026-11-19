@@ -574,7 +574,7 @@ bool CTaskInteriorSitInChair::MakeAbortable(CPed *pPed, const int iPriority, con
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         if (g_ikChainMan.IsLooking(pPed))
-            g_ikChainMan.AbortLookAt(pPed, 250);
+            g_ikChainMan.AbortLookAt(pPed);
         if (m_pAnim)
         {
             m_pAnim->SetBlendDelta(-1000.0f);
@@ -721,7 +721,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
         }
     }
     else if (g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed, 250);
+        g_ikChainMan.AbortLookAt(pPed);
 
     return false;
 }

@@ -336,7 +336,7 @@ void CAutomobile::DebugCode()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
 
-    if ((FindPlayerVehicle(-1, false) == this && CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL) ||
+    if ((FindPlayerVehicle() == this && CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == NULL) ||
         CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle == this)
     {
         int32 nHandlingIndex = pModelInfo->GetHandlingId();
@@ -1020,12 +1020,12 @@ void CAutomobile::ScanForCrimes()
 {
     CVector vecEvent;
 
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        if (FindPlayerVehicle(-1, false)->IsAlarmActivated())
+        if (FindPlayerVehicle()->IsAlarmActivated())
         {
             CVector Dist;
-            Dist.FromSubtract(FindPlayerVehicle(-1, false)->GetPosition(), GetPosition());
+            Dist.FromSubtract(FindPlayerVehicle()->GetPosition(), GetPosition());
             if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
             {
                 CWorld::Players[CWorld::PlayerInFocus].pPed->SetWantedLevelNoDrop(WANTED_LEVEL1);
@@ -1048,9 +1048,9 @@ void CAutomobile::BlowUpCarsInPath()
                     {
                         if (!((CVehicle *)m_aCollisionRecordPtrs[i])->m_nPhysicalFlags.bRenderScorched)
                         {
-                            if (this == FindPlayerVehicle(-1, false))
+                            if (this == FindPlayerVehicle())
                                 CCrime::ReportCrime(CRIME_CAUSE_EXPLOSION, m_aCollisionRecordPtrs[i],
-                                                    FindPlayerPed(-1));
+                                                    FindPlayerPed());
 
                             ((CVehicle *)m_aCollisionRecordPtrs[i])->BlowUpCar(this, false);
                         }
@@ -2804,7 +2804,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         return;
     }
 
-    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
@@ -3624,7 +3624,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
         pVecDamagePos = &m_vecDamagePos;
         pVecDamageNormal = &m_vecDamageNormal;
 
-        if (GetMatrix().GetUp().z < 0.0f && this != FindPlayerVehicle(-1, false))
+        if (GetMatrix().GetUp().z < 0.0f && this != FindPlayerVehicle())
         {
             if (m_nAutomobileFlags.bDoesNotGetDamagedUpsideDown || GetStatus() == STATUS_PLAYER_REMOTE ||
                 m_nPhysicalFlags.bIsInWater)
@@ -3684,8 +3684,8 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
     if (GetStatus() != STATUS_PLAYER)
     {
-        if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pDamageEntity && pDamageEntity != FindPlayerPed(-1) &&
-            pDamageEntity != FindPlayerVehicle(-1, false))
+        if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pDamageEntity && pDamageEntity != FindPlayerPed() &&
+            pDamageEntity != FindPlayerVehicle())
             return;
     }
 
@@ -3699,12 +3699,12 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
     if (fImpulse > fDamageThreshhold && GetStatus() != STATUS_WRECKED)
     {
-        if (GetIsLawEnforcer() && FindPlayerVehicle(-1, false) && pDamageEntity == FindPlayerVehicle(-1, false) &&
+        if (GetIsLawEnforcer() && FindPlayerVehicle() && pDamageEntity == FindPlayerVehicle() &&
             GetStatus() != STATUS_ABANDONED &&
-            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() &&
-            FindPlayerVehicle(-1, false)->GetMoveSpeed().Magnitude() > 0.1f)
+            m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle()->GetMoveSpeed().Magnitude() &&
+            FindPlayerVehicle()->GetMoveSpeed().Magnitude() > 0.1f)
         {
-            FindPlayerPed(-1)->SetWantedLevelNoDrop(WANTED_LEVEL1);
+            FindPlayerPed()->SetWantedLevelNoDrop(WANTED_LEVEL1);
         }
 
         if (GetStatus() == STATUS_PLAYER && fImpulse > 50.0f)
@@ -3921,7 +3921,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 {
                     if (pEnt && pEnt->GetIsTypeVehicle())
                     {
-                        if (!(FindPlayerVehicle(-1, false) == this &&
+                        if (!(FindPlayerVehicle() == this &&
                               ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
                         {
                             if (((CVehicle *)pEnt)->pDriver)
@@ -3943,7 +3943,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     }
                 }
 
-                if (this == FindPlayerVehicle(-1, false) && pEnt)
+                if (this == FindPlayerVehicle() && pEnt)
                 {
                     CPed *pPassenger = GetRandomPassenger();
                     if (pPassenger)
@@ -3961,7 +3961,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             Int16 OldHealth;
             OldHealth = m_nHealth;
 
-            if (this == FindPlayerVehicle(-1, false))
+            if (this == FindPlayerVehicle())
             {
                 if (!m_nVehicleFlags.bTakeLessDamage)
                     m_nHealth -= fImpulse / 2.0f;
@@ -3972,7 +3972,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             {
                 if (!m_nVehicleFlags.bTakeLessDamage)
                 {
-                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle())
                         m_nHealth -= fImpulse / 1.5f;
                     else
                         m_nHealth -= fImpulse * 0.25f;
@@ -3984,7 +3984,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             }
 
             if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && GetDamageEntity() &&
-                GetDamageEntity() == FindPlayerVehicle(-1, false))
+                GetDamageEntity() == FindPlayerVehicle())
             {
                 BlowUpCar(GetDamageEntity(), false);
             }
@@ -3993,7 +3993,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 m_nHealth = 1.0f;
 
                 if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == MODEL_RHINO &&
-                    FindPlayerVehicle(-1, false) != this)
+                    FindPlayerVehicle() != this)
                     BlowUpCar(GetDamageEntity(), false);
             }
         }
@@ -5355,7 +5355,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         SetIsHandbrakeOn(true);
         SetGasPedal(0.0f);
 
-        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
 
         float Speed = m_vecMoveSpeed.Magnitude();
         if (Speed > 0.28f)
@@ -5523,12 +5523,12 @@ void CAutomobile::TankControl()
                     {
                         ShotTarget = colPoint.GetPosition();
                         ShotTarget -= (ShotTarget - ShotOrigin) * 0.04f;
-                        CExplosion::AddExplosion(NULL, FindPlayerPed(-1), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
+                        CExplosion::AddExplosion(NULL, FindPlayerPed(), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
                                                  -1.0f, false);
                     }
                     else
                     {
-                        CExplosion::AddExplosion(NULL, FindPlayerPed(-1), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
+                        CExplosion::AddExplosion(NULL, FindPlayerPed(), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true,
                                                  -1.0f, false);
                     }
 
@@ -6167,7 +6167,7 @@ void CAutomobile::PreRender()
             DoVehicleLights(GetMatrix(), 3);
     }
 
-    if (this != FindPlayerVehicle(-1, false) || !TheCamera.GetLookingForwardFirstPerson())
+    if (this != FindPlayerVehicle() || !TheCamera.GetLookingForwardFirstPerson())
     {
         if (m_nVehicleFlags.bIsRCVehicle && GetVehicleType() != VEHICLE_TYPE_CAR)
             CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_RCBARON);
@@ -6947,18 +6947,18 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
         return false;
 
-    if (FindPlayerVehicle(-1, false) && this != FindPlayerVehicle(-1, false) &&
-        FindPlayerPed(-1)->GetWantedLevel() > WANTED_LEVEL3 &&
+    if (FindPlayerVehicle() && this != FindPlayerVehicle() &&
+        FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL3 &&
         (AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
          AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
          AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
          AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE) &&
-        FindPlayerSpeed(-1).Magnitude() > 0.3f)
+        FindPlayerSpeed().Magnitude() > 0.3f)
     {
         nProcContFlags |= 1;
 
-        if ((FindPlayerSpeed(-1).Magnitude() > 0.4f && m_vecMoveSpeed.Magnitude() < 0.3f) ||
-            (GetPosition() - FindPlayerCoors(-1)).Magnitude() > 50.0f)
+        if ((FindPlayerSpeed().Magnitude() > 0.4f && m_vecMoveSpeed.Magnitude() < 0.3f) ||
+            (GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
         {
             nProcContFlags |= 2;
         }
@@ -7039,19 +7039,19 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     case STATUS_PLAYER_REMOTE:
         if (CPad::GetPad(0)->CarGunJustDown() && !CVehicle::bDisableRemoteDetonation)
         {
-            BlowUpCar(FindPlayerPed(-1), false);
+            BlowUpCar(FindPlayerPed(), false);
             CRemote::TakeRemoteControlledCarFromPlayer(true);
         }
 
         if (GetModelIndex() == MODEL_RCBANDIT && !CVehicle::bDisableRemoteDetonationOnContact)
         {
-            CVector Temp, Temp2 = FindPlayerCoors(-1);  // both unused
+            CVector Temp, Temp2 = FindPlayerCoors();  // both unused
 
             if (RcbanditCheckHitWheels() || m_nPhysicalFlags.bIsInWater)
             {
                 // blow up the rc bandit
                 CRemote::TakeRemoteControlledCarFromPlayer(true);
-                BlowUpCar(FindPlayerPed(-1), false);
+                BlowUpCar(FindPlayerPed(), false);
             }
         }
 
@@ -7824,13 +7824,13 @@ void CAutomobile::ProcessControl()
     // BombOnBoard: 1 a timed bomb and 2 an ignition bomb, both unarmed (the bomb button arms them: 4 the timed bomb
     // ticking, 5 the ignition bomb, which goes off when a driver gets in, above); 3 is a remote bomb (World.cpp)
     // PC's: the bomb button is read once, before the bomb's type
-    if (FindPlayerVehicle(-1, false) == this && CPad::GetPad(0)->CarGunJustDown())
+    if (FindPlayerVehicle() == this && CPad::GetPad(0)->CarGunJustDown())
     {
         if (BombOnBoard == 1)
         {
             BombOnBoard = 4;
             DelayedExplosion = 7000;
-            pDelayedExplosionInflictor = FindPlayerPed(-1);
+            pDelayedExplosionInflictor = FindPlayerPed();
             CGarages::TriggerMessage("GA_12", -1, 3000, -1);
         }
         else if (BombOnBoard == 2)
@@ -7949,7 +7949,7 @@ void CAutomobile::ProcessControl()
         // the line table's columns put the brake test before fSpeed; the compiler folds fSpeed > 0.15f into the brake
         // test's block and moves it first, as in the original
         if (m_nVehicleFlags.bAudioChangingGear && GetGasPedal() > 0.4f && GetBrakePedal() < 0.1f && fSpeed > 0.15f &&
-            this == FindPlayerVehicle(-1, false) && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON)
+            this == FindPlayerVehicle() && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON)
         {
             bool bOkToChange = false;
             if (GetStatus() == STATUS_PLAYER && !(pHandling->mFlags & MF_IS_BUS))
@@ -8048,7 +8048,7 @@ void CAutomobile::ProcessControl()
         else if (GetModelIndex() == MODEL_VORTEX && ((CPlane *)this)->m_fThrottleControl == 0.0)
             fAdhesiveScalar *= 4.0f;
 
-        if (this != FindPlayerVehicle(-1, false))
+        if (this != FindPlayerVehicle())
         {
             if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             {
@@ -8143,7 +8143,7 @@ void CAutomobile::ProcessControl()
     ProcessCarOnFireAndExplode(forceExplode);
 
     if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() && GetModelIndex() != MODEL_MRWHOOP &&
-        FindPlayerVehicle(-1, false) == this)
+        FindPlayerVehicle() == this)
     {
         CCarAI::MakeWayForCarWithSiren(this);
     }
@@ -8315,7 +8315,7 @@ void CAutomobile::ProcessControl()
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
              CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
              CMaths::Abs(m_vecMoveSpeed.z) < 0.005f &&
-             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed(-1)))
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
     {
         // "!(... && ... != 0.0f)": on arm64 the plane's throttle test branches away on "!=" (b.ne, then b), and the
         // branch frequencies move forceExplode's reload into the wheel count loop as in the original
@@ -8491,7 +8491,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                                                                      WheelOffsetXFormed.y - pCar->GetPosition().y,
                                                                      WheelOffsetXFormed.z - pCar->GetPosition().z);
 
-                                                if (pCar == FindPlayerVehicle(-1, false))
+                                                if (pCar == FindPlayerVehicle())
                                                     CPad::GetPad(0)->StartShake(300, 70, 0);
                                             }
                                         }
@@ -8549,7 +8549,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList &list)
                                                                       WheelOffsetXFormed.y - pBike->GetPosition().y,
                                                                       WheelOffsetXFormed.z - pBike->GetPosition().z);
 
-                                                if (pBike == FindPlayerVehicle(-1, false))
+                                                if (pBike == FindPlayerVehicle())
                                                     CPad::GetPad(0)->StartShake(300, 70, 0);
                                             }
                                         }

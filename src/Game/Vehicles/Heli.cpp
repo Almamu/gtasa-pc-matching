@@ -163,12 +163,12 @@ void CHeli::ProcessControl()
         CPhysical *pSearchLightTarget;
 
         if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
-            !(FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI ||
-                                               FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE)))
+            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI ||
+                                               FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
         {
             bDoSearchLight = true;
             bFireSearchLightGun = true;
-            pSearchLightTarget = (CPhysical *)FindPlayerEntity(-1);
+            pSearchLightTarget = (CPhysical *)FindPlayerEntity();
         }
         else if (AutoPilot.Mission == 39 && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
         {
@@ -254,7 +254,7 @@ void CHeli::ProcessControl()
 
             if (bFireSearchLightGun)
             {
-                switch (FindPlayerPed(-1)->GetWantedLevel())
+                switch (FindPlayerPed()->GetWantedLevel())
                 {
                 case 0:
                 case 1:
@@ -275,16 +275,16 @@ void CHeli::ProcessControl()
                     break;
                 }
 
-                if (FindPlayerPed(-1)->GetWantedLevel())
+                if (FindPlayerPed()->GetWantedLevel())
                     AudioEngine.SayPedless(52, 174, this, 0, 1.0f, 0, 0, 0);
 
                 if (CCullZones::NoPolice())
                     WaitBeforeOpeningFire /= 2;
 
-                if (pSearchLightTarget != FindPlayerPed(-1))
+                if (pSearchLightTarget != FindPlayerPed())
                     WaitBeforeOpeningFire = 5000;
 
-                if (!FindPlayerWanted(-1)->PoliceBackOff())
+                if (!FindPlayerWanted()->PoliceBackOff())
                 {
                     CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
 
@@ -481,7 +481,7 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 
     if (pPad->DisablePlayerControls)
     {
-        FindPlayerPed(-1)->KeepAreaAroundPlayerClear();
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
 
         float Speed = m_vecMoveSpeed.Magnitude();
 
@@ -816,7 +816,7 @@ void CHeli::UpdateHelis()
 
     NumberOfSearchLights = 0;
 
-    ReqNumHelis = FindPlayerWanted(-1)->NumOfHelisRequired();
+    ReqNumHelis = FindPlayerWanted()->NumOfHelisRequired();
 
     for (Int32 C = 0; C < 2; C++)
     {
@@ -857,7 +857,7 @@ void CHeli::UpdateHelis()
 
         if (NumRandomHelis < ReqNumHelis)
         {
-            pNewHeli = GenerateHeli(FindPlayerPed(-1), bCreateNewsHeli);
+            pNewHeli = GenerateHeli(FindPlayerPed(), bCreateNewsHeli);
 
             if (pHelis[0] == NULL)
             {
@@ -882,7 +882,7 @@ void CHeli::UpdateHelis()
                 pHelis[C] = NULL;
             }
             else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
-                     CMaths::Abs((FindPlayerCoors(-1) - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
+                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
             {
                 CWorld::Remove(pHelis[C]);
                 delete pHelis[C];
@@ -991,7 +991,7 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     if (bNewsHeli)
     {
         pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR;
-        pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed(-1);
+        pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed();
         pNewHeli->AutoPilot.CruiseSpeed = 35;
     }
     else
@@ -1042,7 +1042,7 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
                     // call's conversion at 39, the store at 28); Android's `GetRandomTrueFalse() * 0.1f - 0.05f` loads
                     // pHelis[C] before the setl here
                     pHelis[C]->ZRotSpeed = -0.05f + CGeneral::GetRandomTrueFalse() * 0.1f;
-                    pHelis[C]->BlowUpCar(FindPlayerPed(-1), false);
+                    pHelis[C]->BlowUpCar(FindPlayerPed(), false);
                     pHelis[C]->m_nSwatOnBoard = 0;
                     bRetVal = true;
                 }
@@ -1350,7 +1350,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         return;
     }
 
-    if (pCulprit == FindPlayerPed(-1) || pCulprit == FindPlayerVehicle(-1, false))
+    if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;

@@ -498,7 +498,7 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
                     }
                     newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
                 }
-                else if (!pPed->GetWeapon()->IsTypeMelee() && !FindPlayerWanted(-1)->IsClosestCop(pPed, 2))
+                else if (!pPed->GetWeapon()->IsTypeMelee() && !FindPlayerWanted()->IsClosestCop(pPed, 2))
                     newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
                 else if (m_pVehicleAttemptedWithLockedDoor != m_pTargetPed->m_pMyVehicle &&
                          m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) ==
@@ -568,9 +568,9 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
 
     if (m_pTargetPed && m_pTargetPed->IsPlayer())
     {
-        if (FindPlayerWanted(-1)->m_nCopsInPursuit == 1)
+        if (FindPlayerWanted()->m_nCopsInPursuit == 1)
             pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false);
-        else if (FindPlayerWanted(-1)->m_nCopsInPursuit > 1)
+        else if (FindPlayerWanted()->m_nCopsInPursuit > 1)
         {
         }
     }
@@ -624,7 +624,7 @@ CTask *CTaskComplexPolicePursuit::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
-    CWanted *pWanted = FindPlayerWanted(-1);
+    CWanted *pWanted = FindPlayerWanted();
 
     if (!PersistPursuit(pPed))
     {
@@ -682,7 +682,7 @@ CTask *CTaskComplexPolicePursuit::ControlSubTask(CPed *pPed)
 
 void CTaskComplexPolicePursuit::SetWeapon(CPed *pPed)
 {
-    CWanted *pWanted = FindPlayerWanted(-1);
+    CWanted *pWanted = FindPlayerWanted();
     const int WantedLevel = pWanted->GetWantedLevel();
 
     if (WantedLevel > 1 && pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
@@ -692,12 +692,12 @@ void CTaskComplexPolicePursuit::SetWeapon(CPed *pPed)
         else
             pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
     }
-    else if (WantedLevel == 1 && !FindPlayerPed(-1)->m_pGroundPhysical && pPed->GetPedState() != PED_ARREST_PLAYER)
+    else if (WantedLevel == 1 && !FindPlayerPed()->m_pGroundPhysical && pPed->GetPedState() != PED_ARREST_PLAYER)
     {
         if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_NIGHTSTICK) &&
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
                     ->GetWeaponFireType() != FIRETYPE_INSTANT_HIT &&
-            CWeaponInfo::GetWeaponInfo(FindPlayerPed(-1)->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
+            CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)
                     ->GetWeaponFireType() != FIRETYPE_PROJECTILE)
             pPed->SetCurrentWeapon(WEAPONTYPE_NIGHTSTICK);
         else if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_SHOTGUN))
@@ -732,7 +732,7 @@ bool CTaskComplexPolicePursuit::SetPursuit(CPed *pPed)
     if (m_pClosestPlayer)
         m_pClosestPlayer->CleanUpOldReference((CEntity **)&m_pClosestPlayer);
 
-    CWanted *pWanted = FindPlayerWanted(-1);
+    CWanted *pWanted = FindPlayerWanted();
     if (pClosestPlayer && pWanted->SetPursuitCop((CCopPed *)pPed))
     {
         m_pClosestPlayer = pClosestPlayer;
@@ -746,16 +746,16 @@ bool CTaskComplexPolicePursuit::SetPursuit(CPed *pPed)
 
 void CTaskComplexPolicePursuit::ClearPursuit(CPed *pPed)
 {
-    if (FindPlayerPed(-1))
+    if (FindPlayerPed())
     {
-        CWanted *pWanted = FindPlayerWanted(-1);
+        CWanted *pWanted = FindPlayerWanted();
         pWanted->RemovePursuitCop((CCopPed *)pPed);
     }
 }
 
 bool CTaskComplexPolicePursuit::PersistPursuit(CPed *pPed)
 {
-    CWanted *pWanted = FindPlayerWanted(-1);
+    CWanted *pWanted = FindPlayerWanted();
 
     if (pPed->m_nHealth <= 0.0f)
         ClearPursuit(pPed);
@@ -984,7 +984,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
 
     if (m_pCriminal == NULL || m_pCriminal->IsPlayer())
         return NULL;
-    if (FindPlayerPed(-1)->GetPlayerWanted()->GetWantedLevel() != 0)
+    if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() != 0)
         return NULL;
     if (!g_LoadMonitor.IsAmbientCrimeEnabled())
         return NULL;
@@ -1306,8 +1306,8 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
          m_pCriminal->GetPedType() >= PEDTYPE_MISSION1 || m_pCriminal->GetCharCreatedBy() == MISSION_CHAR))
         return NULL;
 
-    if (FindPlayerPed(-1)->GetPlayerWanted()->GetWantedLevel() != 0 &&
-        FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed))
+    if (FindPlayerPed()->GetPlayerWanted()->GetWantedLevel() != 0 &&
+        FindPlayerWanted()->CanCopJoinPursuit((CCopPed *)pPed))
     {
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             return NULL;
@@ -1811,7 +1811,7 @@ CTask *CTaskComplexCopInCar::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT:
     {
         CTaskComplexPolicePursuit *taskPursuit = (CTaskComplexPolicePursuit *)m_pSubTask;
-        CWanted *pWanted = FindPlayerWanted(-1);
+        CWanted *pWanted = FindPlayerWanted();
         if (pWanted->GetWantedLevel() == WANTED_CLEAN)
             return CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         if (pWanted->CanCopJoinPursuit((CCopPed *)pPed) && taskPursuit->CouldJoinPursuit())

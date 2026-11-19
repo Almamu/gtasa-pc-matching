@@ -226,7 +226,7 @@ void CTaskAllocatorRetreat::AllocateTasks(CPedGroupIntelligence *pGroupIntellige
 
 CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed *pTarget, Int32 groupTargetID,
                                                                      Int32 pedTypeToAttack)
-    : CTaskAllocatorAttack(pTarget, groupTargetID, FindPlayerPed(-1))
+    : CTaskAllocatorAttack(pTarget, groupTargetID, FindPlayerPed())
 {
     m_PedTypeToAttack = pedTypeToAttack;
 }

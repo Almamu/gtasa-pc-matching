@@ -1436,7 +1436,7 @@ void CWaterLevel::SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY)
     if (gWaterFogIndex >= 70)
         return;
 
-    CVector posPlayer = FindPlayerCoors(-1);
+    CVector posPlayer = FindPlayerCoors();
 
     float z;
     float bigWaves, smallWaves;
@@ -1632,7 +1632,7 @@ void CWaterLevel::RenderShipsOnHorizon()
 
 void CWaterLevel::HandleBeachToysStuff()
 {
-    CVector PlayerPos = FindPlayerPed(-1)->GetPosition();
+    CVector PlayerPos = FindPlayerPed()->GetPosition();
 
     static CVector prevBeachBallCreatedPos = PlayerPos;
 }

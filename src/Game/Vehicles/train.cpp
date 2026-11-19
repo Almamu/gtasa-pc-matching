@@ -600,7 +600,7 @@ void CTrain::ProcessControl()
             {
                 if (m_PassengersMode == EReadyToDisembark)
                 {
-                    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+                    CPlayerPed *pPlayerPed = FindPlayerPed();
                     if (pPlayerPed->m_pMyVehicle == this)
                         m_NumPassengersOnTrain = 0;
                     else
@@ -615,7 +615,7 @@ void CTrain::ProcessControl()
                 }
                 if (m_PassengersMode == EReadyToBoard)
                 {
-                    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+                    CPlayerPed *pPlayerPed = FindPlayerPed();
                     if (pPlayerPed->m_pMyVehicle == this)
                         m_NumPassengersToBoard = 0;
                     else
@@ -1124,7 +1124,7 @@ void CTrain::RemoveRandomPassenger()
     if (CReplay::Mode == 1)
         return;
 
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
 
     if (pPlayerPed->m_pMyVehicle == this)
         return;
@@ -1139,7 +1139,7 @@ void CTrain::RemoveRandomPassenger()
     }
 
     int iSide = FindSideStationIsOn();
-    CPlayerPed *player = FindPlayerPed(-1);
+    CPlayerPed *player = FindPlayerPed();
     if (player->m_nPedFlags.bInVehicle && player->m_pMyVehicle == this)
     {
         if (iSide == 1)
@@ -1191,7 +1191,7 @@ const float fMaxBoardingDistanceSqr = 625.0f;
 
 void CTrain::AddNearbyPedAsRandomPassenger()
 {
-    CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+    CPlayerPed *pPlayerPed = FindPlayerPed();
 
     if (pPlayerPed->m_pMyVehicle == this)
         return;
@@ -1469,7 +1469,7 @@ void CTrain::RemoveMissionTrains()
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle(-1, false) &&
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle() &&
             ((CTrain *)pVeh)->m_nTrainFlags.bMissionTrain)
         {
             CWorld::Remove(pVeh);
@@ -1511,10 +1511,10 @@ void CTrain::RemoveAllTrains()
             CTrain *pTrain;
 
             for (pTrain = (CTrain *)pVeh; pTrain; pTrain = pTrain->pLinkedToForward)
-                if (pTrain == FindPlayerVehicle(-1, false))
+                if (pTrain == FindPlayerVehicle())
                     bPartOfPlayerTrain = true;
             for (pTrain = (CTrain *)pVeh; pTrain; pTrain = pTrain->pLinkedToBackward)
-                if (pTrain == FindPlayerVehicle(-1, false))
+                if (pTrain == FindPlayerVehicle())
                     bPartOfPlayerTrain = true;
 
             if (!bPartOfPlayerTrain)
@@ -1540,7 +1540,7 @@ void CTrain::ReleaseMissionTrains()
         if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         {
             pTrain = (CTrain *)pVeh;
-            if (pTrain != FindPlayerVehicle(-1, false))
+            if (pTrain != FindPlayerVehicle())
                 pTrain->m_nTrainFlags.bMissionTrain = false;
         }
     }
@@ -1644,7 +1644,7 @@ void CTrain::DoTrainGenerationAndRemoval()
         Int32 S = 0;
         while (S < 6)
         {
-            Dist = (aStationCoors[S] - FindPlayerCoors(-1)).Magnitude2D();
+            Dist = (aStationCoors[S] - FindPlayerCoors()).Magnitude2D();
             if (Dist < 60.0f)
                 bPlayerNearStation = true;
             S++;
@@ -1683,7 +1683,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                 for (; pTrain; pTrain = pTrain->pLinkedToBackward)
                 {
                     float Dist = (TheCamera.GetPosition() - pTrain->GetPosition()).Magnitude2D();
-                    if (pTrain == FindPlayerVehicle(-1, false) || Dist < 220.0f)
+                    if (pTrain == FindPlayerVehicle() || Dist < 220.0f)
                         bAllFarAway = false;
                 }
                 if (bAllFarAway)
@@ -1722,8 +1722,8 @@ void CTrain::DoTrainGenerationAndRemoval()
                     {
                         // not where the train would appear out of a tunnel in view: the track's node in a tunnel while the
                         // player is outside any (and not well below the track)
-                        if ((FindPlayerCoors(-1).z < TrackCoors.z + 6.0f) ||
-                            (CCullZones::FindTunnelAttributesForCoors(FindPlayerCoors(-1)) &
+                        if ((FindPlayerCoors().z < TrackCoors.z + 6.0f) ||
+                            (CCullZones::FindTunnelAttributesForCoors(FindPlayerCoors()) &
                              (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) ||
                             !(CCullZones::FindTunnelAttributesForCoors(TrackCoors) & ATTRZONE_TUNNEL))
                         {

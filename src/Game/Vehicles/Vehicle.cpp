@@ -1722,11 +1722,11 @@ Bool8 CVehicle::CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed,
     if (!m_nVehicleFlags.bCanBeDamaged)
         return false;
 
-    if (GetStatus() != STATUS_PLAYER && m_nPhysicalFlags.bOnlyDamagedByPlayer && pInflictor != FindPlayerPed(-1) &&
-        pInflictor != FindPlayerVehicle(-1, false))
+    if (GetStatus() != STATUS_PLAYER && m_nPhysicalFlags.bOnlyDamagedByPlayer && pInflictor != FindPlayerPed() &&
+        pInflictor != FindPlayerVehicle())
         return false;
 
-    if (FindPlayerPed(-1) && pInflictor == FindPlayerPed(-1) && FindPlayerPed(-1)->m_pAttachToEntity == this)
+    if (FindPlayerPed() && pInflictor == FindPlayerPed() && FindPlayerPed()->m_pAttachToEntity == this)
         return false;
 
     *pBeingShotAt = false;
@@ -2133,7 +2133,7 @@ void CVehicle::ActivateBomb()
     {
         BombOnBoard = 4;
         DelayedExplosion = 7000;
-        pDelayedExplosionInflictor = FindPlayerPed(-1);
+        pDelayedExplosionInflictor = FindPlayerPed();
         CGarages::TriggerMessage("GA_12", -1, 3000, -1);
     }
     else if (BombOnBoard == 2)
@@ -2777,7 +2777,7 @@ void CVehicle::ProcessWeapons()
 {
     CEntity *pTarget = NULL;
 
-    if (m_vehicleType == VEHICLE_TYPE_PLANE && this == FindPlayerVehicle(-1, false))
+    if (m_vehicleType == VEHICLE_TYPE_PLANE && this == FindPlayerVehicle())
     {
         if (((CPlane *)this)->m_FireMissilePressedTime == 0)
             CWeaponEffects::ClearCrossHairImmediately(0);
@@ -2829,7 +2829,7 @@ void CVehicle::ProcessWeapons()
                 case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
                 case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
                 case CAutoPilot::MISSION_PLANE_DOG_FIGHT_PLAYER:
-                    pTarget = FindPlayerVehicle(-1, false);
+                    pTarget = FindPlayerVehicle();
                     break;
                 default:
                     pTarget = AutoPilot.pTargetEntity;
@@ -3229,7 +3229,7 @@ void CVehicle::SetDriver(CPed *pPed)
     pDriver = pPed;
     pDriver->RegisterReference((CEntity **)&pDriver);
 
-    if (m_nVehicleFlags.bFreebies && pPed == FindPlayerPed(-1))
+    if (m_nVehicleFlags.bFreebies && pPed == FindPlayerPed())
     {
         m_nVehicleFlags.bFreebies = false;
         switch (GetModelIndex())
@@ -4173,7 +4173,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     float dotProd = DotProduct(lightToCam, -matVehicle.GetForward());
     uintptr_t lightFxId = (uintptr_t)this + lightId * 2 + isRight + 8;
     if (!forcedOff && dotProd > 0.0f &&
-        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle(-1, false)))
+        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle()))
     {
         float lightIntensity = 0.2f + dotProd * 0.5f;
         static float lightSizeMult = 0.2f;
@@ -4228,7 +4228,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     uintptr_t lightFxId2 = (uintptr_t)this + lightId * 2 + isRight;
 
     if (!forcedOff && dotProd > 0.0f &&
-        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle(-1, false)))
+        !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle()))
     {
         int32 colR, colG, colB;
         dotProd = CMaths::Sqrt(dotProd);
@@ -5240,7 +5240,7 @@ void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
             m_nVehicleFlags.bEngineOn = false;
     }
 
-    if (pDriver == FindPlayerPed(-1))
+    if (pDriver == FindPlayerPed())
     {
         switch (GetModelIndex())
         {
@@ -5817,7 +5817,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 
     ReduceVehicleDamage(damage);
 
-    if (damage > 10.0f && (pInflictor == FindPlayerPed(-1) || pInflictor == FindPlayerVehicle(-1, false)))
+    if (damage > 10.0f && (pInflictor == FindPlayerPed() || pInflictor == FindPlayerVehicle()))
     {
         if (GetStatus() != STATUS_WRECKED)
         {
@@ -5961,7 +5961,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         {
             m_nHealth = 0.0f;
 
-            if (pInflictor == FindPlayerPed(-1))
+            if (pInflictor == FindPlayerPed())
             {
                 if (GetVehicleType() == VEHICLE_TYPE_HELI && !m_nVehicleFlags.bIsRCVehicle)
                     CCrime::ReportCrime(CRIME_DESTROY_HELI, this, (CPed *)pInflictor);
@@ -5985,9 +5985,9 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
         }
     }
 
-    if (GetIsLawEnforcer() && pInflictor == FindPlayerPed(-1))
+    if (GetIsLawEnforcer() && pInflictor == FindPlayerPed())
     {
-        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+        FindPlayerPed()->SetWantedLevelNoDrop(1);
     }
 }
 
@@ -6893,7 +6893,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                                          CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                          uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
+    CVehicle *pPlayerVehicle = FindPlayerVehicle();
 
     if (m_nFlags.bOffscreen)
         return 0;
