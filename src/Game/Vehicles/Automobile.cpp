@@ -69,6 +69,7 @@
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
 #include "../Core/ModelIds.h"
+#include "../Control/replay.h"
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -6731,13 +6732,6 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
-// not in Android's source: PC's replay mode, 1 the playback (as AERadioTrackManager.cpp declares it)
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
-
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
 // FAKEMATCH (#1985): DotProduct without the parentheses round Vector.h's return, for the roll test below: with them
@@ -6768,7 +6762,7 @@ void CAutomobile::ProcessSuspension()
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
     // not during a replay, on PC
-    if (GetModelIndex() == MODEL_RHINO && CReplay::Mode != 1)
+    if (GetModelIndex() == MODEL_RHINO && CReplay::Mode != REPLAY_MODE_PLAYBACK)
         nLoops = 3;
 
     while (nLoops > 0)
