@@ -7,7 +7,6 @@
 #include "../Collision/TempColModels.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2dEffect.h"
-#include "../Vehicles/Vehicle.h"
 
 static CStore<CAtomicModelInfo, 14000> ms_atomicModelStore;
 static CStore<CDamageAtomicModelInfo, 70> ms_damageAtomicModelStore;
@@ -23,7 +22,10 @@ static CStore<CPedModelInfo, 278> ms_pedModelStore;
 CStore<C2dEffect, 100> d2fxModels;
 
 CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[NUM_MODEL_INFOS];
-int32 CModelInfo::ms_lastPositionSearched;
+// FAKEMATCH (#3382): Android defines it with no initialiser. ModelInfo.h's GetModelInfo and ResetModelInfoSearch touch
+// ms_modelInfoPtrs and then this first, which under the empty precompiled header puts this ahead of it; the original
+// has it after (aae948, a9b0c8), as a static set to 0 comes after the plain globals
+int32 CModelInfo::ms_lastPositionSearched = 0;
 
 // Android's
 void CModelInfo::Initialise()

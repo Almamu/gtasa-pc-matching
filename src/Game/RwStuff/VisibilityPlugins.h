@@ -119,11 +119,15 @@ private:
     static RwInt32 ms_atomicPluginOffset;
     static RwInt32 ms_framePluginOffset;
     static RwInt32 ms_clumpPluginOffset;
+    // ms_defaultRenderer and ms_vehicleFadeDist are Android's, declared where its header has them; nothing defines or
+    // reads them yet
+    static RpAtomicCallBackRender ms_defaultRenderer;
     static RwCamera *ms_pCamera;
     static RwV3d *ms_pCameraPosn;
     static float ms_vehicleLod0RenderMultiPassDist;
     static float ms_vehicleLod0Dist;
     static float ms_vehicleLod1Dist;
+    static float ms_vehicleFadeDist;
     static float ms_bigVehicleLod0Dist;
     static float ms_pedLodDist;
     static float ms_pedFadeDist;

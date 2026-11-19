@@ -6,6 +6,9 @@
 /* D3DX's matrix functions, from the DirectX 9.0b SDK in deps, as d3d9device.h reaches d3d9.h */
 #include "../../../../deps/dx90bsdk/sdk/Include/d3dx9math.h"
 
+/* The file's RCS id, which the exe holds with these bytes */
+static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/world/pipe/p2/d3d9/d3d9vertexshaderutils.c#1 $";
+
 /* The matrices the D3D9 vertex shaders are given (the SDK's world/pipe/p2/d3d9/d3d9vertexshaderutils.c, rpworld.lib's
    d3d9vertexshaderutils.obj, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's names carry
    over: function and global names are the SDK object's symbols, and the bodies come from the asm.
@@ -19,8 +22,9 @@ extern D3DMATRIX _RwD3D9D3D9ViewTransform;
 extern D3DMATRIX _RwD3D9D3D9ProjTransform;
 extern const D3DMATRIX *_RwD3D9ActiveViewProjTransform;
 
-/* The identity, with RenderWare's flags in _14 and 1.0f in _44 */
-static const RwMatrix D3D9IdentityMatrix = {
+/* The identity, with RenderWare's flags in _14 and 1.0f in _44. 16-byte aligned: the SDK object and the exe have it
+   at .rdata+0x60, after the RCS id's 0x53 bytes */
+static const __declspec(align(16)) RwMatrix D3D9IdentityMatrix = {
     {1.0f, 0.0f, 0.0f}, rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY,
     {0.0f, 1.0f, 0.0f}, 0,
     {0.0f, 0.0f, 1.0f}, 0,

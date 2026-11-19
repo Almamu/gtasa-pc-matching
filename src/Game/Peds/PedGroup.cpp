@@ -3,10 +3,11 @@
 // constant table, that is its symbol number mod 64. With its locals in the DWARF's order (membership and
 // pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
 // has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
-// source can widen it. The includes are Android's PedGroup.cpp's, in its order, which puts the constructor at 5 with
-// the precompiled header (docs/journal/2026-11-18-1806-*): a header change ahead of TaskBasic.h in this unit has -5..0
-// of room (docs/symptoms/2026-11-17-0148). Android's
-// ModelIndices.h isn't here, as ours names MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs below stand in
+// source can widen it. The includes are Android's PedGroup.cpp's, in its order, ModelIndices.h too since Vehicle.h
+// includes VehicleModelInfo.h as Android's does; with population.h's and VisibilityPlugins.h's Android members they
+// put the constructor at 3 with the precompiled header (docs/journal/2026-11-19-2330-dat3-*): a header change ahead of
+// TaskBasic.h in this unit has -3..+2 of room (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and
+// MI_GANG_SMOKE otherwise: the two externs below stand in
 #include "../Event/Events.h"
 #include "PedGroup.h"
 #include "../Core/General.h"
@@ -21,6 +22,7 @@
 #include "../Control/script.h"
 #include "../Event/EventTypes.h"
 #include "../EventHandler/EventHandler.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
@@ -51,7 +53,7 @@ extern UInt16 MI_GANG_SMOKE;
 
 // CEventPlayerCommandToGroup's command types (libGTASA's DWARF: the class's anonymous enum, Events.h:3275), as Android's
 // PedGroup.cpp spells them. File-local #defines: the enum in Events.h moved CTrain::AddNearbyPedAsRandomPassenger's
-// frame, and this unit's 5f8180 has -5..0 of room for declarations (above); a #define adds no symbol (#3400). The attack
+// frame, and this unit's 5f8180 has -3..+2 of room for declarations (above); a #define adds no symbol (#3400). The attack
 // orders' speech contexts come from GlobalSpeechContexts.h, whose include leaves the unit's bytes as they are
 #define GROUP_COMMAND_ATTACK 0
 #define GROUP_COMMAND_GATHER 2
