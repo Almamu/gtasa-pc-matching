@@ -3,7 +3,6 @@ name,label
 ??_C@_07HDHIKFM@TAG_ALL?$AA@,aTag_all
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TriggerMessage@CGarages@@SAXPADFGF@Z,_ZN8CGarages14TriggerMessageEPcsts
-?gpTagMaterialPipe@@3PAURxPipeline@@A,unk_a9ad78
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?ms_numTagged@CTagManager@@0IA,_ZN11CTagManager12ms_numTaggedE
 ?ms_numTags@CTagManager@@0IA,_ZN11CTagManager10ms_numTagsE
@@ -17,6 +16,7 @@ __local_src_Game_Control_tag__HEADER_CONST_3_6,unk_85a594
 __local_src_Game_Control_tag__HEADER_CONST_50,unk_85a598
 __local_src_Game_Control_tag__MAX_HORIZ_MOUSE_ACCEL,unk_85a590
 __local_src_Game_Control_tag__MIN_HORIZONTAL_ACCEL,unk_a9ad7c
+__local_src_Game_Control_tag__gpTagMaterialPipe,unk_a9ad78
 __real@3d800000,unk_858620
 __real@3e8e38eb,unk_858630
 __real@3f800000,fOne

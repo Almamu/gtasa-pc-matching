@@ -338,8 +338,8 @@ public:
     void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
     void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
-    // with no body, as Android declares it: gamelogic.cpp defines it inline and has its copy (441100)
-    void DisableControlsShortCut();
+    // libGTASA declares it here (Pad.h:822, between its in-class neighbours at 816-823); gamelogic.cpp has its copy (441100)
+    void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     void DisableControlsScript() { DisablePlayerControls |= 0x20; }
     void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
