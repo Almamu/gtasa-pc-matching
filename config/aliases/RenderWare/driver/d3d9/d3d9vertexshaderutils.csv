@@ -1,5 +1,5 @@
 name,label
-_D3D9ViewProjTransform,unk_c94c30
+__local_src_RenderWare_driver_d3d9_d3d9vertexshaderutils__D3D9ViewProjTransform,unk_c94c30
 _RwMatrixInvert,_Z14RwMatrixInvertP11RwMatrixTagPKS_
 __RwD3D9ActiveViewProjTransform,unk_c97c64
 __RwD3D9D3D9ViewTransform,unk_c9bc80

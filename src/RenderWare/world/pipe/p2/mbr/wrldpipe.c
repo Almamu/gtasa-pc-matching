@@ -28,8 +28,10 @@ struct rpD3D9DynamicGeometryEntry
 
 /* the restore callback that was set before this one, which D3D9WorldRestoreCallback calls first */
 static rwD3D9DeviceRestoreCallBack D3D9OldRestoreDeviceCallback;
-static rpD3D9DynamicGeometryEntry *D3D9DynamicGeometry;
-static RwFreeList *D3D9DynamicGeometryFreeList;
+/* Set to NULL: the original's .bss has the two after D3D9OldRestoreDeviceCallback, in this order (c92520, c92524),
+   which VC6 gives only to statics with an initialiser (symptom 2026-11-19-2241) */
+static rpD3D9DynamicGeometryEntry *D3D9DynamicGeometry = NULL;
+static RwFreeList *D3D9DynamicGeometryFreeList = NULL;
 
 void
 _rpD3D9AddDynamicGeometry(RpGeometry *geometry)

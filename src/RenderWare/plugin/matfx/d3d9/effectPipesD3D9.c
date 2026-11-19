@@ -73,30 +73,32 @@ const DWORD dwBumpModulatedEnvMapNoAlphaPixelShader[] = {
     0x50746365, 0x73657069, 0x39443344, 0x3723632e, 0x00242038,
 };
 
-static RxPipeline *MatFXAtomicPipe;
-static RxPipeline *MatFXWorldSectorPipe;
+/* Set to 0, as are the video card's caps and the instance callbacks below: the original's .bss has them all in this
+   order (c9ab8c-c9abc8), which VC6 gives only to statics with an initialiser (symptom 2026-11-19-2241) */
+static RxPipeline *MatFXAtomicPipe = NULL;
+static RxPipeline *MatFXWorldSectorPipe = NULL;
 
-static void *BumpMapPixelShader;
-static void *EnvMapPixelShader;
-static void *EnvMapNoBaseTexturePixelShader;
-static void *BumpEnvMapPixelShader;
-static void *BumpModulatedEnvMapPixelShader;
-static void *BumpModulatedEnvMapNoAlphaPixelShader;
+static void *BumpMapPixelShader = NULL;
+static void *EnvMapPixelShader = NULL;
+static void *EnvMapNoBaseTexturePixelShader = NULL;
+static void *BumpEnvMapPixelShader = NULL;
+static void *BumpModulatedEnvMapPixelShader = NULL;
+static void *BumpModulatedEnvMapNoAlphaPixelShader = NULL;
 
 /* What the video card can do, from its caps */
-static RwBool VideoCardSupportsMultitexture;
-static RwBool VideoCardSupportsMultiplyAdd;
-static RwBool VideoCardSupportsModulate2X;
-static RwBool VideoCardSupportsDiffuseInStage0;
-static RwUInt32 VideoCardMaxTextureBlendStages;
-static RwBool VideoCardSupportsTangents;
+static RwBool VideoCardSupportsMultitexture = FALSE;
+static RwBool VideoCardSupportsMultiplyAdd = FALSE;
+static RwBool VideoCardSupportsModulate2X = FALSE;
+static RwBool VideoCardSupportsDiffuseInStage0 = FALSE;
+static RwUInt32 VideoCardMaxTextureBlendStages = 0;
+static RwBool VideoCardSupportsTangents = FALSE;
 
 static RwBool NeedToValidateModulate2X = TRUE;
 static RwBool NeedToValidateDiffuseInStage0 = TRUE;
 
 /* The all-in-one nodes' own instance callbacks, which the plugin's call */
-static RxD3D9AllInOneInstanceCallBack D3D9DefaultInstanceCallbackAtomic;
-static RxD3D9AllInOneInstanceCallBack D3D9DefaultInstanceCallbackWorldSector;
+static RxD3D9AllInOneInstanceCallBack D3D9DefaultInstanceCallbackAtomic = NULL;
+static RxD3D9AllInOneInstanceCallBack D3D9DefaultInstanceCallbackWorldSector = NULL;
 
 /* Sets a texture stage's transform to a UV animation's matrix */
 static void ApplyAnimTextureMatrix(RwUInt32 stage, const RwMatrix *matrix)

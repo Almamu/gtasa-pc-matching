@@ -332,3 +332,11 @@ __rpAtomicFreeListPreallocBlocks,__placed_d8d624c,52
 __rpClumpFreeListBlockSize,__placed_d8d624c,56
 __rpClumpFreeListPreallocBlocks,__placed_d8d624c,60
 a@@IdRenderwareRw36activeRwsdkWorldBaclump_c1,__placed_d874c60,0
+atomicRightsValue,__placed_dc92480,0
+unk_c92484,__placed_dc92480,4
+atomicRightsPlugin,__placed_dc92480,40
+unk_c924ac,__placed_dc92480,44
+unk_c924b0,__placed_dc92480,48
+unk_c924b4,__placed_dc92480,52
+unk_c924d8,__placed_dc92480,88
+unk_c924dc,__placed_dc92480,92

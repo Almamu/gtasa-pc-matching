@@ -18,9 +18,9 @@ RwPluginRegistry texDictTKList = {sizeof(RwTexDictionary), sizeof(RwTexDictionar
 
 static RwModuleInfo textureModule;
 
-/* Declared only, with an alias row, as the dummy dictionary has no name in the asm (the free lists are declared ahead
-   of _rwTextureOpen) */
-extern RwTexDictionary *dummyTexDict;
+/* Static, as in the SDK's batextur.obj, and set to NULL: the original's .bss has it after the free lists and the
+   module (c97b78), which VC6 gives only to a static with an initialiser (symptom 2026-11-19-2241) */
+static RwTexDictionary *dummyTexDict = NULL;
 
 static RwTexture *TextureDefaultFind(const RwChar *name);
 
@@ -577,7 +577,7 @@ void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
    .bss is still asm's (alias rows) */
 static RwInt32 _rwTextureFreeListBlockSize = 128;
 static RwInt32 _rwTextureFreeListPreallocBlocks = 1;
-extern RwFreeList _rwTextureFreeList;
+static RwFreeList _rwTextureFreeList;
 
 void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
@@ -587,7 +587,7 @@ void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrea
 
 static RwInt32 _rwTexDictionaryFreeListBlockSize = 5;
 static RwInt32 _rwTexDictionaryFreeListPreallocBlocks = 1;
-extern RwFreeList _rwTexDictionaryFreeList;
+static RwFreeList _rwTexDictionaryFreeList;
 
 void RwTexDictionarySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
 {
