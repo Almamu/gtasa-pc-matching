@@ -44,13 +44,13 @@ CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed *pDeadPed)
       m_iLookTime(0)
 {
     if (m_pDeadPed)
-        m_pDeadPed->RegisterReference((CEntity **)&m_pDeadPed);
+        REGISTER_REFERENCE(m_pDeadPed, (CEntity **)&m_pDeadPed);
 }
 
 CTaskComplexInvestigateDeadPed::~CTaskComplexInvestigateDeadPed()
 {
     if (m_pDeadPed)
-        m_pDeadPed->CleanUpOldReference((CEntity **)&m_pDeadPed);
+        CLEAN_UP_REFERENCE(m_pDeadPed, (CEntity **)&m_pDeadPed);
 }
 
 void CTaskComplexInvestigateDeadPed::ComputeTargetPos(CPed *pPed, CVector &vTargetPos)
@@ -176,13 +176,13 @@ CTaskComplexReactToGunAimedAt::CTaskComplexReactToGunAimedAt(CPed *pAggressorPed
     : m_pAggressorPed(pAggressorPed)
 {
     if (m_pAggressorPed)
-        m_pAggressorPed->RegisterReference((CEntity **)&m_pAggressorPed);
+        REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
 }
 
 CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt()
 {
     if (m_pAggressorPed)
-        m_pAggressorPed->CleanUpOldReference((CEntity **)&m_pAggressorPed);
+        CLEAN_UP_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
 }
 
 CTask *CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed *pPed)
@@ -309,11 +309,11 @@ CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CPed *pAggressorPed, CPed *
 {
     if (m_pAggressorPed)
     {
-        m_pAggressorPed->RegisterReference((CEntity **)&m_pAggressorPed);
+        REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
     }
     if (m_pBackupPed)
     {
-        m_pBackupPed->RegisterReference((CEntity **)&m_pBackupPed);
+        REGISTER_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
     }
 }
 
@@ -321,11 +321,11 @@ CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup()
 {
     if (m_pAggressorPed)
     {
-        m_pAggressorPed->CleanUpOldReference((CEntity **)&m_pAggressorPed);
+        CLEAN_UP_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
     }
     if (m_pBackupPed)
     {
-        m_pBackupPed->CleanUpOldReference((CEntity **)&m_pBackupPed);
+        CLEAN_UP_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
     }
 }
 
