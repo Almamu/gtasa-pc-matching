@@ -281,8 +281,8 @@ public:
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
-    // inline on PC, defined in Camera.cpp, which has its copy (509860); libGTASA declares it here with no body
-    bool GetVehicleMouseLook();
+    // inline on PC (its copy is 509860, Camera.cpp's); libGTASA declares it here (Pad.h:565) with no body anywhere
+    bool GetVehicleMouseLook() { return NewState.m_bVehicleMouseLook ? true : false; }
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Int8 GetMeleeAttack(bool bAllAttacks = false);
@@ -393,20 +393,26 @@ public:
     {
         return NewMouseControllerState.m_bRightButton && !OldMouseControllerState.m_bRightButton;
     }
+    // Android declares the right and middle buttons' and the wheel's JustUp with no body, each after its JustDown, and
+    // libGTASA has none
+    bool8 GetRightMouseButtonJustUp();
     bool8 GetMiddleMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
     }
+    bool8 GetMiddleMouseButtonJustUp();
     // the four below have out-of-line copies at 0x57c400-0x57c460, which Frontend_PC.cpp's
     // functions call
     bool8 GetMouseWheelForwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedUp && !OldMouseControllerState.m_bWheelMovedUp;
     }
+    bool8 GetMouseWheelForwardJustUp();
     bool8 GetMouseWheelBackwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedDown && !OldMouseControllerState.m_bWheelMovedDown;
     }
+    bool8 GetMouseWheelBackwardJustUp();
     bool8 GetFirstXButtonMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMsFirstXButton && !OldMouseControllerState.m_bMsFirstXButton;

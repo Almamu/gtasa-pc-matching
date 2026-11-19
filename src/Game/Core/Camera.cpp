@@ -10587,14 +10587,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 extern bool gTopSphereCastTest;
 extern float AIMWEAPON_STICK_SENS;  // 0.007f
 
-// Android declares it in Pad.h with no body; PC inlines it, and its copy is 509860
-// FAKEMATCH (#3045): libGTASA declares it in Pad.h (line 565) with no body anywhere; defined here, not in the class's
-// header, likely to steer the header's symbol counts
-inline bool CPad::GetVehicleMouseLook()
-{
-    return NewState.m_bVehicleMouseLook ? true : false;
-}
-
 // Android's text wherever PC has the same code. Three things the draft had dropped decide the x term of the FOV's first
 // speed dot product (524b2b), which follows the numbers C2 gives DotProduct's two reference temporaries: Android's
 // operand order and GetMatrix() in the heli shift and in both dot products, its `dA` and `dB` for the tolerance tests,
