@@ -60,7 +60,7 @@ void CMonsterTruck::PreRender()
 
     CAutomobile::PreRender();
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
 
     CMatrix matrix;
     CVector wheelPosn, posn;
@@ -82,7 +82,7 @@ void CMonsterTruck::PreRender()
 
 void CMonsterTruck::SetupSuspensionLines()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel &colModel = pModelInfo->GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
     int16 i;
@@ -152,8 +152,8 @@ void CMonsterTruck::SetupSuspensionLines()
         colModel.GetBoundBox().m_vecMin.z = m_fHeightAboveRoad - m_fWheelRadius;
 
     float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
-    if (colModel.GetBoundRadius() < fMaxDist)
-        colModel.SetBoundRadius(fMaxDist);
+    if (colModel.GetBoundSphere().m_fRadius < fMaxDist)
+        colModel.GetBoundSphere().m_fRadius = fMaxDist;
 }
 
 void CMonsterTruck::ProcessControl()

@@ -395,7 +395,7 @@ void CBike::GetComponentWorldPosition(int32 component, CVector &posn)
         posn = pMatrix->pos;
     }
     else
-        printf("BikeNode missing: %d %d\n", GetModelIndex(), component);
+        printf("BikeNode missing: %d %d\n", m_nModelIndex, component);
 }
 
 bool CBike::IsComponentPresent(int32 component) const
@@ -535,7 +535,7 @@ CPed *CBike::KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, b
 
 void CBike::SetRemoveAnimFlags(CPed *pPed)
 {
-    if (pPed->GetType() == ENTITY_TYPE_PED)
+    if (pPed->GetIsTypePed())
     {
         CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER5);
         while (pAnim)
@@ -2158,7 +2158,7 @@ void CBike::PreRender()
 
     CMatrix matrix;
     CVector posn;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
 
     CVector vecWheelSpeed;
     CVector vecWheelOffset;
@@ -2734,7 +2734,7 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
     RwMatrix tempNodeMatrx;
     CCollisionData *pColData = pColModel->GetCollisionData();
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel &colModel = GetColModel();
 
     pColModel->GetBoundSphere() = colModel.GetBoundSphere();

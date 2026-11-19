@@ -270,7 +270,7 @@ void CPPTriPlantBuffer::Flush()
         CGrassRenderer::DrawTriPlants(m_Buffer, m_currentIndex, plantModels, NULL);
         m_currentIndex = 0;
 
-        srand(nextSeed);
+        CGeneral::SetRandomSeed(nextSeed);
     }
 }
 

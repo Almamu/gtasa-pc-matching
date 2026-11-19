@@ -474,7 +474,7 @@ bool CVehicle::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *
     if (bGenericPosOk)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBox().m_vecMax.y + 1.0f;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y + 1.0f;
         vecResult.z = 0.0f;
         vecResult = GetMatrix() * vecResult;
         return true;
@@ -487,7 +487,7 @@ bool CVehicle::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     if (bGenericPosOk)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBox().m_vecMin.y - 1.0f;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMin.y - 1.0f;
         vecResult.z = 0.0f;
         vecResult = GetMatrix() * vecResult;
         return true;
@@ -1126,7 +1126,7 @@ void CVehicle::ResetAfterRender()
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
         CAutomobile *pAutomobile = (CAutomobile *)this;
         pAutomobile->CustomCarPlate_AfterRenderingStop(pModelInfo);
     }
@@ -1135,7 +1135,7 @@ void CVehicle::ResetAfterRender()
 // Render masks GetBodyDirtLevelUInt8's value again, as Android's text does (Vehicle.h says why)
 void CVehicle::Render()
 {
-    CCarFXRenderer::RemapDirt((CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()),
+    CCarFXRenderer::RemapDirt((CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex),
                               GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }

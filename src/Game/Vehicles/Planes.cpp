@@ -1670,6 +1670,8 @@ bool CPlane::AreWeInNoPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
+    // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (1916); Android's
+    // `(TestCoors - CVector(X, Y, 50.0f)).Magnitude()` differs
     if (CVector(TestCoors.x - NO_PLANE_SPHERE_X, TestCoors.y - NO_PLANE_SPHERE_Y, TestCoors.z - 50.0f).Magnitude() < 200.0f)
         return true;
 
@@ -2045,7 +2047,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     Damage.FuckCarCompletely(false);
 
-    if (GetModelIndex() != MODEL_RCBARON)
+    if (m_nModelIndex != MODEL_RCBARON)
     {
         SetBumperDamage(FRONT_BUMPER, false);
         SetBumperDamage(REAR_BUMPER, false);

@@ -1094,7 +1094,7 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
                 const CVector &v1 = m_pRoute->Get(i1);
                 CVector w;
                 w.FromSubtract(v1, v0);
-                const float l = CMaths::Sqrt(w.MagnitudeSqr());
+                const float l = w.Magnitude();
                 w.Normalise();
                 CVector vDiff;
                 vDiff.FromSubtract(vPos, v0);
@@ -2249,15 +2249,15 @@ float CTaskComplexWanderGang::GetDistanceSqToNode(CPed *pPed)
     float distSqNext, distSqLast;
     if (!m_NextNode.IsEmpty() && ThePaths.IsRegionLoaded(m_NextNode))
     {
-        CVector vDiff;
-        vDiff.FromSubtract(ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors(),
-                           pPed->GetPosition());
+        CVector vDiff = ThePaths.pNodes[m_NextNode.GetRegion()][m_NextNode.GetIndex()].GetCoors() - pPed->GetPosition();
         distSqNext = vDiff.MagnitudeSqr();
     }
     else
         distSqNext = 999999.0f;
     if (!m_LastNode.IsEmpty() && ThePaths.IsRegionLoaded(m_LastNode))
     {
+        // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (3483), as for the next node
+        // above (3473); written that way here too, the function is 4 bytes off (+61)
         CVector vDiff;
         vDiff.FromSubtract(ThePaths.pNodes[m_LastNode.GetRegion()][m_LastNode.GetIndex()].GetCoors(),
                            pPed->GetPosition());

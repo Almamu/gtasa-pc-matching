@@ -575,7 +575,7 @@ void CTrailer::PreRender()
 {
     CAutomobile::PreRender();
 
-    CColModel &colModel = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel();
+    CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
     CCollisionData *pColData = colModel.GetCollisionData();
     CMatrix matrix;
     CVector posn;

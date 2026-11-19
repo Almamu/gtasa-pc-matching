@@ -501,7 +501,7 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
         if (pBaseModelInfo->HasColModel())
         {
-            CColModel &colModel = CModelInfo::GetModelInfo(CarModel)->GetColModel();
+            CColModel &colModel = CModelInfo::GetColModel(CarModel);
             if (GetZ() + colModel.GetBoundBoxMin().z <
                     collidingObjs[i]->GetPosition().z + colModel2.GetBoundBoxMax().z + 1.0f &&
                 GetZ() + colModel.GetBoundBoxMax().z >
@@ -545,7 +545,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
         Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
         TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
-        !COcclusion::IsPositionOccluded(CVector((nX / 8.0f), (nY / 8.0f), (nZ / 8.0f)), 0.0f))
+        !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
     {
         IsBoatVisible = true;
     }

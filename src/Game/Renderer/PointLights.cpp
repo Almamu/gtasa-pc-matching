@@ -139,24 +139,25 @@ float CPointLights::GenerateLightsAffectingObject(const CVector *pCoors, float *
                                 if (Distance != 0.0f)
                                 {
                                     RDistance = 1.0f / Distance;
-                                    DirX = DeltaX * RDistance;
-                                    DirY = DeltaY * RDistance;
-                                    DirZ = DeltaZ * RDistance;
+                                    DirX = CMaths::MultNorm(DeltaX, RDistance);
+                                    DirY = CMaths::MultNorm(DeltaY, RDistance);
+                                    DirZ = CMaths::MultNorm(DeltaZ, RDistance);
 
                                     if (aLights[Light].Type == PLTYPE_DIRECTIONAL &&
                                         aLights[Light].pCastingEntity != pEntity)
                                     {
-                                        DotPr = DirX * aLights[Light].Dir.x + DirY * aLights[Light].Dir.y +
-                                                DirZ * aLights[Light].Dir.z;
+                                        DotPr = CMaths::MultNorm(DirX, aLights[Light].Dir.x) +
+                                                CMaths::MultNorm(DirY, aLights[Light].Dir.y) +
+                                                CMaths::MultNorm(DirZ, aLights[Light].Dir.z);
                                         Multiplier *= CMaths::Max(0.0f, (-DotPr - 0.5f) * 2.0f);
                                     }
 
                                     if (Multiplier > 0.0f)
                                     {
                                         AddAnExtraDirectionalLight(Scene.world, DirX, DirY, DirZ,
-                                                                   Multiplier * aLights[Light].Red,
-                                                                   Multiplier * aLights[Light].Green,
-                                                                   Multiplier * aLights[Light].Blue);
+                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Red),
+                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Green),
+                                                                   CMaths::MultNorm(Multiplier, aLights[Light].Blue));
                                     }
                                 }
                             }

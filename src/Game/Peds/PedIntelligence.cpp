@@ -2956,7 +2956,7 @@ void CInterestingEvents::ScanForNearbyEntities()
                     else
                         pInterstingEntity = pPed;
 
-                    int iPedType = pPed->GetPedType();
+                    int iPedType = pPed->m_nPedType;
                     switch (iPedType)
                     {
                     case PEDTYPE_CRIMINAL:

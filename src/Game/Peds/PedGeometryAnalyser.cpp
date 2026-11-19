@@ -1045,8 +1045,8 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
 bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
 {
     CColLine line(vStart, vTarget);
-    return !CCollision::TestLineOfSight(line, entity.GetMatrix(),
-                                        CModelInfo::GetModelInfo(entity.GetModelIndex())->GetColModel(), false, false);
+    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
+                                        false, false);
 }
 
 int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,

@@ -305,7 +305,8 @@ void CPedGroupMembership::Process()
             CPed *pMember = m_pMembers[i];
             if (pMember && !pMember->m_nPedFlags.bNeverLeavesGroup)
             {
-                CVector vDiff = pMember->GetPosition() - GetLeader()->GetPosition();
+                CVector vDiff;
+                vDiff.FromSubtract(pMember->GetPosition(), GetLeader()->GetPosition());
                 if (vDiff.MagnitudeSqr() > m_fMaxSeparation * m_fMaxSeparation &&
                     pMember->GetAreaCode() == GetLeader()->GetAreaCode())
                 {

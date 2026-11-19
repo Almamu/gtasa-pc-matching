@@ -1025,6 +1025,8 @@ void CAutomobile::ScanForCrimes()
     {
         if (FindPlayerVehicle()->IsAlarmActivated())
         {
+            // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has operator- inlined here (9559), no FromSubtract;
+            // `CVector Dist = FindPlayerVehicle()->GetPosition() - GetPosition();` is 4 bytes off (+9c)
             CVector Dist;
             Dist.FromSubtract(FindPlayerVehicle()->GetPosition(), GetPosition());
             if (Dist.MagnitudeSqr() < 20.0f * 20.0f)
@@ -1067,7 +1069,7 @@ bool CAutomobile::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicl
     if (bGenericPosOk)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBox().m_vecMax.y - 0.5f;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y - 0.5f;
         vecResult.z = 0.5f - m_fHeightAboveRoad;
 
         vecResult = GetMatrix() * vecResult;
@@ -2460,7 +2462,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
         {
             fSpeedDampingMult = CMaths::Sqrt(vecThisSpeed.MagnitudeSqr());
             vecThisSpeed = SAND_WHEEL_BOGDOWN_LIMIT * vecThisSpeed / fSpeedDampingMult;
-            fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * CMaths::Max(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
+            fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * MAX(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
         }
         else
         {
@@ -2568,7 +2570,7 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
 
             m_aWheelRatios[i] +=
                 (m_fLineLength[i] - m_fSuspensionLength[i]) / m_fLineLength[i] * fSinkRatio *
-                CMaths::Max(0.4f, 1.0f - fForwardSpeed / SAND_WHEEL_BOGDOWN_LIMIT * 0.7f - CWeather::WetRoads * 0.7f);
+                MAX(0.4f, 1.0f - fForwardSpeed / SAND_WHEEL_BOGDOWN_LIMIT * 0.7f - CWeather::WetRoads * 0.7f);
             if (m_aWheelRatios[i] > BILLS_EXTENSION_LIMIT)
                 m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
         }
@@ -3092,7 +3094,7 @@ void CAutomobile::TowTruckControl()
 
 void CAutomobile::SetupSuspensionLines()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel &colModel = GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
 
@@ -3155,12 +3157,12 @@ void CAutomobile::SetupSuspensionLines()
         colModel.GetBoundBox().m_vecMin.z = pColData->m_pLineArray[0].m_vecEnd.z;
 
     float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
-    if (colModel.GetBoundRadius() < fMaxDist)
-        colModel.SetBoundRadius(fMaxDist);
+    if (colModel.GetBoundSphere().m_fRadius < fMaxDist)
+        colModel.GetBoundSphere().m_fRadius = fMaxDist;
 
-    if (GetModelIndex() == MODEL_RCBANDIT)
+    if (m_nModelIndex == MODEL_RCBANDIT)
     {
-        colModel.SetBoundRadius(2.0f);
+        colModel.GetBoundSphere().m_fRadius = 2.0f;
         for (i = 0; i < pColData->m_nNoOfSpheres; i++)
             pColData->m_pSphereArray[i].m_fRadius = 0.3f;
     }

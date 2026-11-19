@@ -802,7 +802,7 @@ void CBoat::DebugCode()
     if (FindPlayerVehicle() == this && !CPad::GetPad(nPadNum)->GetStart() &&
         CPad::GetPad(0)->DPadLeftJustDown())
     {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
         uint16 nHandlingIndex = pModelInfo->GetHandlingId();
         pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
         SetupModelNodes();

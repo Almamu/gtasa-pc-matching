@@ -482,11 +482,11 @@ bool8 BreakObject_c::Init(CObject *pObj, RwV3d *vel, float error, int32 breakSty
         if ((*ppBreakInfo)->version == 0)
         {
             objPos = CVector(*origPos);
-            objPos.z += CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMin().z + 0.25f;
+            objPos.z += CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin().z + 0.25f;
         }
         else
         {
-            CVector bbMin = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMin();
+            CVector bbMin = CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMin();
             CVector bbMax = CModelInfo::GetModelInfo(pObj->GetModelIndex())->GetColModel().GetBoundBoxMax();
             objPos.x = bbMin.x + (bbMax.x - bbMin.x) * 0.5f;
             objPos.y = bbMin.y + (bbMax.y - bbMin.y) * 0.5f;

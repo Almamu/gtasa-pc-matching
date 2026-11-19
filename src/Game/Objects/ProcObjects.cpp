@@ -232,6 +232,9 @@ bool8 ProcSurfaceInfo_c::IsPtInTriangle2D(float x, float y, CVector v1, CVector 
 
     if (dot1 <= 0.0f && dot2 <= 0.0f && dot3 <= 0.0f)
     {
+        // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has no DotProduct in this function (ours leaves one under
+        // r15c); open-coded as Android's `d = v1.x * normal.x + ...` with `+ d` it's 53 bytes off (+33), as
+        // `-(v1.x * normal.x + ...)` 2 (+b8, the z product's operands the other way round)
         float d = -DotProduct(v1, normal);
         *z = (-normal.x * x - normal.y * y - d) / normal.z;
         return true;
@@ -395,7 +398,7 @@ void ProcObjectMan_c::ProcessTriangleRemoved(CPlantLocTri *pLocTri)
 
                 if (pEntityItem->pLocTri == pLocTri)
                 {
-                    if (pEntityItem->pData->GetType() == ENTITY_TYPE_OBJECT)
+                    if (pEntityItem->pData->GetIsTypeObject())
                         CObject::nNoTempObjects--;
 
                     m_procSurfaceInfos[i].m_entityList.RemoveItem(pEntityItem);

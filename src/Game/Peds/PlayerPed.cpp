@@ -254,9 +254,9 @@ void CPlayerPed::SetInitialState(bool bReplay)
 
 CPad *CPlayerPed::GetPadFromPlayer()
 {
-    if (GetPedType() == PEDTYPE_PLAYER1)
+    if (m_nPedType == PEDTYPE_PLAYER1)
         return CPad::GetPad(0);
-    if (GetPedType() == PEDTYPE_PLAYER2)
+    if (m_nPedType == PEDTYPE_PLAYER2)
         return CPad::GetPad(1);
     return NULL;
 }
@@ -1096,7 +1096,7 @@ void CPlayerPed::MakePlayerGroupDisappear()
         CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
         if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
         {
-            pPed->SetIsVisible(false);
+            pPed->m_nFlags.bIsVisible = false;
             pPed->SetUsesCollision(false);
             abTempNeverLeavesGroup[Member] = pPed->m_nPedFlags.bNeverLeavesGroup;
             pPed->m_nPedFlags.bNeverLeavesGroup = true;
@@ -1111,7 +1111,7 @@ void CPlayerPed::MakePlayerGroupReappear()
         CPed *pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
         if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
         {
-            pPed->SetIsVisible(true);
+            pPed->m_nFlags.bIsVisible = true;
             if (!pPed->m_nPedFlags.bInVehicle)
                 pPed->SetUsesCollision(true);
             pPed->m_nPedFlags.bNeverLeavesGroup = abTempNeverLeavesGroup[Member];
@@ -1166,15 +1166,15 @@ float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
     }
     else if (pPad->GetSprint() && bCanSprint)
     {
-        GetPlayerData()->m_fSprintControlCounter = MAX(
+        GetPlayerData()->m_fSprintControlCounter = CMaths::Max(
             1.0f,
             GetPlayerData()->m_fSprintControlCounter - PLAYER_SPRINT_SET[nSprintType].fHoldSub * CTimer::GetTimeStep());
     }
     else if (GetPlayerData()->m_fSprintControlCounter > 0.0f)
     {
         GetPlayerData()->m_fSprintControlCounter =
-            MAX(0.0f, GetPlayerData()->m_fSprintControlCounter -
-                          PLAYER_SPRINT_SET[nSprintType].fReleaseSub * CTimer::GetTimeStep());
+            CMaths::Max(0.0f, GetPlayerData()->m_fSprintControlCounter -
+                                  PLAYER_SPRINT_SET[nSprintType].fReleaseSub * CTimer::GetTimeStep());
     }
 
     float fSprintMult = 0.0f;
@@ -1387,7 +1387,7 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     CVector VecPos1;
     CVector VecPos2;
 
-    if (pPed1->GetIsTypePed())
+    if (pPed1->GetType() == ENTITY_TYPE_PED)
     {
         ((CPed *)pPed1)->GetBonePosition(VecPos1, BONETAG_NECK, false);
         if (((CPed *)pPed1)->m_nPedFlags.bIsDucking)
@@ -1398,7 +1398,7 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
         VecPos1 = pPed1->GetPosition();
     }
 
-    if (pPed2->GetIsTypePed())
+    if (pPed2->GetType() == ENTITY_TYPE_PED)
         ((CPed *)pPed2)->GetBonePosition(VecPos2, BONETAG_NECK, false);
     else
         VecPos2 = pPed2->GetPosition();

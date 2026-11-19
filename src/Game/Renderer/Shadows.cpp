@@ -2316,7 +2316,7 @@ void CShadows::AffectColourWithLighting(UInt8 shadowType, UInt8 lightingMult, UI
         dayNightLightingMult = dayNightLightingMult * 0.6f + 0.4f;
         float polyLightingMult = CColTriangle::CalculateLighting(lightingMult, 0.5f);
         polyLightingMult = polyLightingMult * 0.7f + 0.3f;
-        colMult = CMaths::Min(dayNightLightingMult, polyLightingMult);
+        colMult = MIN(dayNightLightingMult, polyLightingMult);
     }
     *r = origR * colMult;
     *g = origG * colMult;

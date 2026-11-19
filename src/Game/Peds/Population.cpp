@@ -818,7 +818,7 @@ void CPopulation::RemovePedsIfThePoolGetsFull()
 
 void CPopulation::ManageDummy(CDummy *pDummy, const CVector &vecCentre)
 {
-    if (pDummy->GetAreaCode() == CGame::currArea || pDummy->GetAreaCode() == AREA_EVERYWHERE)
+    if (pDummy->IsInCurrentArea())
     {
         if (pDummy->m_nFlags.bIsVisible)
         {
