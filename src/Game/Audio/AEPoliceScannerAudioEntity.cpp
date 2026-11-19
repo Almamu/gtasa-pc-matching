@@ -1,14 +1,6 @@
-// FAKEMATCH (#802): declared ahead of the includes to fix the number the compiler gives it, as the registers of
-// FinishedPlayingScannerDialogue depend on that number modulo 64, by
-// docs/symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md. The original would just have
-// included AudioEngine.h, and with this gone any header change can swap them again.
-// (#853's pad of unused names is gone: with CVector::FromCross declared in Vector.h, PlayLoadedDialogue and
-// FinishedPlayingScannerDialogue both match with none. Measured with nsweep at line 1: PlayLoadedDialogue matches with
-// 0 to 3 names added here or 0 to 14 taken away, FinishedPlayingScannerDialogue with 0 to 34 added or 0 to 14 taken away.)
-// (stl, 2026-11-19) Still needed on main 0bf7cbfbc (after #3426's and #3428's header names): without it the full build
-// differs by 70 bytes, the first in FinishedPlayingScannerDialogue at +15 (its timer and offset loads swap ecx and eax).
-extern "C" class CAudioEngine AudioEngine;
-
+// FinishedPlayingScannerDialogue's (4e6c30) eax and ecx follow AudioEngine's symbol number mod 64 against its timer's
+// and AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE's (#802): with AudioEngine.h at its place in this list it matches (m65, on
+// 6557b10d2: top-of-file shifts of 0-5, 34-45 and 61-63 keep it), so a header change ahead of it can swap them again
 #include "AEPoliceScannerAudioEntity.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"

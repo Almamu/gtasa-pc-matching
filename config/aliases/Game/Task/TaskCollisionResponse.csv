@@ -144,7 +144,6 @@ name,label
 ?ProcessPed@CTaskSimpleHurtPedWithCar@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleHurtPedWithCar10ProcessPedEP4CPed
 ?ProcessPed@CTaskSimpleKillPedWithCar@@UAE_NPAVCPed@@@Z,_ZN25CTaskSimpleKillPedWithCar10ProcessPedEP4CPed
 ?RegisterReference@CEntity@@QAEXPAPAV1@@Z,_ZN7CEntity17RegisterReferenceEPPS_
-?fConst_86f424@@3MB,unk_86f424
 ?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
 ?ms_LargeMovedEpsSqr@CTaskComplexWalkRoundBuildingAttempt@@2MB,unk_86f150
 ?ms_fDamage@CTaskSimpleHurtPedWithCar@@2MB,unk_86f134
@@ -167,6 +166,7 @@ name,label
 ?ms_iDownTime@CTaskComplexHitPedWithCar@@2MB,unk_86f118
 ?ms_iStaticCounterStuckCount@CPedIntelligence@@2HB,unk_86c938
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
+__local_src_Game_Task_TaskCollisionResponse_?min_dot@?BD@??CreateFirstSubTask@CTaskComplexWalkRoundCar@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_86f424
 __local_src_Game_Task_TaskCollisionResponse_?min_dot@?9??CreateFirstSubTask@CTaskComplexWalkRoundObject@@UAEPAVCTask@@PAVCPed@@@Z@4MB,unk_86f420
 __local_src_Game_Task_TaskCollisionResponse__GAME_ACCELERATION_CONST,unk_c18c90
 __local_src_Game_Task_TaskCollisionResponse__GAME_VELOCITY_CONST,unk_c18c98

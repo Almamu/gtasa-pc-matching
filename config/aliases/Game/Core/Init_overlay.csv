@@ -235,7 +235,7 @@ name,label
 ?currLevel@CGame@@2W4eLevelName@@A,_ZN5CGame9currLevelE
 ?d3dRestored@CMirrors@@2_NA,_ZN8CMirrors11d3dRestoredE
 ?desiredNumVehiclesLoaded@CStreaming@@2HA,_ZN10CStreaming24desiredNumVehiclesLoadedE
-?dummy_730AC0@@YAXH@Z,dummy_730AC0
+?D3DPoolsSetEnabled@@YAXH@Z,dummy_730AC0
 ?gPlayerPedVisible@@3_NA,unk_8cc380
 ?g_boneNodeMan@@3VBoneNodeManager_c@@A,g_boneNodeMan
 ?g_breakMan@@3VBreakManager_c@@A,g_breakMan
