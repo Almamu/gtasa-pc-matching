@@ -1106,6 +1106,7 @@ void CBike::ProcessControl()
                 aWheelDirections[3] = -vecTestDampingDirn;
         }
 
+        float fMoveSpeedMag;
         for (i = 0; i < 4; i++)
         {
             if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
