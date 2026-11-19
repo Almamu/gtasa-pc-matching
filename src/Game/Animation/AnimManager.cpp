@@ -160,7 +160,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, AssocGroupId 
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendAssociation *pSyncAnim;
 
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
     {
@@ -200,7 +200,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, CAnimBlendHie
     pAssociation->ReferenceAnimBlock();
     UncompressAnimation(pHier);
 
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
     {
@@ -235,7 +235,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimationAndSync(RpClump *pClump, CAnimB
                                                          AssocGroupId groupId, AnimationId animId)
 {
     CAnimBlendAssociation *pAssociation = CreateAnimAssociation(groupId, animId);
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED) && pSyncAnim)
     {
@@ -257,7 +257,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
     int32 numAnims = 0;
     CAnimBlendAssociation *pAnim;
     CAnimBlendAssociation *pNewAnim = NULL;
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     bool isPartial = (flags & ABA_FLAG_ISPARTIAL) != 0;
 
     ListLink *pList = pAnimBlendClump->GetList();
@@ -324,7 +324,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
     CAnimBlendAssociation *pAnim;
     CAnimBlendAssociation *pNewAnim = NULL;
     CAnimBlendAssociation *pSyncAnim = NULL;
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     bool isSync = GetAnimAssociation(groupId, animId)->IsFlagSet(ABA_FLAG_ISSYNCRONISED);
     bool isPartial = GetAnimAssociation(groupId, animId)->IsFlagSet(ABA_FLAG_ISPARTIAL);
     bool isFacial = GetAnimAssociation(groupId, animId)->IsFlagSet(ABA_FLAG_FACIAL);

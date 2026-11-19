@@ -3613,8 +3613,7 @@ CTaskComplexCarDrive::~CTaskComplexCarDrive()
             m_pVehicle->AutoPilot.Mission = m_origMission;
             m_pVehicle->AutoPilot.CruiseSpeed = m_origCruiseSpeed;
         }
-        if (m_pVehicle)
-            m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+        CLEAR_REFERENCE(m_pVehicle);
     }
 }
 

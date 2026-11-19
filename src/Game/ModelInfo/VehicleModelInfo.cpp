@@ -1449,6 +1449,12 @@ bool CVehicleModelInfo::IsUpgradeAvailable(VehicleUpgradePosn upgrade)
     return m_pStructure->m_upgrades[upgrade].parentCompId >= 0;
 }
 
+// Saves a material value SetEditableMaterialsCB or RemoveWindowAlphaCB is about to change, for ResetEditableMaterials:
+// its address, then its old word. libGTASA's rows put each whole save (Android's three pushes there: the address, the
+// value's size and the old value) on one row at one column, where the pushes written out have a row each: a macro
+// (#2777). real name unknown: named from what it does
+#define STORE_MATERIAL_VALUE(pp, pValue) (*(*(pp))++ = (uint32)(pValue), *(*(pp))++ = *(uint32 *)(pValue))
+
 RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pData)
 {
     uint32 **ppData = (uint32 **)pData;
@@ -1457,8 +1463,7 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
 
     if (ms_pRemapTexture && RpMaterialGetTexture(pMat) && RpMaterialGetTexture(pMat)->name[0] == '#')
     {
-        *(*ppData)++ = (uint32)&pMat->texture;
-        *(*ppData)++ = (uint32)pMat->texture;
+        STORE_MATERIAL_VALUE(ppData, &pMat->texture);
         pMat->texture = ms_pRemapTexture;
     }
 
@@ -1475,17 +1480,14 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
         else if (matCol == 0x003cff)
             index = REAR_RIGHT_LIGHT;
 
-        *(*ppData)++ = (uint32)RpMaterialGetColor(pMat);
-        *(*ppData)++ = *(uint32 *)RpMaterialGetColor(pMat);
+        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
 
         *(uint32 *)RpMaterialGetColor(pMat) |= 0xffffff;
 
         if (index != -1 && ms_lightsOn[index])
         {
-            *(*ppData)++ = (uint32)&pMat->texture;
-            *(*ppData)++ = (uint32)pMat->texture;
-            *(*ppData)++ = (uint32)&pMat->surfaceProps;
-            *(*ppData)++ = *(uint32 *)&pMat->surfaceProps;
+            STORE_MATERIAL_VALUE(ppData, &pMat->texture);
+            STORE_MATERIAL_VALUE(ppData, &pMat->surfaceProps);
             pMat->texture = ms_pLightsOnTexture;
             pMat->surfaceProps = gLightSurfProps;
         }
@@ -1503,8 +1505,7 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
         else
             return pMat;
 
-        *(*ppData)++ = (uint32)RpMaterialGetColor(pMat);
-        *(*ppData)++ = *(uint32 *)RpMaterialGetColor(pMat);
+        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
         RpMaterialGetColor(pMat)->red = ms_vehicleColourTable[index].red;
         RpMaterialGetColor(pMat)->green = ms_vehicleColourTable[index].green;
         RpMaterialGetColor(pMat)->blue = ms_vehicleColourTable[index].blue;
@@ -1519,8 +1520,7 @@ RpMaterial *RemoveWindowAlphaCB(RpMaterial *pMat, void *pData)
 
     if (RpMaterialGetColor(pMat)->alpha < 255)
     {
-        *(*ppData)++ = (uint32)RpMaterialGetColor(pMat);
-        *(*ppData)++ = *(uint32 *)RpMaterialGetColor(pMat);
+        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
         *(uint32 *)RpMaterialGetColor(pMat) = 0;
     }
 

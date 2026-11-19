@@ -190,8 +190,7 @@ void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
         m_fLookHeading = fLookHeading;
-        if (m_pEntLookEntity)
-            m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
+        CLEAR_REFERENCE(m_pEntLookEntity);
         m_pEntLookEntity = NULL;
         m_nLookTimer = 0;
 
@@ -206,8 +205,7 @@ void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
     {
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
-        if (m_pEntLookEntity)
-            m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
+        CLEAR_REFERENCE(m_pEntLookEntity);
         m_pEntLookEntity = pLookEntity;
         m_pEntLookEntity->RegisterReference(&m_pEntLookEntity);
         m_fLookHeading = 999999.0f;
@@ -222,8 +220,7 @@ void CPed::SetAimFlag(CEntity *pLookEntity)
 {
     m_nPedFlags.bIsAimingGun = true;
     m_nPedFlags.bIsRestoringGun = false;
-    if (m_pEntLookEntity)
-        m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
+    CLEAR_REFERENCE(m_pEntLookEntity);
     m_pEntLookEntity = pLookEntity;
     m_pEntLookEntity->RegisterReference(&m_pEntLookEntity);
     m_nLookTimer = 0;
@@ -1934,8 +1931,7 @@ void CPed::Teleport(CVector NewCoors, Bool8 bClearOrientation)
     CWorld::Remove(this);
     SetPosition(NewCoors);
     SetIsStanding(false);
-    if (m_pDamageEntity)
-        m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
+    CLEAR_REFERENCE(m_pDamageEntity);
     m_pDamageEntity = NULL;
     CWorld::Add(this);
 
@@ -3475,8 +3471,7 @@ void CPed::FlagToDestroyWhenNextProcessed()
 
         if (IsVehiclePointerValid(m_pMyVehicle))
         {
-            if (m_pMyVehicle)
-                m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
+            CLEAR_REFERENCE(m_pMyVehicle);
         }
         m_pMyVehicle = NULL;
 
@@ -3493,8 +3488,7 @@ void CPed::SetAimFlag(float fLookHeading)
     m_nPedFlags.bIsRestoringGun = false;
     m_fLookHeading = fLookHeading;
     m_nLookTimer = 0;
-    if (m_pEntLookEntity)
-        m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
+    CLEAR_REFERENCE(m_pEntLookEntity);
     m_pEntLookEntity = NULL;
 
     if (m_nPedFlags.bIsDucking)
