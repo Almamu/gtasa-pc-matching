@@ -369,9 +369,15 @@ void CFire::Extinguish()
         if (m_pEntityOnFire)
         {
             if (m_pEntityOnFire->GetIsTypePed())
-                ((CPed *)m_pEntityOnFire)->m_pFire = NULL;
+            {
+                CPed *pPed = (CPed *)m_pEntityOnFire;
+                pPed->m_pFire = NULL;
+            }
             else if (m_pEntityOnFire->GetIsTypeVehicle())
-                ((CVehicle *)m_pEntityOnFire)->m_pFire = NULL;
+            {
+                CVehicle *pVehicle = (CVehicle *)m_pEntityOnFire;
+                pVehicle->m_pFire = NULL;
+            }
 
             if (m_pEntityOnFire)
                 m_pEntityOnFire->CleanUpOldReference(&m_pEntityOnFire);
@@ -519,10 +525,10 @@ int32 CFireManager::GetNumFiresInRange(CVector *pos, float range)
 
 void CCreepingFire::SetReadyToBurn()
 {
-    for (Int32 X = 0; X < CRFIRE_GRIDSIZE; X++)
+    for (Int32 i = 0; i < CRFIRE_GRIDSIZE; i++)
     {
-        for (Int32 Y = 0; Y < CRFIRE_GRIDSIZE; Y++)
-            m_aFireStatus[X][Y] = CRFRSTAT_READY;
+        for (Int32 ii = 0; ii < CRFIRE_GRIDSIZE; ii++)
+            m_aFireStatus[i][ii] = CRFRSTAT_READY;
     }
 }
 
