@@ -2041,11 +2041,16 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed &ped) const
         if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
         {
             CEventAcquaintancePedHate *pEventHate = (CEventAcquaintancePedHate *)pEvent;
-            // FAKEMATCH (#2515): libGTASA's rows (2142, 2147, 2152) have two `return false;` tests and then
-            // `return ped.GetPedIntelligence()->FindRespectedFriendInInformRange();`, but PC returns bIsPermitted's bl
-            // when a friend is found (47 bytes off), so PC's tail isn't mobile's. The first test must share its
-            // `return false` with the second (`A || B` here, or `if (A || B) return false; if (!C) return false;`):
-            // as an if of its own, the shared return block is laid out right after it (34 bytes off)
+            // FAKEMATCH (#2515): libGTASA's rows are one if/else-if chain at three tabs in a file that writes `if(`:
+            // 2142:7 is `if(` round the GetMax test, 2147 [12~ 25] is `else if(!pEventHate->ComputeResponseTaskOfType`
+            // (the `!` at 12, the method at 25) and 2152:39 is `else if(!ped.GetPedIntelligence()->Find...` (the
+            // method at 39), which clang folds into a tail call to Find. Both ret rows are at the closing brace (2160)
+            // with no `return bIsPermitted;` row. PC returns bIsPermitted's bl when a friend is found, where
+            // `return ...FindRespectedFriendInInformRange();` is 47 bytes off. The three tests must share one
+            // `return false` laid out after the third: that chain with `return false;` arms is 34 bytes off (the first
+            // arm's return is laid out right after its test, as with three ifs), with `bIsPermitted = false;` arms 14
+            // (`xor bl, bl` into the shared return), and mixed arms 20-53. `if (A != 0) { if (B) { if (!C) return
+            // false; } else return false; } else return false;` matches, but the rows put B at `else if(` (rr2)
             if (ped.GetPedIntelligence()->GetMaxNumRespectedFriendsToInform() == 0 ||
                 !pEventHate->ComputeResponseTaskOfType((CPed *)&ped, CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS) ||
                 !ped.GetPedIntelligence()->FindRespectedFriendInInformRange())
