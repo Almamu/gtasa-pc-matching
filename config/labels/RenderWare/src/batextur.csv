@@ -222,3 +222,9 @@ unk_c97b50,__placed_dc97b4c,4
 a@@IdRenderwareRw3_10,__placed_d88469c,0
 unk_8846d8,__placed_d88469c,60
 a123456789abcdef_0,__placed_d88469c,61
+_textureTKList,__placed_d8e23cc,0
+_texDictTKList,__placed_d8e23cc,24
+__rwTextureFreeListBlockSize,__placed_d8e23cc,48
+__rwTextureFreeListPreallocBlocks,__placed_d8e23cc,52
+__rwTexDictionaryFreeListBlockSize,__placed_d8e23cc,56
+__rwTexDictionaryFreeListPreallocBlocks,__placed_d8e23cc,60

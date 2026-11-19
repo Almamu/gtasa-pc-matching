@@ -72,9 +72,11 @@ loc_805837,__placed_f805820,23
 loc_805848,__placed_f805820,40
 loc_805874,__placed_f805820,84
 loc_80588d,__placed_f805820,109
-__rxPipesFreeListBlockSize,__placed_d8e26a0,0
-__rxPipesFreeListPreallocBlocks,__placed_d8e26a0,4
+__rxPipesFreeListBlockSize,__placed_d8e2698,8
+__rxPipesFreeListPreallocBlocks,__placed_d8e2698,12
 unk_c9a688,__placed_dc9a688,0
 unk_c9a6ac,__placed_dc9a688,36
 unk_c9a6b0,__placed_dc9a688,40
 a@@IdRenderwareRw36activeRwsdkSrcPipeP2P2core_c1,__placed_d884ba8,0
+__rxHeapInitialSize,__placed_d8e2698,0
+__rxPipelineMaxNodes,__placed_d8e2698,4
