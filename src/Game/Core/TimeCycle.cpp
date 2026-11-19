@@ -87,11 +87,9 @@ float CTimeCycle::m_BrightnessAddedToAmbientGreen;
 float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 
 // Copies of the current weather types, which their own dynamic initialisers also set (sub_84e7e0, sub_84e7f0). Nothing else
-// reads them.
-// real name unknown: named from its use in CTimeCycle::CalcColoursForPoint (was unk_b7cb20)
-Int16 CurrentOldWeatherType = CWeather::OldWeatherType;
-// real name unknown: named from its use in CTimeCycle::CalcColoursForPoint (was unk_b7cb24)
-Int16 CurrentNewWeatherType = CWeather::NewWeatherType;
+// reads them. libGTASA's DWARF names them: two Int16 statics declared together at TimeCycle.cpp:180, with no storage left
+// (Android's text has neither)
+static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWeatherType;
 
 // Read from memory, so not a constant
 Int32 TUNNEL_EXTRA_COLOUR = 9;
@@ -522,8 +520,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     WInt = CWeather::InterpolationValue;
 
-    CurrentOldWeatherType = CWeather::OldWeatherType;
-    CurrentNewWeatherType = CWeather::NewWeatherType;
+    oldWeather = CWeather::OldWeatherType;
+    newWeather = CWeather::NewWeatherType;
 
     if (currentTCB)
     {
