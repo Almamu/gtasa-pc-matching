@@ -162,7 +162,7 @@ UInt8 CGlass::CalcAlphaWithNormal(CVector *pNormal)
     CVector LightDir, CamForward, LookDir;
 
     CamForward = TheCamera.m_cameraMatrix.GetForward();
-    DotProductOnNormal = DotProduct(CamForward, *pNormal);
+    DotProductOnNormal = DotProduct(*pNormal, CamForward);
     LookDir = CamForward - *pNormal * (2.0f * DotProductOnNormal);
     LightDir = CVector(0.57f, 0.57f, -0.57f);
     DotProductToSun = DotProduct(LightDir, LookDir);

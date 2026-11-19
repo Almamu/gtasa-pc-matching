@@ -3899,7 +3899,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 CVector v;
                 v.FromSubtract(pVehicle->m_vecMoveSpeed, m_vecMoveSpeed);
 
-                if (DotProduct(v, m_vecDamageNormal) < 0.0f)
+                if (DotProduct(m_vecDamageNormal, v) < 0.0f)
                 {
                     pVehicle = this;
                     pOtherVehicle = (CVehicle *)GetDamageEntity();

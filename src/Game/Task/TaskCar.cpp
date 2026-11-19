@@ -2700,7 +2700,7 @@ CTask *CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed *pPed)
             CVector w = pPed->m_pMyVehicle->GetMatrix().GetForward();
             const float fRadius = pPed->m_pMyVehicle->GetBoundRadius();
             w *= -2.0f * fRadius;
-            m_vFleePoint.FromAdd(w, pPed->m_pMyVehicle->GetPosition());
+            m_vFleePoint.FromAdd(pPed->m_pMyVehicle->GetPosition(), w);
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
         }
         else

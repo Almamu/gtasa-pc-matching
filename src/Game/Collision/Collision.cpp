@@ -829,8 +829,8 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
     plane.GetNormal(normal);
 
     float fNormalOffset = plane.GetNormalOffset();
-    float fDistanceToPlane1 = DotProduct(normal, line.m_vecStart) - fNormalOffset;
-    float fDistanceToPlane2 = DotProduct(normal, line.m_vecEnd) - fNormalOffset;
+    float fDistanceToPlane1 = DotProduct(line.m_vecStart, normal) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(line.m_vecEnd, normal) - fNormalOffset;
     if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0f)
     {
         CVector vecDelta = line.m_vecEnd - line.m_vecStart;
@@ -932,8 +932,8 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
     plane.GetNormal(normal);
 
     float fNormalOffset = plane.GetNormalOffset();
-    float fDistanceToPlane1 = DotProduct(normal, line.m_vecStart) - fNormalOffset;
-    float fDistanceToPlane2 = DotProduct(normal, line.m_vecEnd) - fNormalOffset;
+    float fDistanceToPlane1 = DotProduct(line.m_vecStart, normal) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(line.m_vecEnd, normal) - fNormalOffset;
     if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0f)
     {
         CVector vecDelta = line.m_vecEnd - line.m_vecStart;
@@ -1083,8 +1083,8 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
     plane.GetNormal(normal);
 
     float fNormalOffset = plane.GetNormalOffset();
-    float fDistanceToPlane1 = DotProduct(normal, line.m_vecStart) - fNormalOffset;
-    float fDistanceToPlane2 = DotProduct(normal, line.m_vecEnd) - fNormalOffset;
+    float fDistanceToPlane1 = DotProduct(line.m_vecStart, normal) - fNormalOffset;
+    float fDistanceToPlane2 = DotProduct(line.m_vecEnd, normal) - fNormalOffset;
     if (fDistanceToPlane1 * fDistanceToPlane2 <= 0.0f)
     {
         float ZDelta = line.m_vecEnd.z - line.m_vecStart.z;
@@ -1559,7 +1559,7 @@ int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVect
     if (t > 0.0f)
         return false;
 
-    float s = DotProduct(*pNormal, *pRD);
+    float s = DotProduct(*pRD, *pNormal);
     if (t <= s)
         return false;
 
@@ -1631,9 +1631,9 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
 {
     CVector v = *p4 - *p3;
     CVector w = *p1 - *p3;
-    float b = DotProduct(v, *u);
+    float b = DotProduct(*u, v);
     float c = DotProduct(v, v);
-    float d = DotProduct(w, *u);
+    float d = DotProduct(*u, w);
     float e = DotProduct(v, w);
     float D = a * c - b * b;
     float sc, sN, sD = D;
@@ -2013,7 +2013,7 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     // differ)
     float fMagSqr = CMaths::Sqr(fMagnitude);
     float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
-              2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);
+              2.0f * DotProduct(sphere.m_vecCentre, line.m_vecStart) - CMaths::Sqr(sphere.m_fRadius);
     float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)
         return false;
@@ -2076,12 +2076,12 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     float fCoorVec1B = 0.0f;
 
     CVector vec = vec3 - vec1;
-    float fCoorVec2A = DotProduct(vec, vecAxisA);
-    float fCoorVec2B = DotProduct(vec, vecAxisB);
+    float fCoorVec2A = DotProduct(vecAxisA, vec);
+    float fCoorVec2B = DotProduct(vecAxisB, vec);
 
     vec = sphere.m_vecCentre - vec1;
-    float fCoorPointA = DotProduct(vec, vecAxisA);
-    float fCoorPointB = DotProduct(vec, vecAxisB);
+    float fCoorPointA = DotProduct(vecAxisA, vec);
+    float fCoorPointB = DotProduct(vecAxisB, vec);
 
     int32 nNoOfEdgesWithin = 0;
     bool bWithin1 = false;

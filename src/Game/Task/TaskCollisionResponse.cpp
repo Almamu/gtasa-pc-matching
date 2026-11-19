@@ -1289,7 +1289,7 @@ void CTaskComplexWalkRoundBuildingAttempt::ComputeRoute(const CPed &ped)
             else
                 i -= 3;
 
-            v1.FromAdd(vMoveDir, m_vPos);
+            v1.FromAdd(m_vPos, vMoveDir);
             v1.z -= vHeightOffset.z;
             v1Prime.FromSubtract(v1, vMoveDirNormalised);
 
