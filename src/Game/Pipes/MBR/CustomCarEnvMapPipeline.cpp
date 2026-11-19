@@ -841,7 +841,7 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // the original has 5da640-5daac0 after CustomPipeAtomicSetup (5da610), and the building pipelines call the same two
 // render helpers. Out of line (auto_inline off round them) this function goes from 117 normalised instructions off to
 // 88, all of it the frame and bSpecMap's slot. So the natural fix is a separate source file for D3D9RenderNotLit,
-// D3D9RenderPreLit, SetSurfacePropertiesWithSpecular and RestoreSurfaceProperties (and D3D9Render's FAKEMATCH #837 may go with it); its name isn't known.
+// D3D9RenderPreLit, SetSurfacePropertiesWithSpecular and RestoreSurfaceProperties; its name isn't known.
 // (Was a draft, kept out of NONMATCHING's #ifdef as it's what makes cl emit D3D9GetTransScaleVector; it matches now.)
 // The code lines up with a different frame: fSpecular and fPower are in slots 4 higher, and the original keeps bEnvMap1
 // and bSpecMap in the argument slots of repEntry and type ([esp + 50h] and [esp + 58h] once ebp is pushed), dead by then.
