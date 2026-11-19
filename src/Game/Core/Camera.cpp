@@ -12344,7 +12344,7 @@ void CCamera::CamControl()
          m_bJust_Switched=TRUE;
          Cams[ActiveCam].ResetStatics=true;
          Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-         if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+         CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].CamTargetEntity=pTargetEntity;
          REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
@@ -12747,7 +12747,7 @@ void CCamera::CamControl()
                  Cams[ActiveCam].Mode=ReqMode;
                  m_bJust_Switched=TRUE;
                  Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-                 if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+                 CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].CamTargetEntity=pTargetEntity;
                  REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
@@ -12888,7 +12888,7 @@ void CCamera::CamControl()
 
              Cams[ActiveCam].ResetStatics=true;
              Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-             if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+             CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].CamTargetEntity=pTargetEntity;
              REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
