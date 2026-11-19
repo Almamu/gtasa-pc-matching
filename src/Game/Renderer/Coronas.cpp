@@ -29,15 +29,17 @@
 // defined in Pad.cpp
 void LittleTest();
 
-RwTexture *gpCoronaTexture[10];
-
+// in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
+// first; Android's text has them the other way round
 float CCoronas::LightsMult = 1.0f;
-float CCoronas::SunScreenX;
-float CCoronas::SunScreenY;
-bool CCoronas::SunBlockedByClouds;
-Int32 CCoronas::bChangeBrightnessImmediately;
-UInt32 CCoronas::MoonSize = 3;
 Int32 CCoronas::NumCoronas;
+Int32 CCoronas::bChangeBrightnessImmediately;
+bool CCoronas::SunBlockedByClouds;
+float CCoronas::SunScreenY;
+float CCoronas::SunScreenX;
+UInt32 CCoronas::MoonSize = 3;
+
+RwTexture *gpCoronaTexture[10];
 CRegisteredCorona CCoronas::aCoronas[NUM_CORONAS];
 
 CFlareDefinition SunFlareDef[27] = {

@@ -23,6 +23,7 @@ name,label
 ?TheCamera@@3VCCamera@@A,TheCamera
 ?TheText@@3VCText@@A,TheText
 ?TidyUpMemory@CGame@@SAX_N0@Z,_ZN5CGame12TidyUpMemoryEbb
+?TimeStartedCountingForFade@@3IA,unk_c16ee0
 ?UpdateNumTagged@CTagManager@@SAXXZ,_ZN11CTagManager15UpdateNumTaggedEv
 ?bGangWarsActive@CGangWars@@2_NA,_ZN9CGangWars15bGangWarsActiveE
 ?bTrainingMission@CGangWars@@2_NA,_ZN9CGangWars16bTrainingMissionE

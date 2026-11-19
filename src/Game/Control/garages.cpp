@@ -66,9 +66,6 @@ public:
     static uint8 Mode;
 };
 
-extern "C" CGarage *pOldToGarageWeAreIn;
-CGarage *pOldToGarageWeAreIn;
-
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
 inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
@@ -82,6 +79,10 @@ inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
+
+// real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
+// so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
+int32 garagesUnreferencedWord;
 
 CGarage CGarages::aGarages[50];
 UInt32 CGarages::NumGarages;
@@ -102,6 +103,8 @@ Int32 CGarages::CrushedCarId;
 bool CGarages::bCamShouldBeOutside;
 UInt32 CGarages::LastTimeHelpMessage;
 Int32 CGarages::LastGaragePlayerWasIn;
+extern "C" CGarage *pOldToGarageWeAreIn;
+CGarage *pOldToGarageWeAreIn;
 CStoredCar CGarages::aCarsInSafeHouse[20][4];
 
 void CGarages::Init()

@@ -39,12 +39,13 @@ static float CoorsWithTriangle[30] = {
 
 float CentersWithTriangle[10];
 
-Int32 TempBufferVerticesStoredReflection;
-Int32 TempBufferIndicesStoredReflection;
-Int32 TempBufferVerticesStoredShattered;
-Int32 TempBufferIndicesStoredShattered;
-Int32 TempBufferVerticesStoredHiLight;
+// in Android's order, which the precompiled header lays out reversed as the original has them (c71b18-c71b2f)
 Int32 TempBufferIndicesStoredHiLight;
+Int32 TempBufferVerticesStoredHiLight;
+Int32 TempBufferIndicesStoredShattered;
+Int32 TempBufferVerticesStoredShattered;
+Int32 TempBufferIndicesStoredReflection;
+Int32 TempBufferVerticesStoredReflection;
 
 void CGlass::Init()
 {

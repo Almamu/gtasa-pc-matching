@@ -46,22 +46,6 @@ public unk_c279c0
 public unk_c279c4
 public unk_c279c8
 public unk_c279cc
-public _ZN17CTheCarGenerators34GenerateEvenIfPlayerIsCloseCounterE
-public _ZN17CTheCarGenerators14ProcessCounterE
-public _ZN17CTheCarGenerators18NumOfCarGeneratorsE
-public unk_c279d8
-public unk_c279dc
-public _ZN17CTheCarGenerators21m_SpecialPlateHandlerE
-public unk_c27acc
-public _ZN17CTheCarGenerators17CarGeneratorArrayE
-public unk_c27aec
-public unk_c27aed
-public unk_c2b950
-public unk_c2b954
-public unk_c2b958
-public unk_c2b95c
-public unk_c2b960
-public unk_c2b964
 _BSS segment byte public use32 'BSS'
 unk_c278f8:
 db 4 dup (?)
@@ -148,38 +132,6 @@ db 4 dup (?)
 unk_c279c8:
 db 4 dup (?)
 unk_c279cc:
-db 4 dup (?)
-_ZN17CTheCarGenerators34GenerateEvenIfPlayerIsCloseCounterE:
-db 1 dup (?)
-_ZN17CTheCarGenerators14ProcessCounterE:
-db 3 dup (?)
-_ZN17CTheCarGenerators18NumOfCarGeneratorsE:
-db 4 dup (?)
-unk_c279d8:
-db 4 dup (?)
-unk_c279dc:
-db 236 dup (?)
-_ZN17CTheCarGenerators21m_SpecialPlateHandlerE:
-db 4 dup (?)
-unk_c27acc:
-db 4 dup (?)
-_ZN17CTheCarGenerators17CarGeneratorArrayE:
-db 28 dup (?)
-unk_c27aec:
-db 1 dup (?)
-unk_c27aed:
-db 15971 dup (?)
-unk_c2b950:
-db 4 dup (?)
-unk_c2b954:
-db 4 dup (?)
-unk_c2b958:
-db 4 dup (?)
-unk_c2b95c:
-db 4 dup (?)
-unk_c2b960:
-db 4 dup (?)
-unk_c2b964:
 db 4 dup (?)
 _BSS ends
 end

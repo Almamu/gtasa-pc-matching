@@ -86,32 +86,6 @@ public unk_c71adc
 public unk_c71ae0
 public unk_c71ae4
 public unk_c71ae8
-public unk_c71b18
-public unk_c71b1c
-public unk_c71b20
-public unk_c71b24
-public unk_c71b28
-public unk_c71b2c
-public unk_c71b30
-public unk_c71b34
-public unk_c71b38
-public unk_c71b3c
-public unk_c71b40
-public unk_c71b44
-public unk_c71b48
-public unk_c71b4c
-public unk_c71b50
-public unk_c71b54
-public unk_c71b58
-public unk_c71bd8
-public unk_c71bdc
-public unk_c71be0
-public unk_c71be4
-public unk_c71be8
-public unk_c71bec
-public unk_c71bf0
-public _ZN6CGlass11aGlassPanesE
-public unk_c71c65
 _BSS segment byte public use32 'BSS'
 unk_c6e98c:
 db 4 dup (?)
@@ -279,57 +253,5 @@ unk_c71ae4:
 db 4 dup (?)
 unk_c71ae8:
 db 48 dup (?)
-unk_c71b18:
-db 4 dup (?)
-unk_c71b1c:
-db 4 dup (?)
-unk_c71b20:
-db 4 dup (?)
-unk_c71b24:
-db 4 dup (?)
-unk_c71b28:
-db 4 dup (?)
-unk_c71b2c:
-db 4 dup (?)
-unk_c71b30:
-db 4 dup (?)
-unk_c71b34:
-db 4 dup (?)
-unk_c71b38:
-db 4 dup (?)
-unk_c71b3c:
-db 4 dup (?)
-unk_c71b40:
-db 4 dup (?)
-unk_c71b44:
-db 4 dup (?)
-unk_c71b48:
-db 4 dup (?)
-unk_c71b4c:
-db 4 dup (?)
-unk_c71b50:
-db 4 dup (?)
-unk_c71b54:
-db 4 dup (?)
-unk_c71b58:
-db 128 dup (?)
-unk_c71bd8:
-db 4 dup (?)
-unk_c71bdc:
-db 4 dup (?)
-unk_c71be0:
-db 4 dup (?)
-unk_c71be4:
-db 4 dup (?)
-unk_c71be8:
-db 4 dup (?)
-unk_c71bec:
-db 4 dup (?)
-unk_c71bf0:
-db 8 dup (?)
-_ZN6CGlass11aGlassPanesE:
-db 109 dup (?)
-unk_c71c65:
-db 4931 dup (?)
 _BSS ends
 end

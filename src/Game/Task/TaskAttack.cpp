@@ -69,8 +69,11 @@ enum eFiringTasks
     FTASK_END,
 };
 
+tMeleeComboSet CTaskSimpleFight::m_aComboData[MCOMBO_NUM - MCOMBO_UNARMED_1];
+CVector CTaskSimpleFight::m_aHitOffset[MHIT_LEVEL_NUM];
 CColModel CTaskSimpleFight::m_sStrikeColModel;
 CCollisionData CTaskSimpleFight::m_sStrikeColData;
+CColSphere CTaskSimpleFight::m_sStrikeSpheres[1];
 
 // In .data here (8d2e3c), so not const as in Android
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};

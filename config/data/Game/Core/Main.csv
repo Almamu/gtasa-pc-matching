@@ -12,4 +12,5 @@ address,source,symbol,size,fill
 8cd4d8,src/Game/Core/Main.cpp,?gBufferFixAmount@?1??NewTileRendererCB@@YAPAURwCamera@@PAU2@HHPAX@Z@4MA,4,00
 8cd4dc,src/Game/Core/Main.cpp,?splashScreens@?1??GetLevelSplashScreen@@YAPADH@Z@4PAPADA,16,00
 8cd4ec,src/Game/Core/Main.cpp,_smallestZUnit,8,00
+b72c88,src/Game/Core/Main.cpp,_MIN_HORIZONTAL_ACCEL,32,00
 b72ca8,src/Game/Core/Main.cpp,?lastTickTime@?1??Idle@@YAXPAX@Z@4IA,4,00

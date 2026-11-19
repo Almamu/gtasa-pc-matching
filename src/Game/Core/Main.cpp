@@ -227,7 +227,7 @@ extern float gHorZ;
 extern uint32 TimeToStayFadedBeforeFadeOut;
 extern bool JustLoadedDontFadeInYet;
 extern bool StillToFadeOut;
-static uint32 TimeStartedCountingForFade;
+extern uint32 TimeStartedCountingForFade;
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
                                    Int16 BottomBlue, Int16 alpha);
