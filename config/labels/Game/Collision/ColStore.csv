@@ -203,3 +203,16 @@ aProcobj,__placed_d858bdc,0
 aCollisionfiles,__placed_d858be4,0
 _eh_frames_4113f0,__placed_d88e278,0
 _eh_funcinfo_4113f0,__placed_d88e278,16
+unk_965554,__placed_d965554,0
+unk_965558,__placed_d965554,4
+_ZN9CColStore12ms_pQuadTreeE,__placed_d965554,8
+_ZN9CColStore11ms_pColPoolE,__placed_d965554,12
+unk_965568,__placed_d965554,20
+unk_96556c,__placed_d965554,24
+unk_965570,__placed_d965554,28
+unk_965574,__placed_d965554,32
+unk_965578,__placed_d965554,36
+unk_96557c,__placed_d965554,40
+unk_965580,__placed_d965554,44
+unk_965584,__placed_d965554,48
+unk_965588,__placed_d965554,52

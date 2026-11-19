@@ -14,15 +14,11 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/batextu
 /* These stay declared only, as a C global defined here would have the same symbol as its asm label */
 extern RwPluginRegistry textureTKList;
 extern RwPluginRegistry texDictTKList;
-extern RwInt32 _rwTextureFreeListBlockSize;
-extern RwInt32 _rwTextureFreeListPreallocBlocks;
-extern RwInt32 _rwTexDictionaryFreeListBlockSize;
-extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 
 static RwModuleInfo textureModule;
 
-/* Declared only, with alias rows, as the freelists and the dummy dictionary have no names in the asm (the freelists
-   ahead of _rwTextureOpen) */
+/* Declared only, with an alias row, as the dummy dictionary has no name in the asm (the free lists are declared ahead
+   of _rwTextureOpen) */
 extern RwTexDictionary *dummyTexDict;
 
 static RwTexture *TextureDefaultFind(const RwChar *name);
@@ -385,18 +381,6 @@ RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image)
     return RWTEXTUREGLOBAL(mipmapGenerationFunc)(raster, image) != NULL;
 }
 
-void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
-{
-    _rwTextureFreeListBlockSize = blockSize;
-    _rwTextureFreeListPreallocBlocks = numBlocksToPrealloc;
-}
-
-void RwTexDictionarySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
-{
-    _rwTexDictionaryFreeListBlockSize = blockSize;
-    _rwTexDictionaryFreeListPreallocBlocks = numBlocksToPrealloc;
-}
-
 RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName)
 {
     RwTexture *texture;
@@ -532,15 +516,82 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
     return TRUE;
 }
 
-/* FAKEMATCH (#2045): the two freelists are declared here, by their only user, for their symbol numbers. VC6's C2 keeps
-   cl 13's buckets mod 64 (docs/decompiling.md#symbol-numbers), and their pushed addresses' buckets decide which
-   register RwEngineInstance and the module's offset load into where their sum is kept: _rwTextureFreeList's for the
-   list's lea, _rwTexDictionaryFreeList's for the second free list test. With the other globals at the top of the file
-   both come out the other way round (the draft's last byte, which forty-odd forms of the sum, the list init and the
-   tests didn't move). It's kept out of NONMATCHING's #ifdef as it's all that refers to TextureDefaultMipmapName, which
-   cl would otherwise drop */
+/* RwTexDictionaryDestroy is inlined, with the RwTexDictionaryForAllTextures it inlines in turn */
+void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
+{
+    if (RWTEXTUREGLOBAL(scratchMem))
+    {
+        RwFree(RWTEXTUREGLOBAL(scratchMem));
+        RWTEXTUREGLOBAL(scratchMem) = NULL;
+        RWTEXTUREGLOBAL(scratchMemSize) = 0;
+    }
+
+    if (RWTEXTUREGLOBAL(textureFreeList) && RWTEXTUREGLOBAL(texDictFreeList))
+    {
+        RwLLLink *cur, *end;
+
+        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
+        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
+
+        while (cur != end)
+        {
+            RwTexDictionary *dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
+            RwLLLink *next = rwLLLinkGetNext(cur);
+
+            if (dict == dummyTexDict)
+            {
+                RwTexDictionaryDestroy(dummyTexDict);
+                dummyTexDict = NULL;
+                break;
+            }
+
+            cur = next;
+        }
+    }
+
+    if (RWTEXTUREGLOBAL(textureFreeList))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
+        RWTEXTUREGLOBAL(textureFreeList) = NULL;
+    }
+
+    if (RWTEXTUREGLOBAL(texDictFreeList))
+    {
+        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
+        RWTEXTUREGLOBAL(texDictFreeList) = NULL;
+    }
+
+    textureModule.numInstances--;
+
+    return instance;
+}
+
+/* The free lists' parameters and the free lists themselves are declared with their setters, between _rwTextureClose
+   and _rwTextureOpen, as libGTASA's DWARF has them (decl_line 3429-3431 and 3459-3461, the setters at 3448 and 3478,
+   _rwTextureClose at 3341 and _rwTextureOpen at 3497; the exe has these functions in this order too). Their symbol
+   numbers matter: VC6's C2 keeps cl 13's buckets mod 64 (docs/decompiling.md#symbol-numbers), and the pushed free
+   lists' buckets decide which register RwEngineInstance and the module's offset load into in _rwTextureOpen; with the
+   free lists at the top of the file both come out the other way round (#2045). All declared only, as their data is
+   still asm's (the free lists through alias rows); they're static in the SDK's object and in libGTASA */
+extern RwInt32 _rwTextureFreeListBlockSize;
+extern RwInt32 _rwTextureFreeListPreallocBlocks;
 extern RwFreeList _rwTextureFreeList;
+
+void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rwTextureFreeListBlockSize = blockSize;
+    _rwTextureFreeListPreallocBlocks = numBlocksToPrealloc;
+}
+
+extern RwInt32 _rwTexDictionaryFreeListBlockSize;
+extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
 extern RwFreeList _rwTexDictionaryFreeList;
+
+void RwTexDictionarySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
+{
+    _rwTexDictionaryFreeListBlockSize = blockSize;
+    _rwTexDictionaryFreeListPreallocBlocks = numBlocksToPrealloc;
+}
 
 void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 {
@@ -591,56 +642,6 @@ void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     RWTEXTUREGLOBAL(scratchMem) = NULL;
     RWTEXTUREGLOBAL(scratchMemSize) = 0;
-
-    return instance;
-}
-
-/* RwTexDictionaryDestroy is inlined, with the RwTexDictionaryForAllTextures it inlines in turn */
-void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
-{
-    if (RWTEXTUREGLOBAL(scratchMem))
-    {
-        RwFree(RWTEXTUREGLOBAL(scratchMem));
-        RWTEXTUREGLOBAL(scratchMem) = NULL;
-        RWTEXTUREGLOBAL(scratchMemSize) = 0;
-    }
-
-    if (RWTEXTUREGLOBAL(textureFreeList) && RWTEXTUREGLOBAL(texDictFreeList))
-    {
-        RwLLLink *cur, *end;
-
-        cur = rwLinkListGetFirstLLLink(&RWTEXTUREGLOBAL(texDictList));
-        end = rwLinkListGetTerminator(&RWTEXTUREGLOBAL(texDictList));
-
-        while (cur != end)
-        {
-            RwTexDictionary *dict = rwLLLinkGetData(cur, RwTexDictionary, lInInstance);
-            RwLLLink *next = rwLLLinkGetNext(cur);
-
-            if (dict == dummyTexDict)
-            {
-                RwTexDictionaryDestroy(dummyTexDict);
-                dummyTexDict = NULL;
-                break;
-            }
-
-            cur = next;
-        }
-    }
-
-    if (RWTEXTUREGLOBAL(textureFreeList))
-    {
-        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
-        RWTEXTUREGLOBAL(textureFreeList) = NULL;
-    }
-
-    if (RWTEXTUREGLOBAL(texDictFreeList))
-    {
-        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
-        RWTEXTUREGLOBAL(texDictFreeList) = NULL;
-    }
-
-    textureModule.numInstances--;
 
     return instance;
 }

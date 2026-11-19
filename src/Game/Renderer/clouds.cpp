@@ -23,6 +23,13 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 
+// The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
+// the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and
+// fgMovingFogAlphaFader (2602), so they're all defined here
+static UInt8 BowRed[6] = {30, 30, 30, 10, 0, 15};
+static UInt8 BowGreen[6] = {0, 15, 30, 30, 0, 0};
+static UInt8 BowBlue[6] = {0, 0, 0, 10, 30, 30};
+
 float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
@@ -36,6 +43,23 @@ CClouds::movingFog CClouds::ms_mf;
 static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
 static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
+
+// real name unknown: nothing on PC reads these 113 floats, between LowCloudsZ and StarCoorsX in the original's .data
+// (8d5428-8d55ec), with no counterpart in Android or the DWARF; cl 8-aligns an array this large, as the zeros before it
+// (8d5424) say. One array or several, the bytes are the same
+float aUnusedCloudValues[113] = {
+    0.0f,   60.0f,  72.0f,  48.0f,  21.0f,  12.0f,  9.0f,   -3.0f,  -8.4f,  -18.0f, -15.0f, -36.0f, -40.0f, -48.0f, -60.0f,
+    -24.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, -20.0f, 10.0f,  30.0f,
+    0.0f,   -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, 0.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f,
+    100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, 10.0f,  -25.0f, -5.0f,  28.0f,
+    -10.0f, 10.0f,  0.0f,   15.0f,  40.0f,  -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -40.0f, -20.0f, 0.0f, 10.0f,
+    30.0f,  35.0f,  0.0f,   2.0f,   1.0f,   0.0f,   0.3f,   0.7f,   1.4f,   1.7f,   0.24f,  0.7f,   1.3f,   1.6f,   1.0f,
+    1.2f,   0.3f,   0.7f,   1.4f,   0.0f,   0.1f,   0.5f,   0.4f,   0.55f,  0.75f,  1.0f,   1.4f,   1.7f,   2.0f,   2.0f,
+    2.3f,   1.9f,   2.4f,   2.0f,   2.0f,   1.5f,   1.2f,   1.7f,   1.5f,   2.1f};
+
+static float StarCoorsX[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
+static float StarCoorsY[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
+static float StarSizes[9] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
 
 // only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
 static float RandomArray[80] = {
@@ -80,12 +104,6 @@ void CClouds::Update()
     IndividualRotation += 60.0f * (CTimer::GetTimeStep() * CWeather::Wind * 0.5f + 0.3f);
 }
 
-static float StarCoorsX[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
-static float StarCoorsY[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
-static float StarSizes[9] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
-static UInt8 BowRed[6] = {30, 30, 30, 10, 0, 15};
-static UInt8 BowGreen[6] = {0, 15, 30, 30, 0, 0};
-static UInt8 BowBlue[6] = {0, 0, 0, 10, 30, 30};
 
 void CClouds::Render()
 {

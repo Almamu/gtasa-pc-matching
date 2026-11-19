@@ -36,14 +36,21 @@ inline CollisionFloat CompressTranslationFloat(const float f)
 #define strcasecmp _stricmp
 #define strncasecmp _strnicmp
 
-CPool<ColDef, ColDef> *CColStore::ms_pColPool;
+// Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)
 bool CColStore::m_onlyBB;
+CPool<ColDef, ColDef> *CColStore::ms_pColPool;
 CQuadTreeNode *CColStore::ms_pQuadTree;
 
 bool displayCollisionInMemory;
 static CVector gCollisionPosn;
 static bool gCheckCollisionPosn;
 static int32 entityAreaCode;
+
+// FAKEMATCH (#3382): ColStore.h's, out of it so that ColStore.cpp's .bss has the original's order
+inline bool CColStore::IsValidSlot(int32 index)
+{
+    return ms_pColPool->GetSlot(index) != NULL;
+}
 
 void CColStore::Initialise()
 {

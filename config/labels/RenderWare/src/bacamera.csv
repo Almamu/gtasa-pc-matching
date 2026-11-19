@@ -45,8 +45,8 @@ loc_7ee8fb,__placed_f7ee740,443
 loc_7ef36b,__placed_f7ef340,43
 loc_7ef3a5,__placed_f7ef370,53
 loc_7ef3be,__placed_f7ef3b0,14
-__rwCameraFreeListBlockSize,__placed_d8e2244,0
-__rwCameraFreeListPreallocBlocks,__placed_d8e2244,4
+__rwCameraFreeListBlockSize,__placed_d8e222c,24
+__rwCameraFreeListPreallocBlocks,__placed_d8e222c,28
 aInvalidProject,__placed_d8e224c,0
 unk_c9793c,__placed_dc9793c,0
 unk_c97960,__placed_dc9793c,36

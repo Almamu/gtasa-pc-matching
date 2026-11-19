@@ -1,3 +1,7 @@
+// FAKEMATCH (#3382): defined ahead of the header, as the original's .bss has it after every CWorld static,
+// ms_nCurrentScanCode included, which World.h's inlines touch first (Android defines it after them)
+int FilledColPointIndex;
+
 #include "World.h"
 #include <stdio.h>
 #include "Debug.h"
@@ -59,6 +63,7 @@
 #include "../Control/replay.h"
 
 CPlayerInfo CWorld::Players[2];
+uint8 CWorld::PlayerInFocus;
 bool8 CWorld::bDoingCarCollisions;
 bool8 CWorld::bNoMoreCollisionTorque;
 bool8 CWorld::bIncludeDeadPeds;
@@ -77,7 +82,6 @@ CPtrListSingleLink CWorld::ms_aLodPtrLists[900];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
 
-int FilledColPointIndex;
 
 extern uint8 gCurCamColVars;
 
@@ -2931,8 +2935,9 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
     }
 }
 
-// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax
-int16 TagAlphaIncrement = 8; // real name unknown: named from its use in CWorld::SprayPaintWorld (was unk_8cdef0)
+// What SprayPaintWorld adds to a tag's alpha each time (Android has the 8 inline): in .data just before SnookerTableMax.
+// The name is libGTASA's DWARF global of World.cpp:3870, the line before CWorld::SprayPaintWorld (a static there)
+int16 SPRAY_ALPHA_CHANGE = 8;
 
 // Paints the tags in reach, handing back the last one's facing in vecHitNormal: 0 if there was none, 1 if one was
 // painted, 2 if one finished this frame.
@@ -2957,7 +2962,7 @@ int CWorld::SprayPaintWorld(CVector &vecPos, CVector &vecHitNormal, float fRadiu
             nOldAlpha = CTagManager::GetAlpha(ppResults[i]);
             // original bug: nAlpha is never set when bFadeUp is false (ShotInfo.cpp, the only caller here, passes true)
             if (bFadeUp)
-                nAlpha = MIN(255, nOldAlpha + TagAlphaIncrement);
+                nAlpha = MIN(255, nOldAlpha + SPRAY_ALPHA_CHANGE);
 
             if (nOldAlpha < 255 && nAlpha == 255)
                 bFinishedTaggingThisFrame = true;

@@ -3,19 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public unk_965554
-public unk_965558
-public _ZN9CColStore12ms_pQuadTreeE
-public _ZN9CColStore11ms_pColPoolE
-public unk_965568
-public unk_96556c
-public unk_965570
-public unk_965574
-public unk_965578
-public unk_96557c
-public unk_965580
-public unk_965584
-public unk_965588
 public unk_965590
 public unk_965594
 public unk_965598
@@ -44,33 +31,7 @@ public unk_96594c
 public unk_965950
 public unk_965954
 public colLinksSpool
-_BSS segment byte public use32 'BSS'
-unk_965554:
-db 4 dup (?)
-unk_965558:
-db 4 dup (?)
-_ZN9CColStore12ms_pQuadTreeE:
-db 4 dup (?)
-_ZN9CColStore11ms_pColPoolE:
-db 8 dup (?)
-unk_965568:
-db 4 dup (?)
-unk_96556c:
-db 4 dup (?)
-unk_965570:
-db 4 dup (?)
-unk_965574:
-db 4 dup (?)
-unk_965578:
-db 4 dup (?)
-unk_96557c:
-db 4 dup (?)
-unk_965580:
-db 4 dup (?)
-unk_965584:
-db 4 dup (?)
-unk_965588:
-db 8 dup (?)
+_BSS segment para public use32 'BSS'
 unk_965590:
 db 4 dup (?)
 unk_965594:

@@ -25,6 +25,19 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// FAKEMATCH (#3382): ColStore.h's, out of it so that ColStore.cpp's .bss has the original's order
+inline int32 CColStore::GetFirstModel(int32 index)
+{
+    ColDef *pColDef = ms_pColPool->GetSlot(index);
+    return pColDef->firstModel;
+}
+
+inline int32 CColStore::GetLastModel(int32 index)
+{
+    ColDef *pColDef = ms_pColPool->GetSlot(index);
+    return pColDef->lastModel;
+}
+
 // Android's RADTODEG, as its PedIK.cpp and TaskJumpFall.cpp define it (Maths.h's is a constant); its parentheses are
 // what LoadCarGenerator needs
 #define RADTODEG(x) ((x) * 180.0f / PI)

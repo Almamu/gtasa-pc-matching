@@ -14,21 +14,6 @@ public aUnknownvendr_0
 public unk_8d623c
 public unk_8d6240
 public unk_8d6248
-public _atomicTKList
-public _clumpTKList
-public __rpAtomicFreeListBlockSize
-public __rpAtomicFreeListPreallocBlocks
-public __rpClumpFreeListBlockSize
-public __rpClumpFreeListPreallocBlocks
-public _geometryTKList
-public unk_8d629c
-public _materialTKList
-public _defaultSurfaceProperties
-public unk_8d62c0
-public unk_8d62c4
-public __rpMaterialFreeListBlockSize
-public __rpMaterialFreeListPreallocBlocks
-public _worldTKList
 _DATA segment byte public use32 'DATA'
 AppClassName:
 dd offset aGrandTheftAuto
@@ -45,39 +30,5 @@ unk_8d6240:
 db 065h,06Eh,064h,072h,00h,00h,00h,00h
 unk_8d6248:
 db 0FFh,0FFh,0FFh,0FFh
-_atomicTKList:
-db 070h,00h,00h,00h,070h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h
-_clumpTKList:
-db 02Ch,00h,00h,00h,02Ch,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h
-__rpAtomicFreeListBlockSize:
-db 080h,00h,00h,00h
-__rpAtomicFreeListPreallocBlocks:
-db 01h,00h,00h,00h
-__rpClumpFreeListBlockSize:
-db 080h,00h,00h,00h
-__rpClumpFreeListPreallocBlocks:
-db 01h,00h,00h,00h
-_geometryTKList:
-db 060h,00h,00h,00h,060h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-unk_8d629c:
-db 00h,00h,00h,00h,00h,00h,00h,00h
-_materialTKList:
-db 01Ch,00h,00h,00h,01Ch,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h
-_defaultSurfaceProperties:
-db 00h,00h,080h,03Fh
-unk_8d62c0:
-db 00h,00h,080h,03Fh
-unk_8d62c4:
-db 00h,00h,080h,03Fh
-__rpMaterialFreeListBlockSize:
-db 00h,01h,00h,00h
-__rpMaterialFreeListPreallocBlocks:
-db 01h,00h,00h,00h
-_worldTKList:
-db 070h,00h,00h,00h,070h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h
 _DATA ends
 end

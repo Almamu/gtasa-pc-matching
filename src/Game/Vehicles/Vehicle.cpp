@@ -6097,11 +6097,10 @@ static const float ROTOR_AUDIO_IMPACT_MAG = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_MAG_REMOTE = 0.15f;
 static const float ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET = 4.0f;
 static uint32 ROTOR_LAST_COL_TIME;
-// PC reads the sound delay's range from these (Android has the literals 150 and 250)
-// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f0)
-int32 ROTOR_COL_TIME_DELAY_MIN = 150;
-// real name unknown: named from its use in CVehicle::BladeColSectorList (was unk_8d34f4)
-int32 ROTOR_COL_TIME_DELAY_MAX = 250;
+// PC reads the sound delay's range from these (Android has the literals 150 and 250); the names are libGTASA's DWARF
+// globals of Vehicle.cpp:4297-4298, between ROTOR_AUDIO_IMPACT_PLAYER_POS_OFFSET and ROTOR_LAST_COL_TIME
+int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
+int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
 // PC differs from Android in: bPlayCollisionSound is set as soon as a collision passes the offset test; the wheel's
 // angular velocity is negated with *= -1.0f.
@@ -6287,7 +6286,7 @@ bool CVehicle::BladeColSectorList(CPtrList &list, CColModel &TestColModel, CMatr
                                                             false, false);
 
                             ROTOR_LAST_COL_TIME =
-                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_COL_TIME_DELAY_MIN, ROTOR_COL_TIME_DELAY_MAX);
+                                CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(ROTOR_AUDIO_IMPACT_TIME_MIN, ROTOR_AUDIO_IMPACT_TIME_MAX);
                         }
                     }
 
