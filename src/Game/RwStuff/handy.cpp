@@ -162,9 +162,7 @@ static RpAtomic *cbsCalcMeanBSphereCenterCB(RpAtomic *pAtomic, void *data)
                              RwFrameGetMatrix(RpClumpGetFrame(pClump)));
     }
 
-    pCenter->x += AtomicCenter.x;
-    pCenter->y += AtomicCenter.y;
-    pCenter->z += AtomicCenter.z;
+    *pCenter += AtomicCenter;
 
     return pAtomic;
 }
