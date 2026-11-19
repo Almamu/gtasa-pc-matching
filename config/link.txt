@@ -23624,6 +23624,7 @@ rdata/00859bcc_unk_859bcc.asm
 rdata/00859c10_unk_859c10.asm
 rdata/00859c1c_unk_859c1c.asm
 rdata/00859cec_unk_859cec.asm
+rdata/00859cf8_ZN11CTheScripts7DbgFlagE.asm
 rdata/00859cfc_ZTV15CTaskSimpleNone.asm
 rdata/00859d90_unk_859d90.asm
 rdata/00859da0_7CTaskSimpleSetCharDecisionMaker__6B.asm
