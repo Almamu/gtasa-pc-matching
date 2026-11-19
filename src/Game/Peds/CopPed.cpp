@@ -101,7 +101,7 @@ CCopPed::~CCopPed()
     if (FindPlayerPed())
         FindPlayerWanted()->RemovePursuitCop(this);
     if (m_pPartner)
-        m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     ClearCriminalsToKill();
 }
 

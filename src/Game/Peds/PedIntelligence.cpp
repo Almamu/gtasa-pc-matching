@@ -211,7 +211,7 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped
     if (m_entities[0])
     {
         m_pClosestEntity = m_entities[0];
-        m_pClosestEntity->RegisterReference(&m_pClosestEntity);
+        REGISTER_REFERENCE(m_pClosestEntity, &m_pClosestEntity);
     }
 }
 

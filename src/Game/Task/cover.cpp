@@ -258,7 +258,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
         }
         else
         {
-            pEntity->RegisterReference(&m_aPoints[Slot].m_pEntity);
+            REGISTER_REFERENCE(pEntity, &m_aPoints[Slot].m_pEntity);
         }
     }
 

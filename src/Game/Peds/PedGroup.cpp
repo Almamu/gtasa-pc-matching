@@ -344,7 +344,7 @@ void CPedGroupMembership::RemoveMember(const int iSlot)
 {
     CPed *pPed = m_pMembers[iSlot];
     if (pPed)
-        pPed->CleanUpOldReference((CEntity **)&m_pMembers[iSlot]);
+        CLEAN_UP_REFERENCE(pPed, (CEntity **)&m_pMembers[iSlot]);
 
     if (!m_pMembers[iSlot]->IsPlayer())
     {

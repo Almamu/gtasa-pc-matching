@@ -4120,7 +4120,7 @@ CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector 
         return NULL;
 
     m_pAttachToEntity = pEnt;
-    m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
+    REGISTER_REFERENCE(m_pAttachToEntity, &m_pAttachToEntity);
     m_vecAttachPosnOffset = vecPos;
     if (m_nPhysicalFlags.bHangingPhysics)
         m_vecAttachTiltOffset = GetPosition();

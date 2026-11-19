@@ -96,7 +96,7 @@ protected:
     virtual ~CPedAttractor()  // vtable 1
     {
         if (m_pEntity)
-            m_pEntity->CleanUpOldReference(&m_pEntity);
+            CLEAN_UP_REFERENCE(m_pEntity, &m_pEntity);
     }
     bool HasEmptySlot() const { return GetNoOfRegisteredPeds() < m_iMaxNoOfPeds; }
     virtual bool IsAtHeadOfQueue(CPed *pPed) const;  // vtable 2

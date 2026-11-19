@@ -1369,9 +1369,9 @@ CTask *CTaskComplexDragPedFromCar::CreateFirstSubTask(CPed *pPed)
         (m_pTargetPed->m_pMyVehicle->IsPassenger(m_pTargetPed) || m_pTargetPed->m_pMyVehicle->IsDriver(m_pTargetPed)))
     {
         if (m_pTargetVehicle)
-            m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+            CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
         m_pTargetVehicle = m_pTargetPed->m_pMyVehicle;
-        m_pTargetVehicle->RegisterReference((CEntity **)&m_pTargetVehicle);
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
         if (m_pTargetVehicle->pDriver == m_pTargetPed)
             m_bAsDriver = true;
         else
