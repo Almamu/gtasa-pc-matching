@@ -86,6 +86,27 @@ struct CFontRenderState
 class CRect;
 class CSprite2d;
 
+// The DWARF's anonymous enum (font.h:161): the button icons CFont::PS2Symbol selects (the `~u~`, `~x~`... tokens)
+enum
+{
+    FO_PS2_NONE,
+    FO_PS2_DPAD_UP,
+    FO_PS2_DPAD_DOWN,
+    FO_PS2_DPAD_LEFT,
+    FO_PS2_DPAD_RIGHT,
+    FO_PS2_CROSS,
+    FO_PS2_CIRCLE,
+    FO_PS2_SQUARE,
+    FO_PS2_TRIANGLE,
+    FO_PS2_L1,
+    FO_PS2_L2,
+    FO_PS2_L3,
+    FO_PS2_R1,
+    FO_PS2_R2,
+    FO_PS2_R3,
+    FO_MAX_PS2_SYMBOLS,
+};
+
 // PC's text is 8-bit: PrintString and AsciiToGxtChar take a char pointer (asm labels ...PrintStringEffPc and
 // AsciiToGxtCharPKcPc), and the strings handed to them are char arrays. The characters compare unsigned.
 class CFont
@@ -94,7 +115,7 @@ protected:
     static CFontSize Size[2];
     // two on PC, where Android has three: its static initialiser (854dc0) constructs two, and PS2Sprite follows 8 bytes on
     static CSprite2d Sprite[2];
-    static CSprite2d PS2Sprite[15];
+    static CSprite2d PS2Sprite[FO_MAX_PS2_SYMBOLS];
     static CFontDetails Details;
     static bool8 NewLine;
     static uint8 PS2Symbol;

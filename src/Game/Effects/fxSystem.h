@@ -62,6 +62,25 @@ public:
     int32 IsCollision(FxSphere_c *sphere);
 };
 
+// FxSystemBP_c::m_playMode, what a system does at the end of its length.
+// real names unknown: named as Android's fxSystem.h:72-76, which marks them its own (the DWARF's m_playMode is a
+// plain int8), from their use in FxSystem_c::Update (were 0-3)
+#define FX_PLAY_ONCE 0  // stops (and is never culled by distance)
+#define FX_PLAY_ONCE_HOLD 1  // stays on its last frame
+#define FX_PLAY_LOOP 2  // starts again, after a random interval if the blueprint has one
+#define FX_PLAY_IN_RANGE 3  // stops, and plays again when the camera comes back within its cull distance
+
+// FxSystem_c::m_playStatus and m_killStatus.
+// real names unknown: named as Android's fxSystem.h:78-85, which marks them its own (the DWARF's members are plain
+// int8s), from their use in FxSystem_c's Play/Pause/Stop/Kill/Update (were 0-3)
+#define FX_PLAYING 0
+#define FX_STOPPED 1
+#define FX_PAUSED 2
+#define FX_NOT_KILLED 0
+#define FX_KILL_WHEN_DONE 1  // PlayAndKill: killed once it stops
+#define FX_KILL 2  // to be killed: the next update marks it killed
+#define FX_KILLED 3  // the manager deletes it (an emitter's live particles set it back to FX_KILL)
+
 // 0x24 bytes (FxManager_c::LoadFxSystemBP's operator new)
 class FxSystemBP_c : public ListItem_c
 {

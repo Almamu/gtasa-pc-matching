@@ -19,12 +19,6 @@
 // Android calls it where the source has it, and it leaves nothing behind
 #define TestMatrix(m)
 
-// AnimManager.h's enum doesn't have these yet: Android's values (AnimManagerData.h), as TaskGangs.cpp has them
-#define ANIM_GANG_DRINK ((AnimationId)299)
-#define ANIM_GANG_SMOKE ((AnimationId)300)
-#define ANIM_GANG_DRINK_FAT ((AnimationId)301)
-#define ANIM_GANG_SMOKE_FAT ((AnimationId)302)
-
 // unconfirmed: Android has it as a local constant; here it's read from memory
 static bool testClampStuff = true;
 

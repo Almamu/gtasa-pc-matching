@@ -18,7 +18,7 @@ public:
     {
         MAX_SPECIAL_PLATES = 15,
     };
-    TSpecialPlate m_aSpecialPlates[15];
+    TSpecialPlate m_aSpecialPlates[MAX_SPECIAL_PLATES];
     int32 m_nSpecialPlates;
     void Init();
     void Add(int32 nCarIndex, char *szNumPlate);

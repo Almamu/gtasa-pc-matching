@@ -62,89 +62,6 @@ private:
     void From(const CPedGroupMembership &src);
 };
 
-class CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocator() {}
-    ~CPedGroupDefaultTaskAllocator() {}
-    virtual void AllocateDefaultTasks(CPedGroup *, CPed *) const = 0;  // vtable 0
-    virtual int GetType() const = 0;  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 0; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorFollowLimited() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorFollowLimited() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 1; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorStandStill() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorStandStill() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 2; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorChat() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorChat() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 3; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorRandom() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorRandom() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 5; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator
-{
-public:
-    CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
-    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
-    ~CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
-    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 4; }  // vtable 1
-};
-
-class CPedGroupDefaultTaskAllocators
-{
-public:
-    static CPedGroupDefaultTaskAllocatorFollowAnyMeans ms_followAnyMeansAllocator;
-    static CPedGroupDefaultTaskAllocatorFollowLimited ms_followLimitedAllocator;
-    static CPedGroupDefaultTaskAllocatorStandStill ms_standStillAllocator;
-    static CPedGroupDefaultTaskAllocatorChat ms_chatAllocator;
-    static CPedGroupDefaultTaskAllocatorRandom ms_randomAllocator;
-    static CPedGroupDefaultTaskAllocatorSitInLeaderCar ms_sitInLeaderCarAllocator;
-    CPedGroupDefaultTaskAllocators();
-    ~CPedGroupDefaultTaskAllocators();
-    static const CPedGroupDefaultTaskAllocator *Get(const int iType);
-};
-
 class CPedGroupDefaultTaskAllocatorTypes
 {
 public:
@@ -162,16 +79,117 @@ public:
     ~CPedGroupDefaultTaskAllocatorTypes();
 };
 
+class CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocator() {}
+    ~CPedGroupDefaultTaskAllocator() {}
+    virtual void AllocateDefaultTasks(CPedGroup *, CPed *) const = 0;  // vtable 0
+    virtual int GetType() const = 0;  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorFollowLimited() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorFollowLimited() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorStandStill() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorStandStill() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorChat() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorChat() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_CHAT;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorRandom() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorRandom() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator
+{
+public:
+    CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
+    // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
+    ~CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
+    virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR;
+    }  // vtable 1
+};
+
+class CPedGroupDefaultTaskAllocators
+{
+public:
+    static CPedGroupDefaultTaskAllocatorFollowAnyMeans ms_followAnyMeansAllocator;
+    static CPedGroupDefaultTaskAllocatorFollowLimited ms_followLimitedAllocator;
+    static CPedGroupDefaultTaskAllocatorStandStill ms_standStillAllocator;
+    static CPedGroupDefaultTaskAllocatorChat ms_chatAllocator;
+    static CPedGroupDefaultTaskAllocatorRandom ms_randomAllocator;
+    static CPedGroupDefaultTaskAllocatorSitInLeaderCar ms_sitInLeaderCarAllocator;
+    CPedGroupDefaultTaskAllocators();
+    ~CPedGroupDefaultTaskAllocators();
+    static const CPedGroupDefaultTaskAllocator *Get(const int iType);
+};
+
 class CPedGroupIntelligence
 {
 public:
     CPedGroup *m_pPedGroup;  // 0x00
     CEventGroupEvent *m_pCurrentEvent;  // 0x04
     CEventGroupEvent *m_pHighestPriorityEvent;  // 0x08
-    CPedTaskPair m_pedTaskPairs[8];  // 0x0c
-    CPedTaskPair m_secondaryPedTaskPairs[8];  // 0xac
-    CPedTaskPair m_scriptCommandPedTaskPairs[8];  // 0x14c
-    CPedTaskPair m_defaultPedTaskPairs[8];  // 0x1ec
+    CPedTaskPair m_pedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x0c
+    CPedTaskPair m_secondaryPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0xac
+    CPedTaskPair m_scriptCommandPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x14c
+    CPedTaskPair m_defaultPedTaskPairs[CPedGroupMembership::MAX_NUM_MEMBERS];  // 0x1ec
     const CPedGroupDefaultTaskAllocator *m_pDefaultTaskAllocator;  // 0x28c
     CTaskAllocator *m_pPrimaryTaskAllocator;  // 0x290
     CTaskAllocator *m_pEventResponseTaskAllocator;  // 0x294

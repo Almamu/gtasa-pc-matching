@@ -183,15 +183,18 @@ void CEntryExitManager::SetEnabled(int32 index, bool enabled)
     SetEntryExitFlagWithIndex(index, EEFLAG_ENABLED, enabled);
 }
 
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
+// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only.
+// libGTASA's row 473 reads the pool here with no entryexits.h rows (Android: mp_poolEntryExits->GetSlot(index)), but
+// this is entryexits.cpp's one use of GetEntryExit, which keeps its out-of-line copy (43ef00, called from script11) in
+// this object; without it the copy isn't emitted here.
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
-    CEntryExit *pEE = GetEntryExit(index);
+    CEntryExit *p_newEntryExit = GetEntryExit(index);
 
     if (bSet)
-        pEE->flags |= flag;
+        p_newEntryExit->flags |= flag;
     else
-        pEE->flags &= ~flag;
+        p_newEntryExit->flags &= ~flag;
 }
 
 int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx,

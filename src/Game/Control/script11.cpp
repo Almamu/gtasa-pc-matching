@@ -383,7 +383,9 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 // counter's), and the size edx, as the original. Measured: the first three jumps through the inline, or all four
 // through CopyUnalignedInt32, bring the ranges back; CopyUnalignedInt32 for some of them otherwise gives these bytes too.
 // SecuROM moved it (padding `lea ecx, [ecx]` and `lea esp, [esp]`), so it's recorded dual: cl 13 is equivalent and VC10
-// matches Steam's 475f50.
+// matches Steam's 475f50. The fourth jump (dead) reads through the inline as Android's does, same bytes; the size through
+// it takes eax for edx (2026-11-19), so libGTASA's rows for the first three jumps and the size (inline rows only) are
+// still unmet.
 void CStreamedScripts::ReadStreamedScriptData()
 {
     UInt8 *pCurrentProgramCounter;
@@ -409,8 +411,7 @@ void CStreamedScripts::ReadStreamedScriptData()
     pCurrentProgramCounter = &CTheScripts::ScriptSpace[JumpTo];
 
     pCurrentProgramCounter += 3;
-    JumpTo = *(Int32 *)pCurrentProgramCounter;
-    pCurrentProgramCounter += 4;
+    JumpTo = CTheScripts::ReadInt32FromScript(pCurrentProgramCounter);
     pCurrentProgramCounter++;
     SizeOfLargestStreamedScript = *(Int32 *)pCurrentProgramCounter;
     pCurrentProgramCounter += 4;
@@ -975,9 +976,11 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_ENABLE_ENTRY_EXIT_PLAYER_GROUP_WARPING:
         CollectParameters(4);
-        fRadius = *(float *)&ScriptParams[2];
+        // libGTASA's row 4662 has the radius read inside the call's statement (no line of its own), and PC's original
+        // stores it to fRadius's slot all the same (cl keeps the dead store; reading it straight into the call doesn't)
         EntryExitID = CEntryExitManager::FindNearestEntryExit(
-            CVector2D(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1]), fRadius, -1);
+            CVector2D(*(float *)&ScriptParams[0], *(float *)&ScriptParams[1]),
+            fRadius = *(float *)&ScriptParams[2], -1);
         pEntryExit = CEntryExitManager::GetEntryExit(EntryExitID);
         if (ScriptParams[3])
         {

@@ -8,8 +8,14 @@
 
 class CPointRoute
 {
+    // the DWARF's anonymous enum in the class (Route.h line 34)
+    enum
+    {
+        MAX_NUM_ROUTE_ELEMENTS = 8
+    };
+
     int m_iRouteSize;
-    CVector m_routePoints[8];
+    CVector m_routePoints[MAX_NUM_ROUTE_ELEMENTS];
 public:
     CPointRoute()
         : m_iRouteSize(0)
@@ -47,7 +53,7 @@ public:
     void Clear() { m_iRouteSize = 0; }
     bool Add(const CVector &routeElement)
     {
-        if (m_iRouteSize < 8)
+        if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
         {
             m_routePoints[m_iRouteSize] = routeElement;
             m_iRouteSize++;
@@ -163,8 +169,14 @@ public:
 
 class CNodeRoute
 {
+    // the DWARF's anonymous enum in the class (Route.h line 384)
+    enum
+    {
+        MAX_NUM_ROUTE_ELEMENTS = 8
+    };
+
     int m_iRouteSize;
-    CNodeAddress m_routePoints[8];
+    CNodeAddress m_routePoints[MAX_NUM_ROUTE_ELEMENTS];
 public:
     CNodeRoute()
         : m_iRouteSize(0)
@@ -177,7 +189,7 @@ public:
     void Clear() { m_iRouteSize = 0; }
     bool Add(const CNodeAddress &routeElement)
     {
-        if (m_iRouteSize < 8)
+        if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
         {
             m_routePoints[m_iRouteSize] = routeElement;
             m_iRouteSize++;
@@ -189,7 +201,7 @@ public:
     int GetSize() const { return m_iRouteSize; }
     void SetSize(const int iSize)
     {
-        if (iSize <= 8)
+        if (iSize <= MAX_NUM_ROUTE_ELEMENTS)
             m_iRouteSize = iSize;
     }
     void Reverse()

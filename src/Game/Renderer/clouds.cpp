@@ -1448,9 +1448,17 @@ typedef struct _D3DCOLORVALUE
     float r, g, b, a;
 } D3DCOLORVALUE;
 
+typedef enum _D3DLIGHTTYPE
+{
+    D3DLIGHT_POINT = 1,
+    D3DLIGHT_SPOT = 2,
+    D3DLIGHT_DIRECTIONAL = 3,
+    D3DLIGHT_FORCE_DWORD = 0x7fffffff, /* force 32-bit size enum */
+} D3DLIGHTTYPE;
+
 typedef struct _D3DLIGHT9
 {
-    Int32 Type;
+    D3DLIGHTTYPE Type;
     D3DCOLORVALUE Diffuse;
     D3DCOLORVALUE Specular;
     D3DCOLORVALUE Ambient;
@@ -1487,7 +1495,7 @@ void CClouds::RenderHorizon()
     dir.Normalise();
     specularLight.Direction = dir;
 
-    specularLight.Type = 3;  // D3DLIGHT_DIRECTIONAL
+    specularLight.Type = D3DLIGHT_DIRECTIONAL;
     specularLight.Diffuse.r = 0.25f;
     specularLight.Diffuse.g = 0.25f;
     specularLight.Diffuse.b = 0.25f;

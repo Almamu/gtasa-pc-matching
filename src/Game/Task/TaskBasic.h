@@ -10,6 +10,7 @@
 #include "TaskTimer.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "../Peds/Ped.h"
 
 class CEntity;
 class CEvent;
@@ -567,7 +568,7 @@ public:
     CTaskComplexUseEffectRunning(C2dEffect *pEffect, CEntity *pEntity)
         : CTaskComplexUseEffect(pEffect, pEntity)
     {
-        m_iMoveState = 6;  // PEDMOVE_RUN
+        m_iMoveState = PEDMOVE_RUN;
     }
     virtual ~CTaskComplexUseEffectRunning() {}
     virtual CTask *Clone() const { return new CTaskComplexUseEffectRunning(m_pEffect, m_pEntity); }
@@ -580,7 +581,7 @@ public:
     CTaskComplexUseEffectSprinting(C2dEffect *pEffect, CEntity *pEntity)
         : CTaskComplexUseEffect(pEffect, pEntity)
     {
-        m_iMoveState = 7;  // PEDMOVE_SPRINT
+        m_iMoveState = PEDMOVE_SPRINT;
     }
     virtual ~CTaskComplexUseEffectSprinting() {}
     virtual CTask *Clone() const { return new CTaskComplexUseEffectSprinting(m_pEffect, m_pEntity); }
@@ -1080,7 +1081,7 @@ public:
     CTaskComplexUseClosestFreeScriptedAttractorRun()
         : CTaskComplexUseClosestFreeScriptedAttractor(false)
     {
-        m_iMoveState = 6;  // PEDMOVE_RUN: Ped.h's eMoveState isn't visible here
+        m_iMoveState = PEDMOVE_RUN;
     }
     virtual ~CTaskComplexUseClosestFreeScriptedAttractorRun() {}
     virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractorRun(); }
@@ -1093,7 +1094,7 @@ public:
     CTaskComplexUseClosestFreeScriptedAttractorSprint()
         : CTaskComplexUseClosestFreeScriptedAttractor(false)
     {
-        m_iMoveState = 7;  // PEDMOVE_SPRINT
+        m_iMoveState = PEDMOVE_SPRINT;
     }
     virtual ~CTaskComplexUseClosestFreeScriptedAttractorSprint() {}
     virtual CTask *Clone() const { return new CTaskComplexUseClosestFreeScriptedAttractorSprint(); }

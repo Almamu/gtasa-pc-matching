@@ -20,25 +20,6 @@
 #include "TaskCarUtils.h"
 #include "TaskManager.h"
 
-// Android's AnimationId values: not added to AnimManager.h's enum, as a longer enum there changes the registers of
-// CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue, which has nothing to do with it
-const AssocGroupId ANIM_INT_SHOP_PED = (AssocGroupId)86;
-const AnimationId ANIM_INT_SHOP_SHELF = (AnimationId)325;
-const AnimationId ANIM_INT_SHOP_PAY = (AnimationId)326;
-const AnimationId ANIM_INT_SHOP_SERVE = (AnimationId)327;
-const AnimationId ANIM_INT_OFFICE_DESK_OUT = (AnimationId)329;
-const AnimationId ANIM_INT_OFFICE_DESK_IDLELOOP = (AnimationId)330;
-const AnimationId ANIM_INT_OFFICE_DESK_TYPELOOP = (AnimationId)331;
-const AnimationId ANIM_INT_OFFICE_DESK_BOREDLOOP = (AnimationId)332;
-const AnimationId ANIM_INT_OFFICE_DESK_CRASH = (AnimationId)333;
-const AnimationId ANIM_INT_OFFICE_DESK_DRINK = (AnimationId)334;
-const AnimationId ANIM_INT_OFFICE_DESK_READ = (AnimationId)335;
-const AnimationId ANIM_INT_OFFICE_DESK_WATCH = (AnimationId)336;
-const AnimationId ANIM_INT_BEDRM_BED_OUT_L = (AnimationId)339;
-const AnimationId ANIM_INT_LOUNGE_CHAIR_OUT = (AnimationId)344;
-const AnimationId ANIM_INT_LOUNGE_CHAIR_LOOP = (AnimationId)345;
-const AnimationId ANIM_INT_KITCHEN_SINK = (AnimationId)346;
-
 // CEventInteriorUseInfo's members, inline in Android's Events.h: PC's copies (674ea0-674fb0, which functions.csv files
 // under TaskGoTo.cpp) sit just before this file's functions, and this file calls the constructor out of line
 CEventInteriorUseInfo::CEventInteriorUseInfo(InteriorInfo_t *pInteriorInfo, Interior_c *pInterior, int32 duration,

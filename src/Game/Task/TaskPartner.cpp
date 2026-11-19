@@ -24,23 +24,6 @@
 #include "TaskSeekEntity.h"
 #include <string.h>
 
-// Android's AssocGroupId and AnimationId values
-const AssocGroupId ANIM_GANG_PED = (AssocGroupId)52;
-const AnimationId ANIM_STD_HANDSUP = (AnimationId)142;
-const AnimationId ANIM_STD_SHOVE = (AnimationId)164;
-const AnimationId ANIM_STD_ENDCHAT1 = (AnimationId)166;
-const AnimationId ANIM_STD_ENDCHAT2 = (AnimationId)167;
-const AnimationId ANIM_STD_ENDCHAT3 = (AnimationId)168;
-const AnimationId ANIM_GANG_DRUGS_DEAL = (AnimationId)287;
-const AnimationId ANIM_GANG_DRUGS_BUY = (AnimationId)288;
-const AnimationId ANIM_GANG_GREET_A = (AnimationId)289;
-const AnimationId ANIM_GANG_GREET_B = (AnimationId)290;
-const AnimationId ANIM_GANG_GREET_CA = (AnimationId)291;
-const AnimationId ANIM_GANG_GREET_CB = (AnimationId)292;
-const AnimationId ANIM_GANG_GREET_D = (AnimationId)293;
-const AnimationId ANIM_GANG_GREET_E = (AnimationId)294;
-const AnimationId ANIM_GANG_GREET_F = (AnimationId)295;
-
 CTaskComplexPartner::CTaskComplexPartner(char *idString, CPed *pPartner, bool8 isLeader, float meetDist, bool8 fineTune,
                                          int32 numLoops, CVector targetPos)
 {

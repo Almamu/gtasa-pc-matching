@@ -13,10 +13,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
 
-// the quad's ride animation group (libGTASA's DWARF, AnimManagerData.h:28); a local copy, as one more AssocGroupId
-// enumerator in AnimManager.h moves count-fragile code in Stats.cpp and ControllerConfig.cpp
-static const AssocGroupId ANIM_QUAD_PED = static_cast<AssocGroupId>(10);
-
 class CBike
 {
 public:

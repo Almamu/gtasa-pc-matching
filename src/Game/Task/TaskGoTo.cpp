@@ -3813,9 +3813,6 @@ CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
-// Android's AnimationId value: not added to AnimManager.h's enum, as TaskInterior.cpp's journal explains
-const AnimationId ANIM_STD_OPENDOOR = (AnimationId)153;
-
 // the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
 // lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
 static float offsetFromDoorHinge = 0.75f;

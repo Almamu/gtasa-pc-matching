@@ -279,12 +279,12 @@ void CBoat::PreRender()
         {
             if (!m_nPhysicalFlags.bIsInWater)
             {
-                if (m_fxSysProp[i]->GetPlayStatus() == 0)
+                if (m_fxSysProp[i]->GetPlayStatus() == FX_PLAYING)
                     m_fxSysProp[i]->Stop();
             }
             else
             {
-                if (m_fxSysProp[i]->GetPlayStatus() == 1)
+                if (m_fxSysProp[i]->GetPlayStatus() == FX_STOPPED)
                     m_fxSysProp[i]->Play();
 
                 propPos = RwFrameGetLTM(m_aBoatNodes[i * 2 + BOAT_STATIC_PROP])->pos;

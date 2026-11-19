@@ -2152,7 +2152,7 @@ static __forceinline void ScaleAllForced(CMatrix &Matrix, float s)
 // - the packet read three times, in the test, for pPacket and in the switch: with one read, the buffer pointer's load
 //   is coalesced with pPacket (`mov esi, [ebx + 4]; mov al, [esi + ecx]; add esi, ecx` where the original has `mov
 //   eax, [ebx + 4]; mov ecx, [ebx]; lea esi, [ecx + eax]; mov al, [esi]`), and case 1's index then takes eax for ecx;
-// - the dead `if (bDebug)` block in case 5 (a probe of 35 terms and three locals): every late temporary has to be 160
+// - the dead `if (bDebug)` block in case 5 (a probe of 34 terms and three locals): every late temporary has to be 160
 //   higher, and case 18's argument $T in a later pool, for the GetSlot flag tests' and the three
 //   `unk * (1 - Interpolation)` products' operand orders (f45);
 // - ScaleAllForced and its references (above).
@@ -2371,10 +2371,11 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             break;
         case 5:
         {
-            // FAKEMATCH (#2781): a probe, a dead block folded away with no code. Its 35 terms open six more pools of
+            // FAKEMATCH (#2781): a probe, a dead block folded away with no code. Its 34 terms open six more pools of
             // early temporaries (one makes up for ScaleAllForced's references), so every late temporary is 160 higher
             // (the GetSlot flag pointer -> tv1621, 1 - Interpolation -> tv2058), and its three locals put case 18's
-            // argument $T in a later pool (1084 -> 1280)
+            // argument $T in a later pool (1084 -> 1280). (pad4, 2026-11-19) 34 to 39 terms match; none, and 3 to 33,
+            // differ (24 to 27 bytes), as do 40 to 43 (14)
             bool bDebug = false;
             if (bDebug)
             {
@@ -2383,8 +2384,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                 int32 Pad1 = pPacket[12] + pPacket[13] + pPacket[14] + pPacket[15] + pPacket[16] + pPacket[17] +
                              pPacket[18] + pPacket[19] + pPacket[20] + pPacket[21] + pPacket[22];
                 int32 Pad2 = pPacket[23] + pPacket[24] + pPacket[25] + pPacket[26] + pPacket[27] + pPacket[28] +
-                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33] +
-                             pPacket[34] + pPacket[35];
+                             pPacket[29] + pPacket[30] + pPacket[31] + pPacket[32] + pPacket[33] + pPacket[34];
             }
             ScaleAllForced(TheCamera.m_cameraMatrix, 1.0f - Interpolation);
             CMatrix NewMatrix(*(CMatrix *)&pPacket[4]);

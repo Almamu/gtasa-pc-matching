@@ -187,6 +187,8 @@ struct IDirect3DDevice9
     virtual void __stdcall SetGammaRamp(unsigned int iSwapChain, unsigned long Flags, const D3DGAMMARAMP *pRamp) = 0;
 };
 
+#define D3DSGR_CALIBRATE 0x00000001L  // SetGammaRamp's Flags, the D3D9 SDK's (d3d9.h)
+
 extern "C" D3DGAMMARAMP savedGamma;
 extern bool gammaSet;
 
@@ -594,7 +596,7 @@ void Terminate3D(void *param)
     {
         IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
         if (pDevice)
-            pDevice->SetGammaRamp(0, 1, &savedGamma);
+            pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
         gammaSet = false;
     }
 

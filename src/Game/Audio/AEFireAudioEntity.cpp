@@ -79,12 +79,12 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         }
         else if (AudioEvent == 4)
         {
-            if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == 1)
+            if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
                 pSound->SetEmittedVolume(-100.0f);
         }
         else if (AudioEvent == 3)
         {
-            if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == 1)
+            if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > -100.0f)

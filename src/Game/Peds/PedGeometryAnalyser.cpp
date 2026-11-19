@@ -64,9 +64,11 @@ void ResetDebugPedAICounters()
 
 int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &ShotOrigin)
 {
-    // Android assigns x and y one at a time; the PC code computes both GetPosition()s under one m_pMat test before
-    // either subtraction, as constructor arguments do
-    CVector2D vec2DPedDist(ShotOrigin.x - ped.GetPosition().x, ShotOrigin.y - ped.GetPosition().y);
+    // Android assigns x and y one at a time, but libGTASA's rows fit this declaration over two lines (151's x operand
+    // sits right after `\tCVector2D vec2DPedDist(`); the PC code computes both GetPosition()s under one m_pMat test
+    // before either subtraction, as constructor arguments do
+    CVector2D vec2DPedDist(ShotOrigin.x - ped.GetPosition().x,
+                           ShotOrigin.y - ped.GetPosition().y);
 
     float theta = CMaths::ATan2(-vec2DPedDist.x, vec2DPedDist.y);
 
