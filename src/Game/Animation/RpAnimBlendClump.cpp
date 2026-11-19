@@ -30,14 +30,14 @@ static void FrameFindByNameCBskin(AnimBlendFrameData *pFrameData, void *pData)
 
     if (animName)
     {
-        if (!_stricmp((const char *)pData, animName))
+        if (!CGeneral::faststricmp((const char *)pData, animName))
             pFrameDataFound = pFrameData;
     }
 }
 
 static void FrameFindByNameCBnonskin(AnimBlendFrameData *pFrameData, void *pData)
 {
-    if (!_stricmp((const char *)pData, GetFrameNodeName(pFrameData->pFrame)))
+    if (!CGeneral::faststricmp((const char *)pData, GetFrameNodeName(pFrameData->pFrame)))
         pFrameDataFound = pFrameData;
 }
 

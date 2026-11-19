@@ -59,7 +59,7 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     float Interp;
     float OldDirX, OldDirY, NewDirX, NewDirY;
 
-    NewSpeed = CMaths::Max(NewSpeed, 0.01f);
+    NewSpeed = MAX(NewSpeed, 0.01f);
 
     Interp = (float)(CTimer::GetTimeInMilliseconds() - TimeToLeaveLink) / (float)TimeToGetToNextLink;
 

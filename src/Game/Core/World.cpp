@@ -2169,7 +2169,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                                          WEAPONTYPE_EXPLOSION, 0, 0, NULL, true, false);
                                 pVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
 
-                                int32 dir = pVehicle->pDriver->GetLocalDirection(CVector2D(vecForce.x, vecForce.y));
+                                int32 dir = pVehicle->pDriver->GetLocalDirection(CVector2D(vecForce));
                                 CWeapon::GenerateDamageEvent(pVehicle->pDriver, pVehicle, WEAPONTYPE_EXPLOSION,
                                                              (int32)(LocalStrength * DamagePercentage * 1100.0f),
                                                              PED_SPHERE_CHEST, dir);
@@ -2188,7 +2188,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                             // The force acts where a sphere around the explosion, reaching the car's origin, meets
                             // the car's box (both in the car's axes), not at the car's centre
                             CColSphere sphere;
-                            sphere.Set(fDistance, Multiply3x3(-vecDistance, ((const CVehicle *)pVehicle)->GetMatrix()), 0, 0, 255);
+                            sphere.Set(fDistance, Multiply3x3(-vecDistance, pVehicle->GetMatrix()), 0, 0, 255);
                             CColBox box;
                             box.Set(pVehicle->GetColModel().GetBoundBoxMin(), pVehicle->GetColModel().GetBoundBoxMax(),
                                     0, 0, 255);
@@ -2198,8 +2198,8 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                             CVector vecApplyPoint(0.0f, 0.0f, 0.0f);
                             if (CCollision::ProcessSphereBox(sphere, box, colPoint, fDistanceSqr))
                             {
-                                vecApplyPoint = Multiply3x3(((const CVehicle *)pVehicle)->GetMatrix(), colPoint.GetPosition());
-                                vecForce = Multiply3x3(((const CVehicle *)pVehicle)->GetMatrix(), -colPoint.GetNormal());
+                                vecApplyPoint = Multiply3x3(pVehicle->GetMatrix(), colPoint.GetPosition());
+                                vecForce = Multiply3x3(pVehicle->GetMatrix(), -colPoint.GetNormal());
 
                                 if (vecForce.z < -0.2f)
                                     vecForce.z = -0.2f;

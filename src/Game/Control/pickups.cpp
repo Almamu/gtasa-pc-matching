@@ -220,7 +220,7 @@ void CPickups::PassTime(UInt32 MilliSeconds)
 // recorded as equivalent
 void CPickups::AddToCollectedPickupsArray(int32 ArrayIndex)
 {
-    int32 UniqueIndex = GetUniquePickupIndex(ArrayIndex);
+    int32 UniqueIndex = ArrayIndex | (aPickUps[ArrayIndex].ReferenceIndex << 16);
     aPickUpsCollected[CollectedPickUpIndex] = UniqueIndex;
     CollectedPickUpIndex++;
     if (CollectedPickUpIndex >= NUMCOLLECTEDPICKUPS)

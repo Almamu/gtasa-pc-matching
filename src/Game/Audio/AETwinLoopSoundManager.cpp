@@ -219,7 +219,7 @@ void CAETwinLoopSoundEntity::UpdateParameters(CAESound *pSound, Int16 PlayPositi
 
     if (pSound == m_pFirstSoundPtr)
     {
-        if (DoSoundsSwitchThisFrame())
+        if (CTimer::GetCurrentTimeInPauseMode() > m_SwapTime)
             SwapSounds();
     }
 }

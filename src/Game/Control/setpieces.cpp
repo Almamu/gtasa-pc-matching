@@ -59,6 +59,8 @@ void CSetPieces::AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D Activ
 
 CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
 {
+    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined CVector constructor in this function, as with Android's
+    // `CVector PlaceCoors;` and `PlaceCoors = CVector(...);`, but that form is 17 bytes longer under cl
     CVector PlaceCoors(Coors.x, Coors.y, 1000.0f);
     CColPoint TestColPoint;
     CEntity *TestEntity;
@@ -94,6 +96,8 @@ CAutomobile *CSetPiece::TryToGenerateCopCar(CVector2D Coors, CVector2D Direction
 
     CAutomobile *pCar = new CAutomobile(MI, RANDOM_VEHICLE, true);
 
+    // FAKEMATCH (#3473): libGTASA's DWARF has no inlined CVector constructor in this function, as with Android's
+    // `CVector PlaceCoors;` and `PlaceCoors = CVector(...);`, but that form is 19 bytes longer under cl
     CVector PlaceCoors(Coors.x, Coors.y, 1000.0f);
     CColPoint TestColPoint;
     CEntity *TestEntity;

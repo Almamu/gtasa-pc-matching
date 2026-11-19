@@ -108,7 +108,7 @@ void CAEWeatherAudioEntity::Service()
     {
         m_sfRainVolume = m_sfRainVolume > -50.0f ? m_sfRainVolume : -50.0f;
         fNewRainVolume = m_pAudioEventVolumes[AUDIO_EVENT_RAIN] +
-                         CMaths::Log10(CMaths::Max(CWeather::Rain - 0.2f, 0.0f) / 0.8f) * 20.0f;
+                         CMaths::Log10((CWeather::Rain - 0.2f > 0.0f ? CWeather::Rain - 0.2f : 0.0f) / 0.8f) * 20.0f;
     }
 
     if (fNewRainVolume < m_sfRainVolume)

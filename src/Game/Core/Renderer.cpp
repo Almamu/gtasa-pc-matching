@@ -635,7 +635,7 @@ void CRenderer::RenderFirstPersonVehicle()
 
     bool bDontDrawWindows = false;
     CPlayerPed *pPlayer = CWorld::Players[0].pPed;
-    if (pPlayer->m_WeaponSlots[pPlayer->m_nCurrentWeapon].GetWeaponType() == WEAPONTYPE_MICRO_UZI)
+    if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)
     {
         bDontDrawWindows = true;
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)80);
@@ -1191,7 +1191,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 
 int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix)
 {
-    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
     RwV3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
@@ -1203,7 +1203,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
 
     CWorld::AdvanceCurrentScanCode();
 
-    RwMatrix *pCamMatrix = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame((RwCamera *)TheCamera)) : pMatrix;
+    RwMatrix *pCamMatrix = pMatrix == NULL ? RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)) : pMatrix;
 
     ms_vecCameraPosition = TheCamera.GetPosition();
     ms_fFarClipPlane = 300.0f;
@@ -1492,7 +1492,7 @@ void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
 void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 {
     float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
-    const RwV2d *pVw = &((RwCamera *)TheCamera)->viewWindow;
+    const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
     RwV3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
@@ -1506,7 +1506,7 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 
     if (pMatrix == NULL)
     {
-        RwFrame *pFrame = RwCameraGetFrame((RwCamera *)TheCamera);
+        RwFrame *pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
         pMatrix = RwFrameGetMatrix(pFrame);
     }
 
