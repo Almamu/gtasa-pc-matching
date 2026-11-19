@@ -29,12 +29,7 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 #define WEATHER_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define WEATHER_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -144,7 +139,7 @@ void CWeather::Update()
         UpdateWeatherRegion(NULL);
 
     // PC only: a replay doesn't move the weather on
-    if (CReplay::Mode != 1)
+    if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         NewInterpolationValue = (CClock::GetGameClockMinutes() + CClock::GetGameClockSeconds() / 60.0f) / 60.0f;
 
