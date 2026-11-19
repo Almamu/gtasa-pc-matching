@@ -32,6 +32,15 @@ void LittleTest();
 
 // in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
 // first; Android's text has them the other way round
+// the sprite names come first in the original's .data, before LightsMult (Android has them after the flare
+// definitions)
+static char aCoronaSpriteNames[10][26] = {
+    "coronastar", "coronastar", "coronamoon", "coronareflect", "coronaheadlightline", "", "", "", "", "coronaringb",
+};
+static char aCoronaSpriteNamesm[10][26] = {
+    "", "", "", "coronareflectm", "", "", "", "", "", "",
+};
+
 float CCoronas::LightsMult = 1.0f;
 Int32 CCoronas::NumCoronas;
 Int32 CCoronas::bChangeBrightnessImmediately;
@@ -64,12 +73,6 @@ CFlareDefinition HeadLightsFlareDef[27] = {
     {-1.2f, 3.5f, 35, 35, 35, 200, 4},   {-1.35f, 9.0f, 50, 50, 50, 200, 4},  {-1.7f, 54.3f, 35, 35, 35, 200, 4},
     {-2.0f, 5.0f, 50, 50, 50, 200, 4},   {-2.5f, 4.5f, 35, 35, 35, 200, 4},   {-3.0f, 14.0f, 50, 50, 50, 200, 4},
     {-6.0f, 24.0f, 70, 70, 70, 200, 4},  {-9.0f, 14.0f, 70, 50, 70, 200, 4},  {0.0f, 0.0f, 255, 255, 255, 255, 0},
-};
-static char aCoronaSpriteNames[10][26] = {
-    "coronastar", "coronastar", "coronamoon", "coronareflect", "coronaheadlightline", "", "", "", "", "coronaringb",
-};
-static char aCoronaSpriteNamesm[10][26] = {
-    "", "", "", "coronareflectm", "", "", "", "", "", "",
 };
 
 void CCoronas::RenderOutGeometryBufferForReflections()

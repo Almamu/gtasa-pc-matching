@@ -23,6 +23,8 @@ bool CCutsceneMgr::ms_cutsceneProcessing;
 bool CCutsceneMgr::ms_useLodMultiplier;
 bool CCutsceneMgr::ms_wasCutsceneSkipped;
 bool CCutsceneMgr::ms_hasFileInfo;
+// this file's only .data (8ac158), where Android has it
+bool CCutsceneMgr::ms_useCutsceneShadows = true;
 CDirectory *CCutsceneMgr::ms_pCutsceneDir;
 int32 CCutsceneMgr::ms_numAppendObjectNames;
 char CCutsceneMgr::ms_cAppendObjectName[50][32];
