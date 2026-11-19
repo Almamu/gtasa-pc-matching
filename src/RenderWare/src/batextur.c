@@ -11,9 +11,10 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/batextu
 
 #define RWTEXTUREGLOBAL(var) (((rwTextureGlobals *)(((RwUInt8 *)RwEngineInstance) + textureModule.globalsOffset))->var)
 
-/* These stay declared only, as a C global defined here would have the same symbol as its asm label */
-extern RwPluginRegistry textureTKList;
-extern RwPluginRegistry texDictTKList;
+/* Android's (sizeof(RwTexture) is the original's 0x58, sizeof(RwTexDictionary) 0x18): the first of the file's .data
+   (8e23cc) */
+RwPluginRegistry textureTKList = {sizeof(RwTexture), sizeof(RwTexture), 0, 0, NULL, NULL};
+RwPluginRegistry texDictTKList = {sizeof(RwTexDictionary), sizeof(RwTexDictionary), 0, 0, NULL, NULL};
 
 static RwModuleInfo textureModule;
 
@@ -571,10 +572,11 @@ void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size)
    _rwTextureClose at 3341 and _rwTextureOpen at 3497; the exe has these functions in this order too). Their symbol
    numbers matter: VC6's C2 keeps cl 13's buckets mod 64 (docs/decompiling.md#symbol-numbers), and the pushed free
    lists' buckets decide which register RwEngineInstance and the module's offset load into in _rwTextureOpen; with the
-   free lists at the top of the file both come out the other way round (#2045). All declared only, as their data is
-   still asm's (the free lists through alias rows); they're static in the SDK's object and in libGTASA */
-extern RwInt32 _rwTextureFreeListBlockSize;
-extern RwInt32 _rwTextureFreeListPreallocBlocks;
+   free lists at the top of the file both come out the other way round (#2045). The parameters are static, with
+   Android's values (the original's), as in the SDK's object and in libGTASA; the free lists are declared only, as their
+   .bss is still asm's (alias rows) */
+static RwInt32 _rwTextureFreeListBlockSize = 128;
+static RwInt32 _rwTextureFreeListPreallocBlocks = 1;
 extern RwFreeList _rwTextureFreeList;
 
 void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)
@@ -583,8 +585,8 @@ void RwTextureSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrea
     _rwTextureFreeListPreallocBlocks = numBlocksToPrealloc;
 }
 
-extern RwInt32 _rwTexDictionaryFreeListBlockSize;
-extern RwInt32 _rwTexDictionaryFreeListPreallocBlocks;
+static RwInt32 _rwTexDictionaryFreeListBlockSize = 5;
+static RwInt32 _rwTexDictionaryFreeListPreallocBlocks = 1;
 extern RwFreeList _rwTexDictionaryFreeList;
 
 void RwTexDictionarySetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)

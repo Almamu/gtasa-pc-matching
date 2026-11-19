@@ -24242,7 +24242,6 @@ data/008e2418_AmbientSaturated.asm
 data/008e2510_aD3d9.asm
 data/008e2518_rasterTKList.asm
 data/008e2698_rxHeapInitialSize.asm
-data/008e26a0_rxPipesFreeListBlockSize.asm
 data/008e29b8_rpMatFXMaterialDataFreeListBlockSize.asm
 data/008e29c0_unk_8e29c0.asm
 data/008e2a08_unk_8e2a08.asm

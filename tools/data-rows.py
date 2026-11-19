@@ -4,6 +4,7 @@ functions (#2746): writes their rows in config/data/, the labels the asm had ins
 them out of asm/.
 
 usage: data-rows.py [<folder>] [--check] [--aliases]
+       data-rows.py --grow <source>... [--check]
 
 The folder is one of asm/'s data folders (rdata, the default). Run build.py first: it has to end in matches, as
 data-coverage.py reads its map. A section is placed if:
@@ -22,6 +23,14 @@ the zeros after it up to the next label if there are fewer than 16, and every la
 config/labels/ for what's still asm. --check only says what it would do. --aliases instead adds rows to
 config/aliases/ for what found sections refer to and the build has no name for, from the original's pointers; run
 build.py after it, then this again.
+
+--grow is for a file's own section placed already that has grown at its front (a global defined ahead of the row's
+symbol, as hd68's TKLists were): build.py then stops with "<symbol>'s section ... is n bytes, and config/data/ has m".
+It needs no matching build. For each row of the sources' config/data/ whose symbol isn't at the start of its section in
+the compiled object, it checks that the bytes in front of it are in asm/ (in the row's folder) with the original's
+values (relocations aside), then moves the row there under the section's first named symbol, moves the labels on its
+base, gives the asm's labels in front rows of config/labels/, cuts those bytes out of asm/ and drops config/link.txt's
+entry for the old start. build.py next.
 """
 import bisect
 import collections
@@ -121,9 +130,89 @@ def add_aliases(found, output, stems, placed_sources, check):
     print(f"{total} aliases for what found sections refer to" + (", build.py next" if total and not check else ""))
 
 
+def grow(sources, check):
+    """Moves placed rows whose file's own section has grown at its front to the section's new start (--grow)."""
+    read = coverage.read_exe(coverage.EXE)[0]
+    files = library_data.asm_data()[0]
+    total = 0
+    for source in sources:
+        path = build.list_file(build.DATA, source)
+        if not os.path.exists(path):
+            sys.exit(f"{source} has no rows in config/data/")
+        rows = build.read_file(path)
+        compiled = build.compile_source(os.path.join(ROOT, source))
+        if compiled is None:
+            sys.exit(f"{source} doesn't compile")
+        obj = coff.Object(compiled)
+        functions = obj.functions()
+        for row in rows:
+            if row["symbol"] in functions:
+                continue
+            found = [s for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
+            if len(found) != 1 or not found[0]["value"]:
+                continue
+            index = found[0]["section"] - 1
+            section = obj.sections[index]
+            if section["flags"] & (coff.LNK_COMDAT | coff.EXECUTE) or section["name"] not in OUTPUT.values():
+                continue
+            old, front = int(row["address"], 16), found[0]["value"]
+            new = old - front
+            folder = next(k for k, v in OUTPUT.items() if v == section["name"])
+            here = sorted((f for f in files if f.folder == folder and f.start < old and new < f.end),
+                          key=lambda f: f.start)
+            covered = [(max(f.start, new), min(f.end, old)) for f in here]
+            if not covered or covered[0][0] != new or covered[-1][1] != old \
+                    or any(a[1] != b[0] for a, b in zip(covered, covered[1:])):
+                print(f"{source}: {row['symbol']} ({old:x}) has {front} bytes in front of it that aren't all "
+                      f"asm/{folder}'s")
+                continue
+            want, got = bytearray(section["data"][:front]), bytearray(read(new, front))
+            for offset, _, _ in section["relocations"]:
+                for i in range(offset, min(offset + 4, front)):
+                    want[i] = got[i] = 0
+            if want != got:
+                print(f"{source}: the {front} bytes in front of {row['symbol']} aren't the original's at {new:x}")
+                continue
+            symbol = row_symbol({"obj": obj, "index": index, "kind": "global", "source": source}, None, set())
+            if symbol is None:
+                print(f"{source}: no name finds {row['symbol']}'s section in every build")
+                continue
+            print(f"{source}: {row['symbol']} {old:x} -> {symbol} {new:x}, {front} bytes in front")
+            total += 1
+            if check:
+                continue
+            row.update(address=f"{new:x}", symbol=symbol, size=str(int(row["size"]) + front))
+            write(path, DATA_FIELDS, rows)
+            labels_path = build.list_file(build.LABELS, source)
+            labels = build.read_file(labels_path) if os.path.exists(labels_path) else []
+            base = f"__placed_{build.data_section_name(new)[1:]}"
+            for r in labels:
+                if r["base"] == f"__placed_{build.data_section_name(old)[1:]}":
+                    r.update(base=base, offset=str(int(r["offset"]) + front))
+            known = {r["label"] for r in labels}
+            asm_labels = [(a, label) for f in here for a, label in f.labels() if new <= a < old]
+            labels += [{"label": label, "base": base, "offset": str(a - new)} for a, label in asm_labels
+                       if label not in known]
+            write(labels_path, LABEL_FIELDS, labels)
+            first = {new: next((label for a, label in asm_labels if a == new), "")}
+            library_data.cut_asm([(f, lo, hi) for f, (lo, hi) in zip(here, covered)], first)
+            # the old start's entry, which the script placed the row from, now that the run starts in front of it
+            with open(library_data.LINK) as f:
+                link = f.read().split("\n")
+            link = [e for e in link if not (e.startswith(f"{folder}/{old:08x}")
+                                            and not os.path.exists(os.path.join(ROOT, "asm", e)))]
+            with open(library_data.LINK, "w", newline="\n") as f:
+                f.write("\n".join(link))
+            files = library_data.asm_data()[0]
+    print(f"{total} rows grown at their front" + (", build.py next" if total and not check else ""))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     check = "--check" in sys.argv
+    if "--grow" in sys.argv:
+        grow(args, check)
+        return
     folder = args[0] if args else "rdata"
     output = OUTPUT[folder]
     found = coverage.measure()
