@@ -15,6 +15,10 @@
 
 extern float gfLaRiotsLightMult;
 
+// these two first: the precompiled header lays out the last defined first, and the original has them after the
+// arrays (b7c480, b7c484)
+bool32 CTimeCycle::m_bExtraColourOn;
+Int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
 uint8 CTimeCycle::m_nAmbientRed[8][23];
 uint8 CTimeCycle::m_nAmbientGreen[8][23];
@@ -66,7 +70,6 @@ UInt8 CTimeCycle::m_nHighLightMinIntensity[8][23];
 UInt8 CTimeCycle::m_nWaterFogAlpha[8][23];
 UInt8 CTimeCycle::m_nDirectionalMult[8][23];
 CTimeCycleBox CTimeCycle::m_aBoxes[32];
-Int32 CTimeCycle::m_NumBoxes;
 UInt32 CTimeCycle::m_CurrentStoredValue;
 CVector CTimeCycle::m_VectorToSun[16];
 float CTimeCycle::m_fShadowFrontX[16];
@@ -78,7 +81,6 @@ float CTimeCycle::m_fShadowDisplacementY[16];
 Int32 CTimeCycle::m_FogReduction;
 Int32 CTimeCycle::m_ExtraColour;
 Int32 CTimeCycle::m_ExtraColourWeatherType;
-bool32 CTimeCycle::m_bExtraColourOn;
 float CTimeCycle::m_ExtraColourInter;
 CRGBA CTimeCycle::m_BelowHorizonGrey(70, 70, 70, 255);
 CVector CTimeCycle::m_vecDirnLightToSun;

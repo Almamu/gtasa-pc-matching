@@ -9,5 +9,6 @@ address,source,symbol,size,fill
 8594ec,src/Game/Control/conversations.cpp,__real@3eaaaaaa,4,00
 8594f0,src/Game/Control/conversations.cpp,__real@3e22f983,4,00
 88e76c,src/Game/Control/conversations.cpp,?Update@CPedToPlayerConversations@@SAXXZ,124,00
+9691b0,src/Game/Control/conversations.cpp,?m_bPositiveReply@CPedToPlayerConversations@@2_NA,2188,00
 969a3c,src/Game/Control/conversations.cpp,?RandomPed@?1??Update@CPedToPlayerConversations@@SAXXZ@4HA,4,00
 969a40,src/Game/Control/conversations.cpp,?pLastVehicle@?1??Update@CPedToPlayerConversations@@SAXXZ@4PAVCVehicle@@A,8,00

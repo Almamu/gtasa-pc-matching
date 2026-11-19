@@ -867,3 +867,11 @@ _eh_funcinfo_5b8ad0,__placed_d894a08,8
 _eh_frames_5b8f00,__placed_d894a2c,0
 _eh_funcinfo_5b8f00,__placed_d894a2c,8
 _colfileReadBuffer,__placed_dbc40d8,0
+__iplInstNum,__placed_dbcc0d8,0
+__iplInst,__placed_dbcc0d8,8
+unk_bd00e0,__placed_dbcc0d8,16392
+unk_bd00e4,__placed_dbcc0d8,16396
+unk_bd00e8,__placed_dbcc0d8,16400
+unk_bd00ec,__placed_dbcc0d8,16404
+unk_bd00f0,__placed_dbcc0d8,16408
+unk_bd00f4,__placed_dbcc0d8,16412

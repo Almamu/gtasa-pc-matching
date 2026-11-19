@@ -24278,7 +24278,7 @@ bss/00969070_unk_969070.asm
 bss/009690e8_unk_9690e8.asm
 bss/00969110_ZN6CCheat13m_CheatStringE.asm
 bss/00969194_unk_969194.asm
-bss/009691b1_unk_9691b1.asm
+bss/009691b0.asm
 bss/00969a3c_unk_969a3c.asm
 bss/00969a48_ZN7CDarkel17bProperKillFrenzyE.asm
 bss/0096a720_ZN17CEntryExitManager17ms_entryExitStackE.asm
@@ -24398,8 +24398,8 @@ bss/00b76898_ZN6CRopes19PlayerControlsCraneE.asm
 bss/00b781f8_unk_b781f8.asm
 bss/00b78200_ZN6CStats11StatMessageE.asm
 bss/00b79530_unk_b79530.asm
-bss/00b79f94.asm
-bss/00b7bd50_unk_b7bd50.asm
+bss/00b79e30_ZN10CTimeCycle30m_BrightnessAddedToAmbientBlueE.asm
+bss/00b7cb28_timerFunction.asm
 bss/00b7cb8c_unk_b7cb8c.asm
 bss/00b7cba8_unk_b7cba8.asm
 bss/00b9acd0_unk_b9acd0.asm
@@ -24450,7 +24450,6 @@ bss/00bc4074_unk_bc4074.asm
 bss/00bc4090_ZN9CColAccel11m_colBoundsE.asm
 bss/00bc40d8_colfileReadBuffer.asm
 bss/00bcc0d8_iplInstNum.asm
-bss/00bcc0e0_iplInst.asm
 bss/00bd00f8_ZN14CAEAudioEntity20m_pAudioEventVolumesE.asm
 bss/00bd0150_unk_bd0150.asm
 bss/00bd0160_pDst.asm
@@ -24573,7 +24572,7 @@ bss/00c812a8_unk_c812a8.asm
 bss/00c81410_CWeather__m_fFogDensity.asm
 bss/00c81450_ZN14CWindModifiers6NumberE.asm
 bss/00c815c0_cullZones.asm
-bss/00c87ac0_cullZoneCount3.asm
+bss/00c87ae8_unk_c87ae8.asm
 bss/00c87b08_unk_c87b08.asm
 bss/00c87b10_unk_c87b10.asm
 bss/00c87c5c_nodeNamePluginOffset.asm
