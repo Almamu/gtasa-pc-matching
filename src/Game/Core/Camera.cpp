@@ -14681,7 +14681,8 @@ void CCam::Process_Cam_TwoPlayer()
     ResetStatics = false;
 }
 
-// FAKEMATCH (#2909): nullsub_292 to nullsub_307 keep their placeholder names, as CCam members (Camera.h says why);
+// nullsub_292 to nullsub_307 keep their placeholder names, as CCam members (Camera.h says why; real names unknown,
+// was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296);
 // 50e3c0 is taken for ProcessBetaForCar, the DWARF's one undefined CCam member that pops three arguments, as it does
 void CCam::nullsub_292(int32, int32, int32, int32)
 {
@@ -14723,7 +14724,8 @@ void CCam::nullsub_301(int32, int32, int32, int32)
 {
 }
 
-// FAKEMATCH (#2909): still a free function: three of the DWARF's undefined CCam members pop two arguments
+// Still a free function, real name unknown (was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling
+// 1, maintainer 2026-11-20 on #3296): three of the DWARF's undefined CCam members pop two arguments
 // (SaveRoutine, LoadRoutine, WorkOutCamHeightWeeCar), and as a placeholder member its 3 would take the count past
 // ControllerConfig's and Stats' windows
 void __stdcall nullsub_302(int, int)

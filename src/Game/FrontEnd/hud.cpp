@@ -2577,7 +2577,8 @@ void CHud::DrawHelpText()
         m_HelpMessageState = ZONE_OFF;
 }
 
-// FAKEMATCH (#2917): IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
+// Was FAKEMATCH #2917; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
+// IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
 // it, so its class, name and parameters are unknown. Its copy heads hud.cpp's run of inline copies (fm7), so it's most
 // likely a header inline that hud.cpp used, not a function of this file.
 int IsInRange10To15(int n) // real name unknown: named from what it does; nothing calls it (was sub_588800)

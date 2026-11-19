@@ -3450,7 +3450,9 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
     }
 }
 
-// FAKEMATCH (#2915): EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
+// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. Both
+// sit in Frontend.cpp's run of header inline copies (fm7), so each is most likely a header inline this file used.
+// EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
 // invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
 void EmptyFrontendFunction1() // real name unknown: an empty function nothing calls (was sub_572D90)

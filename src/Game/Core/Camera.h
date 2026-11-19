@@ -404,7 +404,8 @@ public:
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
-    // FAKEMATCH (#2909): PC's empty stubs at 50e290-50e3d0, between CCam's members, as CCam members with their
+    // Was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
+    // PC's empty stubs at 50e290-50e3d0, between CCam's members, as CCam members with their
     // placeholder names and int32 parameters for their pops: nothing in the exe refers to them, so their names and
     // parameters are unknown, and some may be the DWARF members above that nothing defines (Process_Circle,
     // Process_Debug, ...), which would make these declarations a pad of their cost (n + 1 each, 59 in all). 50e3c0, the
