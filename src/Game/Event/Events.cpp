@@ -664,16 +664,14 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventGunShot &otherGunShotEvent = (const CEventGunShot &)otherEvent;
-        bool bIsPlayer;
-        if (m_pFiringEntity && m_pFiringEntity->GetIsTypePed())
-            bIsPlayer = ((CPed *)m_pFiringEntity)->IsPlayer();
-        else
-            bIsPlayer = false;
-        bool bIsOtherPlayer;
-        if (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetIsTypePed())
-            bIsOtherPlayer = ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer();
-        else
-            bIsOtherPlayer = false;
+        const bool bIsPlayer = (m_pFiringEntity && m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
+                                   ? ((CPed *)m_pFiringEntity)->IsPlayer()
+                                   : false;
+        const bool bIsOtherPlayer =
+            (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
+                ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
+                : false;
+        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -2405,16 +2403,11 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
     if (otherEvent.GetEventType() == GetEventType())
     {
         const CEventAcquaintancePed &otherAcquaintanceEvent = (const CEventAcquaintancePed &)otherEvent;
-        bool bIsPlayer;
-        if (m_pAcquaintancePed)
-            bIsPlayer = m_pAcquaintancePed->IsPlayer();
-        else
-            bIsPlayer = false;
-        bool bIsOtherPlayer;
-        if (otherAcquaintanceEvent.m_pAcquaintancePed)
-            bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer();
-        else
-            bIsOtherPlayer = false;
+        const bool bIsPlayer = m_pAcquaintancePed ? m_pAcquaintancePed->IsPlayer() : false;
+        const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
+                                        ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
+                                        : false;
+        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
