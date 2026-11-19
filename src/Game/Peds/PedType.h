@@ -57,7 +57,7 @@ enum ePedType
 
 class CAcquaintance
 {
-    uint32 m_nAcquaintances[5];
+    uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];
 public:
     CAcquaintance() { Initialise(); }
     CAcquaintance(const CAcquaintance &);
@@ -69,7 +69,7 @@ public:
     }
     void Initialise()
     {
-        for (int32 i = 0; i < 5; i++)
+        for (int32 i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
             m_nAcquaintances[i] = 0;
     }
     void SetAcquaintances(int32 AcquaintanceType, uint32 acquaintances);
@@ -80,12 +80,12 @@ public:
 private:
     void From(const CAcquaintance &src)
     {
-        for (int32 i = 0; i < 5; i++)
+        for (int32 i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
             m_nAcquaintances[i] = src.m_nAcquaintances[i];
     }
 };
 
-extern char *aPedTypeNames[32];
+extern char *aPedTypeNames[PEDTYPE_LAST_PEDTYPE];
 
 class CPedType
 {

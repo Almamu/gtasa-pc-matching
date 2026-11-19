@@ -67,13 +67,13 @@ class CPopCycle
 {
 public:
     static void Initialise();
-    static uint8 m_nMaxNumPeds[12][2][20];
-    static uint8 m_nMaxNumCars[12][2][20];
-    static uint8 m_nPercDealers[12][2][20];
-    static uint8 m_nPercGang[12][2][20];
-    static uint8 m_nPercCops[12][2][20];
-    static uint8 m_nPercOther[12][2][20];
-    static uint8 m_nPercTypeGroup[12][2][20][18];
+    static uint8 m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nMaxNumCars[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercDealers[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercGang[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercCops[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercOther[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercTypeGroup[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
     static Int32 m_nCurrentTimeIndex;
     static Int32 m_nCurrentTimeOfWeek;
     static Int32 m_nCurrentZoneType;
