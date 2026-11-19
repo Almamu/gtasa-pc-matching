@@ -162,7 +162,10 @@ void CCheat::DoCheats()
 
 void CCheat::ResetCheats()
 {
-    memset(m_aCheatsActive, 0, NUM_CHEATS);
+    for (int32 i = 0; i < NUM_CHEATS; i++)
+    {
+        m_aCheatsActive[i] = false;
+    }
 
     CWeather::ReleaseWeather();
 

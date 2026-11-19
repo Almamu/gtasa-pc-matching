@@ -165,7 +165,9 @@ void CAETwinLoopSoundEntity::SwapSounds()
 
 Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
 {
-    return CTimer::GetCurrentTimeInPauseMode() > m_SwapTime;
+    if (CTimer::GetCurrentTimeInPauseMode() > m_SwapTime)
+        return true;
+    return false;
 }
 
 // Android's if keeps StartPercent in a register: the original's frame and registers come from a conditional expression,

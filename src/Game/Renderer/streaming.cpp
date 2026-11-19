@@ -77,6 +77,14 @@ int32 CdStreamGetLastPosn();
 // defined in ClumpLoad.cpp
 void RpClumpGtaCancelStream();
 
+// libGTASA's DWARF names (population.h:44's and zones.h:56's anonymous enums, VehicleModelInfo.h:98's flag), as
+// Android's streaming.cpp spells them. File-local #defines: those headers are read by count-fragile units here and
+// elsewhere, and a #define adds no symbol (#3400)
+#define POP_WORLD_ZONE_DEFAULT 0
+#define POPRACE_B 1
+#define POPRACE_W 2
+#define VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY 0
+
 class CReplay
 {
 public:
@@ -3115,7 +3123,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
             int32 mask = 1 << i;
             if (ms_loadedGangs & mask)
             {
-                Int32 NumPedsInGroup = CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0);
+                Int32 NumPedsInGroup = CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, POP_WORLD_ZONE_DEFAULT);
                 Int32 OldInMemory1 = OldGangMemberToLoad % NumPedsInGroup;
                 Int32 OldInMemory2 = (OldGangMemberToLoad + 1) % NumPedsInGroup;
                 Int32 NewInMemory1 = CurrentGangMemberToLoad % NumPedsInGroup;
@@ -3126,13 +3134,16 @@ void CStreaming::StreamZoneModels(const CVector &posn)
                     if ((Index == OldInMemory1 || Index == OldInMemory2) &&
                         !(Index == NewInMemory1 || Index == NewInMemory2))
                     {
-                        SetModelIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0));
-                        SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0));
+                        SetModelIsDeletable(
+                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT));
+                        SetModelTxdIsDeletable(
+                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT));
                     }
                     else if ((Index == NewInMemory1 || Index == NewInMemory2) &&
                              !(Index == OldInMemory1 || Index == OldInMemory2))
-                        RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, 0),
-                                     STRFLAG_DONTDELETE);
+                        RequestModel(
+                            CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, Index, POP_WORLD_ZONE_DEFAULT),
+                            STRFLAG_DONTDELETE);
                 }
             }
         }
@@ -3175,22 +3186,27 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
             {
                 RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
                                                          CurrentGangMemberToLoad %
-                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0),
-                                                         0),
+                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS,
+                                                                                            POP_WORLD_ZONE_DEFAULT),
+                                                         POP_WORLD_ZONE_DEFAULT),
                              STRFLAG_FORCE_LOAD);
                 RequestModel(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS,
                                                          (CurrentGangMemberToLoad + 1) %
-                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0),
-                                                         0),
+                                                             CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS,
+                                                                                            POP_WORLD_ZONE_DEFAULT),
+                                                         POP_WORLD_ZONE_DEFAULT),
                              STRFLAG_FORCE_LOAD);
                 ms_loadedGangs |= mask;
             }
             else if (!(requiredGangs & mask) && (ms_loadedGangs & mask))
             {
-                for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, 0); C++)
+                for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(i + POPCYCLE_TYPEGROUPS, POP_WORLD_ZONE_DEFAULT);
+                     C++)
                 {
-                    SetModelIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, 0));
-                    SetModelTxdIsDeletable(CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, 0));
+                    SetModelIsDeletable(
+                        CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT));
+                    SetModelTxdIsDeletable(
+                        CPopulation::GetPedGroupPed(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT));
                 }
                 ms_loadedGangs &= ~mask;
             }
@@ -3339,7 +3355,7 @@ void CStreaming::RemoveCurrentZonesModels()
     {
         for (Int32 C = 0; C < 5; C++)
         {
-            if (!CPopulation::GetPedGroupPedIsEmpty(i + POPCYCLE_TYPEGROUPS, C, 0))
+            if (!CPopulation::GetPedGroupPedIsEmpty(i + POPCYCLE_TYPEGROUPS, C, POP_WORLD_ZONE_DEFAULT))
             {
                 SetModelIsDeletable(
                     CPopulation::m_PedGroups[CPopulation::m_TranslationArray[i + POPCYCLE_TYPEGROUPS][0]][C]);
@@ -3636,22 +3652,22 @@ void CStreaming::StreamVehiclesAndPeds()
             WhichDealer = 3;
         else if (CPopCycle::m_pCurrZoneInfo)
         {
-            if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & 1)
+            if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & POPRACE_B)
                 WhichDealer = 0;
-            else if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & 2)
+            else if (CPopCycle::m_pCurrZoneInfo->ZonePopulationRace & POPRACE_W)
                 WhichDealer = 1;
             else
                 WhichDealer = 2;
         }
     }
 
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, 0); C++)
+    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
     {
         if (C == WhichDealer)
-            RequestModel(CPopulation::GetPedGroupPed(28, C, 0), STRFLAG_DONTDELETE);
+            RequestModel(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT), STRFLAG_DONTDELETE);
         else
         {
-            SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, 0));
+            SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
         }
     }
 
@@ -3689,7 +3705,7 @@ void CStreaming::PossiblyStreamCarOutAfterCreation(Int32 MI)
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(MI);
 
-    if (pModelInfo->GetFlag(0))
+    if (pModelInfo->GetFlag(VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY))
     {
         if (CGeneral::GetRandomNumber() & 1)
             SetModelIsDeletable(MI);
@@ -3722,10 +3738,10 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     {
     case 0:
     {
-        Int32 IndexHusband = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(31, 0);
+        Int32 IndexHusband = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(31, POP_WORLD_ZONE_DEFAULT);
         Int32 IndexWife = IndexHusband + 3 - CGeneral::GetRandomNumberInRange(0, 6);
         IndexWife = MAX(0, IndexWife);
-        IndexWife = MIN(CPopulation::GetNumPedsInGroup(32, 0) - 1, IndexWife);
+        IndexWife = MIN(CPopulation::GetNumPedsInGroup(32, POP_WORLD_ZONE_DEFAULT) - 1, IndexWife);
         Int32 HusbandMI = CPopulation::GetPedGroupPed(31, IndexHusband, CPopulation::CurrentWorldZone);
         Int32 WifeMI = CPopulation::GetPedGroupPed(32, IndexWife, CPopulation::CurrentWorldZone);
 
@@ -3742,7 +3758,8 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     }
     case 1:
     {
-        Int32 IndexShopKeeper = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(29, 0);
+        Int32 IndexShopKeeper =
+            CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(29, POP_WORLD_ZONE_DEFAULT);
         Int32 ShopKeeperMI = CPopulation::GetPedGroupPed(29, IndexShopKeeper, CPopulation::CurrentWorldZone);
 
         ClearSlots(1);
@@ -3756,11 +3773,13 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     {
         ClearSlots(8);
 
-        Int32 RandomIndex = CGeneral::GetRandomNumberInRange(0, CPopulation::GetNumPedsInGroup(30, 0));
+        Int32 RandomIndex =
+            CGeneral::GetRandomNumberInRange(0, CPopulation::GetNumPedsInGroup(30, POP_WORLD_ZONE_DEFAULT));
         for (Int32 C = 0; C < 8; C++)
         {
             Int32 OfficeWorkerMI = CPopulation::GetPedGroupPed(
-                30, (RandomIndex + C) % CPopulation::GetNumPedsInGroup(30, 0), CPopulation::CurrentWorldZone);
+                30, (RandomIndex + C) % CPopulation::GetNumPedsInGroup(30, POP_WORLD_ZONE_DEFAULT),
+                CPopulation::CurrentWorldZone);
             RequestModel(OfficeWorkerMI, STRFLAG_FORCE_LOAD);
             ms_pedsLoaded[C] = OfficeWorkerMI;
             ms_numPedsLoaded++;

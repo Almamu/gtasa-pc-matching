@@ -441,7 +441,9 @@ bool CGarages::IsGarageOpen(Int16 NumGarage)
 
 bool CGarages::IsGarageClosed(Int16 NumGarage)
 {
-    if (aGarages[NumGarage].GetState() == CGarage::GSTATE_CLOSED)
+    CGarage *pGarage = &aGarages[NumGarage];
+
+    if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
     {
         return true;
     }

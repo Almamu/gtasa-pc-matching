@@ -364,7 +364,7 @@ AssocGroupId CClothes::GetDefaultPlayerMotionGroup()
     AssocGroupId groupId = GetPlayerMotionGroupToLoad();
     if (groupId == ANIM_PLAYER_PED || CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock() == NULL ||
         !CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock()->m_loaded)
-        return ANIM_PLAYER_PED;
+        groupId = ANIM_PLAYER_PED;
     return groupId;
 }
 
@@ -477,9 +477,9 @@ void TryTattoo(const char *pTex, const char *pTattoo)
     if (!strcmp(pTex, "-"))
         pTex = NULL;
     int32 tattoo = atoi(pTattoo);
-    if (tattoo >= 1 && tattoo <= 8)
-    {
-        pData->m_pClothes->SetTextureAndModel(pTex, NULL, tattoo + CLOTHES_TEX_TATTOOS1 - 1);
-        CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
-    }
+    if (tattoo < 1 || tattoo > 8)
+        return;
+
+    pData->m_pClothes->SetTextureAndModel(pTex, NULL, tattoo + CLOTHES_TEX_TATTOOS1 - 1);
+    CClothes::RebuildPlayer(CWorld::Players[0].pPed, false);
 }

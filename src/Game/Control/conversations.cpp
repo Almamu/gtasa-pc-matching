@@ -213,12 +213,14 @@ Int32 CConversations::FindFreeNodeSlot()
 
 void CConversations::EnableConversation(CPed *pPed, bool bEnable)
 {
-    FindConversationForPed(pPed)->m_bEnabled = bEnable;
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+    pConv->m_bEnabled = bEnable;
 }
 
 Int32 CConversations::GetConversationStatus(CPed *pPed)
 {
-    return FindConversationForPed(pPed)->m_Status;
+    CConversationForPed *pConv = FindConversationForPed(pPed);
+    return pConv->m_Status;
 }
 
 bool CConversations::IsConversationGoingOn()
