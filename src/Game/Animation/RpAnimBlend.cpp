@@ -40,13 +40,13 @@ RwFrame *RpAnimBlendFrameSetName(RwFrame *pFrame, char *pName)
 
 static void *AnimBlendClumpDestroy(void *object, RwInt32 offset, RwInt32 size)
 {
-    CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(object);
+    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(object);
 
     if (pAnimBlendClump)
     {
         RpAnimBlendClumpRemoveAllAssociations((RpClump *)object);
         delete pAnimBlendClump;
-        *RPANIMBLENDCLUMPDATA(object) = NULL;
+        RPANIMBLENDCLUMPDATAPTR(object) = NULL;
     }
 
     return object;
@@ -60,7 +60,7 @@ static void *AnimBlendClumpCreate(void *object, RwInt32 offset, RwInt32 size)
 
 void RpAnimBlendAllocateData(RpClump *pClump)
 {
-    *RPANIMBLENDCLUMPDATA(pClump) = new CAnimBlendClumpData;
+    RPANIMBLENDCLUMPDATAPTR(pClump) = new CAnimBlendClumpData;
 }
 
 static void *AnimBlendClumpCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size)

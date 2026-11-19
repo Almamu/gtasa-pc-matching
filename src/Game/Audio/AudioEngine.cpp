@@ -44,7 +44,7 @@ void CAudioEngine::Service()
 
     ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_WAKEUP_AMPLIFIER, 0.0f, 1.0f);
 
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    if (TIMER_NOT_PAUSED)
         ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
 
     TrackPlayTime = AEAudioHardware.GetTrackPlayTime();
@@ -71,7 +71,7 @@ void CAudioEngine::Service()
 
     m_CollisionAudioEntity.Service();
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
     {
         SetMusicFaderScalingFactor(1.0f);
         SetEffectsFaderScalingFactor(1.0f);

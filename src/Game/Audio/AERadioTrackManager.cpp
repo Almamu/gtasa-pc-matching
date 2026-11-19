@@ -315,7 +315,7 @@ void CAERadioTrackManager::RetuneRadio(Int8 Station)
     if (Station == RS_MP3 && !userTracksStuff.HasTracks())
         Station = RS_OFF;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
     {
         m_nRetuneStationID = Station;
         m_nRetuneTimeMs = CTimer::GetCurrentTimeInPauseMode();
@@ -1069,7 +1069,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
         m_nRadioStatus == RADIO_PLAYING)
     {
         // in a pause the radio plays on unless forced to stop
-        if (!((CTimer::m_UserPause || CTimer::m_CodePause) && !bForceStop))
+        if (!(TIMER_PAUSED && !bForceStop))
             m_nRadioStatus = RADIO_STOPPING;
 
         // Remember where the station was (time, track and its place in it) so that TrackRadioStation can carry on
@@ -1174,7 +1174,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
     m_bStationChangePending = false;
     m_bPlayRadioDuringPause = false;
 
-    if ((CTimer::m_UserPause || CTimer::m_CodePause) && !bForceStop)
+    if (TIMER_PAUSED && !bForceStop)
     {
         m_nRetuneStationID = -1;
         m_nRetuneTimeMs = 0;
@@ -1240,7 +1240,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
     char *pStationName;
 
     // PC tests the replay where Android tests the vehicle for a BMX or a train
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && FindPlayerVehicle() &&
+    if (TIMER_NOT_PAUSED && !TheCamera.m_WideScreenOn && FindPlayerVehicle() &&
         CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         if (m_bDisplayNewStationName && IsVehicleRadioActive())
@@ -1289,7 +1289,7 @@ void CAERadioTrackManager::UpdateRadioVolumes()
     CVector *pvMissionAudioPosition, vRelativeMissionAudioPosition;
 
     // paused with the radio playing on, it keeps the plain volume
-    if (!((CTimer::m_UserPause || CTimer::m_CodePause) && m_bPlayRadioDuringPause))
+    if (!(TIMER_PAUSED && m_bPlayRadioDuringPause))
     {
         if (CTimer::GetIsSlowMotionActive())
             fRadioVolume = -100.0f;
@@ -1503,7 +1503,7 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
 void CAERadioTrackManager::CheckForPause()
 {
     float fFrequencyScalingFactor;
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
     {
         fFrequencyScalingFactor = m_bPlayRadioDuringPause ? 1.0f : 0.0f;
         m_bPausedLastFrame = true;
@@ -1938,7 +1938,7 @@ void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float Bass
     if (Station >= NUM_RADIO_STATIONS)
         Station = RS_OFF;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
     {
         m_bPlayRadioDuringPause = true;
         if (IsRadioOn() && Station == m_ActiveSettings.StationID)
@@ -1950,7 +1950,7 @@ void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float Bass
 
     if (Station != RS_OFF && AudioEngine.IsAmbienceTrackActive())
     {
-        if (!(CTimer::m_UserPause || CTimer::m_CodePause) && AudioEngine.DoesAmbienceTrackOverrideRadio())
+        if (TIMER_NOT_PAUSED && AudioEngine.DoesAmbienceTrackOverrideRadio())
         {
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
             return;
@@ -2162,7 +2162,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
     m_ActiveSettings.TrackLengthMs = AEAudioHardware.GetTrackLengthMs();
     m_ActiveSettings.PlayingTrackID = AEAudioHardware.GetPlayingTrackID();
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
         CheckForStationRetuneDuringPause();
     else
     {

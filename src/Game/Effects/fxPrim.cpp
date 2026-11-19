@@ -5,6 +5,10 @@
 #include "fxManager.h"
 #include "fxUtils.h"
 
+// a matrix entry stored as a signed 16-bit fraction. libGTASA's rows put all of each `x / 32767.0f` (the load, the
+// conversion and the divide) at one column: a macro (#2777). real name unknown: named from what it does
+#define FX_DIV32767(x) ((x) / 32767.0f)
+
 FxPrimBP_c::FxPrimBP_c()
 {
     m_texturePtr = NULL;
@@ -60,21 +64,21 @@ void FxPrimBP_c::GetRWMatrix(RwMatrix *mat)
     }
     else
     {
-        mat->right.x = m_matVals_i16[0] / 32767.0f;
-        mat->right.y = m_matVals_i16[1] / 32767.0f;
-        mat->right.z = m_matVals_i16[2] / 32767.0f;
+        mat->right.x = FX_DIV32767(m_matVals_i16[0]);
+        mat->right.y = FX_DIV32767(m_matVals_i16[1]);
+        mat->right.z = FX_DIV32767(m_matVals_i16[2]);
 
-        mat->up.x = m_matVals_i16[3] / 32767.0f;
-        mat->up.y = m_matVals_i16[4] / 32767.0f;
-        mat->up.z = m_matVals_i16[5] / 32767.0f;
+        mat->up.x = FX_DIV32767(m_matVals_i16[3]);
+        mat->up.y = FX_DIV32767(m_matVals_i16[4]);
+        mat->up.z = FX_DIV32767(m_matVals_i16[5]);
 
-        mat->at.x = m_matVals_i16[6] / 32767.0f;
-        mat->at.y = m_matVals_i16[7] / 32767.0f;
-        mat->at.z = m_matVals_i16[8] / 32767.0f;
+        mat->at.x = FX_DIV32767(m_matVals_i16[6]);
+        mat->at.y = FX_DIV32767(m_matVals_i16[7]);
+        mat->at.z = FX_DIV32767(m_matVals_i16[8]);
 
-        mat->pos.x = m_matVals_i16[9] / 32767.0f;
-        mat->pos.y = m_matVals_i16[10] / 32767.0f;
-        mat->pos.z = m_matVals_i16[11] / 32767.0f;
+        mat->pos.x = FX_DIV32767(m_matVals_i16[9]);
+        mat->pos.y = FX_DIV32767(m_matVals_i16[10]);
+        mat->pos.z = FX_DIV32767(m_matVals_i16[11]);
     }
 }
 

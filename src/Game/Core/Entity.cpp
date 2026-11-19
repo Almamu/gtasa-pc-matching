@@ -272,7 +272,7 @@ void CEntity::SetupBigBuilding()
 
 void CEntity::ModifyMatrixForCrane()
 {
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    if (TIMER_NOT_PAUSED)
     {
         RwMatrix *pRwMatrix = GetRwMatrix();
         if (pRwMatrix)
@@ -1376,7 +1376,7 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 // PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
 void CEntity::ModifyMatrixForTreeInWind()
 {
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    if (TIMER_NOT_PAUSED)
     {
         RwMatrix *pRwMatrix = GetRwMatrix();
         if (!pRwMatrix)
@@ -1424,7 +1424,7 @@ void CEntity::ModifyMatrixForBannerInWind()
     UInt16 TabelEntry65536, TabelEntry32;
     UInt16 OffsetVal;
 
-    if (!CTimer::m_UserPause && !CTimer::m_CodePause)
+    if (TIMER_NOT_PAUSED)
     {
         OffsetVal = GetPosition().x + GetPosition().y;
         TabelEntry65536 = (OffsetVal << 10) + (CTimer::GetTimeInMilliseconds() << 4);

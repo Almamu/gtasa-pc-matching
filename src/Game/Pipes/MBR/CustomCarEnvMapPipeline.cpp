@@ -178,6 +178,12 @@ extern RwRGBA whiteColour;
     ((CustomEnvMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
 #define SPECMAPPIPEDATAPTRPTR(_material) \
     ((CustomSpecMapPipeMaterialData **)((uint8 *)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
+// a material's data itself. libGTASA's rows put all of a `*ENVMAPPIPEDATAPTRPTR(m)` read (the slot's address and its
+// load) at one column, the dereference's, where the two written out have a column each: a macro (#2777). real name
+// unknown: named after the slot's macro
+#define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))
+// the same for the specular map plugin's data
+#define SPECMAPPIPEDATAPTR(_material) (*SPECMAPPIPEDATAPTRPTR(_material))
 
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
@@ -952,7 +958,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     {
         RpMaterial *pMaterial = instancedData->material;
         uint32 passMask = CARFX_GET_PASS_CFG(pMaterial);
-        CustomEnvMapPipeMaterialData *pEnvMatData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+        CustomEnvMapPipeMaterialData *pEnvMatData = ENVMAPPIPEDATAPTR(pMaterial);
         bool bEnvMap1 = (passMask & CARFX_ENVMAP1_PASS_BIT) && !bNoExtraPasses;
         bool bEnvMap2 = (passMask & CARFX_ENVMAP2_PASS_BIT) && !bNoExtraPasses && IsGeometryFlagSet(geometryFlags, rpGEOMETRYTEXTURED2);
         bool bSpecMap;
@@ -966,7 +972,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
 
         if (bSpecMap && lighting)
         {
-            CustomSpecMapPipeMaterialData *pSpecMatData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
+            CustomSpecMapPipeMaterialData *pSpecMatData = SPECMAPPIPEDATAPTR(pMaterial);
 
             RwD3D9SetLight(1, specularLight);
             RwD3D9EnableLight(1, TRUE);
@@ -1250,7 +1256,7 @@ void CCustomCarEnvMapPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture 
 
 RwTexture *CCustomCarEnvMapPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
@@ -1269,7 +1275,7 @@ void CCustomCarEnvMapPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envSca
 
 float CCustomCarEnvMapPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1278,7 +1284,7 @@ float CCustomCarEnvMapPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
 
 float CCustomCarEnvMapPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1297,7 +1303,7 @@ void CCustomCarEnvMapPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float env
 
 float CCustomCarEnvMapPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1306,7 +1312,7 @@ float CCustomCarEnvMapPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
 
 float CCustomCarEnvMapPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1322,7 +1328,7 @@ void CCustomCarEnvMapPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float en
 
 float CCustomCarEnvMapPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = *ENVMAPPIPEDATAPTRPTR(pMaterial);
+    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1331,7 +1337,7 @@ float CCustomCarEnvMapPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
 
 void CCustomCarEnvMapPipeline::SetFxSpecTexture(RpMaterial *pMaterial, RwTexture *customTexture)
 {
-    CustomSpecMapPipeMaterialData *pData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
+    CustomSpecMapPipeMaterialData *pData = SPECMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return;
 
@@ -1357,7 +1363,7 @@ void CCustomCarEnvMapPipeline::SetFxSpecTexture(RpMaterial *pMaterial, RwTexture
 
 RwTexture *CCustomCarEnvMapPipeline::GetFxSpecTexture(RpMaterial *pMaterial)
 {
-    CustomSpecMapPipeMaterialData *pData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
+    CustomSpecMapPipeMaterialData *pData = SPECMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
@@ -1366,14 +1372,14 @@ RwTexture *CCustomCarEnvMapPipeline::GetFxSpecTexture(RpMaterial *pMaterial)
 
 void CCustomCarEnvMapPipeline::SetFxSpecSpecularity(RpMaterial *pMaterial, float specularity)
 {
-    CustomSpecMapPipeMaterialData *pData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
+    CustomSpecMapPipeMaterialData *pData = SPECMAPPIPEDATAPTR(pMaterial);
     if (pData)
         pData->fSpecularity = specularity;
 }
 
 float CCustomCarEnvMapPipeline::GetFxSpecSpecularity(RpMaterial *pMaterial)
 {
-    CustomSpecMapPipeMaterialData *pData = *SPECMAPPIPEDATAPTRPTR(pMaterial);
+    CustomSpecMapPipeMaterialData *pData = SPECMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -1695,7 +1701,7 @@ void *CCustomCarEnvMapPipeline::pluginSpecMatDestructorCB(void *object, int offs
 void *CCustomCarEnvMapPipeline::pluginSpecMatCopyConstructorCB(void *dstObject, const void *srcObject,
                                                                int offsetInObject, int sizeInObject)
 {
-    CustomSpecMapPipeMaterialData *pSrcData = *SPECMAPPIPEDATAPTRPTR(srcObject);
+    CustomSpecMapPipeMaterialData *pSrcData = SPECMAPPIPEDATAPTR(srcObject);
     CustomSpecMapPipeMaterialData **ppDstData = SPECMAPPIPEDATAPTRPTR(dstObject);
     CustomSpecMapPipeMaterialData *pDstData = *ppDstData;
 
@@ -1752,7 +1758,7 @@ RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamReadCB(RwStream *pStream,
 RwStream *CCustomCarEnvMapPipeline::pluginSpecMatStreamWriteCB(RwStream *pStream, RwInt32 len, const void *pData,
                                                                RwInt32 offset, RwInt32 size)
 {
-    CustomSpecMapPipeMaterialData *pExtData = *SPECMAPPIPEDATAPTRPTR(pData);
+    CustomSpecMapPipeMaterialData *pExtData = SPECMAPPIPEDATAPTR(pData);
     CustomSpecMapPipeMaterialDiskData diskData = {0.0f};
 
     if (pExtData)

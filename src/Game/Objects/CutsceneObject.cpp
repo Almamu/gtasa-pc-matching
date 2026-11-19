@@ -77,8 +77,8 @@ void CCutsceneObject::SetModelIndex(uint32 index)
     if (RwObjectGetType(m_pRwObject) == rpCLUMP)
     {
         RpAnimBlendClumpInit((RpClump *)m_pRwObject);
-        (*RPANIMBLENDCLUMPDATA(m_pRwObject))->SetVelocityPtr((float *)&m_vecMoveSpeed);
-        (*RPANIMBLENDCLUMPDATA(m_pRwObject))->SetExtract3dVelocity(true);
+        RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetVelocityPtr((float *)&m_vecMoveSpeed);
+        RPANIMBLENDCLUMPDATAPTR(m_pRwObject)->SetExtract3dVelocity(true);
 
         FixCutsceneVehiclePipe(index, (RpClump *)m_pRwObject);
     }
@@ -159,7 +159,7 @@ void CCutsceneObject::PreRender()
             if (IsClumpSkinned(pClump))
             {
                 RpAtomic *pAtomic = GetFirstAtomic(pClump);
-                CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
+                CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
                 RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
                 pGeom->morphTarget->boundingSphere.center = pAnimBlendClump->GetFrameDataArray()->pStdKeyFrame->t;
             }
