@@ -191,21 +191,25 @@ void CPlantMgr::UpdateAmbientColor()
 float CPlantMgr::CalculateWindBending()
 {
     static uint32 RandomSeed = CGeneral::GetRandomNumber();
+    float bending;
 
     if (CWeather::Wind < 0.5f)
     {
         if (CWeather::Wind < 0.2f)
-            return CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * (6.28f / 4096.0f)) * 0.005f;
-
-        return CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * (6.28f / 4096.0f)) * 0.008f;
+            bending = 0.005f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * (6.28f / 4096.0f));
+        else
+            bending = 0.008f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 4095) * (6.28f / 4096.0f));
+    }
+    else
+    {
+        uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() * 8 + RandomSeed) & 0xFFFF);
+        uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
+        float Inter = (TabelEntry65536 & 4095) / 4096.0f;
+        float WindValue = 1.0f + (1.0f - Inter) * WindTabel[TabelEntry16] + Inter * WindTabel[(TabelEntry16 + 1) & 15];
+        bending = WindValue * 0.015f * CWeather::Wind;
     }
 
-    uint32 TabelEntry65536 = ((CTimer::GetTimeInMilliseconds() * 8 + RandomSeed) & 0xFFFF);
-    uint32 TabelEntry16 = (TabelEntry65536 >> 12) & 15;
-    float Inter = (TabelEntry65536 & 4095) / 4096.0f;
-    float WindValue = WindTabel[TabelEntry16] * (1.0f - Inter) + WindTabel[(TabelEntry16 + 1) & 15] * Inter + 1.0f;
-
-    return WindValue * CWeather::Wind * 0.015f;
+    return bending;
 }
 
 static bool _IsLocTriVisible(CPlantLocTri *pLocTri)

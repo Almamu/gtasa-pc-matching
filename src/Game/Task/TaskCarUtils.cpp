@@ -1003,7 +1003,8 @@ void CCarEnterExit::QuitEnteringCar(CPed *pPed, CVehicle *pVehicle, const int iT
     RemoveGetInAnims(*pPed);
     pPed->RestartNonPartialAnims();
 
-    if (!RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE))
+    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE);
+    if (!pAnim)
         CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
 
     if (bCarJacker)
