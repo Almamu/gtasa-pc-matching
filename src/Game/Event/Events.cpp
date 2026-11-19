@@ -155,7 +155,7 @@ void CInformFriendsEventQueue::Init()
 
 bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
 {
-    int iFreeSlot = -1;
+    int iEmptySlot = -1;
     for (int i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informFriendsEvents[i].m_pPedToInform == pPedToInform)
@@ -163,12 +163,12 @@ bool CInformFriendsEventQueue::Add(CPed *pPedToInform, CEvent *pEvent)
             if (pEvent->GetEventType() == ms_informFriendsEvents[i].m_pEvent->GetEventType())
                 return false;
         }
-        else if (iFreeSlot == -1 && !ms_informFriendsEvents[i].m_pEvent)
-            iFreeSlot = i;
+        else if (iEmptySlot == -1 && !ms_informFriendsEvents[i].m_pEvent)
+            iEmptySlot = i;
     }
-    if (iFreeSlot != -1)
+    if (iEmptySlot != -1)
     {
-        ms_informFriendsEvents[iFreeSlot].Set(pPedToInform, pEvent,
+        ms_informFriendsEvents[iEmptySlot].Set(pPedToInform, pEvent,
                                               CGeneral::GetRandomNumberInRange(MIN_INFORM_TIME, MAX_INFORM_TIME));
         return true;
     }
@@ -269,7 +269,7 @@ void CInformGroupEventQueue::Init()
 // at line 0 with one copy or two (audit2). Its line spacing (test 475, next row 479) fits Android's early return.
 bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent)
 {
-    int iFreeSlot = -1;
+    int iEmptySlot = -1;
     for (int i = 0; i < MAX_QUEUE_SIZE; i++)
     {
         if (ms_informGroupEvents[i].m_pPedWhoInformed == pPedWhoInformed)
@@ -277,10 +277,10 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
             if (pEvent->GetEventType() == ms_informGroupEvents[i].m_pEvent->GetEventType())
                 return false;
         }
-        else if (iFreeSlot == -1 && !ms_informGroupEvents[i].m_pEvent)
-            iFreeSlot = i;
+        else if (iEmptySlot == -1 && !ms_informGroupEvents[i].m_pEvent)
+            iEmptySlot = i;
     }
-    if (iFreeSlot != -1)
+    if (iEmptySlot != -1)
     {
         int iTime = 0;
         if (pEvent->GetEventType() == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
@@ -302,7 +302,7 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
             else
                 iTime = 0;
         }
-        ms_informGroupEvents[iFreeSlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
+        ms_informGroupEvents[iEmptySlot].Set(pPedWhoInformed, pPedGroup, pEvent, iTime);
         return true;
     }
     return false;
@@ -391,9 +391,9 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
             m_iTaskType = CTaskTypes::TASK_NONE;
         if (m_iTaskType == CTaskTypes::TASK_NONE && pMembership->GetLeader() && pMembership->GetLeader()->IsPlayer())
         {
-            CPed *pLeader = pMembership->GetLeader();
-            int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pLeader);
-            bool bInVehicle = pLeader->m_nPedFlags.bInVehicle;
+            pPed = pMembership->GetLeader();
+            int iEventSourceType = CEventSource::ComputeEventSourceType(*this, *pPed);
+            bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
             const int iTaskTypeToAvoid1 = CTaskTypes::TASK_SIMPLE_INFORM_GROUP;
             const int iTaskTypeToAvoid2 = CTaskTypes::TASK_SIMPLE_INFORM_RESPECTED_FRIENDS;
             const int iTaskTypeToAvoid3 = CTaskTypes::TASK_SIMPLE_LOOK_AT_ENTITY_OR_COORD;
@@ -412,14 +412,14 @@ bool CEventEditableResponse::WillRespond() const
 
 bool CEventEditableResponse::InformGroup(CPed *pPed) const
 {
-    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-    if (pPedGroup)
+    CPedGroup *pGroup = CPedGroups::GetPedsGroup(pPed);
+    if (pGroup)
     {
-        CEventEditableResponse *pClone = (CEventEditableResponse *)Clone();
-        pClone->m_iTaskType = CTaskTypes::TASK_NONE;
-        pClone->m_bWitnessedFirstHand = false;
-        if (!CInformGroupEventQueue::Add(pPed, pPedGroup, pClone))
-            delete pClone;
+        CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+        pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+        pCopy->m_bWitnessedFirstHand = false;
+        if (!CInformGroupEventQueue::Add(pPed, pGroup, pCopy))
+            delete pCopy;
         return true;
     }
     return false;
@@ -504,22 +504,22 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
         CPed *pDriver = pVehicle->pDriver;
         if (pDriver && pDriver != pPed)
         {
-            CEventEditableResponse *pClone = (CEventEditableResponse *)Clone();
-            pClone->m_iTaskType = CTaskTypes::TASK_NONE;
-            pClone->m_bWitnessedFirstHand = false;
-            pDriver->GetPedIntelligence()->AddEvent(*pClone, false);
-            delete pClone;
+            CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+            pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+            pCopy->m_bWitnessedFirstHand = false;
+            pDriver->GetPedIntelligence()->AddEvent(*pCopy, false);
+            delete pCopy;
         }
         for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
         {
             CPed *pPassenger = pVehicle->pPassengers[i];
             if (pPassenger && pPassenger != pPed)
             {
-                CEventEditableResponse *pClone = (CEventEditableResponse *)Clone();
-                pClone->m_iTaskType = CTaskTypes::TASK_NONE;
-                pClone->m_bWitnessedFirstHand = false;
-                pPassenger->GetPedIntelligence()->AddEvent(*pClone, false);
-                delete pClone;
+                CEventEditableResponse *pCopy = (CEventEditableResponse *)Clone();
+                pCopy->m_iTaskType = CTaskTypes::TASK_NONE;
+                pCopy->m_bWitnessedFirstHand = false;
+                pPassenger->GetPedIntelligence()->AddEvent(*pCopy, false);
+                delete pCopy;
             }
         }
     }
@@ -528,14 +528,15 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed *pPed) const
 
 bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
 {
-    CEntity *pSource = GetSourceEntity();
-    if (pSource)
+    CEntity *pSourceEntity = GetSourceEntity();
+    if (pSourceEntity)
     {
-        if (pSource->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
-                                false);
+        if (pSourceEntity->GetIsTypePed())
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, BONETAG_HEAD, NULL, true, 0.25f,
+                                500, 3, false);
         else
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, -1, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, -1, NULL, true, 0.25f, 500, 3,
+                                false);
     }
     return true;
 }
@@ -1130,10 +1131,10 @@ CEventDamage::CEventDamage(const CEventDamage &src)
 
 CEvent *CEventDamage::CloneEditable() const
 {
-    CEventDamage *pClone = new CEventDamage(*this);
-    pClone->m_nAnimId = m_nAnimId;
-    pClone->m_bStealthMode = m_bStealthMode;
-    return pClone;
+    CEventDamage *pEvent = new CEventDamage(*this);
+    pEvent->m_nAnimId = m_nAnimId;
+    pEvent->m_bStealthMode = m_bStealthMode;
+    return pEvent;
 }
 
 CEventDamage &CEventDamage::operator=(const CEventDamage &src)
@@ -1165,10 +1166,9 @@ void CEventDamage::From(const CEventDamage &src)
 
 CEntity *CEventDamage::GetSourceEntity() const
 {
-    CEntity *pSource = m_pInflictor;
-    if (pSource && pSource->GetIsTypeVehicle() && ((CVehicle *)pSource)->pDriver)
-        pSource = ((CVehicle *)pSource)->pDriver;
-    return pSource;
+    if (m_pInflictor && m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver)
+        return ((CVehicle *)m_pInflictor)->pDriver;
+    return m_pInflictor;
 }
 
 bool CEventDamage::IsCriminalEvent() const
@@ -2885,16 +2885,16 @@ CEventScriptCommand::~CEventScriptCommand()
 
 CEvent *CEventScriptCommand::Clone() const
 {
-    CTask *pTask = CloneScriptTask();
-    return new CEventScriptCommand(m_iTaskPriority, pTask, m_bAcceptWhenDead);
+    CTask *p = CloneScriptTask();
+    return new CEventScriptCommand(m_iTaskPriority, p, m_bAcceptWhenDead);
 }
 
 CTask *CEventScriptCommand::CloneScriptTask() const
 {
-    CTask *pTask = NULL;
+    CTask *p = NULL;
     if (m_pTask)
-        pTask = m_pTask->Clone();
-    return pTask;
+        p = m_pTask->Clone();
+    return p;
 }
 
 bool CEventScriptCommand::IsValid(CPed *pPed) const
@@ -3281,10 +3281,9 @@ CEventVehicleDamage::~CEventVehicleDamage()
 
 CEntity *CEventVehicleDamage::GetSourceEntity() const
 {
-    CEntity *pSource = m_pInflictor;
-    if (pSource && pSource->GetIsTypeVehicle() && ((CVehicle *)pSource)->pDriver)
-        pSource = ((CVehicle *)pSource)->pDriver;
-    return pSource;
+    if (m_pInflictor && m_pInflictor->GetIsTypeVehicle() && ((CVehicle *)m_pInflictor)->pDriver)
+        return ((CVehicle *)m_pInflictor)->pDriver;
+    return m_pInflictor;
 }
 
 bool CEventVehicleDamage::IsCriminalEvent() const

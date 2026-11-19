@@ -59,9 +59,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             pSound->SetPosition(mFireMatrix.pos);
         }
 
-        tAudioEvent AudioEvent = pSound->GetAudioEvent();
-
-        if (AudioEvent == 1)
+        if (pSound->GetAudioEvent() == 1)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume < pSound->GetClientVariable())
@@ -69,7 +67,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else
                 pSound->SetAudioEvent(2);
         }
-        else if (AudioEvent == 2)
+        else if (pSound->GetAudioEvent() == 2)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > -30.0f)
@@ -77,12 +75,12 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else
                 pSound->StopSoundAndForget();
         }
-        else if (AudioEvent == 4)
+        else if (pSound->GetAudioEvent() == 4)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
                 pSound->SetEmittedVolume(-100.0f);
         }
-        else if (AudioEvent == 3)
+        else if (pSound->GetAudioEvent() == 3)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
             {
