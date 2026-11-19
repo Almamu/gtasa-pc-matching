@@ -230,22 +230,19 @@ void CInformGroupEvent::Process()
 {
     if (!m_pPedWhoInformed)
         Flush();
-    else
+    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
     {
-        if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPedWhoInformed);
+        if (pPedGroup)
         {
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPedWhoInformed);
-            if (pPedGroup)
+            const int iGroupID = CPedGroups::GetGroupId(pPedGroup);
+            if (iGroupID >= 0 && CPedGroups::ms_activeGroups[iGroupID])
             {
-                int iGroupId = CPedGroups::GetGroupId(pPedGroup);
-                if (iGroupId >= 0 && CPedGroups::ms_activeGroups[iGroupId])
-                {
-                    CEventGroupEvent event(m_pPedWhoInformed, m_pEvent->Clone());
-                    pPedGroup->GetGroupIntelligence()->AddEvent(event);
-                }
+                CEventGroupEvent groupEvent(m_pPedWhoInformed, m_pEvent->Clone());
+                pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
             }
-            Flush();
         }
+        Flush();
     }
 }
 

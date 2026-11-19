@@ -388,7 +388,8 @@ bool CGangWars::PedStreamedInForThisGang(Int32 Gang)
 {
     for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(Gang + POPCYCLE_TYPEGROUPS, 0); C++)
     {
-        if (CStreaming::HasModelLoaded(CPopulation::GetPedGroupPed(Gang + POPCYCLE_TYPEGROUPS, C, 0)))
+        Int32 MI = CPopulation::GetPedGroupPed(Gang + POPCYCLE_TYPEGROUPS, C, 0);
+        if (CStreaming::HasModelLoaded(MI))
             return true;
     }
     return false;

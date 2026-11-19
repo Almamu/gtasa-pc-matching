@@ -417,7 +417,8 @@ void CEventHandler::ComputeCopCarBeingStolenResponse(CEvent *pEvent, CTask *pTas
         m_pTaskEventResponse = new CTaskComplexLeaveCar(pVehicle, 0, 0, true, false);
         if (pCriminal->IsPlayer())
         {
-            ((CPlayerPed *)pCriminal)->GetPlayerWanted()->SetWantedLevelNoDrop(1);
+            CPlayerPed *pPlayerPed = (CPlayerPed *)pCriminal;
+            pPlayerPed->GetPlayerWanted()->SetWantedLevelNoDrop(1);
         }
     }
 }
