@@ -905,7 +905,8 @@ void CTimeCycle::Update()
     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
 }
 
-// FAKEMATCH (#2914): ReturnFloat is written as a free function with an invented name: nothing in the
+// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
+// ReturnFloat is written as a free function with an invented name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
 {

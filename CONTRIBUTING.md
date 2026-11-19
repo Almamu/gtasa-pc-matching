@@ -18,6 +18,11 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   [docs/decompiling.md](docs/decompiling.md#workarounds) has the rest. It's fine to merge: the function counts as matching,
   and the issue keeps the debt visible.
 - **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has one. Where none is known, give it a name that fits, in the code's existing conventions, based on what the code does with it, and mark it with a comment such as `// real name unknown: named from its use in CFoo::Bar (was unk_8a1234)`, keeping the old address. A real name always replaces an invented one when it turns up (#3299).
+- **Class membership needs no tag.** A function written as a member of the class whose fields it uses stays a member,
+  with no FAKEMATCH tag or issue, unless Android says otherwise or there's strong evidence of another arrangement:
+  membership can't be validated either way (maintainer, #3296 item 1).
+- **One-column macros need no tag.** An expression libGTASA's line table puts on one column may be written as a macro
+  without a FAKEMATCH tag, as long as the macro's name follows the naming rule above (maintainer, #3296 item 9).
 
 ## Claiming work
 

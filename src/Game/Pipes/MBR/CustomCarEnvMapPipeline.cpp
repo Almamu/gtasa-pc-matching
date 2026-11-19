@@ -107,49 +107,23 @@ struct IDirect3DVertexBuffer9
     ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
 #define D3DRS_SPECULARENABLE 29
-#define D3DRS_AMBIENT 139
-#define D3DRS_COLORVERTEX 141
 #define D3DRS_LOCALVIEWER 142
 #define D3DRS_SPECULARMATERIALSOURCE 146
-#define D3DRS_AMBIENTMATERIALSOURCE 147
-#define D3DRS_EMISSIVEMATERIALSOURCE 148
 
 #define D3DMCS_MATERIAL 0
-#define D3DMCS_COLOR1 1
 
 #define D3DTS_TEXTURE1 17
 
 #define D3DTOP_BLENDFACTORALPHA 14
-#define D3DTOP_MODULATE 4
-#define D3DTA_DIFFUSE 0x00000000
 
 #define D3DTTFF_COUNT2 2
 #define D3DTTFF_COUNT3 3
 #define D3DTTFF_PROJECTED 256
 
-typedef struct _D3DCOLORVALUE
-{
-    float r;
-    float g;
-    float b;
-    float a;
-} D3DCOLORVALUE;
-
-typedef struct _D3DMATERIAL9
-{
-    D3DCOLORVALUE Diffuse;
-    D3DCOLORVALUE Ambient;
-    D3DCOLORVALUE Specular;
-    D3DCOLORVALUE Emissive;
-    float Power;
-} D3DMATERIAL9;
-
 // RenderWare's D3D9 driver; not in the SDK's headers
 extern "C" void _rwD3D9RenderStateVertexAlphaEnable(RwBool enable);
 extern "C" RwBool RwD3D9SetLight(RwInt32 index, const void *light);
 extern "C" RwBool RwD3D9EnableLight(RwInt32 index, RwBool enable);
-extern "C" RwBool RwD3D9SetMaterial(const void *material);
-extern "C" RwRGBAReal AmbientSaturated;
 
 class CVisibilityPlugins
 {
@@ -166,12 +140,6 @@ RwBool IsEnvirinmentMappingSupprted();
 extern uint8 specularLight[0x68];
 extern RwReal matrix2[4][4];
 extern RwReal matrix[4][4];
-
-// 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface RestoreSurfaceProperties puts back
-extern D3DMATERIAL9 material;
-extern RwSurfaceProperties surfaceProps;
-// real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
-extern RwRGBA whiteColour;
 
 // names ours, not the original's (unconfirmed): a material's or atomic's slot in the plugins
 #define ENVMAPPIPEDATAPTRPTR(_material) \
@@ -662,172 +630,12 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
     return true;
 }
 
-extern "C" void _rwD3D9SetPixelShader(void *shader);
-extern "C" void _rwD3D9SetVertexShader(void *shader);
-extern "C" void _rwD3D9DrawIndexedPrimitive(RwUInt32 primitiveType, RwInt32 baseVertexIndex, RwUInt32 minVertexIndex,
-                                            RwUInt32 numVertices, RwUInt32 startIndex, RwUInt32 primitiveCount);
-extern "C" void _rwD3D9DrawPrimitive(RwUInt32 primitiveType, RwUInt32 startVertex, RwUInt32 primitiveCount);
+// 0x5DA790 and 0x5DAAC0, in CustomPipelinesCommon.cpp with the two render helpers (CustomCarEnvMapPipeline.h)
+RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags,
+                                        float fSpecular, float fPower);
+void RestoreSurfaceProperties();
 
-// FAKEMATCH (#3021): a stand-in for these four helpers' own source file. The original calls D3D9RenderNotLit and
-// RestoreSurfaceProperties from CustomPipeRenderCB (5da640, 5daac0), where cl 13 inlines both if it can see them (weighted 57 and 20
-// against the 74 limit), and has them after CustomPipeAtomicSetup, where cl would have put them ahead of their caller.
-// Which unit they belong in isn't known, so they stay here, kept out of the inliner's reach.
-#pragma auto_inline(off)
-void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
-{
-    _rwD3D9SetPixelShader(NULL);
-    _rwD3D9SetVertexShader(instancedData->vertexShader);
-
-    if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
-                                    instancedData->startIndex, instancedData->numPrimitives);
-    else
-        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
-}
-
-// PreLit ends with NotLit's statements written out: by cl 13's inliner model (#2452) a call to NotLit here has
-// weight 77 at f = 1, over the 74 limit, and lowering its cost would inline the render callback's call too (#837)
-void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
-                      RwTexture *texture)
-{
-    if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
-    {
-        RwD3D9SetTexture(texture, 0);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-    }
-    else
-    {
-        RwD3D9SetTexture(NULL, 0);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-    }
-
-
-    _rwD3D9SetPixelShader(NULL);
-    _rwD3D9SetVertexShader(instancedData->vertexShader);
-
-    if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
-                                    instancedData->startIndex, instancedData->numPrimitives);
-    else
-        _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
-}
-
-// 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
-// RwD3D9SetSurfaceProperties does it. Not in Android's source, so its name is invented
-// real name unknown: named from what it does, after RwD3D9SetSurfaceProperties (was sub_5da790)
-RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
-                  float fPower)
-{
-    material.Specular.b = fSpecular;
-    material.Specular.g = fSpecular;
-    material.Specular.r = fSpecular;
-    material.Power = fPower;
-
-    flags &= rxGEOMETRY_MODULATE | rxGEOMETRY_PRELIT;
-
-    if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32 *)pColor != 0xFFFFFFFF)
-    {
-        float fDiffuse = pSurfaceProps->diffuse * (1.0f / 255.0f);
-        material.Diffuse.r = pColor->red * fDiffuse;
-        material.Diffuse.g = pColor->green * fDiffuse;
-        material.Diffuse.b = pColor->blue * fDiffuse;
-        material.Diffuse.a = pColor->alpha * (1.0f / 255.0f);
-
-        float fAmbient = pSurfaceProps->ambient * (1.0f / 255.0f);
-
-        if (flags & rxGEOMETRY_PRELIT)
-        {
-            RwD3D9SetRenderState(D3DRS_AMBIENT, D3DCOLOR_ARGB(pColor->alpha, pColor->red, pColor->green, pColor->blue));
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
-            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_COLOR1);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-
-            material.Ambient.r = 0.0f;
-            material.Ambient.g = 0.0f;
-            material.Ambient.b = 0.0f;
-
-            material.Emissive.r = pColor->red * AmbientSaturated.red * fAmbient;
-            material.Emissive.g = pColor->green * AmbientSaturated.green * fAmbient;
-            material.Emissive.b = pColor->blue * AmbientSaturated.blue * fAmbient;
-        }
-        else
-        {
-            RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
-            RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-
-            material.Ambient.r = pColor->red * AmbientSaturated.red * fAmbient;
-            material.Ambient.g = pColor->green * AmbientSaturated.green * fAmbient;
-            material.Ambient.b = pColor->blue * AmbientSaturated.blue * fAmbient;
-
-            material.Emissive.r = 0.0f;
-            material.Emissive.g = 0.0f;
-            material.Emissive.b = 0.0f;
-        }
-    }
-    else
-    {
-        float fDiffuse = pSurfaceProps->diffuse;
-        material.Diffuse.r = fDiffuse;
-        material.Diffuse.g = fDiffuse;
-        material.Diffuse.b = fDiffuse;
-        material.Diffuse.a = 1.0f;
-
-        RwD3D9SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
-        RwD3D9SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-
-        if (flags & rxGEOMETRY_PRELIT)
-        {
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, TRUE);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
-        }
-        else
-        {
-            RwD3D9SetRenderState(D3DRS_COLORVERTEX, FALSE);
-            RwD3D9SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-
-            material.Emissive.r = 0.0f;
-            material.Emissive.g = 0.0f;
-            material.Emissive.b = 0.0f;
-        }
-
-        if (pSurfaceProps->ambient != 1.0f)
-        {
-            material.Ambient.r = AmbientSaturated.red * pSurfaceProps->ambient;
-            material.Ambient.g = AmbientSaturated.green * pSurfaceProps->ambient;
-            material.Ambient.b = AmbientSaturated.blue * pSurfaceProps->ambient;
-        }
-        else
-        {
-            material.Ambient.r = AmbientSaturated.red;
-            material.Ambient.g = AmbientSaturated.green;
-            material.Ambient.b = AmbientSaturated.blue;
-        }
-    }
-
-    RwD3D9SetMaterial(&material);
-
-    return TRUE;
-}
-
-// 0x5DAAC0: not in Android's source, so its name is invented
-void RestoreSurfaceProperties() // real name unknown: named from what it does (was sub_5daac0)
-{
-    RwD3D9SetSurfaceProperties(&surfaceProps, &whiteColour, rxGEOMETRY_MODULATE >> 1);
-}
-
-// FAKEMATCH (#3021): the end of the four helpers' stand-in
-#pragma auto_inline(on)
-// FAKEMATCH (#3021): an invented helper (libGTASA's DWARF has no such function; Android tests geometry flags in place).
+// FAKEMATCH (#3470): an invented helper (libGTASA's DWARF has no such function; Android tests geometry flags in place).
 // bEnvMap2's test written in place, `(geometryFlags & rpGEOMETRYTEXTURED2)` with or without `!= 0`, is 951 bytes off
 // from +f3 (0x673 against 0x680): only the helper's inlined parameter gives the original's code (inl, 2026-11-18)
 inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
@@ -910,7 +718,10 @@ inline bool IsGeometryFlagSet(RwUInt32 flags, RwUInt32 flag)
 // the last 3 were the colour's byte copy, and they come from the same cause: when cl 13 has compiled SetSurfacePropertiesWithSpecular in this
 // unit it knows `&color` doesn't escape, so the scheduler gives the four stores no edge to the loads through the
 // material and hoists each load above the store before it. A declaration-only callee (or a dead `if (0)` call to one,
-// which is what's tagged) makes `color` escaped, and each byte is stored before the next is loaded, as the original has.
+// which is what was tagged) makes `color` escaped, and each byte is stored before the next is loaded, as the original has.
+// (fm9, 2026-11-19) The four helpers are CustomPipelinesCommon.cpp's: libGTASA has a code-less CU of that name in
+// Pipes/MBR between CustomCarEnvMapPipeline.cpp and PC_GrassRenderer.cpp, where the original has their code and data.
+// With them there, this file sees only their declarations, and both probes are gone.
 void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
     RxD3D9ResEntryHeader *resEntryHeader;
@@ -1102,15 +913,6 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
                     break;
                 }
 
-                // FAKEMATCH (#3021): a stand-in for SetSurfacePropertiesWithSpecular being out of cl's sight. When cl 13 has compiled the
-                // callee, it knows the colour's address doesn't escape, so the copy above isn't ordered against the
-                // loads through the material and its byte loads are scheduled ahead of the stores; here, as in the
-                // original, each byte is stored before the next is loaded (#2712's escape, no code)
-                if (0)
-                {
-                    extern void EscapeColour(const RwRGBA *);
-                    EscapeColour(&color);
-                }
                 SetSurfacePropertiesWithSpecular(&instancedData->material->surfaceProps, &color, flags, fSpecular, fPower);
             }
 

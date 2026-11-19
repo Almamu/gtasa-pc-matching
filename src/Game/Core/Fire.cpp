@@ -1061,7 +1061,8 @@ void CFireManager::Update()
     }
 }
 
-// FAKEMATCH (#2910): ReturnFloatMax is written as a free function with an invented name: nothing in the exe
+// PC-only stub with no name or use in any source (was FAKEMATCH #2910; closed as unimprovable, maintainer 2026-11-19)
+// ReturnFloatMax is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
 {

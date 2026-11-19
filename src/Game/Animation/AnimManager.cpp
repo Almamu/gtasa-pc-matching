@@ -1106,7 +1106,8 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode)
     return nBoneTag;
 }
 
-// FAKEMATCH (#2908): AnimManagerReturnZero is written as a free function with an invented name: nothing
+// PC-only stub with no name or use in any source (was FAKEMATCH #2908; closed as unimprovable, maintainer 2026-11-19)
+// AnimManagerReturnZero is written as a free function with an invented name: nothing
 // in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 int AnimManagerReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4D38D0)
 {

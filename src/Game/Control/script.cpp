@@ -3982,7 +3982,8 @@ CDecisionMakerTypes *CDecisionMakerTypes::GetDecisionMakerTypes()
     return m_pPedDecisionTypes;
 }
 
-// FAKEMATCH (#2904): ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
+// ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
 // invented and placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
 int ScriptReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4633D0)

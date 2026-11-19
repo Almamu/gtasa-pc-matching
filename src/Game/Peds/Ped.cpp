@@ -832,7 +832,8 @@ bool CPed::IsAlive() const
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
 
-// FAKEMATCH (#2920): nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
+// PC-only stub with no name or use in any source (was FAKEMATCH #2920; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
 // and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
 // from the DWARF as unused; its name and parameter are unknown
 void CPed::nullsub_367(int32)

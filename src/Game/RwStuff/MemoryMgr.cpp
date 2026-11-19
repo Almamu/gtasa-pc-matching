@@ -293,7 +293,8 @@ void freeAlignPC(void *pMem)
 // CreateSemaphoreA, for fuckoff below: nothing else in this file uses the Windows API
 #include <windows.h>
 
-// FAKEMATCH (#2926): fuckoff, nullsub_470 and nullsub_471 are written as free functions with their placeholder names:
+// PC-only functions with no name or use in any source (was FAKEMATCH #2926; closed as unimprovable, maintainer 2026-11-19)
+// fuckoff, nullsub_470 and nullsub_471 are written as free functions with their placeholder names:
 // nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
 // put them here.
 HANDLE fuckoff()
