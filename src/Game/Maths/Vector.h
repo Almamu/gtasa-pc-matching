@@ -73,7 +73,15 @@ public:
     }
     // Declared only, as Android has them: nothing inlines them, so the DWARF has no body
     void FromDivide(const CVector &a, const float f);
-    void FromCross(const CVector &a, const CVector &b);  // inline on PC; defined in StencilShadows.cpp, where its copy is
+    // Android declares it with no body and libGTASA inlines it nowhere, but PC's copy (70f890), at the head of
+    // StencilShadows.cpp's run, is an inline's. In the class: the DWARF declares FromDivide, FromCross and FromUnitCross
+    // at Vector.h:69, 77 and 84, seven lines apart as FromAdd's, FromSubtract's and FromMultiply's in-class bodies are
+    void FromCross(const CVector &a, const CVector &b)
+    {
+        x = a.y * b.z - a.z * b.y;
+        y = a.z * b.x - a.x * b.z;
+        z = a.x * b.y - a.y * b.x;
+    }
     void FromUnitCross(const CVector &a, const CVector &b);
     void FromMultiply(const CMatrix &m, const CVector &v);
     void FromMultiply3X3(const CMatrix &m, const CVector &v);

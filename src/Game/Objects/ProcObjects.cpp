@@ -78,13 +78,6 @@ void ProcSurfaceInfo_c::Exit()
     }
 }
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
 EntityItem_c *ProcSurfaceInfo_c::AddObject(CVector pos, CVector normal, uint8 lighting)
 {
     EntityItem_c *pEntityItem = g_procObjMan.GetEntityFromPool();

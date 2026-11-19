@@ -76,6 +76,8 @@ public:
         x = (left + right) * 0.5f;
         y = (top + bottom) * 0.5f;
     }
+    // Android's; the DWARF's Rect.h:37, inlined in 30 units
+    CVector2D GetCenter() const { return CVector2D((left + right) * 0.5f, (top + bottom) * 0.5f); }
 
     void Grow(float x, float y)
     {
@@ -100,3 +102,13 @@ public:
         return true;
     }
 };
+
+// Android's (the DWARF's Rect.h:40 and 41)
+inline bool operator==(const CRect &r1, const CRect &r2)
+{
+    return r1.left == r2.left && r1.bottom == r2.bottom && r1.right == r2.right && r1.top == r2.top;
+}
+inline bool operator!=(const CRect &r1, const CRect &r2)
+{
+    return !(r1 == r2);
+}

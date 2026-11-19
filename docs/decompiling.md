@@ -3490,8 +3490,13 @@ in the function's section after its code (8804 references), so they're placed al
   strings, as COMDATs by their names, once the source has them), `build.py`, then `data-rows.py data`. The other way
   round, data-coverage.py finds the table with the original's bytes, since its strings' bytes are in asm/, but the link
   sends its pointers to the object's own unplaced copies, and the build stops matching. A section placed already that
-  grows (Radar.cpp's, which now starts at `airstrip_table`) needs its row, labels and asm moved by hand, and its strings'
-  aliases written first, as the build doesn't match until then.
+  grows (Radar.cpp's, which now starts at `airstrip_table`) needs its strings' aliases written first, as the build
+  doesn't match until then. One that grows at its front (a global defined ahead of the row's symbol: build.py stops with
+  `<symbol>'s section in <source> is n bytes, and config/data/ has m`) is moved by `data-rows.py --grow <source>...`
+  (dat1, 2026-11-19, from hd68's grow.py), with no matching build needed: it compiles the source, checks that the bytes
+  in front of the row's symbol are asm's with the original's values, and moves the row to the section's first named
+  symbol, the labels on its base with it, gives the asm's labels there rows, cuts those bytes out of asm/ and drops
+  `config/link.txt`'s entry for the old start. A section that grows at its end is still done by hand.
 - **A file's own `.data` is one section**, and its function statics are COMDATs of their own, so a global between two
   functions' statics in the original's `.data` isn't the file's own global: Frontend.cpp's `bBriefHistoryAllowedToUpdate`
   (8cdff9, between `PrintStats`'s statics and `DrawBackground`'s) is `PrintBrief`'s static, which leaves the file's own

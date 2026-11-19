@@ -83,18 +83,6 @@ inline CPtrListDoubleLink &CWorld::GetMovingEntityPtrList()
     return ms_listMovingEntityPtrs;
 }
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
-}
-
 CEntity::CEntity()
 {
     SetType(ENTITY_TYPE_NOTHING);

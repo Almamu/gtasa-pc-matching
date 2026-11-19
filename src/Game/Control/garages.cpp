@@ -62,20 +62,6 @@ extern "C" char gGxtString[550];
 
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);
 
-// FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
-// symbol counts
-inline CBoundingBox &CBaseModelInfo::GetBoundingBox()
-{
-    return *m_pColModel;
-}
-
-// FAKEMATCH (#3043): libGTASA has this body in Entity.h (line 258); defined here, likely to steer the header's symbol
-// counts
-inline float CEntity::GetBoundRadius() const
-{
-    return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
-}
-
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
 // so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
 int32 garagesUnreferencedWord;
