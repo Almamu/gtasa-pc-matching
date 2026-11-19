@@ -891,8 +891,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
                                 if (pVehicle->pDriver)
                                 {
                                     CPopulation::RemovePed(pVehicle->pDriver);
-                                    if (pVehicle->pDriver)
-                                        pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                                    CLEAR_REFERENCE(pVehicle->pDriver);
                                     pVehicle->pDriver = NULL;
                                 }
 

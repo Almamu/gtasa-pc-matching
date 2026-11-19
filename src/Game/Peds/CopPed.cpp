@@ -225,8 +225,7 @@ void CCopPed::ClearCriminalsToKill()
             m_aCriminalsImAfter[i]->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds();
             m_aCriminalsImAfter[i]->m_nPedFlags.bCullExtraFarAway = false;
             m_aCriminalsImAfter[i]->fRemoveRangeMultiplier = 1.0f;
-            if (m_aCriminalsImAfter[i])
-                m_aCriminalsImAfter[i]->CleanUpOldReference((CEntity **)&m_aCriminalsImAfter[i]);
+            CLEAR_REFERENCE(m_aCriminalsImAfter[i]);
             m_aCriminalsImAfter[i] = NULL;
         }
     }

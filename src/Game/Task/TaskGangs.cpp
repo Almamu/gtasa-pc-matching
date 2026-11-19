@@ -1884,8 +1884,7 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle()
     {
         if (m_posId > -1)
             m_pVehicle->SetHasslePosId(m_posId, false);
-        if (m_pVehicle)
-            m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+        CLEAR_REFERENCE(m_pVehicle);
     }
     if (m_pDriver)
         m_pDriver->CleanUpOldReference((CEntity **)&m_pDriver);

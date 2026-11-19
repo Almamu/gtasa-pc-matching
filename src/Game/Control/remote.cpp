@@ -91,9 +91,7 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
         FindPlayerVehicle()->SetStatus(STATUS_PLAYER_DISABLED);
     }
 
-    if (CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle)
-        CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle->CleanUpOldReference(
-            (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
+    CLEAR_REFERENCE(CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
 
     CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = pVehicle;
     pVehicle->RegisterReference((CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
