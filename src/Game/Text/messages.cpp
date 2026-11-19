@@ -9,15 +9,12 @@
 // the original's file works out Camera.h's constants at startup (853360, #383)
 #include "../Core/Camera.h"
 
-// Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
-// its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
-// this build has seven (its BIG_MESSAGE_8 is drawn where this build draws row 6), so the last two rows and
-// NUM_BIG_MESSAGE_ROWS stay numbers
+// Android's next big-message rows after messages.h's four, kept in this file as hud.cpp keeps them (it says why). Android
+// has eight rows where this build has seven (its BIG_MESSAGE_8 is drawn where this build draws row 6), so the last two
+// rows and NUM_BIG_MESSAGE_ROWS stay numbers
 enum
 {
-    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
-    BIG_MESSAGE_4,
-    BIG_MESSAGE_5,
+    BIG_MESSAGE_5 = BIG_MESSAGE_4 + 1,
     BIG_MESSAGE_6,
 };
 

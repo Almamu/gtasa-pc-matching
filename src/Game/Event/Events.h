@@ -1246,7 +1246,7 @@ public:
     virtual ~CEventLeaderEnteredCarAsDriver()  // vtable 0
     {
         if (m_pVehicle)
-            m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+            CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_LEADER_ENTERED_CAR_AS_DRIVER; }  // vtable 1
     virtual int GetEventPriority() const { return 46; }  // vtable 2
@@ -1417,7 +1417,7 @@ public:
     virtual ~CEventSignalAtPed()  // vtable 0
     {
         if (m_pPed)
-            m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_SIGNAL_AT_PED; }  // vtable 1
     virtual int GetEventPriority() const { return 10; }  // vtable 2
@@ -1445,7 +1445,7 @@ public:
     virtual ~CEventLeanOnVehicle()  // vtable 0
     {
         if (m_pVehicle)
-            m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+            CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_LEAN_ON_CAR; }  // vtable 1
     virtual int GetEventPriority() const { return 12; }  // vtable 2
@@ -1470,7 +1470,7 @@ public:
     virtual ~CEventPassObject()  // vtable 0
     {
         if (m_pPed)
-            m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_PASS_OBJECT; }  // vtable 1
     virtual int GetEventPriority() const { return 11; }  // vtable 2
@@ -1493,7 +1493,7 @@ public:
     virtual ~CEventNewGangMember()  // vtable 0
     {
         if (m_pPed)
-            m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_NEW_GANG_MEMBER; }  // vtable 1
     virtual int GetEventPriority() const { return 42; }  // vtable 2
@@ -1515,7 +1515,7 @@ public:
     virtual ~CEventDontJoinPlayerGroup()  // vtable 0
     {
         if (m_pPed)
-            m_pPed->CleanUpOldReference((CEntity **)&m_pPed);
+            CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_DONT_JOIN_GROUP; }  // vtable 1
     virtual int GetEventPriority() const { return 43; }  // vtable 2
@@ -1543,7 +1543,7 @@ public:
     virtual ~CEventCreatePartnerTask()  // vtable 0
     {
         if (m_pPartner)
-            m_pPartner->CleanUpOldReference((CEntity **)&m_pPartner);
+            CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_CREATE_PARTNER_TASK; }  // vtable 1
     virtual int GetEventPriority() const { return 6; }  // vtable 2
@@ -1734,7 +1734,7 @@ public:
     virtual ~CEventSoundLoud()  // vtable 0
     {
         if (m_pEntityMakingSound)
-            m_pEntityMakingSound->CleanUpOldReference(&m_pEntityMakingSound);
+            CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_LOUD; }  // vtable 1
     virtual int GetEventPriority() const { return 16; }  // vtable 2
@@ -1771,7 +1771,7 @@ public:
     virtual ~CEventSoundQuiet()  // vtable 0
     {
         if (m_pEntityMakingSound)
-            m_pEntityMakingSound->CleanUpOldReference(&m_pEntityMakingSound);
+            CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_QUIET; }  // vtable 1
     virtual int GetEventPriority() const { return 8; }  // vtable 2

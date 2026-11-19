@@ -54,12 +54,6 @@
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
-// FTASK_* values of CTaskSimpleGunControl (Android's TaskAttack.h eFiringTasks; the DWARF's TaskAttack.h:410)
-enum
-{
-    FTASK_AIM,
-};
-
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through

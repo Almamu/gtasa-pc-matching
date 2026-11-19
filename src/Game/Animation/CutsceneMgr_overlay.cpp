@@ -591,7 +591,7 @@ void CCutsceneMgr::HideRequestedObjects()
                 if (pFoundEnties[i]->GetIsVisible())
                 {
                     ms_pHiddenEntities[ms_iNumHiddenEntities] = pFoundEnties[i];
-                    pFoundEnties[i]->RegisterReference(&ms_pHiddenEntities[ms_iNumHiddenEntities]);
+                    REGISTER_REFERENCE(pFoundEnties[i], &ms_pHiddenEntities[ms_iNumHiddenEntities]);
                     ms_pHiddenEntities[ms_iNumHiddenEntities]->SetIsVisible(false);
                     ms_iNumHiddenEntities++;
                 }
@@ -689,7 +689,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     {
         if (ms_pHiddenEntities[i])
         {
-            ms_pHiddenEntities[i]->CleanUpOldReference(&ms_pHiddenEntities[i]);
+            CLEAN_UP_REFERENCE(ms_pHiddenEntities[i], &ms_pHiddenEntities[i]);
             ms_pHiddenEntities[i]->SetIsVisible(true);
         }
     }

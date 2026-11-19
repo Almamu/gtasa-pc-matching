@@ -542,9 +542,13 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 //   the one the original has (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide that it's three
 //   (1+2 and 2+1 leave the 1055 bytes) but not where: three arms in the fifth corner's test instead, or four in the
 //   second's or the third's, match too.
-// - The second and third corners test bVisible in the same `||` as the three calls: the original's `test bl, bl /
-//   jne` goes to the `mov bl, 1` there (71fd41, 71fe03), where Android's `if (!bVisible) { if (...) }` jumps past it (2
-//   bytes). The fourth and sixth corners give the same bytes either way, so they stay Android's.
+// - The second, third, fourth and sixth corners test bVisible in the same `||` as the three calls: the original's
+//   `test bl, bl / jne` goes to the `mov bl, 1` there (71fd41, 71fe03), where Android's `if (!bVisible) { if (...) }`
+//   jumps past it (2 bytes). The fourth and sixth give the same bytes either way, and libGTASA's columns decide them
+//   (fm4, 2026-11-19): their vTest lines are at the depth of the corner's block (1056:12/26, 1086:14/28, the `=` and
+//   the `*`), not one deeper inside an `if (!bVisible) {`, and the next line's row is CalcScreenCoors at 23 (1057) and
+//   25 (1087), which is `if (bVisible || !CalcScreenCoors(` at that depth, as the second and third corners' 1034:23
+//   and 1046:23 are.
 bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;
@@ -604,14 +608,11 @@ bool CEntity::IsEntityOccluded()
                     vTest = GetMatrix() * CVector(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x,
                                                   CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y,
                                                   CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z);
-                    if (!bVisible)
-                    {
-                        if (!CalcScreenCoors(vTest, &OnScreenCoors) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(
-                                OnScreenCoors.x, OnScreenCoors.y, 0.0f) ||
-                            !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
-                            bVisible = true;
-                    }
+                    if (bVisible || !CalcScreenCoors(vTest, &OnScreenCoors) ||
+                        !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x,
+                                                                                            OnScreenCoors.y, 0.0f) ||
+                        !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
+                        bVisible = true;
 
                     if (!bVisible)
                     {
@@ -637,14 +638,11 @@ bool CEntity::IsEntityOccluded()
                             vTest = GetMatrix() * CVector(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x,
                                                           CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y,
                                                           CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z);
-                            if (!bVisible)
-                            {
-                                if (!CalcScreenCoors(vTest, &OnScreenCoors) ||
-                                    !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(
-                                        OnScreenCoors.x, OnScreenCoors.y, 0.0f) ||
-                                    !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
-                                    bVisible = true;
-                            }
+                            if (bVisible || !CalcScreenCoors(vTest, &OnScreenCoors) ||
+                                !COcclusion::aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(
+                                    OnScreenCoors.x, OnScreenCoors.y, 0.0f) ||
+                                !COcclusion::aActiveOccluders[ActiveOcc].IsPointBehindOccluder(vTest, 0.0f))
+                                bVisible = true;
 
                             if (!bVisible)
                                 return true;

@@ -600,7 +600,7 @@ void CVehicleRecording::StartPlaybackRecordedCar(CVehicle *pCar, UInt32 FileNum,
     // no load here if the recording isn't in memory, where Android requests it and loads it
 
     pVehicleForPlayback[C] = pCar;
-    pCar->RegisterReference((CEntity **)&pVehicleForPlayback[C]);
+    REGISTER_REFERENCE(pCar, (CEntity **)&pVehicleForPlayback[C]);
     PlaybackIndex[C] = 0;
     PlaybackRunningTime[C] = 0.0f;
     PlaybackSpeed[C] = 1.0f;

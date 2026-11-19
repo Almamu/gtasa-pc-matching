@@ -258,7 +258,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
         }
         else
         {
-            pEntity->RegisterReference(&m_aPoints[Slot].m_pEntity);
+            REGISTER_REFERENCE(pEntity, &m_aPoints[Slot].m_pEntity);
         }
     }
 
@@ -625,7 +625,7 @@ void CCoverPoint::ReserveCoverPointForPed(CPed *pPed)
         if (m_pPedsUsingThisCover[C] == NULL)
         {
             m_pPedsUsingThisCover[C] = pPed;
-            pPed->RegisterReference((CEntity **)&m_pPedsUsingThisCover[C]);
+            REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedsUsingThisCover[C]);
             return;
         }
     }

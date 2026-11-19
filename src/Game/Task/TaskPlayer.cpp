@@ -153,7 +153,7 @@ CTaskSimpleSwim::CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed)
     if (pTargetPos)
         m_vecTargetPos = *pTargetPos;
     if (m_pTargetPed)
-        m_pTargetPed->RegisterReference((CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
     m_pFxSys = NULL;
     m_playedDiveSplash = false;
     fDistanceOffset = 0.0f;
@@ -1965,7 +1965,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
             pPed->m_vecMoveSpeed.z = SWIM_JUMP_LAUNCH_FORCE / pPed->m_fMass;
             m_pClimbEnt = CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true);
             if (m_pClimbEnt)
-                m_pClimbEnt->RegisterReference(&m_pClimbEnt);
+                REGISTER_REFERENCE(m_pClimbEnt, &m_pClimbEnt);
         }
         break;
     case SWIM_DIVE:

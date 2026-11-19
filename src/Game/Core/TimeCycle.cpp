@@ -281,7 +281,10 @@ void CTimeCycle::StartExtraColour(Int32 ExtraColour, bool bFade)
     m_ExtraColour = ExtraColour % 8;
     m_ExtraColourWeatherType = ExtraColour / 8 + WEATHER_EXTRACOLOURS_1;
     m_bExtraColourOn = true;
-    m_ExtraColourInter = bFade ? 0.0f : 1.0f;
+    if (bFade)
+        m_ExtraColourInter = 0.0f;
+    else
+        m_ExtraColourInter = 1.0f;
 }
 
 void CTimeCycle::StopExtraColour(bool bFade)

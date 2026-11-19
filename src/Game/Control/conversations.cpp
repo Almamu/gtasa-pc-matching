@@ -118,7 +118,7 @@ void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
 void CConversations::StartSettingUpConversation(CPed *pPed)
 {
     m_pSettingUpConversationPed = pPed;
-    m_pSettingUpConversationPed->RegisterReference((CEntity **)&m_pSettingUpConversationPed);
+    REGISTER_REFERENCE(m_pSettingUpConversationPed, (CEntity **)&m_pSettingUpConversationPed);
     m_SettingUpConversationNumNodes = 0;
     m_bSettingUpConversation = true;
 }
@@ -243,7 +243,7 @@ void CPedToPlayerConversations::Update()
     if (FindPlayerVehicle())
     {
         pLastVehicle = FindPlayerVehicle();
-        pLastVehicle->RegisterReference((CEntity **)&pLastVehicle);
+        REGISTER_REFERENCE(pLastVehicle, (CEntity **)&pLastVehicle);
     }
 
     // a random ped opens on a topic (m_Topic: 0 car, 1 clothes, 2 hair, 3 physique, 4 shoes, 5 smell, 6 tattoo,
@@ -798,7 +798,7 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
     pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
     pConv->m_CurrentNode = pConv->m_FirstNode;
     pConv->m_pPed = m_pSettingUpConversationPed;
-    pConv->m_pPed->RegisterReference((CEntity **)&pConv->m_pPed);
+    REGISTER_REFERENCE(pConv->m_pPed, (CEntity **)&pConv->m_pPed);
     pConv->m_LastChange = CTimer::GetTimeInMilliseconds();
     pConv->m_LastTimeWeWereCloseEnough = 0;
     pConv->m_bEnabled = true;

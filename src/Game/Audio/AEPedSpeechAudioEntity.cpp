@@ -409,7 +409,10 @@ void CAEPedSpeechAudioEntity::Service()
         }
     }
 
-    s_bForceAudible = bForceAudible ? true : false;
+    if (bForceAudible)
+        s_bForceAudible = true;
+    else
+        s_bForceAudible = false;
 }
 
 void CAEPedSpeechAudioEntity::Reset()

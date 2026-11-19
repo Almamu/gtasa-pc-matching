@@ -2524,7 +2524,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
             LastDamagedWeaponType = WEAPONTYPE_RAMMEDBYCAR;
             pLastDamageEntity = GetDamageEntity();
 
-            pLastDamageEntity->RegisterReference(&pLastDamageEntity);
+            REGISTER_REFERENCE(pLastDamageEntity, &pLastDamageEntity);
         }
     }
 
@@ -2682,7 +2682,7 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
                         m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
-                        pEntity->RegisterReference((CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
                         m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
 
                         if (pEntity->GetIsTypeVehicle())

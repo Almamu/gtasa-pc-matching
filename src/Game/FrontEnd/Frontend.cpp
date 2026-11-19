@@ -2321,7 +2321,12 @@ void CMenuManager::DrawFrontEnd()
     if (AudioEngine.IsRadioRetuneInProgress())
         MenuIsAbleToQuit = false;
     if (CurrentScreen == SCR_MAIN)
-        CurrentScreen = m_MainMenu ? SCR_MAINMENU : SCR_PAUSEMENU;
+    {
+        if (m_MainMenu)
+            CurrentScreen = SCR_MAINMENU;
+        else
+            CurrentScreen = SCR_PAUSEMENU;
+    }
     if (CurrentOption == 0 && aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
         CurrentOption = 1;
     DrawBackground();

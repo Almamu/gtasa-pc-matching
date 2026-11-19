@@ -1866,7 +1866,7 @@ bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
 
     SetStatus(STATUS_TRAILER);
     m_pTowingVehicle = pTractor;
-    pTractor->RegisterReference((CEntity **)&m_pTowingVehicle);
+    REGISTER_REFERENCE(pTractor, (CEntity **)&m_pTowingVehicle);
 
     pTractor->m_pVehicleBeingTowed = this;
     RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
@@ -3723,7 +3723,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 LastDamagedWeaponType = WEAPONTYPE_RAMMEDBYCAR;
                 pLastDamageEntity = pDamageEntity;
 
-                pLastDamageEntity->RegisterReference(&pLastDamageEntity);
+                REGISTER_REFERENCE(pLastDamageEntity, &pLastDamageEntity);
             }
         }
 
@@ -5003,7 +5003,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
                         m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
-                        pEntity->RegisterReference((CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
                         m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
 
                         if (pEntity->GetIsTypeVehicle())

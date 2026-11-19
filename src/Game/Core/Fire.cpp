@@ -196,7 +196,7 @@ CFire *CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
         pNewFire->m_Strength = 1.0f;
 
         if (pStartedFireEntity)
-            pStartedFireEntity->RegisterReference(&pNewFire->m_pEntityStartedFire);
+            REGISTER_REFERENCE(pStartedFireEntity, &pNewFire->m_pEntityStartedFire);
 
         pNewFire->CreateFxSysForStrength(&pNewFire->m_vLocation, NULL);
     }
@@ -293,7 +293,7 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
 
         CLEAR_REFERENCE(pNewFire->m_pEntityOnFire);
         pNewFire->m_pEntityOnFire = pBurningEntity;
-        pBurningEntity->RegisterReference(&pNewFire->m_pEntityOnFire);
+        REGISTER_REFERENCE(pBurningEntity, &pNewFire->m_pEntityOnFire);
 
         CLEAR_REFERENCE(pNewFire->m_pEntityStartedFire);
         pNewFire->m_pEntityStartedFire = pStartedFireEntity;
@@ -658,7 +658,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
     CLEAR_REFERENCE(pNewFire->m_pEntityOnFire);
     pNewFire->m_pEntityOnFire = pEntity;
     if (pEntity)
-        pEntity->RegisterReference(&pNewFire->m_pEntityOnFire);
+        REGISTER_REFERENCE(pEntity, &pNewFire->m_pEntityOnFire);
 
     CLEAR_REFERENCE(pNewFire->m_pEntityStartedFire);
     pNewFire->m_pEntityStartedFire = NULL;

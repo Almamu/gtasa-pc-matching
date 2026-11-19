@@ -2036,7 +2036,10 @@ void CTheScripts::Save()
             CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
             for (loop = 0; loop < 8; loop++)
             {
-                StackPointer = pCurrActiveScript->PCStack[loop] == NULL ? 0 : pCurrActiveScript->PCStack[loop] - ScriptSpace;
+                if (pCurrActiveScript->PCStack[loop] == NULL)
+                    StackPointer = 0;
+                else
+                    StackPointer = pCurrActiveScript->PCStack[loop] - ScriptSpace;
                 CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
             }
         }

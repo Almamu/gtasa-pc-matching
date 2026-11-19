@@ -1587,7 +1587,7 @@ void CStats::UpdateSexAppealStat()
     if (FindPlayerVehicle())
     {
         pLastVehicle = FindPlayerVehicle();
-        pLastVehicle->RegisterReference((CEntity **)&pLastVehicle);
+        REGISTER_REFERENCE(pLastVehicle, (CEntity **)&pLastVehicle);
     }
 
     if (pLastVehicle && (pLastVehicle->GetPosition() - FindPlayerCoors()).Magnitude2D() < 35.0f)

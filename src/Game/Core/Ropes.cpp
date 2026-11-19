@@ -155,7 +155,7 @@ void CRope::CreateHookObjectForRope()
     }
 
     m_pWinchHookObject = new CObject(MI, true);
-    m_pWinchHookObject->RegisterReference((CEntity **)&m_pWinchHookObject);
+    REGISTER_REFERENCE(m_pWinchHookObject, (CEntity **)&m_pWinchHookObject);
     m_pWinchHookObject->SetPosition(aCoors[31]);
     m_pWinchHookObject->ObjectCreatedBy = GAME_OBJECT;
     m_pWinchHookObject->SetIsStatic(false);
@@ -309,7 +309,7 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
         ReleasePickedUpObject();
 
     m_pWinchCarriedObject = (CPhysical *)pToBePickedUp;
-    m_pWinchCarriedObject->RegisterReference((CEntity **)&m_pWinchCarriedObject);
+    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
     m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() *
                                     CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pToBePickedUp)));
     m_pWinchHookObject->SetUsesCollision(false);
@@ -398,7 +398,7 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
             aRopes[C].pConnectedTo = pArgConnectedTo;
             aRopes[C].RopeType = ArgRopeType;
             if (pArgConnectedTo)
-                aRopes[C].pConnectedTo->RegisterReference((CEntity **)&aRopes[C].pConnectedTo);
+                REGISTER_REFERENCE(aRopes[C].pConnectedTo, (CEntity **)&aRopes[C].pConnectedTo);
             if (bKeepAliveForAWhile)
                 aRopes[C].TimeToBeKeptAliveTill = CTimer::GetTimeInMilliseconds() + LifeTime;
             else
@@ -791,7 +791,7 @@ void CRope::Update()
                                         if (Dist < 2.5f)
                                         {
                                             m_pWinchCarriedObject = pVehicle;
-                                            m_pWinchCarriedObject->RegisterReference(
+                                            REGISTER_REFERENCE(m_pWinchCarriedObject,
                                                 (CEntity **)&m_pWinchCarriedObject);
                                             m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
                                             if (pVehicle->GetStatus() == STATUS_SIMPLE)
@@ -830,7 +830,7 @@ void CRope::Update()
                                 if ((PickUpCoors - EndOfRopeCoors).Magnitude() < 2.5f)
                                 {
                                     m_pWinchCarriedObject = pPed;
-                                    m_pWinchCarriedObject->RegisterReference((CEntity **)&m_pWinchCarriedObject);
+                                    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
                                     m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
                                     m_pWinchHookObject->SetPosition(
                                         m_pWinchCarriedObject->GetMatrix() *
@@ -919,7 +919,7 @@ void CRope::Update()
                                     if (Dist < 2.5f)
                                     {
                                         m_pWinchCarriedObject = pObject;
-                                        m_pWinchCarriedObject->RegisterReference((CEntity **)&m_pWinchCarriedObject);
+                                        REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
                                         m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
                                         m_pWinchHookObject->SetPosition(
                                             m_pWinchCarriedObject->GetMatrix() *

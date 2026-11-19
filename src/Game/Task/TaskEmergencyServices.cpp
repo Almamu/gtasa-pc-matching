@@ -20,12 +20,6 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 
-// FTASK_* values of CTaskSimpleGunControl
-enum
-{
-    FTASK_FIRE_CLIP = 4,
-};
-
 // CTaskSimpleGiveCPR
 
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(CAccident *pAccident)
