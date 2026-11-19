@@ -3939,7 +3939,8 @@ int32 CStreaming::GetGta3ImageIndex()
     return gGta3ImageIndex;
 }
 
-// FAKEMATCH (#2901): nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer 2026-11-19)
+// nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
 // placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
 void nullsub_212()

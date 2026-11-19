@@ -1124,7 +1124,8 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
     }
 }
 
-// FAKEMATCH (#2912): EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
+// PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
+// EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
 // invented names:
 // nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
 // put them here.

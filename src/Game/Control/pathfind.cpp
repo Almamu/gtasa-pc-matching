@@ -2954,7 +2954,8 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
     }
 }
 
-// FAKEMATCH (#2902): EmptyPathFindFunction is written as a free function with an invented name: nothing in
+// PC-only stub with no name or use in any source (was FAKEMATCH #2902; closed as unimprovable, maintainer 2026-11-19)
+// EmptyPathFindFunction is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void EmptyPathFindFunction() // real name unknown: an empty function nothing calls (was sub_452F90)
 {
