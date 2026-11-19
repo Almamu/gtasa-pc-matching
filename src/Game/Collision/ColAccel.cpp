@@ -27,7 +27,7 @@ void CColAccel::startCache()
     m_iCachingColSize = CPools::GetColModelPool().GetSize();
 
     m_iSectionSize = new int32[MAX_IPL_SECTIONS];
-    m_iplDefs = new IplDef[NUM_IPL_DEFS];
+    m_iplDefs = new IplDef[MAX_IPLDEFS];
     m_colBounds = new CColDefAccelItem[MAX_COL_DEFS];
 }
 
@@ -57,7 +57,7 @@ void CColAccel::endCache()
         writeSize = m_iNumSections * sizeof(int32);
         outputSize = CFileMgr::Write(fd, (char *)m_iSectionSize, writeSize);
 
-        writeSize = NUM_IPL_DEFS * sizeof(IplDef);
+        writeSize = MAX_IPLDEFS * sizeof(IplDef);
         outputSize = CFileMgr::Write(fd, (char *)m_iplDefs, writeSize);
 
         CFileMgr::Write(fd, (char *)&m_iNumColBounds, sizeof(int32));

@@ -91,11 +91,12 @@ UInt32 CStats::m_AddToHealthCounter;
 int32 CStats::m_LastWeaponTypeFired;
 
 // UpdateStatsWhenDriving's four constants, in a block of their own at 863e68 and not the copies every other function shares,
-// so they aren't literals. Their names are placeholders.
-extern const float fDrivingSpeedSlow;
-extern const float fDrivingRateSlow;
-extern const float fDrivingSpeedFast;
-extern const float fDrivingRateFast;
+// so they aren't literals. Their names are libGTASA's DWARF names (TweakFloats of Stats.cpp there, as Android's text has
+// them), which were placeholders here (fDrivingSpeedSlow, fDrivingRateSlow, fDrivingSpeedFast, fDrivingRateFast)
+extern const float DRIVING_STD_STAT_SPEED;
+extern const float DRIVING_STD_STAT_RATE;
+extern const float DRIVING_FAST_STAT_SPEED;
+extern const float DRIVING_FAST_STAT_RATE;
 // UpdateStatsWhenFlying's and UpdateStatsWhenOnMotorBike's, likewise in blocks of their own (863e78 and 863e88), with
 // Android's names (TweakFloats there)
 extern const float FLYING_STD_STAT_SPEED;
@@ -376,10 +377,10 @@ Int32 CStats::FindLeastFavoriteRadioStation()
     return LeastFavouriteStation;
 }
 
-const float fDrivingSpeedSlow = 0.2f;
-const float fDrivingRateSlow = 0.5f;
-const float fDrivingSpeedFast = 0.8f;
-const float fDrivingRateFast = 1.5f;
+const float DRIVING_STD_STAT_SPEED = 0.2f;
+const float DRIVING_STD_STAT_RATE = 0.5f;
+const float DRIVING_FAST_STAT_SPEED = 0.8f;
+const float DRIVING_FAST_STAT_RATE = 1.5f;
 
 char *CStats::FindCriminalRatingString()
 {
@@ -1846,10 +1847,10 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
     else
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
-        if (fSpeed > fDrivingSpeedFast || (pCar && pCar->nNoOfContactWheels == 0))
-            m_DrivingCounter += fDrivingRateFast * CTimer::GetTimeElapsedInMilliseconds();
-        else if (fSpeed > fDrivingSpeedSlow)
-            m_DrivingCounter += fDrivingRateSlow * CTimer::GetTimeElapsedInMilliseconds();
+        if (fSpeed > DRIVING_FAST_STAT_SPEED || (pCar && pCar->nNoOfContactWheels == 0))
+            m_DrivingCounter += DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+        else if (fSpeed > DRIVING_STD_STAT_SPEED)
+            m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
     }
 }
 

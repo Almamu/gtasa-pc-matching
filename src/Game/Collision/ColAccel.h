@@ -42,9 +42,11 @@ struct CColDefAccelItem
 #define IPLACTION_LOD_DISTANCE 4  // a LOD model under a LOD with several children: its draw distance becomes 400
 #define IPLACTION_IS_LOD 8  // the entity has LOD children or draws further than 300: its model is marked a LOD
 
-// the cache's fixed-size arrays; Android's names, not the original's (unconfirmed)
+// the cache's fixed-size arrays. MAX_IPLDEFS is libGTASA's DWARF name, from an anonymous enum inside CColAccel (a
+// define here, as an enum constant would cost every including unit a symbol); the other two are Android's names, not
+// the original's (unconfirmed)
 #define MAX_IPL_SECTIONS 64
-#define NUM_IPL_DEFS 256  // the IPL pool's size (CIplStore)
+#define MAX_IPLDEFS 256  // the IPL pool's size (CIplStore)
 #define MAX_COL_DEFS 256
 
 class CColAccel
