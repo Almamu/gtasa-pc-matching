@@ -10,104 +10,13 @@
 // the original's file works out Camera.h's constants at startup (8507c0, #383)
 #include "../../Core/Camera.h"
 
-// What this file uses of D3D9, as the DirectX 9 SDK's d3d9.h and d3d9types.h declare it (they aren't on the include
-// path); the interfaces as src/RenderWare/world/pipe/p2/mbr/native.c has them
-typedef struct _D3DVERTEXELEMENT9
-{
-    RwUInt16 Stream;
-    RwUInt16 Offset;
-    RwUInt8 Type;
-    RwUInt8 Method;
-    RwUInt8 Usage;
-    RwUInt8 UsageIndex;
-} D3DVERTEXELEMENT9;
-
-typedef long HRESULT;
-
-typedef struct IDirect3DVertexDeclaration9 IDirect3DVertexDeclaration9;
-
-typedef struct IDirect3DVertexDeclaration9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    HRESULT (__stdcall *GetDeclaration)(IDirect3DVertexDeclaration9 *This, D3DVERTEXELEMENT9 *pElement,
-                                        RwUInt32 *pNumElements);
-} IDirect3DVertexDeclaration9Vtbl;
-
-struct IDirect3DVertexDeclaration9
-{
-    const IDirect3DVertexDeclaration9Vtbl *lpVtbl;
-};
-
-typedef struct IDirect3DVertexBuffer9 IDirect3DVertexBuffer9;
-
-typedef struct IDirect3DVertexBuffer9Vtbl
-{
-    void *QueryInterface;
-    void *AddRef;
-    void *Release;
-    void *GetDevice;
-    void *SetPrivateData;
-    void *GetPrivateData;
-    void *FreePrivateData;
-    void *SetPriority;
-    void *GetPriority;
-    void *PreLoad;
-    void *GetType;
-    HRESULT (__stdcall *Lock)(IDirect3DVertexBuffer9 *This, RwUInt32 OffsetToLock, RwUInt32 SizeToLock, void **ppbData,
-                              RwUInt32 Flags);
-    HRESULT (__stdcall *Unlock)(IDirect3DVertexBuffer9 *This);
-} IDirect3DVertexBuffer9Vtbl;
-
-struct IDirect3DVertexBuffer9
-{
-    const IDirect3DVertexBuffer9Vtbl *lpVtbl;
-};
-
-#define D3DLOCK_NOSYSLOCK 0x00000800L
-
-#define D3DDECLTYPE_FLOAT2 1
-#define D3DDECLTYPE_FLOAT3 2
-#define D3DDECLTYPE_D3DCOLOR 4
-#define D3DDECLTYPE_UNUSED 17
-#define D3DDECLMETHOD_DEFAULT 0
-#define D3DDECLUSAGE_POSITION 0
-#define D3DDECLUSAGE_NORMAL 3
-#define D3DDECLUSAGE_TEXCOORD 5
-#define D3DDECLUSAGE_COLOR 10
-
-#define D3DRS_TEXTUREFACTOR 60
-#define D3DRS_LIGHTING 137
-
-#define D3DTSS_COLOROP 1
-#define D3DTSS_COLORARG1 2
-#define D3DTSS_COLORARG2 3
-#define D3DTSS_ALPHAOP 4
-#define D3DTSS_ALPHAARG1 5
-#define D3DTSS_ALPHAARG2 6
-#define D3DTSS_TEXCOORDINDEX 11
-#define D3DTSS_TEXTURETRANSFORMFLAGS 24
-#define D3DTSS_COLORARG0 26
-
-#define D3DTOP_DISABLE 1
-#define D3DTOP_SELECTARG1 2
-#define D3DTOP_SELECTARG2 3
-#define D3DTOP_MULTIPLYADD 25
-
-#define D3DTA_CURRENT 0x00000001
-#define D3DTA_TEXTURE 0x00000002
-#define D3DTA_TFACTOR 0x00000003
-
-#define D3DTSS_TCI_CAMERASPACENORMAL 0x00010000
-#define D3DTTFF_DISABLE 0
-
-#define D3DCOLOR_ARGB(a, r, g, b) \
-    ((RwUInt32)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
-
-#define D3DTA_DIFFUSE 0x00000000
-#define D3DRS_AMBIENT 139
+// The DirectX 9.0b SDK's headers (#3339's way to deps). The original's file has every GUID d3dx9.h defines, as
+// <initguid.h> makes them (selectany), after its MAX_HORIZ_MOUSE_ACCEL (86bb3c): 86bb40-86be90, ID3DXAnimationController
+// first and IID_ID3DXMatrixStack last, cl's reverse definition order. d3d9.h's own IIDs aren't there, so d3d9.h comes
+// in ahead of <initguid.h>
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <initguid.h>
+#include "../../../deps/dx90bsdk/sdk/Include/d3dx9.h"
 
 // 0x86BE90: 254.0f, a const global apart from the pool of literals, which the env map pipelines' render callbacks read (a
 // literal would be folded into the shininess's 1/255)
@@ -339,7 +248,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     {
         RwUInt32 numElements = 0;
         IDirect3DVertexDeclaration9 *vertexDeclaration = (IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration;
-        vertexDeclaration->lpVtbl->GetDeclaration(vertexDeclaration, declaration, &numElements);
+        vertexDeclaration->GetDeclaration(declaration, &numElements);
     }
 
     lockedVertexBuffer = NULL;
@@ -348,7 +257,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         lockFlags = rpGEOMETRYLOCKALL;
         vertexStream = &resEntryHeader->vertexStream[0];
         vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
+        vertexBuffer->Lock(vertexStream->offset,
                                    vertexStream->stride * resEntryHeader->totalNumVertex, (void **)&lockedVertexBuffer,
                                    D3DLOCK_NOSYSLOCK);
     }
@@ -359,7 +268,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         if (lockFlags == rpGEOMETRYLOCKALL || (lockFlags & vertexStream->geometryFlags))
         {
             vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-            vertexBuffer->lpVtbl->Lock(vertexBuffer, vertexStream->offset,
+            vertexBuffer->Lock(vertexStream->offset,
                                        vertexStream->stride * resEntryHeader->totalNumVertex,
                                        (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
         }
@@ -434,7 +343,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     if (lockedVertexBuffer != NULL)
     {
         vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->lpVtbl->Unlock(vertexBuffer);
+        vertexBuffer->Unlock();
     }
 
     return TRUE;
