@@ -25,9 +25,8 @@
 #define ANIM_GANG_DRINK_FAT ((AnimationId)301)
 #define ANIM_GANG_SMOKE_FAT ((AnimationId)302)
 
-// unconfirmed: Android has both as local constants; here they're read from memory
+// unconfirmed: Android has it as a local constant; here it's read from memory
 static bool testClampStuff = true;
-static bool bTestReturnFromLookAt;
 
 IKChain_c::IKChain_c()
 {
@@ -507,6 +506,9 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
                               RwV3d *pOffsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority,
                               bool8 fromScript)
 {
+    // Android's local; PC reads it from memory, and the original's .bss has it in a section of its own at c1542c,
+    // ahead of the file's (whose g_ikChainMan then falls 8-aligned), as a function's static is
+    static bool bTestReturnFromLookAt = false;
     if (!fromScript)
     {
         if (!CanAcceptLookAt(pPed))

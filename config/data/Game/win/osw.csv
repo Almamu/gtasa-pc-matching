@@ -42,3 +42,9 @@ address,source,symbol,size,fill
 874bec,src/Game/win/osw.cpp,??_C@_0BF@PEIADCBM@movies?2GTAtitles?4mpg?$AA@,24,00
 874c04,src/Game/win/osw.cpp,??_C@_0BA@JFAFDKAI@movies?2Logo?4mpg?$AA@,20,00
 8d6220,src/Game/win/osw.cpp,_GcurSelVM,4,00
+c8cf68,src/Game/win/osw.cpp,?windowsVersion@@3HA,20992,00
+c92168,src/Game/win/osw.cpp,?gUserTracksDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
+c92268,src/Game/win/osw.cpp,?gGalleryDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
+c92368,src/Game/win/osw.cpp,?gUserFilesDir@?1??InitUserDirectories@@YAPADXZ@4PADA,256,00
+c92468,src/Game/win/osw.cpp,?nPadsEnumerated@?1??diPadEnum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z@4HA,4,00
+c9246c,src/Game/win/osw.cpp,?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4HA,8,00

@@ -3,13 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public unk_c15430
-public unk_c15434
-public unk_c15438
-public unk_c1543c
-public unk_c15440
-public unk_c15444
-public g_ikChainMan
 public _ZN19CGenericGameStorage23ms_LoadFileNameWithPathE
 public _ZN19CGenericGameStorage15ms_LoadFileNameE
 public unk_c16030
@@ -37,20 +30,6 @@ public unk_c16f0c
 public unk_c16f10
 public unk_c16f14
 _BSS segment para public use32 'BSS'
-unk_c15430:
-db 4 dup (?)
-unk_c15434:
-db 4 dup (?)
-unk_c15438:
-db 4 dup (?)
-unk_c1543c:
-db 4 dup (?)
-unk_c15440:
-db 4 dup (?)
-unk_c15444:
-db 4 dup (?)
-g_ikChainMan:
-db 2840 dup (?)
 _ZN19CGenericGameStorage23ms_LoadFileNameWithPathE:
 db 104 dup (?)
 _ZN19CGenericGameStorage15ms_LoadFileNameE:
