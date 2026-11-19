@@ -18,6 +18,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Buildings/Building.h"
+#include "../Control/replay.h"
 
 // CCoverPoint::m_Type: what provides the cover. The enumerators are the DWARF's (an anonymous enum of cover.h; the tag
 // is Android's), kept in this file: Init_overlay.cpp reads cover.h, and an enumerator more there can move its
@@ -28,12 +29,6 @@ enum eCoverPointType
     COVTYPE_OBJECT,  // an upright object (CObject::CanBeUsedToTakeCoverBehind)
     COVTYPE_VEHICLE,  // a parked car that provides cover
     COVTYPE_POINTONMAP,  // a building's 2d effect: m_Coors, covering towards m_CoverDirection
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 CCoverPoint CCover::m_aPoints[100];
@@ -60,7 +55,7 @@ void CCover::Init()
 // every earlier probe of 26-57 extra symbols or 4-5 extra temporaries stood in for).
 void CCover::Update()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     for (Int32 C = 0; C < 100; C++)
