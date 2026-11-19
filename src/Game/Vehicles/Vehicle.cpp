@@ -3758,7 +3758,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
-            // FAKEMATCH (#3487): libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 3317)
+            // FAKEMATCH (#3487): libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 4732)
             // and v2 the forward vector, as Android's text has it; that order puts the x term's loads the other way
             // round under cl (25 bytes at +43e)
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
