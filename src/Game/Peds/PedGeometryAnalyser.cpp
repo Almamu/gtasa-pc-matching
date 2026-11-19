@@ -193,8 +193,8 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, 
 // temporaries (the sphere array's pointer goes from 0 to 1 mod 4 and becomes the base of `[edx + ebx]`) and the join
 // block's scheduler region edge (center's `lea` lands next to its `push`). The operand orders are Android's, which
 // the columns back. The 6.0f is a constant of the file (86c6a8), right after ms_fClearTargetSearchDistance; Android
-// folds it and has no name for it, so it's a placeholder.
-static const float unk_86c6a8 = 6.0f;
+// folds it, and libGTASA's DWARF names it ms_EntityIsTall (a const float of 6.0).
+static const float ms_EntityIsTall = 6.0f;
 
 bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
                                                                    CVector *corners)
@@ -215,7 +215,7 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
         CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
         CCollisionData *pColData = colModel.GetCollisionData();
 
-        bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > unk_86c6a8);
+        bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > ms_EntityIsTall);
 
         if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
             (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))

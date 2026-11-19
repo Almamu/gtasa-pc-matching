@@ -3444,13 +3444,13 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
     }
 }
 
-// FAKEMATCH (#2915): sub_572D90 and sub_572E90 are written as free functions with their placeholder names: nothing in
-// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
+// FAKEMATCH (#2915): EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
+// invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
 // here.
-void sub_572D90()
+void EmptyFrontendFunction1() // real name unknown: an empty function nothing calls (was sub_572D90)
 {
 }
 
-void sub_572E90()
+void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
 {
 }

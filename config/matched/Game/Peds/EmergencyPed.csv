@@ -1,5 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-5de330,src/Game/Peds/EmergencyPed.cpp,?sub_5DE330@@YAXXZ,matching,16,90,,,,
+5de330,src/Game/Peds/EmergencyPed.cpp,?EmptyEmergencyPedFunction@@YAXXZ,matching,16,90,,,,
 5de340,src/Game/Peds/EmergencyPed.cpp,??0CEmergencyPed@@QAE@II@Z,matching,112,90,83d7c0,32,cc,83d7c0
 5de3b0,src/Game/Peds/EmergencyPed.cpp,??1CEmergencyPed@@UAE@XZ,matching,16,90,,,,
 5de3c0,src/Game/Peds/EmergencyPed.cpp,?MedicAI@CEmergencyPed@@QAEXXZ,matching,16,90,,,,

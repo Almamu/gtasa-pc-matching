@@ -17,7 +17,7 @@ extern int32 PC_Scratch[16384];
 // what RpClumpRegisterPlugin returns, which Android doesn't keep
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 static CClumpModelInfo *gpCollisionModelInfo;
-static int32 unk_9689dc;
+static int32 gPluginOffset;
 
 void *ClumpCollisionConstructor(void *object, int32 offsetInObject, int32 sizeInObject)
 {
@@ -102,7 +102,7 @@ static int32 ClumpCollisionStreamGetSize(const void *object, int32 offsetInObjec
 
 bool CCollisionPlugin::PluginAttach()
 {
-    unk_9689dc = RpClumpRegisterPlugin(0, rwID_COLLISIONPLUGIN, ClumpCollisionConstructor, ClumpCollisionDestructor,
+    gPluginOffset = RpClumpRegisterPlugin(0, rwID_COLLISIONPLUGIN, ClumpCollisionConstructor, ClumpCollisionDestructor,
                                        ClumpCollisionCopyConstructor);
 
     RpClumpRegisterPluginStream(rwID_COLLISIONPLUGIN, ClumpCollisionStreamRead, ClumpCollisionStreamWrite,

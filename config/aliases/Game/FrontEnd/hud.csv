@@ -166,8 +166,8 @@ name,label
 ?statid@@3GA,statid
 ?textBoxWidth@@3MA,textBoxWidth
 ?textBoxYOffset@@3MA,textBoxYOffset
-?unk_baa468@@3MA,unk_baa468
-?unk_baa46c@@3GA,unk_baa46c
+?fStatValue@@3MA,unk_baa468
+?nStatMaxValue@@3GA,unk_baa46c
 _AudioEngine,AudioEngine
 _HudColour,HudColour
 __local_src_Game_FrontEnd_hud_?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA,unk_bab224

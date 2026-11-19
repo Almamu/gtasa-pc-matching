@@ -2401,7 +2401,7 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
                 if (index == -1)
                 {
                     index = CTxdStore::AddTxdSlot(info.name);
-                    sub_4c9360(info.name, index);
+                    AddVehicleRemapTxd(info.name, index);
                 }
                 index += RESOURCE_ID_TXD;
             }

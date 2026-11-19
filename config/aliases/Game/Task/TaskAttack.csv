@@ -351,7 +351,7 @@ name,label
 ?ms_iStandStillTime@CTaskSimpleStandStill@@2HB,_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE
 ?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
 ?pIgnoreEntity@CWorld@@2PAVCEntity@@A,_ZN6CWorld13pIgnoreEntityE
-?unk_8d2e90@@3GA,unk_8d2e90
+?nDriveByGunFlashDuration@@3GA,unk_8d2e90
 _AudioEngine,AudioEngine
 __local_src_Game_Task_TaskAttack_?PLAYER_MELEE_SNAP_DISTANCE@?DN@??ChooseAttackPlayer@CTaskSimpleFight@@AAEFPAVCPed@@@Z@4MA,unk_8d2e8c
 __local_src_Game_Task_TaskAttack_?SHUFFLE_SIDE_END_TIME@?CO@??ProcessPed@CTaskSimpleFight@@UAE_NPAVCPed@@@Z@4MA,unk_8d2e94

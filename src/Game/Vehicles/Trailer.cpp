@@ -1,6 +1,7 @@
 #include "Trailer.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
@@ -49,7 +50,7 @@ CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     m_fSupportExtension = 1.0f;
     m_fSupportMinRatio = 1.0f;
 
-    if (GetModelIndex() == 606 || GetModelIndex() == 607)
+    if (GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
     {
         m_fSupportExtension = -1000.0f;
     }
@@ -134,7 +135,7 @@ bool CTrailer::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *
 
     vecResult = pModelInfo->GetPosnOnVehicle(VEHICLE_HOOKUP_POSN);
 
-    if (pVeh && pVeh->GetModelIndex() == 525)
+    if (pVeh && pVeh->GetModelIndex() == MODEL_TOWTRUCK)
     {
         return false;
     }
@@ -205,7 +206,7 @@ void CTrailer::ScanForTowLink()
         return;
     }
 
-    if (GetModelIndex() == 610)
+    if (GetModelIndex() == MODEL_FARMTR1)
     {
         return;
     }
@@ -278,7 +279,7 @@ bool CTrailer::ProcessAI(uint32 &nProcContFlags)
 
 bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
-    if (bGenericPosOk || GetModelIndex() == 606 || GetModelIndex() == 607)
+    if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
     {
         vecResult.x = 0.0f;
         vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().y - TRAILER_TOWBAR_OFFSET_Y;
@@ -604,7 +605,7 @@ void CTrailer::PreRender()
         matrix.UpdateRW();
     }
 
-    if (GetModelIndex() == 610)
+    if (GetModelIndex() == MODEL_FARMTR1)
     {
         float fRotCarbAngle;
 

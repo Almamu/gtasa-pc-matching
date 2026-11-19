@@ -227,8 +227,8 @@ __local_src_Game_Peds_PedIntelligence_?nLastBumpSoundEvent@?GL@??ScanForCollisio
 __local_src_Game_Peds_PedIntelligence_?nLastBumpSoundEvent@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,unk_c0b1b0
 __local_src_Game_Peds_PedIntelligence_?nLastDoorSoundEvent@?GL@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,unk_c0b1b4
 __local_src_Game_Peds_PedIntelligence_?nLastDoorSoundEvent@?HB@??ScanForCollisionEvents@CCollisionEventScanner@@QAEXAAVCPed@@PAVCEventGroup@@@Z@4IA,unk_c0b1b4
-__local_src_Game_Peds_PedIntelligence_?unk_86cd94@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd94
-__local_src_Game_Peds_PedIntelligence_?unk_86cd98@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd98
+__local_src_Game_Peds_PedIntelligence_?fMinOtherPedVelSqr@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd94
+__local_src_Game_Peds_PedIntelligence_?fMinCollisionDot@?BK@??ScanForPedPotentialCollisionEvents@CPedPotentialCollisionScanner@@QBEXABVCPed@@PAV3@@Z@4MB,unk_86cd98
 __local_src_Game_Peds_PedIntelligence__$Ed[?g_InterestingEvents@@3VCInterestingEvents@@A],sub_856880
 __local_src_Game_Peds_PedIntelligence__GAME_ACCELERATION_CONST,unk_c0b048
 __local_src_Game_Peds_PedIntelligence__GAME_VELOCITY_CONST,unk_c0b050

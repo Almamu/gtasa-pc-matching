@@ -24369,6 +24369,7 @@ bss/00b71f68_unk_b71f68.asm
 bss/00b728e4_unk_b728e4.asm
 bss/00b72960_unk_b72960.asm
 bss/00b72c28_unk_b72c28.asm
+bss/00b72c88_unk_b72c88.asm
 bss/00b72ca8_lastTickTime.asm
 bss/00b72cb0_ZN4CPad12TempKeyStateE.asm
 bss/00b73440_unk_b73440.asm
@@ -24406,7 +24407,6 @@ bss/00ba8268_unk_ba8268.asm
 bss/00ba82c0_unk_ba82c0.asm
 bss/00ba82d8_ZN11CMenuSystem9MenuInUseE.asm
 bss/00ba8300_ZN6CRadar17airstrip_locationE.asm
-bss/00baa250_ZN6CRadar16RadarBlipSpritesE.asm
 bss/00baa350_unk_baa350.asm
 bss/00baa388_TimerFlashTimer.asm
 bss/00bab214_unk_bab214.asm
@@ -24477,6 +24477,7 @@ bss/00c17038_Scene.asm
 bss/00c17040_RsGlobal.asm
 bss/00c17088_unk_c17088.asm
 bss/00c170d0_ZN16CTaskSimpleFight12m_aComboDataE.asm
+bss/00c17898_unk_c17898.asm
 bss/00c18bf0_unk_c18bf0.asm
 bss/00c18c20_unk_c18c20.asm
 bss/00c18c84_unk_c18c84.asm
@@ -24511,13 +24512,13 @@ bss/00c1f950_unk_c1f950.asm
 bss/00c278e0_unk_c278e0.asm
 bss/00c278e4_unk_c278e4.asm
 bss/00c278f8_unk_c278f8.asm
+bss/00c279d0_ZN17CTheCarGenerators34GenerateEvenIfPlayerIsCloseCounterE.asm
 bss/00c2b968_unk_c2b968.asm
 bss/00c2b978_unk_c2b978.asm
 bss/00c2b990_unk_c2b990.asm
 bss/00c37ff0_unk_c37ff0.asm
 bss/00c38064_unk_c38064.asm
 bss/00c38070_ZN17CPlantSurfPropMgr16m_SurfPropPtrTabE.asm
-bss/00c39ed8_unk_c39ed8.asm
 bss/00c39ee0_ZN18CScripted2dEffects8ms_radiiE.asm
 bss/00c3e000_gpCoronaTexture.asm
 bss/00c3ef58_unk_c3ef58.asm
@@ -24539,6 +24540,7 @@ bss/00c6aa58_unk_c6aa58.asm
 bss/00c6e954_unk_c6e954.asm
 bss/00c6e978_ZN8CCredits16CreditsStartTimeE.asm
 bss/00c6e98c_unk_c6e98c.asm
+bss/00c71b18_unk_c71b18.asm
 bss/00c72fa8_unk_c72fa8.asm
 bss/00c72fb0_GridRefList.asm
 bss/00c73c4c_unk_c73c4c.asm

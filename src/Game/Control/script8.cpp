@@ -1971,9 +1971,9 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     return -1;
 }
 
-// FAKEMATCH (#2905): sub_48E8D0 is written as a free function with its placeholder name: nothing in
+// FAKEMATCH (#2905): ScriptReturnIntMax is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-int sub_48E8D0()
+int ScriptReturnIntMax() // real name unknown: named from what it does; nothing calls it (was sub_48E8D0)
 {
     return 0x7FFFFFFF;
 }

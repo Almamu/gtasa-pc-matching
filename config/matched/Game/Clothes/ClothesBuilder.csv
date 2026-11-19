@@ -6,7 +6,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5a4150,src/Game/Clothes/ClothesBuilder.cpp,?WriteRaster@@YAXPAURwRaster@@PBD@Z,matching,64,90,,,,
 5a4190,src/Game/Clothes/ClothesBuilder.cpp,?LoadCdDirectory@CClothesBuilder@@SAXXZ,matching,48,90,,,,
 5a41c0,src/Game/Clothes/ClothesBuilder.cpp,?RequestGeometry@CClothesBuilder@@SAXHI@Z,matching,96,90,,,,
-5a4220,src/Game/Clothes/ClothesBuilder.cpp,?sub_5a4220@CClothesBuilder@@SAHI@Z,matching,144,90,,,,
+5a4220,src/Game/Clothes/ClothesBuilder.cpp,?RequestTexture@CClothesBuilder@@SAHI@Z,matching,144,90,,,,
 5a42b0,src/Game/Clothes/ClothesBuilder.cpp,?WorkOutRatios@@YAXAAVCPedClothesDesc@@AAM11@Z,matching,208,90,,,,
 5a4380,src/Game/Clothes/ClothesBuilder.cpp,?AtomicInstanceCB@@YAPAURpAtomic@@PAU1@PAX@Z,matching,32,90,,,,
 5a43a0,src/Game/Clothes/ClothesBuilder.cpp,?PreInstanceClump@@YAPAURpClump@@PAU1@@Z,matching,256,90,,,,

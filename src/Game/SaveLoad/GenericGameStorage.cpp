@@ -23,6 +23,7 @@
 
 bool JustLoadedDontFadeInYet;
 bool StillToFadeOut;
+uint32 TimeStartedCountingForFade;
 
 char CGenericGameStorage::ms_SlotSaveDate[8][70];
 

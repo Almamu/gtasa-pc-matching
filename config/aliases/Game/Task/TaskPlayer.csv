@@ -128,8 +128,8 @@ __local_src_Game_Task_TaskPlayer__SWIM_TORSO_RETURN_RATE,unk_8708ac
 __local_src_Game_Task_TaskPlayer__SWIM_TORSO_ROLL_RATE,unk_87088c
 __local_src_Game_Task_TaskPlayer__SWIM_TRANSITION_RETURN_RATE,unk_8708b0
 __local_src_Game_Task_TaskPlayer__SWIM_UWATER_FLOAT_UP,unk_8708cc
-__local_src_Game_Task_TaskPlayer__unk_8708d0,unk_8708d0
-__local_src_Game_Task_TaskPlayer__unk_8d2ff0,unk_8d2ff0
+__local_src_Game_Task_TaskPlayer__SWIM_WATER_RESISTANCE_BASE,unk_8708d0
+__local_src_Game_Task_TaskPlayer__fStandUpBlendDelta,unk_8d2ff0
 __real@00000000,fZero
 __real@0000000000000000,unk_859ef8
 __real@3a83126f,unk_858cdc
@@ -176,4 +176,4 @@ __real@c0000000,unk_858b18
 __real@c0490fdb,_minusPi
 __real@c2480000,unk_859b60
 __real@c28a0000,_?MaxDivingDepth
-_unk_8d610c,unk_8d610c
+?ms_fExtinguisherAimAngle@CWeapon@@2MA,unk_8d610c

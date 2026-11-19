@@ -3982,10 +3982,10 @@ CDecisionMakerTypes *CDecisionMakerTypes::GetDecisionMakerTypes()
     return m_pPedDecisionTypes;
 }
 
-// FAKEMATCH (#2904): sub_4633D0, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with their
-// placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// FAKEMATCH (#2904): ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
+// invented and placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
-int sub_4633D0()
+int ScriptReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4633D0)
 {
     return 0;
 }

@@ -15,7 +15,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 57c490,src/Game/FrontEnd/Frontend_PC.cpp,?SaveLoadFileError_SetUpErrorScreen@CMenuManager@@QAEXXZ,matching,96,90,,,,
 57c4f0,src/Game/FrontEnd/Frontend_PC.cpp,?CheckHover@CMenuManager@@QAEEHHHH@Z,matching,48,90,,,,
 57c520,src/Game/FrontEnd/Frontend_PC.cpp,?CentreMousePointer@CMenuManager@@QAEXXZ,matching,192,90,,,,
-57c5e0,src/Game/FrontEnd/Frontend_PC.cpp,?sub_57C5E0@CMenuManager@@QAEXXZ,matching,128,90,,,,
+57c5e0,src/Game/FrontEnd/Frontend_PC.cpp,?DisplayNoCDScreen@CMenuManager@@QAEXXZ,matching,128,90,,,,
 57c660,src/Game/FrontEnd/Frontend_PC.cpp,?SaveSettings@CMenuManager@@QAEXXZ,matching,656,90,,,,
 57c8f0,src/Game/FrontEnd/Frontend_PC.cpp,?LoadSettings@CMenuManager@@QAEXXZ,matching,1056,90,,,,
 57cd10,src/Game/FrontEnd/Frontend_PC.cpp,?SetHelperText@CMenuManager@@QAEXH@Z,matching,32,90,,,,
