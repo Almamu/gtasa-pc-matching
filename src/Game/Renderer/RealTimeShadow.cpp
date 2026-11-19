@@ -401,7 +401,11 @@ RwRaster *CShadowCamera::ShadowRasterRender(RwV2d *_vx)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)GetRwRenderRaster());
 
-    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh, vx[1].x * crw, vx[1].y * crh, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
+    // the products are the call's arguments, over three lines: libGTASA has two on each of 551 and 552 (13 columns
+    // apart) and RwIm2DGetNearScreenZ() on 553, where Android's four `*=` statements would put them on four lines
+    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh,
+                   vx[1].x * crw, vx[1].y * crh,
+                   RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
 
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);

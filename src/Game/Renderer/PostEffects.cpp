@@ -1273,9 +1273,10 @@ void CPostEffects::Fog()
     float cy = RsGlobal.screenHeight * 0.5f;
     float sx = RsGlobal.screenWidth / 1.5f;
     float sy = RsGlobal.screenHeight / 1.5f;
+    float fSpeed = FindPlayerSpeed().Magnitude();
     float fMaxMoveRadius = 160.0f;
 
-    if (FindPlayerSpeed().Magnitude() > 0.06f)
+    if (fSpeed > 0.06f)
     {
         gfFogRadius += CTimer::GetTimeStep() * 0.25f;
         if (gfFogRadius > fMaxMoveRadius)

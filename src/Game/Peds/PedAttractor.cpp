@@ -487,7 +487,7 @@ bool CPedAttractorManager::HasQueueTailArrivedAtSlot(const C2dEffect *pEffect, c
     CTaskComplexWaitAtAttractor *pTask =
         (CTaskComplexWaitAtAttractor *)pTail->GetPedIntelligence()->FindTaskActiveByType(
             CTaskTypes::TASK_COMPLEX_WAIT_AT_ATTRACTOR);
-    return pTask && pTask->GetQueueSlot() == iTargetSlot;
+    return (pTask && pTask->GetQueueSlot() == iTargetSlot);
 }
 
 bool CPedAttractorManager::IsPedRegisteredWithEffect(CPed *pPed) const

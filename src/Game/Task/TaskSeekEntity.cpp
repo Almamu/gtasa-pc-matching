@@ -492,15 +492,22 @@ CTask *CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        pNextSubTask = m_pTargetEntity ? new CTaskSimpleStandStill(2000, false, false, 8.0f) : NULL;
+        if (m_pTargetEntity)
+            pNextSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        // FAKEMATCH (#3423): no else in libGTASA (the null test jumps to the shared NULL, no row); it makes cl's null
+        // test jump to the new's NULL exit, as the original's does
+        else
+            pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pNextSubTask = m_pTargetEntity
-                           ? new TTaskComplexSeekEntityStandard(m_pTargetEntity, 50000, 1000, m_fSeekRadius,
-                                                                TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                                TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                                true, true)
-                           : NULL;
+        if (m_pTargetEntity)
+            pNextSubTask = new TTaskComplexSeekEntityStandard(
+                m_pTargetEntity, 50000, 1000, m_fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
+        // FAKEMATCH (#3423): no else in libGTASA (the null test jumps to the shared NULL, no row); it makes cl's null
+        // test jump to the new's NULL exit, as the original's does
+        else
+            pNextSubTask = NULL;
         break;
     default:
         break;
