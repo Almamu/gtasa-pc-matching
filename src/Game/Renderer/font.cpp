@@ -25,16 +25,6 @@ public:
     static void FlushSpriteBuffer();
 };
 
-// The DWARF's anonymous enum (font.h:24), as Android's font.h has it: the sub-font CFontDetails::ExtraFont selects.
-// Here, not in font.h, which many units read: a header's enumerators renumber the count-fragile functions of the units
-// that read it (font.h:161's FO_PS2_* went to font.h for PS2Sprite's size and moved nothing)
-enum
-{
-    SUBFONT_NOT_USED,
-    SUBFONT_STANDARD,
-    SUBFONT_LETTERS_ONLY,
-};
-
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
 CFontDetails CFont::Details;
