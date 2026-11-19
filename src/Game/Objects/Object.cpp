@@ -501,10 +501,13 @@ void CObject::DeleteAllTempObjects()
     for (int32 i = 0; i < size; i++)
     {
         CObject *pObject = pool.GetSlot(i);
-        if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
+        if (pObject)
         {
-            CWorld::Remove(pObject);
-            delete pObject;
+            if (pObject->ObjectCreatedBy == TEMP_OBJECT)
+            {
+                CWorld::Remove(pObject);
+                delete pObject;
+            }
         }
     }
 }
@@ -517,10 +520,13 @@ void CObject::DeleteAllMissionObjects()
     for (int32 i = 0; i < size; i++)
     {
         CObject *pObject = pool.GetSlot(i);
-        if (pObject && (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == MISSION_BRAIN_OBJECT))
+        if (pObject)
         {
-            CWorld::Remove(pObject);
-            delete pObject;
+            if (pObject->ObjectCreatedBy == MISSION_OBJECT || pObject->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+            {
+                CWorld::Remove(pObject);
+                delete pObject;
+            }
         }
     }
 }
@@ -533,15 +539,18 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
     for (int32 i = 0; i < size; i++)
     {
         CObject *pObject = pool.GetSlot(i);
-        if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT)
+        if (pObject)
         {
-            float DistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
-                            (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
-                            (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
-            if (DistSqr < Radius * Radius)
+            if (pObject->ObjectCreatedBy == TEMP_OBJECT)
             {
-                CWorld::Remove(pObject);
-                delete pObject;
+                float DistSqr = (Centre.x - pObject->GetPosition().x) * (Centre.x - pObject->GetPosition().x) +
+                                (Centre.y - pObject->GetPosition().y) * (Centre.y - pObject->GetPosition().y) +
+                                (Centre.z - pObject->GetPosition().z) * (Centre.z - pObject->GetPosition().z);
+                if (DistSqr < Radius * Radius)
+                {
+                    CWorld::Remove(pObject);
+                    delete pObject;
+                }
             }
         }
     }
