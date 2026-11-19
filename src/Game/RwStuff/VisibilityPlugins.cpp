@@ -496,50 +496,48 @@ RpAtomic *CVisibilityPlugins::RenderVehicleReallyLowDetailCB(RpAtomic *pAtomic)
 
 float CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *pMatrix, RwMatrix *pCarMatrix, uint32 atomicId)
 {
-    RwV3d camToObj;
-    float dotProduct1;
+    RwV3d result;
+    float dotProduct;
     float dotProduct2;
 
-    RwV3dSub(&camToObj, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
+    RwV3dSub(&result, RwMatrixGetPos(pMatrix), ms_pCameraPosn);
 
     if (atomicId & (VEHICLE_ATOMIC_FRONT | VEHICLE_ATOMIC_REAR))
-        dotProduct1 = RwV3dDotProduct(&camToObj, RwMatrixGetUp(pCarMatrix));
+        dotProduct = RwV3dDotProduct(&result, RwMatrixGetUp(pCarMatrix));
     else if (atomicId & (VEHICLE_ATOMIC_LEFT | VEHICLE_ATOMIC_RIGHT))
-        dotProduct1 = RwV3dDotProduct(&camToObj, RwMatrixGetRight(pCarMatrix));
+        dotProduct = RwV3dDotProduct(&result, RwMatrixGetRight(pCarMatrix));
     else
-        dotProduct1 = 0.0f;
+        dotProduct = 0.0f;
 
     if (atomicId & (VEHICLE_ATOMIC_REAR | VEHICLE_ATOMIC_LEFT))
-        dotProduct1 = -dotProduct1;
+        dotProduct = -dotProduct;
 
     const float tailgatMul = 2.5f;
     const float doorsMul = 0.25f;
 
     if (atomicId & VEHICLE_ATOMIC_TOP)
     {
-        float dotProduct3 = RwV3dDotProduct(&camToObj, RwMatrixGetAt(pCarMatrix));
-
         if (atomicId & (VEHICLE_ATOMIC_REARDOOR | VEHICLE_ATOMIC_FRONTDOOR))
-            dotProduct1 += dotProduct3 * doorsMul;
+            dotProduct += doorsMul * RwV3dDotProduct(&result, RwMatrixGetAt(pCarMatrix));
         else
-            dotProduct1 += dotProduct3 * tailgatMul;
+            dotProduct += tailgatMul * RwV3dDotProduct(&result, RwMatrixGetAt(pCarMatrix));
     }
 
     if (atomicId & (VEHICLE_ATOMIC_REARDOOR | VEHICLE_ATOMIC_FRONTDOOR))
     {
         if (atomicId & VEHICLE_ATOMIC_REARDOOR)
-            dotProduct2 = -RwV3dDotProduct(&camToObj, RwMatrixGetUp(pCarMatrix));
+            dotProduct2 = -RwV3dDotProduct(&result, RwMatrixGetUp(pCarMatrix));
         else if (atomicId & VEHICLE_ATOMIC_FRONTDOOR)
-            dotProduct2 = RwV3dDotProduct(&camToObj, RwMatrixGetUp(pCarMatrix));
+            dotProduct2 = RwV3dDotProduct(&result, RwMatrixGetUp(pCarMatrix));
 
-        if (dotProduct1 < 0.0f && dotProduct2 < 0.0f)
-            dotProduct1 += dotProduct2;
+        if (dotProduct < 0.0f && dotProduct2 < 0.0f)
+            dotProduct += dotProduct2;
 
-        if (dotProduct1 > 0.0f && dotProduct2 > 0.0f)
-            dotProduct1 += dotProduct2;
+        if (dotProduct > 0.0f && dotProduct2 > 0.0f)
+            dotProduct += dotProduct2;
     }
 
-    return dotProduct1;
+    return dotProduct;
 }
 
 RpAtomic *CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *pAtomic)
@@ -1199,6 +1197,8 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 {
     RwMatrix *pMatrix = RwFrameGetLTM(pFrame);
     RwV3d *pAtomPosn = RwMatrixGetPos(pMatrix);
+    // FAKEMATCH (#3489): dx, dy and dz aren't in libGTASA's DWARF, which has `RwV3d result` (Android's RwV3dSub into
+    // it and RwV3dDotProduct(&result, &result)); that form is 6 bytes off with cl, here and where this is inlined
     float dx = pAtomPosn->x - ms_pCameraPosn->x;
     float dy = pAtomPosn->y - ms_pCameraPosn->y;
     float dz = pAtomPosn->z - ms_pCameraPosn->z;
@@ -1208,6 +1208,7 @@ float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *pFrame)
 
 float CVisibilityPlugins::GetDistanceSquaredFromCamera(RwV3d *pVec)
 {
+    // FAKEMATCH (#3489): as above, libGTASA's DWARF has `RwV3d result`, not dx/dy/dz (Android's form is 6 bytes off)
     float dx = pVec->x - ms_pCameraPosn->x;
     float dy = pVec->y - ms_pCameraPosn->y;
     float dz = pVec->z - ms_pCameraPosn->z;
