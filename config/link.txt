@@ -24085,6 +24085,7 @@ data/008a5e38_unk_8a5e38.asm
 data/008a5e48_ZN10CGameLogic23bPenaltyForDeathAppliesE.asm
 data/008a5f40_ZN9CGangWars19ZoneInfoForTrainingE.asm
 data/008a5f44_EmptyNodeAddress.asm
+data/008a5f48_ZN8CPickups18DisplayHelpMessageE.asm
 data/008a6160_ZN7CReplay14bReplayEnabledE.asm
 data/008a6161.asm
 data/008a6168_opcodeHandlerTable.asm
@@ -24152,6 +24153,7 @@ data/008d22a0_unk_8d22a0.asm
 data/008d2358_unk_8d2358.asm
 data/008d239c_unk_8d239c.asm
 data/008d2530_ZN11CPopulation20PedDensityMultiplierE.asm
+data/008d26d0_unk_8d26d0.asm
 data/008d2bd0_unk_8d2bd0.asm
 data/008d2bd4_unk_8d2bd4.asm
 data/008d2be4_TopLineEmptyFile.asm
@@ -24188,7 +24190,6 @@ data/008d3970.asm
 data/008d44f4_carNamesEnd.asm
 data/008d44f8_trainCarriageModels.asm
 data/008d4950_coronasTextureNames.asm
-data/008d4fa4.asm
 data/008d5028_unk_8d5028.asm
 data/008d5068_unk_8d5068.asm
 data/008d5218_unk_8d5218.asm
@@ -24479,7 +24480,7 @@ bss/00c0fd00_unk_c0fd00.asm
 bss/00c10288_unk_c10288.asm
 bss/00c10820_g_boneNodeMan.asm
 bss/00c1542c_unk_c1542c.asm
-bss/00c15430_unk_c15430.asm
+bss/00c15f60_ZN19CGenericGameStorage23ms_LoadFileNameWithPathE.asm
 bss/00c16f18_DefaultPCSaveFileName.asm
 bss/00c17038_Scene.asm
 bss/00c17040_RsGlobal.asm
@@ -24578,7 +24579,8 @@ bss/00c8a810_gpCrossHairTexFlight.asm
 bss/00c8a890_unk_c8a890.asm
 bss/00c8a8a8_ZN11CWeaponInfo20ms_aWeaponAimOffsetsE.asm
 bss/00c8cdbc_unk_c8cdbc.asm
-bss/00c920d0_arrayOfVideomode.asm
+bss/00c8cf68_windowsVersion.asm
+bss/00c92474_unk_c92474.asm
 bss/00c924e0_unk_c924e0.asm
 bss/00c924e8_materialRightsValue.asm
 bss/00c92528_unk_c92528.asm

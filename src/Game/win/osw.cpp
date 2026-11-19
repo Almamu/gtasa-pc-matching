@@ -10,6 +10,9 @@
 #include <rwplcore.h>
 #include <stdio.h>
 
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
+// for MIN_HORIZONTAL_ACCEL's place among them
+#include "../Core/Camera.h"
 #include "GameState.h"
 #include "osw.h"
 #include "win.h"
@@ -29,8 +32,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383)
-#include "../Core/Camera.h"
 #include "../Control/replay.h"
 
 extern "C" RwBool RwD3D9DeviceSupportsDXTTexture();
@@ -44,6 +45,69 @@ public:
 };
 
 extern RwMemoryFunctions memFuncs;
+
+struct D3DGAMMARAMP
+{
+    WORD red[256];
+    WORD green[256];
+    WORD blue[256];
+};
+
+// The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
+// they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
+// (c8cf68); the header constants, gamma and AllValidWinJoys follow them
+RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
+// real name unknown: nothing refers to them, named from their place (was unk_c9210c)
+RwUInt32 oswUnreferencedWords[3];
+RwUInt32 dwTimeStampLow; // real name unknown: named from its use in psSelectDevice (was unk_c92108)
+RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
+RwUInt32 oswUnreferencedWord2; // real name unknown: nothing refers to it, named from its place (was unk_c92100)
+static RwBool multiMonitor;
+RwUInt32 oswUnreferencedWord1; // real name unknown: nothing refers to it, named from its place (was unk_c920f8)
+// Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
+RwInt32 uiAdapter;
+RwInt32 monitorCount;
+// real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
+RwBool bWindowActive;
+RwBool bRWInitialised;
+IUnknown *videoFilter;
+IVideoWindow *videoWindow;
+IMediaEventEx *mediaEvent;
+IMediaControl *mediaControl;
+IUnknown *graphBuilder;
+extern "C"
+{
+char **arrayOfVideomode;
+}
+RwBool dontCreateVideoPlayer;
+bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
+// PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it is that long), Android's int[16384]
+uint8 PC_Scratch[16384];
+extern "C"
+{
+D3DGAMMARAMP gammaTable;
+D3DGAMMARAMP savedGamma;
+}
+uint32 gGameState;
+RwSubSystemInfo subsystemInfo[16];
+float padY1;
+float padX1;
+float padY2;
+float padX2;
+psGlobalType PsGlobal;
+// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf84)
+DWORD dwAvailVideoMemory;
+// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
+RwUInt32 dwTotalVideoMemory;
+DWORD dwAvailVirtualMemory;
+DWORD dwTotalVirtualMemory;
+DWORD dwAvailPhysMemory;
+DWORD dwTotalPhysMemory;
+extern "C"
+{
+DWORD DXVersion;
+}
+int windowsVersion;
 
 void psWindowSetText(const RwChar *text)
 {
@@ -201,23 +265,11 @@ struct IDirect3D9
 
 extern "C" IDirect3D9 *__stdcall Direct3DCreate9(UINT SDKVersion);
 
-// Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
-extern RwSubSystemInfo subsystemInfo[16];
-extern RwInt32 monitorCount;
-extern RwInt32 uiAdapter;
 static RwInt32 GcurSelVM = -1;
 
 extern RwBool ForegroundApp;
 extern RwBool videoModeNotSelected;
-extern RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
-// real name unknown: named from its use in WinMain's message loop and isForegroundWindow (was unk_c920ec)
-extern RwBool bWindowActive;
-extern "C" char **arrayOfVideomode;
 extern RwInt32 nVideoModeListSubSystem; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
-// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
-extern RwUInt32 dwTotalVideoMemory;
-
-extern uint32 gGameState;
 
 HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
 {
@@ -764,12 +816,12 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
     }
 }
 
-extern char gUserTracksDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92168)
-extern char gGalleryDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92268)
-extern char gUserFilesDir[256]; // real name unknown: named from its use in InitUserDirectories (was unk_c92368)
-
 char *InitUserDirectories()
 {
+    // the original has these after the file's .bss, each 8-aligned, as a function's statics are
+    static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
+    static char gGalleryDir[256]; // real name unknown: named from its use here (was unk_c92268)
+    static char gUserFilesDir[256]; // real name unknown: named from its use here (was unk_c92368)
     HKEY key = NULL;
     DWORD size;
     DWORD type;
@@ -858,15 +910,10 @@ HWND InitInstance(HANDLE instance)
 }
 
 // the graph's interfaces
-extern IMediaControl *mediaControl;
 // real name unknown: named from its use in the video player, as mediaControl (was unk_c920d4)
-extern IUnknown *graphBuilder;
 // real name unknown: named from its use in the video player, as mediaControl (was unk_c920dc)
-extern IMediaEventEx *mediaEvent;
 // real name unknown: named from its use in the video player, as mediaControl (was unk_c920e0)
-extern IVideoWindow *videoWindow;
 // real name unknown: named from its use in the video player, as mediaControl (was unk_c920e4)
-extern IUnknown *videoFilter;
 
 void videoPlayerWaitState(OAFilterState state)
 {
@@ -1048,12 +1095,8 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
 }
 
 // real name unknown: named from its use: cleared around RenderWare being started again (was unk_c920e8)
-extern RwBool bRWInitialised;
-static RwBool multiMonitor;
 
 // the time-stamp counter's two halves, high first: nothing else reads them, and nothing says what they were called
-extern RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
-extern RwUInt32 dwTimeStampLow; // real name unknown: named from its use in psSelectDevice (was unk_c92108)
 
 // PC's: Android's only returns TRUE. Picks the adapter (with the dialog when there's more than one) and the video
 // mode, falling back to the first 800x600x32 exclusive mode when the saved one doesn't exist
@@ -1324,10 +1367,10 @@ void diRelease()
     }
 }
 
-static RwInt32 nPadsEnumerated; // real name unknown: named from its use in diPadEnum (was unk_c92468)
-
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
+    // a static of the function's, as the original has it after the file's .bss (c92468)
+    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
     LPDIRECTINPUTDEVICE8A *pad = NULL;
 
     if (nPadsEnumerated == 0)
@@ -1361,13 +1404,6 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
     return DIENUM_CONTINUE;
 }
 
-
-struct D3DGAMMARAMP
-{
-    WORD red[256];
-    WORD green[256];
-    WORD blue[256];
-};
 
 struct D3DLOCKED_RECT
 {
@@ -1692,10 +1728,6 @@ void isAnisotropySupported()
 }
 
 extern float fMinusOne;
-extern float padX1;
-extern float padY1;
-extern float padX2;
-extern float padY2;
 
 int CapturePad(unsigned int padID)
 {
@@ -1923,7 +1955,6 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     return 0;
 }
 
-extern int windowsVersion;
 
 // real name unknown: named from what it does (PC only) (was sub_7470C0)
 bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
@@ -1975,9 +2006,6 @@ public:
 };
 
 CGamma gamma;
-extern "C" D3DGAMMARAMP savedGamma;
-extern "C" D3DGAMMARAMP gammaTable;
-extern bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 
 void CGamma::init()
 {
@@ -2112,15 +2140,6 @@ CJoySticks::CJoySticks()
 
 // after the constructor, which its static initialiser (855fd0) inlines
 CJoySticks AllValidWinJoys;
-
-extern psGlobalType PsGlobal;
-extern "C" DWORD DXVersion;
-extern DWORD dwTotalPhysMemory;
-extern DWORD dwAvailPhysMemory;
-extern DWORD dwTotalVirtualMemory;
-extern DWORD dwAvailVirtualMemory;
-// real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf84)
-extern DWORD dwAvailVideoMemory;
 
 RwBool psInitialize()
 {
@@ -2812,8 +2831,6 @@ void SetGamma(float fGamma) // real name unknown: named from what it does (PC on
     gamma.setGamma(fGamma, false);
 }
 
-extern RwBool dontCreateVideoPlayer;
-extern RwBool bWindowResized; // real name unknown: named from its use in MainWndProc's WM_SIZE (was unk_c9246c)
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
@@ -2872,6 +2889,9 @@ extern RwBool bWindowResized; // real name unknown: named from its use in MainWn
 // in place, its body went after WM_SETFOCUS's (42 bytes), and the empty case's position doesn't matter.
 LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    // a static of the function's, as the original has it after the file's .bss (c9246c)
+    static RwBool bWindowResized; // real name unknown: named from its use in WM_SIZE (was unk_c9246c)
+
     switch (message)
     {
     case WM_SIZE:

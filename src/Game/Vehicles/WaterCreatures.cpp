@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
+#include "../Core/ModelIndices.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -30,6 +31,16 @@ enum
 };
 
 WaterCreatureManager_c g_waterCreatureMan;
+
+WaterCreatureInfo_t WaterCreatureManager_c::ms_waterCreatureInfos[MAX_WATER_CREATURE_MODELS] = {
+    {&miFish1single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f},
+    {&miFish2single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f},
+    {&miFish3single, 1, 20, 4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f},
+    {&MI_JELLYFISH, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
+    {&MI_JELLYFISH01, 10, 25, 0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
+    {&miTurtle, 1, 2, 6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f},
+    {&miDolphin, 1, 1, 8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f},
+};
 
 WaterCreature_c::WaterCreature_c()
 {

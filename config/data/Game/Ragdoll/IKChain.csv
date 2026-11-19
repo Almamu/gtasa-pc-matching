@@ -7,3 +7,5 @@ address,source,symbol,size,fill
 896900,src/Game/Ragdoll/IKChain.cpp,?PointArm@IKChainManager_c@@QAEXPADHPAVCPed@@PAVCEntity@@HPAURwV3d@@MHM@Z,44,00
 8a5160,src/Game/Ragdoll/IKChain.cpp,_$S2,28,00
 8d2bd2,src/Game/Ragdoll/IKChain.cpp,_testClampStuff,2,00
+c1542c,src/Game/Ragdoll/IKChain.cpp,?bTestReturnFromLookAt@?1??LookAt@IKChainManager_c@@QAEXPADPAVCPed@@PAVCEntity@@HHPAURwV3d@@EMHHE@Z@4_NA,4,00
+c15430,src/Game/Ragdoll/IKChain.cpp,_MIN_HORIZONTAL_ACCEL,2864,00

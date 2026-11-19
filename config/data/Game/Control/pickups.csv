@@ -30,3 +30,4 @@ address,source,symbol,size,fill
 859bb8,src/Game/Control/pickups.cpp,__real@353a69dc,4,00
 859bbc,src/Game/Control/pickups.cpp,__real@3cc90fdb,4,00
 88ead8,src/Game/Control/pickups.cpp,?GivePlayerGoodiesWithPickUpMI@CPickups@@SA_NGH@Z,44,00
+8a5f48,src/Game/Control/pickups.cpp,?DisplayHelpMessage@CPickups@@2EA,536,00

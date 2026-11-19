@@ -6,6 +6,7 @@
 #include "AEPedSpeechAudioEntity.h"
 #include "AEStreamingChannel.h"
 #include "AudioEngine.h"
+#include "AudioTracks.h"
 #include "RadioStations.h"
 #include "RadioLookup.h"
 #include "PC/GameAudioEvents.h"
@@ -44,13 +45,6 @@ enum BassEQMode
 enum eRadioStreams
 {
     RADIO_STREAM_FULL,
-};
-
-// from Android's AudioTracks.h, which PC doesn't have yet
-enum
-{
-    AUDIO_TRACK_MH_ID_MH_001 = 1100,
-    NUM_AUDIO_TRACKS = 1922,
 };
 
 // m_nSpecialDJBanterIndex for DJ_BANTER_TYPE_NEWS: which mission the DJ talks about (from the DWARF, defined in the
@@ -1541,7 +1535,9 @@ void CAERadioTrackManager::CheckForPause()
 
 void CAERadioTrackManager::StartTrackPlayback()
 {
-    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL, 0x37);
+    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL,
+                                    AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE |
+                                        AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM);
     AEAudioHardware.StartTrackPlayback();
     UpdateRadioVolumes();
 }

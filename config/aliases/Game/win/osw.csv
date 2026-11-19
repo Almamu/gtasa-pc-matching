@@ -105,10 +105,10 @@ name,label
 ?dwTimeStampHigh@@3IA,unk_c92104
 ?dwTimeStampLow@@3IA,unk_c92108
 ?bMultipleMonitors@@3HA,unk_c92118
-?gUserTracksDir@@3PADA,unk_c92168
-?gGalleryDir@@3PADA,unk_c92268
-?gUserFilesDir@@3PADA,unk_c92368
-?bWindowResized@@3HA,unk_c9246c
+__local_src_Game_win_osw_?gUserTracksDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92168
+__local_src_Game_win_osw_?gGalleryDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92268
+__local_src_Game_win_osw_?gUserFilesDir@?1??InitUserDirectories@@YAPADXZ@4PADA,unk_c92368
+__local_src_Game_win_osw_?bWindowResized@?1??MainWndProc@@YGJPAUHWND__@@IIJ@Z@4HA,unk_c9246c
 ?videoModeNotSelected@@3HA,_videoModeNotSelected
 ?windowsVersion@@3HA,_windowsVersion
 _AppClassName,AppClassName
@@ -141,7 +141,7 @@ __local_src_Game_win_osw__HEADER_CONST_50,unk_874750
 __local_src_Game_win_osw__MAX_HORIZ_MOUSE_ACCEL,unk_874748
 __local_src_Game_win_osw__MIN_HORIZONTAL_ACCEL,unk_c9211c
 __local_src_Game_win_osw__multiMonitor,multiMonitor_?
-__local_src_Game_win_osw__nPadsEnumerated,unk_c92468
+__local_src_Game_win_osw_?nPadsEnumerated@?1??diPadEnum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z@4HA,unk_c92468
 __real@3a03126f,unk_859978
 __real@3b800000,unk_859aa0
 __real@3c23d70a,unk_858c58

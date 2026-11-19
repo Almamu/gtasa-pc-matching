@@ -28,34 +28,24 @@ extern RwIm3DVertex WaterCannonVertices[12];
 extern RwImVertexIndex WaterCannonIndexList[18];
 
 // In the file's read-only data, so they aren't folded into the expressions that use them; no names on Android
-// real name unknown: libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a28)
+// libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a28)
 extern "C" const float WATER_CANNON_SPEED_FRACTION;  // 0.1f
-// real name unknown: libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a2c)
+// libGTASA's DWARF name (a TweakFloat of this file), matched by use in CWaterCannon::PushPeds (was unk_872a2c)
 extern "C" const float WATER_CANNON_PUSH_FRACTION;  // 0.1f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a30)
-extern "C" const float FIRETRUCK_GUN_ELEVATION_MAX;  // 20 degrees in radians
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a34)
-extern "C" const float FIRETRUCK_GUN_ELEVATION_MIN;  // -20 degrees
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a38)
-extern "C" const float FIRETRUCK_GUN_AIM_ELEVATION;  // 15 degrees
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a3c)
-extern "C" const float SWATVAN_GUN_ELEVATION_MAX;  // 35 degrees
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a40)
-extern "C" const float SWATVAN_GUN_ELEVATION_MIN;  // -10 degrees
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a44)
-extern "C" const float SWATVAN_GUN_AIM_ELEVATION;  // 22 degrees
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a48)
-extern "C" const float FIRETRUCK_GUN_TURN_RATE;  // 0.05f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a4c)
-extern "C" const float FIRETRUCK_GUN_ELEVATE_RATE;  // 0.02f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a50)
-extern "C" const float FIRETRUCK_NOZZLE_OFFSET;  // 1.2f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a54)
-extern "C" const float SWATVAN_NOZZLE_OFFSET;  // 2.0f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a58)
-extern "C" const float FIRETRUCK_WATER_SPEED_MULT;  // 0.5f
-// real name unknown: named from its use in CAutomobile::FireTruckControl (was unk_872a5c)
-extern "C" const float SWATVAN_WATER_SPEED_MULT;  // 0.4f
+// The fire truck's and SWAT van's cannon constants (CAutomobile::FireTruckControl): libGTASA's DWARF names, twelve
+// constants of this file with the same values in the same order (the PC binary has them as data)
+extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MAX;  // 20 degrees in radians (was unk_872a30)
+extern "C" const float PLAYER_FIRETRUCK_ELEVATION_MIN;  // -20 degrees (was unk_872a34)
+extern "C" const float PLAYER_FIRETRUCK_GUN_ELEVATION;  // 15 degrees (was unk_872a38)
+extern "C" const float PLAYER_SWATVAN_ELEVATION_MAX;  // 35 degrees (was unk_872a3c)
+extern "C" const float PLAYER_SWATVAN_ELEVATION_MIN;  // -10 degrees (was unk_872a40)
+extern "C" const float PLAYER_SWATVAN_GUN_ELEVATION;  // 22 degrees (was unk_872a44)
+extern "C" const float PLAYER_FIRETRUCK_ROTATE_RATE;  // 0.05f (was unk_872a48)
+extern "C" const float PLAYER_FIRETRUCK_ELEVATE_RATE;  // 0.02f (was unk_872a4c)
+extern "C" const float FIRETRUCK_NOZZLE_LENGTH;  // 1.2f (was unk_872a50)
+extern "C" const float SWATVAN_NOZZLE_LENGTH;  // 2.0f (was unk_872a54)
+extern "C" const float FIRETRUCK_JET_SPEED;  // 0.5f (was unk_872a58)
+extern "C" const float SWATVAN_JET_SPEED;  // 0.4f (was unk_872a5c)
 
 void CWaterCannon::Init()
 {
@@ -422,7 +412,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
             float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
             float fDesGunElevation = CMaths::ATan2(vecForward.z, vecForward.Magnitude2D());
 
-            fDesGunElevation += (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_GUN_AIM_ELEVATION : FIRETRUCK_GUN_AIM_ELEVATION;
+            fDesGunElevation += (GetModelIndex() == MODEL_SWATVAN) ? PLAYER_SWATVAN_GUN_ELEVATION : PLAYER_FIRETRUCK_GUN_ELEVATION;
 
             if (fDesGunOrientation > GunOrientation + PI)
                 fDesGunOrientation -= TWOPI;
@@ -430,7 +420,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
                 fDesGunOrientation += TWOPI;
 
             float fMove = fDesGunOrientation - GunOrientation;
-            float fMaxMove = CTimer::GetTimeStep() * FIRETRUCK_GUN_TURN_RATE;
+            float fMaxMove = CTimer::GetTimeStep() * PLAYER_FIRETRUCK_ROTATE_RATE;
             if (fMove > fMaxMove)
                 GunOrientation += fMaxMove;
             else if (fMove < -fMaxMove)
@@ -439,7 +429,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
                 GunOrientation = fDesGunOrientation;
 
             fMove = fDesGunElevation - GunElevation;
-            fMaxMove = CTimer::GetTimeStep() * FIRETRUCK_GUN_ELEVATE_RATE;
+            fMaxMove = CTimer::GetTimeStep() * PLAYER_FIRETRUCK_ELEVATE_RATE;
             if (fMove > fMaxMove)
                 GunElevation += fMaxMove;
             else if (fMove < -fMaxMove)
@@ -450,8 +440,8 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         else
         {
             // the global, not GetTimeStep(): through the inline, cl reads it before the call
-            GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep * FIRETRUCK_GUN_TURN_RATE / 128.0f;
-            GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * FIRETRUCK_GUN_ELEVATE_RATE / 128.0f;
+            GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ROTATE_RATE / 128.0f;
+            GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ELEVATE_RATE / 128.0f;
         }
 
         if (GunOrientation < -PI)
@@ -459,12 +449,12 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         else if (GunOrientation > PI)
             GunOrientation -= TWOPI;
 
-        float fMin = FIRETRUCK_GUN_ELEVATION_MIN;
-        float fMax = FIRETRUCK_GUN_ELEVATION_MAX;
+        float fMin = PLAYER_FIRETRUCK_ELEVATION_MIN;
+        float fMax = PLAYER_FIRETRUCK_ELEVATION_MAX;
         if (GetModelIndex() == MODEL_SWATVAN)
         {
-            fMin = SWATVAN_GUN_ELEVATION_MIN;
-            fMax = SWATVAN_GUN_ELEVATION_MAX;
+            fMin = PLAYER_SWATVAN_ELEVATION_MIN;
+            fMax = PLAYER_SWATVAN_ELEVATION_MAX;
         }
 
         if (GunElevation < fMin)
@@ -530,9 +520,9 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         if (m_aCarNodes[CAR_MISC_A])
         {
             if (GetModelIndex() == MODEL_SWATVAN)
-                XFormed += SWATVAN_NOZZLE_OFFSET * Speed;
+                XFormed += SWATVAN_NOZZLE_LENGTH * Speed;
             else
-                XFormed += FIRETRUCK_NOZZLE_OFFSET * Speed;
+                XFormed += FIRETRUCK_NOZZLE_LENGTH * Speed;
 
             Offset = XFormed - GetPosition();
             Offset = GetSpeed(Offset);
@@ -540,7 +530,7 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         }
 
         Speed.z += (CGeneral::GetRandomNumber() & 15) * 0.001f;
-        Speed *= (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_WATER_SPEED_MULT : FIRETRUCK_WATER_SPEED_MULT;
+        Speed *= (GetModelIndex() == MODEL_SWATVAN) ? SWATVAN_JET_SPEED : FIRETRUCK_JET_SPEED;
 
         CVector vehSpeed = m_vecMoveSpeed;
         vehSpeed.z *= 0.3f;
