@@ -45,6 +45,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../Control/replay.h"
 
 // Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
 // its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
@@ -56,12 +57,6 @@ enum
     BIG_MESSAGE_4,
     BIG_MESSAGE_5,
     BIG_MESSAGE_6,
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 // a bool here, as its callers test al (darkel.h's returns int32, for its draft)
@@ -308,7 +303,7 @@ void CHud::SetZoneName(char *pZoneName, bool8 forced)
 
 void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, bool bBrief)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneRunning())
         return;
 
@@ -349,7 +344,7 @@ void CHud::SetHelpMessage(const char *pString, bool bQuick, bool bPermanent, boo
 
 void CHud::SetHelpMessageStatUpdate(bool8 bIncrement, UInt16 nStatID, float fValue, float fMaxValue)
 {
-    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -379,7 +374,7 @@ void SetHelpMessageWithNumber(char *pText, Int32 Number, bool bQuick, bool bPerm
 {
     char String[800];
 
-    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == 1 ||
+    if (CHud::m_BigMessage[BIG_MESSAGE_5][0] || CGarages::MessageIDString[0] || CReplay::Mode == REPLAY_MODE_PLAYBACK ||
         CCutsceneMgr::IsCutsceneProcessing())
         return;
 
@@ -577,7 +572,7 @@ void CHud::DrawAfterFade()
 
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
 
-    if (CTimer::m_UserPause || CReplay::Mode == 1 || CWeapon::ms_bTakePhoto)
+    if (CTimer::m_UserPause || CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto)
         return;
 
     if ((!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
@@ -726,7 +721,7 @@ void CHud::DrawBustedWastedMessage()
 
 void CHud::Draw()
 {
-    if (CReplay::Mode == 1 || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 ||
         gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
         return;
 
@@ -1610,7 +1605,7 @@ void CHud::DrawVehicleName()
 // PC only (Android draws a CWidgetVitalStats): the stats window shown while the vital stats key is held
 void CHud::DrawVitalStats()
 {
-    if (CReplay::Mode == 1 || TheCamera.m_WideScreenOn)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || TheCamera.m_WideScreenOn)
         return;
 
     eWeaponType CurrentWeaponType = FindPlayerPed()->GetWeapon()->m_eWeaponType;
