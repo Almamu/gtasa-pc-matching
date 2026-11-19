@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Control/autopilot.h"
 #include "../Maths/Vector.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
@@ -709,9 +710,10 @@ class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission
 {
 public:
     // inline, as in Android: Clone inlines it, and the bigger callers (CTaskComplexStealCar::CreateSubTask and
-    // EventHandler.cpp's) call its copy. 1 and 2 are CAutoPilot::MISSION_CRUISE and DRIVINGMODE_AVOIDCARS.
+    // EventHandler.cpp's) call its copy
     CTaskComplexCarDriveMissionFleeScene(CVehicle *pVehicle)
-        : CTaskComplexCarDriveMission(pVehicle, NULL, 1, 2, 40.0f)
+        : CTaskComplexCarDriveMission(pVehicle, NULL, CAutoPilot::MISSION_CRUISE, CAutoPilot::DRIVINGMODE_AVOIDCARS,
+                                      40.0f)
     {
     }
     virtual ~CTaskComplexCarDriveMissionFleeScene() {}  // vtable 0
@@ -722,10 +724,10 @@ public:
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission
 {
 public:
-    // inline, as in Android, with a copy that the bigger callers call. 54 and 3 are
-    // CAutoPilot::MISSION_KILLPED_FARAWAY and DRIVINGMODE_PLOUGHTHROUGH.
+    // inline, as in Android, with a copy that the bigger callers call
     CTaskComplexCarDriveMissionKillPed(CVehicle *pVehicle, CEntity *pTargetEntity)
-        : CTaskComplexCarDriveMission(pVehicle, pTargetEntity, 54, 3, 40.0f)
+        : CTaskComplexCarDriveMission(pVehicle, pTargetEntity, CAutoPilot::MISSION_KILLPED_FARAWAY,
+                                      CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH, 40.0f)
     {
     }
     virtual ~CTaskComplexCarDriveMissionKillPed() {}  // vtable 0
