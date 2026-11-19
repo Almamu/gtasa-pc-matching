@@ -395,7 +395,7 @@ void ProcObjectMan_c::ProcessTriangleRemoved(CPlantLocTri *pLocTri)
 
                 if (pEntityItem->pLocTri == pLocTri)
                 {
-                    if (pEntityItem->pData->GetType() == ENTITY_TYPE_OBJECT)
+                    if (pEntityItem->pData->GetIsTypeObject())
                         CObject::nNoTempObjects--;
 
                     m_procSurfaceInfos[i].m_entityList.RemoveItem(pEntityItem);

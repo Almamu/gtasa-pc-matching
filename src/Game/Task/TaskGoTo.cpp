@@ -1094,7 +1094,7 @@ CTask *CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed *pPed)
                 const CVector &v1 = m_pRoute->Get(i1);
                 CVector w;
                 w.FromSubtract(v1, v0);
-                const float l = CMaths::Sqrt(w.MagnitudeSqr());
+                const float l = w.Magnitude();
                 w.Normalise();
                 CVector vDiff;
                 vDiff.FromSubtract(vPos, v0);

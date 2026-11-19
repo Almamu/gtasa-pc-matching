@@ -228,7 +228,7 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyan
         float fDrag = pPhysical->m_vecMoveSpeed.z * pPhysical->m_fMass;
         if (fDrag > pBuoyancyForce->z * 4.0f)
         {
-            pBuoyancyForce->z = MAX(0.0f, pBuoyancyForce->z - fDrag);
+            pBuoyancyForce->z = CMaths::Max(0.0f, pBuoyancyForce->z - fDrag);
         }
 
         return true;

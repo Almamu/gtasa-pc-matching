@@ -2045,7 +2045,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     Damage.FuckCarCompletely(false);
 
-    if (GetModelIndex() != MODEL_RCBARON)
+    if (m_nModelIndex != MODEL_RCBARON)
     {
         SetBumperDamage(FRONT_BUMPER, false);
         SetBumperDamage(REAR_BUMPER, false);

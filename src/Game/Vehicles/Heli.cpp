@@ -733,7 +733,7 @@ void CHeli::PreRender()
 
 void CHeli::Render()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);

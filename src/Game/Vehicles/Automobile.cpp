@@ -1067,7 +1067,7 @@ bool CAutomobile::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicl
     if (bGenericPosOk)
     {
         vecResult.x = 0.0f;
-        vecResult.y = CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBox().m_vecMax.y - 0.5f;
+        vecResult.y = CModelInfo::GetColModel(GetModelIndex()).GetBoundBox().m_vecMax.y - 0.5f;
         vecResult.z = 0.5f - m_fHeightAboveRoad;
 
         vecResult = GetMatrix() * vecResult;
@@ -3092,7 +3092,7 @@ void CAutomobile::TowTruckControl()
 
 void CAutomobile::SetupSuspensionLines()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     CColModel &colModel = GetColModel();
     CCollisionData *pColData = colModel.GetCollisionData();
 
@@ -3155,12 +3155,12 @@ void CAutomobile::SetupSuspensionLines()
         colModel.GetBoundBox().m_vecMin.z = pColData->m_pLineArray[0].m_vecEnd.z;
 
     float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
-    if (colModel.GetBoundRadius() < fMaxDist)
-        colModel.SetBoundRadius(fMaxDist);
+    if (colModel.GetBoundSphere().m_fRadius < fMaxDist)
+        colModel.GetBoundSphere().m_fRadius = fMaxDist;
 
-    if (GetModelIndex() == MODEL_RCBANDIT)
+    if (m_nModelIndex == MODEL_RCBANDIT)
     {
-        colModel.SetBoundRadius(2.0f);
+        colModel.GetBoundSphere().m_fRadius = 2.0f;
         for (i = 0; i < pColData->m_nNoOfSpheres; i++)
             pColData->m_pSphereArray[i].m_fRadius = 0.3f;
     }

@@ -346,7 +346,7 @@ void CQuadBike::PreRender()
 {
     CAutomobile::PreRender();
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     float fDiffWheelZ;
     float fAngY;
     CMatrix matrix;

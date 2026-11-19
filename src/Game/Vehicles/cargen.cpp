@@ -501,7 +501,7 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
         if (pBaseModelInfo->HasColModel())
         {
-            CColModel &colModel = CModelInfo::GetModelInfo(CarModel)->GetColModel();
+            CColModel &colModel = CModelInfo::GetColModel(CarModel);
             if (GetZ() + colModel.GetBoundBoxMin().z <
                     collidingObjs[i]->GetPosition().z + colModel2.GetBoundBoxMax().z + 1.0f &&
                 GetZ() + colModel.GetBoundBoxMax().z >
