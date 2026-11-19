@@ -2783,10 +2783,9 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         else
                         {
                             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-                            // 41 is the waypoint's sprite (Android's RADAR_SPRITE_WAYPOINT)
                             m_field2c = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(m_field70, m_field74, 0.0f), 0,
                                                              BLIPDISPLAY_BLIPONLY, "CODEWAY");
-                            CRadar::SetBlipSprite(m_field2c, 41);
+                            CRadar::SetBlipSprite(m_field2c, RADAR_SPRITE_WAYPOINT);
                         }
                     }
                 }
