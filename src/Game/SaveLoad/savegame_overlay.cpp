@@ -345,7 +345,7 @@ bool CStuntJumpManager::Save()
 {
     CGenericGameStorage::SaveDataToWorkBuffer(&m_iNumJumps, 4);
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_STUNT_JUMPS; i++)
     {
         if (!mp_poolStuntJumps->GetIsFree(i))
         {
