@@ -1,12 +1,7 @@
-// FAKEMATCH (#802): declared ahead of the includes to fix the number the compiler gives it, as the registers of
-// FinishedPlayingScannerDialogue depend on that number modulo 64, by
-// docs/symptoms/2026-11-07-0510-a-global-address-and-a-constant-share-a-64-slot-order.md. The original would just have
-// included AudioEngine.h, and with this gone any header change can swap them again.
-// (#853's pad of unused names is gone: with CVector::FromCross declared in Vector.h, PlayLoadedDialogue and
-// FinishedPlayingScannerDialogue both match with none. Measured with nsweep at line 1: PlayLoadedDialogue matches with
-// 0 to 3 names added here or 0 to 14 taken away, FinishedPlayingScannerDialogue with 0 to 34 added or 0 to 14 taken away.)
-extern "C" class CAudioEngine AudioEngine;
-
+// (pad4, 2026-11-19) AudioEngine is no longer declared ahead of the includes (FAKEMATCH #802): with the headers as
+// they are now, AudioEngine.h's declaration gives FinishedPlayingScannerDialogue and PlayLoadedDialogue the original's
+// registers. They depend on its number modulo 64 (docs/symptoms/2026-11-07-0510-*), so a header change can swap them
+// again. (#853's pad of unused names is gone too: CVector::FromCross is declared in Vector.h.)
 #include "AEPoliceScannerAudioEntity.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"

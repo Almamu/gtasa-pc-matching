@@ -4911,11 +4911,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             // PC's static is 0.5 (8d3670), scaled by the 0.008 of gravity where Android's is 0.004
             static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
-            // FAKEMATCH (#2881): fLimit is in neither Android's text nor libGTASA's DWARF (only the static, at 3856);
-            // writing the product at both uses is 7 instructions off
-            float fLimit = LIMIT_RC_PLANE_FORM_LIFT * 0.008f;
-            if (fFormLift * fForwardSpdSqr > fLimit)
-                fFormLift = fLimit / fForwardSpdSqr;
+            // Android's text (no local: libGTASA's DWARF has only the static, at 3856), with PC's scaling at both uses;
+            // it matches with the dead statement at the end at nine products (pad4, 2026-11-19)
+            if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT * 0.008f)
+                fFormLift = LIMIT_RC_PLANE_FORM_LIFT * 0.008f / fForwardSpdSqr;
         }
         else if (GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane *)this)->m_fLGearAngle < 1.0f)
             fFormLift *= pFlyingHandling->fGearDownLiftMult;
@@ -5224,7 +5223,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     if ((fLimitSpeedVals = m_vecTurnSpeed.MagnitudeSqr()) > 0.04f)
         m_vecTurnSpeed = 0.2f * m_vecTurnSpeed / CMaths::Sqrt(fLimitSpeedVals);
 
-    // FAKEMATCH (#2881): an invented dead statement (bDebug and its four m_vecMoveSpeed.x products), folded away
+    // FAKEMATCH (#2881): an invented dead statement (bDebug and its m_vecMoveSpeed.x products), folded away
     // with no code. It stands in for the early temporaries the original had and this text lacks (one more pool of 32
     // ahead of the late split): with it vecAirSpeed's, both vecRudderArms' and vecRotorUp's y and z are numbered 33
     // higher, which puts the Dodo's and the plane's dot products in the original's y, x, z order (and the Dodo copy's
@@ -5232,11 +5231,14 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     // +163, also with Android's column-backed forms above (thrust order, -1.0f * DotProduct, fCarGun) and with
     // Android's else-arm zeroes (which change the code). (pads3, 2026-11-19) Four products were the fewest with the
     // Min call's invented bracket (none and one to three differ). (jnt, 2026-11-19) With the Min call unbracketed, as
-    // libGTASA's 3847 has it, five are the fewest (5 to 8 match; none and one to four differ), and the bracket goes
+    // libGTASA's 3847 has it, five are the fewest (5 to 8 match; none and one to four differ), and the bracket goes.
+    // (pad4, 2026-11-19) With the RC plane's fLimit local gone (Android's two-use form), nine are the fewest (9 to 16
+    // match; none and one to eight are 6 bytes at +1427 or 24 at +163)
     bool bDebug = false;
     if (bDebug)
         fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
-                          m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f;
+                          m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f + m_vecMoveSpeed.x * 5.0f +
+                          m_vecMoveSpeed.x * 6.0f + m_vecMoveSpeed.x * 7.0f + m_vecMoveSpeed.x * 8.0f;
 }
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
