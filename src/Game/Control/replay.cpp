@@ -72,11 +72,20 @@ CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation(RpClump *pClump
 // The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no
 // initialiser last defined first (decompiling.md, "The order of a file's .bss"). What the globals with labels are isn't
 // known, so they keep them; the unk_ ones nothing refers to are only where the original has bytes nothing names.
+// unk_97fb7c's buffer states. Real names unknown: named from their use in CReplay::GoToNextBlock and SaveReplayToHD
+// (were 0, 1 and 2)
+enum
+{
+    REPLAY_BUFFER_UNUSED,
+    REPLAY_BUFFER_FULL,
+    REPLAY_BUFFER_RECORDING,
+};
+
 uint32 unk_a4308c[3] = {0};
 uint8 CReplay::Mode;
 bool CReplay::bReplayEnabled = true;
-uint8 CReplay::Buffers[8][100000];
-uint8 unk_97fb7c[8];  // each buffer's state: 0 unused, 1 full, 2 being recorded
+uint8 CReplay::Buffers[REPLAY_NUM_BUFFERS][REPLAY_BUFFER_SIZE];
+uint8 unk_97fb7c[REPLAY_NUM_BUFFERS];  // each buffer's state
 CAddressInReplayBuffer CReplay::Record;
 CAddressInReplayBuffer unk_97fb64;  // where playback reads, as CReplay::Record is where recording writes
 // what StoreStuffInMem keeps, and RestoreStuffFromMem puts back
@@ -556,7 +565,7 @@ void CReplay::EnableReplays()
 
 void CReplay::Display()
 {
-    if (Mode == 0)
+    if (Mode == REPLAY_MODE_RECORD)
         return;
 
     unk_a43240 = (unk_a43240 + 1) & 0xffff;
@@ -569,7 +578,7 @@ void CReplay::Display()
         CFont::SetProportional(true);
         CFont::SetColor(CRGBA(255, 255, 200, 200));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        if (Mode == 1)
+        if (Mode == REPLAY_MODE_PLAYBACK)
             CFont::PrintString(RsGlobal.screenWidth / 10, RsGlobal.screenHeight / 15, TheText.Get("REPLAY"));
     }
 }
@@ -583,20 +592,20 @@ void CReplay::SaveReplayToHD()
         CFileMgr::Write(fid, "GtaSA29", 8);
 
         int32 i;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < REPLAY_NUM_BUFFERS; i++)
         {
-            if (unk_97fb7c[i] == 2)
+            if (unk_97fb7c[i] == REPLAY_BUFFER_RECORDING)
                 break;
         }
-        int32 Current = (i + 1) % 8;
-        while (unk_97fb7c[Current] != 2 && unk_97fb7c[Current] != 1)
-            Current = (Current + 1) % 8;
+        int32 Current = (i + 1) % REPLAY_NUM_BUFFERS;
+        while (unk_97fb7c[Current] != REPLAY_BUFFER_RECORDING && unk_97fb7c[Current] != REPLAY_BUFFER_FULL)
+            Current = (Current + 1) % REPLAY_NUM_BUFFERS;
 
-        CFileMgr::Write(fid, (char *)Buffers[Current], 100000);
-        while (unk_97fb7c[Current] != 2)
+        CFileMgr::Write(fid, (char *)Buffers[Current], REPLAY_BUFFER_SIZE);
+        while (unk_97fb7c[Current] != REPLAY_BUFFER_RECORDING)
         {
-            Current = (Current + 1) % 8;
-            CFileMgr::Write(fid, (char *)Buffers[Current], 100000);
+            Current = (Current + 1) % REPLAY_NUM_BUFFERS;
+            CFileMgr::Write(fid, (char *)Buffers[Current], REPLAY_BUFFER_SIZE);
         }
         CFileMgr::CloseFile(fid);
     }
@@ -605,7 +614,7 @@ void CReplay::SaveReplayToHD()
 
 bool8 replayNotInProgress()
 {
-    return CReplay::Mode != 1;
+    return CReplay::Mode != REPLAY_MODE_PLAYBACK;
 }
 
 int32 sub_45C450(int32 Index)
@@ -944,7 +953,7 @@ void CReplay::MarkEverythingAsNew()
 // blocks in another order, so Steam's FindSizeOfPacket isn't 1.0's (docs/symptoms/2026-11-14-0645).
 void CReplay::StreamAllNecessaryCarsAndPeds()
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
         if (unk_97fb7c[i])
         {
@@ -976,9 +985,9 @@ void CReplay::StreamAllNecessaryCarsAndPeds()
 CPed *CReplay::CreatePlayerPed()
 {
     CPed *pPlayerPed = NULL;
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
-        int32 Slot = (unk_97fb64.field_8 + i) % 8;
+        int32 Slot = (unk_97fb64.field_8 + i) % REPLAY_NUM_BUFFERS;
         if (unk_97fb7c[Slot])
         {
             uint32 Offset = 0;
@@ -1018,7 +1027,7 @@ CPed *CReplay::CreatePlayerPed()
 int32 CReplay::NumberFramesAvailableToPlay()
 {
     int32 NumFrames = 0;
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
         if (unk_97fb7c[i])
         {
@@ -1042,7 +1051,7 @@ int32 CReplay::NumberFramesAvailableToPlay()
 void CReplay::FindFirstFocusCoordinate(CVector *pCoors)
 {
     *pCoors = CVector(0.0f, 0.0f, 0.0f);
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
         if (unk_97fb7c[i])
         {
@@ -1280,7 +1289,7 @@ void CReplay::ProcessLookAroundCam()
 // StreamAllNecessaryCarsAndPeds.
 bool CReplay::IsThisPedUsedInRecording(int32 Index)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
         if (unk_97fb7c[i])
         {
@@ -1308,7 +1317,7 @@ bool CReplay::IsThisPedUsedInRecording(int32 Index)
 // through pBuffer[Offset] it's 90 bytes off.
 bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
         if (unk_97fb7c[i])
         {
@@ -1370,18 +1379,18 @@ void CReplay::Init()
     unk_97fb64.field_0 = 0;
     unk_97fb64.field_4 = NULL;
     unk_97fb64.field_8 = 0;
-    Mode = 0;
+    Mode = REPLAY_MODE_RECORD;
     unk_97fb0c = 0;
     unk_97fb08 = 0;
     unk_97fb04 = 0;
     unk_97fb00 = 0;
     pStoredCam = NULL;
     unk_97faf4 = 0;
-    for (int32 i = 0; i < 8; i++)
-        unk_97fb7c[i] = 0;
+    for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
+        unk_97fb7c[i] = REPLAY_BUFFER_UNUSED;
     Record.field_8 = 0;
     Record.field_4 = Buffers[0];
-    unk_97fb7c[0] = 2;
+    unk_97fb7c[0] = REPLAY_BUFFER_RECORDING;
     Buffers[0][0] = 0;
     bPlayingBackFromFile = false;
     unk_97facc = false;
@@ -1393,9 +1402,9 @@ void CReplay::Init()
 void CReplay::GoToNextBlock()
 {
     Record.field_4[Record.field_0] = 0;
-    unk_97fb7c[Record.field_8] = 1;
-    Record.field_8 = (Record.field_8 + 1) % 8;
-    unk_97fb7c[Record.field_8] = 2;
+    unk_97fb7c[Record.field_8] = REPLAY_BUFFER_FULL;
+    Record.field_8 = (Record.field_8 + 1) % REPLAY_NUM_BUFFERS;
+    unk_97fb7c[Record.field_8] = REPLAY_BUFFER_RECORDING;
     Record.field_4 = Buffers[Record.field_8];
     Record.field_0 = 0;
     Record.field_4[0] = 0;
@@ -1479,7 +1488,7 @@ void CReplay::RecordThisFrame()
         if (CBulletTraces::aTraces[i].bIsUsed)
             MemoryNeeded += 0x1c;
     }
-    if (Record.field_0 + MemoryNeeded + 0x14 > 100000 - 16)
+    if (Record.field_0 + MemoryNeeded + 0x14 > REPLAY_BUFFER_SIZE - 16)
         GoToNextBlock();
 
     uint8 *pPacket = &Record.field_4[Record.field_0];
@@ -1608,9 +1617,9 @@ void CReplay::RecordThisFrame()
 // cracked exe has elsewhere: rewritten bytes.
 void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
 {
-    if (Mode == 0)
+    if (Mode == REPLAY_MODE_RECORD)
     {
-        if (Record.field_0 + 4 > 100000 - 16)
+        if (Record.field_0 + 4 > REPLAY_BUFFER_SIZE - 16)
             GoToNextBlock();
         // the packet's class isn't known: type 13 is 4 bytes, with the vehicle's index in the pool at 2
         uint8 *pPacket = &Record.field_4[Record.field_0];
@@ -1624,9 +1633,9 @@ void CReplay::RecordVehicleDeleted(CVehicle *pVehicle)
 // Equivalent: as RecordVehicleDeleted, base and index swapped at 45ec49 and 45ec53, rewritten bytes. Compiled so that cl emits the ped pool's GetJustIndex (45c920), which nothing else here uses.
 void CReplay::RecordPedDeleted(CPed *pPed)
 {
-    if (Mode == 0)
+    if (Mode == REPLAY_MODE_RECORD)
     {
-        if (Record.field_0 + 4 > 100000 - 16)
+        if (Record.field_0 + 4 > REPLAY_BUFFER_SIZE - 16)
             GoToNextBlock();
         // the packet's class isn't known: type 14 is 4 bytes, with the ped's index in the pool at 2
         uint8 *pPacket = &Record.field_4[Record.field_0];
@@ -1639,14 +1648,14 @@ void CReplay::RecordPedDeleted(CPed *pPed)
 
 void CReplay::EmptyReplayBuffer()
 {
-    if (Mode != 1)
+    if (Mode != REPLAY_MODE_PLAYBACK)
     {
         Record.field_0 = 0;
-        for (int32 i = 0; i < 8; i++)
-            unk_97fb7c[i] = 0;
+        for (int32 i = 0; i < REPLAY_NUM_BUFFERS; i++)
+            unk_97fb7c[i] = REPLAY_BUFFER_UNUSED;
         Record.field_8 = 0;
         Record.field_4 = Buffers[0];
-        unk_97fb7c[0] = 2;
+        unk_97fb7c[0] = REPLAY_BUFFER_RECORDING;
         Buffers[0][0] = 0;
         MarkEverythingAsNew();
     }
@@ -1823,10 +1832,10 @@ void CReplay::InitialisePoolConversionTables()
 
 void CReplay::FinishPlayback()
 {
-    if (Mode == 1)
+    if (Mode == REPLAY_MODE_PLAYBACK)
     {
         RestoreStuffFromMem();
-        Mode = 0;
+        Mode = REPLAY_MODE_RECORD;
         if (unk_97facc)
         {
             CVector Coors(unk_97fac8, unk_97fac4, unk_97fac0);
@@ -1888,12 +1897,12 @@ void CReplay::PlayBackThisFrame()
 // 1.0 doesn't have; the rest is VC10's instruction for instruction (docs/symptoms/2026-11-12-1223).
 void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
 {
-    if (Mode != 0)
+    if (Mode != REPLAY_MODE_RECORD)
         return;
 
     EndSnapShot();
     unk_97fb30 = CamMode;
-    Mode = 1;
+    Mode = REPLAY_MODE_PLAYBACK;
     unk_97fb2c = CamX;
     unk_97fb28 = CamY;
     unk_97fb24 = CamZ;
@@ -1910,14 +1919,14 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     unk_97fab8 = CGame::currArea;
 
     int32 i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < REPLAY_NUM_BUFFERS; i++)
     {
-        if (unk_97fb7c[i] == 2)
+        if (unk_97fb7c[i] == REPLAY_BUFFER_RECORDING)
             break;
     }
-    int32 Current = (i + 1) % 8;
-    while (unk_97fb7c[Current] != 2 && unk_97fb7c[Current] != 1)
-        Current = (Current + 1) % 8;
+    int32 Current = (i + 1) % REPLAY_NUM_BUFFERS;
+    while (unk_97fb7c[Current] != REPLAY_BUFFER_RECORDING && unk_97fb7c[Current] != REPLAY_BUFFER_FULL)
+        Current = (Current + 1) % REPLAY_NUM_BUFFERS;
     unk_97fb64.field_8 = Current;
     unk_97fb64.field_4 = Buffers[unk_97fb64.field_8];
     unk_97fb64.field_0 = 0;
@@ -1973,11 +1982,11 @@ void PlayReplayFromHD()
         }
 
         int32 i = 0;
-        while (CFileMgr::Read(fid, (char *)CReplay::Buffers[i], 100000))
-            unk_97fb7c[i++] = 1;
-        unk_97fb7c[i - 1] = 2;
-        for (; i < 8; i++)
-            unk_97fb7c[i] = 0;
+        while (CFileMgr::Read(fid, (char *)CReplay::Buffers[i], REPLAY_BUFFER_SIZE))
+            unk_97fb7c[i++] = REPLAY_BUFFER_FULL;
+        unk_97fb7c[i - 1] = REPLAY_BUFFER_RECORDING;
+        for (; i < REPLAY_NUM_BUFFERS; i++)
+            unk_97fb7c[i] = REPLAY_BUFFER_UNUSED;
         CFileMgr::CloseFile(fid);
         CFileMgr::SetDir("");
         CReplay::TriggerPlayback(0, 0.0f, 0.0f, 0.0f, false);
@@ -2017,7 +2026,7 @@ void CReplay::Update()
     if (unk_c3efab || !bReplayEnabled)
         return;
 
-    if (Mode == 0)
+    if (Mode == REPLAY_MODE_RECORD)
     {
         if (ControlsManager.GetIsKeyboardKeyJustDown(rsF1))
             TriggerPlayback(0, 0.0f, 0.0f, 0.0f, false);
@@ -2026,7 +2035,7 @@ void CReplay::Update()
         else if (ControlsManager.GetIsKeyboardKeyJustDown(rsF3))
             PlayReplayFromHD();
     }
-    else if (Mode == 1)
+    else if (Mode == REPLAY_MODE_PLAYBACK)
     {
         if (ControlsManager.GetIsKeyboardKeyJustDown(rsF1) || ControlsManager.GetIsKeyboardKeyJustDown(rsF3))
             FinishPlayback();
@@ -2408,7 +2417,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
             pAddress->field_0 += 4;
             break;
         case 0:
-            if (unk_97fb7c[pAddress->field_8] == 2)
+            if (unk_97fb7c[pAddress->field_8] == REPLAY_BUFFER_RECORDING)
             {
                 FinishPlayback();
                 return true;

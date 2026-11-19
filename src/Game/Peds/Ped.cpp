@@ -358,7 +358,7 @@ void CPed::RemoveGogglesModel()
 
 int32 CPed::GetWeaponSlot(eWeaponType weaponType)
 {
-    return CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot;
+    return CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
 }
 
 void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
@@ -1287,7 +1287,7 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
     }
     else if (bUseNodes)
     {
-        CNodeAddress ResultPedNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 1 /* ped nodes */, 999999.9f,
+        CNodeAddress ResultPedNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, PFGRAPH_PEDS, 999999.9f,
                                                                      false, false, false, false, false);
         CNodeAddress ResultCarNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 0 /* car nodes */, 999999.9f,
                                                                      false, false, false, false, false);
@@ -1719,14 +1719,14 @@ void CPed::AddGogglesModel(int32 weaponId, bool *pbEffectFlag)
 void CPed::PutOnGoggles()
 {
     CWeapon *pWeapon;
-    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, 1);
+    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, WEAPONSKILL_STD);
     int32 modelId;
 
     pWeapon = &m_WeaponSlots[pWepInfo->m_nWeaponSlot];
 
     if (pWeapon && (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED || pWeapon->GetWeaponType() == WEAPONTYPE_NIGHTVISION))
     {
-        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), 1)->GetModelId();
+        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), WEAPONSKILL_STD)->GetModelId();
 
         if (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED)
             AddGogglesModel(modelId, &CPostEffects::m_bInfraredVision);
@@ -1995,7 +1995,7 @@ CEntity *CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
 
         CVector offset(0.0f, 0.0f, 0.0f);
         GetPedIntelligence()->AddTaskSecondary(new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16,
-                                                                         (AnimationId)191 /* ANIM_STD_NUM */,
+                                                                         ANIM_STD_NUM,
                                                                          ANIM_STD_PED, true),
                                                TASK_SECONDARY_PARTIAL_ANIM);
 
@@ -2252,14 +2252,14 @@ void CPed::AddWeaponModel(int32 weaponId)
 void CPed::TakeOffGoggles()
 {
     CWeapon *pWeapon;
-    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, 1);
+    CWeaponInfo *pWepInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_INFRARED, WEAPONSKILL_STD);
     int32 modelId;
 
     pWeapon = &m_WeaponSlots[pWepInfo->m_nWeaponSlot];
 
     if (pWeapon && (pWeapon->GetWeaponType() == WEAPONTYPE_INFRARED || pWeapon->GetWeaponType() == WEAPONTYPE_NIGHTVISION))
     {
-        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), 1)->GetModelId();
+        modelId = CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), WEAPONSKILL_STD)->GetModelId();
 
         RemoveGogglesModel();
 
@@ -2295,7 +2295,8 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool Generat
             if (CWeapon::WeaponGroupSharesAmmo(nSlot))
                 ammoQuantity += m_WeaponSlots[nSlot].m_nAmmoTotal;
 
-            RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(m_WeaponSlots[nSlot].m_eWeaponType, 1)->GetModelId());
+            RemoveWeaponModel(
+                CWeaponInfo::GetWeaponInfo(m_WeaponSlots[nSlot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
 
             if (GetWeaponSlot(weaponType) == GetWeaponSlot(WEAPONTYPE_INFRARED))
                 RemoveGogglesModel();
@@ -2306,7 +2307,7 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool Generat
         m_WeaponSlots[nSlot].Initialise(weaponType, ammoQuantity, this);
 
         if (nSlot == m_nCurrentWeapon && !m_nPedFlags.bInVehicle)
-            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
     }
 
     if (m_WeaponSlots[nSlot].m_eState != WEAPONSTATE_OUT_OF_AMMO)
@@ -2322,7 +2323,8 @@ void CPed::SetCurrentWeapon(int weaponSlot)
         return;
 
     if (m_WeaponSlots[m_nCurrentWeapon].m_eWeaponType != WEAPONTYPE_UNARMED)
-        RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(m_WeaponSlots[m_nCurrentWeapon].m_eWeaponType, 1)->GetModelId());
+        RemoveWeaponModel(
+            CWeaponInfo::GetWeaponInfo(m_WeaponSlots[m_nCurrentWeapon].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
 
     m_nCurrentWeapon = weaponSlot;
 
@@ -2330,7 +2332,7 @@ void CPed::SetCurrentWeapon(int weaponSlot)
         GetPlayerData()->m_nChosenWeapon = weaponSlot;
 
     if (m_WeaponSlots[weaponSlot].m_eWeaponType != WEAPONTYPE_UNARMED)
-        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
 }
 
 void CPed::SetCurrentWeapon(eWeaponType weaponType)
@@ -2385,12 +2387,12 @@ void CPed::ReplaceWeaponWhenExitingVehicle()
         }
         else
         {
-            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+            AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
         }
     }
     else
     {
-        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+        AddWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
     }
 }
 
@@ -2454,7 +2456,7 @@ void CPed::RemoveWeaponWhenEnteringVehicle(int32 nVehicleType)
     }
     else
     {
-        RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), 1)->GetModelId());
+        RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetModelId());
     }
 }
 
@@ -3500,8 +3502,8 @@ void CPed::RequestDelayedWeapon()
     if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
         return;
 
-    int32 id = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, 1)->GetModelId();
-    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, 1)->GetModelId2();
+    int32 id = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId();
+    int32 id2 = CWeaponInfo::GetWeaponInfo(m_eDelayedWeapon, WEAPONSKILL_STD)->GetModelId2();
 
     if (id != -1)
         CStreaming::RequestModel(id, STREAMING_KEEP_IN_MEMORY);
@@ -3593,7 +3595,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
         }
         // 338: a model index (no model ids in the DWARF)
         else if (pEnt->GetModelIndex() == 338 &&
-                 !CWeaponInfo::GetWeaponInfo(nWeaponType, 1)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
+                 !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
         {
             TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);
             GetPlayerData()->m_bFreeAiming = true;
@@ -3681,7 +3683,7 @@ void CPed::GiveWeaponAtStartOfFight()
             if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
             {
                 GiveDelayedWeapon(WEAPONTYPE_KNIFE, 50);
-                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_KNIFE, 1)->m_nWeaponSlot);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_KNIFE, WEAPONSKILL_STD)->m_nWeaponSlot);
             }
         }
         if ((RandomSeed & 1023) < 400)
@@ -3689,7 +3691,7 @@ void CPed::GiveWeaponAtStartOfFight()
             if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
             {
                 GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
-                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
             }
         }
         break;
@@ -3708,7 +3710,7 @@ void CPed::GiveWeaponAtStartOfFight()
             if (m_eDelayedWeapon == WEAPONTYPE_UNIDENTIFIED)
             {
                 GiveDelayedWeapon(WEAPONTYPE_PISTOL, 50);
-                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+                SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
             }
         }
         break;
@@ -3724,17 +3726,17 @@ void CPed::GiveWeaponWhenJoiningGang()
         if (CCheat::IsCheatActive(CCheat::RECRUITME_AK47_CHEAT))
         {
             GiveDelayedWeapon(WEAPONTYPE_AK47, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_AK47, 1)->m_nWeaponSlot);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_AK47, WEAPONSKILL_STD)->m_nWeaponSlot);
         }
         else if (CCheat::IsCheatActive(CCheat::RECRUITME_ROCKET_CHEAT))
         {
             GiveDelayedWeapon(WEAPONTYPE_ROCKETLAUNCHER, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_ROCKETLAUNCHER, 1)->m_nWeaponSlot);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_ROCKETLAUNCHER, WEAPONSKILL_STD)->m_nWeaponSlot);
         }
         else
         {
             GiveDelayedWeapon(WEAPONTYPE_PISTOL, 200);
-            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, 1)->m_nWeaponSlot);
+            SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(WEAPONTYPE_PISTOL, WEAPONSKILL_STD)->m_nWeaponSlot);
         }
     }
 }
@@ -4618,8 +4620,8 @@ void CPed::PreRenderAfterTest()
         g_fx.AddBlood(pos, vel, 16, m_lightingFromCollision);
     }
 
-    if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == 0 &&
-        GetPosition().z < 900.0f && !CCullZones::CamNoRain())
+    if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle &&
+        CGame::currArea == AREA_MAIN_MAP && GetPosition().z < 900.0f && !CCullZones::CamNoRain())
     {
         const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
         const float CAM_DISTANCE_NOT_VISIBLE_SNIPER = 50.0f;
@@ -4645,8 +4647,8 @@ void CPed::PreRenderAfterTest()
                 bDisplaySplashes = FALSE;
             else if (!IsPedHeadAbovePos(0.3f))
                 bDisplaySplashes = FALSE;
-            // 10: no animation id names in the DWARF
-            else if (RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, 10))
+            // ANIM_STD_IDLE_TIRED: Android's list's name (AnimManagerData.h); the DWARF has no animation id names
+            else if (RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_IDLE_TIRED))
                 bDisplaySplashes = FALSE;
 
             CCollisionData *pColData = pColModel->GetCollisionData();

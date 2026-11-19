@@ -3305,9 +3305,9 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             while (true)
             {
                 Int32 R = CGeneral::GetRandomNumberInRange(0, 23);
-                if (!CPopulation::GetCarGroupCarIsEmpty(Gang + 18 /* POPCYCLE_TYPEGROUPS */, R))
+                if (!CPopulation::GetCarGroupCarIsEmpty(Gang + POPCYCLE_TYPEGROUPS, R))
                 {
-                    MI = CPopulation::GetCarGroupCar(Gang + 18 /* POPCYCLE_TYPEGROUPS */, R);
+                    MI = CPopulation::GetCarGroupCar(Gang + POPCYCLE_TYPEGROUPS, R);
                     if (CStreaming::HasModelLoaded(MI))
                         return MI;
                     break;
@@ -6319,7 +6319,8 @@ void CCarCtrl::GenerateOneRandomCar()
 
     if (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL1 &&
         NumLawEnforcerCars < FindPlayerWanted(-1)->m_nMaxCopCarsInPursuit &&
-        FindPlayerWanted(-1)->m_nCopsInPursuit < FindPlayerWanted(-1)->m_nMaxCopsInPursuit && CGame::currArea == 0 &&
+        FindPlayerWanted(-1)->m_nCopsInPursuit < FindPlayerWanted(-1)->m_nMaxCopsInPursuit &&
+        CGame::currArea == AREA_MAIN_MAP &&
         !CGangWars::GangWarFightingGoingOn() &&
         (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL3 ||
          (FindPlayerWanted(-1)->GetWantedLevel() > WANTED_LEVEL2 &&
@@ -6511,9 +6512,9 @@ void CCarCtrl::GenerateOneRandomCar()
                         Int32 ZoneType = pZoneInfo->ZonePopulationType;
                         switch (ZoneType)
                         {
-                        case 17:
-                        case 18:
-                        case 19:
+                        case POPCYCLE_ZONE_GOLF_CLUB:
+                        case POPCYCLE_ZONE_OUT_OF_TOWN_FACTORY:
+                        case POPCYCLE_ZONE_AIRPORT_RUNWAY:
                             if (ZoneType != CPopCycle::m_nCurrentZoneType)
                                 return;
                             bNoPoliceChasing = true;

@@ -726,7 +726,7 @@ bool CGarages::CameraShouldBeOutside()
 void CGarages::GivePlayerDetonator()
 {
     CPlayerPed *pPlayerPed = FindPlayerPed(-1);
-    Int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, 1)->m_nWeaponSlot;
+    Int32 slot = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_DETONATOR, WEAPONSKILL_STD)->m_nWeaponSlot;
 
     pPlayerPed->GiveWeapon(WEAPONTYPE_DETONATOR, 1, true);
     pPlayerPed->m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
