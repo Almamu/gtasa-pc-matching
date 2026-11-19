@@ -236,7 +236,7 @@ name,label
 ?bSkipProcessThisFrame@CTimer@@2EA,_ZN6CTimer21bSkipProcessThisFrameE
 ?currArea@CGame@@2HA,_ZN5CGame8currAreaE
 ?currLevel@CGame@@2W4eLevelName@@A,_ZN5CGame9currLevelE
-?dummy_730AC0@@YAXH@Z,dummy_730AC0
+?D3DPoolsSetEnabled@@YAXH@Z,dummy_730AC0
 ?endCache@CColAccel@@SAXXZ,_ZN9CColAccel8endCacheEv
 ?gFireManager@@3VCFireManager@@A,gFireManager
 ?g_InterestingEvents@@3VCInterestingEvents@@A,g_InterestingEvents

@@ -665,7 +665,8 @@ void D3DPoolsClear()
     gLargeIndexBufferPool.Clear();
 }
 
-void dummy_730AC0(RwInt32 enabled)
+// real name unknown: named from what it does, beside D3DPoolsClear and D3DPoolsShutdown (was dummy_730AC0)
+void D3DPoolsSetEnabled(RwInt32 enabled)
 {
     gbD3DPoolsEnabled = enabled;
 }

@@ -238,7 +238,7 @@ void LoadingScreen(const char *pMsg1, const char *pMsg2, const char *pMsg3);
 void InitUnknownRenderingSubsystem();
 void MessageLoop();
 bool replayNotInProgress();
-void dummy_730AC0(int32);
+void D3DPoolsSetEnabled(int32);
 void D3DPoolsReleaseTextures(int32);
 void D3DPoolsReleaseIndexBuffers(int32);
 void D3DPoolsShutdown();
@@ -764,7 +764,7 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 
 void CGame::ShutDownForRestart()
 {
-    dummy_730AC0(0);
+    D3DPoolsSetEnabled(0);
 
     CVehicleRecording::ShutDown();
 
@@ -903,7 +903,7 @@ void CGame::InitialiseWhenRestarting()
     AudioEngine.SetRadioAutoRetuneOnOff(FrontEndMenuManager.m_PrefsAutoRetune);
     AudioEngine.InitialiseRadioStationID(FrontEndMenuManager.m_PrefsRadioStation);
 
-    dummy_730AC0(1);
+    D3DPoolsSetEnabled(1);
 }
 
 void CGame::DrasticTidyUpMemory(bool bWait)
@@ -919,7 +919,7 @@ bool CGame::Shutdown()
     g_procObjMan.Exit();
     g_waterCreatureMan.Exit();
 
-    dummy_730AC0(0);
+    D3DPoolsSetEnabled(0);
     ShutdownStencilShadows();
 
     CPlantMgr::Shutdown();
