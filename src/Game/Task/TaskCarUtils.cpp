@@ -1813,8 +1813,12 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
 // (ddiff, 2026-11-13) Android's fCurrTime, fTimeStep and four bBlend flags change nothing. `CMatrix Matrix; Matrix =
 // pVehicle->GetMatrix();` (Android: `CMatrix Matrix(...)`) gives 81 -> 48 normalised instructions but more stack
 // offsets (355 -> 400): a count effect, like the 18-to-27-locals hit.
-// Matches (hd55), with four FAKEMATCH parts tagged in the body: the locals pad (#3285), the switch arms (#3284), the
-// integer store of fZBlend (#3283) and the split at the GETOUT tail (#3281). The notes below are the draft's history.
+// Matches (hd55), with one FAKEMATCH part tagged in the body: the switch's two arms (#3284; three before). (f6513)
+// libGTASA's rows put the GETIN and GETOUT branches' translate copies on two lines each (x and y at 2721/2767, z at
+// 2723/2769): r15c gives exactly those rows for `matNew.tx = vecOffset.x;` and so on, one statement a line, where
+// Android's `matNew.GetTranslate() = vecOffset;` gives one. Written so, they replace the GETOUT tail's split (#3281)
+// and the six-int locals pad (#3285), and CRAWLOUT's fZBlend store is Android's float store again (hd38's integer
+// store, #3283, isn't needed since the file's later renumbering). The notes below are the draft's history.
 // From Android's. Every block lines up with the original's, but cl gives this ebp and pAnim ebx where the original has
 // them the other way round (and so uses ebx for the inlined ComputeCriticalBlendTime's group and the exception state 4,
 // and reloads pPed into esi in the GETOUT branch), which shifts the code from there on by the longer [ebp] forms. The
@@ -1854,13 +1858,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     bool bBlendUpFromGround = false;
     bool bBlendDownToSeat = false;
     bool bBlendToPosition = false;
-    // FAKEMATCH (#3285): a pad of six valued locals for fSidePos's DotProduct order (the locals count, see hd16's note)
-    int nUnused0 = 0;
-    int nUnused1 = 0;
-    int nUnused2 = 0;
-    int nUnused3 = 0;
-    int nUnused4 = 0;
-    int nUnused5 = 0;
     bool bIsUpsideDown = false;
 
     if (m_nZFlag == 0)
@@ -1985,13 +1982,10 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             fXBlend = 1.0f;
             fZBlend = 0.0f;
             break;
-        // FAKEMATCH (#3284): three arms with the same body where Android has one; the cross-jumper merges them, but the
-        // frame counts each arm's references first, so fXBlend has 14 and its slot goes below vecOffset's
+        // FAKEMATCH (#3284): two arms with the same body where Android has one; the cross-jumper merges them, but the
+        // frame counts each arm's references first, which puts fXBlend's slot below vecOffset's (one arm: 71 off)
         case ANIM_VEH_PULLOUT_LHS:
         case ANIM_VEH_PULLOUT_RHS:
-            fXBlend = 1.0f;
-            fZBlend = 0.0f;
-            break;
         case ANIM_VEH_PULLOUT_WINDOW:
             fXBlend = 1.0f;
             fZBlend = 0.0f;
@@ -2049,9 +2043,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         case ANIM_STD_CRAWLOUT_LHS:
         case ANIM_STD_CRAWLOUT_RHS:
             fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            // FAKEMATCH (#3283): Android's `fZBlend = 0.0f;` as an integer store, same bytes; it raises pAnim's
-            // colouring priority to 34, so pAnim takes ebp and the inlined ComputeCriticalBlendTime's pointer ebx
-            *(int *)&fZBlend = 0;
+            fZBlend = 0.0f;
             break;
         default:
             break;
@@ -2191,7 +2183,10 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         RwMatrix rwNewMatrix;
         RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
         matNew.UpdateMatrix(&rwNewMatrix);
-        matNew.GetTranslate() = vecOffset;
+        // libGTASA's rows: x and y stored on one line, z two lines on (2721/2723), so a copy per field
+        matNew.tx = vecOffset.x;
+        matNew.ty = vecOffset.y;
+        matNew.tz = vecOffset.z;
         pPed->SetMatrix(matNew);
     }
     else if (pAnim &&
@@ -2223,13 +2218,10 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         RwMatrix rwNewMatrix;
         RtQuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
         matNew.UpdateMatrix(&rwNewMatrix);
-        // FAKEMATCH (#3281): Android's `matNew.GetTranslate() = vecOffset;` in both arms of a test with a memory
-        // operand. The arms are merged and the test deleted after colouring, so no code is left, but the block
-        // boundary takes the exception state's 4 off ebx's priority list (13 -> 1)
-        if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW)
-            *(CVector *)&matNew.tx = vecOffset;
-        else
-            *(CVector *)&matNew.tx = vecOffset;
+        // as in the GETIN branch: libGTASA's rows 2767/2769
+        matNew.tx = vecOffset.x;
+        matNew.ty = vecOffset.y;
+        matNew.tz = vecOffset.z;
         pPed->SetMatrix(matNew);
     }
     else if (fXBlend <= 0.2f && !bIsUpsideDown && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
