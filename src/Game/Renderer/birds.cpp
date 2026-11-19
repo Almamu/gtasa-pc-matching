@@ -163,7 +163,7 @@ void CBirds::Update()
 
         if (TheCamera.DistanceToWater < 30.0f)
             Type = SEAGULL;
-        else if (CWeather::WeatherRegion == WEATHER_REGION_DESERT)
+        else if (CWeather::WeatherRegion == WEATHERREGION_DESERT)
             Type = VULTURE;
         else
             Type = PIGEON;

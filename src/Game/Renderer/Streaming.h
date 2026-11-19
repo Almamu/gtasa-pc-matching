@@ -25,11 +25,6 @@ enum
     STRFLAG_CPU_TEXTURE = 0x80,
 };
 
-#define STREAMING_GAME_REQUIRED 0x2
-#define STREAMING_MISSION_REQUIRED 0x4
-#define STREAMING_KEEP_IN_MEMORY 0x8
-#define STREAMING_PRIORITY_REQUEST 0x10
-
 #define RESOURCE_ID_TXD 20000
 #define RESOURCE_ID_COL 25000
 #define RESOURCE_ID_IPL 25255
@@ -40,14 +35,14 @@ enum
 #define RESOURCE_ID_LISTS 26312
 #define NUM_RESOURCE_IDS 26316
 
-// CStreamingInfo::m_status
+// CStreamingInfo::m_status: the DWARF's anonymous enum of Streaming.h
 enum
 {
-    STREAMING_NOTLOADED,
-    STREAMING_LOADED,
-    STREAMING_INCHANNEL,
-    STREAMING_READING,
-    STREAMING_BIGFILE,
+    STRINFO_NOTLOADED,
+    STRINFO_LOADED,
+    STRINFO_LOADREQUESTED,
+    STRINFO_LOADING,
+    STRINFO_LOADING_LARGEFILE,
 };
 
 // 0x14 bytes: LoadEverythingBecauseCutsceneDeletedAllOfIt indexes ms_aInfoForModel with that stride, and reads m_flags at 6
@@ -132,7 +127,7 @@ public:
     static void EnableStreaming() { ms_disableStreaming = false; }
     static bool IsStreamingDisabled() { return ms_disableStreaming; }
     static bool IsModelRequested(int32);
-    static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
+    static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STRINFO_LOADED; }
     static uint32 GetModelFlags(int32 index) { return ms_aInfoForModel[index].GetFlags(); }
     static int32 GetModelSize(int32);
     static const char *GetModelCDName(int32 index);

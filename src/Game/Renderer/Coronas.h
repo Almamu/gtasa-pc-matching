@@ -53,9 +53,10 @@ public:
 
 // Names ours, not the original's (unconfirmed)
 #define NUM_CORONAS 64
-// The coronas' IDs are usually their owner's address; these two small ones are the sun's
-#define CORONA_ID_SUNCORE 1
-#define CORONA_ID_SUN 2
+// The coronas' IDs are usually their owner's address; these two small ones are the sun's. The DWARF's names, from an
+// anonymous enum of Coronas.h (SPECIALCORONA_NONE to SPECIALCORONA_SUNMOON)
+#define SPECIALCORONA_SUNCORE 1
+#define SPECIALCORONA_SUNCORONA 2
 
 class CCoronas
 {

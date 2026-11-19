@@ -152,7 +152,7 @@ void CRegisteredCorona::Update()
         return;
     }
 
-    if (LOSCheck && ((CCoronas::SunBlockedByClouds && Identifier == CORONA_ID_SUN) ||
+    if (LOSCheck && ((CCoronas::SunBlockedByClouds && Identifier == SPECIALCORONA_SUNCORONA) ||
                      !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, false, false,
                                                     false, false, false, false)))
     {
@@ -177,7 +177,7 @@ void CRegisteredCorona::Update()
                 FadedIntensity = Intensity;
         }
 
-        if (Identifier == CORONA_ID_SUN)
+        if (Identifier == SPECIALCORONA_SUNCORONA)
             CCoronas::LightsMult = MAX(0.6f, CCoronas::LightsMult - CTimer::GetTimeStep() * 0.06f);
     }
 
@@ -321,7 +321,7 @@ void CCoronas::Render()
                         {
                             float FogEffect = CWeather::Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
 
-                            if (aCoronas[Index].Identifier == CORONA_ID_SUNCORE)
+                            if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
                                 ShinyDudeScreen.z = RwCameraGetFarClipPlane(Scene.camera) * 0.95f;
 
                             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -851,17 +851,17 @@ void CCoronas::DoSunAndMoon()
     {
         if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.1f)
         {
-            RegisterCorona(CORONA_ID_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(),
+            RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(),
                            CTimeCycle::GetSunCoreBlue(), 255, SunOffset, CTimeCycle::GetSunSize() * 27.335f,
                            999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF,
                            0.0f, false, 1.5f, false, 15.0f, false, false);
 
             if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > 0.0f && !CGame::currArea)
             {
-                RegisterCorona(CORONA_ID_SUN, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(),
-                               CTimeCycle::GetSunCoronaBlue(), 255, SunOffset, CTimeCycle::GetSunSize() * 60.0f,
-                               999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF,
-                               0.0f, false, 1.5f, false, 15.0f, false, false);
+                RegisterCorona(SPECIALCORONA_SUNCORONA, NULL, CTimeCycle::GetSunCoronaRed(),
+                               CTimeCycle::GetSunCoronaGreen(), CTimeCycle::GetSunCoronaBlue(), 255, SunOffset,
+                               CTimeCycle::GetSunSize() * 60.0f, 999999.88f, CORONATYPE_SHINYSTAR, FLARETYPE_SUN,
+                               CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, false);
             }
         }
 

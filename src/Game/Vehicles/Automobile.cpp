@@ -68,6 +68,7 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
+#include "../Core/ModelIds.h"
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -170,11 +171,11 @@ bool CAutomobile::IsDoorMissing(eDoors DoorID) const
 
 bool CAutomobile::IsOpenTopCar() const
 {
-    if (GetModelIndex() == 480 && m_comp1 != 0 && m_comp2 != 0)
+    if (GetModelIndex() == MODEL_COMET && m_comp1 != 0 && m_comp2 != 0)
     {
         return true;
     }
-    if (GetModelIndex() == 439 && m_comp1 != 0 && m_comp2 != 0)
+    if (GetModelIndex() == MODEL_STALLION && m_comp1 != 0 && m_comp2 != 0)
     {
         return true;
     }
@@ -595,7 +596,7 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
         Door[FRONT_RIGHT_DOOR].Init(PI * 0.4f, 0.0f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_LATCHES);
     }
 
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
     {
         Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
         Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
@@ -641,12 +642,12 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
     for (int i = 0; i < MAX_DOORS; i++)
         DoorRotation[i] = CGeneral::GetRandomNumberInRange(-DAMAGED_DOOR_MAX_ANGLE, DAMAGED_DOOR_MAX_ANGLE);
 
-    if (GetModelIndex() == 525 && m_aCarNodes[CAR_MISC_B])
+    if (GetModelIndex() == MODEL_TOWTRUCK && m_aCarNodes[CAR_MISC_B])
     {
         if (BouncingPanels[0].GetCompIndex() == -1)
             BouncingPanels[0].SetPanel(CAR_MISC_B, 2, 1.0f);
     }
-    else if (GetModelIndex() == 531 && m_aCarNodes[CAR_BOOT])
+    else if (GetModelIndex() == MODEL_TRACTOR && m_aCarNodes[CAR_BOOT])
     {
         if (BouncingPanels[0].GetCompIndex() == -1)
             BouncingPanels[0].SetPanel(CAR_BOOT, 1, 1.0f);
@@ -657,15 +658,15 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
         ChassisDoor.m_nDoorState = 1;
 
         float fMaxAngle = 0.02f;
-        if (GetModelIndex() == 598 || GetModelIndex() == 419)
+        if (GetModelIndex() == MODEL_COPCARVG || GetModelIndex() == MODEL_ESPERANT)
             fMaxAngle = 0.03f;
-        else if (GetModelIndex() == 409)
+        else if (GetModelIndex() == MODEL_STRETCH)
             fMaxAngle = 0.01f;
 
         ChassisDoor.Init(fMaxAngle * PI, fMaxAngle * -PI, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z,
                          DOOR_FLAG_SPRING | DOOR_FLAG_KEEP_STATE);
     }
-    else if (GetModelIndex() == 544)
+    else if (GetModelIndex() == MODEL_FIRELA)
     {
         ChassisDoor.Init(PI * 0.1f, -PI * 0.1f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, DOOR_FLAG_KEEP_STATE | DOOR_FLAG_SLOW);
         ChassisDoor.m_nDoorState = 1;
@@ -764,7 +765,7 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
             matrix.UpdateRW();
         }
     }
-    else if (m_nModelIndex == 432)
+    else if (m_nModelIndex == MODEL_RHINO)
     {
         m_nPhysicalFlags.bNotDamagedByBullets = true;
         m_nPhysicalFlags.bIgnoresExplosions = true;
@@ -1043,7 +1044,7 @@ void CAutomobile::BlowUpCarsInPath()
             {
                 if (m_aCollisionRecordPtrs[i]->GetIsTypeVehicle())
                 {
-                    if (m_aCollisionRecordPtrs[i]->GetModelIndex() != 432)  // rhino
+                    if (m_aCollisionRecordPtrs[i]->GetModelIndex() != MODEL_RHINO)
                     {
                         if (!((CVehicle *)m_aCollisionRecordPtrs[i])->m_nPhysicalFlags.bRenderScorched)
                         {
@@ -1161,7 +1162,7 @@ float CAutomobile::FindWheelWidth(bool bRear)
             fWheelWidth *= 1.25f;
     }
 
-    if (m_nModelIndex == 571)  // kart
+    if (m_nModelIndex == MODEL_KART)
         fWheelWidth *= KART_WHEEL_SKID_MULT;
 
     return fWheelWidth;
@@ -1184,7 +1185,7 @@ float fBurstForceMult = 0.03f;
 
 bool CAutomobile::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 {
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
         return false;
 
     if (m_nVehicleFlags.bTyresDontBurst || m_nPhysicalFlags.bRenderScorched)
@@ -1799,12 +1800,12 @@ static const float TRACTOR_OFFSET_Z = 0.5f;
 
 bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
-    if (GetModelIndex() == 525 || GetModelIndex() == 531)  // towtruck, tractor
+    if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR)  // towtruck, tractor
     {
         float fOffsetY = TOWTRUCK_OFFSET_Y;
-        if (GetModelIndex() == 531)
+        if (GetModelIndex() == MODEL_TRACTOR)
         {
-            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != 610)
+            if (pVeh && pVeh->GetVehicleType() == VEHICLE_TYPE_TRAILER && pVeh->GetModelIndex() != MODEL_FARMTR1)
                 return false;
             fOffsetY = TRACTOR_OFFSET_Y;
         }
@@ -1821,13 +1822,13 @@ bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle 
     else
     {
         bool bUseMiscA = false;
-        if (GetModelIndex() == 514 || GetModelIndex() == 515 || GetModelIndex() == 403 || GetModelIndex() == 591)
+        if (GetModelIndex() == MODEL_PETRO || GetModelIndex() == MODEL_RDTRAIN || GetModelIndex() == MODEL_LINERUN || GetModelIndex() == MODEL_ARTICT3)
             bUseMiscA = true;
-        else if (GetModelIndex() == 552 && pVeh && pVeh->GetModelIndex() == 611)
+        else if (GetModelIndex() == MODEL_UTILITY && pVeh && pVeh->GetModelIndex() == MODEL_UTILTR1)
             bUseMiscA = true;
-        else if (GetModelIndex() == 485 || GetModelIndex() == 583 || GetModelIndex() == 606 || GetModelIndex() == 607)
+        else if (GetModelIndex() == MODEL_BAGGAGE || GetModelIndex() == MODEL_TUG || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
         {
-            if (pVeh && (pVeh->GetModelIndex() == 606 || pVeh->GetModelIndex() == 607 || pVeh->GetModelIndex() == 608))
+            if (pVeh && (pVeh->GetModelIndex() == MODEL_BAGBOXA || pVeh->GetModelIndex() == MODEL_BAGBOXB || pVeh->GetModelIndex() == MODEL_TUGSTAIR))
                 bUseMiscA = true;
         }
 
@@ -1879,7 +1880,7 @@ bool CAutomobile::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     {
         CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
 
-        if (pTractor->GetModelIndex() == 525 || pTractor->GetModelIndex() == 531)
+        if (pTractor->GetModelIndex() == MODEL_TOWTRUCK || pTractor->GetModelIndex() == MODEL_TRACTOR)
             ((CAutomobile *)m_pTowingVehicle)->m_nSuspensionHydraulics = TOWTRUCK_HOIST_UP_LIMIT;
 
         SetHeading(pTractor->GetHeading());
@@ -2038,7 +2039,7 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     CCollisionData *pColData;
     CCollisionData *pColData2 = pColModel->GetCollisionData();
 
-    if (GetModelIndex() == 531 || GetModelIndex() == 532 || GetModelIndex() == 571)
+    if (GetModelIndex() == MODEL_TRACTOR || GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_KART)
     {
         return false;
     }
@@ -2141,8 +2142,8 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
     CVector vecTempVertex;
     CVector vecPivot;
 
-    if (GetModelIndex() == 443 || GetModelIndex() == 486 || GetModelIndex() == 406 || GetModelIndex() == 524 ||
-        GetModelIndex() == 592 || GetModelIndex() == 530)
+    if (GetModelIndex() == MODEL_PACKER || GetModelIndex() == MODEL_DOZER || GetModelIndex() == MODEL_DUMPER || GetModelIndex() == MODEL_CEMENT ||
+        GetModelIndex() == MODEL_ANDROM || GetModelIndex() == MODEL_FORKLIFT)
     {
         m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
     }
@@ -2152,8 +2153,8 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         if (VehicleCreatedBy != MISSION_VEHICLE || fScriptControl < 0.0f)
             return false;
 
-        if (GetModelIndex() != 443 && GetModelIndex() != 486 && GetModelIndex() != 406 && GetModelIndex() != 524 &&
-            GetModelIndex() != 592 && GetModelIndex() != 544 && GetModelIndex() != 530)
+        if (GetModelIndex() != MODEL_PACKER && GetModelIndex() != MODEL_DOZER && GetModelIndex() != MODEL_DUMPER && GetModelIndex() != MODEL_CEMENT &&
+            GetModelIndex() != MODEL_ANDROM && GetModelIndex() != MODEL_FIRELA && GetModelIndex() != MODEL_FORKLIFT)
             return false;
     }
     else
@@ -2164,7 +2165,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
     }
 
-    if (GetModelIndex() != 524 && GetModelIndex() != 544)
+    if (GetModelIndex() != MODEL_CEMENT && GetModelIndex() != MODEL_FIRELA)
     {
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
         CColModel &colModelDefault = pModelInfo->GetColModel();
@@ -2190,7 +2191,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             {
                 float fMoveRate = DEFAULT_COLLISION_MOVERATE;
                 // PC's rates are negative, and it tests the other way round
-                if (GetModelIndex() == 530)
+                if (GetModelIndex() == MODEL_FORKLIFT)
                     fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
                 m_nSuspensionHydraulics =
@@ -2201,27 +2202,27 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
 
             CMatrix matRot;
 
-            if (GetModelIndex() == 486 && m_aCarNodes[CAR_MISC_A])
+            if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
             {
                 matRot.SetRotateX(DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics);
                 vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
             }
-            else if (GetModelIndex() == 406 && GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK && m_aCarNodes[CAR_MISC_C])
+            else if (GetModelIndex() == MODEL_DUMPER && GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK && m_aCarNodes[CAR_MISC_C])
             {
                 matRot.SetRotateX(CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics);
                 vecPivot = m_aCarNodes[CAR_MISC_C]->modelling.pos;
             }
-            else if (GetModelIndex() == 592 && m_aCarNodes[CAR_MISC_E])
+            else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
             {
                 matRot.SetRotateX(CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics);
                 vecPivot = m_aCarNodes[CAR_MISC_E]->modelling.pos;
             }
-            else if (GetModelIndex() == 443 && m_aCarNodes[CAR_MISC_A])
+            else if (GetModelIndex() == MODEL_PACKER && m_aCarNodes[CAR_MISC_A])
             {
                 matRot.SetRotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
                 vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
             }
-            else if (GetModelIndex() == 530 && m_aCarNodes[CAR_MISC_A])
+            else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
             {
                 matRot.SetTranslate(0.0f, 0.0f, FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics);
                 vecPivot = CVector(0.0f, 0.0f, 0.0f);
@@ -2366,28 +2367,28 @@ CVector CAutomobile::AddMovingCollisionSpeed(CVector &vecOffset)
             return vecResult;
         }
 
-        if (GetModelIndex() == 406 && m_aCarNodes[CAR_MISC_C])
+        if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[CAR_MISC_C])
         {
             fAngleMult = CMonsterTruck::DUMPER_COL_ANGLEMULT;
             vecPivot = m_aCarNodes[CAR_MISC_C]->modelling.pos;
         }
-        else if (GetModelIndex() == 443)
+        else if (GetModelIndex() == MODEL_PACKER)
         {
             fAngleMult = PACKER_COL_ANGLEMULT;
             vecPivot = PACKER_COL_PIVOT;
         }
-        else if (GetModelIndex() == 486 && m_aCarNodes[CAR_MISC_A])
+        else if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
         {
             fAngleMult = DOZER_COL_ANGLEMULT;
             vecPivot = m_aCarNodes[CAR_MISC_A]->modelling.pos;
         }
-        else if (GetModelIndex() == 592 && m_aCarNodes[CAR_MISC_E])
+        else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
         {
             fAngleMult = CPlane::ANDROM_COL_ANGLE_MULT;
             vecPivot = m_aCarNodes[CAR_MISC_E]->modelling.pos;
         }
 
-        if (GetModelIndex() == 530)
+        if (GetModelIndex() == MODEL_FORKLIFT)
         {
             static float TEST_FORKLIFT_VEL_MULT = 2.0f;
             fAngleSpeed = (float)m_nSuspensionHydraulics - (float)m_nOldSuspensionHydraulics;
@@ -2413,23 +2414,23 @@ float CAutomobile::GetMovingCollisionOffset()
 {
     if (m_nSuspensionHydraulics > 0)
     {
-        if (GetModelIndex() == 406 && m_aCarNodes[CAR_MISC_C])
+        if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[CAR_MISC_C])
         {
             return CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics;
         }
-        else if (GetModelIndex() == 443)
+        else if (GetModelIndex() == MODEL_PACKER)
         {
             return PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics;
         }
-        else if (GetModelIndex() == 486 && m_aCarNodes[CAR_MISC_A])
+        else if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
         {
             return DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics;
         }
-        else if (GetModelIndex() == 592 && m_aCarNodes[CAR_MISC_E])
+        else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
         {
             return CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics;
         }
-        else if (GetModelIndex() == 530)
+        else if (GetModelIndex() == MODEL_FORKLIFT)
         {
             return FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;
         }
@@ -2450,7 +2451,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
           g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[2].GetSurfaceTypeB()) == ADHESION_GROUP_SAND) ||
          (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
           g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[3].GetSurfaceTypeB()) == ADHESION_GROUP_SAND)) &&
-        GetModelIndex() != 441 && GetModelIndex() != 432)
+        GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
         CVector vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
         float fSpeedDampingMult;
@@ -2482,7 +2483,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
               (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_RAILTRACK) ||
               (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_RAILTRACK) ||
               (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT && m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_RAILTRACK)) &&
-             GetModelIndex() != 441 && GetModelIndex() != 432)
+             GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RHINO)
     {
         CVector vecThisSpeed;
         vecThisSpeed = m_vecMoveSpeed - DotProduct(m_vecMoveSpeed, GetMatrix().GetUp()) * GetMatrix().GetUp();
@@ -2556,7 +2557,7 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
         }
         else if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT &&
                  g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[i].GetSurfaceTypeB()) == ADHESION_GROUP_SAND &&
-                 GetModelIndex() != 432)
+                 GetModelIndex() != MODEL_RHINO)
         {
             float fSinkRatio = WHEEL_RATIO_SINK_IN_SAND;
             if (hFlagsLocal & HF_OFFROAD_ABILITIES_X2)
@@ -2694,7 +2695,7 @@ bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list) const
         pCar = (CAutomobile *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pCar != this && pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pCar->GetModelIndex() != 441)
+        if (pCar != this && pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pCar->GetModelIndex() != MODEL_RCBANDIT)
         {
             if (pCar->GetScanCode() != CWorld::GetCurrentScanCode())
             {
@@ -2810,7 +2811,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
     }
 
-    if (GetModelIndex() == 488)
+    if (GetModelIndex() == MODEL_VCNMAV)
     {
         CWanted::bUseNewsHeliInAdditionToPolice = false;
     }
@@ -2825,7 +2826,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     Damage.FuckCarCompletely(false);
 
-    if (m_nModelIndex != 564 && m_nModelIndex != 441)
+    if (m_nModelIndex != MODEL_RCTIGER && m_nModelIndex != MODEL_RCBANDIT)
     {
         SetBumperDamage(FRONT_BUMPER, false);
         SetBumperDamage(REAR_BUMPER, false);
@@ -2893,7 +2894,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
                        GetColModel().GetBoundBoxMax().y * GetMatrix().GetForward();
     vecExplosionPos.z -= CGeneral::GetRandomNumberInRange(0.5f, 1.5f) * GetColModel().GetBoundBoxMax().z;
 
-    if (m_nModelIndex == 564 || m_nModelIndex == 441)
+    if (m_nModelIndex == MODEL_RCTIGER || m_nModelIndex == MODEL_RCBANDIT)
     {
         CExplosion::AddExplosion(this, pCulprit, EXP_TYPE_CAR_QUICK, vecExplosionPos, 0, true, -1.0f, bInACutscene);
     }
@@ -2927,7 +2928,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         }
     }
 
-    if (GetModelIndex() == 488)
+    if (GetModelIndex() == MODEL_VCNMAV)
     {
         CWanted::bUseNewsHeliInAdditionToPolice = false;
     }
@@ -2952,7 +2953,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         Damage.FuckCarCompletely(false);
     }
 
-    if (m_nModelIndex != 441)
+    if (m_nModelIndex != MODEL_RCBANDIT)
     {
         SetBumperDamage(FRONT_BUMPER, bDontSpawnStuff);
         SetBumperDamage(REAR_BUMPER, bDontSpawnStuff);
@@ -3097,7 +3098,7 @@ void CAutomobile::SetupSuspensionLines()
     bool bFirstTime = false;
     if (pColData->m_pLineArray == NULL)
     {
-        if (GetModelIndex() == 432)
+        if (GetModelIndex() == MODEL_RHINO)
             pColData->m_nNoOfLines = 12;
         else
             pColData->m_nNoOfLines = 4;
@@ -3156,7 +3157,7 @@ void CAutomobile::SetupSuspensionLines()
     if (colModel.GetBoundRadius() < fMaxDist)
         colModel.SetBoundRadius(fMaxDist);
 
-    if (GetModelIndex() == 441)
+    if (GetModelIndex() == MODEL_RCBANDIT)
     {
         colModel.SetBoundRadius(2.0f);
         for (i = 0; i < pColData->m_nNoOfSpheres; i++)
@@ -3166,7 +3167,7 @@ void CAutomobile::SetupSuspensionLines()
     if ((pHandling->mFlags & MF_FORCE_GRND_CLEARANCE) && bFirstTime)
     {
         float MIN_CLEARANCE_ON_MODEL = 0.25f;
-        if (GetModelIndex() == 571)
+        if (GetModelIndex() == MODEL_KART)
             MIN_CLEARANCE_ON_MODEL = 0.12f;
 
         float fMinPos = MIN_CLEARANCE_ON_MODEL - m_fHeightAboveRoad;
@@ -3183,7 +3184,7 @@ void CAutomobile::SetupSuspensionLines()
         }
     }
 
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
     {
         for (int nSide = 0; nSide < 2; nSide++)
         {
@@ -3878,18 +3879,18 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         fImpulse = fAffectHealthMult * fImpulse;
 
-        if (m_nModelIndex == 428)  // securica
+        if (m_nModelIndex == MODEL_SECURICA)
         {
             if (GetDamageEntity() && GetDamageEntity()->GetStatus() == STATUS_PLAYER)
                 fImpulse *= 7.0f;
         }
 
-        if (m_nModelIndex == 465 || m_nModelIndex == 501 || m_nModelIndex == 564)  // rcraider, rcgoblin, rctiger
+        if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN || m_nModelIndex == MODEL_RCTIGER)  // rcraider, rcgoblin, rctiger
         {
             fImpulse *= 30.0f;
         }
 
-        if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == 432)  // rhino
+        if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == MODEL_RHINO)
             fImpulse *= 15.0f;
 
         if (fImpulse > 0.0f)
@@ -3991,7 +3992,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             {
                 m_nHealth = 1.0f;
 
-                if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == 432 &&  // rhino
+                if (GetDamageEntity() && GetDamageEntity()->m_nModelIndex == MODEL_RHINO &&
                     FindPlayerVehicle(-1, false) != this)
                     BlowUpCar(GetDamageEntity(), false);
             }
@@ -4023,7 +4024,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 pPassenger->Say(CONTEXT_GLOBAL_CAR_FIRE, 1500, 1.0f, false, false, false);
         }
     }
-    else if (m_nModelIndex == 424)  // bfinject
+    else if (m_nModelIndex == MODEL_BFINJECT)
     {
         if (m_nHealth < 400.0f)
             Damage.SetEngineStatus(200);
@@ -4105,7 +4106,7 @@ void CAutomobile::Render()
         CVehicle::Render();
     }
 
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
     {
         CColModel &rhinoCol = GetColModel();
         CCollisionData *pRhinoColData = rhinoCol.GetCollisionData();
@@ -4148,7 +4149,7 @@ void CAutomobile::Render()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 
-    if (GetModelIndex() != 441 && GetModelIndex() != -2 && GetModelIndex() != 432 && !m_nVehicleFlags.bIsRCVehicle &&
+    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
     {
         if (m_bLightOnFR)
@@ -4338,7 +4339,7 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         }
 
         float fRadius = 30.0f;
-        if (GetModelIndex() == 501 || GetModelIndex() == 465)
+        if (GetModelIndex() == MODEL_RCGOBLIN || GetModelIndex() == MODEL_RCRAIDER)
             fRadius = 3.0f;
 
         fRadius *= radiusMult;
@@ -4349,7 +4350,7 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
             if (CTimer::m_FrameCounter % 20 == 0)
             {
                 float fleeRange = 20.0f;
-                if (GetModelIndex() == 520)
+                if (GetModelIndex() == MODEL_HYDRA)
                     fleeRange = 30.0f;
 
                 if (GetPosition().z - landlevel < fleeRange)
@@ -4461,8 +4462,8 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
             else
             {
                 bool8 isRC = false;
-                if (GetModelIndex() == 464 || GetModelIndex() == 465 || GetModelIndex() == 501 ||
-                    GetModelIndex() == 441 || GetModelIndex() == 564)
+                if (GetModelIndex() == MODEL_RCBARON || GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN ||
+                    GetModelIndex() == MODEL_RCBANDIT || GetModelIndex() == MODEL_RCTIGER)
                     isRC = true;
 
                 if (m_statusWhenEngineBlown == 1 || isRC)
@@ -4529,8 +4530,8 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
                     if (m_fxSysEngFire == NULL && m_BlowUpTimer > 2500.0f)
                         triggerFire = 2;
                 }
-                else if (GetModelIndex() != 464 && GetModelIndex() != 465 && GetModelIndex() != 501 &&
-                         GetModelIndex() != 441 && GetModelIndex() != 564)
+                else if (GetModelIndex() != MODEL_RCBARON && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN &&
+                         GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RCTIGER)
                 {
                     if (CGeneral::GetRandomNumberInRange(0, 250) < 3)
                     {
@@ -4927,7 +4928,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
             aOldWheelRatios[i] = m_aWheelRatios[i];
         }
 
-        if (GetModelIndex() == 432)
+        if (GetModelIndex() == MODEL_RHINO)
         {
             Door[REAR_LEFT_DOOR].GetExtraWheelPositions(aWheelRatios[4], aWheelRatios[5], aWheelRatios[6],
                                                         aWheelRatios[7]);
@@ -5021,7 +5022,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                 }
             }
 
-            if (GetModelIndex() == 432)
+            if (GetModelIndex() == MODEL_RHINO)
             {
                 for (int f = 4; f < 12; f++)
                 {
@@ -5034,7 +5035,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
             }
         }
 
-        if (GetModelIndex() == 530 && nNoOfCollisions > 0 &&
+        if (GetModelIndex() == MODEL_FORKLIFT && nNoOfCollisions > 0 &&
             (pEntity->GetIsTypeObject() && m_nSuspensionHydraulics == 0 && m_nOldSuspensionHydraulics == 0))
         {
             for (int i = 0; i < nNoOfCollisions; i++)
@@ -5389,7 +5390,7 @@ static const float TANK_RECOIL_FORCE_MULT = -0.1f;
 
 void CAutomobile::TankControl()
 {
-    if (GetModelIndex() == 564 && GetStatus() == STATUS_PLAYER_REMOTE)  // rctiger
+    if (GetModelIndex() == MODEL_RCTIGER && GetStatus() == STATUS_PLAYER_REMOTE)
     {
         if (CPad::GetPad(0)->CarGunJustDown() &&
             CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + TIGER_GUNFIRE_RATE)
@@ -5406,7 +5407,7 @@ void CAutomobile::TankControl()
             TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
         }
     }
-    else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == 432 &&
+    else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO &&
              CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING)  // rhino
     {
         if (pDriver && pDriver->IsPlayer())
@@ -5658,7 +5659,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
             fScale = pModelInfo->m_wheelScale;
     }
 
-    if (GetModelIndex() == 532 && (nWheelIndex == CAR_WHEEL_LM || nWheelIndex == CAR_WHEEL_RM))
+    if (GetModelIndex() == MODEL_COMBINE && (nWheelIndex == CAR_WHEEL_LM || nWheelIndex == CAR_WHEEL_RM))
     {
         static float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;
         static float COMBINE_MIDDLE_WHEEL_POS = 0.45f;
@@ -5671,7 +5672,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         if (fRhsWheel < 0.0f)
             fAckermanSteer += PI;
     }
-    else if (GetModelIndex() == 513 && nWheelIndex == CAR_WHEEL_LF)
+    else if (GetModelIndex() == MODEL_STUNT && nWheelIndex == CAR_WHEEL_LF)
         fAckermanSteer = 0.0f;
 
     if (GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK || GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
@@ -5701,7 +5702,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
             fWidth *= 1.25f;
     }
 
-    if (GetModelIndex() == 571)
+    if (GetModelIndex() == MODEL_KART)
         fWidth *= KART_WHEEL_WIDTH_MULT;
 
     matrix.SetScale(fScale * fWidth, fScale, fScale);
@@ -5727,7 +5728,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
             2.0f * CMaths::Abs(posn.y));
         matrix.RotateY(fTiltAngle);
     }
-    else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
+    else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX) &&
              m_aRatioHistory[nWheelNumber] < BILLS_EXTENSION_LIMIT && !m_nVehicleFlags.bIsDrowning)
     {
         if (!(nOptionFlags & 4))
@@ -5848,7 +5849,7 @@ void CAutomobile::PreRender()
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
 
         // the original compares the model index with -2 (no model has that index; why is unknown)
-        if (GetModelIndex() != -2 && GetModelIndex() != 539 && GetModelIndex() != 441)
+        if (GetModelIndex() != -2 && GetModelIndex() != MODEL_VORTEX && GetModelIndex() != MODEL_RCBANDIT)
         {
             if (GetStatus() == STATUS_SIMPLE)
             {
@@ -5976,13 +5977,13 @@ void CAutomobile::PreRender()
 
     switch (GetModelIndex())
     {
-    case 407:
-    case 416:
-    case 427:
-    case 596:
-    case 597:
-    case 598:
-    case 599:
+    case MODEL_FIRETRUK:
+    case MODEL_AMBULAN:
+    case MODEL_ENFORCER:
+    case MODEL_COPCARLA:
+    case MODEL_COPCARSF:
+    case MODEL_COPCARVG:
+    case MODEL_COPCARRU:
         if (m_nVehicleFlags.bSirenOrAlarm)
         {
             // one chained assignment: it stores right to left, so Blue2 is zeroed first and Green2's zero is copied
@@ -5991,27 +5992,27 @@ void CAutomobile::PreRender()
             // SirenCoorsL is the one at +x: the order of the products below fixes which is which
             switch (GetModelIndex())
             {
-            case 599:
+            case MODEL_COPCARRU:
                 SirenCoorsL = CVector(0.7f, -0.1f, 1.2f);
                 SirenCoorsR = CVector(-0.7f, -0.1f, 1.2f);
                 Red1 = 255;
                 Blue2 = 255;
                 break;
-            case 596:
-            case 597:
-            case 598:
+            case MODEL_COPCARLA:
+            case MODEL_COPCARSF:
+            case MODEL_COPCARVG:
                 SirenCoorsL = CVector(0.7f, -0.4f, 1.0f);
                 SirenCoorsR = CVector(-0.7f, -0.4f, 1.0f);
                 Red1 = 255;
                 Blue2 = 255;
                 break;
-            case 427:
+            case MODEL_ENFORCER:
                 SirenCoorsL = CVector(0.55f, 1.1f, 1.4f);
                 SirenCoorsR = CVector(-0.55f, 1.1f, 1.4f);
                 Red1 = 255;
                 Blue2 = 255;
                 break;
-            case 416:
+            case MODEL_AMBULAN:
                 SirenCoorsL = CVector(0.6f, 0.9f, 1.2f);
                 SirenCoorsR = CVector(-0.6f, 0.9f, 1.2f);
                 Red1 = 255;
@@ -6021,7 +6022,7 @@ void CAutomobile::PreRender()
                 Green2 = 255;
                 Blue2 = 255;
                 break;
-            case 407:
+            case MODEL_FIRETRUK:
                 SirenCoorsL = CVector(0.9f, 3.2f, 1.3f);
                 SirenCoorsR = CVector(-0.9f, 3.2f, 1.3f);
                 Red1 = 255;
@@ -6112,7 +6113,7 @@ void CAutomobile::PreRender()
             }
         }
         break;
-    case 420:
+    case MODEL_TAXI:
         if (m_nAutomobileFlags.bTaxiLight)
         {
             CVector offset(0.0f, -0.4f, 0.95f);
@@ -6126,7 +6127,7 @@ void CAutomobile::PreRender()
                                    0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
         }
         break;
-    case 438:
+    case MODEL_CABBIE:
         if (m_nAutomobileFlags.bTaxiLight)
         {
             CVector offset(0.0f, 0.0f, 0.85f);
@@ -6140,7 +6141,7 @@ void CAutomobile::PreRender()
                                    0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
         }
         break;
-    case 490:
+    case MODEL_FBIRANCH:
         if (m_nVehicleFlags.bSirenOrAlarm)
         {
             CVector offset(0.0f, 1.2f, 0.5f);
@@ -6157,10 +6158,10 @@ void CAutomobile::PreRender()
     }
 
     // the original compares the model index with -2 (no model has that index; why is unknown)
-    if (GetModelIndex() != 441 && GetModelIndex() != -2 && GetModelIndex() != 432 && !m_nVehicleFlags.bIsRCVehicle &&
+    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
     {
-        if (GetModelIndex() == 532 || GetModelIndex() == 471)
+        if (GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_QUAD)
             DoVehicleLights(GetMatrix(), 0);
         else
             DoVehicleLights(GetMatrix(), 3);
@@ -6181,7 +6182,7 @@ void CAutomobile::PreRender()
     CVector aWheelSpeeds[4];
     CVector aWheelOffsets[4];
 
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
         SetComponentRotation(m_aCarNodes[CAR_BONNET], ROT_AXIS_Z, GunOrientation, true);
 
     bool bIgnoreRearWheels = false;
@@ -6224,7 +6225,7 @@ void CAutomobile::PreRender()
     }
 
     int nFlags = 0;
-    if (GetModelIndex() == 432)
+    if (GetModelIndex() == MODEL_RHINO)
         nFlags = 7;
 
     UpdateWheelMatrix(CAR_WHEEL_RF, nFlags);
@@ -6241,7 +6242,7 @@ void CAutomobile::PreRender()
     if (m_aCarNodes[CAR_WHEEL_LM])
         UpdateWheelMatrix(CAR_WHEEL_LM, nFlags);
 
-    if (GetModelIndex() != 432)
+    if (GetModelIndex() != MODEL_RHINO)
     {
         ProcessSwingingDoor(CAR_DOOR_LF, FRONT_LEFT_DOOR);
         ProcessSwingingDoor(CAR_DOOR_RF, FRONT_RIGHT_DOOR);
@@ -6262,7 +6263,7 @@ void CAutomobile::PreRender()
         // the frame that swings (model 544 swings its CAR_MISC_B); a one-armed if, as the original's
         // DW_AT_const_value 21 shows (the speculated store's debug value is the one kept)
         uint32 nChassisComponent = CAR_CHASSIS;
-        if (GetModelIndex() == 544)
+        if (GetModelIndex() == MODEL_FIRELA)
             nChassisComponent = CAR_MISC_B;
 
         // state 1 is set by the constructor (HF_SWINGING_CHASSIS cars, model 544) and a script command, not by Process
@@ -6279,7 +6280,7 @@ void CAutomobile::PreRender()
 
             matrix.SetRotate(orien[0], orien[1], orien[2]);
 
-            if (GetModelIndex() == 544)
+            if (GetModelIndex() == MODEL_FIRELA)
                 matrix.RotateX(PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics);
 
             matrix.Translate(posn);
@@ -6290,7 +6291,7 @@ void CAutomobile::PreRender()
     m_vecOldMoveSpeed = m_vecMoveSpeed + m_vecMoveFriction;
     m_vecOldTurnSpeed = m_vecTurnSpeed + m_vecTurnFriction;
 
-    if (GetModelIndex() == 424)
+    if (GetModelIndex() == MODEL_BFINJECT)
     {
         float fRotSpeed = 0.0f;
         if (CMaths::Abs(GetGasPedal()) > 0.0f)
@@ -6325,11 +6326,11 @@ void CAutomobile::PreRender()
         SetTransmissionRotation(m_aCarNodes[CAR_MISC_D], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL],
                                 m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], posn, false);
     }
-    else if (GetModelIndex() == 486)
+    else if (GetModelIndex() == MODEL_DOZER)
     {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
     }
-    else if (GetModelIndex() == 524)
+    else if (GetModelIndex() == MODEL_CEMENT)
     {
         if (GetStatus() != STATUS_WRECKED)
         {
@@ -6342,11 +6343,11 @@ void CAutomobile::PreRender()
             SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, CEMENT_TILT_ANGLE, false);
         }
     }
-    else if (GetModelIndex() == 443)
+    else if (GetModelIndex() == MODEL_PACKER)
     {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics, true);
     }
-    else if (GetModelIndex() == 525)
+    else if (GetModelIndex() == MODEL_TOWTRUCK)
     {
         float fRotAngle = TOWTRUCK_ROT_ANGLE * m_nSuspensionHydraulics / TOWTRUCK_HOIST_DOWN_LIMIT;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
@@ -6381,12 +6382,12 @@ void CAutomobile::PreRender()
             }
         }
     }
-    else if (GetModelIndex() == 531)
+    else if (GetModelIndex() == MODEL_TRACTOR)
     {
         float fRotAngle = TOWTRUCK_ROT_ANGLE * m_nSuspensionHydraulics / TOWTRUCK_HOIST_DOWN_LIMIT;
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fRotAngle, true);
     }
-    else if (GetModelIndex() == 530 && m_aCarNodes[CAR_MISC_A])
+    else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
     {
         // GetModelIndex() (its inlined copy indexes the table with the switch's register)
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
@@ -6398,7 +6399,7 @@ void CAutomobile::PreRender()
         matrix.SetTranslateOnly(vecMovedPos);
         matrix.UpdateRW();
     }
-    else if (GetModelIndex() == 532)
+    else if (GetModelIndex() == MODEL_COMBINE)
     {
         float fRotCarbAngle = 0.0f;
         if (PropRotate > TWOPI)
@@ -6443,7 +6444,7 @@ void CAutomobile::PreRender()
 
         SetComponentRotation(m_aCarNodes[CAR_CHASSIS], ROT_AXIS_Y, GunOrientation, true);
     }
-    else if (GetModelIndex() == 568 || GetModelIndex() == 434)
+    else if (GetModelIndex() == MODEL_BANDITO || GetModelIndex() == MODEL_HOTKNIFE)
     {
         static uint32 aBanditoSuspensionComponents[4] = {CAR_MISC_A, CAR_MISC_C, CAR_MISC_B, CAR_MISC_D};
         CColModel &colModel = GetColModel();
@@ -6470,24 +6471,24 @@ void CAutomobile::PreRender()
 
         SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed, false);
     }
-    else if (GetModelIndex() == 432 || GetModelIndex() == 601)
+    else if (GetModelIndex() == MODEL_RHINO || GetModelIndex() == MODEL_SWATVAN)
     {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, GunOrientation, true);
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, GunElevation, true);
     }
-    else if (GetModelIndex() == 407)
+    else if (GetModelIndex() == MODEL_FIRETRUK)
     {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, GunElevation, true);
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, GunOrientation, false);
     }
-    else if (GetModelIndex() == 477)
+    else if (GetModelIndex() == MODEL_ZR350)
     {
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, PropRotate, true);
     }
 
     // PC's: the two flags tested one by one, and only cars (the original's `test eax, eax` on the type), where Android
     // masks both at once and excludes monster trucks
-    if (GetModelIndex() == 495 || ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
+    if (GetModelIndex() == MODEL_SANDKING || ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
                                    GetVehicleType() == VEHICLE_TYPE_CAR))
     {
         pModelInfo->GetWheelPosn(0, posn, false);
@@ -6544,7 +6545,7 @@ void CAutomobile::ProcessBuoyancy()
 
         float fPow = CMaths::Pow(CMaths::Max(0.5f, 1.0f - 0.05f * fBuoyancyFraction), CTimer::GetTimeStep());
 
-        if (GetModelIndex() == 539 && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
+        if (GetModelIndex() == MODEL_VORTEX && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
         {
             // the vortex hovercraft keeps its speed on water
         }
@@ -6558,7 +6559,7 @@ void CAutomobile::ProcessBuoyancy()
         // a heli's m_aWheelAngularVelocity[1] is its rotor speed (it flies above 0.15f, Heli.cpp)
         if ((pHandling->mFlags & MF_IS_HELI) && m_aWheelAngularVelocity[1] > 0.15f)
         {
-            if (GetModelIndex() != 447 && GetModelIndex() != 417)
+            if (GetModelIndex() != MODEL_SEASPAR && GetModelIndex() != MODEL_LEVIATHN)
             {
                 float fSuckDownMult = MAX(1.0f, 8.0f * fBuoyancyFraction);
                 ApplyMoveForce(-2.0f * BuoyancyForce / fSuckDownMult);
@@ -6585,13 +6586,13 @@ void CAutomobile::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
         ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
 
-        if ((GetModelIndex() == 447 || GetModelIndex() == 417) && fBuoyancyFraction < 3.0f &&
+        if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && fBuoyancyFraction < 3.0f &&
             (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))
         {
             m_nPhysicalFlags.bIsInWater = false;
             m_nVehicleFlags.bIsDrowning = false;
         }
-        else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539) &&
+        else if ((CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX) &&
                  GetStatus() == STATUS_PLAYER && GetMatrix().GetUp().z > 0.3f && !m_nVehicleFlags.bIsDrowning)
         {
             m_nPhysicalFlags.bIsInWater = false;
@@ -6767,7 +6768,7 @@ void CAutomobile::ProcessSuspension()
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
     // wheel positions and collision lines 5-10, below)
     // not during a replay, on PC
-    if (GetModelIndex() == 432 && CReplay::Mode != 1)
+    if (GetModelIndex() == MODEL_RHINO && CReplay::Mode != 1)
         nLoops = 3;
 
     while (nLoops > 0)
@@ -6802,12 +6803,12 @@ void CAutomobile::ProcessSuspension()
                     else
                         fSusForce *= HYDRAULIC_FORCE_MULT;
                 }
-                else if (GetModelIndex() == 539)
+                else if (GetModelIndex() == MODEL_VORTEX)
                 {
                     fSusForce *= 1.0f + 0.25f * CMaths::Abs(((CPlane *)this)->m_fThrottleControl);
                 }
 
-                if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == 539)
+                if (CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) || GetModelIndex() == MODEL_VORTEX)
                     ApplySpringCollision(fSusForce, aWheelDirections[i], aWheelOffsets[i], aWheelRatios[i], fSusBias,
                                          aWheelSpringForces[i]);
                 else
@@ -6844,7 +6845,7 @@ void CAutomobile::ProcessSuspension()
 
         // the model test comes first: the line table has one row for the whole condition (the two tests were folded
         // into one branch, so the rhino test's false edges reach the loop test instead of being threaded past it)
-        if (GetModelIndex() == 432 && nLoops > 0)
+        if (GetModelIndex() == MODEL_RHINO && nLoops > 0)
         {
             CColModel &colModel = GetColModel();
             CCollisionData *pColData = colModel.GetCollisionData();
@@ -6962,7 +6963,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             nProcContFlags |= 2;
         }
     }
-    else if (GetModelIndex() == 441 && GetStatus() != STATUS_PLAYER_REMOTE)
+    else if (GetModelIndex() == MODEL_RCBANDIT && GetStatus() != STATUS_PLAYER_REMOTE)
     {
         nProcContFlags |= 1;
     }
@@ -7006,7 +7007,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
     if (m_nVehicleFlags.bCanPark && !m_nVehicleFlags.bParking && VehicleCreatedBy != MISSION_VEHICLE &&
         AutoPilot.Mission == CAutoPilot::MISSION_CRUISE && ((CTimer::m_FrameCounter + RandomSeed) & 15) == 0 &&
-        GetModelIndex() != 420 && GetModelIndex() != 438)
+        GetModelIndex() != MODEL_TAXI && GetModelIndex() != MODEL_CABBIE)
     {
         const CVector &vPos = GetPosition();
         const CVector &vForward = GetMatrix().GetForward();
@@ -7042,7 +7043,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             CRemote::TakeRemoteControlledCarFromPlayer(true);
         }
 
-        if (GetModelIndex() == 441 && !CVehicle::bDisableRemoteDetonationOnContact)
+        if (GetModelIndex() == MODEL_RCBANDIT && !CVehicle::bDisableRemoteDetonationOnContact)
         {
             CVector Temp, Temp2 = FindPlayerCoors(-1);  // both unused
 
@@ -7081,8 +7082,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         }
 
         if (GetStatus() == STATUS_PLAYER && GetVehicleType() != VEHICLE_TYPE_HELI &&
-            (GetModelIndex() == 539 || GetVehicleType() != VEHICLE_TYPE_PLANE) && GetModelIndex() != 601 &&
-            GetModelIndex() != 432)
+            (GetModelIndex() == MODEL_VORTEX || GetVehicleType() != VEHICLE_TYPE_PLANE) && GetModelIndex() != MODEL_SWATVAN &&
+            GetModelIndex() != MODEL_RHINO)
         {
             DoDriveByShootings();
         }
@@ -7221,7 +7222,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
              g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[3].GetSurfaceTypeB()) == ADHESION_GROUP_SAND))
         {
-            if (GetModelIndex() != 441 && GetModelIndex() != 495 && GetModelIndex() != 424)
+            if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_SANDKING && GetModelIndex() != MODEL_BFINJECT)
             {
                 m_nAutomobileFlags.bIsBoggedDownInSand = true;
 
@@ -7398,7 +7399,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             vecRight = CrossProduct(vecForward, m_aWheelColPoints[nWheel1].GetNormal());
             vecRight.Normalise();
 
-            if (bSteeringWheels && GetModelIndex() != 520)
+            if (bSteeringWheels && GetModelIndex() != MODEL_HYDRA)
             {
                 vecTempStore = fCos * vecForward - fSin * vecRight;
                 vecRight = fSin * vecForward + fCos * vecRight;
@@ -7630,7 +7631,7 @@ void CAutomobile::ProcessControl()
     }
 
     if (CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT) && GetStatus() == STATUS_PLAYER &&
-        (GetModelIndex() == 420 || GetModelIndex() == 438))
+        (GetModelIndex() == MODEL_TAXI || GetModelIndex() == MODEL_CABBIE))
     {
         nCarFlags += 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
     }
@@ -7742,13 +7743,13 @@ void CAutomobile::ProcessControl()
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
         }
-        else if ((GetModelIndex() == 447 || GetModelIndex() == 417) && nNoOfContactWheels == 0 &&
+        else if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && nNoOfContactWheels == 0 &&
                  GetDamageImpulseMagnitude() <= 0.0f)
         {
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
         }
-        else if (GetModelIndex() == 539 ||
+        else if (GetModelIndex() == MODEL_VORTEX ||
                  CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
                      ((m_aWheelRatios[0] < 1.0f &&
                        m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
@@ -7786,21 +7787,21 @@ void CAutomobile::ProcessControl()
     VehicleDamage(0.0f, 0, NULL, NULL, NULL, WEAPONTYPE_RAMMEDBYCAR);
 
     // PC's: a chain of ifs where Android has a switch
-    if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == 407 || GetModelIndex() == 601))
+    if (GetStatus() == STATUS_PLAYER && (GetModelIndex() == MODEL_FIRETRUK || GetModelIndex() == MODEL_SWATVAN))
     {
         FireTruckControl(NULL);
     }
-    else if (GetModelIndex() == 432 || GetModelIndex() == 564)
+    else if (GetModelIndex() == MODEL_RHINO || GetModelIndex() == MODEL_RCTIGER)
     {
         TankControl();
     }
-    else if (GetModelIndex() == 443 || GetModelIndex() == 486 || GetModelIndex() == 406 || GetModelIndex() == 524 ||
-             GetModelIndex() == 592 || GetModelIndex() == 530)
+    else if (GetModelIndex() == MODEL_PACKER || GetModelIndex() == MODEL_DOZER || GetModelIndex() == MODEL_DUMPER || GetModelIndex() == MODEL_CEMENT ||
+             GetModelIndex() == MODEL_ANDROM || GetModelIndex() == MODEL_FORKLIFT)
     {
         if (UpdateMovingCollision(-1.0f))
             bSkipPhysics = false;
     }
-    else if (GetModelIndex() == 525 || GetModelIndex() == 531)
+    else if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR)
     {
         TowTruckControl();
     }
@@ -7859,7 +7860,7 @@ void CAutomobile::ProcessControl()
 
         CPhysical::ProcessControl();
 
-        if (GetModelIndex() == 460)
+        if (GetModelIndex() == MODEL_SKIMMER)
         {
             CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
             int32 nHandlingIndex = pModelInfo->m_handlingId;
@@ -7891,7 +7892,7 @@ void CAutomobile::ProcessControl()
             }
         }
 
-        if (GetModelIndex() == 464)
+        if (GetModelIndex() == MODEL_RCBARON)
             ProcessFlyingCarStuff();
 
         float ratio;
@@ -8044,7 +8045,7 @@ void CAutomobile::ProcessControl()
 
         if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             fAdhesiveScalar *= 4.0f;
-        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0)
+        else if (GetModelIndex() == MODEL_VORTEX && ((CPlane *)this)->m_fThrottleControl == 0.0)
             fAdhesiveScalar *= 4.0f;
 
         if (this != FindPlayerVehicle(-1, false))
@@ -8135,13 +8136,13 @@ void CAutomobile::ProcessControl()
             ReduceHornCounter();
         }
 
-        if (GetModelIndex() != 464)
+        if (GetModelIndex() != MODEL_RCBARON)
             ProcessFlyingCarStuff();
     }
 
     ProcessCarOnFireAndExplode(forceExplode);
 
-    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() && GetModelIndex() != 423 &&
+    if (m_nVehicleFlags.bSirenOrAlarm && (CTimer::m_FrameCounter & 7) == 5 && UsesSiren() && GetModelIndex() != MODEL_MRWHOOP &&
         FindPlayerVehicle(-1, false) == this)
     {
         CCarAI::MakeWayForCarWithSiren(this);
@@ -8340,7 +8341,7 @@ void CAutomobile::ProcessControl()
                         if (m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT ||
                             m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT)
                         {
-                            if (GetModelIndex() == 539 ||
+                            if (GetModelIndex() == MODEL_VORTEX ||
                                 CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
                                     ((m_aRatioHistory[0] < 1.0f &&
                                       m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
@@ -8372,10 +8373,10 @@ void CAutomobile::ProcessControl()
         SetPosition(EPos);
     }
 
-    if (GetModelIndex() == 532)
+    if (GetModelIndex() == MODEL_COMBINE)
         ProcessHarvester();
 
-    if (GetModelIndex() == 432 && (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f ||
+    if (GetModelIndex() == MODEL_RHINO && (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f ||
                                    m_vecTurnSpeed.x != 0.0f || m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f))
     {
         Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);

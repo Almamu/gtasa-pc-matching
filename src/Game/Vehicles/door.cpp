@@ -6,6 +6,7 @@
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
+#include "../Core/ModelIds.h"
 
 float CDoor::DOOR_SPEED_MAX_CAPPED = 0.5f;
 float CBouncingPanel::BOUNCE_SPRING_DAMP_MULT = 0.95f;
@@ -117,7 +118,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     {
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
             m_fAngVel *= DOOR_DAMP_RATE_BOAT;
-        else if (pVehicle->GetModelIndex() == 544)
+        else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
         {
             m_fAngVel *= DOOR_DAMP_RATE_FIRETRUCK;
             m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();

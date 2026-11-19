@@ -90,7 +90,7 @@ void CClothesBuilder::RequestGeometry(int32 index, uint32 key)
     key = CKeyGen::AppendStringToKey(key, ".DFF");
     gPlayerImageDir.FindItem(key, posn, size);
     CStreaming::RequestFile(index, posn, size, CClothes::ms_clothesImageId,
-                            STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
+                            STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
 }
 
 // not in Android: requests a clothes texture into the next of the four special txd slots
@@ -109,7 +109,7 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
     uint32 fullKey = CKeyGen::AppendStringToKey(key, ".TXD");
     gPlayerImageDir.FindItem(fullKey, posn, size);
     CStreaming::RequestFile(txd + RESOURCE_ID_TXD, posn, size, CClothes::ms_clothesImageId,
-                            STREAMING_GAME_REQUIRED | STREAMING_PRIORITY_REQUEST);
+                            STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
     return txd;
 }
 

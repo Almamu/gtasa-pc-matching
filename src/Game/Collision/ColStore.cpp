@@ -323,7 +323,7 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
             if (pColDef->required || pColDef->inMemoryAlways || pColDef->refCount > 0)
             {
                 if (!pColDef->loaded)
-                    CStreaming::RequestCollisionModels(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                    CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 pColDef->required = false;
             }
             else if (pColDef->loaded)
@@ -362,7 +362,7 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
         {
             if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_COL))
             {
-                CStreaming::RequestCollisionModels(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 if (TheCamera.GetScreenFadeStatus() == 0)
                     FrontEndMenuManager.MessageScreen((char *)"LOADCOL", false, false);
                 CTimer::Suspend();
@@ -385,7 +385,7 @@ void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
         if (pColDef && pColDef->required)
         {
             if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f))
-                CStreaming::RequestCollisionModels(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
             pColDef->required = false;
         }
     }
@@ -424,7 +424,7 @@ void CColStore::RemoveAllCollision()
     {
         if (IsValidSlot(i))
         {
-            if (!(CStreaming::GetCollisionFlags(i) & (STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED)))
+            if (!(CStreaming::GetCollisionFlags(i) & (STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED)))
                 CStreaming::RemoveCollisionModels(i);
         }
     }
@@ -500,22 +500,22 @@ void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
     if (ABS(normal.x) > ABS(normal.y) && ABS(normal.x) > ABS(normal.z))
     {
         if (normal.x > 0.0f)
-            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_X;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSX;
         else
-            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_X;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGX;
     }
     else if (ABS(normal.y) > ABS(normal.z))
     {
         if (normal.y > 0.0f)
-            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_Y;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSY;
         else
-            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_Y;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGY;
     }
     else
     {
         if (normal.z > 0.0f)
-            m_nPrincipalAxis = PRINCIPAL_AXIS_POS_Z;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_POSZ;
         else
-            m_nPrincipalAxis = PRINCIPAL_AXIS_NEG_Z;
+            m_nPrincipalAxis = COLTRIANGLE_AXIS_NEGZ;
     }
 }
