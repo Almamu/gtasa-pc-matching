@@ -1913,8 +1913,8 @@ void CBrightLights::Render()
 
         if (aBrightLights[CurrentLight].DistToCam < 45.0f)
             Alpha = 255;
-        else
-            Alpha = 255 * (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f));
+        else // Android's, with the 255 last, as libGTASA's columns have it (1981; fm4, 2026-11-19); same bytes
+            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - 45.0f) * (1.0f / 15.0f)) * 255.0f;
 
         switch (CurrentType)
         {

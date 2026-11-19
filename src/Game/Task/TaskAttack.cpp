@@ -56,24 +56,6 @@
 #include "TaskSeekEntity.h"
 #include "cover.h"
 
-// CTaskSimpleGunControl's firing tasks (Android's eFiringTasks of TaskAttack.h; the DWARF's TaskAttack.h:410). Each unit
-// that uses them keeps a copy (script8-10, TaskGoTo, TaskEmergencyServices, TaskThreatResponse, EventHandler): moved
-// into TaskAttack.h with every copy removed, its 8 symbols move Init_overlay.cpp's cHandlingDataMgr::LoadHandlingData
-// (5bd830), alone and with the other header moves tried (2026-11-19, #3105;
-// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md). (m65, on
-// 6557b10d2) Now it moves Camera.cpp's 518500 and 51a740 too, alone and with AE_SOUND_*'s 4 (Camera.cpp's unit
-// keeps them only at 0-3, 5, 50-52 and 57-63 more symbols)
-enum eFiringTasks
-{
-    FTASK_AIM,
-    FTASK_FIRE_1_BURST,
-    FTASK_FIRE_1_THEN_AIM,
-    FTASK_FIRE_RANDOM_BURSTS,
-    FTASK_FIRE_CLIP,
-    FTASK_FIRE_CONTINUOUS,
-    FTASK_END,
-};
-
 tMeleeComboSet CTaskSimpleFight::m_aComboData[MCOMBO_NUM - MCOMBO_UNARMED_1];
 CVector CTaskSimpleFight::m_aHitOffset[MHIT_LEVEL_NUM];
 CColModel CTaskSimpleFight::m_sStrikeColModel;

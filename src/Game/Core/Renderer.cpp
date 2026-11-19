@@ -956,7 +956,10 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
 
     CVector distV;
     CEntity *pLod = pEntity->GetLod();
-    distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
+    if (pLod)
+        distV = pLod->GetPosition();
+    else
+        distV = pEntity->GetPosition();
     distV -= ms_vecCameraPosition;
     dist = distV.Magnitude();
 
@@ -1007,7 +1010,10 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
 
     CVector distV;
     CEntity *pLod = pEntity->GetLod();
-    distV = pLod ? pLod->GetPosition() : pEntity->GetPosition();
+    if (pLod)
+        distV = pLod->GetPosition();
+    else
+        distV = pEntity->GetPosition();
     distV -= ms_vecCameraPosition;
     dist = distV.Magnitude();
 

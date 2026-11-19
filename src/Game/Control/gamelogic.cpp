@@ -52,13 +52,6 @@
 
 extern bool gbLARiots;
 
-// Android's third big-message row, kept in this file as messages.cpp and hud.cpp keep it: Camera.cpp reads
-// messages.h, and its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there
-enum
-{
-    BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
-};
-
 class CRenderer
 {
 public:

@@ -16,7 +16,9 @@ static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 // tried (2026-11-19, #3105;
 // docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md). (m65, on
 // 6557b10d2) Now Camera.cpp's ProcessArrestCamOne (518500): Camera.cpp's unit keeps it only at 0-3, 5, 50-52 and
-// 57-63 more symbols, and the other pending moves it reads (eFiringTasks 8, a Pad.h body 2) don't make up the rest
+// 57-63 more symbols, and the other pending moves it reads (eFiringTasks 8, a Pad.h body 2) don't make up the rest.
+// (cam, on 6557b10d2 with #3444) With RadarMode in zones.h it moves Stats.cpp's 55a780 again, alone or with
+// eFiringTasks, whatever Camera.cpp's unit does
 enum
 {
     AE_SOUND_NOT_PLAYING,
@@ -593,7 +595,7 @@ void CAESoundManager::Service()
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
         m_PrioritisedSoundList[i] = -1;
 
-    if (TIMER_PAUSED || m_bManualPause)
+    if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
     {
         TimeNow = CTimer::GetCurrentTimeInPauseMode();
         if (!m_GamePausedLastFrame)
@@ -663,7 +665,7 @@ void CAESoundManager::Service()
             m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() &&
             m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
         {
-            if ((TIMER_PAUSED || m_bManualPause) &&
+            if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) &&
                 !m_VirtuallyPlayingSoundList[i].GetUnpausable())
             {
                 m_VirtuallyPlayingSoundList[i].UpdatePlayTime(m_VirtualChannelSoundLengths[i],
@@ -839,7 +841,7 @@ void CAESoundManager::Service()
             if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetCurrentlyInUse())
             {
                 pTempSound = &m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                if (TIMER_PAUSED || m_bManualPause)
+                if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
                 {
                     if (pTempSound->GetUnpausable())
                     {
@@ -897,7 +899,7 @@ void CAESoundManager::Service()
 
             if (nFrameDelay > 0)
             {
-                if (!(TIMER_PAUSED || m_bManualPause) ||
+                if (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) ||
                     m_VirtuallyPlayingSoundList[i].GetUnpausable())
                 {
                     m_VirtuallyPlayingSoundList[i].SetFrameDelay(nFrameDelay - 1);

@@ -749,7 +749,9 @@ static void AddStencilShadowEdge(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, 
 // points computed A, B, C (the original's slots by computation order) and stored A, C, B, numTriangles before pEdges
 // and the point pointers before numPoints (the order of their four stores), and the vertex count's `+= 3` in both
 // arms (the jump optimiser merges the tails, so the add isn't scheduled into the loop test).
-// FAKEMATCH (#2611): the 48-byte object is proven, its shape isn't: only vec[0] and vec[1] are used.
+// The 48-byte object is the edge's quad, its four corners in one array: the two points, then each one pushed away from
+// the light (fm4, 2026-11-19, #2611), where two separate far points left vec[2] and vec[3] unused. Both orders of the
+// far corners give the same bytes; the index order (vec[2] from vec[0], vec[3] from vec[1]) is kept.
 // real name unknown: named from what it does (PC only) (was sub_70fae0)
 bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVector &vecCentre)
 {
@@ -862,12 +864,12 @@ bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVecto
     {
         UInt16 vertex1 = pEdges[i].m_nVertex1;
         UInt16 vertex2 = pEdges[i].m_nVertex2;
-        CVector vec[4]; // FAKEMATCH (#2611): a 48-byte object holds the edge's points
+        CVector vec[4];
 
         vec[0] = pPointsOut[vertex1];
         vec[1] = pPointsOut[vertex2];
-        CVector vecFar1 = vec[0] + vecLight * fExtrude;
-        CVector vecFar2 = vec[1] + vecLight * fExtrude;
+        vec[2] = vec[0] + vecLight * fExtrude;
+        vec[3] = vec[1] + vecLight * fExtrude;
 
         if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
             break;
@@ -875,10 +877,10 @@ bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVecto
 
         *pVertices++ = vec[0];
         *pVertices++ = vec[1];
-        *pVertices++ = vecFar1;
+        *pVertices++ = vec[2];
         *pVertices++ = vec[1];
-        *pVertices++ = vecFar2;
-        *pVertices = vecFar1;
+        *pVertices++ = vec[3];
+        *pVertices = vec[2];
         pObject->m_nNumVertices += 6;
     }
     return true;
@@ -983,12 +985,12 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
     {
         UInt16 vertex1 = pEdges[i].m_nVertex1;
         UInt16 vertex2 = pEdges[i].m_nVertex2;
-        CVector vec[4]; // FAKEMATCH (#2611): a 48-byte object holds the edge's points
+        CVector vec[4];
 
         vec[0] = pPointsOut[vertex1];
         vec[1] = pPointsOut[vertex2];
-        CVector vecFar1 = vec[0] + vecLight * 60.0f;
-        CVector vecFar2 = vec[1] + vecLight * 60.0f;
+        vec[2] = vec[0] + vecLight * 60.0f;
+        vec[3] = vec[1] + vecLight * 60.0f;
 
         if (pObject->m_nNumVertices + 6 >= pObject->m_nMaxVertices)
             break;
@@ -996,10 +998,10 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject *pObject, const CVecto
 
         *pVertices++ = vec[0];
         *pVertices++ = vec[1];
-        *pVertices++ = vecFar1;
+        *pVertices++ = vec[2];
         *pVertices++ = vec[1];
-        *pVertices++ = vecFar2;
-        *pVertices = vecFar1;
+        *pVertices++ = vec[3];
+        *pVertices = vec[2];
         pObject->m_nNumVertices += 6;
     }
     return true;
