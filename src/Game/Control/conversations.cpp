@@ -39,16 +39,6 @@
 
 void MakeUpperCase(char *pString);
 
-// Android declares these in CPedToPlayerConversations. Here they stay out of the header: one more declaration there flips
-// two reloads in cHandlingDataMgr::LoadHandlingData, which includes it (docs/symptoms)
-enum
-{
-    P2PSTATE_INACTIVE,
-    P2PSTATE_PEDHASOPENED,
-    P2PSTATE_WAITINGFORFINALWORD,
-    P2PSTATE_WAITINGTOFINISH,
-};
-
 CConversationNode CConversations::m_aNodes[50];
 CTempConversationNode CConversations::m_aTempNodes[12];
 CConversationForPed CConversations::m_aConversations[14];
