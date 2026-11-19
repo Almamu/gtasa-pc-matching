@@ -484,22 +484,6 @@ CVector CTaskComplexSeekEntity<T>::ComputeSeekPos(const CPed *pPed) const
     return vSeekPos;
 }
 
-// Android's AssocGroupId and AnimationId values
-const AssocGroupId ANIM_GANG_PED = (AssocGroupId)52;
-const AnimationId ANIM_GANG_TALK_A = (AnimationId)279;
-const AnimationId ANIM_GANG_SHAKE_CAR = (AnimationId)296;
-const AnimationId ANIM_GANG_BARGE_CAR = (AnimationId)297;
-const AnimationId ANIM_GANG_KICK_CAR = (AnimationId)298;
-const AnimationId ANIM_GANG_DRINK = (AnimationId)299;
-const AnimationId ANIM_GANG_SMOKE = (AnimationId)300;
-const AnimationId ANIM_GANG_DRINK_FAT = (AnimationId)301;
-const AnimationId ANIM_GANG_SMOKE_FAT = (AnimationId)302;
-const AnimationId ANIM_GANG_CARLEAN_IN = (AnimationId)303;
-const AnimationId ANIM_GANG_CARLEAN_LOOP = (AnimationId)304;
-const AnimationId ANIM_GANG_CARLEAN_OUT = (AnimationId)305;
-const AnimationId ANIM_GANG_JOIN_YES = (AnimationId)306;
-const AnimationId ANIM_GANG_JOIN_NO = (AnimationId)307;
-
 // Android's MI_GANG_DRINK and MI_GANG_SMOKE: these are the binary's names for them
 #define MI_GANG_DRINK miCjBearBottle
 #define MI_GANG_SMOKE miCjCiggy

@@ -345,6 +345,9 @@ public:
     virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
+// The AnimationIds of CTaskSimpleCower to CTaskSimpleUseAtm stay casts, though AnimManager.h names all six (Android's
+// ANIM_STD_HANDSCOWER, HANDSUP, CHAT, IDLE_HBHB, XPRESS_SCRATCH, ATM): any three of the names move Camera.cpp's
+// CCam::Process_DW_HeliChaseCam (51a740) by 4 bytes, where one or two don't (trial of 2026-11-19)
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:

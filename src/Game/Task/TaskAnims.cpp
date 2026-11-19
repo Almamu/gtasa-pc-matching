@@ -20,18 +20,6 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
-// AnimManager.h's enums don't have these yet: Android's values (AnimManagerData.h), not added there as an enumerator
-// more in AnimManager.h moves the count-fragile AllocateDefaultTasks (5f8180)
-#define ANIM_HANDSIGNAL_PED ((AssocGroupId)77)
-#define ANIM_HANDSIGNAL_PEDL ((AssocGroupId)78)
-#define ANIM_HANDSIGNAL_LHAND ((AssocGroupId)79)
-#define ANIM_HANDSIGNAL_RHAND ((AssocGroupId)80)
-#define ANIM_HANDSIGNAL1 ((AnimationId)320)
-#define ANIM_HANDSIGNAL2 ((AnimationId)321)
-#define ANIM_HANDSIGNAL3 ((AnimationId)322)
-#define ANIM_HANDSIGNAL4 ((AnimationId)323)
-#define ANIM_HANDSIGNAL5 ((AnimationId)324)
-
 int32 CTaskComplexPlayHandSignalAnim::ms_animBlock = -1;
 
 CTaskSimpleAnim::CTaskSimpleAnim(const bool bHoldLastFrame)

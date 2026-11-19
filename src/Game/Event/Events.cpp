@@ -1365,11 +1365,6 @@ void CEventDamage::ProcessDamage(CPed *pPed) const
         pPed->RemoveBodyPart(iBodyPartToRemove, m_iPedHitDir);
 }
 
-// AnimManager.h's enum doesn't have these yet: Android's values, which the original's constants agree with
-#define ANIM_STD_KO_BACK ((AnimationId)17)
-#define ANIM_STD_SPINFORWARD_LEFT ((AnimationId)22)
-#define ANIM_STD_SPINFORWARD_RIGHT ((AnimationId)23)
-
 void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
 {
     float fKnockDownForce = 0.0f;
@@ -1615,26 +1610,6 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
 // deleted (`lines 1815-1815 ... kept jmp@1802`) and jumps back to the hit-by-gun branch's, as in the original.
 // The fight accessors are calls in the original (Events.cpp's copies), the hit zone and direction tests are if chains,
 // and the knock-down flag starts false.
-// AnimManager.h's enum doesn't have these yet, and a new enumerator there can move code elsewhere: Android's values,
-// which the original's constants agree with
-#define ANIM_STD_HIT_BEHIND ((AnimationId)40)
-#define ANIM_STD_DAM_ARML_B ((AnimationId)171)
-#define ANIM_STD_DAM_ARML_F ((AnimationId)172)
-#define ANIM_STD_DAM_ARML_L ((AnimationId)173)
-#define ANIM_STD_DAM_ARMR_B ((AnimationId)174)
-#define ANIM_STD_DAM_ARMR_F ((AnimationId)175)
-#define ANIM_STD_DAM_ARMR_R ((AnimationId)176)
-#define ANIM_STD_DAM_LEGL_B ((AnimationId)177)
-#define ANIM_STD_DAM_LEGL_F ((AnimationId)178)
-#define ANIM_STD_DAM_LEGL_L ((AnimationId)179)
-#define ANIM_STD_DAM_LEGR_B ((AnimationId)180)
-#define ANIM_STD_DAM_LEGR_F ((AnimationId)181)
-#define ANIM_STD_DAM_LEGR_R ((AnimationId)182)
-#define ANIM_STD_DAM_STOMACH_B ((AnimationId)183)
-#define ANIM_STD_DAM_STOMACH_F ((AnimationId)184)
-#define ANIM_STD_DAM_STOMACH_L ((AnimationId)185)
-#define ANIM_STD_DAM_STOMACH_R ((AnimationId)186)
-#define ANIM_DOOR_OPENLEFT ((AnimationId)192)
 
 static TweakFloat PEDHEALTH_KNOCKDOWN = 15.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_BASIC = 10.0f;
