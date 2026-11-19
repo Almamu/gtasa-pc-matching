@@ -61,6 +61,7 @@
 #include <float.h>
 #include "PlayerPed.h"
 #include <string.h>
+#include "../Control/replay.h"
 
 #define strcasecmp _stricmp
 
@@ -77,12 +78,6 @@ inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
 
 void CPopulation::Initialise()
 {
@@ -1206,7 +1201,7 @@ void CPopulation::Update(bool bAddPeds)
     }
 
     // PC does nothing more while a replay plays back (Android has no such test)
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     ManagePopulation();
