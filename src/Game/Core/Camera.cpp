@@ -14749,11 +14749,3 @@ void CCam::ProcessBetaForCar(const CVector &, float, float)
 void CCam::nullsub_307()
 {
 }
-
-// the out-of-line copy at 5098e0 is this; Process_Rocket's mouse test (511b86) has it inlined. Its name follows #3299's
-// rule (Ped.h, #2977). FAKEMATCH (#3045): libGTASA has no such member, so nothing shows where the original's body was;
-// it's here, after its one use, where it gives Camera.cpp's copy
-inline bool CPed::HasWeaponLockOnTarget()
-{
-    return m_pEntLockOnTarget != NULL;
-}
