@@ -351,13 +351,13 @@ void CAudioEngine::ReportDoorMovement(CPhysical *pDoor)
 
 void CAudioEngine::StartRadio(Int8 Station, Int8 BassSetting)
 {
-    if (GetBeatTrackStatus() == 0)
+    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.StartRadio(Station, BassSetting, 0.0f, false);
 }
 
 void CAudioEngine::StartRadio(tVehicleAudioSettings *pSettings)
 {
-    if (GetBeatTrackStatus() == 0)
+    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.StartRadio(pSettings);
 }
 
@@ -368,7 +368,7 @@ void CAudioEngine::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop)
 
 void CAudioEngine::RetuneRadio(Int8 Station)
 {
-    if (GetBeatTrackStatus() == 0)
+    if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.RetuneRadio(Station);
 }
 

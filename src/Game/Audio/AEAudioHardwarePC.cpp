@@ -620,7 +620,7 @@ void CAEAudioHardware::SetBassSetting(Int8 bassSetting, float fScalingFactor)
 
 void CAEAudioHardware::DisableBassEq()
 {
-    m_pStreamingChannel->SetBassEQ(0, 0.0f);
+    m_pStreamingChannel->SetBassEQ(BASS_EQ_NORMAL, 0.0f);
 }
 
 void CAEAudioHardware::EnableBassEq()

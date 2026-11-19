@@ -33,14 +33,6 @@
 #include "../Core/Camera.h"
 #include "../Control/replay.h"
 
-// AEStreamingChannel's bass settings, from Android
-enum BassEQMode
-{
-    BASS_EQ_NORMAL,
-    BASS_EQ_BOOST,
-    BASS_EQ_CUT,
-};
-
 // the radio channel's streams (the hardware client's channel)
 enum eRadioStreams
 {

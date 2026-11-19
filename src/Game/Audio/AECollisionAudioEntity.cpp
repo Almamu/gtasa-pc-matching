@@ -754,7 +754,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
 void CAECollisionAudioEntity::ReportBulletHit(CEntity *pHitEntity, UInt8 HitSurface, CVector &vPosition,
                                               float fAngleOfIncidence)
 {
-    if (!AEAudioHardware.IsSoundBankLoaded(27, 3))
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
         return;
 
     if (pHitEntity && pHitEntity->GetIsTypeVehicle())
