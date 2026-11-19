@@ -265,7 +265,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
     case 1:
         if (LastTime + Delay <= CTimer::GetTimeInMilliseconds())
         {
-            playerPos = FindPlayerCoors(-1);
+            playerPos = FindPlayerCoors();
             playerPos -= m_pGunFirePhysical->GetPosition();
             fMag = playerPos.Magnitude();
 

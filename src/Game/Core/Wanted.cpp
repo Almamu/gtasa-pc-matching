@@ -108,12 +108,12 @@ void CWanted::Update()
             CWeather::WeatherRegion == WEATHERREGION_DEFAULT || CWeather::WeatherRegion == WEATHERREGION_DESERT;
 
         if ((GetWantedLevel() <= WANTED_LEVEL1 || (bInCountrySide && CGame::currArea == AREA_MAIN_MAP)) &&
-            (FindPlayerVehicle(-1, false) == NULL ||
-             (!FindPlayerVehicle(-1, false)->IsLawEnforcementVehicle() &&
-              FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_PLANE &&
-              FindPlayerVehicle(-1, false)->GetVehicleType() != VEHICLE_TYPE_HELI)))
+            (FindPlayerVehicle() == NULL ||
+             (!FindPlayerVehicle()->IsLawEnforcementVehicle() &&
+              FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_PLANE &&
+              FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_HELI)))
         {
-            if (WorkOutPolicePresence(FindPlayerCoors(-1), 18.0f) == 0)
+            if (WorkOutPolicePresence(FindPlayerCoors(), 18.0f) == 0)
             {
                 m_LastTimeWantedDecreased = CTimer::GetTimeInMilliseconds();
                 if (bInCountrySide)
@@ -346,8 +346,8 @@ void CWanted::ClearWantedLevelAndGoOnParole()
 {
     CStats::IncrementStat(WANTED_STARS_EVADED, m_WantedLevel);
 
-    m_nWantedLevelBeforeParole = FindPlayerWanted(-1)->m_nWantedLevel;
-    m_WantedLevelBeforeParole = FindPlayerWanted(-1)->m_WantedLevel;
+    m_nWantedLevelBeforeParole = FindPlayerWanted()->m_nWantedLevel;
+    m_WantedLevelBeforeParole = FindPlayerWanted()->m_WantedLevel;
     m_TimeOfParole = CTimer::GetTimeInMilliseconds();
     m_nWantedLevel = 0;
     m_WantedLevel = WANTED_CLEAN;
@@ -462,7 +462,7 @@ Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
         if (pVehicle)
         {
             if ((pVehicle->GetIsLawEnforcer() || pVehicle->GetModelIndex() == MODEL_POLMAV) &&
-                pVehicle != FindPlayerVehicle(-1, false) && pVehicle->GetStatus() != STATUS_ABANDONED &&
+                pVehicle != FindPlayerVehicle() && pVehicle->GetStatus() != STATUS_ABANDONED &&
                 pVehicle->GetStatus() != STATUS_WRECKED)
             {
                 if ((Coors - pVehicle->GetPosition()).Magnitude() < Radius)
@@ -683,7 +683,7 @@ bool CWanted::IsClosestCop(CPed *pPed, const int iClosest) const
         fDist2[i] = FLT_MAX;
     }
 
-    const CVector &vPlayerPos = FindPlayerPed(-1)->GetPosition();
+    const CVector &vPlayerPos = FindPlayerPed()->GetPosition();
     for (i = 0; i < N; i++)
     {
         CVector vDiff;
@@ -733,7 +733,7 @@ CCopPed *CWanted::ComputePursuitCopToDisplace(CCopPed *pCopPed, CCopPed **ppCops
     if (pCopPed)
     {
         CVector vDiff;
-        vDiff.FromSubtract(FindPlayerPed(-1)->GetPosition(), pCopPed->GetPosition());
+        vDiff.FromSubtract(FindPlayerPed()->GetPosition(), pCopPed->GetPosition());
         fDist2 = vDiff.MagnitudeSqr();
     }
 
@@ -752,7 +752,7 @@ CCopPed *CWanted::ComputePursuitCopToDisplace(CCopPed *pCopPed, CCopPed **ppCops
             }
 
             CVector vDiff;
-            vDiff.FromSubtract(FindPlayerPed(-1)->GetPosition(), ppCopsInPursuit[i]->GetPosition());
+            vDiff.FromSubtract(FindPlayerPed()->GetPosition(), ppCopsInPursuit[i]->GetPosition());
             const float f2 = vDiff.MagnitudeSqr();
             if (f2 > fDist2)
             {
@@ -833,7 +833,7 @@ void CWanted::RemoveExcessPursuitCops()
 
 void CWanted::UpdateEachFrame()
 {
-    if (FindPlayerWanted(-1)->NumOfHelisRequired() == 0)
+    if (FindPlayerWanted()->NumOfHelisRequired() == 0)
     {
         bUseNewsHeliInAdditionToPolice = true;
     }

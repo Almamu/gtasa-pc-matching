@@ -77,6 +77,7 @@ UInt32 CCarCtrl::LastTimeLawEnforcerCreated;
 float CCarCtrl::TimeNextMadDriverChaseCreated;
 UInt8 CCarCtrl::CountDownToCarsAtStart;
 bool CCarCtrl::bCarsGeneratedAroundCamera;
+Int32 CCarCtrl::MaxNumberOfCarsInUse = 12;
 bool CCarCtrl::bAllowEmergencyServicesToBeCreated = true;
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's

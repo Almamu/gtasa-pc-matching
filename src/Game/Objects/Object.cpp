@@ -760,8 +760,8 @@ void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
 
         if (m_nCollisionDamageEffect)
         {
-            if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed(-1) &&
-                pEntityResponsible != FindPlayerVehicle(-1, false))
+            if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed() &&
+                pEntityResponsible != FindPlayerVehicle())
             {
                 return;
             }
@@ -826,7 +826,7 @@ void CObject::Explode()
     CVector Coors;
     Coors = GetPosition();
     Coors.z += 0.5f;
-    CExplosion::AddExplosion(this, FindPlayerPed(-1), EXP_TYPE_OBJECT, Coors, 100, true, -1.0f, false);
+    CExplosion::AddExplosion(this, FindPlayerPed(), EXP_TYPE_OBJECT, Coors, 100, true, -1.0f, false);
 
     if (m_nCollisionDamageEffect == D_EFFECT_BREAKABLE_REMOVE || m_nCollisionDamageEffect == D_EFFECT_BREAKABLE)
     {
@@ -931,14 +931,14 @@ void CObject::ProcessSamSiteBehaviour()
 
     float ZRot = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
 
-    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleAppearance() != APR_BIKE &&
-        FindPlayerVehicle(-1, false)->GetVehicleAppearance() != APR_CAR)
+    if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleAppearance() != APR_BIKE &&
+        FindPlayerVehicle()->GetVehicleAppearance() != APR_CAR)
     {
-        pPotentialTarget = FindPlayerVehicle(-1, false);
+        pPotentialTarget = FindPlayerVehicle();
     }
-    else if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskJetPack())
+    else if (FindPlayerPed()->GetPedIntelligence()->GetTaskJetPack())
     {
-        pPotentialTarget = FindPlayerPed(-1);
+        pPotentialTarget = FindPlayerPed();
     }
 
     if (pPotentialTarget && pPotentialTarget->GetPosition().z < this->GetPosition().z - 2.0f)
@@ -1245,8 +1245,8 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
     if (m_nCollisionDamageEffect == D_EFFECT_NONE)
         return;
 
-    if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed(-1) &&
-        pEntityResponsible != FindPlayerVehicle(-1, false))
+    if (m_nPhysicalFlags.bOnlyDamagedByPlayer && pEntityResponsible != FindPlayerPed() &&
+        pEntityResponsible != FindPlayerVehicle())
     {
         return;
     }

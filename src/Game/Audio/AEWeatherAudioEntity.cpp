@@ -313,7 +313,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             fMaxCityNoiseVolume = m_pAudioEventVolumes[AUDIO_EVENT_CITY_NOISE];
 
             CVector vCentre = TheCamera.GetPosition();
-            CPlayerPed *pPlayerPed = FindPlayerPed(-1);
+            CPlayerPed *pPlayerPed = FindPlayerPed();
             if (pPlayerPed)
                 vCentre.z = pPlayerPed->GetPosition().z;
 

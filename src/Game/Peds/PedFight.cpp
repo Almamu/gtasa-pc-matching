@@ -225,7 +225,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
         uint8 nForceUD = CGeneral::GetRandomNumber() & 3;
         eWeaponType nHitType = WEAPONTYPE_RAMMEDBYCAR;
 
-        if (pVehicle == FindPlayerVehicle(-1, false))
+        if (pVehicle == FindPlayerVehicle())
         {
             uint8 nFreq = MIN(250.0f, pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / pVehicle->m_fMass +
                                           80.0f);

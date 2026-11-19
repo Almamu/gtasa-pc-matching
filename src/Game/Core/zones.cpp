@@ -354,7 +354,7 @@ void CTheZones::Init()
 
 void CTheZones::SetCurrentZoneAsUnlocked()
 {
-    CVector playerPosn = FindPlayerCoors(-1);
+    CVector playerPosn = FindPlayerCoors();
     m_CurrLevel = GetLevelFromPosition(&playerPosn);
 
     if (!CTheScripts::bPlayerIsOffTheMap && CGame::currArea == AREA_MAIN_MAP)

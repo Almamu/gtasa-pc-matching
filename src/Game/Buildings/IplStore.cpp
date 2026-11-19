@@ -613,7 +613,7 @@ void CIplStore::SetIplsRequired(const CVector &posn, int32 areaCode)
 {
     if (areaCode == -1)
     {
-        CPlayerPed *pPlayer = FindPlayerPed(-1);
+        CPlayerPed *pPlayer = FindPlayerPed();
         if (pPlayer)
             areaCode = pPlayer->GetAreaCode();
         else
@@ -635,10 +635,10 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
     if (CStreaming::IsStreamingDisabled())
         return;
 
-    CEntity *pPlayer = FindPlayerPed(-1);
+    CEntity *pPlayer = FindPlayerPed();
     if (pPlayer && !bLoadScene)
     {
-        CVehicle *pVehicle = FindPlayerVehicle(-1, false);
+        CVehicle *pVehicle = FindPlayerVehicle();
         if (pVehicle)
         {
             CVector vel = pVehicle->GetMoveSpeed();
@@ -723,7 +723,7 @@ void CIplStore::EnsureIplsAreInMemory(const CVector &posn)
     if (CStreaming::IsStreamingDisabled())
         return;
 
-    int32 areaCode = FindPlayerPed(-1) ? FindPlayerPed(-1)->GetAreaCode() : CGame::currArea;
+    int32 areaCode = FindPlayerPed() ? FindPlayerPed()->GetAreaCode() : CGame::currArea;
     if (areaCode != CGame::currArea)
         return;
 

@@ -63,7 +63,7 @@ void CLoadMonitor::Render()
 void CLoadMonitor::EndFrame()
 {
     int32 t;
-    CPlayerPed *ped = FindPlayerPed(-1);
+    CPlayerPed *ped = FindPlayerPed();
     CVector movevec;
     float movespeed;
 

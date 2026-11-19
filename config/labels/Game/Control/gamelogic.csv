@@ -296,3 +296,10 @@ aWrn1_2p,__placed_d85988c,0
 aWrn_2p,__placed_d859894,0
 unk_85989c,__placed_d85989c,0
 unk_96ab24,__placed_d96ab24,0
+_ZN10CGameLogic23bPenaltyForDeathAppliesE,__placed_d8a5e48,0
+_ZN10CGameLogic24bPenaltyForArrestAppliesE,__placed_d8a5e48,1
+_ZN10CGameLogic20bLimitPlayerDistanceE,__placed_d8a5e48,2
+_ZN10CGameLogic17MaxPlayerDistanceE,__placed_d8a5e48,4
+_ZN10CGameLogic18n2PlayerPedInFocusE,__placed_d8a5e48,8
+AreaSanFran,__placed_d8a5e48,16
+AreaLasVegas,__placed_d8a5e48,128

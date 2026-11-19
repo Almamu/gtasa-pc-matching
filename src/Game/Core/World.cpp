@@ -2124,7 +2124,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                 }
                             }
 
-                            if (pPhysical->GetModelIndex() == miKmbAtm3 && pExplosionOwner == FindPlayerPed(-1))
+                            if (pPhysical->GetModelIndex() == miKmbAtm3 && pExplosionOwner == FindPlayerPed())
                             {
                                 // original bug: LocalStrength isn't set for this entity yet, so this is whatever the
                                 // last entity left in it, or garbage for the first
@@ -2561,7 +2561,7 @@ void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
     }
     else
     {
-        if (FindPlayerPed(-1) == pEntityToRemove)
+        if (FindPlayerPed() == pEntityToRemove)
             Remove(pEntityToRemove);
         else
             CPopulation::RemovePed((CPed *)pEntityToRemove);
@@ -2589,7 +2589,7 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
         {
             pVehicle->SetScanCode(GetCurrentScanCode());
 
-            if (pVehicle != FindPlayerVehicle(-1, false))
+            if (pVehicle != FindPlayerVehicle())
             {
                 if (pVehicle->GetPosition().x > BiggerMinX && pVehicle->GetPosition().x < BiggerMaxX &&
                     pVehicle->GetPosition().y > BiggerMinY && pVehicle->GetPosition().y < BiggerMaxY)
@@ -2660,7 +2660,7 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
             CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
             CPed *pLeader = pPedGroup ? pPedGroup->GetGroupMembership()->GetLeader() : NULL;
 
-            if (pPed != FindPlayerPed(-1) && pLeader != FindPlayerPed(-1))
+            if (pPed != FindPlayerPed() && pLeader != FindPlayerPed())
             {
                 if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY &&
                     pPed->GetPosition().y < MaxY)
@@ -2676,13 +2676,13 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
                             CTaskTypes::TASK_COMPLEX_DESTROY_CAR);
                     CVehicle *pObjectiveVehicle = pTaskDestroy ? pTaskDestroy->GetTargetVehicle() : NULL;
 
-                    if (pObjectivePed == FindPlayerPed(-1) ||
-                        (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle(-1, false)))
+                    if (pObjectivePed == FindPlayerPed() ||
+                        (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle()))
                     {
                         if (pPed->IsAlive())
                         {
                             if (pPed->GetPedType() == PEDTYPE_COP)
-                                FindPlayerWanted(-1)->RemovePursuitCop((CCopPed *)pPed);
+                                FindPlayerWanted()->RemovePursuitCop((CCopPed *)pPed);
 
                             {
                                 CTaskSimpleStandStill *pTaskStandStill =
@@ -3032,7 +3032,7 @@ void CWorld::RemoveFallenCars()
             {
                 if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
                      !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
-                    pVehicle == FindPlayerVehicle(-1, false) || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
+                    pVehicle == FindPlayerVehicle() || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
                 {
                     CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, 999999.9f,
                                                                                false, false, false, false, false);
@@ -3299,7 +3299,7 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
         if (pVehicle)
         {
             // A boat the player's standing on stays
-            if (pVehicle != FindPlayerPed(-1)->m_pEntityStandingOn ||
+            if (pVehicle != FindPlayerPed()->m_pEntityStandingOn ||
                 pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
             {
                 vecPos = pVehicle->GetPosition();
@@ -3473,7 +3473,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
 
                 if (DistSqr < Radius * Radius)
                 {
-                    CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed(-1));
+                    CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
                     if (!pPlayerGroup || !pPlayerGroup->GetGroupMembership()->IsFollower(pPed))
                         CPopulation::RemovePed(pPed);
                 }
@@ -3489,7 +3489,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
         if (pVehicle)
         {
             bool bIsInPlayerGroup = false;
-            CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed(-1));
+            CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
             int i;
             for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
             {
@@ -3504,7 +3504,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
             // Stays: a car with the player's followers in it, or a boat the player's standing on
             if (!bIsInPlayerGroup)
             {
-                if (pVehicle != FindPlayerPed(-1)->m_pEntityStandingOn ||
+                if (pVehicle != FindPlayerPed()->m_pEntityStandingOn ||
                     pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
                 {
                     vecPos = pVehicle->GetPosition();
