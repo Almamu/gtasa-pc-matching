@@ -52,6 +52,7 @@
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
+#include "../Core/ModelIds.h"
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -329,8 +330,8 @@ CTask *CTaskComplexEnterCar::CreateFirstSubTask(CPed *pPed)
             // four model indices that seem to be what a swimming ped can board (unconfirmed: nothing here names
             // them); PC tests them in another order than Android
             if (pNewTask && pPed->m_nPhysicalFlags.bIsInWater && !pPed->GetIsStanding() &&
-                (m_pTargetVehicle->GetModelIndex() == 460 || m_pTargetVehicle->GetModelIndex() == 539 ||
-                 m_pTargetVehicle->GetModelIndex() == 447 || m_pTargetVehicle->GetModelIndex() == 417))
+                (m_pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || m_pTargetVehicle->GetModelIndex() == MODEL_VORTEX ||
+                 m_pTargetVehicle->GetModelIndex() == MODEL_SEASPAR || m_pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN))
             {
                 if (CCarEnterExit::GetNearestCarDoor(*pPed, *m_pTargetVehicle, m_vTargetDoorPos, m_iTargetDoor))
                 {
@@ -3044,7 +3045,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
 
     // 531: the tractor
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-        m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE || m_pTargetVehicle->GetModelIndex() == 531)
+        m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE || m_pTargetVehicle->GetModelIndex() == MODEL_TRACTOR)
     {
         pPed->m_nPedFlags.bTestForShotInVehicle = true;
     }
@@ -3063,7 +3064,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed *pPed)
         }
 
         // 570: the Streak's carriage
-        if (pPed->m_pMyVehicle->GetModelIndex() != 570 &&
+        if (pPed->m_pMyVehicle->GetModelIndex() != MODEL_STREAKC &&
             pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
             !((CTrain *)pPed->m_pMyVehicle)->Door[FRONT_LEFT_DOOR].IsClosed())
         {

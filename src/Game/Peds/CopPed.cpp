@@ -10,6 +10,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/ModelIds.h"
 
 // ped model ids: 283 is the rural cop, 284 the bike cop, 285 SWAT, 286 FBI, 287 army
 CCopPed::CCopPed(eCopType CopType)
@@ -28,7 +29,7 @@ CCopPed::CCopPed(eCopType CopType)
         SetShootingAccuracy(60);
         break;
     case COPTYPE_MOTORCYCLE:
-        SetModelIndex(284);
+        SetModelIndex(MODEL_LAPDM1);
         GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
         GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
         m_nCurrentWeapon = 0;
@@ -38,7 +39,7 @@ CCopPed::CCopPed(eCopType CopType)
         break;
     case COPTYPE_SWAT:
     case COPTYPE_HELI_SWAT:
-        SetModelIndex(285);
+        SetModelIndex(MODEL_SWAT);
         GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 1000);
         SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
         m_nArmour = 50.0f;
@@ -46,7 +47,7 @@ CCopPed::CCopPed(eCopType CopType)
         SetShootingAccuracy(68);
         break;
     case COPTYPE_FBI:
-        SetModelIndex(286);
+        SetModelIndex(MODEL_FBI);
         GiveDelayedWeapon(WEAPONTYPE_MP5, 1000);
         SetCurrentWeapon(WEAPONTYPE_MP5);
         m_nArmour = 100.0f;
@@ -54,7 +55,7 @@ CCopPed::CCopPed(eCopType CopType)
         SetShootingAccuracy(76);
         break;
     case COPTYPE_ARMY:
-        SetModelIndex(287);
+        SetModelIndex(MODEL_ARMY);
         GiveDelayedWeapon(WEAPONTYPE_M4, 1000);
         SetCurrentWeapon(WEAPONTYPE_M4);
         m_nArmour = 100.0f;
@@ -62,7 +63,7 @@ CCopPed::CCopPed(eCopType CopType)
         SetShootingAccuracy(84);
         break;
     case COPTYPE_RURAL:
-        SetModelIndex(283);
+        SetModelIndex(MODEL_CSHER);
         GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
         GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
         m_nCurrentWeapon = 0;

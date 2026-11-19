@@ -45,6 +45,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../Core/ModelIds.h"
 
 // Android's next big-message rows (messages.h has the first two), kept in this file: Camera.cpp reads messages.h, and
 // its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
@@ -1143,8 +1144,8 @@ void CHud::DrawCrossHairs()
     {
         // the Hydra (520) and the Hunter (425) aim from first person
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle(-1, false) &&
-            (FindPlayerVehicle(-1, false)->GetModelIndex() == 520 ||
-             FindPlayerVehicle(-1, false)->GetModelIndex() == 425))
+            (FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_HYDRA ||
+             FindPlayerVehicle(-1, false)->GetModelIndex() == MODEL_HUNTER))
             bOrig1stPersonMode = true;
 
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON && pPlayerPed &&
@@ -1757,7 +1758,7 @@ void CHud::DrawRadar()
     {
         // a square round the radar, turned with the plane's roll (not the Vortex, 539)
         if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE &&
-            FindPlayerVehicle(-1, false)->GetModelIndex() != 539)
+            FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX)
         {
             // FAKEMATCH (#2776): the original's angle is one expression; split so its only use is after the
             // constructor
@@ -1785,7 +1786,7 @@ void CHud::DrawRadar()
         if ((FindPlayerVehicle(-1, false) &&
              (FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_PLANE ||
               FindPlayerVehicle(-1, false)->GetVehicleType() == VEHICLE_TYPE_HELI) &&
-             FindPlayerVehicle(-1, false)->GetModelIndex() != 539) ||
+             FindPlayerVehicle(-1, false)->GetModelIndex() != MODEL_VORTEX) ||
             FindPlayerPed(-1)->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         {
             CSprite2d::DrawRect(CRect(HUD_X(40.0f) - HUD_X(20.0f), RsGlobal.screenHeight - HUD_Y(104.0f),

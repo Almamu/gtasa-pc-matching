@@ -181,7 +181,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         else
         {
             CWorld::SetAllCarsCanBeDamaged(false);
-            CWorld::ExtinguishAllCarFiresInArea(FindPlayerCoors(-1), 4000.0f);
+            CWorld::ExtinguishAllCarFiresInArea(FindPlayerCoors(), 4000.0f);
         }
         return 0;
     case COMMAND_SET_CAR_CAN_BE_DAMAGED:

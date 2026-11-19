@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+859cec,src/Game/Control/script.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
 859cfc,src/Game/Control/script.cpp,??_7CTaskSimpleNone@@6B@,36,00
 859d20,src/Game/Control/script.cpp,??_7CTaskSimpleFinishBrain@@6B@,36,00
 859d44,src/Game/Control/script.cpp,??_C@_06LNKFDEGN@noname?$AA@,8,00

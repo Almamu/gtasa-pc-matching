@@ -10,6 +10,7 @@
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "replay.h"
 
 class CAudioEngine
 {
@@ -32,12 +33,6 @@ public:
     static void AddBigMessageQ(GxtChar *pText, UInt32 Duration, UInt16 Row);
     static void AddBigMessageWithNumber(GxtChar *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2,
                                         Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6);
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 class CText
@@ -97,10 +92,10 @@ void CStuntJumpManager::ShutdownForRestart()
 
 void CStuntJumpManager::Update()
 {
-    if (mp_poolStuntJumps == NULL || CReplay::Mode == 1)
+    if (mp_poolStuntJumps == NULL || CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
-    CPed *pPlayerPed = FindPlayerPed(-1);
+    CPed *pPlayerPed = FindPlayerPed();
     CVehicle *pVehicle = pPlayerPed->m_pMyVehicle;
     CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 
@@ -200,9 +195,9 @@ void CStuntJumpManager::Update()
         Int32 OldTimer = m_iTimer;
         m_iTimer += CTimer::GetTimeElapsedInMilliseconds();
 
-        if (m_iTimer > 1000 && OldTimer <= 1000 && FindPlayerVehicle(-1, false))
+        if (m_iTimer > 1000 && OldTimer <= 1000 && FindPlayerVehicle())
         {
-            CPed *pPassenger = FindPlayerVehicle(-1, false)->GetRandomPassenger();
+            CPed *pPassenger = FindPlayerVehicle()->GetRandomPassenger();
             if (pPassenger)
                 pPassenger->Say(CONTEXT_GLOBAL_CAR_JUMP, 0, 1.0f, false, false, false);
         }

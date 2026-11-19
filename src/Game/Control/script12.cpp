@@ -952,20 +952,20 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_SCRIPT_LIMIT_TO_GANG_SIZE:
         CollectParameters(1);
-        FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize = ScriptParams[0];
+        FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize = ScriptParams[0];
         {
-            Int32 PlayerGroup = FindPlayerPed(-1)->GetPlayerData()->m_PlayerGroup;
+            Int32 PlayerGroup = FindPlayerPed()->GetPlayerData()->m_PlayerGroup;
             Int32 ToBeRemoved = CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader() -
-                                FindPlayerPed(-1)->GetPlayerData()->m_nScriptLimitToGangSize;
+                                FindPlayerPed()->GetPlayerData()->m_nScriptLimitToGangSize;
             if (ToBeRemoved > 0)
                 CPedGroups::ms_groups[PlayerGroup].GetGroupMembership()->RemoveNFollowers(ToBeRemoved);
         }
         return 0;
     case COMMAND_MAKE_PLAYER_GANG_DISAPPEAR:
-        FindPlayerPed(-1)->MakePlayerGroupDisappear();
+        FindPlayerPed()->MakePlayerGroupDisappear();
         return 0;
     case COMMAND_MAKE_PLAYER_GANG_REAPPEAR:
-        FindPlayerPed(-1)->MakePlayerGroupReappear();
+        FindPlayerPed()->MakePlayerGroupReappear();
         return 0;
     case COMMAND_GET_CLOTHES_ITEM:
         CollectParameters(2);

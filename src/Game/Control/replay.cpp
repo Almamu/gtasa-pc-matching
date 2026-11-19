@@ -341,7 +341,7 @@ void StorePedUpdatePacket(CPed *pPed, uint8 Index)
     pPacket[0x31] = (pPacket[0x31] & ~1) | (pPed->m_nFlags.bIsVisible & 1);
     pPacket[0x31] = (pPacket[0x31] & ~2) | ((pPed->m_nFlags.bTunnel << 1) & 2);
     pPacket[0x31] = (pPacket[0x31] & ~4) | ((pPed->m_nFlags.bTunnelTransition << 2) & 4);
-    if (pPed == FindPlayerPed(-1) && bHidePlayerInReplay)
+    if (pPed == FindPlayerPed() && bHidePlayerInReplay)
         pPacket[0x31] &= ~1;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         pPacket[3] = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> 8) + 1;
@@ -371,7 +371,7 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     field_2f_1 = pVehicle->m_nFlags.bIsVisible;
     field_2f_2 = pVehicle->m_nFlags.bTunnel;
     field_2f_3 = pVehicle->m_nFlags.bTunnelTransition;
-    if (pVehicle == FindPlayerVehicle(-1, false) && bHidePlayerInReplay)
+    if (pVehicle == FindPlayerVehicle() && bHidePlayerInReplay)
         field_2f_1 = false;
     if (pVehicle->m_nModelIndex == MODEL_RHINO)
         field_23 = ((CAutomobile *)pVehicle)->GunOrientation * 40.764328f;
@@ -763,7 +763,7 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
         if (*(Int16 *)&pPacket[0x2e] != pPed->m_motionAnimGroup)
         {
             pPed->m_motionAnimGroup = (AssocGroupId) * (Int16 *)&pPacket[0x2e];
-            if (pPed == FindPlayerPed(-1))
+            if (pPed == FindPlayerPed())
                 ((CPlayerPed *)pPed)->ReApplyMoveAnims();
         }
         pPed->m_nFlags.bIsVisible = pPacket[0x31];
@@ -1251,11 +1251,11 @@ void CReplay::ProcessLookAroundCam()
         {
             if (LookAroundCamCounter == 0)
             {
-                LookAroundCamDist = (FindPlayerCoors(-1) - TheCamera.GetPosition()).Magnitude();
+                LookAroundCamDist = (FindPlayerCoors() - TheCamera.GetPosition()).Magnitude();
                 LookAroundCamDist = CMaths::Min(LookAroundCamDist, 15.0f);
                 LookAroundCamDist = CMaths::Max(LookAroundCamDist, 3.0f);
-                LookAroundCamHeading = CMaths::ATan2(TheCamera.GetPosition().x - FindPlayerCoors(-1).x,
-                                           TheCamera.GetPosition().y - FindPlayerCoors(-1).y);
+                LookAroundCamHeading = CMaths::ATan2(TheCamera.GetPosition().x - FindPlayerCoors().x,
+                                           TheCamera.GetPosition().y - FindPlayerCoors().y);
             }
             LookAroundCamCounter = 60;
         }
@@ -1340,10 +1340,10 @@ void CReplay::ProcessLookAroundCam()
     RwCameraSetNearClipPlane(Scene.camera, 0.5f);
     if (LookAroundCamCounter)
     {
-        if (FindPlayerPed(-1))
-            FindPlayerPed(-1)->m_nFlags.bIsVisible = true;
-        if (FindPlayerVehicle(-1, false))
-            FindPlayerVehicle(-1, false)->m_nFlags.bIsVisible = true;
+        if (FindPlayerPed())
+            FindPlayerPed()->m_nFlags.bIsVisible = true;
+        if (FindPlayerVehicle())
+            FindPlayerVehicle()->m_nFlags.bIsVisible = true;
     }
 }
 
@@ -1558,9 +1558,9 @@ void CReplay::RecordThisFrame()
     uint8 *pPacket = &Record.field_4[Record.field_0];
     pPacket[0] = 5;
     ((CMatrix *)&pPacket[4])->CopyOnlyMatrix(TheCamera.m_cameraMatrix);
-    *(float *)&pPacket[0x4c] = FindPlayerCoors(-1).x;
-    *(float *)&pPacket[0x50] = FindPlayerCoors(-1).y;
-    *(float *)&pPacket[0x54] = FindPlayerCoors(-1).z;
+    *(float *)&pPacket[0x4c] = FindPlayerCoors().x;
+    *(float *)&pPacket[0x50] = FindPlayerCoors().y;
+    *(float *)&pPacket[0x54] = FindPlayerCoors().z;
     pPacket[1] = CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle != NULL;
     Record.field_0 += 0x58;
 
@@ -1920,9 +1920,9 @@ void CReplay::FinishPlayback()
         gFireManager.RecreateFxSystems();
         AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
         AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
-        if (FindPlayerVehicle(-1, false))
+        if (FindPlayerVehicle())
         {
-            FindPlayerVehicle(-1, false)->m_VehicleAudioEntity.TurnOnRadioForVehicle();
+            FindPlayerVehicle()->m_VehicleAudioEntity.TurnOnRadioForVehicle();
             AudioEngine.RetuneRadio(StoredRadioStation);
         }
     }
@@ -1973,7 +1973,7 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     bPlayingBackFromFile = false;
     bAllowLookAroundCam = true;
     LookAroundCamCounter = 0;
-    if (FindPlayerVehicle(-1, false))
+    if (FindPlayerVehicle())
     {
         StoredRadioStation = AERadioTrackManager.GetCurrentRadioStationID();
         AudioEngine.StopRadio(NULL, false);

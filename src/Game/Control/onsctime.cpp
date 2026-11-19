@@ -9,6 +9,7 @@
 #include "../Core/Timer.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849ec0-849f60, #383)
 #include "../Vehicles/handlingMgr.h"
+#include "replay.h"
 
 class CAudioEngine
 {
@@ -22,12 +23,6 @@ class CHud
 {
 public:
     static bool m_Wants_To_Draw_Hud;
-};
-
-class CReplay
-{
-public:
-    static uint8 Mode;
 };
 
 void COnscreenTimerEntry::ProcessForDisplayClock()
@@ -172,7 +167,7 @@ void COnscreenTimer::Process()
     UInt16 loop;
     COnscreenTimerEntry *pTempEntry;
 
-    if (CReplay::Mode == 1 || FreezeTimers)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK || FreezeTimers)
         return;
 
     for (loop = 0; loop < 1; loop++)

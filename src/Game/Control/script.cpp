@@ -447,7 +447,7 @@ void CMissionCleanup::Process()
     CGarages::AllRespraysCloseOrOpen(true);
     CCullZones::bMilitaryZonesDisabled = false;
 
-    FindPlayerWanted(-1)->m_fMultiplier = 1.0f;
+    FindPlayerWanted()->m_fMultiplier = 1.0f;
     CPickups::RemoveMissionPickUps();
 
     CRoadBlocks::ClearScriptRoadBlocks();
@@ -585,7 +585,7 @@ void CMissionCleanup::Process()
     CGameLogic::ClearSkip(true);
 
     if (CGameLogic::GameState != CGameLogic::GAMESTATE_ARREST && CGameLogic::GameState != CGameLogic::GAMESTATE_DEATH &&
-        FindPlayerPed(-1)->GetPedState() != PED_DEAD && FindPlayerPed(-1)->GetPedState() != PED_DIE)
+        FindPlayerPed()->GetPedState() != PED_DEAD && FindPlayerPed()->GetPedState() != PED_DIE)
     {
         CRestart::ClearRespawnPointForDurationOfMission();
     }
@@ -3879,7 +3879,7 @@ void CTheScripts::Process()
     UInt32 TimeStep;
     UInt16 loop, loop2;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CommandsExecuted = 0;

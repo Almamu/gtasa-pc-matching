@@ -46,6 +46,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/VehicleAnimGroupData.h"
+#include "../Core/ModelIds.h"
 
 bool SayJacked(CPed *pJackee, CVehicle *pVehicle, uint32 StartTimeDelay);
 bool SayJacking(CPed *pJacker, CPed *pJackee, CVehicle *pVehicle, uint32 StartTimeDelay);
@@ -1659,7 +1660,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed *pPed)
     CCarEnterExit::RemoveGetInAnims(*pPed);
     CCarEnterExit::AddInCarAnim(*m_pTargetVehicle, pPed, true);
     pPed->RemoveWeaponWhenEnteringVehicle(0);
-    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != 431)  // the bus model
+    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != MODEL_BUS)  // the bus model
         pPed->m_nPedFlags.bRenderPedInCar = false;
     else
         pPed->m_nPedFlags.bRenderPedInCar = true;

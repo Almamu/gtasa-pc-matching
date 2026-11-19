@@ -24,6 +24,7 @@ address,source,symbol,size,fill
 893f78,src/Game/Core/Physical.cpp,?TestCollision@CPhysical@@UAE_N_N@Z,36,00
 893f9c,src/Game/Core/Physical.cpp,?ProcessCollision@CPhysical@@UAEXXZ,36,00
 8a4a68,src/Game/Core/Physical.cpp,_$S2,24,00
+8cd784,src/Game/Core/Physical.cpp,?HIGHSPEED_ELASTICITY_MULT_COPCAR@@3MA,64,00
 8cd7c4,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_MULT@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
 8cd7c8,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_A@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
 8cd7cc,src/Game/Core/Physical.cpp,?TEST_FRICTION_SIDE_LIMIT_DOTPROD_B@?CM@??ApplyFriction@CPhysical@@QAE_NPAV2@MAAVCColPoint@@@Z@4MA,4,00
@@ -34,6 +35,9 @@ address,source,symbol,size,fill
 8cd7e0,src/Game/Core/Physical.cpp,?HANGING_ATTACH_APPLY_TURNSPEED_CAP@?FG@??PositionAttachedEntity@CPhysical@@QAEXXZ@4MA,4,00
 8cd7e4,src/Game/Core/Physical.cpp,?DOOR_LIMIT_BOUNCE_MULT@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,4,00
 8cd7e8,src/Game/Core/Physical.cpp,?DOOR_LIMIT_ANGLE@?EC@??ApplySpeed@CPhysical@@QAEXXZ@4MA,4,00
+8cd7ec,src/Game/Core/Physical.cpp,?TEST_BIKE_FRICTION_SPEED_MULT@?1??ApplyFriction@CPhysical@@QAEXXZ@4MA,4,00
+8cd7f0,src/Game/Core/Physical.cpp,?TEST_BIKE_FRICTION_TURN_LIMIT@?1??ApplyFriction@CPhysical@@QAEXXZ@4MA,4,00
+8cd7f4,src/Game/Core/Physical.cpp,?TEST_BIKE_FRICTION_SPEED_LIMIT@?1??ApplyFriction@CPhysical@@QAEXXZ@4MA,4,00
 8cd7f8,src/Game/Core/Physical.cpp,?TEST_HIT_TREE_FORCE_MULT@?HD@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00
 8cd7fc,src/Game/Core/Physical.cpp,?PED_PUSH_PED_MULT@?II@??ApplyCollision@CPhysical@@QAE_NPAV2@AAVCColPoint@@AAM2@Z@4MA,4,00
 b73710,src/Game/Core/Physical.cpp,?aColPoints@?1??ProcessCollisionSectorList@CPhysical@@QAE_NHH@Z@4PAVCColPoint@@A,1408,00

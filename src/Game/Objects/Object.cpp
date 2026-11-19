@@ -47,6 +47,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/train.h"
 #include "../Vehicles/WaterCreatures.h"
+#include "../Core/ModelIds.h"
 
 // FAKEMATCH (#2103): Android declares it in World.h without a body, and this file emits PC's copy
 // (59f040); the body is here, behind the declaration, as an in-class body costs more header symbols in the
@@ -1094,8 +1095,8 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
         }
         else if (ObjectCreatedBy == TEMP_OBJECT || m_nObjectFlags.bHasExploded || !GetIsStatic())
         {
-            if (pPhysical->GetModelIndex() == 406 || pPhysical->GetModelIndex() == 486 ||
-                pPhysical->GetModelIndex() == 530)
+            if (pPhysical->GetModelIndex() == MODEL_DUMPER || pPhysical->GetModelIndex() == MODEL_DOZER ||
+                pPhysical->GetModelIndex() == MODEL_FORKLIFT)
             {
                 if (GetIsStuck() || pPhysical->GetIsStuck())
                     bForceSoftCol = true;
@@ -1128,7 +1129,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
             }
         }
     }
-    else if (GetModelIndex() == 342 && pPhysical->GetIsTypePed() && GetMatrix().tz < pPhysical->GetMatrix().tz)
+    else if (GetModelIndex() == MODEL_GRENADE && pPhysical->GetIsTypePed() && GetMatrix().tz < pPhysical->GetMatrix().tz)
     {
         bSkipTestEntirely = true;
     }
@@ -1270,11 +1271,11 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
         else
             return;
 
-        if (pVehicleResponsible == NULL || pVehicleResponsible->GetModelIndex() != 601)
+        if (pVehicleResponsible == NULL || pVehicleResponsible->GetModelIndex() != MODEL_SWATVAN)
             return;
     }
 
-    if (pEntityResponsible && pEntityResponsible->GetModelIndex() == 530)
+    if (pEntityResponsible && pEntityResponsible->GetModelIndex() == MODEL_FORKLIFT)
         return;
 
     LastDamagedWeaponType = WeaponUsed;
@@ -1416,8 +1417,8 @@ void CObject::ProcessControl()
     if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL &&
         !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
         GetDamageEntity() &&
-        (GetDamageEntity()->GetModelIndex() == 406 ||
-         (GetDamageEntity()->GetModelIndex() == 530 &&
+        (GetDamageEntity()->GetModelIndex() == MODEL_DUMPER ||
+         (GetDamageEntity()->GetModelIndex() == MODEL_FORKLIFT &&
           ((CAutomobile *)GetDamageEntity())->m_nSuspensionHydraulics > 0)) &&
         !CRopes::IsCarriedByRope(this))
     {

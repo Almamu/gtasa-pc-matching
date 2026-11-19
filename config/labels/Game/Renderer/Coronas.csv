@@ -262,3 +262,16 @@ unk_c3e08c,__placed_dc3e000,140
 unk_c3e08d,__placed_dc3e000,141
 unk_c3e08e,__placed_dc3e000,142
 unk_c3e090,__placed_dc3e000,144
+_coronasTextureNames,__placed_d8d4950,0
+aCoronastar_0,__placed_d8d4950,26
+aCoronamoon,__placed_d8d4950,52
+aCoronareflect,__placed_d8d4950,78
+aCoronaheadlightline,__placed_d8d4950,104
+aCoronaringb,__placed_d8d4950,234
+_coronasAlphaNames,__placed_d8d4950,264
+aCoronareflectm,__placed_d8d4950,342
+_ZN8CCoronas10LightsMultE,__placed_d8d4950,524
+_ZN8CCoronas8MoonSizeE,__placed_d8d4950,528
+unk_8d4b68,__placed_d8d4950,536
+unk_8d4d88,__placed_d8d4950,1080
+unk_8d4d98,__placed_d8d4950,1096

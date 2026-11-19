@@ -30,6 +30,7 @@
 // through AEVehicleAudioEntity.h before the file includes Camera.h
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
+#include "../Control/replay.h"
 
 // AEStreamingChannel's bass settings, from Android
 enum BassEQMode
@@ -144,12 +145,6 @@ public:
     void SetLastTrackID(Int32 TrackID);
 };
 extern CUserTracksStuff userTracksStuff;
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
 
 // the talk shows' lengths and each station's restricted adverts and news, from Android: the original's .data has them
 // after RadioLookup.h's tables
@@ -1260,7 +1255,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
 
     // PC tests the replay where Android tests the vehicle for a BMX or a train
     if (!CTimer::m_UserPause && !CTimer::m_CodePause && !TheCamera.m_WideScreenOn && FindPlayerVehicle(-1, false) &&
-        CReplay::Mode != 1)
+        CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         if (m_bDisplayNewStationName && IsVehicleRadioActive())
         {
@@ -2009,7 +2004,7 @@ void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
     UInt32 CurrentTimeMs;
 
     // PC doesn't start the radio in a replay
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (pSettings->RadioType == AE_RADIO_ES)
@@ -2061,7 +2056,7 @@ void CAERadioTrackManager::CheckForStationRetune()
     if ((m_nRadioStatus == RADIO_STARTING || m_nRadioStatus == RADIO_WAITING_TO_PLAY ||
          m_nRadioStatus == RADIO_PLAYING || m_bStationChangePending || m_nRetunesPending || m_nPreviousRetunesPending ||
          m_ActiveSettings.StationID == RS_OFF) &&
-        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive() && CReplay::Mode != 1)
+        AudioEngine.GetCutsceneTrackStatus() == CUTSCENE_TRACK_STOPPED && IsVehicleRadioActive() && CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
         if (CAEVehicleAudioEntity::StaticGetPlayerVehicleAudioSettingsForRadio()->RadioType != AE_RADIO)
             return;
