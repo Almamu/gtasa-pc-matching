@@ -163,8 +163,9 @@ Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
     return false;
 }
 
-// Android's if keeps StartPercent in a register: the original's frame and registers come from a conditional expression,
-// and the xor eax, eax before each read of the member from testing `!= -1` with the member in the first arm
+// Android's assign-then-test keeps StartPercent in a register: the original's frame and registers come from an if/else
+// on `!= -1` with the member's arm first (a conditional expression in that order gives the same code), and the xor
+// eax, eax before each read of the member from that test
 void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency,
                                                float RollOffFactor, float Doppler, UInt16 Environment)
 {
@@ -177,18 +178,24 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     if (m_pSecondSoundPtr)
         m_pSecondSoundPtr->StopSoundAndForget();
 
-    // FAKEMATCH (#3324): conditional expressions for Android's `SoundStartPos = m_StartPercentFirst; if (SoundStartPos ==
-    // -1) SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);` (its original import), here and for the
-    // second sound; libGTASA's rows put the test (275) and the call (278) on different lines, where these put them on
-    // one. Android's form is 320 bytes off (the note above the function)
-    StartPercent = m_StartPercentFirst != -1 ? m_StartPercentFirst : CAEAudioUtility::GetRandomNumberInRange(0, 99);
+    // an if/else with the member's arm first, here and for the second sound: libGTASA's test row is the member's load
+    // at one tab (275:6, the compare in it) and the call is 3 lines down (278, 289 for the second), the else arm of a
+    // brace-less if/else; the member's arm has no code. Android's assign-then-test is 306 bytes off, `== -1` with the
+    // call first 320 (rr3, 2026-11-19)
+    if (m_StartPercentFirst != -1)
+        StartPercent = m_StartPercentFirst;
+    else
+        StartPercent = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,
                      Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
     Sound.SetPlayTime(StartPercent);
     m_pFirstSoundPtr = AESoundManager.RequestNewSound(&Sound);
 
-    StartPercent = m_StartPercentSecond != -1 ? m_StartPercentSecond : CAEAudioUtility::GetRandomNumberInRange(0, 99);
+    if (m_StartPercentSecond != -1)
+        StartPercent = m_StartPercentSecond;
+    else
+        StartPercent = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
     Sound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, -100.0f, RollOffFactor, RelativeFrequency, Doppler,
                      0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
