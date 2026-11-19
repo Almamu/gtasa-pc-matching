@@ -308,9 +308,9 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
     CCheat::m_bHasPlayerCheated = false;
     CHud::SetZoneName(NULL, true);
     TheCamera.SetFadeColour(0, 0, 0);
-    TheCamera.Fade(0.0f, 0);
+    TheCamera.Fade(0.0f, CCamera::FADE_OUT);
     TheCamera.ProcessFade();
-    TheCamera.Fade(2.0f, 1);
+    TheCamera.Fade(2.0f, CCamera::FADE_IN);
 }
 
 // Android's new_size local: its own copy compiles the same either way, PrintMap's inlined copies follow it
@@ -1522,9 +1522,9 @@ void CMenuManager::SwitchMenuOnAndOff()
                         CTimer::m_snTimeInMilliseconds >= pPlayer->GetWeapon()->m_nTimer)
                     {
                         TheCamera.SetFadeColour(0, 0, 0);
-                        TheCamera.Fade(0.0f, 0);
+                        TheCamera.Fade(0.0f, CCamera::FADE_OUT);
                         TheCamera.ProcessFade();
-                        TheCamera.Fade(0.2f, 1);
+                        TheCamera.Fade(0.2f, CCamera::FADE_IN);
                     }
                 }
                 m_fieldf4 = false;

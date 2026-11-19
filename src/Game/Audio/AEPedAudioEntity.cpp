@@ -19,18 +19,8 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 
-// CAESound's environment flags, as AESoundManager.cpp declares them (unconfirmed names): only the two used here. Moving
-// that file's list into AESoundManager.h swaps registers in AEPoliceScannerAudioEntity.cpp (the 64-slot symbol order in
-// docs/decompiling.md), so it stays where it is.
-enum
-{
-    SOUND_REQUEST_UPDATES = 0x4,
-    SOUND_START_PERCENTAGE = 0x20,
-    SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY = 0x80,
-};
-
-// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (kept here for the same
-// reason as the flags above)
+// CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (AESoundManager.cpp says
+// why each unit keeps a copy)
 enum
 {
     AE_SOUND_NOT_PLAYING,

@@ -151,8 +151,8 @@ void CSetPiece::Update()
 
         switch (Type)
         {
-        case 1:
-        case 8:
+        case SETPIECE_TWOCOPCARS_DRIVE_TO_PED:
+        case SETPIECE_TWOCOPCARS_DRIVE_FAST_TO_PED:
             if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
             if (FindPlayerVehicle())
@@ -166,7 +166,7 @@ void CSetPiece::Update()
             {
                 pCar1->SetStatus(STATUS_PHYSICS);
                 pCar1->AutoPilot.CruiseSpeed = 4;
-                if (Type == 8)
+                if (Type == SETPIECE_TWOCOPCARS_DRIVE_FAST_TO_PED)
                     pCar1->AutoPilot.CruiseSpeed = 24;
                 pCar1->AutoPilot.ActualSpeed = pCar1->AutoPilot.CruiseSpeed;
                 pCar1->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS;
@@ -177,7 +177,7 @@ void CSetPiece::Update()
 
                 pCar2->SetStatus(STATUS_PHYSICS);
                 pCar2->AutoPilot.CruiseSpeed = 4;
-                if (Type == 8)
+                if (Type == SETPIECE_TWOCOPCARS_DRIVE_FAST_TO_PED)
                     pCar2->AutoPilot.CruiseSpeed = 24;
                 pCar2->AutoPilot.ActualSpeed = pCar2->AutoPilot.CruiseSpeed;
                 pCar2->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_SLOWDOWNFORCARS;
@@ -193,7 +193,7 @@ void CSetPiece::Update()
             CWorld::Remove(pCar1);
             delete pCar1;
             return;
-        case 2:
+        case SETPIECE_COPCAR_BLOCKS_PLAYER:
             if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle())
@@ -220,7 +220,7 @@ void CSetPiece::Update()
                 LastActivationTime = CTimer::GetTimeInMilliseconds();
             }
             break;
-        case 3:
+        case SETPIECE_COPCAR_RAMS_PLAYER:
             if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle())
@@ -247,7 +247,7 @@ void CSetPiece::Update()
                 LastActivationTime = CTimer::GetTimeInMilliseconds();
             }
             break;
-        case 4:
+        case SETPIECE_COPPED_RUNS_TO_POINT:
         {
             if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
@@ -271,7 +271,7 @@ void CSetPiece::Update()
             LastActivationTime = CTimer::GetTimeInMilliseconds();
             break;
         }
-        case 5:
+        case SETPIECE_TWOCOPPEDS_RUN_TO_POINT:
         {
             if (FindPlayerPed()->GetWantedLevel() < 1)
                 return;
@@ -313,7 +313,7 @@ void CSetPiece::Update()
             delete pCopPed1;
             return;
         }
-        case 6:
+        case SETPIECE_TWOCOPCARS_BLOCK_PLAYER:
             if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle())
@@ -361,7 +361,7 @@ void CSetPiece::Update()
                 LastActivationTime = CTimer::GetTimeInMilliseconds();
             }
             break;
-        case 7:
+        case SETPIECE_TWOCOPCARS_RAM_PLAYER:
             if (FindPlayerPed()->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle())

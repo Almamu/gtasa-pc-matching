@@ -147,7 +147,7 @@ void CEntity::CleanUpOldReference(CEntity **ppAddress)
 
 void CEntity::ResolveReferences()
 {
-    CReference *pRef;
+    CReference *pRef, *pLastRef;
 
     for (pRef = pReferences; pRef; pRef = pRef->pNext)
     {
@@ -158,13 +158,14 @@ void CEntity::ResolveReferences()
     pRef = pReferences;
     if (pRef)
     {
-        pRef->ppReferenceAddress = NULL;
-        while (pRef->pNext)
+        pLastRef = pRef;
+        pLastRef->ppReferenceAddress = NULL;
+        while (pLastRef->pNext)
         {
-            pRef = pRef->pNext;
-            pRef->ppReferenceAddress = NULL;
+            pLastRef = pLastRef->pNext;
+            pLastRef->ppReferenceAddress = NULL;
         }
-        pRef->pNext = CReferences::pEmptyList;
+        pLastRef->pNext = CReferences::pEmptyList;
         CReferences::pEmptyList = pReferences;
         pReferences = NULL;
     }

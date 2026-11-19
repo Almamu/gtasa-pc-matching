@@ -205,11 +205,11 @@ void CBoat::PreRender()
                 SetComponentAtomicAlpha(pRotorAtomic, MAX(0, 150 - nPropAlpha));
         }
 
-        if (nCompStatic != 8)
+        if (nCompStatic != BOAT_STATIC_PROP)
             break;
 
-        nCompStatic = 10;
-        nCompMoving = 11;
+        nCompStatic = BOAT_STATIC_PROP2;
+        nCompMoving = BOAT_MOVING_PROP2;
         fRotationDirn = -1.0f;
     }
 

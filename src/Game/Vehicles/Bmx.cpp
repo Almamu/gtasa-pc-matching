@@ -28,6 +28,9 @@ static const AnimationId ANIM_BIKE_LEANF = static_cast<AnimationId>(199);
 static const AnimationId ANIM_BIKE_DRIVEBY_LHS = static_cast<AnimationId>(202);
 static const AnimationId ANIM_BIKE_DRIVEBY_RHS = static_cast<AnimationId>(203);
 static const AnimationId ANIM_BIKE_DRIVEBY_FORWARD = static_cast<AnimationId>(204);
+// two more (same DWARF enum) as defines, which add no symbol
+#define ANIM_BIKE_LEFT 196
+#define ANIM_BIKE_RIGHT 197
 
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     : CBike(nModelIndex, CreatedBy)
@@ -297,14 +300,18 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
             RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_PEDAL);
         CAnimBlendAssociation *pAnimSprint =
             RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_SPRINT);
-        CAnimBlendAssociation *pAnimLeanLeft = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 196);
-        CAnimBlendAssociation *pAnimLeanRight = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 197);
-        CAnimBlendAssociation *pAnimLeanFwd = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 199);
-        CAnimBlendAssociation *pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 202);
+        CAnimBlendAssociation *pAnimLeanLeft =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_LEFT);
+        CAnimBlendAssociation *pAnimLeanRight =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_RIGHT);
+        CAnimBlendAssociation *pAnimLeanFwd =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_LEANF);
+        CAnimBlendAssociation *pAnimDriveBy =
+            RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_LHS);
         if (pAnimDriveBy == NULL)
-            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 203);
+            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_RHS);
         if (pAnimDriveBy == NULL)
-            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, 204);
+            pAnimDriveBy = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_BIKE_DRIVEBY_FORWARD);
 
         float fLeanBlendLimit;
         fLeanBlendLimit = m_fControlPedaling > 5.0f ? BMX_PEDAL_BLENDOUTLIMIT_SPRINT : BMX_PEDAL_BLENDOUTLIMIT;
@@ -576,7 +583,7 @@ void CBmx::PreRender()
                     nUseWheelLine = 2;
             }
             nWheelParticleFlags = 0;
-            if (i == 0 || m_aWheelState[1] == 3)
+            if (i == 0 || m_aWheelState[1] == WS_LOCKED)
                 nWheelParticleFlags = 4;
 
             float fTyreTouchSide = GetColModel().GetBoundBoxMin().z * 0.8f * CMaths::Sin(RideAnimData.m_fLeanAngle);
@@ -640,9 +647,9 @@ void CBmx::PreRender()
         m_aWheelPitchAngles[1] += m_aWheelAngularVelocity[1] * CTimer::GetTimeStep();
     }
 
-    if (m_aBikeNodes[2])
+    if (m_aBikeNodes[BMX_FORKS])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[2]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_FORKS]), false);
         posn = matrix.GetTranslate();
 
         CMatrix tempMat;
@@ -665,9 +672,9 @@ void CBmx::PreRender()
         matrix.Translate(posn);
         matrix.UpdateRW();
 
-        if (m_aBikeNodes[6])
+        if (m_aBikeNodes[BMX_HANDLEBARS])
         {
-            matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[6]), false);
+            matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_HANDLEBARS]), false);
             posn = matrix.GetTranslate();
             if (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)
             {
@@ -683,17 +690,17 @@ void CBmx::PreRender()
         }
     }
 
-    if (m_aBikeNodes[3])
+    if (m_aBikeNodes[BMX_SWINGARM])
     {
         float fRotateAng = CMaths::ASin((m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1]) / m_fSwingArmLength) * -1.0f;
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[3]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_SWINGARM]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotate(fRotateAng, 0.0f, 0.0f);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[4]), false);
+    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_WHEEL_F]), false);
     posn = matrix.GetTranslate();
     if (bMoveWheels)
     {
@@ -701,32 +708,32 @@ void CBmx::PreRender()
         posn.y = (pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y) * 0.5f -
                  m_fForkYOffset - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
     }
-    if (m_nWheelStatus[0] == 1)
+    if (m_nWheelStatus[0] == DT_WHEEL_BURST)
         matrix.SetRotate(m_aWheelPitchAngles[0], 0.0f, CMaths::Sin(m_aWheelPitchAngles[0]) * 0.02f);
     else
         matrix.SetRotateX(m_aWheelPitchAngles[0]);
     matrix.Translate(posn);
     matrix.UpdateRW();
 
-    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[5]), false);
+    matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_WHEEL_R]), false);
     posn = matrix.GetTranslate();
-    if (bMoveWheels && m_aBikeNodes[3] == NULL)
+    if (bMoveWheels && m_aBikeNodes[BMX_SWINGARM] == NULL)
         posn.z = m_aWheelSuspensionHeights[1];
-    if (m_nWheelStatus[1] == 1)
+    if (m_nWheelStatus[1] == DT_WHEEL_BURST)
         matrix.SetRotate(m_aWheelPitchAngles[1], 0.0f, CMaths::Sin(m_aWheelPitchAngles[1]) * 0.04f);
     else
         matrix.SetRotateX(m_aWheelPitchAngles[1]);
     matrix.Translate(posn);
     matrix.UpdateRW();
 
-    if (m_aBikeNodes[1])
+    if (m_aBikeNodes[BMX_CHASSIS])
     {
         float fMoveChassisZ = 0.0f;
         float fRotateChassisX = 0.0f;
         if (!bMoveWheels)
             GetFrameOffset(fMoveChassisZ, fRotateChassisX);
 
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[1]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_CHASSIS]), false);
         posn = matrix.GetTranslate();
         posn.z = fMoveChassisZ + colModel.GetBoundBoxMin().z * 0.9f * (1.0f - CMaths::Cos(RideAnimData.m_fLeanAngle));
         matrix.SetRotateX(CMaths::Abs(RideAnimData.m_fLeanAngle) * BMX_LEAN_TO_PITCH_SCALE + fRotateChassisX);
@@ -735,27 +742,27 @@ void CBmx::PreRender()
         matrix.UpdateRW();
     }
 
-    if (m_aBikeNodes[7])
+    if (m_aBikeNodes[BMX_CHAINSET])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[7]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_CHAINSET]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotate(m_fCrankAngle, 0.0f, 0.0f);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    if (m_aBikeNodes[8])
+    if (m_aBikeNodes[BMX_PEDAL_L])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[8]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_PEDAL_L]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotate(m_fPedalAngleL, 0.0f, 0.0f);
         matrix.Translate(posn);
         matrix.UpdateRW();
     }
 
-    if (m_aBikeNodes[9])
+    if (m_aBikeNodes[BMX_PEDAL_R])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[9]), false);
+        matrix.Attach(RwFrameGetMatrix(m_aBikeNodes[BMX_PEDAL_R]), false);
         posn = matrix.GetTranslate();
         matrix.SetRotate(m_fPedalAngleR, 0.0f, 0.0f);
         matrix.Translate(posn);

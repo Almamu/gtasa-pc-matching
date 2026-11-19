@@ -51,35 +51,6 @@ typedef struct
     int32 size;
 } ColTag;
 
-typedef struct
-{
-    float radius;
-    CVector centre;
-    uint8 surfaceType;
-    uint8 pieceType;
-    uint8 audioType;
-    uint8 lighting;
-} FileColSphere;
-
-typedef struct
-{
-    CVector min;
-    CVector max;
-    uint8 surfaceType;
-    uint8 pieceType;
-    uint8 audioType;
-    uint8 lighting;
-} FileColBox;
-
-typedef struct
-{
-    int32 indices[3];
-    uint8 surfaceType;
-    uint8 pieceType;
-    uint8 audioType;
-    uint8 lighting;
-} FileColTriangle;
-
 char CFileLoader::ms_line[512];
 
 static int32 gpRelatedModelInfoIndex;
@@ -806,6 +777,36 @@ void CFileLoader::LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &c
 
 void CFileLoader::LoadCollisionModel(uint8 *p, CColModel &colModel, const char *pColModelName)
 {
+    // the file's sphere, box and triangle records, declared here as libGTASA's DWARF has them (FileLoader.cpp:1425-1451)
+    typedef struct
+    {
+        float radius;
+        CVector centre;
+        uint8 surfaceType;
+        uint8 pieceType;
+        uint8 audioType;
+        uint8 lighting;
+    } FileColSphere;
+
+    typedef struct
+    {
+        CVector min;
+        CVector max;
+        uint8 surfaceType;
+        uint8 pieceType;
+        uint8 audioType;
+        uint8 lighting;
+    } FileColBox;
+
+    typedef struct
+    {
+        int32 indices[3];
+        uint8 surfaceType;
+        uint8 pieceType;
+        uint8 audioType;
+        uint8 lighting;
+    } FileColTriangle;
+
     int32 i;
     int32 index;
 

@@ -203,7 +203,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed *pPed)
     if (m_pAnimHierarchy == NULL || m_pAnimHierarchy->GetAnimSequences() == NULL)
         return true;
 
-    if (m_bDontInterrupt && (!(m_flags & 8) || (m_flags & 2)))
+    if (m_bDontInterrupt && (!(m_flags & ABA_FLAG_ISFINISHAUTOREMOVE) || (m_flags & ABA_FLAG_ISLOOPED)))
     {
         pPed->GetPedIntelligence()->RemoveInvalidEvents(true);
         pPed->GetPedIntelligence()->ReorganiseEvents();

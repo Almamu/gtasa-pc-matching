@@ -7,6 +7,19 @@
 class CAutomobile;
 class CCopPed;
 
+// CSetPiece::Type's values (the script's ADD_SET_PIECE passes them as numbers; the DWARF has no enum, Type is a plain
+// UInt8). Real names unknown: named as Android's setpieces.h:12-20, which marks them its own, from what CSetPiece::Update
+// does with each (were 0-8)
+#define SETPIECE_NONE 0
+#define SETPIECE_TWOCOPCARS_DRIVE_TO_PED 1  // two cop cars drive slowly at a player on foot
+#define SETPIECE_COPCAR_BLOCKS_PLAYER 2  // a cop car comes out to block the player's car
+#define SETPIECE_COPCAR_RAMS_PLAYER 3  // a cop car comes out to ram the player's car
+#define SETPIECE_COPPED_RUNS_TO_POINT 4  // a cop runs at a player on foot
+#define SETPIECE_TWOCOPPEDS_RUN_TO_POINT 5  // two cops run at a player on foot
+#define SETPIECE_TWOCOPCARS_BLOCK_PLAYER 6  // two cop cars come out to block the player's car
+#define SETPIECE_TWOCOPCARS_RAM_PLAYER 7  // two cop cars come out to ram the player's car
+#define SETPIECE_TWOCOPCARS_DRIVE_FAST_TO_PED 8  // as SETPIECE_TWOCOPCARS_DRIVE_TO_PED, faster
+
 // 0x20 bytes
 class CSetPiece
 {
@@ -27,7 +40,7 @@ public:
     UInt8 Type;
     CSetPiece()
     {
-        Type = 0;  // Android's SETPIECE_NONE
+        Type = SETPIECE_NONE;
         LastActivationTime = 0;
     }
     void SetActivationAreaMin(CVector2D NewVal)

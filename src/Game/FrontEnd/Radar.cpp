@@ -1735,7 +1735,7 @@ void CRadar::DrawMap()
         }
     }
 
-    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == 0 && FrontEndMenuManager.m_field24 != 1)
+    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_field24 != 1)
         DrawRadarMap();
 }
 
@@ -2204,10 +2204,10 @@ void CRadar::DrawBlips()
             LimitToMap(&screenPt.x, &screenPt.y);
             CSprite2d::DrawRect(
                 CRect(HUD_X(screenPt.x) - 1.0f, 0.0f, HUD_X(screenPt.x) + 1.0f, RsGlobal.screenHeight),
-                HudColour.GetRGBA(6));
+                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
             CSprite2d::DrawRect(
                 CRect(0.0f, HUD_Y(screenPt.y) - 1.0f, RsGlobal.screenWidth, HUD_Y(screenPt.y) + 1.0f),
-                HudColour.GetRGBA(6));
+                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
         }
     }
 

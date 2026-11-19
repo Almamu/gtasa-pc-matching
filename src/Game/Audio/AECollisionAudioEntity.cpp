@@ -25,10 +25,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
 #include "../Core/Camera.h"
 
-// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
-// AEFrontendAudioEntity.cpp keeps a copy too)
-#define SOUND_REQUEST_UPDATES 0x4
-
 enum
 {
     AE_COLLISION_SURFACE_FIRST_SOUND_ID,
@@ -761,7 +757,7 @@ void CAECollisionAudioEntity::ReportBulletHit(CEntity *pHitEntity, UInt8 HitSurf
     {
         CVehicle *pVehicle = (CVehicle *)pHitEntity;
 
-        HitSurface = pVehicle->GetVehicleType() != 10 ? 63 : 188;
+        HitSurface = pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX ? SURFACE_TYPE_CAR : AE_SURFACE_TYPE_BMX;
     }
 
     PlayBulletHitCollisionSound(HitSurface, vPosition, fAngleOfIncidence);

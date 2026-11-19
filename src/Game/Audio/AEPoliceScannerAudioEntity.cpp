@@ -29,13 +29,6 @@ extern "C" class CAudioEngine AudioEngine;
 #include "../Vehicles/Vehicle.h"
 #include "AEVehicleAudioEntity.h"
 
-// CAESound::m_Environment's bits, as AESoundManager.cpp has them (unconfirmed names, from Android's AESoundManager.h;
-// AEFrontendAudioEntity.cpp keeps a copy too)
-#define SOUND_FRONT_END 0x1
-#define SOUND_UNCANCELLABLE 0x2
-#define SOUND_REQUEST_UPDATES 0x4
-#define SOUND_UNDUCKABLE 0x100
-
 // the delays and volumes, from this binary: Android has them as constants
 int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
 int AE_PS_WAIT_A_WEE_WHILE_GAP = 2000;

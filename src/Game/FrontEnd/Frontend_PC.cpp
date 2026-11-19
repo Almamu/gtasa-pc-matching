@@ -1819,13 +1819,13 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
     {
         switch (RedefiningControls)
         {
-        case 0:
+        case REDEFINE_FOOT:
             if (!m_ControlMethod)
                 max_list_items = 22;
             else
                 max_list_items = 28;
             break;
-        case 1:
+        case REDEFINE_CAR:
             max_list_items = 25;
             break;
         }
