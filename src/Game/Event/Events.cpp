@@ -3635,18 +3635,16 @@ bool CEventDanger::AffectsPed(CPed *pPed) const
 
 bool CEventDanger::AffectsPedGroup(CPedGroup *pPedGroup) const
 {
-    if (GetSourceEntity() && GetSourceEntity()->GetIsTypePed())
-    {
-        CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
-        if (!pLeader)
-            return false;
-        CVector vDiff = pLeader->GetPosition() - m_pDangerousEntity->GetPosition();
-        vDiff.z = 0.0f;
-        if (vDiff.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
-            return false;
-        return true;
-    }
-    return false;
+    if (!GetSourceEntity() || !GetSourceEntity()->GetIsTypePed())
+        return false;
+    CPed *pLeader = pPedGroup->GetGroupMembership()->GetLeader();
+    if (!pLeader)
+        return false;
+    CVector vec = pLeader->GetPosition() - m_pDangerousEntity->GetPosition();
+    vec.z = 0.0f;
+    if (vec.MagnitudeSqr() > m_dangerRadius * m_dangerRadius)
+        return false;
+    return true;
 }
 
 CEntity *CEventDanger::GetSourceEntity() const
