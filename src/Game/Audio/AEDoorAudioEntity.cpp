@@ -129,9 +129,7 @@ void CAEDoorAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
     if (PlayTime > 0)
     {
-        tAudioEvent AudioEvent = pSound->GetAudioEvent();
-
-        if (AudioEvent == AUDIO_EVENT_GARAGE_DOOR_OPENING)
+        if (pSound->GetAudioEvent() == AUDIO_EVENT_GARAGE_DOOR_OPENING)
         {
             if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 10000)
             {
@@ -141,7 +139,7 @@ void CAEDoorAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_GARAGE_DOOR_OPENED, this))
                 pSound->StopSoundAndForget();
         }
-        else if (AudioEvent == AUDIO_EVENT_GARAGE_DOOR_CLOSING)
+        else if (pSound->GetAudioEvent() == AUDIO_EVENT_GARAGE_DOOR_CLOSING)
         {
             if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 10000)
             {

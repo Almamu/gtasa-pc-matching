@@ -744,7 +744,7 @@ float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f;
 void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                            CVector *pVecDamageNormal, eWeaponType weaponType)
 {
-    bool bDamageDone;
+    bool bDamageDone = false;
     bool bExplosion = false;
     float fAffectHealthMult = 0.333f;
     float fDamageThreshhold = PLANE_DAMAGE_THRESHHOLD;
@@ -763,7 +763,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         GetDamageEntity() != FindPlayerPed() && GetDamageEntity() != FindPlayerVehicle())
         return;
 
-    if (fImpulse == 0.0f)
+    if (!fImpulse)
     {
         fImpulse = GetDamageImpulseMagnitude();
         fAffectHealthMult = 1.0f;
@@ -790,15 +790,12 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
 
-        if (weaponType == WEAPONTYPE_ROCKET || weaponType == WEAPONTYPE_ROCKET_HS || weaponType == WEAPONTYPE_FREEFALL_BOMB || weaponType == WEAPONTYPE_EXPLOSION)
-        {
-            bExplosion = true;
-            fImpulse = 0.0f;
-        }
-        else
-        {
+        if (weaponType != WEAPONTYPE_ROCKET && weaponType != WEAPONTYPE_ROCKET_HS &&
+            weaponType != WEAPONTYPE_FREEFALL_BOMB && weaponType != WEAPONTYPE_EXPLOSION)
             return;
-        }
+
+        bExplosion = true;
+        fImpulse = 0.0f;
     }
 
     float fOldHealth = m_nHealth;

@@ -2009,6 +2009,8 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     float fDistance = DotProduct(vecDirection, vec);
 
     float b = -2.0f * fDistance;
+    // FAKEMATCH (#3489): fMagSqr isn't in libGTASA's DWARF; Android squares fMagnitude in d's expression (171 bytes
+    // differ)
     float fMagSqr = CMaths::Sqr(fMagnitude);
     float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
               2.0f * DotProduct(line.m_vecStart, sphere.m_vecCentre) - CMaths::Sqr(sphere.m_fRadius);

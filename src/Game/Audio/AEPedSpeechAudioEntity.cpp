@@ -157,10 +157,10 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     {
         if (m_bPlayingSpeech)
         {
-            Int16 CurrentContext = s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext();
-            if (IsGlobalContextPain(CurrentContext) || IsGlobalContextImportantForInterupting(CurrentContext))
+            if (IsGlobalContextPain(s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext()) ||
+                IsGlobalContextImportantForInterupting(s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext()))
             {
-                if (CurrentContext != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
+                if (s_PedSpeechSlots[m_PedSpeechSlotID].GetGlobalSpeechContext() != CONTEXT_GLOBAL_PAIN_CJ_HIGH_FALL)
                     return -1;
             }
 

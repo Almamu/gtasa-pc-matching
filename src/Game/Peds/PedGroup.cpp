@@ -235,6 +235,8 @@ bool CPedGroupMembership::IsLeader(const CPed *pLeader) const
 
 bool CPedGroupMembership::IsFollower(const CPed *pFollower) const
 {
+    // FAKEMATCH (#3489): libGTASA's b has no location (declared, unused) and its i is at function scope: Android's
+    // early returns, which are 41 bytes off with cl (and move the three functions that inline this)
     bool b = false;
     if (pFollower)
     {
@@ -1093,6 +1095,10 @@ void CPedGroupIntelligence::Process()
         m_pEventResponseTaskAllocator = NULL;
     }
 
+    // FAKEMATCH (#3489): libGTASA's DWARF has a loop counter i here and bResync constant 1 where it's live: Android's
+    // for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++) loop. cl unrolls that loop into these same eight
+    // tests, but after the last store it tests bResync again (mov al, 1; cmp al, bl) where the original jumps past
+    // the test: 11 bytes at +164
     bool bResync = false;
     if (membership.GetMember(0) != m_pedTaskPairs[0].m_pPed)
     {

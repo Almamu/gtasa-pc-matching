@@ -849,11 +849,11 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB(RpAtomic *pAtomic, void *pData)
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB);
     else
     {
-        bool bAlpha = false;
+        bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &bAlpha);
+        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
 
-        if (bAlpha)
+        if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
         else if (!strncmp(pName, "windscreen", 10))
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -879,11 +879,11 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB_RealHeli(RpAtomic *pAtomic, voi
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB);
     else
     {
-        bool bAlpha = false;
+        bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &bAlpha);
+        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
 
-        if (bAlpha)
+        if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
         else if (!strncmp(pName, "windscreen", 10))
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -906,11 +906,11 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *pAtomic, v
                                                     CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
     else
     {
-        bool bAlpha = false;
+        bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &bAlpha);
+        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
 
-        if (bAlpha)
+        if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic,
                                                         CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle);
         else
@@ -927,15 +927,15 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic *pAtomic, void *p
 {
     RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
     const char *pName = GetFrameNodeName(pFrame);
-    bool bAlpha = false;
+    bool hasAlpha = false;
 
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &bAlpha);
+    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
 
     if (!strcmp(pName, "boat_hi"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
     else if (strstr(pName, "_vlo"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleLoDetailCB_Boat);
-    else if (bAlpha)
+    else if (hasAlpha)
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_Boat);
     else
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
@@ -970,11 +970,11 @@ RpAtomic *CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic *pAtomic, void *
                                                     CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
     else
     {
-        bool bAlpha = false;
+        bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &bAlpha);
+        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
 
-        if (bAlpha)
+        if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderTrainHiDetailAlphaCB);
         else
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderTrainHiDetailCB);

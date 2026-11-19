@@ -433,23 +433,23 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
 
 CTask *CTaskComplexHitPedWithCar::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_HURT_PED_WITH_CAR:
         if (!((CTaskSimpleHurtPedWithCar *)m_pSubTask)->WillKillPed())
-            pTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-        return pTask;
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
+        return pNextSubTask;
 
     case CTaskTypes::TASK_NONE:
     case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
     case CTaskTypes::TASK_SIMPLE_HIT_BEHIND:
     case CTaskTypes::TASK_COMPLEX_EVASIVE_STEP:
     case CTaskTypes::TASK_SIMPLE_KILL_PED_WITH_CAR:
-        pTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 CTask *CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
@@ -829,18 +829,18 @@ CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar()
 
 CTask *CTaskComplexWalkRoundCar::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        pTask = CreateRouteTask(pPed);
+        pNextSubTask = CreateRouteTask(pPed);
         break;
 
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
-        pTask = NULL;
+        pNextSubTask = NULL;
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 void CTaskComplexWalkRoundCar::SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar)
@@ -1517,46 +1517,46 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
 // their `new`s) give the original's EH states; each hit side in a local of its own gives its registers.
 CTask *CTaskComplexWalkRoundObject::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pSubTask = NULL;
+    CTask *pNextSubTask = NULL;
     if (!m_pObject)
         return NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         break;
 
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
         if (m_pPointRoute->GetSize())
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+            pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
         else
         {
-            CVector vClosestPoint;
-            CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestPoint);
-            const int iPointSide = CPedGeometryAnalyser::ComputeEntityHitSide(vClosestPoint, *m_pObject);
+            CVector vClosestSurfacePoint;
+            CPedGeometryAnalyser::ComputeClosestSurfacePoint(*pPed, *m_pObject, vClosestSurfacePoint);
+            const int iCurrentSide = CPedGeometryAnalyser::ComputeEntityHitSide(vClosestSurfacePoint, *m_pObject);
             const int iTargetSide = CPedGeometryAnalyser::ComputeEntityHitSide(m_vTargetPos, *m_pObject);
-            if (iPointSide == iTargetSide)
+            if (iCurrentSide == iTargetSide)
             {
-                m_pPointRoute->Add(vClosestPoint);
-                CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestPoint);
-                m_pPointRoute->Add(vClosestPoint);
-                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
+                m_pPointRoute->Add(vClosestSurfacePoint);
+                CPedGeometryAnalyser::ComputeClosestSurfacePoint(m_vTargetPos, *m_pObject, vClosestSurfacePoint);
+                m_pPointRoute->Add(vClosestSurfacePoint);
+                pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE, pPed);
             }
             else
-                pSubTask = new CTaskComplexGoToPointAndStandStill(
-                    PEDMOVE_WALK, vClosestPoint, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                pNextSubTask = new CTaskComplexGoToPointAndStandStill(
+                    PEDMOVE_WALK, vClosestSurfacePoint, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
                     CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false);
         }
         break;
 
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     }
-    return pSubTask;
+    return pNextSubTask;
 }
 
 // Android's, with the running time as the default the walking one overrides, the minimum distance as an if/else-if
@@ -1655,22 +1655,22 @@ CTask *CTaskComplexWalkRoundObject::ControlSubTask(CPed *pPed)
 
 CTask *CTaskComplexWalkRoundObject::CreateSubTask(const int iSubTaskType, const CPed *pPed) const
 {
-    CTask *pTask = NULL;
+    CTask *pSubTask = NULL;
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_FOLLOW_POINT_ROUTE:
-        pTask = CreateRouteTask(pPed);
+        pSubTask = CreateRouteTask(pPed);
         break;
 
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pTask = new CTaskSimpleStandStill(500, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(500, false, false, 8.0f);
         break;
 
     case CTaskTypes::TASK_FINISHED:
-        pTask = NULL;
+        pSubTask = NULL;
         break;
     }
-    return pTask;
+    return pSubTask;
 }
 
 CTaskComplexMoveBackAndJump::CTaskComplexMoveBackAndJump()
@@ -1683,18 +1683,18 @@ CTaskComplexMoveBackAndJump::~CTaskComplexMoveBackAndJump()
 
 CTask *CTaskComplexMoveBackAndJump::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_HIT_WALL:
-        pTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_JUMP);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_JUMP);
         break;
 
     case CTaskTypes::TASK_COMPLEX_JUMP:
-        pTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 CTask *CTaskComplexMoveBackAndJump::CreateFirstSubTask(CPed *pPed)
@@ -1769,18 +1769,18 @@ CTask *CTaskComplexEvasiveCower::CreateSubTask(const int iSubTaskType) const
 
 CTask *CTaskComplexEvasiveCower::CreateNextSubTask(CPed *pPed)
 {
-    CTask *pTask = NULL;
+    CTask *pNextSubTask = NULL;
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        pTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER);
         break;
 
     case CTaskTypes::TASK_SIMPLE_COWER:
-        pTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
         break;
     }
-    return pTask;
+    return pNextSubTask;
 }
 
 CTask *CTaskComplexEvasiveCower::CreateFirstSubTask(CPed *pPed)

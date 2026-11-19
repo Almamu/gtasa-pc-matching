@@ -583,18 +583,18 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture
     CVector CamPos = TheCamera.GetPosition();
     float DistSqr = (pShadowPos->x - CamPos.x) * (pShadowPos->x - CamPos.x) +
                     (pShadowPos->y - CamPos.y) * (pShadowPos->y - CamPos.y);
-    bool bSpecialCam = TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+    bool bRenderAlways = TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
                        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
                        CCutsceneMgr::IsCutsceneRunning();
 
-    if (DistSqr < 27.0f * 27.0f || bSpecialCam)
+    if (DistSqr < 27.0f * 27.0f || bRenderAlways)
     {
-        if (bSpecialCam || (pShadowPos->x - TheCamera.GetPosition().x) * TheCamera.CamFrontXNorm +
+        if (bRenderAlways || (pShadowPos->x - TheCamera.GetPosition().x) * TheCamera.CamFrontXNorm +
                                    (pShadowPos->y - TheCamera.GetPosition().y) * TheCamera.CamFrontYNorm >
                                -Radius)
         {
             float Dist = CMaths::Sqrt(DistSqr);
-            if (!(Dist < 27.0f * 0.75f) && !bSpecialCam)
+            if (!(Dist < 27.0f * 0.75f) && !bRenderAlways)
             {
                 float Strength = 1.0f - (Dist - 18.0f) * (1.0f / 9.0f);
                 Red = Red * Strength;
