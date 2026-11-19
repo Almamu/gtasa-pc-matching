@@ -86,7 +86,8 @@ extern CHandShaker gHandShaker[6];
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
 // the model IDs this file compares with (ModelIds.h's MODEL_* names and values, #3350): file-local #defines, as
-// including ModelIds.h flips the count-fragile Process_DW_HeliChaseCam (51a740), and a #define adds no symbol (#3400)
+// including ModelIds.h flips the count-fragile Process_DW_HeliChaseCam (51a740), and a #define adds no symbol (#3400).
+// Re-measured on main 0bf7cbfbc (stl, 2026-11-19): with the include in place of these, 51a740 is still 4 bytes off at +430
 #define MODEL_ANDROM 592
 #define MODEL_CEMENT 524
 #define MODEL_DOZER 486
