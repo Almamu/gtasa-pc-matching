@@ -1035,8 +1035,6 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                                 RwBool preprocess)
 {
-    /* FAKEMATCH (#3265): the initial offset and trial setup order matches VC6;
-       its exact source form has not been confirmed. */
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip, *buildStrip, *revBuildStrip;
     RwUInt32 i, j;
@@ -1089,6 +1087,12 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
 
     while (trisUsed < numTris)
     {
+        /* libGTASA's DWARF (TriStripStripTris inlined into TriStripMeshGenerate) has bestOffset `= 0` from the loop
+           header on, so the pass starts by clearing it; VC6 drops the store as dead. */
+        bestOffset = 0;
+        /* FAKEMATCH (#3265): `bestSize = 0;` and the if/else select here, at the pass top, are where VC6 needs them;
+           libGTASA can't place them (clang hoists the select out of the loop with no line row, and bestSize is a
+           constant there), and Android's text has them at the join, which doesn't match. */
         bestSize = 0;
         if (preprocess)
         {
@@ -1169,6 +1173,12 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
                 }
             }
 
+            /* The selection writes offset and the join copies it to cacheOffset, then bestOffset: libGTASA's location
+               lists (bestOffset `=0 sp+0x84 r4 sp+0xac`, none for cacheOffset, none for offset before the switch)
+               come out of r15c exactly so, and not from Android's `cacheOffset = bestOffset;` after a selection into
+               bestOffset. */
+            /* FAKEMATCH (#3265): trisUsedTemp saved first, which VC6 needs; libGTASA has it as a constant and
+               can't place it. */
             trisUsedTemp = trisUsed;
             cacheOffset = offset;
             bestOffset = offset;

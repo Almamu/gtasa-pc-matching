@@ -416,7 +416,7 @@ public:
     void SetStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bStayInSamePlace = bValue; }
     void SetKindaStayInSamePlaceFlag(bool bValue) { m_nPedFlags.bKindaStayInSamePlace = bValue; }
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
-    CWanted *GetPlayerWanted() const;  // defined in PlayerPed.h: needs CPlayerPedData
+    CWanted *GetPlayerWanted() const;  // defined after the class: needs CPlayerPedData
     void GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 CanBeDeleted();
     Bool8 CanBeDeletedEvenInVehicle();
@@ -574,6 +574,13 @@ bool IsPedPointerValid(CPed *pPed);
 bool IsPedPointerValid_NotInWorld(CPed *pPed);
 void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock);
 void PlayRandomAnimationsFromAnimBlock(CPed *pPed, AssocGroupId grpId, uint32 animId, int32 numAnims);
+
+#include "../Core/player.h"
+
+inline CWanted *CPed::GetPlayerWanted() const
+{
+    return m_pPlayerData ? m_pPlayerData->m_pWanted : NULL;
+}
 
 // an out-of-line copy lands where its address is taken (NetMessages.cpp's CBArray)
 inline void CPed::FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData)

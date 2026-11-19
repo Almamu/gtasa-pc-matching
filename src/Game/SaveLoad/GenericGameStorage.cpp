@@ -21,11 +21,35 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851b70-851c10, #383)
 #include "../Vehicles/handlingMgr.h"
 
-bool JustLoadedDontFadeInYet;
-bool StillToFadeOut;
+// the file's .bss (c15f60-c16f18): under the precompiled header it comes out in the reverse of these, which the
+// original's order is
+bool CGenericGameStorage::ms_bLoading;
+bool CGenericGameStorage::ms_bFailed;
+UInt32 CGenericGameStorage::ms_FileSize;
+UInt32 CGenericGameStorage::ms_FilePos;
+int32 CGenericGameStorage::ms_FileHandle;
+uint32 CGenericGameStorage::ms_WorkBufferPos;
+uint8 *CGenericGameStorage::ms_WorkBuffer;
+int32 genericGameStorageUnreferencedWord; // real name unknown: nothing refers to it, named from its place (was c16ee4)
 uint32 TimeStartedCountingForFade;
-
+bool StillToFadeOut;
+bool JustLoadedDontFadeInYet;
+int32 CGenericGameStorage::ms_Slots[8];
+char CGenericGameStorage::ms_ValidSaveName[260];
+char SlotSaveDate[8][70]; // Android's (9 slots there), which nothing reads here either
+char CGenericGameStorage::ms_SlotFileName[8][260];
 char CGenericGameStorage::ms_SlotSaveDate[8][70];
+UInt32 CGenericGameStorage::ms_CheckSum;
+char CGenericGameStorage::ms_SaveFileNameJustSaved[260];
+char CGenericGameStorage::ms_LoadFileName[100];
+char CGenericGameStorage::ms_LoadFileNameWithPath[100];
+
+// FAKEMATCH (#3382): GenericGameStorage.h's (libGTASA's DWARF has it there), out of it so that GenericGameStorage.cpp's
+// .bss has the original's order
+inline char *CGenericGameStorage::GetSlotSaveDatePC(int slotNum)
+{
+    return ms_SlotSaveDate[slotNum];
+}
 
 // libGTASA's DWARF has the call to GetSlotSaveDatePC here (line 109), where Android's text reads the array
 char *GetSavedGameDateAndTime(int SlotNumber)

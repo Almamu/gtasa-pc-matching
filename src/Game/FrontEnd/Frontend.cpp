@@ -43,6 +43,13 @@
 #include <string.h>
 #include "../Control/replay.h"
 
+// FAKEMATCH (#3382): GenericGameStorage.h's (libGTASA's DWARF has it there), out of it so that GenericGameStorage.cpp's
+// .bss has the original's order
+inline int CGenericGameStorage::GetSlot(int32 i)
+{
+    return ms_Slots[i];
+}
+
 // defined in RwCam.cpp (PC only: invented names)
 void D3DPoolsReleaseTextures(int32);
 void D3DPoolsReleaseIndexBuffers(int32);

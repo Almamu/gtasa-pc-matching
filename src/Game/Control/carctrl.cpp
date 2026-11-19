@@ -94,25 +94,6 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
-// Android also tests IsSet(), which PC's IsOutOfTime() does already: the copy tests m_bIsActive once
-// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 787); defined here, likely to steer the header's
-// symbol counts
-inline void CMentalState::IncrementAnger(const int iAnger)
-{
-    if (m_angerTimer.IsOutOfTime())
-    {
-        m_angerTimer.Set(CTimer::GetTimeInMilliseconds(), ANGER_RECOVERY_TIME);
-        m_iAngerAtPlayer += iAnger;
-    }
-}
-
-// FAKEMATCH (#3049): libGTASA has this body in PedIntelligence.h (line 1420); defined here, likely to steer the
-// header's symbol counts
-inline void CPedIntelligence::IncrementAngerAtPlayer(const int iAnger)
-{
-    m_mentalState.IncrementAnger(iAnger);
-}
-
 CVehicle *apCarsToKeep[2];
 UInt32 aCarsToKeepTime[2];
 

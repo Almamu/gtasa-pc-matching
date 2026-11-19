@@ -3570,8 +3570,13 @@ header included before the definitions, called or not (`struct S {static int a, 
 }}; int S::a, S::b, S::c, S::d;` gives d, b, a, c). References inside the precompiled header don't count (the same S in
 the header gives d, c, b, a). The original's headers were in its precompiled header, so its order is the `.cpp`'s
 definitions reversed; ours puts last whatever a header's inline reads, whatever the definitions' order, which is what
-keeps streaming.cpp, AnimManager.cpp and ColStore.cpp out of the original's order
-([2026-11-18-2114](journal/2026-11-18-2114-hd57-bss-definitions.md)). The dynamically initialised header constants
+kept streaming.cpp, AnimManager.cpp and ColStore.cpp out of the original's order
+([2026-11-18-2114](journal/2026-11-18-2114-hd57-bss-definitions.md)). An inline defined out of the class after the
+definitions doesn't touch first. Where a body has few callers, it's in those files instead, tagged FAKEMATCH (#3382):
+ColStore.cpp's and GenericGameStorage.cpp's `.bss` are the original's that way
+([2026-11-19-0430](journal/2026-11-19-0430-hd69-bss-header-inlines.md)). streaming.cpp and Clock.cpp are not, as their
+inlines have 28 and 33 files that call them. AnimManager.cpp isn't either: moving its one inline out shifts
+Camera.cpp's 51a740 and PedGroup.cpp's 5f8180 since #3388, which try-func.py doesn't show, only the link. The dynamically initialised header constants
 come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h`'s, as the original has them, only if
 `Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and any object of 64 bytes or
 more is 8-aligned, whatever its type (an `int[16]`, a struct, a single class object or an array of them; 60 bytes and
