@@ -25,11 +25,12 @@ class CMatrix;
 class CVehicle;
 
 // CColCacheEntry::type: which of the ids the entry holds (pEnt is set on every entry: NULL for one more volume of the
-// previous entry's entity). Names Android's, not the original's (unconfirmed)
-#define CACHE_ENTRY_ENT 0
-#define CACHE_ENTRY_TRI 1  // triId; a triangle hit from behind is stored as 0xffff - its index
-#define CACHE_ENTRY_SPH 2
-#define CACHE_ENTRY_BOX 3
+// previous entry's entity). The DWARF's names, from an anonymous enum of Collision.h; defines here, as an enum constant
+// costs each including unit a symbol
+#define COL_CACHE_TYPE_NEWENT 0
+#define COL_CACHE_TYPE_TRI 1  // triId; a triangle hit from behind is stored as 0xffff - its index
+#define COL_CACHE_TYPE_SPHERE 2
+#define COL_CACHE_TYPE_BOX 3
 
 // the camera's caches (CCollision::CameraConeCastVsWorldCollision's two arrays); name Android's (unconfirmed)
 #define NUM_COL_CACHE_ENTRIES 100
@@ -46,25 +47,25 @@ public:
     bool AddNewEnt(CEntity *pNewEnt)
     {
         pEnt = pNewEnt;
-        type = CACHE_ENTRY_ENT;
+        type = COL_CACHE_TYPE_NEWENT;
         return true;
     }
     bool AddNewTri(int32 id)
     {
         triId = id;
-        type = CACHE_ENTRY_TRI;
+        type = COL_CACHE_TYPE_TRI;
         return true;
     }
     bool AddNewSph(int32 id)
     {
         sphId = id;
-        type = CACHE_ENTRY_SPH;
+        type = COL_CACHE_TYPE_SPHERE;
         return true;
     }
     bool AddNewBox(int32 id)
     {
         boxId = id;
-        type = CACHE_ENTRY_BOX;
+        type = COL_CACHE_TYPE_BOX;
         return true;
     }
 };

@@ -29,6 +29,7 @@
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
+#include "../Core/ModelIds.h"
 
 // Android's DEGTORAD: libGTASA has each conversion's operations at one column (boat.cpp:782)
 #define DEGTORAD(x) ((x) * PI / 180.0f)
@@ -127,7 +128,7 @@ CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
 
     AmmoInClip = 20;
 
-    if (GetModelIndex() == 484)
+    if (GetModelIndex() == MODEL_MARQUIS)
         BoatDoor.Init(PI * 0.1f, -PI * 0.1f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, 0);
     else
         BoatDoor.Init(PI * 0.2f, -PI * 0.2f, DOOR_DIRN_NEG_X, DOOR_AXIS_Z, 0);
@@ -212,7 +213,7 @@ void CBoat::PreRender()
         fRotationDirn = -1.0f;
     }
 
-    if (GetModelIndex() == 484)
+    if (GetModelIndex() == MODEL_MARQUIS)
     {
         if (m_aBoatNodes[BOAT_FLAP_LEFT])
         {
@@ -230,7 +231,7 @@ void CBoat::PreRender()
         }
     }
 
-    if (GetModelIndex() == 430 || GetModelIndex() == 453 || GetModelIndex() == 454)
+    if (GetModelIndex() == MODEL_PREDATOR || GetModelIndex() == MODEL_REEFER || GetModelIndex() == MODEL_TROPIC)
     {
         if (m_aBoatNodes[BOAT_MOVING])
         {
@@ -312,7 +313,7 @@ void CBoat::Render()
     if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
         CVehicle::Render();
 
-    if (GetModelIndex() == 460)
+    if (GetModelIndex() == MODEL_SKIMMER)
         return;
 
     KeepWaterOutIndices[0] = 0;
@@ -329,55 +330,55 @@ void CBoat::Render()
 
     switch (GetModelIndex())
     {
-    case 452:
+    case MODEL_SPEEDER:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
         break;
-    case 453:
+    case MODEL_REEFER:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
         break;
-    case 430:
+    case MODEL_PREDATOR:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
         break;
-    case 473:
+    case MODEL_DINGHY:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
         break;
-    case 472:
+    case MODEL_COASTG:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
         break;
-    case 446:
+    case MODEL_SQUALO:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
         break;
-    case 484:
+    case MODEL_MARQUIS:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
         break;
-    case 454:
+    case MODEL_TROPIC:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
         break;
-    case 595:
+    case MODEL_LAUNCH:
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
@@ -415,7 +416,7 @@ void CBoat::Render()
     }
 
     bool bDoSecondPoly = false;  // unused
-    if (GetModelIndex() == 472)
+    if (GetModelIndex() == MODEL_COASTG)
     {
         RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
         RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
@@ -486,7 +487,7 @@ void CBoat::ProcessControl()
 
     if (FindPlayerPed(-1)->GetWantedLevel() > 0)
     {
-        if (GetModelIndex() == 430)
+        if (GetModelIndex() == MODEL_PREDATOR)
         {
             CVehicle *pPlayerVehicle = FindPlayerVehicle(-1, false);
             if (pPlayerVehicle && pPlayerVehicle->GetVehicleAppearance() == APR_BOAT)
@@ -523,7 +524,7 @@ void CBoat::ProcessControl()
         if (pDriver)
             ProcessControlInputs(pDriver->GetPedType());
 
-        if (GetModelIndex() == 430)
+        if (GetModelIndex() == MODEL_PREDATOR)
             DoFixedMachineGuns();
 
         DoDriveByShootings();
@@ -575,7 +576,7 @@ void CBoat::ProcessControl()
         float fDesEngineSpeed = 0.0f;
         float fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED;
 
-        if (GetModelIndex() == 460)
+        if (GetModelIndex() == MODEL_SKIMMER)
             fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED;
         else if (m_fGasPedal != 0.0f)
             fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED * 5.0f;
@@ -636,10 +637,10 @@ void CBoat::ProcessControl()
 
             switch (m_nModelIndex)
             {
-            case 452:
+            case MODEL_SPEEDER:
                 DamagePosition = CVector(0.4f, -2.4f, 0.8f);
                 break;
-            case 453:
+            case MODEL_REEFER:
                 DamagePosition = CVector(2.0f, -1.0f, 0.5f);
                 break;
             default:
@@ -694,7 +695,7 @@ void CBoat::ProcessControl()
 
     ProcessBoatControl(pBoatHandling, fPrevVolume, bBoatHasHitWall, bBoatGrounded);
 
-    if (GetModelIndex() == 460)
+    if (GetModelIndex() == MODEL_SKIMMER)
     {
         if (m_fEngineSpeed > CPlane::PLANE_MIN_PROP_SPEED || m_vecMoveSpeed.MagnitudeSqr() > 0.05)
             FlyingControl(FLIGHTMODEL_PLANE, -9999.99f, -9999.99f, -9999.99f, -9999.99f);

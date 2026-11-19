@@ -2,10 +2,12 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "../Animation/AnimBlendClumpData.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../RwStuff/handy.h"
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
@@ -17,24 +19,6 @@
 // original's constants
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
-
-enum
-{
-    PED_FRAME_MID = 1,
-    PED_FRAME_NECK = 16,
-    PED_FRAME_NECK2 = 17,
-};
-
-enum
-{
-    BONE_PELVIS = 2,
-    BONE_L_THIGH = 41,
-    BONE_L_CALF = 42,
-    BONE_L_FOOT = 43,
-    BONE_R_THIGH = 51,
-    BONE_R_CALF = 52,
-    BONE_R_FOOT = 53,
-};
 
 LimbMovementInfo CPedIK::ms_headInfo = {DEGTORAD(90.0f), DEGTORAD(-90.0f), DEGTORAD(15.0f),
                                         DEGTORAD(45.0f), DEGTORAD(-45.0f), DEGTORAD(8.0f)};
@@ -228,7 +212,7 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
 
     {
         RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);
-        int32 bone = RpHAnimIDGetIndex(pHierarchy, m_pPed->m_aPedFrames[PED_FRAME_NECK]->boneTag);
+        int32 bone = RpHAnimIDGetIndex(pHierarchy, m_pPed->m_aPedFrames[PED_UPPERCLAVICLER]->boneTag);
         RwMatrix *pNeckLTM = RwMatrixCreate();
         *pNeckLTM = RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
 
@@ -271,7 +255,7 @@ bool CPedIK::PointGunInDirection(float yaw, float pitch, bool bRollPitch, float 
         PitchAxis.z = CMaths::Cos(fHipYaw);
     }
 
-    RpHAnimBlendInterpFrame *iFrame = m_pPed->m_aPedFrames[PED_FRAME_MID]->pStdKeyFrame;
+    RpHAnimBlendInterpFrame *iFrame = m_pPed->m_aPedFrames[PED_TORSO]->pStdKeyFrame;
     RtQuatRotate(&iFrame->q, &PitchAxis, RADTODEG(m_torsoOrien.pitch), rwCOMBINEPOSTCONCAT);
     RtQuatRotate(&iFrame->q, &XaxisIK, RADTODEG(m_torsoOrien.yaw), rwCOMBINEPOSTCONCAT);
     m_pPed->m_nPedFlags.bUpdateMatricesRequired = true;
@@ -326,11 +310,11 @@ void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
         if (bTestMoveNeck)
         {
             fTargetHeading *= 0.5f;
-            RpHAnimBlendInterpFrame *iFrame2 = m_pPed->m_aPedFrames[PED_FRAME_NECK2]->pStdKeyFrame;
+            RpHAnimBlendInterpFrame *iFrame2 = m_pPed->m_aPedFrames[PED_NECK]->pStdKeyFrame;
             RtQuatRotate(&iFrame2->q, &XaxisIK, RADTODEG(fTargetHeading), rwCOMBINEPOSTCONCAT);
         }
 
-        RpHAnimBlendInterpFrame *iFrame = m_pPed->m_aPedFrames[PED_FRAME_MID]->pStdKeyFrame;
+        RpHAnimBlendInterpFrame *iFrame = m_pPed->m_aPedFrames[PED_TORSO]->pStdKeyFrame;
         RtQuatRotate(&iFrame->q, &XaxisIK, RADTODEG(fTargetHeading), rwCOMBINEPOSTCONCAT);
     }
 }
@@ -409,7 +393,7 @@ void CPedIK::PitchForSlope()
     {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f)
         {
-            int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, BONE_PELVIS);
+            int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, BONETAG_SPINE);
             RpHAnimBlendInterpFrame *iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
 
             if (m_pPed->GetPedIntelligence()->GetTaskActive() &&
@@ -427,40 +411,46 @@ void CPedIK::PitchForSlope()
                 float fApplyAngle;
 
                 RwMatrix *pMatrix =
-                    &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONE_R_THIGH)];
+                    &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_THIGH)];
                 fHipAngle = CMaths::ASin(pMatrix->up.z);
 
                 if (TEST_ABS_FOR_HIPS)
                     fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * fConst_86c8a0;
                 else
                     fApplyAngle = fConst_86c8a0 * m_fSlopePitch * fHipAngle;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_R_THIGH)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_THIGH)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * fConst_86c89c;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_R_CALF)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_CALF)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * fConst_86c8a4;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_R_FOOT)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
-                pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONE_L_THIGH)];
+                pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_THIGH)];
                 fHipAngle = CMaths::ASin(pMatrix->up.z);
 
                 if (TEST_ABS_FOR_HIPS)
                     fApplyAngle = CMaths::Abs(fHipAngle) * m_fSlopePitch * fConst_86c8a0;
                 else
                     fApplyAngle = fConst_86c8a0 * m_fSlopePitch * fHipAngle;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_L_THIGH)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_THIGH)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, -(fHipAngle * m_fSlopePitch)) * fConst_86c89c;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_L_CALF)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CALF)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
                 fApplyAngle = CMaths::Max(0.0f, fHipAngle) * m_fSlopePitch * fConst_86c8a4;
-                iFrame = pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONE_L_FOOT)].pStdKeyFrame;
+                iFrame =
+                    pAnimBlendClump->GetFrameDataArray()[RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT)].pStdKeyFrame;
                 RtQuatRotate(&iFrame->q, &ZaxisIK, fApplyAngle, rwCOMBINEPOSTCONCAT);
 
                 CMatrix bodyMat(m_pPed->GetRwMatrix(), false);
@@ -483,7 +473,7 @@ void CPedIK::PitchForSlope()
 
         if (m_fSlopeRoll > 0.01f || m_fSlopeRoll < -0.01f)
         {
-            int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, BONE_L_FOOT);
+            int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
             RpHAnimBlendInterpFrame *iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
             RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneIndex];
             // y computed before x, as in PointGunInDirection
@@ -496,7 +486,7 @@ void CPedIK::PitchForSlope()
             RwV3d PitchAxis = {0.0f, CMaths::Cos(fFootYaw), CMaths::Sin(fFootYaw)};
             RtQuatRotate(&iFrame->q, &PitchAxis, RADTODEG(m_fSlopeRoll), rwCOMBINEPRECONCAT);
 
-            boneIndex = RpHAnimIDGetIndex(pHierarchy, BONE_R_FOOT);
+            boneIndex = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
             iFrame = pAnimBlendClump->GetFrameDataArray()[boneIndex].pStdKeyFrame;
             pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneIndex];
             fFootY = pMatrix->at.y;

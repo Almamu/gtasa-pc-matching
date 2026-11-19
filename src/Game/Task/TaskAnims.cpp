@@ -48,7 +48,7 @@ CTaskSimpleAnim::~CTaskSimpleAnim()
     if (m_pAnim)
     {
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-        m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+        m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
 
         if (!m_bHoldLastFrame)
         {
@@ -79,15 +79,15 @@ bool CTaskSimpleAnim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
         ((CEventScriptCommand *)pEvent)->GetTask()->GetTaskType() == CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
     {
         if (m_pAnim)
-            m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
     }
     else if (m_pAnim)
     {
-        m_pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+        m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
 
         if (!m_bHoldLastFrame)
         {
-            if (m_pAnim->IsFlagSet(ASSOC_PARTIAL))
+            if (m_pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                 m_pAnim->SetBlendDelta(fBlendDelta);
             else
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
@@ -193,7 +193,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed *pPed)
             pPed->GetBonePosition((RwV3d &)vec, BONETAG_SPINE1, false);
             if (m_fBlendDelta > 100.0f && pAnim && (pPed->GetPosition() - vec).Magnitude() > 1.0f)
             {
-                pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+                pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
                 pAnim->SetBlendDelta(m_fBlendDelta * -1.0f);
             }
         }
@@ -211,7 +211,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed *pPed)
 
     if (m_timer.IsSet() && m_timer.IsOutOfTime())
     {
-        if (m_flags & ASSOC_FADEOUTWHENDONE)
+        if (m_flags & ABA_FLAG_ISFINISHAUTOREMOVE)
         {
             MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
         }
@@ -243,14 +243,14 @@ void CTaskSimpleRunNamedAnim::StartAnim(CPed *pPed)
     if (m_iTime >= 0)
         m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iTime);
 
-    if (!(m_flags & ASSOC_FADEOUTWHENDONE))
-        m_flags |= ASSOC_DELETEFADEDOUT;
+    if (!(m_flags & ABA_FLAG_ISFINISHAUTOREMOVE))
+        m_flags |= ABA_FLAG_ISBLENDAUTOREMOVE;
 
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, m_pAnimHierarchy, m_flags, m_fBlendDelta);
 
     if (m_bOffsetAtEnd)
         m_pAnim->SetFinishCallback(FinishRunAnimMovePedCB, this);
-    else if (!(m_flags & ASSOC_FADEOUTWHENDONE) && !m_bRunInSequence)
+    else if (!(m_flags & ABA_FLAG_ISFINISHAUTOREMOVE) && !m_bRunInSequence)
         m_pAnim->SetDeleteCallback(CTaskSimpleAnim::FinishRunAnimCB, this);
     else
         m_pAnim->SetFinishCallback(CTaskSimpleAnim::FinishRunAnimCB, this);
@@ -268,7 +268,7 @@ void CTaskSimpleRunNamedAnim::FinishRunAnimMovePedCB(CAnimBlendAssociation *pAni
 
     pAnim->SetFlag(0x2000);
 
-    if (pAnim->IsFlagSet(ASSOC_FADEOUTWHENDONE) || pAnim->GetCallbackType() == ABCB_DELETE)
+    if (pAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) || pAnim->GetCallbackType() == ABCB_DELETE)
     {
         pTask->m_bIsFinished = true;
         pTask->m_pAnim = NULL;
@@ -399,7 +399,7 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(CPed *pPed)
              m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= m_loopEndTime)
     {
         m_pAnim->SetCurrentTime(m_loopStartTime);
-        m_pAnim->SetFlag(ASSOC_RUNNING);
+        m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
     }
 
     return false;
@@ -723,7 +723,7 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             }
         }
         else
-            CStreaming::RequestModel(MODEL_FHANDL, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestModel(MODEL_FHANDL, STRFLAG_FORCE_LOAD);
 
         if (CStreaming::HasModelLoaded(MODEL_FHANDR))
         {
@@ -734,7 +734,7 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             }
         }
         else
-            CStreaming::RequestModel(MODEL_FHANDR, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestModel(MODEL_FHANDR, STRFLAG_FORCE_LOAD);
     }
     else
     {
@@ -747,7 +747,7 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             }
         }
         else
-            CStreaming::RequestModel(MODEL_SHANDL, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestModel(MODEL_SHANDL, STRFLAG_FORCE_LOAD);
 
         if (CStreaming::HasModelLoaded(MODEL_SHANDR))
         {
@@ -758,7 +758,7 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             }
         }
         else
-            CStreaming::RequestModel(MODEL_SHANDR, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestModel(MODEL_SHANDR, STRFLAG_FORCE_LOAD);
     }
 
     if (m_referencedLeft && m_referencedRight)
@@ -775,7 +775,7 @@ CTask *CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed *pPed)
             }
         }
         else
-            CStreaming::RequestAnimations(ms_animBlock, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(ms_animBlock, STRFLAG_FORCE_LOAD);
     }
 
     if (m_referencedAnims && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_STAND_STILL)

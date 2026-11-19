@@ -27,6 +27,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Core/ModelIds.h"
 
 // a size on a 640x448 screen scaled to this one, as in hud.cpp: the names are ours
 #define HUD_X(a) ((a) * (RsGlobal.screenWidth / 640.0f))
@@ -537,7 +538,7 @@ void CDarkel::RegisterCarBlownUpByPlayer(CVehicle *pDestroyedAuto, int32 Player)
 
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
-        if (pDestroyedAuto->GetModelIndex() == 432)
+        if (pDestroyedAuto->GetModelIndex() == MODEL_RHINO)
         {
             CStats::IncrementStat(HIGHEST_TANKS_DESTROYED_ON_SPREE, 1.0f);
         }

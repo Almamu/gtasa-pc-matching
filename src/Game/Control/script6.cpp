@@ -1,6 +1,7 @@
 #include "script.h"
 #include "commands.h"
 #include "../Peds/PedType.h"
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84ade0-84ae80, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -58,22 +59,22 @@ bool CRunningScript::ThisIsAValidRandomCop(uint32 PedModelIndex, Int32 CopFlag, 
     // isn't a random cop)
     switch (PedModelIndex)
     {
-    case 280:
-    case 281:
-    case 282:
-    case 284:
+    case MODEL_LAPD1:
+    case MODEL_SFPD1:
+    case MODEL_LVPD1:
+    case MODEL_LAPDM1:
         if (CopFlag)
             return true;
         break;
-    case 285:
+    case MODEL_SWAT:
         if (SwatFlag)
             return true;
         break;
-    case 286:
+    case MODEL_FBI:
         if (FBIFlag)
             return true;
         break;
-    case 287:
+    case MODEL_ARMY:
         if (ArmyFlag)
             return true;
         break;

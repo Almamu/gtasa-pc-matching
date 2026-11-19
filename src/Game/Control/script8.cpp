@@ -50,6 +50,7 @@
 #include "../Renderer/color.h"
 #include "../Task/TaskAttack.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 #define RADTODEG(x) ((x) * 180.0f / PI)
 
@@ -1271,7 +1272,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
             // FAKEMATCH (#2814): the original has Android's `TempID = pPed->m_pMyVehicle->GetModelIndex();` and
             // `if (TempID == 438 || TempID == 420)` (libGTASA's DWARF declares TempID with the other IDs, 4231, and
             // inlines GetModelIndex once, 4847); with TempID declared the function is 154-155 bytes off, either order
-            if (pPed->m_pMyVehicle->GetModelIndex() == 420 || pPed->m_pMyVehicle->GetModelIndex() == 438)
+            if (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE)
                 LatestCmpFlagResult = TRUE;  // the Taxi and the Cabbie
         }
         UpdateCompareFlag(LatestCmpFlagResult);

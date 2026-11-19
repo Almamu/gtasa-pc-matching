@@ -15,7 +15,7 @@ void CAnimBlendNode::Init()
 
 bool CAnimBlendNode::UpdateTime()
 {
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -42,7 +42,7 @@ bool CAnimBlendNode::NextKeyFrameNoCalc()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -76,7 +76,7 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
     rotation.z = 0.0f;
     rotation.w = 0.0f;
 
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -96,14 +96,14 @@ bool CAnimBlendNode::Update(CVector &translation, CQuaternion &rotation, float p
                            ? (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime
                            : 0.0f;
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             CVector vecTransDelta = pKeyFrame2->m_vecTranslation - pKeyFrame1->m_vecTranslation;
             translation = pKeyFrame1->m_vecTranslation + vecTransDelta * fAlpha;
             translation *= blendAmount;
         }
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASROTATION))
         {
             rotation.Slerp(CQuaternion(pKeyFrame1->m_quatRotation), CQuaternion(pKeyFrame2->m_quatRotation), m_fTheta,
                            m_fOOSinTheta, fAlpha);
@@ -131,7 +131,7 @@ bool CAnimBlendNode::NextKeyFrame()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -156,7 +156,7 @@ bool CAnimBlendNode::NextKeyFrame()
 
 void CAnimBlendNode::CalcDeltas()
 {
-    if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
+    if (m_pSequence->IsFlagSet(ABS_FLAG_HASROTATION))
     {
         CAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetKeyFrame(m_iPreviousFrame);
         CAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetKeyFrame(m_iCurrentFrame);
@@ -185,7 +185,7 @@ void CAnimBlendNode::GetCurrentTranslation(CVector &translation, float partialSc
                            ? (pKeyFrame2->m_fDeltaTime - m_fTimeRemaining) / pKeyFrame2->m_fDeltaTime
                            : 0.0f;
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             CVector vecTransDelta = pKeyFrame2->m_vecTranslation - pKeyFrame1->m_vecTranslation;
             translation = pKeyFrame1->m_vecTranslation + vecTransDelta * fAlpha;
@@ -207,7 +207,7 @@ void CAnimBlendNode::GetEndTranslation(CVector &translation, float partialScale)
     {
         const CAnimBlendKeyFrame *pKeyFrame1 = &m_pSequence->GetKeyFrame(m_pSequence->GetNumKeyFrames() - 1);
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             translation = pKeyFrame1->m_vecTranslation * blendAmount;
         }
@@ -237,7 +237,7 @@ bool CAnimBlendNode::FindKeyFrame(float fCurrentTime)
 
             if (m_iCurrentFrame + 1 >= m_pSequence->GetNumKeyFrames())
             {
-                if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+                if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
                 {
                     CalcDeltas();
                     m_fTimeRemaining = 0.0f;
@@ -265,7 +265,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
     translation = CVector(0.0f, 0.0f, 0.0f);
     rotation = CQuaternion(0.0f, 0.0f, 0.0f, 0.0f);
 
-    if (m_pAssociation->IsFlagSet(ASSOC_RUNNING))
+    if (m_pAssociation->IsFlagSet(ABA_FLAG_ISPLAYING))
     {
         m_fTimeRemaining -= m_pAssociation->GetTimeStep();
         if (m_fTimeRemaining <= 0.0f)
@@ -286,7 +286,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
                                  DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime)
                            : 0.0f;
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             CVector trans1, trans2;
             DecompressAnimTranslationVector(trans1, pKeyFrame1->m_vecTranslation);
@@ -295,7 +295,7 @@ bool CAnimBlendNode::UpdateCompressed(CVector &translation, CQuaternion &rotatio
             translation *= blendAmount;
         }
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASROTATION))
         {
             QuaternionData quat1, quat2;
             DecompressQuaternion(quat1, pKeyFrame1->m_quatRotation);
@@ -325,7 +325,7 @@ bool CAnimBlendNode::NextKeyFrameCompressed()
 
         if (m_iCurrentFrame >= numKeys)
         {
-            if (!m_pAssociation->IsFlagSet(ASSOC_REPEAT))
+            if (!m_pAssociation->IsFlagSet(ABA_FLAG_ISLOOPED))
             {
                 m_iCurrentFrame--;
                 m_fTimeRemaining = 0.0f;
@@ -375,7 +375,7 @@ bool CAnimBlendNode::SetupKeyFrameCompressed()
 
 void CAnimBlendNode::CalcDeltasCompressed()
 {
-    if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_ROTATION))
+    if (m_pSequence->IsFlagSet(ABS_FLAG_HASROTATION))
     {
         const CCompressedAnimBlendKeyFrame *pKeyFrame = &m_pSequence->GetCompressedKeyFrame(m_iPreviousFrame);
         CCompressedAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame);
@@ -412,7 +412,7 @@ void CAnimBlendNode::GetCurrentTranslationCompressed(CVector &translation, float
         const CCompressedAnimBlendKeyFrame *pKeyFrame1 = &m_pSequence->GetCompressedKeyFrame(m_iPreviousFrame);
         const CCompressedAnimBlendKeyFrame *pKeyFrame2 = &m_pSequence->GetCompressedKeyFrame(m_iCurrentFrame);
 
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             float fAlpha = pKeyFrame2->m_fDeltaTime != 0
                                ? (DecompressKeyframeTimeFloat(pKeyFrame2->m_fDeltaTime) - m_fTimeRemaining) /
@@ -439,7 +439,7 @@ void CAnimBlendNode::GetEndTranslationCompressed(CVector &translation, float par
 
     if (blendAmount > 0.0f)
     {
-        if (m_pSequence->IsFlagSet(SEQ_KEYFRAMES_HAVE_TRANSLATION))
+        if (m_pSequence->IsFlagSet(ABS_FLAG_HASTRANSLATION))
         {
             DecompressAnimTranslationVector(
                 translation, m_pSequence->GetCompressedKeyFrame(m_pSequence->GetNumKeyFrames() - 1).m_vecTranslation);

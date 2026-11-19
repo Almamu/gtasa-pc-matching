@@ -47,12 +47,6 @@ public:
 
 RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump);
 
-// unconfirmed: not in the DWARF; the index the original reads
-enum
-{
-    PED_FRAME_HEAD = 2,
-};
-
 // nothing in the original refers to c09898-c0989b, after pNastyClump in .bss: a placeholder for what's there, defined
 // first so that it comes last
 int32 unk_c09898;
@@ -116,7 +110,7 @@ uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
 {
     CVector vec(0.0f, 0.0f, 0.0f);
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_FRAME_HEAD]->boneTag);
+    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
     RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
     RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
 
@@ -131,7 +125,7 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 {
     CVector vec(0.0f, 0.0f, 0.0f);
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_FRAME_HEAD]->boneTag);
+    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
     RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
     RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
 
@@ -150,7 +144,7 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);
         if (pAnim)
         {
-            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
             if (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL))
                 pAnim->SetBlendDelta(fBlendDelta);
             else

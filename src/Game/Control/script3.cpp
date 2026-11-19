@@ -44,6 +44,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
+#include "../Core/ModelIds.h"
 
 #define strcasecmp _stricmp
 // SIN/COS commands: each line's operations sit at one column (5907, 5922), a macro
@@ -756,7 +757,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         {
             if (pVehicle->m_nPhysicalFlags.bIsInWater)
                 LatestCmpFlagResult = true;
-            else if (pVehicle->GetModelIndex() == 539)
+            else if (pVehicle->GetModelIndex() == MODEL_VORTEX)
             {
                 if (((CAutomobile *)pVehicle)->m_aWheelRatios[0] < 1.0f)
                 {

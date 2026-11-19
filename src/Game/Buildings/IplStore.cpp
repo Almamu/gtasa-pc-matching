@@ -551,7 +551,7 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
                 pIplDef->staticIplIndex = index;
                 pIplDef->interior = bInterior;
                 EnableDynamicStreaming(i, true);
-                CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY);
+                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD);
             }
         }
 
@@ -701,7 +701,7 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
                 if (pIplDef->required)
                 {
                     if (!pIplDef->loaded)
-                        CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                        CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                     pIplDef->required = false;
                 }
                 else if (pIplDef->loaded)
@@ -740,7 +740,7 @@ void CIplStore::EnsureIplsAreInMemory(const CVector &posn)
         {
             if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_IPL))
             {
-                CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 if (TheCamera.GetScreenFadeStatus() == CLEAR_SCREEN)
                     FrontEndMenuManager.MessageScreen("LOADCOL", false, false);
                 CTimer::Suspend();
@@ -763,7 +763,7 @@ void CIplStore::RequestIpls(const CVector &posn, int32 areaCode)
         if (pIplDef && pIplDef->required)
         {
             if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f))
-                CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
             pIplDef->required = false;
         }
     }
@@ -802,7 +802,7 @@ void CIplStore::RemoveAllIpls()
     {
         if (IsValidSlot(i))
         {
-            if (!(CStreaming::GetIplFlags(i) & (STREAMING_GAME_REQUIRED | STREAMING_MISSION_REQUIRED)))
+            if (!(CStreaming::GetIplFlags(i) & (STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED)))
                 CStreaming::RemoveIpl(i);
         }
     }
@@ -824,7 +824,7 @@ void CIplStore::LoadAllRemainingIpls()
             }
             else
             {
-                CStreaming::RequestIpl(i, STREAMING_KEEP_IN_MEMORY | STREAMING_PRIORITY_REQUEST);
+                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 CStreaming::LoadAllRequestedModels(true);
                 CStreaming::RemoveIpl(i);
             }
@@ -837,7 +837,7 @@ void CIplStore::LoadAllRemainingIpls()
 void CIplStore::RequestIplAndIgnore(int32 index)
 {
     IplDef *pIplDef = ms_pPool->GetSlot(index);
-    CStreaming::RequestIpl(index, STREAMING_KEEP_IN_MEMORY);
+    CStreaming::RequestIpl(index, STRFLAG_FORCE_LOAD);
     pIplDef->ignore = true;
     pIplDef->ignoreWhenDeleted = false;
 }

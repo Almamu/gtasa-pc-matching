@@ -1189,7 +1189,7 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed *pPed)
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(blockIndex);
         if (pAnimBlock->m_loaded != true)
         {
-            CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
         }
         else
         {
@@ -1914,7 +1914,7 @@ CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
         }
         else
         {
-            CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STRFLAG_FORCE_LOAD);
         }
     }
     if (!m_bSunbatheAnimsReferenced && ShouldLoadSunbatheAnims())
@@ -1926,7 +1926,7 @@ CTask *CTaskComplexSunbathe::ControlSubTask(CPed *pPed)
         }
         else
         {
-            CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STRFLAG_FORCE_LOAD);
         }
     }
     if (m_bBathing)
@@ -2094,10 +2094,10 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
         m_SunbatherType = SUNBATHER_MALE_2;
 
     if (!m_pBeachAnimBlock->m_loaded)
-        CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::RequestAnimations(m_BeachAnimBlockIndex, STRFLAG_FORCE_LOAD);
 
     if (!m_pSunbatheAnimBlock->m_loaded)
-        CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::RequestAnimations(m_SunbatheAnimBlockIndex, STRFLAG_FORCE_LOAD);
 
     m_bBathing = false;
 

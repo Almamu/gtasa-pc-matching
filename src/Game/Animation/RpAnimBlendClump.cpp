@@ -4,6 +4,7 @@
 #include "AnimBlendHierarchy.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../RwStuff/handy.h"
 #include <rtanim.h>
 #include <string.h>
@@ -20,8 +21,6 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode);
 // defined in RwStuff/NodeNamePlugin.cpp and handy.cpp
 const char *GetFrameNodeName(RwFrame *pFrame);
 void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *pBoneTable);
-
-#define PED_NODE_MAX (19)
 
 static AnimBlendFrameData *pFrameDataFound;
 
@@ -115,7 +114,7 @@ static void FillFrameArrayIndiciesSkinned(RpClump *pClump, AnimBlendFrameData **
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
     RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
-    for (int32 i = 1; i < PED_NODE_MAX; i++)
+    for (int32 i = 1; i < MAX_PED_NODES; i++)
     {
         int32 bone = ConvertPedNode2BoneTag(i);
         int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, bone);
@@ -484,7 +483,7 @@ void RpAnimBlendClumpPauseAllAnimations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
     for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
-        ANIMBLENDASSOC_FROM_LINK(pList)->ClearFlag(ASSOC_RUNNING);
+        ANIMBLENDASSOC_FROM_LINK(pList)->ClearFlag(ABA_FLAG_ISPLAYING);
 }
 
 void RpAnimBlendClumpUnPauseAllAnimations(RpClump *pClump)
@@ -492,7 +491,7 @@ void RpAnimBlendClumpUnPauseAllAnimations(RpClump *pClump)
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
     for (ListLink *pList = pAnimBlendClump->m_list.pNext; pList; pList = pList->pNext)
-        ANIMBLENDASSOC_FROM_LINK(pList)->SetFlag(ASSOC_RUNNING);
+        ANIMBLENDASSOC_FROM_LINK(pList)->SetFlag(ABA_FLAG_ISPLAYING);
 }
 
 int32 RpAnimBlendClumpGetNumAssociations(RpClump *pClump)

@@ -278,7 +278,7 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
         }
         else
         {
-            CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+            CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
             if (m_nNextCommand >= MCOMMAND_ATTACK_1 && m_nNextCommand <= MCOMMAND_ATTACK_4)
                 m_nNextCommand = MCOMMAND_ATTACK_1;
             return MCOMBO_UNARMED_1;
@@ -6820,7 +6820,7 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
     int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
     if (pAnimBlock->m_loaded != true)
     {
-        CStreaming::RequestAnimations(blockIndex, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
         return false;
     }
     if (!m_bAnimsReferenced)
