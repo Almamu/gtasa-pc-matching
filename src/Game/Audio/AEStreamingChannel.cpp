@@ -92,14 +92,6 @@ void CAEStreamingChannel::Stop()
     Stop(true);
 }
 
-// Android's, from its header
-enum BassEQMode
-{
-    BASS_EQ_NORMAL,
-    BASS_EQ_BOOST,
-    BASS_EQ_CUT,
-};
-
 // The two DirectSound parametric EQ bands of each BassEQMode, in order of the effects SetFX adds. Not in Android
 // real name unknown: named from its use in CAEStreamingChannel::InitialiseEQ (was unk_8cba70)
 DSFXParamEq aBassEqParams[3][2] = {

@@ -1155,12 +1155,12 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
                                             float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
 {
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(0);
+    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
 
     if (prtPtr == NULL && m_fxSysPtr->m_mustCreatePrts)
     {
         g_fxMan.FreeUpParticle();
-        prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(0);
+        prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
     }
 
     if (prtPtr)
