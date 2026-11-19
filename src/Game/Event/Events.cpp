@@ -2936,18 +2936,18 @@ int CEventScriptCommand::GetEventPriority() const
 {
     if (m_bAcceptWhenDead)
         return E_PRIORITY_MAX;
-    if (m_pTask)
+    else if (m_pTask)
     {
         if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_NAMED_ANIM &&
             ((CTaskSimpleRunNamedAnim *)m_pTask)->GetIsDontInterrupt())
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DIE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_DIE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_SWIM)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
-        if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIE)
+        else if (m_pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_DIE)
             return E_PRIORITY_SCRIPT_COMMAND_SP;
     }
     return E_PRIORITY_SCRIPT_COMMAND;
