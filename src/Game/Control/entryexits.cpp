@@ -184,11 +184,11 @@ void CEntryExitManager::SetEnabled(int32 index, bool enabled)
 }
 
 // Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only.
-// libGTASA's row 473 reads the pool here with no entryexits.h rows (Android: mp_poolEntryExits->GetSlot(index)), but
-// this is entryexits.cpp's one use of GetEntryExit, which keeps its out-of-line copy (43ef00, called from script11) in
-// this object; without it the copy isn't emitted here.
 void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag, bool bSet)
 {
+    // FAKEMATCH (#3464): contradicted: libGTASA's DWARF inlines CPool::GetSlot straight into this function (call_line
+    // 473, Android's mp_poolEntryExits->GetSlot(index)) with no GetEntryExit frame. The call is here because it is
+    // what makes cl emit GetEntryExit's out-of-line copy (43ef00, called from script11) in this object
     CEntryExit *p_newEntryExit = GetEntryExit(index);
 
     if (bSet)

@@ -1015,15 +1015,17 @@ void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Siz
 }
 
 // MinDistToStation is set where it's declared, ahead of the store through pMaxSpeed: set after it, it shares
-// pMaxSpeed's home, where the original gives it a slot of its own (`push ecx`)
+// pMaxSpeed's home, where the original gives it a slot of its own (`push ecx`). libGTASA: both locals are declared on
+// one line (DWARF decl_line 1793), the early return is the one r15c compiles to the original's code (a wrapping
+// `if (TrainType == TTYPE_MAIN) { ... }` doesn't), and the last test is an `if` (1832:23 at one tab, not a return)
 bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
 {
-    float MinDistToStation = 10000.0f;
-    float DistToStation;
+    float MinDistToStation = 10000.0f, DistToStation;
 
     *pMaxSpeed = 50.0f;
-    if (TrainType == TTYPE_MAIN)
-    {
+    if (TrainType != TTYPE_MAIN)
+        return false;
+
     for (Int32 Station = 0; Station < 6; Station++)
     {
         DistToStation = StationDist[Station] - PositionOnTrack;
@@ -1059,7 +1061,6 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
 
     if (MinDistToStation < 5.0f)
         return true;
-    }
     return false;
 }
 

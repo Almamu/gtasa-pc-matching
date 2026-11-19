@@ -1686,6 +1686,8 @@ bool CPlane::AreWeInNoBigPlaneZone()
 {
     CVector TestCoors = TheCamera.GetPosition();
 
+    // FAKEMATCH (#3464): both tests are contradicted: libGTASA's DWARF has CVector's operator- and Magnitude2D inlined
+    // at each (1941, 1944), Android's `(TestCoors - CVector(...)).Magnitude2D() < 800.0f`, which is 103 bytes off
     if (CVector2D(TestCoors.x - NO_BIG_PLANE_ZONE1_X, TestCoors.y - NO_BIG_PLANE_ZONE1_Y).Magnitude() < 800.0f)
         return true;
 

@@ -682,6 +682,8 @@ bool CWaterLevel::TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVe
             {
                 if (MinCoors.z < 0.0f && MaxCoors.z > 0.0f)
                 {
+                    // FAKEMATCH (#3464): fabsf is contradicted: libGTASA's DWARF has CMaths::Abs inlined here (1583),
+                    // which moves cl's frame slots (from +127)
                     *pPenetrationPoint =
                         StartCoors + fabsf(StartCoors.z) / (MaxCoors.z - MinCoors.z) * (EndCoors - StartCoors);
                     if (BlockX == (Int32)WATER_BLOCK_COORD(pPenetrationPoint->x) &&

@@ -669,7 +669,9 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
             (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
                 ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
                 : false;
-        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
+        // FAKEMATCH (#3464): contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
+        // `&&`), only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`; this
+        // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -2378,7 +2380,9 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
         const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
                                         ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
                                         : false;
-        // libGTASA's row for this test is a `&&` (bIsPlayer && !bIsOtherPlayer): that changes cl's bytes (#3403)
+        // FAKEMATCH (#3464): contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
+        // `&&`) only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`. Kept for
+        // cl's sete
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
