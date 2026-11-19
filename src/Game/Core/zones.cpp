@@ -39,32 +39,6 @@ GxtChar *CZone::GetTranslatedName()
     return TheText.Get((char *)&TextLabel);
 }
 
-// CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
-// Here, not in zones.h: moved there with streaming.cpp's POPRACE_B/W defines removed, its 17 symbols move
-// Init_overlay.cpp's count-fragile cHandlingDataMgr::LoadHandlingData (5bd830, 4 bytes at +1f1), with RadarMode's 4
-// there too; it would need 6 to 46 more in the headers Init_overlay.cpp reads, and the pending moves that reach it
-// (AE_SOUND_*, eFiringTasks) move Camera.cpp (m65, 2026-11-19, on 6557b10d2; #3105,
-// docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
-enum
-{
-    POPRACE_NONE,
-    POPRACE_B,
-    POPRACE_W,
-    POPRACE_WB,
-    POPRACE_O,
-    POPRACE_OB,
-    POPRACE_OW,
-    POPRACE_OWB,
-    POPRACE_H,
-    POPRACE_HB,
-    POPRACE_HW,
-    POPRACE_HWB,
-    POPRACE_HO,
-    POPRACE_HOB,
-    POPRACE_HOW,
-    POPRACE_HOWB,
-};
-
 void CTheZones::InitZonesPopulationSettings()
 {
     for (Int32 loop = 0; loop < 380; loop++)
