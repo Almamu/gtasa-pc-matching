@@ -425,7 +425,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
 // constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
 // CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
-// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs.
+// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs. (fmb, 2026-11-20) Was FAKEMATCH
+// #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
+// and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
+// tests of this flag (fm9) are in other statements, so they don't decide this one.
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -438,7 +441,7 @@ static void Resolutions(HWND wnd)
 
         RwEngineGetVideoModeInfo(&vm, i);
 
-        // FAKEMATCH (#2978): constant-first; nothing backs the order, but the other order narrows the test
+        // constant-first: the other order narrows the test (see above)
         if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
             aspect = (float)vm.height / vm.width;
@@ -3413,9 +3416,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     gGameState = GS_LOGO_MPEG;
                     break;
 
-                // FAKEMATCH (#2252): one copy of the skip test per state, which cross-jumping merges into the one block
-                // both table entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx,
-                // eax` after the first GetPad(0) (5 bytes)
+                // One copy of the skip test per state, which cross-jumping merges into the one block both table
+                // entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx, eax` after
+                // the first GetPad(0) (5 bytes), and splitting the || chain leaves the same 5. (fmb, 2026-11-20) Was
+                // FAKEMATCH #2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
+                // shared by both states would be the same text), and every other plain form measured differs, so it's
+                // taken as PC's own source
                 case GS_LOGO_MPEG:
                     CPad::UpdatePads();
 
