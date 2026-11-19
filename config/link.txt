@@ -24348,10 +24348,10 @@ bss/00b612f0_unk_b612f0.asm
 bss/00b61318_unk_b61318.asm
 bss/00b6136c_unk_b6136c.asm
 bss/00b61384_unk_b61384.asm
+bss/00b613d0_ZN23CAEPedSpeechAudioEntity15s_nCJWellDressedE.asm
 bss/00b61ce0_unk_b61ce0.asm
 bss/00b61d70_g_quickTimeLoaded.asm
 bss/00b61d78_ZN20CAERadioTrackManager23m_nDJBanterIndexHistoryE.asm
-bss/00b62c74_unk_b62c74.asm
 bss/00b62c8c_unk_b62c8c.asm
 bss/00b62ca8_unk_b62ca8.asm
 bss/00b6b98c_ZN21CAEVehicleAudioEntity25s_pPlayerAttachedForRadioE.asm
@@ -24449,7 +24449,6 @@ bss/00bcc0e0_iplInst.asm
 bss/00bd00f8_ZN14CAEAudioEntity20m_pAudioEventVolumesE.asm
 bss/00bd0150_unk_bd0150.asm
 bss/00bd0160_pDst.asm
-bss/00c02b80_g_tmp_buffer_offset.asm
 bss/00c02b9c_unk_c02b9c.asm
 bss/00c02bd0_ZN14CCarFXRenderer16ms_aDirtTexturesE.asm
 bss/00c02c14_ZN25CCustomBuildingDNPipeline15m_bCameraChangeE.asm
@@ -24526,7 +24525,6 @@ bss/00c2b968_unk_c2b968.asm
 bss/00c2b978_unk_c2b978.asm
 bss/00c2b990_unk_c2b990.asm
 bss/00c37fec_fRailTrackOneLength.asm
-bss/00c37ff0_unk_c37ff0.asm
 bss/00c38064_unk_c38064.asm
 bss/00c38070_ZN17CPlantSurfPropMgr16m_SurfPropPtrTabE.asm
 bss/00c39ee0_ZN18CScripted2dEffects8ms_radiiE.asm
@@ -24541,7 +24539,8 @@ bss/00c400e0_unk_c400e0.asm
 bss/00c4031c_unk_c4031c.asm
 bss/00c40338_unk_c40338.asm
 bss/00c403a8_unk_c403a8.asm
-bss/00c4a030_staticShadows.asm
+bss/00c403d8_unk_c403d8.asm
+bss/00c4b6b4_unk_c4b6b4.asm
 bss/00c4b6b8_unk_c4b6b8.asm
 bss/00c4b8d0_ZN7CSprite21m_fRecipNearClipPlaneE.asm
 bss/00c6a168_unk_c6a168.asm
@@ -24549,7 +24548,8 @@ bss/00c6a8a0_unk_c6a8a0.asm
 bss/00c6aa58_unk_c6aa58.asm
 bss/00c6e954_unk_c6e954.asm
 bss/00c6e978_ZN8CCredits16CreditsStartTimeE.asm
-bss/00c6e98c_unk_c6e98c.asm
+bss/00c6e988_unk_c6e988.asm
+bss/00c716a8_unk_c716a8.asm
 bss/00c71b18_unk_c71b18.asm
 bss/00c72fa8_unk_c72fa8.asm
 bss/00c72fb0_GridRefList.asm

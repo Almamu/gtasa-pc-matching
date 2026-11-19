@@ -3,20 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public unk_c6e98c
-public unk_c6e990
-public unk_c6e994
-public unk_c6e998
-public unk_c6e99c
-public unk_c6e9a0
-public unk_c6e9a4
-public _ZN11CEscalators6aArrayE
-public unk_c6ea20
-public unk_c713a8
-public unk_c71420
-public _ZN12CPlaneTrails6aArrayE
-public unk_c714a8
-public unk_c715a8
 public unk_c716a8
 public unk_c716b0
 public unk_c716e0
@@ -87,34 +73,6 @@ public unk_c71ae0
 public unk_c71ae4
 public unk_c71ae8
 _BSS segment byte public use32 'BSS'
-unk_c6e98c:
-db 4 dup (?)
-unk_c6e990:
-db 4 dup (?)
-unk_c6e994:
-db 4 dup (?)
-unk_c6e998:
-db 4 dup (?)
-unk_c6e99c:
-db 4 dup (?)
-unk_c6e9a0:
-db 4 dup (?)
-unk_c6e9a4:
-db 4 dup (?)
-_ZN11CEscalators6aArrayE:
-db 120 dup (?)
-unk_c6ea20:
-db 10632 dup (?)
-unk_c713a8:
-db 120 dup (?)
-unk_c71420:
-db 72 dup (?)
-_ZN12CPlaneTrails6aArrayE:
-db 64 dup (?)
-unk_c714a8:
-db 256 dup (?)
-unk_c715a8:
-db 256 dup (?)
 unk_c716a8:
 db 8 dup (?)
 unk_c716b0:

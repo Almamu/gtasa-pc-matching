@@ -10,14 +10,15 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// defined last to first of the original's .bss (bd0160-c02b84): the precompiled header lays out the last defined first
+unsigned int g_tmp_buffer_offset;
+unsigned int g_tmp_buffer_size;
+char **g_tmp_buffer;
 static unsigned char jpegBuffer[JPEG_BUFFER_SIZE];
 static int32 gFileId;
 static int32 gBufferId;
 static __declspec(align(16)) uint8 gJPegScanline[JPEG_SCANLINE_BUFFER_SIZE];
 
-char **g_tmp_buffer;
-unsigned int g_tmp_buffer_size;
-unsigned int g_tmp_buffer_offset;
 uint32 *pDst;
 
 void InitSource(j_decompress_ptr cinfo)

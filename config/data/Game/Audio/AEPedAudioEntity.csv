@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 8932c0,src/Game/Audio/AEPedAudioEntity.cpp,?PlayShirtFlap@CAEPedAudioEntity@@AAEXMM@Z,36,00
 8932e4,src/Game/Audio/AEPedAudioEntity.cpp,?AddAudioEvent@CAEPedAudioEntity@@QAEXHMMPAVCPhysical@@EHI@Z,36,00
 8ae5f0,src/Game/Audio/AEPedAudioEntity.cpp,_AE_JETPACK_GAS_MIN_VOLUME,184,00
+b61384,src/Game/Audio/AEPedAudioEntity.cpp,_AE_JETPACK_MASTER_VOLUME,76,00
