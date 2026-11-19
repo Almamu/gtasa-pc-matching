@@ -52,6 +52,11 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850200-8502a0, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// a loaded line to skip: empty or a comment. libGTASA has the whole test (the load, both compares and the branch) at
+// ONE column, the condition's, where the same text written out gets a second column at the second `==` (#2777).
+// real name unknown: named from what it tests
+#define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
+
 typedef struct
 {
     char tag[4];
@@ -1010,7 +1015,7 @@ void CFileLoader::LoadScene(const char *pFilename)
 
     while ((pLine = LoadLine(id)) != NULL)
     {
-        if (*pLine == '\0' || *pLine == '#')
+        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
             continue;
 
         if (status == LOADING_NOTHING)
@@ -1546,7 +1551,7 @@ void CFileLoader::ReloadPaths(const char *pFilename)
 
     while ((pLine = LoadLine(id)) != NULL)
     {
-        if (*pLine == '\0' || *pLine == '#')
+        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
             continue;
 
         if (status == LOADING_NOTHING)
@@ -1879,7 +1884,7 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
 
     while ((pLine = LoadLine(id)) != NULL)
     {
-        if (*pLine == '\0' || *pLine == '#')
+        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
             continue;
 
         if (status == LOADING_NOTHING)

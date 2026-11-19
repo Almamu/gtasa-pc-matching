@@ -596,8 +596,7 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, c
 
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming()
 {
-    if (m_pAimEntity)
-        m_pAimEntity->CleanUpOldReference(&m_pAimEntity);
+    CLEAR_REFERENCE(m_pAimEntity);
 }
 
 CTask *CTaskComplexGoToPointAiming::CreateNextSubTask(CPed *pPed)
@@ -4535,8 +4534,7 @@ int CTaskComplexInvestigateDisturbance::GetTaskType() const
 
 CTaskComplexInvestigateDisturbance::~CTaskComplexInvestigateDisturbance()
 {
-    if (m_pSourceEntity)
-        m_pSourceEntity->CleanUpOldReference(&m_pSourceEntity);
+    CLEAR_REFERENCE(m_pSourceEntity);
 }
 
 bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
