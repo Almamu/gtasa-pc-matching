@@ -1196,7 +1196,7 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
-/* Matched with five invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
+/* Matched with four invented parts, each tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9
    driver, so only 1.0's bytes stand behind them. The original keeps the target in ebp from the lock to the unlock and
    reloads it from the global once, after the palette search; a local with its own range (weight 2 per reference) is
    coloured through the 32/16 loops where the global's own constant-like range (weight -4) is deferred and cut at the
@@ -1339,10 +1339,10 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             RwUInt8 index;
             RwUInt32 i;
             RwInt32 x, y;
-            /* FAKEMATCH (#2726): a pad that puts topRaster's C2 number above the ext offset's, for
-               RASTEREXTFROMRASTER's `[eax + ecx + 4]`; 2 to 4 match, 0 and 1 don't */
-            RwInt32 nDummy0 = 0;
-            RwInt32 nDummy1 = 0;
+            RwUInt8 red = packed->red;
+            RwUInt8 green = packed->green;
+            RwUInt8 blue = packed->blue;
+            RwUInt8 alpha = packed->alpha;
 
             topRaster = raster;
             do
@@ -1361,10 +1361,10 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
             for (i = 0; i < 256; i++)
             {
                 const RwRGBA *entry = &palette[i];
-                RwInt32 dr = entry->red - packed->red;
-                RwInt32 dg = entry->green - packed->green;
-                RwInt32 db = entry->blue - packed->blue;
-                RwInt32 da = entry->alpha - packed->alpha;
+                RwInt32 dr = entry->red - red;
+                RwInt32 dg = entry->green - green;
+                RwInt32 db = entry->blue - blue;
+                RwInt32 da = entry->alpha - alpha;
                 RwUInt32 distance = dr * dr + dg * dg + db * db + da * da;
 
                 if (distance < minDistance)
