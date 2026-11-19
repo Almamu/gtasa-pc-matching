@@ -6370,7 +6370,10 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical *pObject)
 
     VehicleParams.pVehicle = (CVehicle *)pObject;
     pHandlingData = VehicleParams.pVehicle->pHandling;
-    VehicleParams.pTransmission = pHandlingData ? &pHandlingData->Transmission : NULL;
+    if (pHandlingData)
+        VehicleParams.pTransmission = &pHandlingData->Transmission;
+    else
+        VehicleParams.pTransmission = NULL;
     VehicleParams.nModelIndexMinusOffset = pObject->GetModelIndex() - 400;
 
     if (VehicleParams.pVehicle->GetStatus() == STATUS_SIMPLE)
