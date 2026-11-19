@@ -59,8 +59,7 @@
 // CTaskSimpleGunControl's firing tasks (Android's eFiringTasks of TaskAttack.h; the DWARF's TaskAttack.h:410). Each unit
 // that uses them keeps a copy (script8-10, TaskGoTo, TaskEmergencyServices, TaskThreatResponse, EventHandler): moved
 // into TaskAttack.h with every copy removed, its 8 symbols move Init_overlay.cpp's cHandlingDataMgr::LoadHandlingData
-// (5bd830), and no count the other header moves give keeps both it and PedGroup.cpp's AllocateDefaultTask (5f8180),
-// which doesn't see TaskAttack.h (tried 2026-11-19, #3105;
+// (5bd830), alone and with the other header moves tried (2026-11-19, #3105;
 // docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 enum eFiringTasks
 {

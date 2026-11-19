@@ -142,9 +142,10 @@ enum AssocGroupId
 
 // libGTASA's DWARF (AnimManagerData.h:204), all 391 names in its order. Each enumerator is one more front-end symbol
 // in every unit including this, and the count-fragile functions (Stats.cpp 55a780, ControllerConfig.cpp 52fe10,
-// Init_overlay.cpp 5bd830, PedGroup.cpp 5f8180, Camera.cpp 51a740) follow a unit's total, mod 64: the last 52 came
-// with AESoundManager.h's AE_SOUND_* (4 symbols) and Radar.h's RADAR_AIRSTRIP_* (6), which keep every byte together
-// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md).
+// Init_overlay.cpp 5bd830, PedGroup.cpp 5f8180, Camera.cpp 51a740) follow each unit's total, mod 64: the last 52 came
+// with Pad.h's PAD_PHASE_* (13), Radar.h's blip shapes and RADAR_AIRSTRIP_* (10) and TaskAnims.h's six names in place
+// of casts (-6), which keep every byte together
+// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 enum AnimationId
 {
     ANIM_STD_WALK,

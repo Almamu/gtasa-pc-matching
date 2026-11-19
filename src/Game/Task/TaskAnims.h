@@ -345,11 +345,6 @@ public:
     virtual bool IsInterruptable(const CPed *) const { return false; }
 };
 
-// The AnimationIds of CTaskSimpleHandsUp to CTaskSimpleUseAtm stay casts, though AnimManager.h names them (Android's
-// ANIM_STD_HANDSUP, CHAT, IDLE_HBHB, XPRESS_SCRATCH, ATM): each cast in a header inline is a front-end symbol that a
-// name isn't, and Camera.cpp's CCam::Process_DW_HeliChaseCam (51a740) takes only one fewer with AnimManager.h's and
-// AESoundManager.h's last additions
-// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
 class CTaskSimpleCower : public CTaskSimpleRunAnim
 {
 public:
@@ -365,7 +360,7 @@ class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim
 {
 public:
     CTaskSimpleHandsUp(const int iDuration)
-        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)142, 4.0f, -4.0f, iDuration,
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_HANDSUP, 4.0f, -4.0f, iDuration,
                                   CTaskTypes::TASK_SIMPLE_HANDS_UP, "HandsUp", false)
     {
     }
@@ -377,7 +372,7 @@ class CTaskSimpleChat : public CTaskSimpleRunTimedAnim
 {
 public:
     CTaskSimpleChat(const int iDuration)
-        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)12, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT,
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_CHAT, 4.0f, -4.0f, iDuration, CTaskTypes::TASK_SIMPLE_CHAT,
                                   "Chat", false)
     {
     }
@@ -389,7 +384,7 @@ class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim
 {
 public:
     CTaskSimpleLookAbout(const int iDuration)
-        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, (AnimationId)9, 4.0f, -4.0f, iDuration,
+        : CTaskSimpleRunTimedAnim(ANIM_STD_PED, ANIM_STD_IDLE_HBHB, 4.0f, -4.0f, iDuration,
                                   CTaskTypes::TASK_SIMPLE_LOOK_ABOUT, "LookAbout", false)
     {
     }
@@ -401,8 +396,8 @@ class CTaskSimpleScratchHead : public CTaskSimpleRunAnim
 {
 public:
     CTaskSimpleScratchHead()
-        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)135, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD, "ScratchHead",
-                             false)
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_XPRESS_SCRATCH, 4.0f, CTaskTypes::TASK_SIMPLE_SCRATCH_HEAD,
+                             "ScratchHead", false)
     {
     }
     virtual CTask *Clone() const { return new CTaskSimpleScratchHead(); }
@@ -414,7 +409,7 @@ class CTaskSimpleUseAtm : public CTaskSimpleRunAnim
 {
 public:
     CTaskSimpleUseAtm()
-        : CTaskSimpleRunAnim(ANIM_STD_PED, (AnimationId)151, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false)
+        : CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ATM, 4.0f, CTaskTypes::TASK_SIMPLE_USE_ATM, "UseAtm", false)
     {
     }
     virtual CTask *Clone() const { return new CTaskSimpleUseAtm(); }

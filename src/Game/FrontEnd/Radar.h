@@ -97,6 +97,15 @@ class CEntryExit;
 class CRGBA;
 class CSprite2d;
 
+// ShowRadarTraceWithHeight's blip shapes, where the blip is against the player (the DWARF's anonymous enum,
+// Radar.h:117)
+enum
+{
+    BLIP_HEIGHER_THAN_PLAYER,
+    BLIP_LOWER_THAN_PLAYER,
+    BLIP_LEVEL_TO_PLAYER,
+};
+
 enum eBlipType
 {
     BLIPTYPE_UNUSED,

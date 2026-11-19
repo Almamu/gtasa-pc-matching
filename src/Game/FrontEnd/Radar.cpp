@@ -37,21 +37,8 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
-// Android's Radar.h and zones.h enums, kept in this file, as each unit's count of new symbols decides the count-fragile
-// functions mod 64 (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md).
-// RadarMode in zones.h moved Init_overlay.cpp's cHandlingDataMgr::LoadHandlingData (5bd830; tried for #3410), and
-// the blip shapes (the DWARF's Radar.h:117, 4 symbols) in Radar.h, with this branch's other moves, put 66 new symbols
-// ahead of LoadHandlingData (2 mod 64), where it differs (tried 2026-11-19, #3105)
-
-// ShowRadarTraceWithHeight's blip shapes: where the blip is against the player
-enum
-{
-    BLIP_HEIGHER_THAN_PLAYER,
-    BLIP_LOWER_THAN_PLAYER,
-    BLIP_LEVEL_TO_PLAYER,
-};
-
-// CZoneInfo's RadarMode (Android's zones.h)
+// CZoneInfo's RadarMode (Android's zones.h:40), here and in zones.cpp and gangwars.cpp: in zones.h it moved
+// Init_overlay.cpp's count-fragile cHandlingDataMgr::LoadHandlingData (5bd830; tried for #3410)
 enum
 {
     RADARMODE_OFF,

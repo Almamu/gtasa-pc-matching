@@ -40,10 +40,13 @@ in AssocGroupId moves ControllerConfig and PedGroup" was 39: AssocGroupId had on
 
 **Try:** before moving names into a header, count what the move costs each unit (`il-dump.py` with and without, or the
 move's enumerators plus one per enum and include), find the units it reaches, and pick a set of real moves whose totals
-land in every unit's window; a full build then confirms it. Landed this way (m64, Refs #3105): AnimationId complete
-(+52), AE_SOUND_* in AESoundManager.h, RADAR_AIRSTRIP_* in Radar.h and CTaskSimpleCower's ANIM_STD_HANDSCOWER. That
-leaves the units at 56 (Stats, ControllerConfig, shopping, train, carctrl, EventHandler), 55 (Camera) and 62 (PedGroup,
-Init_overlay) of the maps above, so from here AnimManager.h, AESoundManager.h and Ped.h take 64 more and no other count
-(Stats and PedGroup share no other), Radar.h 1, 2, 3 or 5 (not the blip shapes' 4) and TaskAttack.h 1 or 2 (not
-eFiringTasks' 8, which no set of these moves fits: Init_overlay sees it and PedGroup doesn't, and their windows are too
-narrow for both).
+land in every unit's window, measured on the main you merge with: the windows move whenever another header changes. The
+set above (52 + 4 + 6, one cast) matched on ddbdcb1dd but moved Stats 55a780 and ControllerConfig 52fe10 once main had
+#3426's header additions (a992e6c77). Re-swept on e754aa5c2 (#3434 in too) with AnimationId's 52 in, the extra shifts
+that keep each function were PedGroup 10-15, Camera 0-10, 12 and 57-59, ControllerConfig 1, 3, 5, 7, 9, 11-23, 28-29,
+35-36, 41-59, 61 and 63, Init_overlay all but 35 and 37-49. What landed (m64, Refs #3105, full build matching on
+df6c1b128): AnimationId complete (+52, AnimManager.h), Pad.h's PAD_PHASE_* (the DWARF's Pad.h:35, +13, in place of
+Pad.cpp's two `#define`s; it reaches ControllerConfig and Camera, not PedGroup's 5f8180), Radar.h's blip shapes and
+RADAR_AIRSTRIP_* (+10, PedGroup and Init_overlay) and TaskAnims.h's six names in place of casts (-6, Camera). Without
+Pad.h ControllerConfig moves, and without the casts Camera does. AE_SOUND_* (4) and eFiringTasks (8) found no set on
+either main and keep their local copies.
