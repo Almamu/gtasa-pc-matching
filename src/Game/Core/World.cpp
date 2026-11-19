@@ -3317,8 +3317,7 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
                         if (pVehicle->pDriver)
                         {
                             CPopulation::RemovePed(pVehicle->pDriver);
-                            if (pVehicle->pDriver)
-                                pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                            CLEAR_REFERENCE(pVehicle->pDriver);
                             pVehicle->pDriver = NULL;
                         }
 
@@ -3525,8 +3524,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
                                 if (pVehicle->pDriver)
                                 {
                                     CPopulation::RemovePed(pVehicle->pDriver);
-                                    if (pVehicle->pDriver)
-                                        pVehicle->pDriver->CleanUpOldReference((CEntity **)&pVehicle->pDriver);
+                                    CLEAR_REFERENCE(pVehicle->pDriver);
                                     pVehicle->pDriver = NULL;
                                 }
 

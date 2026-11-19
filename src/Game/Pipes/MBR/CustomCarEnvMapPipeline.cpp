@@ -1623,10 +1623,11 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmConstructorCB(void *object, RwInt32 
 void *CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     CustomEnvMapPipeAtomicData **ppData = (CustomEnvMapPipeAtomicData **)((uint8 *)object + offsetInObject);
+    CustomEnvMapPipeAtomicData *pData = *ppData;
 
-    if (*ppData)
+    if (pData)
     {
-        m_gEnvMapPipeAtmDataPool->Delete(*ppData);
+        m_gEnvMapPipeAtmDataPool->Delete(pData);
         *ppData = NULL;
     }
 
@@ -1666,7 +1667,8 @@ void *CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void *dstObject, c
 
 void *CCustomCarEnvMapPipeline::pluginSpecMatConstructorCB(void *object, int offsetInObject, int sizeInObject)
 {
-    *SPECMAPPIPEDATAPTRPTR(object) = NULL;
+    CustomSpecMapPipeMaterialData **ppExtData = SPECMAPPIPEDATAPTRPTR(object);
+    *ppExtData = NULL;
     return object;
 }
 

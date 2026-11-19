@@ -7,6 +7,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
+#include "../FrontEnd/hud_colour.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (849ec0-849f60, #383)
 #include "../Vehicles/handlingMgr.h"
 #include "replay.h"
@@ -27,10 +28,11 @@ public:
 
 void COnscreenTimerEntry::ProcessForDisplayClock()
 {
-    Int32 TotalSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
+    Int32 TotalSeconds, Minutes, Seconds;
+    TotalSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
 
-    Int32 Minutes = TotalSeconds / 60;
-    Int32 Seconds = TotalSeconds % 60;
+    Minutes = TotalSeconds / 60;
+    Seconds = TotalSeconds % 60;
 
     Minutes = Minutes % 100;
     sprintf(ClockString, "%02d:%02d", Minutes, Seconds);
@@ -216,7 +218,7 @@ void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Ch
         pTempEntry->CounterIndex2 = 0;
         pTempEntry->CounterDisplayMethod = DisplayMethod;
         pTempEntry->bFlashWhenFirstDisplayed = true;
-        pTempEntry->SetColourID(3);
+        pTempEntry->SetColourID(HUD_COLOUR_LIGHTBLUE);
     }
 }
 

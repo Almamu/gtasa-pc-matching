@@ -230,22 +230,19 @@ void CInformGroupEvent::Process()
 {
     if (!m_pPedWhoInformed)
         Flush();
-    else
+    else if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
     {
-        if ((uint32)m_informTime < CTimer::GetTimeInMilliseconds())
+        CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPedWhoInformed);
+        if (pPedGroup)
         {
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(m_pPedWhoInformed);
-            if (pPedGroup)
+            const int iGroupID = CPedGroups::GetGroupId(pPedGroup);
+            if (iGroupID >= 0 && CPedGroups::ms_activeGroups[iGroupID])
             {
-                int iGroupId = CPedGroups::GetGroupId(pPedGroup);
-                if (iGroupId >= 0 && CPedGroups::ms_activeGroups[iGroupId])
-                {
-                    CEventGroupEvent event(m_pPedWhoInformed, m_pEvent->Clone());
-                    pPedGroup->GetGroupIntelligence()->AddEvent(event);
-                }
+                CEventGroupEvent groupEvent(m_pPedWhoInformed, m_pEvent->Clone());
+                pPedGroup->GetGroupIntelligence()->AddEvent(groupEvent);
             }
-            Flush();
         }
+        Flush();
     }
 }
 
@@ -376,7 +373,7 @@ void CEventEditableResponse::ComputeResponseTaskType(CPedGroup *pPedGroup)
         CPed *pPed = pMembership->GetLeader();
         if (pPed && pPed->IsPlayer())
             pPed = NULL;
-        for (int i = 0; !pPed && i < 7; i++)
+        for (int i = 0; !pPed && i < CPedGroupMembership::LEADER; i++)
             pPed = pMembership->GetMember(i);
         if (pPed)
         {
@@ -535,7 +532,8 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
     if (pSource)
     {
         if (pSource->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, 5, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3,
+                                false);
         else
             g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSource, 2000, -1, NULL, true, 0.25f, 500, 3, false);
     }

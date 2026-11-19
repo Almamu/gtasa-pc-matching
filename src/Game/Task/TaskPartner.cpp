@@ -406,7 +406,8 @@ void CTaskComplexPartner::RemoveStreamedAnims()
             m_animsReferenced = false;
             return;
         }
-        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animString));
+        int32 animBlockIndex = CAnimManager::GetAnimationBlockIndex(m_animString);
+        CAnimManager::RemoveAnimBlockRef(animBlockIndex);
         m_animsReferenced = false;
     }
 }

@@ -119,7 +119,7 @@ void CStats::Init()
 {
     Int32 i;
 
-    for (i = 0; i < 82; i++)
+    for (i = 0; i < MAX_FLOAT_STATS; i++)
         StatTypesFloat[i] = 0.0f;
 
     m_byteB794D4 = false;
@@ -318,12 +318,19 @@ void CStats::RegisterBestPosition(Int32 StatIndex, Int32 NewPosition)
         SetStatValue(StatIndex, CMaths::Min(GetStatValue(StatIndex), NewPosition));
 }
 
+// Three of eRadioStations' values (libGTASA's DWARF, RadioStations.h:4; our Audio/RadioStations.h), as defines: this
+// unit doesn't include RadioStations.h, and a define adds no symbol to its count-fragile ConstructStatLine. Android's
+// FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13, as FindMostFavoriteRadioStation's does.
+#define RS_CLASSIC_HIP_HOP 1
+#define RS_OFF 13
+#define NUM_RADIO_STATIONS 14
+
 bool8 CStats::PopulateFavoriteRadioStationList()
 {
     bool8 bStillZero = true;
     Int32 *pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
 
-    for (Int32 i = 0; i < 14; i++)
+    for (Int32 i = 0; i < NUM_RADIO_STATIONS; i++)
     {
         FavoriteRadioStationList[i] = pStationListenTimes[i];
         if (FavoriteRadioStationList[i] != 0)
@@ -346,9 +353,9 @@ Int32 *CStats::GetFullFavoriteRadioStationList()
 Int32 CStats::FindMostFavoriteRadioStation()
 {
     Int32 MaxListenTime = 0;
-    Int32 FavouriteStation = 1;
+    Int32 FavouriteStation = RS_CLASSIC_HIP_HOP;
 
-    for (int i = 1; i < 13; i++)
+    for (int i = RS_CLASSIC_HIP_HOP; i < RS_OFF; i++)
     {
         if (FavoriteRadioStationList[i] > MaxListenTime)
         {
@@ -362,10 +369,10 @@ Int32 CStats::FindMostFavoriteRadioStation()
 
 Int32 CStats::FindLeastFavoriteRadioStation()
 {
-    Int32 MinListenTime = FavoriteRadioStationList[1];
-    Int32 LeastFavouriteStation = 1;
+    Int32 MinListenTime = FavoriteRadioStationList[RS_CLASSIC_HIP_HOP];
+    Int32 LeastFavouriteStation = RS_CLASSIC_HIP_HOP;
 
-    for (int i = 1; i < 13; i++)
+    for (int i = RS_CLASSIC_HIP_HOP; i < RS_OFF; i++)
     {
         if (FavoriteRadioStationList[i] < MinListenTime)
         {

@@ -2159,10 +2159,10 @@ void CPed::SetMoveAnim()
         pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_IDLE, 4.0f);
         break;
     case PEDMOVE_TURN_L:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, (AnimationId)137 /* ANIM_STD_TURN_L */, 16.0f);
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
         break;
     case PEDMOVE_TURN_R:
-        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, (AnimationId)138 /* ANIM_STD_TURN_R */, 16.0f);
+        pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
         break;
     case PEDMOVE_WALK:
         pAnim = CAnimManager::BlendAnimation((RpClump *)m_pRwObject, MotionAnimGroup, ANIM_STD_WALK, 1.0f);
@@ -2720,12 +2720,12 @@ void CPed::CalculateNewVelocity()
                 fRate = CMaths::Pow(PED_SLOPE_RETURN_RATE, CTimer::GetTimeStep());
 
             if (CMaths::Abs(m_ik.GetSlopeAngle()) > 0.01f)
-                m_ik.SetSlopeAngle(fRate * m_ik.GetSlopeAngle());
+                m_ik.SetSlopeAngle(m_ik.GetSlopeAngle() * fRate);
             else
                 m_ik.SetSlopeAngle(0.0f);
 
             if (CMaths::Abs(m_ik.GetSlopeRollAngle()) > 0.02f)
-                m_ik.SetSlopeRollAngle(fRate * m_ik.GetSlopeRollAngle());
+                m_ik.SetSlopeRollAngle(m_ik.GetSlopeRollAngle() * fRate);
             else
                 m_ik.SetSlopeRollAngle(0.0f);
         }
@@ -3988,7 +3988,7 @@ CPed::CPed(uint32 pedType)
     }
 
     m_nWeaponSkill = WEAPONSKILL_STD;
-    m_nExtraMeleeCombo = 4;  // MCOMBO_UNARMED_1 (TaskAttack.h's eMeleeCombo, not declared here yet)
+    m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
     m_nExtraMeleeComboFlags = 0;
 
     GiveWeapon(WEAPONTYPE_UNARMED, 0, true);

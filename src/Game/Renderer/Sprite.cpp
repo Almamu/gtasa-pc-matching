@@ -56,8 +56,8 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
     *pScaleX = recipZ * RsGlobal.screenWidth;
     *pScaleY = recipZ * RsGlobal.screenHeight;
 
-    *pScaleX = *pScaleX / CDraw::GetFOV() * 70.0f;
-    *pScaleY = *pScaleY / CDraw::GetFOV() * 70.0f;
+    *pScaleX *= 70.0f / CDraw::GetFOV();
+    *pScaleY *= 70.0f / CDraw::GetFOV();
 
     return true;
 }
