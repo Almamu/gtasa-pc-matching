@@ -11,6 +11,15 @@ class CEntity;
 class CPed;
 class CVector;
 
+// CCoverPoint::m_Type: what provides the cover. The DWARF's enumerators (an anonymous enum of cover.h)
+enum
+{
+    COVTYPE_NONE,  // a free slot
+    COVTYPE_OBJECT,  // an upright object (CObject::CanBeUsedToTakeCoverBehind)
+    COVTYPE_VEHICLE,  // a parked car that provides cover
+    COVTYPE_POINTONMAP,  // a building's 2d effect: m_Coors, covering towards m_CoverDirection
+};
+
 class CCoverPoint
 {
 public:

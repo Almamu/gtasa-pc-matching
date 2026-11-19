@@ -20,17 +20,6 @@
 #include "../Buildings/Building.h"
 #include "../Control/replay.h"
 
-// CCoverPoint::m_Type: what provides the cover. The enumerators are the DWARF's (an anonymous enum of cover.h; the tag
-// is Android's), kept in this file: Init_overlay.cpp reads cover.h, and an enumerator more there can move its
-// count-fragile LoadHandlingData (5bd830)
-enum eCoverPointType
-{
-    COVTYPE_NONE,  // a free slot
-    COVTYPE_OBJECT,  // an upright object (CObject::CanBeUsedToTakeCoverBehind)
-    COVTYPE_VEHICLE,  // a parked car that provides cover
-    COVTYPE_POINTONMAP,  // a building's 2d effect: m_Coors, covering towards m_CoverDirection
-};
-
 CCoverPoint CCover::m_aPoints[100];
 Int32 CCover::m_NumPoints;
 CPtrListDoubleLink CCover::m_ListOfProcessedBuildings;

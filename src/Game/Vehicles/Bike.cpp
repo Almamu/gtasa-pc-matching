@@ -702,7 +702,8 @@ static const float fTestSkidMult2 = 0.9f;
 // PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst wheel's
 // lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and fTestSkidMult1
 // on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to fAdhesiveLimit
-// itself (FAKEMATCH #2155); Android's `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at
+// itself (backed: libGTASA's location list for fAdhesiveLimit, #2155, untagged in #2777); Android's
+// `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at
 // `sub esp, 12`; the static frames' `!bSkipPhysics` is always true there, but it keeps their CVector operators out of
 // line; the ratio loop counts with a uint16 in a block of its own (an int gets it unrolled). FAKEMATCH #2345: eight
 // unused locals (the original has about that many more numbered symbols: they fix fDotProd's x term and the length;
