@@ -12,6 +12,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../win/osw.h"
 #include <string.h>
+#include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c020-84c0c0, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -76,12 +77,12 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
     CStreaming::SetModelIsDeletable(7);
     CStreaming::SetModelTxdIsDeletable(7);
 
-    CStreaming::SetModelIsDeletable(346);
-    CStreaming::SetModelTxdIsDeletable(346);
-    CStreaming::SetModelIsDeletable(334);
-    CStreaming::SetModelTxdIsDeletable(334);
-    CStreaming::SetModelIsDeletable(345);
-    CStreaming::SetModelTxdIsDeletable(345);
+    CStreaming::SetModelIsDeletable(MODEL_COLT45);
+    CStreaming::SetModelTxdIsDeletable(MODEL_COLT45);
+    CStreaming::SetModelIsDeletable(MODEL_NITESTICK);
+    CStreaming::SetModelTxdIsDeletable(MODEL_NITESTICK);
+    CStreaming::SetModelIsDeletable(MODEL_MISSILE);
+    CStreaming::SetModelTxdIsDeletable(MODEL_MISSILE);
 
     CPed *pPlayer = FindPlayerPed(-1);
     pPlayer->RemoveWeaponAnims(0, -1000.0f);

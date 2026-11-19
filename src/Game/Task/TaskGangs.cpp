@@ -51,6 +51,7 @@
 #include "TaskPartner.h"
 #include "TaskSecondary.h"
 #include "TaskSeekEntity.h"
+#include "../Core/ModelIds.h"
 
 
 static const int PIMP_CHEAT = 90;
@@ -848,8 +849,8 @@ AnimationId CTaskComplexGangLeader::GetDrinkAnim(CPed *pPed)
 {
     switch (pPed->GetModelIndex())
     {
-    case 103:
-    case 105:
+    case MODEL_BALLAS2:
+    case MODEL_FAM1:
         return ANIM_GANG_DRINK_FAT;
     }
     return ANIM_GANG_DRINK;
@@ -859,8 +860,8 @@ AnimationId CTaskComplexGangLeader::GetSmokeAnim(CPed *pPed)
 {
     switch (pPed->GetModelIndex())
     {
-    case 103:
-    case 105:
+    case MODEL_BALLAS2:
+    case MODEL_FAM1:
         return ANIM_GANG_SMOKE_FAT;
     }
     return ANIM_GANG_SMOKE;

@@ -25,6 +25,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/ModelIds.h"
 
 // defined in Pad.cpp
 void LittleTest();
@@ -1145,7 +1146,7 @@ void CEntity::ProcessLightsForEntity()
                 }
 
                 float SizeMult = 1.0f;
-                if (GetModelIndex() == 464)
+                if (GetModelIndex() == MODEL_RCBARON)
                 {
                     ColourMult *= 1.9f;
                     SizeMult = 2.0f;

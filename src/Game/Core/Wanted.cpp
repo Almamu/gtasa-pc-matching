@@ -18,6 +18,7 @@
 #include "../Renderer/weather.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "ModelIds.h"
 
 eWantedLevel CWanted::MaximumWantedLevel = WANTED_LEVEL6;
 int32 CWanted::nMaximumWantedLevel = 9200;
@@ -460,7 +461,7 @@ Int32 CWanted::WorkOutPolicePresence(CVector Coors, float Radius)
         pVehicle = Vpool.GetSlot(i);
         if (pVehicle)
         {
-            if ((pVehicle->GetIsLawEnforcer() || pVehicle->GetModelIndex() == 497) &&
+            if ((pVehicle->GetIsLawEnforcer() || pVehicle->GetModelIndex() == MODEL_POLMAV) &&
                 pVehicle != FindPlayerVehicle(-1, false) && pVehicle->GetStatus() != STATUS_ABANDONED &&
                 pVehicle->GetStatus() != STATUS_WRECKED)
             {

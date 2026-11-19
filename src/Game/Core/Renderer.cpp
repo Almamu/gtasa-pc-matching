@@ -35,6 +35,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "ModelIds.h"
 
 // FAKEMATCH (#2103): Android declares both in VisibilityPlugins.h without a body, and this file
 // emits PC's copies (5531a0, 5531b0); the bodies are here, behind the declarations, as in-class bodies cost more header
@@ -877,15 +878,15 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
                     {
                         if (lastCam == LOOKING_FORWARD)
                             return ENTITY_OFFSCREEN;
-                        if (pEntity->GetModelIndex() == 432 || pEntity->GetModelIndex() == 437 ||
+                        if (pEntity->GetModelIndex() == MODEL_RHINO || pEntity->GetModelIndex() == MODEL_COACH ||
                             TheCamera.m_bInATunnelAndABigVehicle)
                             return ENTITY_OFFSCREEN;
                         if (lastCam == LOOKING_BEHIND &&
                             (((CVehicle *)pEntity)->pHandling->mFlags & MF_NO_1STPERSON_LOOKBEHIND))
                             return ENTITY_OFFSCREEN;
                         if (lastCam != LOOKING_BEHIND || ((CVehicle *)pEntity)->GetBaseVehicleType() != VEHICLE_TYPE_BOAT ||
-                            pEntity->GetModelIndex() == 453 || pEntity->GetModelIndex() == 454 ||
-                            pEntity->GetModelIndex() == 430 || pEntity->GetModelIndex() == 460)
+                            pEntity->GetModelIndex() == MODEL_REEFER || pEntity->GetModelIndex() == MODEL_TROPIC ||
+                            pEntity->GetModelIndex() == MODEL_PREDATOR || pEntity->GetModelIndex() == MODEL_SKIMMER)
                         {
                             m_pFirstPersonVehicle = pEntity;
                             return ENTITY_OFFSCREEN;

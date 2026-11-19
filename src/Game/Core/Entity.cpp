@@ -43,6 +43,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Buildings/Building.h"
 #include "Dummy.h"
+#include "ModelIds.h"
 
 // RenderWare's UV animation plugin
 bool IsBuildingPointerValid(CBuilding *pBuilding);
@@ -172,8 +173,8 @@ bool CEntity::HasPreRenderEffects()
         return true;
 
     if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE ||
-        m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE || m_nModelIndex == 345 ||
-        m_nModelIndex == 342 || m_nModelIndex == 344 || m_nModelIndex == MI_BEACHBALL ||
+        m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE || m_nModelIndex == MODEL_MISSILE ||
+        m_nModelIndex == MODEL_GRENADE || m_nModelIndex == MODEL_MOLOTOV || m_nModelIndex == MI_BEACHBALL ||
         m_nModelIndex == miMagnocrane5SFS || m_nModelIndex == MI_WRECKING_BALL || m_nModelIndex == MI_CRANE_MAGNET ||
         m_nModelIndex == MI_MINI_MAGNET || m_nModelIndex == MI_CRANE_HARNESS || m_nModelIndex == miBonyrdwindsock ||
         m_nModelIndex == MI_FLARE || CGlass::IsObjectGlass(this) ||
@@ -918,7 +919,7 @@ void CEntity::PreRender()
                 UpdateRwFrame();
             }
         }
-        else if (m_nModelIndex == 345)  // the missile
+        else if (m_nModelIndex == MODEL_MISSILE)  // the missile
         {
             // PC only: nothing during a replay's playback
             if (CReplay::Mode != 1)
@@ -962,7 +963,7 @@ void CEntity::PreRender()
         }
         else
         {
-            if (m_nModelIndex == 342)  // the grenade
+            if (m_nModelIndex == MODEL_GRENADE)  // the grenade
             {
                 CVector PointLeft, PointRight;
                 PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
@@ -970,7 +971,7 @@ void CEntity::PreRender()
                 if (((CPhysical *)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                     CMotionBlurStreaks::RegisterStreak((int32)this, 100, 100, 100, 255, PointLeft, PointRight);
             }
-            else if (m_nModelIndex == 344)  // the molotov
+            else if (m_nModelIndex == MODEL_MOLOTOV)  // the molotov
             {
                 CVector PointLeft, PointRight;
                 PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;

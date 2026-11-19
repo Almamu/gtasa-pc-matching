@@ -27,6 +27,7 @@
 #include "../Vehicles/Bmx.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
+#include "../Core/ModelIds.h"
 
 class CReplay
 {
@@ -956,7 +957,7 @@ float CAEVehicleAudioEntity::GetVolumeForDummyIdle(float fRatio, float fFadeRati
     float fRatioRanged;
     float fFadeLinearVolume;
 
-    if (m_pGameEntity->GetModelIndex() == 457)
+    if (m_pGameEntity->GetModelIndex() == MODEL_CADDY)
     {
         return AE_DUMMY_IDLE_MIN_VOL - 30.0f;
     }
@@ -999,7 +1000,7 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyIdle(float fRatio, float fFadeR
     float fFadeFreq;
     float fRatioRanged;
 
-    if (m_pGameEntity->GetModelIndex() == 457)
+    if (m_pGameEntity->GetModelIndex() == MODEL_CADDY)
     {
         return 1.0f;
     }
@@ -1401,7 +1402,7 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int1
         Vol = AE_PLAYER_REV_BASE_VOL + vp.fRealRevsRatio * AE_PLAYER_REV_VOL_RANGE;
         break;
     case AE_SOUND_CAR_ID:
-        if (vp.pVehicle->GetModelIndex() == 457)
+        if (vp.pVehicle->GetModelIndex() == MODEL_CADDY)
         {
             Vol = AE_PLAYER_ID_BASE_VOL - 30.0f;
         }
@@ -1689,7 +1690,7 @@ void CAEVehicleAudioEntity::GetSirenState(Bool8 *pbSirenOn, Bool8 *pbFastSirenOn
                 return;
             }
 
-            if (VehicleParams.pVehicle->m_cHorn && VehicleParams.pVehicle->GetModelIndex() != 423)
+            if (VehicleParams.pVehicle->m_cHorn && VehicleParams.pVehicle->GetModelIndex() != MODEL_MRWHOOP)
             {
                 *pbFastSirenOn = TRUE;
             }
@@ -2284,16 +2285,16 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
 
     switch (pVehicle->GetModelIndex())
     {
-    case 448:
-    case 457:
-    case 462:
-    case 485:
-    case 530:
-    case 539:
-    case 571:
-    case 572:
-    case 574:
-    case 583:
+    case MODEL_PIZZABOY:
+    case MODEL_CADDY:
+    case MODEL_FAGGIO:
+    case MODEL_BAGGAGE:
+    case MODEL_FORKLIFT:
+    case MODEL_VORTEX:
+    case MODEL_KART:
+    case MODEL_MOWER:
+    case MODEL_SWEEPER:
+    case MODEL_TUG:
         m_bSingleGear = TRUE;
         break;
     default:
@@ -2568,7 +2569,7 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams &vp, Int
         Freq = AE_PLAYER_ID_BASE_FREQ + GetFreqForIdle(vp.fSpeedRatio) * AE_PLAYER_ID_FREQ_RANGE;
         Freq *= 1.0f + PitchWithHeightAdj;
         Freq *= 1.0f + BikePitchAdj;
-        if (vp.pVehicle->GetModelIndex() == 457)
+        if (vp.pVehicle->GetModelIndex() == MODEL_CADDY)
             Freq = 1.0f;
         break;
     case AE_SOUND_PLAYER_CRZ:
@@ -2748,7 +2749,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     {
     case AE_SPECIAL:
         // the golf cart (model 457) has car wheels
-        if (VehicleParams.pVehicle->GetModelIndex() == 457)
+        if (VehicleParams.pVehicle->GetModelIndex() == MODEL_CADDY)
         {
             for (i = 0; i < MAX_WHEELS; i++)
             {
@@ -2835,10 +2836,10 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParam
     switch (VehicleParams.pVehicle->GetModelIndex())
     {
     // trailers (artict1, artict2, petrotr, artict3) have no transmission
-    case 435:
-    case 450:
-    case 584:
-    case 591:
+    case MODEL_ARTICT1:
+    case MODEL_ARTICT2:
+    case MODEL_PETROTR:
+    case MODEL_ARTICT3:
         bDoRoadNoise = TRUE;
         break;
     default:
@@ -3356,7 +3357,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
         if (m_SirenSoundPtr)
             return;
 
-        if (VehicleParams.pVehicle->GetModelIndex() == 423)  // mrwhoop: the ice cream van's jingle
+        if (VehicleParams.pVehicle->GetModelIndex() == MODEL_MRWHOOP)  // mrwhoop: the ice cream van's jingle
         {
             if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_ICEVAN_P, SND_BANK_SLOT_PLAYER_ENGINE_P))
                 return;
@@ -4005,8 +4006,8 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
 
     // packer, dozer, dumper, cement truck, andromada and forklift
     nModelIndex = pAutomobile->GetModelIndex();
-    if (nModelIndex != 443 && nModelIndex != 486 && nModelIndex != 406 && nModelIndex != 524 && nModelIndex != 592 &&
-        nModelIndex != 530)
+    if (nModelIndex != MODEL_PACKER && nModelIndex != MODEL_DOZER && nModelIndex != MODEL_DUMPER && nModelIndex != MODEL_CEMENT && nModelIndex != MODEL_ANDROM &&
+        nModelIndex != MODEL_FORKLIFT)
         return;
 
     fSpeed =
@@ -4023,7 +4024,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
     nModelIndex = vp.pVehicle->GetModelIndex();
     switch (nModelIndex)
     {
-    case 443:  // packer
+    case MODEL_PACKER:
         nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
         nBankID = SND_BANK_GENRL_VEHICLE_GEN;
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
@@ -4038,7 +4039,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
             fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_PACKER_DOWN_VOLUME;
         }
         break;
-    case 486:  // dozer
+    case MODEL_DOZER:
         nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
         nBankID = SND_BANK_GENRL_VEHICLE_GEN;
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
@@ -4053,7 +4054,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
             fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DOZER_DOWN_VOLUME;
         }
         break;
-    case 406:  // dumper
+    case MODEL_DUMPER:
         nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
         nBankID = SND_BANK_GENRL_VEHICLE_GEN;
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
@@ -4068,7 +4069,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
             fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_DOWN_VOLUME;
         }
         break;
-    case 592:  // andromada
+    case MODEL_ANDROM:  // andromada
         nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
         nBankID = SND_BANK_GENRL_VEHICLE_GEN;
         nSoundID = 15;  // SND_GENRL_VEHICLE_GEN_LIFT_LOOP
@@ -4083,7 +4084,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
             fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_ANDROM_DOWN_VOLUME;
         }
         break;
-    case 530:  // forklift
+    case MODEL_FORKLIFT:
         nSlotID = m_DummySlot;
         nBankID = SND_BANK_GENRL_FORKLIFT_D;
         nSoundID = 2;  // SND_GENRL_FORKLIFT_D_FOR_LIFT
@@ -5120,15 +5121,15 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
 {
     switch (VehicleParams.pVehicle->GetModelIndex())
     {
-    case 465:  // rcraider
-    case 501:  // rcgoblin
+    case MODEL_RCRAIDER:
+    case MODEL_RCGOBLIN:
         ProcessDummyRCHeli(VehicleParams);
         break;
-    case 464:  // rcbaron
+    case MODEL_RCBARON:
         ProcessDummyRCPlane(VehicleParams);
         break;
-    case 441:  // rcbandit
-    case 564:  // rctiger
+    case MODEL_RCBANDIT:
+    case MODEL_RCTIGER:
         // the original reads m_bPlayerDriven here and drops it: a test whose two arms compile the same, merged by
         // cross-jumping after register allocation (merge hoisted); Android calls ProcessDummyRCCar alone
         if (m_bPlayerDriven)
@@ -5136,12 +5137,12 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         else
             ProcessDummyRCCar(VehicleParams);
         break;
-    case 539:  // vortex
+    case MODEL_VORTEX:
         ProcessDummyHovercraft(VehicleParams);
         ProcessRainOnVehicle(VehicleParams);
         ProcessVehicleSirenAlarmHorn(VehicleParams);
         break;
-    case 457:  // caddy
+    case MODEL_CADDY:
         ProcessVehicleRoadNoise(VehicleParams);
         ProcessVehicleSkidding(VehicleParams);
         ProcessVehicleFlatTyre(VehicleParams);
@@ -5155,10 +5156,10 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams &VehicleParams)
         if (VehicleParams.pVehicle->GetStatus() != STATUS_SIMPLE)
             ProcessEngineDamage(VehicleParams);
         break;
-    case 435:  // artict1
-    case 450:  // artict2
-    case 584:  // petrotr
-    case 591:  // artict3
+    case MODEL_ARTICT1:
+    case MODEL_ARTICT2:
+    case MODEL_PETROTR:
+    case MODEL_ARTICT3:
         ProcessVehicleRoadNoise(VehicleParams);
         ProcessRainOnVehicle(VehicleParams);
         break;
@@ -5175,10 +5176,10 @@ void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams &vp)
     switch (vp.pVehicle->GetModelIndex())
     {
     // shamal, hydra, at400, androm
-    case 519:
-    case 520:
-    case 577:
-    case 592:
+    case MODEL_SHAMAL:
+    case MODEL_HYDRA:
+    case MODEL_AT400:
+    case MODEL_ANDROM:
         bIsJet = TRUE;
         break;
     default:
@@ -6131,7 +6132,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
 
     switch (vp.pVehicle->GetModelIndex())
     {
-    case 519:  // shamal
+    case MODEL_SHAMAL:
         fFrontMaxVol = AE_LEARJET_FRONT_MAX_VOL;
         fRearMaxVol = AE_LEARJET_REAR_MAX_VOL;
         fThrustMaxVol = AE_LEARJET_THRUST_MAX_VOL;
@@ -6139,7 +6140,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
         fFadedOutRadius = AM_LEARJET_FAR_FADED_OUT_RADIUS;
         fDistantMaxVol = AE_LEARJET_DISTANT_MAX_VOL;
         break;
-    case 520:  // hydra
+    case MODEL_HYDRA:
         fFrontMaxVol = AE_HARRIER_FRONT_MAX_VOL;
         fRearMaxVol = AE_HARRIER_REAR_MAX_VOL;
         fThrustMaxVol = AE_HARRIER_THRUST_MAX_VOL;
@@ -6147,7 +6148,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
         fFadedOutRadius = AM_HARRIER_FAR_FADED_OUT_RADIUS;
         fDistantMaxVol = AE_HARRIER_DISTANT_MAX_VOL;
         break;
-    case 577:  // at400
+    case MODEL_AT400:
         fFrontMaxVol = AE_JUMBO_FRONT_MAX_VOL;
         fRearMaxVol = AE_JUMBO_REAR_MAX_VOL;
         fThrustMaxVol = AE_JUMBO_THRUST_MAX_VOL;
@@ -6155,7 +6156,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
         fFadedOutRadius = AM_JUMBO_FAR_FADED_OUT_RADIUS;
         fDistantMaxVol = AE_JUMBO_DISTANT_MAX_VOL;
         break;
-    case 592:  // androm
+    case MODEL_ANDROM:
         fFrontMaxVol = AE_ANDROM_FRONT_MAX_VOL;
         fRearMaxVol = AE_ANDROM_REAR_MAX_VOL;
         fThrustMaxVol = AE_ANDROM_THRUST_MAX_VOL;
@@ -6507,7 +6508,7 @@ void CAEVehicleAudioEntity::ProcessVehicle(CPhysical *pObject)
             ProcessNitro(VehicleParams);
         }
         ProcessMovingParts(VehicleParams);
-        if (VehicleParams.pVehicle->GetModelIndex() == 532)
+        if (VehicleParams.pVehicle->GetModelIndex() == MODEL_COMBINE)
         {
             ProcessPlayerCombine(VehicleParams);
         }

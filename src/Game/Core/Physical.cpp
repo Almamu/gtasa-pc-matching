@@ -40,6 +40,7 @@
 #include "../Renderer/glass.h"
 #include "../Effects/fx.h"
 #include "General.h"
+#include "ModelIds.h"
 
 // Android's, from Vector.h. Here rather than there: one more inline in Vector.h swaps the operands of
 // `CTimer::GetTimeInMilliseconds() + AE_PS_CALL_IT_QUITS_GAP` in CAEPoliceScannerAudioEntity::PlayLoadedDialogue (4e7156)
@@ -1830,7 +1831,7 @@ void CPhysical::PositionAttachedEntity()
         ((CBike *)m_pAttachToEntity)->CalculateLeanMatrix();
         sourceMatrix = ((CBike *)m_pAttachToEntity)->m_LeanMatrix;
     }
-    else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == 530 &&
+    else if (GetIsTypeObject() && m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT &&
              ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A])
     {
         sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_A]));
@@ -1878,12 +1879,12 @@ void CPhysical::PositionAttachedEntity()
 
     if (m_pAttachToEntity->GetIsTypeVehicle() && (GetIsTypeObject() || GetIsTypeVehicle()))
     {
-        if (m_pAttachToEntity->GetModelIndex() == 406 || m_pAttachToEntity->GetModelIndex() == 530)
+        if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER || m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
         {
             CAutomobile *pParentCar = (CAutomobile *)m_pAttachToEntity;
             bool bForceDetach = false;
 
-            if (m_pAttachToEntity->GetModelIndex() == 406)
+            if (m_pAttachToEntity->GetModelIndex() == MODEL_DUMPER)
             {
                 if (pParentCar->m_nSuspensionHydraulics != 0 &&
                     pParentCar->m_nSuspensionHydraulics != pParentCar->m_nOldSuspensionHydraulics)
@@ -1892,7 +1893,7 @@ void CPhysical::PositionAttachedEntity()
                          GetDamageEntity()->GetIsTypeBuilding())
                     bForceDetach = true;
             }
-            else if (m_pAttachToEntity->GetModelIndex() == 530)
+            else if (m_pAttachToEntity->GetModelIndex() == MODEL_FORKLIFT)
             {
                 if (pParentCar->m_nSuspensionHydraulics == 0 && pParentCar->m_nOldSuspensionHydraulics != 0)
                     bForceDetach = true;
@@ -1933,7 +1934,7 @@ void CPhysical::PositionAttachedEntity()
             }
         }
     }
-    else if (GetModelIndex() == 363 && m_pAttachToEntity->GetIsTypeObject())
+    else if (GetModelIndex() == MODEL_SATCHEL && m_pAttachToEntity->GetIsTypeObject())
     {
         if (!m_pAttachToEntity->GetUsesCollision())
         {
@@ -3315,7 +3316,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                         else
                                             SetDamagedPieceRecord(fImpulseMagnitudeA, pEntity, aColPoints[i], 1.0f);
 
-                                        if (GetModelIndex() == 441)
+                                        if (GetModelIndex() == MODEL_RCBANDIT)
                                             fAdhesiveLimit *= 0.2f;
                                         else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                                         {
@@ -4153,7 +4154,7 @@ CEntity *CPhysical::AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat
     m_pAttachToEntity->RegisterReference(&m_pAttachToEntity);
 
     CMatrix sourceMatrix(pEnt->GetMatrix());
-    if (GetIsTypeObject() && pEnt->GetModelIndex() == 530 && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
+    if (GetIsTypeObject() && pEnt->GetModelIndex() == MODEL_FORKLIFT && ((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A])
         sourceMatrix.UpdateMatrix(RwFrameGetLTM(((CAutomobile *)pEnt)->m_aCarNodes[CAR_MISC_A]));
 
     if (pVecPos)

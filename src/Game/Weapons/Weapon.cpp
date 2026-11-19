@@ -61,6 +61,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Core/ModelIds.h"
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -1139,7 +1140,7 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
 
             vecShotVector -= vecShotOrigin;
             vecShotVector.Normalise();
-            if (pEntity->GetModelIndex() == 447 || pEntity->GetModelIndex() == 469 || pEntity->GetModelIndex() == 564)
+            if (pEntity->GetModelIndex() == MODEL_SEASPAR || pEntity->GetModelIndex() == MODEL_SPARROW || pEntity->GetModelIndex() == MODEL_RCTIGER)
                 fHunterGunAccuracy = 0.1f;
             else
                 fHunterGunAccuracy = 0.3f;
