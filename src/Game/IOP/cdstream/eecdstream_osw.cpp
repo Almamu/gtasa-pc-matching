@@ -175,7 +175,8 @@ int GetFirstInQueue(Queue *pQ)
 }
 
 // not in Android's source: the last value queued
-int sub_406520(Queue *pQ)
+// real name unknown: named from what it does, after Android's GetFirstInQueue (was sub_406520)
+int GetLastInQueue(Queue *pQ)
 {
     int i;
 

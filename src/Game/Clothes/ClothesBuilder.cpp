@@ -94,7 +94,7 @@ void CClothesBuilder::RequestGeometry(int32 index, uint32 key)
 }
 
 // not in Android: requests a clothes texture into the next of the four special txd slots
-int32 CClothesBuilder::sub_5a4220(uint32 key)
+int32 CClothesBuilder::RequestTexture(uint32 key)
 {
     uint32 posn, size;
     int32 txd = CTxdStore::GetSpecialTxdSlot(n);
@@ -1249,7 +1249,7 @@ RwTexture *CClothesBuilder::PutOnClothes(RwTexture *pDest, int32 txd, uint32 nex
         CStreaming::LoadAllRequestedModels(true);
         if (nextKey)
         {
-            *pNextTxd = sub_5a4220(nextKey);
+            *pNextTxd = RequestTexture(nextKey);
             CStreaming::LoadRequestedModels();
         }
         else
@@ -1266,7 +1266,7 @@ RwTexture *CClothesBuilder::PutOnClothes(RwTexture *pDest, int32 txd, uint32 nex
 
     if (nextKey)
     {
-        *pNextTxd = sub_5a4220(nextKey);
+        *pNextTxd = RequestTexture(nextKey);
         CStreaming::LoadRequestedModels();
     }
     else
@@ -1289,7 +1289,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     int32 txd;
     int32 i;
 
-    txd = sub_5a4220(pTextureKeys[CLOTHES_TEX_TATTOOS1]);
+    txd = RequestTexture(pTextureKeys[CLOTHES_TEX_TATTOOS1]);
     CStreaming::LoadRequestedModels();
     for (i = CLOTHES_TEX_TATTOOS1; i <= CLOTHES_TEX_TATTOOS9; i++)
     {
@@ -1316,7 +1316,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
 
     // torso
     CStreaming::LoadAllRequestedModels(true);
-    txd10 = sub_5a4220(pTextureKeys[CLOTHES_TEX_SHIRT]);
+    txd10 = RequestTexture(pTextureKeys[CLOTHES_TEX_SHIRT]);
     CStreaming::LoadRequestedModels();
     pTxd = CTxdStore::GetTxd(txd18);
     RwTexture *pNormal = RwTexDictionaryFindNamedTexture(pTxd, torsoTex);
@@ -1337,7 +1337,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
 
     // legs
     CStreaming::LoadAllRequestedModels(true);
-    txd10 = sub_5a4220(pTextureKeys[CLOTHES_TEX_TROUSERS]);
+    txd10 = RequestTexture(pTextureKeys[CLOTHES_TEX_TROUSERS]);
     CStreaming::LoadRequestedModels();
     pTxd = CTxdStore::GetTxd(legsTxdIndex);
     pNormal = RwTexDictionaryFindNamedTexture(pTxd, legsTex);
@@ -1355,8 +1355,8 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
 
     // face
     CStreaming::LoadAllRequestedModels(true);
-    feetTxdIndex = pTextureKeys[CLOTHES_TEX_SHOES] ? sub_5a4220(pTextureKeys[CLOTHES_TEX_SHOES])
-                                                   : sub_5a4220(CKeyGen::GetUppercaseKey(feetTxdName));
+    feetTxdIndex = pTextureKeys[CLOTHES_TEX_SHOES] ? RequestTexture(pTextureKeys[CLOTHES_TEX_SHOES])
+                                                   : RequestTexture(CKeyGen::GetUppercaseKey(feetTxdName));
     CStreaming::LoadRequestedModels();
     pTxd = CTxdStore::GetTxd(faceTxdIndex);
     pNormal = RwTexDictionaryFindNamedTexture(pTxd, faceTex);

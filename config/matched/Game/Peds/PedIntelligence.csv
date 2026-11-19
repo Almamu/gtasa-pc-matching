@@ -40,7 +40,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 5feb70,src/Game/Peds/PedIntelligence.cpp,??0CSexyPedScanner@@QAE@XZ,matching,16,90,,,,
 5feb80,src/Game/Peds/PedIntelligence.cpp,??1CSexyPedScanner@@QAE@XZ,matching,16,90,,,,
 5feb90,src/Game/Peds/PedIntelligence.cpp,?GetTimer@CSexyPedScanner@@QAEPAVCTaskTimer@@XZ,matching,16,90,,,,
-5feba0,src/Game/Peds/PedIntelligence.cpp,?sub_5FEBA0@@YG_NH@Z,matching,16,90,,,,
+5feba0,src/Game/Peds/PedIntelligence.cpp,?PedIntelligenceReturnFalse@@YG_NH@Z,matching,16,90,,,,
 5febb0,src/Game/Peds/PedIntelligence.cpp,??0CNearbyFireScanner@@QAE@XZ,matching,16,90,,,,
 5febc0,src/Game/Peds/PedIntelligence.cpp,??1CNearbyFireScanner@@QAE@XZ,matching,16,90,,,,
 5febd0,src/Game/Peds/PedIntelligence.cpp,?GetTimer@CNearbyFireScanner@@QAEPAVCTaskTimer@@XZ,matching,16,90,,,,

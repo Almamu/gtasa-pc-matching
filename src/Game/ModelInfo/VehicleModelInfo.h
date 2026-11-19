@@ -100,7 +100,8 @@ enum VehiclePartPosn
 
 class CVehicle;
 
-void sub_4c9360(const char *pName, int32 txdIndex);
+// real name unknown: named from what it does: a txd named after a vehicle with digits is one of its remaps (was sub_4c9360)
+void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
 
 class CVehicleModelInfo : public CClumpModelInfo
 {

@@ -1215,11 +1215,11 @@ void CVehicleModelInfo::LoadEnvironmentMaps()
 
 static RwFrame *pMatFxIdentityFrame;
 static float fEnvMapCoefficient = 0.25f;
-static bool unk_b4e6bc;
+static bool initialised;
 
 void CVehicleModelInfo::ShutdownEnvironmentMaps()
 {
-    unk_b4e6bc = false;
+    initialised = false;
 
     RwTextureDestroy(gpWhiteTexture);
     gpWhiteTexture = NULL;
@@ -1360,7 +1360,8 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 // returns false, as its out-of-line copy compares the texture, colour and pipeline, loads the specular term and gives
 // false either way. So the search loop is left with no body (add ecx, 4; dec eax; jne) and every material is appended,
 // as Android's comment on AddUniqueMaterialToList says
-static bool sub_4C8B00(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
+// real name unknown: named from what it does: AddUniqueMaterialToList's comparison (was sub_4C8B00)
+static bool AreMaterialsEqual(RpMaterial *pMaterial1, RpMaterial *pMaterial2)
 {
     // Android's if has an empty body, which cl drops, comparison and all, before inlining. The original's last
     // compare ends in a bare `fnstsw ax`: its jump went only once the cross-jumper merged this `return false` into the
@@ -1378,7 +1379,7 @@ static int32 AddUniqueMaterialToList(RpMaterialList *pMatList, RpMaterial *pMat)
 {
     for (int32 i = 0; i < pMatList->numMaterials; i++)
     {
-        if (sub_4C8B00(pMatList->materials[i], pMat))
+        if (AreMaterialsEqual(pMatList->materials[i], pMat))
             return i;
     }
 
@@ -1458,7 +1459,7 @@ RpAtomic *CVehicleModelInfo::SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pDa
 }
 
 // Takes a txd's name and slot: a txd named after a vehicle with digits on the end is one of its remaps. LoadCdDirectory calls it.
-void sub_4c9360(const char *pName, int32 txdIndex)
+void AddVehicleRemapTxd(const char *pName, int32 txdIndex)
 {
     char modelName[24];
     int32 length = strlen(pName);

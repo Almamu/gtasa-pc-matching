@@ -20,7 +20,8 @@ class CClothesBuilder
 public:
     static void LoadCdDirectory();
     static void RequestGeometry(int32 index, uint32 key);
-    static int32 sub_5a4220(uint32 key);
+    // real name unknown: named from what it does, after RequestGeometry: a clothes texture into the next special txd slot (was sub_5a4220)
+    static int32 RequestTexture(uint32 key);
     static void PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool bCutscene);
     static void ReleaseGeometry(int32 num);
     static void StoreBoneArray(RpClump *pClump, int32 num);

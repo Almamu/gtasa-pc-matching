@@ -6864,7 +6864,8 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
     return false;
 }
 
-extern uint16 unk_8d2e90;  // 250: FireGun's gun flash duration, not in Android
+// real name unknown: named from its use in CTaskSimpleGangDriveBy::FireGun (was unk_8d2e90)
+extern uint16 nDriveByGunFlashDuration;  // 250: FireGun's gun flash duration, not in Android
 
 void CTaskSimpleGangDriveBy::FireGun(CPed *pPed)
 {
@@ -6961,7 +6962,7 @@ void CTaskSimpleGangDriveBy::FireGun(CPed *pPed)
     }
     else
         pPed->GetWeapon()->Fire(pPed, &vec, &vec, m_pTargetEntity, NULL, &vecOffset);
-    pPed->DoGunFlash(unk_8d2e90, false);
+    pPed->DoGunFlash(nDriveByGunFlashDuration, false);
 }
 
 void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)

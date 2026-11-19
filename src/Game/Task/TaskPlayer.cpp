@@ -380,8 +380,6 @@ bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEven
 // Android's DEGTORAD (its PedIK.cpp and TaskJumpFall.cpp define it so): libGTASA has ProcessSwimAnims' dive-angle
 // conversion at one column, a macro's
 #define DEGTORAD(x) ((x) * PI / 180.0f)
-// Android's CWeapon::ms_fExtinguisherAimAngle
-extern "C" float unk_8d610c;
 
 // .data: Android's is a local of ProcessPlayerWeapon, set to true
 static bool FORCE_CROUCH_RELOAD_ANIMS = true;
@@ -634,7 +632,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 if (!pPad->GetTarget())
                 {
                     if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_EXTINGUISHER)
-                        pPlayerPed->GetPlayerData()->m_fLookPitch = -unk_8d610c;
+                        pPlayerPed->GetPlayerData()->m_fLookPitch = -CWeapon::ms_fExtinguisherAimAngle;
                     else
                         pPlayerPed->GetPlayerData()->m_fLookPitch = 0.0f;
                 }
@@ -1274,7 +1272,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
 }
 
 // .data: PC's blend delta for standing up, where Android has 4.0f
-static float unk_8d2ff0 = 4.0f;
+// real name unknown: named from its use in CTaskSimplePlayerOnFoot::PlayerControlDucked (was unk_8d2ff0)
+static float fStandUpBlendDelta = 4.0f;
 
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
 {
@@ -1307,7 +1306,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             if (moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
-                                                     ANIM_STD_WEAPON_FWD, unk_8d2ff0);
+                                                     ANIM_STD_WEAPON_FWD, fStandUpBlendDelta);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
                 CVector2D vecTempGunMove(1.0f, 0.0f);
@@ -1319,7 +1318,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             if (pPad->GetSprint() && moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
-                                                     ANIM_STD_RUN, unk_8d2ff0);
+                                                     ANIM_STD_RUN, fStandUpBlendDelta);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_RUN;
@@ -1328,7 +1327,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
             else if (moveBlendRatio > 0.5f)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
-                                                     ANIM_STD_WALK, unk_8d2ff0);
+                                                     ANIM_STD_WALK, fStandUpBlendDelta);
                 pAnim->SetFlag(ASSOC_RUNNING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_WALK;
@@ -2111,7 +2110,8 @@ static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
 // Android's is 0.0075f
 static const float SWIM_UWATER_FLOAT_UP = 0.01f;
 // not in Android: the base of PC's water resistance
-static const float unk_8708d0 = 0.9f;
+// real name unknown: named from its use in CTaskSimpleSwim::ProcessSwimmingResistance (was unk_8708d0)
+static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
 static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;
 static const float SWIM_BUOYANCY_BOB_RATE = 0.02f;
 static const float SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE = 0.3f;
@@ -2176,7 +2176,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
     }
 
     // PC's water resistance, where Android sets the speed
-    float fResistance = CMaths::Pow(unk_8708d0, CTimer::GetTimeStep());
+    float fResistance = CMaths::Pow(SWIM_WATER_RESISTANCE_BASE, CTimer::GetTimeStep());
     pPed->m_vecMoveSpeed = fResistance * pPed->m_vecMoveSpeed + (1.0f - fResistance) * vecNewSpeed;
     CVector vecNewPos = pPed->GetPosition() + pPed->m_vecMoveSpeed * CTimer::GetTimeStep();
     float fWaterZPos = 0.0f;

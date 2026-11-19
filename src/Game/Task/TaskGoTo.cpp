@@ -3545,7 +3545,8 @@ const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
 const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
 // A copy of CTaskSimpleGoTo::ms_fTargetRadius, set by its own dynamic initialiser (852860), that nothing else reads: its name
 // is unknown
-float unk_c18db4 = CTaskSimpleGoTo::ms_fTargetRadius;
+// real name unknown: a copy of CTaskSimpleGoTo::ms_fTargetRadius that nothing reads (was unk_c18db4)
+float fTargetRadiusCopy = CTaskSimpleGoTo::ms_fTargetRadius;
 CPatrolRoute CTaskComplexFollowPatrolRoute::ms_patrolRoute;
 
 CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
@@ -3817,9 +3818,9 @@ const AnimationId ANIM_STD_OPENDOOR = (AnimationId)153;
 
 // the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
 // lets CreateFirstSubTask's m_target1 stores wait for the second target (the original's order and shared tail)
-static float unk_8d2ee0 = 0.75f;
-static float unk_8d2ee4 = -0.5f;
-static float unk_8d2ee8 = 2.0f;
+static float offsetFromDoorHinge = 0.75f;
+static float offsetBeforeOpen = -0.5f;
+static float offsetGoingIn = 2.0f;
 
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
     : m_pDoor(pDoor),
@@ -3885,16 +3886,16 @@ CTask *CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed *pPed)
         CVector right = m_pDoor->GetMatrix().GetRight();
         CVector forward = m_pDoor->GetMatrix().GetForward();
         bool bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
-        posn += right * unk_8d2ee0;
+        posn += right * offsetFromDoorHinge;
         if (bGoingIn)
         {
-            m_target1 = posn + forward * unk_8d2ee4;
-            m_target2 = posn + forward * unk_8d2ee8;
+            m_target1 = posn + forward * offsetBeforeOpen;
+            m_target2 = posn + forward * offsetGoingIn;
         }
         else
         {
-            m_target1 = posn - forward * unk_8d2ee4;
-            m_target2 = posn - forward * unk_8d2ee8;
+            m_target1 = posn - forward * offsetBeforeOpen;
+            m_target2 = posn - forward * offsetGoingIn;
         }
 
         if (m_pDoor->m_nPhysicalFlags.bInfiniteMassFixed)

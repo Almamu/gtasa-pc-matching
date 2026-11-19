@@ -263,7 +263,7 @@ bool CPed::UseGroundColModel()
 
 // PC only: nothing calls it, and Android has nothing between UseGroundColModel and CanSetPedState, so no name. True for
 // a state up to PED_STATES_NO_AI that isn't one of these six
-bool CPed::sub_5DF000()
+bool CPed::IsPedStateFreeForAI()
 {
     if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK ||
         m_nPedState == PED_FIGHT || m_nPedState == PED_EVADE_STEP || m_nPedState == PED_SNIPER_MODE ||
@@ -479,8 +479,9 @@ float CPed::GetBikeRidingSkill()
     return fBikeSkill;
 }
 
-// PC only, in this file's .data after aStdBonePosisions: halves the shoulders' x rotation while set. No name known
-static bool unk_8d21e0 = true;
+// PC only, in this file's .data after aStdBonePosisions: halves the shoulders' x rotation while set
+// real name unknown: named from its use in CPed::ShoulderBoneRotation (was unk_8d21e0)
+static bool bHalveShoulderRotation = true;
 
 void CPed::ShoulderBoneRotation(RpClump *pClump)
 {
@@ -507,7 +508,7 @@ void CPed::ShoulderBoneRotation(RpClump *pClump)
     mat = invPedMat * mat;
     mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
 
-    if (unk_8d21e0)
+    if (bHalveShoulderRotation)
         rx *= 0.5f;
 
     mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
@@ -530,7 +531,7 @@ void CPed::ShoulderBoneRotation(RpClump *pClump)
     mat = invPedMat * mat;
     mat.ConvertToEulerAngles(rx, ry, rz, rotationOrder);
 
-    if (unk_8d21e0)
+    if (bHalveShoulderRotation)
         rx *= 0.5f;
 
     mat.ConvertFromEulerAngles(rx, ry, rz, rotationOrder);
@@ -4282,12 +4283,16 @@ void CPed::PlayFootSteps()
     }
 }
 
-// PC's own tweak values, in this file's .data after m_sGunFlashBlendOutRate (Android has the literals): no names known
-static float unk_8d1378 = 0.2f;
-static float unk_8d137c = 0.1f;
-static float unk_8d1380 = 0.2f;
+// PC's own tweak values, in this file's .data after m_sGunFlashBlendOutRate (Android has the literals)
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1378)
+static float fWindScaleNeck = 0.2f;
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d137c)
+static float fWindScaleClavicles = 0.1f;
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d1380)
+static float fWindScaleUpperArms = 0.2f;
 // and after aStdBonePosisions
-static float unk_8d21f0 = 5.0f;
+// real name unknown: named from its use in CPed::PreRenderAfterTest (was unk_8d21f0)
+static float fWobbleAngleMult = 5.0f;
 
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance (Android's bVisibleForCamera and three
@@ -4472,17 +4477,17 @@ void CPed::PreRenderAfterTest()
             fForwardSpeed = CMaths::Abs(fWindMod - 1.0f);
 
         RwV3d vecScale;
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1378, 1.0f + fForwardSpeed * unk_8d1378);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleNeck, 1.0f + fForwardSpeed * fWindScaleNeck);
 
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_NECK);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
 
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d137c, 1.0f + fForwardSpeed * unk_8d137c);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleClavicles, 1.0f + fForwardSpeed * fWindScaleClavicles);
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_CLAVICLE);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
@@ -4498,9 +4503,9 @@ void CPed::PreRenderAfterTest()
             RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
         }
 
-        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
-        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
-        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * unk_8d1380, 1.0f + fForwardSpeed * unk_8d1380);
+        vecScale.x = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
+        vecScale.y = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
+        vecScale.z = CGeneral::GetRandomNumberInRange(1.0f - fForwardSpeed * fWindScaleUpperArms, 1.0f + fForwardSpeed * fWindScaleUpperArms);
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_UPPERARM);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
@@ -4535,7 +4540,7 @@ void CPed::PreRenderAfterTest()
 
     if (m_wobble > 0.0f)
     {
-        angleWobble = CMaths::Sin(m_wobble) * -unk_8d21f0;
+        angleWobble = CMaths::Sin(m_wobble) * -fWobbleAngleMult;
         m_wobble -= m_wobbleSpeed * CTimer::GetTimeStep();
 
         if (!IsPlayer())
