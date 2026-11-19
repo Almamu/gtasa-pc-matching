@@ -2993,7 +2993,10 @@ include, or an accept above them in their file, can flip them. The known ones ar
 - ControllerConfig.cpp's `GetControllerSettingTextKeyBoard` (52fe10);
 - Init_overlay.cpp's `cHandlingDataMgr::LoadHandlingData` (5bd830);
 - PedGroup.cpp's `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (5f8180);
-- Camera.cpp's `ProcessArrestCamOne`, `Process_DW_HeliChaseCam` and `Process_DW_CamManCam` (518500, 51a740, 51b120);
+- Camera.cpp's `ProcessArrestCamOne`, `Process_DW_HeliChaseCam`, `Process_DW_CamManCam` and `Process_DW_BirdyCam`
+  (518500, 51a740, 51b120, 51b850);
+- the audio units' `CAEPedSpeechAudioEntity::LoadAndPlaySpeech` (4e4840) and
+  `CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue` and `PlayLoadedDialogue` (4e6c30, 4e6f60);
 - EventHandler.cpp's `CEventHandler::ComputePotentialPedCollideResponse` (4c2610, #1157);
 - shopping.cpp's `CShopping::LoadStats` (49b6a0);
 - train.cpp's `CTrain::AddNearbyPedAsRandomPassenger` (6f8170);
@@ -3004,6 +3007,14 @@ Their windows on 2026-11-19 are in
 
 What's been learnt about keeping them:
 
+- **What the number is** ([11-19-1947](symptoms/2026-11-19-1947-the-count-is-c1xxs-symbol-serial-a-pch-keeps-it-and-androids-headers-cant-give-the-originals.md)):
+  it's C1XX's symbol serial, one counter per unit. Every type, member, implicit special member, parameter, enumerator,
+  typedef, literal and newly included file takes the next value. An empty class is 7, a body-less member 1 plus its
+  parameters, and an in-class getter 3. A re-included header, a macro and a comment cost 0. A precompiled header
+  stores the counter and `/Yu` goes on from it, so a PCH numbers exactly as including its headers there would. No
+  global setting detaches a unit from its headers. libGTASA's DWARF differs from ours mostly by mobile additions, so
+  it can't give the original's totals either. Windows can be hit, not derived. `tools/count-windows.py` maps every
+  fragile function's window in one run, and `--reads HEADER` lists the fragile units a header can move.
 - Read the symbol's number with `il-dump.py` before looking for anything else: most flips were a known symbol moved a
   few places, not a new crossing ([11-13-0230](symptoms/2026-11-13-0230-process-dw-helichasecam-follows-ghcms-symbol-number.md)). A function's statics are numbered where its body is, so
   every accept above a pinned `extern` moves it; pin such declarations ahead of every function with statics and every
