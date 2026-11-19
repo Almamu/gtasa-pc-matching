@@ -33,8 +33,8 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"
 
-CNodeAddress CRoadBlocks::RoadBlockNodes[325];
-CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[16];
+CNodeAddress CRoadBlocks::RoadBlockNodes[MAXNUMROADBLOCKS];
+CScriptRoadBlock CRoadBlocks::aScriptRoadBlocks[MAXNUMSCRIPTROADBLOCKS];
 
 // Equivalent: The same instructions, but for the unrolled loop's first test: the original has the long form of je (0f 84) for a target
 // that's in reach of the short one, 4 bytes more. A for with a break and an early return for C == 16 give the same je
@@ -42,12 +42,12 @@ void CRoadBlocks::RegisterScriptRoadBlock(CVector ArgCoors1, CVector ArgCoors2, 
 {
     Int32 C = 0;
 
-    while (C < 16 && aScriptRoadBlocks[C].bActive)
+    while (C < MAXNUMSCRIPTROADBLOCKS && aScriptRoadBlocks[C].bActive)
     {
         C++;
     }
 
-    if (C < 16)
+    if (C < MAXNUMSCRIPTROADBLOCKS)
     {
         aScriptRoadBlocks[C].bActive = true;
         aScriptRoadBlocks[C].bSafeToCreate = true;
@@ -64,7 +64,7 @@ void CRoadBlocks::Init()
 
     bGenerateDynamicRoadBlocks = false;
 
-    for (R = 0; R < 325; R++)
+    for (R = 0; R < MAXNUMROADBLOCKS; R++)
     {
         InOrOut[R] = true;
     }
@@ -72,7 +72,7 @@ void CRoadBlocks::Init()
     int32 FileID = CFileMgr::OpenFile("data\\paths\\roadblox.dat", "rb");
 
     CFileMgr::Read(FileID, (char *)&NumRoadBlocks, 4);
-    CFileMgr::Read(FileID, (char *)RoadBlockNodes, 325 * 4);
+    CFileMgr::Read(FileID, (char *)RoadBlockNodes, MAXNUMROADBLOCKS * 4);
 
     CFileMgr::CloseFile(FileID);
 
@@ -81,7 +81,7 @@ void CRoadBlocks::Init()
 
 void CRoadBlocks::ClearScriptRoadBlocks()
 {
-    for (Int32 C = 0; C < 16; C++)
+    for (Int32 C = 0; C < MAXNUMSCRIPTROADBLOCKS; C++)
     {
         aScriptRoadBlocks[C].bActive = false;
     }
@@ -866,7 +866,7 @@ void CRoadBlocks::GenerateRoadBlocks()
         {
             if (!bGenerateDynamicRoadBlocks)
             {
-                for (ListNode = 0; ListNode < 325; ListNode++)
+                for (ListNode = 0; ListNode < MAXNUMROADBLOCKS; ListNode++)
                 {
                     InOrOut[ListNode] = true;
                 }
@@ -884,8 +884,8 @@ void CRoadBlocks::GenerateRoadBlocks()
 
     bGenerateDynamicRoadBlocks = true;
 
-    for (ListNode = Batch * 325 / 16;
-         ListNode < MIN(NumRoadBlocks, (Batch + 1) * 325 / 16); ListNode++)
+    for (ListNode = Batch * MAXNUMROADBLOCKS / 16; ListNode < MIN(NumRoadBlocks, (Batch + 1) * MAXNUMROADBLOCKS / 16);
+         ListNode++)
     {
         Node = RoadBlockNodes[ListNode];
 
@@ -1009,7 +1009,7 @@ void CRoadBlocks::GenerateRoadBlocks()
 
 Script:
     // one script road block each frame
-    Int32 ScriptRoadBlock = CTimer::m_FrameCounter & (16 - 1);
+    Int32 ScriptRoadBlock = CTimer::m_FrameCounter & (MAXNUMSCRIPTROADBLOCKS - 1);
 
     if (aScriptRoadBlocks[ScriptRoadBlock].bActive)
     {

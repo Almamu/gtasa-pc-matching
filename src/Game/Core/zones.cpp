@@ -39,6 +39,15 @@ GxtChar *CZone::GetTranslatedName()
     return TheText.Get((char *)&TextLabel);
 }
 
+// CZoneInfo's RadarMode: the DWARF's anonymous enum (zones.h:40). Here, not in zones.h, as ZonePopulationRace's below;
+// Radar.cpp has the same copy
+enum
+{
+    RADARMODE_OFF,
+    RADARMODE_ON,
+    RADARMODE_FLASHING,
+};
+
 // CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
 // Here, not in zones.h: there it changes Init_overlay.cpp's count-fragile code (cHandlingDataMgr::LoadHandlingData)
 enum
@@ -235,9 +244,9 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
         }
 
         if (TotalGangStrength != 0 && !bSwitchOff && CGangWars::CanPlayerStartAGangWarHere(&ZoneInfoArray[I]))
-            ZoneInfoArray[I].RadarMode = 1;
+            ZoneInfoArray[I].RadarMode = RADARMODE_ON;
         else
-            ZoneInfoArray[I].RadarMode = 0;
+            ZoneInfoArray[I].RadarMode = RADARMODE_OFF;
 
         ZoneInfoArray[I].RadarAlpha = MIN(120, TotalGangStrength * 3);
         if (TotalGangStrength)
