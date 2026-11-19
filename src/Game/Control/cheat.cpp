@@ -38,7 +38,7 @@
 #include "script.h"
 #include <string.h>
 
-CheatFunction CCheat::m_aCheatFunctions[92] = {
+CheatFunction CCheat::m_aCheatFunctions[NUM_CHEATS] = {
     CCheat::WeaponCheat1,
     CCheat::WeaponCheat2,
     CCheat::WeaponCheat3,
@@ -134,7 +134,7 @@ CheatFunction CCheat::m_aCheatFunctions[92] = {
 };
 
 // Android's values, the first 92 of them (it has more cheats)
-uint32 CCheat::m_aCheatHashKeys[92] = {
+uint32 CCheat::m_aCheatHashKeys[NUM_CHEATS] = {
     0xde4b237d, 0xb22a28d1, 0x5a783fae, 0xeeccea2b, 0x42af1e28, 0x555fc201, 0x2a845345, 0xe1ef01ea, 0x771b83fc,
     0x5bf12848, 0x44453a17, 0xfcff1d08, 0xb69e8532, 0x8b828076, 0xdd6ed9e9, 0xa290fd8c, 0x3484b5a7, 0x43db914e,
     0xdbc0dd65, 0, 0xd08a30fe, 0x37bf1b4e, 0xb5d40866, 0xe63b0d99, 0x675b8945, 0x4987d5ee, 0x2e8f84e8,
@@ -209,7 +209,7 @@ void CCheat::AddToCheatString(char NewChar)
                         CHud::SetHelpMessage(TheText.Get("CHEAT1"), true, false, false);
 
                     // the times cheated stat
-                    CStats::IncrementStat(137, 1.0f);
+                    CStats::IncrementStat(TIMES_CHEATED, 1.0f);
 
                     m_bHasPlayerCheated = true;
                     ActivateCheat(i);
@@ -399,12 +399,12 @@ void CCheat::MoneyArmourHealthCheat()
 
 void CCheat::WantedLevelUpCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(MIN(FindPlayerPed(-1)->GetWantedLevel() + 2, 6));
+    FindPlayerPed(-1)->CheatWantedLevel(MIN(FindPlayerPed(-1)->GetWantedLevel() + 2, WANTED_LEVEL6));
 }
 
 void CCheat::WantedLevelDownCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(0);
+    FindPlayerPed(-1)->CheatWantedLevel(WANTED_CLEAN);
 }
 
 void CCheat::SunnyWeatherCheat()
@@ -477,33 +477,33 @@ CVehicle *CCheat::VehicleCheat(int32 modelId)
         switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(modelId))->GetVehicleClass())
         {
         case VEHICLE_TYPE_MONSTERTRUCK:
-            pNewVehicle = new CMonsterTruck(modelId, 1);
+            pNewVehicle = new CMonsterTruck(modelId, RANDOM_VEHICLE);
             break;
         case VEHICLE_TYPE_QUADBIKE:
-            pNewVehicle = new CQuadBike(modelId, 1);
+            pNewVehicle = new CQuadBike(modelId, RANDOM_VEHICLE);
             break;
         case VEHICLE_TYPE_HELI:
-            pNewVehicle = new CHeli(modelId, 1);
+            pNewVehicle = new CHeli(modelId, RANDOM_VEHICLE);
             break;
         case VEHICLE_TYPE_PLANE:
-            pNewVehicle = new CPlane(modelId, 1);
+            pNewVehicle = new CPlane(modelId, RANDOM_VEHICLE);
             break;
         case VEHICLE_TYPE_BIKE:
-            pNewVehicle = new CBike(modelId, 1);
+            pNewVehicle = new CBike(modelId, RANDOM_VEHICLE);
             ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
             break;
         case VEHICLE_TYPE_BMX:
-            pNewVehicle = new CBmx(modelId, 1);
+            pNewVehicle = new CBmx(modelId, RANDOM_VEHICLE);
             ((CBmx *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
             break;
         case VEHICLE_TYPE_TRAILER:
-            pNewVehicle = new CTrailer(modelId, 1);
+            pNewVehicle = new CTrailer(modelId, RANDOM_VEHICLE);
             break;
         case VEHICLE_TYPE_BOAT:
-            pNewVehicle = new CBoat(modelId, 1);
+            pNewVehicle = new CBoat(modelId, RANDOM_VEHICLE);
             break;
         default:
-            pNewVehicle = new CAutomobile(modelId, 1, true);
+            pNewVehicle = new CAutomobile(modelId, RANDOM_VEHICLE, true);
             break;
         }
 
@@ -712,7 +712,7 @@ void CCheat::BlackCarsCheat()
 void CCheat::FatCheat()
 {
     // the fat stat
-    CStats::SetStatValue(21, 1000.0f);
+    CStats::SetStatValue(FAT, 1000.0f);
     if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
     {
         CClothes::RebuildPlayer(FindPlayerPed(-1), false);
@@ -722,7 +722,7 @@ void CCheat::FatCheat()
 void CCheat::MuscleCheat()
 {
     // the muscle stat
-    CStats::SetStatValue(23, 1000.0f);
+    CStats::SetStatValue(BODY_MUSCLE, 1000.0f);
     if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
     {
         CClothes::RebuildPlayer(FindPlayerPed(-1), false);
@@ -731,8 +731,8 @@ void CCheat::MuscleCheat()
 
 void CCheat::SkinnyCheat()
 {
-    CStats::SetStatValue(21, 0.0f);
-    CStats::SetStatValue(23, 0.0f);
+    CStats::SetStatValue(FAT, 0.0f);
+    CStats::SetStatValue(BODY_MUSCLE, 0.0f);
 
     if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
     {
@@ -780,10 +780,10 @@ void CCheat::BeachPartyCheat()
         Int32 Array[8] = {18, 45, 138, 139, 140, -2, -2, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, 0);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", 2);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", 3);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", 15);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", NULL, CLOTHES_TEX_SHIRT);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("shortskhaki", "shorts", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("flipflop", "flipflop", CLOTHES_TEX_SHOES);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("glasses04dark", "glasses04", CLOTHES_TEX_GLASSES);
 
         if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
         {
@@ -857,7 +857,7 @@ void CCheat::LoveConquersAllCheat()
         Int32 Array[8] = {249, 63, 64, 75, 238, 85, 207, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", 17);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("gimpleg", "gimpleg", CLOTHES_TEX_EXTRA1);
 
         if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
         {
@@ -949,13 +949,13 @@ void CCheat::ParachuteCheat()
 
 void CCheat::NotWantedCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(0);
+    FindPlayerPed(-1)->CheatWantedLevel(WANTED_CLEAN);
     m_aCheatsActive[NOTWANTED_CHEAT] = !m_aCheatsActive[NOTWANTED_CHEAT];
 }
 
 void CCheat::WantedCheat()
 {
-    FindPlayerPed(-1)->CheatWantedLevel(6);
+    FindPlayerPed(-1)->CheatWantedLevel(WANTED_LEVEL6);
 }
 
 void CCheat::RiotCheat()
@@ -972,11 +972,11 @@ void CCheat::FunhouseCheat()
         Int32 Array[8] = {167, 205, 264, -2, -2, -2, -2, -2};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", 0);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", 2);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", 3);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", 15);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", 1);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("torso", "torso", CLOTHES_TEX_SHIRT);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("legsheart", "legs", CLOTHES_TEX_TROUSERS);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberhike", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("groucho", "grouchos", CLOTHES_TEX_GLASSES);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("hairpink", "head", CLOTHES_TEX_HEAD);
 
         if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
         {
@@ -1033,9 +1033,9 @@ void CCheat::CountrysideInvasionCheat()
         Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
         CStreaming::StreamPedsIntoRandomSlots(Array);
 
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", 3);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", 16);
-        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", 17);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
+        FindPlayerPed(-1)->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
 
         if (FindPlayerPed(-1)->GetPedState() != PED_DRIVING)
         {
@@ -1050,30 +1050,30 @@ void CCheat::CountrysideInvasionCheat()
 
 void CCheat::StaminaCheat()
 {
-    CStats::SetStatValue(22, 1000.0f);
+    CStats::SetStatValue(STAMINA, 1000.0f);
 }
 
 void CCheat::WeaponSkillsCheat()
 {
-    CStats::SetStatValue(69, 1000.0f);
-    CStats::SetStatValue(70, 1000.0f);
-    CStats::SetStatValue(71, 1000.0f);
-    CStats::SetStatValue(72, 1000.0f);
-    CStats::SetStatValue(73, 1000.0f);
-    CStats::SetStatValue(74, 1000.0f);
-    CStats::SetStatValue(75, 1000.0f);
-    CStats::SetStatValue(76, 1000.0f);
-    CStats::SetStatValue(77, 1000.0f);
-    CStats::SetStatValue(78, 1000.0f);
-    CStats::SetStatValue(79, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_PISTOL_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_PISTOL_SILENCED_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_DESERT_EAGLE_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SAWNOFF_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SPAS12_SHOTGUN_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_MICRO_UZI_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_MP5_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_AK47_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_M4_SKILL, 1000.0f);
+    CStats::SetStatValue(WEAPONTYPE_SNIPERRIFLE_SKILL, 1000.0f);
 }
 
 void CCheat::VehicleSkillsCheat()
 {
-    CStats::SetStatValue(160, 1000.0f);
-    CStats::SetStatValue(223, 1000.0f);
-    CStats::SetStatValue(229, 1000.0f);
-    CStats::SetStatValue(230, 1000.0f);
+    CStats::SetStatValue(DRIVING_SKILL, 1000.0f);
+    CStats::SetStatValue(FLYING_SKILL, 1000.0f);
+    CStats::SetStatValue(BIKE_SKILL, 1000.0f);
+    CStats::SetStatValue(CYCLE_SKILL, 1000.0f);
 }
 
 void CCheat::ApacheCheat()
@@ -1097,7 +1097,7 @@ void CCheat::TankerCheat()
 
         if (CStreaming::HasModelLoaded(584))
         {
-            CVehicle *pNewVehicle = new CTrailer(584, 1);
+            CVehicle *pNewVehicle = new CTrailer(584, RANDOM_VEHICLE);
 
             if (pNewVehicle)
             {

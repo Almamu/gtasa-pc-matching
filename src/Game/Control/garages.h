@@ -12,6 +12,17 @@ class CPed;
 class CVector;
 class CVehicle;
 
+// CStoredCar::Bits: the stored car's proofs and upgrades. Android's garages.h names (real names unknown: the DWARF has
+// no enum for them, so the original wrote numbers or #defines)
+#define STOREDCAR_BULLETPROOF 1
+#define STOREDCAR_FIREPROOF 2
+#define STOREDCAR_EXPLOSIONPROOF 4
+#define STOREDCAR_COLLISIONPROOF 8
+#define STOREDCAR_MELEEPROOF 16
+#define STOREDCAR_UPGRADED_STEREO 32
+#define STOREDCAR_HYDRAULICS 64
+#define STOREDCAR_NOS 128
+
 // 0x40 bytes
 class CStoredCar
 {
