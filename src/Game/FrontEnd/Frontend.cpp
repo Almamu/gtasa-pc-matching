@@ -75,10 +75,6 @@ void DoRWStuffEndOfFrame();
 
 #define strcasecmp _stricmp
 
-// eAudioOutputModes' stereo value (libGTASA's DWARF, Frontend.h:80), Android's spelling. A file-local #define rather
-// than the enum in Frontend.h, which count-fragile units include (#3400)
-#define AE_OUTPUT_MODE_STEREO 1
-
 // PC only, not in Android (the asm's userTracksStuff, b6b970): the user track player. The names are the labels'
 class CUserTracksStuff
 {

@@ -244,8 +244,19 @@ public:
     bool RightShoulder2JustUp();
     bool DPadUpJustUp();
     bool DPadDownJustUp();
+    // DPadLeftJustUp to ButtonTriangleJustUp below: libGTASA's DWARF (Pad.h:525-543) and Android's Pad.h declare them,
+    // and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    bool DPadLeftJustUp();
+    bool DPadRightJustUp();
+    bool DPadUpDown();
+    bool DPadDownDown();
+    bool StartJustDown();
+    bool StartJustUp();
     bool SelectJustDown();
+    bool SelectJustUp();
     bool ButtonSquareJustDown();
+    bool ButtonSquareJustUp();
+    bool ButtonTriangleJustUp();
     bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
     bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
     bool RightShoulder2JustDown() { return !!(NewState.RightShoulder2 && !OldState.RightShoulder2); }

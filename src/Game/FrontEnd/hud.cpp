@@ -48,19 +48,9 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-// Android's next big-message rows after messages.h's four, kept in this file. Android has eight rows where this build
-// has seven: its BIG_MESSAGE_8 is a row of its own (drawn at the top of the screen), while this build's row 6 is its
-// BIG_MESSAGE_7 (value 6 in libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So only
-// NUM_BIG_MESSAGE_ROWS stays a number. Measured on main 6557b10d2 with #3444 (cam, 2026-11-19): messages.h's count reaches
-// Init_overlay.cpp's count-fragile LoadHandlingData (5bd830), which with eFiringTasks in TaskAttack.h keeps its bytes
-// with 2 more rows there (WASTED and 4), not 3 or 5; and Camera.cpp's unit, whose total is balanced against them
-// (docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md)
-enum
-{
-    BIG_MESSAGE_5 = BIG_MESSAGE_4 + 1,
-    BIG_MESSAGE_6,
-    BIG_MESSAGE_7,
-};
+// Android has eight big-message rows where this build has seven (messages.h has BIG_MESSAGE_5 to 7): its BIG_MESSAGE_8
+// is a row of its own (drawn at the top of the screen), while this build's row 6 is its BIG_MESSAGE_7 (value 6 in
+// libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So NUM_BIG_MESSAGE_ROWS stays a number
 
 // a bool here, as its callers test al (darkel.h's returns int32, for its draft)
 class CDarkel
