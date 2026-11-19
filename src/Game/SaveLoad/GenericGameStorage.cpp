@@ -21,6 +21,11 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851b70-851c10, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// the file's .data (8d2bd4-8d2be4), Android's, in its order
+UInt32 TimeToStayFadedBeforeFadeOut = 1750;
+char CGenericGameStorage::ms_BlockTagName[6] = "BLOCK";
+uint32 CGenericGameStorage::ms_WorkBufferSize = SAVE_WORK_BUFFER_SIZE;
+
 // the file's .bss (c15f60-c16f18): under the precompiled header it comes out in the reverse of these, which the
 // original's order is
 bool CGenericGameStorage::ms_bLoading;

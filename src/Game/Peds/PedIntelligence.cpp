@@ -68,6 +68,22 @@ inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
 
 const int CEntityScanner::ms_iScanPeriod = 16;
 
+// The file's .data (8d2358-8d239c), Android's definitions in Android's order, which is the original's
+int CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod = 500;
+int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodDefinite = 3000;
+int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodMaybe = 200;
+char *CDecisionMakerTypesFileLoader::ms_ped_DM_Names[5] = {"m_empty.ped", "m_norm.ped", "m_tough.ped", "m_weak.ped",
+                                                           "m_steal.ped"};
+char *CDecisionMakerTypesFileLoader::ms_grp_DM_Names[1] = {"MISSION.grp"};
+int CPedIntelligence::ms_iDesiredMoveState = PEDMOVE_RUN;
+float LIGHT_AI_LEVEL_MAX = 0.3f;
+float LIGHT_AI_SCALE_RANGE = 30.0f;
+float LIGHT_AI_SCALE_RANGE2 = 50.0f;
+float LIGHT_AI_SCALE_MIN = 0.5f;
+float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
+float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
+float STEALTH_KILL_RANGE = 2.5f;
+
 void CEntityScanner::Clear()
 {
     int i;
@@ -1297,8 +1313,6 @@ void CPedIntelligence::FlushIntelligence()
     m_pedScanner.Clear();
     m_eventScanner.Clear();
 }
-
-float STEALTH_KILL_RANGE = 2.5f;
 
 bool CPedIntelligence::TestForStealthKill(CPed *pTargetPed, bool bAboutToDoKill)
 {
@@ -2783,10 +2797,6 @@ bool CPedIntelligence::IsInSeeingRange(CEntity *entity) const
     return DotProduct(vDiff, m_pPed->GetMatrix().GetForward()) > 0.0f;
 }
 
-float LIGHT_AI_LEVEL_MAX = 0.3f;
-float LIGHT_AI_SCALE_RANGE = 30.0f;
-float LIGHT_AI_SCALE_RANGE2 = 50.0f;
-
 // Above 0 the target is seen, below 0 it's in a bad light (ScanAcquaintanceTypes, AddAcquaintanceEvent), 0 it's unseen.
 // Only the player can hide in the dark. fLightLevel's first value is never read. PC compares with a double 0 and
 // multiplies by -1 (fmul), where a negation would be fchs.
@@ -2993,9 +3003,6 @@ const float CPedPotentialCollisionScanner::ms_fPedAvoidDistance = 2.5f;
 const float CObjectPotentialCollisionScanner::ms_fObjectAvoidDistance = 7.5f;
 const float CObjectPotentialCollisionScanner::ms_fMinIntersectionLength = 0.5f;
 const int CObjectPotentialCollisionScanner::ms_iPeriod = 500;
-int CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod = 500;
-int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodDefinite = 3000;
-int CPedAcquaintanceScanner::ms_iAcquaintanceLatencyPeriodMaybe = 200;
 
 // Android's PedIntelligence.h declares the scanners' GetTimer with no body and libGTASA has none anywhere, so their
 // only user defines them

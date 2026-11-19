@@ -23780,6 +23780,7 @@ rdata/0086c2a8_ZTV17CAEPedAudioEntity.asm
 rdata/0086c3dc_unk_86c3dc.asm
 rdata/0086c538_ZTV13CPedAttractor.asm
 rdata/0086c8a8_unk_86c8a8.asm
+rdata/0086c948_aM_steal_ped.asm
 rdata/0086c970_vt__CEventPedCollisionWithPlayer.asm
 rdata/0086cd98_unk_86cd98.asm
 rdata/0086cda0_aDDDFFFFDDFFFFF.asm
