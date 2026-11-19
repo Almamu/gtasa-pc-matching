@@ -314,8 +314,7 @@ void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity,
     {
         m_nDamagedPieceType = colPoint.GetPieceTypeA();
         m_fDamageImpulseMagnitude = fImpulseMagnitude;
-        if (m_pDamageEntity)
-            m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
+        CLEAR_REFERENCE(m_pDamageEntity);
         m_pDamageEntity = pEntity;
         pEntity->RegisterReference(&m_pDamageEntity);
         m_vecDamagePos = colPoint.GetPosition();

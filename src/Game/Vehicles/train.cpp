@@ -1213,8 +1213,7 @@ void CTrain::AddNearbyPedAsRandomPassenger()
         if (m_pRandomPedForTrain->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER))
             return;
 
-        if (m_pRandomPedForTrain)
-            m_pRandomPedForTrain->CleanUpOldReference((CEntity **)&m_pRandomPedForTrain);
+        CLEAR_REFERENCE(m_pRandomPedForTrain);
         if (!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle &&
             m_pRandomPedForTrain->m_pMyVehicle == this)
             CPopulation::RemovePed(m_pRandomPedForTrain);

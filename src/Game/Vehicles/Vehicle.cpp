@@ -3230,8 +3230,7 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
 
 void CVehicle::SetDriver(CPed *pPed)
 {
-    if (pDriver)
-        pDriver->CleanUpOldReference((CEntity **)&pDriver);
+    CLEAR_REFERENCE(pDriver);
     pDriver = pPed;
     pDriver->RegisterReference((CEntity **)&pDriver);
 
@@ -5280,8 +5279,7 @@ void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
         }
     }
 
-    if (pDriver)
-        pDriver->CleanUpOldReference((CEntity **)&pDriver);
+    CLEAR_REFERENCE(pDriver);
     pDriver = NULL;
 }
 

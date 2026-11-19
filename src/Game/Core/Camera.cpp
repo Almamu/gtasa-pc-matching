@@ -11330,7 +11330,7 @@ void CCamera::CamControl()
     }
 
 
-    if ((!CTimer::m_UserPause && !CTimer::m_CodePause))
+    if (TIMER_NOT_PAUSED)
     {
         if (m_bIdleOn==false)
         {
