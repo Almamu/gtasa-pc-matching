@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Maps the count-fragile functions' windows: which top-of-file shifts of their unit's symbol numbers keep their bytes
+(docs/decompiling.md#count-fragile-functions).
+
+usage: count-windows.py                      every count-fragile function, shifts -8 to +8
+       count-windows.py --shifts -32:31      a range of shifts (all 64 are -32:31)
+       count-windows.py --only Camera.cpp    the units whose path has this in it
+       count-windows.py --jobs 2             how many try-func runs at once (default 2)
+       count-windows.py --reads Core/Pad.h   only list the fragile units whose includes reach that header (no compile)
+
+A shift of +N is N - 1 `extern int` declarations force-included ahead of the unit (`try-func.py --flags /FI...`: the
+`#include` itself is one more symbol), which moves every symbol of the unit by N. A shift of -N is 64 - N of them, as
+the windows have period 64 (docs/symptoms/2026-11-19-1136-*). Each function prints one character per shift, `#` where
+try-func says it matches and `.` where it differs, then how far its window goes either side of 0, so a change that costs
+a unit k symbols ahead of its key symbols fits if every function of the unit matches at -k.
+
+What a change costs each unit is the difference in its key symbols' numbers (`il-dump.py SOURCE --grep NAME` before and
+after); the key symbols are in docs/decompiling.md#count-fragile-functions. A header edit only moves the symbols after
+it, so for a unit whose function follows symbols on both sides of the edit (Camera.cpp's ProcessArrestCamOne) a
+top-of-file shift is an approximation: check the result with try-func.
+
+--reads walks each unit's `#include "..."` lines (relative to the including file, then src/, case-insensitive), as only
+the units that read a header can be moved by it (docs/symptoms/2026-11-19-1828-*).
+
+Run build.py first: try-func compares against its output.
+"""
+import argparse
+import concurrent.futures
+import csv
+import glob
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build
+
+ROOT = build.ROOT
+# the known count-fragile functions (docs/decompiling.md#count-fragile-functions)
+FRAGILE = [0x5F8180, 0x518500, 0x51A740, 0x51B120, 0x51B850, 0x52FE10, 0x55A780, 0x5BD830, 0x4C2610, 0x49B6A0,
+           0x6F8170, 0x430050, 0x4E4840, 0x4E6C30, 0x4E6F60]
+PERIOD = 64
+VERDICT = re.compile(r"^([0-9a-f]{8}) \S+: (\w+)")
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+
+def includes(unit):
+    """Every file under src/ a unit's quoted includes reach, lowercased."""
+    src = os.path.join(ROOT, "src")
+    index = {}
+    for folder, _, names in os.walk(src):
+        for name in names:
+            index[os.path.join(folder, name).lower()] = os.path.join(folder, name)
+    seen, todo = set(), [os.path.join(ROOT, unit)]
+    while todo:
+        path = todo.pop()
+        if path.lower() in seen:
+            continue
+        seen.add(path.lower())
+        for name in INCLUDE.findall(open(path, errors="replace").read()):
+            for base in (os.path.dirname(path), src):
+                found = index.get(os.path.normpath(os.path.join(base, name)).lower())
+                if found:
+                    todo.append(found)
+                    break
+    return seen
+
+
+def fragile_rows():
+    """{source: [(address, symbol)]} from config/matched/."""
+    units = {}
+    for path in glob.glob(os.path.join(ROOT, "config", "matched", "**", "*.csv"), recursive=True):
+        with open(path, newline="") as f:
+            for row in csv.reader(f):
+                if row and re.fullmatch(r"[0-9a-f]+", row[0]) and int(row[0], 16) in FRAGILE:
+                    units.setdefault(row[1], []).append((int(row[0], 16), row[2]))
+    return units
+
+
+def pad_file(folder, shift):
+    """The /FI file for a shift, or None for 0."""
+    count = shift % PERIOD
+    if not count:
+        return None
+    path = os.path.join(folder, f"pad{count}.h")
+    if not os.path.exists(path):
+        with open(path, "w") as f:
+            f.write("".join(f"extern int zzCountPad{i};\n" for i in range(count - 1)))
+    return path
+
+
+def run(source, shift, folder):
+    pad = pad_file(folder, shift)
+    command = [sys.executable, os.path.join(ROOT, "tools", "try-func.py"), source]
+    if pad:
+        command += ["--flags", f"/FI{pad}"]
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
+    verdicts = {int(m[1], 16): m[2] == "matches" for m in map(VERDICT.match, result.stdout.splitlines()) if m}
+    return source, shift, verdicts
+
+
+def reach(marks, shifts, step):
+    """How many shifts in a row from 0 (exclusive) in one direction match."""
+    n, s = 0, step
+    while s in marks and marks[s]:
+        n, s = n + 1, s + step
+    return n
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--shifts", default="-8:8")
+    parser.add_argument("--only")
+    parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--reads")
+    options = parser.parse_args()
+    if options.reads:
+        wanted = os.path.normpath(options.reads).lower()
+        for source in sorted(fragile_rows()):
+            if any(path.endswith(wanted) for path in includes(source)):
+                print(source)
+        return
+    low, high = (int(x) for x in options.shifts.split(":"))
+    shifts = list(range(low, high + 1))
+    units = {s: f for s, f in fragile_rows().items() if not options.only or options.only in s}
+    folder = build.private_folder("count-windows")
+    marks = {}
+    with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
+        jobs = [pool.submit(run, source, shift, folder) for source in units for shift in shifts]
+        for job in concurrent.futures.as_completed(jobs):
+            source, shift, verdicts = job.result()
+            for address, _ in units[source]:
+                marks.setdefault(address, {})[shift] = verdicts.get(address, False)
+    print(f"shifts {low} to {high}; 0 is under the ^")
+    for source in sorted(units):
+        print(source)
+        for address, symbol in sorted(units[source]):
+            m = marks.get(address, {})
+            line = "".join("#" if m.get(s) else "." for s in shifts)
+            here = "matches" if m.get(0) else "DIFFERS"
+            print(f"  {address:06x} {line}  {here}, -{reach(m, shifts, -1)} +{reach(m, shifts, 1)}")
+        print(f"         {' ' * (0 - low)}^")
+
+
+if __name__ == "__main__":
+    main()
