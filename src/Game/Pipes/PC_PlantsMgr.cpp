@@ -229,7 +229,7 @@ static bool _IsLocTriVisible(CPlantLocTri *pLocTri)
 // colour's shr after the store of the second
 void CPlantMgr::Render()
 {
-    if (g_fx.GetFxQuality() == 0)
+    if (g_fx.GetFxQuality() == FX_QUALITY_LOW)
         return;
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);

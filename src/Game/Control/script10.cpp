@@ -76,7 +76,7 @@
 // DamageMgr.cpp
 extern const float DAMAGE_THESHOLD;
 
-// Android's TaskAttack.h (other files declare their own)
+// Android's TaskAttack.h (each unit that uses it keeps a copy: TaskAttack.cpp says why)
 enum eFiringTasks
 {
     FTASK_AIM,

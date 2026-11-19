@@ -762,7 +762,7 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
         if (FindPlayerPed()->GetPedIntelligence()->GetTaskSwim())
             return;
 
-        if (FindPlayerPed()->GetWantedLevel() >= 4)
+        if (FindPlayerPed()->GetWantedLevel() >= WANTED_LEVEL4)
             return;
 
         if (CStats::GetStatValue(CITIES_PASSED) <= 1.0f)

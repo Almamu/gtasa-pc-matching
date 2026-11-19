@@ -9,26 +9,10 @@
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
-// unconfirmed: the names aren't in the DWARF; the bits are the ones the original tests in m_Environment
-enum
-{
-    SOUND_FRONT_END = 0x1,
-    SOUND_UNCANCELLABLE = 0x2,
-    SOUND_REQUEST_UPDATES = 0x4,
-    SOUND_PLAY_PHYSICALLY = 0x8,
-    SOUND_UNPAUSABLE = 0x10,
-    SOUND_START_PERCENTAGE = 0x20,
-    SOUND_MUSIC_MASTERED = 0x40,
-    SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY = 0x80,
-    SOUND_UNDUCKABLE = 0x100,
-    SOUND_UNCOMPRESSABLE = 0x200,
-    SOUND_ROLLED_OFF = 0x400,
-    SOUND_SMOOTH_DUCKING = 0x800,
-    SOUND_FORCED_FRONT = 0x1000,
-};
-
 // CAESoundManager::AreSoundsPlayingInBankSlot's results, as Android's AESoundManager.h has them (from the DWARF, an
-// anonymous enum, AESoundManager.h:50; AEFrontendAudioEntity.cpp and AEPedAudioEntity.cpp keep copies too)
+// anonymous enum, AESoundManager.h:50; AEFrontendAudioEntity.cpp and AEPedAudioEntity.cpp keep copies too). Not in
+// AESoundManager.h: moved there with the three copies removed, it moves Stats.cpp's FindCriminalRatingString (55a210),
+// Init_overlay.cpp's CStreaming::ReadIniFile (5bccd0) and PedGroup.cpp's sub_5f7800 (tried 2026-11-19, #3105)
 enum
 {
     AE_SOUND_NOT_PLAYING,

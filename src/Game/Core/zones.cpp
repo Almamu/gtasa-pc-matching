@@ -49,7 +49,8 @@ enum
 };
 
 // CZoneInfo's ZonePopulationRace: which races' peds the zone gets, one bit each: the DWARF's anonymous enum (zones.h:56).
-// Here, not in zones.h: there it changes Init_overlay.cpp's count-fragile code (cHandlingDataMgr::LoadHandlingData)
+// Here, not in zones.h: moved there with streaming.cpp's POPRACE_B/W defines removed, it changes 2400 bytes, from
+// carctrl.cpp's sub_42f3c0 on (tried 2026-11-19, #3105)
 enum
 {
     POPRACE_NONE,

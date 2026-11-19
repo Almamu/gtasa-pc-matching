@@ -105,12 +105,6 @@ RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
     return (RwObject *)pAtomic;
 }
 
-struct UpgradePrefix
-{
-    const char *pPrefix;
-    int32 id;
-};
-
 // The prefix tables are locals here, built on the stack after the upgrade test, where Android's are static. Their
 // terminators are `{NULL}` with the id left to the zero fill: written out as `{NULL, 0}`, cl folds each loop's first
 // NULL test and keeps `this` and pName in registers (43 masked instructions off).
@@ -118,6 +112,13 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
 {
     if (GetIsUpgrade())
         return;
+
+    // declared here, as libGTASA's DWARF has it (AtomicModelInfo.cpp:266-269: an unnamed struct, a char * prefix)
+    typedef struct
+    {
+        char *pPrefix;
+        int32 id;
+    } UpgradePrefix;
 
     UpgradePrefix pUpgradePrefixes[14] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},

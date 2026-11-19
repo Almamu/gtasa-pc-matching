@@ -59,7 +59,7 @@
 // the original's conversions in this file need them
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 
-// Android's TaskAttack.h (TaskAttack.cpp, TaskGoTo.cpp and TaskEmergencyServices.cpp declare their own)
+// Android's TaskAttack.h (each unit that uses it keeps a copy: TaskAttack.cpp says why)
 enum eFiringTasks
 {
     FTASK_AIM,
