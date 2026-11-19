@@ -1788,6 +1788,8 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
         return false;
     }
 
+    int32 nSolution = 0;
+
     if (pPed->GetIsStanding() || pPed->GetWasStanding() ||
         !((pPed->GetDamageEntity() && pPed->GetDamageImpulseMagnitude() > 0.0f) ||
           (pPed->IsPlayer() && pPed->GetIsStuck())) ||

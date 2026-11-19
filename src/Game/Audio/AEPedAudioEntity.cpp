@@ -1363,6 +1363,7 @@ void CAEPedAudioEntity::Service()
     float fLogRatio = 0.0f;
     float fShirtFlapVolume = -100.0f;
     float fShirtFlapFrequency = 1.0f;
+    Bool8 bOnBike = false;
     Bool8 bAllowAirNoise = true;
     Bool8 bIsParachuting = false;
     float fShirtFlapMaxVol;
@@ -1381,7 +1382,11 @@ void CAEPedAudioEntity::Service()
          (m_pParentPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
           m_pParentPed->m_pMyVehicle->IsOpenTopCar())))
     {
-        float fForwardSpeed = m_pParentPed->m_pMyVehicle->m_vecMoveSpeed.Magnitude();
+        bOnBike = true;
+
+        float fForwardSpeed = 0.0f;
+
+        fForwardSpeed = m_pParentPed->m_pMyVehicle->m_vecMoveSpeed.Magnitude();
         fForwardSpeed = ABS(fForwardSpeed);
 
         if (fForwardSpeed > 0.0f)

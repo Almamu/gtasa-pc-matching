@@ -1451,25 +1451,25 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
 void CVehicle::ProcessDelayedExplosion()
 {
-    // FAKEMATCH (#3324): libGTASA's DWARF declares OldDelayedExplosion UInt32 (line 2396); UInt32 is 66 bytes off
-    UInt16 OldDelayedExplosion = DelayedExplosion;
-    if (OldDelayedExplosion == 0)
-        return;
-
-    UInt32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
-
-    if (OldDelayedExplosion <= TimeExpired)
+    if (DelayedExplosion)
     {
-        DelayedExplosion = 0;
-    }
-    else
-    {
-        DelayedExplosion = OldDelayedExplosion - TimeExpired;
-    }
+        UInt32 OldDelayedExplosion = DelayedExplosion;
+        UInt32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
 
-    if (DelayedExplosion <= 0)
-    {
-        BlowUpCar(pDelayedExplosionInflictor, false);
+        if (DelayedExplosion <= TimeExpired)
+        {
+            DelayedExplosion = 0;
+        }
+        else
+        {
+            DelayedExplosion -= TimeExpired;
+        }
+
+        // PC's test is `<= 0` (a ja; Android's `== 0` gives a jne)
+        if (DelayedExplosion <= 0)
+        {
+            BlowUpCar(pDelayedExplosionInflictor, false);
+        }
     }
 }
 
@@ -3687,7 +3687,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 {
     CVector CentreOfBuoyancy(0.0f, 0.0f, 0.0f);
     CVector BuoyancyForce(0.0f, 0.0f, 0.0f);
-    bool bBoatInWater;
+    bool bBoatInWater = false;
 
     CBoat *pBoat = NULL;
     if (GetVehicleType() == VEHICLE_TYPE_BOAT)
@@ -3758,6 +3758,9 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
             bBoatInWater = false;
+            // FAKEMATCH (#3487): libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 3317)
+            // and v2 the forward vector, as Android's text has it; that order puts the x term's loads the other way
+            // round under cl (25 bytes at +43e)
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
 
@@ -3780,6 +3783,9 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             else
                 fAquaplaneForce = 0.0f;
 
+            // FAKEMATCH (#3489): libGTASA's DWARF has no fAquaplaneLimit; Android's
+            // `fAquaplaneForce = MIN(fAquaplaneForce, ...)` turns the forward-speed DotProduct's x product round above
+            // (10 bytes at +458), with either operand order there
             float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * 0.008f * m_fMass * CTimer::GetTimeStep();
             if (fAquaplaneForce > fAquaplaneLimit)
                 fAquaplaneForce = fAquaplaneLimit;
@@ -3870,7 +3876,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
                         ApplyTurnForce(vecForward * CTimer::GetTimeStep(),
                                        vecThrustPos - pBoatHandling->fThrustAppOffsetZ * GetMatrix().GetUp());
                         float fRollHeight =
-                            DotProduct(vecForward, GetMatrix().GetRight()) * pHandling->fTractionMultiplier;
+                            DotProduct(GetMatrix().GetRight(), vecForward) * pHandling->fTractionMultiplier;
                         ApplyTurnForce(-fRollHeight * GetMatrix().GetRight() * CTimer::GetTimeStep(),
                                        GetMatrix().GetUp());
                     }

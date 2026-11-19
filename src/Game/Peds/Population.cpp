@@ -1343,6 +1343,10 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
     Int32 Usage, i;
     Int32 MI;
 
+    // FAKEMATCH (#3489): libGTASA's location list for MaxUsage is =3 =5 =7, which Android's
+    // `MaxUsage = (...) ? 5 : 3;` gives under r15c and this store-then-override form doesn't (=3, then a register).
+    // cl stores the 3 ahead of the test only from this form: the ternary is 18 bytes off from +0, and an if/else
+    // differs too
     MaxUsage = 3;
     if (CGame::currArea && NumberOfPedsInUseInterior > 20)
         MaxUsage = 5;

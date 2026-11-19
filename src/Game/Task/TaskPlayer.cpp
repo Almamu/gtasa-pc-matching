@@ -1360,7 +1360,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
 
 void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const bool bMoveOnly)
 {
-    // PC reads the camera's orientation before anything else
+    // PC reads the camera's orientation before anything else.
+    // FAKEMATCH (#3489): libGTASA's DWARF has no fCamOrientation (Android subtracts TheCamera.Orientation in place, as
+    // libGTASA's code does); read there, cl's code differs from +1f7. libGTASA's version of this function was edited
+    // for mobile (its phone test, bUsingPhone and pTaskPrimary), so PC's text may differ here
     float fCamOrientation = TheCamera.Orientation;
     pPlayerPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
     CPad *pPad = pPlayerPed->GetPadFromPlayer();

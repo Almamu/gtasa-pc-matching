@@ -1730,7 +1730,9 @@ void CBike::ProcessControl()
                                CTimer::GetTimeStep() * 0.5f * GetMatrix().GetRight(),
                            vecCOM + GetMatrix().GetForward());
 
-            // The DWARF's local, where Android declares it, but the length is worked out again at both uses below
+            // The DWARF's local, where Android declares it, but the length is worked out again at both uses below.
+            // FAKEMATCH (#3473): libGTASA's DWARF inlines one Magnitude here (3326) and keeps fSpeedMag in d0, so the
+            // original used it at both products, as Android does; with fSpeedMag there cl's code differs from +339c
             float fSpeedMag = m_vecMoveSpeed.Magnitude();
             static float WHEELIE_STEER_MOVE_FORCE_MULT = 0.01f;
             ApplyMoveForce(m_vecMoveSpeed.Magnitude() * m_fMass * pBikeHandling->fWheelieSteerMult *

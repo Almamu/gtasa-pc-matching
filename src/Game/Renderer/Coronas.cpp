@@ -345,6 +345,8 @@ void CCoronas::Render()
                             PullBack.Normalise();
                             Coordinates -= PullBack * aCoronas[Index].PullTowardsCam;
 
+                            const bool8 bUseClipper = true;
+
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
                                 // FAKEMATCH (#2397): SizeY isn't in the DWARF. Passed straight, as Android has it, cl

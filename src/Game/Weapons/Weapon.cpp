@@ -1870,8 +1870,10 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         if (pObject)
         {
             ObjectCoors = pObject->GetPosition();
-            // the original copies the coordinates before it reads the camera's position: cl evaluates operator-'s
-            // arguments right to left, so Android's CVector(ObjectCoors) temporary would be copied after it
+            // FAKEMATCH (#3489): libGTASA's DWARF has no vecObjectCoors (Android's `CVector(ObjectCoors) - ...` is a
+            // temporary). The original copies the coordinates before it reads the camera's position: cl evaluates
+            // operator-'s arguments right to left, so Android's temporary is copied after it (the code differs from
+            // +358)
             CVector vecObjectCoors = ObjectCoors;
             Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
 
