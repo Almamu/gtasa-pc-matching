@@ -35,6 +35,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Control/replay.h"
 
 // FAKEMATCH (#2103): Android declares both in VisibilityPlugins.h without a body, and this file
 // emits PC's copies (5531a0, 5531b0); the bodies are here, behind the declarations, as in-class bodies cost more header
@@ -61,7 +62,6 @@ extern int32 PC_Scratch[16384];
 // the first person camera (camera code)
 extern bool gbFirstPersonRunThisFrame;
 class CHeli { public: static void SpecialHeliPreRender(); };
-class CReplay { public: static uint8 Mode; };
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3
@@ -869,7 +869,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
         {
             if (FindPlayerVehicle(-1, false) == pEntity)
             {
-                if (gbFirstPersonRunThisFrame && CReplay::Mode != 1)
+                if (gbFirstPersonRunThisFrame && CReplay::Mode != REPLAY_MODE_PLAYBACK)
                 {
                     int32 lastCam = TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking;
                     if (FindPlayerVehicle(-1, false)->GetBaseVehicleType() != VEHICLE_TYPE_BIKE ||
