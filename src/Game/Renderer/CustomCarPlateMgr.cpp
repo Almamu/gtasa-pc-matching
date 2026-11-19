@@ -113,10 +113,10 @@ uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
     // no case for SF here, which the default covers: with it, cl makes a jump table where the original compares
     switch (CWeather::WeatherRegion)
     {
-    case WEATHER_REGION_LA:
+    case WEATHERREGION_LA:
         return CARPLATE_DESIGN_LA;
-    case WEATHER_REGION_VEGAS:
-    case WEATHER_REGION_DESERT:
+    case WEATHERREGION_VEGAS:
+    case WEATHERREGION_DESERT:
         return CARPLATE_DESIGN_VEGAS;
     }
 

@@ -2489,14 +2489,14 @@ void CStreaming::Init2()
     ms_oldSectorY = 0;
 
     // the models CModelInfo::Initialise adds itself (MODELID_CAR_DOOR to MODELID_BODYPART_2) are always loaded
-    ms_aInfoForModel[374].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[375].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[376].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[377].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[378].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[379].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[380].SetStatus(STREAMING_LOADED);
-    ms_aInfoForModel[381].SetStatus(STREAMING_LOADED);
+    ms_aInfoForModel[374].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[375].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[376].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[377].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[378].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[379].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[380].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[381].SetStatus(STRINFO_LOADED);
 
     ms_streamingBufferSize = 0;
     ms_disableStreaming = false;
@@ -2525,7 +2525,7 @@ void CStreaming::Init2()
             CAtomicModelInfo *pAtomicModelInfo = pModelInfo->AsAtomicModelInfoPtr();
             ms_aInfoForModel[i].ClearFlags();
             ms_aInfoForModel[i].SetFlag(STRFLAG_DONTDELETE);
-            ms_aInfoForModel[i].SetStatus(STREAMING_LOADED);
+            ms_aInfoForModel[i].SetStatus(STRINFO_LOADED);
             if (pAtomicModelInfo)
                 pAtomicModelInfo->SetAlpha(255);
         }
@@ -2534,7 +2534,7 @@ void CStreaming::Init2()
     for (i = 0; i < TXDSTORE_SIZE; i++)
     {
         if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i))
-            ms_aInfoForModel[i + RESOURCE_ID_TXD].SetStatus(STREAMING_LOADED);
+            ms_aInfoForModel[i + RESOURCE_ID_TXD].SetStatus(STRINFO_LOADED);
     }
 
     ms_vehiclesLoaded.Clear();

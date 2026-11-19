@@ -1762,7 +1762,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                     }
                 }
 
-                if (GenTrain_Status == TGEN_NOTRAINPENDING && CWeather::WeatherRegion == WEATHER_REGION_SF)
+                if (GenTrain_Status == TGEN_NOTRAINPENDING && CWeather::WeatherRegion == WEATHERREGION_SF)
                 {
                     GenTrain_Track = TTYPE_SF;
                     GenTrain_GenerationNode = CGeneral::GetRandomNumber() % NumTrackNodes[GenTrain_Track];

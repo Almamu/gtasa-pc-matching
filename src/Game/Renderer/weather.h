@@ -34,14 +34,19 @@ enum eWeatherType
     WEATHER_LAST,
 };
 
+// CWeather::WeatherRegion: the enumerators are the DWARF's (an anonymous enum of weather.h)
 enum eWeatherRegion
 {
-    WEATHER_REGION_DEFAULT,
-    WEATHER_REGION_LA,
-    WEATHER_REGION_SF,
-    WEATHER_REGION_VEGAS,
-    WEATHER_REGION_DESERT,
+    WEATHERREGION_DEFAULT,
+    WEATHERREGION_LA,
+    WEATHERREGION_SF,
+    WEATHERREGION_VEGAS,
+    WEATHERREGION_DESERT,
 };
+
+// old names, kept while carctrl.cpp (claimed by another agent) still uses them; remove once none is left
+#define WEATHER_REGION_DEFAULT WEATHERREGION_DEFAULT
+#define WEATHER_REGION_DESERT WEATHERREGION_DESERT
 
 class CWeather
 {

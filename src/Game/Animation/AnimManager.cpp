@@ -166,20 +166,20 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, AssocGroupId 
 
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT))
+    if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
     {
         ListLink *pList = pAnimBlendClump->GetList();
         while ((pList = pList->pNext) != NULL)
         {
             pSyncAnim = ANIMBLENDASSOC_FROM_LINK(pList);
-            if (pSyncAnim->IsFlagSet(ASSOC_MOVEMENT))
+            if (pSyncAnim->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
                 break;
         }
 
         if (pList)
         {
             pAssociation->SyncAnimation(pSyncAnim);
-            pAssociation->SetFlag(ASSOC_RUNNING);
+            pAssociation->SetFlag(ABA_FLAG_ISPLAYING);
         }
         else
         {
@@ -206,20 +206,20 @@ CAnimBlendAssociation *CAnimManager::AddAnimation(RpClump *pClump, CAnimBlendHie
 
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
 
-    if (pAssociation->IsFlagSet(ASSOC_MOVEMENT))
+    if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
     {
         ListLink *pList = pAnimBlendClump->GetList();
         while ((pList = pList->pNext) != NULL)
         {
             pSyncAnim = ANIMBLENDASSOC_FROM_LINK(pList);
-            if (pSyncAnim->IsFlagSet(ASSOC_MOVEMENT))
+            if (pSyncAnim->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
                 break;
         }
 
         if (pList)
         {
             pAssociation->SyncAnimation(pSyncAnim);
-            pAssociation->SetFlag(ASSOC_RUNNING);
+            pAssociation->SetFlag(ABA_FLAG_ISPLAYING);
         }
         else
         {
@@ -244,7 +244,7 @@ CAnimBlendAssociation *CAnimManager::AddAnimationAndSync(RpClump *pClump, CAnimB
     if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED) && pSyncAnim)
     {
         pAssociation->SyncAnimation(pSyncAnim);
-        pAssociation->SetFlag(ASSOC_RUNNING);
+        pAssociation->SetFlag(ABA_FLAG_ISPLAYING);
     }
     else
     {
@@ -262,7 +262,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
     CAnimBlendAssociation *pAnim;
     CAnimBlendAssociation *pNewAnim = NULL;
     CAnimBlendClumpData *pAnimBlendClump = *RPANIMBLENDCLUMPDATA(pClump);
-    bool isPartial = (flags & ASSOC_PARTIAL) != 0;
+    bool isPartial = (flags & ABA_FLAG_ISPARTIAL) != 0;
 
     ListLink *pList = pAnimBlendClump->GetList();
     while ((pList = pList->pNext) != NULL)
@@ -273,7 +273,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
         {
             pNewAnim = pAnim;
         }
-        else if (pAnim->IsFlagSet(ASSOC_PARTIAL) == isPartial)
+        else if (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL) == isPartial)
         {
             if (pAnim->GetBlendAmount() > 0.0f)
             {
@@ -288,7 +288,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
             {
                 pAnim->SetBlendDelta(-1.0f);
             }
-            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
             numAnims = 1;
         }
     }
@@ -338,7 +338,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
     {
         pAnim = ANIMBLENDASSOC_FROM_LINK(pList);
 
-        if (isSync && pAnim->IsFlagSet(ASSOC_MOVEMENT))
+        if (isSync && pAnim->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
             pSyncAnim = pAnim;
 
         if (pAnim->GetAnimId() == animId && pAnim->GetAnimGrp() == groupId)
@@ -369,7 +369,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
                 {
                     pAnim->SetBlendDelta(-1.0f);
                 }
-                pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+                pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
                 numAnims = 1;
             }
         }
@@ -672,7 +672,7 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
                 }
 
                 if (bBlockAllocInfo)
-                    pAnimSeq->SetFlag(SEQ_KEYFRAMES_IN_BLOCK);
+                    pAnimSeq->SetFlag(ABS_FLAG_DOESNT_OWN_KEYMEM);
             }
 
             if (pAnim->IsUncompressed())

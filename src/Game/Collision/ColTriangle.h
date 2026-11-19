@@ -38,15 +38,16 @@ inline float CColTriangle::CalculateLighting(uint8 light, float Scale)
 }
 
 // project the triangle onto the plane across it (the other two axes) to test a point against its edges, the
-// negative directions with the vertex order flipped. Names Android's (unconfirmed there)
+// negative directions with the vertex order flipped. The enumerators are the DWARF's (an anonymous enum of
+// ColTriangle.h); the tag is Android's
 enum ePrincipalAxis
 {
-    PRINCIPAL_AXIS_POS_X,
-    PRINCIPAL_AXIS_NEG_X,
-    PRINCIPAL_AXIS_POS_Y,
-    PRINCIPAL_AXIS_NEG_Y,
-    PRINCIPAL_AXIS_POS_Z,
-    PRINCIPAL_AXIS_NEG_Z,
+    COLTRIANGLE_AXIS_POSX,
+    COLTRIANGLE_AXIS_NEGX,
+    COLTRIANGLE_AXIS_POSY,
+    COLTRIANGLE_AXIS_NEGY,
+    COLTRIANGLE_AXIS_POSZ,
+    COLTRIANGLE_AXIS_NEGZ,
 };
 
 // 10 bytes here (CCollisionData::CalculateTrianglePlanes's stride)

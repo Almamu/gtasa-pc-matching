@@ -1743,8 +1743,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                 {
                     if (GenPlane_Status == PGEN_NOPLANE)
                     {
-                        if ((CWeather::WeatherRegion == WEATHER_REGION_DEFAULT ||
-                             CWeather::WeatherRegion == WEATHER_REGION_DESERT) &&
+                        if ((CWeather::WeatherRegion == WEATHERREGION_DEFAULT ||
+                             CWeather::WeatherRegion == WEATHERREGION_DESERT) &&
                             CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
                             !(FindPlayerVehicle(-1, false) &&
@@ -1795,8 +1795,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     }
                     if (GenPlane_Status == PGEN_NOPLANE)
                     {
-                        if (CWeather::WeatherRegion != WEATHER_REGION_DEFAULT &&
-                            CWeather::WeatherRegion != WEATHER_REGION_DESERT && !CPopCycle::m_bCurrentZoneIsGangArea &&
+                        if (CWeather::WeatherRegion != WEATHERREGION_DEFAULT &&
+                            CWeather::WeatherRegion != WEATHERREGION_DESERT && !CPopCycle::m_bCurrentZoneIsGangArea &&
                             CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + 200000 &&

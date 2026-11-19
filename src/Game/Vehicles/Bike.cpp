@@ -549,7 +549,7 @@ void CBike::SetRemoveAnimFlags(CPed *pPed)
         CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)pPed->m_pRwObject, ABA_FLAG_USER5);
         while (pAnim)
         {
-            pAnim->SetFlag(ASSOC_DELETEFADEDOUT);
+            pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
             pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
         }
     }
