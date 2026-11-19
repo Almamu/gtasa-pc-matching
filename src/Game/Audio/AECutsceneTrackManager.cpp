@@ -100,7 +100,7 @@ void CAECutsceneTrackManager::CheckForPause()
 {
     float fFrequencyScalingFactor;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManuallyPauseTrack)
+    if (TIMER_PAUSED || m_bManuallyPauseTrack)
         fFrequencyScalingFactor = 0.0f;
     else
         fFrequencyScalingFactor = 1.0f;

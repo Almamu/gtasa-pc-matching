@@ -18,11 +18,6 @@
 // Android's (Pad.cpp:55)
 #define MAX_PADS 2
 
-// Two of CPad::Phase's values, the PS2 pad's set-up steps (libGTASA's DWARF: an anonymous enum, Pad.h:35; Android's
-// Pad.h), as defines: Pad.h is read by count-fragile units, and a define adds no symbol
-#define PAD_PHASE_START 0
-#define PAD_PHASE_END 11
-
 CPad Pads[MAX_PADS];
 
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()

@@ -97,6 +97,15 @@ class CEntryExit;
 class CRGBA;
 class CSprite2d;
 
+// ShowRadarTraceWithHeight's blip shapes, where the blip is against the player (the DWARF's anonymous enum,
+// Radar.h:117)
+enum
+{
+    BLIP_HEIGHER_THAN_PLAYER,
+    BLIP_LOWER_THAN_PLAYER,
+    BLIP_LEVEL_TO_PLAYER,
+};
+
 enum eBlipType
 {
     BLIPTYPE_UNUSED,
@@ -123,6 +132,16 @@ enum eCoordBlipAppearance
     COORD_BLIP_APPEARANCE_NORMAL,
     COORD_BLIP_APPEARANCE_FRIEND,
     COORD_BLIP_APPEARANCE_ENEMY,
+};
+
+// the airstrips planes get a runway blip for (airstrip_table's indices; the DWARF's anonymous enum, Radar.h:165)
+enum
+{
+    RADAR_AIRSTRIP_LA,
+    RADAR_AIRSTRIP_SF,
+    RADAR_AIRSTRIP_VEGAS,
+    RADAR_AIRSTRIP_DESERT,
+    RADAR_AIRSTRIP_MAX,
 };
 
 // 0x28 bytes (GetNewUniqueBlipIndex's index * 40)

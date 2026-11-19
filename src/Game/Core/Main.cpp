@@ -882,7 +882,7 @@ void InitialiseGame()
 
 void DoFade()
 {
-    if (CTimer::m_UserPause || CTimer::m_CodePause)
+    if (TIMER_PAUSED)
         return;
 
     if (JustLoadedDontFadeInYet == true)

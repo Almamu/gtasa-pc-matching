@@ -66,3 +66,12 @@ public:
     static void StartUserPause();
     static void EndUserPause();
 };
+
+// either pause. libGTASA's rows put all of a `CTimer::m_UserPause || CTimer::m_CodePause` test (both loads and both
+// branches) at one column, where the two written out have a column each: a macro (#2777). real name unknown: named
+// from what it tests
+#define TIMER_PAUSED (CTimer::m_UserPause || CTimer::m_CodePause)
+// and neither: the rows put a negated test's code at the condition's first column too, where `!TIMER_PAUSED` has it
+// one column on (after the `!`) and `TIMER_NOT_PAUSED` adds the comparison's column inside an `&&`. real name
+// unknown: named from what it tests
+#define TIMER_NOT_PAUSED (!CTimer::m_UserPause && !CTimer::m_CodePause)
