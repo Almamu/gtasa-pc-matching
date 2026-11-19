@@ -56,8 +56,10 @@
 #include "TaskSeekEntity.h"
 #include "cover.h"
 
-// CTaskSimpleGunControl's firing tasks (Android's eFiringTasks of TaskAttack.h): here rather than in the header while
-// TaskGoTo.cpp has a copy of its own
+// CTaskSimpleGunControl's firing tasks (Android's eFiringTasks of TaskAttack.h; the DWARF's TaskAttack.h:410). Each unit
+// that uses them keeps a copy (script8-10, TaskGoTo, TaskEmergencyServices, TaskThreatResponse, EventHandler): moved
+// into TaskAttack.h with every copy removed, it moves Init_overlay.cpp's CStreaming::ReadIniFile (5bccd0) (tried
+// 2026-11-19, #3105)
 enum eFiringTasks
 {
     FTASK_AIM,
