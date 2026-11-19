@@ -1967,6 +1967,9 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent *pEvent, CTask *pTas
 // buckets out of 64 (55-63) swap them. At /J, with GlobalSpeechContexts.h included as Android's file has it, 5 more
 // symbols ahead of it (any header this file reads) or 49 fewer still match (docs/symptoms/2026-11-12-1349-*,
 // docs/symptoms/2026-11-12-2326-*)
+// Count-fragile (#1157): the two loads flip when this unit's count of new symbols changes. The total of every header's
+// additions decides it, mod 64 (all shifts but 27-35 keep it on 2026-11-19), so count what a header change costs this
+// file before making it: docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md
 void CEventHandler::ComputePotentialPedCollideResponse(CEvent *pEvent, CTask *pTaskActive, CTask *pTaskActiveSimplest)
 {
     const CEventPotentialWalkIntoPed *pEventWalkIntoPed = (const CEventPotentialWalkIntoPed *)pEvent;
