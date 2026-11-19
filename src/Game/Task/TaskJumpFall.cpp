@@ -1702,7 +1702,7 @@ void CTaskSimpleJump::Launch(CPed *pPed)
     if (CCheat::IsCheatActive(CCheat::HIGHJUMP_CHEAT) && pPed->IsPlayer())
         fJumpUpForce *= 10.0f;
 
-    pPed->ApplyMoveForce(CVector(0.0f, 0.0f, fJumpUpForce));
+    pPed->ApplyMoveForce(0.0f, 0.0f, fJumpUpForce);
 
     if (m_bFacingWall)
     {

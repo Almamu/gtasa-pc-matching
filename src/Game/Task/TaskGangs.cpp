@@ -1767,6 +1767,8 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed *pPed)
         m_targetPos.y += m_offsetPos.y;
     }
 
+    // FAKEMATCH (#3473): contradicted: libGTASA's DWARF has one CEntity::GetType inlined here (2215) and no
+    // GetIsTypeVehicle/GetIsTypePed, which fits Android's `switch (m_pEntity->GetType())`; that is 14 bytes off (+125)
     if (m_pEntity->GetIsTypeVehicle())
     {
         CVehicle *pVehicle = (CVehicle *)m_pEntity;
@@ -3048,8 +3050,9 @@ CTask *CTaskComplexPassObject::ControlSubTask(CPed *pPed)
                     CEntity *pEntity = pTask->GetEntityBeingHeld();
                     pTask->DropEntity(m_pPed, false);
                     CVector offset(0.0f, 0.0f, 0.0f);
-                    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
-                        new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16, ANIM_STD_NUM, ANIM_STD_PED, true));
+                    pPed->GetPedIntelligence()->AddTaskSecondary(
+                        new CTaskSimpleHoldEntity(pEntity, &offset, PED_HANDR, 16, ANIM_STD_NUM, ANIM_STD_PED, true),
+                        TASK_SECONDARY_PARTIAL_ANIM);
                 }
             }
             AbortIK(pPed);

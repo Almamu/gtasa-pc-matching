@@ -228,7 +228,7 @@ void CBmx::LaunchBunnyHopCB(CAnimBlendAssociation *pAnim, void *pData)
     if ((pBmx->m_aWheelCounts[0] > 0.0f || pBmx->m_aWheelCounts[1] > 0.0f) &&
         (pBmx->m_aWheelCounts[2] > 0.0f || pBmx->m_aWheelCounts[3] > 0.0f))
     {
-        float fJumpForce = CMaths::Min(1.0f, pBmx->m_fControlJump / MAX_JUMP_CONTROL) + 1.0f;
+        float fJumpForce = MIN(1.0f, pBmx->m_fControlJump / MAX_JUMP_CONTROL) + 1.0f;
 
         if (pBmx->GetStatus() == STATUS_PLAYER)
             fJumpForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BMX_BUNNYHOP);

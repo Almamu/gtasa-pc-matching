@@ -2462,7 +2462,7 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
         {
             fSpeedDampingMult = CMaths::Sqrt(vecThisSpeed.MagnitudeSqr());
             vecThisSpeed = SAND_WHEEL_BOGDOWN_LIMIT * vecThisSpeed / fSpeedDampingMult;
-            fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * CMaths::Max(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
+            fSpeedDampingMult = SAND_WHEEL_MOVERES_MULT * MAX(0.2f, 1.0f - 2.0f * fSpeedDampingMult);
         }
         else
         {
@@ -2570,7 +2570,7 @@ void CAutomobile::DoBurstAndSoftGroundRatios()
 
             m_aWheelRatios[i] +=
                 (m_fLineLength[i] - m_fSuspensionLength[i]) / m_fLineLength[i] * fSinkRatio *
-                CMaths::Max(0.4f, 1.0f - fForwardSpeed / SAND_WHEEL_BOGDOWN_LIMIT * 0.7f - CWeather::WetRoads * 0.7f);
+                MAX(0.4f, 1.0f - fForwardSpeed / SAND_WHEEL_BOGDOWN_LIMIT * 0.7f - CWeather::WetRoads * 0.7f);
             if (m_aWheelRatios[i] > BILLS_EXTENSION_LIMIT)
                 m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
         }
