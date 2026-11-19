@@ -33,24 +33,27 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Core/ModelIds.h"
 
-RwTexture *gpShadowCarTex;
-RwTexture *gpShadowPedTex;
-RwTexture *gpShadowHeliTex;
-RwTexture *gpShadowBikeTex;
-RwTexture *gpShadowBaronTex;
-RwTexture *gpShadowExplosionTex;
-RwTexture *gpShadowHeadLightsTex;
-RwTexture *gpShadowHeadLightsTex2;
-RwTexture *gpBloodPoolTex;
-RwTexture *gpHandManTex;
-RwTexture *gpCrackedGlassTex;
+// defined last to first of the original's .bss (c403d8-c40418): the precompiled header lays out the last defined first
+Int32 RenderBuffer::VerticesToBeStored;
+Int32 RenderBuffer::IndicesToBeStored;
 RwTexture *gpPostShadowTex;
-
+RwTexture *gpCrackedGlassTex;
+RwTexture *gpHandManTex;
+RwTexture *gpBloodPoolTex;
+RwTexture *gpShadowHeadLightsTex2;
+RwTexture *gpShadowHeadLightsTex;
+RwTexture *gpShadowExplosionTex;
+RwTexture *gpShadowBaronTex;
+RwTexture *gpShadowBikeTex;
+RwTexture *gpShadowHeliTex;
+RwTexture *gpShadowPedTex;
+RwTexture *gpShadowCarTex;
 UInt16 CShadows::ShadowsStoredToBeRendered;
+CPolyBunch *CShadows::pEmptyBunchList;
+
 CStoredShadow CShadows::asShadowsStored[48];
 CPolyBunch CShadows::aPolyBunches[360];
 CStaticShadow CShadows::aStaticShadows[48];
-CPolyBunch *CShadows::pEmptyBunchList;
 CPermanentShadow CShadows::aPermanentShadows[48];
 
 // static in Android; Init writes it at every offset, which a static can't be checked at
@@ -2248,8 +2251,6 @@ void CShadows::TidyUpShadows()
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
-Int32 RenderBuffer::IndicesToBeStored;
-Int32 RenderBuffer::VerticesToBeStored;
 
 void RenderBuffer::ClearRenderBuffer()
 {
