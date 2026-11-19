@@ -392,7 +392,9 @@ void CShopping::RemoveLoadedPrices()
 
 void CShopping::AddPriceModifier(const char *pName, const char *pSection, int32 price)
 {
-    int32 key = GetKey(pName, GetPriceSectionFromName(pSection));
+    int32 section = GetPriceSectionFromName(pSection);
+
+    int32 key = GetKey(pName, section);
 
     AddPriceModifier(key, price);
 }
@@ -424,7 +426,9 @@ void CShopping::AddPriceModifier(uint32 key, int32 price)
 
 void CShopping::RemovePriceModifier(const char *pName, const char *pSection)
 {
-    int32 key = GetKey(pName, GetPriceSectionFromName(pSection));
+    int32 section = GetPriceSectionFromName(pSection);
+
+    int32 key = GetKey(pName, section);
 
     RemovePriceModifier(key);
 }
@@ -474,19 +478,19 @@ const char *CShopping::GetNameTag(uint32 key)
 int32 CShopping::GetExtraInfo(uint32 key, int32 index)
 {
     int32 item = FindItem(key);
-    int32 result = 0;
 
+    int32 info = 0;
     switch (index)
     {
     case 0:
-        result = ms_prices[item].general.extra1;
+        info = ms_prices[item].general.extra1;
         break;
     case 1:
-        result = ms_prices[item].general.extra2;
+        info = ms_prices[item].general.extra2;
         break;
     }
 
-    return result;
+    return info;
 }
 
 void CShopping::RemoveLoadedShop()
@@ -923,5 +927,7 @@ bool CShopping::HasPlayerBought(uint32 key)
 
 void CShopping::SetPlayerHasBought(uint32 key)
 {
-    ms_bHasBought[GetItemIndex(key)] = true;
+    int32 index = GetItemIndex(key);
+
+    ms_bHasBought[index] = true;
 }

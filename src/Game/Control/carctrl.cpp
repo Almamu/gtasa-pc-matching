@@ -3243,7 +3243,7 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             return MI;
         return -1;
     }
-    else if (Random < (CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars) / Total ||
+    else if (Random < float(CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars) / Total ||
              CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
     {
         // The gangs' cars
@@ -3299,7 +3299,8 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             Tries++;
         }
     }
-    else if (Random < (CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars + CPopCycle::m_NumCops_Cars) / Total)
+    else if (Random <
+             float(CPopCycle::m_NumDealers_Cars + CPopCycle::m_NumGangs_Cars + CPopCycle::m_NumCops_Cars) / Total)
     {
         // The cops' cars
         if (!CGangWars::GangWarFightingGoingOn() && !CPopulation::m_bDontCreateRandomCops)
