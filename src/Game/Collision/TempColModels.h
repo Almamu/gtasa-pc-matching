@@ -8,7 +8,9 @@ class CTempColModels
 {
 public:
     static CColModel ms_colModelBBox;
-    static CColModel ms_colModelCutObj[NUM_CUTOBJ_COLMODELS];
+    // FAKEMATCH (#3377): the original's array is 4-aligned in TempColModels.cpp's .bss (968a30, at +0x34), which cl 13
+    // only gives a dynamically initialised static member of 64 bytes or more with this on its declaration
+    static __declspec(align(4)) CColModel ms_colModelCutObj[NUM_CUTOBJ_COLMODELS];
     static CColModel ms_colModelPed1;
     static CColModel ms_colModelPed2;
     static CColModel ms_colModelDoor1;

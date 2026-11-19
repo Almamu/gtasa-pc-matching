@@ -5,9 +5,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baresam
 
 /* The SDK's baresamp.obj (rwcore.lib, stamped 48 build 9044) has the same bytes as the game. Android's (baresamp.cpp) */
 
-/* The fixed point conversions are rwplcore.h's RwFixedToInt and RwFixedToReal (Android's own rwFIXEDTOREAL, without
-   the bracket round the cast, moves one fmul under VC6) */
-#define rwFIXEDONE 0x10000 /* 1 in 16.16 fixed point (Android's name, not the original's (unconfirmed)) */
+/* The fixed point conversions are rwplcore.h's RwFixedToInt, RwIntToFixed and RwFixedToReal (Android's own
+   rwFIXEDTOREAL, without the bracket round the cast, moves one fmul under VC6; its rwFIXEDONE is the SDK's
+   RwIntToFixed(1), as rpworld.h writes it) */
 
 /* Both match against rwcore.lib's baresamp.obj (the game's bytes) once each one-row arm makes its own scale from the
    fixed point span again (`nScale = RwFixedToReal(end - start);`, where the drafts reused nArea), GetAvgPixel's nPos
@@ -34,7 +34,7 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
     else
     {
         RwRGBAReal rrAdd;
-        RwFixed nPos = (RwFixedToInt(_nStartX) << 16) + rwFIXEDONE;
+        RwFixed nPos = RwIntToFixed(RwFixedToInt(_nStartX)) + RwIntToFixed(1);
 
         RwRGBARealFromRwRGBA(_rrpCol, rpSpan);
         nScale = RwFixedToReal(nPos - _nStartX);
@@ -46,7 +46,7 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
             RwRGBARealFromRwRGBA(&rrAdd, rpSpan);
             RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
             rpSpan++;
-            nPos += rwFIXEDONE;
+            nPos += RwIntToFixed(1);
         }
 
         RwRGBARealFromRwRGBA(&rrAdd, rpSpan);
@@ -77,7 +77,7 @@ static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, Rw
     else
     {
         RwRGBAReal rrAdd;
-        RwFixed nPos = (RwFixedToInt(_nYStart) << 16) + rwFIXEDONE;
+        RwFixed nPos = RwIntToFixed(RwFixedToInt(_nYStart)) + RwIntToFixed(1);
 
         ImageResampleGetSpan(_image, _nXStart, _nXEnd, _nYStart, _rrpCol);
         RwRGBARealScale(_rrpCol, _rrpCol, RwFixedToReal(nPos - _nYStart));
@@ -87,7 +87,7 @@ static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, Rw
             ImageResampleGetSpan(_image, _nXStart, _nXEnd, nPos, &rrAdd);
             RwRGBARealAdd(_rrpCol, &rrAdd, _rrpCol);
 
-            nPos += rwFIXEDONE;
+            nPos += RwIntToFixed(1);
         }
 
         ImageResampleGetSpan(_image, _nXStart, _nXEnd, nPos, &rrAdd);

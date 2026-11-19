@@ -2664,10 +2664,12 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                         vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                         vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
-                        // FAKEMATCH (#2344): Android has no brackets on these products; they only renumber C2 temporaries
-                        fWheelOffsetCalc =
-                            (pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius) -
-                            (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
+                        // FAKEMATCH (#2344): Android has no brackets on these products, and libGTASA's columns rule
+                        // them out; they only renumber C2 temporaries. (pads3, 2026-11-19) Two are the fewest now (it
+                        // had these two and all three in the second copy): any two of the six but the same product in
+                        // both copies match, as do some sets of three and five; none, one or the same pair differ
+                        fWheelOffsetCalc = pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
+                                           (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
                         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                         if (fWheelOffsetCalc >= aLineRatios[i])
@@ -2694,10 +2696,9 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                         {
                             vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                             vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
-                            // FAKEMATCH (#2344): as above, brackets only for C2 numbering
                             fWheelOffsetCalc =
-                                (pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius) -
-                                (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
+                                pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
+                                vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;
                             fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                             if (fWheelOffsetCalc >= aLineRatios[i])

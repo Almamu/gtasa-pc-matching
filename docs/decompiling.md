@@ -3576,7 +3576,7 @@ come in include order (`Camera.h`'s `MIN_HORIZONTAL_ACCEL` before `handlingMgr.h
 `Camera.h` comes in first). A `short` takes 4 bytes' alignment, a `char` after it packs, and any object of 64 bytes or
 more is 8-aligned, whatever its type (an `int[16]`, a struct, a single class object or an array of them; 60 bytes and
 less keep their natural alignment). `#pragma pack` or `__declspec(align(4))` on the type doesn't change that,
-`__declspec(align(4))` on the variable does ([2026-11-19-0130](journal/2026-11-19-0130-hd61-bss-script-sprite.md)).
+`__declspec(align(4))` on the variable does ([2026-11-19-0130](journal/2026-11-19-0130-hd61-bss-script-sprite.md)), but on a dynamically initialised static member only on its in-class declaration (#3377). A function's statics each get a section of their own, after the file's: 4 bytes ahead of a file's section that would otherwise need a 4-aligned large object can be one (IKChain.cpp's `bTestReturnFromLookAt`), and so can globals only one function reads that the original has after the file's dynamically initialised ones (osw.cpp's, [2026-11-19-0400](journal/2026-11-19-0400-hd69-bss-osw-ikchain.md)).
 
 `tools/bss-order.py SOURCE` compiles a file with a copy of C1XX whose insert logs each name, value and table, and
 prints the object's `.bss` in order with each symbol's bucket, value and the original's address from the matching
