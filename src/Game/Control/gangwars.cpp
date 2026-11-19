@@ -45,14 +45,6 @@
 
 #define strcasecmp _stricmp
 
-// CZoneInfo's RadarMode: the DWARF's anonymous enum (zones.h:40), declared here as in zones.cpp and Radar.cpp
-enum
-{
-    RADARMODE_OFF,
-    RADARMODE_ON,
-    RADARMODE_FLASHING,
-};
-
 extern UInt8 gaGangColoursR[10];
 extern UInt8 gaGangColoursG[10];
 extern UInt8 gaGangColoursB[10];
