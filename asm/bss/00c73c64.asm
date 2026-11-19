@@ -3,9 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-public _ZN6CMBlur12pFrontBufferEv
-public _ZN6CMBlur9DrunknessE
-public unk_c73c60
 public unk_c73ca0
 public unk_c73ca4
 public unk_c73ca8
@@ -71,12 +68,7 @@ public unk_c79944
 public unk_c79948
 public unk_c79950
 _BSS segment byte public use32 'BSS'
-_ZN6CMBlur12pFrontBufferEv:
-db 4 dup (?)
-_ZN6CMBlur9DrunknessE:
-db 8 dup (?)
-unk_c73c60:
-db 64 dup (?)
+db 60 dup (?)
 unk_c73ca0:
 db 4 dup (?)
 unk_c73ca4:

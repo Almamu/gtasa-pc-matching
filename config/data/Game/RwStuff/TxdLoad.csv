@@ -7,3 +7,4 @@ address,source,symbol,size,fill
 8a1c28,src/Game/RwStuff/TxdLoad.cpp,?CreateTxdImageForVideoCard@@YA_NXZ,36,00
 8a58e8,src/Game/RwStuff/TxdLoad.cpp,_$S2,4,00
 8d6088,src/Game/RwStuff/TxdLoad.cpp,_numberTextures,4,00
+c87fe8,src/Game/RwStuff/TxdLoad.cpp,_streamPosition,28,00

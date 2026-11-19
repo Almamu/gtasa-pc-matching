@@ -3,3 +3,4 @@ address,source,symbol,size,fill
 8a18c0,src/Game/Vehicles/door.cpp,?ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,36,00
 8a18e4,src/Game/Vehicles/door.cpp,?ProcessPanel@CBouncingPanel@@QAEXPAVCVehicle@@PAURwFrame@@VCVector@@2MM@Z,36,00
 8d3950,src/Game/Vehicles/door.cpp,?DOOR_SPEED_MAX_CAPPED@CDoor@@2MA,32,00
+c2b990,src/Game/Vehicles/door.cpp,_MIN_HORIZONTAL_ACCEL,24,00

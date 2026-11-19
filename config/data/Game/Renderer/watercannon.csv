@@ -5,3 +5,4 @@ address,source,symbol,size,fill
 8a1be0,src/Game/Renderer/watercannon.cpp,??1CAEWaterCannonAudioEntity@@QAE@XZ,36,00
 8a1c04,src/Game/Renderer/watercannon.cpp,?PushPeds@CWaterCannon@@QAEXXZ,36,00
 8a587c,src/Game/Renderer/watercannon.cpp,_$S2,28,00
+c80720,src/Game/Renderer/watercannon.cpp,?watercannonUnreferencedWord@@3HA,2952,00

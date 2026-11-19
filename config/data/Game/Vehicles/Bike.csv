@@ -31,3 +31,4 @@ c1c26c,src/Game/Vehicles/Bike.cpp,?WheelState@?1??ProcessControl@CBike@@UAEXXZ@4
 c1c27c,src/Game/Vehicles/Bike.cpp,?fThrust@?1??ProcessControl@CBike@@UAEXXZ@4MA,4,00
 c1c280,src/Game/Vehicles/Bike.cpp,?aPedColPoints@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4PAV4@A,1408,00
 c1c800,src/Game/Vehicles/Bike.cpp,?$S15@?9??ProcessEntityCollision@CBike@@UAEHPAVCEntity@@PAVCColPoint@@@Z@4IA,4,00
+c1c804,src/Game/Vehicles/Bike.cpp,_fBikeSteerSquared,28,00

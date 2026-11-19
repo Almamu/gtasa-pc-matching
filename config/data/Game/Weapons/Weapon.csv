@@ -24,4 +24,5 @@ address,source,symbol,size,fill
 8a1db4,src/Game/Weapons/Weapon.cpp,?FireProjectile@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@01M@Z,36,00
 8a5984,src/Game/Weapons/Weapon.cpp,_$S2,28,00
 8d6110,src/Game/Weapons/Weapon.cpp,?fPlayerAimScale@@3MA,28,00
+c8a7c0,src/Game/Weapons/Weapon.cpp,?ms_bPhotographHasBeenTaken@CWeapon@@2_NA,76,00
 c8a80c,src/Game/Weapons/Weapon.cpp,?counter@?HL@??FireInstantHit@CWeapon@@QAE_NPAVCEntity@@PAVCVector@@1011_N2@Z@4EA,4,00

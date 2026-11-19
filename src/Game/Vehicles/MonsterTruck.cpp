@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1cac0-c1cad8)
+#include "../Core/Camera.h"
 #include "MonsterTruck.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"

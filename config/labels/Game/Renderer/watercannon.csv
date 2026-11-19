@@ -144,3 +144,12 @@ _eh_frames_728ab0,__placed_d8a1be0,0
 _eh_funcinfo_728ab0,__placed_d8a1be0,8
 _eh_frames_7295e0,__placed_d8a1c04,0
 _eh_funcinfo_7295e0,__placed_d8a1c04,8
+unk_c80720,__placed_dc80720,0
+unk_c80722,__placed_dc80720,2
+unk_c80724,__placed_dc80720,4
+unk_c80728,__placed_dc80720,8
+unk_c8072c,__placed_dc80720,12
+unk_c80730,__placed_dc80720,16
+unk_c80734,__placed_dc80720,20
+unk_c80738,__placed_dc80720,24
+_ZN13CWaterCannons8aCannonsE,__placed_dc80720,32

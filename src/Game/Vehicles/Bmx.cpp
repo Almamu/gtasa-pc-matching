@@ -1,3 +1,5 @@
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c824)
+#include "../Core/Camera.h"
 #include "Bmx.h"
 #include "Automobile.h"
 #include "../Animation/AnimBlendAssociation.h"
@@ -509,12 +511,13 @@ void CBmx::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 // real name unknown: this file's own copy of Automobile.h's BILLS_EXTENSION_LIMIT, which Android reads here (was unk_8714bc)
 static const float BMX_BILLS_EXTENSION_LIMIT = 1.0f;
 static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;
-// what Android has left of it is an unused local, bMoveWheels: nothing here writes it
-// real name unknown: named after Android's unused local bMoveWheels in this function (was unk_c1c83c)
-static bool bMoveWheels;
-
 void CBmx::PreRender()
 {
+    // what Android has left of it is an unused local, bMoveWheels: nothing here writes it. It's this function's static:
+    // the original has it after the file's header constants, in a section of its own (c1c83c)
+    // real name unknown: named after Android's unused local bMoveWheels in this function (was unk_c1c83c)
+    static bool bMoveWheels;
+
     CVehicle::PreRender();
 
     CColModel &colModel = GetColModel();
