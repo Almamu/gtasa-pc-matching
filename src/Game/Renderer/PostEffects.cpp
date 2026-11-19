@@ -45,7 +45,7 @@ extern float gfLaRiotsLightMult;
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / 640.0f))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / 448.0f))
 
-// the globals set at startup (their static initialisers); the others are still only declared
+// the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
 Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
 Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
@@ -53,6 +53,95 @@ Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
 Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
 Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
+
+// The globals with values, Android's (PostEffects.cpp:75-183) in the original's .data order (8d5088-8d5208). The others
+// stay declared only: they're .bss
+bool CPostEffects::m_bSeamRemover = true;
+Int32 CPostEffects::m_SeamRemoverMode = 1;
+Int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
+int32 CPostEffects::m_grainStrength = 64;
+int32 CPostEffects::m_hilightStrength = 128;
+int32 CPostEffects::m_hilightScale = 3;
+int32 CPostEffects::m_hilightOffset = 2;
+float CPostEffects::m_VisionFXDayNightBalance = 1.0f;
+int32 CPostEffects::m_NightVisionGrainStrength = 48;
+RwRGBA CPostEffects::m_NightVisionMainCol = {0, 130, 0, 255};
+float CPostEffects::m_fNightVisionSwitchOnFXTime = 50.0f;
+int32 CPostEffects::m_InfraredVisionGrainStrength = 64;
+float CPostEffects::m_fInfraredVisionFilterRadius = 0.003f;
+RwRGBAReal CPostEffects::m_fInfraredVisionHeatObjectCol = {1.0f, 0.0f, 0.0f, 1.0f};
+RwRGBA CPostEffects::m_InfraredVisionCol = {110, 40, 60, 255};
+RwRGBA CPostEffects::m_InfraredVisionMainCol = {100, 0, 200, 255};
+int CPostEffects::m_HeatHazeFXHourOfDayStart = 10;
+int CPostEffects::m_HeatHazeFXHourOfDayEnd = 19;
+float CPostEffects::m_fHeatHazeFXFadeSpeed = 0.05f;
+float CPostEffects::m_fHeatHazeFXInsideBuildingFadeSpeed = 0.5f;
+Int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
+Int32 CPostEffects::m_HeatHazeFXIntensity = 150;
+Int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
+Int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
+Int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
+Int32 CPostEffects::m_DarknessFilterRadiosityIntensityLimit = 45;
+// an RwRGBA, as the other colours: the original sets it up with no initialiser of its own
+RwRGBA CPostEffects::m_CCTVcol = {0, 0, 0, 64};
+bool CPostEffects::m_bSpeedFX = true;
+Int32 CPostEffects::m_SpeedFXAlpha = 36;
+bool CPostEffects::m_bSpeedFXUserFlag = true;
+bool CPostEffects::m_bSpeedFXUserFlagCurrentFrame = true;
+bool CPostEffects::m_bRadiosityLinearFilter = true;
+bool CPostEffects::m_bRadiosityStripCopyMode = true;
+Int32 CPostEffects::m_RadiosityFilterPasses = 2;
+Int32 CPostEffects::m_RadiosityRenderPasses = 1;
+Int32 CPostEffects::m_RadiosityIntensityLimit = 220;
+Int32 CPostEffects::m_RadiosityIntensity = 35;
+Int32 CPostEffects::m_RadiosityFilterUCorrection = 2;
+Int32 CPostEffects::m_RadiosityFilterVCorrection = 2;
+int32 CPostEffects::m_smokeyStrength = 128;
+int32 CPostEffects::m_smokeyDistance = 75;
+int32 CPostEffects::m_waterStrength = 64;
+float CPostEffects::m_xoffset = 4.0f;
+float CPostEffects::m_yoffset = 24.0f;
+float CPostEffects::m_waterSpeed = 0.0015f;
+float CPostEffects::m_waterFreq = 0.04f;
+RwRGBA CPostEffects::m_waterCol = {64, 64, 64, 64};
+bool CPostEffects::m_bWaterDepthDarkness = true;
+float CPostEffects::m_fWaterFullDarknessDepth = 90.0f;
+float CPostEffects::m_fWaterFXStartUnderWaterness = 0.535f;
+int32 CPostEffects::m_colourLeftUOffset = 8;
+int32 CPostEffects::m_colourRightUOffset = 8;
+int32 CPostEffects::m_colourTopVOffset = 8;
+int32 CPostEffects::m_colourBottomVOffset = 8;
+float CPostEffects::m_colour1Multiplier = 1.0f;
+float CPostEffects::m_colour2Multiplier = 1.0f;
+float CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = 0.0005f;
+float CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = 0.35f;
+float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;
+
+static RwIm2DVertex pe_vertex[4];
+static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
+// real name unknown: pe_index's six indices once more, right after it (8d5180, inside the asm's unk_8d5174), which
+// nothing reads; only an external definition keeps an unread global in the object
+RwImVertexIndex pe_indexCopy[6] = {0, 1, 2, 0, 2, 3};
+
+bool CPostEffects::m_bColorEnable = true;
+
+struct fxSpeedSettings
+{
+    float fSpeedThreshHold;
+    int nLoops;
+    int nShift;
+    int nShake;
+};
+
+fxSpeedSettings FX_SPEED_VARS[7] = {
+    {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
+    {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
+};
+
+bool TEST_SPEEDFX_OLD_VALUES = true;
+
+// Android's is m_DarknessFilterAlphaDefault, worked out at startup; the original's .data has 170 here, last
+Int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
 void CPostEffects::ImmediateModeRenderStatesStore()
 {
@@ -296,22 +385,6 @@ void CPostEffects::InfraredVisionSetLightsForDefaultObjects()
     if (m_bInfraredVision && !m_bInCutscene)
         SetLightsForInfraredVisionDefaultObjects();
 }
-
-struct fxSpeedSettings
-{
-    float fSpeedThreshHold;
-    int nLoops;
-    int nShift;
-    int nShake;
-};
-
-fxSpeedSettings FX_SPEED_VARS[7] = {
-    {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
-    {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
-};
-
-static RwIm2DVertex pe_vertex[4];
-static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
 
 static Int32 hpX[180];
 static Int32 hpY[180];

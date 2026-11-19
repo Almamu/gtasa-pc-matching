@@ -130,7 +130,7 @@ public:
     static Int32 m_HeatHazeFXScanSizeY;
     static Int32 m_HeatHazeFXRenderSizeX;
     static Int32 m_HeatHazeFXRenderSizeY;
-    static CRGBA m_CCTVcol;
+    static RwRGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
     static Int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
@@ -176,4 +176,33 @@ public:
     static float m_waterFreq;
     static float m_xoffset;
     static float m_yoffset;
+    // Android's, which PC's code doesn't read: the original has their values in PostEffects.cpp's .data
+    static bool m_bSeamRemover;
+    static Int32 m_SeamRemoverMode;
+    static Int32 m_SeamRemoverShiftBottomRight;
+    static int32 m_hilightStrength;
+    static int32 m_hilightScale;
+    static int32 m_hilightOffset;
+    static int32 m_smokeyStrength;
+    static int32 m_smokeyDistance;
+    // Android's too, unused on PC, declared for the count-fragile functions of Camera.cpp and Init_overlay.cpp, which
+    // read this header: with the eight above alone 51b850 and 5bd830 differ, and with these all five match (the
+    // number of declarations here swept with try-func.py, docs/journal/2026-11-19-2219-dat4-*)
+    static void HighlightGlow(int32, int32, int32, int32, bool);
+    static void MotionBlur(int32, float, RwTexture *, RwReal);
+    static void OutofFocus(int32, RwTexture *, RwReal, RwInt32);
+    static void SetGrayScaleCLUTRaster256(RwTexture *, int32, bool);
+    static uint32 GetRasterInfo(RwRaster *, int32 &, int32 &);
+    static void DepthOfFieldWithZFog(RwRGBA);
+    static void HeatHaze(bool);
+    static void FlashBang(int32);
+    static void SmokeyFilter(int32);
+    static uint32 GetZBufferRasterInfo(int32 &);
+    static bool m_bSeamRemoverSeamSearchMode;
+    static bool m_bSeamRemoverDebugMode;
+    static Int32 m_SeamRemoverShiftTopLeft;
+    static bool m_bHilightEnable;
+    static bool m_hilightMblur;
+    static bool m_smokeyEnable;
+    static int32 m_defScreenXPosn;
 };
