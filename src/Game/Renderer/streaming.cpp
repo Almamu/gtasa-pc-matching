@@ -77,10 +77,6 @@ int32 CdStreamGetLastPosn();
 // defined in ClumpLoad.cpp
 void RpClumpGtaCancelStream();
 
-// libGTASA's DWARF name (VehicleModelInfo.h:98's flag), as Android's streaming.cpp spells it. A file-local #define:
-// that header is read by count-fragile units here and elsewhere, and a #define adds no symbol (#3400)
-#define VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY 0
-
 // replay.h's name (real name unknown there, #3299); this file declares its own CReplay, so it has its own copy
 #define REPLAY_MODE_PLAYBACK 1
 

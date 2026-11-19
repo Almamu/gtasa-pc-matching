@@ -10,6 +10,12 @@
 #include "../Maths/Vector.h"
 #include "../Templates/Pool.h"
 
+// The DWARF's anonymous enum (VehicleModelInfo.h:98), as Android's VehicleModelInfo.h has it
+enum
+{
+    VEHICLE_MODINFO_FLAGS_STREAM_OUT_QUICKLY,  // streamed out again soon after a car of it is created
+};
+
 struct UpgradePosnDesc
 {
     CVector posn;
