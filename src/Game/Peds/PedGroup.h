@@ -62,6 +62,23 @@ private:
     void From(const CPedGroupMembership &src);
 };
 
+class CPedGroupDefaultTaskAllocatorTypes
+{
+public:
+    // the DWARF's anonymous enum, PedGroup.h:93
+    enum
+    {
+        DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS,
+        DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED,
+        DEFAULT_TASK_ALLOCATOR_STAND_STILL,
+        DEFAULT_TASK_ALLOCATOR_CHAT,
+        DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR,
+        DEFAULT_TASK_ALLOCATOR_RANDOM,
+    };
+    CPedGroupDefaultTaskAllocatorTypes();
+    ~CPedGroupDefaultTaskAllocatorTypes();
+};
+
 class CPedGroupDefaultTaskAllocator
 {
 public:
@@ -78,7 +95,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 0; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator
@@ -88,7 +108,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorFollowLimited() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 1; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator
@@ -98,7 +121,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorStandStill() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 2; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_STAND_STILL;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator
@@ -108,7 +134,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorChat() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 3; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_CHAT;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator
@@ -118,7 +147,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorRandom() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 5; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator
@@ -128,7 +160,10 @@ public:
     // the DWARF declares it; PC's (16 bytes, a ret) is in this file's run
     ~CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
     virtual void AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const;  // vtable 0
-    virtual int GetType() const { return 4; }  // vtable 1
+    virtual int GetType() const
+    {
+        return CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR;
+    }  // vtable 1
 };
 
 class CPedGroupDefaultTaskAllocators
@@ -143,23 +178,6 @@ public:
     CPedGroupDefaultTaskAllocators();
     ~CPedGroupDefaultTaskAllocators();
     static const CPedGroupDefaultTaskAllocator *Get(const int iType);
-};
-
-class CPedGroupDefaultTaskAllocatorTypes
-{
-public:
-    // the DWARF's anonymous enum, PedGroup.h:93
-    enum
-    {
-        DEFAULT_TASK_ALLOCATOR_FOLLOW_ANY_MEANS,
-        DEFAULT_TASK_ALLOCATOR_FOLLOW_LIMITED,
-        DEFAULT_TASK_ALLOCATOR_STAND_STILL,
-        DEFAULT_TASK_ALLOCATOR_CHAT,
-        DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR,
-        DEFAULT_TASK_ALLOCATOR_RANDOM,
-    };
-    CPedGroupDefaultTaskAllocatorTypes();
-    ~CPedGroupDefaultTaskAllocatorTypes();
 };
 
 class CPedGroupIntelligence
