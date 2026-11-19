@@ -528,7 +528,7 @@ bool CTaskComplexHitPedWithCar::HitKillsPed(CPed *pPed) const
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed *pPed) const
 {
     const float fMinImpulse = pPed->IsPlayer() ? ms_fMinPlayerDamageImpulse : ms_fMinDamageImpulse;
-    if (fMinImpulse < m_fImpulseMagnitude)
+    if (m_fImpulseMagnitude > fMinImpulse)
         return true;
     else if (pPed->m_vecDamageNormal.z < -0.8f && m_fImpulseMagnitude > ms_fMinVertDamageImpulse)
         return true;
@@ -578,10 +578,12 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
 // PC's clamps the float with a conditional expression and converts it once
 void CTaskSimpleKillPedWithCar::SetPlayerPadJolt() const
 {
-    if (FindPlayerVehicle() != m_pVehicle)
-        return;
-    uint8 nTime = MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
-    CPad::GetPad(0)->StartShake(40000 / nTime, nTime, 0);
+    if (FindPlayerVehicle() == m_pVehicle)
+    {
+        uint8 nTime = MIN(250.0f, m_pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / m_pVehicle->m_fMass + 80.0f);
+        const uint16 iLength = 40000 / nTime;
+        CPad::GetPad(0)->StartShake(iLength, nTime, 0);
+    }
 }
 
 // PC sets the push direction and the hit type at the top of each branch (the run-over test's at the top of its block),

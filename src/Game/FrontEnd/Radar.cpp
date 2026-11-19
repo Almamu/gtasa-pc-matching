@@ -38,7 +38,8 @@
 #include "../Core/ModelIds.h"
 
 // Android's Radar.h and zones.h enums, kept in this file: RadarMode in zones.h moves Init_overlay.cpp's count-fragile
-// CStreaming::ReadIniFile (5bccd0). The radar sprites went to Radar.h unchanged; these two weren't tried there
+// CStreaming::ReadIniFile (5bccd0). The radar sprites went to Radar.h unchanged; these two are the DWARF's Radar.h:117
+// and :165, but the first in Radar.h, alone or with the second, moves ReadIniFile and PedGroup.cpp's sub_5f7800
 
 // ShowRadarTraceWithHeight's blip shapes: where the blip is against the player
 enum
@@ -2104,7 +2105,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                             // 57 are one column past the bare form's (r15c gives 37 and 56 for it), and a space there
                             // would compile as the bare form, which copies through edx
                             float dir = (airstrip_table[airstrip_location].direction);
-                            if (airstrip_location != 1)
+                            if (airstrip_location != RADAR_AIRSTRIP_SF)
                                 dir -= 90.0f;
                             DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y,
                                                     DEGTORAD(dir),
@@ -2325,181 +2326,181 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
     char *pText;
     switch (legend_list_num)
     {
-    case 3:
+    case RADAR_SPRITE_MAP_HERE:
         pText = TheText.Get("LG_01");
         break;
-    case 5:
+    case RADAR_SPRITE_AIRYARD:
         pText = TheText.Get("LG_02");
         break;
-    case 6:
+    case RADAR_SPRITE_GUN:
         pText = TheText.Get("LG_03");
         break;
-    case 7:
+    case RADAR_SPRITE_BARBERS:
         pText = TheText.Get("LG_04");
         break;
-    case 8:
+    case RADAR_SPRITE_BIG_SMOKE:
         pText = TheText.Get("LG_05");
         break;
-    case 9:
+    case RADAR_SPRITE_BOATYARD:
         pText = TheText.Get("LG_06");
         break;
-    case 10:
+    case RADAR_SPRITE_BURGERSHOT:
         pText = TheText.Get("LG_07");
         break;
-    case 12:
+    case RADAR_SPRITE_CAT_PINK:
         pText = TheText.Get("LG_09");
         break;
-    case 13:
+    case RADAR_SPRITE_CESAR:
         pText = TheText.Get("LG_10");
         break;
-    case 14:
+    case RADAR_SPRITE_CHICKEN:
         pText = TheText.Get("LG_11");
         break;
-    case 15:
+    case RADAR_SPRITE_CJ:
         pText = TheText.Get("LG_12");
         break;
-    case 16:
+    case RADAR_SPRITE_CRASH1:
         pText = TheText.Get("LG_13");
         break;
-    case 18:
+    case RADAR_SPRITE_EMMETGUN:
         pText = TheText.Get("LG_15");
         break;
-    case 19:
+    case RADAR_SPRITE_ENEMYATTACK:
         pText = TheText.Get("LG_16");
         break;
-    case 20:
+    case RADAR_SPRITE_FIRE:
         pText = TheText.Get("LG_17");
         break;
-    case 21:
+    case RADAR_SPRITE_GIRLFRIEND:
         pText = TheText.Get("LG_18");
         break;
-    case 22:
+    case RADAR_SPRITE_HOSPITAL:
         pText = TheText.Get("LG_19");
         break;
-    case 23:
+    case RADAR_SPRITE_LOCO:
         pText = TheText.Get("LG_20");
         break;
-    case 24:
+    case RADAR_SPRITE_MADDOG:
         pText = TheText.Get("LG_21");
         break;
-    case 25:
+    case RADAR_SPRITE_MAFIA:
         pText = TheText.Get("LG_22");
         break;
-    case 26:
+    case RADAR_SPRITE_MCSTRAP:
         pText = TheText.Get("LG_23");
         break;
-    case 27:
+    case RADAR_SPRITE_MOD_GARAGE:
         pText = TheText.Get("LG_24");
         break;
-    case 28:
+    case RADAR_SPRITE_OGLOC:
         pText = TheText.Get("LG_25");
         break;
-    case 29:
+    case RADAR_SPRITE_PIZZA:
         pText = TheText.Get("LG_26");
         break;
-    case 30:
+    case RADAR_SPRITE_POLICE:
         pText = TheText.Get("LG_27");
         break;
-    case 31:
+    case RADAR_SPRITE_PROPERTY_GREEN:
         pText = TheText.Get("LG_28");
         break;
-    case 32:
+    case RADAR_SPRITE_PROPERTY_RED:
         pText = TheText.Get("LG_29");
         break;
-    case 33:
+    case RADAR_SPRITE_RACE:
         pText = TheText.Get("LG_30");
         break;
-    case 34:
+    case RADAR_SPRITE_RYDER:
         pText = TheText.Get("LG_31");
         break;
-    case 35:
+    case RADAR_SPRITE_SAVEHOUSE:
         pText = TheText.Get("LG_32");
         break;
-    case 36:
+    case RADAR_SPRITE_SCHOOL:
         pText = TheText.Get("LG_33");
         break;
-    case 63:
+    case RADAR_SPRITE_SPRAY:
         pText = TheText.Get("LG_34");
         break;
-    case 38:
+    case RADAR_SPRITE_SWEET:
         pText = TheText.Get("LG_35");
         break;
-    case 39:
+    case RADAR_SPRITE_TATTOO:
         pText = TheText.Get("LG_36");
         break;
-    case 40:
+    case RADAR_SPRITE_TRUTH:
         pText = TheText.Get("LG_37");
         break;
-    case 42:
+    case RADAR_SPRITE_TORENO_RANCH:
         pText = TheText.Get("LG_39");
         break;
-    case 43:
+    case RADAR_SPRITE_TRIADS:
         pText = TheText.Get("LG_40");
         break;
-    case 44:
+    case RADAR_SPRITE_TRIADS_CASINO:
         pText = TheText.Get("LG_41");
         break;
-    case 45:
+    case RADAR_SPRITE_TSHIRT:
         pText = TheText.Get("LG_42");
         break;
-    case 46:
+    case RADAR_SPRITE_WOOZIE:
         pText = TheText.Get("LG_43");
         break;
-    case 47:
+    case RADAR_SPRITE_ZERO:
         pText = TheText.Get("LG_44");
         break;
-    case 48:
+    case RADAR_SPRITE_DATE_DISCO:
         pText = TheText.Get("LG_45");
         break;
-    case 49:
+    case RADAR_SPRITE_DATE_DRINK:
         pText = TheText.Get("LG_46");
         break;
-    case 50:
+    case RADAR_SPRITE_DATE_FOOD:
         pText = TheText.Get("LG_47");
         break;
-    case 51:
+    case RADAR_SPRITE_TRUCK:
         pText = TheText.Get("LG_48");
         break;
-    case 52:
+    case RADAR_SPRITE_CASH:
         pText = TheText.Get("LG_51");
         break;
-    case 53:
+    case RADAR_SPRITE_FLAG:
         pText = TheText.Get("LG_52");
         break;
-    case 54:
+    case RADAR_SPRITE_GYM:
         pText = TheText.Get("LG_53");
         break;
-    case 55:
+    case RADAR_SPRITE_IMPOUND:
         pText = TheText.Get("LG_57");
         break;
-    case 58:
+    case RADAR_SPRITE_GANG_B:
         pText = TheText.Get("LG_58");
         break;
-    case 59:
+    case RADAR_SPRITE_GANG_P:
         pText = TheText.Get("LG_59");
         break;
-    case 60:
+    case RADAR_SPRITE_GANG_Y:
         pText = TheText.Get("LG_60");
         break;
-    case 61:
+    case RADAR_SPRITE_GANG_N:
         pText = TheText.Get("LG_61");
         break;
-    case 62:
+    case RADAR_SPRITE_GANG_G:
         pText = TheText.Get("LG_62");
         break;
-    case 37:
+    case RADAR_SPRITE_MYSTERY:
         pText = TheText.Get("LG_63");
         break;
-    case 41:
+    case RADAR_SPRITE_WAYPOINT:
         pText = TheText.Get("LG_64");
         break;
-    case 11:
+    case RADAR_SPRITE_BULLDOZER:
         pText = TheText.Get("LG_66");
         break;
-    case 17:
+    case RADAR_SPRITE_DINER:
         pText = TheText.Get("LG_67");
         break;
-    case 57:
+    case RADAR_SPRITE_RUNWAY:
         pText = TheText.Get("LG_65");
         break;
     case -1:
