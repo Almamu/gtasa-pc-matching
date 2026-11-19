@@ -593,7 +593,7 @@ void CAESoundManager::Service()
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
         m_PrioritisedSoundList[i] = -1;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
+    if (TIMER_PAUSED || m_bManualPause)
     {
         TimeNow = CTimer::GetCurrentTimeInPauseMode();
         if (!m_GamePausedLastFrame)
@@ -663,7 +663,7 @@ void CAESoundManager::Service()
             m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() &&
             m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
         {
-            if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) &&
+            if ((TIMER_PAUSED || m_bManualPause) &&
                 !m_VirtuallyPlayingSoundList[i].GetUnpausable())
             {
                 m_VirtuallyPlayingSoundList[i].UpdatePlayTime(m_VirtualChannelSoundLengths[i],
@@ -839,7 +839,7 @@ void CAESoundManager::Service()
             if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetCurrentlyInUse())
             {
                 pTempSound = &m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
+                if (TIMER_PAUSED || m_bManualPause)
                 {
                     if (pTempSound->GetUnpausable())
                     {
@@ -897,7 +897,7 @@ void CAESoundManager::Service()
 
             if (nFrameDelay > 0)
             {
-                if (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) ||
+                if (!(TIMER_PAUSED || m_bManualPause) ||
                     m_VirtuallyPlayingSoundList[i].GetUnpausable())
                 {
                     m_VirtuallyPlayingSoundList[i].SetFrameDelay(nFrameDelay - 1);
