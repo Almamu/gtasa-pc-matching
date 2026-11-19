@@ -5,6 +5,8 @@
 // (#853's pad of unused names is gone: with CVector::FromCross declared in Vector.h, PlayLoadedDialogue and
 // FinishedPlayingScannerDialogue both match with none. Measured with nsweep at line 1: PlayLoadedDialogue matches with
 // 0 to 3 names added here or 0 to 14 taken away, FinishedPlayingScannerDialogue with 0 to 34 added or 0 to 14 taken away.)
+// (stl, 2026-11-19) Still needed on main 0bf7cbfbc (after #3426's and #3428's header names): without it the full build
+// differs by 70 bytes, the first in FinishedPlayingScannerDialogue at +15 (its timer and offset loads swap ecx and eax).
 extern "C" class CAudioEngine AudioEngine;
 
 #include "AEPoliceScannerAudioEntity.h"

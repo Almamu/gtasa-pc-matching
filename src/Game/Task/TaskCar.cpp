@@ -517,7 +517,8 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 
 // SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked exe,
 // config/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
-// (dC, 2026-11-16) Matched with two invented parts (FAKEMATCH #2862), both scratch-register (round-robin) turns whose
+// (dC, 2026-11-16) Matched with two invented parts (FAKEMATCH #2862; one since (cols) below untagged the if/else, so
+// only the eight cases' tag is left, at the switch), both scratch-register (round-robin) turns whose
 // code the cross-jumper deletes afterwards: the !HasAchievedDoor FINISHED as the else of an if round the rest of the
 // GO_TO_CAR_DOOR case (its pick then comes after the door-not-ready FINISHED arm's, so the ALIGN case's vtable load at
 // 63ed39 takes eax), and the eight FINISHED-only cases written apart, which decides the FINISHED stub each one reaches.

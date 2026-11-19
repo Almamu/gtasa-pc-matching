@@ -52,7 +52,9 @@
 // its count-fragile ProcessArrestCamOne (518500) moves with any declaration more there. Android has eight rows where
 // this build has seven: its BIG_MESSAGE_8 is a row of its own (drawn at the top of the screen), while this build's row 6
 // is its BIG_MESSAGE_7 (value 6 in libGTASA's DWARF, messages.h:67, and drawn the same way at y 60). So only
-// NUM_BIG_MESSAGE_ROWS stays a number
+// NUM_BIG_MESSAGE_ROWS stays a number. Re-measured on main 0bf7cbfbc (stl, 2026-11-19): messages.h with Android's
+// WASTED to BIG_MESSAGE_7 (with or without NUM_BIG_MESSAGE_ROWS) and the copies here, in messages.cpp, gamelogic.cpp
+// and Camera.cpp gone moves Camera.cpp's ProcessArrestCamOne (518500, 5 bytes at +62a) and Process_DW_HeliChaseCam (51a740)
 enum
 {
     BIG_MESSAGE_WASTED = BIG_MESSAGE_TITLE + 1,
